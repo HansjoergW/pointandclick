@@ -33,12 +33,13 @@ tags: [architecture, subsystem, designer, pacdesigner, pyside6, tools, editor]
 graph TD
     App["pacdesigner.app (MainWindow, LayoutManager)"] --> DocCtx["pacdesigner.state (DocumentContext, SceneIO)"]
     App --> Hierarchy["pacdesigner.hierarchy (SceneTreeModel, SceneTreeView)"]
-    App --> Canvas["pacdesigner.canvas (SceneCanvasView, SceneGraphicsScene)"]
-    App --> Inspector["pacdesigner.inspector (InspectorPanel, HotspotInspector, WalkboxInspector)"]
+    App --> Canvas["pacdesigner.canvaspane (CanvasPaneWidget, Panes, Elements)"]
+    App --> Inspector["pacdesigner.inspector (InspectorPanel, Property Inspectors)"]
     App --> Preview["pacdesigner.preview (SubprocessPreviewRunner)"]
+    App --> SpriteCreator["pacdesigner.sprite_creator (LpcSpriteCreatorDialog)"]
 
-    Canvas --> Tools["pacdesigner.canvas.tools (CanvasTool, SelectTool, AddVertexTool, HotspotCreationTool)"]
-    Canvas --> Items["pacdesigner.canvas.items (WalkboxGraphicsItem, HotspotGraphicsItem, VertexHandleItem)"]
+    Canvas --> Panes["pacdesigner.canvaspane.panes (GamePane, GuidePane, EditorPane)"]
+    Canvas --> Elements["pacdesigner.canvaspane.elements (WalkboxElement, HotspotElement, DrawableElement)"]
 
     DocCtx -.->|Qt Signals| Hierarchy
     DocCtx -.->|Qt Signals| Canvas
@@ -48,9 +49,8 @@ graph TD
 ### Key Subpackages:
 - **`pacdesigner.app`**: Application entry point, `MainWindow`, actions, and dockable 3-panel UI layout manager.
 - **`pacdesigner.state`**: `DocumentContext`, `SceneIO` (YAML/JSON serialization with flow sequences for coordinates), and dirty-state tracking.
-- **`pacdesigner.canvas`**: `SceneCanvasView` (interactive viewport with zoom/pan) and `SceneGraphicsScene` (visual display).
-- **`pacdesigner.canvas.items`**: Graphics items for walkboxes, hotspots, draggable polygon vertex handles, and visual trajectory gizmos (`pacdesigner.canvas.items.gizmos`).
-- **`pacdesigner.canvas.tools`**: Modular interaction modes implementing the `CanvasTool` protocol (`SelectTool`, `AddVertexTool`, `HotspotCreationTool`).
+- **`pacdesigner.canvaspane`**: Autonomous 3-pane `QWidget` + `QPainter` canvas (`CanvasPaneWidget`, `GamePane`, `GuidePane`, `EditorPane`), `CanvasManipulator`, elements, projection, and registries (see [scene_designer_canvas.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer_canvas.md)).
+- **`pacdesigner.sprite_creator`**: `LpcSpriteCreatorDialog` for generating LPC spritesheets directly from the designer.
 - **`pacdesigner.hierarchy`**: QAbstractItemModel tree view representing layers, walkboxes, and hotspots.
 - **`pacdesigner.inspector`**: Tabbed and contextual attribute editors for selected scene entities.
 - **`pacdesigner.preview`**: Subprocess runner configuring and launching Arcade previews (`run_preview_window`).
@@ -67,36 +67,16 @@ src/pacdesigner/
 │   ├── layout_manager.py               # Docking & layout state persistence (QDockWidget / QSplitter)
 │   ├── main_window.py                  # QMainWindow hosting Tree, Canvas, Inspector, Menus
 │   └── preview_actions_coordinator.py  # Coordinates preview actions and run dialog dispatch
-├── canvas/                             # 2D Visual Scene Viewport (See dedicated: docs/product/architecture/subsystems/scene_designer_canvas.md)
+├── canvaspane/                         # 2D Visual Scene Viewport (See dedicated: docs/product/architecture/subsystems/scene_designer_canvas.md)
 │   ├── __init__.py
-│   ├── canvas_command_dispatcher.py    # Dispatches vertex and item drag commits to undo stack
-│   ├── scene_canvas_view.py            # Custom QGraphicsView (pan, zoom, coordinate mapping)
-│   ├── scene_drawing_manager.py        # Manages canvas drawing representations and visual items
-│   ├── scene_graphics_scene.py         # QGraphicsScene managing 3-pane layer architecture
-│   ├── scene_layer_manager.py          # Manages layer rendering, visibility, and depth sorting
-│   ├── items/                          # Visual QGraphicsItem representations
-│   │   ├── __init__.py
-│   │   ├── drawable_item.py            # Static/animated scene scenery & characters (textures, sprites)
-│   │   ├── hotspot_item.py             # Hotspot bounding polygon / rectangle item
-│   │   ├── walkbox_item.py             # Interactive Walkbox polygon & vertex draggable handles
-│   │   └── gizmos/                     # Spatial anchor and trajectory visual gizmos
-│   │       ├── __init__.py
-│   │       ├── ground_pivot_gizmo.py   # Ground Pivot ("Nullpunkt") anchor crosshair
-│   │       ├── obstacle_gizmo.py       # Blocking area footprint outline
-│   │       └── movement/               # Movement trajectory vector guides
-│   │           ├── __init__.py
-│   │           ├── default_spawn_gizmo.py # Fallback spawn position indicator
-│   │           ├── ellipse_gizmo.py    # Ellipse orbit guide, altitude stem & drift band
-│   │           ├── patrol_gizmo.py     # Connected waypoint line path with directional arrows
-│   │           ├── protocol.py         # MovementGizmo protocol definition
-│   │           └── registry.py         # Extensible MovementGizmoRegistry mapping controllers
-│   └── tools/                          # Modular Canvas Interaction Tools
-│       ├── __init__.py
-│       ├── base_tool.py                # CanvasTool protocol and BaseCanvasTool
-│       ├── hotspot_creation_tool.py    # Interactive polygon creator for hotspots
-│       ├── select_tool.py              # Item selection, vertex dragging, viewport pan
-│       ├── tool_manager.py             # Active canvas tool state coordinator
-│       └── vertex_tool.py              # Vertex addition and edge manipulation
+│   ├── canvas_pane_widget.py           # QWidget + QPainter 3-pane viewport (pan, zoom, hit-testing)
+│   ├── manipulator.py                  # Interactive vertex/gizmo drag & creation manipulator
+│   ├── movement_gizmos.py              # Movement trajectory gizmo projections
+│   ├── drawing/                        # Concrete visual drawing strategies (StaticDrawing, AnimatedDrawing)
+│   ├── elements/                       # Canvas elements (BackgroundElement, DrawableElement, HotspotElement, WalkboxElement)
+│   ├── panes/                          # Autonomous panes (GamePane, GuidePane, EditorPane)
+│   ├── projection/                     # Scene model -> CanvasElement projection builders
+│   └── registries/                     # Extensible drawing & movement gizmo projector registries
 ├── commands/                           # Reversible Command History (QUndoCommand)
 │   ├── __init__.py
 │   ├── base_command.py                 # BaseCommand bound to DocumentContext
@@ -128,11 +108,21 @@ src/pacdesigner/
 │   ├── state_builder.py                # Builds temporary save state payloads for launch
 │   ├── subprocess_runner.py            # Spawns game preview child process (F5)
 │   └── variable_extractor.py           # Extracts Ink narrative variables and inventory
+├── sprite_creator/                     # LPC Sprite Creator Dialog
+│   └── ...                             # LpcSpriteCreatorDialog & asset generation UI
 └── state/                              # In-Memory Document State, IO & History
     ├── __init__.py
+    ├── disk_watcher.py                 # External file change detection
     ├── document_context.py             # Active Scene document, dirty flags, selection model
+    ├── drawing_mutator.py              # Drawing property & transform mutations
+    ├── geometry_mutator.py             # Walkbox/hotspot vertex & polygon mutations
     ├── project_resolver.py             # Project root and asset path discovery
-    └── scene_io.py                     # Load/Save YAML/JSON using pacframework Pydantic schemas
+    ├── scene_io.py                     # Load/Save YAML/JSON using pacframework Pydantic schemas
+    ├── scene_settings_manager.py       # Scene-level settings & camera config management
+    ├── staging_manager.py              # Ephemeral preview/staging state management
+    ├── visibility_manager.py           # Per-entity visibility & guide toggle state
+    ├── workspace_manager.py            # Workspace lifecycle & recent projects
+    └── workspace_models.py             # Workspace configuration & metadata models
 ```
 
 ### Architectural Dependency Rules:
@@ -165,17 +155,15 @@ Interactive canvas items maintain their `pos()` anchored at scene origin `(0, 0)
 
 ---
 
-## 3.1 Five-Layer Canvas Stacking Architecture (`DSN-CANVAS`)
+## 3.1 Three-Pane Canvas Architecture (`ADR-012` / `DSN-CANVAS`)
 
-To eliminate hit-testing conflicts, visual occlusion, and unwanted event fall-through during scene authoring, `pacdesigner` organizes the canvas into five strict, decoupled Z-stacking planes:
+To eliminate hit-testing conflicts, visual occlusion, and unwanted event fall-through during scene authoring, `pacdesigner` organizes `CanvasPaneWidget` into three autonomous, decoupled panes rendered in order:
 
-| Stacking Plane | Z-Order Range | Interactivity | Description & Responsibilities |
-| :--- | :--- | :--- | :--- |
-| **Layer 1: Background** | `Z = 0.0` | Passive | Renders the static scene backdrop image. |
-| **Layer 2: Object Plane** | `Z = 100.0 .. 999.0` | Passive | All scenery drawables (sprites, background objects) dynamically depth-sorted by anchor Y coordinate ($Z = 100 + \text{normalized\_anchor\_y}$). Items remain passive without interactive handles. |
-| **Layer 3: Foreground** | `Z = 1000.0` | Passive | Foreground scenery image and foreground drawables. **Disabled/hidden by default** upon scene loading to prevent occlusion of authoring targets. |
-| **Layer 4: Passive Guide Lines** | `Z = 2000.0` | Passive (Mouse-Transparent) | Neutral visual guides including walkbox outlines, hotspot bounds, trajectory curves, and ground pivot crosshairs. Has `setAcceptedMouseButtons(NoButton)` for zero event interception. Toggled globally via toolbar/menu action. |
-| **Layer 5: Edit Plane** | `Z = 3000.0` | **Active / Interactive** | Hosts the draggable gizmos, polygon vertex handles, and manipulation pins **strictly for the single entity currently selected in the hierarchy tree**. Accepts mouse drags with zero fall-through to lower layers. |
+| Pane | Interactivity | Description & Responsibilities |
+| :--- | :--- | :--- |
+| **`GamePane`** | Passive | Renders the static background, depth-sorted scenery drawables, and foreground layers. |
+| **`GuidePane`** | Passive | Renders neutral visual guides (walkbox outlines, hotspot bounds, trajectory curves, ground pivot crosshairs). |
+| **`EditorPane`** | **Active / Interactive** | Hosts the active `CanvasManipulator` handles, polygon vertex handles, and gizmos **strictly for the single entity currently selected in the hierarchy tree**. |
 
 ---
 
@@ -194,47 +182,9 @@ To keep authoring reliable and predictable:
 
 ---
 
-## 4. Canvas Tool Architecture (`pacdesigner.canvas.tools`)
+## 4. Canvas Interaction Architecture (`pacdesigner.canvaspane`)
 
-Canvas interactions are decoupled from graphics items using the Strategy / State pattern:
-
-```mermaid
-classDiagram
-    class CanvasTool {
-        <<protocol>>
-        +activate() None
-        +deactivate() None
-        +mouse_press(event: QGraphicsSceneMouseEvent) bool
-        +mouse_move(event: QGraphicsSceneMouseEvent) bool
-        +mouse_release(event: QGraphicsSceneMouseEvent) bool
-        +key_press(event: QKeyEvent) bool
-    }
-
-    class SelectTool {
-        +mouse_press() bool
-        +mouse_move() bool
-        +mouse_release() bool
-    }
-
-    class AddVertexTool {
-        +mouse_press() bool
-        +mouse_move() bool
-    }
-
-    class HotspotCreationTool {
-        +mouse_press() bool
-        +mouse_move() bool
-        +key_press() bool
-    }
-
-    CanvasTool <|.. SelectTool
-    CanvasTool <|.. AddVertexTool
-    CanvasTool <|.. HotspotCreationTool
-```
-
-- **`SelectTool`**: Default tool for selecting items, dragging existing polygon vertex handles, and panning the viewport.
-- **`AddVertexTool`**: Click on an edge of a selected polygon to insert a new vertex point.
-- **`HotspotCreationTool`**: Interactive multi-click polygon creator for defining new hotspots with temporary preview lines and Escape/Enter commit lifecycle.
+Canvas interactions are handled by `CanvasPaneWidget` (`QWidget` + `QPainter`) dispatching `CanvasMouseEvent`s to `CanvasManipulator` in `EditorPane` (see [scene_designer_canvas.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer_canvas.md)).
 
 ---
 
