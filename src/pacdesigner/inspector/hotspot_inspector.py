@@ -1,6 +1,7 @@
 """HotspotInspector providing field and polygon editors for hotspot attributes."""
 
 import shiboken6
+from PySide6.QtCore import Slot
 from PySide6.QtWidgets import (
     QDoubleSpinBox,
     QFormLayout,
@@ -85,9 +86,14 @@ class HotspotInspector(QWidget):
         self._layout.addStretch()
 
         # Connect context vertex selection to coordinate list
-        self._context.vertex_selected.connect(lambda idx: self._on_vertex_selected(index=idx))
+        self._context.vertex_selected.connect(self._on_vertex_selected_slot)
 
         self.refresh()
+
+    @Slot()
+    def _on_vertex_selected_slot(self, index: object) -> None:  # noqa: PLR0917
+        """Qt slot wrapper for vertex_selected signal."""
+        self._on_vertex_selected(index=index)
 
     def _on_vertex_selected(self, *, index: object) -> None:
         """Highlight matching coordinate row when canvas vertex is selected."""

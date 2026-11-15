@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import shiboken6
+from PySide6.QtCore import Slot
 from PySide6.QtWidgets import QDoubleSpinBox, QFormLayout, QGroupBox, QVBoxLayout, QWidget
 
 from pacdesigner.commands.drawing_perspective_commands import UpdateDrawingPerspectiveScalingCommand
@@ -68,7 +69,12 @@ class DrawingPerspectiveSection(QWidget):
         self._layout.addWidget(self._group_box)
 
         # Connect document context drawing change to refresh UI
-        self._context.drawing_changed.connect(lambda did: self._on_drawing_changed(drawing_id=did))
+        self._context.drawing_changed.connect(self._on_drawing_changed_slot)
+
+    @Slot()
+    def _on_drawing_changed_slot(self, drawing_id: str) -> None:  # noqa: PLR0917
+        """Qt slot wrapper for drawing_changed signal."""
+        self._on_drawing_changed(drawing_id=drawing_id)
 
     def _on_drawing_changed(self, *, drawing_id: str) -> None:
         """Refresh controls when active drawing changes externally (e.g. undo/redo)."""
