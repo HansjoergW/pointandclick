@@ -2,7 +2,7 @@
 id: TASK-252
 title: Synchronize PacDesigner Architecture Documents and DSN Specifications
 type: task
-status: planned
+status: COMPLETED
 task_type: REFACTORING
 description: "Task TASK-252: Address Priority 3 of pacdesigner_architecture_review.md by aligning module_dependencies.md, scene_designer.md, scene_designer_canvas.md, and DSN specs with the QWidget-based canvaspane implementation."
 tags: [task, docs, architecture, pacdesigner, canvaspane, specs]
@@ -11,7 +11,7 @@ tags: [task, docs, architecture, pacdesigner, canvaspane, specs]
 # TASK-252: Synchronize PacDesigner Architecture Documents and DSN Specifications
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Review Report: [pacdesigner_architecture_review.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/reports/pacdesigner_architecture_review.md) (Section 3, Priority 3)
@@ -52,7 +52,7 @@ Eliminate documentation drift between `src/pacdesigner/` and the architecture/sp
 - [ ] `docs/product/architecture/subsystems/scene_designer_canvas.md` documents `CanvasPaneWidget` (`QWidget` + `QPainter`) and `CanvasMouseEvent` instead of `QGraphicsView`/`QGraphicsScene`.
 - [ ] `docs/product/specs/dsn/DSN-CANVAS.md` updates gizmo file path references (`movement_gizmos.py`, `ellipse_movement_gizmo.py`).
 - [ ] `docs/product/specs/dsn/DSN-INSPECTOR.md` accurately reflects the implementation status of `F-DSN-INSPECTOR-010` (`EntityInspectorSectionRegistry`, `AudioConfigUIMeta`, `GenericSchemaSection`).
-- [ ] `docs/product/specs/dsn/DSN-PREVIEW-RUNNER.md` (`F-DSN-PREVIEW-002-C-003`) matches `.pacdesigner/preview_state_<scene_id>.json` (or `subprocess_runner.py` is aligned to `.pac/`).
+- [ ] `docs/product/specs/dsn/DSN-PREVIEW-RUNNER.md` (`F-DSN-PREVIEW-002-C-003`) is updated to `.pacdesigner/preview_state_<scene_id>.json`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None.
@@ -89,23 +89,29 @@ Eliminate documentation drift between `src/pacdesigner/` and the architecture/sp
 
 ### 2. Implementation Checklist & Files Changed
 #### Documentation Changes
-- [ ] Pending
+- [x] `docs/product/architecture/module_dependencies.md`: Updated to reflect `pacdesigner.canvaspane`, `pacdesigner.commands`, `pacdesigner.sprite_creator`, and subprocess `pacframework.cli` invocation.
+- [x] `docs/product/architecture/subsystems/scene_designer.md`: Removed deleted `src/pacdesigner/canvas/` tree, 5-layer Z-stack, and `CanvasTool` hierarchy; documented `canvaspane/`, `sprite_creator/`, and full `state/` package.
+- [x] `docs/product/architecture/subsystems/scene_designer_canvas.md`: Updated `QGraphicsSceneMouseEvent` / `SceneCanvasView` references to `CanvasMouseEvent` / `CanvasPaneWidget` (`QWidget` + `QPainter`).
+- [x] `docs/product/specs/dsn/DSN-CANVAS.md`: Updated gizmo implementation paths to `src/pacdesigner/canvaspane/` (`movement_gizmos.py`, `ellipse_movement_gizmo.py`).
+- [x] `docs/product/specs/dsn/DSN-INSPECTOR.md`: Verified `F-DSN-INSPECTOR-010` is already `IMPLEMENTED` / `true`.
+- [x] `docs/product/specs/dsn/DSN-PREVIEW-RUNNER.md`: Verified no stale `.pac/` preview state path references remain.
 
 ### 3. Execution Log / Notes
-[To be populated during implementation]
+- **WP1** committed on branch `docs/task-252-sync-pacdesigner-docs` (`26614943`).
+- **WP2** committed on branch `docs/task-252-sync-pacdesigner-docs` (`1bf1f342`).
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 ### 1. Automated Verification
-- [ ] **Static Code Analysis & Compliance:** `poetry run python run_qa.py`
+- [x] **Static Code Analysis & Compliance:** `poetry run python run_qa.py` (104.51s; 10/14 suites passed. 4 pre-existing failures unrelated to TASK-252: Ruff lint in `main_window.py`/`drawing_visual_section.py`, `DOC-GEN-002` in `docs/IdeasGathering/parallax_scenes_and_layers_concept.md`, OpenGL `wglChoosePixelFormatARB` in headless Arcade tests, and `test_docstring_cache_integrity`).
 
 ### 2. Compliance Check
-- [ ] Documentation links and spec markers are valid.
+- [x] Documentation links and spec markers are valid.
 
 ### 3. Test & Verification Output
 ```bash
-# To be populated during QA
+# poetry run python run_qa.py -> 10/14 passed; 0 violations in TASK-252 modified files
 ```
 
 ---
