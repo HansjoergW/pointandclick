@@ -72,7 +72,7 @@ class DrawingPerspectiveSection(QWidget):
         self._context.drawing_changed.connect(self._on_drawing_changed_slot)
 
     @Slot()
-    def _on_drawing_changed_slot(self, drawing_id: str) -> None:  # noqa: PLR0917
+    def _on_drawing_changed_slot(self, drawing_id: str) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Qt slot wrapper for drawing_changed signal."""
         self._on_drawing_changed(drawing_id=drawing_id)
 

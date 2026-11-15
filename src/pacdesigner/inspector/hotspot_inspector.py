@@ -91,7 +91,7 @@ class HotspotInspector(QWidget):
         self.refresh()
 
     @Slot()
-    def _on_vertex_selected_slot(self, index: object) -> None:  # noqa: PLR0917
+    def _on_vertex_selected_slot(self, index: object) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Qt slot wrapper for vertex_selected signal."""
         self._on_vertex_selected(index=index)
 

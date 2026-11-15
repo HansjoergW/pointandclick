@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-15T12:20:03.557515+00:00",
+  "generated_at": "2026-11-15T12:27:28.135064+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1496,6 +1496,14 @@
         "AnimatedDrawing"
       ]
     },
+    "src/pacdesigner/canvaspane/drawing/fallback_drawing.py": {
+      "summary": "Fallback bounding-box drawable for unregistered drawing model types (ADR-014).",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:374b78877f8fe71a6bfc22ceea556a56daf5b051b29beb540f9862f33e0eab95",
+      "symbols": [
+        "FallbackBoundingBoxDrawable"
+      ]
+    },
     "src/pacdesigner/canvaspane/drawing/static_drawing.py": {
       "summary": "Static drawing strategy for scenery images with canonical framework math parity.",
       "layer": "designer.canvaspane",
@@ -1611,10 +1619,11 @@
     "src/pacdesigner/canvaspane/movement_gizmos.py": {
       "summary": "Interactive editing gizmos for movement trajectories (Patrol and Ellipse).",
       "layer": "designer.canvaspane",
-      "hash": "sha256:f687b9c4919747e1b78440a6eafa38c5f5469a919007c3d4401034c81c70a70f",
+      "hash": "sha256:80fcc373e1ffbaae2ccbe72d05892a144016f55fe9136e551a6d1c213b69eaf3",
       "symbols": [
         "EllipseMovementGizmo",
-        "PatrolMovementGizmo"
+        "PatrolMovementGizmo",
+        "StationaryTrajectoryGuide"
       ]
     },
     "src/pacdesigner/canvaspane/pane_manager.py": {
@@ -1708,7 +1717,7 @@
     "src/pacdesigner/canvaspane/registries/__init__.py": {
       "summary": "Canvas projection strategies and registries package.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:4f4d4718f2f997e35149810f1ddf48b028d1c321ce115157f21775327c50b5f1",
+      "hash": "sha256:68686916a62895ce8e474f52185ce650fd4c15046b45a5cfe400579608c162dd",
       "symbols": [
         "DrawingProjectorCallable",
         "MovementTrajectoryProjectorCallable",
@@ -1732,7 +1741,7 @@
     "src/pacdesigner/canvaspane/registries/movement_strategies.py": {
       "summary": "Default movement trajectory projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:abacd145132feced1bc90520b9cdd8e845543e302a6145e6a3b0a9a5f5ed74aa",
+      "hash": "sha256:616484669ad74ca089b0c741d8a36d56968da91e92685eabb546158cc6150406",
       "symbols": [
         "project_ellipse_trajectory",
         "project_patrol_trajectory",
@@ -1742,16 +1751,14 @@
     "src/pacdesigner/canvaspane/registries/registries.py": {
       "summary": "Unified canvas projection strategies and registries module for PacDesigner.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:ca65442717d6076b0ace9aeb54639fad6954e6e6bfc4673791268f8d8e40f39f",
+      "hash": "sha256:6c1ec17c77636f881de1ceb92c192387d920046900a79d77e8641010ea8b83ba",
       "symbols": [
         "DrawingProjectorCallable",
         "MovementTrajectoryProjectorCallable",
         "create_projected_drawing",
         "create_projected_movement_gizmo",
         "drawing_projector_registry",
-        "movement_trajectory_registry",
-        "register_default_canvas_projectors",
-        "reset_canvas_projector_registries"
+        "movement_trajectory_registry"
       ]
     },
     "src/pacdesigner/canvaspane/scene_model.py": {
@@ -1760,16 +1767,6 @@
       "hash": "sha256:087d1c3e1f9f9510d189392908561d652e7cb0b6a743aa62fecddb041318544c",
       "symbols": [
         "CanvasSceneModel"
-      ]
-    },
-    "src/pacdesigner/canvaspane/trajectories.py": {
-      "summary": "Movement trajectory guide strategies for GuidePane rendering.",
-      "layer": "designer.canvaspane",
-      "hash": "sha256:6133536dd1681e4e44f899f2b3f8830e436ba10ca314861ddf673c5dce45f33c",
-      "symbols": [
-        "EllipseTrajectoryGuide",
-        "PatrolTrajectoryGuide",
-        "StationaryTrajectoryGuide"
       ]
     },
     "src/pacdesigner/commands/__init__.py": {
@@ -1871,6 +1868,66 @@
         "ReorderVertexCommand"
       ]
     },
+    "src/pacdesigner/dialogs/__init__.py": {
+      "summary": "Package exports for scoped asset picker dialogs.",
+      "layer": "designer.dialogs",
+      "hash": "sha256:e9b7c3dca685e705de6b199ff35ab442bc32e0f909c444c2f3e4eeb4a0f90e9a",
+      "symbols": [
+        "AudioPreviewPicker",
+        "ScopedAssetPicker",
+        "ThumbnailCache"
+      ]
+    },
+    "src/pacdesigner/dialogs/animation_preview_widget.py": {
+      "summary": "Interactive animation preview widget for cycling sprite sheet animation frames.",
+      "layer": "designer.dialogs",
+      "hash": "sha256:4c6b0228eedd7a1da993b7aa82f5133c007b72afe682b9438ad0811d36a89caa",
+      "symbols": [
+        "AnimationPreviewWidget"
+      ]
+    },
+    "src/pacdesigner/dialogs/audio_preview_picker.py": {
+      "summary": "Scoped audio picker dialog with play/stop pre-play preview auditioning.",
+      "layer": "designer.dialogs",
+      "hash": "sha256:cf24ebecbbb7fb6b11be4244c3ce8fccf2e09aacbcfb23b93367025be577d260",
+      "symbols": [
+        "AudioPreviewPicker"
+      ]
+    },
+    "src/pacdesigner/dialogs/scoped_asset_picker.py": {
+      "summary": "Scoped visual asset picker dialog for selecting project images with preview.",
+      "layer": "designer.dialogs",
+      "hash": "sha256:d2d83d78bccf0020983faccde032ba7ee0b2ef9af1572e532dfab7eb996d98ba",
+      "symbols": [
+        "ScopedAssetPicker"
+      ]
+    },
+    "src/pacdesigner/dialogs/spritesheet_manifest.py": {
+      "summary": "Lightweight spritesheet YAML manifest parser for inspector dialogs and previews.",
+      "layer": "designer.dialogs",
+      "hash": "sha256:7478ac2042d858207a85778b0e258972548800a44f92e099d6bd528f1ff771b1",
+      "symbols": [
+        "AnimationClipData",
+        "SpriteSheetManifestData",
+        "parse_spritesheet_manifest"
+      ]
+    },
+    "src/pacdesigner/dialogs/spritesheet_picker.py": {
+      "summary": "Scoped spritesheet manifest picker dialog with animated preview.",
+      "layer": "designer.dialogs",
+      "hash": "sha256:49efacbd27f6d3af0ee849e5ce939ca543ec4d526cf90417aed73c5fdce94aef",
+      "symbols": [
+        "SpriteSheetPicker"
+      ]
+    },
+    "src/pacdesigner/dialogs/thumbnail_cache.py": {
+      "summary": "Thumbnail cache and asset resolution utilities for scoped asset pickers.",
+      "layer": "designer.dialogs",
+      "hash": "sha256:8b32c4a365d0adbaf9b782f8fb5985a28d9cfb47854437757eb05bb7fd82e636",
+      "symbols": [
+        "ThumbnailCache"
+      ]
+    },
     "src/pacdesigner/hierarchy/__init__.py": {
       "summary": "Hierarchy tree components for pacdesigner.",
       "layer": "designer.hierarchy",
@@ -1880,7 +1937,7 @@
     "src/pacdesigner/hierarchy/add_drawing_dialog.py": {
       "summary": "Dialog for creating and adding a new scenery drawing to the scene.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:6966dae1c0d931b67552d2d6ca11a05aad00bd9c1b34fade9b8724ad04a080a9",
+      "hash": "sha256:ba44646506b2ac527757146a8e0b53704707613e49f48018b3d7eed6650aad80",
       "symbols": [
         "AddDrawingDialog"
       ]
@@ -1940,66 +1997,6 @@
         "CoordinateListWidget"
       ]
     },
-    "src/pacdesigner/inspector/dialogs/__init__.py": {
-      "summary": "Package exports for scoped asset picker dialogs.",
-      "layer": "designer.inspector",
-      "hash": "sha256:75bedd6b750b62c6491470268762dde3d71822a4cb7073598a64f4ee910ebd85",
-      "symbols": [
-        "AudioPreviewPicker",
-        "ScopedAssetPicker",
-        "ThumbnailCache"
-      ]
-    },
-    "src/pacdesigner/inspector/dialogs/animation_preview_widget.py": {
-      "summary": "Interactive animation preview widget for cycling sprite sheet animation frames.",
-      "layer": "designer.inspector",
-      "hash": "sha256:80ce36dd5c3949924297c1da53186a17dd8f68b8b15bb5768e09d9442145beba",
-      "symbols": [
-        "AnimationPreviewWidget"
-      ]
-    },
-    "src/pacdesigner/inspector/dialogs/audio_preview_picker.py": {
-      "summary": "Scoped audio picker dialog with play/stop pre-play preview auditioning.",
-      "layer": "designer.inspector",
-      "hash": "sha256:cf24ebecbbb7fb6b11be4244c3ce8fccf2e09aacbcfb23b93367025be577d260",
-      "symbols": [
-        "AudioPreviewPicker"
-      ]
-    },
-    "src/pacdesigner/inspector/dialogs/scoped_asset_picker.py": {
-      "summary": "Scoped visual asset picker dialog for selecting project images with preview.",
-      "layer": "designer.inspector",
-      "hash": "sha256:176d06aa69c77ee2ea0394d73aaf68410eb507d2d6e1d7ad18521cd755b8df8f",
-      "symbols": [
-        "ScopedAssetPicker"
-      ]
-    },
-    "src/pacdesigner/inspector/dialogs/spritesheet_manifest.py": {
-      "summary": "Lightweight spritesheet YAML manifest parser for inspector dialogs and previews.",
-      "layer": "designer.inspector",
-      "hash": "sha256:7478ac2042d858207a85778b0e258972548800a44f92e099d6bd528f1ff771b1",
-      "symbols": [
-        "AnimationClipData",
-        "SpriteSheetManifestData",
-        "parse_spritesheet_manifest"
-      ]
-    },
-    "src/pacdesigner/inspector/dialogs/spritesheet_picker.py": {
-      "summary": "Scoped spritesheet manifest picker dialog with animated preview.",
-      "layer": "designer.inspector",
-      "hash": "sha256:2b6ac609588c2370783715736e3bcc70d80120d1ed075a63edabcb595a1b39f5",
-      "symbols": [
-        "SpriteSheetPicker"
-      ]
-    },
-    "src/pacdesigner/inspector/dialogs/thumbnail_cache.py": {
-      "summary": "Thumbnail cache and asset resolution utilities for scoped asset pickers.",
-      "layer": "designer.inspector",
-      "hash": "sha256:8b32c4a365d0adbaf9b782f8fb5985a28d9cfb47854437757eb05bb7fd82e636",
-      "symbols": [
-        "ThumbnailCache"
-      ]
-    },
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "Composite drawing inspector hosting collapsible component cards with focus anchors.",
       "layer": "designer.inspector",
@@ -2011,7 +2008,7 @@
     "src/pacdesigner/inspector/drawing_perspective_section.py": {
       "summary": "DrawingPerspectiveSection providing collapsible perspective scaling controls for drawing models.",
       "layer": "designer.inspector",
-      "hash": "sha256:eb371152e2391ba9d85dfd93f353a1a981e3c8e9258394be2c74616d8b5f7f13",
+      "hash": "sha256:f7e96506faa7392e969d59ec0f9c81079307d1bb0edc45aa2ef12c33d2e16707",
       "symbols": [
         "DrawingPerspectiveSection"
       ]
@@ -2019,7 +2016,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:fc5ac728ce6a66ab7b72c98323d1acdd27a416ba4dd729f09eb1081fbe9b89fc",
+      "hash": "sha256:01b64cf7c8ca602863aee1aa829daf1f98711bcdb1ea00b7d8579e41f1e5790e",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2036,7 +2033,7 @@
     "src/pacdesigner/inspector/environment/audio_inspector.py": {
       "summary": "AudioInspector configuring background music and ambience audio channels.",
       "layer": "designer.inspector",
-      "hash": "sha256:d492041ca5b455f0445edb7a28662b80b55f6e873dcb08a335f56310f7d47e08",
+      "hash": "sha256:d09381a15d6bc1108c6f3eed04fa5dfd6a161f42186b251c741a78affd593222",
       "symbols": [
         "AudioInspector"
       ]
@@ -2044,7 +2041,7 @@
     "src/pacdesigner/inspector/environment/environment_inspector.py": {
       "summary": "EnvironmentInspector editing background and foreground image layers.",
       "layer": "designer.inspector",
-      "hash": "sha256:9e21251eeaac1e7146eb3498d3aefc50b0e13f585eb4c3483dd7c45412d65db4",
+      "hash": "sha256:d503599b4df8529c4dd91f30ee6b76e4f765c167121ca16ee32919986e2fb8c4",
       "symbols": [
         "EnvironmentInspector"
       ]
@@ -2060,7 +2057,7 @@
     "src/pacdesigner/inspector/hotspot_inspector.py": {
       "summary": "HotspotInspector providing field and polygon editors for hotspot attributes.",
       "layer": "designer.inspector",
-      "hash": "sha256:e479a48dfdecb257aadabed8123f75837ad6eb9dfbb9fb11ad1746d121b831c1",
+      "hash": "sha256:1ce7171df5be8e4da0a2417c1af1861edb8899e12cd5e0da152630f1f1046d67",
       "symbols": [
         "HotspotInspector"
       ]
@@ -2178,20 +2175,10 @@
         "EntitySectionFactoryProtocol"
       ]
     },
-    "src/pacdesigner/inspector/registry/entity_section_registry.py": {
-      "summary": "Protocol and section registry for extensible entity inspector cards.",
-      "layer": "designer.inspector",
-      "hash": "sha256:291067c35195f786e22a3680d6c012df77a8ab91260ac7ec0bd7bf3cf63a9fbf",
-      "symbols": [
-        "EntityComponentInspectorProtocol",
-        "EntityInspectorSectionRegistry",
-        "EntitySectionFactoryProtocol"
-      ]
-    },
     "src/pacdesigner/inspector/walkbox_inspector.py": {
       "summary": "WalkboxInspector providing numeric coordinate editors for walkbox polygon.",
       "layer": "designer.inspector",
-      "hash": "sha256:27a746176c0c66b1ac5c58006502d3e317dc75547f7f1424d27a91d74c3a1d32",
+      "hash": "sha256:efac3ac8aa1b5438b8394751d821c14aefd7cde5a38dfde49c204eebafc0e269",
       "symbols": [
         "WalkboxInspector"
       ]

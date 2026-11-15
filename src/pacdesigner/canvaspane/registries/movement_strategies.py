@@ -1,10 +1,11 @@
 """Default movement trajectory projection strategies registered in the canvas registry."""
 
-from pacdesigner.canvaspane.movement_gizmos import EllipseMovementGizmo, PatrolMovementGizmo
-from pacdesigner.canvaspane.protocols import MovementGizmo
 from pacdesigner.canvaspane.movement_gizmos import (
+    EllipseMovementGizmo,
+    PatrolMovementGizmo,
     StationaryTrajectoryGuide,
 )
+from pacdesigner.canvaspane.protocols import MovementGizmo
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
