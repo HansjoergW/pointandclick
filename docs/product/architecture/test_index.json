@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-14T06:26:57.891331+00:00",
+  "generated_at": "2026-11-15T06:07:23.425436+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -99,7 +99,7 @@
     "tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py": {
       "summary": "E2E tests for LPC Sprite Creator integration in PacDesigner.",
       "category": "e2e",
-      "hash": "sha256:1bd65587cf2d8a912a8f20351aa7b45f4a842f8ddc313626ea77b886d00968dd",
+      "hash": "sha256:0ba21bcb692c59460f7c253962eeb5a3b6ee5d53d7314ab48096dcd493af24a7",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_sprite_creator_e2e_export_and_assign"
@@ -319,7 +319,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:6caaf8f534536385a43a62888da4348aadfcd3d5e7fccbe698b0cd4660479a45",
+      "hash": "sha256:df102574b2105f648a43a775dbad90d4dc713b112f0d5570e5c0251f914bfafb",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_sprite_creator_menu_and_toolbar_actions",
@@ -998,7 +998,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Targeted unit tests for DrawingVisualSection.",
       "category": "unit",
-      "hash": "sha256:a3a8a3f48ef6b4728996edf4186e4547389281ec06b5774d950f503cb3d2ea57",
+      "hash": "sha256:334f65f368d8558bf212ee6972f3f9a97a503da1380658789b12f138a7cf1377",
       "compliance_rules": [],
       "test_cases": [
         "test_create_sprite_button_visibility_and_auto_assign",
