@@ -120,6 +120,7 @@ def test_inspector_panel_entrance_and_player_perspective_selection(qapp: object)
     from pacframework.core.scene.models import EntranceModel
 
     ctx = DocumentContext()
+    assert ctx.scene.player.entrances is not None
     ctx.scene.player.entrances["door_left"] = EntranceModel(position=Point(x=50.0, y=100.0), direction="right")
     panel = InspectorPanel(context=ctx)
 

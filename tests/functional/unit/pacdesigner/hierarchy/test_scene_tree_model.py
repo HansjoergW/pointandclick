@@ -335,6 +335,6 @@ def test_scene_tree_model_on_drawing_changed_preserves_bare_id() -> None:
     context.scene_loaded.emit()
 
     context.drawing_changed.emit("chest_box")
-    idx = model.index_for_id(item_id="chest_box")
+    idx = model.find_index_by_id(item_id="chest_box")
     assert idx.isValid()
     assert idx.data() == "chest_box"

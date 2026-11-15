@@ -106,7 +106,7 @@ class SceneTreeModel(QAbstractItemModel):
             node: TreeNode = idx.internalPointer()  # type: ignore[reportAssignmentType]
             d = self._context.get_drawing(drawing_id=drawing_id)
             if d:
-                node.title = f"Drawing: {d.id or 'Drawing'}"
+                node.title = d.id or "Drawing"
                 right_idx = self.index(idx.row(), self.COLUMN_COUNT - 1, idx.parent())
                 self.dataChanged.emit(idx, right_idx, [Qt.ItemDataRole.DisplayRole])
 
