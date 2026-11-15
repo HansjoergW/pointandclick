@@ -34,6 +34,10 @@ class DocumentContext(QObject):
     hotspot_changed = Signal(str)  # payload: hotspot_id
     drawing_changed = Signal(str)  # payload: drawing_id
     vertex_selected = Signal(object)  # payload: int | None (index of selected vertex)
+    environment_changed = Signal()
+    player_changed = Signal()
+    entrances_changed = Signal()
+    scene_structure_changed = Signal()
 
     def __init__(self, *, scene: SceneModel | None = None, file_path: Path | str | None = None) -> None:
         """Initialize DocumentContext with an optional SceneModel and path.

@@ -44,6 +44,10 @@ class SceneTreeModel(QAbstractItemModel):
 
         # Connect context mutation signals for dynamic granular refresh
         self._context.scene_loaded.connect(self.rebuild_model)
+        self._context.environment_changed.connect(self.rebuild_model)
+        self._context.player_changed.connect(self.rebuild_model)
+        self._context.entrances_changed.connect(self.rebuild_model)
+        self._context.scene_structure_changed.connect(self.rebuild_model)
         self._context.hotspot_changed.connect(lambda hid: self._on_hotspot_changed(hotspot_id=hid))
         self._context.drawing_changed.connect(lambda did: self._on_drawing_changed(drawing_id=did))
         self._context.layer_visibility_changed.connect(

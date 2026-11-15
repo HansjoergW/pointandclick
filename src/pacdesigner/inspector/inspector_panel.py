@@ -35,6 +35,10 @@ class InspectorPanel(QWidget):
         self._current_widget: QWidget | None = None
         self._context.selection_changed.connect(lambda item_id: self._on_selection_changed(item_id=item_id))
         self._context.scene_loaded.connect(self._refresh_current_inspector)
+        self._context.environment_changed.connect(self._refresh_current_inspector)
+        self._context.player_changed.connect(self._refresh_current_inspector)
+        self._context.entrances_changed.connect(self._refresh_current_inspector)
+        self._context.scene_structure_changed.connect(self._refresh_current_inspector)
         self._context.walkbox_changed.connect(self._refresh_current_inspector)
         self._context.hotspot_changed.connect(lambda _: self._refresh_current_inspector())
         self._context.drawing_changed.connect(lambda _: self._refresh_current_inspector())

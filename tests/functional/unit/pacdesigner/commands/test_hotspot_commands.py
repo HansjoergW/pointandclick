@@ -131,8 +131,8 @@ def test_embedded_hotspot_mutation_persists_on_parent_drawing() -> None:
     """Verify editing an embedded drawing hotspot mutates drawing.hotspot directly."""
     from pacdesigner.commands.hotspot_commands import MoveHotspotGeometryCommand, UpdateHotspotPropertyCommand
     from pacdesigner.state.document_context import DocumentContext
-    from pacframework.core.navigation.geometry import BoundingBox, Point
     from pacframework.core.interactions.models import EmbeddedHotspotModel
+    from pacframework.core.navigation.geometry import BoundingBox, Point
     from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
     ctx = DocumentContext()
@@ -152,9 +152,7 @@ def test_embedded_hotspot_mutation_persists_on_parent_drawing() -> None:
     cmd_prop = UpdateHotspotPropertyCommand(
         context=ctx,
         hotspot_id="hs_desk",
-        field_name="name",
-        old_value="Old Desk",
-        new_value="New Desk",
+        name="New Desk",
     )
     cmd_prop.redo()
     assert drawing.hotspot is not None

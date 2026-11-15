@@ -63,7 +63,7 @@ class UpdateEnvironmentPropertyCommand(BaseCommand):
         if audio is not None:
             self._context.scene.audio = audio
         self._context._set_dirty(is_dirty=True)
-        self._context.scene_loaded.emit()
+        self._context.environment_changed.emit()
 
     def _apply_undo(self, *, bg: str | None, fg: str | None, audio: SceneAudioConfig | None) -> None:
         """Revert attributes to scene model unconditionally."""
@@ -71,7 +71,7 @@ class UpdateEnvironmentPropertyCommand(BaseCommand):
         self._context.scene.scenery.foreground_image = fg
         self._context.scene.audio = audio
         self._context._set_dirty(is_dirty=True)
-        self._context.scene_loaded.emit()
+        self._context.environment_changed.emit()
 
 
 class UpdatePlayerPropertyCommand(BaseCommand):
@@ -130,7 +130,7 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         if scaling is not None or self._clear_scaling:
             self._context.scene.player.perspective_scaling = scaling
         self._context._set_dirty(is_dirty=True)
-        self._context.scene_loaded.emit()
+        self._context.environment_changed.emit()
 
 
 class SetEntranceCommand(BaseCommand):
@@ -167,7 +167,7 @@ class SetEntranceCommand(BaseCommand):
             self._context.scene.player.entrances = {}
         self._context.scene.player.entrances[self._entrance_id] = self._new_entrance
         self._context._set_dirty(is_dirty=True)
-        self._context.scene_loaded.emit()
+        self._context.environment_changed.emit()
 
     @override
     def undo(self) -> None:
@@ -179,7 +179,7 @@ class SetEntranceCommand(BaseCommand):
         else:
             self._context.scene.player.entrances.pop(self._entrance_id, None)
         self._context._set_dirty(is_dirty=True)
-        self._context.scene_loaded.emit()
+        self._context.environment_changed.emit()
 
 
 class RemoveEntranceCommand(BaseCommand):
@@ -211,7 +211,7 @@ class RemoveEntranceCommand(BaseCommand):
         if self._context.scene.player.entrances is not None:
             self._context.scene.player.entrances.pop(self._entrance_id, None)
             self._context._set_dirty(is_dirty=True)
-            self._context.scene_loaded.emit()
+            self._context.player_changed.emit()
 
     @override
     def undo(self) -> None:
@@ -221,4 +221,4 @@ class RemoveEntranceCommand(BaseCommand):
                 self._context.scene.player.entrances = {}
             self._context.scene.player.entrances[self._entrance_id] = self._saved_entrance
             self._context._set_dirty(is_dirty=True)
-            self._context.scene_loaded.emit()
+            self._context.player_changed.emit()

@@ -44,6 +44,10 @@ class SceneProjectionBuilder(QObject):
 
         # Connect DocumentContext signals
         self._context.scene_loaded.connect(self._rebuild_all)
+        self._context.environment_changed.connect(self._rebuild_all)
+        self._context.player_changed.connect(self._rebuild_all)
+        self._context.entrances_changed.connect(self._rebuild_all)
+        self._context.scene_structure_changed.connect(self._rebuild_all)
         self._context.layer_visibility_changed.connect(
             lambda layer, visible: self._on_layer_visibility_changed(layer_name=layer, visible=visible)
         )

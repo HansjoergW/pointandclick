@@ -64,9 +64,12 @@ class UpdateHotspotPropertyCommand(BaseCommand):
         actions: dict[str, str] | None,
     ) -> None:
         """Update hotspot attributes on scene model and emit notification signal."""
-        hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
-        if not hs:
+        from pacdesigner.state.scene_io import SceneIO
+
+        found = SceneIO.find_hotspot_target(scene=self._context.scene, hotspot_id=self._hotspot_id)
+        if not found:
             return
+        hs, _ = found
         if name is not None:
             hs.name = name
         if walk_to is not None:
@@ -103,7 +106,7 @@ class AddHotspotCommand(BaseCommand):
             self._context.scene.hotspots.append(self._hotspot)
         self._context._set_dirty(is_dirty=True)
         self._context.hotspot_changed.emit(self._hotspot.id)
-        self._context.scene_loaded.emit()
+        self._context.scene_structure_changed.emit()
 
     @override
     def undo(self) -> None:
@@ -113,7 +116,7 @@ class AddHotspotCommand(BaseCommand):
             self._context.set_selection(item_id=None)
         self._context._set_dirty(is_dirty=True)
         self._context.hotspot_changed.emit(self._hotspot.id)
-        self._context.scene_loaded.emit()
+        self._context.scene_structure_changed.emit()
 
 
 class RemoveHotspotCommand(BaseCommand):
@@ -148,7 +151,7 @@ class RemoveHotspotCommand(BaseCommand):
             self._context.set_selection(item_id=None)
         self._context._set_dirty(is_dirty=True)
         self._context.hotspot_changed.emit(self._hotspot_id)
-        self._context.scene_loaded.emit()
+        self._context.scene_structure_changed.emit()
 
     @override
     def undo(self) -> None:
@@ -159,7 +162,7 @@ class RemoveHotspotCommand(BaseCommand):
             self._context.scene.hotspots.append(self._saved_hotspot)
         self._context._set_dirty(is_dirty=True)
         self._context.hotspot_changed.emit(self._saved_hotspot.id)
-        self._context.scene_loaded.emit()
+        self._context.scene_structure_changed.emit()
 
 
 class MoveHotspotGeometryCommand(BaseCommand):
@@ -202,13 +205,17 @@ class MoveHotspotGeometryCommand(BaseCommand):
 
     def _apply(self, *, use_new: bool) -> None:
         """Apply coordinates to target hotspot."""
+        from pacdesigner.state.scene_io import SceneIO
         from pacframework.core.navigation.geometry import Point, Polygon
 
-        hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
-        if not hs:
+        found = SceneIO.find_hotspot_target(scene=self._context.scene, hotspot_id=self._hotspot_id)
+        if not found:
             return
+        hs, _ = found
 
-        if hs.polygon and hs.polygon.vertices and self._vertex_displacements:
+        from pacframework.core.interactions.models import HotspotModel
+
+        if isinstance(hs, HotspotModel) and hs.polygon and hs.polygon.vertices and self._vertex_displacements:
             verts = list(hs.polygon.vertices)
             for idx, old_coord, new_coord in self._vertex_displacements:
                 coord = new_coord if use_new else old_coord
