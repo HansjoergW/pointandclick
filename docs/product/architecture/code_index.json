@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-15T12:27:28.135064+00:00",
+  "generated_at": "2026-11-15T12:32:09.644572+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2163,16 +2163,6 @@
       "symbols": [
         "HotspotPolygonAdapter",
         "WalkboxPolygonAdapter"
-      ]
-    },
-    "src/pacdesigner/inspector/registry/__init__.py": {
-      "summary": "Package exports for inspector registries.",
-      "layer": "designer.inspector",
-      "hash": "sha256:f4ebad843d7a5e11670066195484fe879c5b4f123c19993088920813fca8ea19",
-      "symbols": [
-        "EntityComponentInspectorProtocol",
-        "EntityInspectorSectionRegistry",
-        "EntitySectionFactoryProtocol"
       ]
     },
     "src/pacdesigner/inspector/walkbox_inspector.py": {

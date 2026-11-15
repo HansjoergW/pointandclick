@@ -74,7 +74,6 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`environment`](file:///src/pacdesigner/inspector/environment) | Package exports for environment property inspectors. | `AudioInspector`, `EnvironmentInspector` |
 | [`movement`](file:///src/pacdesigner/inspector/movement) | Movement inspector subsystem for pacdesigner. | `EllipseMovementSection`, `MovementInspectorRegistry`, `PatrolMovementSection`, `default_movement_inspector_registry` |
 | [`player`](file:///src/pacdesigner/inspector/player) | Package exports for player and entrances property inspectors. | `EntrancesInspector`, `PlayerInspector` |
-| [`registry`](file:///src/pacdesigner/inspector/registry) | Package exports for inspector registries. | `EntityComponentInspectorProtocol`, `EntityInspectorSectionRegistry`, `EntitySectionFactoryProtocol` |
 | [`preview`](file:///src/pacdesigner/preview) | Preview package for pacdesigner. | `PreviewConfigModel`, `PreviewStateBuilder`, `RunConfigurationDialog`, `SubprocessPreviewRunner` |
 | [`sprite_creator`](file:///src/pacdesigner/sprite_creator) | LPC Sprite Creator package for PacDesigner. | `LpcSpriteCreatorDialog` |
 | [`state`](file:///src/pacdesigner/state) | State and Document model for pacdesigner. | `CameraConfigModel`, `CustomYamlDumper`, `DiskChangeWatcher`, `DocumentContext` |

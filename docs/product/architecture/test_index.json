@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-15T12:27:29.071011+00:00",
+  "generated_at": "2026-11-15T12:32:10.257422+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -951,15 +951,6 @@
       "compliance_rules": [],
       "test_cases": [
         "test_player_inspector_refresh"
-      ]
-    },
-    "tests/functional/unit/pacdesigner/inspector/registry/test_entity_section_registry.py": {
-      "summary": "Unit tests for EntityInspectorSectionRegistry.",
-      "category": "unit",
-      "hash": "sha256:7fd350b823336bae154511687ed487a2045ade67c4966100a375dcfd55bc4259",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_entity_section_registry_priority_order"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py": {
