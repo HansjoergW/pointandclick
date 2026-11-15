@@ -1,14 +1,17 @@
 """Consolidated unit tests for PacDesigner canvaspane registries."""
 
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
-from pacdesigner.canvaspane.movement_gizmos import EllipseMovementGizmo, PatrolMovementGizmo
+from pacdesigner.canvaspane.movement_gizmos import (
+    EllipseMovementGizmo,
+    PatrolMovementGizmo,
+    StationaryTrajectoryGuide,
+)
 from pacdesigner.canvaspane.registries import reset_canvas_projector_registries
 from pacdesigner.canvaspane.registries.registries import (
     create_projected_drawing,
     create_projected_movement_gizmo,
     movement_trajectory_registry,
 )
-from pacdesigner.canvaspane.trajectories import StationaryTrajectoryGuide
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig

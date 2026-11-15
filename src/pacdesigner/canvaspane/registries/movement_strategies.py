@@ -2,7 +2,7 @@
 
 from pacdesigner.canvaspane.movement_gizmos import EllipseMovementGizmo, PatrolMovementGizmo
 from pacdesigner.canvaspane.protocols import MovementGizmo
-from pacdesigner.canvaspane.trajectories import (
+from pacdesigner.canvaspane.movement_gizmos import (
     StationaryTrajectoryGuide,
 )
 from pacframework.core.navigation.controllers.base import BaseMovementConfig

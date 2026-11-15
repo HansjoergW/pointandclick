@@ -9,7 +9,7 @@ from typing import Any, Protocol
 
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.protocols import MovementGizmo
-from pacdesigner.canvaspane.trajectories import StationaryTrajectoryGuide
+from pacdesigner.canvaspane.movement_gizmos import StationaryTrajectoryGuide
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig

@@ -19,6 +19,7 @@ from pacdesigner.canvaspane.registries.registries import (
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
@@ -36,6 +37,13 @@ def register_default_canvas_projectors() -> None:
             type_name="animated_sprite",
             config_model=AnimatedSpriteDrawingModel,
             factory=project_animated_sprite_drawing,
+        )
+
+    if not drawing_projector_registry.has(type_name="moving_image"):
+        drawing_projector_registry.register(
+            type_name="moving_image",
+            config_model=MovingImageDrawingModel,
+            factory=project_static_image_drawing,
         )
 
     if not movement_trajectory_registry.has(type_name="patrol"):
