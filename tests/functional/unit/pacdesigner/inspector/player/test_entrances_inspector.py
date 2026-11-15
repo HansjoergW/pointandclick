@@ -11,7 +11,7 @@ from pacframework.core.interactions.models import EntranceModel
 from pacframework.core.navigation.geometry import Point
 
 
-@pytest.mark.feature("F-DSN-INSPECTOR-009", hash="33e14")
+@pytest.mark.feature("F-DSN-INSPECTOR-009", hash="47946")
 @pytest.mark.constraint("F-DSN-INSPECTOR-009-C-002", hash="bdafb")
 def test_entrances_inspector_table(tmp_path: Path, qapp: QApplication) -> None:
     """Test EntrancesInspector populates table rows matching scene entrances."""
@@ -29,7 +29,7 @@ def test_entrances_inspector_table(tmp_path: Path, qapp: QApplication) -> None:
     assert item.text() == "door_north"
 
 
-@pytest.mark.feature("F-DSN-INSPECTOR-009", hash="33e14")
+@pytest.mark.feature("F-DSN-INSPECTOR-009", hash="47946")
 @pytest.mark.constraint("F-DSN-INSPECTOR-009-C-002", hash="bdafb")
 def test_entrances_inspector_add_and_remove(qapp: QApplication) -> None:
     """Verify EntrancesInspector table operations, adding, and removing entrances."""
