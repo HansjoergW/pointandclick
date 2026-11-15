@@ -370,7 +370,7 @@ def test_scene_projection_builder_geometry_elements(qapp: object, tmp_path: Path
     assert hs.is_visible_in_guide_pane is True
 
     # Entrance Navigation Point
-    entrance = scene_model.get_element(entity_id="entrance_door_main")
+    entrance = scene_model.get_element(entity_id="entrance:door_main")
     assert isinstance(entrance, NavigationPointElement)
     assert entrance.direction == "up"
     assert entrance.is_spawn is False

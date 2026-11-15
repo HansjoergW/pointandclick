@@ -61,7 +61,7 @@ def test_project_geometry_elements(qapp: object, tmp_path: Path) -> None:
     assert hs.walk_to == QPointF(150.0, 720.0 - 85.0)
 
     # 3. Entrance navigation marker
-    ent = scene_model.get_element(entity_id="entrance_door_main")
+    ent = scene_model.get_element(entity_id="entrance:door_main")
     assert isinstance(ent, NavigationPointElement)
     assert ent.direction == "up"
     assert ent.is_spawn is False
