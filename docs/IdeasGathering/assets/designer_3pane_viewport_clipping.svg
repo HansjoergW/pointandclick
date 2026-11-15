@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <style>
+      .bg { fill: #1e1e24; }
+      .panel { fill: #25252d; stroke: #3a3a46; stroke-width: 1.5; }
+      .title { fill: #e2e8f0; font-family: 'Segoe UI', sans-serif; font-size: 14px; font-weight: bold; }
+      .label { fill: #94a3b8; font-family: 'Segoe UI', sans-serif; font-size: 12px; }
+      .label-bright { fill: #f8fafc; font-family: 'Segoe UI', sans-serif; font-size: 12px; font-weight: 600; }
+      .label-accent { fill: #38bdf8; font-family: 'Segoe UI', sans-serif; font-size: 11px; font-weight: bold; }
+      .label-warn { fill: #fbbf24; font-family: 'Segoe UI', sans-serif; font-size: 11px; font-weight: bold; }
+      .world-bounds { fill: #18181f; stroke: #64748b; stroke-width: 1.5; stroke-dasharray: 6,4; }
+      .viewport-frame { fill: #0f172a; stroke: #38bdf8; stroke-width: 2.5; }
+      .walkbox { fill: rgba(34, 197, 94, 0.16); stroke: #22c55e; stroke-width: 1.5; stroke-dasharray: 4,3; }
+      .hotspot { fill: rgba(251, 191, 36, 0.14); stroke: #fbbf24; stroke-width: 1.5; }
+      .guide-line { stroke: #475569; stroke-width: 1; stroke-dasharray: 3,3; }
+      .scrollbar-track { fill: #16161c; stroke: #3a3a46; stroke-width: 1; }
+      .scrollbar-thumb { fill: #38bdf8; rx: 4; }
+      .tree-item { fill: #cbd5e1; font-family: 'Segoe UI', sans-serif; font-size: 12px; }
+      .tree-selected { fill: #1e3a5f; stroke: #38bdf8; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect class="bg" width="960" height="540" />
+
+  <!-- Top Header -->
+  <text x="20" y="28" class="title">PacDesigner: Hierarchy Tree + 3-Pane Viewport Clipping &amp; Parallax Scrollbar</text>
+
+  <!-- Left Panel: Hierarchy Tree -->
+  <rect class="panel" x="20" y="44" width="210" height="476" rx="6" />
+  <text x="34" y="68" class="label-bright">Hierarchy Tree</text>
+  <line x1="20" y1="78" x2="230" y2="78" stroke="#3a3a46" stroke-width="1" />
+
+  <text x="34" y="100" class="tree-item">▾ Scene (room_wide_street)</text>
+  <text x="48" y="124" class="tree-item">👁 Background</text>
+  <text x="48" y="148" class="tree-item">▾ Layers (Scenery)</text>
+  <rect class="tree-selected" x="34" y="156" width="184" height="22" rx="3" />
+  <text x="62" y="171" class="label-bright">👁 sky_far (z: -10, 0.2x)</text>
+  <text x="62" y="195" class="tree-item">👁 buildings_mid (z: -5, 0.6x)</text>
+  <text x="62" y="219" class="tree-item">👁 street_fg (z: +5, 1.2x)</text>
+  <text x="48" y="245" class="tree-item">👁 Foreground</text>
+  <text x="48" y="269" class="tree-item">👁 Walkboxes</text>
+  <text x="48" y="293" class="tree-item">👁 Hotspots</text>
+  <text x="48" y="317" class="tree-item">👁 Drawings</text>
+
+  <text x="34" y="495" class="label" font-size="11">Select layer → edit in Inspector</text>
+
+  <!-- Right Area: 3-Pane Canvas (Zoomed Out) -->
+  <rect class="panel" x="246" y="44" width="694" height="476" rx="6" />
+  <text x="262" y="68" class="label-bright">Canvas (Zoomed Out — GuidePane &amp; EditorPane Unclipped)</text>
+
+  <!-- Full World Bounds (3840x720 scaled) -->
+  <rect class="world-bounds" x="276" y="110" width="634" height="260" />
+  <text x="282" y="102" class="label">world_bounds (3840 × 720)</text>
+
+  <!-- Unclipped GuidePane / EditorPane elements across full world_bounds -->
+  <polygon class="walkbox" points="286,330 900,330 890,360 296,360" />
+  <text x="730" y="350" class="label" fill="#22c55e">Walkbox (Full World)</text>
+
+  <rect class="hotspot" x="760" y="210" width="90" height="90" />
+  <text x="768" y="202" class="label-warn">Hotspot (Off-Frustum)</text>
+
+  <!-- Extended Guidelines beyond world_bounds -->
+  <line class="guide-line" x1="256" y1="240" x2="930" y2="240" />
+  <line class="guide-line" x1="593" y1="86" x2="593" y2="410" />
+  <text x="258" y="234" class="label" font-size="10">Unclipped Guides</text>
+
+  <!-- Clipped GamePane (Active Camera Viewport 1280x720) -->
+  <rect class="viewport-frame" x="390" y="110" width="240" height="260" />
+  <text x="396" y="128" class="label-accent">GamePane (Clipped 1280×720)</text>
+
+  <!-- Parallax Layer Previews inside GamePane -->
+  <rect x="396" y="140" width="228" height="70" fill="#1e293b" rx="3" />
+  <text x="404" y="160" class="label" font-size="11">sky_far (0.2x)</text>
+  <rect x="396" y="175" width="228" height="65" fill="#334155" rx="3" />
+  <text x="404" y="195" class="label" font-size="11">buildings_mid (0.6x)</text>
+  <rect x="396" y="250" width="228" height="70" fill="#475569" rx="3" />
+  <text x="404" y="275" class="label-bright" font-size="11">Playfield + street_fg (1.2x)</text>
+
+  <!-- Bottom Parallax Scrollbar -->
+  <rect class="scrollbar-track" x="276" y="418" width="634" height="18" rx="4" />
+  <rect class="scrollbar-thumb" x="390" y="420" width="240" height="14" />
+  <text x="276" y="454" class="label">Camera X: 0</text>
+  <text x="455" y="454" class="label-accent">◀ Scrub Viewport across world_bounds ▶</text>
+  <text x="805" y="454" class="label">Max: 2560 (3840-1280)</text>
+
+  <!-- Legend -->
+  <text x="276" y="495" class="label">• GamePane: Clipped to active viewport frame  • GuidePane/EditorPane: Unclipped across full world_bounds</text>
+</svg>

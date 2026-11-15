@@ -28,13 +28,14 @@ Parallax layers move at varying speeds relative to the camera frustum during gam
   - The canvas size is defined by `world_bounds` (e.g. $3840 \times 720$).
   - Layers are placed relative to the camera origin $(0, 0)$ or scene center.
   - Tiling layers (`repeat_x = true`) repeat across the full `world_bounds` width.
-- **Layers Panel / Outliner:**
-  - Dedicated tree or table widget in the Designer showing all layers ordered by `z_index`.
-  - Layer properties: Visibility toggle (👁️), Lock (🔒), Opacity slider, Solo view.
-  - Ability to add, delete, rename, and drag-and-drop reorder layers.
-- **Interactive Camera Frustum & Parallax Scrubbing:**
-  - A camera preview tool/slider in the Designer that moves a virtual camera viewport ($1280 \times 720$) across the scene width.
-  - As the preview camera scrubs, the canvas shifts layers in real time according to their respective `scroll_factor_x/y`.
+- **Hierarchy Tree Integration (Decided):**
+  - `Layers` live directly in the **Hierarchy Tree** (alongside `Background` and `Foreground`), ordered by `z_index`.
+  - Per-layer visibility toggles (👁️) allow showing/hiding individual layers; selecting a layer opens its properties (`image`, `z_index`, `scroll_factor_x/y`, `offset_x/y`, `repeat_x/y`) in the right-hand **Inspector**.
+- **3-Pane Viewport Clipping & Parallax Scrollbar (Decided):**
+  - **`GamePane` (Game Layer):** Clipped to a **Viewport Frame** matching the game's camera resolution (e.g., `1280×720`). When `world_bounds` exceeds the viewport, a **horizontal/vertical scrollbar** at the bottom/side of the canvas scrubs the camera frustum from `0` to `world_bounds.width - viewport.width`, shifting layers in real time by their `scroll_factor_x/y`.
+  - **`GuidePane` & `EditorPane`:** Drawn **unclipped across the full `world_bounds`** (and beyond when zoomed out), keeping `world_bounds` guides, walkboxes, hotspots, and edit handles visible and editable at any zoom level.
+
+![3-Pane Viewport Clipping & Hierarchy Tree](assets/designer_3pane_viewport_clipping.svg)
 
 ### 2.2 Scenery Stacking & Layer Order
 
@@ -93,6 +94,9 @@ flowchart LR
     - Coordinates are positioned relative to the layer's coordinate frame / offset.
     - Sorting and rendering pass are bound to that layer's z-index (e.g. smoke rising from a midground chimney renders behind foreground promenade structures).
   - When `layer_id` is omitted / `null`: The animation defaults to the main playfield layer (`scroll_factor = 1.0`).
+- **Drawables with Movement on Layers:**
+  - Drawables using movement controllers (`Patrol`, `Ellipse`, `Destination`) with an assigned `layer_id` define their waypoints, ellipse center, and radii in **layer-local coordinates**.
+  - Both the moving drawable and its movement trajectory gizmo inherit the layer's `scroll_factor_x/y` and `z_index` sorting (e.g., a boat patrolling a distant lake renders behind a foreground pier).
 - **Designer Capabilities:**
   - **Parallax Playhead / Frustum Scrubbing:** A viewport scrubber in the Designer toolbar allowing the author to drag the camera horizontally from $X = 0$ to $X = \text{world\_bounds.width} - \text{viewport.width}$. All layers and attached animations shift dynamically at their configured speeds.
   - Drawings can be assigned to a layer via a `Layer` dropdown in the Drawing Inspector.
@@ -132,8 +136,8 @@ flowchart LR
 
 ## 4. Open Discussion Points
 
-1. **Coordinate Systems for Background Planes:**
-   - In Level 3, if an actor walks on a background plane with `scroll_factor_x = 0.6`, do walkbox coordinates exist in absolute world coordinates ($0 \dots 3840$) or local layer coordinates? (Usually, keeping all gameplay walkboxes in unified world space and only letting visual layers parallax is simpler for collision and interaction).
+1. **Coordinate Systems for Background Planes (Deferred to Level 3):**
+   - In Level 3, decide whether background-plane walkboxes/actors use unified world coordinates ($0 \dots 3840$) or layer-local coordinates. Deferred until Level 1 & Level 2 are implemented.
 2. **Designer Layer Management UX:**
    - Should layers be managed in a floating dockable tool window (like Photoshop/GIMP/Aseprite layers), or integrated into the existing right-hand Inspector dock?
 3. **Asset Boundary & Tiling Visuals:**
