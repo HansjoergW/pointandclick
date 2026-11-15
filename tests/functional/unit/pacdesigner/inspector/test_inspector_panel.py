@@ -111,3 +111,20 @@ def test_hotspot_inspector_vertex_selected_slot(qapp: object) -> None:
 
     ctx.vertex_selected.emit(None)
     assert inspector._coordinate_list._selected_index is None
+
+
+def test_inspector_panel_entrance_and_player_perspective_selection(qapp: object) -> None:
+    """Verify selecting entrance:<id> mounts EntranceDetailInspector and player:perspective mounts PlayerInspector."""
+    from pacdesigner.inspector.player.entrance_detail_inspector import EntranceDetailInspector
+    from pacdesigner.inspector.player.player_inspector import PlayerInspector
+    from pacframework.core.scene.models import EntranceModel
+
+    ctx = DocumentContext()
+    ctx.scene.player.entrances["door_left"] = EntranceModel(position=Point(x=50.0, y=100.0), direction="right")
+    panel = InspectorPanel(context=ctx)
+
+    ctx.set_selection(item_id="entrance:door_left")
+    assert isinstance(panel._current_widget, EntranceDetailInspector)
+
+    ctx.set_selection(item_id="player:perspective")
+    assert isinstance(panel._current_widget, PlayerInspector)

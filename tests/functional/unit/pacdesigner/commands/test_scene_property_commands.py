@@ -70,3 +70,39 @@ def test_player_and_entrances_commands(tmp_path: Path) -> None:
 
     context.undo_stack.undo()
     assert "door_left" in context.scene.player.entrances
+
+
+def test_scene_property_commands_do_not_emit_scene_loaded() -> None:
+    """Verify scene property and entrance commands do not emit scene_loaded."""
+    context = DocumentContext()
+    scene_loaded_count = 0
+
+    def _on_scene_loaded() -> None:
+        nonlocal scene_loaded_count
+        scene_loaded_count += 1
+
+    context.scene_loaded.connect(_on_scene_loaded)
+
+    context.push_command(
+        command=UpdateEnvironmentPropertyCommand(
+            context=context,
+            background_image="bg_new.png",
+        )
+    )
+    context.push_command(
+        command=UpdatePlayerPropertyCommand(
+            context=context,
+            start_point=Point(x=100.0, y=200.0),
+        )
+    )
+    context.push_command(
+        command=SetEntranceCommand(
+            context=context,
+            entrance_id="door_main",
+            entrance=EntranceModel(position=Point(x=50.0, y=50.0), direction="down"),
+        )
+    )
+    context.push_command(command=RemoveEntranceCommand(context=context, entrance_id="door_main"))
+    context.undo_stack.undo()
+
+    assert scene_loaded_count == 0

@@ -111,3 +111,28 @@ hotspots: []
     # Deselect
     ctx.set_selection(item_id=None)
     assert not isinstance(panel._current_widget, DrawingInspector)
+
+
+def test_drawing_inspector_recreates_movement_section_on_type_change(qapp: object) -> None:
+    """Verify DrawingInspector recreates _movement_subwidget when movement type changes."""
+    from pacdesigner.inspector.drawing_inspector import DrawingInspector
+    from pacdesigner.inspector.movement.patrol_section import PatrolMovementSection
+    from pacdesigner.inspector.movement.stationary_section import StationaryMovementSection
+    from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
+    from pacframework.core.navigation.geometry import BoundingBox, Point
+    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+    ctx = DocumentContext()
+    drawing = StaticImageDrawingModel(
+        id="guard",
+        image="guard.png",
+        drawbox=BoundingBox(bottom_left=Point(x=0.0, y=0.0), top_right=Point(x=40.0, y=80.0)),
+    )
+    ctx.scene.scenery.drawings = [drawing]
+
+    inspector = DrawingInspector(drawing_id="guard", context=ctx)
+    assert isinstance(inspector._movement_subwidget, StationaryMovementSection)
+
+    drawing.movement = PatrolMovementConfig(waypoints=[Point(x=0.0, y=0.0), Point(x=100.0, y=0.0)], speed=50.0)
+    inspector.refresh()
+    assert isinstance(inspector._movement_subwidget, PatrolMovementSection)

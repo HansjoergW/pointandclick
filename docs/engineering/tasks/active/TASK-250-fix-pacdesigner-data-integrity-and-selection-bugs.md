@@ -2,7 +2,7 @@
 id: TASK-250
 title: Fix PacDesigner Data Integrity, Viewport Reset, and Selection/Refresh Bugs
 type: task
-status: planned
+status: in_progress
 task_type: BUG_FIX
 description: "Task TASK-250: Fix Priority 1 bugs from pacdesigner_architecture_review.md: decouple scene_loaded from commands, fix embedded hotspot detached copy mutation, and fix hierarchy/inspector/canvas selection & refresh bugs."
 tags: [task, bug_fix, pacdesigner, undo-redo, inspector, hierarchy, canvaspane]
@@ -11,14 +11,14 @@ tags: [task, bug_fix, pacdesigner, undo-redo, inspector, hierarchy, canvaspane]
 # TASK-250: Fix PacDesigner Data Integrity, Viewport Reset, and Selection/Refresh Bugs
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:**
   - Bug Report / Review: [pacdesigner_architecture_review.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/reports/pacdesigner_architecture_review.md) (Section 4.2, Section 5.1, Section 5.2, Section 5.4, Priority 1)
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `217b6633-d3cd-4e7b-a2df-5894d06dee56`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `10eefa36-eb69-4181-b5f7-6b40c3f6598b`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** `None`
   - **Execution Logs Archive:**

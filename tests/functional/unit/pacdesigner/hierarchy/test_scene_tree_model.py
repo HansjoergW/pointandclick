@@ -317,3 +317,24 @@ def test_scene_tree_view_delete_action() -> None:
     assert context.get_drawing(drawing_id="chest_box") is None
     context.undo_stack.undo()
     assert context.get_drawing(drawing_id="chest_box") is not None
+
+
+def test_scene_tree_model_on_drawing_changed_preserves_bare_id() -> None:
+    """Verify SceneTreeModel._on_drawing_changed preserves bare drawing ID without 'Drawing: ' prefix."""
+    from pacframework.core.navigation.geometry import BoundingBox, Point
+    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+    context = DocumentContext()
+    drawing = StaticImageDrawingModel(
+        id="chest_box",
+        image="box.png",
+        drawbox=BoundingBox(bottom_left=Point(x=0.0, y=0.0), top_right=Point(x=10.0, y=10.0)),
+    )
+    context.scene.scenery.drawings = [drawing]
+    model = SceneTreeModel(context=context)
+    context.scene_loaded.emit()
+
+    context.drawing_changed.emit("chest_box")
+    idx = model.index_for_id(item_id="chest_box")
+    assert idx.isValid()
+    assert idx.data() == "chest_box"
