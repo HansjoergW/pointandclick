@@ -1,5 +1,6 @@
 """Visual component card for drawing inspector."""
 
+import contextlib
 from pathlib import Path
 
 from PySide6.QtGui import QImageReader
@@ -179,8 +180,6 @@ class DrawingVisualSection(QGroupBox):
 
     def _on_create_sprite(self) -> None:
         """Open LPC Sprite Creator dialog and auto-assign exported manifest."""
-        from pathlib import Path
-
         from pacdesigner.sprite_creator.dialog import LpcSpriteCreatorDialog
 
         default_dir = (
@@ -198,10 +197,8 @@ class DrawingVisualSection(QGroupBox):
         """Assign the exported sprite manifest path to the active drawable."""
         rel_path = str(manifest_path)
         if self._context.project_root is not None:
-            try:
+            with contextlib.suppress(ValueError):
                 rel_path = manifest_path.relative_to(self._context.project_root).as_posix()
-            except ValueError:
-                pass
         self._context.update_drawing_properties(
             drawing_id=self._drawing_id,
             image=rel_path,

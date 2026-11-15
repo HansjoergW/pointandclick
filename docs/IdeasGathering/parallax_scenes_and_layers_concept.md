@@ -1,3 +1,11 @@
+---
+id: IDEA-PARALLAX-SCENES
+title: "Ideas Gathering: Parallax Scenes, Layers & Multi-Plane Navigation"
+type: general
+status: draft
+tags: [ideas, parallax, scenes, layers, designer]
+---
+
 # Ideas Gathering: Parallax Scenes, Layers & Multi-Plane Navigation
 
 **Status:** Draft / Conceptual Exploration  

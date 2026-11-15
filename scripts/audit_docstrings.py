@@ -14,8 +14,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from tests.compliance.code.test_semantic_docstring_judge import _evaluate_docstrings_semantically
-from tests.compliance.support.docstring_cache import (
+from tests.tools.docstring_judge.test_semantic_judge import _evaluate_docstrings_semantically
+from tools.docstring_judge.cache import (
     DEFAULT_CACHE_PATH,
     chunk_docstrings,
     compute_audit_delta,

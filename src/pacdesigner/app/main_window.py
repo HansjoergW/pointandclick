@@ -123,8 +123,8 @@ class MainWindow(QMainWindow):
         """Return the workspace coordinator."""
         return self._workspace_coordinator
 
-    def _setup_actions(self) -> None:
-        """Create menu and toolbar QActions."""
+    def _setup_file_actions(self) -> None:
+        """Create file menu and toolbar QActions."""
         self._open_project_action = QAction("Open &Project...", self)
         self._open_project_action.setIcon(
             IconProvider.get_icon(name="folder-open", fallback=QStyle.StandardPixmap.SP_DialogOpenButton)
@@ -148,6 +148,10 @@ class MainWindow(QMainWindow):
         self._save_as_action = QAction("Save Scene &As...", self)
         self._save_as_action.setShortcut(QKeySequence.StandardKey.SaveAs)
         self._save_as_action.triggered.connect(self.action_save_as_scene)
+
+    def _setup_actions(self) -> None:
+        """Create menu and toolbar QActions."""
+        self._setup_file_actions()
 
         self._undo_action = self._context.undo_stack.createUndoAction(self, "&Undo")
         self._undo_action.setIcon(IconProvider.get_icon(name="undo", fallback=QStyle.StandardPixmap.SP_ArrowBack))
