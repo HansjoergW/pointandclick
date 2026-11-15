@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-15T11:54:14.287017+00:00",
+  "generated_at": "2026-11-15T12:11:25.864251+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -580,7 +580,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py": {
       "summary": "Tests for geometry projection functions.",
       "category": "unit",
-      "hash": "sha256:57e82b696dbf39bd1c8486b6e58e4cdae2d836d0f0da1dbab844726ac083066c",
+      "hash": "sha256:cd63cfdf8ec28aeb4c381e0b3701e15219fb4bdc0bacecfd357bd7e850f2024b",
       "compliance_rules": [],
       "test_cases": [
         "test_project_geometry_elements",
@@ -663,7 +663,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py": {
       "summary": "Tests for SceneProjectionBuilder.",
       "category": "unit",
-      "hash": "sha256:3ceea009436dfd266cf349288921e855054e5bc4d76d922cc91ca8eda09ae775",
+      "hash": "sha256:9122be3b9a2461d1918d2fff21772ce67ba4dbcc6d0387331c145da32c259a50",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_projection_builder_animated_sprite_and_drawing_changed",
