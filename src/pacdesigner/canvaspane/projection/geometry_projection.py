@@ -166,7 +166,7 @@ def _project_navigation_points(
             ent_y = scene_height - float(entrance.position.y)
             direction = entrance.direction or "down"
             ent_elem = NavigationPointElement(
-                element_id=f"entrance_{entrance_id}",
+                element_id=f"entrance:{entrance_id}",
                 position=QPointF(float(entrance.position.x), ent_y),
                 name=entrance_id,
                 direction=direction,

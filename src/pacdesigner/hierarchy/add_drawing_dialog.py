@@ -80,16 +80,22 @@ class AddDrawingDialog(QDialog):
         self._layout.addWidget(self._button_box)
 
     def _on_browse_asset(self) -> None:
-        """Open scoped asset picker dialog."""
-        is_static = self._type_combo.currentData() == "static_img_object"
-        scope = "assets/objects" if is_static else "assets/sprites"
-        dlg = ScopedAssetPicker(
-            context=self._context,
-            scope_dir=scope,
-            current_asset=self._asset_edit.text() if self._asset_edit.text() else None,
-            parent=self,
-        )
-        if dlg.exec() == ScopedAssetPicker.DialogCode.Accepted:
+        """Open scoped asset picker or spritesheet picker dialog."""
+        drawing_type = self._type_combo.currentData()
+        current = self._asset_edit.text() if self._asset_edit.text() else None
+        if drawing_type == "animated_sprite":
+            from pacdesigner.inspector.dialogs.spritesheet_picker import SpriteSheetPicker
+
+            dlg = SpriteSheetPicker(context=self._context, current_asset=current, parent=self)
+        else:
+            scope = "assets/objects" if drawing_type == "static_img_object" else "assets/sprites"
+            dlg = ScopedAssetPicker(
+                context=self._context,
+                scope_dir=scope,
+                current_asset=current,
+                parent=self,
+            )
+        if dlg.exec() == dlg.DialogCode.Accepted:
             selected = dlg.get_selected_asset()
             if selected:
                 self._asset_edit.setText(selected)

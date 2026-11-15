@@ -125,3 +125,48 @@ def test_move_hotspot_geometry_command_redo_and_undo() -> None:
     assert hotspot.walk_to is not None
     assert hotspot.walk_to.x == 15.0
     assert hotspot.walk_to.y == 20.0
+
+
+def test_embedded_hotspot_mutation_persists_on_parent_drawing() -> None:
+    """Verify editing an embedded drawing hotspot mutates drawing.hotspot directly."""
+    from pacdesigner.commands.hotspot_commands import MoveHotspotGeometryCommand, UpdateHotspotPropertyCommand
+    from pacdesigner.state.document_context import DocumentContext
+    from pacframework.core.interactions.models import EmbeddedHotspotModel
+    from pacframework.core.navigation.geometry import BoundingBox, Point
+    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+    ctx = DocumentContext()
+    drawing = StaticImageDrawingModel(
+        id="desk_prop",
+        image="desk.png",
+        drawbox=BoundingBox(bottom_left=Point(x=0.0, y=0.0), top_right=Point(x=50.0, y=50.0)),
+        hotspot=EmbeddedHotspotModel(
+            id="hs_desk",
+            name="Old Desk",
+            walk_to=Point(x=10.0, y=10.0),
+            actions={},
+        ),
+    )
+    ctx.scene.scenery.drawings = [drawing]
+
+    cmd_prop = UpdateHotspotPropertyCommand(
+        context=ctx,
+        hotspot_id="hs_desk",
+        name="New Desk",
+    )
+    cmd_prop.redo()
+    assert drawing.hotspot is not None
+    assert drawing.hotspot.name == "New Desk"
+    cmd_prop.undo()
+    assert drawing.hotspot.name == "Old Desk"
+
+    cmd_geom = MoveHotspotGeometryCommand(
+        context=ctx,
+        hotspot_id="hs_desk",
+        vertex_displacements=[],
+        walk_to_displacement=((10.0, 10.0), (25.0, 30.0)),
+    )
+    cmd_geom.redo()
+    assert drawing.hotspot.walk_to == Point(x=25.0, y=30.0)
+    cmd_geom.undo()
+    assert drawing.hotspot.walk_to == Point(x=10.0, y=10.0)

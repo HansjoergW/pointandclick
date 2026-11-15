@@ -5,7 +5,7 @@ from typing import Any
 
 import yaml
 
-from pacframework.core.interactions.models import HotspotModel
+from pacframework.core.interactions.models import EmbeddedHotspotModel, HotspotModel
 from pacframework.core.json.loader import load_data_file
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.scene.drawings import DrawingBaseModel
@@ -74,6 +74,23 @@ class SceneIO:
         for d in scene.scenery.drawings:
             if d.id == drawing_id:
                 return d
+        return None
+
+    @staticmethod
+    def find_hotspot_target(
+        *, scene: SceneModel, hotspot_id: str
+    ) -> tuple[HotspotModel | EmbeddedHotspotModel, DrawingBaseModel | None] | None:
+        """Find the mutable hotspot or embedded drawing hotspot target by ID."""
+        for hs in scene.hotspots:
+            if hs.id == hotspot_id:
+                return (hs, None)
+
+        for d in scene.scenery.drawings:
+            if d.hotspot is not None:
+                d_id = d.id or "drawing"
+                hs_id = d.hotspot.id or d_id
+                if hs_id == hotspot_id:
+                    return (d.hotspot, d)
         return None
 
     @staticmethod

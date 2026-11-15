@@ -1,5 +1,7 @@
 """InspectorPanel hosting dynamic property forms based on active selection."""
 
+from typing import Protocol, runtime_checkable
+
 from PySide6.QtWidgets import QLabel, QScrollArea, QVBoxLayout, QWidget
 
 from pacdesigner.inspector.drawing_inspector import DrawingInspector
@@ -10,6 +12,15 @@ from pacdesigner.inspector.player.entrances_inspector import EntrancesInspector
 from pacdesigner.inspector.player.player_inspector import PlayerInspector
 from pacdesigner.inspector.walkbox_inspector import WalkboxInspector
 from pacdesigner.state.document_context import DocumentContext
+
+
+@runtime_checkable
+class InspectorWidgetProtocol(Protocol):
+    """Structural protocol for inspector widgets supporting in-place refresh."""
+
+    def refresh(self) -> None:
+        """Refresh widget state from DocumentContext."""
+        ...
 
 
 class InspectorPanel(QWidget):
@@ -35,6 +46,10 @@ class InspectorPanel(QWidget):
         self._current_widget: QWidget | None = None
         self._context.selection_changed.connect(lambda item_id: self._on_selection_changed(item_id=item_id))
         self._context.scene_loaded.connect(self._refresh_current_inspector)
+        self._context.environment_changed.connect(self._refresh_current_inspector)
+        self._context.player_changed.connect(self._refresh_current_inspector)
+        self._context.entrances_changed.connect(self._refresh_current_inspector)
+        self._context.scene_structure_changed.connect(self._refresh_current_inspector)
         self._context.walkbox_changed.connect(self._refresh_current_inspector)
         self._context.hotspot_changed.connect(lambda _: self._refresh_current_inspector())
         self._context.drawing_changed.connect(lambda _: self._refresh_current_inspector())
@@ -51,7 +66,7 @@ class InspectorPanel(QWidget):
             self._set_editor_widget(widget=EnvironmentInspector(context=self._context, target_layer="foreground"))
         elif item_id == "audio":
             self._set_editor_widget(widget=AudioInspector(context=self._context))
-        elif item_id == "player":
+        elif item_id in ("player", "player:perspective"):
             self._set_editor_widget(widget=PlayerInspector(context=self._context))
         elif item_id == "entrances":
             self._set_editor_widget(widget=EntrancesInspector(context=self._context))
@@ -87,6 +102,6 @@ class InspectorPanel(QWidget):
         self._scroll.setWidget(widget)
 
     def _refresh_current_inspector(self) -> None:
-        """Refresh active inspector widget if it has a refresh method."""
-        if isinstance(self._current_widget, (WalkboxInspector, HotspotInspector, DrawingInspector)):
+        """Refresh active inspector widget if it implements InspectorWidgetProtocol."""
+        if isinstance(self._current_widget, InspectorWidgetProtocol):
             self._current_widget.refresh()

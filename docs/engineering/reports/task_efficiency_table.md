@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **219** (Chronologically sorted by completion date)
+Total Tasks Tracked: **220** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-15 | `TASK-250` | Fix PacDesigner Data Integrity, Viewp... | 207 (8/70) | 125 (19/106) | 12 | +407 | -155 | +252 | 2.2:1 | 8 | 261 (34694) | 234 (23681) | `92ece8c` |
 | 2026-11-14 | `TASK-248` | Integrate LPC Sprite Creator into Pac... | 364 (22/129) | 211 (52/159) | 59 | +575 | -250 | +325 | 2.7:1 | 7 | 261 (34632) | 234 (23536) | `186a5ba` |
 | 2026-11-14 | `TASK-247` | Extract paccli Top-Level Package and ... | 167 (11/59) | 94 (31/63) | 34 | +144 | -93 | +51 | 6.0:1 | 4 | 261 (34531) | 233 (23375) | `d4e93a4` |
 | 2026-11-13 | `TASK-246` | Implement LPC Sprite Creator UI in Pa... | 299 (29/119) | 145 (46/99) | 26 | +1230 | -205 | +1025 | 1.4:1 | 8 | 261 (34530) | 233 (23366) | `319d498` |

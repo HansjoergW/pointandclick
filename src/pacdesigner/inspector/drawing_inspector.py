@@ -23,8 +23,6 @@ from pacdesigner.commands.drawing_commands import (
 from pacdesigner.inspector.drawing_perspective_section import DrawingPerspectiveSection
 from pacdesigner.inspector.drawing_visual_section import DrawingVisualSection
 from pacdesigner.inspector.hotspot.embedded_hotspot_section import EmbeddedHotspotSection
-from pacdesigner.inspector.movement.ellipse_section import EllipseMovementSection
-from pacdesigner.inspector.movement.patrol_section import PatrolMovementSection
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
@@ -323,6 +321,10 @@ class DrawingInspector(QWidget):
         elif isinstance(drawing.movement, BaseModel):
             mv_type = type(drawing.movement).__name__.lower().removesuffix("movementconfig")
 
+        if self._movement_subwidget is not None and self._current_movement_type != mv_type:
+            self._movement_subwidget.deleteLater()
+            self._movement_subwidget = None
+
         if not self._movement_subwidget:
             self._movement_subwidget = default_movement_inspector_registry.create_section(
                 movement_type=mv_type,
@@ -330,10 +332,13 @@ class DrawingInspector(QWidget):
                 context=self._context,
                 parent=self._movement_box,
             )
+            self._current_movement_type = mv_type
             if self._movement_subwidget:
                 self._movement_widget_holder.addWidget(self._movement_subwidget)
         else:
-            if isinstance(self._movement_subwidget, (EllipseMovementSection, PatrolMovementSection)):
+            from pacdesigner.inspector.inspector_panel import InspectorWidgetProtocol
+
+            if isinstance(self._movement_subwidget, InspectorWidgetProtocol):
                 self._movement_subwidget.refresh()
 
     def _on_add_component(self, *, component_type: str) -> None:

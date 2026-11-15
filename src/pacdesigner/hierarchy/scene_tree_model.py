@@ -44,6 +44,10 @@ class SceneTreeModel(QAbstractItemModel):
 
         # Connect context mutation signals for dynamic granular refresh
         self._context.scene_loaded.connect(self.rebuild_model)
+        self._context.environment_changed.connect(self.rebuild_model)
+        self._context.player_changed.connect(self.rebuild_model)
+        self._context.entrances_changed.connect(self.rebuild_model)
+        self._context.scene_structure_changed.connect(self.rebuild_model)
         self._context.hotspot_changed.connect(lambda hid: self._on_hotspot_changed(hotspot_id=hid))
         self._context.drawing_changed.connect(lambda did: self._on_drawing_changed(drawing_id=did))
         self._context.layer_visibility_changed.connect(
@@ -102,7 +106,7 @@ class SceneTreeModel(QAbstractItemModel):
             node: TreeNode = idx.internalPointer()  # type: ignore[reportAssignmentType]
             d = self._context.get_drawing(drawing_id=drawing_id)
             if d:
-                node.title = f"Drawing: {d.id or 'Drawing'}"
+                node.title = d.id or "Drawing"
                 right_idx = self.index(idx.row(), self.COLUMN_COUNT - 1, idx.parent())
                 self.dataChanged.emit(idx, right_idx, [Qt.ItemDataRole.DisplayRole])
 

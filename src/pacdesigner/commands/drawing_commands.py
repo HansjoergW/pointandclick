@@ -89,7 +89,7 @@ class AddDrawingCommand(BaseCommand):
         self._context.set_selection(item_id=self._drawing.id)
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing.id)
-        self._context.scene_loaded.emit()
+        self._context.scene_structure_changed.emit()
 
     @override
     def undo(self) -> None:
@@ -101,7 +101,7 @@ class AddDrawingCommand(BaseCommand):
             self._context.set_selection(item_id=None)
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing.id)
-        self._context.scene_loaded.emit()
+        self._context.scene_structure_changed.emit()
 
 
 class DeleteDrawingCommand(BaseCommand):
@@ -138,7 +138,7 @@ class DeleteDrawingCommand(BaseCommand):
             self._context.set_selection(item_id=None)
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)
-        self._context.scene_loaded.emit()
+        self._context.scene_structure_changed.emit()
 
     @override
     def undo(self) -> None:
@@ -148,7 +148,7 @@ class DeleteDrawingCommand(BaseCommand):
             self._context.set_selection(item_id=self._drawing_id)
             self._context._set_dirty(is_dirty=True)
             self._context.drawing_changed.emit(self._drawing_id)
-            self._context.scene_loaded.emit()
+            self._context.scene_structure_changed.emit()
 
 
 class AttachEntityComponentCommand(BaseCommand):
@@ -210,7 +210,7 @@ class AttachEntityComponentCommand(BaseCommand):
 
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)
-        self._context.scene_loaded.emit()
+        self._context.scene_structure_changed.emit()
 
     @override
     def undo(self) -> None:
@@ -232,7 +232,7 @@ class AttachEntityComponentCommand(BaseCommand):
 
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)
-        self._context.scene_loaded.emit()
+        self._context.scene_structure_changed.emit()
 
 
 class DetachEntityComponentCommand(BaseCommand):
@@ -290,7 +290,7 @@ class DetachEntityComponentCommand(BaseCommand):
 
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)
-        self._context.scene_loaded.emit()
+        self._context.scene_structure_changed.emit()
 
     @override
     def undo(self) -> None:
@@ -309,4 +309,4 @@ class DetachEntityComponentCommand(BaseCommand):
 
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)
-        self._context.scene_loaded.emit()
+        self._context.scene_structure_changed.emit()

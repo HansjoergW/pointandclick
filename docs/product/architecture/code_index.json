@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-15T06:07:19.787048+00:00",
+  "generated_at": "2026-11-15T11:54:13.634732+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1677,7 +1677,7 @@
     "src/pacdesigner/canvaspane/projection/geometry_projection.py": {
       "summary": "Geometry projection functions for walkboxes, hotspots, and navigation markers.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:1004b50e7a42adb0fb411ee9e49a4dd6d828068173d6446005cc01e8b06c8888",
+      "hash": "sha256:783020f7362513838894bbc8add38bd36594e5ef56d9cd1d7b81b11dee965342",
       "symbols": [
         "project_geometry_elements"
       ]
@@ -1685,7 +1685,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:27f3e6beed958eefef8dc16a14d5e382ffef6ab9e73408dee5e185919d90a286",
+      "hash": "sha256:03f7a45e768dd983f040cb734202f62c4823d230418fa4566c17e24c13df7260",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1806,7 +1806,7 @@
     "src/pacdesigner/commands/drawing_commands.py": {
       "summary": "Reversible commands for scene drawing manipulations and dynamic component lifecycle.",
       "layer": "designer.commands",
-      "hash": "sha256:71157d13a4d10c079856e917bdba59737bb40bcdd6fda73dfa5d54698d118090",
+      "hash": "sha256:cee47ac3c2c52688270e94a554b01eeee1edaa779a46687b486ab3bae0d042af",
       "symbols": [
         "AddDrawingCommand",
         "AttachEntityComponentCommand",
@@ -1826,7 +1826,7 @@
     "src/pacdesigner/commands/hotspot_commands.py": {
       "summary": "Reversible commands for hotspot entity creation, deletion, and property updates.",
       "layer": "designer.commands",
-      "hash": "sha256:320608206ab4fcb381a8df33e0478ce7c118713bb2b60f94551dcf4a4e560a55",
+      "hash": "sha256:e0159276be913634158fbc58c2d255290389f18d912b3dfc2f725e9ab5d76000",
       "symbols": [
         "AddHotspotCommand",
         "MoveHotspotGeometryCommand",
@@ -1849,7 +1849,7 @@
     "src/pacdesigner/commands/scene_property_commands.py": {
       "summary": "Commands for mutating scene-level environment, audio, player, and entrances properties.",
       "layer": "designer.commands",
-      "hash": "sha256:418ed5e73febdd83d5949fc5813571bea7de8b14acce05bc6a9d18d4247d3709",
+      "hash": "sha256:8d6568d2dfd20d28b3adfa5a68bb4c210f7770a03d6ef7288f2acad3afa7eb0c",
       "symbols": [
         "RemoveEntranceCommand",
         "SetEntranceCommand",
@@ -1880,7 +1880,7 @@
     "src/pacdesigner/hierarchy/add_drawing_dialog.py": {
       "summary": "Dialog for creating and adding a new scenery drawing to the scene.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:2697cbbed70ebcdb27fc3213571d398937b887b8ffa7d7dd12ea31c144fdd781",
+      "hash": "sha256:6966dae1c0d931b67552d2d6ca11a05aad00bd9c1b34fade9b8724ad04a080a9",
       "symbols": [
         "AddDrawingDialog"
       ]
@@ -1888,7 +1888,7 @@
     "src/pacdesigner/hierarchy/scene_tree_model.py": {
       "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:746aa8cce5d12d6b7b50f2bd57b8e95d3502cfd04c5e3fc20db6f201fb7fe917",
+      "hash": "sha256:64bbddd9eba1a1a412946ce8d03ec6b44609bba7f58001ad2735caa76f4f485c",
       "symbols": [
         "SceneTreeModel"
       ]
@@ -2003,7 +2003,7 @@
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "Composite drawing inspector hosting collapsible component cards with focus anchors.",
       "layer": "designer.inspector",
-      "hash": "sha256:919c97f19a88a37753634eda12105b2c40faa99a6052b6ceefaa904fe54e4f6d",
+      "hash": "sha256:87d7e5dbef3f047e49ce2687a86a1efb163e64bfbc674a4ef4ce4b1b8241b89a",
       "symbols": [
         "DrawingInspector"
       ]
@@ -2068,9 +2068,10 @@
     "src/pacdesigner/inspector/inspector_panel.py": {
       "summary": "InspectorPanel hosting dynamic property forms based on active selection.",
       "layer": "designer.inspector",
-      "hash": "sha256:26306f6053f12f3eaeeeb24d9c20497ca5bc0a121b142ea10f1af5b6e6a89fdc",
+      "hash": "sha256:bc2e1db004e8dfdc3634bf6526e26ac072734432e79b0f169f4ced664e2de899",
       "symbols": [
-        "InspectorPanel"
+        "InspectorPanel",
+        "InspectorWidgetProtocol"
       ]
     },
     "src/pacdesigner/inspector/movement/__init__.py": {
@@ -2328,7 +2329,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:f293b06e2d1154b4f4b120afbd58b8e4fa14d7e3453c421e114a90504ca5f7bc",
+      "hash": "sha256:0e7e2e1967358d90e1370bf21d5bb19dbbb9152289390557a7e17b5b96f87fb6",
       "symbols": [
         "DocumentContext"
       ]
@@ -2360,7 +2361,7 @@
     "src/pacdesigner/state/scene_io.py": {
       "summary": "Deterministic YAML serialization for scene models preserving coordinate flow sequences.",
       "layer": "designer.state",
-      "hash": "sha256:575c26053c7b474ee0b2b52b70c5b87e01d9bf8fe34cdc733476fa76c178283a",
+      "hash": "sha256:4c76e57ebb3c6979504c21bb1b09539cbaf69abe4a8b073622e93c13ffe783cd",
       "symbols": [
         "CustomYamlDumper",
         "FlowSequence",
