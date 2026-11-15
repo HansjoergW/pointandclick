@@ -155,6 +155,9 @@ class TableManager:
             commit_timestamp: Optional commit timestamp override.
             task_title: Optional task title override.
         """
+        if not self.db.get_all_tasks():
+            self.sync_all(force=False)
+
         cb_dict = codebase_override
         if cb_dict is None and not report.codebase_size:
             cm = measure_working_tree_codebase(repo_root=self.repo_root)
