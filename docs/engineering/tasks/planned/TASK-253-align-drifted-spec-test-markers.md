@@ -2,7 +2,7 @@
 id: TASK-253
 title: Align Drifted Specification Test Markers
 type: task
-status: planned
+status: ready_to_implement
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-253: Align 23 drifted specification test markers (MISSING_TEST_HASH and HASH_MISMATCH) reported by tools.spec_governance.drift."
 tags: [task, harness_optimization, spec-drift, compliance]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, spec-drift, compliance]
 # TASK-253: Align Drifted Specification Test Markers
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Spec Governance Drift Audit: `poetry run python -m tools.spec_governance.drift --json` (23 drift items across `DSN-CANVAS`, `DSN-COMMAND-UNDO`, `DSN-INSPECTOR`, `DSN-PROJECT-IO`)
@@ -47,15 +47,15 @@ tags: [task, harness_optimization, spec-drift, compliance]
 Resolve all 23 specification drift items (`MISSING_TEST_HASH` and `HASH_MISMATCH`) detected by `poetry run python -m tools.spec_governance.drift --json` so that all `@pytest.mark.spec(...)` markers in `pacdesigner` unit and E2E tests match the current specification hashes in `docs/product/specs/dsn/`.
 
 ### 2. Functional & Technical Acceptance Criteria
+- [ ] Every drifted item (both `HASH_MISMATCH` and `MISSING_TEST_HASH`) has its test logic explicitly reviewed against the referenced specification (`DSN-INSPECTOR.md`, `DSN-CANVAS.md`, `DSN-COMMAND-UNDO.md`, `DSN-PROJECT-IO.md`).
+- [ ] Where test coverage or assertions are missing or outdated relative to the specification, the test logic is supplemented or adapted **before** updating the `@pytest.mark.spec(...)` hash. Updating only the hashcode without verifying/adapting test logic is strictly prohibited.
 - [ ] `poetry run python -m tools.spec_governance.drift --json` reports `drift_count: 0`.
-- [ ] All `HASH_MISMATCH` items (`F-DSN-INSPECTOR-009`) are reviewed against `docs/product/specs/dsn/DSN-INSPECTOR.md` to confirm the tests still cover the updated specification before updating their hashes.
-- [ ] All `MISSING_TEST_HASH` items (`DSN-CANVAS.md`, `DSN-COMMAND-UNDO.md`, `DSN-PROJECT-IO.md`) have their current spec hashes recorded in the corresponding `@pytest.mark.spec(...)` markers.
 - [ ] `poetry run python run_qa.py` passes with 0 errors.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None.
 - **Interface & API Changes:** None.
-- **Design Decisions & Patterns:** Update `@pytest.mark.spec(...)` markers in-place after verifying test alignment with the referenced spec items.
+- **Design Decisions & Patterns:** For each drifted marker, inspect the referenced spec item/constraint, verify whether the test logic fully covers it (supplementing or adapting assertions if needed), and only then update `@pytest.mark.spec(...)` with the current spec hash.
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
   - **WP1: Align Drifted Spec Test Markers**
@@ -76,17 +76,17 @@ Resolve all 23 specification drift items (`MISSING_TEST_HASH` and `HASH_MISMATCH
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :---: | :---: | :--- |
-  | `tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py` | Test | TBD | 0 (marker edit) | Keep |
-  | `tests/functional/unit/pacdesigner/canvaspane/test_manipulator.py` | Test | TBD | 0 (marker edit) | Keep |
-  | `tests/functional/unit/pacdesigner/canvaspane/test_movement_gizmos.py` | Test | TBD | 0 (marker edit) | Keep |
-  | `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py` | Test | TBD | 0 (marker edit) | Keep |
-  | `tests/functional/unit/pacdesigner/canvaspane/elements/test_hotspot_element.py` | Test | TBD | 0 (marker edit) | Keep |
-  | `tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py` | Test | TBD | 0 (marker edit) | Keep |
-  | `tests/functional/unit/pacdesigner/commands/test_vertex_commands.py` | Test | TBD | 0 (marker edit) | Keep |
-  | `tests/functional/unit/pacdesigner/inspector/player/test_entrances_inspector.py` | Test | TBD | 0 (marker edit) | Keep |
-  | `tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py` | Test | TBD | 0 (marker edit) | Keep |
-  | `tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py` | Test | TBD | 0 (marker edit) | Keep |
-  | `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py` | Test | TBD | 0 (marker edit) | Keep |
+  | `tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py` | Test | 175 | TBD (if test logic adapted) | Keep |
+  | `tests/functional/unit/pacdesigner/canvaspane/test_manipulator.py` | Test | 129 | TBD (if test logic adapted) | Keep |
+  | `tests/functional/unit/pacdesigner/canvaspane/test_movement_gizmos.py` | Test | 131 | TBD (if test logic adapted) | Keep |
+  | `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py` | Test | 232 | TBD (if test logic adapted) | Keep |
+  | `tests/functional/unit/pacdesigner/canvaspane/elements/test_hotspot_element.py` | Test | 153 | TBD (if test logic adapted) | Keep |
+  | `tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py` | Test | 65 | TBD (if test logic adapted) | Keep |
+  | `tests/functional/unit/pacdesigner/commands/test_vertex_commands.py` | Test | 160 | TBD (if test logic adapted) | Keep |
+  | `tests/functional/unit/pacdesigner/inspector/player/test_entrances_inspector.py` | Test | 45 | TBD (if test logic adapted) | Keep |
+  | `tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py` | Test | 25 | TBD (if test logic adapted) | Keep |
+  | `tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py` | Test | 65 | TBD (if test logic adapted) | Keep |
+  | `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py` | Test | 52 | TBD (if test logic adapted) | Keep |
 - **ADR Reference:** None.
 
 ---
