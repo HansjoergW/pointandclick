@@ -9,8 +9,8 @@ from pacdesigner.canvaspane.manipulator import PolygonManipulator
 from pacframework.core.navigation.geometry import Point
 
 
-@pytest.mark.feature("F-DSN-CANVAS-002", spec_hash="79ba2")
-@pytest.mark.constraint("F-DSN-CANVAS-002-C-001", spec_hash="e3fb2")
+@pytest.mark.feature("F-DSN-CANVAS-002", hash="79ba2")
+@pytest.mark.constraint("F-DSN-CANVAS-002-C-001", hash="e3fb2")
 @pytest.mark.trace("F-DSN-CANVAS-002")
 def test_manipulator_initial_state() -> None:
     """Verify initial vertices, handles, and selection state."""

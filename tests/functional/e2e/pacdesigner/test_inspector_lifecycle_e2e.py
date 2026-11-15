@@ -18,7 +18,7 @@ from pacdesigner.inspector.player.player_inspector import PlayerInspector
 @pytest.mark.constraint("F-DSN-INSPECTOR-004-C-005", hash="ad331")
 @pytest.mark.constraint("F-DSN-INSPECTOR-004-C-007", hash="24563")
 @pytest.mark.feature("F-DSN-INSPECTOR-008", hash="b391b")
-@pytest.mark.feature("F-DSN-INSPECTOR-009", hash="33e14")
+@pytest.mark.feature("F-DSN-INSPECTOR-009", hash="47946")
 def test_e2e_inspector_lifecycle_and_editing(
     qapp: QApplication,
     designer_driver: DesignerAppDriver,
