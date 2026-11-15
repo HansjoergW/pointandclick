@@ -2,7 +2,7 @@
 id: TASK-251
 title: Refactor PacDesigner Signal Lifecycle, Lateral Imports, and Dead Code
 type: task
-status: planned
+status: ready_to_implement
 task_type: REFACTORING
 description: "Task TASK-251: Address Priority 2 items from pacdesigner_architecture_review.md: replace lambda signal connections with bound slots, break lateral UI imports and method-local cycles, and clean up dead code."
 tags: [task, refactoring, pacdesigner, pyside6, signals, architecture]
@@ -11,14 +11,14 @@ tags: [task, refactoring, pacdesigner, pyside6, signals, architecture]
 # TASK-251: Refactor PacDesigner Signal Lifecycle, Lateral Imports, and Dead Code
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** REFACTORING
 - **References:**
   - Review Report: [pacdesigner_architecture_review.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/reports/pacdesigner_architecture_review.md) (Section 2.2, Section 3, Section 5.3, Section 5.4, Priority 2)
   - ADR: [ADR-014-canvas-projection-strategy-registries.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/adr/ADR-014-canvas-projection-strategy-registries.md)
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `217b6633-d3cd-4e7b-a2df-5894d06dee56`
+  - **Preparation Conversation ID:** `dba98003-0017-4320-bd1c-eac4e8f6d0ca`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** `None`
@@ -54,7 +54,7 @@ Improve PySide6 memory lifecycle hygiene, package decoupling, and codebase clean
 - [ ] Short-lived inspector widgets (`HotspotInspector`, `WalkboxInspector`, `PatrolMovementSection`, `EmbeddedHotspotSection`, `DrawingVisualSection`, `DrawingPerspectiveSection`) connect bound `@Slot` methods instead of `lambda` closures to `DocumentContext` signals.
 - [ ] Shared asset pickers (`ScopedAssetPicker`, `SpriteSheetPicker`, `AudioPreviewPicker`) reside in `src/pacdesigner/dialogs/` and `pacdesigner.hierarchy` has zero imports from `pacdesigner.inspector`.
 - [ ] `canvaspane/registries/` has an acyclic module-level import graph without method-local imports in `register_default_canvas_projectors()`.
-- [ ] `src/pacdesigner/canvaspane/trajectories.py` and its orphaned unit test are removed.
+- [ ] `src/pacdesigner/canvaspane/trajectories.py`, `src/pacdesigner/inspector/registry/entity_section_registry.py`, and their orphaned unit tests are removed.
 - [ ] `MovingImageDrawingModel` is registered in `register_default_canvas_projectors()`, and `FallbackBoundingBoxDrawable` is returned for unregistered drawing types per `ADR-014`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -64,7 +64,8 @@ Improve PySide6 memory lifecycle hygiene, package decoupling, and codebase clean
   - `FallbackBoundingBoxDrawable` in `src/pacdesigner/canvaspane/drawing/fallback_drawing.py`.
 - **Design Decisions & Patterns:**
   - Bound `@Slot` methods on `QWidget` subclasses for automatic Qt disconnection on `deleteLater()`.
-  - Note: Whether `EntityInspectorSectionRegistry` (`src/pacdesigner/inspector/registry/entity_section_registry.py`) should be wired into `DrawingInspector` or removed should be confirmed with the user before implementation.
+  - `EntityInspectorSectionRegistry` (`src/pacdesigner/inspector/registry/entity_section_registry.py`) is unused dead code and will be removed along with its package/tests.
+  - `FallbackBoundingBoxDrawable` will be implemented as a `BaseDrawable` subclass rendering a dashed/colored bounding box with a type label.
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
   - **WP1: Replace Lambda Signal Connections with Bound Slots**
@@ -75,6 +76,13 @@ Improve PySide6 memory lifecycle hygiene, package decoupling, and codebase clean
       - `src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py`
       - `src/pacdesigner/inspector/drawing_visual_section.py`
       - `src/pacdesigner/inspector/drawing_perspective_section.py`
+    - Tests (`deleteLater()` + `qapp.processEvents()` + signal emission):
+      - `tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py`
+      - `tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py`
+      - `tests/functional/unit/pacdesigner/inspector/movement/test_patrol_section.py`
+      - `tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py`
+      - `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py`
+      - `tests/functional/unit/pacdesigner/inspector/test_drawing_perspective_section.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
   - **WP2: Break Lateral UI Imports & Registry Cycles**
     - Source:
@@ -82,14 +90,19 @@ Improve PySide6 memory lifecycle hygiene, package decoupling, and codebase clean
       - `src/pacdesigner/hierarchy/add_drawing_dialog.py`
       - `src/pacdesigner/canvaspane/registries/registries.py`
       - `src/pacdesigner/canvaspane/registries/drawing_strategies.py`
+    - Tests:
+      - `tests/functional/unit/pacdesigner/dialogs/` (moved from `tests/functional/unit/pacdesigner/inspector/dialogs/` per `CDE-TST-001`)
+      - `tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py` (import-hygiene / cycle check)
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
   - **WP3: Dead Code Removal & `ADR-014` Fallback**
     - Source:
       - `src/pacdesigner/canvaspane/trajectories.py` (DELETE)
+      - `src/pacdesigner/inspector/registry/entity_section_registry.py` (DELETE)
       - `src/pacdesigner/canvaspane/drawing/fallback_drawing.py` (NEW)
       - `src/pacdesigner/canvaspane/registries/registries.py`
     - Tests:
       - `tests/functional/unit/pacdesigner/canvaspane/test_trajectories.py` (DELETE)
+      - `tests/functional/unit/pacdesigner/canvaspane/drawing/test_fallback_drawing.py` (NEW)
       - `tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py`
     - Gate: `poetry run python run_qa.py`
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
