@@ -6,8 +6,8 @@ import pytest
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QApplication
 
-from pacdesigner.inspector.dialogs.scoped_asset_picker import ScopedAssetPicker
-from pacdesigner.inspector.dialogs.thumbnail_cache import ThumbnailCache
+from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
+from pacdesigner.dialogs.thumbnail_cache import ThumbnailCache
 from pacdesigner.state.document_context import DocumentContext
 
 

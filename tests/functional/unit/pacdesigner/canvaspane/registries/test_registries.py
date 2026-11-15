@@ -2,11 +2,11 @@
 
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.movement_gizmos import EllipseMovementGizmo, PatrolMovementGizmo
+from pacdesigner.canvaspane.registries import reset_canvas_projector_registries
 from pacdesigner.canvaspane.registries.registries import (
     create_projected_drawing,
     create_projected_movement_gizmo,
     movement_trajectory_registry,
-    reset_canvas_projector_registries,
 )
 from pacdesigner.canvaspane.trajectories import StationaryTrajectoryGuide
 from pacdesigner.state.document_context import DocumentContext

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from pacdesigner.inspector.dialogs.audio_preview_picker import AudioPreviewPicker
+from pacdesigner.dialogs.audio_preview_picker import AudioPreviewPicker
 from pacdesigner.state.document_context import DocumentContext
 
 

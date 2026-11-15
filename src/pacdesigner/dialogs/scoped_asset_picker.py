@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from pacdesigner.inspector.dialogs.thumbnail_cache import ThumbnailCache
+from pacdesigner.dialogs.thumbnail_cache import ThumbnailCache
 from pacdesigner.state.document_context import DocumentContext
 
 
@@ -44,7 +44,7 @@ class ScopedAssetPicker(QDialog):
             parent: Parent widget.
         """
         super().__init__(parent)
-        self.setWindowTitle(f"Select Asset — {scope_dir}")
+        self.setWindowTitle(f"Select Asset â€” {scope_dir}")
         self.resize(720, 480)
 
         self._context: DocumentContext = context
@@ -65,7 +65,7 @@ class ScopedAssetPicker(QDialog):
     def set_scope_dir(self, *, scope_dir: str) -> None:
         """Set the active scope directory and reload assets."""
         self._scope_dir = scope_dir
-        self.setWindowTitle(f"Select Asset — {self._scope_dir}")
+        self.setWindowTitle(f"Select Asset â€” {self._scope_dir}")
         self._populate_assets()
         idx = self._dir_combo.findText(scope_dir)
         if idx >= 0:

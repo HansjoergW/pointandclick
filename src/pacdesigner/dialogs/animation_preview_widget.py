@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from pacdesigner.inspector.dialogs.spritesheet_manifest import (
+from pacdesigner.dialogs.spritesheet_manifest import (
     AnimationClipData,
     SpriteSheetManifestData,
 )

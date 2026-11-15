@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from pacdesigner.inspector.dialogs.scoped_asset_picker import ScopedAssetPicker
+from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
 from pacframework.core.navigation.geometry import BoundingBox, Point
@@ -84,7 +84,7 @@ class AddDrawingDialog(QDialog):
         drawing_type = self._type_combo.currentData()
         current = self._asset_edit.text() if self._asset_edit.text() else None
         if drawing_type == "animated_sprite":
-            from pacdesigner.inspector.dialogs.spritesheet_picker import SpriteSheetPicker
+            from pacdesigner.dialogs.spritesheet_picker import SpriteSheetPicker
 
             dlg = SpriteSheetPicker(context=self._context, current_asset=current, parent=self)
         else:

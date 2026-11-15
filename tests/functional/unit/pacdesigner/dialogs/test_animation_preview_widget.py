@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from PySide6.QtGui import QColor, QImage
 
-from pacdesigner.inspector.dialogs.animation_preview_widget import AnimationPreviewWidget
-from pacdesigner.inspector.dialogs.spritesheet_manifest import (
+from pacdesigner.dialogs.animation_preview_widget import AnimationPreviewWidget
+from pacdesigner.dialogs.spritesheet_manifest import (
     AnimationClipData,
     SpriteSheetManifestData,
 )

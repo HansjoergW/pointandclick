@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-15T12:11:25.131755+00:00",
+  "generated_at": "2026-11-15T12:20:03.557515+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2011,7 +2011,7 @@
     "src/pacdesigner/inspector/drawing_perspective_section.py": {
       "summary": "DrawingPerspectiveSection providing collapsible perspective scaling controls for drawing models.",
       "layer": "designer.inspector",
-      "hash": "sha256:7e9432bb9a9f72e45ef5568f5859e5dc08ec10baa20922e338e82361e8d61c06",
+      "hash": "sha256:eb371152e2391ba9d85dfd93f353a1a981e3c8e9258394be2c74616d8b5f7f13",
       "symbols": [
         "DrawingPerspectiveSection"
       ]
@@ -2060,7 +2060,7 @@
     "src/pacdesigner/inspector/hotspot_inspector.py": {
       "summary": "HotspotInspector providing field and polygon editors for hotspot attributes.",
       "layer": "designer.inspector",
-      "hash": "sha256:b893343d1ed8e3c92066465ed5ca5059ac1fa5589f249c817fa4b1393f48e475",
+      "hash": "sha256:e479a48dfdecb257aadabed8123f75837ad6eb9dfbb9fb11ad1746d121b831c1",
       "symbols": [
         "HotspotInspector"
       ]
@@ -2191,7 +2191,7 @@
     "src/pacdesigner/inspector/walkbox_inspector.py": {
       "summary": "WalkboxInspector providing numeric coordinate editors for walkbox polygon.",
       "layer": "designer.inspector",
-      "hash": "sha256:09c57a2540a74c3c3433271218e6bf5e17403e9a96f9674bf7f71209ed0856b4",
+      "hash": "sha256:27a746176c0c66b1ac5c58006502d3e317dc75547f7f1424d27a91d74c3a1d32",
       "symbols": [
         "WalkboxInspector"
       ]

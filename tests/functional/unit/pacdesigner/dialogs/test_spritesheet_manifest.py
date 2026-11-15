@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from pacdesigner.inspector.dialogs.spritesheet_manifest import (
+from pacdesigner.dialogs.spritesheet_manifest import (
     AnimationClipData,
     SpriteSheetManifestData,
     parse_spritesheet_manifest,
