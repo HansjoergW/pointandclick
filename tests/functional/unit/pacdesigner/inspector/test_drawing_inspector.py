@@ -122,7 +122,6 @@ def test_drawing_inspector_recreates_movement_section_on_type_change(qapp: objec
     from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
     from pacframework.core.navigation.geometry import BoundingBox, Point
     from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
-    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
     ctx = DocumentContext()
     drawing = MovingImageDrawingModel(

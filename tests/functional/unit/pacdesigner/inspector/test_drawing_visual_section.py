@@ -5,7 +5,6 @@ from unittest.mock import patch
 
 import pytest
 from PySide6.QtWidgets import QApplication
-
 from pytestqt.qtbot import QtBot
 
 from pacdesigner.inspector.drawing_visual_section import DrawingVisualSection

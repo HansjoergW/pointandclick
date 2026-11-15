@@ -1,10 +1,9 @@
 """Unit tests for MainWindow and application shell wiring."""
 
-import pytest
-
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from pytestqt.qtbot import QtBot
 
 from pacdesigner.app.main_window import MainWindow

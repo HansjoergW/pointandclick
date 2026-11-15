@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-15T06:07:23.425436+00:00",
+  "generated_at": "2026-11-15T11:54:14.287017+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -319,7 +319,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:df102574b2105f648a43a775dbad90d4dc713b112f0d5570e5c0251f914bfafb",
+      "hash": "sha256:7d5c425078225e7b911632bcd09d9fb0d369bc8382d6289f2b827c8bf602ecda",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_sprite_creator_menu_and_toolbar_actions",
@@ -716,10 +716,11 @@
     "tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py": {
       "summary": "Tests for pacdesigner hotspot property and entity commands.",
       "category": "unit",
-      "hash": "sha256:46b76d7be4f4d92a8fc9f361896d15f8d60f9034b4af20a7ddb65d65489d5d8c",
+      "hash": "sha256:bbfab0a7b68914f5e0a23e0a56863260b707bb99bd01b0a90526602591bc774f",
       "compliance_rules": [],
       "test_cases": [
         "test_add_hotspot_command_redo_and_undo",
+        "test_embedded_hotspot_mutation_persists_on_parent_drawing",
         "test_move_hotspot_geometry_command_redo_and_undo",
         "test_remove_hotspot_command_redo_and_undo",
         "test_update_hotspot_property_command_redo_and_undo"
@@ -740,10 +741,11 @@
     "tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py": {
       "summary": "Unit tests for scene property commands (environment and player).",
       "category": "unit",
-      "hash": "sha256:71a6cde93458637f3252be48322c401ca1836b4ffd51029e9beb1c9b369ef40b",
+      "hash": "sha256:1086773ff7d2ba7573afb1d11eafc957b05fdf25e3d3b7774ded26414580a939",
       "compliance_rules": [],
       "test_cases": [
         "test_player_and_entrances_commands",
+        "test_scene_property_commands_do_not_emit_scene_loaded",
         "test_update_environment_property_command"
       ]
     },
@@ -774,13 +776,14 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:0a5868f5485fed6ebde308adda34d73249be1e24014b626667506299b43da4f2",
+      "hash": "sha256:4cc4fe7e511e421b082f9e8fcae98efed192c00fed9e4f7c752e0d1676ca8ca7",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings_composite_nodes",
         "test_scene_tree_model_dual_column_visibility_toggles",
         "test_scene_tree_model_entity_bound_hotspot",
         "test_scene_tree_model_granular_updates",
+        "test_scene_tree_model_on_drawing_changed_preserves_bare_id",
         "test_scene_tree_model_structure",
         "test_scene_tree_view_delete_action",
         "test_scene_tree_view_sync_and_deselection"
@@ -978,9 +981,10 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py": {
       "summary": "Unit tests for DrawingInspector and InspectorPanel integration.",
       "category": "unit",
-      "hash": "sha256:74fd39e30848fef1eeae112466b9992302fa20c59ba14ea10e80dcf3689d0a96",
+      "hash": "sha256:b6c82cc662d12fad49a64c50edf44f07c56953592a0714b9c3933a2a28a8dcc7",
       "compliance_rules": [],
       "test_cases": [
+        "test_drawing_inspector_recreates_movement_section_on_type_change",
         "test_drawing_inspector_refresh_and_mutations",
         "test_inspector_panel_drawing_switching"
       ]
@@ -998,7 +1002,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Targeted unit tests for DrawingVisualSection.",
       "category": "unit",
-      "hash": "sha256:334f65f368d8558bf212ee6972f3f9a97a503da1380658789b12f138a7cf1377",
+      "hash": "sha256:33b8660e83a27312cab528b9fd7c85bef5c7689a148e7d1466b73d1dbe50ef4d",
       "compliance_rules": [],
       "test_cases": [
         "test_create_sprite_button_visibility_and_auto_assign",
@@ -1009,11 +1013,12 @@
     "tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py": {
       "summary": "Unit tests for InspectorPanel, WalkboxInspector, and HotspotInspector.",
       "category": "unit",
-      "hash": "sha256:739346b258524c97adb06adca390268e25a4564cacf17376b2221de201250d78",
+      "hash": "sha256:87f745dd8ec787060bbb30e6217d0a29208717326d418590e7c69bde84327cce",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_inspector_fields",
         "test_hotspot_inspector_vertex_selected_slot",
+        "test_inspector_panel_entrance_and_player_perspective_selection",
         "test_inspector_panel_switching",
         "test_walkbox_inspector_spinners"
       ]
