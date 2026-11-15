@@ -345,7 +345,7 @@ Consistent visual sizing for manipulation gizmos across zoom levels, persistent 
 - Specification: `docs/product/architecture/subsystems/scene_designer_canvas.md`.
 
 ### Ref: Gizmo Registry Architecture
-- Implementation: `src/pacdesigner/canvaspane/gizmos/` (`patrol_gizmo.py`, `ellipse_gizmo.py`, `stationary_gizmo.py`).
+- Implementation: `src/pacdesigner/canvaspane/` (`movement_gizmos.py`, `ellipse_movement_gizmo.py`).
 - Specification: `docs/product/architecture/subsystems/scene_designer_canvas.md`.
 
 ### Ref: Guide Visibility Modes
