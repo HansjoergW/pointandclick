@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-15T12:11:25.864251+00:00",
+  "generated_at": "2026-11-15T12:32:10.257422+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -410,6 +410,15 @@
         "test_animated_drawing_properties_and_bounding_rect"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvaspane/drawing/test_fallback_drawing.py": {
+      "summary": "Unit tests for FallbackBoundingBoxDrawable.",
+      "category": "unit",
+      "hash": "sha256:176dc560c36f22d2fef71165d80f97e1819b0c9c8047d3902528579627af7527",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_fallback_bounding_box_drawable_draws_without_error"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py": {
       "summary": "Tests for StaticDrawing strategy.",
       "category": "unit",
@@ -591,7 +600,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py": {
       "summary": "Consolidated unit tests for PacDesigner canvaspane registries.",
       "category": "unit",
-      "hash": "sha256:b02846fd780b08fb65ea76bdca0c37b57a58c9a228b68763081c885ebfe70e54",
+      "hash": "sha256:533e7a0d552272ef3b9a447af0d6e02568a6ba4f990318f1053f27aee09244e8",
       "compliance_rules": [],
       "test_cases": [
         "test_custom_movement_registration",
@@ -692,16 +701,6 @@
         "test_canvas_scene_model_lifecycle"
       ]
     },
-    "tests/functional/unit/pacdesigner/canvaspane/test_trajectories.py": {
-      "summary": "Unit tests for movement trajectory guides in GuidePane.",
-      "category": "unit",
-      "hash": "sha256:740cc9a20ba9b4be782d019fc27246f65b71e16e916525e1a3f92283f8145e48",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_ellipse_trajectory_guide_drawing",
-        "test_patrol_trajectory_guide_drawing"
-      ]
-    },
     "tests/functional/unit/pacdesigner/commands/test_drawing_commands.py": {
       "summary": "Comprehensive unit tests covering drawing_commands lifecycle commands.",
       "category": "unit",
@@ -763,6 +762,60 @@
         "test_reorder_vertex_command"
       ]
     },
+    "tests/functional/unit/pacdesigner/dialogs/test_animation_preview_widget.py": {
+      "summary": "Unit tests for animation preview widget.",
+      "category": "unit",
+      "hash": "sha256:21dcbcf1a486dbbdf195a4fdc14ca44092b637613a01c82e32963bc0893a3590",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_animation_preview_widget_empty_state",
+        "test_animation_preview_widget_load_and_playback"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/dialogs/test_audio_preview_picker.py": {
+      "summary": "Unit tests for AudioPreviewPicker dialog.",
+      "category": "unit",
+      "hash": "sha256:0223e8613407293199ea2e880e2dcd116e1d1f465199cb6b9861f98c4c7c317f",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_audio_preview_picker_audition_and_import",
+        "test_audio_preview_picker_lists_and_selects"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/dialogs/test_scoped_asset_picker.py": {
+      "summary": "Unit tests for ScopedAssetPicker and ThumbnailCache.",
+      "category": "unit",
+      "hash": "sha256:c080b79b01c14ea45659d745159933b58a107b53a2193566b201d6105a6e26fa",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_scoped_asset_picker_directory_switching",
+        "test_scoped_asset_picker_import_action",
+        "test_scoped_asset_picker_lists_and_selects",
+        "test_thumbnail_cache_generation"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/dialogs/test_spritesheet_manifest.py": {
+      "summary": "Unit tests for spritesheet manifest parser.",
+      "category": "unit",
+      "hash": "sha256:0c6de762aea1cd66df89c8b79d0f70ff5c18601dee4caced56f8009cb3c12a43",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_parse_spritesheet_manifest_invalid_yaml",
+        "test_parse_spritesheet_manifest_missing_dimensions",
+        "test_parse_spritesheet_manifest_missing_file",
+        "test_parse_spritesheet_manifest_valid",
+        "test_primary_animation_priority"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/dialogs/test_spritesheet_picker.py": {
+      "summary": "Unit tests for scoped spritesheet picker dialog.",
+      "category": "unit",
+      "hash": "sha256:16f7a3c4c8a1c67b581a4d28f3a363bd9c85e6975defa56a922eb2905658a4f7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_spritesheet_picker_discovery_and_selection"
+      ]
+    },
     "tests/functional/unit/pacdesigner/hierarchy/test_add_drawing_dialog.py": {
       "summary": "Unit tests for AddDrawingDialog and tree creation/deletion lifecycle.",
       "category": "unit",
@@ -811,64 +864,10 @@
         "test_reproduce_hotspot_tree_node_title_does_not_mutate_format"
       ]
     },
-    "tests/functional/unit/pacdesigner/inspector/dialogs/test_animation_preview_widget.py": {
-      "summary": "Unit tests for animation preview widget.",
-      "category": "unit",
-      "hash": "sha256:acff8c36d62ad9a54aef8931a2da2ecb79b4feea64fdce628c14e5b3a8c3e424",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_animation_preview_widget_empty_state",
-        "test_animation_preview_widget_load_and_playback"
-      ]
-    },
-    "tests/functional/unit/pacdesigner/inspector/dialogs/test_audio_preview_picker.py": {
-      "summary": "Unit tests for AudioPreviewPicker dialog.",
-      "category": "unit",
-      "hash": "sha256:d8a9c2546b51444bcff855778bbbdd8baa943df50afb14ce0747e4a1f19b62d7",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_audio_preview_picker_audition_and_import",
-        "test_audio_preview_picker_lists_and_selects"
-      ]
-    },
-    "tests/functional/unit/pacdesigner/inspector/dialogs/test_scoped_asset_picker.py": {
-      "summary": "Unit tests for ScopedAssetPicker and ThumbnailCache.",
-      "category": "unit",
-      "hash": "sha256:ee8be01f2acd1ee750e6c5a65c7661de0a45297674ead7bc99c22177a116ebd8",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_scoped_asset_picker_directory_switching",
-        "test_scoped_asset_picker_import_action",
-        "test_scoped_asset_picker_lists_and_selects",
-        "test_thumbnail_cache_generation"
-      ]
-    },
-    "tests/functional/unit/pacdesigner/inspector/dialogs/test_spritesheet_manifest.py": {
-      "summary": "Unit tests for spritesheet manifest parser.",
-      "category": "unit",
-      "hash": "sha256:0ea307806896e774c1abae4b53139a995087e480b375be37a231858766fae658",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_parse_spritesheet_manifest_invalid_yaml",
-        "test_parse_spritesheet_manifest_missing_dimensions",
-        "test_parse_spritesheet_manifest_missing_file",
-        "test_parse_spritesheet_manifest_valid",
-        "test_primary_animation_priority"
-      ]
-    },
-    "tests/functional/unit/pacdesigner/inspector/dialogs/test_spritesheet_picker.py": {
-      "summary": "Unit tests for scoped spritesheet picker dialog.",
-      "category": "unit",
-      "hash": "sha256:cf658c463481676fa92e7d6992f9e80e639cc48bc23f9dd9066454bc1e339c79",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_spritesheet_picker_discovery_and_selection"
-      ]
-    },
     "tests/functional/unit/pacdesigner/inspector/environment/test_audio_inspector.py": {
       "summary": "Unit tests for AudioInspector.",
       "category": "unit",
-      "hash": "sha256:d8e6daa23e551655f4fb5f211b8b91a0044cf6f2238a520fe571b1e83012d65b",
+      "hash": "sha256:f98c5d9751cf108e616deefc47e714768aa68f8389e454528c27c966d631da8e",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_inspector_clear_and_param_update",
@@ -954,15 +953,6 @@
         "test_player_inspector_refresh"
       ]
     },
-    "tests/functional/unit/pacdesigner/inspector/registry/test_entity_section_registry.py": {
-      "summary": "Unit tests for EntityInspectorSectionRegistry.",
-      "category": "unit",
-      "hash": "sha256:7fd350b823336bae154511687ed487a2045ade67c4966100a375dcfd55bc4259",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_entity_section_registry_priority_order"
-      ]
-    },
     "tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py": {
       "summary": "Unit tests for CoordinateListWidget.",
       "category": "unit",
@@ -992,9 +982,10 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_perspective_section.py": {
       "summary": "Unit tests for DrawingPerspectiveSection in pacdesigner.",
       "category": "unit",
-      "hash": "sha256:9fa0de25cdd0ee5be9c83c6ccf62edc865de15e0bda6fc4ab90acba6d6dc543c",
+      "hash": "sha256:147eae624312cdc724aca5ad970d0950a78c509c583fcec64804f5d1416b07aa",
       "compliance_rules": [],
       "test_cases": [
+        "test_drawing_perspective_section_disconnects_on_delete_later",
         "test_drawing_perspective_section_initialization",
         "test_drawing_perspective_section_toggle_and_undo"
       ]
@@ -1002,7 +993,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Targeted unit tests for DrawingVisualSection.",
       "category": "unit",
-      "hash": "sha256:33b8660e83a27312cab528b9fd7c85bef5c7689a148e7d1466b73d1dbe50ef4d",
+      "hash": "sha256:2b71137f071fec5513640b410693bbca8182403f66ad90d41624eb88d24b1626",
       "compliance_rules": [],
       "test_cases": [
         "test_create_sprite_button_visibility_and_auto_assign",

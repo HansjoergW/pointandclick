@@ -23,10 +23,12 @@ graph TD
     subgraph Designer_Tooling ["Scene Designer Tooling (src/pacdesigner/)"]
         DesignerApp["app (MainWindow, LayoutManager)"]
         DesignerState["state (DocumentContext, SceneIO)"]
-        DesignerCanvas["canvas (CanvasView, GraphicsScene, Items, Tools)"]
+        DesignerCanvas["canvaspane (CanvasPaneWidget, Panes, Elements, Projection)"]
+        DesignerCommands["commands (Undo/Redo QUndoCommands)"]
         DesignerHierarchy["hierarchy (SceneTreeModel, SceneTreeView)"]
         DesignerInspector["inspector (InspectorPanel, Property Inspectors)"]
         DesignerPreview["preview (SubprocessPreviewRunner)"]
+        DesignerSpriteCreator["sprite_creator (LpcSpriteCreatorDialog)"]
     end
 
     subgraph Framework_Layer ["Point & Click Framework (src/pacframework/)"]
@@ -67,11 +69,13 @@ graph TD
     DesignerApp --> DesignerCanvas
     DesignerApp --> DesignerHierarchy
     DesignerApp --> DesignerInspector
+    DesignerApp --> DesignerCommands
     DesignerApp --> DesignerPreview
+    DesignerApp --> DesignerSpriteCreator
     DesignerState --> SceneMod
     DesignerState --> JsonMod
     DesignerCanvas --> NavMod
-    DesignerPreview --> CLIMod
+    DesignerPreview -. "subprocess" .-> CLIMod
 
     ViewsMod --> ContextMod
     ViewsMod --> CoordMod
@@ -101,7 +105,7 @@ graph TD
     classDef framework fill:#2ca02c,stroke:#fff,stroke-width:2px,color:#fff;
     classDef designer fill:#9333ea,stroke:#fff,stroke-width:2px,color:#fff;
     class GameMain game;
-    class DesignerApp,DesignerState,DesignerCanvas,DesignerHierarchy,DesignerInspector,DesignerPreview designer;
+    class DesignerApp,DesignerState,DesignerCanvas,DesignerCommands,DesignerHierarchy,DesignerInspector,DesignerPreview,DesignerSpriteCreator designer;
     class CLIMod,SceneMod,UIMod,NavMod,NarrativeMod,AnimMod,AudioMod,ExceptionsMod,JsonMod,ViewsMod,CoordMod,CmdMod,EventMod framework;
 ```
 

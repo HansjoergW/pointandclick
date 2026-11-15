@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from pacdesigner.commands.scene_property_commands import UpdateEnvironmentPropertyCommand
-from pacdesigner.inspector.dialogs.audio_preview_picker import AudioPreviewPicker
+from pacdesigner.dialogs.audio_preview_picker import AudioPreviewPicker
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.models import SceneAudioConfig, SceneAudioTrackModel
 

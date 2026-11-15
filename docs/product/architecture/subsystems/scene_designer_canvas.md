@@ -32,7 +32,7 @@ $$\text{Render Order:} \quad \text{GamePane} \longrightarrow \text{GuidePane} \l
 ```python
 from typing import Protocol
 from PySide6.QtGui import QPainter
-from PySide6.QtWidgets import QGraphicsSceneMouseEvent
+from pacdesigner.canvaspane.types import CanvasMouseEvent
 
 class CanvasPane(Protocol):
     """Protocol defining the lifecycle, rendering, and interaction contract of a canvas pane."""
@@ -54,15 +54,15 @@ class CanvasPane(Protocol):
         """
         ...
 
-    def on_mouse_press(self, event: QGraphicsSceneMouseEvent) -> bool:
+    def on_mouse_press(self, event: CanvasMouseEvent) -> bool:
         """Handles mouse press events. Returns True if consumed, False to propagate."""
         ...
 
-    def on_mouse_move(self, event: QGraphicsSceneMouseEvent) -> bool:
+    def on_mouse_move(self, event: CanvasMouseEvent) -> bool:
         """Handles mouse move/drag events. Returns True if consumed, False to propagate."""
         ...
 
-    def on_mouse_release(self, event: QGraphicsSceneMouseEvent) -> bool:
+    def on_mouse_release(self, event: CanvasMouseEvent) -> bool:
         """Handles mouse release events. Returns True if consumed, False to propagate."""
         ...
 ```
@@ -134,7 +134,7 @@ Every scene element (whether background art, character sprite, polygon walkbox, 
 ```python
 from typing import Protocol
 from PySide6.QtGui import QPainter
-from PySide6.QtWidgets import QGraphicsSceneMouseEvent
+from pacdesigner.canvaspane.types import CanvasMouseEvent
 
 class CanvasElement(Protocol):
     """Protocol for any scene entity represented on the canvas."""
@@ -171,15 +171,15 @@ class CanvasElement(Protocol):
         """Render active manipulation handles (Vertex handles, pivot crosshair, etc.). Default: no-op."""
         ...
 
-    def on_edit_mouse_press(self, event: QGraphicsSceneMouseEvent) -> bool:
+    def on_edit_mouse_press(self, event: CanvasMouseEvent) -> bool:
         """Handle mouse press on interactive handles. Returns True if consumed."""
         ...
 
-    def on_edit_mouse_move(self, event: QGraphicsSceneMouseEvent) -> bool:
+    def on_edit_mouse_move(self, event: CanvasMouseEvent) -> bool:
         """Handle mouse drag on interactive handles. Returns True if consumed."""
         ...
 
-    def on_edit_mouse_release(self, event: QGraphicsSceneMouseEvent) -> bool:
+    def on_edit_mouse_release(self, event: CanvasMouseEvent) -> bool:
         """Handle mouse release on interactive handles. Returns True if consumed."""
         ...
 ```
@@ -291,7 +291,7 @@ Each pane has a trivial, deterministic implementation that queries the shared `C
       if selected is not None and selected.is_editable:
           selected.draw_edit_pane(painter)
 
-  def on_mouse_press(self, event: QGraphicsSceneMouseEvent) -> bool:
+  def on_mouse_press(self, event: CanvasMouseEvent) -> bool:
       selected = self._model.selected_element
       if selected is not None and selected.is_editable:
           return selected.on_edit_mouse_press(event)
@@ -317,7 +317,7 @@ Each pane has a trivial, deterministic implementation that queries the shared `C
 sequenceDiagram
     autonumber
     actor Designer as User (Designer)
-    participant View as SceneCanvasView
+    participant View as CanvasPaneWidget (QWidget + QPainter)
     participant Mgr as CanvasPaneManager
     participant Edit as EditorPane
     participant Guide as GuidePane

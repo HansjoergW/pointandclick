@@ -17,8 +17,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from pacdesigner.inspector.dialogs.animation_preview_widget import AnimationPreviewWidget
-from pacdesigner.inspector.dialogs.spritesheet_manifest import (
+from pacdesigner.dialogs.animation_preview_widget import AnimationPreviewWidget
+from pacdesigner.dialogs.spritesheet_manifest import (
     SpriteSheetManifestData,
     parse_spritesheet_manifest,
 )

@@ -14,8 +14,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from pacdesigner.inspector.dialogs.scoped_asset_picker import ScopedAssetPicker
-from pacdesigner.inspector.dialogs.spritesheet_picker import SpriteSheetPicker
+from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
+from pacdesigner.dialogs.spritesheet_picker import SpriteSheetPicker
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel

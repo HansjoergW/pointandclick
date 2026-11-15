@@ -13,7 +13,39 @@ from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 if TYPE_CHECKING:
     from pacdesigner.state.document_context import DocumentContext
 
-__all__ = ["EllipseMovementGizmo", "PatrolMovementGizmo"]
+__all__ = ["EllipseMovementGizmo", "PatrolMovementGizmo", "StationaryTrajectoryGuide"]
+
+
+class StationaryTrajectoryGuide:
+    """Fallback movement trajectory guide for stationary or unregistered movement configurations."""
+
+    def draw_guide(self, *, painter: QPainter) -> None:
+        """Renders stationary guide (no-op as pivot is handled by DrawableElement)."""
+        del painter
+
+    def draw_edit_handles(self, *, painter: QPainter) -> None:
+        """Renders stationary edit handles (no-op)."""
+        del painter
+
+    def on_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
+        """Stationary guide does not consume trajectory press events."""
+        del event
+        return False
+
+    def on_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
+        """Stationary guide does not consume trajectory move events."""
+        del event
+        return False
+
+    def on_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
+        """Stationary guide does not consume trajectory release events."""
+        del event
+        return False
+
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        """Stationary guide does not consume nudge events."""
+        del dx, dy
+        return False
 
 
 class PatrolMovementGizmo:

@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 )
 
 from pacdesigner.commands.scene_property_commands import UpdateEnvironmentPropertyCommand
-from pacdesigner.inspector.dialogs.scoped_asset_picker import ScopedAssetPicker
+from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
 from pacdesigner.state.document_context import DocumentContext
 
 

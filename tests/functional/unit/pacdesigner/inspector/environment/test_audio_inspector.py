@@ -35,7 +35,7 @@ def test_audio_inspector_clear_and_param_update(tmp_path: Path, qapp: QApplicati
     """Verify AudioInspector clear and param change."""
     from unittest.mock import patch
 
-    from pacdesigner.inspector.dialogs.audio_preview_picker import AudioPreviewPicker
+    from pacdesigner.dialogs.audio_preview_picker import AudioPreviewPicker
 
     context = DocumentContext()
     context.set_project_root(project_root=tmp_path)

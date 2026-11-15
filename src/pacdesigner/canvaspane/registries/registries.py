@@ -8,16 +8,12 @@ import logging
 from typing import Any, Protocol
 
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
+from pacdesigner.canvaspane.movement_gizmos import StationaryTrajectoryGuide
 from pacdesigner.canvaspane.protocols import MovementGizmo
-from pacdesigner.canvaspane.trajectories import StationaryTrajectoryGuide
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
-from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
-from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.registries.registry import ComponentRegistry
 from pacframework.core.scene.drawings import DrawingBaseModel
-from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
-from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 logger = logging.getLogger(__name__)
 
@@ -147,58 +143,6 @@ def create_projected_movement_gizmo(
         return StationaryTrajectoryGuide()
 
 
-# ---------------------------------------------------------------------------
-# Bootstrap & Reset Routines
-# ---------------------------------------------------------------------------
-
-
-def register_default_canvas_projectors() -> None:
-    """Registers built-in drawing and movement trajectory projection strategies into canvas registries."""
-    from pacdesigner.canvaspane.registries.drawing_strategies import (
-        project_animated_sprite_drawing,
-        project_static_image_drawing,
-    )
-    from pacdesigner.canvaspane.registries.movement_strategies import (
-        project_ellipse_trajectory,
-        project_patrol_trajectory,
-    )
-
-    if not drawing_projector_registry.has(type_name="static_image"):
-        drawing_projector_registry.register(
-            type_name="static_image",
-            config_model=StaticImageDrawingModel,
-            factory=project_static_image_drawing,
-        )
-
-    if not drawing_projector_registry.has(type_name="animated_sprite"):
-        drawing_projector_registry.register(
-            type_name="animated_sprite",
-            config_model=AnimatedSpriteDrawingModel,
-            factory=project_animated_sprite_drawing,
-        )
-
-    if not movement_trajectory_registry.has(type_name="patrol"):
-        movement_trajectory_registry.register(
-            type_name="patrol",
-            config_model=PatrolMovementConfig,
-            factory=project_patrol_trajectory,
-        )
-
-    if not movement_trajectory_registry.has(type_name="ellipse"):
-        movement_trajectory_registry.register(
-            type_name="ellipse",
-            config_model=EllipseMovementConfig,
-            factory=project_ellipse_trajectory,
-        )
-
-
-def reset_canvas_projector_registries() -> None:
-    """Clears and re-registers default canvas projectors (useful for clean unit test fixtures)."""
-    drawing_projector_registry._registry.clear()
-    movement_trajectory_registry._registry.clear()
-    register_default_canvas_projectors()
-
-
 __all__ = [
     "DrawingProjectorCallable",
     "MovementTrajectoryProjectorCallable",
@@ -206,6 +150,4 @@ __all__ = [
     "create_projected_movement_gizmo",
     "drawing_projector_registry",
     "movement_trajectory_registry",
-    "register_default_canvas_projectors",
-    "reset_canvas_projector_registries",
 ]

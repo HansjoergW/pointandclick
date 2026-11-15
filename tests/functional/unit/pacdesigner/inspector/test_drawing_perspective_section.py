@@ -63,3 +63,14 @@ def test_drawing_perspective_section_toggle_and_undo(qapp: QApplication) -> None
     # Redo
     context.undo_stack.redo()
     assert drawing.perspective_scaling is not None
+
+
+def test_drawing_perspective_section_disconnects_on_delete_later(qapp) -> None:
+    """Verify deleteLater() auto-disconnects bound DocumentContext slot."""
+    context = DocumentContext()
+    section = DrawingPerspectiveSection(context=context)
+    section.set_drawing(drawing_id="rat")
+    section.deleteLater()
+    qapp.processEvents()
+    # Emitting after deletion must not raise RuntimeError or invoke deleted widget
+    context.drawing_changed.emit("rat")

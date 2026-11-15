@@ -53,9 +53,9 @@ def test_drawing_visual_section_drawbox_and_aspect(tmp_path: Path, qapp: QApplic
 
     # Browse asset
     with (
-        patch("pacdesigner.inspector.dialogs.scoped_asset_picker.ScopedAssetPicker.exec", return_value=1),
+        patch("pacdesigner.dialogs.scoped_asset_picker.ScopedAssetPicker.exec", return_value=1),
         patch(
-            "pacdesigner.inspector.dialogs.scoped_asset_picker.ScopedAssetPicker.get_selected_asset",
+            "pacdesigner.dialogs.scoped_asset_picker.ScopedAssetPicker.get_selected_asset",
             return_value="assets/objects/new_sign.png",
         ),
     ):
