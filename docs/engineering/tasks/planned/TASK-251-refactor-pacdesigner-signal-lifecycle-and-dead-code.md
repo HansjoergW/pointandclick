@@ -1,0 +1,165 @@
+---
+id: TASK-251
+title: Refactor PacDesigner Signal Lifecycle, Lateral Imports, and Dead Code
+type: task
+status: planned
+task_type: REFACTORING
+description: "Task TASK-251: Address Priority 2 items from pacdesigner_architecture_review.md: replace lambda signal connections with bound slots, break lateral UI imports and method-local cycles, and clean up dead code."
+tags: [task, refactoring, pacdesigner, pyside6, signals, architecture]
+---
+
+# TASK-251: Refactor PacDesigner Signal Lifecycle, Lateral Imports, and Dead Code
+
+## metadata
+- **Status:** PLANNED
+- **Task Type:** REFACTORING
+- **References:**
+  - Review Report: [pacdesigner_architecture_review.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/reports/pacdesigner_architecture_review.md) (Section 2.2, Section 3, Section 5.3, Section 5.4, Priority 2)
+  - ADR: [ADR-014-canvas-projection-strategy-registries.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/adr/ADR-014-canvas-projection-strategy-registries.md)
+  - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
+- **Traceability & History (For Analysis):**
+  - **Preparation Conversation ID:** `217b6633-d3cd-4e7b-a2df-5894d06dee56`
+  - **Implementation Conversation ID:** `None`
+  - **Retrospective Conversation ID:** `None`
+  - **Design & Thought Log:** `None`
+  - **Execution Logs Archive:**
+    - Preparation Logs: [TASK-251-preparation-logs.zip](./TASK-251-preparation-logs.zip) (Optional)
+    - Implementation Logs: [TASK-251-logs.zip](./TASK-251-logs.zip) (Created during implementation archiving)
+    - Retrospective Logs: [TASK-251-retro-logs.zip](./TASK-251-retro-logs.zip) (Optional)
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **Strict 3-Stage Orientation Funnel (Module-Map -> AST -> Targeted View):**
+  1. **Bird's Eye:** Consult `docs/product/architecture/module_map.md` or execute `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py map [package]` to identify subsystem responsibilities and package entrypoints before touching unfamiliar modules.
+  2. **AST Navigation:** Explore package inventories, symbol signatures, methods, docstrings, dependencies, refactoring impact, class hierarchies, and test suites strictly via `inspect_ast.py` (`modules`, `symbol`, `find`, `tests`, `signature`, `body`, `imports`, `impact`, `subclasses`, `callers`) or indices (`code_index.json`, `test_index.json`).
+  3. **Targeted View Only:** Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited. `view_file` is reserved exclusively for pinpointing exact line ranges immediately before applying edits with `replace_file_content`.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+
+### 1. Goal
+Improve PySide6 memory lifecycle hygiene, package decoupling, and codebase cleanliness in `src/pacdesigner/` by addressing Priority 2 of [pacdesigner_architecture_review.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/reports/pacdesigner_architecture_review.md):
+1. Replace `lambda` signal connections to `DocumentContext` in short-lived inspector widgets with bound `@Slot` methods so Qt auto-disconnects them on `deleteLater()`.
+2. Break lateral UI imports (`hierarchy` -> `inspector.dialogs`) by extracting shared asset pickers into `pacdesigner.dialogs`, and eliminate method-local import cycles in `canvaspane/registries/`.
+3. Remove dead `trajectories.py`, register `MovingImageDrawingModel`, and implement `FallbackBoundingBoxDrawable` per `ADR-014`.
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] Short-lived inspector widgets (`HotspotInspector`, `WalkboxInspector`, `PatrolMovementSection`, `EmbeddedHotspotSection`, `DrawingVisualSection`, `DrawingPerspectiveSection`) connect bound `@Slot` methods instead of `lambda` closures to `DocumentContext` signals.
+- [ ] Shared asset pickers (`ScopedAssetPicker`, `SpriteSheetPicker`, `AudioPreviewPicker`) reside in `src/pacdesigner/dialogs/` and `pacdesigner.hierarchy` has zero imports from `pacdesigner.inspector`.
+- [ ] `canvaspane/registries/` has an acyclic module-level import graph without method-local imports in `register_default_canvas_projectors()`.
+- [ ] `src/pacdesigner/canvaspane/trajectories.py` and its orphaned unit test are removed.
+- [ ] `MovingImageDrawingModel` is registered in `register_default_canvas_projectors()`, and `FallbackBoundingBoxDrawable` is returned for unregistered drawing types per `ADR-014`.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Data Model Changes:** None.
+- **Interface & API Changes:**
+  - New shared package `src/pacdesigner/dialogs/` hosting `ScopedAssetPicker`, `SpriteSheetPicker`, `AudioPreviewPicker` (moved via `refactor-symbol`).
+  - `FallbackBoundingBoxDrawable` in `src/pacdesigner/canvaspane/drawing/fallback_drawing.py`.
+- **Design Decisions & Patterns:**
+  - Bound `@Slot` methods on `QWidget` subclasses for automatic Qt disconnection on `deleteLater()`.
+  - Note: Whether `EntityInspectorSectionRegistry` (`src/pacdesigner/inspector/registry/entity_section_registry.py`) should be wired into `DrawingInspector` or removed should be confirmed with the user before implementation.
+- **Declarative Overrides & Behavior Suppression:** None.
+- **Target Files & Work Packages:**
+  - **WP1: Replace Lambda Signal Connections with Bound Slots**
+    - Source:
+      - `src/pacdesigner/inspector/hotspot_inspector.py`
+      - `src/pacdesigner/inspector/walkbox_inspector.py`
+      - `src/pacdesigner/inspector/movement/patrol_section.py`
+      - `src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py`
+      - `src/pacdesigner/inspector/drawing_visual_section.py`
+      - `src/pacdesigner/inspector/drawing_perspective_section.py`
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
+  - **WP2: Break Lateral UI Imports & Registry Cycles**
+    - Source:
+      - `src/pacdesigner/dialogs/` (extracted from `src/pacdesigner/inspector/dialogs/`)
+      - `src/pacdesigner/hierarchy/add_drawing_dialog.py`
+      - `src/pacdesigner/canvaspane/registries/registries.py`
+      - `src/pacdesigner/canvaspane/registries/drawing_strategies.py`
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
+  - **WP3: Dead Code Removal & `ADR-014` Fallback**
+    - Source:
+      - `src/pacdesigner/canvaspane/trajectories.py` (DELETE)
+      - `src/pacdesigner/canvaspane/drawing/fallback_drawing.py` (NEW)
+      - `src/pacdesigner/canvaspane/registries/registries.py`
+    - Tests:
+      - `tests/functional/unit/pacdesigner/canvaspane/test_trajectories.py` (DELETE)
+      - `tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py`
+    - Gate: `poetry run python run_qa.py`
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
+  | :--- | :--- | :---: | :---: | :--- |
+  | `src/pacdesigner/inspector/hotspot_inspector.py` | Source | 130 | +5 | Keep |
+  | `src/pacdesigner/inspector/walkbox_inspector.py` | Source | 65 | +5 | Keep |
+  | `src/pacdesigner/inspector/movement/patrol_section.py` | Source | 82 | +5 | Keep |
+  | `src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py` | Source | 91 | +5 | Keep |
+  | `src/pacdesigner/inspector/drawing_visual_section.py` | Source | 273 | +5 | Keep |
+  | `src/pacdesigner/inspector/drawing_perspective_section.py` | Source | 144 | +5 | Keep |
+  | `src/pacdesigner/hierarchy/add_drawing_dialog.py` | Source | 112 | +2 | Keep |
+  | `src/pacdesigner/canvaspane/registries/registries.py` | Source | 173 | +15 | Keep |
+  | `src/pacdesigner/canvaspane/registries/drawing_strategies.py` | Source | 198 | +5 | Keep |
+- **ADR Reference:** [ADR-014-canvas-projection-strategy-registries.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/adr/ADR-014-canvas-projection-strategy-registries.md)
+
+---
+
+## II. HOW (Implementation Log)
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
+
+### 2. Implementation Checklist & Files Changed
+#### Source Code Changes
+- [ ] Pending
+
+#### Test Code Changes (New & Modified Tests)
+- [ ] Pending
+
+### 3. Execution Log / Notes
+[To be populated during implementation]
+
+---
+
+## III. QA (Validation & Quality Gate)
+### 1. Automated Verification
+- [ ] **Unit Tests:** `poetry run pytest tests/`
+- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected.
+- [ ] Test coverage meets the framework's threshold requirements (90%+).
+
+### 3. Test & Verification Output
+```bash
+# To be populated during QA
+```
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+### 1. Quantitative Metrics
+- **Turns & Steps:** [Pending]
+- **Tool Distribution:** [Pending]
+- **Code Churn:** [Pending]
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:** [Pending]
+- **Inspection Loops:** [Pending]
+
+### 3. Detected Recurrences & Lessons Evaluated
+- [Pending]
+
+### 4. Actionable Lessons Learned for Repository
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+- [ ] Zip the conversation log folder to `TASK-251-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
