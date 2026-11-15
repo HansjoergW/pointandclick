@@ -1,0 +1,168 @@
+---
+id: TASK-253
+title: Align Drifted Specification Test Markers
+type: task
+status: planned
+task_type: HARNESS_OPTIMIZATION
+description: "Task TASK-253: Align 23 drifted specification test markers (MISSING_TEST_HASH and HASH_MISMATCH) reported by tools.spec_governance.drift."
+tags: [task, harness_optimization, spec-drift, compliance]
+---
+
+# TASK-253: Align Drifted Specification Test Markers
+
+## metadata
+- **Status:** PLANNED
+- **Task Type:** HARNESS_OPTIMIZATION
+- **References:** 
+  - Spec Governance Drift Audit: `poetry run python -m tools.spec_governance.drift --json` (23 drift items across `DSN-CANVAS`, `DSN-COMMAND-UNDO`, `DSN-INSPECTOR`, `DSN-PROJECT-IO`)
+  - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
+- **Traceability & History (For Analysis):**
+  - **Preparation Conversation ID:** `10eefa36-eb69-4181-b5f7-6b40c3f6598b`
+  - **Implementation Conversation ID:** `None`
+  - **Retrospective Conversation ID:** `None`
+  - **Design & Thought Log:** `None`
+  - **Execution Logs Archive:**
+    - Preparation Logs: [TASK-253-preparation-logs.zip](./TASK-253-preparation-logs.zip) (Optional)
+    - Implementation Logs: [TASK-253-logs.zip](./TASK-253-logs.zip) (Created during implementation archiving)
+    - Retrospective Logs: [TASK-253-retro-logs.zip](./TASK-253-retro-logs.zip) (Optional)
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **Strict 3-Stage Orientation Funnel (Module-Map -> AST -> Targeted View):**
+  1. **Bird's Eye:** Consult `docs/product/architecture/module_map.md` or execute `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py map [package]` to identify subsystem responsibilities and package entrypoints before touching unfamiliar modules.
+  2. **AST Navigation:** Explore package inventories, symbol signatures, methods, docstrings, dependencies, refactoring impact, class hierarchies, and test suites strictly via `inspect_ast.py` (`modules`, `symbol`, `find`, `tests`, `signature`, `body`, `imports`, `impact`, `subclasses`, `callers`) or indices (`code_index.json`, `test_index.json`).
+  3. **Targeted View Only:** Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited. `view_file` is reserved exclusively for pinpointing exact line ranges immediately before applying edits with `replace_file_content`.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+
+### 1. Goal
+Resolve all 23 specification drift items (`MISSING_TEST_HASH` and `HASH_MISMATCH`) detected by `poetry run python -m tools.spec_governance.drift --json` so that all `@pytest.mark.spec(...)` markers in `pacdesigner` unit and E2E tests match the current specification hashes in `docs/product/specs/dsn/`.
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] `poetry run python -m tools.spec_governance.drift --json` reports `drift_count: 0`.
+- [ ] All `HASH_MISMATCH` items (`F-DSN-INSPECTOR-009`) are reviewed against `docs/product/specs/dsn/DSN-INSPECTOR.md` to confirm the tests still cover the updated specification before updating their hashes.
+- [ ] All `MISSING_TEST_HASH` items (`DSN-CANVAS.md`, `DSN-COMMAND-UNDO.md`, `DSN-PROJECT-IO.md`) have their current spec hashes recorded in the corresponding `@pytest.mark.spec(...)` markers.
+- [ ] `poetry run python run_qa.py` passes with 0 errors.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Data Model Changes:** None.
+- **Interface & API Changes:** None.
+- **Design Decisions & Patterns:** Update `@pytest.mark.spec(...)` markers in-place after verifying test alignment with the referenced spec items.
+- **Declarative Overrides & Behavior Suppression:** None.
+- **Target Files & Work Packages:**
+  - **WP1: Align Drifted Spec Test Markers**
+    - Source: None
+    - Tests:
+      - `tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py` (`F-DSN-CANVAS-001`, `F-DSN-CANVAS-001-C-001`, `F-DSN-CANVAS-008`)
+      - `tests/functional/unit/pacdesigner/canvaspane/test_manipulator.py` (`F-DSN-CANVAS-002`, `F-DSN-CANVAS-002-C-001`)
+      - `tests/functional/unit/pacdesigner/canvaspane/test_movement_gizmos.py` (`F-DSN-CANVAS-006`, `F-DSN-CANVAS-006-C-001`, `F-DSN-CANVAS-006-C-002`)
+      - `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py` (`F-DSN-CANVAS-005`, `F-DSN-CANVAS-005-C-001`)
+      - `tests/functional/unit/pacdesigner/canvaspane/elements/test_hotspot_element.py` (`F-DSN-CANVAS-004`, `F-DSN-CANVAS-004-C-001`)
+      - `tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py` (`F-DSN-CANVAS-003`, `F-DSN-CANVAS-003-C-001`)
+      - `tests/functional/unit/pacdesigner/commands/test_vertex_commands.py` (`F-DSN-COMMAND-UNDO-001`, `F-DSN-COMMAND-UNDO-001-C-001`)
+      - `tests/functional/unit/pacdesigner/inspector/player/test_entrances_inspector.py` (`F-DSN-INSPECTOR-009` - `HASH_MISMATCH`)
+      - `tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py` (`F-DSN-INSPECTOR-009` - `HASH_MISMATCH`)
+      - `tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py` (`F-DSN-INSPECTOR-009` - `HASH_MISMATCH`)
+      - `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py` (`F-DSN-PROJECT-IO-004`, `F-DSN-PROJECT-IO-005`, `F-DSN-PROJECT-IO-006`)
+    - Gate: `poetry run python -m tools.spec_governance.drift --json` (`drift_count: 0`) + `poetry run python run_qa.py`
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
+  | :--- | :--- | :---: | :---: | :--- |
+  | `tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py` | Test | TBD | 0 (marker edit) | Keep |
+  | `tests/functional/unit/pacdesigner/canvaspane/test_manipulator.py` | Test | TBD | 0 (marker edit) | Keep |
+  | `tests/functional/unit/pacdesigner/canvaspane/test_movement_gizmos.py` | Test | TBD | 0 (marker edit) | Keep |
+  | `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py` | Test | TBD | 0 (marker edit) | Keep |
+  | `tests/functional/unit/pacdesigner/canvaspane/elements/test_hotspot_element.py` | Test | TBD | 0 (marker edit) | Keep |
+  | `tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py` | Test | TBD | 0 (marker edit) | Keep |
+  | `tests/functional/unit/pacdesigner/commands/test_vertex_commands.py` | Test | TBD | 0 (marker edit) | Keep |
+  | `tests/functional/unit/pacdesigner/inspector/player/test_entrances_inspector.py` | Test | TBD | 0 (marker edit) | Keep |
+  | `tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py` | Test | TBD | 0 (marker edit) | Keep |
+  | `tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py` | Test | TBD | 0 (marker edit) | Keep |
+  | `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py` | Test | TBD | 0 (marker edit) | Keep |
+- **ADR Reference:** None.
+
+---
+
+## II. HOW (Implementation Log)
+<!--
+To be filled out continuously by the executing Agent / Developer during implementation.
+-->
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
+*(If deviations were necessary, document them here explicitly with justification)*
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [ ] None
+
+#### Test Code Changes (New & Modified Tests)
+- [ ] Pending
+
+### 3. Execution Log / Notes
+[To be populated during implementation]
+
+---
+
+## III. QA (Validation & Quality Gate)
+<!--
+Executed after implementation is complete to demonstrate compliance with quality standards.
+-->
+
+### 1. Automated Verification
+- [ ] **Spec Drift Audit:** `poetry run python -m tools.spec_governance.drift --json` (`drift_count: 0`)
+- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected.
+- [ ] Test coverage meets the framework's threshold requirements (90%+).
+
+### 3. Test & Verification Output
+```bash
+# Copy and paste the terminal output of the successful test runs here
+```
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+<!--
+Automatically populated by finalize-task or filled out during task closing.
+Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
+-->
+
+### 1. Quantitative Metrics
+<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
+- **Turns & Steps:** [Turns / Tool Calls]
+- **Tool Distribution:** [Tool Percentages]
+- **Code Churn:** [Lines added/deleted/net]
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:** [Files inspected >= 4 times]
+- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+
+### 3. Detected Recurrences & Lessons Evaluated
+- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+
+### 4. Actionable Lessons Learned for Repository
+<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+<!--
+Steps to execute when closing the task.
+-->
+- [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-253-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
