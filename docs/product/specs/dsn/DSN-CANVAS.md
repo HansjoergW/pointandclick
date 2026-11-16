@@ -325,6 +325,20 @@ Consistent visual sizing for manipulation gizmos across zoom levels, persistent 
 
 ---
 
+### F-DSN-CANVAS-016: 3-Pane Viewport Clipping & Parallax Scrollbars
+- **Status:** `DRAFT`
+- **Tested:** `false`
+- **Description:** GamePane clips rendering to the active camera viewport frame (from `game_config.json`, fallback `1280x720`) and scrubs across `world_bounds` via dedicated parallax scrollbars, while GuidePane and EditorPane render unclipped across the full `world_bounds`.
+- **Visual Reference:** ![3-Pane Viewport Clipping & Parallax Scrollbar](../../../IdeasGathering/assets/designer_3pane_viewport_clipping.svg)
+
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-CANVAS-016-C-001` | GamePane clips scene and parallax layer rendering to the active viewport frame resolved from `game_config.json` (`window.width` x `window.height`, fallback `1280x720`). | `DRAFT` | `false` | `00000` |
+| `F-DSN-CANVAS-016-C-002` | Horizontal/vertical parallax scrollbars appear when `world_bounds` exceeds viewport dimensions and scrub virtual `camera_x`/`camera_y` independently of canvas pan/zoom. | `DRAFT` | `false` | `00000` |
+| `F-DSN-CANVAS-016-C-003` | GuidePane and EditorPane render unclipped across the full `world_bounds` and beyond when zoomed out. | `DRAFT` | `false` | `00000` |
+
+---
+
 ## References
 
 ### Ref: Canvas Architecture

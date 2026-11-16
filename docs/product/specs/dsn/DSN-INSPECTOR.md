@@ -214,6 +214,19 @@ Support for entity-level perspective scaling configuration in DrawingInspector a
 
 ---
 
+### F-DSN-INSPECTOR-012: World Bounds & Parallax Layer Inspector
+- **Status:** `DRAFT`
+- **Tested:** `false`
+- **Description:** Scene and Layer Inspectors expose `world_bounds` (`width`, `height`) and `scenery.layers` properties (`image`, `z_index`, `scroll_factor_x/y`, `offset_x/y`, `repeat_x/y`) with undo/redo.
+- **Visual Reference:** ![Parallax Layer Stacking](../../../IdeasGathering/assets/parallax_layers_stacking.svg)
+
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-INSPECTOR-012-C-001` | Environment/Scene Inspector exposes `world_bounds` `width` and `height` editing with `QUndoCommand` undo/redo. | `DRAFT` | `false` | `00000` |
+| `F-DSN-INSPECTOR-012-C-002` | Selecting a layer in the Hierarchy Tree opens a Layer Inspector for `image`, `z_index`, `scroll_factor_x/y`, `offset_x/y`, and `repeat_x/y` with `QUndoCommand` undo/redo. | `DRAFT` | `false` | `00000` |
+
+---
+
 ## References
 
 ### Ref: Inspector Architecture

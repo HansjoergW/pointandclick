@@ -133,6 +133,19 @@ Provides scene tree context menus and toolbar actions to create, configure, and 
 
 ---
 
+### F-DSN-HIERARCHY-006: Parallax Scenery Layers Tree Integration
+- **Status:** `DRAFT`
+- **Tested:** `false`
+- **Description:** Hierarchy Tree displays a `Layers` node alongside `Background` and `Foreground`, sorted by `z_index`, with per-layer visibility toggles and Add/Delete context actions.
+- **Visual Reference:** ![Hierarchy Tree & 3-Pane Viewport](../../../IdeasGathering/assets/designer_3pane_viewport_clipping.svg)
+
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-HIERARCHY-006-C-001` | `Layers` group node displays all `scenery.layers` sorted by `z_index` with individual Game/Guide visibility toggles. | `DRAFT` | `false` | `00000` |
+| `F-DSN-HIERARCHY-006-C-002` | Users can add and delete parallax layers via Hierarchy Tree context menu and `Del` key with `QUndoCommand` undo/redo support. | `DRAFT` | `false` | `00000` |
+
+---
+
 ## References
 
 ### Ref: Hierarchy Architecture
