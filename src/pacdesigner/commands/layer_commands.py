@@ -125,7 +125,7 @@ class UpdateLayerPropertyCommand(BaseCommand):
         self._old_value: Any = None
         for layer in context.scene.scenery.layers:
             if layer.id == layer_id:
-                self._old_value = getattr(layer, field_name)
+                self._old_value = layer.model_dump()[field_name]
                 break
 
     @override
@@ -139,9 +139,10 @@ class UpdateLayerPropertyCommand(BaseCommand):
         self._apply_value(value=self._old_value)
 
     def _apply_value(self, *, value: Any) -> None:
-        for layer in self._context.scene.scenery.layers:
+        layers = self._context.scene.scenery.layers
+        for idx, layer in enumerate(layers):
             if layer.id == self._layer_id:
-                setattr(layer, self._field_name, value)
+                layers[idx] = layer.model_copy(update={self._field_name: value})
                 self._context._set_dirty(is_dirty=True)
                 self._context.environment_changed.emit()
                 break

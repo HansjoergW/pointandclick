@@ -60,9 +60,7 @@ class LayerInspector(QWidget):
 
         self._z_index_spin = QSpinBox(self)
         self._z_index_spin.setRange(-1000, 1000)
-        self._z_index_spin.valueChanged.connect(
-            lambda val: self._commit_property(field_name="z_index", new_value=val)
-        )
+        self._z_index_spin.valueChanged.connect(lambda val: self._commit_property(field_name="z_index", new_value=val))
         self._form.addRow("Z Index:", self._z_index_spin)
 
         self._scroll_x_spin = self._make_double_spin(min_val=-10.0, max_val=10.0, step=0.05)
@@ -90,15 +88,11 @@ class LayerInspector(QWidget):
         self._form.addRow("Offset Y:", self._offset_y_spin)
 
         self._repeat_x_chk = QCheckBox(self)
-        self._repeat_x_chk.toggled.connect(
-            lambda val: self._commit_property(field_name="repeat_x", new_value=val)
-        )
+        self._repeat_x_chk.toggled.connect(lambda val: self._commit_property(field_name="repeat_x", new_value=val))
         self._form.addRow("Repeat X:", self._repeat_x_chk)
 
         self._repeat_y_chk = QCheckBox(self)
-        self._repeat_y_chk.toggled.connect(
-            lambda val: self._commit_property(field_name="repeat_y", new_value=val)
-        )
+        self._repeat_y_chk.toggled.connect(lambda val: self._commit_property(field_name="repeat_y", new_value=val))
         self._form.addRow("Repeat Y:", self._repeat_y_chk)
 
         self._layout.addStretch()
@@ -148,7 +142,7 @@ class LayerInspector(QWidget):
 
     def _commit_property(self, *, field_name: str, new_value: Any) -> None:
         layer = self._get_layer()
-        if layer is None or getattr(layer, field_name) == new_value:
+        if layer is None or layer.model_dump()[field_name] == new_value:
             return
         cmd = UpdateLayerPropertyCommand(
             context=self._context,

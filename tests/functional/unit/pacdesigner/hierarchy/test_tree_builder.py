@@ -18,7 +18,7 @@ def test_tree_builder_layers_node_sorted_by_z_index() -> None:
         SceneryLayerModel(id="bg_sky", image="sky.png", z_index=-30),
         SceneryLayerModel(id="bg_hills", image="hills.png", z_index=-10),
     ]
-    root = TreeNode(title="Root", item_id="root", category="root")
+    root = TreeNode(title="Root", item_id="root", category=None)
     TreeBuilder.build_scene_tree(scene=scene, root=root)
 
     scene_node = root.children[0]

@@ -108,7 +108,7 @@ def test_scene_property_commands_do_not_emit_scene_loaded() -> None:
     assert scene_loaded_count == 0
 
 
-def test_update_world_bounds_command(qapp: QCoreApplication) -> None:
+def test_update_world_bounds_command() -> None:
     """UpdateWorldBoundsCommand sets world_bounds and restores None on undo."""
     from pacdesigner.commands.scene_property_commands import UpdateWorldBoundsCommand
 
