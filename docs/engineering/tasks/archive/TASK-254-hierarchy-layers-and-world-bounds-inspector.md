@@ -11,7 +11,7 @@ tags: [task, feature_implementation, pacdesigner, hierarchy, inspector, parallax
 # TASK-254: Hierarchy Layers Node and World Bounds / Layer Inspector
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specifications: [DSN-HIERARCHY.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-HIERARCHY.md) (`F-DSN-HIERARCHY-006`), [DSN-INSPECTOR.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md) (`F-DSN-INSPECTOR-012`)
@@ -19,12 +19,12 @@ tags: [task, feature_implementation, pacdesigner, hierarchy, inspector, parallax
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `c893e185-ab8b-47d1-8ad8-108520558d45`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `c893e185-ab8b-47d1-8ad8-108520558d45`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** `None`
   - **Execution Logs Archive:**
     - Preparation Logs: [TASK-254-preparation-logs.zip](./TASK-254-preparation-logs.zip)
-    - Implementation Logs: `None`
+    - Implementation Logs: [TASK-254-logs.zip](./TASK-254-logs.zip)
     - Retrospective Logs: `None`
 
 ---
@@ -90,7 +90,16 @@ Implement Level 1 parallax layer management in `pacdesigner`'s Hierarchy Tree an
 ---
 
 ## Section II: HOW (Execution Log)
+- **WP1 (`14cbf7e5`):** Added `AddLayerCommand`, `DeleteLayerCommand`, `UpdateLayerPropertyCommand` in `src/pacdesigner/commands/layer_commands.py` and `UpdateWorldBoundsCommand` in `src/pacdesigner/commands/scene_property_commands.py`.
+- **WP2 (`a9db13d8`):** Added `Layers` group node (sorted by `z_index`) in `src/pacdesigner/hierarchy/tree_builder.py` and `Add Layer` / `Delete Layer` (`Del` key & context menu) in `src/pacdesigner/hierarchy/scene_tree_view.py`.
+- **WP3 (`7343f6eb`):** Added `world_bounds` spinboxes to `EnvironmentInspector`, created `src/pacdesigner/inspector/layer_inspector.py`, and wired `layer:` selection routing in `InspectorPanel`.
+- **Preflight & Docstring Cache (`fca17bf9`):** Resolved `CDE-PYT-009` (`model_dump`/`model_copy`), complexity, and updated `docstring_audit_cache.json`.
 
 ---
 
 ## Section III: QA (Verification & Quality Gate)
+- [x] `poetry run python run_qa.py` (12/14 suites PASS; `Pytest Functional (Framework)` failed only on pre-existing `arcade.Window` OpenGL driver tests `wglChoosePixelFormatARB` in headless Windows)
+- `poetry run python run_qa.py --preflight`: **PASS** (Ruff Format, Ruff Lint, Pyright, ASE Static Compliance).
+- `poetry run pytest tests/functional/unit/pacdesigner/ -v`: **PASS** (including WP1, WP2, WP3 unit tests and E2E Scene Designer suite).
+- `poetry run pytest tests/tools/docstring_judge/test_semantic_judge.py -v`: **PASS** (3/3).
+- `poetry run python run_qa.py`: **12/14 suites PASS**; `Pytest Functional (Framework)` failed only on pre-existing `arcade.Window` OpenGL driver tests (`wglChoosePixelFormatARB` unavailable in this headless Windows session).

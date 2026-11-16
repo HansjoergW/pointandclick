@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-16T18:28:41.948556+00:00",
+  "generated_at": "2026-11-16T18:42:54.660202+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1831,6 +1831,16 @@
         "UpdateHotspotPropertyCommand"
       ]
     },
+    "src/pacdesigner/commands/layer_commands.py": {
+      "summary": "Reversible commands for parallax scenery layer manipulations.",
+      "layer": "designer.commands",
+      "hash": "sha256:d7a217b9fa6bdf4401f8c7343a5e2a5c55e6ab0bae1f15d56d1a6d7afa98a0ef",
+      "symbols": [
+        "AddLayerCommand",
+        "DeleteLayerCommand",
+        "UpdateLayerPropertyCommand"
+      ]
+    },
     "src/pacdesigner/commands/movement_commands.py": {
       "summary": "Commands for modifying drawing entity movement trajectories.",
       "layer": "designer.commands",
@@ -1846,12 +1856,13 @@
     "src/pacdesigner/commands/scene_property_commands.py": {
       "summary": "Commands for mutating scene-level environment, audio, player, and entrances properties.",
       "layer": "designer.commands",
-      "hash": "sha256:8d6568d2dfd20d28b3adfa5a68bb4c210f7770a03d6ef7288f2acad3afa7eb0c",
+      "hash": "sha256:4b95a6e3a7aac583ca530fd06b03e276aa4e39a29a337d8a084f6af5a1d1889d",
       "symbols": [
         "RemoveEntranceCommand",
         "SetEntranceCommand",
         "UpdateEnvironmentPropertyCommand",
-        "UpdatePlayerPropertyCommand"
+        "UpdatePlayerPropertyCommand",
+        "UpdateWorldBoundsCommand"
       ]
     },
     "src/pacdesigner/commands/vertex_commands.py": {
@@ -1953,7 +1964,7 @@
     "src/pacdesigner/hierarchy/scene_tree_view.py": {
       "summary": "Tree view displaying scene component hierarchy with dual-column visibility toggles and selection sync.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:cc3032a7cc58099120774616fe17c1a590d3dea976cb4ac9c8683961859e2431",
+      "hash": "sha256:c82e986d96b19d26ffd1d0521ea423654bcd40a500a6f62227feb0897a0c5ff2",
       "symbols": [
         "SceneTreeView"
       ]
@@ -1961,7 +1972,7 @@
     "src/pacdesigner/hierarchy/tree_builder.py": {
       "summary": "Builder service for constructing SceneTreeModel hierarchy according to 3-pillar taxonomy.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:5cd7c48dd5abc6ce7c7621d15c9b924b4b12345a4954b9208c56b3c9b135181e",
+      "hash": "sha256:bfe2aaab7461d0d35b79461430df9c3d54ff80b2b6a92547cd37955b9a681509",
       "symbols": [
         "TreeBuilder"
       ]
@@ -2041,7 +2052,7 @@
     "src/pacdesigner/inspector/environment/environment_inspector.py": {
       "summary": "EnvironmentInspector editing background and foreground image layers.",
       "layer": "designer.inspector",
-      "hash": "sha256:d503599b4df8529c4dd91f30ee6b76e4f765c167121ca16ee32919986e2fb8c4",
+      "hash": "sha256:dae0ce4ab13ab5b83d71b31d4166407a2cde072475dca44647238b5a354631c1",
       "symbols": [
         "EnvironmentInspector"
       ]
@@ -2065,10 +2076,18 @@
     "src/pacdesigner/inspector/inspector_panel.py": {
       "summary": "InspectorPanel hosting dynamic property forms based on active selection.",
       "layer": "designer.inspector",
-      "hash": "sha256:bc2e1db004e8dfdc3634bf6526e26ac072734432e79b0f169f4ced664e2de899",
+      "hash": "sha256:3d252c3e83f84bd136b0fa4fde89a84b6578e3a42ae4852bc07cff94f63f8d71",
       "symbols": [
         "InspectorPanel",
         "InspectorWidgetProtocol"
+      ]
+    },
+    "src/pacdesigner/inspector/layer_inspector.py": {
+      "summary": "LayerInspector for editing parallax SceneryLayerModel properties.",
+      "layer": "designer.inspector",
+      "hash": "sha256:027e8e01eddb58751838acc2ed54137f51cbfad16d54391f2dcb12efed966ec7",
+      "symbols": [
+        "LayerInspector"
       ]
     },
     "src/pacdesigner/inspector/movement/__init__.py": {

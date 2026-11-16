@@ -8,6 +8,7 @@ from pacdesigner.inspector.drawing_inspector import DrawingInspector
 from pacdesigner.inspector.environment.audio_inspector import AudioInspector
 from pacdesigner.inspector.environment.environment_inspector import EnvironmentInspector
 from pacdesigner.inspector.hotspot_inspector import HotspotInspector
+from pacdesigner.inspector.layer_inspector import LayerInspector
 from pacdesigner.inspector.player.entrances_inspector import EntrancesInspector
 from pacdesigner.inspector.player.player_inspector import PlayerInspector
 from pacdesigner.inspector.walkbox_inspector import WalkboxInspector
@@ -70,14 +71,8 @@ class InspectorPanel(QWidget):
             self._set_editor_widget(widget=PlayerInspector(context=self._context))
         elif item_id == "entrances":
             self._set_editor_widget(widget=EntrancesInspector(context=self._context))
-        elif item_id and item_id.startswith("entrance:"):
-            ent_name = item_id.removeprefix("entrance:")
-            from pacdesigner.inspector.player.entrance_detail_inspector import EntranceDetailInspector
-
-            self._set_editor_widget(widget=EntranceDetailInspector(entrance_name=ent_name, context=self._context))
-        elif item_id and item_id.startswith("hotspot:"):
-            hs_id = item_id.removeprefix("hotspot:")
-            self._set_editor_widget(widget=HotspotInspector(hotspot_id=hs_id, context=self._context))
+        elif item_id and self._try_prefixed_inspector(item_id=item_id):
+            return
         elif item_id and self._context.get_drawing(drawing_id=item_id):
             self._set_editor_widget(widget=DrawingInspector(drawing_id=item_id, context=self._context))
         elif item_id and self._context.get_hotspot(hotspot_id=item_id):
@@ -89,6 +84,24 @@ class InspectorPanel(QWidget):
             inspector.focus_section(aspect_name=aspect)
         else:
             self._show_empty()
+
+    def _try_prefixed_inspector(self, *, item_id: str) -> bool:
+        """Route prefixed selection IDs (entrance:, hotspot:, layer:) to their inspectors."""
+        if item_id.startswith("entrance:"):
+            ent_name = item_id.removeprefix("entrance:")
+            from pacdesigner.inspector.player.entrance_detail_inspector import EntranceDetailInspector
+
+            self._set_editor_widget(widget=EntranceDetailInspector(entrance_name=ent_name, context=self._context))
+            return True
+        if item_id.startswith("hotspot:"):
+            hs_id = item_id.removeprefix("hotspot:")
+            self._set_editor_widget(widget=HotspotInspector(hotspot_id=hs_id, context=self._context))
+            return True
+        if item_id.startswith("layer:"):
+            layer_id = item_id.removeprefix("layer:")
+            self._set_editor_widget(widget=LayerInspector(layer_id=layer_id, context=self._context))
+            return True
+        return False
 
     def _show_empty(self) -> None:
         """Display placeholder when no editable element is selected."""

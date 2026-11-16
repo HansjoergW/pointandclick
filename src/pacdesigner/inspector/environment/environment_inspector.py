@@ -9,11 +9,15 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QPushButton,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
-from pacdesigner.commands.scene_property_commands import UpdateEnvironmentPropertyCommand
+from pacdesigner.commands.scene_property_commands import (
+    UpdateEnvironmentPropertyCommand,
+    UpdateWorldBoundsCommand,
+)
 from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
 from pacdesigner.state.document_context import DocumentContext
 
@@ -61,6 +65,21 @@ class EnvironmentInspector(QWidget):
         self._dims_label = QLabel("N/A", self)
         self._form.addRow("Dimensions:", self._dims_label)
 
+        bounds_header = QLabel("<h3>World Bounds</h3>", self)
+        self._form.addRow(bounds_header)
+
+        self._wb_width_spin = QSpinBox(self)
+        self._wb_width_spin.setRange(1, 32768)
+        self._wb_width_spin.setSingleStep(10)
+        self._wb_width_spin.editingFinished.connect(self._on_world_bounds_changed)
+        self._form.addRow("World Width:", self._wb_width_spin)
+
+        self._wb_height_spin = QSpinBox(self)
+        self._wb_height_spin.setRange(1, 32768)
+        self._wb_height_spin.setSingleStep(10)
+        self._wb_height_spin.editingFinished.connect(self._on_world_bounds_changed)
+        self._form.addRow("World Height:", self._wb_height_spin)
+
         self._layout.addStretch()
         self.refresh()
 
@@ -81,6 +100,26 @@ class EnvironmentInspector(QWidget):
                 self._dims_label.setText("File not found or unreadable")
         else:
             self._dims_label.setText("(None)")
+
+        bounds = scenery.world_bounds
+        wb_w = bounds.width if bounds is not None else 1280
+        wb_h = bounds.height if bounds is not None else 720
+        self._wb_width_spin.blockSignals(True)
+        self._wb_height_spin.blockSignals(True)
+        self._wb_width_spin.setValue(wb_w)
+        self._wb_height_spin.setValue(wb_h)
+        self._wb_width_spin.blockSignals(False)
+        self._wb_height_spin.blockSignals(False)
+
+    def _on_world_bounds_changed(self) -> None:
+        """Push UpdateWorldBoundsCommand when world bounds spinboxes are edited."""
+        width = self._wb_width_spin.value()
+        height = self._wb_height_spin.value()
+        current = self._context.scene.scenery.world_bounds
+        if current is not None and current.width == width and current.height == height:
+            return
+        cmd = UpdateWorldBoundsCommand(context=self._context, width=width, height=height)
+        self._context.push_command(command=cmd)
 
     def _on_browse_clicked(self) -> None:
         """Open scoped asset picker."""

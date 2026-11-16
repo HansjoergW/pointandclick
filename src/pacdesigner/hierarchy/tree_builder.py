@@ -89,6 +89,22 @@ class TreeBuilder:
             )
         )
 
+        # Parallax Layers (sorted by z_index)
+        layers_node = TreeNode(
+            title="Layers",
+            item_id="layers",
+            category="environment",
+        )
+        for layer in sorted(scene.scenery.layers, key=lambda item: item.z_index):
+            layers_node.add_child(
+                child=TreeNode(
+                    title=f"[{layer.z_index}] {layer.id}",
+                    item_id=f"layer:{layer.id}",
+                    category="environment",
+                )
+            )
+        env_node.add_child(child=layers_node)
+
         # Audio / Ambiance
         env_node.add_child(
             child=TreeNode(

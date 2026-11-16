@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-15T12:51:48.200502+00:00",
+  "generated_at": "2026-11-16T18:42:55.240044+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -725,6 +725,17 @@
         "test_update_hotspot_property_command_redo_and_undo"
       ]
     },
+    "tests/functional/unit/pacdesigner/commands/test_layer_commands.py": {
+      "summary": "Unit tests for parallax layer undoable commands.",
+      "category": "unit",
+      "hash": "sha256:ae9ff40d8e1fd79b75700e057b892d01fe8742e07fd9fad2d378c1c128f53163",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_add_and_undo_layer_command",
+        "test_delete_and_undo_layer_command",
+        "test_update_layer_property_command"
+      ]
+    },
     "tests/functional/unit/pacdesigner/commands/test_movement_commands.py": {
       "summary": "Tests for pacdesigner movement trajectory commands.",
       "category": "unit",
@@ -740,12 +751,13 @@
     "tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py": {
       "summary": "Unit tests for scene property commands (environment and player).",
       "category": "unit",
-      "hash": "sha256:1086773ff7d2ba7573afb1d11eafc957b05fdf25e3d3b7774ded26414580a939",
+      "hash": "sha256:44e4b301668b64f41af0f9b388eb2d83c3eba00dda3212544e90f826bc071143",
       "compliance_rules": [],
       "test_cases": [
         "test_player_and_entrances_commands",
         "test_scene_property_commands_do_not_emit_scene_loaded",
-        "test_update_environment_property_command"
+        "test_update_environment_property_command",
+        "test_update_world_bounds_command"
       ]
     },
     "tests/functional/unit/pacdesigner/commands/test_vertex_commands.py": {
@@ -853,6 +865,15 @@
         "test_scene_tree_view_delete_action",
         "test_scene_tree_view_prompt_add_drawing",
         "test_scene_tree_view_selection_and_empty_click"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/hierarchy/test_tree_builder.py": {
+      "summary": "Unit tests for TreeBuilder hierarchy construction.",
+      "category": "unit",
+      "hash": "sha256:f653ffeeea8d42cc8bfeff04b42c97fe7ca520fdb117b1f7a9c063d2dd0eb0d9",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_tree_builder_layers_node_sorted_by_z_index"
       ]
     },
     "tests/functional/unit/pacdesigner/hierarchy/test_tree_node_label_integrity.py": {
@@ -1012,6 +1033,15 @@
         "test_inspector_panel_entrance_and_player_perspective_selection",
         "test_inspector_panel_switching",
         "test_walkbox_inspector_spinners"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/test_layer_inspector.py": {
+      "summary": "Unit tests for LayerInspector.",
+      "category": "unit",
+      "hash": "sha256:0f8e3105fc326f7e9bc495bceb20662c905b2a2e2d74b718ec6d44cb508c8a07",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_layer_inspector_edits_and_undo"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py": {
