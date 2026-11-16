@@ -1,7 +1,7 @@
 """Tree view displaying scene component hierarchy with dual-column visibility toggles and selection sync."""
 
 from PySide6.QtCore import QItemSelection, QModelIndex, QPoint, Qt
-from PySide6.QtGui import QContextMenuEvent, QMouseEvent
+from PySide6.QtGui import QContextMenuEvent, QKeyEvent, QMouseEvent
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QHeaderView,
@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 
 from pacdesigner.commands.drawing_commands import AddDrawingCommand, DeleteDrawingCommand
 from pacdesigner.commands.hotspot_commands import AddHotspotCommand, RemoveHotspotCommand
+from pacdesigner.commands.layer_commands import AddLayerCommand, DeleteLayerCommand
 from pacdesigner.hierarchy.add_drawing_dialog import AddDrawingDialog
 from pacdesigner.hierarchy.scene_tree_model import SceneTreeModel
 from pacdesigner.state.document_context import DocumentContext
@@ -122,6 +123,13 @@ class SceneTreeView(QTreeView):
         if item_id == "drawings":
             add_act = menu.addAction("Add Drawing...")
             add_act.triggered.connect(self._prompt_add_drawing)
+        elif item_id == "layers":
+            add_layer_act = menu.addAction("Add Layer")
+            add_layer_act.triggered.connect(self._add_layer)
+        elif item_id and item_id.startswith("layer:"):
+            layer_id = item_id.removeprefix("layer:")
+            del_layer_act = menu.addAction(f"Delete Layer '{layer_id}'")
+            del_layer_act.triggered.connect(lambda: self._delete_layer(layer_id=layer_id))
         elif item_id == "scenery_hotspots":
             add_hs_act = menu.addAction("Create Hotspot")
             add_hs_act.triggered.connect(self._create_scenery_hotspot)
@@ -192,4 +200,31 @@ class SceneTreeView(QTreeView):
     def _delete_drawing(self, *, drawing_id: str) -> None:
         """Delete drawing via undo stack."""
         cmd = DeleteDrawingCommand(context=self._context, drawing_id=drawing_id)
+        self._context.push_command(command=cmd)
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        """Handle Del key to delete selected parallax layer."""
+        if event.key() == Qt.Key.Key_Delete:
+            selected_id = self._context.selected_item_id
+            if selected_id and selected_id.startswith("layer:"):
+                self._delete_layer(layer_id=selected_id.removeprefix("layer:"))
+                event.accept()
+                return
+        super().keyPressEvent(event)
+
+    def _add_layer(self) -> None:
+        """Create and append a default parallax layer via undo stack."""
+        from pacframework.core.scene.models import SceneryLayerModel
+
+        existing_ids = {layer.id for layer in self._context.scene.scenery.layers}
+        idx = len(existing_ids) + 1
+        while f"layer_{idx}" in existing_ids:
+            idx += 1
+        new_layer = SceneryLayerModel(id=f"layer_{idx}", image="", z_index=-10)
+        cmd = AddLayerCommand(context=self._context, layer=new_layer)
+        self._context.push_command(command=cmd)
+
+    def _delete_layer(self, *, layer_id: str) -> None:
+        """Delete parallax layer via undo stack."""
+        cmd = DeleteLayerCommand(context=self._context, layer_id=layer_id)
         self._context.push_command(command=cmd)
