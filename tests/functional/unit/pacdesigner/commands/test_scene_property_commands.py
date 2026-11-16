@@ -106,3 +106,19 @@ def test_scene_property_commands_do_not_emit_scene_loaded() -> None:
     context.undo_stack.undo()
 
     assert scene_loaded_count == 0
+
+
+def test_update_world_bounds_command(qapp: QCoreApplication) -> None:
+    """UpdateWorldBoundsCommand sets world_bounds and restores None on undo."""
+    from pacdesigner.commands.scene_property_commands import UpdateWorldBoundsCommand
+
+    context = DocumentContext()
+    assert context.scene.scenery.world_bounds is None
+
+    context.push_command(command=UpdateWorldBoundsCommand(context=context, width=3840, height=720))
+    assert context.scene.scenery.world_bounds is not None
+    assert context.scene.scenery.world_bounds.width == 3840
+    assert context.scene.scenery.world_bounds.height == 720
+
+    context.undo_stack.undo()
+    assert context.scene.scenery.world_bounds is None

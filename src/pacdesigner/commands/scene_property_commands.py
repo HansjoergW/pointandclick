@@ -213,6 +213,7 @@ class RemoveEntranceCommand(BaseCommand):
             self._context._set_dirty(is_dirty=True)
             self._context.player_changed.emit()
 
+
     @override
     def undo(self) -> None:
         """Restore previously removed entrance definition to scene player entrances map."""
@@ -222,3 +223,110 @@ class RemoveEntranceCommand(BaseCommand):
             self._context.scene.player.entrances[self._entrance_id] = self._saved_entrance
             self._context._set_dirty(is_dirty=True)
             self._context.player_changed.emit()
+
+
+class UpdateWorldBoundsCommand(BaseCommand):
+    """Update scene.scenery.world_bounds (width and height) with undo/redo."""
+
+    def __init__(
+        self,
+        *,
+        context: DocumentContext,
+        width: int,
+        height: int,
+        text: str = "Update World Bounds",
+    ) -> None:
+        """Initialize UpdateWorldBoundsCommand.
+
+        Args:
+            context: Reference to DocumentContext.
+            width: New world bounds width in virtual pixels.
+            height: New world bounds height in virtual pixels.
+            text: Human-readable command description.
+        """
+        super().__init__(context=context, text=text)
+        from pacframework.core.scene.models import WorldBoundsModel
+
+        current = context.scene.scenery.world_bounds
+        self._old_bounds: WorldBoundsModel | None = current.model_copy(deep=True) if current is not None else None
+        self._new_bounds: WorldBoundsModel = WorldBoundsModel(width=width, height=height)
+
+    @override
+    def redo(self) -> None:
+        """Apply new world bounds."""
+        self._context.scene.scenery.world_bounds = self._new_bounds.model_copy(deep=True)
+        self._context._set_dirty(is_dirty=True)
+        self._context.environment_changed.emit()
+
+    @override
+    def undo(self) -> None:
+        """Restore previous world bounds."""
+        self._context.scene.scenery.world_bounds = (
+            self._old_bounds.model_copy(deep=True) if self._old_bounds is not None else None
+        )
+        self._context._set_dirty(is_dirty=True)
+        self._context.environment_changed.emit()
+
+    @override
+    def undo(self) -> None:
+        """Restore previously removed entrance definition to scene player entrances map."""
+        if self._saved_entrance is not None:
+            if self._context.scene.player.entrances is None:
+                self._context.scene.player.entrances = {}
+            self._context.scene.player.entrances[self._entrance_id] = self._saved_entrance
+            self._context._set_dirty(is_dirty=True)
+            self._context.player_changed.emit()
+
+
+    @override
+    def undo(self) -> None:
+        """Restore previously removed entrance definition to scene player entrances map."""
+        if self._saved_entrance is not None:
+            if self._context.scene.player.entrances is None:
+                self._context.scene.player.entrances = {}
+            self._context.scene.player.entrances[self._entrance_id] = self._saved_entrance
+            self._context._set_dirty(is_dirty=True)
+            self._context.player_changed.emit()
+
+
+class UpdateWorldBoundsCommand(BaseCommand):
+    """Update scene.scenery.world_bounds (width and height) with undo/redo."""
+
+    def __init__(
+        self,
+        *,
+        context: DocumentContext,
+        width: int,
+        height: int,
+        text: str = "Update World Bounds",
+    ) -> None:
+        """Initialize UpdateWorldBoundsCommand.
+
+        Args:
+            context: Reference to DocumentContext.
+            width: New world bounds width in virtual pixels.
+            height: New world bounds height in virtual pixels.
+            text: Human-readable command description.
+        """
+        super().__init__(context=context, text=text)
+        from pacframework.core.scene.models import WorldBoundsModel
+
+        current = context.scene.scenery.world_bounds
+        self._old_bounds: WorldBoundsModel | None = current.model_copy(deep=True) if current is not None else None
+        self._new_bounds: WorldBoundsModel = WorldBoundsModel(width=width, height=height)
+
+    @override
+    def redo(self) -> None:
+        """Apply new world bounds."""
+        self._context.scene.scenery.world_bounds = self._new_bounds.model_copy(deep=True)
+        self._context._set_dirty(is_dirty=True)
+        self._context.environment_changed.emit()
+
+    @override
+    def undo(self) -> None:
+        """Restore previous world bounds."""
+        self._context.scene.scenery.world_bounds = (
+            self._old_bounds.model_copy(deep=True) if self._old_bounds is not None else None
+        )
+        self._context._set_dirty(is_dirty=True)
+        self._context.environment_changed.emit()
