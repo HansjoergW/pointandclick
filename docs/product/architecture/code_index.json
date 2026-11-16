@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-15T12:32:09.644572+00:00",
+  "generated_at": "2026-11-16T18:28:41.948556+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1428,7 +1428,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:c85bc522bc63b927d164dd0bcc367fe66d597e177334c473a8f1ec7ef4387adc",
+      "hash": "sha256:ed889fc433470f9c471e93691b42d856c6845ec27bf441a5a073218a6aaca45e",
       "symbols": [
         "MainWindow"
       ]
@@ -2016,7 +2016,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:01b64cf7c8ca602863aee1aa829daf1f98711bcdb1ea00b7d8579e41f1e5790e",
+      "hash": "sha256:01775802b27077afc9e33f65f708efc68fba2e0a7411c50ebbb92b149427c9f4",
       "symbols": [
         "DrawingVisualSection"
       ]
