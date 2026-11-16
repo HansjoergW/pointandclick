@@ -8,6 +8,7 @@ from pacdesigner.inspector.drawing_inspector import DrawingInspector
 from pacdesigner.inspector.environment.audio_inspector import AudioInspector
 from pacdesigner.inspector.environment.environment_inspector import EnvironmentInspector
 from pacdesigner.inspector.hotspot_inspector import HotspotInspector
+from pacdesigner.inspector.layer_inspector import LayerInspector
 from pacdesigner.inspector.player.entrances_inspector import EntrancesInspector
 from pacdesigner.inspector.player.player_inspector import PlayerInspector
 from pacdesigner.inspector.walkbox_inspector import WalkboxInspector
@@ -78,6 +79,9 @@ class InspectorPanel(QWidget):
         elif item_id and item_id.startswith("hotspot:"):
             hs_id = item_id.removeprefix("hotspot:")
             self._set_editor_widget(widget=HotspotInspector(hotspot_id=hs_id, context=self._context))
+        elif item_id and item_id.startswith("layer:"):
+            layer_id = item_id.removeprefix("layer:")
+            self._set_editor_widget(widget=LayerInspector(layer_id=layer_id, context=self._context))
         elif item_id and self._context.get_drawing(drawing_id=item_id):
             self._set_editor_widget(widget=DrawingInspector(drawing_id=item_id, context=self._context))
         elif item_id and self._context.get_hotspot(hotspot_id=item_id):
