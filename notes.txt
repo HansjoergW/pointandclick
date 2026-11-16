@@ -22,6 +22,9 @@ oder würden wir dasganz trivial via yaml editor mit schema prüfung machen?
 wäre vielleicht auch interessant, wenn wir scenen so auch editieren könnten.
 
 
+in den spez dokumenten sind viele einträge mit status tested = false
+
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.

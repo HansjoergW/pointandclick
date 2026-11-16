@@ -2,7 +2,7 @@
 id: TASK-165
 title: Fast Compliance Harness - Autofix Capabilities, Actionable Diagnostic Stream and Diff-Scoped Preflight
 type: task
-status: planned
+status: superseded
 task_type: HARNESS_OPTIMIZATION
 description: Enhance the compliance test harness with an automated fix engine (--autofix), a token-efficient diagnostic output stream, and git-diff scoped execution for instant preflight verification.
 tags: [task, compliance, autofix, diagnostics, token-efficiency, git-diff, preflight, harness-optimization]
@@ -16,7 +16,7 @@ references:
 # TASK-165: Fast Compliance Harness - Autofix Capabilities, Actionable Diagnostic Stream and Diff-Scoped Preflight
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** SUPERSEDED (by `tools/ase_compliance` and `tools/runqa`; not implemented)
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
