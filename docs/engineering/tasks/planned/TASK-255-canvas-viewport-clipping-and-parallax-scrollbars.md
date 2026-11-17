@@ -24,7 +24,7 @@ tags: [task, feature_implementation, pacdesigner, canvas, parallax, viewport]
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** `None`
   - **Execution Logs Archive:**
-    - Preparation Logs: `None`
+    - Preparation Logs: [TASK-255-preparation-logs.zip](./TASK-255-preparation-logs.zip)
     - Implementation Logs: `None`
     - Retrospective Logs: `None`
 
