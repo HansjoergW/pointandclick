@@ -6,8 +6,12 @@ next steps:
 - Featureübersicht
 
 nächste Schritte:
-  - wide street mit den multi scroll panes müssen wir auch noch definieren
   - E2E Tests vervollständigen
+in den spez dokumenten sind viele einträge mit status tested = false. egentlich sollten doch alle implementierten specs auch tests haben und das sollte
+in compliance tests geprüft werden. (DRAFT und DEFINED, aber noch nicht implemented)
+-> wir müssen noch klären, wie so es dazu gekommen ist. Egentlich sollte der Task ach dafür sorgen, dass am Ende Features/Constraints abgeschlossen werden.
+   sollten wir im Template noch einen expliztien WP am Schluss einfügen?
+
 
 designer
 - cutscenes
@@ -20,10 +24,6 @@ Probleme:
 benötigen wir noch so eine art projekt-konfigurations editor?
 oder würden wir dasganz trivial via yaml editor mit schema prüfung machen?
 wäre vielleicht auch interessant, wenn wir scenen so auch editieren könnten.
-
-
-in den spez dokumenten sind viele einträge mit status tested = false. egentlich sollten doch alle implementierten specs auch tests haben und das sollte
-in compliance tests geprüft werden.
 
 
 Sonst:
