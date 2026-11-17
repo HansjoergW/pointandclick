@@ -11,7 +11,7 @@ tags: [task, harness_optimization, compliance, spec-governance]
 # TASK-257: Enforce Spec Test Coverage Compliance
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -20,7 +20,7 @@ tags: [task, harness_optimization, compliance, spec-governance]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `f57bdb0f-d83e-46c2-a38c-b3f7a4d418b7`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `f57bdb0f-d83e-46c2-a38c-b3f7a4d418b7`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-257-thoughts.md](../../../scratch/TASK-257-thoughts.md) (Optional)
   - **Execution Logs Archive:**

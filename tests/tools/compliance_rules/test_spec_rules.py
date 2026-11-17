@@ -4,6 +4,7 @@ from pathlib import Path
 
 from rules.compliance.spec.spec_rules import SpecificationDocumentRule
 
+from tools.ase_compliance.builtin_rules.docs.doc_rules import SpecTestCoverageRule
 from tools.ase_compliance.core.context import FileContext
 
 
@@ -49,3 +50,47 @@ title: Foo
     context = FileContext(file_path=path, content=content, lines=content.splitlines())
     violations = rule.check_text(context=context)
     assert any("allowed spec domains" in v.message for v in violations)
+
+
+def test_spec_test_coverage_rule_clean_passes() -> None:
+    rule = SpecTestCoverageRule()
+    content = """### Feature 1
+- **Status:** IMPLEMENTED
+- **Tested:** true
+
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| C1 | Desc | IMPLEMENTED | true | abc |
+| C2 | Desc | DEFINED | false | def |
+"""
+    path = Path("docs/product/specs/dsn/DSN-CANVAS.md")
+    context = FileContext(file_path=path, content=content, lines=content.splitlines())
+    assert not rule.check_text(context=context)
+
+
+def test_spec_test_coverage_rule_detects_untested_implemented_feature() -> None:
+    rule = SpecTestCoverageRule()
+    content = """### Feature 1
+- **Status:** IMPLEMENTED
+- **Tested:** false
+"""
+    path = Path("docs/product/specs/dsn/DSN-CANVAS.md")
+    context = FileContext(file_path=path, content=content, lines=content.splitlines())
+    violations = rule.check_text(context=context)
+    assert len(violations) == 1
+    assert violations[0].rule_id == "DOC-SPC-002"
+    assert "Tested: false" in violations[0].message
+
+
+def test_spec_test_coverage_rule_detects_untested_implemented_constraint_row() -> None:
+    rule = SpecTestCoverageRule()
+    content = """| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| C1 | Desc | IMPLEMENTED | false | abc |
+"""
+    path = Path("docs/product/specs/fw/FW-LPC-CLI.md")
+    context = FileContext(file_path=path, content=content, lines=content.splitlines())
+    violations = rule.check_text(context=context)
+    assert len(violations) == 1
+    assert violations[0].rule_id == "DOC-SPC-002"
+    assert "Tested=false" in violations[0].message

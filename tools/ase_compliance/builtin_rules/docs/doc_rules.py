@@ -174,3 +174,86 @@ class TaskWorkflowRule(TextFileRule):
                 )
 
         return violations
+
+
+class SpecTestCoverageRule(TextFileRule):
+    """Enforces that every IMPLEMENTED spec feature or constraint has Tested: true (DOC-SPC-002)."""
+
+    metadata = RuleMetadata(
+        id="DOC-SPC-002",
+        title="Specification Implemented Test Coverage",
+        description="Every IMPLEMENTED feature or constraint in docs/product/specs/ must have Tested: true.",
+        category="docs",
+        default_severity=Severity.ERROR,
+        checks=[
+            CheckItem(
+                id="DOC-SPC-002-C-01",
+                description="IMPLEMENTED spec features and constraints must not have Tested: false.",
+                check_type="Static",
+                reference="SpecTestCoverageRule",
+            )
+        ],
+        rationale="Ensures every implemented specification requirement is backed by at least one automated test.",
+        bad_example="- **Status:** IMPLEMENTED\n- **Tested:** false",
+        good_example="- **Status:** IMPLEMENTED\n- **Tested:** true",
+    )
+
+    _FEATURE_STATUS_RE = re.compile(r"^\s*-\s*\*\*Status:\*\*\s*(\S+)", re.IGNORECASE)
+    _FEATURE_TESTED_RE = re.compile(r"^\s*-\s*\*\*Tested:\*\*\s*(\S+)", re.IGNORECASE)
+    _TABLE_ROW_RE = re.compile(r"^\s*\|.*\|\s*IMPLEMENTED\s*\|\s*false\s*\|", re.IGNORECASE)
+
+    def applies_to(self, *, file_path: Path) -> bool:
+        """Applies to context specification markdown files under docs/product/specs/."""
+        path_str = file_path.as_posix()
+        return (
+            file_path.suffix == ".md" and ("docs/product/specs/" in path_str) and file_path.name != "SPEC-OVERVIEW.md"
+        )
+
+    def check_text(self, *, context: FileContext) -> list[Violation]:
+        """Detect IMPLEMENTED features or constraint rows with Tested: false."""
+        violations: list[Violation] = []
+        current_status: str | None = None
+
+        for idx, line in enumerate(context.lines, 1):
+            stripped = line.strip()
+            if stripped.startswith("### ") or stripped == "---":
+                current_status = None
+                continue
+
+            if self._TABLE_ROW_RE.match(line):
+                violations.append(
+                    self._make_violation(
+                        file_path=context.file_path,
+                        line=idx,
+                        message="IMPLEMENTED constraint row has Tested=false.",
+                    )
+                )
+                continue
+
+            status_match = self._FEATURE_STATUS_RE.match(line)
+            if status_match:
+                current_status = status_match.group(1).upper()
+                continue
+
+            tested_match = self._FEATURE_TESTED_RE.match(line)
+            if tested_match and current_status == "IMPLEMENTED" and tested_match.group(1).lower() == "false":
+                violations.append(
+                    self._make_violation(
+                        file_path=context.file_path,
+                        line=idx,
+                        message="IMPLEMENTED feature has Tested: false.",
+                    )
+                )
+
+        return violations
+
+    def _make_violation(self, *, file_path: Path, line: int, message: str) -> Violation:
+        return Violation(
+            rule_id=self.metadata.id,
+            file_path=file_path,
+            line=line,
+            column=1,
+            message=message,
+            severity=self.metadata.default_severity,
+            suggestion="Add @pytest.mark.spec(...) test coverage and set Tested: true.",
+        )
