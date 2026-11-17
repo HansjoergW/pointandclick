@@ -282,3 +282,25 @@ def test_lpc_sprite_creator_menu_and_toolbar_actions(qtbot: QtBot, tmp_path: Pat
     with patch.object(QFileDialog, "getExistingDirectory", return_value=new_dir):
         window._set_lpc_spritesheets_dir_action.trigger()
     assert window.workspace_coordinator.get_lpc_spritesheets_dir() == Path(new_dir)
+
+
+def test_pin_game_pane_action_toggles_canvas_and_persists_settings(qapp: object) -> None:
+    """Pin GamePane action updates CanvasPaneWidget.pin_game_pane and persists to QSettings."""
+    from PySide6.QtCore import QSettings
+
+    from pacdesigner.app.main_window import MainWindow
+    from pacdesigner.state.document_context import DocumentContext
+
+    settings = QSettings("PACFramework", "PACDesigner")
+    settings.remove("canvas/pin_game_pane")
+
+    window = MainWindow(context=DocumentContext())
+    assert window._pin_game_pane_action.isChecked() is True
+    assert window._canvas_view.pin_game_pane is True
+
+    window._pin_game_pane_action.setChecked(False)
+    assert window._canvas_view.pin_game_pane is False
+    assert settings.value("canvas/pin_game_pane", type=bool) is False
+
+    window.close()
+    settings.remove("canvas/pin_game_pane")
