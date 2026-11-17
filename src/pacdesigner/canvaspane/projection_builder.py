@@ -4,10 +4,12 @@ import logging
 from typing import Literal
 
 from PySide6.QtCore import QObject
+from PySide6.QtGui import QPixmap
 
 from pacdesigner.canvaspane.elements.background_element import BackgroundElement
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.elements.foreground_element import ForegroundElement
+from pacdesigner.canvaspane.elements.parallax_layer_element import ParallaxLayerElement
 from pacdesigner.canvaspane.projection.drawable_projection import create_drawable_element, create_player_element
 from pacdesigner.canvaspane.projection.geometry_projection import project_geometry_elements
 from pacdesigner.canvaspane.protocols import VertexSelectableElement
@@ -152,6 +154,28 @@ class SceneProjectionBuilder(QObject):
                 visible=fg_visible,
             )
             self._scene_model.add_element(element=fg_element)
+
+        # 5. Parallax Layers
+        for layer in scene.scenery.layers:
+            layer_path = self._context.resolve_asset_path(relative_path=layer.image) if layer.image.strip() else None
+            pixmap = QPixmap(str(layer_path)) if layer_path is not None else QPixmap()
+            layer_visible = self._context.get_item_visible(item_id=f"layer:{layer.id}")
+            self._scene_model.add_element(
+                element=ParallaxLayerElement(
+                    element_id=f"layer:{layer.id}",
+                    pixmap=pixmap,
+                    z_index=layer.z_index,
+                    scroll_factor_x=layer.scroll_factor_x,
+                    scroll_factor_y=layer.scroll_factor_y,
+                    offset_x=layer.offset_x,
+                    offset_y=layer.offset_y,
+                    repeat_x=layer.repeat_x,
+                    repeat_y=layer.repeat_y,
+                    world_width=float(target_w),
+                    world_height=scene_height,
+                    visible=layer_visible,
+                )
+            )
 
         # 5. Geometry Elements (Walkbox, Hotspots, Navigation Points for GuidePane)
         self._rebuild_geometry()
