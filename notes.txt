@@ -17,7 +17,8 @@ wir haben noch einen world-bound mismatch im spiel zwischen der wide-scene und d
 im editor wird es eher so dargestellt, wie es sein müsste. berge gut sichtbar, häuser nciht bis ganz oben. 
 
 in der preview funktionieren jetzt z.T. die aktionen nicht mehhr -> z.B. Dialoge. cutscene wird gekürzt.
-
+wenn der player für die entrances positioniert wird, stimmt das scaling nicht
+wenn dann wieder auf den player selektiert wird, müsste der player zurück auf die start position
 
 
 designer
