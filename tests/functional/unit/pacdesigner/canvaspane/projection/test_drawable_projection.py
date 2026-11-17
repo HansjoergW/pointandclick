@@ -2,7 +2,8 @@
 
 from pathlib import Path
 
-from PySide6.QtGui import QColor, QImage
+import pytest
+from PySide6.QtGui import QColor, QImage, QPolygonF
 
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.elements.player_element import PlayerCharacterElement
@@ -107,6 +108,7 @@ def test_create_drawable_element_animated_patrol_spawn(qapp: object, tmp_path: P
     assert elem.movement is not None
 
 
+@pytest.mark.spec("F-DSN-CANVAS-005-C-002", "F-DSN-CANVAS-009-C-010")
 def test_create_drawable_element_ellipse_and_obstacle(qapp: object, tmp_path: Path) -> None:
     """Verifies animated sprite with ellipse movement and blocking obstacle."""
     sheet = QImage(32, 32, QImage.Format.Format_ARGB32)
@@ -158,6 +160,7 @@ def test_create_drawable_element_ellipse_and_obstacle(qapp: object, tmp_path: Pa
     assert elem.movement is not None
     assert elem.blocks_movement is True
     assert elem._obstacle_polygon is not None
+    assert isinstance(elem._obstacle_polygon, QPolygonF)
 
 
 def test_create_player_element(qapp: object, tmp_path: Path) -> None:

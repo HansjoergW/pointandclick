@@ -38,7 +38,7 @@ def test_player_character_element_protocol() -> None:
     assert player.ground_y == 150.0
     assert player.is_visible_in_game_pane is True
     assert player.is_visible_in_guide_pane is True
-    assert player.is_editable is False
+    assert player.is_editable is True
 
 
 @pytest.mark.trace("F-DSN-CANVAS-009")

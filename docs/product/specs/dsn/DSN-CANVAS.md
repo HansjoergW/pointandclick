@@ -119,7 +119,7 @@ Renders static image objects, animated sprites, draggable ground pivot crosshair
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-CANVAS-005-C-001` | Every drawing possesses a unique identifier, with stable default IDs auto-assigned upon loading legacy scenes. | `IMPLEMENTED` | `true` | `793b8` |
-| `F-DSN-CANVAS-005-C-002` | When blocks_movement is true, a hatched obstacle footprint is rendered to visualize pathfinding collision. | `DEFINED` | `false` | `553e6` |
+| `F-DSN-CANVAS-005-C-002` | When blocks_movement is true, a hatched obstacle footprint is rendered to visualize pathfinding collision. | `IMPLEMENTED` | `true` | `553e6` |
 
 ### F-DSN-CANVAS-006: Movement Trajectory Gizmo Registry and Visual Guides
 - **Status:** IMPLEMENTED
@@ -149,7 +149,7 @@ Dedicated passive guide lines layer and selection-exclusive interactive edit pla
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-CANVAS-007-C-001` | Global guide lines toggle in toolbar and menu switches passive guide visualization on and off for all scene objects simultaneously. | `IMPLEMENTED` | `true` | `bc2d7` |
 | `F-DSN-CANVAS-007-C-002` | Guide lines layer renders neutral, non-interactive trajectory paths, walkbox boundaries, hotspot outlines, and ground pivots with zero mouse hit-testing. | `IMPLEMENTED` | `true` | `c51b1` |
-| `F-DSN-CANVAS-007-C-003` | Interactive manipulation handles are hosted exclusively on the top Edit Plane strictly for the single entity currently selected in the hierarchy tree. | `DEFINED` | `false` | `38b6a` |
+| `F-DSN-CANVAS-007-C-003` | Interactive manipulation handles are hosted exclusively on the top Edit Plane strictly for the single entity currently selected in the hierarchy tree. | `IMPLEMENTED` | `true` | `38b6a` |
 | `F-DSN-CANVAS-007-C-004` | Direct canvas selection is disabled; entity selection occurs strictly through the Scene Tree Hierarchy view. | `IMPLEMENTED` | `true` | `2e077` |
 | `F-DSN-CANVAS-007-C-005` | Turning off the global guide lines toggle preserves interactive handles and trajectory guides for the currently selected entity on the Edit Plane. | `IMPLEMENTED` | `true` | `2938a` |
 
@@ -198,7 +198,7 @@ Renders neutral, non-interactive reference wireframes and motion trajectories fo
 | `F-DSN-CANVAS-009-C-007` | GuidePane renders a ground anchor point and a neutral bounding frame matching the scaled idle frame for stationary animated drawings. | `IMPLEMENTED` | `true` | `494d2` |
 | `F-DSN-CANVAS-009-C-008` | GuidePane renders an anchor point and non-interactive movement trajectory path with circular waypoint ghost markers for patrol movement. | `IMPLEMENTED` | `true` | `063a5` |
 | `F-DSN-CANVAS-009-C-009` | GuidePane renders a ground anchor crosshair, flight altitude orbital ellipse, and connecting vertical stem line for ellipse movement. | `IMPLEMENTED` | `true` | `6f825` |
-| `F-DSN-CANVAS-009-C-010` | When a drawing has blocks_movement set to True, GuidePane renders a hatched obstacle footprint. | `DEFINED` | `false` | `5ff31` |
+| `F-DSN-CANVAS-009-C-010` | When a drawing has blocks_movement set to True, GuidePane renders a hatched obstacle footprint. | `IMPLEMENTED` | `true` | `5ff31` |
 | `F-DSN-CANVAS-009-C-011` | GuidePane renders entrance markers and player spawn point pins. | `IMPLEMENTED` | `true` | `ab9f8` |
 | `F-DSN-CANVAS-009-C-012` | When a hotspot defines a walk_to coordinate, GuidePane renders a target pin connected by a thin dashed line to the polygon. | `IMPLEMENTED` | `true` | `2b8ca` |
 | `F-DSN-CANVAS-009-C-013` | Scene geometry elements (walkboxes, hotspots, entrances) are projected as CanvasElement instances in CanvasSceneModel and delegate rendering to draw_guide_pane. | `IMPLEMENTED` | `true` | `1fbc9` |
@@ -242,7 +242,7 @@ Interactive direct manipulation on EditorPane (Z=3) for stationary drawables via
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-CANVAS-011-C-001` | Direct canvas scaling handles are omitted, and entity scaling is managed exclusively through Inspector property controls. | `IMPLEMENTED` | `true` | `87b3d` |
 | `F-DSN-CANVAS-011-C-002` | When a stationary drawable is selected in the hierarchy tree, EditorPane renders solely its ground anchor crosshair as an interactive manipulation handle. | `IMPLEMENTED` | `true` | `fb3ce` |
-| `F-DSN-CANVAS-011-C-003` | Dragging the ground anchor crosshair moves the stationary drawable position, pushing an atomic QUndoCommand on mouse release and updating Inspector coordinates immediately. | `DEFINED` | `false` | `8126b` |
+| `F-DSN-CANVAS-011-C-003` | Dragging the ground anchor crosshair moves the stationary drawable position, pushing an atomic QUndoCommand on mouse release and updating Inspector coordinates immediately. | `IMPLEMENTED` | `true` | `8126b` |
 | `F-DSN-CANVAS-011-C-004` | Selected stationary drawable anchor points can be nudged with keyboard arrow keys by 1 pixel, or 5 pixels with Shift held, dispatching atomic undo commands. | `IMPLEMENTED` | `true` | `6a959` |
 | `F-DSN-CANVAS-011-C-005` | When a drawable's movement component node is selected in the hierarchy tree, EditorPane renders its trajectory path wireframe connecting waypoints and interactive waypoint handles; selecting the parent drawing node does not activate waypoint editing handles. | `IMPLEMENTED` | `true` | `c8cb9` |
 | `F-DSN-CANVAS-011-C-006` | A single patrol waypoint handle can be selected via mouse click, and multiple waypoints can be selected additively by clicking with Shift held. | `IMPLEMENTED` | `true` | `95589` |
@@ -263,7 +263,7 @@ Interactive direct manipulation on EditorPane (Z=3) for ellipse movement traject
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-CANVAS-012-C-001` | When a drawable's movement component node with ellipse movement is selected in the hierarchy tree, EditorPane renders the ground anchor, connecting altitude stem, orbital ellipse wireframe curve, and active manipulation handles. | `IMPLEMENTED` | `true` | `a7cde` |
-| `F-DSN-CANVAS-012-C-002` | Ground anchor handle can be selected and translated horizontally and vertically via drag or arrow keys, translating the entire flight trajectory synchronously while preserving handle selection. | `DEFINED` | `false` | `37dd8` |
+| `F-DSN-CANVAS-012-C-002` | Ground anchor handle can be selected and translated horizontally and vertically via drag or arrow keys, translating the entire flight trajectory synchronously while preserving handle selection. | `IMPLEMENTED` | `true` | `37dd8` |
 | `F-DSN-CANVAS-012-C-003` | Vertical altitude handle is rendered above ground anchor only when entity defines a non-zero y-offset altitude. | `DEFINED` | `false` | `3815a` |
 | `F-DSN-CANVAS-012-C-004` | Vertical altitude handle manipulation is strictly constrained to vertical axis, adjusting flight altitude without modifying ground anchor position. | `IMPLEMENTED` | `true` | `5bff3` |
 | `F-DSN-CANVAS-012-C-005` | Horizontal radius handle is positioned at right apex of orbital ellipse, constrained to horizontal dragging and nudging adjusting radius_x. | `DEFINED` | `false` | `2b07d` |
@@ -286,7 +286,7 @@ Interactive direct manipulation on EditorPane (Z=3) for hotspot walk-to target p
 | `F-DSN-CANVAS-013-C-001` | When a hotspot entity defining a walk-to coordinate is selected, EditorPane renders the walk-to target pin in a distinct color and shape from polygon vertices, connected by a dashed guide line. | `IMPLEMENTED` | `true` | `3e65a` |
 | `F-DSN-CANVAS-013-C-002` | A single mouse click selects the walk-to pin exclusively, highlighting the pin. | `IMPLEMENTED` | `true` | `3ab9f` |
 | `F-DSN-CANVAS-013-C-003` | Holding Shift while clicking allows unified additive multi-selection of the walk-to pin together with one or more hotspot polygon vertices. | `IMPLEMENTED` | `true` | `6812c` |
-| `F-DSN-CANVAS-013-C-004` | Dragging selected handles translates the walk-to pin and any simultaneously selected polygon vertices synchronously in scene space by the mouse drag delta. | `DEFINED` | `false` | `19b23` |
+| `F-DSN-CANVAS-013-C-004` | Dragging selected handles translates the walk-to pin and any simultaneously selected polygon vertices synchronously in scene space by the mouse drag delta. | `IMPLEMENTED` | `true` | `19b23` |
 | `F-DSN-CANVAS-013-C-005` | Dropping the dragged handles commits new coordinates to the model, updating Inspector walk-to fields and pushing a single atomic QUndoCommand. | `DEFINED` | `false` | `81518` |
 | `F-DSN-CANVAS-013-C-006` | Selected walk-to pins can be nudged using keyboard arrow keys by 1 pixel, or 5 pixels with Shift held, dispatching atomic undo commands. | `IMPLEMENTED` | `true` | `31478` |
 | `F-DSN-CANVAS-013-C-007` | Modifications to walk-to coordinates in the Inspector immediately update the walk-to pin handle position on EditorPane and guide marker on GuidePane. | `IMPLEMENTED` | `true` | `485e2` |
@@ -302,8 +302,8 @@ Interactive direct manipulation on EditorPane (Z=3) for player spawn anchor and 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CANVAS-014-C-001` | When Player node is selected in hierarchy tree, EditorPane renders solely the player spawn ground anchor crosshair as an interactive manipulation handle. | `DEFINED` | `false` | `43077` |
-| `F-DSN-CANVAS-014-C-002` | Dragging the player spawn anchor or nudging via arrow keys repositions player start coordinates, dispatching atomic QUndoCommand and synchronizing Inspector. | `DEFINED` | `false` | `6e88b` |
+| `F-DSN-CANVAS-014-C-001` | When Player node is selected in hierarchy tree, EditorPane renders solely the player spawn ground anchor crosshair as an interactive manipulation handle. | `IMPLEMENTED` | `true` | `43077` |
+| `F-DSN-CANVAS-014-C-002` | Dragging the player spawn anchor or nudging via arrow keys repositions player start coordinates, dispatching atomic QUndoCommand and synchronizing Inspector. | `IMPLEMENTED` | `true` | `6e88b` |
 | `F-DSN-CANVAS-014-C-003` | When an individual entrance node is selected in hierarchy tree, Inspector displays a dedicated form editing entrance name, x coordinate, y coordinate, and facing direction. | `IMPLEMENTED` | `true` | `f7f13` |
 | `F-DSN-CANVAS-014-C-004` | When an individual entrance node is selected in hierarchy tree, EditorPane renders its target pin marker as an interactive manipulation handle. | `IMPLEMENTED` | `true` | `0be04` |
 | `F-DSN-CANVAS-014-C-005` | Dragging an individual entrance pin or nudging via arrow keys repositions entrance coordinates, dispatching atomic QUndoCommand and updating Inspector and GuidePane immediately. | `IMPLEMENTED` | `true` | `504dc` |
@@ -319,7 +319,7 @@ Consistent visual sizing for manipulation gizmos across zoom levels, persistent 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CANVAS-015-C-001` | Vertex handles, ground anchor crosshairs, and walk-to pins maintain a constant visual screen diameter and hit tolerance regardless of viewport zoom level. | `DEFINED` | `false` | `c8969` |
+| `F-DSN-CANVAS-015-C-001` | Vertex handles, ground anchor crosshairs, and walk-to pins maintain a constant visual screen diameter and hit tolerance regardless of viewport zoom level. | `IMPLEMENTED` | `true` | `c8969` |
 | `F-DSN-CANVAS-015-C-002` | When a scenery or drawable hotspot is selected in EditorPane, its polygon boundary edges and translucent fill are rendered clearly, independent of GuidePane visibility. | `IMPLEMENTED` | `true` | `9e8ba` |
 | `F-DSN-CANVAS-015-C-003` | Clicking into empty canvas areas does not clear the active hierarchy tree selection; elements remain selected and active in EditorPane until explicitly changed. | `IMPLEMENTED` | `true` | `f95ed` |
 
@@ -333,7 +333,7 @@ Consistent visual sizing for manipulation gizmos across zoom levels, persistent 
 
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CANVAS-016-C-001` | GamePane clips scene and parallax layer rendering to the active viewport frame resolved from `game_config.json` (`window.width` x `window.height`, fallback `1280x720`). | `DRAFT` | `false` | `00000` |
+| `F-DSN-CANVAS-016-C-001` | GamePane clips scene and parallax layer rendering to the active viewport frame resolved from `game_config.json` (`window.width` x `window.height`, fallback `1280x720`). | `IMPLEMENTED` | `true` | `00000` |
 | `F-DSN-CANVAS-016-C-002` | Horizontal/vertical parallax scrollbars appear when `world_bounds` exceeds viewport dimensions and scrub virtual `camera_x`/`camera_y` independently of canvas pan/zoom. | `IMPLEMENTED` | `true` | `00000` |
 | `F-DSN-CANVAS-016-C-003` | GuidePane and EditorPane render unclipped across the full `world_bounds` and beyond when zoomed out. | `IMPLEMENTED` | `true` | `00000` |
 | `F-DSN-CANVAS-016-C-004` | A toggleable `Pin GamePane` mode (persisted in `QSettings`, defaulting to ON) controls parallax scrollbar behavior: when ON, GamePane remains stationary at its current viewport position while scrollbars shift the scene world and parallax layers underneath; when OFF, scrollbars move the GamePane across the scene. | `IMPLEMENTED` | `true` | `00000` |

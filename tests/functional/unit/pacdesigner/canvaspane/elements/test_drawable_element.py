@@ -40,6 +40,10 @@ class StubMovementGizmo:
     def on_mouse_release(self, *, event: object) -> bool:
         return False
 
+    def set_zoom(self, *, zoom: float) -> None:
+        """No-op zoom update."""
+        del zoom
+
     def nudge(self, *, dx: float, dy: float) -> bool:
         return False
 

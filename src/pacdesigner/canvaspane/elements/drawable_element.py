@@ -84,6 +84,7 @@ class DrawableElement:
         self._anchor_drag_start: QPointF = QPointF()
         self._anchor_selected: bool = False
         self._edit_mode: str = "anchor"
+        self._zoom: float = 1.0
 
     @property
     def edit_mode(self) -> str:
@@ -326,14 +327,16 @@ class DrawableElement:
         # Render high-contrast ground anchor crosshair (6px handle radius) in 'anchor' mode
         px = self._pivot.x()
         py = self._pivot.y()
-        r = 6.0
+        r = 6.0 / self._zoom
         pen_color = QColor(255, 215, 0) if self._anchor_selected else QColor(0, 220, 255)
         pen = QPen(pen_color, 2.0)
+        pen.setCosmetic(True)
         painter.setPen(pen)
         painter.drawLine(QPointF(px - r, py), QPointF(px + r, py))
         painter.drawLine(QPointF(px, py - r), QPointF(px, py + r))
         painter.setBrush(QColor(pen_color.red(), pen_color.green(), pen_color.blue(), 100))
-        painter.drawEllipse(self._pivot, 4.0, 4.0)
+        ellipse_r = 4.0 / self._zoom
+        painter.drawEllipse(self._pivot, ellipse_r, ellipse_r)
 
     def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
         """Delegates mouse press to movement gizmo or checks anchor handle hit."""
@@ -344,10 +347,12 @@ class DrawableElement:
             sx, sy = _get_coord(pos=event.scene_pos)
             dx = sx - self._pivot.x()
             dy = sy - self._pivot.y()
-            if (dx * dx + dy * dy) <= 64.0:  # 8px radius
+            hit_r = 8.0 / self._zoom
+            if (dx * dx + dy * dy) <= hit_r * hit_r:  # zoom-invariant 8px radius
                 self._anchor_selected = True
                 self._is_dragging_anchor = True
                 self._anchor_drag_start = QPointF(sx, sy)
+                self._anchor_drag_origin = QPointF(self._pivot)
                 return True
             if self._anchor_selected:
                 self._anchor_selected = False
@@ -375,8 +380,26 @@ class DrawableElement:
 
         if self._is_dragging_anchor:
             self._is_dragging_anchor = False
+            dx = self._pivot.x() - self._anchor_drag_origin.x()
+            dy = self._pivot.y() - self._anchor_drag_origin.y()
+            if (dx != 0.0 or dy != 0.0) and self._context is not None:
+                from pacdesigner.commands.drawing_commands import MoveDrawingCommand
+
+                cmd = MoveDrawingCommand(
+                    context=self._context,
+                    drawing_id=self._id,
+                    delta_x=dx,
+                    delta_y=-dy,
+                )
+                self._context.push_command(command=cmd)
             return True
         return False
+
+    def set_zoom(self, *, zoom: float) -> None:
+        """Propagate active viewport zoom to anchor handle and movement gizmo."""
+        self._zoom = max(0.01, float(zoom))
+        if self._movement is not None:
+            self._movement.set_zoom(zoom=self._zoom)
 
     def nudge(self, *, dx: float, dy: float) -> bool:
         """Nudges movement gizmo or anchor point with MoveDrawingCommand commit."""

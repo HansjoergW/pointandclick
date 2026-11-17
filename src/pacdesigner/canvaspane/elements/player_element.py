@@ -59,6 +59,7 @@ class PlayerCharacterElement:
         self._drag_start: QPointF = QPointF()
         self._initial_spawn: QPointF = QPointF()
         self._selected: bool = False
+        self._zoom: float = 1.0
 
     @property
     def id(self) -> str:
@@ -86,7 +87,7 @@ class PlayerCharacterElement:
     @property
     def is_editable(self) -> bool:
         """Whether this element can receive interactive editing handles when selected."""
-        return False
+        return True
 
     @property
     def spawn_point(self) -> QPointF:
@@ -183,17 +184,24 @@ class PlayerCharacterElement:
         painter.drawLine(QPointF(x - size, y), QPointF(x + size, y))
         painter.drawLine(QPointF(x, y - size), QPointF(x, y + size))
 
+    def set_zoom(self, *, zoom: float) -> None:
+        """Update active viewport zoom for zoom-invariant spawn handle rendering."""
+        self._zoom = max(0.01, float(zoom))
+
     def draw_edit_pane(self, *, painter: QPainter) -> None:
         """Renders interactive spawn anchor handle on EditorPane."""
         px = self._spawn_point.x()
         py = self._spawn_point.y()
-        r = 6.0
+        r = 6.0 / self._zoom
         pen_color = QColor(255, 215, 0) if self._selected else QColor(0, 220, 255)
-        painter.setPen(QPen(pen_color, 2.0))
+        pen = QPen(pen_color, 2.0)
+        pen.setCosmetic(True)
+        painter.setPen(pen)
         painter.drawLine(QPointF(px - r, py), QPointF(px + r, py))
         painter.drawLine(QPointF(px, py - r), QPointF(px, py + r))
         painter.setBrush(QBrush(QColor(pen_color.red(), pen_color.green(), pen_color.blue(), 120)))
-        painter.drawEllipse(self._spawn_point, 5.0, 5.0)
+        ellipse_r = 5.0 / self._zoom
+        painter.drawEllipse(self._spawn_point, ellipse_r, ellipse_r)
 
     def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
         """Hit test spawn anchor handle."""

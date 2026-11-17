@@ -7,12 +7,11 @@ from PySide6.QtCore import QObject
 from PySide6.QtGui import QPixmap
 
 from pacdesigner.canvaspane.elements.background_element import BackgroundElement
-from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.elements.foreground_element import ForegroundElement
 from pacdesigner.canvaspane.elements.parallax_layer_element import ParallaxLayerElement
 from pacdesigner.canvaspane.projection.drawable_projection import create_drawable_element, create_player_element
 from pacdesigner.canvaspane.projection.geometry_projection import project_geometry_elements
-from pacdesigner.canvaspane.protocols import VertexSelectableElement
+from pacdesigner.canvaspane.protocols import EditModeElement, VertexSelectableElement
 from pacdesigner.canvaspane.registries import register_default_canvas_projectors
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
@@ -88,13 +87,44 @@ class SceneProjectionBuilder(QObject):
         elem_id, mode = self._resolve_selection(item_id=item_id)
         # Update edit mode on previous and newly selected element if DrawableElement
         prev_elem = self._scene_model.selected_element
-        if isinstance(prev_elem, DrawableElement):
+        if isinstance(prev_elem, EditModeElement):
             prev_elem.set_edit_mode(mode="anchor")
 
         self._scene_model.set_selection(entity_id=elem_id)
         new_elem = self._scene_model.selected_element
-        if isinstance(new_elem, DrawableElement):
+        if isinstance(new_elem, EditModeElement):
             new_elem.set_edit_mode(mode=mode)
+
+        self._sync_player_preview_for_selection(item_id=item_id)
+
+    def _sync_player_preview_for_selection(self, *, item_id: str | None) -> None:
+        """Reposition player preview to selected entrance or restore to start_point."""
+        if self._context.scene is None:
+            return
+        from PySide6.QtCore import QPointF
+
+        from pacdesigner.canvaspane.elements.player_element import PlayerCharacterElement
+
+        player_elem = self._scene_model.get_element(entity_id="player")
+        if not isinstance(player_elem, PlayerCharacterElement):
+            return
+
+        if (
+            item_id is None
+            or not (item_id.startswith("entrance:") or item_id.startswith("entrance_"))
+            or self._context.scene.player.entrances is None
+        ):
+            return
+
+        entrance_id = item_id.removeprefix("entrance:").removeprefix("entrance_")
+        entrance_model = self._context.scene.player.entrances.get(entrance_id)
+        if entrance_model is None:
+            return
+
+        _, target_h = self._context.target_dimensions
+        scene_h = float(target_h)
+        target_pt = entrance_model.position
+        player_elem.set_spawn_point(spawn_point=QPointF(target_pt.x, scene_h - target_pt.y))
 
     def _rebuild_all(self) -> None:
         """Rebuilds the complete CanvasSceneModel projection from the active SceneModel."""
@@ -286,7 +316,7 @@ class SceneProjectionBuilder(QObject):
         prev_elem = self._scene_model.get_element(entity_id=drawing_id)
         prev_indices: set[int] = set()
         prev_mode = "anchor"
-        if isinstance(prev_elem, DrawableElement):
+        if isinstance(prev_elem, EditModeElement):
             prev_indices = set(prev_elem.selected_vertex_indices)
             prev_mode = prev_elem.edit_mode
 

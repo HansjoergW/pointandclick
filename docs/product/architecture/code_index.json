@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-17T16:26:47.090630+00:00",
+  "generated_at": "2026-11-17T19:41:56.701464+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1428,7 +1428,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:d47c4589d60efcbfe59b194c16e6b45f8615ae2864570bf454dc039bddcf7e95",
+      "hash": "sha256:cadae4bd7de1caccdb1ca0e726220d65b6df86816d2c41fe73de2d89abfabc44",
       "symbols": [
         "MainWindow"
       ]
@@ -1530,7 +1530,7 @@
     "src/pacdesigner/canvaspane/elements/background_element.py": {
       "summary": "Background canvas element for scene presentation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:03bd9db1413c56e08d95fa3ed43180d4b9298fbc72f8942bb72b38f8b2f1659d",
+      "hash": "sha256:03ee6f0ba7fdb7c995953f77713cc54d9b3eb69815132a3daea6057f2153a755",
       "symbols": [
         "BackgroundElement"
       ]
@@ -1538,7 +1538,7 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:8e1b6b19923d29c703761d64bdc1376aa5410a5a6c564a6c02870e01654406a3",
+      "hash": "sha256:70561db367fd593309be5388b1831407a2a5da364358f82ab004dee1a34fd785",
       "symbols": [
         "DrawableElement"
       ]
@@ -1546,7 +1546,7 @@
     "src/pacdesigner/canvaspane/elements/foreground_element.py": {
       "summary": "Foreground canvas element for scene presentation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:1d4913480cf0f28b173bed0edbfe30803ed9d7c6dc7884edade7a567a82a5bb1",
+      "hash": "sha256:eb86c90b082982508987e629752c48d4e6d5dc6577d7f6fe661bacece27c44ba",
       "symbols": [
         "ForegroundElement"
       ]
@@ -1554,7 +1554,7 @@
     "src/pacdesigner/canvaspane/elements/hotspot_element.py": {
       "summary": "Hotspot canvas element rendering passive reference boundary polygons and walk-to target pins on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:622ab3aa61b674e3cab15ad2145c96ee745ad19b303707ea8da66903bf1d066b",
+      "hash": "sha256:d9615193821bd7d6a9d94878b383d3ad6fb45b7efedbcf95c3d747913e68d47a",
       "symbols": [
         "HotspotElement"
       ]
@@ -1586,7 +1586,7 @@
     "src/pacdesigner/canvaspane/elements/player_element.py": {
       "summary": "Player character preview canvas element.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:093d674e8c89d5e0e578e53165f77cc0202cb998108f10556a7e7b2ef34a26e7",
+      "hash": "sha256:799915441920f7a06f0c9a62e56e21531537173ac6c2b70c928bf4f25202ad6e",
       "symbols": [
         "PlayerCharacterElement"
       ]
@@ -1602,7 +1602,7 @@
     "src/pacdesigner/canvaspane/ellipse_movement_gizmo.py": {
       "summary": "Interactive editing gizmo for elliptical movement trajectories.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:0818f5bcd04f8fcbad200f8b0caacd06ec8bc229f2d66630433bfd59309b564f",
+      "hash": "sha256:e0d692e3a3c2ead8ca2e8f208439a4d41050eb986174f35a255da20ced945609",
       "symbols": [
         "EllipseMovementGizmo"
       ]
@@ -1627,7 +1627,7 @@
     "src/pacdesigner/canvaspane/movement_gizmos.py": {
       "summary": "Interactive editing gizmos for movement trajectories (Patrol and Ellipse).",
       "layer": "designer.canvaspane",
-      "hash": "sha256:80fcc373e1ffbaae2ccbe72d05892a144016f55fe9136e551a6d1c213b69eaf3",
+      "hash": "sha256:836eba0f2ed28ac05ed0bcfecf6ec7d90745d4bdbb1ca1ae6cd0057b23ec8bda",
       "symbols": [
         "EllipseMovementGizmo",
         "PatrolMovementGizmo",
@@ -1663,7 +1663,7 @@
     "src/pacdesigner/canvaspane/panes/game_pane.py": {
       "summary": "Passive game world canvas pane (Z=1).",
       "layer": "designer.canvaspane",
-      "hash": "sha256:a876057b3fa95d76d7a5e15dc26e13808445e76d4c59f42e0bf9c5d3aff8dae0",
+      "hash": "sha256:c090159e85b79a0de7223e00b0af7a8f6458cb59964d419fb198522b8f5225c0",
       "symbols": [
         "GamePane"
       ]
@@ -1702,7 +1702,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:1a947bc82347457e7877b070b13c3312249c4570cf0ed7a45e329e1a783dc013",
+      "hash": "sha256:2c3433f15a9c3eedc4874792315904dfef873e8127a4e217867700ff3e698d8f",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1710,14 +1710,17 @@
     "src/pacdesigner/canvaspane/protocols.py": {
       "summary": "Protocols defining the contracts of the autonomous 3-pane canvas architecture.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:53212fdeacb276489cb68a876fb3d0567eeed9dfcf17780c2f365fcb153bbc7d",
+      "hash": "sha256:1688937a27f8178759a15c497ffb121c1985462b505a34c913fa57d3c76b007d",
       "symbols": [
         "BoundedElement",
         "CanvasElement",
         "CanvasPane",
         "Drawing",
+        "EditModeElement",
+        "LayeredRenderElement",
         "MovementGizmo",
         "PainterLike",
+        "ParallaxElement",
         "VertexSelectableElement",
         "ZoomAwareElement"
       ]
@@ -1740,7 +1743,7 @@
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:eda131a69722b4b3dcbf9e37b7de0703a7f88187b1284bc0a577eb748d241c7a",
+      "hash": "sha256:8237189322bd1c1786a69afc95a64cf47f723e02871b0f3de4510ead3d6fe667",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"

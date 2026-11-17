@@ -2,7 +2,7 @@
 id: TASK-259
 title: Resolve Partially Implemented Spec Gaps and Bugs
 type: task
-status: planned
+status: in_progress
 task_type: BUG_FIX
 description: "Task TASK-259: Audit and resolve partially implemented spec features/constraints across DSN-* and FW-LPC-CLI specs, deciding per item whether to fix the code or update the specification."
 tags: [task, bug_fix, specs, pacdesigner, polish]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, specs, pacdesigner, polish]
 # TASK-259: Resolve Partially Implemented Spec Gaps and Bugs
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: None
@@ -61,15 +61,15 @@ Resolve the ~43 partially implemented features/constraints identified in the spe
 #### Checklist of Partially Implemented Features / Constraints to Triage & Resolve
 
 **`DSN-CANVAS.md`:**
-- [ ] `F-DSN-CANVAS-001-C-006`: `SceneProjectionBuilder` and `GamePane._draw_elements` still use `isinstance` checks instead of pure registries/protocols.
-- [ ] `F-DSN-CANVAS-005-C-002` & `F-DSN-CANVAS-009-C-010`: `drawing_strategies._calculate_obstacle_polygon` returns `list[tuple[float, float]]`, but `DrawableElement.draw_guide_pane` checks `isinstance(..., QPolygonF)` and silently falls back to 10%-height bounding rect.
-- [ ] `F-DSN-CANVAS-007-C-003`, `F-DSN-CANVAS-014-C-001`, `F-DSN-CANVAS-014-C-002`: `PlayerCharacterElement.is_editable` returns `False` (`player_element.py:87-89`), blocking `EditorPane` rendering/dragging of player spawn.
-- [ ] `F-DSN-CANVAS-008-C-006`: Player renders at `start_point`, but does not reposition to a selected entrance.
-- [ ] `F-DSN-CANVAS-011-C-003`: `DrawableElement.on_edit_mouse_release` does not push `MoveDrawingCommand` (only `nudge()` does).
-- [ ] `F-DSN-CANVAS-012-C-002`, `005`, `006`, `007`, `009`: `EllipseMovementGizmo.nudge()` only nudges `center` (ignores `rx`/`ry` handles).
-- [ ] `F-DSN-CANVAS-013-C-004`, `005`: Walk-to pin cannot be dragged standalone (only moves when dragged alongside selected vertices).
-- [ ] `F-DSN-CANVAS-015-C-001`: Zoom-invariant handles work for `PolygonManipulator`, but not for walk-to pin, drawable anchor, navigation pin, player crosshair, or movement gizmos.
-- [ ] `F-DSN-CANVAS-016-C-001`: `MainWindow` / `ProjectResolver` never passes `window.width` x `window.height` from `game_config.json` to `pane_manager.set_viewport_size(...)`.
+- [x] `F-DSN-CANVAS-001-C-006`: `SceneProjectionBuilder` and `GamePane._draw_elements` still use `isinstance` checks instead of pure registries/protocols.
+- [x] `F-DSN-CANVAS-005-C-002` & `F-DSN-CANVAS-009-C-010`: `drawing_strategies._calculate_obstacle_polygon` returns `list[tuple[float, float]]`, but `DrawableElement.draw_guide_pane` checks `isinstance(..., QPolygonF)` and silently falls back to 10%-height bounding rect.
+- [x] `F-DSN-CANVAS-007-C-003`, `F-DSN-CANVAS-014-C-001`, `F-DSN-CANVAS-014-C-002`: `PlayerCharacterElement.is_editable` returns `False` (`player_element.py:87-89`), blocking `EditorPane` rendering/dragging of player spawn.
+- [x] `F-DSN-CANVAS-008-C-006`: Player renders at `start_point`, but does not reposition to a selected entrance.
+- [x] `F-DSN-CANVAS-011-C-003`: `DrawableElement.on_edit_mouse_release` does not push `MoveDrawingCommand` (only `nudge()` does).
+- [x] `F-DSN-CANVAS-012-C-002`, `005`, `006`, `007`, `009`: `EllipseMovementGizmo.nudge()` only nudges `center` (ignores `rx`/`ry` handles).
+- [x] `F-DSN-CANVAS-013-C-004`, `005`: Walk-to pin cannot be dragged standalone (only moves when dragged alongside selected vertices).
+- [x] `F-DSN-CANVAS-015-C-001`: Zoom-invariant handles work for `PolygonManipulator`, but not for walk-to pin, drawable anchor, navigation pin, player crosshair, or movement gizmos.
+- [x] `F-DSN-CANVAS-016-C-001`: `MainWindow` / `ProjectResolver` never passes `window.width` x `window.height` from `game_config.json` to `pane_manager.set_viewport_size(...)`.
 
 **`DSN-HIERARCHY.md`:**
 - [ ] `F-DSN-HIERARCHY-001-C-002`: `TreeBuilder` emits `entrance_<id>` (underscore) while `InspectorPanel` expects `entrance:<id>` (colon), breaking tree-to-inspector routing for entrances.
@@ -112,8 +112,19 @@ Resolve the ~43 partially implemented features/constraints identified in the spe
 - **Design Decisions & Patterns:** Placeholder — to be elaborated.
 - **Declarative Overrides & Behavior Suppression:** None
 - **Target Files & Work Packages:**
-  - **WP1: [Bug Reproduction & Regression Tests — to be elaborated]**
-  - **WP2: [Code Fixes & Spec Updates — to be elaborated]**
+  - **WP1: `DSN-CANVAS.md` Triage & Fixes**
+    - *Confirmed Code Fixes (with reproduction/regression tests first):*
+      1. `F-DSN-CANVAS-005-C-002` & `F-DSN-CANVAS-009-C-010`: Fix `drawing_strategies._calculate_obstacle_polygon` / `DrawableElement.draw_guide_pane` `QPolygonF` type mismatch (avoid 10%-height fallback).
+      2. `F-DSN-CANVAS-007-C-003`, `F-DSN-CANVAS-014-C-001`, `F-DSN-CANVAS-014-C-002`: Enable `PlayerCharacterElement.is_editable` (`True`) for `EditorPane` rendering/dragging.
+      3. `F-DSN-CANVAS-011-C-003`: Push `MoveDrawingCommand` in `DrawableElement.on_edit_mouse_release` when position changed.
+      4. `F-DSN-CANVAS-012-C-002`, `005`, `006`, `007`, `009`: Support nudging active `rx`/`ry` handles in `EllipseMovementGizmo.nudge()`.
+      5. `F-DSN-CANVAS-013-C-004`, `005`: Enable standalone hit-testing and dragging for the walk-to pin.
+      6. `F-DSN-CANVAS-015-C-001`: Apply zoom-invariant handle scaling to walk-to pin, drawable anchor, navigation pin, player crosshair, and movement gizmos.
+      7. `F-DSN-CANVAS-016-C-001`: Pass `window.width` × `window.height` from `game_config.json` to `pane_manager.set_viewport_size(...)` in `MainWindow` / `ProjectResolver`.
+    - *Design / Spec Alignment (Decide: Code Fix vs. Spec Update):*
+      8. `F-DSN-CANVAS-001-C-006`: `SceneProjectionBuilder` & `GamePane._draw_elements` `isinstance` checks vs. pure registries/protocols.
+      9. `F-DSN-CANVAS-008-C-006`: Player preview repositioning to selected entrance vs. `start_point` only.
+  - **WP2: [Remaining Specs & Code Fixes — to be elaborated]**
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
