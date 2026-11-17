@@ -11,7 +11,7 @@ tags: [task, feature_implementation, pacdesigner, canvas, parallax]
 # TASK-256: Stationary GamePane & Parallax Scroll Mode Switch
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: None
@@ -131,8 +131,8 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py` (4 passed) & `tests/functional/unit/pacdesigner/app/test_main_window.py` (10 passed)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (Ruff, Pyright, ASE Static Compliance, E2E Scene Designer, Demo Game all passed; Framework Arcade Window tests blocked by headless `wglChoosePixelFormatARB` OpenGL driver limitation)
 
 ### 2. Compliance Check
 - [ ] Layer boundaries are respected.
@@ -146,29 +146,29 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 12 user turns / 75 agent steps
+- **Phases (Tools & Turns):** Prep: 33 tools (10 user turns) | Impl: 66 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 8 calls (before first code edit) | Prep Orient: 33 calls
+- **Total Tool Invocations:** 99
+- **Top Tools:** `run_command`: 45 (45.5%), `edit_file`: 30 (30.3%), `read_file`: 21 (21.2%), `write_file`: 3 (3.0%)
+- **Code Churn:** +292 / -118 lines (Net: +174, Total: 410 across 9 files)
+- **Read-to-Write Ratio:** 1.70 | **AST-to-View Ratio:** 0.33 | **Targeted Inspection Ratio:** 0.38
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `main_window.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (5x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (21 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
