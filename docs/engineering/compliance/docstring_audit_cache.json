@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-11-17T06:43:22.849051+00:00",
-  "total_symbols": 941,
+  "last_updated": "2026-11-17T16:30:26.354440+00:00",
+  "total_symbols": 942,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -30,6 +30,7 @@
     "pacdesigner.canvaspane.canvas_pane_widget.CanvasPaneWidget.keyPressEvent": "f30ebe0b9fe911882fb4a4b39cdaf0f548b0edce39d2bcbf529638c782256713",
     "pacdesigner.canvaspane.canvas_pane_widget.CanvasPaneWidget.paintEvent": "a1ea45f9a873a6b30407df43d070fe60d949d9fc2354770d615bcd630a58a5b4",
     "pacdesigner.canvaspane.canvas_pane_widget.CanvasPaneWidget.resizeEvent": "29c958a73c7ea89f02ae8e3384567c2411c5a69ef1e70d955a58b308dc9fe367",
+    "pacdesigner.canvaspane.canvas_pane_widget.CanvasPaneWidget.set_pin_game_pane": "7720c9e93c860da5f4563d365eb27300f992a1e634601eb1e8e1a432e32f6100",
     "pacdesigner.canvaspane.canvas_pane_widget.CanvasPaneWidget.set_viewport_state": "8a81e930c96616b3c38c94fef62dd20203cdc15fe80e10814907fa3b284823bc",
     "pacdesigner.canvaspane.canvas_pane_widget.CanvasPaneWidget.wheelEvent": "3fcccd9fa8b44f938b2ef03435559ce03d4c3df115285d309cd500078afbd601",
     "pacdesigner.canvaspane.canvas_pane_widget.CanvasPaneWidget.zoom_to_fit": "4ebe3e4a1007e31f969c2212b6d5697d7c6667dcfbd84298aea5ad11cca0b457",

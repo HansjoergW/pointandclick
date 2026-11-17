@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QSettings, QSize, Qt
 from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
     QComboBox,
@@ -184,6 +184,22 @@ class MainWindow(QMainWindow):
             initial=self._context.game_pane_visible,
             setter=self._context.set_game_pane_visible,
         )
+        raw_pin = QSettings("PACFramework", "PACDesigner").value("canvas/pin_game_pane")
+        if raw_pin is None:
+            pin_initial = True
+        elif isinstance(raw_pin, str):
+            pin_initial = raw_pin.lower() not in ("false", "0", "")
+        else:
+            pin_initial = bool(raw_pin)
+        self._canvas_view.set_pin_game_pane(pinned=pin_initial)
+        self._pin_game_pane_action = self._create_pane_action(
+            text="&Pin GamePane",
+            icon_name="pin",
+            fallback_icon=QStyle.StandardPixmap.SP_TitleBarShadeButton,
+            shortcut="",
+            initial=pin_initial,
+            setter=self._on_pin_game_pane_toggled,
+        )
         self._toggle_guide_pane_action = self._create_pane_action(
             text="Gu&ide Pane",
             icon_name="ruler",
@@ -295,7 +311,12 @@ class MainWindow(QMainWindow):
         view_menu.addSeparator()
 
         panes_menu = view_menu.addMenu("&Panes")
-        for act in (self._toggle_game_pane_action, self._toggle_guide_pane_action, self._toggle_edit_pane_action):
+        for act in (
+            self._toggle_game_pane_action,
+            self._pin_game_pane_action,
+            self._toggle_guide_pane_action,
+            self._toggle_edit_pane_action,
+        ):
             panes_menu.addAction(act)
 
         # 4. Tools Menu
@@ -361,8 +382,14 @@ class MainWindow(QMainWindow):
         toolbar.addAction(self._zoom_fit_action)
         toolbar.addSeparator()
         toolbar.addAction(self._toggle_game_pane_action)
+        toolbar.addAction(self._pin_game_pane_action)
         toolbar.addAction(self._toggle_guide_pane_action)
         toolbar.addAction(self._toggle_edit_pane_action)
+
+    def _on_pin_game_pane_toggled(self, *, visible: bool) -> None:
+        """Update stationary GamePane mode and persist preference in QSettings."""
+        self._canvas_view.set_pin_game_pane(pinned=visible)
+        QSettings("PACFramework", "PACDesigner").setValue("canvas/pin_game_pane", visible)
 
     def _show_documentation(self) -> None:
         """Show documentation info dialog."""

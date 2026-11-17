@@ -336,6 +336,8 @@ Consistent visual sizing for manipulation gizmos across zoom levels, persistent 
 | `F-DSN-CANVAS-016-C-001` | GamePane clips scene and parallax layer rendering to the active viewport frame resolved from `game_config.json` (`window.width` x `window.height`, fallback `1280x720`). | `DRAFT` | `false` | `00000` |
 | `F-DSN-CANVAS-016-C-002` | Horizontal/vertical parallax scrollbars appear when `world_bounds` exceeds viewport dimensions and scrub virtual `camera_x`/`camera_y` independently of canvas pan/zoom. | `DRAFT` | `false` | `00000` |
 | `F-DSN-CANVAS-016-C-003` | GuidePane and EditorPane render unclipped across the full `world_bounds` and beyond when zoomed out. | `DRAFT` | `false` | `00000` |
+| `F-DSN-CANVAS-016-C-004` | A toggleable `Pin GamePane` mode (persisted in `QSettings`, defaulting to ON) controls parallax scrollbar behavior: when ON, GamePane remains stationary at its current viewport position while scrollbars shift the scene world and parallax layers underneath; when OFF, scrollbars move the GamePane across the scene. | `DRAFT` | `false` | `00000` |
+| `F-DSN-CANVAS-016-C-005` | Mouse wheel zoom and mouse-drag panning operate identically regardless of `Pin GamePane` state, allowing free zoom/pan even past GamePane bounds. | `DRAFT` | `false` | `00000` |
 
 ---
 

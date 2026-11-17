@@ -160,7 +160,7 @@ Main application toolbar provides quick-access buttons for project opening, scen
   - **Zone 1 (Project):** `Open Project`, `Save Scene`
   - **Zone 2 (History):** `Undo`, `Redo`
   - **Zone 3 (Scene):** `QLabel(" Scene: ")`, `QComboBox`
-  - **Zone 4 (View/Panes):** `Zoom to Fit`, `Game Pane` (checkable), `Guide Pane` (checkable), `Edit Pane` (checkable)
+  - **Zone 4 (View/Panes):** `Zoom to Fit`, `Game Pane` (checkable), `Pin GamePane` (checkable), `Guide Pane` (checkable), `Edit Pane` (checkable)
   - **Zone 5 (Preview):** `Run Preview`, `Stop Preview`, `Preview Settings`
   - **Zone 6 (Tools):** `LPC Sprite Creator`
 - Standard vector icon candidates and Qt style fallbacks:
@@ -172,6 +172,7 @@ Main application toolbar provides quick-access buttons for project opening, scen
   | **Redo** | Zone 2: History | `redo.svg` | `QStyle.StandardPixmap.SP_ArrowForward` | `Redo (Ctrl+Y)` |
   | **Zoom to Fit** | Zone 4: View/Panes | `maximize.svg` / `fit.svg` | `QStyle.StandardPixmap.SP_TitleBarMaxButton` | `Zoom to Fit (Ctrl+0)` |
   | **Game Pane** | Zone 4: View/Panes | `gamepad.svg` / `monitor.svg` | `QStyle.StandardPixmap.SP_DesktopIcon` | `Toggle Game Pane (Ctrl+1)` |
+  | **Pin GamePane** | Zone 4: View/Panes | `pin.svg` / `lock.svg` | `QStyle.StandardPixmap.SP_TitleBarShadeButton` | `Pin GamePane (Stationary Camera Scrubbing)` |
   | **Guide Pane** | Zone 4: View/Panes | `ruler.svg` / `grid.svg` | `QStyle.StandardPixmap.SP_FileDialogTableView` | `Toggle Guide Pane (Ctrl+2)` |
   | **Edit Pane** | Zone 4: View/Panes | `layers.svg` / `edit-3.svg` | `QStyle.StandardPixmap.SP_FileDialogContentsView` | `Toggle Edit Pane (Ctrl+3)` |
   | **Run Preview** | Zone 5: Preview | `play.svg` | `QStyle.StandardPixmap.SP_MediaPlay` | `Run Preview (F5)` |

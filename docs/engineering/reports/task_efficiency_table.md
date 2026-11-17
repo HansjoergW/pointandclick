@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **225** (Chronologically sorted by completion date)
+Total Tasks Tracked: **226** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-17 | `TASK-256` | Stationary GamePane & Parallax Scroll... | 194 (12/75) | 99 (33/66) | 8 | +292 | -118 | +174 | 1.7:1 | 4 | 262 (35313) | 236 (23933) | `f4eabd3` |
 | 2026-11-17 | `TASK-255` | Canvas 3-Pane Viewport Clipping, Para... | 276 (18/100) | 152 (25/127) | 20 | +585 | -225 | +360 | 2.2:1 | 6 | 262 (35263) | 236 (23860) | `c91420f` |
 | 2026-11-16 | `TASK-254` | Hierarchy Layers Node and World Bound... | 199 (12/66) | 119 (41/78) | 8 | +590 | -146 | +444 | 2.2:1 | 6 | 261 (34946) | 236 (23781) | `c1fa617` |
 | 2026-11-15 | `TASK-253` | Align Drifted Specification Test Markers | 226 (12/79) | 129 (19/110) | 12 | +407 | -155 | +252 | 2.4:1 | 8 | 259 (34484) | 233 (23636) | `b194b33` |
