@@ -11,6 +11,8 @@ in den spez dokumenten sind viele einträge mit status tested = false. egentlich
 in compliance tests geprüft werden. (DRAFT und DEFINED, aber noch nicht implemented)
 -> wir müssen noch klären, wie so es dazu gekommen ist. Egentlich sollte der Task ach dafür sorgen, dass am Ende Features/Constraints abgeschlossen werden.
    sollten wir im Template noch einen expliztien WP am Schluss einfügen?
+-> im dashboard noch die status/anzahl von features und constraints hinzufügen..
+
 
 
 designer
