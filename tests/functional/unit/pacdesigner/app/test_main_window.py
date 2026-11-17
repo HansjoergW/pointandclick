@@ -11,6 +11,14 @@ from pacdesigner.state.document_context import DocumentContext
 
 
 @pytest.mark.feature("F-DSN-SHELL-001", hash="3a5b4")
+@pytest.mark.spec(
+    "F-DSN-SHELL-003-C-003",
+    "F-DSN-SHELL-003-C-004",
+    "F-DSN-SHELL-003-C-005",
+    "F-DSN-SHELL-003-C-006",
+    "F-DSN-SHELL-003-C-007",
+    "F-DSN-SHELL-003-C-008",
+)
 def test_main_window_initialization(qapp: object) -> None:
     """Verify MainWindow initializes panels and actions cleanly."""
     ctx = DocumentContext()
@@ -304,3 +312,13 @@ def test_pin_game_pane_action_toggles_canvas_and_persists_settings(qapp: object)
 
     window.close()
     settings.remove("canvas/pin_game_pane")
+
+
+@pytest.mark.spec("F-DSN-PREVIEW-RUNNER-001-C-003")
+def test_main_window_close_event_stops_preview(qapp: object) -> None:
+    """Verify MainWindow.closeEvent stops any active preview subprocess."""
+    ctx = DocumentContext()
+    window = MainWindow(context=ctx)
+    with patch.object(window._preview_coordinator, "action_stop_preview") as mock_stop:
+        window.close()
+        mock_stop.assert_called_once()

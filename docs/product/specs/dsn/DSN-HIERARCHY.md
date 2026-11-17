@@ -51,18 +51,18 @@ Provides the hierarchical scene tree model and view displaying all elements in t
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-HIERARCHY-001-C-001` | Tree view categorizes loaded scene elements under three structured groups: Environment (Background, Foreground, Audio, Scenery Hotspots), Player & Navigation (Player, Entrances, Walkbox, Static Obstacles), and Drawings. | `DEFINED` | `false` | `235c3` |
+| `F-DSN-HIERARCHY-001-C-001` | Tree view categorizes loaded scene elements under three structured groups: Environment (Background, Foreground, Audio, Scenery Hotspots), Player & Navigation (Player, Entrances, Walkbox, Static Obstacles), and Drawings. | `IMPLEMENTED` | `true` | `235c3` |
 | `F-DSN-HIERARCHY-001-C-002` | Selecting a tree node sets the single active document selection, displaying its properties in inspector and activating its interactive handles on canvas Edit Plane. | `DEFINED` | `false` | `cbe72` |
-| `F-DSN-HIERARCHY-001-C-003` | Entity selection occurs strictly via the tree view, with canvas clicks over passive items never stealing or mutating tree selection. | `DEFINED` | `false` | `3f66d` |
-| `F-DSN-HIERARCHY-001-C-004` | Tree view enforces strict SingleSelection mode where selecting an entity activates its interactive handles on the canvas Edit Plane. | `DEFINED` | `false` | `05088` |
-| `F-DSN-HIERARCHY-001-C-005` | Entity selection is cleared strictly by clicking empty space in the hierarchy tree view; clicks on empty canvas areas never deselect. | `DEFINED` | `false` | `5467e` |
+| `F-DSN-HIERARCHY-001-C-003` | Entity selection occurs strictly via the tree view, with canvas clicks over passive items never stealing or mutating tree selection. | `IMPLEMENTED` | `true` | `3f66d` |
+| `F-DSN-HIERARCHY-001-C-004` | Tree view enforces strict SingleSelection mode where selecting an entity activates its interactive handles on the canvas Edit Plane. | `IMPLEMENTED` | `true` | `05088` |
+| `F-DSN-HIERARCHY-001-C-005` | Entity selection is cleared strictly by clicking empty space in the hierarchy tree view; clicks on empty canvas areas never deselect. | `IMPLEMENTED` | `true` | `5467e` |
 | `F-DSN-HIERARCHY-001-C-006` | Drawings in tree view are structured as composite entity nodes displaying defined component child nodes only (Visual, optional dynamic Movement, optional Hotspot, optional Obstacle, optional Perspective Scaling, optional Audio). | `DEFINED` | `false` | `145ec` |
 | `F-DSN-HIERARCHY-001-C-007` | Player node in tree view provides child items for initial placement and optional individual Perspective Scaling. | `DEFINED` | `false` | `904dd` |
-| `F-DSN-HIERARCHY-001-C-008` | Tree node labels display clean identifiers and category names without file paths, start coordinates, vertex counts, obstacle dimensions, or redundant item count badges. | `DEFINED` | `false` | `8ecdb` |
-| `F-DSN-HIERARCHY-001-C-009` | Drawing and entrance tree nodes display bare identifiers without redundant Drawing: or Entrance: title prefixes. | `DEFINED` | `false` | `dcb67` |
-| `F-DSN-HIERARCHY-001-C-010` | Tree view context menu on scenery hotspots category node provides an action to create a new hotspot entity in the active scene. | `DEFINED` | `false` | `bf730` |
-| `F-DSN-HIERARCHY-001-C-011` | Context menu creation action dispatches a command that registers the new hotspot and immediately selects it in the hierarchy tree. | `DEFINED` | `false` | `f1088` |
-| `F-DSN-HIERARCHY-001-C-012` | Tree view context menu creation generates a default unique hotspot identifier, rectangular 4-vertex geometry centered in viewport, and default walk-to coordinate. | `DEFINED` | `false` | `fc70f` |
+| `F-DSN-HIERARCHY-001-C-008` | Tree node labels display clean identifiers and category names without file paths, start coordinates, vertex counts, obstacle dimensions, or redundant item count badges. | `IMPLEMENTED` | `true` | `8ecdb` |
+| `F-DSN-HIERARCHY-001-C-009` | Drawing and entrance tree nodes display bare identifiers without redundant Drawing: or Entrance: title prefixes. | `IMPLEMENTED` | `true` | `dcb67` |
+| `F-DSN-HIERARCHY-001-C-010` | Tree view context menu on scenery hotspots category node provides an action to create a new hotspot entity in the active scene. | `IMPLEMENTED` | `true` | `bf730` |
+| `F-DSN-HIERARCHY-001-C-011` | Context menu creation action dispatches a command that registers the new hotspot and immediately selects it in the hierarchy tree. | `IMPLEMENTED` | `true` | `f1088` |
+| `F-DSN-HIERARCHY-001-C-012` | Tree view context menu creation generates a default unique hotspot identifier, rectangular 4-vertex geometry centered in viewport, and default walk-to coordinate. | `IMPLEMENTED` | `true` | `fc70f` |
 
 
 ### F-DSN-HIERARCHY-002: Granular Model Updates and Document Synchronization
@@ -77,7 +77,7 @@ Provides granular update handling for modified scene entities without resetting 
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-HIERARCHY-002-C-001` | Modifying entity properties emits targeted dataChanged signals without triggering full tree model resets. | `IMPLEMENTED` | `true` | `bf813` |
-| `F-DSN-HIERARCHY-002-C-002` | Undoing or redoing scene modifications reflects updated titles and entity counts in the hierarchy tree. | `DEFINED` | `false` | `5d473` |
+| `F-DSN-HIERARCHY-002-C-002` | Undoing or redoing scene modifications reflects updated titles and entity counts in the hierarchy tree. | `IMPLEMENTED` | `true` | `5d473` |
 
 ### F-DSN-HIERARCHY-003: Layer and Entity Visibility Toggles in Hierarchy
 - **Status:** DEFINED
@@ -90,16 +90,16 @@ Provides dual-column visibility toggles in the hierarchy tree for GamePane (visu
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-HIERARCHY-003-C-001` | SceneTreeView provides two dedicated visibility toggle columns: GamePane (visual presentation) and GuidePane (reference wireframes, trajectories, and gizmos). | `DEFINED` | `false` | `c8e03` |
-| `F-DSN-HIERARCHY-003-C-002` | Composite Drawing parent nodes provide master toggles for both GamePane (toggling entity visual rendering) and GuidePane (toggling all entity gizmos and outlines). | `DEFINED` | `false` | `f70ca` |
-| `F-DSN-HIERARCHY-003-C-003` | Component sub-nodes show a toggle strictly in the column matching their target pane: Visual shows only GamePane toggle; Movement, Hotspot, Obstacle, Perspective, and Audio show only GuidePane toggle. | `DEFINED` | `false` | `09ea7` |
-| `F-DSN-HIERARCHY-003-C-004` | Environment background and foreground items show only GamePane toggle, with foreground defaulting to unchecked (hidden) upon loading. | `DEFINED` | `false` | `5826f` |
-| `F-DSN-HIERARCHY-003-C-005` | Navigation and environment wireframe nodes (Walkbox, Static Obstacles, Scenery Hotspots, Player start, Entrances) show only GuidePane toggle. | `DEFINED` | `false` | `98a01` |
+| `F-DSN-HIERARCHY-003-C-001` | SceneTreeView provides two dedicated visibility toggle columns: GamePane (visual presentation) and GuidePane (reference wireframes, trajectories, and gizmos). | `IMPLEMENTED` | `true` | `c8e03` |
+| `F-DSN-HIERARCHY-003-C-002` | Composite Drawing parent nodes provide master toggles for both GamePane (toggling entity visual rendering) and GuidePane (toggling all entity gizmos and outlines). | `IMPLEMENTED` | `true` | `f70ca` |
+| `F-DSN-HIERARCHY-003-C-003` | Component sub-nodes show a toggle strictly in the column matching their target pane: Visual shows only GamePane toggle; Movement, Hotspot, Obstacle, Perspective, and Audio show only GuidePane toggle. | `IMPLEMENTED` | `true` | `09ea7` |
+| `F-DSN-HIERARCHY-003-C-004` | Environment background and foreground items show only GamePane toggle, with foreground defaulting to unchecked (hidden) upon loading. | `IMPLEMENTED` | `true` | `5826f` |
+| `F-DSN-HIERARCHY-003-C-005` | Navigation and environment wireframe nodes (Walkbox, Static Obstacles, Scenery Hotspots, Player start, Entrances) show only GuidePane toggle. | `IMPLEMENTED` | `true` | `98a01` |
 | `F-DSN-HIERARCHY-003-C-006` | Selecting a hidden tree entity automatically enables its visibility so its visuals and edit handles become immediately visible on canvas. | `DEFINED` | `false` | `a3d36` |
 | `F-DSN-HIERARCHY-003-C-007` | Tree items provide visual styling reflecting canvas visibility with dimmed text or status icons when unchecked. | `DEFINED` | `false` | `675d7` |
-| `F-DSN-HIERARCHY-003-C-008` | Visibility toggle columns for GamePane and GuidePane enforce fixed minimal widths, with only the primary item column expanding on view resize. | `DEFINED` | `false` | `8b171` |
+| `F-DSN-HIERARCHY-003-C-008` | Visibility toggle columns for GamePane and GuidePane enforce fixed minimal widths, with only the primary item column expanding on view resize. | `IMPLEMENTED` | `true` | `8b171` |
 | `F-DSN-HIERARCHY-003-C-009` | Guide column checkboxes in SceneTreeView toggle corresponding element guide wireframes and gizmos on GuidePane independently of GamePane visual state. | `DEFINED` | `false` | `aa134` |
-| `F-DSN-HIERARCHY-003-C-010` | SceneTreeModel guide checkbox modifications dispatch strictly to pane='guide' visibility in DocumentContext without mutating general entity_visibility or GamePane state. | `DEFINED` | `false` | `92fa0` |
+| `F-DSN-HIERARCHY-003-C-010` | SceneTreeModel guide checkbox modifications dispatch strictly to pane='guide' visibility in DocumentContext without mutating general entity_visibility or GamePane state. | `IMPLEMENTED` | `true` | `92fa0` |
 
 
 
@@ -129,7 +129,7 @@ Provides scene tree context menus and toolbar actions to create, configure, and 
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-HIERARCHY-005-C-001` | Context menu on Drawings root and toolbar provide actions to instantiate new drawings with type selection dialog. | `DEFINED` | `false` | `5cb68` |
-| `F-DSN-HIERARCHY-005-C-002` | Context menu on drawing items provides delete action executing via QUndoCommand with atomic undo and redo. | `DEFINED` | `false` | `1a703` |
+| `F-DSN-HIERARCHY-005-C-002` | Context menu on drawing items provides delete action executing via QUndoCommand with atomic undo and redo. | `IMPLEMENTED` | `true` | `1a703` |
 
 ---
 
@@ -142,7 +142,7 @@ Provides scene tree context menus and toolbar actions to create, configure, and 
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-HIERARCHY-006-C-001` | `Layers` group node displays all `scenery.layers` sorted by `z_index` with individual Game/Guide visibility toggles. | `DRAFT` | `false` | `00000` |
-| `F-DSN-HIERARCHY-006-C-002` | Users can add and delete parallax layers via Hierarchy Tree context menu and `Del` key with `QUndoCommand` undo/redo support. | `DRAFT` | `false` | `00000` |
+| `F-DSN-HIERARCHY-006-C-002` | Users can add and delete parallax layers via Hierarchy Tree context menu and `Del` key with `QUndoCommand` undo/redo support. | `IMPLEMENTED` | `true` | `00000` |
 
 ---
 

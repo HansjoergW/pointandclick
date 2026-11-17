@@ -47,9 +47,9 @@ Launches standalone game engine subprocess preview instances directly from the d
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-PREVIEW-RUNNER-001-C-001` | Preview subprocess executes asynchronously without freezing or blocking the designer UI thread. | `DEFINED` | `false` | `09063` |
-| `F-DSN-PREVIEW-RUNNER-001-C-002` | Crashing or terminating the preview child process leaves the editor window fully responsive. | `DEFINED` | `false` | `15339` |
-| `F-DSN-PREVIEW-RUNNER-001-C-003` | Closing the designer window automatically terminates any active preview child process without leaving orphaned processes. | `DEFINED` | `false` | `ac841` |
+| `F-DSN-PREVIEW-RUNNER-001-C-001` | Preview subprocess executes asynchronously without freezing or blocking the designer UI thread. | `IMPLEMENTED` | `true` | `09063` |
+| `F-DSN-PREVIEW-RUNNER-001-C-002` | Crashing or terminating the preview child process leaves the editor window fully responsive. | `IMPLEMENTED` | `true` | `15339` |
+| `F-DSN-PREVIEW-RUNNER-001-C-003` | Closing the designer window automatically terminates any active preview child process without leaving orphaned processes. | `IMPLEMENTED` | `true` | `ac841` |
 
 ### F-DSN-PREVIEW-RUNNER-002: Scene Boundary Isolation and Exit Hotspot Suppression
 - **Status:** DEFINED
@@ -62,7 +62,7 @@ Allows previewing an isolated scene by intercepting and suppressing room transit
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-PREVIEW-RUNNER-002-C-001` | Interacting with exit hotspots in isolated mode halts scene transitions and logs an informative notification. | `DEFINED` | `false` | `350c7` |
+| `F-DSN-PREVIEW-RUNNER-002-C-001` | Interacting with exit hotspots in isolated mode halts scene transitions and logs an informative notification. | `IMPLEMENTED` | `true` | `350c7` |
 
 ### F-DSN-PREVIEW-RUNNER-003: UI Chrome and Menu Deactivation
 - **Status:** DEFINED
@@ -89,7 +89,7 @@ Injects simulation context including initial player coordinates, inventory items
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-PREVIEW-RUNNER-004-C-001` | Packages configured player coordinates, inventory items, and variable overrides into a temporary savegame JSON file. | `IMPLEMENTED` | `true` | `7d33c` |
-| `F-DSN-PREVIEW-RUNNER-004-C-002` | The engine loads the temporary savegame state on launch, restoring player spawn position and inventory state immediately. | `DEFINED` | `false` | `afd35` |
+| `F-DSN-PREVIEW-RUNNER-004-C-002` | The engine loads the temporary savegame state on launch, restoring player spawn position and inventory state immediately. | `IMPLEMENTED` | `true` | `afd35` |
 
 ### F-DSN-PREVIEW-RUNNER-005: Run Configuration Dialog
 - **Status:** IMPLEMENTED

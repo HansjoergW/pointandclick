@@ -12,6 +12,21 @@ from pacframework.core.navigation.geometry import Point
 @pytest.mark.feature("F-DSN-CANVAS-002", hash="79ba2")
 @pytest.mark.constraint("F-DSN-CANVAS-002-C-001", hash="e3fb2")
 @pytest.mark.trace("F-DSN-CANVAS-002")
+@pytest.mark.spec(
+    "F-DSN-CANVAS-010-C-001",
+    "F-DSN-CANVAS-010-C-002",
+    "F-DSN-CANVAS-010-C-003",
+    "F-DSN-CANVAS-010-C-004",
+    "F-DSN-CANVAS-010-C-005",
+    "F-DSN-CANVAS-010-C-006",
+    "F-DSN-CANVAS-010-C-007",
+    "F-DSN-CANVAS-010-C-008",
+    "F-DSN-CANVAS-010-C-009",
+    "F-DSN-CANVAS-010-C-010",
+    "F-DSN-CANVAS-010-C-011",
+    "F-DSN-CANVAS-010-C-012",
+    "F-DSN-CANVAS-010-C-013",
+)
 def test_manipulator_initial_state() -> None:
     """Verify initial vertices, handles, and selection state."""
     verts = [QPointF(10.0, 10.0), QPointF(50.0, 10.0), QPointF(50.0, 50.0), QPointF(10.0, 50.0)]

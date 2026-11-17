@@ -49,6 +49,7 @@ animations:
 
 @pytest.mark.constraint("F-DSN-INSPECTOR-007-C-004", hash="e1091")
 @pytest.mark.constraint("F-DSN-INSPECTOR-007-C-005", hash="f21a2")
+@pytest.mark.spec("F-DSN-INSPECTOR-007-C-004", "F-DSN-INSPECTOR-007-C-005")
 def test_spritesheet_picker_discovery_and_selection(
     qtbot: pytest.FixtureRequest, mock_sprites_project: MagicMock
 ) -> None:

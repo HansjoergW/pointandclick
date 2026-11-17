@@ -13,6 +13,7 @@ from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerApp
 @pytest.mark.feature("F-DSN-PROJECT-IO-004", hash="3f629")
 @pytest.mark.feature("F-DSN-PROJECT-IO-005", hash="eeec1")
 @pytest.mark.feature("F-DSN-PROJECT-IO-006", hash="288a6")
+@pytest.mark.spec("F-DSN-PROJECT-IO-006-C-002")
 def test_e2e_workspace_session_and_staging(
     qapp: QApplication,
     designer_driver: DesignerAppDriver,

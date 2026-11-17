@@ -1,5 +1,6 @@
 """Unit tests for EditorPane."""
 
+import pytest
 from PySide6.QtGui import QPainter
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
@@ -76,6 +77,7 @@ class StubEditElement:
         return self._consumes
 
 
+@pytest.mark.spec("F-DSN-CANVAS-007-C-005", "F-DSN-CANVAS-009-C-014")
 def test_editor_pane_selection_exclusive_lifecycle() -> None:
     """Verify EditorPane renders and dispatches events exclusively for the selected entity."""
     model = CanvasSceneModel()

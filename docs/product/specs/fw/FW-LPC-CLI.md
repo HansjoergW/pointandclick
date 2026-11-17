@@ -58,6 +58,6 @@ The CLI provides a command (e.g., `pac editor sprite` or `pac lpc creator`) to l
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-LPC-CLI-002-C-001` | Supports optional `--assets-dir <path>`, `--definition <path>`, and `--output <dir>` arguments to configure the LPC resources path, pre-load an existing `<id>_definition.yaml`, or set the default export target directory. | `DRAFT` | `false` | `pending` |
+| `F-FW-LPC-CLI-002-C-001` | Supports optional `--assets-dir <path>`, `--definition <path>`, and `--output <dir>` arguments to configure the LPC resources path, pre-load an existing `<id>_definition.yaml`, or set the default export target directory. | `IMPLEMENTED` | `true` | `pending` |
 | `F-FW-LPC-CLI-002-C-002` | Checks that `localtools/lpc-spritesheets/` exists before launching; if missing, prints an actionable message directing the user to run the setup command first. | `DRAFT` | `false` | `pending` |
 

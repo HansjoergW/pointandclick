@@ -18,6 +18,7 @@ def temp_project_root(tmp_path: Path) -> Path:
     return tmp_path
 
 
+@pytest.mark.spec("F-DSN-PROJECT-IO-004-C-001", "F-DSN-PROJECT-IO-004-C-002")
 def test_workspace_models_roundtrip() -> None:
     """Test serialization and deserialization of workspace models."""
     window = WindowStateModel(is_maximized=True, geometry_b64="ABCDEF==", splitter_sizes=[200, 600, 200])

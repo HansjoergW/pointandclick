@@ -67,6 +67,7 @@ def sample_scene_with_drawings(tmp_path: Path) -> tuple[DocumentContext, Path]:
 
 
 @pytest.mark.trace("F-DSN-CANVAS-008")
+@pytest.mark.spec("F-DSN-CANVAS-008-C-004", "F-DSN-CANVAS-008-C-012")
 def test_scene_projection_builder_initial_population(
     qapp: object, sample_scene_with_drawings: tuple[DocumentContext, Path]
 ) -> None:

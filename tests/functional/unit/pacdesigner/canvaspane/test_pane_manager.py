@@ -52,6 +52,7 @@ class RecorderPane:
         return self._consumes_event
 
 
+@pytest.mark.spec("F-DSN-CANVAS-001-C-002", "F-DSN-CANVAS-001-C-003")
 def test_pane_manager_registration_and_sorting() -> None:
     """Verify panes are sorted in ascending Z-order upon registration."""
     p_guide = RecorderPane(name="guide", z_index=2)

@@ -13,6 +13,7 @@ from pacframework.core.navigation.geometry import Point
 
 
 @pytest.mark.trace("F-DSN-CANVAS-009")
+@pytest.mark.spec("F-DSN-CANVAS-009-C-011", "F-DSN-CANVAS-014-C-004", "F-DSN-CANVAS-014-C-005")
 def test_navigation_element_properties() -> None:
     """Verifies NavigationPointElement properties, spawn distinction, and direction."""
     pos = QPointF(50.0, 80.0)

@@ -13,6 +13,7 @@ from pacframework.core.navigation.geometry import Point
 
 
 @pytest.mark.trace("F-DSN-CANVAS-009")
+@pytest.mark.spec("F-DSN-CANVAS-007-C-002", "F-DSN-CANVAS-009-C-002")
 def test_guide_pane_properties_and_toggle(qapp: object) -> None:
     """Verifies GuidePane properties, Z=2 ordering, and active state toggling."""
     model = CanvasSceneModel()

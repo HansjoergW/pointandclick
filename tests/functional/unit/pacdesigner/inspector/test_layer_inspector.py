@@ -9,6 +9,7 @@ from pacframework.core.scene.models import SceneryLayerModel
 
 
 @pytest.mark.spec("F-DSN-INSPECTOR-012-C-002")
+@pytest.mark.spec("F-DSN-INSPECTOR-012-C-002")
 def test_layer_inspector_edits_and_undo(qapp: QCoreApplication) -> None:
     """LayerInspector displays layer properties and pushes undoable commands."""
     ctx = DocumentContext()

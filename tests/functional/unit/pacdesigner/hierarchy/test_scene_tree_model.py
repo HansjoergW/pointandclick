@@ -13,6 +13,9 @@ from pacframework.rendering.drawables.static_image import StaticImageDrawingMode
 
 @pytest.mark.feature("F-DSN-HIERARCHY-002", hash="46129")
 @pytest.mark.constraint("F-DSN-HIERARCHY-002-C-001", hash="bf813")
+@pytest.mark.spec(
+    "F-DSN-HIERARCHY-001-C-001", "F-DSN-HIERARCHY-002-C-002", "F-DSN-HIERARCHY-003-C-001", "F-DSN-HIERARCHY-003-C-002"
+)
 def test_scene_tree_model_granular_updates(qapp: object) -> None:
     """Verify granular updates emit dataChanged without full model reset (F-DSN-HIERARCHY-002)."""
     ctx = DocumentContext()

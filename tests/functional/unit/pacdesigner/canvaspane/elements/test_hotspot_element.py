@@ -14,6 +14,7 @@ from pacframework.core.navigation.geometry import Point
 @pytest.mark.feature("F-DSN-CANVAS-004", hash="57576")
 @pytest.mark.constraint("F-DSN-CANVAS-004-C-001", hash="6e254")
 @pytest.mark.trace("F-DSN-CANVAS-009")
+@pytest.mark.spec("F-DSN-CANVAS-009-C-012", "F-DSN-CANVAS-015-C-002")
 def test_hotspot_element_properties() -> None:
     """Verifies HotspotElement properties, exit distinction, and 0% GamePane visibility."""
     poly = QPolygonF([QPointF(20.0, 20.0), QPointF(60.0, 20.0), QPointF(60.0, 50.0), QPointF(20.0, 50.0)])

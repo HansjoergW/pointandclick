@@ -22,6 +22,12 @@ def mock_window(qtbot, tmp_path: Path) -> MainWindow:
     return window
 
 
+@pytest.mark.spec(
+    "F-DSN-PROJECT-IO-004-C-004",
+    "F-DSN-PROJECT-IO-005-C-002",
+    "F-DSN-PROJECT-IO-006-C-005",
+    "F-DSN-PROJECT-IO-006-C-006",
+)
 def test_workspace_coordinator_initialization(mock_window: MainWindow, tmp_path: Path) -> None:
     """Test coordinator creates managers when project root is present."""
     coord: WorkspaceCoordinator = mock_window.workspace_coordinator

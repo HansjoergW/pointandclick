@@ -20,6 +20,7 @@ def sample_fg_image(tmp_path: Path) -> Path:
 
 
 @pytest.mark.trace("F-DSN-CANVAS-008")
+@pytest.mark.spec("F-DSN-CANVAS-008-C-002")
 def test_foreground_element_default_state() -> None:
     """Verifies ForegroundElement defaults strictly to is_visible_in_game_pane=False."""
     fg = ForegroundElement()

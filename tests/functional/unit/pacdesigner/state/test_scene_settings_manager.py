@@ -18,6 +18,7 @@ def temp_project_root(tmp_path: Path) -> Path:
     return tmp_path
 
 
+@pytest.mark.spec("F-DSN-PROJECT-IO-005-C-001")
 def test_scene_settings_models_roundtrip() -> None:
     """Test serialization and deserialization of SceneEditorConfigModel."""
     cam = CameraConfigModel(center_x=120.5, center_y=450.0, zoom=1.75)
