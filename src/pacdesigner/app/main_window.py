@@ -100,7 +100,6 @@ class MainWindow(QMainWindow):
         self._context.scene_loaded.connect(self._canvas_view.zoom_to_fit)
         self._context.scene_saved.connect(self._update_status)
         self._context.project_root_changed.connect(lambda _: self._refresh_scene_selector())
-        self._context.project_root_changed.connect(lambda _: self._sync_viewport_size())
         self._context.pane_visibility_changed.connect(self._on_pane_visibility_changed)
         self._update_title(is_dirty=self._context.is_dirty)
         self._update_status()
@@ -113,18 +112,6 @@ class MainWindow(QMainWindow):
         # Restore workspace geometry and panes if project root already active
         if self._context.project_root:
             self._workspace_coordinator.restore_workspace_state()
-            self._sync_viewport_size()
-
-    def _sync_viewport_size(self) -> None:
-        """Load target window dimensions from game_config.json and apply to pane manager."""
-        if self._context.project_root is None:
-            return
-        from pacdesigner.state.project_resolver import ProjectResolver
-        from pacframework.core.navigation.geometry import Dimension
-
-        dims = ProjectResolver.load_target_dimensions(project_root=self._context.project_root)
-        if dims is not None:
-            self._pane_manager.set_viewport_size(size=Dimension(width=dims[0], height=dims[1]))
 
     @property
     def canvas_view(self) -> CanvasPaneWidget:
