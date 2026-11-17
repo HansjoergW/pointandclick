@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-17T06:00:46.711337+00:00",
+  "generated_at": "2026-11-17T06:01:34.405277+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -662,9 +662,11 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_pane_manager.py": {
       "summary": "Unit tests for CanvasPaneManager pipeline.",
       "category": "unit",
-      "hash": "sha256:ad76d8ba62580eb0b1309641ca2d5de1449dc919462cfbab056ba76cd248e75e",
+      "hash": "sha256:5f49480dc883dea262c0a145e5e69f5324dd767d7ec49fbc032564eb815ca2df",
       "compliance_rules": [],
       "test_cases": [
+        "test_guide_and_editor_panes_render_unclipped",
+        "test_pane_manager_forwards_viewport_and_camera_offset",
         "test_pane_manager_mouse_event_short_circuit",
         "test_pane_manager_registration_and_sorting",
         "test_pane_manager_render_pipeline"

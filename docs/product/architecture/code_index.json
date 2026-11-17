@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-17T06:00:13.271607+00:00",
+  "generated_at": "2026-11-17T06:01:33.836134+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1637,7 +1637,7 @@
     "src/pacdesigner/canvaspane/pane_manager.py": {
       "summary": "Coordinator managing deterministic canvas pane render ordering and top-down event dispatch.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:1d3c268e4227809836229bc63e0ed4b7475f6173ba3dce2dfdbcc1b1c173af0c",
+      "hash": "sha256:1edb7b760d598a543d940280de5da23dfebd195c77cc29dfeb49bae7611c93d8",
       "symbols": [
         "CanvasPaneManager"
       ]

@@ -3,7 +3,9 @@
 from PySide6.QtGui import QPainter
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
+from pacdesigner.canvaspane.panes.game_pane import GamePane
 from pacdesigner.canvaspane.protocols import CanvasPane
+from pacframework.core.navigation.geometry import Dimension, Point
 
 
 class CanvasPaneManager:
@@ -85,6 +87,18 @@ class CanvasPaneManager:
     def set_edit_pane_visible(self, *, visible: bool) -> None:
         """Convenience method to set EditorPane active state."""
         self.set_pane_active(name="editor_pane", active=visible)
+
+    def set_viewport_size(self, *, size: Dimension) -> None:
+        """Sets the active viewport dimensions on GamePane if registered."""
+        pane = self.get_pane(name="game_pane")
+        if isinstance(pane, GamePane):
+            pane.set_viewport_size(size=size)
+
+    def set_camera_offset(self, *, offset: Point) -> None:
+        """Sets the virtual camera offset on GamePane if registered."""
+        pane = self.get_pane(name="game_pane")
+        if isinstance(pane, GamePane):
+            pane.set_camera_offset(offset=offset)
 
     def is_pane_active(self, *, name: str) -> bool:
         """Returns whether a pane is currently active.
