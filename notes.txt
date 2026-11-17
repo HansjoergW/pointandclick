@@ -22,7 +22,8 @@ oder würden wir dasganz trivial via yaml editor mit schema prüfung machen?
 wäre vielleicht auch interessant, wenn wir scenen so auch editieren könnten.
 
 
-in den spez dokumenten sind viele einträge mit status tested = false
+in den spez dokumenten sind viele einträge mit status tested = false. egentlich sollten doch alle implementierten specs auch tests haben und das sollte
+in compliance tests geprüft werden.
 
 
 Sonst:

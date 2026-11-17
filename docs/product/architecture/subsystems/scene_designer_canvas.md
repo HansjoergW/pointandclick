@@ -377,3 +377,17 @@ This architecture realizes and satisfies the existing contract specifications un
   - `F-DSN-HIERARCHY-001-C-005`: Entity selection cleared strictly via tree view clicks on empty space.
   - `F-DSN-HIERARCHY-003-C-003`: Visibility checkboxes restricted to concrete leaf entities; category headers non-checkable.
 
+
+---
+
+## 8. Viewport Clipping, Parallax Rendering & Scrollbars (`F-DSN-CANVAS-016`)
+
+To support authoring parallax scenes whose `world_bounds` exceed the game camera resolution while keeping editing guides accessible across the entire world:
+
+- **World-Space Viewport Clipping (`GamePane`):** `GamePane.draw()` resolves the active viewport dimensions (`window.width` × `window.height` from `game_config.json`, fallback `1280×720`) and clips its `QPainter` in world space to `QRectF(camera_x, camera_y, viewport_width, viewport_height)` via `painter.save()` / `painter.setClipRect(...)` / `painter.restore()`.
+- **Unclipped Overlays (`GuidePane` & `EditorPane`):** `GuidePane` and `EditorPane` render unclipped across the full `world_bounds` (and beyond when zoomed out), keeping `world_bounds` guides, walkboxes, hotspots, and edit handles visible and interactive at any zoom level.
+- **Parallax Layer Formula:** Visible `scenery.layers` in `GamePane` are sorted by `z_index` (negative = behind main playfield, positive = in front) and positioned in world space at:
+  - `world_x = camera_x * (1.0 - scroll_factor_x) + offset_x`
+  - `world_y = camera_y * (1.0 - scroll_factor_y) + offset_y`
+  - Layers with `repeat_x` / `repeat_y` enabled tile across `world_bounds`.
+- **Independent Parallax Scrollbars:** `CanvasPaneWidget`'s host layout embeds horizontal and vertical `QScrollBar`s that appear only when `world_bounds` exceeds `viewport_size` (`0` to `world_bounds - viewport`), scrubbing virtual `camera_x` / `camera_y` independently of canvas pan/zoom.
