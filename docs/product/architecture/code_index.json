@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-17T06:01:33.836134+00:00",
+  "generated_at": "2026-11-17T06:41:26.630494+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1474,7 +1474,7 @@
     "src/pacdesigner/canvaspane/canvas_pane_widget.py": {
       "summary": "CanvasPaneWidget embedding CanvasPaneManager rendering and view navigation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:3c3cce6ead6fb035c52604725e30b4f67c5a01bc4d6d313f8e9921fa4d1473ea",
+      "hash": "sha256:216ffb7727827e3bbbd1bc64e26fc8da3120ab307c6d02291b2a8b600f1dc5e4",
       "symbols": [
         "CanvasPaneWidget"
       ]
@@ -1570,7 +1570,7 @@
     "src/pacdesigner/canvaspane/elements/parallax_layer_element.py": {
       "summary": "Parallax scenery layer canvas element for GamePane rendering.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:a92deb2466746373ce4efd9a9d5b021607ced6583e502a7752df4bc376462976",
+      "hash": "sha256:1599ee15f674acda5567da9db78eac2690261a9b05af4ca7725a0c783ca584f9",
       "symbols": [
         "ParallaxLayerElement"
       ]
@@ -1702,7 +1702,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:03f7a45e768dd983f040cb734202f62c4823d230418fa4566c17e24c13df7260",
+      "hash": "sha256:1a947bc82347457e7877b070b13c3312249c4570cf0ed7a45e329e1a783dc013",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1996,7 +1996,7 @@
     "src/pacdesigner/hierarchy/tree_visibility_helper.py": {
       "summary": "Helper classes and logic for SceneTreeModel visibility toggles and state resolution.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:539b789568ccfba3c654fd4a61c1fe5c437b57ba6df1a983ac93b506bf175da2",
+      "hash": "sha256:2adf90679b2114278ecf847f0e48301b80997620769cc99629f7ec871ad09a73",
       "symbols": [
         "TreeVisibilityHelper"
       ]
