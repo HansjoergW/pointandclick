@@ -30,7 +30,7 @@ class TreeVisibilityHelper:
         if not node.item_id or node.item_id in cls.NON_CHECKABLE_CATEGORIES:
             return False
 
-        if node.item_id in ("background", "foreground"):
+        if node.item_id in ("background", "foreground") or node.item_id.startswith("layer:"):
             return column == cls.COL_GAME
 
         if node.item_id.startswith("hotspot:") and node.category == "environment":
@@ -53,6 +53,10 @@ class TreeVisibilityHelper:
         """Retrieve check state for GamePane column."""
         if node.item_id in ("background", "foreground"):
             is_visible = context.get_layer_visible(layer=node.item_id)
+            return Qt.CheckState.Checked if is_visible else Qt.CheckState.Unchecked
+
+        if node.item_id and node.item_id.startswith("layer:"):
+            is_visible = context.get_item_visible(entity_id=node.item_id, pane="game")
             return Qt.CheckState.Checked if is_visible else Qt.CheckState.Unchecked
 
         if node.category == "drawings":
@@ -104,6 +108,8 @@ class TreeVisibilityHelper:
         """Update GamePane visibility in DocumentContext."""
         if node.item_id in ("background", "foreground"):
             context.set_layer_visible(layer=node.item_id, visible=visible)
+        elif node.item_id and node.item_id.startswith("layer:"):
+            context.set_item_visibility(entity_id=node.item_id, pane="game", visible=visible)
         elif node.category == "drawings":
             parent_id = node.parent.item_id if node.parent else None
             raw_id = (parent_id if node.component_type else node.item_id) or ""
@@ -138,5 +144,7 @@ class TreeVisibilityHelper:
             return True
         if node.item_id in ("background", "foreground"):
             return context.get_layer_visible(layer=node.item_id)
+        if node.item_id.startswith("layer:"):
+            return context.get_item_visible(entity_id=node.item_id, pane="game")
         raw_id = node.item_id.removeprefix("hotspot:")
         return context.get_entity_visible(entity_id=raw_id)

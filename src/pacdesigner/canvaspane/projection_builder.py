@@ -159,7 +159,7 @@ class SceneProjectionBuilder(QObject):
         for layer in scene.scenery.layers:
             layer_path = self._context.resolve_asset_path(relative_path=layer.image) if layer.image.strip() else None
             pixmap = QPixmap(str(layer_path)) if layer_path is not None else QPixmap()
-            layer_visible = self._context.get_item_visible(item_id=f"layer:{layer.id}")
+            layer_visible = self._context.get_item_visible(entity_id=f"layer:{layer.id}", pane="game")
             self._scene_model.add_element(
                 element=ParallaxLayerElement(
                     element_id=f"layer:{layer.id}",
