@@ -11,7 +11,7 @@ tags: [task, harness_optimization, compliance, spec-governance]
 # TASK-257: Enforce Spec Test Coverage Compliance
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -111,16 +111,30 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/tools/compliance_rules/test_spec_rules.py -v` -> 6 passed in 0.17s
+- [x] **Static Code Analysis & Compliance:** `poetry run python run_qa.py --preflight` -> PASS (all 7 checks)
+- [x] **Full QA Suite:** `poetry run python run_qa.py` -> 13/14 checks PASS (`ASE Static Compliance Check`, `Pytest Tools`, `Pytest E2E`, `Demo Game`, Ruff, Pyright all PASS; `Pytest Functional (Framework)` failed on pre-existing headless OpenGL `wglChoosePixelFormatARB` errors unrelated to `TASK-257`).
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] `DOC-SPC-002` (`SpecTestCoverageRule`) verified active and passing across all `docs/product/specs/` files.
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  ASE Static Compliance Check
+  [FAIL]  Pytest Functional (Framework)  # pre-existing wglChoosePixelFormatARB (headless OpenGL)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
 ```
 
 ---
