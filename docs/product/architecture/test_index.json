@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-16T18:42:55.240044+00:00",
+  "generated_at": "2026-11-17T06:01:34.405277+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -555,9 +555,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py": {
       "summary": "Unit tests for GamePane.",
       "category": "unit",
-      "hash": "sha256:73e9d169e46f0628e900e3933a9766fc273b832e7fa8a5ea65f9cd203da6288a",
+      "hash": "sha256:2a33e37bde0d5bdf0b158ef59dd160902dc0d270f138c8c185dd41e6412ff9db",
       "compliance_rules": [],
       "test_cases": [
+        "test_game_pane_clips_to_viewport_frame",
         "test_game_pane_lifecycle_and_rendering",
         "test_game_pane_sub_layer_pipeline_and_depth_sorting"
       ]
@@ -661,9 +662,11 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_pane_manager.py": {
       "summary": "Unit tests for CanvasPaneManager pipeline.",
       "category": "unit",
-      "hash": "sha256:ad76d8ba62580eb0b1309641ca2d5de1449dc919462cfbab056ba76cd248e75e",
+      "hash": "sha256:5f49480dc883dea262c0a145e5e69f5324dd767d7ec49fbc032564eb815ca2df",
       "compliance_rules": [],
       "test_cases": [
+        "test_guide_and_editor_panes_render_unclipped",
+        "test_pane_manager_forwards_viewport_and_camera_offset",
         "test_pane_manager_mouse_event_short_circuit",
         "test_pane_manager_registration_and_sorting",
         "test_pane_manager_render_pipeline"

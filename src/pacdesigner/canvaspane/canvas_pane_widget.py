@@ -3,12 +3,13 @@
 from typing import override
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QKeyEvent, QMouseEvent, QPainter, QPaintEvent, QWheelEvent
-from PySide6.QtWidgets import QWidget
+from PySide6.QtGui import QColor, QKeyEvent, QMouseEvent, QPainter, QPaintEvent, QResizeEvent, QWheelEvent
+from PySide6.QtWidgets import QScrollBar, QWidget
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.pane_manager import CanvasPaneManager
 from pacdesigner.canvaspane.panes.editor_pane import EditorPane
+from pacdesigner.canvaspane.panes.game_pane import GamePane
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.geometry import Point
 
@@ -46,8 +47,15 @@ class CanvasPaneWidget(QWidget):
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
+        self._h_scrollbar: QScrollBar = QScrollBar(Qt.Orientation.Horizontal, self)
+        self._v_scrollbar: QScrollBar = QScrollBar(Qt.Orientation.Vertical, self)
+        self._h_scrollbar.valueChanged.connect(self._on_parallax_scroll_changed)
+        self._v_scrollbar.valueChanged.connect(self._on_parallax_scroll_changed)
+        self._update_parallax_scrollbars()
+
         # Repaint whenever document scene or tree selection updates
         self._context.scene_loaded.connect(self._on_scene_loaded)
+        self._context.scene_loaded.connect(lambda: self._update_parallax_scrollbars())
         self._context.selection_changed.connect(lambda _: self.update())
         self._context.entity_visibility_changed.connect(lambda _id, _vis: self.update())
         self._context.layer_visibility_changed.connect(lambda _layer, _vis: self.update())
@@ -251,3 +259,48 @@ class CanvasPaneWidget(QWidget):
             event.accept()
         else:
             super().keyPressEvent(event)
+
+    def _update_parallax_scrollbars(self) -> None:
+        """Updates parallax scrollbar visibility and ranges from world_bounds vs viewport."""
+        game_pane = self._pane_manager.get_pane(name="game_pane")
+        vp_w = game_pane.viewport_width if isinstance(game_pane, GamePane) else GamePane.DEFAULT_VIEWPORT_WIDTH
+        vp_h = game_pane.viewport_height if isinstance(game_pane, GamePane) else GamePane.DEFAULT_VIEWPORT_HEIGHT
+
+        bounds = self._context.scene.scenery.world_bounds
+        world_w = int(bounds.width) if bounds is not None else vp_w
+        world_h = int(bounds.height) if bounds is not None else vp_h
+
+        max_x = max(0, world_w - vp_w)
+        max_y = max(0, world_h - vp_h)
+
+        self._h_scrollbar.setVisible(max_x > 0)
+        self._h_scrollbar.setRange(0, max_x)
+        self._h_scrollbar.setPageStep(vp_w)
+
+        self._v_scrollbar.setVisible(max_y > 0)
+        self._v_scrollbar.setRange(0, max_y)
+        self._v_scrollbar.setPageStep(vp_h)
+        self._layout_parallax_scrollbars()
+
+    def _layout_parallax_scrollbars(self) -> None:
+        """Positions horizontal and vertical parallax scrollbars along widget edges."""
+        sb_size = 16
+        w = self.width()
+        h = self.height()
+        v_vis = self._v_scrollbar.isVisible()
+        h_vis = self._h_scrollbar.isVisible()
+        self._h_scrollbar.setGeometry(0, max(0, h - sb_size), max(0, w - (sb_size if v_vis else 0)), sb_size)
+        self._v_scrollbar.setGeometry(max(0, w - sb_size), 0, sb_size, max(0, h - (sb_size if h_vis else 0)))
+
+    def _on_parallax_scroll_changed(self) -> None:
+        """Scrubs virtual camera_x/camera_y on GamePane without altering canvas pan/zoom."""
+        self._pane_manager.set_camera_offset(
+            offset=Point(x=float(self._h_scrollbar.value()), y=float(self._v_scrollbar.value()))
+        )
+        self.update()
+
+    @override
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        """Repositions parallax scrollbars when the canvas widget is resized."""
+        super().resizeEvent(event)
+        self._layout_parallax_scrollbars()
