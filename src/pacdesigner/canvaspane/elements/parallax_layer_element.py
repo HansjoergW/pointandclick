@@ -123,21 +123,21 @@ class ParallaxLayerElement:
         return positions
 
     def draw_guide_pane(self, *, painter: QPainter) -> None:
-        """No-op for GuidePane."""
+        """No-op because parallax layers do not render reference guides on GuidePane."""
 
     def draw_edit_pane(self, *, painter: QPainter) -> None:
-        """No-op for EditorPane."""
+        """No-op because parallax layers do not render interactive handles on EditorPane."""
 
     def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
-        """Not editable."""
+        """Ignores mouse press events because parallax layers are not directly editable."""
         return False
 
     def on_edit_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
-        """Not editable."""
+        """Ignores mouse move events because parallax layers are not directly editable."""
         return False
 
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
-        """Not editable."""
+        """Ignores mouse release events because parallax layers are not directly editable."""
         return False
 
     def nudge(self, *, dx: float, dy: float) -> bool:
