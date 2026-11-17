@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-17T16:22:29.847910+00:00",
+  "generated_at": "2026-11-17T16:50:10.816139+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3387,12 +3387,15 @@
     "tests/tools/compliance_rules/test_spec_rules.py": {
       "summary": "Unit tests for DOC-SPC-001 SpecificationDocumentRule.",
       "category": "tools",
-      "hash": "sha256:df0c19ff652d9694494a13b150532f6378d4372a305d9cdd17d0a76c9e3362b9",
+      "hash": "sha256:fa217b77ac80ff4a7dfc60f3313d83f6e5c458ea4da998f44cfdca1169576068",
       "compliance_rules": [],
       "test_cases": [
         "test_spec_rule_clean_passes",
         "test_spec_rule_detects_invalid_domain",
-        "test_spec_rule_detects_lowercase_name"
+        "test_spec_rule_detects_lowercase_name",
+        "test_spec_test_coverage_rule_clean_passes",
+        "test_spec_test_coverage_rule_detects_untested_implemented_constraint_row",
+        "test_spec_test_coverage_rule_detects_untested_implemented_feature"
       ]
     },
     "tests/tools/docstring_judge/__init__.py": {
