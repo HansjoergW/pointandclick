@@ -3,10 +3,13 @@
 from datetime import UTC
 from pathlib import Path
 
+import pytest
+
 from pacframework.core.events.scene import SceneChangeRequestedEvent
 from pacframework.presentation.preview_bootstrap import create_preview_environment
 
 
+@pytest.mark.spec("F-DSN-PREVIEW-RUNNER-002-C-001", "F-DSN-PREVIEW-RUNNER-004-C-002")
 def test_scene_change_suppression_when_isolated(tmp_path: Path) -> None:
     """Test that isolate_scene=True prevents SceneCoordinator from switching rooms."""
     # Setup test game_config.json

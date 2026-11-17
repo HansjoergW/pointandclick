@@ -70,6 +70,7 @@ class StubGameElement:
         return False
 
 
+@pytest.mark.spec("F-DSN-CANVAS-008-C-001", "F-DSN-CANVAS-008-C-009")
 def test_game_pane_lifecycle_and_rendering() -> None:
     """Verify GamePane protocol compliance, passive mouse return, and visibility filtering."""
     model = CanvasSceneModel()

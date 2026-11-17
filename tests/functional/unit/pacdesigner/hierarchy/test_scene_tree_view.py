@@ -15,6 +15,7 @@ from pacframework.core.navigation.geometry import BoundingBox, Point
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
+@pytest.mark.spec("F-DSN-HIERARCHY-001-C-004", "F-DSN-HIERARCHY-001-C-010", "F-DSN-HIERARCHY-005-C-002")
 def test_scene_tree_view_delete_action(qapp: QApplication) -> None:
     """Verify SceneTreeView _delete_drawing helper."""
     context = DocumentContext()

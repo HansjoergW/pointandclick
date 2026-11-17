@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **227** (Chronologically sorted by completion date)
+Total Tasks Tracked: **228** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-17 | `TASK-258` | Sync Implemented Spec Statuses and Te... | 204 (12/81) | 100 (35/65) | 6 | +314 | -77 | +237 | 1.7:1 | 8 | 262 (35313) | 237 (24106) | `8049faf` |
 | 2026-11-17 | `TASK-257` | Enforce Spec Test Coverage Compliance | 144 (13/55) | 73 (39/34) | 8 | +218 | -92 | +126 | 3.9:1 | 2 | 262 (35313) | 236 (23933) | `e39e313` |
 | 2026-11-17 | `TASK-256` | Stationary GamePane & Parallax Scroll... | 194 (12/75) | 99 (33/66) | 8 | +292 | -118 | +174 | 1.7:1 | 4 | 262 (35313) | 236 (23933) | `f4eabd3` |
 | 2026-11-17 | `TASK-255` | Canvas 3-Pane Viewport Clipping, Para... | 276 (18/100) | 152 (25/127) | 20 | +585 | -225 | +360 | 2.2:1 | 6 | 262 (35263) | 236 (23860) | `c91420f` |

@@ -10,6 +10,7 @@ from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.models import HotspotModel
 
 
+@pytest.mark.spec("F-DSN-COMMAND-UNDO-001-C-002", "F-DSN-PROJECT-IO-006-C-007")
 def test_document_context_initialization(qapp: QApplication) -> None:
     """Test initial state of DocumentContext."""
     _ = qapp

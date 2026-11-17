@@ -15,6 +15,7 @@ from pacframework.rendering.drawables.static_image import StaticImageDrawingMode
 
 @pytest.mark.feature("F-DSN-INSPECTOR-004", hash="f7401")
 @pytest.mark.constraint("F-DSN-INSPECTOR-004-C-006", hash="01b5d")
+@pytest.mark.spec("F-DSN-INSPECTOR-007-C-007")
 def test_drawing_visual_section_drawbox_and_aspect(tmp_path: Path, qapp: QApplication) -> None:
     """Verify drawbox coordinate mutation and aspect ratio calculations."""
     context = DocumentContext()

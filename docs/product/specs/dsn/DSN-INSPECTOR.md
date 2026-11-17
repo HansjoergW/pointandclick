@@ -149,10 +149,10 @@ Provides scoped asset pickers restricted to project assets directories with thum
 | `F-DSN-INSPECTOR-007-C-001` | Restricts asset browsing strictly within relative project asset paths such as assets/backgrounds/, assets/audio/, and assets/sprites/. | `IMPLEMENTED` | `true` | `87a0d` |
 | `F-DSN-INSPECTOR-007-C-002` | Provides image preview thumbnails and dimension metadata within the image asset selection dialog. | `IMPLEMENTED` | `true` | `9702d` |
 | `F-DSN-INSPECTOR-007-C-003` | Provides audio pre-play playback controls allowing preview auditioning before assigning audio files. | `IMPLEMENTED` | `true` | `a890f` |
-| `F-DSN-INSPECTOR-007-C-004` | Filters asset browsing strictly to YAML spritesheet manifests (*.yaml) within assets/sprites/ and its subdirectories. | `DEFINED` | `false` | `e1091` |
-| `F-DSN-INSPECTOR-007-C-005` | Extracts the first frame of the primary animation clip from the companion texture and renders it as a scaled list item thumbnail icon. | `DEFINED` | `false` | `f21a2` |
-| `F-DSN-INSPECTOR-007-C-006` | Renders an interactive animation preview pane with clip selection dropdown, QTimer-driven loop playback, play/pause toggle, and frame/fps metadata, prioritizing default animation selection by loop, then *south, then first available clip (case-insensitive). | `DEFINED` | `false` | `91bca` |
-| `F-DSN-INSPECTOR-007-C-007` | Displays a `Create Sprite` button next to Open/Browse for animated drawables, launching `LpcSpriteCreatorDialog` (`DSN-LPC-SPRITE-CREATOR`) and auto-assigning the exported `<id>.yaml` path to the active entity. | `DEFINED` | `false` | `pending` |
+| `F-DSN-INSPECTOR-007-C-004` | Filters asset browsing strictly to YAML spritesheet manifests (*.yaml) within assets/sprites/ and its subdirectories. | `IMPLEMENTED` | `true` | `e1091` |
+| `F-DSN-INSPECTOR-007-C-005` | Extracts the first frame of the primary animation clip from the companion texture and renders it as a scaled list item thumbnail icon. | `IMPLEMENTED` | `true` | `f21a2` |
+| `F-DSN-INSPECTOR-007-C-006` | Renders an interactive animation preview pane with clip selection dropdown, QTimer-driven loop playback, play/pause toggle, and frame/fps metadata, prioritizing default animation selection by loop, then *south, then first available clip (case-insensitive). | `IMPLEMENTED` | `true` | `91bca` |
+| `F-DSN-INSPECTOR-007-C-007` | Displays a `Create Sprite` button next to Open/Browse for animated drawables, launching `LpcSpriteCreatorDialog` (`DSN-LPC-SPRITE-CREATOR`) and auto-assigning the exported `<id>.yaml` path to the active entity. | `IMPLEMENTED` | `true` | `pending` |
 
 ### F-DSN-INSPECTOR-008: Scene Environment and Audio Property Inspectors
 - **Status:** IMPLEMENTED
@@ -209,7 +209,7 @@ Support for entity-level perspective scaling configuration in DrawingInspector a
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-INSPECTOR-011-C-001` | DrawingInspector incorporates an optional/checkable Perspective Scaling card allowing numeric configuration of entity y_near, scale_near, y_far, and scale_far with undo/redo. | `DEFINED` | `false` | `fb5af` |
+| `F-DSN-INSPECTOR-011-C-001` | DrawingInspector incorporates an optional/checkable Perspective Scaling card allowing numeric configuration of entity y_near, scale_near, y_far, and scale_far with undo/redo. | `IMPLEMENTED` | `true` | `fb5af` |
 | `F-DSN-INSPECTOR-011-C-002` | Selecting a vertex or handle on EditorPane automatically highlights the corresponding row in CoordinateListWidget and scrolls it into view. | `DEFINED` | `false` | `90f09` |
 
 ---
@@ -222,8 +222,8 @@ Support for entity-level perspective scaling configuration in DrawingInspector a
 
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-INSPECTOR-012-C-001` | Environment/Scene Inspector exposes `world_bounds` `width` and `height` editing with `QUndoCommand` undo/redo. | `DRAFT` | `false` | `00000` |
-| `F-DSN-INSPECTOR-012-C-002` | Selecting a layer in the Hierarchy Tree opens a Layer Inspector for `image`, `z_index`, `scroll_factor_x/y`, `offset_x/y`, and `repeat_x/y` with `QUndoCommand` undo/redo. | `DRAFT` | `false` | `00000` |
+| `F-DSN-INSPECTOR-012-C-001` | Environment/Scene Inspector exposes `world_bounds` `width` and `height` editing with `QUndoCommand` undo/redo. | `IMPLEMENTED` | `true` | `00000` |
+| `F-DSN-INSPECTOR-012-C-002` | Selecting a layer in the Hierarchy Tree opens a Layer Inspector for `image`, `z_index`, `scroll_factor_x/y`, `offset_x/y`, and `repeat_x/y` with `QUndoCommand` undo/redo. | `IMPLEMENTED` | `true` | `00000` |
 
 ---
 

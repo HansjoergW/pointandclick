@@ -22,6 +22,7 @@ def dummy_sheet_texture(tmp_path: Path) -> Path:
     return img_path
 
 
+@pytest.mark.spec("F-DSN-INSPECTOR-007-C-006")
 def test_animation_preview_widget_empty_state(qtbot: pytest.FixtureRequest) -> None:
     """Test preview widget default state without manifest."""
     widget = AnimationPreviewWidget()

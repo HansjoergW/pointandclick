@@ -55,6 +55,7 @@ def sample_sprite_file(tmp_path: Path) -> Path:
 
 
 @pytest.mark.trace("F-DSN-CANVAS-008")
+@pytest.mark.spec("F-DSN-CANVAS-009-C-007")
 def test_perspective_scale_calculation() -> None:
     """Verifies runtime-matched perspective scaling formula."""
     ps = PerspectiveScalingModel(

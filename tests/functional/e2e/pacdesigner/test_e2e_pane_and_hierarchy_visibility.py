@@ -147,6 +147,7 @@ def _verify_hierarchy_visibility_toggles(*, driver: DesignerAppDriver) -> None:
 
 @pytest.mark.e2e
 @pytest.mark.usecase("UC-DSN-002")
+@pytest.mark.spec("F-DSN-CANVAS-001-C-004", "F-DSN-CANVAS-007-C-001")
 def test_pane_and_hierarchy_visibility_toggles(designer_driver: DesignerAppDriver) -> None:
     """UC-DSN-002: Independent 3-Pane and Hierarchy Selective Visibility Toggles.
 

@@ -1,5 +1,6 @@
 """Unit tests for DrawingPerspectiveSection in pacdesigner."""
 
+import pytest
 from PySide6.QtWidgets import QApplication
 
 from pacdesigner.inspector.drawing_perspective_section import DrawingPerspectiveSection
@@ -10,6 +11,7 @@ from pacframework.core.scene.models import PerspectiveScalingModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 
 
+@pytest.mark.spec("F-DSN-INSPECTOR-011-C-001")
 def test_drawing_perspective_section_initialization(qapp: QApplication) -> None:
     """Test that DrawingPerspectiveSection initializes and toggles scaling correctly."""
     context = DocumentContext()

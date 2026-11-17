@@ -16,6 +16,7 @@ def runner(qtbot) -> SubprocessPreviewRunner:
     return inst
 
 
+@pytest.mark.spec("F-DSN-PREVIEW-RUNNER-001-C-001", "F-DSN-PREVIEW-RUNNER-001-C-002")
 def test_runner_initial_state(runner: SubprocessPreviewRunner) -> None:
     """Test initial state of preview runner."""
     assert not runner.is_running

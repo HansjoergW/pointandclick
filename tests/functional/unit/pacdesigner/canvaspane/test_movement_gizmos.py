@@ -28,6 +28,7 @@ def _create_mock_context() -> MagicMock:
 @pytest.mark.constraint("F-DSN-CANVAS-006-C-001", hash="c080c")
 @pytest.mark.constraint("F-DSN-CANVAS-006-C-002", hash="80271")
 @pytest.mark.trace("F-DSN-CANVAS-011")
+@pytest.mark.spec("F-DSN-CANVAS-011-C-005", "F-DSN-CANVAS-011-C-006", "F-DSN-CANVAS-011-C-007")
 def test_patrol_gizmo_selection_and_drag() -> None:
     """Verify patrol waypoint selection and dragging."""
     config = PatrolMovementConfig(waypoints=[Point(x=10.0, y=20.0), Point(x=50.0, y=20.0)])

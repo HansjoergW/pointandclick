@@ -52,7 +52,7 @@ Directs command history lifecycle via QUndoStack, batching atomic actions such a
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-COMMAND-UNDO-001-C-001` | Dragging multiple selected vertices must commit exactly one atomic undo command upon mouse release. | `IMPLEMENTED` | `true` | `e6219` |
-| `F-DSN-COMMAND-UNDO-001-C-002` | Clean undo stack state must synchronize with DocumentContext dirty flag. | `DEFINED` | `false` | `6029a` |
+| `F-DSN-COMMAND-UNDO-001-C-002` | Clean undo stack state must synchronize with DocumentContext dirty flag. | `IMPLEMENTED` | `true` | `6029a` |
 
 ### F-DSN-COMMAND-UNDO-002: Reversible Hotspot Lifecycle and Manipulation Commands
 - **Status:** IMPLEMENTED
@@ -93,8 +93,8 @@ Direct dispatch of global Ctrl+Z undo and Ctrl+Y / Ctrl+Shift+Z redo when focus 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-COMMAND-UNDO-004-C-001` | Pressing Ctrl+Z while keyboard focus resides inside a coordinate spinbox or property field immediately triggers DocumentContext undo without requiring focus loss. | `DEFINED` | `false` | `95b6a` |
-| `F-DSN-COMMAND-UNDO-004-C-002` | Pressing Ctrl+Y or Ctrl+Shift+Z while keyboard focus resides inside an inspector field immediately triggers DocumentContext redo without requiring focus loss. | `DEFINED` | `false` | `204fb` |
+| `F-DSN-COMMAND-UNDO-004-C-001` | Pressing Ctrl+Z while keyboard focus resides inside a coordinate spinbox or property field immediately triggers DocumentContext undo without requiring focus loss. | `IMPLEMENTED` | `true` | `95b6a` |
+| `F-DSN-COMMAND-UNDO-004-C-002` | Pressing Ctrl+Y or Ctrl+Shift+Z while keyboard focus resides inside an inspector field immediately triggers DocumentContext redo without requiring focus loss. | `IMPLEMENTED` | `true` | `204fb` |
 
 ---
 

@@ -14,6 +14,7 @@ from pacframework.core.navigation.geometry import Point
 @pytest.mark.feature("F-DSN-CANVAS-003", hash="75370")
 @pytest.mark.constraint("F-DSN-CANVAS-003-C-001", hash="b9ed1")
 @pytest.mark.trace("F-DSN-CANVAS-009")
+@pytest.mark.spec("F-DSN-CANVAS-009-C-005")
 def test_walkbox_element_properties() -> None:
     """Verifies WalkboxElement properties and 0% GamePane visibility."""
     poly = QPolygonF([QPointF(0.0, 0.0), QPointF(100.0, 0.0), QPointF(100.0, 80.0), QPointF(0.0, 80.0)])

@@ -1,5 +1,6 @@
 """Unit tests for parallax layer undoable commands."""
 
+import pytest
 from PySide6.QtCore import QCoreApplication
 
 from pacdesigner.commands.layer_commands import (
@@ -11,6 +12,7 @@ from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.models import SceneryLayerModel
 
 
+@pytest.mark.spec("F-DSN-HIERARCHY-006-C-002")
 def test_add_and_undo_layer_command(qapp: QCoreApplication) -> None:
     """AddLayerCommand appends layer, selects it, and cleanly undoes."""
     ctx = DocumentContext()

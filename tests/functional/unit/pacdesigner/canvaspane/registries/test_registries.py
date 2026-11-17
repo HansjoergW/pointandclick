@@ -1,5 +1,7 @@
 """Consolidated unit tests for PacDesigner canvaspane registries."""
 
+import pytest
+
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.movement_gizmos import (
     EllipseMovementGizmo,
@@ -38,6 +40,7 @@ class CustomUnregisteredMovement(BaseMovementConfig):
     """Unregistered custom movement configuration."""
 
 
+@pytest.mark.spec("F-DSN-CANVAS-006-C-003")
 def test_drawing_registry_unregistered_graceful_fallback() -> None:
     """Verifies that an unregistered drawing model gracefully returns None instead of raising."""
     context = DocumentContext()

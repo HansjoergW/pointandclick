@@ -86,12 +86,12 @@ Main application toolbar provides quick-access buttons for project opening, scen
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-SHELL-003-C-001` | Toolbar scene combobox automatically populates with all detected scenes in the active project and synchronizes its selection when a scene is loaded into the workspace. | `IMPLEMENTED` | `true` | `09149` |
 | `F-DSN-SHELL-003-C-002` | Selecting a scene from the toolbar combobox loads that scene immediately into the workspace. | `IMPLEMENTED` | `true` | `464b7` |
-| `F-DSN-SHELL-003-C-003` | Toolbar and View menu provide mutually independent toggle actions for GamePane, GuidePane, and EditorPane visibility. | `DEFINED` | `false` | `b1236` |
-| `F-DSN-SHELL-003-C-004` | Pane toggle actions bind accelerator shortcuts Ctrl+1 for Game Pane, Ctrl+2 for Guide Pane, and Ctrl+3 for Edit Pane in MainWindow. | `DEFINED` | `false` | `589af` |
-| `F-DSN-SHELL-003-C-005` | Geometry editing actions, selection tool toggles, and redundant scene open file dialog buttons are omitted from the main toolbar. | `DEFINED` | `false` | `68f59` |
-| `F-DSN-SHELL-003-C-006` | Toolbar buttons utilize dedicated crisp vector icons or standard QStyle fallbacks with clear tooltips rather than redundant text labels. | `DEFINED` | `false` | `e37d6` |
-| `F-DSN-SHELL-003-C-007` | Toolbar actions are organized into distinct functional zones in strict order: Zone 1 (Project), Zone 2 (History), Zone 3 (Scene), Zone 4 (View/Panes), and Zone 5 (Preview), separated by visual dividers. | `DEFINED` | `false` | `2ad08` |
-| `F-DSN-SHELL-003-C-008` | Undo and Redo actions are accessible directly from the main toolbar and automatically synchronize their enabled state with the application QUndoStack. | `DEFINED` | `false` | `f8e46` |
+| `F-DSN-SHELL-003-C-003` | Toolbar and View menu provide mutually independent toggle actions for GamePane, GuidePane, and EditorPane visibility. | `IMPLEMENTED` | `true` | `b1236` |
+| `F-DSN-SHELL-003-C-004` | Pane toggle actions bind accelerator shortcuts Ctrl+1 for Game Pane, Ctrl+2 for Guide Pane, and Ctrl+3 for Edit Pane in MainWindow. | `IMPLEMENTED` | `true` | `589af` |
+| `F-DSN-SHELL-003-C-005` | Geometry editing actions, selection tool toggles, and redundant scene open file dialog buttons are omitted from the main toolbar. | `IMPLEMENTED` | `true` | `68f59` |
+| `F-DSN-SHELL-003-C-006` | Toolbar buttons utilize dedicated crisp vector icons or standard QStyle fallbacks with clear tooltips rather than redundant text labels. | `IMPLEMENTED` | `true` | `e37d6` |
+| `F-DSN-SHELL-003-C-007` | Toolbar actions are organized into distinct functional zones in strict order: Zone 1 (Project), Zone 2 (History), Zone 3 (Scene), Zone 4 (View/Panes), and Zone 5 (Preview), separated by visual dividers. | `IMPLEMENTED` | `true` | `2ad08` |
+| `F-DSN-SHELL-003-C-008` | Undo and Redo actions are accessible directly from the main toolbar and automatically synchronize their enabled state with the application QUndoStack. | `IMPLEMENTED` | `true` | `f8e46` |
 
 ---
 
