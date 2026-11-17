@@ -202,3 +202,54 @@ def test_canvas_pane_widget_updates_on_scene_signals(qapp: object) -> None:
     )
     widget.mouseReleaseEvent(release_mid)
     assert widget._is_panning is False
+
+
+def test_pin_game_pane_compensates_pan_offset_on_scroll(qapp: object) -> None:
+    """When pin_game_pane is True (default), scrolling compensates pan_offset to keep GamePane stationary."""
+    from unittest.mock import MagicMock
+
+    from pacdesigner.canvaspane.canvas_pane_widget import CanvasPaneWidget
+    from pacdesigner.canvaspane.pane_manager import CanvasPaneManager
+    from pacdesigner.state.document_context import DocumentContext
+    from pacframework.core.navigation.geometry import Point
+
+    ctx = DocumentContext()
+    mgr = MagicMock(spec=CanvasPaneManager)
+    mgr.get_pane.return_value = None
+    widget = CanvasPaneWidget(pane_manager=mgr, context=ctx)
+    assert widget.pin_game_pane is True
+
+    widget.set_viewport_state(zoom=0.5, pan_offset=QPointF(100.0, 50.0))
+    widget._h_scrollbar.setRange(0, 500)
+    widget._v_scrollbar.setRange(0, 300)
+    widget._h_scrollbar.setValue(200)
+    widget._v_scrollbar.setValue(100)
+
+    assert widget.pan_offset == QPointF(0.0, 0.0)
+    mgr.set_camera_offset.assert_called_with(offset=Point(x=200.0, y=100.0))
+
+
+def test_unpinned_game_pane_preserves_pan_offset_on_scroll(qapp: object) -> None:
+    """When pin_game_pane is False, scrolling leaves pan_offset unchanged."""
+    from unittest.mock import MagicMock
+
+    from pacdesigner.canvaspane.canvas_pane_widget import CanvasPaneWidget
+    from pacdesigner.canvaspane.pane_manager import CanvasPaneManager
+    from pacdesigner.state.document_context import DocumentContext
+    from pacframework.core.navigation.geometry import Point
+
+    ctx = DocumentContext()
+    mgr = MagicMock(spec=CanvasPaneManager)
+    mgr.get_pane.return_value = None
+    widget = CanvasPaneWidget(pane_manager=mgr, context=ctx)
+    widget.set_pin_game_pane(pinned=False)
+    assert widget.pin_game_pane is False
+
+    widget.set_viewport_state(zoom=0.5, pan_offset=QPointF(100.0, 50.0))
+    widget._h_scrollbar.setRange(0, 500)
+    widget._v_scrollbar.setRange(0, 300)
+    widget._h_scrollbar.setValue(200)
+    widget._v_scrollbar.setValue(100)
+
+    assert widget.pan_offset == QPointF(100.0, 50.0)
+    mgr.set_camera_offset.assert_called_with(offset=Point(x=200.0, y=100.0))

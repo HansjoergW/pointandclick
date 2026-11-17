@@ -43,6 +43,8 @@ class CanvasPaneWidget(QWidget):
         self._pan_offset: QPointF = QPointF(0.0, 0.0)
         self._is_panning: bool = False
         self._last_pan_pos: QPointF = QPointF()
+        self._pin_game_pane: bool = True
+        self._last_camera_offset: Point = Point(x=0.0, y=0.0)
 
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
@@ -78,6 +80,19 @@ class CanvasPaneWidget(QWidget):
     def pan_offset(self) -> QPointF:
         """Return the current pan offset (viewport pixels)."""
         return self._pan_offset
+
+    @property
+    def pin_game_pane(self) -> bool:
+        """Whether GamePane remains stationary on screen during parallax scrollbar scrubbing."""
+        return self._pin_game_pane
+
+    def set_pin_game_pane(self, *, pinned: bool) -> None:
+        """Sets whether GamePane remains stationary during parallax scrollbar scrubbing.
+
+        Args:
+            pinned: True to keep GamePane stationary; False to pan GamePane across the scene.
+        """
+        self._pin_game_pane = pinned
 
     def set_viewport_state(self, *, zoom: float, pan_offset: QPointF) -> None:
         """Set zoom factor and pan offset directly, clamping zoom."""
@@ -293,10 +308,18 @@ class CanvasPaneWidget(QWidget):
         self._v_scrollbar.setGeometry(max(0, w - sb_size), 0, sb_size, max(0, h - (sb_size if h_vis else 0)))
 
     def _on_parallax_scroll_changed(self) -> None:
-        """Scrubs virtual camera_x/camera_y on GamePane without altering canvas pan/zoom."""
-        self._pane_manager.set_camera_offset(
-            offset=Point(x=float(self._h_scrollbar.value()), y=float(self._v_scrollbar.value()))
-        )
+        """Scrubs virtual camera_x/camera_y on GamePane, optionally compensating pan_offset."""
+        new_x = float(self._h_scrollbar.value())
+        new_y = float(self._v_scrollbar.value())
+        dx = new_x - self._last_camera_offset.x
+        dy = new_y - self._last_camera_offset.y
+        self._last_camera_offset = Point(x=new_x, y=new_y)
+        if self._pin_game_pane:
+            self._pan_offset = QPointF(
+                self._pan_offset.x() - dx * self._zoom,
+                self._pan_offset.y() - dy * self._zoom,
+            )
+        self._pane_manager.set_camera_offset(offset=self._last_camera_offset)
         self.update()
 
     @override

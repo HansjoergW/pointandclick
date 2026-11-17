@@ -11,7 +11,7 @@ tags: [task, feature_implementation, pacdesigner, canvas, parallax]
 # TASK-256: Stationary GamePane & Parallax Scroll Mode Switch
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: None
@@ -21,7 +21,7 @@ tags: [task, feature_implementation, pacdesigner, canvas, parallax]
   - Related Specs: [DSN-CANVAS.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md), [DSN-SHELL.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-SHELL.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `12ddf8e7-96d9-467f-a8ba-cb1eeb02775f`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `12ddf8e7-96d9-467f-a8ba-cb1eeb02775f`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-256-thoughts.md](../../../scratch/TASK-256-thoughts.md) (Optional)
   - **Execution Logs Archive:**
