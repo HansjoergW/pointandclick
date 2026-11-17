@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-17T06:01:34.405277+00:00",
+  "generated_at": "2026-11-17T16:22:29.847910+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -319,7 +319,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:7d5c425078225e7b911632bcd09d9fb0d369bc8382d6289f2b827c8bf602ecda",
+      "hash": "sha256:78223e50514f3628c1d6dd2488dea4f990a79d98530dd1d300af7972aecc450d",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_sprite_creator_menu_and_toolbar_actions",
@@ -330,7 +330,8 @@
         "test_main_window_title_dirty_update",
         "test_main_window_toggle_panes",
         "test_main_window_tool_actions",
-        "test_pacdesigner_main_cli"
+        "test_pacdesigner_main_cli",
+        "test_pin_game_pane_action_toggles_canvas_and_persists_settings"
       ]
     },
     "tests/functional/unit/pacdesigner/app/test_main_window_file_actions.py": {
@@ -618,11 +619,13 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py": {
       "summary": "Unit tests for CanvasPaneWidget viewport and interaction.",
       "category": "unit",
-      "hash": "sha256:8d839951185bb0bbdd725e2ccd0c20b76de6b0487fe5c8a7911f2a64c3340cb8",
+      "hash": "sha256:48ccab2ae78e0a5098e5086a4243713a32a02616745a48146c8115a817eaf5e5",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_pane_widget_updates_on_scene_signals",
-        "test_canvas_pane_widget_zoom_and_pan"
+        "test_canvas_pane_widget_zoom_and_pan",
+        "test_pin_game_pane_compensates_pan_offset_on_scroll",
+        "test_unpinned_game_pane_preserves_pan_offset_on_scroll"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/test_events.py": {
