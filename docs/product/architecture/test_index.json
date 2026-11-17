@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-16T18:42:55.240044+00:00",
+  "generated_at": "2026-11-17T06:00:46.711337+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -555,9 +555,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py": {
       "summary": "Unit tests for GamePane.",
       "category": "unit",
-      "hash": "sha256:73e9d169e46f0628e900e3933a9766fc273b832e7fa8a5ea65f9cd203da6288a",
+      "hash": "sha256:2a33e37bde0d5bdf0b158ef59dd160902dc0d270f138c8c185dd41e6412ff9db",
       "compliance_rules": [],
       "test_cases": [
+        "test_game_pane_clips_to_viewport_frame",
         "test_game_pane_lifecycle_and_rendering",
         "test_game_pane_sub_layer_pipeline_and_depth_sorting"
       ]

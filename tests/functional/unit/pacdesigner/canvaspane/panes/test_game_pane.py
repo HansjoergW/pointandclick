@@ -1,5 +1,6 @@
 """Unit tests for GamePane."""
 
+import pytest
 from PySide6.QtGui import QPainter
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
@@ -203,3 +204,40 @@ def test_game_pane_sub_layer_pipeline_and_depth_sorting() -> None:
 
     # Expected: bg -> far_mountain (50) -> mid_house (150) -> near_tree (300) -> fg
     assert draw_order == ["bg", "far_mountain", "mid_house", "near_tree", "fg"]
+
+
+@pytest.mark.spec("F-DSN-CANVAS-016-C-001")
+def test_game_pane_clips_to_viewport_frame(qapp: object) -> None:
+    """GamePane defaults to 1280x720 and clips QPainter to (camera_x, camera_y, width, height)."""
+    from unittest.mock import MagicMock
+
+    from PySide6.QtCore import QRectF
+    from PySide6.QtGui import QPixmap
+
+    from pacdesigner.canvaspane.elements.parallax_layer_element import ParallaxLayerElement
+    from pacframework.core.navigation.geometry import Dimension, Point
+
+    model = CanvasSceneModel()
+    layer = ParallaxLayerElement(
+        element_id="sky",
+        pixmap=QPixmap(100, 100),
+        z_index=-20,
+        scroll_factor_x=0.5,
+        offset_x=10.0,
+    )
+    model.add_element(element=layer)
+
+    pane = GamePane(model=model, active=True)
+    assert pane.viewport_width == 1280
+    assert pane.viewport_height == 720
+
+    pane.set_viewport_size(size=Dimension(width=800, height=600))
+    pane.set_camera_offset(offset=Point(x=200.0, y=50.0))
+
+    painter = MagicMock(spec=QPainter)
+    pane.draw(painter=painter)
+
+    painter.save.assert_called_once()
+    painter.setClipRect.assert_called_once_with(QRectF(200.0, 50.0, 800.0, 600.0))
+    painter.restore.assert_called_once()
+    assert layer.compute_world_origin() == (110.0, 0.0)
