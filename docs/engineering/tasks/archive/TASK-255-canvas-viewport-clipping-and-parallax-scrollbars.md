@@ -21,12 +21,12 @@ tags: [task, feature_implementation, pacdesigner, canvas, parallax, viewport]
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `48500111-dec2-4778-9423-86f1e5564a3a`
   - **Implementation Conversation ID:** `48500111-dec2-4778-9423-86f1e5564a3a`
-  - **Retrospective Conversation ID:** `None`
+  - **Retrospective Conversation ID:** `48500111-dec2-4778-9423-86f1e5564a3a`
   - **Design & Thought Log:** `None`
   - **Execution Logs Archive:**
     - Preparation Logs: [TASK-255-preparation-logs.zip](./TASK-255-preparation-logs.zip)
     - Implementation Logs: [TASK-255-logs.zip](./TASK-255-logs.zip)
-    - Retrospective Logs: `None`
+    - Retrospective Logs: [TASK-255-retro-logs.zip](./TASK-255-retro-logs.zip)
 
 ## Mandatory Task Guardrails (Non-Negotiable)
 - 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
