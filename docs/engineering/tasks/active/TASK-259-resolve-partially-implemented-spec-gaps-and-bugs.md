@@ -72,18 +72,18 @@ Resolve the ~43 partially implemented features/constraints identified in the spe
 - [x] `F-DSN-CANVAS-016-C-001`: `MainWindow` / `ProjectResolver` never passes `window.width` x `window.height` from `game_config.json` to `pane_manager.set_viewport_size(...)`.
 
 **`DSN-HIERARCHY.md`:**
-- [ ] `F-DSN-HIERARCHY-001-C-002`: `TreeBuilder` emits `entrance_<id>` (underscore) while `InspectorPanel` expects `entrance:<id>` (colon), breaking tree-to-inspector routing for entrances.
-- [ ] `F-DSN-HIERARCHY-001-C-006`: Optional `Audio` child node is never populated under drawings.
-- [ ] `F-DSN-HIERARCHY-001-C-007`: No separate child node under `Player` for initial placement.
-- [ ] `F-DSN-HIERARCHY-003-C-006`: Auto-enable on selection doesn't handle `background`/`foreground` or pane-specific `_hidden_*_items`.
-- [ ] `F-DSN-HIERARCHY-003-C-007`: Label dimming checks `get_entity_visible` instead of `get_item_visible`.
-- [ ] `F-DSN-HIERARCHY-003-C-009`: Drawing sub-nodes (`<drawing>:movement`) don't toggle GuidePane visibility.
-- [ ] `F-DSN-HIERARCHY-005-C-001`: Add Drawing exists in context menu, but not in `MainWindow` toolbar.
-- [ ] `F-DSN-HIERARCHY-006-C-001`: `Layers` tree nodes only have `COL_GAME` toggle, not `COL_GUIDE`.
+- [x] `F-DSN-HIERARCHY-001-C-002`: `TreeBuilder` emits `entrance_<id>` (underscore) while `InspectorPanel` expects `entrance:<id>` (colon), breaking tree-to-inspector routing for entrances.
+- [x] `F-DSN-HIERARCHY-001-C-006`: Optional `Audio` child node is never populated under drawings.
+- [x] `F-DSN-HIERARCHY-001-C-007`: No separate child node under `Player` for initial placement.
+- [x] `F-DSN-HIERARCHY-003-C-006`: Auto-enable on selection doesn't handle `background`/`foreground` or pane-specific `_hidden_*_items`.
+- [x] `F-DSN-HIERARCHY-003-C-007`: Label dimming checks `get_entity_visible` instead of `get_item_visible`.
+- [x] `F-DSN-HIERARCHY-003-C-009`: Drawing sub-nodes (`<drawing>:movement`) don't toggle GuidePane visibility.
+- [x] `F-DSN-HIERARCHY-005-C-001`: Add Drawing exists in context menu, but not in `MainWindow` toolbar.
+- [x] `F-DSN-HIERARCHY-006-C-001`: `Layers` tree nodes only have `COL_GAME` toggle, not `COL_GUIDE`.
 
 **`DSN-INSPECTOR.md`:**
-- [ ] `F-DSN-INSPECTOR-009-C-003`: `EntranceDetailInspector` renders entrance ID as read-only `QLabel` (cannot edit ID), and `entrance_<id>` tree routing is broken.
-- [ ] `F-DSN-INSPECTOR-011-C-002`: `CoordinateListWidget.set_selected_vertex` highlights the row but does not scroll it into view (`ensureWidgetVisible`).
+- [x] `F-DSN-INSPECTOR-009-C-003`: `EntranceDetailInspector` renders entrance ID as read-only `QLabel` (cannot edit ID), and `entrance_<id>` tree routing is broken.
+- [x] `F-DSN-INSPECTOR-011-C-002`: `CoordinateListWidget.set_selected_vertex` highlights the row but does not scroll it into view (`ensureWidgetVisible`).
 
 **`DSN-LPC-SPRITE-CREATOR.md`:**
 - [ ] `F-DSN-LPC-SPRITE-CREATOR-001-C-003`: `DrawingVisualSection._on_create_sprite` hardcodes `localtools/lpc-spritesheets/` instead of reading `WorkspaceCoordinator.get_lpc_spritesheets_dir()`.
@@ -124,7 +124,21 @@ Resolve the ~43 partially implemented features/constraints identified in the spe
     - *Design / Spec Alignment (Decide: Code Fix vs. Spec Update):*
       8. `F-DSN-CANVAS-001-C-006`: `SceneProjectionBuilder` & `GamePane._draw_elements` `isinstance` checks vs. pure registries/protocols.
       9. `F-DSN-CANVAS-008-C-006`: Player preview repositioning to selected entrance vs. `start_point` only.
-  - **WP2: [Remaining Specs & Code Fixes — to be elaborated]**
+  - **WP2: `DSN-HIERARCHY.md` & `DSN-INSPECTOR.md` Triage & Fixes**
+    - *Confirmed Code Fixes (with reproduction/regression tests + `@pytest.mark.spec(...)` markers):*
+      1. `F-DSN-HIERARCHY-001-C-002` & `F-DSN-INSPECTOR-009-C-003`: Standardize `TreeBuilder` to emit `entrance:<id>` (colon) so tree-to-inspector routing works.
+      2. `F-DSN-HIERARCHY-001-C-006`: Populate optional `Audio` child node under drawings when audio is defined.
+      3. `F-DSN-HIERARCHY-003-C-006`: Update auto-enable on selection to handle `background`/`foreground` and pane-specific `_hidden_*_items`.
+      4. `F-DSN-HIERARCHY-003-C-007`: Switch label dimming visibility check from `get_entity_visible` to `get_item_visible`.
+      5. `F-DSN-HIERARCHY-003-C-009`: Wire `<drawing>:movement` sub-node visibility toggle to GuidePane visibility.
+      6. `F-DSN-INSPECTOR-011-C-002`: Call `ensureWidgetVisible` in `CoordinateListWidget.set_selected_vertex` to scroll selected row into view.
+    - *Spec Updates (`DSN-HIERARCHY.md` & `DSN-INSPECTOR.md`):*
+      7. `F-DSN-HIERARCHY-001-C-007`: Remove separate `Player` initial placement child node from spec (already part of `Player` in inspector).
+      8. `F-DSN-HIERARCHY-005-C-001`: Update spec to context-menu only for Add Drawing (no toolbar button).
+      9. `F-DSN-HIERARCHY-006-C-001`: Update spec so `Layers` tree nodes only have `COL_GAME` toggle (no `COL_GUIDE`).
+      10. `F-DSN-INSPECTOR-009-C-003`: Update spec so `EntranceDetailInspector` entrance ID is read-only (`QLabel`).
+    - *Completion:* Set `@pytest.mark.spec(...)` markers, add missing tests, update `DSN-HIERARCHY.md` & `DSN-INSPECTOR.md` statuses to `IMPLEMENTED` / `true`, and check off WP2 items in the checklist.
+  - **WP3: [Remaining Specs — to be elaborated]**
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-17T19:39:06.443149+00:00",
+  "generated_at": "2026-11-17T19:53:59.478404+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -849,7 +849,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:0c362750c459add97e35c8b5b830fa56b8b42f0248c23f2f46e9f37e44c4bccd",
+      "hash": "sha256:3ba5101bc8b54f11cf13e739057cf19a40395380de984e5f4b940e8065bf311e",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings_composite_nodes",

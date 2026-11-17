@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-17T19:41:56.701464+00:00",
+  "generated_at": "2026-11-17T19:54:43.056966+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1702,7 +1702,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:2c3433f15a9c3eedc4874792315904dfef873e8127a4e217867700ff3e698d8f",
+      "hash": "sha256:e6b6b762eef50b113ce76732e78a0a86a894f5e32b3520d3d0b0ffa2bc483c6a",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1983,7 +1983,7 @@
     "src/pacdesigner/hierarchy/tree_builder.py": {
       "summary": "Builder service for constructing SceneTreeModel hierarchy according to 3-pillar taxonomy.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:bfe2aaab7461d0d35b79461430df9c3d54ff80b2b6a92547cd37955b9a681509",
+      "hash": "sha256:16102d2d65ec23d9511855a4c4135162f7fdee9c9f5c4d5bb1df48efc0802aeb",
       "symbols": [
         "TreeBuilder"
       ]
@@ -1999,7 +1999,7 @@
     "src/pacdesigner/hierarchy/tree_visibility_helper.py": {
       "summary": "Helper classes and logic for SceneTreeModel visibility toggles and state resolution.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:2adf90679b2114278ecf847f0e48301b80997620769cc99629f7ec871ad09a73",
+      "hash": "sha256:f8afa2702a89d9d6909a857f518c07e7e98e21399f5ae3dfc3c891888c3fef56",
       "symbols": [
         "TreeVisibilityHelper"
       ]
@@ -2013,7 +2013,7 @@
     "src/pacdesigner/inspector/coordinate_list_widget.py": {
       "summary": "Reusable coordinate list editing widget with inline reordering, deletion, and insertion controls.",
       "layer": "designer.inspector",
-      "hash": "sha256:b72035ec3891faf8f90d62f95cd5f7d899539e4f0aae8b845601d798072222de",
+      "hash": "sha256:c42055c1032c597300cfefe1daa553197e1ac69e5873fe9430105cf6ac497775",
       "symbols": [
         "CoordinateListAdapterProtocol",
         "CoordinateListWidget"
