@@ -43,7 +43,7 @@ The LPC Sprite Creator is accessible directly from PacDesigner via `Tools -> LPC
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-LPC-SPRITE-CREATOR-001-C-001` | `Tools -> LPC Sprite Creator...` and a dedicated toolbar button (`sprite-creator.svg` in the Tools zone) open the creator dialog/window; creating from the Inspector `Create Sprite` button (next to Open/Browse for animated drawables) automatically assigns the exported `<id>.yaml` to the active entity upon export. | `IMPLEMENTED` | `true` | `pending` |
 | `F-DSN-LPC-SPRITE-CREATOR-001-C-002` | `Load Definition...` opens a file dialog (defaulting to `<project>/assets/sprites/` in PacDesigner or the current working directory in CLI mode), parses the selected `<id>_definition.yaml`, and restores the character ID, layers, and sub-layer selections in the UI. | `IMPLEMENTED` | `true` | `pending` |
-| `F-DSN-LPC-SPRITE-CREATOR-001-C-003` | The LPC spritesheet resources directory is configurable via `Tools -> Set LPC Spritesheets Directory...` (not hardcoded) and persisted in PacDesigner's saved configuration (defaulting to `localtools/lpc-spritesheets/` if unset). | `DRAFT` | `false` | `pending` |
+| `F-DSN-LPC-SPRITE-CREATOR-001-C-003` | The LPC spritesheet resources directory is configurable via `Tools -> Set LPC Spritesheets Directory...` (not hardcoded) and persisted in PacDesigner's saved configuration (defaulting to `localtools/lpc-spritesheets/` if unset). | `IMPLEMENTED` | `true` | `pending` |
 
 ---
 
@@ -76,7 +76,7 @@ The asset catalog filters available layers by the selected Body Type (`male`, `f
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-LPC-SPRITE-CREATOR-003-C-001` | Body-mesh dependent layers (`body`, `torso`, `legs`, `feet`, `arms`, `shoulders`, `bauldron`, `dress`, `shield`) filter strictly by the selected Body Type; head-mounted layers (`hair`, `hat`, `eyes`, `facial`, `beards`) include `adult`/unisex styles shared across `male` and `female`. | `IMPLEMENTED` | `true` | `pending` |
 | `F-DSN-LPC-SPRITE-CREATOR-003-C-002` | Species/skin variants (e.g., `alien`, `orc`, `skeleton`) are exposed as `body` and `head` variants while clothing continues to filter by the underlying body shape. | `IMPLEMENTED` | `true` | `pending` |
-| `F-DSN-LPC-SPRITE-CREATOR-003-C-003` | Standard mode targets the 21-row (`832x1344`, `64x64` frames) universal LPC layout (`spellcast` 0-3, `thrust` 4-7, `walk` 8-11, `slash` 12-15, `shoot` 16-19, `hurt` 20); Extended mode filters out assets lacking the required extended animation rows. | `DRAFT` | `false` | `pending` |
+| `F-DSN-LPC-SPRITE-CREATOR-003-C-003` | Standard mode targets the 21-row (`832x1344`, `64x64` frames) universal LPC layout (`spellcast` 0-3, `thrust` 4-7, `walk` 8-11, `slash` 12-15, `shoot` 16-19, `hurt` 20); Extended mode filters out assets lacking the required extended animation rows. | `IMPLEMENTED` | `true` | `pending` |
 
 ---
 

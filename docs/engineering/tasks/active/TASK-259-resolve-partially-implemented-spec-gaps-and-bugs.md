@@ -86,25 +86,22 @@ Resolve the ~43 partially implemented features/constraints identified in the spe
 - [x] `F-DSN-INSPECTOR-011-C-002`: `CoordinateListWidget.set_selected_vertex` highlights the row but does not scroll it into view (`ensureWidgetVisible`).
 
 **`DSN-LPC-SPRITE-CREATOR.md`:**
-- [ ] `F-DSN-LPC-SPRITE-CREATOR-001-C-003`: `DrawingVisualSection._on_create_sprite` hardcodes `localtools/lpc-spritesheets/` instead of reading `WorkspaceCoordinator.get_lpc_spritesheets_dir()`.
-- [ ] `F-DSN-LPC-SPRITE-CREATOR-003-C-003`: Extended mode switches preview/export rows, but `LpcAssetCatalog` does not filter out assets lacking extended rows.
+- [x] `F-DSN-LPC-SPRITE-CREATOR-001-C-003`: `DrawingVisualSection._on_create_sprite` hardcodes `localtools/lpc-spritesheets/` instead of reading `WorkspaceCoordinator.get_lpc_spritesheets_dir()`.
+- [x] `F-DSN-LPC-SPRITE-CREATOR-003-C-003`: Extended mode switches preview/export rows, but `LpcAssetCatalog` does not filter out assets lacking extended rows.
 
 **`DSN-COMMAND-UNDO.md`:**
-- [ ] `F-DSN-COMMAND-UNDO-003-C-002`: UI blocks `< 3` vertices, but `DeleteVertexCommand.redo()` does not reject `< 3` vertices.
+- [x] `F-DSN-COMMAND-UNDO-003-C-002`: UI blocks `< 3` vertices, but `DeleteVertexCommand.redo()` does not reject `< 3` vertices.
 
 **`DSN-PROJECT-IO.md`:**
-- [ ] `F-DSN-PROJECT-IO-003-C-002`: `DeleteVertexCommand` allows `< 3` vertices.
-- [ ] `F-DSN-PROJECT-IO-004-C-003`: `splitter_sizes` and `hierarchy_visible`/`inspector_visible` are hardcoded on save and never restored.
-- [ ] `F-DSN-PROJECT-IO-005-C-003`, `005`: `grid_visible`/`grid_spacing`/`snap_to_grid` are in the model but unused in `WorkspaceCoordinator` and `CanvasPaneWidget`.
-- [ ] `F-DSN-PROJECT-IO-006-C-003`: `save()` calls `setClean()` instead of `clear()`.
-- [ ] `F-DSN-PROJECT-IO-006-C-004`: `stage_asset_copy` is unused and staging isn't cleaned on scene switch.
-- [ ] `F-DSN-PROJECT-IO-006-C-008`: Scene switch doesn't stop an active preview subprocess.
+- [x] `F-DSN-PROJECT-IO-003-C-002`: `DeleteVertexCommand` allows `< 3` vertices.
+- [x] `F-DSN-PROJECT-IO-004-C-003`: `splitter_sizes` and `hierarchy_visible`/`inspector_visible` are hardcoded on save and never restored.
+- [x] `F-DSN-PROJECT-IO-005-C-003`, `005`: `grid_visible`/`grid_spacing`/`snap_to_grid` are in the model but unused in `WorkspaceCoordinator` and `CanvasPaneWidget`.
+- [x] `F-DSN-PROJECT-IO-006-C-003`: `save()` calls `setClean()` instead of `clear()`.
+- [x] `F-DSN-PROJECT-IO-006-C-004`: `stage_asset_copy` is unused and staging isn't cleaned on scene switch.
+- [x] `F-DSN-PROJECT-IO-006-C-008`: Scene switch doesn't stop an active preview subprocess.
 
 **`DSN-SHELL.md`:**
-- [ ] `F-DSN-SHELL-002-C-001`, `002`, `003`: Missing `Delete (Del)`, `Zoom In (Ctrl++)`, `Zoom Out (Ctrl+-)`, `Reset Zoom (100%)`, and `Reset Window Layout`; several actions stay enabled when no project/scene is loaded.
-
-**`FW-LPC-CLI.md`:**
-- [ ] `F-FW-LPC-CLI-002-C-002`: Checks `localtools/lpc-spritesheets/` exists, but error message doesn't reference the setup command (`F-FW-LPC-CLI-001`).
+- [x] `F-DSN-SHELL-002-C-001`, `002`, `003`: Missing `Delete (Del)`, `Zoom In (Ctrl++)`, `Zoom Out (Ctrl+-)`, `Reset Zoom (100%)`, and `Reset Window Layout`; several actions stay enabled when no project/scene is loaded.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None (placeholder — to be elaborated).
@@ -138,7 +135,19 @@ Resolve the ~43 partially implemented features/constraints identified in the spe
       9. `F-DSN-HIERARCHY-006-C-001`: Update spec so `Layers` tree nodes only have `COL_GAME` toggle (no `COL_GUIDE`).
       10. `F-DSN-INSPECTOR-009-C-003`: Update spec so `EntranceDetailInspector` entrance ID is read-only (`QLabel`).
     - *Completion:* Set `@pytest.mark.spec(...)` markers, add missing tests, update `DSN-HIERARCHY.md` & `DSN-INSPECTOR.md` statuses to `IMPLEMENTED` / `true`, and check off WP2 items in the checklist.
-  - **WP3: [Remaining Specs — to be elaborated]**
+  - **WP3: Remaining Specs (`DSN-LPC-SPRITE-CREATOR.md`, `DSN-COMMAND-UNDO.md`, `DSN-PROJECT-IO.md`, `DSN-SHELL.md`, `FW-LPC-CLI.md`)**
+    - *Confirmed Code Fixes (with tests + `@pytest.mark.spec(...)` markers):*
+      1. `F-DSN-LPC-SPRITE-CREATOR-001-C-003`: Read `WorkspaceCoordinator.get_lpc_spritesheets_dir()` in `DrawingVisualSection._on_create_sprite`.
+      2. `F-DSN-LPC-SPRITE-CREATOR-003-C-003`: Filter out assets lacking extended rows in `LpcAssetCatalog` when extended mode is active.
+      3. `F-DSN-COMMAND-UNDO-003-C-002` & `F-DSN-PROJECT-IO-003-C-002`: Reject `< 3` vertices in `DeleteVertexCommand.redo()`.
+      4. `F-DSN-PROJECT-IO-004-C-003`: Implement save/restore of `splitter_sizes` and `hierarchy_visible`/`inspector_visible`.
+      5. `F-DSN-PROJECT-IO-006-C-003`: Call `clear()` on undo stack in `save()` instead of `setClean()`.
+      6. `F-DSN-PROJECT-IO-006-C-004`: Clean staging on scene switch.
+      7. `F-DSN-PROJECT-IO-006-C-008`: Stop active preview subprocess on scene switch.
+      8. `F-FW-LPC-CLI-002-C-002`: Reference setup command (`F-FW-LPC-CLI-001`) in missing-spritesheets error message.
+    - *Spec Updates:*
+      9. `F-DSN-PROJECT-IO-005-C-003`, `005`: Set grid/snap entries to `DRAFT` in `DSN-PROJECT-IO.md`.
+      10. `F-DSN-SHELL-002-C-001`, `002`, `003`: Leave as `DRAFT`/`DEFINED` in `DSN-SHELL.md`.
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |

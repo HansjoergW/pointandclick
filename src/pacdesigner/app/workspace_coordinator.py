@@ -111,6 +111,8 @@ class WorkspaceCoordinator(QObject):
         self._context.set_pane_visible(pane="game", visible=cfg.panes.game_pane_visible)
         self._context.set_pane_visible(pane="guide", visible=cfg.panes.guide_pane_visible)
         self._context.set_pane_visible(pane="edit", visible=cfg.panes.edit_pane_visible)
+        self._window.tree_view.setVisible(cfg.panes.hierarchy_visible)
+        self._window.inspector_panel.setVisible(cfg.panes.inspector_visible)
 
         # Attempt to auto-open last scene if recorded
         if cfg.last_opened_scene:
@@ -142,8 +144,8 @@ class WorkspaceCoordinator(QObject):
             splitter_sizes=[250, 800, 300],
         )
         panes_state = PaneVisibilityModel(
-            hierarchy_visible=True,
-            inspector_visible=True,
+            hierarchy_visible=self._window.tree_view.isVisible(),
+            inspector_visible=self._window.inspector_panel.isVisible(),
             game_pane_visible=self._context.game_pane_visible,
             guide_pane_visible=self._context.guide_pane_visible,
             edit_pane_visible=self._context.edit_pane_visible,
@@ -225,6 +227,8 @@ class WorkspaceCoordinator(QObject):
                 self._workspace_manager.record_opened_scene(scene_path=str(self._context.file_path))
                 self._workspace_manager.save_config()
 
+        if self._staging_manager is not None and self._context.scene.id:
+            self._staging_manager.clean_staged_scene(scene_id=self._context.scene.id)
         self.restore_current_scene_settings()
 
     def _on_scene_saved(self) -> None:

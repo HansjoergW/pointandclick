@@ -181,12 +181,18 @@ class DrawingVisualSection(QGroupBox):
     def _on_create_sprite(self) -> None:
         """Open LPC Sprite Creator dialog and auto-assign exported manifest."""
         from pacdesigner.sprite_creator.dialog import LpcSpriteCreatorDialog
+        from pacdesigner.state.workspace_manager import WorkspaceManager
 
         default_dir = (
             self._context.project_root / "assets" / "sprites" if self._context.project_root is not None else None
         )
+        assets_dir = Path("localtools/lpc-spritesheets/")
+        if self._context.project_root is not None:
+            ws_mgr = WorkspaceManager(project_root=self._context.project_root)
+            assets_dir = Path(ws_mgr.config.lpc_spritesheets_dir)
+
         dialog = LpcSpriteCreatorDialog(
-            assets_dir=Path("localtools/lpc-spritesheets/"),
+            assets_dir=assets_dir,
             default_dir=default_dir,
             parent=self,
         )

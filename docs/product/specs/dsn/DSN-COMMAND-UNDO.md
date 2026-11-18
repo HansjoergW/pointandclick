@@ -80,7 +80,7 @@ Provides atomic undoable commands for inserting and deleting walkbox vertices wi
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-COMMAND-UNDO-003-C-001` | Undoing a vertex deletion restores the vertex at its precise original index and coordinate. | `IMPLEMENTED` | `true` | `83215` |
-| `F-DSN-COMMAND-UNDO-003-C-002` | Deleting a vertex is rejected by the command if the resulting polygon would contain fewer than 3 vertices. | `DEFINED` | `false` | `2ec36` |
+| `F-DSN-COMMAND-UNDO-003-C-002` | Deleting a vertex is rejected by the command if the resulting polygon would contain fewer than 3 vertices. | `IMPLEMENTED` | `true` | `2ec36` |
 
 ### F-DSN-COMMAND-UNDO-004: Window-Level Undo Forwarding from Focused Input Editors
 - **Status:** DEFINED

@@ -245,14 +245,14 @@ class InsertVertexCommand(BaseCommand):
     def _remove(self) -> None:
         if self._target_type == "walkbox":
             player = self._context.scene.player
-            if player.walkbox and 0 <= self._index < len(player.walkbox.vertices):
+            if player.walkbox and len(player.walkbox.vertices) > 3 and 0 <= self._index < len(player.walkbox.vertices):
                 verts = list(player.walkbox.vertices)
                 verts.pop(self._index)
                 player.walkbox = Polygon(vertices=verts)
                 self._context.walkbox_changed.emit()
         elif self._target_type == "hotspot" and self._target_id:
             hs = self._context.get_hotspot(hotspot_id=self._target_id)
-            if hs and hs.polygon and 0 <= self._index < len(hs.polygon.vertices):
+            if hs and hs.polygon and len(hs.polygon.vertices) > 3 and 0 <= self._index < len(hs.polygon.vertices):
                 verts = list(hs.polygon.vertices)
                 verts.pop(self._index)
                 hs.polygon = Polygon(vertices=verts)
@@ -293,14 +293,14 @@ class DeleteVertexCommand(BaseCommand):
         """Delete vertex at index."""
         if self._target_type == "walkbox":
             player = self._context.scene.player
-            if player.walkbox and 0 <= self._index < len(player.walkbox.vertices):
+            if player.walkbox and len(player.walkbox.vertices) > 3 and 0 <= self._index < len(player.walkbox.vertices):
                 verts = list(player.walkbox.vertices)
                 verts.pop(self._index)
                 player.walkbox = Polygon(vertices=verts)
                 self._context.walkbox_changed.emit()
         elif self._target_type == "hotspot" and self._target_id:
             hs = self._context.get_hotspot(hotspot_id=self._target_id)
-            if hs and hs.polygon and 0 <= self._index < len(hs.polygon.vertices):
+            if hs and hs.polygon and len(hs.polygon.vertices) > 3 and 0 <= self._index < len(hs.polygon.vertices):
                 verts = list(hs.polygon.vertices)
                 verts.pop(self._index)
                 hs.polygon = Polygon(vertices=verts)
