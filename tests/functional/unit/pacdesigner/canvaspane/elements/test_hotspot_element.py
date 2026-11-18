@@ -79,6 +79,7 @@ def test_hotspot_element_mouse_events_noop() -> None:
     assert elem.on_edit_mouse_release(event=event) is False
 
 
+@pytest.mark.spec("F-DSN-CANVAS-013-C-004")
 def test_hotspot_element_manipulation() -> None:
     """Exercise hotspot direct manipulation and walk_to pin move."""
     ctx = MagicMock()

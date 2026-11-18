@@ -37,6 +37,11 @@ class ForegroundElement:
         self._pixmap_cache: QPixmap | None = None
 
     @property
+    def render_layer(self) -> str:
+        """Return fixed render layer for GamePane sorting."""
+        return "foreground"
+
+    @property
     def id(self) -> str:
         """Unique entity identifier."""
         return self._id

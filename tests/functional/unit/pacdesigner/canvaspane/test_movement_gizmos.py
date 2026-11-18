@@ -51,6 +51,7 @@ def test_patrol_gizmo_selection_and_drag() -> None:
 
 
 @pytest.mark.trace("F-DSN-CANVAS-012")
+@pytest.mark.spec("F-DSN-CANVAS-012-C-002")
 def test_ellipse_gizmo_handles_and_constraints() -> None:
     """Verify ellipse center, altitude, and radii handles with 1D constraints."""
     config = EllipseMovementConfig(

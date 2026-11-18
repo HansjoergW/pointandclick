@@ -3,11 +3,8 @@
 from PySide6.QtCore import QRectF
 from PySide6.QtGui import QPainter
 
-from pacdesigner.canvaspane.elements.background_element import BackgroundElement
-from pacdesigner.canvaspane.elements.foreground_element import ForegroundElement
-from pacdesigner.canvaspane.elements.parallax_layer_element import ParallaxLayerElement
 from pacdesigner.canvaspane.events import CanvasMouseEvent
-from pacdesigner.canvaspane.protocols import CanvasElement
+from pacdesigner.canvaspane.protocols import CanvasElement, LayeredRenderElement, ParallaxElement
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacframework.core.navigation.geometry import Dimension, Point
 
@@ -136,21 +133,17 @@ class GamePane:
 
         backgrounds: list[CanvasElement] = []
         foregrounds: list[CanvasElement] = []
-        bg_parallax: list[ParallaxLayerElement] = []
-        fg_parallax: list[ParallaxLayerElement] = []
+        bg_parallax: list[ParallaxElement] = []
+        fg_parallax: list[ParallaxElement] = []
         drawables: list[CanvasElement] = []
 
+        layer_buckets: dict[str, list[CanvasElement]] = {"background": backgrounds, "foreground": foregrounds}
         for element in visible_elements:
-            if isinstance(element, BackgroundElement):
-                backgrounds.append(element)
-            elif isinstance(element, ForegroundElement):
-                foregrounds.append(element)
-            elif isinstance(element, ParallaxLayerElement):
+            if isinstance(element, LayeredRenderElement) and element.render_layer in layer_buckets:
+                layer_buckets[element.render_layer].append(element)
+            elif isinstance(element, ParallaxElement):
                 element.set_camera_offset(offset=Point(x=self._camera_x, y=self._camera_y))
-                if element.z_index < 0:
-                    bg_parallax.append(element)
-                else:
-                    fg_parallax.append(element)
+                (bg_parallax if element.z_index < 0 else fg_parallax).append(element)
             else:
                 drawables.append(element)
 

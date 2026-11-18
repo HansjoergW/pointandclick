@@ -107,7 +107,7 @@ def test_scene_tree_model_structure(qapp: object) -> None:
     assert model.data(player_idx, Qt.ItemDataRole.DisplayRole) == "Player"
     entrances_idx = model.find_index_by_id(item_id="entrances")
     assert model.data(entrances_idx, Qt.ItemDataRole.DisplayRole) == "Entrances"
-    ent_door_idx = model.find_index_by_id(item_id="entrance_door_tavern")
+    ent_door_idx = model.find_index_by_id(item_id="entrance:door_tavern")
     assert model.data(ent_door_idx, Qt.ItemDataRole.DisplayRole) == "door_tavern"
     walkbox_idx = model.find_index_by_id(item_id="walkbox")
     assert model.data(walkbox_idx, Qt.ItemDataRole.DisplayRole) == "Walkbox"

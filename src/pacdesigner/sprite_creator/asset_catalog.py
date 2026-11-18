@@ -64,6 +64,7 @@ class LpcAssetCatalog:
         sub_layer: str,
         body_type: str,
         search_text: str = "",
+        extended_only: bool = False,
     ) -> list[LpcAssetEntry]:
         """Return filtered assets for a given main folder, sub-layer, body type, and search query."""
         entries = self._entries_by_folder.get(main_folder, [])
@@ -83,6 +84,11 @@ class LpcAssetCatalog:
                 continue
             if query and query not in entry.layer_path.lower():
                 continue
+            if extended_only:
+                from PySide6.QtGui import QImage
+
+                if QImage(str(entry.file_path)).height() <= 1344:
+                    continue
             results.append(entry)
         return results
 

@@ -79,7 +79,7 @@ Provides a central document context managing the loaded scene data model, dirty 
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-PROJECT-IO-003-C-001` | Emits typed Qt signals upon scene property modifications, item selections, and dirty state transitions. | `IMPLEMENTED` | `true` | `3f606` |
-| `F-DSN-PROJECT-IO-003-C-002` | Preserves scene data model integrity across undo and redo command stack transitions. | `DEFINED` | `false` | `84855` |
+| `F-DSN-PROJECT-IO-003-C-002` | Preserves scene data model integrity across undo and redo command stack transitions. | `IMPLEMENTED` | `true` | `84855` |
 
 ### F-DSN-PROJECT-IO-004: Workspace Configuration and Session State Persistence
 - **Status:** DEFINED
@@ -110,9 +110,9 @@ Manages scene-specific editor preferences in .pac/scenes/<scene_id>.json includi
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-PROJECT-IO-005-C-001` | Persists scene-specific editor preferences in modular .pac/scenes/<scene_id>.json files isolated from runtime scene YAML files. | `IMPLEMENTED` | `true` | `cf9ea` |
 | `F-DSN-PROJECT-IO-005-C-002` | Restores canvas camera zoom factor, pan coordinates, and selective guide layer visibility independently for each scene. | `IMPLEMENTED` | `true` | `aa003` |
-| `F-DSN-PROJECT-IO-005-C-003` | Restores grid spacing and grid snap toggles specific to the opened scene without modifying global editor preferences. | `DEFINED` | `false` | `f4cd6` |
+| `F-DSN-PROJECT-IO-005-C-003` | Restores grid spacing and grid snap toggles specific to the opened scene without modifying global editor preferences. | `DRAFT` | `false` | `f4cd6` |
 | `F-DSN-PROJECT-IO-005-C-004` | Gracefully handles missing or renamed scene entities referenced in scene settings by discarding invalid references with non-blocking user notifications. | `DEFINED` | `false` | `add65` |
-| `F-DSN-PROJECT-IO-005-C-005` | Automatically persists scene viewport, guide layer visibility, and grid settings to .pac/scenes/<scene_id>.json upon scene change or application shutdown. | `DEFINED` | `false` | `54426` |
+| `F-DSN-PROJECT-IO-005-C-005` | Automatically persists scene viewport, guide layer visibility, and grid settings to .pac/scenes/<scene_id>.json upon scene change or application shutdown. | `DRAFT` | `false` | `54426` |
 
 ### F-DSN-PROJECT-IO-006: Scene Staging and Transient Undo Lifecycle
 - **Status:** DEFINED
@@ -127,7 +127,7 @@ Manages in-memory document staging, transient undo/redo lifecycle, and shadow pr
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-PROJECT-IO-006-C-001` | In-memory scene modifications do not alter production scene YAML files until an explicit save command is executed. | `IMPLEMENTED` | `true` | `61085` |
 | `F-DSN-PROJECT-IO-006-C-002` | Preview runner executes using a temporary staging file serialized under .pac/staging/ when dirty in-memory modifications exist. | `IMPLEMENTED` | `true` | `5aad2` |
-| `F-DSN-PROJECT-IO-006-C-003` | Undo and redo command stacks are strictly transient and scoped to the active in-memory session, clearing upon scene close or save. | `DEFINED` | `false` | `9d77c` |
+| `F-DSN-PROJECT-IO-006-C-003` | Undo and redo command stacks are strictly transient and scoped to the active in-memory session, clearing upon scene close or save. | `IMPLEMENTED` | `true` | `9d77c` |
 | `F-DSN-PROJECT-IO-006-C-004` | Automatically stages newly imported assets and scene models into .pac/staging/ for preview execution, and cleans up staging files upon save, scene switch, or clean application exit. | `DEFINED` | `false` | `c7e13` |
 | `F-DSN-PROJECT-IO-006-C-005` | Monitors active scene disk files for external modifications and prompts the user to reload from disk or retain the in-memory version. | `IMPLEMENTED` | `true` | `625bd` |
 | `F-DSN-PROJECT-IO-006-C-006` | Prompts the user with a confirmation dialog offering Save, Do not Save, or Cancel when switching scenes with unsaved in-memory modifications. | `IMPLEMENTED` | `true` | `5d237` |

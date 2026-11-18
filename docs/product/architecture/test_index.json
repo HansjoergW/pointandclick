@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-17T19:10:05.485996+00:00",
+  "generated_at": "2026-11-18T16:47:03.389269+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -449,7 +449,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py": {
       "summary": "Tests for DrawableElement.",
       "category": "unit",
-      "hash": "sha256:c53864706b13b4be113dd9bd9cac665b05672303adbd1c0efeaddf4161f079cf",
+      "hash": "sha256:c0192e5a6f7c82caf8a94188c158458252768404d3da7ec89426102dcee27383",
       "compliance_rules": [],
       "test_cases": [
         "test_drawable_element_drawbox_rect_rendering",
@@ -474,7 +474,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_hotspot_element.py": {
       "summary": "Unit tests for HotspotElement.",
       "category": "unit",
-      "hash": "sha256:ebcc7d7cd1a946bb22b7b57f0bc1d5e7b5c328cf76737f35ba6d4f0bf974a5dd",
+      "hash": "sha256:786b5795033e4cb0419b5c3221f1c0aea369fdfb3432a46bbf5293aeb277f2c2",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_element_draw_guide_pane_exit_and_regular",
@@ -501,7 +501,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py": {
       "summary": "Tests for PlayerCharacterElement.",
       "category": "unit",
-      "hash": "sha256:bd195a9a48c375fd54bedce890bbbaf35780b53fe661f55cab482ab39932e1c4",
+      "hash": "sha256:0ab87337d34589eec62595b2ab0ee13f6eb505829afa966e4ea5adb82210fa1e",
       "compliance_rules": [],
       "test_cases": [
         "test_player_character_element_guide_pane",
@@ -580,7 +580,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py": {
       "summary": "Tests for drawable and player character projection functions.",
       "category": "unit",
-      "hash": "sha256:d9b5a824cc1f9242047bfdb31c3c40019ab6d6146d37ebdb28b35dd7fdfc98ca",
+      "hash": "sha256:71256d8abe1c802f4e9be92e7868456002e50de44ce92b7393d6aa482689dd54",
       "compliance_rules": [],
       "test_cases": [
         "test_create_drawable_element_animated_patrol_spawn",
@@ -655,7 +655,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_movement_gizmos.py": {
       "summary": "Unit tests for movement gizmos direct manipulation.",
       "category": "unit",
-      "hash": "sha256:d84277612cfe8d1753fb4e2ed5a85c878e0fc4c46c835f87848415e191737e44",
+      "hash": "sha256:0ea025dc66d1d1139339df5a77bf358ff37bef2be130328adc570390c476ae7e",
       "compliance_rules": [],
       "test_cases": [
         "test_ellipse_gizmo_handles_and_constraints",
@@ -694,7 +694,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_protocols.py": {
       "summary": "Unit tests for canvaspane protocols.",
       "category": "unit",
-      "hash": "sha256:47c9f2e0c7c97c4f43ebfa53f2dd3c610e9fe0ce30d98b0b359f05078ed42489",
+      "hash": "sha256:c6f8d4da5e1f52374935f38aefec8f607a2f4dd4e77eb39d091705eb6235d1eb",
       "compliance_rules": [],
       "test_cases": [
         "test_protocols_runtime_checkable"
@@ -771,7 +771,7 @@
     "tests/functional/unit/pacdesigner/commands/test_vertex_commands.py": {
       "summary": "Tests for pacdesigner vertex and polygon commands.",
       "category": "unit",
-      "hash": "sha256:6443dd59d9a46df37ff4f4f3eabe6edebffb8dcbca63fa8dd49374f23f68af21",
+      "hash": "sha256:7920078b318d630b8747fc75dc35de77fa05e20a120180c71cd3c49cf052ee71",
       "compliance_rules": [],
       "test_cases": [
         "test_insert_and_delete_vertex_commands",
@@ -849,7 +849,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:0c362750c459add97e35c8b5b830fa56b8b42f0248c23f2f46e9f37e44c4bccd",
+      "hash": "sha256:3ba5101bc8b54f11cf13e739057cf19a40395380de984e5f4b940e8065bf311e",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings_composite_nodes",
@@ -986,7 +986,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py": {
       "summary": "Unit tests for CoordinateListWidget.",
       "category": "unit",
-      "hash": "sha256:c74f5f8d2d07a8496b45ba8f1df28a06312e07d5c97b7412f29a2cf5b2b5524d",
+      "hash": "sha256:441801109da92c2f1fd318547d490ed09cb5b52d8295d84d0d6e8a165a664ff2",
       "compliance_rules": [],
       "test_cases": [
         "test_coordinate_list_widget_initialization_and_refresh",

@@ -35,6 +35,11 @@ class EllipseMovementGizmo:
         self._active_handle: str | None = None  # "center", "altitude", "rx", "ry"
         self._drag_start_pos: QPointF = QPointF()
         self._initial_values: dict[str, float] = {}
+        self._zoom: float = 1.0
+
+    def set_zoom(self, *, zoom: float) -> None:
+        """Update active viewport zoom for zoom-invariant handle rendering."""
+        self._zoom = max(0.01, float(zoom))
 
     @property
     def selected_indices(self) -> set[int]:
@@ -216,7 +221,7 @@ class EllipseMovementGizmo:
         return True
 
     def nudge(self, *, dx: float, dy: float) -> bool:
-        """Nudges ellipse center by delta with atomic command commit."""
+        """Nudges active ellipse handle (center, rx, ry, or altitude) by delta with atomic command commit."""
         if not self._context or not self._drawing_id:
             return False
 
@@ -224,21 +229,39 @@ class EllipseMovementGizmo:
         from pacframework.core.navigation.geometry import Point
 
         old_center = Point(x=self._config.center.x, y=self._config.center.y)
+        new_center = old_center
+        old_rx = self._config.radius_x
+        new_rx = old_rx
+        old_ry = self._config.radius_y
+        new_ry = old_ry
+        old_offset = self._render_y_offset
+        new_offset = old_offset
+
         game_dy = -dy
-        new_center = Point(x=old_center.x + dx, y=old_center.y + game_dy)
-        self._config.center = new_center
+        if self._active_handle == "rx":
+            new_rx = max(0.0, old_rx + dx)
+            self._config.radius_x = new_rx
+        elif self._active_handle == "ry":
+            new_ry = max(0.0, old_ry + game_dy)
+            self._config.radius_y = new_ry
+        elif self._active_handle == "altitude":
+            new_offset = max(0.0, old_offset + game_dy)
+            self._render_y_offset = new_offset
+        else:
+            new_center = Point(x=old_center.x + dx, y=old_center.y + game_dy)
+            self._config.center = new_center
 
         cmd = ModifyEllipseGeometryCommand(
             context=self._context,
             drawing_id=self._drawing_id,
             old_center=old_center,
             new_center=new_center,
-            old_radius_x=self._config.radius_x,
-            new_radius_x=self._config.radius_x,
-            old_radius_y=self._config.radius_y,
-            new_radius_y=self._config.radius_y,
-            old_render_y_offset=self._render_y_offset,
-            new_render_y_offset=self._render_y_offset,
+            old_radius_x=old_rx,
+            new_radius_x=new_rx,
+            old_radius_y=old_ry,
+            new_radius_y=new_ry,
+            old_render_y_offset=old_offset,
+            new_render_y_offset=new_offset,
         )
         self._context.push_command(command=cmd)
         return True

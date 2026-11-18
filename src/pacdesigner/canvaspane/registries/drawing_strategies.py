@@ -1,6 +1,7 @@
 """Default drawing projection strategies registered in the canvas registry."""
 
 from PySide6.QtCore import QPointF, QRectF
+from PySide6.QtGui import QPolygonF
 
 from pacdesigner.canvaspane.drawing import AnimatedDrawing, StaticDrawing
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
@@ -24,7 +25,7 @@ def _calculate_obstacle_polygon(
     pivot: QPointF,
     scene_ground_y: float,
     scene_height: float,
-) -> list[tuple[float, float]] | None:
+) -> QPolygonF | None:
     """Calculates pathfinding obstacle footprint polygon coordinates if blocking is enabled."""
     if not model.blocks_movement:
         return None
@@ -45,12 +46,14 @@ def _calculate_obstacle_polygon(
     canvas_top = scene_height - top_y
     canvas_bottom = scene_height - bot_y
 
-    return [
-        (px - half_w, canvas_top),
-        (px + half_w, canvas_top),
-        (px + half_w, canvas_bottom),
-        (px - half_w, canvas_bottom),
-    ]
+    return QPolygonF(
+        [
+            QPointF(px - half_w, canvas_top),
+            QPointF(px + half_w, canvas_top),
+            QPointF(px + half_w, canvas_bottom),
+            QPointF(px - half_w, canvas_bottom),
+        ]
+    )
 
 
 def project_static_image_drawing(

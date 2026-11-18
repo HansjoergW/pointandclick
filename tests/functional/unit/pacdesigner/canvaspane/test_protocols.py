@@ -34,6 +34,9 @@ class DummyMovementGizmo:
     def on_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         return False
 
+    def set_zoom(self, *, zoom: float) -> None:
+        del zoom
+
     def nudge(self, *, dx: float, dy: float) -> bool:
         return False
 
@@ -89,6 +92,9 @@ class DummyElement:
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         return False
 
+    def set_zoom(self, *, zoom: float) -> None:
+        del zoom
+
     def nudge(self, *, dx: float, dy: float) -> bool:
         return False
 
@@ -125,6 +131,9 @@ class DummyPane:
 
     def on_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         return False
+
+    def set_zoom(self, *, zoom: float) -> None:
+        del zoom
 
     def nudge(self, *, dx: float, dy: float) -> bool:
         return False

@@ -41,6 +41,7 @@ class PreviewActionsCoordinator:
 
         self._setup_actions()
         self._connect_runner_signals()
+        self._context.scene_loaded.connect(self.action_stop_preview)
 
     @property
     def runner(self) -> SubprocessPreviewRunner:

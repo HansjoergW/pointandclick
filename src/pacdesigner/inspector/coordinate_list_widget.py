@@ -133,6 +133,14 @@ class CoordinateListWidget(QWidget):
         if 0 <= index < len(self._row_widgets):
             self._selected_index = index
             self._apply_row_selection_styles()
+            from PySide6.QtWidgets import QScrollArea
+
+            parent = self.parentWidget()
+            while parent is not None:
+                if isinstance(parent, QScrollArea):
+                    parent.ensureWidgetVisible(self._row_widgets[index])
+                    break
+                parent = parent.parentWidget()
 
     def refresh(self) -> None:
         """Reload rows from adapter model."""

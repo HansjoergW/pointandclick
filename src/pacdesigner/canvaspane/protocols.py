@@ -6,6 +6,7 @@ from PySide6.QtCore import QRectF
 from PySide6.QtGui import QPainter, QPixmap
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
+from pacframework.core.navigation.geometry import Point
 
 
 @runtime_checkable
@@ -76,6 +77,10 @@ class MovementGizmo(Protocol):
 
     def nudge(self, *, dx: float, dy: float) -> bool:
         """Nudges movement gizmo handles or trajectory. Returns True if consumed."""
+        ...
+
+    def set_zoom(self, *, zoom: float) -> None:
+        """Update active viewport zoom for zoom-invariant handle rendering."""
         ...
 
 
@@ -219,4 +224,51 @@ class CanvasPane(Protocol):
 
     def on_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         """Handles mouse release events. Returns True if consumed, False to propagate."""
+        ...
+
+
+@runtime_checkable
+class EditModeElement(Protocol):
+    """Protocol for elements supporting explicit edit mode switching (e.g. anchor vs movement)."""
+
+    @property
+    def edit_mode(self) -> str:
+        """Return active editing mode."""
+        ...
+
+    @property
+    def selected_vertex_indices(self) -> set[int]:
+        """Return selected vertex/handle indices."""
+        ...
+
+    def set_edit_mode(self, *, mode: str) -> None:
+        """Set active editing mode."""
+        ...
+
+
+@runtime_checkable
+class LayeredRenderElement(Protocol):
+    """Protocol for elements declaring a fixed render layer ('background' or 'foreground')."""
+
+    @property
+    def render_layer(self) -> str:
+        """Return target render layer ('background' or 'foreground')."""
+        ...
+
+
+@runtime_checkable
+class ParallaxElement(Protocol):
+    """Protocol for parallax layer elements supporting camera offset and z-index sorting."""
+
+    @property
+    def z_index(self) -> int:
+        """Return parallax z-index (< 0 for background, >= 0 for foreground)."""
+        ...
+
+    def set_camera_offset(self, *, offset: Point) -> None:
+        """Update camera offset for parallax scrolling."""
+        ...
+
+    def draw_game_pane(self, *, painter: QPainter) -> None:
+        """Render parallax layer in GamePane."""
         ...

@@ -172,7 +172,7 @@ class TreeBuilder:
             entrances_group.add_child(
                 child=TreeNode(
                     title=ent_id,
-                    item_id=f"entrance_{ent_id}",
+                    item_id=f"entrance:{ent_id}",
                     category="player_navigation",
                 )
             )

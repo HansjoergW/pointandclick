@@ -37,6 +37,10 @@ class StationaryTrajectoryGuide:
         del event
         return False
 
+    def set_zoom(self, *, zoom: float) -> None:
+        """Stationary guide ignores viewport zoom."""
+        del zoom
+
     def on_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         """Stationary guide does not consume trajectory release events."""
         del event
@@ -235,6 +239,10 @@ class PatrolMovementGizmo:
 
         self._initial_coords.clear()
         return True
+
+    def set_zoom(self, *, zoom: float) -> None:
+        """Update active viewport zoom for zoom-invariant handle rendering."""
+        self._zoom = max(0.01, float(zoom))
 
     def nudge(self, *, dx: float, dy: float) -> bool:
         """Nudges selected waypoints by delta with atomic command commit."""

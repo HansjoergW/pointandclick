@@ -146,6 +146,7 @@ def test_move_multiple_vertices_command_walkbox_and_hotspot() -> None:
 
 @pytest.mark.feature("F-DSN-COMMAND-UNDO-003", hash="99025")
 @pytest.mark.constraint("F-DSN-COMMAND-UNDO-003-C-001", hash="83215")
+@pytest.mark.spec("F-DSN-COMMAND-UNDO-003-C-002", "F-DSN-PROJECT-IO-003-C-002")
 def test_insert_and_delete_vertex_commands() -> None:
     """Verify InsertVertexCommand and DeleteVertexCommand insert and remove coordinates."""
     context = _create_mock_context()
@@ -164,7 +165,7 @@ def test_insert_and_delete_vertex_commands() -> None:
     insert_cmd.undo()
     assert len(context.scene.player.walkbox.vertices) == 3
 
-    # Delete
+    # Delete on 3-vertex polygon is rejected (< 3 vertices guard)
     del_cmd = DeleteVertexCommand(
         context=context,
         target_type="walkbox",
@@ -172,9 +173,6 @@ def test_insert_and_delete_vertex_commands() -> None:
         deleted_coord=(100.0, 0.0),
     )
     del_cmd.redo()
-    assert len(context.scene.player.walkbox.vertices) == 2
-
-    del_cmd.undo()
     assert len(context.scene.player.walkbox.vertices) == 3
     assert context.scene.player.walkbox.vertices[1].x == 100.0
 

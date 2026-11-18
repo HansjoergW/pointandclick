@@ -119,6 +119,16 @@ class MainWindow(QMainWindow):
         return self._canvas_view
 
     @property
+    def tree_view(self) -> SceneTreeView:
+        """Return the scene hierarchy tree view."""
+        return self._tree_view
+
+    @property
+    def inspector_panel(self) -> InspectorPanel:
+        """Return the property inspector panel."""
+        return self._inspector_panel
+
+    @property
     def workspace_coordinator(self) -> WorkspaceCoordinator:
         """Return the workspace coordinator."""
         return self._workspace_coordinator

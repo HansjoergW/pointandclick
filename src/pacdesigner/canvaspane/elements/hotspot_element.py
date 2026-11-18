@@ -56,6 +56,10 @@ class HotspotElement:
         self._scene_height: float = scene_height
 
         self._walk_to_selected: bool = False
+        self._zoom: float = 1.0
+        self._is_dragging_walk_to: bool = False
+        self._walk_to_drag_origin: QPointF = QPointF()
+        self._walk_to_drag_last: QPointF = QPointF()
         self._manipulator: PolygonManipulator = PolygonManipulator(
             get_vertices=self._get_manipulator_vertices,
             set_vertex=self._set_manipulator_vertex,
@@ -281,7 +285,7 @@ class HotspotElement:
             pin_brush = QColor(255, 100, 255)  # Magenta pin
             painter.setPen(pin_pen)
             painter.setBrush(pin_brush)
-            r = 7.0 if self._walk_to_selected else 5.5
+            r = (7.0 if self._walk_to_selected else 5.5) / self._zoom
             painter.drawEllipse(self._walk_to, r, r)
 
     def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
@@ -296,12 +300,17 @@ class HotspotElement:
             wy = float(self._walk_to.y()) if isinstance(self._walk_to, QPointF) else float(self._walk_to.y)
             dx = wx - event.scene_pos.x
             dy = wy - event.scene_pos.y
-            if (dx * dx + dy * dy) <= 49.0:  # 7px radius
+            hit_r = 7.0 / self._zoom
+            if (dx * dx + dy * dy) <= hit_r * hit_r:  # zoom-invariant 7px radius
                 if is_shift:
                     self._walk_to_selected = not self._walk_to_selected
                 else:
                     self._walk_to_selected = True
                     self._manipulator.clear_selection()
+                if self._walk_to_selected:
+                    self._is_dragging_walk_to = True
+                    self._walk_to_drag_origin = QPointF(wx, wy)
+                    self._walk_to_drag_last = QPointF(event.scene_pos.x, event.scene_pos.y)
                 return True
 
         if not is_shift and not self._manipulator.hit_test(scene_pos=event.scene_pos):
@@ -310,13 +319,34 @@ class HotspotElement:
         return self._manipulator.on_mouse_press(event=event)
 
     def on_edit_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
-        """Route mouse move to vertex handle manipulator."""
+        """Route mouse move to walk-to pin drag or vertex handle manipulator."""
+        if self._is_dragging_walk_to and self._walk_to is not None:
+            dx = event.scene_pos.x - self._walk_to_drag_last.x()
+            dy = event.scene_pos.y - self._walk_to_drag_last.y()
+            self._walk_to = QPointF(self._walk_to.x() + dx, self._walk_to.y() + dy)
+            self._walk_to_drag_last = QPointF(event.scene_pos.x, event.scene_pos.y)
+            return True
         return self._manipulator.on_mouse_move(event=event)
 
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
-        """Route mouse release to vertex handle manipulator."""
+        """Route mouse release to walk-to pin commit or vertex handle manipulator."""
+        if self._is_dragging_walk_to:
+            self._is_dragging_walk_to = False
+            if self._walk_to is not None and self._context is not None:
+                old_wt_game = (self._walk_to_drag_origin.x(), self._scene_height - self._walk_to_drag_origin.y())
+                new_wt_game = (self._walk_to.x(), self._scene_height - self._walk_to.y())
+                if old_wt_game != new_wt_game:
+                    cmd = MoveHotspotGeometryCommand(
+                        context=self._context,
+                        hotspot_id=self._id.removeprefix("hotspot:"),
+                        vertex_displacements=[],
+                        walk_to_displacement=(old_wt_game, new_wt_game),
+                    )
+                    self._context.push_command(command=cmd)
+            return True
         return self._manipulator.on_mouse_release(event=event)
 
     def set_zoom(self, *, zoom: float) -> None:
-        """Propagate active viewport zoom to manipulator handles."""
-        self._manipulator.set_zoom(zoom=zoom)
+        """Propagate active viewport zoom to manipulator handles and walk-to pin."""
+        self._zoom = max(0.01, float(zoom))
+        self._manipulator.set_zoom(zoom=self._zoom)

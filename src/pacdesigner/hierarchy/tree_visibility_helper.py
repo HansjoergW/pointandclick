@@ -147,4 +147,4 @@ class TreeVisibilityHelper:
         if node.item_id.startswith("layer:"):
             return context.get_item_visible(entity_id=node.item_id, pane="game")
         raw_id = node.item_id.removeprefix("hotspot:")
-        return context.get_entity_visible(entity_id=raw_id)
+        return context.get_entity_visible(entity_id=raw_id) and context.get_item_visible(entity_id=raw_id, pane="game")
