@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-18T15:21:03.138273+00:00",
+  "generated_at": "2026-11-18T16:47:03.389269+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -986,7 +986,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py": {
       "summary": "Unit tests for CoordinateListWidget.",
       "category": "unit",
-      "hash": "sha256:c74f5f8d2d07a8496b45ba8f1df28a06312e07d5c97b7412f29a2cf5b2b5524d",
+      "hash": "sha256:441801109da92c2f1fd318547d490ed09cb5b52d8295d84d0d6e8a165a664ff2",
       "compliance_rules": [],
       "test_cases": [
         "test_coordinate_list_widget_initialization_and_refresh",

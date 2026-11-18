@@ -211,10 +211,8 @@ def test_walkbox_polygon_adapter_full_operations(qapp: object) -> None:
     ctx.undo_stack.undo()
     assert len(ctx.scene.player.walkbox.vertices) == 3
 
-    # Command: Delete
+    # Command: Delete on 3-vertex polygon is rejected (< 3 vertices guard)
     adapter.create_delete_command(index=1, deleted_coord=(100.0, 100.0))
-    assert len(ctx.scene.player.walkbox.vertices) == 2
-    ctx.undo_stack.undo()
     assert len(ctx.scene.player.walkbox.vertices) == 3
 
     # Command: Reorder
