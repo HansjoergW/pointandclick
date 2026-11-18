@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-18T16:47:03.389269+00:00",
+  "generated_at": "2026-11-18T16:57:01.957420+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2975,6 +2975,16 @@
       "test_cases": [
         "test_validate_ink_knots_missing_paths",
         "test_validate_ink_knots_success_and_failure"
+      ]
+    },
+    "tests/functional/unit/tools/task_efficiency/dashboard/test_spec_stats.py": {
+      "summary": "Unit tests for Spec Document statistics in the Task Efficiency Dashboard.",
+      "category": "unit",
+      "hash": "sha256:1682ce9011115552d67770405000b46f2c813b7ba7226b61312feb00ed216dd7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_compute_spec_stats_aggregates_features_and_constraints",
+        "test_render_dashboard_html_includes_spec_kpi_elements"
       ]
     },
     "tests/scripts/test_loop_detector.py": {
