@@ -29,6 +29,8 @@ Probleme:
 - minor: wenn vertex direkt in inspector editor eiditiert wird (via spinner), dann funktioniert Ctrl Z nicht, solange Zelle noch aktiv. Erst wenn ausserhalb geklickt wird, reagiert Ctrl Z
 - zoom-in in cutscenes funktioniert für Run/Debug Ansicht aus dem designer heraus nicht (direktes des games ist ok)
 - audio emitter fehlen noch im tree und inspector
+- die meisten werte, ausser vlt scaling, sollten integer sein, nicht float
+
 
 benötigen wir noch so eine art projekt-konfigurations editor?
 oder würden wir dasganz trivial via yaml editor mit schema prüfung machen?
