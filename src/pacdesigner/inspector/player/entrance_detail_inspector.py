@@ -27,6 +27,8 @@ class EntranceDetailInspector(QWidget):
         self._setup_ui()
         self._load_data()
         self._context.scene_loaded.connect(self._load_data)
+        self._context.environment_changed.connect(self._load_data)
+        self._context.entrances_changed.connect(self._load_data)
 
     def _setup_ui(self) -> None:
         layout = QVBoxLayout(self)
@@ -59,20 +61,29 @@ class EntranceDetailInspector(QWidget):
 
         layout.addLayout(form)
 
+    def refresh(self) -> None:
+        """Reload entrance fields from the active DocumentContext."""
+        self._load_data()
+
     def _load_data(self) -> None:
         entrances = self._context.scene.player.entrances if self._context.scene.player else {}
         entrance = entrances.get(self._entrance_name) if entrances else None
         if not entrance:
             return
 
-        self.blockSignals(True)
-        self._initial_action_edit.setText(entrance.initial_action or "")
-        self._x_spin.setValue(float(entrance.position.x))
-        self._y_spin.setValue(float(entrance.position.y))
-        idx = self._direction_combo.findData(entrance.direction)
-        if idx >= 0:
-            self._direction_combo.setCurrentIndex(idx)
-        self.blockSignals(False)
+        widgets = (self._initial_action_edit, self._x_spin, self._y_spin, self._direction_combo)
+        for widget in widgets:
+            widget.blockSignals(True)
+        try:
+            self._initial_action_edit.setText(entrance.initial_action or "")
+            self._x_spin.setValue(float(entrance.position.x))
+            self._y_spin.setValue(float(entrance.position.y))
+            idx = self._direction_combo.findData(entrance.direction)
+            if idx >= 0:
+                self._direction_combo.setCurrentIndex(idx)
+        finally:
+            for widget in widgets:
+                widget.blockSignals(False)
 
     def _on_property_changed(self) -> None:
         entrances = self._context.scene.player.entrances if self._context.scene.player else {}

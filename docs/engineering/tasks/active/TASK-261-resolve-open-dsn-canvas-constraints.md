@@ -11,7 +11,7 @@ tags: [task, bug_fix, pacdesigner, canvas, specs]
 # TASK-261: Resolve Open DSN-CANVAS Spec Constraints
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: None

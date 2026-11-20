@@ -2,6 +2,8 @@
 
 from unittest.mock import MagicMock
 
+import pytest
+
 from pacdesigner.inspector.player.entrance_detail_inspector import EntranceDetailInspector
 from pacframework.core.interactions.models import EntranceModel
 from pacframework.core.navigation.geometry import Point
@@ -43,3 +45,34 @@ def test_entrance_detail_inspector_initialization_and_field_changes(qapp: object
     inspector._initial_action_edit.setText("run")
     inspector._on_property_changed()
     assert mock_context.push_command.called
+
+
+@pytest.mark.spec("F-DSN-CANVAS-008-C-006")
+def test_entrance_detail_inspector_refresh_updates_fields_without_command(qapp: object) -> None:
+    """Verify refresh() and signal connections update X/Y fields without pushing a command."""
+    entrance = EntranceModel(position=Point(x=100.0, y=200.0), direction="right")
+    mock_context = MagicMock()
+    mock_scene = MagicMock()
+    mock_scene.player.entrances = {"door_entrance": entrance}
+    mock_context.scene = mock_scene
+
+    inspector = EntranceDetailInspector(
+        context=mock_context,
+        entrance_name="door_entrance",
+    )
+
+    mock_context.environment_changed.connect.assert_called_once_with(inspector._load_data)
+    mock_context.entrances_changed.connect.assert_called_once_with(inspector._load_data)
+
+    mock_scene.player.entrances["door_entrance"] = EntranceModel(
+        position=Point(x=310.0, y=420.0),
+        direction="left",
+    )
+    mock_context.push_command.reset_mock()
+
+    inspector.refresh()
+
+    assert inspector._x_spin.value() == 310.0
+    assert inspector._y_spin.value() == 420.0
+    assert inspector._direction_combo.currentText() == "left"
+    assert not mock_context.push_command.called
