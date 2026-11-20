@@ -397,12 +397,10 @@ def test_sync_player_preview_for_entrance_selection_and_deselection(qapp: object
     context = DocumentContext()
     scene = SceneModel(
         id="test_scene",
-        name="Test Scene",
-        scenery=SceneryModel(background=StaticImageDrawingModel(type="static_img_object", image="bg.png")),
+        scenery=SceneryModel(background=StaticImageDrawingModel(type="static_img_object", image="bg.png")),  # type: ignore[call-arg]
         hotspots=[],
         player=PlayerSceneModel(
             start_point=Point(x=100, y=150),
-            direction="right",
             walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=500, y=0), Point(x=500, y=500), Point(x=0, y=500)]),
             entrances={"door": EntranceModel(position=Point(x=300, y=400), direction="left")},
         ),

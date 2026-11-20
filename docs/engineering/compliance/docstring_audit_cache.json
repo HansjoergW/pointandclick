@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-11-18T16:44:13.081382+00:00",
-  "total_symbols": 951,
+  "last_updated": "2026-11-20T15:50:48.670283+00:00",
+  "total_symbols": 952,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -361,6 +361,7 @@
     "pacdesigner.inspector.movement.registry.MovementInspectorRegistry.unregister": "b0d8d2fa567d71c9b1bcaaa9554409ba1a9f27a9ca26fe31103d47782f71e04e",
     "pacdesigner.inspector.movement.registry.MovementSectionWidgetProtocol.refresh": "bbd80638a0e033d2e0879882c0884f4ce5c40f1867a4e650f6c084f72a00e9e9",
     "pacdesigner.inspector.movement.stationary_section.StationaryMovementSection.refresh": "92cd766f81fe8319b2977be8f93cf88751457a5ab580376eb2f4f3ff7c285b0d",
+    "pacdesigner.inspector.player.entrance_detail_inspector.EntranceDetailInspector.refresh": "eee67751716ae8d3eea7506dcdd3c08ddbefc37bd92d3c62bb9999e6bf9def09",
     "pacdesigner.inspector.player.entrances_inspector.EntrancesInspector.refresh": "a76274b0fe1bf2fce9e914f89334b81f8c5305fa42d98052d63cd7be8e028053",
     "pacdesigner.inspector.player.player_inspector.PlayerInspector.refresh": "1bed11fc210ca26d4515c9f0c95b49d9b2d148e1e04edcd57a9b36791a003622",
     "pacdesigner.inspector.polygon_adapters.HotspotPolygonAdapter.connect_changed": "c04517b2cee04187002dfcbdb9a49531214dd54c3fe4003d9aac53d2fd0f8f7c",

@@ -7,8 +7,8 @@ from PySide6.QtCore import QPointF
 
 from pacdesigner.canvaspane.ellipse_movement_gizmo import EllipseMovementGizmo
 from pacdesigner.canvaspane.events import CanvasMouseEvent
-from pacframework.core.navigation.geometry import Point
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
+from pacframework.core.navigation.geometry import Point
 
 
 def _make_gizmo(*, render_y_offset: float) -> EllipseMovementGizmo:
@@ -16,7 +16,6 @@ def _make_gizmo(*, render_y_offset: float) -> EllipseMovementGizmo:
         center=Point(x=200.0, y=100.0),
         radius_x=80.0,
         radius_y=40.0,
-        speed=1.0,
     )
     return EllipseMovementGizmo(
         drawing_id="scenery:bird",
@@ -106,6 +105,7 @@ def test_ellipse_handle_release_pushes_atomic_undo_command_and_preserves_selecti
     release_event = MagicMock(spec=CanvasMouseEvent)
     release_event.scene_pos = QPointF(300.0, 620.0)
     assert gizmo.on_mouse_release(event=release_event) is True
+    assert gizmo._context is not None
     gizmo._context.push_command.assert_called_once()
     assert 2 in gizmo._selected_indices
 

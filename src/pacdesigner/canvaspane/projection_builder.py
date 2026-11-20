@@ -117,10 +117,11 @@ class SceneProjectionBuilder(QObject):
             or self._context.scene.player.entrances is None
         ):
             start_pt = self._context.scene.player.start_point
-            player_elem.set_spawn_point(
-                spawn_point=QPointF(start_pt.x, scene_h - start_pt.y),
-                scene_ground_y=float(start_pt.y),
-            )
+            if start_pt is not None:
+                player_elem.set_spawn_point(
+                    spawn_point=QPointF(start_pt.x, scene_h - start_pt.y),
+                    scene_ground_y=float(start_pt.y),
+                )
             return
 
         entrance_id = item_id.removeprefix("entrance:").removeprefix("entrance_")
