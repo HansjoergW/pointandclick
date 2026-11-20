@@ -11,7 +11,7 @@ tags: [task, harness_optimization, dashboard, spec_governance]
 # TASK-260: Add Spec Document Statistics to Task Efficiency Dashboard
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -63,8 +63,8 @@ Add a Spec Document statistics summary section at the top of the Task Efficiency
   - **Spec Docs**: total count of spec documents.
   - **Features**: total count + inline breakdown pills for `Draft/Planned` (`DRAFT`, `PLANNED`, `DEFINED`), `Implemented` (`IMPLEMENTED`), and `Tested` (`Tested: true`, counted independently).
   - **Constraints**: total count + inline breakdown pills for `Draft/Planned` (`DRAFT`, `PLANNED`, `DEFINED`), `Implemented` (`IMPLEMENTED`), and `Tested` (`Tested: true`, counted independently).
-- [ ] Unit tests verify the spec statistics aggregation and dashboard HTML rendering.
-- [ ] `poetry run python run_qa.py` passes with 0 errors.
+- [x] Unit tests verify the spec statistics aggregation and dashboard HTML rendering.
+- [x] `poetry run python run_qa.py` passes with 0 errors.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None (computed live from `collect_specs()`).
@@ -116,7 +116,7 @@ Add a Spec Document statistics summary section at the top of the Task Efficiency
 
 ### 1. Automated Verification
 - [x] **Unit Tests:** `poetry run pytest tests/functional/unit/tools/task_efficiency/dashboard/test_spec_stats.py -v` -> 2 passed
-- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py --preflight` -> Passed
+- [x] **Static Code Analysis & Full QA Gate:** `poetry run python run_qa.py` -> All 14 checks passed (152.43s)
 
 ### 2. Compliance Check
 - [ ] Layer boundaries are respected.
@@ -132,21 +132,28 @@ Add a Spec Document statistics summary section at the top of the Task Efficiency
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 12 user turns / 51 agent steps
+- **Phases (Tools & Turns):** Prep: 27 tools (7 user turns) | Impl: 50 tools (5 user turns)
+- **Orientation Overhead:** Impl Orient: 13 calls (before first code edit) | Prep Orient: 27 calls
+- **Total Tool Invocations:** 77
+- **Top Tools:** `run_command`: 36 (46.8%), `edit_file`: 19 (24.7%), `read_file`: 16 (20.8%), `call_mcp_tool`: 4 (5.2%), `write_file`: 2 (2.6%)
+- **Code Churn:** +247 / -67 lines (Net: +180, Total: 314 across 5 files)
+- **Read-to-Write Ratio:** 3.70 | **AST-to-View Ratio:** 0.25 | **Targeted Inspection Ratio:** 0.31
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (16 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-260-logs.zip` and place it in the same directory as this file.
