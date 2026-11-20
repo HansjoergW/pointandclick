@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-18T16:57:01.957420+00:00",
+  "generated_at": "2026-11-20T15:50:55.544401+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -630,6 +630,20 @@
         "test_unpinned_game_pane_preserves_pan_offset_on_scroll"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvaspane/test_ellipse_movement_gizmo.py": {
+      "summary": "Unit tests for EllipseMovementGizmo.",
+      "category": "unit",
+      "hash": "sha256:217720636a1329e56bf9f9737edad6b67efa01b0973b5689b4d6c6f11d6c0e1c",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_altitude_handle_hidden_and_not_hit_tested_when_offset_zero",
+        "test_altitude_handle_rendered_and_hit_tested_when_offset_nonzero",
+        "test_ellipse_handle_release_pushes_atomic_undo_command_and_preserves_selection",
+        "test_inward_drag_clamps_radii_to_non_negative_minimum",
+        "test_rx_handle_at_right_apex_adjusts_radius_x",
+        "test_ry_handle_at_bottom_apex_adjusts_radius_y"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvaspane/test_events.py": {
       "summary": "Unit tests for CanvasMouseEvent value object.",
       "category": "unit",
@@ -637,6 +651,16 @@
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_mouse_event_creation"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/test_hotspot_element.py": {
+      "summary": "Unit tests for HotspotElement resize and walk-to handle commits.",
+      "category": "unit",
+      "hash": "sha256:ca18612af7e64189080b4713b0a14957e57a70c23daf1e7a7e9d1ec1b6d6afc6",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_hotspot_resize_handle_release_commits_dimensions",
+        "test_hotspot_walk_to_handle_release_commits_coordinates"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/test_manipulator.py": {
@@ -680,15 +704,17 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py": {
       "summary": "Tests for SceneProjectionBuilder.",
       "category": "unit",
-      "hash": "sha256:243398803a6117822e5aeabe96617dd732cea88c8876791c683325d32233b81f",
+      "hash": "sha256:362b0430c6ff5c4f0efd9a80b93a5888b4b38a979bf0a236efcd3b93cf3d57bc",
       "compliance_rules": [],
       "test_cases": [
+        "test_projection_builder_uses_decoupled_strategy_registries",
         "test_scene_projection_builder_animated_sprite_and_drawing_changed",
         "test_scene_projection_builder_animated_sprite_movement_spawn",
         "test_scene_projection_builder_geometry_elements",
         "test_scene_projection_builder_initial_population",
         "test_scene_projection_builder_movement_effective_render_y_offset",
-        "test_scene_projection_builder_visibility_synchronization"
+        "test_scene_projection_builder_visibility_synchronization",
+        "test_sync_player_preview_for_entrance_selection_and_deselection"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/test_protocols.py": {
@@ -958,10 +984,11 @@
     "tests/functional/unit/pacdesigner/inspector/player/test_entrance_detail_inspector.py": {
       "summary": "Unit tests for EntranceDetailInspector.",
       "category": "unit",
-      "hash": "sha256:89d9cd7dc3a85f3b35c6c1fa306ca544e375ade6c5149cdad28f47ed9c374f21",
+      "hash": "sha256:0e3be5cdc6e53db12a2606e81482d7f957305d2dc5c42aa7a82270352eaeaf53",
       "compliance_rules": [],
       "test_cases": [
-        "test_entrance_detail_inspector_initialization_and_field_changes"
+        "test_entrance_detail_inspector_initialization_and_field_changes",
+        "test_entrance_detail_inspector_refresh_updates_fields_without_command"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/player/test_entrances_inspector.py": {
