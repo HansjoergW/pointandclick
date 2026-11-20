@@ -178,6 +178,24 @@ def render_dashboard_html(*, json_payload: str) -> str:
         </div>
     </div>
 
+    <div class="kpi-grid" style="margin-bottom: 16px;">
+        <div class="kpi-card">
+            <div class="kpi-title">Spec Docs</div>
+            <div id="kpi-spec-docs" class="kpi-value">-</div>
+            <div class="kpi-subtext">Specification documents</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Spec Features</div>
+            <div id="kpi-spec-features" class="kpi-value">-</div>
+            <div id="kpi-spec-features-sub" class="kpi-subtext">-</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Spec Constraints</div>
+            <div id="kpi-spec-constraints" class="kpi-value">-</div>
+            <div id="kpi-spec-constraints-sub" class="kpi-subtext">-</div>
+        </div>
+    </div>
+
     <div class="kpi-grid">
         <div class="kpi-card">
             <div class="kpi-title">Selected Tasks</div>
@@ -406,6 +424,15 @@ def render_dashboard_html(*, json_payload: str) -> str:
         }}
 
         function render() {{
+            const specStats = RAW_DATA.spec_stats || {{ spec_docs: 0, features: {{ total: 0, draft_planned: 0, implemented: 0, tested: 0 }}, constraints: {{ total: 0, draft_planned: 0, implemented: 0, tested: 0 }} }};
+            document.getElementById("kpi-spec-docs").textContent = specStats.spec_docs;
+            document.getElementById("kpi-spec-features").textContent = specStats.features.total;
+            document.getElementById("kpi-spec-features-sub").textContent =
+                `Draft/Planned: ${{specStats.features.draft_planned}} · Implemented: ${{specStats.features.implemented}} · Tested: ${{specStats.features.tested}}`;
+            document.getElementById("kpi-spec-constraints").textContent = specStats.constraints.total;
+            document.getElementById("kpi-spec-constraints-sub").textContent =
+                `Draft/Planned: ${{specStats.constraints.draft_planned}} · Implemented: ${{specStats.constraints.implemented}} · Tested: ${{specStats.constraints.tested}}`;
+
             const data = getFilteredData();
             updateKPIs(data);
             updateTable(data);

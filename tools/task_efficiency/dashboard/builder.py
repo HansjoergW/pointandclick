@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
+from tools.spec_governance.parser import ALLOWED_DOMAINS, SPECS_ROOT
 from tools.task_efficiency.dashboard.templates import render_dashboard_html
 from tools.task_efficiency.db import DEFAULT_DB_PATH, EfficiencyDatabase
 
@@ -15,6 +17,65 @@ def classify_task_category(*, task_type: str | None = None) -> str:
     if task_type == "HARNESS_OPTIMIZATION":
         return "harness"
     return "framework"
+
+
+def _compute_spec_stats(*, specs_root: Path = SPECS_ROOT) -> dict[str, Any]:
+    """Compute specification document, feature, and constraint statistics."""
+    spec_files = (
+        sorted(
+            p
+            for domain in ALLOWED_DOMAINS
+            if (specs_root / domain).exists()
+            for p in (specs_root / domain).glob("*.md")
+        )
+        if specs_root.exists()
+        else []
+    )
+    draft_statuses = {"DRAFT", "PLANNED", "DEFINED"}
+
+    features = {"total": 0, "draft_planned": 0, "implemented": 0, "tested": 0}
+    constraints = {"total": 0, "draft_planned": 0, "implemented": 0, "tested": 0}
+
+    feature_block_re = re.compile(r"^###\s+F-[A-Z0-9-]+\b", re.MULTILINE)
+    status_re = re.compile(r"-\s+\*\*Status:\*\*\s*`?([A-Z_]+)`?", re.IGNORECASE)
+    tested_re = re.compile(r"-\s+\*\*Tested:\*\*\s*`?(true|false)`?", re.IGNORECASE)
+    constraint_row_re = re.compile(
+        r"^\|\s*`?(?:F-[A-Z0-9-]+-)?C-\d+`?\s*\|[^|]*\|\s*`?([A-Z_]+)`?\s*\|\s*`?(true|false)`?\s*\|",
+        re.MULTILINE | re.IGNORECASE,
+    )
+
+    for spec_path in spec_files:
+        content = spec_path.read_text(encoding="utf-8")
+        matches = list(feature_block_re.finditer(content))
+        for idx, match in enumerate(matches):
+            end = matches[idx + 1].start() if idx + 1 < len(matches) else len(content)
+            block = content[match.start() : end]
+            features["total"] += 1
+            st_m = status_re.search(block)
+            status = st_m.group(1).upper() if st_m else "DRAFT"
+            if status in draft_statuses:
+                features["draft_planned"] += 1
+            elif status == "IMPLEMENTED":
+                features["implemented"] += 1
+            ts_m = tested_re.search(block)
+            if ts_m and ts_m.group(1).lower() == "true":
+                features["tested"] += 1
+
+        for c_m in constraint_row_re.finditer(content):
+            constraints["total"] += 1
+            status = c_m.group(1).upper()
+            if status in draft_statuses:
+                constraints["draft_planned"] += 1
+            elif status == "IMPLEMENTED":
+                constraints["implemented"] += 1
+            if c_m.group(2).lower() == "true":
+                constraints["tested"] += 1
+
+    return {
+        "spec_docs": len(spec_files),
+        "features": features,
+        "constraints": constraints,
+    }
 
 
 def generate_dashboard_html(
@@ -95,6 +156,7 @@ def generate_dashboard_html(
         {
             "tasks": tasks_records,
             "milestones": milestones,
+            "spec_stats": _compute_spec_stats(),
         }
     )
 
