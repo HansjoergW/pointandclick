@@ -148,6 +148,28 @@ def render_dashboard_html(*, json_payload: str) -> str:
         }}
         .badge-framework {{ background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }}
         .badge-harness {{ background: rgba(245, 158, 11, 0.2); color: #f59e0b; border: 1px solid #f59e0b; }}
+        .spec-bar {{
+            display: flex;
+            width: 100%;
+            height: 20px;
+            border-radius: 4px;
+            overflow: hidden;
+            background: rgba(148, 163, 184, 0.15);
+            font-size: 11px;
+            font-weight: 700;
+        }}
+        .spec-bar-seg {{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            overflow: hidden;
+            min-width: 18px;
+        }}
+        .seg-draft {{ background: #eab308; color: #0f172a; }}
+        .seg-impl-untested {{ background: #3b82f6; color: #ffffff; }}
+        .seg-impl-tested {{ background: #22c55e; color: #0f172a; }}
+        .spec-doc-divider td {{ border-top: 1px solid rgba(148, 163, 184, 0.25); }}
     </style>
 </head>
 <body>
@@ -193,6 +215,24 @@ def render_dashboard_html(*, json_payload: str) -> str:
             <div class="kpi-title">Spec Constraints</div>
             <div id="kpi-spec-constraints" class="kpi-value">-</div>
             <div id="kpi-spec-constraints-sub" class="kpi-subtext">-</div>
+        </div>
+    </div>
+
+    <div class="card" id="spec-docs-breakdown" style="margin-bottom: 16px;">
+        <h3 style="margin-top: 0; margin-bottom: 12px;">SpecDocs Status &amp; Drift Breakdown</h3>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Spec Document</th>
+                        <th>Type</th>
+                        <th>Total</th>
+                        <th>Drift</th>
+                        <th style="width: 55%;">Status Distribution (Yellow: Draft/Defined · Blue: Impl. Untested · Green: Impl. Tested)</th>
+                    </tr>
+                </thead>
+                <tbody id="spec-docs-tbody"></tbody>
+            </table>
         </div>
     </div>
 
@@ -423,8 +463,50 @@ def render_dashboard_html(*, json_payload: str) -> str:
             chartRatio.update();
         }}
 
+        function renderSpecBar(item) {{
+            const total = item.total || 0;
+            if (total === 0) {{
+                return `<div class="spec-bar"><div class="spec-bar-seg" style="width:100%;color:#94a3b8;">0</div></div>`;
+            }}
+            const segs = [
+                {{ count: item.draft_defined || 0, cls: "seg-draft", label: "Draft/Defined" }},
+                {{ count: item.implemented_untested || 0, cls: "seg-impl-untested", label: "Implemented (untested)" }},
+                {{ count: item.implemented_tested || 0, cls: "seg-impl-tested", label: "Implemented (tested)" }}
+            ];
+            const inner = segs
+                .filter(s => s.count > 0)
+                .map(s => `<div class="spec-bar-seg ${{s.cls}}" style="width:${{(s.count / total) * 100}}%;" title="${{s.label}}: ${{s.count}}">${{s.count}}</div>`)
+                .join("");
+            return `<div class="spec-bar">${{inner}}</div>`;
+        }}
+
+        function renderSpecDocsTable(documents) {{
+            const tbody = document.getElementById("spec-docs-tbody");
+            if (!tbody) return;
+            tbody.innerHTML = documents.map((doc, idx) => {{
+                const divCls = idx > 0 ? "spec-doc-divider" : "";
+                const f = doc.features || {{ total: 0, drift: 0, draft_defined: 0, implemented_untested: 0, implemented_tested: 0 }};
+                const c = doc.constraints || {{ total: 0, drift: 0, draft_defined: 0, implemented_untested: 0, implemented_tested: 0 }};
+                return `
+                    <tr class="${{divCls}}">
+                        <td rowspan="2" style="vertical-align: middle;"><strong>${{doc.name}}</strong></td>
+                        <td><strong>F</strong></td>
+                        <td>${{f.total}}</td>
+                        <td>${{f.drift}}</td>
+                        <td>${{renderSpecBar(f)}}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>C</strong></td>
+                        <td>${{c.total}}</td>
+                        <td>${{c.drift}}</td>
+                        <td>${{renderSpecBar(c)}}</td>
+                    </tr>
+                `;
+            }}).join("");
+        }}
+
         function render() {{
-            const specStats = RAW_DATA.spec_stats || {{ spec_docs: 0, features: {{ total: 0, draft_planned: 0, implemented: 0, tested: 0 }}, constraints: {{ total: 0, draft_planned: 0, implemented: 0, tested: 0 }} }};
+            const specStats = RAW_DATA.spec_stats || {{ spec_docs: 0, features: {{ total: 0, draft_planned: 0, implemented: 0, tested: 0 }}, constraints: {{ total: 0, draft_planned: 0, implemented: 0, tested: 0 }}, documents: [] }};
             document.getElementById("kpi-spec-docs").textContent = specStats.spec_docs;
             document.getElementById("kpi-spec-features").textContent = specStats.features.total;
             document.getElementById("kpi-spec-features-sub").textContent =
@@ -432,6 +514,7 @@ def render_dashboard_html(*, json_payload: str) -> str:
             document.getElementById("kpi-spec-constraints").textContent = specStats.constraints.total;
             document.getElementById("kpi-spec-constraints-sub").textContent =
                 `Draft/Planned: ${{specStats.constraints.draft_planned}} · Implemented: ${{specStats.constraints.implemented}} · Tested: ${{specStats.constraints.tested}}`;
+            renderSpecDocsTable(specStats.documents || []);
 
             const data = getFilteredData();
             updateKPIs(data);

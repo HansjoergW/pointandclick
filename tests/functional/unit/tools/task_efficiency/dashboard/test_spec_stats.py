@@ -48,6 +48,23 @@ description: Test spec
     assert stats["spec_docs"] == 1
     assert stats["features"] == {"total": 3, "draft_planned": 2, "implemented": 1, "tested": 1}
     assert stats["constraints"] == {"total": 2, "draft_planned": 1, "implemented": 1, "tested": 1}
+    assert len(stats["documents"]) == 1
+    doc = stats["documents"][0]
+    assert doc["name"] == "DSN-TEST.md"
+    assert doc["features"] == {
+        "total": 3,
+        "drift": 0,
+        "draft_defined": 2,
+        "implemented_untested": 0,
+        "implemented_tested": 1,
+    }
+    assert doc["constraints"] == {
+        "total": 2,
+        "drift": 0,
+        "draft_defined": 1,
+        "implemented_untested": 0,
+        "implemented_tested": 1,
+    }
 
 
 def test_render_dashboard_html_includes_spec_kpi_elements() -> None:
@@ -56,3 +73,5 @@ def test_render_dashboard_html_includes_spec_kpi_elements() -> None:
     assert "kpi-spec-docs" in html
     assert "kpi-spec-features" in html
     assert "kpi-spec-constraints" in html
+    assert "spec-docs-tbody" in html
+    assert "renderSpecBar" in html

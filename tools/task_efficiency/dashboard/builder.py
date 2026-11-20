@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from tools.spec_governance.drift import audit_spec_drift, scan_specification_items
 from tools.spec_governance.parser import ALLOWED_DOMAINS, SPECS_ROOT
 from tools.task_efficiency.dashboard.templates import render_dashboard_html
 from tools.task_efficiency.db import DEFAULT_DB_PATH, EfficiencyDatabase
@@ -27,6 +28,7 @@ def _compute_spec_stats(*, specs_root: Path = SPECS_ROOT) -> dict[str, Any]:
             for domain in ALLOWED_DOMAINS
             if (specs_root / domain).exists()
             for p in (specs_root / domain).glob("*.md")
+            if p.name != "README.md"
         )
         if specs_root.exists()
         else []
@@ -35,6 +37,14 @@ def _compute_spec_stats(*, specs_root: Path = SPECS_ROOT) -> dict[str, Any]:
 
     features = {"total": 0, "draft_planned": 0, "implemented": 0, "tested": 0}
     constraints = {"total": 0, "draft_planned": 0, "implemented": 0, "tested": 0}
+    documents: list[dict[str, Any]] = []
+
+    drift_by_doc: dict[tuple[Path, str], set[str]] = {}
+    if specs_root.exists():
+        spec_items = scan_specification_items(specs_dir=specs_root)
+        for rec in audit_spec_drift(spec_items=spec_items):
+            key = (Path(rec.spec_path).resolve(), rec.kind)
+            drift_by_doc.setdefault(key, set()).add(rec.item_id)
 
     feature_block_re = re.compile(r"^###\s+F-[A-Z0-9-]+\b", re.MULTILINE)
     status_re = re.compile(r"-\s+\*\*Status:\*\*\s*`?([A-Z_]+)`?", re.IGNORECASE)
@@ -46,35 +56,55 @@ def _compute_spec_stats(*, specs_root: Path = SPECS_ROOT) -> dict[str, Any]:
 
     for spec_path in spec_files:
         content = spec_path.read_text(encoding="utf-8")
+        doc_f = {"total": 0, "drift": len(drift_by_doc.get((spec_path.resolve(), "feature"), set())), "draft_defined": 0, "implemented_untested": 0, "implemented_tested": 0}
+        doc_c = {"total": 0, "drift": len(drift_by_doc.get((spec_path.resolve(), "constraint"), set())), "draft_defined": 0, "implemented_untested": 0, "implemented_tested": 0}
+
         matches = list(feature_block_re.finditer(content))
         for idx, match in enumerate(matches):
             end = matches[idx + 1].start() if idx + 1 < len(matches) else len(content)
             block = content[match.start() : end]
             features["total"] += 1
+            doc_f["total"] += 1
             st_m = status_re.search(block)
             status = st_m.group(1).upper() if st_m else "DRAFT"
+            ts_m = tested_re.search(block)
+            is_tested = bool(ts_m and ts_m.group(1).lower() == "true")
+            if is_tested:
+                features["tested"] += 1
             if status in draft_statuses:
                 features["draft_planned"] += 1
+                doc_f["draft_defined"] += 1
             elif status == "IMPLEMENTED":
                 features["implemented"] += 1
-            ts_m = tested_re.search(block)
-            if ts_m and ts_m.group(1).lower() == "true":
-                features["tested"] += 1
+                if is_tested:
+                    doc_f["implemented_tested"] += 1
+                else:
+                    doc_f["implemented_untested"] += 1
 
         for c_m in constraint_row_re.finditer(content):
             constraints["total"] += 1
+            doc_c["total"] += 1
             status = c_m.group(1).upper()
+            is_tested = c_m.group(2).lower() == "true"
+            if is_tested:
+                constraints["tested"] += 1
             if status in draft_statuses:
                 constraints["draft_planned"] += 1
+                doc_c["draft_defined"] += 1
             elif status == "IMPLEMENTED":
                 constraints["implemented"] += 1
-            if c_m.group(2).lower() == "true":
-                constraints["tested"] += 1
+                if is_tested:
+                    doc_c["implemented_tested"] += 1
+                else:
+                    doc_c["implemented_untested"] += 1
+
+        documents.append({"name": spec_path.name, "features": doc_f, "constraints": doc_c})
 
     return {
         "spec_docs": len(spec_files),
         "features": features,
         "constraints": constraints,
+        "documents": documents,
     }
 
 
