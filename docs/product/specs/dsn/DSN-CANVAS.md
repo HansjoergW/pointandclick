@@ -59,7 +59,7 @@ Renders layered graphics items across three autonomous canvas panes including ba
 | `F-DSN-CANVAS-001-C-003` | CanvasPaneManager coordinates three independent visibility toggles for GamePane, GuidePane, and EditorPane preserving item state and positions. | `IMPLEMENTED` | `true` | `b56e1` |
 | `F-DSN-CANVAS-001-C-004` | Global master pane toggles override individual element visibility; disabling a master pane hides its content without altering hierarchy checkbox states or forcing master panes visible on selection. | `IMPLEMENTED` | `true` | `f7c64` |
 | `F-DSN-CANVAS-001-C-005` | CanvasElement implementations expose uniform polymorphic visibility setters (set_visible_in_game_pane, set_visible_in_guide_pane) allowing SceneProjectionBuilder to dispatch visibility updates without class type checking. | `IMPLEMENTED` | `true` | `c36be` |
-| `F-DSN-CANVAS-001-C-006` | Scene projection from DocumentContext models to CanvasElement instances uses decoupled Strategy Registries (DrawingProjectorRegistry, MovementTrajectoryRegistry) to ensure open-closed extensibility without procedural isinstance branching in coordinators. | `DEFINED` | `false` | `2b2a4` |
+| `F-DSN-CANVAS-001-C-006` | Scene projection from DocumentContext models to CanvasElement instances uses decoupled Strategy Registries (DrawingProjectorRegistry, MovementTrajectoryRegistry) to ensure open-closed extensibility without procedural isinstance branching in coordinators. | `IMPLEMENTED` | `true` | `2b2a4` |
 
 
 
@@ -168,7 +168,7 @@ Renders a 100% passive, game-accurate visual preview of the scene world (Z=1) co
 | `F-DSN-CANVAS-008-C-003` | Animated sprites on GamePane render initial keyframe (Frame 0) statically at rest. | `IMPLEMENTED` | `true` | `a4c2c` |
 | `F-DSN-CANVAS-008-C-004` | Moving objects on GamePane render at initial spawn coordinates without trajectories or gizmos. | `IMPLEMENTED` | `true` | `44623` |
 | `F-DSN-CANVAS-008-C-005` | Player character sprite is rendered on GamePane at active spawn point with perspective scaling applied for spatial verification, defaulting to canonical framework base scale 1.5. | `IMPLEMENTED` | `true` | `3ef3b` |
-| `F-DSN-CANVAS-008-C-006` | Player character position defaults to scene start_point or selected entrance without rendering gizmos on GamePane. | `DEFINED` | `false` | `ac8bd` |
+| `F-DSN-CANVAS-008-C-006` | Player character position defaults to scene start_point or selected entrance without rendering gizmos on GamePane. | `IMPLEMENTED` | `true` | `ac8bd` |
 | `F-DSN-CANVAS-008-C-007` | All drawables and character sprites are rendered applying base scale and perspective scaling if defined. | `IMPLEMENTED` | `true` | `19e50` |
 | `F-DSN-CANVAS-008-C-008` | Walkboxes, hotspots, and entrance navigation markers are never drawn on GamePane in any form. | `IMPLEMENTED` | `true` | `4770f` |
 | `F-DSN-CANVAS-008-C-009` | GamePane mouse event dispatch returns False for all interactions with zero click interception. | `IMPLEMENTED` | `true` | `135d1` |
@@ -263,7 +263,7 @@ Interactive direct manipulation on EditorPane (Z=3) for ellipse movement traject
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-CANVAS-012-C-001` | When a drawable's movement component node with ellipse movement is selected in the hierarchy tree, EditorPane renders the ground anchor, connecting altitude stem, orbital ellipse wireframe curve, and active manipulation handles. | `IMPLEMENTED` | `true` | `a7cde` |
 | `F-DSN-CANVAS-012-C-002` | Ground anchor handle can be selected and translated horizontally and vertically via drag or arrow keys, translating the entire flight trajectory synchronously while preserving handle selection. | `IMPLEMENTED` | `true` | `37dd8` |
-| `F-DSN-CANVAS-012-C-003` | Vertical altitude handle is rendered above ground anchor only when entity defines a non-zero y-offset altitude. | `DEFINED` | `false` | `3815a` |
+| `F-DSN-CANVAS-012-C-003` | Vertical altitude handle is rendered above ground anchor only when entity defines a non-zero y-offset altitude. | `IMPLEMENTED` | `true` | `3815a` |
 | `F-DSN-CANVAS-012-C-004` | Vertical altitude handle manipulation is strictly constrained to vertical axis, adjusting flight altitude without modifying ground anchor position. | `IMPLEMENTED` | `true` | `5bff3` |
 | `F-DSN-CANVAS-012-C-005` | Horizontal radius handle is positioned at right apex of orbital ellipse, constrained to horizontal dragging and nudging adjusting radius_x. | `IMPLEMENTED` | `false` | `2b07d` |
 | `F-DSN-CANVAS-012-C-006` | Vertical radius handle is positioned at bottom apex of orbital ellipse, constrained to vertical dragging and nudging adjusting radius_y. | `IMPLEMENTED` | `false` | `8c44f` |
