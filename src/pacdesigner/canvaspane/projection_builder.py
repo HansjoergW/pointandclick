@@ -109,11 +109,19 @@ class SceneProjectionBuilder(QObject):
         if not isinstance(player_elem, PlayerCharacterElement):
             return
 
+        _, target_h = self._context.target_dimensions
+        scene_h = float(target_h)
         if (
             item_id is None
             or not (item_id.startswith("entrance:") or item_id.startswith("entrance_"))
             or self._context.scene.player.entrances is None
         ):
+            start_pt = self._context.scene.player.start_point
+            if start_pt is not None:
+                player_elem.set_spawn_point(
+                    spawn_point=QPointF(start_pt.x, scene_h - start_pt.y),
+                    scene_ground_y=float(start_pt.y),
+                )
             return
 
         entrance_id = item_id.removeprefix("entrance:").removeprefix("entrance_")
@@ -121,10 +129,11 @@ class SceneProjectionBuilder(QObject):
         if entrance_model is None:
             return
 
-        _, target_h = self._context.target_dimensions
-        scene_h = float(target_h)
         target_pt = entrance_model.position
-        player_elem.set_spawn_point(spawn_point=QPointF(target_pt.x, scene_h - target_pt.y))
+        player_elem.set_spawn_point(
+            spawn_point=QPointF(target_pt.x, scene_h - target_pt.y),
+            scene_ground_y=float(target_pt.y),
+        )
 
     def _rebuild_all(self) -> None:
         """Rebuilds the complete CanvasSceneModel projection from the active SceneModel."""

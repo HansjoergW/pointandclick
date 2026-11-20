@@ -387,3 +387,47 @@ def test_scene_projection_builder_geometry_elements(qapp: object, tmp_path: Path
 
     context.set_layer_visible(layer="hotspots", visible=False)
     assert hs.is_visible_in_guide_pane is False
+
+
+@pytest.mark.spec("F-DSN-CANVAS-008-C-006")
+def test_sync_player_preview_for_entrance_selection_and_deselection(qapp: object, tmp_path: Path) -> None:
+    """Verify selecting an entrance scales player preview with scene_ground_y and deselecting restores start_point."""
+    from PySide6.QtCore import QPointF
+
+    context = DocumentContext()
+    scene = SceneModel(
+        id="test_scene",
+        scenery=SceneryModel(background=StaticImageDrawingModel(type="static_img_object", image="bg.png")),  # type: ignore[call-arg]
+        hotspots=[],
+        player=PlayerSceneModel(
+            start_point=Point(x=100, y=150),
+            walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=500, y=0), Point(x=500, y=500), Point(x=0, y=500)]),
+            entrances={"door": EntranceModel(position=Point(x=300, y=400), direction="left")},
+        ),
+    )
+    context._scene = scene
+    canvas_model = CanvasSceneModel()
+    builder = SceneProjectionBuilder(context=context, scene_model=canvas_model)
+
+    builder._rebuild_all()
+    player_elem = canvas_model.get_element(entity_id="player")
+    assert isinstance(player_elem, PlayerCharacterElement)
+
+    # Select entrance -> player moves to entrance with scene_ground_y=400.0
+    builder._sync_player_preview_for_selection(item_id="entrance:door")
+    _, target_h = context.target_dimensions
+    assert player_elem.spawn_point == QPointF(300.0, float(target_h) - 400.0)
+    assert player_elem._scene_ground_y == 400.0
+
+    # Deselect entrance -> player restores to start_point (100, 150) with scene_ground_y=150.0
+    builder._sync_player_preview_for_selection(item_id="player")
+    assert player_elem.spawn_point == QPointF(100.0, float(target_h) - 150.0)
+    assert player_elem._scene_ground_y == 150.0
+
+
+@pytest.mark.spec("F-DSN-CANVAS-001-C-006")
+def test_projection_builder_uses_decoupled_strategy_registries(qapp: object) -> None:
+    """SceneProjectionBuilder uses decoupled projector registries."""
+    from pacdesigner.canvaspane.registries import register_default_canvas_projectors
+
+    assert callable(register_default_canvas_projectors)

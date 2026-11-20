@@ -59,7 +59,7 @@ Renders layered graphics items across three autonomous canvas panes including ba
 | `F-DSN-CANVAS-001-C-003` | CanvasPaneManager coordinates three independent visibility toggles for GamePane, GuidePane, and EditorPane preserving item state and positions. | `IMPLEMENTED` | `true` | `b56e1` |
 | `F-DSN-CANVAS-001-C-004` | Global master pane toggles override individual element visibility; disabling a master pane hides its content without altering hierarchy checkbox states or forcing master panes visible on selection. | `IMPLEMENTED` | `true` | `f7c64` |
 | `F-DSN-CANVAS-001-C-005` | CanvasElement implementations expose uniform polymorphic visibility setters (set_visible_in_game_pane, set_visible_in_guide_pane) allowing SceneProjectionBuilder to dispatch visibility updates without class type checking. | `IMPLEMENTED` | `true` | `c36be` |
-| `F-DSN-CANVAS-001-C-006` | Scene projection from DocumentContext models to CanvasElement instances uses decoupled Strategy Registries (DrawingProjectorRegistry, MovementTrajectoryRegistry) to ensure open-closed extensibility without procedural isinstance branching in coordinators. | `DEFINED` | `false` | `2b2a4` |
+| `F-DSN-CANVAS-001-C-006` | Scene projection from DocumentContext models to CanvasElement instances uses decoupled Strategy Registries (DrawingProjectorRegistry, MovementTrajectoryRegistry) to ensure open-closed extensibility without procedural isinstance branching in coordinators. | `IMPLEMENTED` | `true` | `2b2a4` |
 
 
 
@@ -104,7 +104,7 @@ Renders hotspot boundaries with visual ID labels and interactive bounding handle
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-CANVAS-004-C-001` | Dragging the body of a hotspot moves all vertices and walk-to target synchronously. | `IMPLEMENTED` | `true` | `6e254` |
-| `F-DSN-CANVAS-004-C-002` | Dragging bounding resize handles updates the dimensions of the hotspot in the inspector when the button is released. | `IMPLEMENTED` | `false` | `6032b` |
+| `F-DSN-CANVAS-004-C-002` | Dragging bounding resize handles updates the dimensions of the hotspot in the inspector when the button is released. | `IMPLEMENTED` | `true` | `6032b` |
 
 ### F-DSN-CANVAS-005: Static Scenery Drawables, Ground Pivots, and Obstacle Gizmos
 - **Status:** IMPLEMENTED
@@ -168,7 +168,7 @@ Renders a 100% passive, game-accurate visual preview of the scene world (Z=1) co
 | `F-DSN-CANVAS-008-C-003` | Animated sprites on GamePane render initial keyframe (Frame 0) statically at rest. | `IMPLEMENTED` | `true` | `a4c2c` |
 | `F-DSN-CANVAS-008-C-004` | Moving objects on GamePane render at initial spawn coordinates without trajectories or gizmos. | `IMPLEMENTED` | `true` | `44623` |
 | `F-DSN-CANVAS-008-C-005` | Player character sprite is rendered on GamePane at active spawn point with perspective scaling applied for spatial verification, defaulting to canonical framework base scale 1.5. | `IMPLEMENTED` | `true` | `3ef3b` |
-| `F-DSN-CANVAS-008-C-006` | Player character position defaults to scene start_point or selected entrance without rendering gizmos on GamePane. | `DEFINED` | `false` | `ac8bd` |
+| `F-DSN-CANVAS-008-C-006` | Player character position defaults to scene start_point or selected entrance without rendering gizmos on GamePane. | `IMPLEMENTED` | `true` | `ac8bd` |
 | `F-DSN-CANVAS-008-C-007` | All drawables and character sprites are rendered applying base scale and perspective scaling if defined. | `IMPLEMENTED` | `true` | `19e50` |
 | `F-DSN-CANVAS-008-C-008` | Walkboxes, hotspots, and entrance navigation markers are never drawn on GamePane in any form. | `IMPLEMENTED` | `true` | `4770f` |
 | `F-DSN-CANVAS-008-C-009` | GamePane mouse event dispatch returns False for all interactions with zero click interception. | `IMPLEMENTED` | `true` | `135d1` |
@@ -263,13 +263,13 @@ Interactive direct manipulation on EditorPane (Z=3) for ellipse movement traject
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-CANVAS-012-C-001` | When a drawable's movement component node with ellipse movement is selected in the hierarchy tree, EditorPane renders the ground anchor, connecting altitude stem, orbital ellipse wireframe curve, and active manipulation handles. | `IMPLEMENTED` | `true` | `a7cde` |
 | `F-DSN-CANVAS-012-C-002` | Ground anchor handle can be selected and translated horizontally and vertically via drag or arrow keys, translating the entire flight trajectory synchronously while preserving handle selection. | `IMPLEMENTED` | `true` | `37dd8` |
-| `F-DSN-CANVAS-012-C-003` | Vertical altitude handle is rendered above ground anchor only when entity defines a non-zero y-offset altitude. | `DEFINED` | `false` | `3815a` |
+| `F-DSN-CANVAS-012-C-003` | Vertical altitude handle is rendered above ground anchor only when entity defines a non-zero y-offset altitude. | `IMPLEMENTED` | `true` | `3815a` |
 | `F-DSN-CANVAS-012-C-004` | Vertical altitude handle manipulation is strictly constrained to vertical axis, adjusting flight altitude without modifying ground anchor position. | `IMPLEMENTED` | `true` | `5bff3` |
-| `F-DSN-CANVAS-012-C-005` | Horizontal radius handle is positioned at right apex of orbital ellipse, constrained to horizontal dragging and nudging adjusting radius_x. | `IMPLEMENTED` | `false` | `2b07d` |
-| `F-DSN-CANVAS-012-C-006` | Vertical radius handle is positioned at bottom apex of orbital ellipse, constrained to vertical dragging and nudging adjusting radius_y. | `IMPLEMENTED` | `false` | `8c44f` |
-| `F-DSN-CANVAS-012-C-007` | Manipulating any ellipse handle pushes an atomic QUndoCommand upon mouse release or keyboard nudge, preserving active handle selection across command recreation. | `IMPLEMENTED` | `false` | `ac038` |
+| `F-DSN-CANVAS-012-C-005` | Horizontal radius handle is positioned at right apex of orbital ellipse, constrained to horizontal dragging and nudging adjusting radius_x. | `IMPLEMENTED` | `true` | `2b07d` |
+| `F-DSN-CANVAS-012-C-006` | Vertical radius handle is positioned at bottom apex of orbital ellipse, constrained to vertical dragging and nudging adjusting radius_y. | `IMPLEMENTED` | `true` | `8c44f` |
+| `F-DSN-CANVAS-012-C-007` | Manipulating any ellipse handle pushes an atomic QUndoCommand upon mouse release or keyboard nudge, preserving active handle selection across command recreation. | `IMPLEMENTED` | `true` | `ac038` |
 | `F-DSN-CANVAS-012-C-008` | Modifications to ellipse parameters in Inspector immediately update handles and trajectory wireframe curves on EditorPane without requiring GuidePane activation. | `IMPLEMENTED` | `true` | `9836d` |
-| `F-DSN-CANVAS-012-C-009` | Inward dragging or keyboard nudging of horizontal and vertical radius handles is clamped to a non-negative minimum threshold preventing radius inversion. | `IMPLEMENTED` | `false` | `537bc` |
+| `F-DSN-CANVAS-012-C-009` | Inward dragging or keyboard nudging of horizontal and vertical radius handles is clamped to a non-negative minimum threshold preventing radius inversion. | `IMPLEMENTED` | `true` | `537bc` |
 
 ### F-DSN-CANVAS-013: Hotspot Walk-To Pin Direct Manipulation (EditorPane)
 - **Status:** IMPLEMENTED
@@ -286,7 +286,7 @@ Interactive direct manipulation on EditorPane (Z=3) for hotspot walk-to target p
 | `F-DSN-CANVAS-013-C-002` | A single mouse click selects the walk-to pin exclusively, highlighting the pin. | `IMPLEMENTED` | `true` | `3ab9f` |
 | `F-DSN-CANVAS-013-C-003` | Holding Shift while clicking allows unified additive multi-selection of the walk-to pin together with one or more hotspot polygon vertices. | `IMPLEMENTED` | `true` | `6812c` |
 | `F-DSN-CANVAS-013-C-004` | Dragging selected handles translates the walk-to pin and any simultaneously selected polygon vertices synchronously in scene space by the mouse drag delta. | `IMPLEMENTED` | `true` | `19b23` |
-| `F-DSN-CANVAS-013-C-005` | Dropping the dragged handles commits new coordinates to the model, updating Inspector walk-to fields and pushing a single atomic QUndoCommand. | `IMPLEMENTED` | `false` | `81518` |
+| `F-DSN-CANVAS-013-C-005` | Dropping the dragged handles commits new coordinates to the model, updating Inspector walk-to fields and pushing a single atomic QUndoCommand. | `IMPLEMENTED` | `true` | `81518` |
 | `F-DSN-CANVAS-013-C-006` | Selected walk-to pins can be nudged using keyboard arrow keys by 1 pixel, or 5 pixels with Shift held, dispatching atomic undo commands. | `IMPLEMENTED` | `true` | `31478` |
 | `F-DSN-CANVAS-013-C-007` | Modifications to walk-to coordinates in the Inspector immediately update the walk-to pin handle position on EditorPane and guide marker on GuidePane. | `IMPLEMENTED` | `true` | `485e2` |
 

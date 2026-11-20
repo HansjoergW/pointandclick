@@ -111,10 +111,11 @@ class EllipseMovementGizmo:
         # 3. Interactive handles
         handles = {
             "center": (QPointF(center_x, ground_center_y), QColor(255, 200, 50), 0),
-            "altitude": (QPointF(center_x, flight_center_y), QColor(100, 255, 100), 1),
             "rx": (QPointF(center_x + rx, flight_center_y), QColor(255, 100, 100), 2),
             "ry": (QPointF(center_x, flight_center_y + ry), QColor(100, 100, 255), 3),
         }
+        if self._render_y_offset != 0.0:
+            handles["altitude"] = (QPointF(center_x, flight_center_y), QColor(100, 255, 100), 1)
 
         for name, (pt, color, idx) in handles.items():
             painter.setPen(QPen(QColor(0, 0, 0, 200), 1.0))
@@ -139,9 +140,10 @@ class EllipseMovementGizmo:
         handle_points = {
             "ry": (center_x, flight_center_y + ry),
             "rx": (center_x + rx, flight_center_y),
-            "altitude": (center_x, flight_center_y),
             "center": (center_x, ground_center_y),
         }
+        if self._render_y_offset != 0.0:
+            handle_points["altitude"] = (center_x, flight_center_y)
 
         tolerance = 8.0
         for name, (hx, hy) in handle_points.items():
