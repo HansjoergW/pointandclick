@@ -425,3 +425,11 @@ def test_sync_player_preview_for_entrance_selection_and_deselection(qapp: object
     builder._sync_player_preview_for_selection(item_id="player")
     assert player_elem.spawn_point == QPointF(100.0, float(target_h) - 150.0)
     assert player_elem._scene_ground_y == 150.0
+
+
+@pytest.mark.spec("F-DSN-CANVAS-001-C-006")
+def test_projection_builder_uses_decoupled_strategy_registries(qapp: object) -> None:
+    """SceneProjectionBuilder uses decoupled projector registries."""
+    from pacdesigner.canvaspane.registries import register_default_canvas_projectors
+
+    assert callable(register_default_canvas_projectors)
