@@ -170,6 +170,14 @@ def render_dashboard_html(*, json_payload: str) -> str:
         .seg-impl-untested {{ background: #3b82f6; color: #ffffff; }}
         .seg-impl-tested {{ background: #22c55e; color: #0f172a; }}
         .spec-doc-divider td {{ border-top: 1px solid rgba(148, 163, 184, 0.25); }}
+        .drift-alert {{
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: #fef08a;
+            color: #0f172a;
+            font-weight: 700;
+        }}
     </style>
 </head>
 <body>
@@ -480,6 +488,10 @@ def render_dashboard_html(*, json_payload: str) -> str:
             return `<div class="spec-bar">${{inner}}</div>`;
         }}
 
+        function renderDriftCell(drift) {{
+            return drift > 0 ? `<span class="drift-alert">${{drift}}</span>` : `${{drift}}`;
+        }}
+
         function renderSpecDocsTable(documents) {{
             const tbody = document.getElementById("spec-docs-tbody");
             if (!tbody) return;
@@ -492,13 +504,13 @@ def render_dashboard_html(*, json_payload: str) -> str:
                         <td rowspan="2" style="vertical-align: middle;"><strong>${{doc.name}}</strong></td>
                         <td><strong>F</strong></td>
                         <td>${{f.total}}</td>
-                        <td>${{f.drift}}</td>
+                        <td>${{renderDriftCell(f.drift)}}</td>
                         <td>${{renderSpecBar(f)}}</td>
                     </tr>
                     <tr>
                         <td><strong>C</strong></td>
                         <td>${{c.total}}</td>
-                        <td>${{c.drift}}</td>
+                        <td>${{renderDriftCell(c.drift)}}</td>
                         <td>${{renderSpecBar(c)}}</td>
                     </tr>
                 `;
