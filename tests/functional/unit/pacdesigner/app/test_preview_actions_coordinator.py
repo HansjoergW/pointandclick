@@ -1,6 +1,7 @@
 """Unit tests for PreviewActionsCoordinator per-scene config persistence."""
 
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -10,6 +11,9 @@ from pacdesigner.app.preview_actions_coordinator import PreviewActionsCoordinato
 from pacdesigner.preview.models import PreviewConfigModel
 from pacdesigner.state.document_context import DocumentContext
 from pacdesigner.state.scene_settings_manager import SceneSettingsManager
+
+if TYPE_CHECKING:
+    from pacdesigner.app.main_window import MainWindow
 
 
 @pytest.mark.spec("F-DSN-PREVIEW-RUNNER-005-C-003")
@@ -27,7 +31,7 @@ def test_preview_config_persists_per_scene(qtbot: object, tmp_path: Path) -> Non
     mock_window.workspace_coordinator.staging_manager = None
 
     coordinator = PreviewActionsCoordinator(
-        window=mock_window,
+        window=cast("MainWindow", mock_window),
         context=context,
     )
 
@@ -45,7 +49,7 @@ def test_preview_config_persists_per_scene(qtbot: object, tmp_path: Path) -> Non
 
     # Simulate a fresh coordinator/session loading from disk
     fresh_coordinator = PreviewActionsCoordinator(
-        window=mock_window,
+        window=cast("MainWindow", mock_window),
         context=context,
     )
     loaded = fresh_coordinator._load_persisted_preview_config()

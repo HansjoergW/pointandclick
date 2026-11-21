@@ -11,7 +11,7 @@ tags: [task, feature_implementation, specs, pacdesigner, preview-runner, project
 # TASK-264: Resolve Open DSN-PREVIEW-RUNNER and DSN-PROJECT-IO Specs
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [DSN-PREVIEW-RUNNER.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-PREVIEW-RUNNER.md), [DSN-PROJECT-IO.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-PROJECT-IO.md)
@@ -141,18 +141,18 @@ Executed after implementation is complete to demonstrate compliance with quality
 ### 3. Spec Status & Test Marker Verification
 | Spec ID | Group | Doc Status | Tested | Test File & `@pytest.mark.spec` Verified |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-PREVIEW-RUNNER-003` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PREVIEW-RUNNER-003-C-001` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PREVIEW-RUNNER-005-C-003` | Group 3A | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-002-C-003` | Group 3B | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-004` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-004-C-003` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-005` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-005-C-004` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-005-C-005` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-006` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-006-C-004` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-006-C-008` | Group 2 | Pending | Pending | Pending |
+| `F-DSN-PREVIEW-RUNNER-003` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py::test_runner_launch_with_disable_menu` |
+| `F-DSN-PREVIEW-RUNNER-003-C-001` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py::test_runner_launch_with_disable_menu` |
+| `F-DSN-PREVIEW-RUNNER-005-C-003` | Group 3A | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py::test_preview_config_persists_per_scene` |
+| `F-DSN-PROJECT-IO-002-C-003` | Group 3B | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/state/test_document_context.py::test_save_validates_against_scene_schema` |
+| `F-DSN-PROJECT-IO-004` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py::test_restore_workspace_state` |
+| `F-DSN-PROJECT-IO-004-C-003` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py::test_restore_workspace_state` |
+| `F-DSN-PROJECT-IO-005` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py::test_scene_settings_persist_and_restore` |
+| `F-DSN-PROJECT-IO-005-C-004` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py::test_scene_settings_persist_and_restore` |
+| `F-DSN-PROJECT-IO-005-C-005` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py::test_scene_settings_persist_and_restore` |
+| `F-DSN-PROJECT-IO-006` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py::test_shutdown_lifecycle` |
+| `F-DSN-PROJECT-IO-006-C-004` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/state/test_staging_manager.py::test_stage_scene_and_clean` |
+| `F-DSN-PROJECT-IO-006-C-008` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py::test_shutdown_lifecycle` |
 
 ### 4. Test & Verification Output
 ```bash
