@@ -199,8 +199,8 @@ Provides an extensible component inspector registry and dynamic metadata-driven 
 | `F-DSN-INSPECTOR-010-C-003` | Provides automated fallback inspection rendering schema-driven controls for external or unregistered component models. | `IMPLEMENTED` | `true` | `e90dd` |
 
 ### F-DSN-INSPECTOR-011: Drawing Perspective Scaling & Bidirectional Vertex Selection Sync
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `b647e`
 - **References:** [Ref: Inspector Architecture](#ref-inspector-architecture)
 
@@ -215,8 +215,8 @@ Support for entity-level perspective scaling configuration in DrawingInspector a
 ---
 
 ### F-DSN-INSPECTOR-012: World Bounds & Parallax Layer Inspector
-- **Status:** `DRAFT`
-- **Tested:** `false`
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Description:** Scene and Layer Inspectors expose `world_bounds` (`width`, `height`) and `scenery.layers` properties (`image`, `z_index`, `scroll_factor_x/y`, `offset_x/y`, `repeat_x/y`) with undo/redo.
 - **Visual Reference:** ![Parallax Layer Stacking](../../../IdeasGathering/assets/parallax_layers_stacking.svg)
 

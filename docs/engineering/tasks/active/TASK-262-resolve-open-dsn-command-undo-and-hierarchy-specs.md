@@ -121,20 +121,20 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 #### Spec Feature Verification Checklist (WP3)
 - **DSN-COMMAND-UNDO.md:**
-  - [ ] `F-DSN-COMMAND-UNDO-001` (`IMPLEMENTED`, `Tested: true`, valid hash)
-  - [ ] `F-DSN-COMMAND-UNDO-002` (`IMPLEMENTED`, `Tested: true`, valid hash)
-  - [ ] `F-DSN-COMMAND-UNDO-003` (`IMPLEMENTED`, `Tested: true`, valid hash)
-  - [ ] `F-DSN-COMMAND-UNDO-004` (`IMPLEMENTED`, `Tested: true`, valid hash)
+  - [x] `F-DSN-COMMAND-UNDO-001` (`IMPLEMENTED`, `Tested: true`, valid hash)
+  - [x] `F-DSN-COMMAND-UNDO-002` (`IMPLEMENTED`, `Tested: true`, valid hash)
+  - [x] `F-DSN-COMMAND-UNDO-003` (`IMPLEMENTED`, `Tested: true`, valid hash)
+  - [x] `F-DSN-COMMAND-UNDO-004` (`IMPLEMENTED`, `Tested: true`, valid hash)
 - **DSN-HIERARCHY.md:**
-  - [ ] `F-DSN-HIERARCHY-001` (`IMPLEMENTED`, `Tested: true`, valid hash)
-  - [ ] `F-DSN-HIERARCHY-002` (`IMPLEMENTED`, `Tested: true`, valid hash)
-  - [ ] `F-DSN-HIERARCHY-003` (`IMPLEMENTED`, `Tested: true`, valid hash)
-  - [ ] `F-DSN-HIERARCHY-005` (`IMPLEMENTED`, `Tested: true`, valid hash)
-  - [ ] `F-DSN-HIERARCHY-006` (`IMPLEMENTED`, `Tested: true`, valid hash)
+  - [x] `F-DSN-HIERARCHY-001` (`IMPLEMENTED`, `Tested: true`, valid hash)
+  - [x] `F-DSN-HIERARCHY-002` (`IMPLEMENTED`, `Tested: true`, valid hash)
+  - [x] `F-DSN-HIERARCHY-003` (`IMPLEMENTED`, `Tested: true`, valid hash)
+  - [x] `F-DSN-HIERARCHY-005` (`IMPLEMENTED`, `Tested: true`, valid hash)
+  - [x] `F-DSN-HIERARCHY-006` (`IMPLEMENTED`, `Tested: true`, valid hash)
 - **DSN-INSPECTOR.md:**
-  - [ ] `F-DSN-INSPECTOR-001`..`010` (`IMPLEMENTED`, `Tested: true`, valid hashes)
-  - [ ] `F-DSN-INSPECTOR-011` (`IMPLEMENTED`, `Tested: true`, valid hash)
-  - [ ] `F-DSN-INSPECTOR-012` (`IMPLEMENTED`, `Tested: true`, valid hash)
+  - [x] `F-DSN-INSPECTOR-001`..`010` (`IMPLEMENTED`, `Tested: true`, valid hashes)
+  - [x] `F-DSN-INSPECTOR-011` (`IMPLEMENTED`, `Tested: true`, valid hash)
+  - [x] `F-DSN-INSPECTOR-012` (`IMPLEMENTED`, `Tested: true`, valid hash)
 
 #### Source Code Changes
 - [ ] **Component: [Component Name]**
