@@ -217,9 +217,10 @@ Support for entity-level perspective scaling configuration in DrawingInspector a
 ### F-DSN-INSPECTOR-012: World Bounds & Parallax Layer Inspector
 - **Status:** IMPLEMENTED
 - **Tested:** true
-- **Hash:** `e3b0c`
-- **Description:** Scene and Layer Inspectors expose `world_bounds` (`width`, `height`) and `scenery.layers` properties (`image`, `z_index`, `scroll_factor_x/y`, `offset_x/y`, `repeat_x/y`) with undo/redo.
+- **Hash:** `a8582`
 - **Visual Reference:** ![Parallax Layer Stacking](../../../IdeasGathering/assets/parallax_layers_stacking.svg)
+
+Scene and Layer Inspectors expose `world_bounds` (`width`, `height`) and `scenery.layers` properties (`image`, `z_index`, `scroll_factor_x/y`, `offset_x/y`, `repeat_x/y`) with undo/redo.
 
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |

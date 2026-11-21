@@ -227,3 +227,88 @@ class SpecHashIntegrityRule(TextFileRule):
 
         return violations
 
+
+class SpecFeatureDescriptionRule(TextFileRule):
+    """Enforces that every Feature block uses a non-empty plain prose description."""
+
+    metadata = RuleMetadata(
+        id="DOC-SPC-004",
+        title="Specification Feature Plain Prose Description",
+        description=(
+            "Every Feature block must provide a non-empty plain prose description below its metadata bullets "
+            "and must not use a '- **Description:**' metadata bullet."
+        ),
+        category="docs",
+        default_severity=Severity.ERROR,
+        checks=[
+            CheckItem(
+                id="DOC-SPC-004-C-01",
+                description="Feature block does not use a '- **Description:**' metadata bullet.",
+                check_type="Static",
+                reference="SpecFeatureDescriptionRule",
+            ),
+            CheckItem(
+                id="DOC-SPC-004-C-02",
+                description="Feature block has a non-empty plain prose description.",
+                check_type="Static",
+                reference="SpecFeatureDescriptionRule",
+            ),
+        ],
+        rationale="Ensures consistent feature formatting and prevents empty-string hashes (e3b0c).",
+        bad_example="- **Description:** Some feature description.",
+        good_example="Some feature description.",
+    )
+
+    def applies_to(self, *, file_path: Path) -> bool:
+        """Applies to .md files under docs/product/specs/ (excluding README.md)."""
+        path_str = file_path.as_posix()
+        return (
+            file_path.suffix == ".md"
+            and ("docs/product/specs/" in path_str or path_str.startswith("docs/product/specs/"))
+            and file_path.name != "README.md"
+        )
+
+    def check_text(self, *, context: FileContext) -> list[Violation]:
+        """Validate that every Feature block has a non-empty plain prose description."""
+        violations: list[Violation] = []
+        content = context.content
+        feature_re = re.compile(r"^###\s+(F-[A-Z0-9-]+)\b", re.MULTILINE)
+        desc_bullet_re = re.compile(r"^-\s+\*\*Description:\*\*", re.MULTILINE | re.IGNORECASE)
+
+        matches = list(feature_re.finditer(content))
+        for idx, match in enumerate(matches):
+            end = matches[idx + 1].start() if idx + 1 < len(matches) else len(content)
+            block = content[match.start() : end]
+            feature_id = match.group(1)
+            line_num = content[: match.start()].count("\n") + 1
+
+            if desc_bullet_re.search(block):
+                violations.append(
+                    Violation(
+                        rule_id=self.metadata.id,
+                        file_path=context.file_path,
+                        line=line_num,
+                        column=1,
+                        message=(
+                            f"Feature '{feature_id}' uses a '- **Description:**' bullet; "
+                            "use a plain prose paragraph below the metadata bullets instead."
+                        ),
+                        severity=self.metadata.default_severity,
+                    )
+                )
+                continue
+
+            if not _extract_feature_description(feature_block=block).strip():
+                violations.append(
+                    Violation(
+                        rule_id=self.metadata.id,
+                        file_path=context.file_path,
+                        line=line_num,
+                        column=1,
+                        message=f"Feature '{feature_id}' is missing a plain prose description.",
+                        severity=self.metadata.default_severity,
+                    )
+                )
+
+        return violations
+

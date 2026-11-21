@@ -2,7 +2,11 @@
 
 from pathlib import Path
 
-from rules.compliance.spec.spec_rules import SpecHashIntegrityRule, SpecificationDocumentRule
+from rules.compliance.spec.spec_rules import (
+    SpecFeatureDescriptionRule,
+    SpecHashIntegrityRule,
+    SpecificationDocumentRule,
+)
 
 from tools.ase_compliance.builtin_rules.docs.doc_rules import SpecTestCoverageRule
 from tools.ase_compliance.core.context import FileContext
@@ -80,6 +84,39 @@ def test_spec_test_coverage_rule_detects_untested_implemented_feature() -> None:
     violations = rule.check_text(context=context)
     assert len(violations) == 1
     assert violations[0].rule_id == "DOC-SPC-002"
+
+
+def test_spec_feature_description_rule_passes_for_plain_prose() -> None:
+    """Verify SpecFeatureDescriptionRule passes when Feature has plain prose description."""
+    rule = SpecFeatureDescriptionRule()
+    content = """### F-DSN-TEST-001: Valid Feature
+- **Status:** `DEFINED`
+- **Hash:** `a1b2c`
+
+Valid plain prose description.
+"""
+    ctx = FileContext(file_path=Path("docs/product/specs/dsn/DSN-TEST.md"), content=content, lines=content.splitlines())
+    assert rule.check_text(context=ctx) == []
+
+
+def test_spec_feature_description_rule_flags_bullet_and_empty_description() -> None:
+    """Verify SpecFeatureDescriptionRule flags '- **Description:**' bullets and empty descriptions."""
+    rule = SpecFeatureDescriptionRule()
+    content = """### F-DSN-TEST-001: Bullet Feature
+- **Status:** `DEFINED`
+- **Description:** Should be plain prose.
+
+### F-DSN-TEST-002: Empty Feature
+- **Status:** `DEFINED`
+- **Hash:** `e3b0c`
+"""
+    ctx = FileContext(file_path=Path("docs/product/specs/dsn/DSN-TEST.md"), content=content, lines=content.splitlines())
+    violations = rule.check_text(context=ctx)
+    assert len(violations) == 2
+    assert violations[0].rule_id == "DOC-SPC-004"
+    assert "F-DSN-TEST-001" in violations[0].message
+    assert violations[1].rule_id == "DOC-SPC-004"
+    assert "F-DSN-TEST-002" in violations[1].message
 
 
 def test_spec_test_coverage_rule_detects_untested_implemented_constraint_row() -> None:
