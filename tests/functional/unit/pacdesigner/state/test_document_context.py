@@ -206,3 +206,24 @@ def test_document_context_master_pane_and_entity_visibility(qapp: QApplication) 
     ctx.set_item_visibility(entity_id="lantern_1", pane="game", visible=True)
     assert ctx.get_item_visible(entity_id="lantern_1", pane="game") is True
     assert item_events[-1] == ("lantern_1", "game", True)
+
+
+@pytest.mark.spec("F-DSN-PROJECT-IO-002-C-003")
+def test_save_validates_against_scene_schema(tmp_path: Path) -> None:
+    """Test DocumentContext.save() validates serialized YAML against scene.schema.json."""
+    ctx = DocumentContext()
+    ctx.scene.id = "valid_scene"
+    out_file = tmp_path / "valid_scene.yaml"
+    ctx.save(path=out_file)
+    assert out_file.is_file()
+
+    # Invalid serialized payload triggers pydantic.ValidationError before writing
+    from unittest.mock import patch
+
+    from pydantic import ValidationError
+
+    with (
+        patch("pacdesigner.state.scene_io.SceneIO.scene_to_dict", return_value={"id": 123}),
+        pytest.raises(ValidationError),
+    ):
+        ctx.save(path=tmp_path / "invalid_scene.yaml")

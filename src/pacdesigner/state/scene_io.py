@@ -117,6 +117,7 @@ class SceneIO:
             target_path: Destination file path.
         """
         payload = cls.scene_to_dict(scene=scene)
+        SceneModel.model_validate(payload)
         out_path = Path(target_path).resolve()
         out_path.parent.mkdir(parents=True, exist_ok=True)
 
