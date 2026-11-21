@@ -115,12 +115,11 @@ class PreviewActionsCoordinator:
             scene_file_to_run = str(self._context.file_path.resolve())
 
         if self._preview_config is None or self._preview_config.scene_id != self._context.scene.id:
-            self._preview_config = PreviewConfigModel(
+            self._preview_config = self._load_persisted_preview_config() or PreviewConfigModel(
                 scene_id=self._context.scene.id,
                 scene_file_path=scene_file_to_run,
             )
-        else:
-            self._preview_config.scene_file_path = scene_file_to_run
+        self._preview_config.scene_file_path = scene_file_to_run
 
         self._runner.launch(
             project_root=self._context.project_root,
@@ -133,6 +132,8 @@ class PreviewActionsCoordinator:
 
     def action_open_run_config(self) -> None:
         """Open the modal RunConfigurationDialog."""
+        if self._preview_config is None or self._preview_config.scene_id != self._context.scene.id:
+            self._preview_config = self._load_persisted_preview_config()
         dialog = RunConfigurationDialog(
             context=self._context,
             initial_config=self._preview_config,
@@ -140,6 +141,27 @@ class PreviewActionsCoordinator:
         )
         if dialog.exec():
             self._preview_config = dialog.get_preview_config()
+            self._persist_preview_config(config=self._preview_config)
+
+    def _load_persisted_preview_config(self) -> PreviewConfigModel | None:
+        """Load per-scene preview configuration from SceneSettingsManager if available."""
+        settings_mgr = self._window.workspace_coordinator.scene_settings_manager
+        scene_id = self._context.scene.id
+        if settings_mgr is None or not scene_id:
+            return None
+        scene_cfg = settings_mgr.load_scene_config(scene_id=scene_id)
+        if scene_cfg.preview_config is None:
+            return None
+        return PreviewConfigModel.model_validate({**scene_cfg.preview_config, "scene_id": scene_id})
+
+    def _persist_preview_config(self, *, config: PreviewConfigModel) -> None:
+        """Persist per-scene preview configuration to SceneSettingsManager."""
+        settings_mgr = self._window.workspace_coordinator.scene_settings_manager
+        if settings_mgr is None or not config.scene_id:
+            return
+        scene_cfg = settings_mgr.load_scene_config(scene_id=config.scene_id)
+        scene_cfg.preview_config = config.model_dump(exclude={"scene_file_path"})
+        settings_mgr.save_scene_config(config=scene_cfg)
 
     def _on_preview_started(self) -> None:
         self._run_action.setEnabled(False)

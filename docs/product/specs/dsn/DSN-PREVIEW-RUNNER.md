@@ -104,7 +104,7 @@ Provides an authoring dialog to inspect and configure preview launch parameters 
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-PREVIEW-RUNNER-005-C-001` | Run configuration dialog lists all defined scene entrances alongside custom coordinate overrides. | `IMPLEMENTED` | `true` | `8de6e` |
 | `F-DSN-PREVIEW-RUNNER-005-C-002` | Inventory checklist dynamically populates from the active project items.json database. | `IMPLEMENTED` | `true` | `c4a35` |
-| `F-DSN-PREVIEW-RUNNER-005-C-003` | Preview configuration settings persist per scene across editor sessions. | `DEFINED` | `false` | `e628a` |
+| `F-DSN-PREVIEW-RUNNER-005-C-003` | Preview configuration settings persist per scene across editor sessions. | `IMPLEMENTED` | `true` | `e628a` |
 
 ---
 
