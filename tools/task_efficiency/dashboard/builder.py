@@ -46,23 +46,29 @@ def _compute_spec_stats(*, specs_root: Path = SPECS_ROOT) -> dict[str, Any]:
             key = (Path(rec.spec_path).resolve(), rec.kind)
             drift_by_doc.setdefault(key, set()).add(rec.item_id)
 
-    feature_block_re = re.compile(r"^###\s+F-[A-Z0-9-]+\b", re.MULTILINE)
+    feature_block_re = re.compile(r"^###\s+(F-[A-Z0-9-]+)\b", re.MULTILINE)
     status_re = re.compile(r"-\s+\*\*Status:\*\*\s*`?([A-Z_]+)`?", re.IGNORECASE)
     tested_re = re.compile(r"-\s+\*\*Tested:\*\*\s*`?(true|false)`?", re.IGNORECASE)
+    hash_pending_re = re.compile(r"-\s+\*\*Hash:\*\*\s*`?pending`?", re.IGNORECASE)
     constraint_row_re = re.compile(
-        r"^\|\s*`?(?:F-[A-Z0-9-]+-)?C-\d+`?\s*\|[^|]*\|\s*`?([A-Z_]+)`?\s*\|\s*`?(true|false)`?\s*\|",
+        r"^\|\s*`?((?:F-[A-Z0-9-]+-)?C-\d+)`?\s*\|[^|]*\|\s*`?([A-Z_]+)`?\s*\|\s*`?(true|false)`?\s*\|(.*)$",
         re.MULTILINE | re.IGNORECASE,
     )
 
     for spec_path in spec_files:
         content = spec_path.read_text(encoding="utf-8")
-        doc_f = {"total": 0, "drift": len(drift_by_doc.get((spec_path.resolve(), "feature"), set())), "draft_defined": 0, "implemented_untested": 0, "implemented_tested": 0}
-        doc_c = {"total": 0, "drift": len(drift_by_doc.get((spec_path.resolve(), "constraint"), set())), "draft_defined": 0, "implemented_untested": 0, "implemented_tested": 0}
+        f_drift_ids = set(drift_by_doc.get((spec_path.resolve(), "feature"), set()))
+        c_drift_ids = set(drift_by_doc.get((spec_path.resolve(), "constraint"), set()))
+        doc_f = {"total": 0, "drift": 0, "draft_defined": 0, "implemented_untested": 0, "implemented_tested": 0}
+        doc_c = {"total": 0, "drift": 0, "draft_defined": 0, "implemented_untested": 0, "implemented_tested": 0}
 
         matches = list(feature_block_re.finditer(content))
         for idx, match in enumerate(matches):
             end = matches[idx + 1].start() if idx + 1 < len(matches) else len(content)
             block = content[match.start() : end]
+            feature_id = match.group(1)
+            if hash_pending_re.search(block):
+                f_drift_ids.add(feature_id)
             features["total"] += 1
             doc_f["total"] += 1
             st_m = status_re.search(block)
@@ -82,10 +88,13 @@ def _compute_spec_stats(*, specs_root: Path = SPECS_ROOT) -> dict[str, Any]:
                     doc_f["implemented_untested"] += 1
 
         for c_m in constraint_row_re.finditer(content):
+            constraint_id = c_m.group(1)
+            if "pending" in c_m.group(4).lower():
+                c_drift_ids.add(constraint_id)
             constraints["total"] += 1
             doc_c["total"] += 1
-            status = c_m.group(1).upper()
-            is_tested = c_m.group(2).lower() == "true"
+            status = c_m.group(2).upper()
+            is_tested = c_m.group(3).lower() == "true"
             if is_tested:
                 constraints["tested"] += 1
             if status in draft_statuses:
@@ -98,6 +107,8 @@ def _compute_spec_stats(*, specs_root: Path = SPECS_ROOT) -> dict[str, Any]:
                 else:
                     doc_c["implemented_untested"] += 1
 
+        doc_f["drift"] = len(f_drift_ids)
+        doc_c["drift"] = len(c_drift_ids)
         documents.append({"name": spec_path.name, "features": doc_f, "constraints": doc_c})
 
     return {

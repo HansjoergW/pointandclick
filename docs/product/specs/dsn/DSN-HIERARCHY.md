@@ -103,20 +103,6 @@ Provides dual-column visibility toggles in the hierarchy tree for GamePane (visu
 
 
 
-### F-DSN-HIERARCHY-004: Scene Entity Hierarchy Drag-and-Drop Reordering
-- **Status:** DEFINED
-- **Tested:** false
-- **Hash:** `c98da`
-- **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
-
-Supports reordering scene entity stacking and hierarchy via interactive drag-and-drop actions.
-
-#### Constraints
-| Constraint ID | Description | Status | Tested | Hash |
-| :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-HIERARCHY-004-C-001` | Dragging drawing or hotspot tree items reorders items in the underlying scene definition. | `DEFINED` | `false` | `3ac94` |
-| `F-DSN-HIERARCHY-004-C-002` | Reordering operations execute via QUndoCommand to support atomic undo and redo. | `DEFINED` | `false` | `49fbc` |
-
 ### F-DSN-HIERARCHY-005: Scene Entity Creation and Deletion Lifecycle
 - **Status:** DEFINED
 - **Tested:** false

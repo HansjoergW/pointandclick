@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-20T15:50:55.544401+00:00",
+  "generated_at": "2026-11-21T05:42:32.264212+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3007,7 +3007,7 @@
     "tests/functional/unit/tools/task_efficiency/dashboard/test_spec_stats.py": {
       "summary": "Unit tests for Spec Document statistics in the Task Efficiency Dashboard.",
       "category": "unit",
-      "hash": "sha256:1682ce9011115552d67770405000b46f2c813b7ba7226b61312feb00ed216dd7",
+      "hash": "sha256:d8ef1d3dd01381164d5c57f41b0767cbe49f68aabffa8e4e8b34f6b75678be9a",
       "compliance_rules": [],
       "test_cases": [
         "test_compute_spec_stats_aggregates_features_and_constraints",
