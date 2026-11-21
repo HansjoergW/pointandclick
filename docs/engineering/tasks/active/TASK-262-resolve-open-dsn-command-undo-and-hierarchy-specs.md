@@ -11,7 +11,7 @@ tags: [task, feature_implementation, pacdesigner, hierarchy, command_undo, specs
 # TASK-262: Resolve Open DSN-COMMAND-UNDO and DSN-HIERARCHY Spec Constraints
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: None
@@ -24,7 +24,7 @@ tags: [task, feature_implementation, pacdesigner, hierarchy, command_undo, specs
     - [DSN-INSPECTOR.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `d948c3da-0c06-4337-a8f5-964bcfa9f09f`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `d948c3da-0c06-4337-a8f5-964bcfa9f09f`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-262-thoughts.md](../../../scratch/TASK-262-thoughts.md) (Optional)
   - **Execution Logs Archive:**
