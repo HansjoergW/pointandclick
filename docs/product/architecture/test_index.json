@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-21T06:20:58.616044+00:00",
+  "generated_at": "2026-11-21T06:26:13.631504+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3437,7 +3437,7 @@
     "tests/tools/compliance_rules/test_spec_rules.py": {
       "summary": "Unit tests for DOC-SPC-001 SpecificationDocumentRule.",
       "category": "tools",
-      "hash": "sha256:4e3f255c9cab965d24d052c6729e7ed7cb0fcf49e8cf282eb874ddbf9b598ab4",
+      "hash": "sha256:0c4885b24eff7657b4698f2a3dc8a622cd379c066f8fb8de502d44a0cee1a34e",
       "compliance_rules": [],
       "test_cases": [
         "test_spec_hash_integrity_rule_detects_pending_and_mismatch",

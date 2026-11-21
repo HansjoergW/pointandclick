@@ -122,6 +122,7 @@ Provides scene tree context menus and toolbar actions to create, configure, and 
 ### F-DSN-HIERARCHY-006: Parallax Scenery Layers Tree Integration
 - **Status:** IMPLEMENTED
 - **Tested:** true
+- **Hash:** `e3b0c`
 - **Description:** Hierarchy Tree displays a `Layers` node alongside `Background` and `Foreground`, sorted by `z_index`, with per-layer visibility toggles and Add/Delete context actions.
 - **Visual Reference:** ![Hierarchy Tree & 3-Pane Viewport](../../../IdeasGathering/assets/designer_3pane_viewport_clipping.svg)
 

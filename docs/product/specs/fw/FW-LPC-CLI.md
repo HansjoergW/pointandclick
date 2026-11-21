@@ -34,7 +34,7 @@ related_specs:
 ### F-FW-LPC-CLI-001: Automated LPC Asset Setup Command
 - **Status:** DRAFT
 - **Tested:** false
-- **Hash:** `pending`
+- **Hash:** `22b03`
 
 The CLI provides a setup command (e.g., `pac lpc setup`) that automates the manual installation steps documented in `localtools/README.md` to populate `localtools/lpc-spritesheets/`.
 
@@ -51,7 +51,7 @@ The CLI provides a setup command (e.g., `pac lpc setup`) that automates the manu
 ### F-FW-LPC-CLI-002: Standalone Sprite Creator Launch Command
 - **Status:** DRAFT
 - **Tested:** false
-- **Hash:** `pending`
+- **Hash:** `7f493`
 
 The CLI provides a command (e.g., `pac editor sprite` or `pac lpc creator`) to launch the LPC Sprite Creator UI directly as a standalone window without opening the full PacDesigner scene editor.
 

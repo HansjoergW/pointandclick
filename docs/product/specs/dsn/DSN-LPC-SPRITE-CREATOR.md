@@ -34,7 +34,7 @@ related_specs:
 ### F-DSN-LPC-SPRITE-CREATOR-001: PacDesigner Entry Points & Definition Loading
 - **Status:** DRAFT
 - **Tested:** false
-- **Hash:** `pending`
+- **Hash:** `e2ab5`
 
 The LPC Sprite Creator is accessible directly from PacDesigner via `Tools -> LPC Sprite Creator...` and via a `Create Sprite` button in the Sprite/Entity Inspector. Existing `<id>_definition.yaml` files can be loaded to restore and modify previously created characters.
 
@@ -50,7 +50,7 @@ The LPC Sprite Creator is accessible directly from PacDesigner via `Tools -> LPC
 ### F-DSN-LPC-SPRITE-CREATOR-002: 4-Column Layer, Sub-Layer & Asset Selection UI
 - **Status:** DRAFT
 - **Tested:** false
-- **Hash:** `pending`
+- **Hash:** `cf987`
 - **References:** [Ref: UI Mockup 01](#ref-ui-mockup-01)
 
 The editor presents a 4-column layout: (1) Main Layers in canonical bottom-to-top Z-order, (2) Sub-Layers for the selected main layer, (3) Asset Selector for the selected sub-layer, and (4) Live Animation Preview.
@@ -67,7 +67,7 @@ The editor presents a 4-column layout: (1) Main Layers in canonical bottom-to-to
 ### F-DSN-LPC-SPRITE-CREATOR-003: Body-Type & Animation-Mode Filtering
 - **Status:** DRAFT
 - **Tested:** false
-- **Hash:** `pending`
+- **Hash:** `17c45`
 
 The asset catalog filters available layers by the selected Body Type (`male`, `female`, `teen`, `muscular`, `pregnant`, `child`) and Animation Mode (`Standard Only` vs. `Include Extended Animations`).
 
@@ -83,7 +83,7 @@ The asset catalog filters available layers by the selected Body Type (`male`, `f
 ### F-DSN-LPC-SPRITE-CREATOR-004: Live Animation Preview
 - **Status:** DRAFT
 - **Tested:** false
-- **Hash:** `pending`
+- **Hash:** `e7e39`
 - **References:** [Ref: UI Mockup 01](#ref-ui-mockup-01)
 
 Column 4 renders the composited character sprite in real time, defaulting to the `loop` turntable animation while allowing inspection of all standard and extended animations.
@@ -99,7 +99,7 @@ Column 4 renders the composited character sprite in real time, defaulting to the
 ### F-DSN-LPC-SPRITE-CREATOR-005: Spritesheet & Manifest Export
 - **Status:** DRAFT
 - **Tested:** false
-- **Hash:** `pending`
+- **Hash:** `93856`
 
 Exporting generates the composited PNG spritesheet, the layer recipe YAML, and the framework animation manifest YAML in the target character directory.
 
