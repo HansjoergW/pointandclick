@@ -52,8 +52,8 @@ Launches standalone game engine subprocess preview instances directly from the d
 | `F-DSN-PREVIEW-RUNNER-001-C-003` | Closing the designer window automatically terminates any active preview child process without leaving orphaned processes. | `IMPLEMENTED` | `true` | `ac841` |
 
 ### F-DSN-PREVIEW-RUNNER-002: Scene Boundary Isolation and Exit Hotspot Suppression
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `ddf6d`
 - **References:** [Ref: Preview Runner Architecture](#ref-preview-runner-architecture)
 
