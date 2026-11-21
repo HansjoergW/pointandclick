@@ -117,7 +117,7 @@ def test_scene_tree_model_structure(qapp: object) -> None:
     assert model.data(drawings_idx, Qt.ItemDataRole.DisplayRole) == "Drawings"
 
 
-@pytest.mark.constraint("F-DSN-HIERARCHY-001-C-006", hash="145ec")
+@pytest.mark.constraint("F-DSN-HIERARCHY-001-C-006", hash="8ac4f")
 def test_scene_tree_model_drawings_composite_nodes(qapp: object) -> None:
     """Verify drawings are listed with clean ID and conditional component nodes."""
     ctx = DocumentContext()
