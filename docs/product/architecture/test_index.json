@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-21T11:32:41.337426+00:00",
+  "generated_at": "2026-11-21T11:55:36.277813+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -319,9 +319,10 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:b2de4db41676abed756be77ddcc0b9b70e33e71abe972e6b9f29864f70d75b3a",
+      "hash": "sha256:13881f4345a6fcc76cfc501985a758a4140f370ecdadf35326f55c56003f8d48",
       "compliance_rules": [],
       "test_cases": [
+        "test_actions_disable_gracefully_without_active_scene",
         "test_lpc_sprite_creator_menu_and_toolbar_actions",
         "test_main_window_close_event_stops_preview",
         "test_main_window_initialization",
@@ -331,8 +332,11 @@
         "test_main_window_title_dirty_update",
         "test_main_window_toggle_panes",
         "test_main_window_tool_actions",
+        "test_menu_actions_bind_standard_keyboard_shortcuts",
+        "test_menu_bar_hierarchy_and_tools_menu_cleanup",
         "test_pacdesigner_main_cli",
-        "test_pin_game_pane_action_toggles_canvas_and_persists_settings"
+        "test_pin_game_pane_action_toggles_canvas_and_persists_settings",
+        "test_status_bar_updates_coordinates_on_canvas_cursor_move"
       ]
     },
     "tests/functional/unit/pacdesigner/app/test_main_window_file_actions.py": {

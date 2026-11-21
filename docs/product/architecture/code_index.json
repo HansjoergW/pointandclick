@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-21T11:30:07.135153+00:00",
+  "generated_at": "2026-11-21T11:56:38.648950+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1428,7 +1428,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:af625af1eaed4aec3daee0dffbba07511528f02eae49b0d597245ec1618a9a89",
+      "hash": "sha256:aa9b9329a5b749f0eecb24d20724c2955b0074240a3be61920500ec6eb223ddf",
       "symbols": [
         "MainWindow"
       ]
@@ -1474,7 +1474,7 @@
     "src/pacdesigner/canvaspane/canvas_pane_widget.py": {
       "summary": "CanvasPaneWidget embedding CanvasPaneManager rendering and view navigation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:c57334714812e897164b23c0aa5637333e57d2a98bd50967dbc4f6f3e665d00a",
+      "hash": "sha256:2aabda2b747f0599571b11f01443f4d0e0a2947341768613c60b100f01f826ff",
       "symbols": [
         "CanvasPaneWidget"
       ]

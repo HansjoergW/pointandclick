@@ -83,6 +83,8 @@ class MainWindow(QMainWindow):
 
         self._status_label = QLabel(self)
         self.statusBar().addWidget(self._status_label)
+        self._coords_label = QLabel("", self)
+        self.statusBar().addPermanentWidget(self._coords_label)
 
         self._scene_selector = QComboBox(self)
         self._scene_selector.setMinimumWidth(200)
@@ -101,6 +103,8 @@ class MainWindow(QMainWindow):
         self._context.scene_saved.connect(self._update_status)
         self._context.project_root_changed.connect(lambda _: self._refresh_scene_selector())
         self._context.pane_visibility_changed.connect(self._on_pane_visibility_changed)
+        self._canvas_view.cursor_moved.connect(self._update_cursor_coords)
+        self._canvas_view.cursor_left.connect(self._coords_label.clear)
         self._update_title(is_dirty=self._context.is_dirty)
         self._update_status()
         self._refresh_scene_selector()
@@ -234,16 +238,6 @@ class MainWindow(QMainWindow):
             tool_id="select",
             default=True,
         )
-        self._add_vertex_tool_action = self._create_tool_action(
-            text="&Add Vertex",
-            shortcut="A",
-            tool_id="add_vertex",
-        )
-        self._create_hotspot_tool_action = self._create_tool_action(
-            text="Create &Hotspot",
-            shortcut="H",
-            tool_id="create_hotspot",
-        )
         self._setup_lpc_actions()
 
         # Help Actions
@@ -331,8 +325,7 @@ class MainWindow(QMainWindow):
 
         # 4. Tools Menu
         tools_menu = menubar.addMenu("&Tools")
-        for act in (self._select_tool_action, self._add_vertex_tool_action, self._create_hotspot_tool_action):
-            tools_menu.addAction(act)
+        tools_menu.addAction(self._select_tool_action)
         tools_menu.addSeparator()
         tools_menu.addAction(self._lpc_sprite_creator_action)
         tools_menu.addAction(self._set_lpc_spritesheets_dir_action)
@@ -424,9 +417,7 @@ class MainWindow(QMainWindow):
             "Ctrl+3: Toggle Edit Pane\n"
             "F5: Run Preview\n"
             "Shift+F5: Stop Preview\n"
-            "S: Select / Move Tool\n"
-            "A: Add Vertex Tool\n"
-            "H: Create Hotspot Tool"
+            "S: Select / Move Tool"
         )
         QMessageBox.information(self, "Keyboard Shortcuts", shortcuts_text)
 
@@ -445,8 +436,10 @@ class MainWindow(QMainWindow):
     def _on_active_tool_changed(self, *, tool_id: str) -> None:
         """Synchronize checked states of toolbar/menu actions."""
         self._select_tool_action.setChecked(tool_id == "select")
-        self._add_vertex_tool_action.setChecked(tool_id == "add_vertex")
-        self._create_hotspot_tool_action.setChecked(tool_id == "create_hotspot")
+
+    def _update_cursor_coords(self, x: float, y: float) -> None:  # ruff: ignore[too-many-positional-arguments]
+        """Update the status bar coordinate label with current canvas cursor position."""
+        self._coords_label.setText(f"X: {round(x)}, Y: {round(y)}")
 
     def closeEvent(self, event: QCloseEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Ensure preview child process is terminated on window exit and workspace saved."""

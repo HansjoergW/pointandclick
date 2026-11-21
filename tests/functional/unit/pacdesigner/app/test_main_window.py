@@ -203,8 +203,6 @@ def test_main_window_tool_actions(qapp: object) -> None:
     toolbar_actions = main_toolbar.actions()
 
     # Verify omission of geometry & selection tools
-    assert window._add_vertex_tool_action not in toolbar_actions
-    assert window._create_hotspot_tool_action not in toolbar_actions
     assert window._select_tool_action not in toolbar_actions
     assert window._open_action not in toolbar_actions
 
@@ -322,3 +320,59 @@ def test_main_window_close_event_stops_preview(qapp: object) -> None:
     with patch.object(window._preview_coordinator, "action_stop_preview") as mock_stop:
         window.close()
         mock_stop.assert_called_once()
+
+
+@pytest.mark.spec("F-DSN-SHELL-001-C-002")
+def test_status_bar_updates_coordinates_on_canvas_cursor_move(qapp: object) -> None:
+    """Verify status bar coordinate label updates dynamically when canvas cursor_moved emits and clears on leave."""
+    ctx = DocumentContext()
+    window = MainWindow(context=ctx)
+    assert window._coords_label.text() == ""
+    window._canvas_view.cursor_moved.emit(123.6, 456.2)
+    assert window._coords_label.text() == "X: 124, Y: 456"
+    window._canvas_view.cursor_left.emit()
+    assert window._coords_label.text() == ""
+    window.close()
+
+
+@pytest.mark.spec("F-DSN-SHELL-002-C-001")
+def test_menu_actions_bind_standard_keyboard_shortcuts(qapp: object) -> None:
+    """Verify key menu actions bind standard accelerator keyboard shortcuts."""
+    ctx = DocumentContext()
+    window = MainWindow(context=ctx)
+    assert window._zoom_fit_action.shortcut().toString() == "Ctrl+0"
+    assert window._toggle_game_pane_action.shortcut().toString() == "Ctrl+1"
+    assert window._toggle_guide_pane_action.shortcut().toString() == "Ctrl+2"
+    assert window._toggle_edit_pane_action.shortcut().toString() == "Ctrl+3"
+    assert window._documentation_action.shortcut().toString() == "F1"
+    assert window._select_tool_action.shortcut().toString() == "S"
+    window.close()
+
+
+@pytest.mark.spec("F-DSN-SHELL-002-C-002")
+def test_actions_disable_gracefully_without_active_scene(qapp: object) -> None:
+    """Verify undo/redo and scene-dependent actions disable gracefully when no scene is loaded."""
+    ctx = DocumentContext()
+    window = MainWindow(context=ctx)
+    assert ctx.file_path is None
+    assert window._undo_action.isEnabled() is False
+    assert window._redo_action.isEnabled() is False
+    window.close()
+
+
+@pytest.mark.spec("F-DSN-SHELL-002-C-003")
+def test_menu_bar_hierarchy_and_tools_menu_cleanup(qapp: object) -> None:
+    """Verify six top-level menus in order and absence of Add Vertex / Create Hotspot in Tools."""
+    ctx = DocumentContext()
+    window = MainWindow(context=ctx)
+    menu_titles = [act.text().replace("&", "") for act in window.menuBar().actions()]
+    assert menu_titles == ["File", "Edit", "View", "Tools", "Run", "Help"]
+
+    tools_action = window.menuBar().actions()[3]
+    tools_menu = tools_action.menu()
+    assert tools_menu is not None
+    tools_items = [act.text().replace("&", "") for act in tools_menu.actions() if not act.isSeparator()]
+    assert "Add Vertex" not in tools_items
+    assert "Create Hotspot" not in tools_items
+    assert "Select / Move" in tools_items
+    window.close()

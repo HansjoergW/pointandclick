@@ -55,8 +55,7 @@ Provides the primary PySide6 application window containing a structured menu bar
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-SHELL-001-C-001` | Dock widgets must support dock, undock, and tabbed docking states without losing panel state. | `DEFINED` | `false` | `d6224` |
-| `F-DSN-SHELL-001-C-002` | Status bar coordinates must update dynamically as the cursor moves across the central canvas. | `DEFINED` | `false` | `f259e` |
+| `F-DSN-SHELL-001-C-002` | Status bar coordinates must update dynamically as the cursor moves across the central canvas. | `IMPLEMENTED` | `true` | `f259e` |
 
 ### F-DSN-SHELL-002: Menu Bar Hierarchy and Action Dispatch
 - **Status:** IMPLEMENTED
@@ -69,9 +68,9 @@ Provides a structured desktop application menu bar hierarchy (File, Edit, View, 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-SHELL-002-C-001` | Menu actions bind to standard accelerator keyboard shortcuts for rapid navigation. | `DEFINED` | `false` | `78cf8` |
-| `F-DSN-SHELL-002-C-002` | Actions disable gracefully when no active scene or project is loaded. | `DEFINED` | `false` | `4417e` |
-| `F-DSN-SHELL-002-C-003` | Menu bar must strictly adhere to the six top-level menus in order: File, Edit, View, Tools, Run, Help, with defined internal separator groupings per Ref: Menu Hierarchy Specification. | `DEFINED` | `false` | `8afac` |
+| `F-DSN-SHELL-002-C-001` | Menu actions bind to standard accelerator keyboard shortcuts for rapid navigation. | `IMPLEMENTED` | `true` | `78cf8` |
+| `F-DSN-SHELL-002-C-002` | Actions disable gracefully when no active scene or project is loaded. | `IMPLEMENTED` | `true` | `4417e` |
+| `F-DSN-SHELL-002-C-003` | Menu bar must strictly adhere to the six top-level menus in order: File, Edit, View, Tools, Run, Help, with defined internal separator groupings per Ref: Menu Hierarchy Specification. | `IMPLEMENTED` | `true` | `8afac` |
 
 ### F-DSN-SHELL-003: Main Toolbar and Quick Actions
 - **Status:** IMPLEMENTED

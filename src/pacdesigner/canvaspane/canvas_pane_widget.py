@@ -2,7 +2,7 @@
 
 from typing import override
 
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QKeyEvent, QMouseEvent, QPainter, QPaintEvent, QResizeEvent, QWheelEvent
 from PySide6.QtWidgets import QScrollBar, QWidget
 
@@ -20,6 +20,8 @@ class CanvasPaneWidget(QWidget):
     ZOOM_FACTOR: float = 1.15
     MIN_ZOOM: float = 0.2
     MAX_ZOOM: float = 10.0
+    cursor_moved = Signal(float, float)
+    cursor_left = Signal()
 
     def __init__(
         self,
@@ -189,6 +191,7 @@ class CanvasPaneWidget(QWidget):
             return
 
         scene_pos = self._viewport_to_scene(pt=event.position())
+        self._emit_cursor_coords(scene_pos=scene_pos)
         canvas_event = CanvasMouseEvent(
             scene_pos=scene_pos,
             button=event.button(),
@@ -213,6 +216,7 @@ class CanvasPaneWidget(QWidget):
             return
 
         scene_pos = self._viewport_to_scene(pt=event.position())
+        self._emit_cursor_coords(scene_pos=scene_pos)
         canvas_event = CanvasMouseEvent(
             scene_pos=scene_pos,
             button=event.button(),
@@ -225,6 +229,24 @@ class CanvasPaneWidget(QWidget):
 
         super().mouseMoveEvent(event)
 
+    def _emit_cursor_coords(self, *, scene_pos: Point) -> None:
+        """Emit bottom-left world coordinates when cursor is within world_bounds/GamePane."""
+        target_w, target_h = self._context.target_dimensions
+        bounds = self._context.scene.scenery.world_bounds
+        world_w = bounds.width if bounds is not None else float(target_w)
+        world_h = bounds.height if bounds is not None else float(target_h)
+        world_x = scene_pos.x
+        world_y = world_h - scene_pos.y
+        if 0.0 <= world_x <= world_w and 0.0 <= world_y <= world_h:
+            self.cursor_moved.emit(world_x, world_y)
+        else:
+            self.cursor_left.emit()
+
+    @override
+    def leaveEvent(self, event: object) -> None:
+        """Clear cursor coordinates when pointer leaves the canvas widget."""
+        self.cursor_left.emit()
+
     @override
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         """Stop panning or dispatch mouse release to active panes."""
@@ -235,6 +257,7 @@ class CanvasPaneWidget(QWidget):
             return
 
         scene_pos = self._viewport_to_scene(pt=event.position())
+        self._emit_cursor_coords(scene_pos=scene_pos)
         canvas_event = CanvasMouseEvent(
             scene_pos=scene_pos,
             button=event.button(),
