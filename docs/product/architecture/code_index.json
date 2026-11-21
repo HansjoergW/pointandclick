@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-20T15:50:54.806939+00:00",
+  "generated_at": "2026-11-21T11:30:07.135153+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1444,7 +1444,7 @@
     "src/pacdesigner/app/preview_actions_coordinator.py": {
       "summary": "Coordinator managing preview actions, toolbar triggers, and runner lifecycle for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:a14be454251a870a227446b9055074e15d5f78ec0e06d0d262165f5b01f81607",
+      "hash": "sha256:be715c6d79d8bc6c95f85ef40e7bc584f01ebabe348685371e7f384204e7989f",
       "symbols": [
         "PreviewActionsCoordinator"
       ]
@@ -2368,7 +2368,7 @@
     "src/pacdesigner/state/scene_io.py": {
       "summary": "Deterministic YAML serialization for scene models preserving coordinate flow sequences.",
       "layer": "designer.state",
-      "hash": "sha256:4c76e57ebb3c6979504c21bb1b09539cbaf69abe4a8b073622e93c13ffe783cd",
+      "hash": "sha256:03a5064a697b3b57b2e7fedafa2155da5cdc4c31a18c16a2b8b555fb07a4d105",
       "symbols": [
         "CustomYamlDumper",
         "FlowSequence",
@@ -2410,7 +2410,7 @@
     "src/pacdesigner/state/workspace_models.py": {
       "summary": "Data models for pacdesigner workspace configuration and per-scene editor state.",
       "layer": "designer.state",
-      "hash": "sha256:cf41abcf0391819a3fff02f77fce3f3178e20436fd0f998cd5fa0d977fe95975",
+      "hash": "sha256:5b03c64813f44e6902caccd1e79486b661a0397ac61e0567a5b1554e947ef1f4",
       "symbols": [
         "CameraConfigModel",
         "GuidesConfigModel",

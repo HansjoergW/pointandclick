@@ -28,6 +28,7 @@ def test_staging_manager_paths_and_dirs(temp_project_root: Path) -> None:
     assert staged_path.parent == sm.staging_dir
 
 
+@pytest.mark.spec("F-DSN-PROJECT-IO-006-C-004")
 def test_stage_scene_and_clean(temp_project_root: Path) -> None:
     """Test staging an in-memory scene and cleaning up."""
     sm = StagingManager(project_root=temp_project_root)

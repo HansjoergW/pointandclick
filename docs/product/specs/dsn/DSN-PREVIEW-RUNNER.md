@@ -65,8 +65,8 @@ Allows previewing an isolated scene by intercepting and suppressing room transit
 | `F-DSN-PREVIEW-RUNNER-002-C-001` | Interacting with exit hotspots in isolated mode halts scene transitions and logs an informative notification. | `IMPLEMENTED` | `true` | `350c7` |
 
 ### F-DSN-PREVIEW-RUNNER-003: UI Chrome and Menu Deactivation
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `f78ca`
 - **References:** [Ref: Preview Runner Architecture](#ref-preview-runner-architecture)
 
@@ -75,7 +75,7 @@ Suppresses main menu hotkeys and menu overlays during preview mode for focused s
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-PREVIEW-RUNNER-003-C-001` | Pressing ESC in preview mode does not trigger the main game menu overlay when menu deactivation is active. | `DEFINED` | `false` | `ed189` |
+| `F-DSN-PREVIEW-RUNNER-003-C-001` | Pressing ESC in preview mode does not trigger the main game menu overlay when menu deactivation is active. | `IMPLEMENTED` | `true` | `ed189` |
 
 ### F-DSN-PREVIEW-RUNNER-004: Simulation Context and State Injection
 - **Status:** IMPLEMENTED
@@ -104,7 +104,7 @@ Provides an authoring dialog to inspect and configure preview launch parameters 
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-PREVIEW-RUNNER-005-C-001` | Run configuration dialog lists all defined scene entrances alongside custom coordinate overrides. | `IMPLEMENTED` | `true` | `8de6e` |
 | `F-DSN-PREVIEW-RUNNER-005-C-002` | Inventory checklist dynamically populates from the active project items.json database. | `IMPLEMENTED` | `true` | `c4a35` |
-| `F-DSN-PREVIEW-RUNNER-005-C-003` | Preview configuration settings persist per scene across editor sessions. | `DEFINED` | `false` | `e628a` |
+| `F-DSN-PREVIEW-RUNNER-005-C-003` | Preview configuration settings persist per scene across editor sessions. | `IMPLEMENTED` | `true` | `e628a` |
 
 ---
 

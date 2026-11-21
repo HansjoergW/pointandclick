@@ -65,7 +65,7 @@ Serializes and deserializes scene definitions using PyYAML with custom emitter r
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-PROJECT-IO-002-C-001` | Saved scene YAML files format all 2D coordinate pairs as compact flow sequences. | `IMPLEMENTED` | `true` | `80f04` |
 | `F-DSN-PROJECT-IO-002-C-002` | Saving a scene clears the dirty indicator in the window title and status bar. | `IMPLEMENTED` | `true` | `60a57` |
-| `F-DSN-PROJECT-IO-002-C-003` | Saved YAML strictly validates against engine JSON schema scene.schema.json without errors. | `DEFINED` | `false` | `98a9b` |
+| `F-DSN-PROJECT-IO-002-C-003` | Saved YAML strictly validates against engine JSON schema scene.schema.json without errors. | `IMPLEMENTED` | `true` | `98a9b` |
 
 ### F-DSN-PROJECT-IO-003: Active Document Context State Container
 - **Status:** IMPLEMENTED
@@ -82,8 +82,8 @@ Provides a central document context managing the loaded scene data model, dirty 
 | `F-DSN-PROJECT-IO-003-C-002` | Preserves scene data model integrity across undo and redo command stack transitions. | `IMPLEMENTED` | `true` | `84855` |
 
 ### F-DSN-PROJECT-IO-004: Workspace Configuration and Session State Persistence
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `3f629`
 - **References:** [Ref: Project IO Architecture](#ref-project-io-architecture)
 
@@ -94,12 +94,12 @@ Manages workspace-level project settings in .pac/workspace.json including projec
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-PROJECT-IO-004-C-001` | Persists workspace-level configuration to a dedicated .pac/workspace.json file in the active project root. | `IMPLEMENTED` | `true` | `876ec` |
 | `F-DSN-PROJECT-IO-004-C-002` | Restores and updates last opened scene and recent scenes list across designer sessions. | `IMPLEMENTED` | `true` | `afc3c` |
-| `F-DSN-PROJECT-IO-004-C-003` | Restores global window geometry, splitter sizes, and major pane visibility across designer sessions without per-scene layout jumping. | `DEFINED` | `false` | `2c69d` |
+| `F-DSN-PROJECT-IO-004-C-003` | Restores global window geometry, splitter sizes, and major pane visibility across designer sessions without per-scene layout jumping. | `IMPLEMENTED` | `true` | `2c69d` |
 | `F-DSN-PROJECT-IO-004-C-004` | Automatically opens the last accessed scene from workspace settings on application startup, gracefully falling back to a clean canvas if the scene file is missing. | `IMPLEMENTED` | `true` | `ab4cc` |
 
 ### F-DSN-PROJECT-IO-005: Per-Scene Editor Settings and Guide Preferences
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `eeec1`
 - **References:** [Ref: Project IO Architecture](#ref-project-io-architecture)
 
@@ -111,12 +111,12 @@ Manages scene-specific editor preferences in .pac/scenes/<scene_id>.json includi
 | `F-DSN-PROJECT-IO-005-C-001` | Persists scene-specific editor preferences in modular .pac/scenes/<scene_id>.json files isolated from runtime scene YAML files. | `IMPLEMENTED` | `true` | `cf9ea` |
 | `F-DSN-PROJECT-IO-005-C-002` | Restores canvas camera zoom factor, pan coordinates, and selective guide layer visibility independently for each scene. | `IMPLEMENTED` | `true` | `aa003` |
 | `F-DSN-PROJECT-IO-005-C-003` | Restores grid spacing and grid snap toggles specific to the opened scene without modifying global editor preferences. | `DRAFT` | `false` | `f4cd6` |
-| `F-DSN-PROJECT-IO-005-C-004` | Gracefully handles missing or renamed scene entities referenced in scene settings by discarding invalid references with non-blocking user notifications. | `DEFINED` | `false` | `add65` |
-| `F-DSN-PROJECT-IO-005-C-005` | Automatically persists scene viewport, guide layer visibility, and grid settings to .pac/scenes/<scene_id>.json upon scene change or application shutdown. | `DRAFT` | `false` | `54426` |
+| `F-DSN-PROJECT-IO-005-C-004` | Gracefully handles missing or renamed scene entities referenced in scene settings by discarding invalid references with non-blocking user notifications. | `IMPLEMENTED` | `true` | `add65` |
+| `F-DSN-PROJECT-IO-005-C-005` | Automatically persists scene viewport, guide layer visibility, and grid settings to .pac/scenes/<scene_id>.json upon scene change or application shutdown. | `IMPLEMENTED` | `true` | `54426` |
 
 ### F-DSN-PROJECT-IO-006: Scene Staging and Transient Undo Lifecycle
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `288a6`
 - **References:** [Ref: Project IO Architecture](#ref-project-io-architecture)
 
@@ -128,11 +128,11 @@ Manages in-memory document staging, transient undo/redo lifecycle, and shadow pr
 | `F-DSN-PROJECT-IO-006-C-001` | In-memory scene modifications do not alter production scene YAML files until an explicit save command is executed. | `IMPLEMENTED` | `true` | `61085` |
 | `F-DSN-PROJECT-IO-006-C-002` | Preview runner executes using a temporary staging file serialized under .pac/staging/ when dirty in-memory modifications exist. | `IMPLEMENTED` | `true` | `5aad2` |
 | `F-DSN-PROJECT-IO-006-C-003` | Undo and redo command stacks are strictly transient and scoped to the active in-memory session, clearing upon scene close or save. | `IMPLEMENTED` | `true` | `9d77c` |
-| `F-DSN-PROJECT-IO-006-C-004` | Automatically stages newly imported assets and scene models into .pac/staging/ for preview execution, and cleans up staging files upon save, scene switch, or clean application exit. | `DEFINED` | `false` | `c7e13` |
+| `F-DSN-PROJECT-IO-006-C-004` | Automatically stages newly imported assets and scene models into .pac/staging/ for preview execution, and cleans up staging files upon save, scene switch, or clean application exit. | `IMPLEMENTED` | `true` | `c7e13` |
 | `F-DSN-PROJECT-IO-006-C-005` | Monitors active scene disk files for external modifications and prompts the user to reload from disk or retain the in-memory version. | `IMPLEMENTED` | `true` | `625bd` |
 | `F-DSN-PROJECT-IO-006-C-006` | Prompts the user with a confirmation dialog offering Save, Do not Save, or Cancel when switching scenes with unsaved in-memory modifications. | `IMPLEMENTED` | `true` | `5d237` |
 | `F-DSN-PROJECT-IO-006-C-007` | Initializes brand-new scenes in memory with a default scene template without immediately writing an empty scene YAML file to disk until the first user save. | `IMPLEMENTED` | `true` | `75e67` |
-| `F-DSN-PROJECT-IO-006-C-008` | Terminates active preview subprocesses gracefully when closing the designer or switching between scenes before staging files are deleted. | `DEFINED` | `false` | `91a36` |
+| `F-DSN-PROJECT-IO-006-C-008` | Terminates active preview subprocesses gracefully when closing the designer or switching between scenes before staging files are deleted. | `IMPLEMENTED` | `true` | `91a36` |
 
 ---
 

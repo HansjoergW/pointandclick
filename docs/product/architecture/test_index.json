@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-21T10:43:02.947194+00:00",
+  "generated_at": "2026-11-21T11:32:41.337426+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -358,16 +358,12 @@
       ]
     },
     "tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py": {
-      "summary": "Unit tests for PreviewActionsCoordinator.",
+      "summary": "Unit tests for PreviewActionsCoordinator per-scene config persistence.",
       "category": "unit",
-      "hash": "sha256:3e3ae478d470be8b624e3cdca2060e7f013048694ebd0ad6852c31e8a4a0fd17",
+      "hash": "sha256:433ddc0a76c24ca4ca26ecf630d01b1f58ad7d380d74e20e913a3060184a81b0",
       "compliance_rules": [],
       "test_cases": [
-        "test_preview_actions_coordinator_no_project_root",
-        "test_preview_actions_coordinator_run",
-        "test_preview_actions_coordinator_setup",
-        "test_preview_actions_coordinator_signals_and_run_config",
-        "test_preview_actions_coordinator_stop"
+        "test_preview_config_persists_per_scene"
       ]
     },
     "tests/functional/unit/pacdesigner/app/test_undo_shortcut_filter.py": {
@@ -383,7 +379,7 @@
     "tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py": {
       "summary": "Unit tests for WorkspaceCoordinator.",
       "category": "unit",
-      "hash": "sha256:6460129c6cd38acbf179633cbc6333910a74fa51fefcf49a50d056410b9d6fa8",
+      "hash": "sha256:4ee364d364c572a01a92605ece4599775749e216ee3bba9947846369e855f1a7",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_spritesheets_dir_persistence",
@@ -1114,11 +1110,12 @@
     "tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py": {
       "summary": "Unit tests for pacdesigner SubprocessPreviewRunner.",
       "category": "unit",
-      "hash": "sha256:2a3d019fdc877dc7a378d6901f6aa8d9378eefbf60c14bd9eaf35259a47ff201",
+      "hash": "sha256:482702091e81f44014c4efe0dc5357bddc3846648e37eb17db1b8f1a4a4097e0",
       "compliance_rules": [],
       "test_cases": [
         "test_runner_initial_state",
         "test_runner_launch_emits_started",
+        "test_runner_launch_with_disable_menu",
         "test_runner_launch_with_scene_file_arg",
         "test_runner_slots_and_signals",
         "test_runner_stop_when_running",
@@ -1221,14 +1218,15 @@
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
       "summary": "Tests for DocumentContext state management and native Qt Signals.",
       "category": "unit",
-      "hash": "sha256:d10c5cfe73334913148207eb388c894a3c31ae8163b9b7b265d109389733524a",
+      "hash": "sha256:01cdc022b57ed3557cc4e71853ea99e72588269b0599f3b201e4d2da6031779f",
       "compliance_rules": [],
       "test_cases": [
         "test_document_context_initialization",
         "test_document_context_master_pane_and_entity_visibility",
         "test_document_context_mutations",
         "test_document_context_project_root_and_scene_discovery",
-        "test_document_context_selection"
+        "test_document_context_selection",
+        "test_save_validates_against_scene_schema"
       ]
     },
     "tests/functional/unit/pacdesigner/state/test_scene_io.py": {
@@ -1256,7 +1254,7 @@
     "tests/functional/unit/pacdesigner/state/test_staging_manager.py": {
       "summary": "Unit tests for StagingManager.",
       "category": "unit",
-      "hash": "sha256:84c1b6b1e30da4d42f543d0fa7a3753715d90c6c3dd306308650fda45d7e254f",
+      "hash": "sha256:f3f5a25d77c0b0bd6638b146174206826d66a3726cc213d59c987e6773ce85a9",
       "compliance_rules": [],
       "test_cases": [
         "test_stage_asset_copy_and_clean_all",

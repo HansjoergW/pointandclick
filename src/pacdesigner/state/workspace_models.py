@@ -155,24 +155,30 @@ class SceneEditorConfigModel:
     version: int = 1
     camera: CameraConfigModel = field(default_factory=CameraConfigModel)
     guides: GuidesConfigModel = field(default_factory=GuidesConfigModel)
+    preview_config: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize scene editor config to dictionary."""
-        return {
+        data: dict[str, Any] = {
             "version": self.version,
             "scene_id": self.scene_id,
             "camera": self.camera.to_dict(),
             "guides": self.guides.to_dict(),
         }
+        if self.preview_config is not None:
+            data["preview_config"] = self.preview_config
+        return data
 
     @classmethod
     def from_dict(cls, *, data: dict[str, Any], scene_id: str) -> "SceneEditorConfigModel":
         """Deserialize scene editor config from dictionary."""
         cam_data = data.get("camera", {})
         guides_data = data.get("guides", {})
+        raw_preview = data.get("preview_config")
         return cls(
             scene_id=scene_id,
             version=int(data.get("version", 1)),
             camera=CameraConfigModel.from_dict(data=cam_data if isinstance(cam_data, dict) else {}),
             guides=GuidesConfigModel.from_dict(data=guides_data if isinstance(guides_data, dict) else {}),
+            preview_config=dict(raw_preview) if isinstance(raw_preview, dict) else None,
         )

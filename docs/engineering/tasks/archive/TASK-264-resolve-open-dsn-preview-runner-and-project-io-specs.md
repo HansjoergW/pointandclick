@@ -11,14 +11,14 @@ tags: [task, feature_implementation, specs, pacdesigner, preview-runner, project
 # TASK-264: Resolve Open DSN-PREVIEW-RUNNER and DSN-PROJECT-IO Specs
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [DSN-PREVIEW-RUNNER.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-PREVIEW-RUNNER.md), [DSN-PROJECT-IO.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-PROJECT-IO.md)
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `3e182117-239f-45d3-b255-c7ea872e237e`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `3e182117-239f-45d3-b255-c7ea872e237e`
   - **Retrospective Conversation ID:** `None`
   - **Execution Logs Archive:**
     - Preparation Logs: [TASK-264-preparation-logs.zip](./TASK-264-preparation-logs.zip) (Optional)
@@ -130,29 +130,29 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] All targeted spec statuses updated to `IMPLEMENTED` (`Tested: true`) with matching `@pytest.mark.spec(...)` markers.
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] All targeted spec statuses updated to `IMPLEMENTED` (`Tested: true`) with matching `@pytest.mark.spec(...)` markers.
 
 ### 3. Spec Status & Test Marker Verification
 | Spec ID | Group | Doc Status | Tested | Test File & `@pytest.mark.spec` Verified |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-PREVIEW-RUNNER-003` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PREVIEW-RUNNER-003-C-001` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PREVIEW-RUNNER-005-C-003` | Group 3A | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-002-C-003` | Group 3B | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-004` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-004-C-003` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-005` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-005-C-004` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-005-C-005` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-006` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-006-C-004` | Group 2 | Pending | Pending | Pending |
-| `F-DSN-PROJECT-IO-006-C-008` | Group 2 | Pending | Pending | Pending |
+| `F-DSN-PREVIEW-RUNNER-003` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py::test_runner_launch_with_disable_menu` |
+| `F-DSN-PREVIEW-RUNNER-003-C-001` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py::test_runner_launch_with_disable_menu` |
+| `F-DSN-PREVIEW-RUNNER-005-C-003` | Group 3A | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py::test_preview_config_persists_per_scene` |
+| `F-DSN-PROJECT-IO-002-C-003` | Group 3B | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/state/test_document_context.py::test_save_validates_against_scene_schema` |
+| `F-DSN-PROJECT-IO-004` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py::test_restore_workspace_state` |
+| `F-DSN-PROJECT-IO-004-C-003` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py::test_restore_workspace_state` |
+| `F-DSN-PROJECT-IO-005` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py::test_scene_settings_persist_and_restore` |
+| `F-DSN-PROJECT-IO-005-C-004` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py::test_scene_settings_persist_and_restore` |
+| `F-DSN-PROJECT-IO-005-C-005` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py::test_scene_settings_persist_and_restore` |
+| `F-DSN-PROJECT-IO-006` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py::test_shutdown_lifecycle` |
+| `F-DSN-PROJECT-IO-006-C-004` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/state/test_staging_manager.py::test_stage_scene_and_clean` |
+| `F-DSN-PROJECT-IO-006-C-008` | Group 2 | `IMPLEMENTED` | `true` | `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py::test_shutdown_lifecycle` |
 
 ### 4. Test & Verification Output
 ```bash
@@ -162,27 +162,28 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 13 user turns / 92 agent steps
+- **Phases (Tools & Turns):** Prep: 48 tools (11 user turns) | Impl: 95 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 12 calls (before first code edit) | Prep Orient: 48 calls
+- **Total Tool Invocations:** 143
+- **Top Tools:** `run_command`: 65 (45.5%), `edit_file`: 53 (37.1%), `read_file`: 23 (16.1%), `write_file`: 2 (1.4%)
+- **Code Churn:** +512 / -325 lines (Net: +187, Total: 837 across 13 files)
+- **Read-to-Write Ratio:** 1.90 | **AST-to-View Ratio:** 0.22 | **Targeted Inspection Ratio:** 0.26
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (23 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
