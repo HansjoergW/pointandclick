@@ -68,17 +68,37 @@ Resolve all remaining non-`IMPLEMENTED` or untested features and constraints in 
 - [ ] **`F-DSN-PROJECT-IO-002-C-003`**: Saved YAML strictly validates against engine JSON schema `scene.schema.json` without errors.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- **Data Model Changes:** TBD during Group 3 clarification & review.
-- **Interface & API Changes:** TBD during Group 3 clarification & review.
-- **Design Decisions & Patterns:** TBD during Group 3 clarification & review.
+- **Data Model Changes:**
+  - `SceneEditorConfigModel` (`src/pacdesigner/state/workspace_models.py`): Add optional `preview_config: dict[str, Any] | None = None` (storing `entrance_id`, `custom_x`, `custom_y`, `disable_menu`) persisted in `.pac/scenes/<scene_id>.json` (`F-DSN-PREVIEW-RUNNER-005-C-003`).
+- **Interface & API Changes:**
+  - `PreviewActionsCoordinator` (`src/pacdesigner/app/preview_actions_coordinator.py`): Load initial `PreviewConfigModel` from `WorkspaceCoordinator` / `SceneEditorConfigModel` when opening or running preview for a scene, and persist updated `PreviewConfigModel` back to `SceneEditorConfigModel` when `RunConfigurationDialog` is accepted (`F-DSN-PREVIEW-RUNNER-005-C-003`).
+  - `DocumentContext.save()` (`src/pacdesigner/state/document_context.py`): Validate serialized scene data against `data/schemas/scene.schema.json` using `jsonschema` before writing YAML to disk; raise `ValueError` with schema details on validation failure (`F-DSN-PROJECT-IO-002-C-003`).
+- **Design Decisions & Patterns:**
+  - Reuse `.pac/scenes/<scene_id>.json` via `SceneEditorConfigModel` for per-scene preview settings rather than introducing a separate config file.
+  - Reuse `data/schemas/scene.schema.json` as the single source of truth for YAML save validation.
 - **Target Files & Work Packages:**
   - **WP1: Group 1 & Group 2 (Status/Marker Sync & Missing Tests)**
-  - **WP2: Group 3 Implementations (After Clarification & Review)**
-  - **WP3: Compliance & Full Quality Gate**
+    - Source: None (already implemented)
+    - Tests: `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py`, `tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py`, `tests/functional/unit/pacdesigner/state/test_staging_manager.py`
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
+  - **WP2: Group 3A — Per-Scene Preview Config Persistence (`F-DSN-PREVIEW-RUNNER-005-C-003`)**
+    - Source: `src/pacdesigner/state/workspace_models.py`, `src/pacdesigner/app/preview_actions_coordinator.py`
+    - Tests: `tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py`
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
+  - **WP3: Group 3B — YAML Schema Validation on Save (`F-DSN-PROJECT-IO-002-C-003`)**
+    - Source: `src/pacdesigner/state/document_context.py`
+    - Tests: `tests/functional/unit/pacdesigner/state/test_document_context.py`
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
+  - **WP4: Spec Status & Marker Verification + Full Quality Gate**
+    - Verification: Verify all targeted spec statuses are updated to `IMPLEMENTED` (`Tested: true`), all `@pytest.mark.spec(...)` markers exist, populate the Spec Verification Table in Section III QA, and run `poetry run python run_qa.py`.
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
-  | TBD | ... | ... | ... | ... |
+  | `src/pacdesigner/state/workspace_models.py` | Source | 178 | +25 | Keep |
+  | `src/pacdesigner/app/preview_actions_coordinator.py` | Source | 157 | +30 | Keep |
+  | `src/pacdesigner/state/document_context.py` | Source | 400 | +20 | Keep |
+  | `tests/functional/unit/pacdesigner/state/test_document_context.py` | Test | 208 | +25 | Keep |
+  | `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py` | Test | 167 | +40 | Keep |
 
 ---
 
@@ -116,8 +136,25 @@ Executed after implementation is complete to demonstrate compliance with quality
 ### 2. Compliance Check
 - [ ] Layer boundaries are respected.
 - [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [ ] All targeted spec statuses updated to `IMPLEMENTED` (`Tested: true`) with matching `@pytest.mark.spec(...)` markers.
 
-### 3. Test & Verification Output
+### 3. Spec Status & Test Marker Verification
+| Spec ID | Group | Doc Status | Tested | Test File & `@pytest.mark.spec` Verified |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-PREVIEW-RUNNER-003` | Group 2 | Pending | Pending | Pending |
+| `F-DSN-PREVIEW-RUNNER-003-C-001` | Group 2 | Pending | Pending | Pending |
+| `F-DSN-PREVIEW-RUNNER-005-C-003` | Group 3A | Pending | Pending | Pending |
+| `F-DSN-PROJECT-IO-002-C-003` | Group 3B | Pending | Pending | Pending |
+| `F-DSN-PROJECT-IO-004` | Group 2 | Pending | Pending | Pending |
+| `F-DSN-PROJECT-IO-004-C-003` | Group 2 | Pending | Pending | Pending |
+| `F-DSN-PROJECT-IO-005` | Group 2 | Pending | Pending | Pending |
+| `F-DSN-PROJECT-IO-005-C-004` | Group 2 | Pending | Pending | Pending |
+| `F-DSN-PROJECT-IO-005-C-005` | Group 2 | Pending | Pending | Pending |
+| `F-DSN-PROJECT-IO-006` | Group 2 | Pending | Pending | Pending |
+| `F-DSN-PROJECT-IO-006-C-004` | Group 2 | Pending | Pending | Pending |
+| `F-DSN-PROJECT-IO-006-C-008` | Group 2 | Pending | Pending | Pending |
+
+### 4. Test & Verification Output
 ```bash
 # Copy and paste the terminal output of the successful test runs here
 ```
