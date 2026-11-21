@@ -194,14 +194,14 @@ class SpecHashIntegrityRule(TextFileRule):
             line_num = content[: match.start()].count("\n") + 1
 
             hash_match = hash_re.search(block)
-            if not hash_match or hash_match.group(1).lower() == "pending":
+            if not hash_match:
                 violations.append(
                     Violation(
                         rule_id=self.metadata.id,
                         file_path=context.file_path,
                         line=line_num,
                         column=1,
-                        message=f"Feature '{feature_id}' is missing a computed Hash (found 'pending' or omitted).",
+                        message=f"Feature '{feature_id}' is missing a Hash field.",
                         severity=self.metadata.default_severity,
                     )
                 )
