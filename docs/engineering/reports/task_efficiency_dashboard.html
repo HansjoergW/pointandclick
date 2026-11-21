@@ -220,16 +220,18 @@
     </div>
 
     <div class="card" id="spec-docs-breakdown" style="margin-bottom: 16px;">
-        <h3 style="margin-top: 0; margin-bottom: 12px;">SpecDocs Status &amp; Drift Breakdown</h3>
+        <h3 style="margin-top: 0; margin-bottom: 12px;">SpecDocs Status &amp; Drift Breakdown <span style="font-size: 12px; font-weight: normal; color: var(--text-muted); margin-left: 8px;">(Yellow: Draft/Defined · Blue: Impl. Untested · Green: Impl. Tested)</span></h3>
         <div style="overflow-x: auto;">
             <table>
                 <thead>
                     <tr>
                         <th>Spec Document</th>
-                        <th>Type</th>
-                        <th>Total</th>
-                        <th>Drift</th>
-                        <th style="width: 55%;">Status Distribution (Yellow: Draft/Defined · Blue: Impl. Untested · Green: Impl. Tested)</th>
+                        <th>Total F</th>
+                        <th>Drift F</th>
+                        <th style="width: 28%;">Status Distribution F</th>
+                        <th>Total C</th>
+                        <th>Drift C</th>
+                        <th style="width: 28%;">Status Distribution C</th>
                     </tr>
                 </thead>
                 <tbody id="spec-docs-tbody"></tbody>
@@ -488,20 +490,15 @@
         function renderSpecDocsTable(documents) {
             const tbody = document.getElementById("spec-docs-tbody");
             if (!tbody) return;
-            tbody.innerHTML = documents.map((doc, idx) => {
-                const divCls = idx > 0 ? "spec-doc-divider" : "";
+            tbody.innerHTML = documents.map((doc) => {
                 const f = doc.features || { total: 0, drift: 0, draft_defined: 0, implemented_untested: 0, implemented_tested: 0 };
                 const c = doc.constraints || { total: 0, drift: 0, draft_defined: 0, implemented_untested: 0, implemented_tested: 0 };
                 return `
-                    <tr class="${divCls}">
-                        <td rowspan="2" style="vertical-align: middle;"><strong>${doc.name}</strong></td>
-                        <td><strong>F</strong></td>
+                    <tr>
+                        <td><strong>${doc.name}</strong></td>
                         <td>${f.total}</td>
                         <td>${renderDriftCell(f.drift)}</td>
                         <td>${renderSpecBar(f)}</td>
-                    </tr>
-                    <tr>
-                        <td><strong>C</strong></td>
                         <td>${c.total}</td>
                         <td>${renderDriftCell(c.drift)}</td>
                         <td>${renderSpecBar(c)}</td>
