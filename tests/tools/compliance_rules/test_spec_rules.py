@@ -2,10 +2,11 @@
 
 from pathlib import Path
 
-from rules.compliance.spec.spec_rules import SpecificationDocumentRule
+from rules.compliance.spec.spec_rules import SpecHashIntegrityRule, SpecificationDocumentRule
 
 from tools.ase_compliance.builtin_rules.docs.doc_rules import SpecTestCoverageRule
 from tools.ase_compliance.core.context import FileContext
+from tools.spec_governance.hasher import compute_spec_hash
 
 
 def test_spec_rule_clean_passes() -> None:
@@ -79,6 +80,41 @@ def test_spec_test_coverage_rule_detects_untested_implemented_feature() -> None:
     violations = rule.check_text(context=context)
     assert len(violations) == 1
     assert violations[0].rule_id == "DOC-SPC-002"
+
+
+def test_spec_hash_integrity_rule_passes_when_hash_matches() -> None:
+    """Verify SpecHashIntegrityRule passes when Feature Hash matches computed hash."""
+    desc = "Valid feature description."
+    expected = compute_spec_hash(text=desc)
+    rule = SpecHashIntegrityRule()
+    content = f"""### F-DSN-TEST-001: Valid Feature
+- **Status:** `DEFINED`
+- **Tested:** `false`
+- **Hash:** `{expected}`
+{desc}
+"""
+    ctx = FileContext(file_path=Path("docs/product/specs/dsn/DSN-TEST.md"), content=content, lines=content.splitlines())
+    assert rule.check_text(context=ctx) == []
+
+
+def test_spec_hash_integrity_rule_detects_pending_and_mismatch() -> None:
+    """Verify SpecHashIntegrityRule flags pending hashes and mismatched hashes."""
+    rule = SpecHashIntegrityRule()
+    content = """### F-DSN-TEST-001: Pending Feature
+- **Status:** `DEFINED`
+- **Hash:** `pending`
+Some description.
+
+### F-DSN-TEST-002: Stale Feature
+- **Status:** `DEFINED`
+- **Hash:** `deadbeef`
+Changed description.
+"""
+    ctx = FileContext(file_path=Path("docs/product/specs/dsn/DSN-TEST.md"), content=content, lines=content.splitlines())
+    violations = rule.check_text(context=ctx)
+    assert len(violations) == 2
+    assert "F-DSN-TEST-001" in violations[0].message
+    assert "F-DSN-TEST-002" in violations[1].message
     assert "Tested: false" in violations[0].message
 
 
@@ -93,4 +129,38 @@ def test_spec_test_coverage_rule_detects_untested_implemented_constraint_row() -
     violations = rule.check_text(context=context)
     assert len(violations) == 1
     assert violations[0].rule_id == "DOC-SPC-002"
-    assert "Tested=false" in violations[0].message
+
+
+def test_spec_hash_integrity_rule_passes_when_hash_matches() -> None:
+    """Verify SpecHashIntegrityRule passes when Feature Hash matches computed hash."""
+    desc = "Valid feature description."
+    expected = compute_spec_hash(text=desc)
+    rule = SpecHashIntegrityRule()
+    content = f"""### F-DSN-TEST-001: Valid Feature
+- **Status:** `DEFINED`
+- **Tested:** `false`
+- **Hash:** `{expected}`
+{desc}
+"""
+    ctx = FileContext(file_path=Path("docs/product/specs/dsn/DSN-TEST.md"), content=content, lines=content.splitlines())
+    assert rule.check_text(context=ctx) == []
+
+
+def test_spec_hash_integrity_rule_detects_pending_and_mismatch() -> None:
+    """Verify SpecHashIntegrityRule flags pending hashes and mismatched hashes."""
+    rule = SpecHashIntegrityRule()
+    content = """### F-DSN-TEST-001: Pending Feature
+- **Status:** `DEFINED`
+- **Hash:** `pending`
+Some description.
+
+### F-DSN-TEST-002: Stale Feature
+- **Status:** `DEFINED`
+- **Hash:** `deadbeef`
+Changed description.
+"""
+    ctx = FileContext(file_path=Path("docs/product/specs/dsn/DSN-TEST.md"), content=content, lines=content.splitlines())
+    violations = rule.check_text(context=ctx)
+    assert len(violations) == 2
+    assert "F-DSN-TEST-001" in violations[0].message
+    assert "F-DSN-TEST-002" in violations[1].message

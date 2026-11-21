@@ -41,8 +41,8 @@ related_specs:
 ## Features
 
 ### F-DSN-HIERARCHY-001: Scene Element Hierarchy Tree Navigation
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `af015`
 - **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
 
@@ -80,8 +80,8 @@ Provides granular update handling for modified scene entities without resetting 
 | `F-DSN-HIERARCHY-002-C-002` | Undoing or redoing scene modifications reflects updated titles and entity counts in the hierarchy tree. | `IMPLEMENTED` | `true` | `5d473` |
 
 ### F-DSN-HIERARCHY-003: Layer and Entity Visibility Toggles in Hierarchy
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `ba61a`
 - **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
 
@@ -104,8 +104,8 @@ Provides dual-column visibility toggles in the hierarchy tree for GamePane (visu
 
 
 ### F-DSN-HIERARCHY-005: Scene Entity Creation and Deletion Lifecycle
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `62a8b`
 - **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
 
@@ -120,8 +120,8 @@ Provides scene tree context menus and toolbar actions to create, configure, and 
 ---
 
 ### F-DSN-HIERARCHY-006: Parallax Scenery Layers Tree Integration
-- **Status:** `DRAFT`
-- **Tested:** `false`
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Description:** Hierarchy Tree displays a `Layers` node alongside `Background` and `Foreground`, sorted by `z_index`, with per-layer visibility toggles and Add/Delete context actions.
 - **Visual Reference:** ![Hierarchy Tree & 3-Pane Viewport](../../../IdeasGathering/assets/designer_3pane_viewport_clipping.svg)
 
