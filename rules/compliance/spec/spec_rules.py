@@ -225,6 +225,31 @@ class SpecHashIntegrityRule(TextFileRule):
                     )
                 )
 
+        constraint_row_re = re.compile(
+            r"^\|\s*`?(F-[A-Z0-9-]+-C-\d+)`?\s*\|\s*(.*?)\s*\|\s*[^|]+\|\s*[^|]+\|\s*`?([A-Za-z0-9_-]+)`?\s*\|",
+            re.MULTILINE,
+        )
+        for c_match in constraint_row_re.finditer(content):
+            constraint_id = c_match.group(1)
+            desc = c_match.group(2).strip()
+            recorded_hash = c_match.group(3).strip()
+            expected_hash = compute_spec_hash(text=desc)
+            if recorded_hash.lower() != expected_hash.lower():
+                line_num = content[: c_match.start()].count("\n") + 1
+                violations.append(
+                    Violation(
+                        rule_id=self.metadata.id,
+                        file_path=context.file_path,
+                        line=line_num,
+                        column=1,
+                        message=(
+                            f"Constraint '{constraint_id}' hash mismatch: "
+                            f"recorded '{recorded_hash}' != computed '{expected_hash}'."
+                        ),
+                        severity=self.metadata.default_severity,
+                    )
+                )
+
         return violations
 
 

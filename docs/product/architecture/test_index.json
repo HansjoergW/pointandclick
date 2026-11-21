@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-21T06:38:24.653942+00:00",
+  "generated_at": "2026-11-21T10:43:02.947194+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3437,11 +3437,12 @@
     "tests/tools/compliance_rules/test_spec_rules.py": {
       "summary": "Unit tests for DOC-SPC-001 SpecificationDocumentRule.",
       "category": "tools",
-      "hash": "sha256:6996d2532a70b365ee166091439fa3e65f78af5e9dd33aa2b0f679ce9569b0fd",
+      "hash": "sha256:bc65690d4f5d483a1d59328fea3d11b5f4fcc049303631234387802c785d0da0",
       "compliance_rules": [],
       "test_cases": [
         "test_spec_feature_description_rule_flags_bullet_and_empty_description",
         "test_spec_feature_description_rule_passes_for_plain_prose",
+        "test_spec_hash_integrity_rule_checks_constraint_rows",
         "test_spec_hash_integrity_rule_detects_pending_and_mismatch",
         "test_spec_hash_integrity_rule_passes_when_hash_matches",
         "test_spec_rule_clean_passes",

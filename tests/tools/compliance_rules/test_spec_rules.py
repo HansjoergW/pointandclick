@@ -165,3 +165,20 @@ Changed description.
     assert len(violations) == 2
     assert "F-DSN-TEST-001" in violations[0].message
     assert "F-DSN-TEST-002" in violations[1].message
+
+
+def test_spec_hash_integrity_rule_checks_constraint_rows() -> None:
+    """Verify SpecHashIntegrityRule validates Constraint table row hashes."""
+    desc = "Valid constraint description."
+    expected = compute_spec_hash(text=desc)
+    rule = SpecHashIntegrityRule()
+    content = f"""| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-TEST-001-C-001` | {desc} | `DEFINED` | `false` | `{expected}` |
+| `F-DSN-TEST-001-C-002` | Pending constraint. | `DEFINED` | `false` | `pending` |
+"""
+    ctx = FileContext(file_path=Path("docs/product/specs/dsn/DSN-TEST.md"), content=content, lines=content.splitlines())
+    violations = rule.check_text(context=ctx)
+    assert len(violations) == 1
+    assert violations[0].rule_id == "DOC-SPC-003"
+    assert "F-DSN-TEST-001-C-002" in violations[0].message

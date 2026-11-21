@@ -41,10 +41,10 @@ The CLI provides a setup command (e.g., `pac lpc setup`) that automates the manu
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-LPC-CLI-001-C-001` | Clones `lpcg` and `Universal-LPC-Spritesheet-Character-Generator` into a temporary directory, runs `import_from_ulpcscg.py` targeting `localtools/lpc-spritesheets/`, and cleans up temporary checkouts afterward. | `DRAFT` | `false` | `pending` |
-| `F-FW-LPC-CLI-001-C-002` | Handles Python 3.13+ compatibility (e.g., `standard-imghdr` requirement) and skips failing `CREDITS.csv` / size-check entries gracefully without aborting the import. | `DRAFT` | `false` | `pending` |
-| `F-FW-LPC-CLI-001-C-003` | Verifies that the target assets directory contains the expected category folders and `CREDITS.csv` upon completion, reporting clear status output. | `DRAFT` | `false` | `pending` |
-| `F-FW-LPC-CLI-001-C-004` | Supports an optional `--assets-dir <path>` argument (defaulting to `localtools/lpc-spritesheets/`) to configure where the converted LPC spritesheets are stored. | `DRAFT` | `false` | `pending` |
+| `F-FW-LPC-CLI-001-C-001` | Clones `lpcg` and `Universal-LPC-Spritesheet-Character-Generator` into a temporary directory, runs `import_from_ulpcscg.py` targeting `localtools/lpc-spritesheets/`, and cleans up temporary checkouts afterward. | `DRAFT` | `false` | `552c6` |
+| `F-FW-LPC-CLI-001-C-002` | Handles Python 3.13+ compatibility (e.g., `standard-imghdr` requirement) and skips failing `CREDITS.csv` / size-check entries gracefully without aborting the import. | `DRAFT` | `false` | `a5e40` |
+| `F-FW-LPC-CLI-001-C-003` | Verifies that the target assets directory contains the expected category folders and `CREDITS.csv` upon completion, reporting clear status output. | `DRAFT` | `false` | `6f9e9` |
+| `F-FW-LPC-CLI-001-C-004` | Supports an optional `--assets-dir <path>` argument (defaulting to `localtools/lpc-spritesheets/`) to configure where the converted LPC spritesheets are stored. | `DRAFT` | `false` | `532e1` |
 
 ---
 
@@ -58,6 +58,6 @@ The CLI provides a command (e.g., `pac editor sprite` or `pac lpc creator`) to l
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-LPC-CLI-002-C-001` | Supports optional `--assets-dir <path>`, `--definition <path>`, and `--output <dir>` arguments to configure the LPC resources path, pre-load an existing `<id>_definition.yaml`, or set the default export target directory. | `IMPLEMENTED` | `true` | `pending` |
-| `F-FW-LPC-CLI-002-C-002` | Checks that `localtools/lpc-spritesheets/` exists before launching; if missing, prints an actionable message directing the user to run the setup command first. | `DRAFT` | `false` | `pending` |
+| `F-FW-LPC-CLI-002-C-001` | Supports optional `--assets-dir <path>`, `--definition <path>`, and `--output <dir>` arguments to configure the LPC resources path, pre-load an existing `<id>_definition.yaml`, or set the default export target directory. | `IMPLEMENTED` | `true` | `e9d96` |
+| `F-FW-LPC-CLI-002-C-002` | Checks that `localtools/lpc-spritesheets/` exists before launching; if missing, prints an actionable message directing the user to run the setup command first. | `DRAFT` | `false` | `82c7e` |
 

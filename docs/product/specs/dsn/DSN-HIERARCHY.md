@@ -56,8 +56,8 @@ Provides the hierarchical scene tree model and view displaying all elements in t
 | `F-DSN-HIERARCHY-001-C-003` | Entity selection occurs strictly via the tree view, with canvas clicks over passive items never stealing or mutating tree selection. | `IMPLEMENTED` | `true` | `3f66d` |
 | `F-DSN-HIERARCHY-001-C-004` | Tree view enforces strict SingleSelection mode where selecting an entity activates its interactive handles on the canvas Edit Plane. | `IMPLEMENTED` | `true` | `05088` |
 | `F-DSN-HIERARCHY-001-C-005` | Entity selection is cleared strictly by clicking empty space in the hierarchy tree view; clicks on empty canvas areas never deselect. | `IMPLEMENTED` | `true` | `5467e` |
-| `F-DSN-HIERARCHY-001-C-006` | Drawings in tree view are structured as composite entity nodes displaying defined component child nodes only (Visual, optional dynamic Movement, optional Hotspot, optional Obstacle, optional Perspective Scaling). | `IMPLEMENTED` | `true` | `145ec` |
-| `F-DSN-HIERARCHY-001-C-007` | Player node in tree view represents initial placement (edited in inspector) and provides optional individual Perspective Scaling child item. | `IMPLEMENTED` | `true` | `904dd` |
+| `F-DSN-HIERARCHY-001-C-006` | Drawings in tree view are structured as composite entity nodes displaying defined component child nodes only (Visual, optional dynamic Movement, optional Hotspot, optional Obstacle, optional Perspective Scaling). | `IMPLEMENTED` | `true` | `8ac4f` |
+| `F-DSN-HIERARCHY-001-C-007` | Player node in tree view represents initial placement (edited in inspector) and provides optional individual Perspective Scaling child item. | `IMPLEMENTED` | `true` | `a8da3` |
 | `F-DSN-HIERARCHY-001-C-008` | Tree node labels display clean identifiers and category names without file paths, start coordinates, vertex counts, obstacle dimensions, or redundant item count badges. | `IMPLEMENTED` | `true` | `8ecdb` |
 | `F-DSN-HIERARCHY-001-C-009` | Drawing and entrance tree nodes display bare identifiers without redundant Drawing: or Entrance: title prefixes. | `IMPLEMENTED` | `true` | `dcb67` |
 | `F-DSN-HIERARCHY-001-C-010` | Tree view context menu on scenery hotspots category node provides an action to create a new hotspot entity in the active scene. | `IMPLEMENTED` | `true` | `bf730` |
@@ -114,7 +114,7 @@ Provides scene tree context menus and toolbar actions to create, configure, and 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-HIERARCHY-005-C-001` | Context menu on Drawings root provides actions to instantiate new drawings with type selection dialog. | `IMPLEMENTED` | `true` | `5cb68` |
+| `F-DSN-HIERARCHY-005-C-001` | Context menu on Drawings root provides actions to instantiate new drawings with type selection dialog. | `IMPLEMENTED` | `true` | `e00bf` |
 | `F-DSN-HIERARCHY-005-C-002` | Context menu on drawing items provides delete action executing via QUndoCommand with atomic undo and redo. | `IMPLEMENTED` | `true` | `1a703` |
 
 ---
@@ -129,8 +129,8 @@ Hierarchy Tree displays a `Layers` node alongside `Background` and `Foreground`,
 
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-HIERARCHY-006-C-001` | `Layers` group node displays all `scenery.layers` sorted by `z_index` with individual `COL_GAME` visibility toggles. | `IMPLEMENTED` | `true` | `00000` |
-| `F-DSN-HIERARCHY-006-C-002` | Users can add and delete parallax layers via Hierarchy Tree context menu and `Del` key with `QUndoCommand` undo/redo support. | `IMPLEMENTED` | `true` | `00000` |
+| `F-DSN-HIERARCHY-006-C-001` | `Layers` group node displays all `scenery.layers` sorted by `z_index` with individual `COL_GAME` visibility toggles. | `IMPLEMENTED` | `true` | `85662` |
+| `F-DSN-HIERARCHY-006-C-002` | Users can add and delete parallax layers via Hierarchy Tree context menu and `Del` key with `QUndoCommand` undo/redo support. | `IMPLEMENTED` | `true` | `5a0ba` |
 
 ---
 

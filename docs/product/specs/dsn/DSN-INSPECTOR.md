@@ -152,7 +152,7 @@ Provides scoped asset pickers restricted to project assets directories with thum
 | `F-DSN-INSPECTOR-007-C-004` | Filters asset browsing strictly to YAML spritesheet manifests (*.yaml) within assets/sprites/ and its subdirectories. | `IMPLEMENTED` | `true` | `e1091` |
 | `F-DSN-INSPECTOR-007-C-005` | Extracts the first frame of the primary animation clip from the companion texture and renders it as a scaled list item thumbnail icon. | `IMPLEMENTED` | `true` | `f21a2` |
 | `F-DSN-INSPECTOR-007-C-006` | Renders an interactive animation preview pane with clip selection dropdown, QTimer-driven loop playback, play/pause toggle, and frame/fps metadata, prioritizing default animation selection by loop, then *south, then first available clip (case-insensitive). | `IMPLEMENTED` | `true` | `91bca` |
-| `F-DSN-INSPECTOR-007-C-007` | Displays a `Create Sprite` button next to Open/Browse for animated drawables, launching `LpcSpriteCreatorDialog` (`DSN-LPC-SPRITE-CREATOR`) and auto-assigning the exported `<id>.yaml` path to the active entity. | `IMPLEMENTED` | `true` | `pending` |
+| `F-DSN-INSPECTOR-007-C-007` | Displays a `Create Sprite` button next to Open/Browse for animated drawables, launching `LpcSpriteCreatorDialog` (`DSN-LPC-SPRITE-CREATOR`) and auto-assigning the exported `<id>.yaml` path to the active entity. | `IMPLEMENTED` | `true` | `be2cf` |
 
 ### F-DSN-INSPECTOR-008: Scene Environment and Audio Property Inspectors
 - **Status:** IMPLEMENTED
@@ -181,7 +181,7 @@ Provides dedicated property forms for player start configuration, individual sce
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-INSPECTOR-009-C-001` | Player inspector allows numeric editing of start position coordinates and optional scene-level perspective scaling planes. | `IMPLEMENTED` | `true` | `c1022` |
 | `F-DSN-INSPECTOR-009-C-002` | Entrances inspector embeds a table widget to view, add, modify, and delete scene entrance positions and directions with atomic undo. | `IMPLEMENTED` | `true` | `bdafb` |
-| `F-DSN-INSPECTOR-009-C-003` | Selecting an individual entrance child node mounts an individual entrance inspector form displaying read-only entrance identifier (`QLabel`) and editing x coordinate, y coordinate, and facing direction with atomic undo. | `IMPLEMENTED` | `true` | `9f8e4` |
+| `F-DSN-INSPECTOR-009-C-003` | Selecting an individual entrance child node mounts an individual entrance inspector form displaying read-only entrance identifier (`QLabel`) and editing x coordinate, y coordinate, and facing direction with atomic undo. | `IMPLEMENTED` | `true` | `bdb27` |
 
 ### F-DSN-INSPECTOR-010: Extensible Component Section Registry and Metadata Pipeline
 - **Status:** IMPLEMENTED
@@ -224,8 +224,8 @@ Scene and Layer Inspectors expose `world_bounds` (`width`, `height`) and `scener
 
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-INSPECTOR-012-C-001` | Environment/Scene Inspector exposes `world_bounds` `width` and `height` editing with `QUndoCommand` undo/redo. | `IMPLEMENTED` | `true` | `00000` |
-| `F-DSN-INSPECTOR-012-C-002` | Selecting a layer in the Hierarchy Tree opens a Layer Inspector for `image`, `z_index`, `scroll_factor_x/y`, `offset_x/y`, and `repeat_x/y` with `QUndoCommand` undo/redo. | `IMPLEMENTED` | `true` | `00000` |
+| `F-DSN-INSPECTOR-012-C-001` | Environment/Scene Inspector exposes `world_bounds` `width` and `height` editing with `QUndoCommand` undo/redo. | `IMPLEMENTED` | `true` | `1ac16` |
+| `F-DSN-INSPECTOR-012-C-002` | Selecting a layer in the Hierarchy Tree opens a Layer Inspector for `image`, `z_index`, `scroll_factor_x/y`, `offset_x/y`, and `repeat_x/y` with `QUndoCommand` undo/redo. | `IMPLEMENTED` | `true` | `e64cc` |
 
 ---
 
