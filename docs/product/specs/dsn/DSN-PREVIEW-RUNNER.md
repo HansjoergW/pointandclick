@@ -65,8 +65,8 @@ Allows previewing an isolated scene by intercepting and suppressing room transit
 | `F-DSN-PREVIEW-RUNNER-002-C-001` | Interacting with exit hotspots in isolated mode halts scene transitions and logs an informative notification. | `IMPLEMENTED` | `true` | `350c7` |
 
 ### F-DSN-PREVIEW-RUNNER-003: UI Chrome and Menu Deactivation
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `f78ca`
 - **References:** [Ref: Preview Runner Architecture](#ref-preview-runner-architecture)
 
@@ -75,7 +75,7 @@ Suppresses main menu hotkeys and menu overlays during preview mode for focused s
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-PREVIEW-RUNNER-003-C-001` | Pressing ESC in preview mode does not trigger the main game menu overlay when menu deactivation is active. | `DEFINED` | `false` | `ed189` |
+| `F-DSN-PREVIEW-RUNNER-003-C-001` | Pressing ESC in preview mode does not trigger the main game menu overlay when menu deactivation is active. | `IMPLEMENTED` | `true` | `ed189` |
 
 ### F-DSN-PREVIEW-RUNNER-004: Simulation Context and State Injection
 - **Status:** IMPLEMENTED

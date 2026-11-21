@@ -105,3 +105,20 @@ def test_runner_stop_when_running(runner: SubprocessPreviewRunner) -> None:
         runner.stop()
         mock_process.terminate.assert_called_once()
         mock_process.kill.assert_called_once()
+
+
+@pytest.mark.spec("F-DSN-PREVIEW-RUNNER-003", "F-DSN-PREVIEW-RUNNER-003-C-001")
+def test_runner_launch_with_disable_menu(runner: SubprocessPreviewRunner, tmp_path: Path) -> None:
+    """Test launching preview passes --disable-menu when disable_menu is True."""
+    config = PreviewConfigModel(
+        scene_id="test_scene",
+        scene_file_path=str(tmp_path / "test_scene.yaml"),
+        disable_menu=True,
+    )
+    with patch("pacdesigner.preview.subprocess_runner.QProcess") as mock_qprocess_cls:
+        mock_proc = mock_qprocess_cls.return_value
+        mock_proc.state.return_value = 0
+        runner.launch(config=config, project_root=tmp_path)
+        mock_proc.start.assert_called_once()
+        args = mock_proc.start.call_args[0][1]
+        assert "--disable-menu" in args

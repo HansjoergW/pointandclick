@@ -11,7 +11,7 @@ tags: [task, feature_implementation, specs, pacdesigner, preview-runner, project
 # TASK-264: Resolve Open DSN-PREVIEW-RUNNER and DSN-PROJECT-IO Specs
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [DSN-PREVIEW-RUNNER.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-PREVIEW-RUNNER.md), [DSN-PROJECT-IO.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-PROJECT-IO.md)

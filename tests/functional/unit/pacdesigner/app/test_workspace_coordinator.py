@@ -88,6 +88,7 @@ def test_prepare_scene_switch_dirty_discard(mock_window: MainWindow) -> None:
         assert can_proceed is True
 
 
+@pytest.mark.spec("F-DSN-PROJECT-IO-004", "F-DSN-PROJECT-IO-004-C-003")
 def test_restore_workspace_state(mock_window: MainWindow, tmp_path: Path) -> None:
     """Test restoring window geometry and auto-opening last scene."""
     coord = mock_window.workspace_coordinator
@@ -110,6 +111,7 @@ def test_restore_workspace_state(mock_window: MainWindow, tmp_path: Path) -> Non
     coord.restore_workspace_state()
 
 
+@pytest.mark.spec("F-DSN-PROJECT-IO-005", "F-DSN-PROJECT-IO-005-C-004", "F-DSN-PROJECT-IO-005-C-005")
 def test_scene_settings_persist_and_restore(mock_window: MainWindow) -> None:
     """Test saving and restoring scene camera and guides."""
     coord = mock_window.workspace_coordinator
@@ -140,6 +142,7 @@ def test_on_external_file_modified(mock_window: MainWindow, tmp_path: Path) -> N
         mock_load.assert_called_once_with(path=str(scene_file))
 
 
+@pytest.mark.spec("F-DSN-PROJECT-IO-006", "F-DSN-PROJECT-IO-006-C-008")
 def test_shutdown_lifecycle(mock_window: MainWindow) -> None:
     """Test coordinator shutdown cleans staging and persists workspace."""
     coord = mock_window.workspace_coordinator
