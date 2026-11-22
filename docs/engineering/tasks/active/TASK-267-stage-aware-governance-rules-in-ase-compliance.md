@@ -132,7 +132,7 @@ Extend `tools/ase_compliance/` with first-class lifecycle-stage filtering and ex
       - `tests/tools/compliance_rules/test_spec_rules.py` (MODIFY imports)
       - `tests/tools/ase_compliance/test_builtin_doc_rules.py` (MODIFY — test multi-stage `DOC-TSK-001` & `DOC-SPC-002`)
     - Gate: `poetry run pytest tests/tools/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Migrate Lifecycle Skills, Scripts & `HRN-TSK-001` to Official `ase_compliance --stage` CLI**
+  - [x] **WP3: Migrate Lifecycle Skills, Scripts & `HRN-TSK-001` to Official `ase_compliance --stage` CLI**
     - Source:
       - `.agents/skills/create-task/scripts/create_task.py` (MODIFY imports)
       - `.agents/skills/create-task/SKILL.md` (MODIFY drift command)
@@ -208,6 +208,13 @@ Extend `tools/ase_compliance/` with first-class lifecycle-stage filtering and ex
   - [MODIFY] `rules/compliance/spec/spec_rules.py`
   - [MODIFY] `tools/task_efficiency/dashboard/builder.py`
 
+- [x] **Component: Lifecycle Skills, Scripts & `HRN-TSK-001` Migration**
+  - [MODIFY] `.agents/skills/create-task/scripts/create_task.py`
+  - [MODIFY] `.agents/skills/finalize-task/scripts/finalize_task.py`
+  - [MODIFY] `.agents/skills/finalize-spec-session/scripts/finalize_spec_session.py`
+  - [MODIFY] `.agents/skills/{create-task,review-task,implement-task,finalize-task,finalize-spec-session,review-spec}/SKILL.md`
+  - [MODIFY] `docs/engineering/harness/task_workflows.md`
+
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit & Compliance Tests**
   - [NEW] `tests/tools/ase_compliance/test_stages.py`
@@ -215,10 +222,12 @@ Extend `tools/ase_compliance/` with first-class lifecycle-stage filtering and ex
   - [MOVE] `tests/tools/ase_compliance/test_task_governance.py`
   - [MOVE] `tests/tools/ase_compliance/test_{drift,hasher,overview}.py`
   - [MODIFY] `tests/tools/compliance_rules/test_spec_rules.py`
+  - [MODIFY] `tests/skills/test_create_task.py`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `LifecycleStage` (`draft`, `ready`, `qa`, `archive`), `RuleMetadata.stages` (default `QA`), `BaseRule.effective_stages` (honoring `pyproject.toml` `stages` override), `FileContext`/`ASTContext`/`ProjectContext.stage`, `RuleRegistry.filter_rules(stage=...)`, `ComplianceEngine.run_checks(stage=...)`, and CLI `--stage` on `check` and `list-rules`. Verified via `tests/tools/ase_compliance/` (38 passed) and `run_qa.py --preflight`.
 - **WP2 Completed:** Folded `tools/task_governance/` and `tools/spec_governance/` into `tools/ase_compliance/governance/{task,spec}/` (updating `REPO_ROOT` depth to `parents[4]` and removing legacy top-level packages), upgraded `DOC-TSK-001` to multi-stage `(draft, ready, qa, archive)`, added built-in `DOC-SPC-002` (`SpecificationDriftRule`) replacing the empty `rules/compliance/spec/governance.py` stub, updated `spec_rules.py` & `dashboard/builder.py` imports, and migrated all governance tests under `tests/tools/ase_compliance/`.
+- **WP3 Completed:** Migrated `finalize_task.py`, `finalize_spec_session.py`, all 6 lifecycle `SKILL.md` files, `overview.py` generator attribution, and `docs/engineering/harness/task_workflows.md` (`HRN-TSK-001`) to invoke `tools.ase_compliance` directly with `--stage`.
 
 ---
 

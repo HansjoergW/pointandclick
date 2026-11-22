@@ -57,5 +57,5 @@ poetry run python .agents/skills/finalize-spec-session/scripts/finalize_spec_ses
 2. **Archives Raw Conversation Logs:** Compresses the IDE brain conversation log folder into `docs/engineering/specs/archive/SPEC-SESSION-[ID]-logs.zip`.
 3. **Updates Session Frontmatter:** Sets `status: COMPLETED` and links the execution logs archive.
 4. **Relocates Session File:** Moves the file from `active/` (or `planned/`) to `docs/engineering/specs/archive/`.
-5. **Regenerates Spec Overviews:** Executes `poetry run python -m tools.spec_governance.overview` to refresh multi-domain and domain-specific `README.md` catalogs with Mermaid dependency graphs.
+5. **Regenerates Spec Overviews:** Executes `poetry run python -m tools.ase_compliance.governance.spec.overview` to refresh multi-domain and domain-specific `README.md` catalogs with Mermaid dependency graphs.
 6. **Git Commit & Push:** Stages the session file, zip archive, regenerated catalog `README.md` files, all modified specification documents under `docs/product/specs/`, and the backlog, commits with `docs(specs): archive SPEC-SESSION-[ID]-[slug] and update specifications`, and pushes unless `--no-push` is set.

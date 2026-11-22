@@ -225,8 +225,8 @@ def main() -> None:
     print(f"🚚 Moved and updated: {dest_file.relative_to(Path.cwd())}")
 
     # Regenerate specification catalog overviews and dependency diagrams
-    print("🗺️ Regenerating specification overviews (tools.spec_governance.overview)...")
-    run_cmd(cmd_args=["poetry", "run", "python", "-m", "tools.spec_governance.overview"])
+    print("🗺️ Regenerating specification overviews (tools.ase_compliance.governance.spec.overview)...")
+    run_cmd(cmd_args=["poetry", "run", "python", "-m", "tools.ase_compliance.governance.spec.overview"])
 
     # Git stage and commit on current branch
     stage_targets = [str(dest_file)]

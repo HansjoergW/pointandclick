@@ -34,7 +34,7 @@ When a user asks to create a task (e.g. "erstell mal einen task dafür", "create
      > "Draft task `TASK-XXX-[slug]` created in `docs/engineering/tasks/planned/`. Would you like to elaborate the full technical design and work packages now, or keep it as a reminder for later?"
 2. **Detailed Elaboration (When Confirmed or Explicitly Requested):**
    - If the user confirms or asks for full planning upfront, proceed with full Section I.2 (Acceptance Criteria), Section I.3 (Design-Freeze, Work Packages, Pre-Flight Module Size Check, and Bi-Directional Test Path Mirroring).
-   - **Passive Spec Drift Audit:** Run `poetry run python -m tools.spec_governance.drift --json`. If any drift is reported between specification hashes and test markers:
+   - **Passive Spec Drift Audit:** Run `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002 --format json`. If any drift is reported between specification hashes and test markers:
      - Prompt the user via `ask_question` asking whether adapting and aligning these drifted test markers should be included in the scope of the current task.
      - If approved, incorporate the affected test files into the task Work Packages and Acceptance Criteria.
 

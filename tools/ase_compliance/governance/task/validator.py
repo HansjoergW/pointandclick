@@ -424,7 +424,7 @@ def validate_task_file(
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point for tools.task_governance.validator."""
+    """CLI entry point for tools.ase_compliance.governance.task.validator."""
     parser = argparse.ArgumentParser(description="Validate an ASE task markdown document for a lifecycle stage.")
     parser.add_argument("task_file", type=Path, help="Path to the TASK-XXX markdown file.")
     parser.add_argument("--stage", choices=VALID_STAGES, required=True, help="Lifecycle validation stage.")
