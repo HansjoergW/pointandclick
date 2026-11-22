@@ -7,11 +7,10 @@ next steps:
 
 nächste Schritte:
   - E2E Tests vervollständigen
+  - Feature Dokumente auch für Framework erstellen lassen
 
 -> wir müssen noch klären, wie so es dazu gekommen ist. Egentlich sollte der Task ach dafür sorgen, dass am Ende Features/Constraints abgeschlossen werden.
    sollten wir im Template noch einen expliztien WP am Schluss einfügen?
--> im dashboard noch die status/anzahl von features und constraints hinzufügen..
--> man sollte auch den specdrift speichern
 -> ich sollte mir nochmal im Detail überlegen, wie die verschiedenen Implementierungen
 für Bugs, Features/Constraints, Harness umgesetzt werden sollen.
 Evtl. braucht das unterschiedliche Skills, untersschiedliche Templates, unterschiedliche 
@@ -67,11 +66,4 @@ Sonst:
 - Szenen editor
 - jeder parameter mit random anteil
 - Showcase welt, die alle Feauters zeigt
-
-- überlegen, wie so ein dev - scene umgebung aussehen müsste, was man alles in diesem kontext editieren und anpassen können sollte.
-  -> eine scene hat auch einfluss auf die Grösse der Charakter, das müsste auch getestet werden können.
-  -> wie definieren wir die Grösse der Umgebung? in ähnlichen Ausschnitten sollte der Charakter immer etwa gleich gross sein
-     und auch der Betrachtungswinkel und damit die Beweungsmöglichkeiten sollten ähnlich sein.
-     man bräuchte eine art "perspektivisches" Frame, mit welchem die Bildgeneratorn gefütter werden können.
-     immer auch schwierig, dass nur ohne "Details" gezeichnet werden soll, so dass man die Detals darüber legen kann.
 - Multiwalkboxen -> je nach walkbox andere Animationenmöglich -> gehen oder Leiter hoch steigen
