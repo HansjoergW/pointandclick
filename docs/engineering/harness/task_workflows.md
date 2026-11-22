@@ -86,10 +86,10 @@ Every task—regardless of `task_type`, including `GENERAL`—MUST satisfy these
 
 | Dimension | `BUG_FIX` | `FEATURE_IMPLEMENTATION` (Spec-Driven) | `REFACTORING` | `HARNESS_OPTIMIZATION` | `GENERAL` (Untyped) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1. Template (Sec I & III)** | **Sec I:** `Bug Reproduction & Root Cause`, `WP1` = failing test.<br>**Sec III:** Reproduction before/after checkbox + Full QA. | **Sec I:** `Spec Traceability Matrix` (`F-*` / `C-*` IDs) + WPs.<br>**Sec III:** Checked-off matrix (`Implemented`, `Tested`, `Spec Synced`) + `drift == 0` + Full QA. | **Sec I:** `Behavior-Preservation Invariants` + target modules.<br>**Sec III:** Behavior-preservation checkbox + LOC/complexity check + Full QA. | **Sec I:** `Target Friction / Governance Scope` (`LL-*`, rule, skill, tool).<br>**Sec III:** Skill/rule/script verification checkbox + Full QA. | **Sec I:** Goal, Acceptance Criteria, WPs.<br>**Sec III:** Full QA Run. |
+| **1. Template (Sec I & III)** | **Sec I:** `Bug Reproduction & Root Cause`, `WP1` = failing test.<br>**Sec III:** Reproduction before/after checkbox + Full QA. | **Sec I:** `Spec Traceability Matrix` (`F-*` / `C-*` IDs) + WPs.<br>**Sec III:** Checked-off matrix (`Implemented`, `Tested`, `Spec Synced`) + subagent audit checkbox + `drift == 0` + Full QA. | **Sec I:** `Behavior-Preservation Invariants` + target modules.<br>**Sec III:** Behavior-preservation checkbox + subagent audit checkbox + LOC/complexity check + Full QA. | **Sec I:** `Target Friction / Governance Scope` (`LL-*`, rule, skill, tool).<br>**Sec III:** Skill/rule/script verification checkbox + subagent audit checkbox + Full QA. | **Sec I:** Goal, Acceptance Criteria, WPs.<br>**Sec III:** Full QA Run. |
 | **2. Compliance Gate (`--stage draft/ready`)** | `WP1` exists & references a test path; `Bug Reproduction & Root Cause` non-empty. | **Spec-First:** Non-empty `Spec Traceability Matrix` & all referenced `F-*`/`C-*` IDs resolve in `docs/product/specs/`. | `Behavior-Preservation Invariants` non-empty (>= 1 bullet). | `Target Friction / Governance Scope` non-empty. | Common Invariants only. |
-| **3. Archive Gate (`--stage archive`)** | `WP1` checked; before/after reproduction checkbox ticked. | All matrix rows `[x]` (`Implemented`, `Tested`, `Spec Synced`); `tools.spec_governance.drift == 0`. | Behavior-preservation checkbox ticked. | Skill/rule/script verification checkbox ticked. | Common Invariants only. |
-| **4. Implement Flow (`implement-task`)** | **TDD-first:** Write `WP1` test -> confirm fail -> implement fix in `WP2+` -> confirm pass. | **Spec-driven:** Implement per WP -> write mirrored tests -> sync spec status/markers (`@pytest.mark.spec`). | **Safety-first:** Verify baseline tests pass (add characterization tests if needed) -> AST-first refactor -> verify no behavior drift. | **Rule-first:** Update guideline/compliance test first -> update skill/script -> dry-run/verify. | **Standard:** Execute WPs sequentially -> log in Sec II -> run QA. |
+| **3. Archive Gate (`--stage archive`)** | `WP1` checked; before/after reproduction checkbox ticked. | All matrix rows `[x]` (`Implemented`, `Tested`, `Spec Synced`); subagent audit checkbox ticked; `tools.spec_governance.drift == 0`. | Behavior-preservation & subagent audit checkboxes ticked. | Skill/rule/script verification & subagent audit checkboxes ticked. | Common Invariants only. |
+| **4. Implement Flow (`implement-task`)** | **TDD-first:** Write `WP1` test -> confirm fail -> implement fix in `WP2+` -> confirm pass. | **Spec-driven:** Implement per WP -> write mirrored tests -> sync spec status/markers (`@pytest.mark.spec`) -> independent `research` subagent audit against Spec Matrix. | **Safety-first:** Verify baseline tests pass (add characterization tests if needed) -> AST-first refactor -> independent `research` subagent audit against invariants. | **Rule-first:** Update guideline/compliance test first -> update skill/script -> dry-run/verify -> independent `research` subagent audit against target spec/guideline. | **Standard:** Execute WPs sequentially -> log in Sec II -> run QA. |
 | **5. Review Focus (`review-task`)** | Bug clearly reproducible? `WP1` minimal & fast (Unit > Integration > E2E)? + `--stage ready`. | All `F-*`/`C-*` items captured? Test paths mirrored (`CDE-TST-001`)? + `--stage ready`. | Invariants clear? Scope strictly structural (no hidden features)? + `--stage ready`. | Avoids duplicating skills/rules? Checks deterministic? + `--stage ready`. | Goal, ACs, target files clear & bounded? + `--stage ready`. |
 | **6. Retro Focus (`retro-task`)** | Why wasn't the bug caught earlier? Missing test coverage or missing guideline? | Was there spec ambiguity or drift? Did estimation match WP breakdown? | Did AST tooling work cleanly, or were there manual friction points? | Did the harness change measurably reduce friction/tokens? | Standard efficiency, hotspot, and tool-usage analysis. |
 
@@ -107,11 +107,16 @@ Every task—regardless of `task_type`, including `GENERAL`—MUST satisfy these
   | :--- | :--- | :--- | :---: | :---: | :---: |
   | `<SPEC-ID>` | Feature / Constraint | <Concise summary> | [ ] | [ ] | [ ] |
   ```
+- **Section III Required Checkbox:**
+  ```markdown
+  - [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+  ```
 - **`--stage draft`:** Table may contain placeholder row or be empty.
 - **`--stage ready`:** Table MUST contain >= 1 real data row (no `<SPEC-ID>` placeholder), and every `Spec ID` MUST exist in `docs/product/specs/`.
 - **`--stage archive`:**
   1. Every row in `#### Spec Traceability Matrix` MUST have `[x]` in `Implemented`, `Tested`, and `Spec Synced`.
-  2. `poetry run python -m tools.spec_governance.drift --json` MUST report `0` drifted items.
+  2. The Section III independent subagent audit checkbox MUST be ticked (`- [x]`).
+  3. `poetry run python -m tools.spec_governance.drift --json` MUST report `0` drifted items.
 
 ### 5.2 `BUG_FIX`
 - **Section I.3 Required Block:**
@@ -135,12 +140,13 @@ Every task—regardless of `task_type`, including `GENERAL`—MUST satisfy these
   #### Behavior-Preservation Invariants
   - ...
   ```
-- **Section III Required Checkbox:**
+- **Section III Required Checkboxes:**
   ```markdown
   - [ ] Existing test suite passes without relaxed assertions (behavior preserved)
+  - [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
   ```
 - **`--stage ready`:** `#### Behavior-Preservation Invariants` contains >= 1 non-placeholder bullet.
-- **`--stage archive`:** The Section III behavior-preservation checkbox is ticked (`- [x]`).
+- **`--stage archive`:** Both Section III checkboxes are ticked (`- [x]`).
 
 ### 5.4 `HARNESS_OPTIMIZATION`
 - **Section I.3 Required Block:**
@@ -149,12 +155,13 @@ Every task—regardless of `task_type`, including `GENERAL`—MUST satisfy these
   - **Source / Trigger:** [LL-XXX / Guideline Rule / Workflow Gap]
   - **Affected Skills / Scripts / Rules:** ...
   ```
-- **Section III Required Checkbox:**
+- **Section III Required Checkboxes:**
   ```markdown
   - [ ] Modified skill, rule, or governance script verified via test or dry-run
+  - [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
   ```
 - **`--stage ready`:** `#### Target Friction / Governance Scope` is non-empty and free of placeholders.
-- **`--stage archive`:** The Section III verification checkbox is ticked (`- [x]`).
+- **`--stage archive`:** Both Section III checkboxes are ticked (`- [x]`).
 
 ### 5.5 `GENERAL`
 - No additional type-specific blocks required beyond the **Common Invariants** (Section 3).
