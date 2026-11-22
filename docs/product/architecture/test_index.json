@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-22T12:05:47.480962+00:00",
+  "generated_at": "2026-11-22T12:13:52.836993+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3253,7 +3253,7 @@
     "tests/tools/ase_compliance/test_builtin_doc_rules.py": {
       "summary": "Unit tests for built-in doc rules (DOC-GEN-001, DOC-TSK-001).",
       "category": "tools",
-      "hash": "sha256:1ca532a5d4640cc63a01c1789c45cff5509d8d4984311e79fd40516b612f40e7",
+      "hash": "sha256:94510d610867964749d5e208ff046f6d58787e4c6dca77809401241f9cee7c21",
       "compliance_rules": [],
       "test_cases": [
         "test_language_policy_rule",
