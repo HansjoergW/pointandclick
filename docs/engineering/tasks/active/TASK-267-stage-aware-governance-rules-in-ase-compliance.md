@@ -117,7 +117,7 @@ Extend `tools/ase_compliance/` with first-class lifecycle-stage filtering and ex
     - Source: `tools/ase_compliance/core/rule.py` (MODIFY), `tools/ase_compliance/core/context.py` (MODIFY), `tools/ase_compliance/core/registry.py` (MODIFY), `tools/ase_compliance/core/engine.py` (MODIFY), `tools/ase_compliance/cli.py` (MODIFY)
     - Tests: `tests/tools/ase_compliance/test_stages.py` (NEW), `tests/tools/ase_compliance/test_engine.py` (MODIFY)
     - Gate: `poetry run pytest tests/tools/ase_compliance/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Fold `task_governance` & `spec_governance` into `tools/ase_compliance/governance/` & Implement Stage-Aware Built-In Rules**
+  - [x] **WP2: Fold `task_governance` & `spec_governance` into `tools/ase_compliance/governance/` & Implement Stage-Aware Built-In Rules**
     - Source:
       - Move `tools/task_governance/{contracts,archive_checks,validator}.py` -> `tools/ase_compliance/governance/task/` (DELETE old `tools/task_governance/`)
       - Move `tools/spec_governance/{parser,hasher,drift,overview}.py` -> `tools/ase_compliance/governance/spec/` (DELETE old `tools/spec_governance/`)
@@ -199,13 +199,26 @@ Extend `tools/ase_compliance/` with first-class lifecycle-stage filtering and ex
   - [MODIFY] `tools/ase_compliance/core/registry.py`
   - [MODIFY] `tools/ase_compliance/core/engine.py`
   - [MODIFY] `tools/ase_compliance/cli.py`
+- [x] **Component: Folded Governance & Stage-Aware Built-In Rules (`tools/ase_compliance/governance/`, `builtin_rules/docs/`, `rules/compliance/spec/`)**
+  - [NEW/MOVE] `tools/ase_compliance/governance/task/{contracts,archive_checks,validator}.py` (removed `tools/task_governance/`)
+  - [NEW/MOVE] `tools/ase_compliance/governance/spec/{parser,hasher,drift,overview}.py` (removed `tools/spec_governance/`)
+  - [MODIFY] `tools/ase_compliance/builtin_rules/docs/task_rules.py`
+  - [NEW] `tools/ase_compliance/builtin_rules/docs/spec_drift_rule.py`
+  - [DELETE] `rules/compliance/spec/governance.py`
+  - [MODIFY] `rules/compliance/spec/spec_rules.py`
+  - [MODIFY] `tools/task_efficiency/dashboard/builder.py`
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit & Compliance Tests**
   - [NEW] `tests/tools/ase_compliance/test_stages.py`
+  - [MODIFY] `tests/tools/ase_compliance/test_builtin_doc_rules.py`
+  - [MOVE] `tests/tools/ase_compliance/test_task_governance.py`
+  - [MOVE] `tests/tools/ase_compliance/test_{drift,hasher,overview}.py`
+  - [MODIFY] `tests/tools/compliance_rules/test_spec_rules.py`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `LifecycleStage` (`draft`, `ready`, `qa`, `archive`), `RuleMetadata.stages` (default `QA`), `BaseRule.effective_stages` (honoring `pyproject.toml` `stages` override), `FileContext`/`ASTContext`/`ProjectContext.stage`, `RuleRegistry.filter_rules(stage=...)`, `ComplianceEngine.run_checks(stage=...)`, and CLI `--stage` on `check` and `list-rules`. Verified via `tests/tools/ase_compliance/` (38 passed) and `run_qa.py --preflight`.
+- **WP2 Completed:** Folded `tools/task_governance/` and `tools/spec_governance/` into `tools/ase_compliance/governance/{task,spec}/` (updating `REPO_ROOT` depth to `parents[4]` and removing legacy top-level packages), upgraded `DOC-TSK-001` to multi-stage `(draft, ready, qa, archive)`, added built-in `DOC-SPC-002` (`SpecificationDriftRule`) replacing the empty `rules/compliance/spec/governance.py` stub, updated `spec_rules.py` & `dashboard/builder.py` imports, and migrated all governance tests under `tests/tools/ase_compliance/`.
 
 ---
 

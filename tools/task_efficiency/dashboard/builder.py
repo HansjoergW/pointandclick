@@ -7,8 +7,8 @@ import re
 from pathlib import Path
 from typing import Any
 
-from tools.spec_governance.drift import audit_spec_drift, scan_specification_items
-from tools.spec_governance.parser import ALLOWED_DOMAINS, SPECS_ROOT
+from tools.ase_compliance.governance.spec.drift import audit_spec_drift, scan_specification_items
+from tools.ase_compliance.governance.spec.parser import ALLOWED_DOMAINS, SPECS_ROOT
 from tools.task_efficiency.dashboard.templates import render_dashboard_html
 from tools.task_efficiency.db import DEFAULT_DB_PATH, EfficiencyDatabase
 

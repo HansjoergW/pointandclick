@@ -1,10 +1,10 @@
-"""Unit tests for specification overview generator (tools.spec_governance.overview)."""
+"""Unit tests for specification overview generator (tools.ase_compliance.governance.spec.overview)."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from tools.spec_governance.overview import (
+from tools.ase_compliance.governance.spec.overview import (
     SpecItem,
     build_mermaid_graph,
     collect_specs,

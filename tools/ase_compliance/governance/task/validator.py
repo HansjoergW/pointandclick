@@ -10,56 +10,56 @@ from dataclasses import asdict
 from pathlib import Path
 
 from tools.ase_compliance.builtin_rules.docs.frontmatter import parse_frontmatter
-from tools.spec_governance.drift import scan_specification_items
-from tools.task_governance.archive_checks import validate_archive_stage
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.spec.drift import scan_specification_items
+from tools.ase_compliance.governance.task.archive_checks import validate_archive_stage
+from tools.ase_compliance.governance.task.contracts import (
     BUG_FIX_QA_CHECKBOX as BUG_FIX_QA_CHECKBOX,
 )
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.task.contracts import (
     CHECKBOX_PATTERN as _CHECKBOX_PATTERN,
 )
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.task.contracts import (
     HARNESS_QA_CHECKBOX as HARNESS_QA_CHECKBOX,
 )
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.task.contracts import (
     PLACEHOLDER_PATTERNS as _PLACEHOLDER_PATTERNS,
 )
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.task.contracts import (
     REFACTORING_QA_CHECKBOX as REFACTORING_QA_CHECKBOX,
 )
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.task.contracts import (
     REPO_ROOT as REPO_ROOT,
 )
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.task.contracts import (
     REQUIRED_TOP_SECTIONS as REQUIRED_TOP_SECTIONS,
 )
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.task.contracts import (
     SUBAGENT_AUDIT_QA_CHECKBOX as SUBAGENT_AUDIT_QA_CHECKBOX,
 )
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.task.contracts import (
     SUBAGENT_AUDIT_TASK_TYPES as SUBAGENT_AUDIT_TASK_TYPES,
 )
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.task.contracts import (
     TEST_PATH_PATTERN as _TEST_PATH_PATTERN,
 )
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.task.contracts import (
     VALID_STAGES as VALID_STAGES,
 )
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.task.contracts import (
     VALID_TASK_TYPES as VALID_TASK_TYPES,
 )
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.task.contracts import (
     WP1_HEADER_PATTERN as _WP1_HEADER_PATTERN,
 )
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.task.contracts import (
     StageName,
     ValidationIssue,
     ValidationResult,
 )
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.task.contracts import (
     extract_section as _extract_section,
 )
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.task.contracts import (
     parse_spec_matrix_rows as _parse_spec_matrix_rows,
 )
 

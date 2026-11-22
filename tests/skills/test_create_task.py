@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from tests.support.paths import REPO_ROOT
 
-from tools.task_governance.validator import (
+from tools.ase_compliance.governance.task.validator import (
     BUG_FIX_QA_CHECKBOX,
     HARNESS_QA_CHECKBOX,
     REFACTORING_QA_CHECKBOX,

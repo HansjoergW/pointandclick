@@ -6,8 +6,10 @@ from tools.ase_compliance.builtin_rules.docs.doc_rules import (
     LanguagePolicyRule,
     TaskWorkflowRule,
 )
+from tools.ase_compliance.builtin_rules.docs.spec_drift_rule import SpecificationDriftRule
 from tools.ase_compliance.builtin_rules.docs.task_rules import TaskWorkflowIntegrityRule
-from tools.ase_compliance.core.context import FileContext
+from tools.ase_compliance.core.context import FileContext, ProjectContext
+from tools.ase_compliance.core.rule import LifecycleStage
 
 
 def test_language_policy_rule() -> None:
@@ -97,3 +99,69 @@ Fix bug.
     active_violations = rule.check_text(context=active_ctx)
     assert any("TSK-READY-BUG-001" in v.message for v in active_violations)
     assert any("TSK-READY-BUG-002" in v.message for v in active_violations)
+
+    # Explicit ARCHIVE stage checks completion & subagent audit checkbox (TSK-ARCH-AUDIT-001)
+    harness_task = """---
+id: TASK-302
+title: Harness Task
+type: task
+status: validating
+task_type: HARNESS_OPTIMIZATION
+---
+## I. WHAT (Definition & Scope)
+### 1. Goal
+Improve compliance harness.
+### 2. Functional & Technical Acceptance Criteria
+- [x] Done.
+### 3. Architecture & Design Specification (The "Design-Freeze")
+#### Target Friction / Governance Scope
+- **Source / Trigger:** Workflow gap.
+- **Affected Skills / Scripts / Rules:** tools/ase_compliance/
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required |
+  | :--- | :--- | :--- | :--- | :--- |
+  | `tools/ase_compliance/cli.py` | Source | 270 | +10 | Keep |
+## II. HOW (Implementation Log)
+- [x] Implemented.
+## III. QA (Validation & Quality Gate)
+- [x] `poetry run python run_qa.py`
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+### 3. Test & Verification Output
+```
+All checks passed!
+```
+## IV. Retrospective & Efficiency Analysis
+## V. Post-Implementation & Archiving
+"""
+    archive_ctx = FileContext(
+        file_path=Path("docs/engineering/tasks/active/TASK-302-harness.md"),
+        content=harness_task,
+        lines=harness_task.splitlines(),
+        stage=LifecycleStage.ARCHIVE,
+    )
+    archive_violations = rule.check_text(context=archive_ctx)
+    assert any("TSK-ARCH-AUDIT-001" in v.message for v in archive_violations)
+
+
+def test_specification_drift_rule_detects_hash_mismatch(tmp_path: Path) -> None:
+    specs_dir = tmp_path / "docs" / "product" / "specs" / "dsn"
+    specs_dir.mkdir(parents=True)
+    (specs_dir / "DSN-SAMPLE.md").write_text(
+        "# Spec\n\n### F-DSN-SAMPLE-001: Sample Feature\n- **Status:** IMPLEMENTED\n"
+        "- **Tested:** true\n- **Hash:** `12345`\n\nCanonical description text.\n",
+        encoding="utf-8",
+    )
+    tests_dir = tmp_path / "tests"
+    tests_dir.mkdir(parents=True)
+    (tests_dir / "test_sample.py").write_text(
+        '@pytest.mark.feature("F-DSN-SAMPLE-001", spec_hash="deadb")\ndef test_ok() -> None:\n    pass\n',
+        encoding="utf-8",
+    )
+
+    rule = SpecificationDriftRule()
+    assert rule.effective_stages == (LifecycleStage.QA, LifecycleStage.ARCHIVE)
+    ctx = ProjectContext.from_workspace(workspace_root=tmp_path, stage=LifecycleStage.ARCHIVE)
+    violations = rule.check_project(context=ctx)
+    assert len(violations) == 1
+    assert violations[0].rule_id == "DOC-SPC-002"
+    assert "F-DSN-SAMPLE-001" in violations[0].message

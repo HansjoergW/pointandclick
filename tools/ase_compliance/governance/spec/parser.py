@@ -9,7 +9,7 @@ from typing import Any
 
 import yaml
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[4]
 SPECS_ROOT = REPO_ROOT / "docs" / "product" / "specs"
 ALLOWED_DOMAINS = ("dsn", "fw", "game")
 

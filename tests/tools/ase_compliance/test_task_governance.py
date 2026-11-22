@@ -1,11 +1,11 @@
-"""Unit tests for tools.task_governance.validator (HRN-TSK-001)."""
+"""Unit tests for tools.ase_compliance.governance.task.validator (HRN-TSK-001)."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from tools.task_governance.validator import (
+from tools.ase_compliance.governance.task.validator import (
     BUG_FIX_QA_CHECKBOX,
     HARNESS_QA_CHECKBOX,
     REFACTORING_QA_CHECKBOX,

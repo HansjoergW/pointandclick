@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-22T12:01:00.181957+00:00",
+  "generated_at": "2026-11-22T12:05:47.480962+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3088,7 +3088,7 @@
     "tests/skills/test_create_task.py": {
       "summary": "Unit tests for .agents/skills/create-task/scripts/create_task.py (HRN-TSK-001).",
       "category": "skills",
-      "hash": "sha256:8522f781a63af615627c6ef775aa8bf29471c036d70e75fcdd898d8933af3363",
+      "hash": "sha256:d35eebc3ab70940ee1c1f7fca80048945cf03487ff0bd83b39faa44aacce14b8",
       "compliance_rules": [],
       "test_cases": [
         "test_scaffold_task_all_types_pass_draft_validation",
@@ -3253,10 +3253,11 @@
     "tests/tools/ase_compliance/test_builtin_doc_rules.py": {
       "summary": "Unit tests for built-in doc rules (DOC-GEN-001, DOC-TSK-001).",
       "category": "tools",
-      "hash": "sha256:6bf5259c98bab9ee2b78d63295356e952e58e1f12c3c71f2157d35195f0cdcd0",
+      "hash": "sha256:1ca532a5d4640cc63a01c1789c45cff5509d8d4984311e79fd40516b612f40e7",
       "compliance_rules": [],
       "test_cases": [
         "test_language_policy_rule",
+        "test_specification_drift_rule_detects_hash_mismatch",
         "test_task_workflow_integrity_rule_stage_gating",
         "test_task_workflow_rule"
       ]
@@ -3315,6 +3316,17 @@
         "test_task_workflow_rule"
       ]
     },
+    "tests/tools/ase_compliance/test_drift.py": {
+      "summary": "Unit tests for the specification drift audit tool (tools.ase_compliance.governance.spec.drift).",
+      "category": "tools",
+      "hash": "sha256:bb1d691f9b931533daf7cfbdf774fa5b341ce2805ef2327e64aa0d6efc58283f",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_audit_spec_drift_detection",
+        "test_audit_spec_drift_no_drift",
+        "test_scan_specification_items"
+      ]
+    },
     "tests/tools/ase_compliance/test_engine.py": {
       "summary": "Unit tests for ase-compliance core engine, registry, reporter, and CLI.",
       "category": "tools",
@@ -3327,6 +3339,31 @@
         "test_registry_registration_and_filtering",
         "test_reporter_formatting",
         "test_rule_metadata_and_markdown_rendering"
+      ]
+    },
+    "tests/tools/ase_compliance/test_hasher.py": {
+      "summary": "Unit tests for specification text normalization and hashing (ase_compliance.governance.spec.hasher).",
+      "category": "tools",
+      "hash": "sha256:afe9f49d66b2aed1f4cfb1bc6f6bf2b2dedc86ca6ff88a34ba29b931634b0ac6",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_compute_spec_hash_different_texts_produce_different_hashes",
+        "test_compute_spec_hash_length_and_determinism",
+        "test_normalize_spec_text_lowercasing_and_whitespace",
+        "test_normalize_spec_text_removes_punctuation"
+      ]
+    },
+    "tests/tools/ase_compliance/test_overview.py": {
+      "summary": "Unit tests for specification overview generator (tools.ase_compliance.governance.spec.overview).",
+      "category": "tools",
+      "hash": "sha256:04d2362a2c1098c7b5e850446cfca4d971b7843cdb0faa52edf955626e1f64eb",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_build_mermaid_graph_renders_subgraphs_and_edges",
+        "test_collect_specs_finds_dsn_specifications",
+        "test_generate_domain_readme_for_dsn",
+        "test_generate_root_readme_contains_table_and_diagram",
+        "test_update_all_spec_overviews_is_idempotent"
       ]
     },
     "tests/tools/ase_compliance/test_qa_preflight_compliance.py": {
@@ -3366,6 +3403,52 @@
         "test_default_stage_is_qa_and_serializes_in_to_dict",
         "test_engine_propagates_stage_to_text_ast_and_project_contexts",
         "test_registry_filter_rules_by_stage"
+      ]
+    },
+    "tests/tools/ase_compliance/test_task_governance.py": {
+      "summary": "Unit tests for tools.ase_compliance.governance.task.validator (HRN-TSK-001).",
+      "category": "tools",
+      "hash": "sha256:b1793dbd1b8fc2f11fec34a72e842b9f7dfd1728942d8706d2cedfa84db299a8",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestArchiveStage",
+        "TestArchiveStage.test_archive_checks_refactoring_and_harness_checkboxes",
+        "TestArchiveStage.test_archive_passes_for_complete_bug_fix",
+        "TestArchiveStage.test_archive_qa_stamp_validation",
+        "TestArchiveStage.test_archive_rejects_unchecked_matrix_and_missing_checkboxes",
+        "TestArchiveStage.test_archive_requires_subagent_audit_for_feature_refactoring_and_harness",
+        "TestDraftStage",
+        "TestDraftStage.test_invalid_task_id_format_fails_draft",
+        "TestDraftStage.test_invalid_task_type_fails_draft",
+        "TestDraftStage.test_missing_top_section_fails_draft",
+        "TestDraftStage.test_valid_general_draft_passes",
+        "TestReadyStage",
+        "TestReadyStage.test_bug_fix_rejects_docs_only_module_size_and_bold_ellipsis",
+        "TestReadyStage.test_bug_fix_requires_repro_section_and_wp1_test",
+        "TestReadyStage.test_feature_implementation_requires_valid_spec_matrix",
+        "TestReadyStage.test_general_allows_docs_only_module_size",
+        "TestReadyStage.test_harness_optimization_requires_scope",
+        "TestReadyStage.test_placeholder_module_size_fails_ready",
+        "TestReadyStage.test_refactoring_requires_invariants",
+        "TestValidatorCli",
+        "TestValidatorCli.test_cli_json_output_and_exit_code",
+        "test_archive_checks_refactoring_and_harness_checkboxes",
+        "test_archive_passes_for_complete_bug_fix",
+        "test_archive_qa_stamp_validation",
+        "test_archive_rejects_unchecked_matrix_and_missing_checkboxes",
+        "test_archive_requires_subagent_audit_for_feature_refactoring_and_harness",
+        "test_bug_fix_rejects_docs_only_module_size_and_bold_ellipsis",
+        "test_bug_fix_requires_repro_section_and_wp1_test",
+        "test_cli_json_output_and_exit_code",
+        "test_feature_implementation_requires_valid_spec_matrix",
+        "test_general_allows_docs_only_module_size",
+        "test_harness_optimization_requires_scope",
+        "test_invalid_task_id_format_fails_draft",
+        "test_invalid_task_type_fails_draft",
+        "test_missing_top_section_fails_draft",
+        "test_placeholder_module_size_fails_ready",
+        "test_refactoring_requires_invariants",
+        "test_valid_general_draft_passes"
       ]
     },
     "tests/tools/compliance_rules/test_arch_rules.py": {
@@ -3472,7 +3555,7 @@
     "tests/tools/compliance_rules/test_spec_rules.py": {
       "summary": "Unit tests for DOC-SPC-001 SpecificationDocumentRule.",
       "category": "tools",
-      "hash": "sha256:bc65690d4f5d483a1d59328fea3d11b5f4fcc049303631234387802c785d0da0",
+      "hash": "sha256:a66e87eae3398783cbf5057bc23f096707ff18f53daf7283aaa1020581ad2262",
       "compliance_rules": [],
       "test_cases": [
         "test_spec_feature_description_rule_flags_bullet_and_empty_description",
@@ -3615,42 +3698,6 @@
         "test_should_run_designer_e2e_git_status"
       ]
     },
-    "tests/tools/spec_governance/test_drift.py": {
-      "summary": "Unit tests for the specification drift audit tool (tools.spec_governance.drift).",
-      "category": "tools",
-      "hash": "sha256:929c49b067643d2b64741414540f23b0071ca24559e0c0cc14857443c1bb7b6f",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_audit_spec_drift_detection",
-        "test_audit_spec_drift_no_drift",
-        "test_scan_specification_items"
-      ]
-    },
-    "tests/tools/spec_governance/test_hasher.py": {
-      "summary": "Unit tests for the specification text normalization and hashing utility (tools.spec_governance.hasher).",
-      "category": "tools",
-      "hash": "sha256:15769ad2863f3950b48de6dcb3e5b55c50acc400a21eb5ec55309476fb196464",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_compute_spec_hash_different_texts_produce_different_hashes",
-        "test_compute_spec_hash_length_and_determinism",
-        "test_normalize_spec_text_lowercasing_and_whitespace",
-        "test_normalize_spec_text_removes_punctuation"
-      ]
-    },
-    "tests/tools/spec_governance/test_overview.py": {
-      "summary": "Unit tests for specification overview generator (tools.spec_governance.overview).",
-      "category": "tools",
-      "hash": "sha256:6bf0011e70694bba319c83aee2b84a839535195da956cdc8b14a7b228041fe24",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_build_mermaid_graph_renders_subgraphs_and_edges",
-        "test_collect_specs_finds_dsn_specifications",
-        "test_generate_domain_readme_for_dsn",
-        "test_generate_root_readme_contains_table_and_diagram",
-        "test_update_all_spec_overviews_is_idempotent"
-      ]
-    },
     "tests/tools/task_efficiency/__init__.py": {
       "summary": "Test package for tools.task_efficiency.",
       "category": "tools",
@@ -3759,52 +3806,6 @@
         "test_v2_edit_file_and_write_file_churn",
         "test_v2_mcp_ast_server_tool_tracking",
         "test_v2_read_file_inspections_and_ratios"
-      ]
-    },
-    "tests/tools/task_governance/test_validator.py": {
-      "summary": "Unit tests for tools.task_governance.validator (HRN-TSK-001).",
-      "category": "tools",
-      "hash": "sha256:43cac8f2b625576fc266852af4923ef61d10be6d0a46c4587d31d50d02dfbdaf",
-      "compliance_rules": [],
-      "test_cases": [
-        "TestArchiveStage",
-        "TestArchiveStage.test_archive_checks_refactoring_and_harness_checkboxes",
-        "TestArchiveStage.test_archive_passes_for_complete_bug_fix",
-        "TestArchiveStage.test_archive_qa_stamp_validation",
-        "TestArchiveStage.test_archive_rejects_unchecked_matrix_and_missing_checkboxes",
-        "TestArchiveStage.test_archive_requires_subagent_audit_for_feature_refactoring_and_harness",
-        "TestDraftStage",
-        "TestDraftStage.test_invalid_task_id_format_fails_draft",
-        "TestDraftStage.test_invalid_task_type_fails_draft",
-        "TestDraftStage.test_missing_top_section_fails_draft",
-        "TestDraftStage.test_valid_general_draft_passes",
-        "TestReadyStage",
-        "TestReadyStage.test_bug_fix_rejects_docs_only_module_size_and_bold_ellipsis",
-        "TestReadyStage.test_bug_fix_requires_repro_section_and_wp1_test",
-        "TestReadyStage.test_feature_implementation_requires_valid_spec_matrix",
-        "TestReadyStage.test_general_allows_docs_only_module_size",
-        "TestReadyStage.test_harness_optimization_requires_scope",
-        "TestReadyStage.test_placeholder_module_size_fails_ready",
-        "TestReadyStage.test_refactoring_requires_invariants",
-        "TestValidatorCli",
-        "TestValidatorCli.test_cli_json_output_and_exit_code",
-        "test_archive_checks_refactoring_and_harness_checkboxes",
-        "test_archive_passes_for_complete_bug_fix",
-        "test_archive_qa_stamp_validation",
-        "test_archive_rejects_unchecked_matrix_and_missing_checkboxes",
-        "test_archive_requires_subagent_audit_for_feature_refactoring_and_harness",
-        "test_bug_fix_rejects_docs_only_module_size_and_bold_ellipsis",
-        "test_bug_fix_requires_repro_section_and_wp1_test",
-        "test_cli_json_output_and_exit_code",
-        "test_feature_implementation_requires_valid_spec_matrix",
-        "test_general_allows_docs_only_module_size",
-        "test_harness_optimization_requires_scope",
-        "test_invalid_task_id_format_fails_draft",
-        "test_invalid_task_type_fails_draft",
-        "test_missing_top_section_fails_draft",
-        "test_placeholder_module_size_fails_ready",
-        "test_refactoring_requires_invariants",
-        "test_valid_general_draft_passes"
       ]
     },
     "tests/tools/test_ast_mcp_server.py": {

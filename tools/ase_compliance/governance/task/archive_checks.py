@@ -7,8 +7,8 @@ import re
 import subprocess
 from pathlib import Path
 
-from tools.spec_governance.drift import audit_spec_drift, scan_specification_items
-from tools.task_governance.contracts import (
+from tools.ase_compliance.governance.spec.drift import audit_spec_drift, scan_specification_items
+from tools.ase_compliance.governance.task.contracts import (
     BUG_FIX_QA_CHECKBOX,
     CHECKBOX_PATTERN,
     HARNESS_QA_CHECKBOX,

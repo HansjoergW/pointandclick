@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tools.spec_governance.parser import (
+from tools.ase_compliance.governance.spec.parser import (
     ALLOWED_DOMAINS,
     DOMAIN_TITLES,
     REPO_ROOT,
