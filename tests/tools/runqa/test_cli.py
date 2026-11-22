@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
-from tools.runqa.cli import main
+from tools.runqa.cli import main, write_qa_stamp
 from tools.runqa.models import CheckResult
 from tools.runqa.reporter import format_json_report, print_summary_table
 
@@ -68,10 +68,12 @@ def test_cli_main_success_exit() -> None:
         patch("tools.runqa.cli.build_check_suite", return_value=[("Dummy", ["cmd"], ".")]),
         patch("tools.runqa.cli.run_check", return_value=dummy_results[0]),
         patch("tools.runqa.cli.run_quiet_prechecks"),
+        patch("tools.runqa.cli.write_qa_stamp") as mock_stamp,
         pytest.raises(SystemExit) as exc_info,
     ):
         main(args=["--preflight", "--check-only"])
     assert exc_info.value.code == 0
+    mock_stamp.assert_called_once_with(mode="preflight", passed=True)
 
 
 def test_cli_main_failure_exit() -> None:
@@ -81,7 +83,22 @@ def test_cli_main_failure_exit() -> None:
         patch("tools.runqa.cli.build_check_suite", return_value=[("Dummy", ["cmd"], ".")]),
         patch("tools.runqa.cli.run_check", return_value=dummy_results[0]),
         patch("tools.runqa.cli.run_quiet_prechecks"),
+        patch("tools.runqa.cli.write_qa_stamp") as mock_stamp,
         pytest.raises(SystemExit) as exc_info,
     ):
         main(args=["--preflight", "--check-only"])
     assert exc_info.value.code == 1
+    mock_stamp.assert_called_once_with(mode="preflight", passed=False)
+
+
+def test_write_qa_stamp_creates_json(tmp_path: Path) -> None:
+    """Verify write_qa_stamp emits valid machine-readable JSON metadata."""
+    stamp_file = tmp_path / "build" / "qa_last_run.json"
+    with patch("tools.runqa.cli._resolve_git_head", return_value="abc12345"):
+        out = write_qa_stamp(mode="full", passed=True, stamp_path=stamp_file, repo_root=tmp_path)
+    assert out == stamp_file
+    data = json.loads(stamp_file.read_text(encoding="utf-8"))
+    assert data["mode"] == "full"
+    assert data["passed"] is True
+    assert data["git_head"] == "abc12345"
+    assert "timestamp" in data

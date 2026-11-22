@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -420,6 +421,97 @@ def _has_checked_box(*, section: str, substring: str) -> bool:
     return False
 
 
+def _is_bookkeeping_path(*, rel_path: str) -> bool:
+    """Return True if path is a task/lessons/notes bookkeeping file allowed to change after QA."""
+    norm = rel_path.replace("\\", "/").strip()
+    return (
+        norm.startswith("docs/engineering/tasks/")
+        or norm == "docs/engineering/lessons_learned.md"
+        or norm == "notes.txt"
+    )
+
+
+def _validate_qa_stamp(*, repo_root: Path, issues: list[ValidationIssue]) -> None:
+    """Verify build/qa_last_run.json records a passing full QA run matching latest code state."""
+    stamp_path = repo_root / "build" / "qa_last_run.json"
+    if not stamp_path.is_file():
+        issues.append(
+            ValidationIssue(
+                code="TSK-ARCH-006",
+                message="Missing build/qa_last_run.json. Run 'poetry run python run_qa.py' before archiving.",
+                stage="archive",
+            )
+        )
+        return
+
+    try:
+        data = json.loads(stamp_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        issues.append(
+            ValidationIssue(
+                code="TSK-ARCH-006",
+                message=f"Invalid build/qa_last_run.json: {exc}",
+                stage="archive",
+            )
+        )
+        return
+
+    mode = data.get("mode")
+    passed = data.get("passed")
+    stamp_head = data.get("git_head")
+    if mode != "full" or passed is not True:
+        issues.append(
+            ValidationIssue(
+                code="TSK-ARCH-006",
+                message=(
+                    f"build/qa_last_run.json is not a passing full QA run "
+                    f"(mode={mode!r}, passed={passed!r}). Run 'poetry run python run_qa.py'."
+                ),
+                stage="archive",
+            )
+        )
+        return
+
+    if not stamp_head:
+        return
+
+    diff_res = subprocess.run(
+        ["git", "diff", "--name-only", str(stamp_head), "HEAD"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    status_res = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    changed_files: list[str] = []
+    if diff_res.returncode == 0:
+        changed_files.extend(ln.strip() for ln in diff_res.stdout.splitlines() if ln.strip())
+    if status_res.returncode == 0:
+        for raw_ln in status_res.stdout.splitlines():
+            if len(raw_ln) > 3:
+                changed_files.append(raw_ln[3:].strip())
+
+    stale_files = sorted({p for p in changed_files if not _is_bookkeeping_path(rel_path=p)})
+    if stale_files:
+        preview = ", ".join(stale_files[:5])
+        issues.append(
+            ValidationIssue(
+                code="TSK-ARCH-006",
+                message=(
+                    f"build/qa_last_run.json is stale (git_head={stamp_head[:8]}): "
+                    f"non-task files changed ({preview}). Re-run 'poetry run python run_qa.py'."
+                ),
+                stage="archive",
+            )
+        )
+
+
 def _validate_archive_stage(
     *,
     content: str,
@@ -430,6 +522,7 @@ def _validate_archive_stage(
     repo_root: Path,
     check_lessons_learned: bool,
     check_spec_drift: bool,
+    check_qa_stamp: bool,
     issues: list[ValidationIssue],
 ) -> None:
     """Validate common and type-specific completion proofs for --stage archive."""
@@ -487,6 +580,9 @@ def _validate_archive_stage(
                         stage="archive",
                     )
                 )
+
+    if check_qa_stamp:
+        _validate_qa_stamp(repo_root=repo_root, issues=issues)
 
     _validate_archive_type_specific(
         content=content,
@@ -582,6 +678,7 @@ def validate_task_content(
     repo_root: Path | None = None,
     check_lessons_learned: bool = True,
     check_spec_drift: bool = True,
+    check_qa_stamp: bool = False,
 ) -> ValidationResult:
     """Validate task markdown content against HRN-TSK-001 rules for the requested stage."""
     root = repo_root or REPO_ROOT
@@ -607,6 +704,7 @@ def validate_task_content(
                 repo_root=root,
                 check_lessons_learned=check_lessons_learned,
                 check_spec_drift=check_spec_drift,
+                check_qa_stamp=check_qa_stamp,
                 issues=issues,
             )
 
@@ -620,6 +718,7 @@ def validate_task_file(
     repo_root: Path | None = None,
     check_lessons_learned: bool = True,
     check_spec_drift: bool = True,
+    check_qa_stamp: bool = False,
 ) -> ValidationResult:
     """Read and validate a task markdown file on disk."""
     content = task_path.read_text(encoding="utf-8")
@@ -630,6 +729,7 @@ def validate_task_file(
         repo_root=repo_root,
         check_lessons_learned=check_lessons_learned,
         check_spec_drift=check_spec_drift,
+        check_qa_stamp=check_qa_stamp,
     )
 
 

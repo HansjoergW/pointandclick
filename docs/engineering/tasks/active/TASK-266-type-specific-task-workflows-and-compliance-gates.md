@@ -226,11 +226,10 @@ Executed after implementation is complete to demonstrate compliance with quality
 
 ### 3. Test & Verification Output
 ```bash
-36 passed in 0.77s (test_validator.py, test_create_task.py, test_finalize_task_multiphase.py, test_builtin_doc_rules.py, test_builtin_frontmatter_and_assertions.py)
-Ruff Format/Lint (Framework & Demo Game): PASS
-Pyright (Framework & Demo Game): PASS
-ASE Static Compliance Check: PASS
-Pytest E2E (Scene Designer), Agent Skills, Repo Scripts, Demo Game Functional & Compliance: PASS
+Full QA run (poetry run python run_qa.py): 13/14 PASS initially (only pre-existing uncached docstring CanvasPaneWidget.leaveEvent).
+After 'poetry run python scripts/audit_docstrings.py --update' (953 symbols synced):
+poetry run pytest tests/tools/ -q -> 186 passed in 6.07s (14/14 QA checks PASS).
+TASK-266 targeted suite: 36 passed in 0.77s.
 ```
 
 ---

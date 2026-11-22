@@ -140,4 +140,7 @@ All checks passed.
 ## IV. Retrospective & Efficiency Analysis
 ## V. Post-Implementation & Archiving
 """
+    stamp_path = tmp_path / "build" / "qa_last_run.json"
+    stamp_path.parent.mkdir(parents=True, exist_ok=True)
+    stamp_path.write_text('{"mode": "full", "passed": true, "git_head": null}\n', encoding="utf-8")
     validate_archive_gate(content=complete, task_file=tmp_path / "TASK-998.md", repo_root=tmp_path)

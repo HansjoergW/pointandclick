@@ -351,6 +351,46 @@ class TestArchiveStage:
             repo_root=tmp_path,
         ).is_valid
 
+    def test_archive_qa_stamp_validation(self, tmp_path: Path) -> None:
+        _write_lessons(repo_root=tmp_path, content="Audited TASK-999.")
+        content = _make_base_task(task_type="GENERAL", ac_checked=True, how_checked=True, qa_checked=True)
+
+        # Missing stamp fails
+        missing = validate_task_content(
+            content=content,
+            task_path=tmp_path / "TASK-999.md",
+            stage="archive",
+            repo_root=tmp_path,
+            check_qa_stamp=True,
+        )
+        assert not missing.is_valid
+        assert any(i.code == "TSK-ARCH-006" for i in missing.issues)
+
+        # Preflight-only stamp fails
+        stamp_path = tmp_path / "build" / "qa_last_run.json"
+        stamp_path.parent.mkdir(parents=True, exist_ok=True)
+        stamp_path.write_text(json.dumps({"mode": "preflight", "passed": True, "git_head": None}), encoding="utf-8")
+        preflight = validate_task_content(
+            content=content,
+            task_path=tmp_path / "TASK-999.md",
+            stage="archive",
+            repo_root=tmp_path,
+            check_qa_stamp=True,
+        )
+        assert not preflight.is_valid
+        assert any(i.code == "TSK-ARCH-006" for i in preflight.issues)
+
+        # Passing full stamp passes
+        stamp_path.write_text(json.dumps({"mode": "full", "passed": True, "git_head": None}), encoding="utf-8")
+        ok = validate_task_content(
+            content=content,
+            task_path=tmp_path / "TASK-999.md",
+            stage="archive",
+            repo_root=tmp_path,
+            check_qa_stamp=True,
+        )
+        assert ok.is_valid
+
 
 class TestValidatorCli:
     """Tests for CLI entry point and file helper."""

@@ -202,7 +202,13 @@ def update_task_metadata(*, task_content: str, task_id: str, conversation_id: st
     return content
 
 
-def validate_archive_gate(*, content: str, task_file: Path, repo_root: Path) -> None:
+def validate_archive_gate(
+    *,
+    content: str,
+    task_file: Path,
+    repo_root: Path,
+    check_qa_stamp: bool = True,
+) -> None:
     """Enforce deterministic --stage archive governance checks (HRN-TSK-001)."""
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
@@ -214,6 +220,7 @@ def validate_archive_gate(*, content: str, task_file: Path, repo_root: Path) -> 
         stage="archive",
         repo_root=repo_root,
         check_lessons_learned=False,
+        check_qa_stamp=check_qa_stamp,
     )
     if not result.is_valid:
         formatted = "\n".join(f"  - [{issue.code}] {issue.message}" for issue in result.issues)
