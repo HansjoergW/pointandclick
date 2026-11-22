@@ -74,7 +74,7 @@ Follow the phase flow defined in `docs/engineering/harness/task_workflows.md` (S
 ### 3.3 Mandatory Independent Read-Only Subagent Audit (`HRN-TSK-001`)
 Required for `FEATURE_IMPLEMENTATION`, `REFACTORING`, and `HARNESS_OPTIMIZATION` tasks (exempt: `BUG_FIX`, `GENERAL`):
 1. **Timing:** Execute after all Work Packages, targeted pytest runs, and `run_qa.py --preflight` pass, and **before** running the final `poetry run python run_qa.py` gate (`VALIDATING`).
-2. **Isolation:** Invoke a fresh read-only `research` subagent (`invoke_subagent(TypeName="research", ...)`) with the task's Section I (`WHAT`) contract and the list of modified/created files (`git diff` scope).
+2. **Isolation & Token-Optimized Scope:** Invoke a fresh read-only `research` subagent once per task (`invoke_subagent(TypeName="research", Model="flash", ...)`) with the task's Section I (`WHAT`) contract and the exact branch diff file list from `git diff --name-only main...HEAD` so it inspects only changed files across all WPs.
 3. **Audit Focus by `task_type`:**
    - **`FEATURE_IMPLEMENTATION`:** Verify implementation and tests against the `Spec Traceability Matrix` (`F-*`/`C-*` IDs) and linked specs.
    - **`REFACTORING`:** Verify structural changes against `Behavior-Preservation Invariants` (confirm no unintended behavioral drift or weakened test assertions).

@@ -22,6 +22,7 @@ Probleme:
   im editor wird es eher so dargestellt, wie es sein müsste. berge gut sichtbar, häuser nciht bis ganz oben. 
 - in der preview funktionieren jetzt z.T. die aktionen nicht mehhr -> z.B. Dialoge. cutscene wird gekürzt.
 - Menu in Preview wird immer noch dargestellt. Gemäss Feataure / Constraint sollte das in der Preview nicht dargestellt sein
+  scheint als wäre ink-file nicht mehr vorhanden
 
 
 
