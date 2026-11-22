@@ -12,7 +12,7 @@ tags: [task, feature_implementation, template]
 
 ## metadata
 - **Status:** PLANNED | UNDER_REVIEW | READY_TO_IMPLEMENT | IN_PROGRESS | VALIDATING | COMPLETED
-- **Task Type:** FEATURE_IMPLEMENTATION | BUG_FIX | REFACTORING | HARNESS_OPTIMIZATION
+- **Task Type:** FEATURE_IMPLEMENTATION | BUG_FIX | REFACTORING | HARNESS_OPTIMIZATION | GENERAL
 - **References:** 
   - Requirement: [Link to docs/product/requirements/...] (Optional, e.g., empty for pure refactorings)
   - Bug Report: [Link to bug description / issue] (Optional)

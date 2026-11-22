@@ -57,6 +57,11 @@ Evaluate and unify lifecycle-stage governance checks (`tools/task_governance/` a
 - [ ] [To be elaborated during task review]
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
+
+#### Target Friction / Governance Scope
+- **Source / Trigger:** Workflow Gap — unifying `tools/task_governance/` and `tools/spec_governance/` into stage-aware `ase_compliance` rules.
+- **Affected Skills / Scripts / Rules:** `tools/ase_compliance/`, `tools/task_governance/`, `tools/spec_governance/`.
+
 - **Data Model Changes:** [To be elaborated during task review]
 - **Interface & API Changes:** [To be elaborated during task review]
 - **Design Decisions & Patterns:** [To be elaborated during task review — consider stage tags/hooks on `ase_compliance` rules so `review-task`, `run_qa.py`, `finalize-task`, and `finalize-spec-session` invoke the same engine with `--stage <stage>`.]
@@ -100,6 +105,7 @@ Evaluate and unify lifecycle-stage governance checks (`tools/task_governance/` a
 ### 2. Compliance Check
 - [ ] Layer boundaries are respected.
 - [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [ ] Modified skill, rule, or governance script verified via test or dry-run
 
 ### 3. Test & Verification Output
 ```bash
