@@ -84,10 +84,10 @@ Leave all other sections (HOW, QA, Retrospective, Archiving) as template placeho
 ## Task Template (Single Source of Truth)
 
 > [!IMPORTANT]
-> Do NOT use an embedded or remembered copy of the template. Always read the canonical template
-> [`docs/engineering/tasks/task_template.md`](../../../docs/engineering/tasks/task_template.md) via `view_file`
-> immediately before creating the task, and copy its full structure verbatim (including
-> **Section IV: Retrospective & Efficiency Analysis** and **Section V: Post-Implementation & Archiving**).
-> Replace `[ID]` / `[Title]` placeholders and populate the fields listed above.
+> Do NOT manually copy `task_template.md` or use an embedded/remembered copy. Always invoke
+> `.agents/skills/create-task/scripts/create_task.py`, which reads
+> [`docs/engineering/tasks/task_template.md`](../../../docs/engineering/tasks/task_template.md)
+> as the shared base template, injects the exact `HRN-TSK-001` type-specific overlay, and
+> validates the generated file against `--stage draft`.
 
-Rationale: an embedded copy in this skill previously drifted from `task_template.md` (Section IV added in TASK-168 was missing), producing non-conforming tasks.
+Rationale: deterministic scaffolding prevents template drift and guarantees all Common Invariants and type-specific blocks are present from creation.

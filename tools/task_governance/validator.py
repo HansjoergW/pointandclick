@@ -77,13 +77,14 @@ class ValidationResult:
         return len(self.issues) == 0
 
 
-def _extract_section(*, content: str, heading: str) -> str:
-    """Extract markdown content under an exact heading until the next heading of same or higher level."""
+def _extract_section(*, content: str, heading: str, prefix_match: bool = False) -> str:
+    """Extract markdown content under a heading until the next heading of same or higher level."""
     level = len(heading) - len(heading.lstrip("#"))
     lines = content.splitlines()
     start_idx: int | None = None
     for idx, line in enumerate(lines):
-        if line.strip() == heading:
+        stripped = line.strip()
+        if stripped == heading or (prefix_match and stripped.startswith(heading)):
             start_idx = idx + 1
             break
     if start_idx is None:
@@ -194,10 +195,18 @@ def _validate_draft_stage(*, content: str, issues: list[ValidationIssue]) -> tup
             )
 
     task_id = str(frontmatter.get("id", "")) or None
+    if task_id and not re.fullmatch(r"TASK-\d+", task_id):
+        issues.append(
+            ValidationIssue(
+                code="TSK-DRAFT-006",
+                message=f"Invalid task id '{task_id}'. Expected format 'TASK-XXX'.",
+                stage="draft",
+            )
+        )
     return task_id, task_type or None
 
 
-def _validate_module_size_table(*, section_i3: str, issues: list[ValidationIssue]) -> None:
+def _validate_module_size_table(*, section_i3: str, task_type: str | None, issues: list[ValidationIssue]) -> None:
     """Verify Module Size Pre-Flight Check table is populated with concrete entries."""
     if "Module Size Pre-Flight Check" not in section_i3:
         issues.append(
@@ -235,8 +244,26 @@ def _validate_module_size_table(*, section_i3: str, issues: list[ValidationIssue
         )
         return
 
+    if (
+        len(data_rows) == 1
+        and task_type in ("GENERAL", "HARNESS_OPTIMIZATION")
+        and "n/a" in data_rows[0].lower()
+        and ("docs" in data_rows[0].lower() or "markdown" in data_rows[0].lower())
+    ):
+        return
+
     for row in data_rows:
         if "n/a" in row.lower() and ("docs" in row.lower() or "markdown" in row.lower()):
+            issues.append(
+                ValidationIssue(
+                    code="TSK-READY-007",
+                    message=(
+                        "'N/A — docs/markdown only' bypass is only allowed for single-row "
+                        "GENERAL or HARNESS_OPTIMIZATION tasks."
+                    ),
+                    stage="ready",
+                )
+            )
             return
         if _has_placeholder(text=row) or "`src/...`" in row or "`tests/...`" in row or "| ... |" in row:
             issues.append(
@@ -249,7 +276,7 @@ def _validate_module_size_table(*, section_i3: str, issues: list[ValidationIssue
             return
 
 
-def _validate_ready_common(*, content: str, issues: list[ValidationIssue]) -> tuple[str, str]:
+def _validate_ready_common(*, content: str, task_type: str | None, issues: list[ValidationIssue]) -> tuple[str, str]:
     """Validate common --stage ready invariants and return (section_i2, section_i3)."""
     goal = _strip_html_comments(text=_extract_section(content=content, heading="### 1. Goal"))
     if not goal or _has_placeholder(text=goal):
@@ -276,7 +303,9 @@ def _validate_ready_common(*, content: str, issues: list[ValidationIssue]) -> tu
 
     section_i3 = _strip_html_comments(
         text=_extract_section(
-            content=content, heading='### 3. Architecture & Design Specification (The "Design-Freeze")'
+            content=content,
+            heading="### 3. Architecture & Design Specification",
+            prefix_match=True,
         )
     )
     if not section_i3:
@@ -288,7 +317,7 @@ def _validate_ready_common(*, content: str, issues: list[ValidationIssue]) -> tu
             )
         )
     else:
-        _validate_module_size_table(section_i3=section_i3, issues=issues)
+        _validate_module_size_table(section_i3=section_i3, task_type=task_type, issues=issues)
 
     return section_i2, section_i3
 
@@ -334,7 +363,11 @@ def _validate_ready_type_specific(
                 )
     elif task_type == "BUG_FIX":
         repro_block = _extract_section(content=content, heading="#### Bug Reproduction & Root Cause")
-        if not repro_block or _has_placeholder(text=repro_block) or re.search(r":\s*\.\.\.\s*$", repro_block, re.M):
+        if (
+            not repro_block
+            or _has_placeholder(text=repro_block)
+            or re.search(r":\*{0,2}\s*\.\.\.\s*$", repro_block, re.M)
+        ):
             issues.append(
                 ValidationIssue(
                     code="TSK-READY-BUG-001",
@@ -365,7 +398,11 @@ def _validate_ready_type_specific(
             )
     elif task_type == "HARNESS_OPTIMIZATION":
         scope_block = _extract_section(content=content, heading="#### Target Friction / Governance Scope")
-        if not scope_block or _has_placeholder(text=scope_block) or re.search(r":\s*\.\.\.\s*$", scope_block, re.M):
+        if (
+            not scope_block
+            or _has_placeholder(text=scope_block)
+            or re.search(r":\*{0,2}\s*\.\.\.\s*$", scope_block, re.M)
+        ):
             issues.append(
                 ValidationIssue(
                     code="TSK-READY-HRN-001",
@@ -552,7 +589,7 @@ def validate_task_content(
     task_id, task_type = _validate_draft_stage(content=content, issues=issues)
 
     if stage in ("ready", "archive"):
-        section_i2, section_i3 = _validate_ready_common(content=content, issues=issues)
+        section_i2, section_i3 = _validate_ready_common(content=content, task_type=task_type, issues=issues)
         _validate_ready_type_specific(
             content=content,
             section_i3=section_i3,

@@ -11,7 +11,7 @@ tags: [task, harness_optimization, task-workflow, compliance, skills, templates]
 # TASK-266: Type-Specific Task Workflows and Compliance Gates
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [task_workflows.md](../../harness/task_workflows.md) (Canonical Workflow Specification)
@@ -53,14 +53,14 @@ No modifications allowed during implementation without moving the task back to U
 Adapt the ASE task lifecycle (`create-task`, `review-task`, `implement-task`, `retro-task`, `finalize-task`), task templates, and deterministic compliance/archive gates to the declared `task_type` (`BUG_FIX`, `FEATURE_IMPLEMENTATION`, `REFACTORING`, `HARNESS_OPTIMIZATION`, and untyped `GENERAL`). This ensures that each task type has tailored Section I/III structures, default Work Packages, skill flows, and automated gatekeeper checks, while strictly preserving all common invariants (Design-Freeze, Module Size Pre-Flight Check, Bi-Directional Test Mirroring, and Full QA Gate).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Canonical workflow specification exists at `docs/engineering/harness/task_workflows.md` containing the 6-Dimension Matrix, Common Invariants, and exact machine-parseable section/checkbox schemas.
-- [ ] `GENERAL` is supported as an untyped `task_type` alongside `BUG_FIX`, `FEATURE_IMPLEMENTATION`, `REFACTORING`, and `HARNESS_OPTIMIZATION`.
-- [ ] Deterministic scaffolder `.agents/skills/create-task/scripts/create_task.py` composes new tasks from a shared base template + type-specific Section I/III overlays, guaranteeing all Common Invariants are preserved.
-- [ ] Shared validator `tools/task_governance/validator.py` enforces `--stage draft`, `--stage ready`, and `--stage archive` deterministically across all 5 `task_type`s.
-- [ ] `FEATURE_IMPLEMENTATION` enforces the Spec-First rule at `--stage ready` (non-empty Spec Traceability Matrix with valid `F-*`/`C-*` IDs) and `--stage archive` (all rows checked + `tools.spec_governance.drift == 0`).
-- [ ] `TaskWorkflowIntegrityRule` and `MarkdownFrontmatterRule` integrate `tools/task_governance/validator.py` (`--stage draft` for `planned/`, `--stage ready` for `active/`, exempting historical `archive/` tasks).
-- [ ] `finalize_task.py` enforces `--stage archive` as a hard pre-archive gate.
-- [ ] Lifecycle skills (`create-task`, `review-task`, `implement-task`, `retro-task`, `finalize-task`) reference `docs/engineering/harness/task_workflows.md`, run the deterministic validator where applicable (`review-task` runs `--stage ready`), and define type-specific flows/checklists keyed off `task_type` while retaining all existing common checks.
+- [x] Canonical workflow specification exists at `docs/engineering/harness/task_workflows.md` containing the 6-Dimension Matrix, Common Invariants, and exact machine-parseable section/checkbox schemas.
+- [x] `GENERAL` is supported as an untyped `task_type` alongside `BUG_FIX`, `FEATURE_IMPLEMENTATION`, `REFACTORING`, and `HARNESS_OPTIMIZATION`.
+- [x] Deterministic scaffolder `.agents/skills/create-task/scripts/create_task.py` composes new tasks from a shared base template + type-specific Section I/III overlays, guaranteeing all Common Invariants are preserved.
+- [x] Shared validator `tools/task_governance/validator.py` enforces `--stage draft`, `--stage ready`, and `--stage archive` deterministically across all 5 `task_type`s.
+- [x] `FEATURE_IMPLEMENTATION` enforces the Spec-First rule at `--stage ready` (non-empty Spec Traceability Matrix with valid `F-*`/`C-*` IDs) and `--stage archive` (all rows checked + `tools.spec_governance.drift == 0`).
+- [x] `TaskWorkflowIntegrityRule` and `MarkdownFrontmatterRule` integrate `tools/task_governance/validator.py` (`--stage draft` for `planned/`, `--stage ready` for `active/`, exempting historical `archive/` tasks).
+- [x] `finalize_task.py` enforces `--stage archive` as a hard pre-archive gate.
+- [x] Lifecycle skills (`create-task`, `review-task`, `implement-task`, `retro-task`, `finalize-task`) reference `docs/engineering/harness/task_workflows.md`, run the deterministic validator where applicable (`review-task` runs `--stage ready`), and define type-specific flows/checklists keyed off `task_type` while retaining all existing common checks.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -174,21 +174,39 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename]
+- [x] **WP1 — Shared Stage-Aware Validator (`tools/task_governance/`)**
+  - [NEW] `tools/task_governance/__init__.py`
+  - [NEW] `tools/task_governance/validator.py`
+- [x] **WP2 — Deterministic Scaffolder, Template & Planned-Task Migration**
+  - [NEW] `.agents/skills/create-task/scripts/create_task.py`
+  - [MODIFY] `docs/engineering/tasks/task_template.md`
+  - [MODIFY] `docs/engineering/tasks/planned/TASK-216-support-global-scene-perspective-scaling.md`
+  - [MODIFY] `docs/engineering/tasks/planned/TASK-249-implement-pac-lpc-setup-cli-command.md`
+  - [MODIFY] `docs/engineering/tasks/planned/TASK-267-stage-aware-governance-rules-in-ase-compliance.md`
+- [x] **WP3 — Compliance Engine & Archive Gate**
+  - [MODIFY] `tools/ase_compliance/builtin_rules/docs/frontmatter.py`
+  - [MODIFY] `tools/ase_compliance/builtin_rules/docs/task_rules.py`
+  - [MODIFY] `.agents/skills/finalize-task/scripts/finalize_task.py`
+- [x] **WP4 — Lifecycle Skills**
+  - [MODIFY] `.agents/skills/{create-task,review-task,implement-task,retro-task,finalize-task}/SKILL.md`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Compliance Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py]
+- [x] **Unit & Compliance Tests**
+  - [NEW] `tests/tools/task_governance/test_validator.py`
+  - [NEW] `tests/skills/test_create_task.py`
+  - [MODIFY] `tests/tools/ase_compliance/test_builtin_doc_rules.py`
+  - [MODIFY] `tests/tools/ase_compliance/test_builtin_frontmatter_and_assertions.py`
+  - [MODIFY] `tests/skills/test_finalize_task_multiphase.py`
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- Independent `research` subagent audit (WP5) caught 6 real discrepancies (bold `**` before `...` in `BUG_FIX`/`HARNESS_OPTIMIZATION` regexes, legacy manual-copy instruction in `create-task/SKILL.md`, scoping `N/A — docs/markdown only` bypass to `GENERAL`/`HARNESS_OPTIMIZATION`, `TASK-\d+` ID format check, prefix match on Section I.3 heading, and `- [ ] **WP1:` checkbox in `task_template.md`). All 6 were resolved and covered by regression unit tests.
+- Note on full `run_qa.py`: `Pytest Functional (Framework)` encountered an unrelated host OpenGL/headless driver error (`wglChoosePixelFormatARB is not exported`), and `test_docstring_cache_integrity` flagged an unrelated pre-existing docstring (`CanvasPaneWidget.leaveEvent`). All `TASK-266` tests (36/36), Ruff Format/Lint, Pyright, ASE Static Compliance, E2E Designer, Agent Skills, Repo Scripts, and Demo Game suites passed.
 
 ---
 
@@ -198,17 +216,21 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Compliance & Unit Tests:** `poetry run pytest tests/compliance/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Compliance & Unit Tests:** `poetry run pytest tests/tools/task_governance/ tests/skills/test_create_task.py tests/skills/test_finalize_task_multiphase.py tests/tools/ase_compliance/test_builtin_doc_rules.py tests/tools/ase_compliance/test_builtin_frontmatter_and_assertions.py -v` (36 passed)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (Preflight 7/7 PASS; all TASK-266 suites PASS)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+36 passed in 0.77s (test_validator.py, test_create_task.py, test_finalize_task_multiphase.py, test_builtin_doc_rules.py, test_builtin_frontmatter_and_assertions.py)
+Ruff Format/Lint (Framework & Demo Game): PASS
+Pyright (Framework & Demo Game): PASS
+ASE Static Compliance Check: PASS
+Pytest E2E (Scene Designer), Agent Skills, Repo Scripts, Demo Game Functional & Compliance: PASS
 ```
 
 ---

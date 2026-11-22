@@ -21,7 +21,7 @@ CREATE_SCRIPTS_DIR = REPO_ROOT / ".agents" / "skills" / "create-task" / "scripts
 if str(CREATE_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(CREATE_SCRIPTS_DIR))
 
-from create_task import (  # ruff: ignore[module-import-not-at-top-of-file]
+from create_task import (  # pyright: ignore[reportMissingImports]  # ruff: ignore[module-import-not-at-top-of-file]
     compute_next_task_number,
     scaffold_task,
     slugify_title,

@@ -133,6 +133,12 @@ class TestDraftStage:
         assert not result.is_valid
         assert any(i.code == "TSK-DRAFT-005" for i in result.issues)
 
+    def test_invalid_task_id_format_fails_draft(self, tmp_path: Path) -> None:
+        content = _make_base_task(task_id="FOO-1")
+        result = validate_task_content(content=content, task_path=tmp_path / "FOO-1.md", stage="draft")
+        assert not result.is_valid
+        assert any(i.code == "TSK-DRAFT-006" for i in result.issues)
+
 
 class TestReadyStage:
     """Tests for --stage ready validation across all 5 task types."""
@@ -144,6 +150,27 @@ class TestReadyStage:
         )
         result = validate_task_content(content=content, task_path=tmp_path / "TASK-999.md", stage="ready")
         assert result.is_valid
+
+    def test_bug_fix_rejects_docs_only_module_size_and_bold_ellipsis(self, tmp_path: Path) -> None:
+        unedited_bug = """
+#### Bug Reproduction & Root Cause
+- **Observed Behavior:** ...
+- **Expected Behavior:** ...
+- **Root Cause Hypothesis:** ...
+
+- [ ] **WP1: Reproduction**
+  - Tests: `tests/functional/unit/test_demo.py`
+"""
+        content = _make_base_task(
+            task_type="BUG_FIX",
+            extra_i3=unedited_bug,
+            module_row="| N/A — docs/markdown only | - | 0 | 0 | Keep |",
+        )
+        result = validate_task_content(content=content, task_path=tmp_path / "TASK-999.md", stage="ready")
+        assert not result.is_valid
+        codes = {i.code for i in result.issues}
+        assert "TSK-READY-007" in codes
+        assert "TSK-READY-BUG-001" in codes
 
     def test_placeholder_module_size_fails_ready(self, tmp_path: Path) -> None:
         content = _make_base_task(module_row="| [To be populated during review] | - | - | - | - |")
