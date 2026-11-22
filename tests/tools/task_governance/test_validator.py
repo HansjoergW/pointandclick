@@ -9,6 +9,7 @@ from tools.task_governance.validator import (
     BUG_FIX_QA_CHECKBOX,
     HARNESS_QA_CHECKBOX,
     REFACTORING_QA_CHECKBOX,
+    SUBAGENT_AUDIT_QA_CHECKBOX,
     main,
     validate_task_content,
     validate_task_file,
@@ -318,6 +319,7 @@ class TestArchiveStage:
         )
         assert not result.is_valid
         assert any(i.code == "TSK-ARCH-FEAT-001" for i in result.issues)
+        assert any(i.code == "TSK-ARCH-AUDIT-001" for i in result.issues)
 
     def test_archive_checks_refactoring_and_harness_checkboxes(self, tmp_path: Path) -> None:
         _write_lessons(repo_root=tmp_path, content="Audited TASK-999.")
@@ -327,7 +329,7 @@ class TestArchiveStage:
             extra_i3="#### Behavior-Preservation Invariants\n- Keep API.",
             how_checked=True,
             qa_checked=True,
-            extra_qa=f"- [x] {REFACTORING_QA_CHECKBOX}",
+            extra_qa=f"- [x] {REFACTORING_QA_CHECKBOX}\n- [x] {SUBAGENT_AUDIT_QA_CHECKBOX}",
         )
         assert validate_task_content(
             content=ref_content,
@@ -342,7 +344,7 @@ class TestArchiveStage:
             extra_i3="#### Target Friction / Governance Scope\n- **Source:** LL-001",
             how_checked=True,
             qa_checked=True,
-            extra_qa=f"- [x] {HARNESS_QA_CHECKBOX}",
+            extra_qa=f"- [x] {HARNESS_QA_CHECKBOX}\n- [x] {SUBAGENT_AUDIT_QA_CHECKBOX}",
         )
         assert validate_task_content(
             content=hrn_content,
@@ -350,6 +352,61 @@ class TestArchiveStage:
             stage="archive",
             repo_root=tmp_path,
         ).is_valid
+
+    def test_archive_requires_subagent_audit_for_feature_refactoring_and_harness(self, tmp_path: Path) -> None:
+        _write_fake_spec(repo_root=tmp_path, spec_id="F-DSN-SHELL-001")
+        _write_lessons(repo_root=tmp_path, content="Audited TASK-999.")
+
+        matrix = """
+#### Spec Traceability Matrix
+| Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| `F-DSN-SHELL-001` | Feature | Shell | [x] | [x] | [x] |
+"""
+        cases = (
+            ("FEATURE_IMPLEMENTATION", matrix, ""),
+            ("REFACTORING", "#### Behavior-Preservation Invariants\n- Keep API.", f"- [x] {REFACTORING_QA_CHECKBOX}"),
+            (
+                "HARNESS_OPTIMIZATION",
+                "#### Target Friction / Governance Scope\n- **Source:** LL-001",
+                f"- [x] {HARNESS_QA_CHECKBOX}",
+            ),
+        )
+        for task_type, extra_i3, base_qa in cases:
+            missing_audit = _make_base_task(
+                task_type=task_type,
+                ac_checked=True,
+                extra_i3=extra_i3,
+                how_checked=True,
+                qa_checked=True,
+                extra_qa=f"{base_qa}\n- [ ] {SUBAGENT_AUDIT_QA_CHECKBOX}".strip(),
+            )
+            failed = validate_task_content(
+                content=missing_audit,
+                task_path=tmp_path / "TASK-999.md",
+                stage="archive",
+                repo_root=tmp_path,
+                check_spec_drift=False,
+            )
+            assert not failed.is_valid
+            assert any(i.code == "TSK-ARCH-AUDIT-001" for i in failed.issues)
+
+            with_audit = _make_base_task(
+                task_type=task_type,
+                ac_checked=True,
+                extra_i3=extra_i3,
+                how_checked=True,
+                qa_checked=True,
+                extra_qa=f"{base_qa}\n- [x] {SUBAGENT_AUDIT_QA_CHECKBOX}".strip(),
+            )
+            passed = validate_task_content(
+                content=with_audit,
+                task_path=tmp_path / "TASK-999.md",
+                stage="archive",
+                repo_root=tmp_path,
+                check_spec_drift=False,
+            )
+            assert passed.is_valid
 
     def test_archive_qa_stamp_validation(self, tmp_path: Path) -> None:
         _write_lessons(repo_root=tmp_path, content="Audited TASK-999.")

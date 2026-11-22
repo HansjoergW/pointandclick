@@ -2,7 +2,7 @@
 id: TASK-268
 title: Mandate Independent Subagent Audit for Harness, Feature, and Refactoring Tasks
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-268: Mandate Independent Subagent Audit for Harness, Feature, and Refactoring Tasks."
 tags: [task, harness_optimization, task-governance, subagent-audit, skills]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, task-governance, subagent-audit, skills]
 # TASK-268: Mandate Independent Subagent Audit for Harness, Feature, and Refactoring Tasks
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [task_workflows.md](../../harness/task_workflows.md) (`HRN-TSK-001`)
@@ -20,7 +20,7 @@ tags: [task, harness_optimization, task-governance, subagent-audit, skills]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `a9a8222c-2bf5-455a-87c7-67491b3747e6`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `a9a8222c-2bf5-455a-87c7-67491b3747e6`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-268-thoughts.md](../../../scratch/TASK-268-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -85,7 +85,7 @@ Mandate an independent read-only `research` subagent audit before final QA for `
   - **Dogfooding:** `TASK-268` itself includes the subagent audit checkbox in Section III.2 and must undergo an actual independent `research` subagent audit before archiving.
 - **Declarative Overrides & Behavior Suppression:** N/A (governance tooling & skills only; no engine runtime behavior touched).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Decompose `tools/task_governance/` & Implement `TSK-ARCH-AUDIT-001` Archive Gate**
+  - [x] **WP1: Decompose `tools/task_governance/` & Implement `TSK-ARCH-AUDIT-001` Archive Gate**
     - Source: `tools/task_governance/contracts.py` (NEW), `tools/task_governance/archive_checks.py` (NEW), `tools/task_governance/validator.py` (MODIFY)
     - Tests: `tests/tools/task_governance/test_validator.py` (MODIFY)
     - Gate: `poetry run pytest tests/tools/task_governance/test_validator.py -v` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -121,7 +121,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Task Governance Validator (`tools/task_governance/`)**
+- [x] **Component: Task Governance Validator (`tools/task_governance/`)**
   - [NEW] `tools/task_governance/contracts.py`
   - [NEW] `tools/task_governance/archive_checks.py`
   - [MODIFY] `tools/task_governance/validator.py`
@@ -132,11 +132,11 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit Tests**
-  - [MODIFY] `tests/tools/task_governance/test_validator.py`
-  - [MODIFY] `tests/skills/test_create_task.py`
+  - [x] [MODIFY] `tests/tools/task_governance/test_validator.py`
+  - [ ] [MODIFY] `tests/skills/test_create_task.py`
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Split `tools/task_governance/validator.py` (784 LOC) into `contracts.py` (124 LOC), `archive_checks.py` (255 LOC), and `validator.py` (466 LOC); added `SUBAGENT_AUDIT_QA_CHECKBOX`, `SUBAGENT_AUDIT_TASK_TYPES`, and `TSK-ARCH-AUDIT-001` archive gate check. Verified via `tests/tools/task_governance/test_validator.py` (17 passed) and `run_qa.py --preflight` (all 7 checks passed).
 
 ---
 

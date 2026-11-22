@@ -5,99 +5,63 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import subprocess
 import sys
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict
 from pathlib import Path
-from typing import Literal
 
 from tools.ase_compliance.builtin_rules.docs.frontmatter import parse_frontmatter
-from tools.spec_governance.drift import audit_spec_drift, scan_specification_items
-
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-
-StageName = Literal["draft", "ready", "archive"]
-VALID_STAGES: tuple[str, ...] = ("draft", "ready", "archive")
-VALID_TASK_TYPES: tuple[str, ...] = (
-    "BUG_FIX",
-    "FEATURE_IMPLEMENTATION",
-    "REFACTORING",
-    "HARNESS_OPTIMIZATION",
-    "GENERAL",
+from tools.spec_governance.drift import scan_specification_items
+from tools.task_governance.archive_checks import validate_archive_stage
+from tools.task_governance.contracts import (
+    BUG_FIX_QA_CHECKBOX as BUG_FIX_QA_CHECKBOX,
 )
-
-REQUIRED_TOP_SECTIONS: tuple[str, ...] = (
-    "## I. WHAT (Definition & Scope)",
-    "## II. HOW (Implementation Log)",
-    "## III. QA (Validation & Quality Gate)",
-    "## IV. Retrospective & Efficiency Analysis",
-    "## V. Post-Implementation & Archiving",
+from tools.task_governance.contracts import (
+    CHECKBOX_PATTERN as _CHECKBOX_PATTERN,
 )
-
-BUG_FIX_QA_CHECKBOX = "Reproduction test confirmed failing before fix and passing after fix"
-REFACTORING_QA_CHECKBOX = "Existing test suite passes without relaxed assertions (behavior preserved)"
-HARNESS_QA_CHECKBOX = "Modified skill, rule, or governance script verified via test or dry-run"
-
-_PLACEHOLDER_PATTERNS: tuple[str, ...] = (
-    "[Brief description",
-    "[To be elaborated",
-    "[To be populated",
-    "Criterion 1",
-    "<SPEC-ID>",
-    "[LL-XXX",
+from tools.task_governance.contracts import (
+    HARNESS_QA_CHECKBOX as HARNESS_QA_CHECKBOX,
 )
-
-_TEST_PATH_PATTERN = re.compile(r"(?:demo_game/)?tests/[^\s`'\")]+\.py")
-_WP1_HEADER_PATTERN = re.compile(r"(?:^|\n)\s*-\s*(?:\[[ xX]\]\s*)?\*\*WP1\b", re.IGNORECASE)
-_WP1_CHECKED_PATTERN = re.compile(r"(?:^|\n)\s*-\s*\[[xX]\]\s*\*\*WP1\b", re.IGNORECASE)
-_CHECKBOX_PATTERN = re.compile(r"^\s*-\s*\[([ xX])\]\s+(.+)$", re.MULTILINE)
-
-
-@dataclass(frozen=True)
-class ValidationIssue:
-    """Single deterministic governance violation discovered in a task document."""
-
-    code: str
-    message: str
-    stage: str
-    line: int = 1
-
-
-@dataclass
-class ValidationResult:
-    """Aggregated validation result for a task document at a given lifecycle stage."""
-
-    task_path: Path
-    stage: str
-    task_type: str | None
-    issues: list[ValidationIssue] = field(default_factory=list)
-
-    @property
-    def is_valid(self) -> bool:
-        """Return True when no validation issues were recorded."""
-        return len(self.issues) == 0
-
-
-def _extract_section(*, content: str, heading: str, prefix_match: bool = False) -> str:
-    """Extract markdown content under a heading until the next heading of same or higher level."""
-    level = len(heading) - len(heading.lstrip("#"))
-    lines = content.splitlines()
-    start_idx: int | None = None
-    for idx, line in enumerate(lines):
-        stripped = line.strip()
-        if stripped == heading or (prefix_match and stripped.startswith(heading)):
-            start_idx = idx + 1
-            break
-    if start_idx is None:
-        return ""
-
-    collected: list[str] = []
-    heading_prefix = re.compile(rf"^#{{1,{level}}}\s+")
-    for line in lines[start_idx:]:
-        if heading_prefix.match(line.strip()):
-            break
-        collected.append(line)
-    return "\n".join(collected).strip()
+from tools.task_governance.contracts import (
+    PLACEHOLDER_PATTERNS as _PLACEHOLDER_PATTERNS,
+)
+from tools.task_governance.contracts import (
+    REFACTORING_QA_CHECKBOX as REFACTORING_QA_CHECKBOX,
+)
+from tools.task_governance.contracts import (
+    REPO_ROOT as REPO_ROOT,
+)
+from tools.task_governance.contracts import (
+    REQUIRED_TOP_SECTIONS as REQUIRED_TOP_SECTIONS,
+)
+from tools.task_governance.contracts import (
+    SUBAGENT_AUDIT_QA_CHECKBOX as SUBAGENT_AUDIT_QA_CHECKBOX,
+)
+from tools.task_governance.contracts import (
+    SUBAGENT_AUDIT_TASK_TYPES as SUBAGENT_AUDIT_TASK_TYPES,
+)
+from tools.task_governance.contracts import (
+    TEST_PATH_PATTERN as _TEST_PATH_PATTERN,
+)
+from tools.task_governance.contracts import (
+    VALID_STAGES as VALID_STAGES,
+)
+from tools.task_governance.contracts import (
+    VALID_TASK_TYPES as VALID_TASK_TYPES,
+)
+from tools.task_governance.contracts import (
+    WP1_HEADER_PATTERN as _WP1_HEADER_PATTERN,
+)
+from tools.task_governance.contracts import (
+    StageName,
+    ValidationIssue,
+    ValidationResult,
+)
+from tools.task_governance.contracts import (
+    extract_section as _extract_section,
+)
+from tools.task_governance.contracts import (
+    parse_spec_matrix_rows as _parse_spec_matrix_rows,
+)
 
 
 def _strip_html_comments(*, text: str) -> str:
@@ -123,23 +87,6 @@ def _extract_wp1_block(*, section_i3: str) -> str:
     if next_major:
         return rest[: next_major.start() + 1]
     return rest
-
-
-def _parse_spec_matrix_rows(*, matrix_block: str) -> list[tuple[str, str, str, str, str, str]]:
-    """Parse markdown data rows from the Spec Traceability Matrix table."""
-    rows: list[tuple[str, str, str, str, str, str]] = []
-    for raw_line in matrix_block.splitlines():
-        line = raw_line.strip()
-        if not line.startswith("|"):
-            continue
-        cells = [cell.strip() for cell in line.strip("|").split("|")]
-        if len(cells) < 6:
-            continue
-        first = cells[0].strip("` ")
-        if first.lower() == "spec id" or set(first) <= {"-", ":"}:
-            continue
-        rows.append((first, cells[1], cells[2], cells[3], cells[4], cells[5]))
-    return rows
 
 
 def _validate_draft_stage(*, content: str, issues: list[ValidationIssue]) -> tuple[str | None, str | None]:
@@ -413,270 +360,6 @@ def _validate_ready_type_specific(
             )
 
 
-def _has_checked_box(*, section: str, substring: str) -> bool:
-    """Return True if section contains a ticked checkbox line matching substring."""
-    for state, text in _CHECKBOX_PATTERN.findall(section):
-        if state.lower() == "x" and substring.lower() in text.lower():
-            return True
-    return False
-
-
-_AUTO_GENERATED_BOOKKEEPING: tuple[str, ...] = (
-    "docs/engineering/lessons_learned.md",
-    "notes.txt",
-    "docs/product/architecture/code_index.json",
-    "docs/product/architecture/test_index.json",
-    "docs/product/architecture/module_map.md",
-    "docs/product/architecture/module_dependencies_graph.md",
-    "docs/product/architecture/dependency_graph.html",
-)
-
-
-def _is_bookkeeping_path(*, rel_path: str) -> bool:
-    """Return True if path is a task/lessons/auto-generated index file allowed to change after QA."""
-    norm = rel_path.replace("\\", "/").strip()
-    return norm.startswith("docs/engineering/tasks/") or norm in _AUTO_GENERATED_BOOKKEEPING
-
-
-def _validate_qa_stamp(*, repo_root: Path, issues: list[ValidationIssue]) -> None:
-    """Verify build/qa_last_run.json records a passing full QA run matching latest code state."""
-    stamp_path = repo_root / "build" / "qa_last_run.json"
-    if not stamp_path.is_file():
-        issues.append(
-            ValidationIssue(
-                code="TSK-ARCH-006",
-                message="Missing build/qa_last_run.json. Run 'poetry run python run_qa.py' before archiving.",
-                stage="archive",
-            )
-        )
-        return
-
-    try:
-        data = json.loads(stamp_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        issues.append(
-            ValidationIssue(
-                code="TSK-ARCH-006",
-                message=f"Invalid build/qa_last_run.json: {exc}",
-                stage="archive",
-            )
-        )
-        return
-
-    mode = data.get("mode")
-    passed = data.get("passed")
-    stamp_head = data.get("git_head")
-    if mode != "full" or passed is not True:
-        issues.append(
-            ValidationIssue(
-                code="TSK-ARCH-006",
-                message=(
-                    f"build/qa_last_run.json is not a passing full QA run "
-                    f"(mode={mode!r}, passed={passed!r}). Run 'poetry run python run_qa.py'."
-                ),
-                stage="archive",
-            )
-        )
-        return
-
-    if not stamp_head:
-        return
-
-    diff_res = subprocess.run(
-        ["git", "diff", "--name-only", str(stamp_head), "HEAD"],
-        cwd=repo_root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    status_res = subprocess.run(
-        ["git", "status", "--porcelain"],
-        cwd=repo_root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    changed_files: list[str] = []
-    if diff_res.returncode == 0:
-        changed_files.extend(ln.strip() for ln in diff_res.stdout.splitlines() if ln.strip())
-    if status_res.returncode == 0:
-        for raw_ln in status_res.stdout.splitlines():
-            if len(raw_ln) > 3:
-                changed_files.append(raw_ln[3:].strip())
-
-    stale_files = sorted({p for p in changed_files if not _is_bookkeeping_path(rel_path=p)})
-    if stale_files:
-        preview = ", ".join(stale_files[:5])
-        issues.append(
-            ValidationIssue(
-                code="TSK-ARCH-006",
-                message=(
-                    f"build/qa_last_run.json is stale (git_head={stamp_head[:8]}): "
-                    f"non-task files changed ({preview}). Re-run 'poetry run python run_qa.py'."
-                ),
-                stage="archive",
-            )
-        )
-
-
-def _validate_archive_stage(
-    *,
-    content: str,
-    section_i2: str,
-    section_i3: str,
-    task_id: str | None,
-    task_type: str | None,
-    repo_root: Path,
-    check_lessons_learned: bool,
-    check_spec_drift: bool,
-    check_qa_stamp: bool,
-    issues: list[ValidationIssue],
-) -> None:
-    """Validate common and type-specific completion proofs for --stage archive."""
-    for state, label in _CHECKBOX_PATTERN.findall(section_i2):
-        if state.lower() != "x":
-            issues.append(
-                ValidationIssue(
-                    code="TSK-ARCH-001",
-                    message=f"Unchecked Acceptance Criterion in Section I.2: '{label}'.",
-                    stage="archive",
-                )
-            )
-
-    section_ii = _extract_section(content=content, heading="## II. HOW (Implementation Log)")
-    if not any(state.lower() == "x" for state, _ in _CHECKBOX_PATTERN.findall(section_ii)):
-        issues.append(
-            ValidationIssue(
-                code="TSK-ARCH-002",
-                message="Section II (HOW) must have at least one checked implementation item (- [x]).",
-                stage="archive",
-            )
-        )
-
-    section_iii = _extract_section(content=content, heading="## III. QA (Validation & Quality Gate)")
-    if not _has_checked_box(section=section_iii, substring="poetry run python run_qa.py"):
-        issues.append(
-            ValidationIssue(
-                code="TSK-ARCH-003",
-                message="Section III (QA) must check off 'poetry run python run_qa.py'.",
-                stage="archive",
-            )
-        )
-
-    qa_output = _extract_section(content=content, heading="### 3. Test & Verification Output")
-    cleaned_output = re.sub(r"```[a-zA-Z]*", "", qa_output).strip()
-    output_lines = [ln.strip() for ln in cleaned_output.splitlines() if ln.strip() and not ln.strip().startswith("#")]
-    if not output_lines:
-        issues.append(
-            ValidationIssue(
-                code="TSK-ARCH-004",
-                message="Section III.3 (Test & Verification Output) must contain recorded test output.",
-                stage="archive",
-            )
-        )
-
-    if check_lessons_learned and task_id:
-        ll_path = repo_root / "docs" / "engineering" / "lessons_learned.md"
-        if ll_path.exists():
-            ll_content = ll_path.read_text(encoding="utf-8")
-            if task_id not in ll_content:
-                issues.append(
-                    ValidationIssue(
-                        code="TSK-ARCH-005",
-                        message=f"docs/engineering/lessons_learned.md has not been updated or audited for {task_id}.",
-                        stage="archive",
-                    )
-                )
-
-    if check_qa_stamp:
-        _validate_qa_stamp(repo_root=repo_root, issues=issues)
-
-    _validate_archive_type_specific(
-        content=content,
-        section_i3=section_i3,
-        section_iii=section_iii,
-        task_type=task_type,
-        repo_root=repo_root,
-        check_spec_drift=check_spec_drift,
-        issues=issues,
-    )
-
-
-def _validate_archive_type_specific(
-    *,
-    content: str,
-    section_i3: str,
-    section_iii: str,
-    task_type: str | None,
-    repo_root: Path,
-    check_spec_drift: bool,
-    issues: list[ValidationIssue],
-) -> None:
-    """Validate type-specific completion proofs for --stage archive."""
-    if task_type == "FEATURE_IMPLEMENTATION":
-        matrix_block = _extract_section(content=content, heading="#### Spec Traceability Matrix")
-        rows = _parse_spec_matrix_rows(matrix_block=matrix_block)
-        for spec_id, _, _, impl, tested, synced in rows:
-            for col_name, col_val in (("Implemented", impl), ("Tested", tested), ("Spec Synced", synced)):
-                if col_val.strip().lower() != "[x]":
-                    issues.append(
-                        ValidationIssue(
-                            code="TSK-ARCH-FEAT-001",
-                            message=f"Spec Traceability Matrix row '{spec_id}' has unchecked '{col_name}' column.",
-                            stage="archive",
-                        )
-                    )
-        if check_spec_drift:
-            spec_items = scan_specification_items(
-                specs_dir=repo_root / "docs" / "product" / "specs",
-                repo_root=repo_root,
-            )
-            drift_records = audit_spec_drift(spec_items=spec_items)
-            if drift_records:
-                issues.append(
-                    ValidationIssue(
-                        code="TSK-ARCH-FEAT-002",
-                        message=f"Specification drift detected ({len(drift_records)} drifted items); resolve before archiving.",
-                        stage="archive",
-                    )
-                )
-    elif task_type == "BUG_FIX":
-        if not _WP1_CHECKED_PATTERN.search(section_i3):
-            issues.append(
-                ValidationIssue(
-                    code="TSK-ARCH-BUG-001",
-                    message="BUG_FIX requires WP1 checkbox (- [x] **WP1...) to be checked before archiving.",
-                    stage="archive",
-                )
-            )
-        if not _has_checked_box(section=section_iii, substring=BUG_FIX_QA_CHECKBOX):
-            issues.append(
-                ValidationIssue(
-                    code="TSK-ARCH-BUG-002",
-                    message=f"BUG_FIX Section III must check off '{BUG_FIX_QA_CHECKBOX}'.",
-                    stage="archive",
-                )
-            )
-    elif task_type == "REFACTORING":
-        if not _has_checked_box(section=section_iii, substring=REFACTORING_QA_CHECKBOX):
-            issues.append(
-                ValidationIssue(
-                    code="TSK-ARCH-REF-001",
-                    message=f"REFACTORING Section III must check off '{REFACTORING_QA_CHECKBOX}'.",
-                    stage="archive",
-                )
-            )
-    elif task_type == "HARNESS_OPTIMIZATION":
-        if not _has_checked_box(section=section_iii, substring=HARNESS_QA_CHECKBOX):
-            issues.append(
-                ValidationIssue(
-                    code="TSK-ARCH-HRN-001",
-                    message=f"HARNESS_OPTIMIZATION Section III must check off '{HARNESS_QA_CHECKBOX}'.",
-                    stage="archive",
-                )
-            )
-
-
 def validate_task_content(
     *,
     content: str,
@@ -702,7 +385,7 @@ def validate_task_content(
             issues=issues,
         )
         if stage == "archive":
-            _validate_archive_stage(
+            validate_archive_stage(
                 content=content,
                 section_i2=section_i2,
                 section_i3=section_i3,
