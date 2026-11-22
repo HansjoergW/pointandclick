@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-22T08:13:50.544789+00:00",
+  "generated_at": "2026-11-22T11:34:35.882215+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3088,7 +3088,7 @@
     "tests/skills/test_create_task.py": {
       "summary": "Unit tests for .agents/skills/create-task/scripts/create_task.py (HRN-TSK-001).",
       "category": "skills",
-      "hash": "sha256:3b8979c9a983cb2d2371c82be30f300eb5f265248cb4197b3b05761c67cafad2",
+      "hash": "sha256:8522f781a63af615627c6ef775aa8bf29471c036d70e75fcdd898d8933af3363",
       "compliance_rules": [],
       "test_cases": [
         "test_scaffold_task_all_types_pass_draft_validation",
@@ -3745,7 +3745,7 @@
     "tests/tools/task_governance/test_validator.py": {
       "summary": "Unit tests for tools.task_governance.validator (HRN-TSK-001).",
       "category": "tools",
-      "hash": "sha256:5f9434ae1c44de9281f6fb4c8e2b4ad4e94e089bdba2716c94af4d9be9b71daa",
+      "hash": "sha256:43cac8f2b625576fc266852af4923ef61d10be6d0a46c4587d31d50d02dfbdaf",
       "compliance_rules": [],
       "test_cases": [
         "TestArchiveStage",
@@ -3753,6 +3753,7 @@
         "TestArchiveStage.test_archive_passes_for_complete_bug_fix",
         "TestArchiveStage.test_archive_qa_stamp_validation",
         "TestArchiveStage.test_archive_rejects_unchecked_matrix_and_missing_checkboxes",
+        "TestArchiveStage.test_archive_requires_subagent_audit_for_feature_refactoring_and_harness",
         "TestDraftStage",
         "TestDraftStage.test_invalid_task_id_format_fails_draft",
         "TestDraftStage.test_invalid_task_type_fails_draft",
@@ -3772,6 +3773,7 @@
         "test_archive_passes_for_complete_bug_fix",
         "test_archive_qa_stamp_validation",
         "test_archive_rejects_unchecked_matrix_and_missing_checkboxes",
+        "test_archive_requires_subagent_audit_for_feature_refactoring_and_harness",
         "test_bug_fix_rejects_docs_only_module_size_and_bold_ellipsis",
         "test_bug_fix_requires_repro_section_and_wp1_test",
         "test_cli_json_output_and_exit_code",

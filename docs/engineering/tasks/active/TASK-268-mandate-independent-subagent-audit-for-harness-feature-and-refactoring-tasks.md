@@ -2,7 +2,7 @@
 id: TASK-268
 title: Mandate Independent Subagent Audit for Harness, Feature, and Refactoring Tasks
 type: task
-status: in_progress
+status: validating
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-268: Mandate Independent Subagent Audit for Harness, Feature, and Refactoring Tasks."
 tags: [task, harness_optimization, task-governance, subagent-audit, skills]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, task-governance, subagent-audit, skills]
 # TASK-268: Mandate Independent Subagent Audit for Harness, Feature, and Refactoring Tasks
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [task_workflows.md](../../harness/task_workflows.md) (`HRN-TSK-001`)
@@ -53,12 +53,12 @@ No modifications allowed during implementation without moving the task back to U
 Mandate an independent read-only `research` subagent audit before final QA for `HARNESS_OPTIMIZATION`, `FEATURE_IMPLEMENTATION`, and `REFACTORING` tasks (as specified in `HRN-TSK-001` `task_workflows.md`), enforced via `create_task.py` overlays, `tools/task_governance/validator.py --stage archive`, and `implement-task/SKILL.md`. Proactively decompose `tools/task_governance/validator.py` (currently 784 LOC) into cohesive submodules so all governance modules remain well within the 500-LOC normal zone (`CDE-PYT-018`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC1 (Archive Gate Enforcement):** `tools.task_governance.validator --stage archive` fails with issue code `TSK-ARCH-AUDIT-001` if Section III does not contain a ticked `- [x] Independent read-only subagent audit completed against target spec/invariants/guideline` checkbox for `FEATURE_IMPLEMENTATION`, `REFACTORING`, and `HARNESS_OPTIMIZATION` tasks, and passes when ticked.
-- [ ] **AC2 (Exempt Task Types):** `BUG_FIX` and `GENERAL` tasks do not require the independent subagent audit checkbox at `--stage archive`.
-- [ ] **AC3 (Scaffolder Overlay):** `.agents/skills/create-task/scripts/create_task.py` emits `- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline` in Section III for `FEATURE_IMPLEMENTATION`, `REFACTORING`, and `HARNESS_OPTIMIZATION`, and omits it for `BUG_FIX` and `GENERAL`.
-- [ ] **AC4 (Validator Decomposition):** `tools/task_governance/validator.py` is decomposed into cohesive submodules (`contracts.py`, `archive_checks.py`, and facade `validator.py`) with every module $\le 500$ LOC and all existing public exports preserved.
-- [ ] **AC5 (Lifecycle Skill Alignment):** `.agents/skills/implement-task/SKILL.md` documents the mandatory pre-QA read-only `research` subagent audit protocol (timing, isolation, per-type audit focus, defect handling), and `.agents/skills/finalize-task/SKILL.md` reflects the subagent audit archive gate.
-- [ ] **AC6 (Unit Test & QA Verification):** Unit tests in `tests/tools/task_governance/test_validator.py` and `tests/skills/test_create_task.py` cover all 5 `task_type`s for scaffolding and archive validation, and `poetry run python run_qa.py` passes cleanly.
+- [x] **AC1 (Archive Gate Enforcement):** `tools.task_governance.validator --stage archive` fails with issue code `TSK-ARCH-AUDIT-001` if Section III does not contain a ticked `- [x] Independent read-only subagent audit completed against target spec/invariants/guideline` checkbox for `FEATURE_IMPLEMENTATION`, `REFACTORING`, and `HARNESS_OPTIMIZATION` tasks, and passes when ticked.
+- [x] **AC2 (Exempt Task Types):** `BUG_FIX` and `GENERAL` tasks do not require the independent subagent audit checkbox at `--stage archive`.
+- [x] **AC3 (Scaffolder Overlay):** `.agents/skills/create-task/scripts/create_task.py` emits `- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline` in Section III for `FEATURE_IMPLEMENTATION`, `REFACTORING`, and `HARNESS_OPTIMIZATION`, and omits it for `BUG_FIX` and `GENERAL`.
+- [x] **AC4 (Validator Decomposition):** `tools/task_governance/validator.py` is decomposed into cohesive submodules (`contracts.py`, `archive_checks.py`, and facade `validator.py`) with every module $\le 500$ LOC and all existing public exports preserved.
+- [x] **AC5 (Lifecycle Skill Alignment):** `.agents/skills/implement-task/SKILL.md` documents the mandatory pre-QA read-only `research` subagent audit protocol (timing, isolation, per-type audit focus, defect handling), and `.agents/skills/finalize-task/SKILL.md` reflects the subagent audit archive gate.
+- [x] **AC6 (Unit Test & QA Verification):** Unit tests in `tests/tools/task_governance/test_validator.py` and `tests/skills/test_create_task.py` cover all 5 `task_type`s for scaffolding and archive validation, and `poetry run python run_qa.py` passes cleanly.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 #### Target Friction / Governance Scope
@@ -93,7 +93,7 @@ Mandate an independent read-only `research` subagent audit before final QA for `
     - Source: `.agents/skills/create-task/scripts/create_task.py` (MODIFY), `.agents/skills/implement-task/SKILL.md` (MODIFY), `.agents/skills/finalize-task/SKILL.md` (MODIFY)
     - Tests: `tests/skills/test_create_task.py` (MODIFY)
     - Gate: `poetry run pytest tests/skills/test_create_task.py tests/tools/task_governance/test_validator.py -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Independent Read-Only Subagent Audit & Full Quality Gate**
+  - [x] **WP3: Independent Read-Only Subagent Audit & Full Quality Gate**
     - Verification: Invoke read-only `research` subagent to audit `TASK-268` deliverables against `HRN-TSK-001`, log verdict in Section II.3, tick Section III.2 audit checkbox, and execute `poetry run python run_qa.py` -> final atomic commit.
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -114,8 +114,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -136,8 +136,9 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [x] [MODIFY] `tests/skills/test_create_task.py`
 
 ### 3. Execution Log / Notes
-- **WP1 Completed:** Split `tools/task_governance/validator.py` (784 LOC) into `contracts.py` (124 LOC), `archive_checks.py` (255 LOC), and `validator.py` (466 LOC); added `SUBAGENT_AUDIT_QA_CHECKBOX`, `SUBAGENT_AUDIT_TASK_TYPES`, and `TSK-ARCH-AUDIT-001` archive gate check. Verified via `tests/tools/task_governance/test_validator.py` (17 passed) and `run_qa.py --preflight` (all 7 checks passed).
+- **WP1 Completed:** Split `tools/task_governance/validator.py` (784 LOC) into `contracts.py` (124 LOC), `archive_checks.py` (289 LOC), and `validator.py` (467 LOC); added `SUBAGENT_AUDIT_QA_CHECKBOX`, `SUBAGENT_AUDIT_TASK_TYPES`, and `TSK-ARCH-AUDIT-001` archive gate check. Verified via `tests/tools/task_governance/test_validator.py` (17 passed) and `run_qa.py --preflight` (all 7 checks passed).
 - **WP2 Completed:** Updated `create_task.py` `SECTION_QA_OVERLAYS` to emit `SUBAGENT_AUDIT_QA_CHECKBOX` for `FEATURE_IMPLEMENTATION`, `REFACTORING`, and `HARNESS_OPTIMIZATION`; updated `implement-task/SKILL.md` (Section 3.2 & new Section 3.3) and `finalize-task/SKILL.md` (Section 1.1); expanded `tests/skills/test_create_task.py`. Verified via `tests/skills/test_create_task.py` + `tests/tools/task_governance/test_validator.py` (23 passed) and `run_qa.py --preflight` (all 7 checks passed).
+- **WP3 Completed:** Independent read-only `research` subagent audit (`79cf9911-7836-45f9-9fe9-33c30db458a9`) returned **PASS** (0 defects; verified `HRN-TSK-001` Section 5 parity, `TSK-ARCH-AUDIT-001` archive gate, `<= 500` LOC module sizing, preserved exports, skill alignment, and 5-type test coverage). Full QA gate (`poetry run python run_qa.py`) passed all 14 checks.
 
 ---
 
@@ -147,18 +148,37 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** Task governance validator & task scaffolder tests -> `poetry run pytest tests/tools/task_governance/test_validator.py tests/skills/test_create_task.py -v`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Task governance validator & task scaffolder tests -> `poetry run pytest tests/tools/task_governance/test_validator.py tests/skills/test_create_task.py -v`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (131.44s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  ASE Static Compliance Check
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
