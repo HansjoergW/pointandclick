@@ -64,7 +64,7 @@ class SpecificationDriftRule(ProjectRule):
                 )
             else:
                 msg = (
-                    f"[DOC-SPC-003-C-01] Missing spec_hash on marker for {rec.item_id} "
+                    f"[DOC-SPC-003-C-01] Missing hash on marker for {rec.item_id} "
                     f"({rec.spec_path}); expected '{rec.spec_hash}'."
                 )
             violations.append(
@@ -74,7 +74,7 @@ class SpecificationDriftRule(ProjectRule):
                     line=rec.line_number,
                     column=1,
                     message=msg,
-                    suggestion=f"Update test marker spec_hash to '{rec.spec_hash}'.",
+                    suggestion=f"Update test marker hash to '{rec.spec_hash}'.",
                 )
             )
 

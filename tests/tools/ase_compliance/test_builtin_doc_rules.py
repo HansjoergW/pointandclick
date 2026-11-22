@@ -154,7 +154,7 @@ def test_specification_drift_rule_detects_hash_mismatch(tmp_path: Path) -> None:
     tests_dir = tmp_path / "tests"
     tests_dir.mkdir(parents=True)
     (tests_dir / "test_sample.py").write_text(
-        '@pytest.mark.feature("F-DSN-SAMPLE-001", spec_hash="deadb")\ndef test_ok() -> None:\n    pass\n',
+        '@pytest.mark.feature("F-DSN-SAMPLE-001", hash="deadb")\ndef test_ok() -> None:\n    pass\n',
         encoding="utf-8",
     )
 
@@ -164,4 +164,5 @@ def test_specification_drift_rule_detects_hash_mismatch(tmp_path: Path) -> None:
     violations = rule.check_project(context=ctx)
     assert len(violations) == 1
     assert violations[0].rule_id == "DOC-SPC-002"
+    assert "DOC-SPC-002-C-01" in violations[0].message
     assert "F-DSN-SAMPLE-001" in violations[0].message

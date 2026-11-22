@@ -430,7 +430,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--stage", choices=VALID_STAGES, required=True, help="Lifecycle validation stage.")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
     parser.add_argument("--skip-lessons-check", action="store_true", help="Skip lessons_learned.md audit check.")
-    parser.add_argument("--skip-drift-check", action="store_true", help="Skip spec_governance drift check.")
+    parser.add_argument("--skip-drift-check", action="store_true", help="Skip specification drift check.")
     args = parser.parse_args(argv)
 
     if not args.task_file.exists():

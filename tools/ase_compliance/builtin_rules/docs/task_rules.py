@@ -110,6 +110,7 @@ class TaskWorkflowIntegrityRule(TextFileRule):
             content=context.content,
             task_path=context.file_path,
             stage=target_stage,
+            check_qa_stamp=(target_stage == "archive"),
         )
         for issue in result.issues:
             violations.append(
