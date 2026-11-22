@@ -11,7 +11,7 @@ tags: [task, harness_optimization, ase_compliance, task_governance, spec_governa
 # TASK-267: Stage-Aware Governance Rules in ASE Compliance
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [task_workflows.md](../../harness/task_workflows.md) (`HRN-TSK-001`)
@@ -246,7 +246,26 @@ Extend `tools/ase_compliance/` with first-class lifecycle-stage filtering and ex
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (103.34s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  ASE Static Compliance Check
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
@@ -254,21 +273,29 @@ Extend `tools/ase_compliance/` with first-class lifecycle-stage filtering and ex
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 8 user turns / 69 agent steps
+- **Phases (Tools & Turns):** Prep: 48 tools (6 user turns) | Impl: 146 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 27 calls (before first code edit) | Prep Orient: 48 calls
+- **Total Tool Invocations:** 194
+- **Top Tools:** `edit_file`: 84 (43.3%), `run_command`: 53 (27.3%), `read_file`: 51 (26.3%), `write_file`: 5 (2.6%), `invoke_subagent`: 1 (0.5%)
+- **Code Churn:** +848 / -552 lines (Net: +296, Total: 1400 across 39 files)
+- **Read-to-Write Ratio:** 1.70 | **AST-to-View Ratio:** 0.06 | **Targeted Inspection Ratio:** 0.08
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (27 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (51 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- Folding `tools/task_governance/` and `tools/spec_governance/` into `tools/ase_compliance/governance/` required updating `REPO_ROOT` relative depth (`parents[2]` -> `parents[4]`); checking `REPO_ROOT` paths upfront before moving modules prevented path-resolution regressions.
+- The independent read-only `research` subagent audit (`WP4`, `HRN-TSK-001`) proved high value by catching a real `spec_hash` vs `hash` parameter mismatch in `DOC-SPC-002` + its test, as well as missing `check_qa_stamp` wiring in `task_rules.py` archive mode, before running the full QA suite.
+- Audited `docs/engineering/lessons_learned.md` for `TASK-267` (no new recurring friction patterns).
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-267-logs.zip` and place it in the same directory as this file.
