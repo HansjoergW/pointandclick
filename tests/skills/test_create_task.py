@@ -13,6 +13,7 @@ from tools.task_governance.validator import (
     BUG_FIX_QA_CHECKBOX,
     HARNESS_QA_CHECKBOX,
     REFACTORING_QA_CHECKBOX,
+    SUBAGENT_AUDIT_QA_CHECKBOX,
     VALID_TASK_TYPES,
     validate_task_file,
 )
@@ -67,12 +68,18 @@ def test_scaffold_task_all_types_pass_draft_validation(tmp_path: Path, task_type
     assert "`conv-test-123`" in content
     if task_type == "FEATURE_IMPLEMENTATION":
         assert "#### Spec Traceability Matrix" in content
+        assert SUBAGENT_AUDIT_QA_CHECKBOX in content
     elif task_type == "BUG_FIX":
         assert "#### Bug Reproduction & Root Cause" in content
         assert BUG_FIX_QA_CHECKBOX in content
+        assert SUBAGENT_AUDIT_QA_CHECKBOX not in content
     elif task_type == "REFACTORING":
         assert "#### Behavior-Preservation Invariants" in content
         assert REFACTORING_QA_CHECKBOX in content
+        assert SUBAGENT_AUDIT_QA_CHECKBOX in content
     elif task_type == "HARNESS_OPTIMIZATION":
         assert "#### Target Friction / Governance Scope" in content
         assert HARNESS_QA_CHECKBOX in content
+        assert SUBAGENT_AUDIT_QA_CHECKBOX in content
+    elif task_type == "GENERAL":
+        assert SUBAGENT_AUDIT_QA_CHECKBOX not in content

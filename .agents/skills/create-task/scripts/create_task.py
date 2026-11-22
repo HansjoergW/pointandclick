@@ -21,6 +21,7 @@ from tools.task_governance.validator import (  # ruff: ignore[module-import-not-
     BUG_FIX_QA_CHECKBOX,
     HARNESS_QA_CHECKBOX,
     REFACTORING_QA_CHECKBOX,
+    SUBAGENT_AUDIT_QA_CHECKBOX,
     VALID_TASK_TYPES,
     validate_task_file,
 )
@@ -47,10 +48,10 @@ SECTION_I3_OVERLAYS: dict[str, str] = {
 }
 
 SECTION_QA_OVERLAYS: dict[str, str] = {
-    "FEATURE_IMPLEMENTATION": "",
+    "FEATURE_IMPLEMENTATION": f"- [ ] {SUBAGENT_AUDIT_QA_CHECKBOX}\n",
     "BUG_FIX": f"- [ ] {BUG_FIX_QA_CHECKBOX}\n",
-    "REFACTORING": f"- [ ] {REFACTORING_QA_CHECKBOX}\n",
-    "HARNESS_OPTIMIZATION": f"- [ ] {HARNESS_QA_CHECKBOX}\n",
+    "REFACTORING": f"- [ ] {REFACTORING_QA_CHECKBOX}\n- [ ] {SUBAGENT_AUDIT_QA_CHECKBOX}\n",
+    "HARNESS_OPTIMIZATION": f"- [ ] {HARNESS_QA_CHECKBOX}\n- [ ] {SUBAGENT_AUDIT_QA_CHECKBOX}\n",
     "GENERAL": "",
 }
 
