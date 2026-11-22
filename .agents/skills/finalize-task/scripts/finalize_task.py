@@ -212,7 +212,7 @@ def validate_archive_gate(
     """Enforce deterministic --stage archive governance checks (HRN-TSK-001)."""
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
-    from tools.task_governance.validator import validate_task_content
+    from tools.ase_compliance.governance.task.validator import validate_task_content
 
     result = validate_task_content(
         content=content,
@@ -227,7 +227,8 @@ def validate_archive_gate(
         raise RuntimeError(
             f"❌ Archive Gate Failure ({result.task_type or 'UNKNOWN'}):\n"
             f"{formatted}\n"
-            "Resolve all HRN-TSK-001 --stage archive issues before finalizing the task."
+            "Resolve all HRN-TSK-001 --stage archive issues "
+            "(verify via `poetry run python -m tools.ase_compliance check --stage archive <task_file>`)."
         )
 
 

@@ -10,7 +10,7 @@ from rules.compliance.spec.spec_rules import (
 
 from tools.ase_compliance.builtin_rules.docs.doc_rules import SpecTestCoverageRule
 from tools.ase_compliance.core.context import FileContext
-from tools.spec_governance.hasher import compute_spec_hash
+from tools.ase_compliance.governance.spec.hasher import compute_spec_hash
 
 
 def test_spec_rule_clean_passes() -> None:

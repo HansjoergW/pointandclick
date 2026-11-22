@@ -10,9 +10,9 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from tools.spec_governance.hasher import compute_spec_hash
+from tools.ase_compliance.governance.spec.hasher import compute_spec_hash
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[4]
 SPECS_DIR = REPO_ROOT / "docs" / "product" / "specs"
 
 FEATURE_HEADER_PATTERN = re.compile(r"^###\s+(F-[A-Z0-9]+(?:-[A-Z0-9]+)*-(\d{3})):\s*(.+)$")

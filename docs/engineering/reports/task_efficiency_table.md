@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **237** (Chronologically sorted by completion date)
+Total Tasks Tracked: **238** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-22 | `TASK-267` | Stage-Aware Governance Rules in ASE C... | 290 (8/69) | 194 (48/146) | 27 | +848 | -552 | +296 | 1.7:1 | 3 | 262 (35595) | 240 (24527) | `107d85e` |
 | 2026-11-22 | `TASK-268` | Mandate Independent Subagent Audit fo... | 154 (7/45) | 90 (18/72) | 35 | +488 | -310 | +178 | 2.4:1 | 2 | 262 (35595) | 240 (24527) | `b7e9295` |
 | 2026-11-22 | `TASK-266` | Type-Specific Task Workflows and Comp... | 355 (29/114) | 180 (11/169) | 44 | +1543 | -714 | +829 | 1.7:1 | 8 | 262 (35595) | 240 (24527) | `3af03b6` |
 | 2026-11-21 | `TASK-265` | Resolve Open DSN-SHELL Specs | 158 (8/50) | 86 (13/73) | 19 | +241 | -130 | +111 | 3.0:1 | 5 | 262 (35595) | 240 (24527) | `0116937` |

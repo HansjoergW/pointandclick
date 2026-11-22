@@ -11,8 +11,8 @@ from tools.ase_compliance.core.rule import (
     TextFileRule,
     Violation,
 )
-from tools.spec_governance.drift import _extract_feature_description
-from tools.spec_governance.hasher import compute_spec_hash
+from tools.ase_compliance.governance.spec.drift import _extract_feature_description
+from tools.ase_compliance.governance.spec.hasher import compute_spec_hash
 
 ALLOWED_SPEC_DOMAINS = {"dsn", "fw", "game"}
 

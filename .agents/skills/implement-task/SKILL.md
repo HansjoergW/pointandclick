@@ -66,7 +66,7 @@ Before writing any code:
 ### 3.2 Type-Specific Implementation Flows (`HRN-TSK-001`)
 Follow the phase flow defined in `docs/engineering/harness/task_workflows.md` (Section 4) for the task's `task_type`:
 - **`BUG_FIX` (TDD-first):** Implement `WP1` reproduction test -> confirm it fails against current code -> implement fix in `WP2+` -> confirm pass -> check off `WP1` and the Section III reproduction confirmation checkbox.
-- **`FEATURE_IMPLEMENTATION` (Spec-driven):** Implement per WP -> write mirrored tests with `@pytest.mark.spec` -> update spec statuses/hashes -> check off all `Implemented`, `Tested`, and `Spec Synced` cells in `#### Spec Traceability Matrix` -> verify `tools.spec_governance.drift --json` reports `0` drift -> execute mandatory independent read-only `research` subagent audit (Section 3.3).
+- **`FEATURE_IMPLEMENTATION` (Spec-driven):** Implement per WP -> write mirrored tests with `@pytest.mark.spec` -> update spec statuses/hashes -> check off all `Implemented`, `Tested`, and `Spec Synced` cells in `#### Spec Traceability Matrix` -> verify `poetry run python -m tools.ase_compliance check --stage archive --rule DOC-SPC-002 --format json` reports `0` drift -> execute mandatory independent read-only `research` subagent audit (Section 3.3).
 - **`REFACTORING` (Safety-first):** Verify baseline tests pass (add characterization tests if coverage is missing) -> apply AST-first refactoring (`refactor-symbol`) -> verify behavior preservation -> check off the Section III behavior-preservation checkbox -> execute mandatory independent read-only `research` subagent audit (Section 3.3).
 - **`HARNESS_OPTIMIZATION` (Rule-first):** Update guideline/compliance test or validator first -> update skill/script -> verify via unit test or dry-run -> check off the Section III verification checkbox -> execute mandatory independent read-only `research` subagent audit (Section 3.3).
 - **`GENERAL` (Standard):** Execute WPs sequentially -> log changes in Section II -> run full QA gate.
@@ -79,7 +79,7 @@ Required for `FEATURE_IMPLEMENTATION`, `REFACTORING`, and `HARNESS_OPTIMIZATION`
    - **`FEATURE_IMPLEMENTATION`:** Verify implementation and tests against the `Spec Traceability Matrix` (`F-*`/`C-*` IDs) and linked specs.
    - **`REFACTORING`:** Verify structural changes against `Behavior-Preservation Invariants` (confirm no unintended behavioral drift or weakened test assertions).
    - **`HARNESS_OPTIMIZATION`:** Verify modified skills, scripts, and rules against the target specification/guideline (confirm no contradictions, duplications, or non-deterministic checks).
-4. **Outcome Handling:** Resolve any defects reported by the subagent, re-verify via targeted tests, record the audit verdict/summary in Section II.3 (Execution Log / Notes), and tick `- [x] Independent read-only subagent audit completed against target spec/invariants/guideline` in Section III.2. Enforced deterministically by `tools.task_governance.validator --stage archive` (`TSK-ARCH-AUDIT-001`).
+4. **Outcome Handling:** Resolve any defects reported by the subagent, re-verify via targeted tests, record the audit verdict/summary in Section II.3 (Execution Log / Notes), and tick `- [x] Independent read-only subagent audit completed against target spec/invariants/guideline` in Section III.2. Enforced deterministically by `poetry run python -m tools.ase_compliance check --stage archive` (`TSK-ARCH-AUDIT-001`).
 
 ### 4. Verify via Quality Gate (Section III: QA)
 - Set the task status to `VALIDATING`.

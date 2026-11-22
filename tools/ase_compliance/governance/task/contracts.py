@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[4]
 
 StageName = Literal["draft", "ready", "archive"]
 VALID_STAGES: tuple[str, ...] = ("draft", "ready", "archive")

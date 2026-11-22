@@ -17,7 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from tools.task_governance.validator import (  # ruff: ignore[module-import-not-at-top-of-file]
+from tools.ase_compliance.governance.task.validator import (  # ruff: ignore[module-import-not-at-top-of-file]
     BUG_FIX_QA_CHECKBOX,
     HARNESS_QA_CHECKBOX,
     REFACTORING_QA_CHECKBOX,

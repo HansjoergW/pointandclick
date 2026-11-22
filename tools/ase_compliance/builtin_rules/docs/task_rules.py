@@ -5,12 +5,13 @@ from pathlib import Path
 from tools.ase_compliance.core.context import FileContext
 from tools.ase_compliance.core.rule import (
     CheckItem,
+    LifecycleStage,
     RuleMetadata,
     Severity,
     TextFileRule,
     Violation,
 )
-from tools.task_governance.validator import validate_task_content
+from tools.ase_compliance.governance.task.validator import validate_task_content
 
 
 class TaskWorkflowIntegrityRule(TextFileRule):
@@ -25,6 +26,12 @@ class TaskWorkflowIntegrityRule(TextFileRule):
         ),
         category="docs",
         default_severity=Severity.ERROR,
+        stages=(
+            LifecycleStage.DRAFT,
+            LifecycleStage.READY,
+            LifecycleStage.QA,
+            LifecycleStage.ARCHIVE,
+        ),
         checks=[
             CheckItem(
                 id="DOC-TSK-001-C-01",
@@ -87,39 +94,34 @@ class TaskWorkflowIntegrityRule(TextFileRule):
         if "tasks/archive/" in norm or not context.file_path.name.startswith("TASK-"):
             return violations
 
-        if "tasks/planned/" in norm:
-            result = validate_task_content(
-                content=context.content,
-                task_path=context.file_path,
-                stage="draft",
-            )
-            for issue in result.issues:
-                violations.append(
-                    Violation(
-                        rule_id=self.metadata.id,
-                        file_path=context.file_path,
-                        line=issue.line,
-                        column=1,
-                        message=f"[DOC-TSK-001-C-04][{issue.code}] {issue.message}",
-                        suggestion="Align planned task with task_workflows.md (--stage draft).",
-                    )
+        target_stage: str | None = None
+        if context.stage == LifecycleStage.QA:
+            if "tasks/planned/" in norm:
+                target_stage = "draft"
+            elif "tasks/active/" in norm:
+                target_stage = "ready"
+        else:
+            target_stage = context.stage.value
+
+        if target_stage is None:
+            return violations
+
+        result = validate_task_content(
+            content=context.content,
+            task_path=context.file_path,
+            stage=target_stage,
+            check_qa_stamp=(target_stage == "archive"),
+        )
+        for issue in result.issues:
+            violations.append(
+                Violation(
+                    rule_id=self.metadata.id,
+                    file_path=context.file_path,
+                    line=issue.line,
+                    column=1,
+                    message=f"[DOC-TSK-001-C-04][{issue.code}] {issue.message}",
+                    suggestion=f"Align task with task_workflows.md (--stage {target_stage}).",
                 )
-        elif "tasks/active/" in norm:
-            result = validate_task_content(
-                content=context.content,
-                task_path=context.file_path,
-                stage="ready",
             )
-            for issue in result.issues:
-                violations.append(
-                    Violation(
-                        rule_id=self.metadata.id,
-                        file_path=context.file_path,
-                        line=issue.line,
-                        column=1,
-                        message=f"[DOC-TSK-001-C-04][{issue.code}] {issue.message}",
-                        suggestion="Align active task with task_workflows.md (--stage ready).",
-                    )
-                )
 
         return violations

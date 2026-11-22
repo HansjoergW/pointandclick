@@ -5,6 +5,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from tools.ase_compliance.core.rule import LifecycleStage
+
 
 @dataclass(frozen=True)
 class FileContext:
@@ -13,16 +15,17 @@ class FileContext:
     file_path: Path
     content: str
     lines: Sequence[str]
+    stage: LifecycleStage = LifecycleStage.QA
 
     @classmethod
-    def from_file(cls, *, path: Path) -> "FileContext":
+    def from_file(cls, *, path: Path, stage: LifecycleStage = LifecycleStage.QA) -> "FileContext":
         """Construct FileContext by reading file text with utf-8 fallback."""
         try:
             content = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             content = path.read_text(encoding="latin-1")
         lines = content.splitlines()
-        return cls(file_path=path, content=content, lines=lines)
+        return cls(file_path=path, content=content, lines=lines, stage=stage)
 
 
 @dataclass(frozen=True)
@@ -43,9 +46,14 @@ class ASTContext:
         return self.file_context.content
 
     @property
-    def lines(self) -> list[str]:
+    def lines(self) -> Sequence[str]:
         """Convenience accessor for file lines."""
         return self.file_context.lines
+
+    @property
+    def stage(self) -> LifecycleStage:
+        """Convenience accessor for the active lifecycle stage."""
+        return self.file_context.stage
 
     @classmethod
     def from_file_context(cls, *, file_context: FileContext) -> "ASTContext | None":
@@ -69,6 +77,7 @@ class ProjectContext:
 
     workspace_root: Path
     all_files: list[Path]
+    stage: LifecycleStage = LifecycleStage.QA
 
     @classmethod
     def from_workspace(
@@ -76,7 +85,8 @@ class ProjectContext:
         *,
         workspace_root: Path,
         all_files: list[Path] | None = None,
+        stage: LifecycleStage = LifecycleStage.QA,
     ) -> "ProjectContext":
         """Construct ProjectContext for a given workspace root."""
         resolved_files = all_files if all_files is not None else []
-        return cls(workspace_root=workspace_root, all_files=resolved_files)
+        return cls(workspace_root=workspace_root, all_files=resolved_files, stage=stage)
