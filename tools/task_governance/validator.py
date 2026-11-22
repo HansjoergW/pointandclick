@@ -421,14 +421,21 @@ def _has_checked_box(*, section: str, substring: str) -> bool:
     return False
 
 
+_AUTO_GENERATED_BOOKKEEPING: tuple[str, ...] = (
+    "docs/engineering/lessons_learned.md",
+    "notes.txt",
+    "docs/product/architecture/code_index.json",
+    "docs/product/architecture/test_index.json",
+    "docs/product/architecture/module_map.md",
+    "docs/product/architecture/module_dependencies_graph.md",
+    "docs/product/architecture/dependency_graph.html",
+)
+
+
 def _is_bookkeeping_path(*, rel_path: str) -> bool:
-    """Return True if path is a task/lessons/notes bookkeeping file allowed to change after QA."""
+    """Return True if path is a task/lessons/auto-generated index file allowed to change after QA."""
     norm = rel_path.replace("\\", "/").strip()
-    return (
-        norm.startswith("docs/engineering/tasks/")
-        or norm == "docs/engineering/lessons_learned.md"
-        or norm == "notes.txt"
-    )
+    return norm.startswith("docs/engineering/tasks/") or norm in _AUTO_GENERATED_BOOKKEEPING
 
 
 def _validate_qa_stamp(*, repo_root: Path, issues: list[ValidationIssue]) -> None:

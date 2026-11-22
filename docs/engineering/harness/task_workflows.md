@@ -77,7 +77,7 @@ Every task—regardless of `task_type`, including `GENERAL`—MUST satisfy these
 4. **Full QA Gate (`## III. QA` & `build/qa_last_run.json`):**
    - Contains a ticked `- [x]` checkbox referencing `poetry run python run_qa.py`.
    - `### 3. Test & Verification Output` contains non-empty recorded output (not just the template comment).
-   - **Deterministic QA Stamp:** `run_qa.py` writes `build/qa_last_run.json` (`{ "mode": "full"|"preflight", "git_head": "<sha>", "passed": true|false, "timestamp": "..." }`). `finalize_task.py` (`--stage archive`) verifies that `build/qa_last_run.json` exists with `mode == "full"`, `passed == true`, and no non-task code changes since `git_head` (ignoring only `docs/engineering/tasks/`, `docs/engineering/lessons_learned.md`, and `notes.txt`).
+   - **Deterministic QA Stamp:** `run_qa.py` writes `build/qa_last_run.json` (`{ "mode": "full"|"preflight", "git_head": "<sha>", "passed": true|false, "timestamp": "..." }`). `finalize_task.py` (`--stage archive`) verifies that `build/qa_last_run.json` exists with `mode == "full"`, `passed == true`, and no non-task code changes since `git_head` (ignoring only `docs/engineering/tasks/`, `docs/engineering/lessons_learned.md`, `notes.txt`, and `run_qa.py`-generated index/graph files under `docs/product/architecture/`).
 5. **Lessons Learned Audited:** `docs/engineering/lessons_learned.md` has been updated or explicitly audited for `TASK-XXX` (enforced by `finalize_task.py`).
 
 ---

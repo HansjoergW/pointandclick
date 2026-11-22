@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-21T11:55:36.277813+00:00",
+  "generated_at": "2026-11-22T08:13:50.544789+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3085,6 +3085,16 @@
         "test_resolve_symbol_valid_function"
       ]
     },
+    "tests/skills/test_create_task.py": {
+      "summary": "Unit tests for .agents/skills/create-task/scripts/create_task.py (HRN-TSK-001).",
+      "category": "skills",
+      "hash": "sha256:3b8979c9a983cb2d2371c82be30f300eb5f265248cb4197b3b05761c67cafad2",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_scaffold_task_all_types_pass_draft_validation",
+        "test_slugify_and_next_task_number"
+      ]
+    },
     "tests/skills/test_finalize_preparation.py": {
       "summary": "Unit tests for finalize_preparation script.",
       "category": "skills",
@@ -3121,13 +3131,15 @@
     "tests/skills/test_finalize_task_multiphase.py": {
       "summary": "Unit tests for finalize_task script multi-phase conversation ID and metadata updates.",
       "category": "skills",
-      "hash": "sha256:849341efe76bde7802def935b279fe5df5dcf5cda1cf1992fe8a9ce04696aa33",
+      "hash": "sha256:a3c98425358b7da33f85361011800aec17211f4752c6095115c4ea28953a5947",
       "compliance_rules": [],
       "test_cases": [
         "test_extract_conversation_id_falls_back_to_legacy_id",
         "test_extract_conversation_id_falls_back_to_preparation_id",
         "test_extract_conversation_id_prefers_implementation_id",
-        "test_update_task_metadata_updates_implementation_id_and_logs"
+        "test_update_task_metadata_updates_implementation_id_and_logs",
+        "test_validate_archive_gate_passes_complete_general_task",
+        "test_validate_archive_gate_rejects_incomplete_task"
       ]
     },
     "tests/skills/test_inspect_ast.py": {
@@ -3241,20 +3253,22 @@
     "tests/tools/ase_compliance/test_builtin_doc_rules.py": {
       "summary": "Unit tests for built-in doc rules (DOC-GEN-001, DOC-TSK-001).",
       "category": "tools",
-      "hash": "sha256:8b84f76d2c55de63cdd8830d5739e2bcd51c07fef7d9bc9a8ce87152b70757bb",
+      "hash": "sha256:6bf5259c98bab9ee2b78d63295356e952e58e1f12c3c71f2157d35195f0cdcd0",
       "compliance_rules": [],
       "test_cases": [
         "test_language_policy_rule",
+        "test_task_workflow_integrity_rule_stage_gating",
         "test_task_workflow_rule"
       ]
     },
     "tests/tools/ase_compliance/test_builtin_frontmatter_and_assertions.py": {
       "summary": "Unit tests for DOC-GEN-002 and CDE-TST-008 built-in rules.",
       "category": "tools",
-      "hash": "sha256:be29903d267053264b53652ef0fc49edec2c502ae42e1e2dfee145950bb233a7",
+      "hash": "sha256:e82289233ec3e10de66e73be767fcb29633e19e6faf159b24d40e96df6d2b632",
       "compliance_rules": [],
       "test_cases": [
         "test_compound_assertion_detected",
+        "test_frontmatter_rule_accepts_general_task_type",
         "test_frontmatter_rule_clean_passes",
         "test_frontmatter_rule_detects_invalid_task_type",
         "test_frontmatter_rule_detects_missing_fields",
@@ -3537,14 +3551,15 @@
     "tests/tools/runqa/test_cli.py": {
       "summary": "Unit tests for CLI dispatcher and reporter in tools.runqa.",
       "category": "tools",
-      "hash": "sha256:a1e0ed4b5089f443af0bbfa0ab81188ce537c44f31be5950ac88dc804d4a000e",
+      "hash": "sha256:51f1e41550a5c3413adcbc83756902babb5dfaed658a9e6a4db7df08224e9b91",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_main_failure_exit",
         "test_cli_main_success_exit",
         "test_format_json_report",
         "test_print_summary_table_all_passed",
-        "test_print_summary_table_failed"
+        "test_print_summary_table_failed",
+        "test_write_qa_stamp_creates_json"
       ]
     },
     "tests/tools/runqa/test_parsers.py": {
@@ -3725,6 +3740,50 @@
         "test_v2_edit_file_and_write_file_churn",
         "test_v2_mcp_ast_server_tool_tracking",
         "test_v2_read_file_inspections_and_ratios"
+      ]
+    },
+    "tests/tools/task_governance/test_validator.py": {
+      "summary": "Unit tests for tools.task_governance.validator (HRN-TSK-001).",
+      "category": "tools",
+      "hash": "sha256:5f9434ae1c44de9281f6fb4c8e2b4ad4e94e089bdba2716c94af4d9be9b71daa",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestArchiveStage",
+        "TestArchiveStage.test_archive_checks_refactoring_and_harness_checkboxes",
+        "TestArchiveStage.test_archive_passes_for_complete_bug_fix",
+        "TestArchiveStage.test_archive_qa_stamp_validation",
+        "TestArchiveStage.test_archive_rejects_unchecked_matrix_and_missing_checkboxes",
+        "TestDraftStage",
+        "TestDraftStage.test_invalid_task_id_format_fails_draft",
+        "TestDraftStage.test_invalid_task_type_fails_draft",
+        "TestDraftStage.test_missing_top_section_fails_draft",
+        "TestDraftStage.test_valid_general_draft_passes",
+        "TestReadyStage",
+        "TestReadyStage.test_bug_fix_rejects_docs_only_module_size_and_bold_ellipsis",
+        "TestReadyStage.test_bug_fix_requires_repro_section_and_wp1_test",
+        "TestReadyStage.test_feature_implementation_requires_valid_spec_matrix",
+        "TestReadyStage.test_general_allows_docs_only_module_size",
+        "TestReadyStage.test_harness_optimization_requires_scope",
+        "TestReadyStage.test_placeholder_module_size_fails_ready",
+        "TestReadyStage.test_refactoring_requires_invariants",
+        "TestValidatorCli",
+        "TestValidatorCli.test_cli_json_output_and_exit_code",
+        "test_archive_checks_refactoring_and_harness_checkboxes",
+        "test_archive_passes_for_complete_bug_fix",
+        "test_archive_qa_stamp_validation",
+        "test_archive_rejects_unchecked_matrix_and_missing_checkboxes",
+        "test_bug_fix_rejects_docs_only_module_size_and_bold_ellipsis",
+        "test_bug_fix_requires_repro_section_and_wp1_test",
+        "test_cli_json_output_and_exit_code",
+        "test_feature_implementation_requires_valid_spec_matrix",
+        "test_general_allows_docs_only_module_size",
+        "test_harness_optimization_requires_scope",
+        "test_invalid_task_id_format_fails_draft",
+        "test_invalid_task_type_fails_draft",
+        "test_missing_top_section_fails_draft",
+        "test_placeholder_module_size_fails_ready",
+        "test_refactoring_requires_invariants",
+        "test_valid_general_draft_passes"
       ]
     },
     "tests/tools/test_ast_mcp_server.py": {
