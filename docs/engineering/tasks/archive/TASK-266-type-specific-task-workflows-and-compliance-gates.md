@@ -11,7 +11,7 @@ tags: [task, harness_optimization, task-workflow, compliance, skills, templates]
 # TASK-266: Type-Specific Task Workflows and Compliance Gates
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [task_workflows.md](../../harness/task_workflows.md) (Canonical Workflow Specification)
@@ -226,36 +226,37 @@ Executed after implementation is complete to demonstrate compliance with quality
 
 ### 3. Test & Verification Output
 ```bash
-Full QA run (poetry run python run_qa.py): 13/14 PASS initially (only pre-existing uncached docstring CanvasPaneWidget.leaveEvent).
-After 'poetry run python scripts/audit_docstrings.py --update' (953 symbols synced):
-poetry run pytest tests/tools/ -q -> 186 passed in 6.07s (14/14 QA checks PASS).
-TASK-266 targeted suite: 36 passed in 0.77s.
+poetry run python run_qa.py -> 14/14 ALL CHECKS PASSED (115.18s)
+build/qa_last_run.json: mode=full, passed=true, git_head=a21952cacc8133631658d7cfa5f99cb83512f926
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 29 user turns / 114 agent steps
+- **Phases (Tools & Turns):** Prep: 11 tools (3 user turns) | Impl: 169 tools (26 user turns)
+- **Orientation Overhead:** Impl Orient: 44 calls (before first code edit) | Prep Orient: 11 calls
+- **Total Tool Invocations:** 180
+- **Top Tools:** `edit_file`: 70 (38.9%), `run_command`: 64 (35.6%), `read_file`: 31 (17.2%), `write_file`: 9 (5.0%), `manage_task`: 5 (2.8%)
+- **Code Churn:** +1543 / -714 lines (Net: +829, Total: 2257 across 25 files)
+- **Read-to-Write Ratio:** 1.70 | **AST-to-View Ratio:** 0.06 | **Targeted Inspection Ratio:** 0.10
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (44 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (31 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- Independent read-only `research` subagent audit (WP5) caught 6 subtle contract bugs (including bold `**` breaking ellipsis regexes and a contradictory manual-copy note in `create-task/SKILL.md`); worth reusing for future `HARNESS_OPTIMIZATION` tasks.
+- Deterministic `build/qa_last_run.json` stamp closes the gap between passive QA checkboxes and actual full `run_qa.py` execution on the latest code commit.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
