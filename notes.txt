@@ -9,15 +9,6 @@ nächste Schritte:
   - E2E Tests vervollständigen
   - Feature Dokumente auch für Framework erstellen lassen
 
--> wir müssen noch klären, wie so es dazu gekommen ist. Egentlich sollte der Task ach dafür sorgen, dass am Ende Features/Constraints abgeschlossen werden.
-   sollten wir im Template noch einen expliztien WP am Schluss einfügen?
--> ich sollte mir nochmal im Detail überlegen, wie die verschiedenen Implementierungen
-für Bugs, Features/Constraints, Harness umgesetzt werden sollen.
-Evtl. braucht das unterschiedliche Skills, untersschiedliche Templates, unterschiedliche 
-Default WPs (z.B. Im Fall von Bugs muss zuerst der Test erstellt werden, der den Bug reproduziert.
-Im Fall der Feature/Cosntraint Umsetzung müssen die Featrues Constraint in einer Checklist getracked
-und abghehakt werden. )
-
 
 
 !wir haben noch einen world-bound mismatch im spiel zwischen der wide-scene und den anderen szenen. 
