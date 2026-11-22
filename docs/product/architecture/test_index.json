@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-22T11:34:35.882215+00:00",
+  "generated_at": "2026-11-22T12:01:00.181957+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3347,6 +3347,25 @@
       "test_cases": [
         "test_shims_rule_detects_alias_and_hasattr",
         "test_shims_rule_detects_untyped_context"
+      ]
+    },
+    "tests/tools/ase_compliance/test_stages.py": {
+      "summary": "Unit tests for stage-aware rule filtering, context propagation, and CLI --stage flags.",
+      "category": "tools",
+      "hash": "sha256:acc9a0c8e6f97f5b564f9eb54a23e6b613b9695f3bcf6e71e84b68f116aefa8d",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestStageAwareCompliance",
+        "TestStageAwareCompliance.test_cli_list_rules_and_check_accept_stage_flag",
+        "TestStageAwareCompliance.test_config_stages_override_metadata_stages",
+        "TestStageAwareCompliance.test_default_stage_is_qa_and_serializes_in_to_dict",
+        "TestStageAwareCompliance.test_engine_propagates_stage_to_text_ast_and_project_contexts",
+        "TestStageAwareCompliance.test_registry_filter_rules_by_stage",
+        "test_cli_list_rules_and_check_accept_stage_flag",
+        "test_config_stages_override_metadata_stages",
+        "test_default_stage_is_qa_and_serializes_in_to_dict",
+        "test_engine_propagates_stage_to_text_ast_and_project_contexts",
+        "test_registry_filter_rules_by_stage"
       ]
     },
     "tests/tools/compliance_rules/test_arch_rules.py": {

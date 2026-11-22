@@ -2,7 +2,7 @@
 id: TASK-267
 title: Stage-Aware Governance Rules in ASE Compliance
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-267: Implement stage-aware compliance execution (--stage) in ase_compliance, fold task_governance and spec_governance into ase_compliance, and migrate all lifecycle skills to invoke ase_compliance directly."
 tags: [task, harness_optimization, ase_compliance, task_governance, spec_governance, stages]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, ase_compliance, task_governance, spec_governa
 # TASK-267: Stage-Aware Governance Rules in ASE Compliance
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [task_workflows.md](../../harness/task_workflows.md) (`HRN-TSK-001`)
@@ -23,7 +23,7 @@ tags: [task, harness_optimization, ase_compliance, task_governance, spec_governa
     - [TASK-268-mandate-independent-subagent-audit-for-harness-feature-and-refactoring-tasks.md](../archive/TASK-268-mandate-independent-subagent-audit-for-harness-feature-and-refactoring-tasks.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `b6dd84f1-687c-40ad-a2be-be33bb3c6cd4`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `b6dd84f1-687c-40ad-a2be-be33bb3c6cd4`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-267-thoughts.md](../../../scratch/TASK-267-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -113,7 +113,7 @@ Extend `tools/ase_compliance/` with first-class lifecycle-stage filtering and ex
   - **Single-File vs Project-Wide `--stage archive`:** When `finalize_task.py` runs `ase_compliance check --stage archive <task_file>`, `is_single_file_target=True` executes `DOC-TSK-001` (`TextFileRule`) on that exact task file (which already runs `audit_spec_drift` for `FEATURE_IMPLEMENTATION` tasks via `archive_checks.py`). When `run_qa.py` (`--stage qa`) or `finalize-spec-session` (`--stage archive --rule DOC-SPC-002`) runs workspace-wide, `DOC-SPC-002` (`ProjectRule`) executes `check_project()`.
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Stage-Aware Core Engine, Registry, Config Override & CLI (`tools/ase_compliance/core/` + `cli.py`)**
+  - [x] **WP1: Stage-Aware Core Engine, Registry, Config Override & CLI (`tools/ase_compliance/core/` + `cli.py`)**
     - Source: `tools/ase_compliance/core/rule.py` (MODIFY), `tools/ase_compliance/core/context.py` (MODIFY), `tools/ase_compliance/core/registry.py` (MODIFY), `tools/ase_compliance/core/engine.py` (MODIFY), `tools/ase_compliance/cli.py` (MODIFY)
     - Tests: `tests/tools/ase_compliance/test_stages.py` (NEW), `tests/tools/ase_compliance/test_engine.py` (MODIFY)
     - Gate: `poetry run pytest tests/tools/ase_compliance/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -193,15 +193,19 @@ Extend `tools/ase_compliance/` with first-class lifecycle-stage filtering and ex
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename]
+- [x] **Component: Stage-Aware Core Engine & CLI (`tools/ase_compliance/`)**
+  - [MODIFY] `tools/ase_compliance/core/rule.py`
+  - [MODIFY] `tools/ase_compliance/core/context.py`
+  - [MODIFY] `tools/ase_compliance/core/registry.py`
+  - [MODIFY] `tools/ase_compliance/core/engine.py`
+  - [MODIFY] `tools/ase_compliance/cli.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit & Compliance Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py]
+- [x] **Unit & Compliance Tests**
+  - [NEW] `tests/tools/ase_compliance/test_stages.py`
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Implemented `LifecycleStage` (`draft`, `ready`, `qa`, `archive`), `RuleMetadata.stages` (default `QA`), `BaseRule.effective_stages` (honoring `pyproject.toml` `stages` override), `FileContext`/`ASTContext`/`ProjectContext.stage`, `RuleRegistry.filter_rules(stage=...)`, `ComplianceEngine.run_checks(stage=...)`, and CLI `--stage` on `check` and `list-rules`. Verified via `tests/tools/ase_compliance/` (38 passed) and `run_qa.py --preflight`.
 
 ---
 

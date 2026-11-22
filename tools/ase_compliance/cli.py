@@ -10,7 +10,7 @@ from tools.ase_compliance.core.config import ComplianceConfig
 from tools.ase_compliance.core.engine import ComplianceEngine
 from tools.ase_compliance.core.registry import RuleRegistry
 from tools.ase_compliance.core.reporter import DiagnosticReporter
-from tools.ase_compliance.core.rule import Severity
+from tools.ase_compliance.core.rule import LifecycleStage, Severity
 
 
 def create_parser() -> argparse.ArgumentParser:
@@ -49,6 +49,15 @@ def create_parser() -> argparse.ArgumentParser:
         type=str,
         help="Comma-separated rule IDs to run.",
     )
+    stage_choices = [s.value for s in LifecycleStage]
+    check_parser.add_argument(
+        "--stage",
+        "-s",
+        dest="stage",
+        choices=stage_choices,
+        default=LifecycleStage.QA.value,
+        help="Development lifecycle stage to execute (default: 'qa').",
+    )
     check_parser.add_argument(
         "--format",
         "-f",
@@ -71,6 +80,14 @@ def create_parser() -> argparse.ArgumentParser:
         dest="category",
         type=str,
         help="Filter by category.",
+    )
+    list_parser.add_argument(
+        "--stage",
+        "-s",
+        dest="stage",
+        choices=stage_choices,
+        default=None,
+        help="Filter by lifecycle stage.",
     )
     list_parser.add_argument(
         "--workspace-root",
@@ -110,11 +127,18 @@ def create_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _handle_list_rules(*, registry: RuleRegistry, category: str | None, workspace_root: Path) -> int:
+def _handle_list_rules(
+    *,
+    registry: RuleRegistry,
+    category: str | None,
+    stage: LifecycleStage | None,
+    workspace_root: Path,
+) -> int:
     """Print registered rules with their built-in or custom file origin."""
     category_filter = [category] if category else None
-    active_rules = registry.filter_rules(categories=category_filter)
-    print(f"Registered Compliance Rules ({len(active_rules)} found):")
+    active_rules = registry.filter_rules(categories=category_filter, stage=stage)
+    stage_label = f" for stage '{stage.value}'" if stage else ""
+    print(f"Registered Compliance Rules ({len(active_rules)} found{stage_label}):")
     for r in sorted(active_rules, key=lambda r: r.metadata.id):
         info = registry.rule_info.get(r.metadata.id)
         if info and info.is_builtin:
@@ -128,7 +152,8 @@ def _handle_list_rules(*, registry: RuleRegistry, category: str | None, workspac
         else:
             origin_str = "[custom]"
 
-        print(f"  - [{r.metadata.id}] ({r.metadata.category}) {r.metadata.title} {origin_str}")
+        stages_str = ",".join(s.value for s in r.effective_stages)
+        print(f"  - [{r.metadata.id}] ({r.metadata.category} | stages: {stages_str}) {r.metadata.title} {origin_str}")
     return 0
 
 
@@ -186,7 +211,8 @@ def _handle_check(
     elif args.rules:
         rule_ids = [r.strip() for r in args.rules.split(",")]
 
-    active_rules = registry.filter_rules(categories=categories, rule_ids=rule_ids)
+    stage = LifecycleStage(getattr(args, "stage", LifecycleStage.QA.value))
+    active_rules = registry.filter_rules(categories=categories, rule_ids=rule_ids, stage=stage)
     targets = [t.resolve() for t in args.targets] if args.targets else [workspace_root]
     is_single_file = len(targets) == 1 and targets[0].is_file()
 
@@ -200,6 +226,7 @@ def _handle_check(
         targets=targets,
         rules=active_rules,
         is_single_file_target=is_single_file,
+        stage=stage,
     )
     elapsed = time.perf_counter() - start_time
 
@@ -236,9 +263,12 @@ def run_cli(*, args: Sequence[str] | None = None) -> int:
     registry.discover_all(builtin_dir=builtin_dir)
 
     if parsed_args.command == "list-rules":
+        raw_stage = getattr(parsed_args, "stage", None)
+        stage_filter = LifecycleStage(raw_stage) if raw_stage else None
         return _handle_list_rules(
             registry=registry,
             category=getattr(parsed_args, "category", None),
+            stage=stage_filter,
             workspace_root=workspace_root,
         )
 

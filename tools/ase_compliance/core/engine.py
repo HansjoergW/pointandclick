@@ -6,7 +6,7 @@ from pathlib import Path
 from tools.ase_compliance.core.config import ComplianceConfig
 from tools.ase_compliance.core.context import ASTContext, FileContext, ProjectContext
 from tools.ase_compliance.core.registry import RuleRegistry
-from tools.ase_compliance.core.rule import BaseRule, Violation
+from tools.ase_compliance.core.rule import BaseRule, LifecycleStage, Violation
 
 
 class ComplianceEngine:
@@ -61,9 +61,10 @@ class ComplianceEngine:
         file_path: Path,
         matching_rules: list[BaseRule],
         violations: list[Violation],
+        stage: LifecycleStage = LifecycleStage.QA,
     ) -> None:
         """Execute text and AST hooks on a single matching file."""
-        file_ctx = FileContext.from_file(path=file_path)
+        file_ctx = FileContext.from_file(path=file_path, stage=stage)
 
         # 1. Text checks
         for rule in matching_rules:
@@ -92,9 +93,10 @@ class ComplianceEngine:
         targets: list[Path] | None = None,
         rules: list[BaseRule] | None = None,
         is_single_file_target: bool = False,
+        stage: LifecycleStage = LifecycleStage.QA,
     ) -> list[Violation]:
         """Execute Phase 1 (file hooks) and Phase 2 (project hooks) inspections."""
-        active_rules = rules if rules is not None else list(self.registry.rules.values())
+        active_rules = rules if rules is not None else self.registry.filter_rules(stage=stage)
         if not active_rules:
             return []
 
@@ -109,6 +111,7 @@ class ComplianceEngine:
                     file_path=file_path,
                     matching_rules=matching_rules,
                     violations=violations,
+                    stage=stage,
                 )
 
         # Phase 2: Project-Level Hooks
@@ -120,6 +123,7 @@ class ComplianceEngine:
                 project_ctx = ProjectContext.from_workspace(
                     workspace_root=self.workspace_root,
                     all_files=all_target_files,
+                    stage=stage,
                 )
                 for rule in project_rules:
                     try:

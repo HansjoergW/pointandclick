@@ -14,6 +14,15 @@ class Severity(StrEnum):
     INFO = "info"
 
 
+class LifecycleStage(StrEnum):
+    """Canonical development lifecycle stages for stage-aware compliance execution."""
+
+    DRAFT = "draft"
+    READY = "ready"
+    QA = "qa"
+    ARCHIVE = "archive"
+
+
 @dataclass(frozen=True)
 class CheckItem:
     """Atomic checklist verification item mapping to engineering guidelines."""
@@ -33,6 +42,7 @@ class RuleMetadata:
     description: str
     category: str
     default_severity: Severity = Severity.ERROR
+    stages: tuple[LifecycleStage, ...] = (LifecycleStage.QA,)
     checks: list[CheckItem] = field(default_factory=list)
     tags: list[str] = field(default_factory=list)
     rationale: str = ""
@@ -68,6 +78,24 @@ class BaseRule:
     def __init__(self, *, config: dict[str, Any] | None = None) -> None:
         """Initialize the rule with optional configuration dict."""
         self.config: dict[str, Any] = config or {}
+
+    @property
+    def effective_stages(self) -> tuple[LifecycleStage, ...]:
+        """Return active lifecycle stages, honoring optional config override."""
+        raw_stages = self.config.get("stages")
+        if isinstance(raw_stages, list | tuple):
+            parsed: list[LifecycleStage] = []
+            for item in raw_stages:
+                if isinstance(item, LifecycleStage):
+                    parsed.append(item)
+                elif isinstance(item, str):
+                    try:
+                        parsed.append(LifecycleStage(item.strip().lower()))
+                    except ValueError:
+                        continue
+            if parsed:
+                return tuple(parsed)
+        return self.metadata.stages
 
     def applies_to(self, *, file_path: Path) -> bool:
         """Determines if this rule should inspect the given file path.
@@ -127,6 +155,7 @@ class BaseRule:
             "description": self.metadata.description,
             "category": self.metadata.category,
             "default_severity": self.metadata.default_severity.value,
+            "stages": [s.value for s in self.effective_stages],
             "rationale": self.metadata.rationale,
             "tags": list(self.metadata.tags),
             "checks": [

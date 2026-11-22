@@ -9,6 +9,7 @@ from tools.ase_compliance.core.config import ComplianceConfig
 from tools.ase_compliance.core.rule import (
     ASTFileRule,
     BaseRule,
+    LifecycleStage,
     ProjectRule,
     TextFileRule,
 )
@@ -122,6 +123,7 @@ class RuleRegistry:
         *,
         categories: list[str] | None = None,
         rule_ids: list[str] | None = None,
+        stage: LifecycleStage | None = None,
     ) -> list[BaseRule]:
         """Return a filtered list of active rules based on criteria."""
         result: list[BaseRule] = []
@@ -129,6 +131,8 @@ class RuleRegistry:
             if rule_ids and r.metadata.id not in rule_ids:
                 continue
             if categories and r.metadata.category not in categories:
+                continue
+            if stage is not None and stage not in r.effective_stages:
                 continue
             result.append(r)
         return result
