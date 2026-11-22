@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
+import pytest
 from tests.support.paths import REPO_ROOT
 
 FINALIZE_SCRIPTS_DIR = REPO_ROOT / ".agents" / "skills" / "finalize-task" / "scripts"
@@ -13,6 +15,7 @@ if str(FINALIZE_SCRIPTS_DIR) not in sys.path:
 from finalize_task import (  # ruff: ignore[module-import-not-at-top-of-file]
     extract_conversation_id,
     update_task_metadata,
+    validate_archive_gate,
 )
 
 
@@ -73,3 +76,68 @@ status: ready_to_implement
     assert "- **Implementation Conversation ID:** `conv-impl-2222`" in updated
     assert "- Implementation Logs: [TASK-999-logs.zip](./TASK-999-logs.zip)" in updated
     assert "- Preparation Logs: [TASK-999-preparation-logs.zip](./TASK-999-preparation-logs.zip)" in updated
+
+
+def test_validate_archive_gate_rejects_incomplete_task(tmp_path: Path) -> None:
+    incomplete = """---
+id: TASK-998
+title: Incomplete
+type: task
+status: in_progress
+task_type: GENERAL
+---
+## I. WHAT (Definition & Scope)
+### 1. Goal
+Do thing.
+### 2. Functional & Technical Acceptance Criteria
+- [ ] Unchecked AC
+### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required |
+  | :--- | :--- | :--- | :--- | :--- |
+  | N/A — docs/markdown only | - | 0 | 0 | Keep |
+## II. HOW (Implementation Log)
+- [ ] Not done
+## III. QA (Validation & Quality Gate)
+- [ ] `poetry run python run_qa.py`
+### 3. Test & Verification Output
+```bash
+# empty
+```
+## IV. Retrospective & Efficiency Analysis
+## V. Post-Implementation & Archiving
+"""
+    with pytest.raises(RuntimeError, match="Archive Gate Failure"):
+        validate_archive_gate(content=incomplete, task_file=tmp_path / "TASK-998.md", repo_root=tmp_path)
+
+
+def test_validate_archive_gate_passes_complete_general_task(tmp_path: Path) -> None:
+    complete = """---
+id: TASK-998
+title: Complete
+type: task
+status: in_progress
+task_type: GENERAL
+---
+## I. WHAT (Definition & Scope)
+### 1. Goal
+Do thing.
+### 2. Functional & Technical Acceptance Criteria
+- [x] Checked AC
+### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required |
+  | :--- | :--- | :--- | :--- | :--- |
+  | N/A — docs/markdown only | - | 0 | 0 | Keep |
+## II. HOW (Implementation Log)
+- [x] Done
+## III. QA (Validation & Quality Gate)
+- [x] `poetry run python run_qa.py`
+### 3. Test & Verification Output
+```bash
+All checks passed.
+```
+## IV. Retrospective & Efficiency Analysis
+## V. Post-Implementation & Archiving
+"""
+    validate_archive_gate(content=complete, task_file=tmp_path / "TASK-998.md", repo_root=tmp_path)

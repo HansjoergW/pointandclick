@@ -44,6 +44,7 @@ VALID_TASK_TYPES = {
     "REFACTORING",
     "BUG_FIX",
     "HARNESS_OPTIMIZATION",
+    "GENERAL",
 }
 
 
