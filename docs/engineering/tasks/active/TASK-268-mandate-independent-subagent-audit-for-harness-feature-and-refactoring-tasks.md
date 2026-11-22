@@ -89,7 +89,7 @@ Mandate an independent read-only `research` subagent audit before final QA for `
     - Source: `tools/task_governance/contracts.py` (NEW), `tools/task_governance/archive_checks.py` (NEW), `tools/task_governance/validator.py` (MODIFY)
     - Tests: `tests/tools/task_governance/test_validator.py` (MODIFY)
     - Gate: `poetry run pytest tests/tools/task_governance/test_validator.py -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Update `create_task.py` Overlays & Lifecycle Skills (`implement-task`, `finalize-task`)**
+  - [x] **WP2: Update `create_task.py` Overlays & Lifecycle Skills (`implement-task`, `finalize-task`)**
     - Source: `.agents/skills/create-task/scripts/create_task.py` (MODIFY), `.agents/skills/implement-task/SKILL.md` (MODIFY), `.agents/skills/finalize-task/SKILL.md` (MODIFY)
     - Tests: `tests/skills/test_create_task.py` (MODIFY)
     - Gate: `poetry run pytest tests/skills/test_create_task.py tests/tools/task_governance/test_validator.py -v` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -125,18 +125,19 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] `tools/task_governance/contracts.py`
   - [NEW] `tools/task_governance/archive_checks.py`
   - [MODIFY] `tools/task_governance/validator.py`
-- [ ] **Component: Task Scaffolding & Lifecycle Skills (`.agents/skills/`)**
+- [x] **Component: Task Scaffolding & Lifecycle Skills (`.agents/skills/`)**
   - [MODIFY] `.agents/skills/create-task/scripts/create_task.py`
   - [MODIFY] `.agents/skills/implement-task/SKILL.md`
   - [MODIFY] `.agents/skills/finalize-task/SKILL.md`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [x] [MODIFY] `tests/tools/task_governance/test_validator.py`
-  - [ ] [MODIFY] `tests/skills/test_create_task.py`
+  - [x] [MODIFY] `tests/skills/test_create_task.py`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Split `tools/task_governance/validator.py` (784 LOC) into `contracts.py` (124 LOC), `archive_checks.py` (255 LOC), and `validator.py` (466 LOC); added `SUBAGENT_AUDIT_QA_CHECKBOX`, `SUBAGENT_AUDIT_TASK_TYPES`, and `TSK-ARCH-AUDIT-001` archive gate check. Verified via `tests/tools/task_governance/test_validator.py` (17 passed) and `run_qa.py --preflight` (all 7 checks passed).
+- **WP2 Completed:** Updated `create_task.py` `SECTION_QA_OVERLAYS` to emit `SUBAGENT_AUDIT_QA_CHECKBOX` for `FEATURE_IMPLEMENTATION`, `REFACTORING`, and `HARNESS_OPTIMIZATION`; updated `implement-task/SKILL.md` (Section 3.2 & new Section 3.3) and `finalize-task/SKILL.md` (Section 1.1); expanded `tests/skills/test_create_task.py`. Verified via `tests/skills/test_create_task.py` + `tests/tools/task_governance/test_validator.py` (23 passed) and `run_qa.py --preflight` (all 7 checks passed).
 
 ---
 
