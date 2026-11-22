@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **235** (Chronologically sorted by completion date)
+Total Tasks Tracked: **236** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-22 | `TASK-266` | Type-Specific Task Workflows and Comp... | 355 (29/114) | 180 (11/169) | 44 | +1543 | -714 | +829 | 1.7:1 | 8 | 262 (35595) | 240 (24527) | `3af03b6` |
 | 2026-11-21 | `TASK-265` | Resolve Open DSN-SHELL Specs | 158 (8/50) | 86 (13/73) | 19 | +241 | -130 | +111 | 3.0:1 | 5 | 262 (35595) | 240 (24527) | `0116937` |
 | 2026-11-21 | `TASK-264` | Resolve Open DSN-PREVIEW-RUNNER and D... | 271 (13/92) | 143 (48/95) | 12 | +512 | -325 | +187 | 1.9:1 | 8 | 262 (35579) | 240 (24473) | `23f7e76` |
 | 2026-11-21 | `TASK-263` | Clarify and Resolve DSN-LPC-SPRITE-CR... | 52 (5/16) | 27 (12/15) | 15 | +36 | -32 | +4 | 14.4:1 | 1 | 262 (35550) | 240 (24461) | `58e92f0` |

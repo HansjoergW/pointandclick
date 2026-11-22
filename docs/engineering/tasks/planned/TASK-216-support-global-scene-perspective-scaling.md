@@ -24,33 +24,48 @@ tags: [task, feature, scene, perspective_scaling, environment, drawings, player]
 
 ---
 
-## SECTION I: WHAT (Design & Requirements)
+## I. WHAT (Definition & Scope)
 
-### 1. Goal & Context
+### 1. Goal
 Currently, `perspective_scaling` is configured individually:
 - On `player` (under `player.perspective_scaling`)
 - On individual `drawings` (under `drawing.perspective_scaling`, e.g. for `rat`)
 
 However, in many scenes, the perspective depth horizon (`y_near`, `y_far`) is an inherent property of the room geometry. Defining it once at the scene level allows all characters to follow the same room horizon by default, without duplicating configuration on every moving entity, while still allowing entities (like small animals or flying creatures) to override or disable it.
 
-### 2. High-Level Scope
-- **Scene Schema (`scene.schema.json` & Pydantic Models):**
-  - Add optional `perspective_scaling: PerspectiveScalingModel | None` to `SceneModel` / `EnvironmentModel`.
-- **Runtime Resolution Hierarchy:**
-  - If a Drawing or Player has an explicit `perspective_scaling` block $\rightarrow$ use it (override).
-  - If set to `null` or explicit disabled flag $\rightarrow$ no scaling.
-  - If omitted $\rightarrow$ inherit the scene's global `perspective_scaling` (if defined).
-- **Scene Designer & GuidePane:**
-  - Display scene default perspective under Environment inspector.
-  - Render global horizon reference lines in `GuidePane` (y_near / y_far).
-  - Drawing inspector supports: `Inherit (Scene Default)`, `Custom Override`, or `Disabled`.
+### 2. Functional & Technical Acceptance Criteria
+- [ ] **Scene Schema (`scene.schema.json` & Pydantic Models):** Optional `perspective_scaling: PerspectiveScalingModel | None` supported on `SceneModel` / `EnvironmentModel`.
+- [ ] **Runtime Resolution Hierarchy:** Explicit entity `perspective_scaling` overrides scene default; explicit `null`/disabled disables scaling; omitted inherits scene global `perspective_scaling`.
+- [ ] **Scene Designer & GuidePane:** Environment inspector displays scene default perspective; `GuidePane` renders global horizon reference lines (`y_near` / `y_far`); Drawing inspector supports `Inherit (Scene Default)`, `Custom Override`, or `Disabled`.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+
+#### Spec Traceability Matrix
+| Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| `<SPEC-ID>` | Feature / Constraint | <To be linked to docs/product/specs/ during review> | [ ] | [ ] | [ ] |
+
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
+  | :--- | :--- | :--- | :--- | :--- |
+  | [To be populated during review] | - | - | - | - |
 
 ---
 
-## SECTION II: HOW (Implementation Details)
-*(To be populated during task elaboration)*
+## II. HOW (Implementation Log)
+*(To be populated during implementation)*
 
 ---
 
-## SECTION III: QA (Quality Assurance)
+## III. QA (Validation & Quality Gate)
 *(To be executed upon implementation)*
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+- [ ] Archive session logs and move task to `docs/engineering/tasks/archive/`.

@@ -10,8 +10,19 @@ This skill automates the creation of tasks inside `doc/engineering/tasks/planned
 ## Naming Convention
 Task files must be named using the schema: `TASK-[ID]-[slug].md`, where `[ID]` is a sequential 3-digit number (e.g. `002`), and `[slug]` is a lowercase, hyphenated description (e.g. `refund-command`).
 
-## Pre-Execution: Determine Next Task ID
-Before creating the file, scan `doc/engineering/tasks/planned/`, `doc/engineering/tasks/active/`, and `doc/engineering/tasks/archive/` for existing `TASK-*` files. Determine the highest existing ID and increment by one.
+## Deterministic Task Scaffolding (Mandatory — `HRN-TSK-001`)
+Do NOT manually copy `task_template.md` when creating a task. Always invoke the deterministic scaffolder from the repository root so the shared base template + type-specific overlay (`docs/engineering/harness/task_workflows.md`) are composed verbatim and validated against `--stage draft`:
+
+```powershell
+poetry run python .agents/skills/create-task/scripts/create_task.py --type <TASK_TYPE> --title "<Title>" --conversation-id <ID>
+```
+
+Allowed `<TASK_TYPE>` values:
+- `FEATURE_IMPLEMENTATION`: Product functionality defined via Specification documents under `docs/product/specs/` (**Spec-First mandatory** at review).
+- `BUG_FIX`: Correcting unintended defects or regressions (`WP1` = failing reproduction test).
+- `REFACTORING`: Purely structural enhancement without changing observable behavior.
+- `HARNESS_OPTIMIZATION`: Developer tooling, agent skills, prompt constitutions (`AGENTS.md`), compliance rules, or QA/governance scripts.
+- `GENERAL`: Untyped work items that do not fit the 4 specialized categories (e.g., ad-hoc chores, standalone docs).
 
 ## Modes: Lightweight Draft vs. Full Elaboration
 When a user asks to create a task (e.g. "erstell mal einen task dafür", "create a task for X"):
@@ -31,11 +42,12 @@ When a user asks to create a task (e.g. "erstell mal einen task dafür", "create
 When creating a new task from the template below, fill in the following fields immediately (all task text, descriptions, and criteria must be written strictly in **English**):
 - **Language Directive:** The planning dialogue with the user and the task content must be in **English**, regardless of whether the user prompts in German or English.
 - **Status:** Set to `PLANNED` (or `DRAFT`).
-- **Task Type:** Set to the correct type based on the Work Item (`DOC-TSK-002`):
-  - `FEATURE_IMPLEMENTATION`: New user-facing gameplay features, narrative systems, or engine capabilities.
+- **Task Type:** Set to the correct type based on the Work Item (`DOC-TSK-002` / `HRN-TSK-001`):
+  - `FEATURE_IMPLEMENTATION`: New user-facing gameplay features, narrative systems, or engine capabilities (Spec-First).
   - `REFACTORING`: Structural enhancement of engine architecture and domain logic (EventBus, Coordinators, Submodules).
   - `BUG_FIX`: Correcting unintended defects or regressions.
   - `HARNESS_OPTIMIZATION`: Developer tooling, agent skills, prompt constitutions (`AGENTS.md`), compact QA tooling, or code/test/doc compliance rules designed for agent efficiency and anti-hallucination (even when broad `src/` sweeps are involved).
+  - `GENERAL`: Untyped work items that do not fit the 4 specialized categories.
 - **Requirement / Bug Report Reference:** Link to the relevant source document if available.
 - **Active Guidelines:** Link to `doc/engineering/guidelines/` (must always be populated).
 - **Preparation Conversation ID:** Insert the current session's Conversation ID. Set Implementation and Retrospective IDs to `None`.
@@ -72,10 +84,10 @@ Leave all other sections (HOW, QA, Retrospective, Archiving) as template placeho
 ## Task Template (Single Source of Truth)
 
 > [!IMPORTANT]
-> Do NOT use an embedded or remembered copy of the template. Always read the canonical template
-> [`docs/engineering/tasks/task_template.md`](../../../docs/engineering/tasks/task_template.md) via `view_file`
-> immediately before creating the task, and copy its full structure verbatim (including
-> **Section IV: Retrospective & Efficiency Analysis** and **Section V: Post-Implementation & Archiving**).
-> Replace `[ID]` / `[Title]` placeholders and populate the fields listed above.
+> Do NOT manually copy `task_template.md` or use an embedded/remembered copy. Always invoke
+> `.agents/skills/create-task/scripts/create_task.py`, which reads
+> [`docs/engineering/tasks/task_template.md`](../../../docs/engineering/tasks/task_template.md)
+> as the shared base template, injects the exact `HRN-TSK-001` type-specific overlay, and
+> validates the generated file against `--stage draft`.
 
-Rationale: an embedded copy in this skill previously drifted from `task_template.md` (Section IV added in TASK-168 was missing), producing non-conforming tasks.
+Rationale: deterministic scaffolding prevents template drift and guarantees all Common Invariants and type-specific blocks are present from creation.

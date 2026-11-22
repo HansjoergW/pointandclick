@@ -202,6 +202,35 @@ def update_task_metadata(*, task_content: str, task_id: str, conversation_id: st
     return content
 
 
+def validate_archive_gate(
+    *,
+    content: str,
+    task_file: Path,
+    repo_root: Path,
+    check_qa_stamp: bool = True,
+) -> None:
+    """Enforce deterministic --stage archive governance checks (HRN-TSK-001)."""
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    from tools.task_governance.validator import validate_task_content
+
+    result = validate_task_content(
+        content=content,
+        task_path=task_file,
+        stage="archive",
+        repo_root=repo_root,
+        check_lessons_learned=False,
+        check_qa_stamp=check_qa_stamp,
+    )
+    if not result.is_valid:
+        formatted = "\n".join(f"  - [{issue.code}] {issue.message}" for issue in result.issues)
+        raise RuntimeError(
+            f"❌ Archive Gate Failure ({result.task_type or 'UNKNOWN'}):\n"
+            f"{formatted}\n"
+            "Resolve all HRN-TSK-001 --stage archive issues before finalizing the task."
+        )
+
+
 def finalize_task(
     task_arg: str,
     *,
@@ -230,14 +259,8 @@ def finalize_task(
     initial_branch = get_current_branch()
     print(f"🌿 Current branch: {initial_branch}")
 
-    # Step -1: Enforce Quality Gate check in Section III (run_qa.py must be checked)
-    if "run_qa.py" in content and "- [ ] `poetry run python run_qa.py`" in content:
-        raise RuntimeError(
-            "❌ Quality Gate Failure: Section III (QA Gate) still has an unchecked verification step:\n"
-            "   '- [ ] `poetry run python run_qa.py`'\n"
-            "You MUST run 'poetry run python run_qa.py', verify all checks pass, and record the results "
-            "with '- [x]' in Section III before finalizing the task."
-        )
+    # Step -1: Enforce deterministic Archive Gate (HRN-TSK-001)
+    validate_archive_gate(content=content, task_file=task_file, repo_root=repo_root)
 
     # Step 0: Check for uncommitted working tree changes (source code, assets, tests)
     # Exclude the active task file and notes.txt from this pre-commit

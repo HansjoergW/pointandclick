@@ -13,10 +13,10 @@ This skill automates the archiving and closing of a task to guarantee determinis
 
 Before running the finalization script, complete the following steps in sequence:
 
-1. **Verify Quality Gate:**
+1. **Verify Quality Gate & Deterministic Archive Gate (`HRN-TSK-001`):**
    - The task is in status `VALIDATING` or `READY_TO_IMPLEMENT`.
    - All QA checks in Section III (QA Gate) have passed (`poetry run python run_qa.py`).
-   - The `- [x] poetry run python run_qa.py` checkbox in Section III must be explicitly checked and test results recorded. `finalize_task.py` enforces this as a hard pre-flight check and will reject tasks with unchecked QA gates.
+   - `finalize_task.py` enforces `tools.task_governance.validator --stage archive` (per `docs/engineering/harness/task_workflows.md`) as a hard pre-archive gate, including verifying the deterministic `build/qa_last_run.json` stamp (`mode == "full"`, `passed == true`, and no non-task code changes since `git_head`), plus all Common Invariants and type-specific proofs (`BUG_FIX` `WP1` + reproduction checkbox; `FEATURE_IMPLEMENTATION` all Spec Matrix rows `[x]` + `0` spec drift; `REFACTORING` behavior-preservation checkbox; `HARNESS_OPTIMIZATION` verification checkbox).
    - The working tree contains no unrelated uncommitted changes.
 
 2. **Mandatory Retrospective Synthesis & Lessons Learned Review (Non-Negotiable):**

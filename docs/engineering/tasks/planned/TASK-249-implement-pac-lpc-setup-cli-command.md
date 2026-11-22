@@ -34,3 +34,35 @@ Implement the `pac lpc setup` CLI command (per `F-FW-LPC-CLI-001`) to automate c
 - [ ] Handles Python 3.13+ compatibility (`standard-imghdr`) and skips failing `CREDITS.csv` / size-check entries gracefully.
 - [ ] Verifies expected category folders and `CREDITS.csv` exist in the target directory and prints clear status output.
 
+### 3. Architecture & Design Specification (The "Design-Freeze")
+
+#### Spec Traceability Matrix
+| Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| `F-FW-LPC-CLI-001` | Feature | `pac lpc setup` CLI command automating LPC asset download & import | [ ] | [ ] | [ ] |
+
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
+  | :--- | :--- | :--- | :--- | :--- |
+  | [To be populated during review] | - | - | - | - |
+
+---
+
+## II. HOW (Implementation Log)
+*(To be populated during implementation)*
+
+---
+
+## III. QA (Validation & Quality Gate)
+*(To be executed upon implementation)*
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+- [ ] Archive session logs and move task to `docs/engineering/tasks/archive/`.
+

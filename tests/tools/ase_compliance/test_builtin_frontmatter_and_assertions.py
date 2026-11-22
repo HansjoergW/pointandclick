@@ -52,6 +52,25 @@ task_type: INVALID_TYPE
     assert any("Invalid task_type" in v.message for v in violations)
 
 
+def test_frontmatter_rule_accepts_general_task_type() -> None:
+    rule = MarkdownFrontmatterRule()
+    content = """---
+id: TASK-002
+title: General Chore
+type: task
+status: planned
+task_type: GENERAL
+---
+# General Chore
+"""
+    context = FileContext(
+        file_path=Path("docs/engineering/tasks/planned/TASK-002-general.md"),
+        content=content,
+        lines=content.splitlines(),
+    )
+    assert not rule.check_text(context=context)
+
+
 def test_compound_assertion_detected() -> None:
     rule = AssertionAndPluginLocationRule()
     snippet = "def test_foo():\n    assert a and b\n"

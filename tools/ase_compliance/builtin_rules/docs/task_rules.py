@@ -10,15 +10,19 @@ from tools.ase_compliance.core.rule import (
     TextFileRule,
     Violation,
 )
+from tools.task_governance.validator import validate_task_content
 
 
 class TaskWorkflowIntegrityRule(TextFileRule):
-    """Enforces active task branch matching, task template structure, and task workflow compliance (DOC-TSK-001)."""
+    """Enforces active task branch matching, task template structure, and stage-aware task governance (DOC-TSK-001)."""
 
     metadata = RuleMetadata(
         id="DOC-TSK-001",
         title="Task Lifecycle and Workflow Integrity",
-        description="Verify task templates, single active task limit, and feature branch matching.",
+        description=(
+            "Verify task templates, single active task limit, feature branch matching, "
+            "and type-specific workflow contracts (HRN-TSK-001)."
+        ),
         category="docs",
         default_severity=Severity.ERROR,
         checks=[
@@ -40,10 +44,16 @@ class TaskWorkflowIntegrityRule(TextFileRule):
                 check_type="Static",
                 reference="TaskWorkflowIntegrityRule",
             ),
+            CheckItem(
+                id="DOC-TSK-001-C-04",
+                description="Stage-aware type-specific task workflow contracts (draft/ready).",
+                check_type="Static",
+                reference="TaskWorkflowIntegrityRule",
+            ),
         ],
-        rationale="Guarantees clean traceability between task definitions, git branches, and execution logs.",
-        bad_example="Working on main with multiple active tasks",
-        good_example="feat/task-244-... branch with exactly 1 active task",
+        rationale="Guarantees clean traceability between task definitions, git branches, specs, and execution logs.",
+        bad_example="Working on main with multiple active tasks or missing type-specific workflow sections",
+        good_example="feat/task-266 branch with 1 active task passing validator --stage ready",
     )
 
     def applies_to(self, *, file_path: Path) -> bool:
@@ -64,26 +74,52 @@ class TaskWorkflowIntegrityRule(TextFileRule):
                         file_path=context.file_path,
                         line=1,
                         column=1,
-                        message="[DOC-TSK-001-C-02] task_template.md missing Section IV Retrospective or Section V Archiving.",
+                        message=(
+                            "[DOC-TSK-001-C-02] task_template.md missing Section IV Retrospective "
+                            "or Section V Archiving."
+                        ),
                         suggestion="Ensure Sections IV and V are present in task_template.md.",
                     )
                 )
+            return violations
 
-        # If inspecting an active task
-        if "tasks/active/" in norm and context.file_path.name.startswith("TASK-"):
-            content = context.content
-            # Check bugfix reproduction WP
-            if "type: bugfix" in content.lower() or "task_type: bugfix" in content.lower():
-                if "reproduction" not in content.lower():
-                    violations.append(
-                        Violation(
-                            rule_id=self.metadata.id,
-                            file_path=context.file_path,
-                            line=1,
-                            column=1,
-                            message="[DOC-TSK-001-C-03] Bugfix task missing reproduction test workpackage in Section I/II.",
-                            suggestion="Add reproduction test work package to bugfix task.",
-                        )
+        # Historical archive tasks are exempt from type-specific structural checks
+        if "tasks/archive/" in norm or not context.file_path.name.startswith("TASK-"):
+            return violations
+
+        if "tasks/planned/" in norm:
+            result = validate_task_content(
+                content=context.content,
+                task_path=context.file_path,
+                stage="draft",
+            )
+            for issue in result.issues:
+                violations.append(
+                    Violation(
+                        rule_id=self.metadata.id,
+                        file_path=context.file_path,
+                        line=issue.line,
+                        column=1,
+                        message=f"[DOC-TSK-001-C-04][{issue.code}] {issue.message}",
+                        suggestion="Align planned task with task_workflows.md (--stage draft).",
                     )
+                )
+        elif "tasks/active/" in norm:
+            result = validate_task_content(
+                content=context.content,
+                task_path=context.file_path,
+                stage="ready",
+            )
+            for issue in result.issues:
+                violations.append(
+                    Violation(
+                        rule_id=self.metadata.id,
+                        file_path=context.file_path,
+                        line=issue.line,
+                        column=1,
+                        message=f"[DOC-TSK-001-C-04][{issue.code}] {issue.message}",
+                        suggestion="Align active task with task_workflows.md (--stage ready).",
+                    )
+                )
 
         return violations

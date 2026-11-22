@@ -1,7 +1,11 @@
 """Command-line interface and execution entrypoint for QA runner."""
 
+import json
+import subprocess
 import sys
 import time
+from datetime import UTC, datetime
+from pathlib import Path
 
 from tools.runqa.logging import LOG_FILE_PATH, append_to_raw_log
 from tools.runqa.models import CheckResult
@@ -14,6 +18,44 @@ from tools.runqa.prechecks import (
 )
 from tools.runqa.reporter import SEPARATOR, format_json_report, print_summary_table
 from tools.runqa.runner import build_check_suite, get_demo_game_python, run_check
+
+STAMP_FILE_PATH = LOG_FILE_PATH.parent / "qa_last_run.json"
+
+
+def _resolve_git_head(*, cwd: Path | None = None) -> str | None:
+    """Return current git HEAD commit SHA, or None if unavailable."""
+    try:
+        res = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            return res.stdout.strip()
+    except OSError:
+        return None
+    return None
+
+
+def write_qa_stamp(
+    *,
+    mode: str,
+    passed: bool,
+    stamp_path: Path = STAMP_FILE_PATH,
+    repo_root: Path | None = None,
+) -> Path:
+    """Write deterministic machine-readable QA stamp JSON for archive gate verification."""
+    stamp_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "mode": mode,
+        "git_head": _resolve_git_head(cwd=repo_root),
+        "passed": passed,
+        "timestamp": datetime.now(tz=UTC).isoformat(),
+    }
+    stamp_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return stamp_path
 
 
 def main(args: list[str] | None = None) -> None:
@@ -58,6 +100,7 @@ def main(args: list[str] | None = None) -> None:
 
     elapsed = time.time() - start_time
     all_passed = all(res.passed for res in results)
+    write_qa_stamp(mode="preflight" if is_preflight else "full", passed=all_passed)
 
     if is_json:
         payload = format_json_report(

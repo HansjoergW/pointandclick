@@ -12,7 +12,7 @@ tags: [task, feature_implementation, template]
 
 ## metadata
 - **Status:** PLANNED | UNDER_REVIEW | READY_TO_IMPLEMENT | IN_PROGRESS | VALIDATING | COMPLETED
-- **Task Type:** FEATURE_IMPLEMENTATION | BUG_FIX | REFACTORING | HARNESS_OPTIMIZATION
+- **Task Type:** FEATURE_IMPLEMENTATION | BUG_FIX | REFACTORING | HARNESS_OPTIMIZATION | GENERAL
 - **References:** 
   - Requirement: [Link to docs/product/requirements/...] (Optional, e.g., empty for pure refactorings)
   - Bug Report: [Link to bug description / issue] (Optional)
@@ -70,11 +70,11 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Target Files & Work Packages:**
   - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
     - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
+    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
       - Source: `src/pacframework/...` (or None for bug reproduction WP1)
       - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
       - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP2: [Integration / Facade / View / Bug Fix Implementation]**
+    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
       - Source: `src/pacframework/...`
       - Tests: `tests/functional/...`
       - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
