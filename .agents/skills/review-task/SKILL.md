@@ -70,6 +70,21 @@ This skill ensures that tasks are fully refined, designed, and frozen before the
   - Ensure the task design includes updating `pyproject.toml` upfront if new unwhitelisted C++ methods are required.
 
 
+### 6b. Type-Specific Review Focus & Deterministic Readiness Gate (`HRN-TSK-001`)
+Consult `docs/engineering/harness/task_workflows.md` (Sections 4–5) for the task's declared `task_type`:
+- **`BUG_FIX`:** Is the defect clearly reproducible? Is `WP1` a minimal, fast test (Unit > Integration > E2E) referencing concrete test file(s)?
+- **`FEATURE_IMPLEMENTATION` (Spec-First):** Are all targeted `F-*` / `C-*` items from `docs/product/specs/` captured in `#### Spec Traceability Matrix`? Are unit test paths mirrored (`CDE-TST-001`)?
+- **`REFACTORING`:** Are `#### Behavior-Preservation Invariants` explicit? Is scope strictly structural (no hidden feature changes)?
+- **`HARNESS_OPTIMIZATION`:** Does it avoid duplicating existing skills/rules? Are governance checks deterministic?
+- **`GENERAL`:** Are Goal, ACs, and target files clear and bounded?
+
+**Mandatory Deterministic Gate (Non-Negotiable):** Before presenting the task for final approval or setting status to `READY_TO_IMPLEMENT`, execute:
+```powershell
+poetry run python -m tools.task_governance.validator <path/to/TASK-XXX.md> --stage ready
+```
+Do **not** transition to `READY_TO_IMPLEMENT` if the validator reports any issues.
+
+
 ### 7. Present Review Results to User for Approval
 - Present findings, review summaries, and recommendations to the user strictly in **English** (regardless of the user's prompt language, in accordance with the project's language policy).
 - Summarize all findings (gaps, contradictions, open questions, layering implications, work packages) and present them to the user.

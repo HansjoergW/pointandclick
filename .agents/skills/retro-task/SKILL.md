@@ -36,6 +36,14 @@ Check current active friction patterns and escalation candidates:
 poetry run python .agents/skills/manage-lessons-learned/scripts/manage_lessons.py list --active
 ```
 
+### Step 2b: Apply Type-Specific Retrospective Focus (`HRN-TSK-001`)
+In addition to standard efficiency metrics, evaluate the type-specific focus area from `docs/engineering/harness/task_workflows.md` (Section 4):
+- **`BUG_FIX`:** Why wasn't the bug caught earlier? Missing test coverage or missing guideline?
+- **`FEATURE_IMPLEMENTATION`:** Was there spec ambiguity or drift? Did estimation match the WP breakdown?
+- **`REFACTORING`:** Did AST tooling (`refactor-symbol` / `inspect-ast`) work cleanly, or were there manual friction points?
+- **`HARNESS_OPTIMIZATION`:** Did the harness change measurably reduce friction, tokens, or error rates?
+- **`GENERAL`:** Standard efficiency, hotspot, and tool-usage analysis.
+
 ### Step 3: Synthesize Findings & Propose Improvements
 Present the retrospective findings in English, following this structure:
 

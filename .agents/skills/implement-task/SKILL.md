@@ -63,6 +63,14 @@ Before writing any code:
   5. Perform an atomic Git commit (e.g. `git commit -m "feat(<scope>): <package summary>"` or `git commit -m "test(<scope>): reproduce defect for bugfix"`).
 - **Rationale:** Intermediate commits establish clean re-edit windows for efficiency analysis and prevent cross-package cascading errors.
 
+### 3.2 Type-Specific Implementation Flows (`HRN-TSK-001`)
+Follow the phase flow defined in `docs/engineering/harness/task_workflows.md` (Section 4) for the task's `task_type`:
+- **`BUG_FIX` (TDD-first):** Implement `WP1` reproduction test -> confirm it fails against current code -> implement fix in `WP2+` -> confirm pass -> check off `WP1` and the Section III reproduction confirmation checkbox.
+- **`FEATURE_IMPLEMENTATION` (Spec-driven):** Implement per WP -> write mirrored unit/E2E tests with `@pytest.mark.feature` / `@pytest.mark.constraint` -> update spec statuses/hashes -> check off all `Implemented`, `Tested`, and `Spec Synced` cells in `#### Spec Traceability Matrix` -> verify `tools.spec_governance.drift --json` reports `0` drift.
+- **`REFACTORING` (Safety-first):** Verify baseline tests pass (add characterization tests if coverage is missing) -> apply AST-first refactoring (`refactor-symbol`) -> verify behavior preservation -> check off the Section III behavior-preservation checkbox.
+- **`HARNESS_OPTIMIZATION` (Rule-first):** Update guideline/compliance test or validator first -> update skill/script -> verify via unit test or dry-run -> check off the Section III verification checkbox.
+- **`GENERAL` (Standard):** Execute WPs sequentially -> log changes in Section II -> run full QA gate.
+
 ### 4. Verify via Quality Gate (Section III: QA)
 - Set the task status to `VALIDATING`.
 - Only after targeted tests and `--preflight` pass, run the full project verification suite: `poetry run python run_qa.py` (Linter, Formatter, Pyright Typechecker, Pytest with Coverage).
