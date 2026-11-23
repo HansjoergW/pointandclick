@@ -123,7 +123,7 @@ If a decision affects the global architecture, write an ADR first or update the 
       - `tests/functional/unit/pacframework/builder/test_ui_builder.py` (reproduce `allow_menu=False` omitting `menu_ui` and modal registration)
       - `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py` (reproduce `scene_file_override` loading initial scene through full coordinator pipeline including camera bounds)
     - Gate: Verify new reproduction tests fail prior to implementation fixes (`poetry run pytest tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py tests/functional/unit/pacframework/builder/test_ui_builder.py tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py`).
-  - [ ] **WP2: Declarative Preview Setup, Menu Suppression & Street Scene `visible_if` Fix**
+  - [x] **WP2: Declarative Preview Setup, Menu Suppression & Street Scene `visible_if` Fix**
     - Source:
       - `src/pacframework/core/engine/game_config.py`
       - `src/pacframework/presentation/ui/container.py`
@@ -169,8 +169,17 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Engine Config (`core/engine`)**
+  - [MODIFY] [game_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py)
+- [x] **Component: Presentation UI & Coordinators (`presentation`)**
+  - [MODIFY] [container.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/container.py)
+  - [MODIFY] [scene_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/scene_coordinator.py)
+  - [MODIFY] [save_load_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/save_load_coordinator.py)
+  - [MODIFY] [preview_bootstrap.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/preview_bootstrap.py)
+- [x] **Component: UI Builder (`builder`)**
+  - [MODIFY] [ui_builder.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/builder/ui_builder.py)
+- [x] **Component: Demo Game Scene Data (`demo_game`)**
+  - [MODIFY] [room_street.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -180,6 +189,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1:** Added 4 failing reproduction tests across `test_preview_bootstrap.py`, `test_ui_builder.py`, and `test_scene_coordinator.py`. Confirmed all 4 fail against unfixed code (`4 failed, 8 passed`).
+- **WP2:** Added declarative `allow_menu` and `scene_file_override` fields to `GameplayConfig`, routed initial staged scene loading through `SceneTransitionCoordinator.change_scene()` (removing the `_staged_scene_setup` monkey-patch in `preview_bootstrap.py`), omitted `DefaultMenuUI` and `PauseModalUI` registration when `allow_menu=False` (keeping `SaveLoadModalUI` registered for `PACGameplayView.__init__` while guarding `SaveLoadCoordinator._handle_open_dialog_request()`), and fixed `visible_if: '!has_item_gem_ring'` in `demo_game/assets/data/scenes/room_street.yaml`.
 
 ---
 

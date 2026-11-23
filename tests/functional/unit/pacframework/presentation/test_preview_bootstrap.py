@@ -283,9 +283,11 @@ def test_preview_disable_menu_suppresses_menu_ui_and_modals(tmp_path: Path) -> N
     )
     gameplay_view.setup()
 
+    from pacframework.presentation.ui.menu_ui import DefaultMenuUI
+
     assert config.gameplay.allow_menu is False
-    assert gameplay_view.ui.menu_ui is None
-    assert gameplay_view.hud_visibility_controller.menu_ui is None
+    assert gameplay_view.ui_manager.get_element_by_type(element_type=DefaultMenuUI) is None
+    assert gameplay_view.hud_controller.menu_ui is None
 
     gameplay_view.event_bus.publish(event=TogglePauseRequestedEvent())
     assert not gameplay_view.ui_manager.has_active_modal()

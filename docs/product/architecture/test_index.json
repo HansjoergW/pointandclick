@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-22T12:13:52.836993+00:00",
+  "generated_at": "2026-11-23T16:51:53.801564+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1312,11 +1312,12 @@
     "tests/functional/unit/pacframework/builder/test_ui_builder.py": {
       "summary": "Unit tests for GameUIBuilder.",
       "category": "unit",
-      "hash": "sha256:1241232c5a91dced34e3705a0037aef13037b08f1ca31e23abcefaec66fa8fb0",
+      "hash": "sha256:aa3266d35779c244524186932efbd24d5c751a0bc29edf87869521ae4b9e0b94",
       "compliance_rules": [],
       "test_cases": [
         "test_config",
         "test_game_ui_builder",
+        "test_game_ui_builder_disables_menu_when_allow_menu_false",
         "test_game_ui_builder_with_preassembled_ui"
       ]
     },
@@ -2273,10 +2274,11 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py": {
       "summary": "Unit tests for SceneTransitionCoordinator.",
       "category": "unit",
-      "hash": "sha256:516ee505f480bccfec76c87f59c1e0267711c314f74449ac08d0944272f4c86f",
+      "hash": "sha256:b5ef7c07a9008db54445692df41da5dde496766151776454ce46dd2d98c1c52f",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_coordinator_change_scene_with_explicit_pos",
+        "test_scene_coordinator_loads_scene_file_override_on_initial_load",
         "test_scene_coordinator_subscribes_to_scene_change_requested",
         "test_scene_coordinator_triggers_initial_cutscene"
       ]
@@ -2398,10 +2400,12 @@
     "tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py": {
       "summary": "Unit tests for scene preview isolation and exit suppression.",
       "category": "unit",
-      "hash": "sha256:2b807af847ceb7515fb2ae12ebfedbf3198fd4771a27317dc7662d80843d9969",
+      "hash": "sha256:74ed212138bed413627a99fe9138d0ef252ba64c102c19276dcc330297310155",
       "compliance_rules": [],
       "test_cases": [
+        "test_preview_disable_menu_suppresses_menu_ui_and_modals",
         "test_preview_environment_with_explicit_scene_file",
+        "test_preview_staged_scene_loads_ink_story_and_configures_camera",
         "test_preview_state_payload_restoration",
         "test_scene_change_suppression_when_isolated"
       ]

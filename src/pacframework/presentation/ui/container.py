@@ -15,4 +15,4 @@ class UIContainer:
 
     inventory_ui: InventoryUIProtocol
     dialog_ui: DialogUIProtocol
-    menu_ui: MenuUIProtocol
+    menu_ui: MenuUIProtocol | None = None

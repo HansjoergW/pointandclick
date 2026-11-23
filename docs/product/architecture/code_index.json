@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-21T11:56:38.648950+00:00",
+  "generated_at": "2026-11-23T16:51:01.932876+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -43,7 +43,7 @@
     "src/pacframework/builder/ui_builder.py": {
       "summary": "UI Builder assembling game interface components, modal dialogs, and HUD container.",
       "layer": "builder",
-      "hash": "sha256:6af9709e33aa332b413b9218c6dd94f758aa4019c315406fab923739b3af0418",
+      "hash": "sha256:d2cf55d5ef13b11ce1916a2c3933539402e74bb5a462cedeb4b3845122c5b434",
       "symbols": [
         "GameUIBuilder"
       ]
@@ -183,7 +183,7 @@
     "src/pacframework/core/engine/game_config.py": {
       "summary": "Top-level game configuration model compositing modular sub-configurations.",
       "layer": "core",
-      "hash": "sha256:4dea05c1afcca1fc3598f541155189e381b86b5e1212104cdbfa8cc95e7da024",
+      "hash": "sha256:fd36331f0af4c09c5a5cd664ea46cc3a1ab1567bc39ddac1eeb3441c5b7d0fb3",
       "symbols": [
         "AudioConfig",
         "ControlsConfig",
@@ -974,7 +974,7 @@
     "src/pacframework/presentation/coordinators/save_load_coordinator.py": {
       "summary": "Coordinator for save/load state serialization, thumbnails and dialog management.",
       "layer": "presentation",
-      "hash": "sha256:a7f34d1b76482b50abe79f3584a52716591488a1fefdc548d6c8bbe2dd6108f4",
+      "hash": "sha256:fbff4914f9696bcb2a6be5bf1dcd27ad1bae0e4001aa6c3c6f708c49fde9adc7",
       "symbols": [
         "SaveLoadCoordinator"
       ]
@@ -982,7 +982,7 @@
     "src/pacframework/presentation/coordinators/scene_coordinator.py": {
       "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
       "layer": "presentation",
-      "hash": "sha256:a0dfd3f73ff886a1aedd7c5f5eb31e08a68db4064a3aa58e149f468a0f8cc48e",
+      "hash": "sha256:184cd27bc33c000901323d08385d1bde1c01144cc71579a3b31834877a01f6eb",
       "symbols": [
         "SceneTransitionCoordinator"
       ]
@@ -1014,7 +1014,7 @@
     "src/pacframework/presentation/preview_bootstrap.py": {
       "summary": "Preview bootstrap helper configuring and launching Arcade window for preview mode.",
       "layer": "presentation",
-      "hash": "sha256:cc2aa7fe5353910bf395795f0fb91d8dd63d349b2ea95d18d00a92111f5cff5a",
+      "hash": "sha256:68e73b29bd677da007c803a2320cb3a7478d9f1f117c6f2e08b7bfeb74ea9d16",
       "symbols": [
         "create_preview_environment",
         "launch_preview_window"
@@ -1061,7 +1061,7 @@
     "src/pacframework/presentation/ui/container.py": {
       "summary": "UI Container for grouping presentation layer UI subsystems.",
       "layer": "presentation",
-      "hash": "sha256:94c7d3036aa42a7ebc5d5af0cc0753dd2efd415bbcea501ffcd64a5cd02da09d",
+      "hash": "sha256:303053ab5ee026c082b03cdf161036fd8700762b2e1abf14bfc38bf3e2269b4b",
       "symbols": [
         "UIContainer"
       ]

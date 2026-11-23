@@ -88,6 +88,8 @@ class SaveLoadCoordinator:
         self.load_game(slot_id=event.slot_id)
 
     def _handle_open_dialog_request(self, *, event: OpenDialogRequestedEvent) -> None:
+        if not self.context.config.gameplay.allow_menu:
+            return
         if event.dialog_type == DialogType.SAVE:
             self.open_save_dialog()
         elif event.dialog_type == DialogType.LOAD:

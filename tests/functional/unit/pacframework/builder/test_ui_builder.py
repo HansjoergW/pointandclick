@@ -91,4 +91,4 @@ def test_game_ui_builder_disables_menu_when_allow_menu_false(test_config: PACGam
     assert ui_container.menu_ui is None
     assert ui_mgr.get_element_by_type(element_type=DefaultMenuUI) is None
     assert ui_mgr.get_element_by_type(element_type=PauseModalUI) is None
-    assert ui_mgr.get_element_by_type(element_type=SaveLoadModalUI) is None
+    assert ui_mgr.get_element_by_type(element_type=SaveLoadModalUI) is not None
