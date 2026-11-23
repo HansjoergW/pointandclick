@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-23T19:09:50.526725+00:00",
+  "generated_at": "2026-11-23T19:34:33.805093+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -319,7 +319,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:13881f4345a6fcc76cfc501985a758a4140f370ecdadf35326f55c56003f8d48",
+      "hash": "sha256:06e60d91580997ea3306cad605c06e2611a3aa6d839a4f070172ff2bc01ba2ad",
       "compliance_rules": [],
       "test_cases": [
         "test_actions_disable_gracefully_without_active_scene",
@@ -329,6 +329,7 @@
         "test_main_window_open_and_save_as_dialogs",
         "test_main_window_project_and_scene_selector",
         "test_main_window_save_action",
+        "test_main_window_syncs_game_pane_viewport_to_project_resolution",
         "test_main_window_title_dirty_update",
         "test_main_window_toggle_panes",
         "test_main_window_tool_actions",
@@ -1237,7 +1238,7 @@
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
       "summary": "Tests for DocumentContext state management and native Qt Signals.",
       "category": "unit",
-      "hash": "sha256:01cdc022b57ed3557cc4e71853ea99e72588269b0599f3b201e4d2da6031779f",
+      "hash": "sha256:fcef4f533d506f083218972eeae20e88839cf02f3c2b7b18fe377aa6c7a68d6a",
       "compliance_rules": [],
       "test_cases": [
         "test_document_context_initialization",
@@ -1245,7 +1246,8 @@
         "test_document_context_mutations",
         "test_document_context_project_root_and_scene_discovery",
         "test_document_context_selection",
-        "test_save_validates_against_scene_schema"
+        "test_save_validates_against_scene_schema",
+        "test_viewport_dimensions_remains_virtual_resolution_with_world_bounds"
       ]
     },
     "tests/functional/unit/pacdesigner/state/test_scene_io.py": {
@@ -2419,13 +2421,14 @@
     "tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py": {
       "summary": "Unit tests for scene preview isolation and exit suppression.",
       "category": "unit",
-      "hash": "sha256:42c8cbd06b930e991416e616e955fb260d718eba9442754973fb2e5aad684245",
+      "hash": "sha256:04fe1c81bcca21b2b7931c433d52989b01609d9971f25a82fc5a2b546a23066a",
       "compliance_rules": [],
       "test_cases": [
         "test_preview_disable_menu_suppresses_menu_ui_and_modals",
         "test_preview_environment_with_explicit_scene_file",
         "test_preview_staged_scene_loads_ink_story_and_configures_camera",
         "test_preview_state_payload_restoration",
+        "test_preview_window_initializes_world_camera_for_scrolling",
         "test_scene_change_suppression_when_isolated"
       ]
     },

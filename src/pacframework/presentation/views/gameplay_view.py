@@ -189,6 +189,12 @@ class PACGameplayView(arcade.View):
         Args:
             starting_scene: Optional scene ID to load (defaults to config.starting_scene).
         """
+        if self.window is not None and (
+            self.viewport_coordinator.window is not self.window or self.viewport_coordinator.world_camera is None
+        ):
+            self.viewport_coordinator.window = self.window
+            self.viewport_coordinator.setup_cameras()
+
         self.audio_coordinator.preload_audio()
 
         scene_to_load = starting_scene or self.config.starting_scene
