@@ -1,6 +1,9 @@
 """Unit tests for ParallaxSceneryRenderer."""
 
+from unittest.mock import MagicMock, patch
+
 import arcade
+import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.navigation.geometry import Dimension, Point, Polygon
@@ -129,3 +132,84 @@ class TestParallaxSceneryRenderer:
             viewport_height=600,
         )
         win.close()
+
+    def test_draw_layers_scales_non_repeating_layer_proportionally_to_world_bounds_height(self) -> None:
+        """Non-repeating parallax layers scale proportionally to world_bounds.height."""
+        cam = CameraController(
+            viewport_size=Dimension(width=640, height=360),
+            world_size=Dimension(width=1920, height=360),
+        )
+        cam.snap_to(position=Point(x=320, y=180))
+
+        layer_mid = SceneryLayerModel(
+            id="layer_buildings_mid",
+            image="assets/backgrounds/wide_buildings_mid.png",
+            z_index=-10,
+            scroll_factor_x=0.5,
+            scroll_factor_y=0.0,
+            repeat_x=False,
+        )
+        scene = _make_dummy_scene(
+            layers=[layer_mid],
+            world_bounds=WorldBoundsModel(width=1920, height=360),
+        )
+        renderer = ParallaxSceneryRenderer(assets_path=ASSETS_PATH)
+        mock_tex = MagicMock()
+        mock_tex.width = 2560
+        mock_tex.height = 720
+        renderer.layer_textures = [(layer_mid, mock_tex)]
+
+        with patch("arcade.draw_texture_rect") as mock_draw:
+            renderer.draw_layers(
+                scene=scene,
+                camera_controller=cam,
+                filter_fn=lambda z: z < 0,
+                viewport_width=640.0,
+                viewport_height=360.0,
+            )
+
+        assert mock_draw.call_count == 1
+        drawn_rect = mock_draw.call_args.args[1]
+        assert drawn_rect.width == pytest.approx(1280.0)
+        assert drawn_rect.height == pytest.approx(360.0)
+
+    def test_draw_layers_scales_repeating_layer_proportionally_to_world_bounds_height(self) -> None:
+        """Repeating parallax layers scale proportionally to world_bounds.height and tile by scaled width."""
+        cam = CameraController(
+            viewport_size=Dimension(width=640, height=360),
+            world_size=Dimension(width=1920, height=360),
+        )
+        cam.snap_to(position=Point(x=320, y=180))
+
+        layer_far = SceneryLayerModel(
+            id="layer_mountains_far",
+            image="assets/backgrounds/wide_mountains_bg.png",
+            z_index=-20,
+            scroll_factor_x=0.2,
+            scroll_factor_y=0.0,
+            repeat_x=True,
+        )
+        scene = _make_dummy_scene(
+            layers=[layer_far],
+            world_bounds=WorldBoundsModel(width=1920, height=360),
+        )
+        renderer = ParallaxSceneryRenderer(assets_path=ASSETS_PATH)
+        mock_tex = MagicMock()
+        mock_tex.width = 1280
+        mock_tex.height = 720
+        renderer.layer_textures = [(layer_far, mock_tex)]
+
+        with patch("arcade.draw_texture_rect") as mock_draw:
+            renderer.draw_layers(
+                scene=scene,
+                camera_controller=cam,
+                filter_fn=lambda z: z < 0,
+                viewport_width=640.0,
+                viewport_height=360.0,
+            )
+
+        assert mock_draw.call_count >= 1
+        for call in mock_draw.call_args_list:
+            drawn_rect = call.args[1]
+            assert drawn_rect.width == pytest.approx(640.0)
+            assert drawn_rect.height == pytest.approx(360.0)

@@ -2,7 +2,7 @@
 id: TASK-270
 title: Fix Wide-Scene Parallax Layer Scaling and World Bounds Discrepancy
 type: task
-status: planned
+status: in_progress
 task_type: BUG_FIX
 description: "Task TASK-270: Fix Wide-Scene Parallax Layer Scaling and World Bounds Discrepancy."
 tags: [task, bug_fix]
@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-270: Fix Wide-Scene Parallax Layer Scaling and World Bounds Discrepancy
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [game_config.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/config/game_config.yaml) (`640x360` virtual resolution)
@@ -20,7 +20,7 @@ tags: [task, bug_fix]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `325f590c-2575-4eaa-9f1e-ec35e63289d6`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `325f590c-2575-4eaa-9f1e-ec35e63289d6`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-270-thoughts.md](../../../scratch/TASK-270-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -72,7 +72,7 @@ Resolve the visual framing discrepancy for wide parallax scenes (`room_wide_stre
   - Both `ParallaxSceneryRenderer` and `ParallaxLayerElement` share identical scaling formulas to guarantee 1:1 visual parity between runtime and `pacdesigner`.
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Unit Tests**
+  - [x] **WP1: Bug Reproduction & Regression Unit Tests**
     - Source: None
     - Tests:
       - `tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py`
@@ -119,13 +119,12 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_parallax_scenery_renderer.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py) — Added proportional scaling reproduction tests for non-repeating and repeating parallax layers.
+  - [NEW] [test_parallax_layer_element.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py) — Added proportional scaling, tiling, and protocol unit tests for `ParallaxLayerElement`.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Authored 4 failing reproduction unit tests (2 in `test_parallax_scenery_renderer.py`, 2 in `test_parallax_layer_element.py`) plus 1 protocol test. Confirmed all 4 reproduction tests fail against unscaled `720px` drawing before fix (`4 failed, 5 passed`).
 
 ---
 
