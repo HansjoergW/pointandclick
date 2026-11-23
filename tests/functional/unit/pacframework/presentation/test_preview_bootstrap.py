@@ -249,6 +249,7 @@ def test_preview_staged_scene_loads_ink_story_and_configures_camera(tmp_path: Pa
     mock_set_bounds.assert_called_once()
 
 
+@pytest.mark.spec("F-DSN-PREVIEW-RUNNER-003-C-001", "F-DSN-PREVIEW-RUNNER-003-C-002")
 def test_preview_disable_menu_suppresses_menu_ui_and_modals(tmp_path: Path) -> None:
     """Reproduce TASK-269: disable_menu=True must hide HUD menu bar and suppress menu modals."""
     from pacframework.core.events import DialogType, OpenDialogRequestedEvent, TogglePauseRequestedEvent

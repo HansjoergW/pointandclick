@@ -76,6 +76,7 @@ Suppresses main menu hotkeys and menu overlays during preview mode for focused s
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-PREVIEW-RUNNER-003-C-001` | Pressing ESC in preview mode does not trigger the main game menu overlay when menu deactivation is active. | `IMPLEMENTED` | `true` | `ed189` |
+| `F-DSN-PREVIEW-RUNNER-003-C-002` | When menu deactivation is active, the top HUD menu bar is not instantiated or rendered and save/load/pause menu modals are suppressed. | `IMPLEMENTED` | `true` | `f0fe4` |
 
 ### F-DSN-PREVIEW-RUNNER-004: Simulation Context and State Injection
 - **Status:** IMPLEMENTED

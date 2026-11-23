@@ -25,6 +25,7 @@ from pacframework.testing.validators_scenes import (
 )
 from pacframework.testing.validators_story import (
     validate_ink_knots,
+    validate_scene_visible_if_variables,
 )
 
 __all__ = [
@@ -42,4 +43,5 @@ __all__ = [
     "validate_ink_knots",
     "validate_item_narrative_duality",
     "validate_scene_drawing_ids",
+    "validate_scene_visible_if_variables",
 ]

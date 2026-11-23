@@ -28,6 +28,17 @@ last_audited_task: TASK-269
 
 ## 3. Implementation & Verification
 
+### LL-IMP-024: Enforce LF Line Endings in File Generators on Windows
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-269
+- **Tasks:** TASK-269
+- **Summary:** Running `run_qa.py` or CLI documentation generators on Windows dirtied `docs/product/specs/**/README.md` with CRLF-only diffs because `Path.write_text(..., encoding="utf-8")` defaults to platform `os.linesep` (`\r\n`).
+- **Actionable Rule:** Every file-writing generator under `tools/`, `scripts/`, or `.agents/skills/` that writes text or Markdown files into the repository must explicitly pass `newline="\n"` to `Path.write_text()` or `open()` so generated files remain LF-clean on Windows.
+- **Examples:**
+  - ❌ Bad: `readme_path.write_text(content, encoding="utf-8")`
+  - ✅ Good: `readme_path.write_text(content, encoding="utf-8", newline="\n")`
+
+
 ### LL-IMP-023: Dynamic Documentation Generator Frontmatter Synchronization
 
 - **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-239

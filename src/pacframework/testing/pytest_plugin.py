@@ -22,6 +22,7 @@ from pacframework.testing.validators_scenes import (
 )
 from pacframework.testing.validators_story import (
     validate_ink_knots,
+    validate_scene_visible_if_variables,
 )
 
 
@@ -167,6 +168,22 @@ class PACComplianceFile(pytest.File):
                     name="test_ink_knots",
                     compliance_id="CDE-INK-003-C-01",
                     validator_func=check_ink_knots,
+                )
+            )
+
+            def check_visible_if_vars() -> None:
+                assert config.ink_story_file is not None
+                validate_scene_visible_if_variables(
+                    story_json_path=config.ink_story_file,
+                    scenes_dir=config.scenes_dir,
+                )
+
+            items.append(
+                PACComplianceItem.from_parent(
+                    self,
+                    name="test_scene_visible_if_variables",
+                    compliance_id="CDE-INK-003-C-02",
+                    validator_func=check_visible_if_vars,
                 )
             )
 

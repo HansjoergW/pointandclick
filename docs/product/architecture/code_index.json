@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-23T16:51:01.932876+00:00",
+  "generated_at": "2026-11-23T17:11:32.757443+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1322,7 +1322,7 @@
     "src/pacframework/testing/__init__.py": {
       "summary": "Testing utilities and validation helpers for PACFramework and game implementations.",
       "layer": "testing",
-      "hash": "sha256:8f4f4fc265842856ea1f1fae874b82a027acaf2e410285203b38ae6a6efc25a8",
+      "hash": "sha256:e4529ac515a2a3f0ec19cfb9f89a9af011312866b36b61289b478bb0afd5f11e",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
@@ -1337,13 +1337,14 @@
         "validate_i18n_parity",
         "validate_ink_knots",
         "validate_item_narrative_duality",
-        "validate_scene_drawing_ids"
+        "validate_scene_drawing_ids",
+        "validate_scene_visible_if_variables"
       ]
     },
     "src/pacframework/testing/pytest_plugin.py": {
       "summary": "Pytest plugin providing automated zero-boilerplate compliance checks for PAC games.",
       "layer": "testing",
-      "hash": "sha256:e86f6b211666e6b0ba5e43a4c9ca8eea323685aaea033bf7498920a631dcdf8e",
+      "hash": "sha256:54104f3b040d4ffb6fc394862b6db2dd560fb8431dc404ac404b8f176eabc8ae",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
@@ -1390,11 +1391,12 @@
       ]
     },
     "src/pacframework/testing/validators_story.py": {
-      "summary": "Validation helpers for Ink narrative story knots referenced across scenes.",
+      "summary": "Validation helpers for Ink narrative story knots and visible_if variables referenced across scenes.",
       "layer": "testing",
-      "hash": "sha256:704d62ce7bc0ae273814017e3c7e9e44929c98f4b090f4a120b5ffb7ee6c94e5",
+      "hash": "sha256:b74b73578f1022c217fdb0d49421c82647245f3fb230ce05ae1ff266275d4d2d",
       "symbols": [
-        "validate_ink_knots"
+        "validate_ink_knots",
+        "validate_scene_visible_if_variables"
       ]
     },
     "src/pacdesigner/__init__.py": {

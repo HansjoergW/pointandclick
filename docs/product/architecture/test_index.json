@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-23T16:51:53.801564+00:00",
+  "generated_at": "2026-11-23T17:09:45.565883+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2400,7 +2400,7 @@
     "tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py": {
       "summary": "Unit tests for scene preview isolation and exit suppression.",
       "category": "unit",
-      "hash": "sha256:74ed212138bed413627a99fe9138d0ef252ba64c102c19276dcc330297310155",
+      "hash": "sha256:42c8cbd06b930e991416e616e955fb260d718eba9442754973fb2e5aad684245",
       "compliance_rules": [],
       "test_cases": [
         "test_preview_disable_menu_suppresses_menu_ui_and_modals",
@@ -3003,11 +3003,12 @@
     "tests/functional/unit/pacframework/testing/test_validators_story.py": {
       "summary": "Unit tests for pacframework.testing story and knot validation utilities.",
       "category": "unit",
-      "hash": "sha256:55c179f4c3ff5d84745b70fab52f40bf4c08588bc2a2d921ee48044e377f19c2",
+      "hash": "sha256:b6ad2268af7e32665f66541ce0fe0b6619f89c99fcd6f1563a52817181c9177c",
       "compliance_rules": [],
       "test_cases": [
         "test_validate_ink_knots_missing_paths",
-        "test_validate_ink_knots_success_and_failure"
+        "test_validate_ink_knots_success_and_failure",
+        "test_validate_scene_visible_if_variables_success_and_failure"
       ]
     },
     "tests/functional/unit/tools/task_efficiency/dashboard/test_spec_stats.py": {
