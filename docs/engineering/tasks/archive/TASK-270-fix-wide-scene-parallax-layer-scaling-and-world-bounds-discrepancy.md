@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-270: Fix Wide-Scene Parallax Layer Scaling and World Bounds Discrepancy
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [game_config.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/config/game_config.yaml) (`640x360` virtual resolution)
@@ -186,29 +186,28 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 12 user turns / 102 agent steps
+- **Phases (Tools & Turns):** Prep: 76 tools (4 user turns) | Impl: 139 tools (8 user turns)
+- **Orientation Overhead:** Impl Orient: 11 calls (before first code edit) | Prep Orient: 76 calls
+- **Total Tool Invocations:** 215
+- **Top Tools:** `run_command`: 109 (50.7%), `edit_file`: 41 (19.1%), `read_file`: 40 (18.6%), `update_focus`: 19 (8.8%), `update_steps`: 5 (2.3%)
+- **Code Churn:** +692 / -412 lines (Net: +280, Total: 1104 across 15 files)
+- **Read-to-Write Ratio:** 1.80 | **AST-to-View Ratio:** 1.20 | **Targeted Inspection Ratio:** 1.23
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (40 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited against `docs/engineering/lessons_learned.md` (zero recurring operational pitfalls triggered).
+- Architectural takeaway: Views or panes constructed prior to their host window or project config load (`PACGameplayView`, `GamePane`) must explicitly synchronize viewport/camera state on attach/load rather than relying solely on `__init__` defaults.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
