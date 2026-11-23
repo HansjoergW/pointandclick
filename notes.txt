@@ -20,11 +20,6 @@ Probleme:
 - wir haben noch einen world-bound mismatch im spiel zwischen der wide-scene und den anderen szenen.   
   im editor wird es eher so dargestellt, wie es sein müsste. berge gut sichtbar, häuser nciht bis ganz oben. 
 
-- in der preview funktionieren jetzt z.T. die aktionen nicht mehhr -> z.B. Dialoge. cutscene wird gekürzt. eventuell ist der Pfad zum Ink-File nicht gültig
-- Menu in Preview wird immer noch dargestellt. Gemäss Feataure / Constraint sollte das in der Preview nicht dargestellt sein
-- zoom-in in cutscenes funktioniert für Run/Debug Ansicht aus dem designer heraus nicht (direktes des games ist ok)
-
-
 
 benötigen wir noch so eine art projekt-konfigurations editor?
 oder würden wir dasganz trivial via yaml editor mit schema prüfung machen?
