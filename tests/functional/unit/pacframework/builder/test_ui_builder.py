@@ -70,3 +70,25 @@ def test_game_ui_builder_with_preassembled_ui(test_config: PACGameConfig) -> Non
         ui=mock_container,
     )
     assert resolved_container == mock_container
+
+
+def test_game_ui_builder_disables_menu_when_allow_menu_false(test_config: PACGameConfig) -> None:
+    """Reproduce TASK-269: allow_menu=False omits DefaultMenuUI and menu modal registrations."""
+    from pacframework.presentation.ui.menu_ui import DefaultMenuUI
+    from pacframework.presentation.ui.pause_dialog import PauseModalUI
+    from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
+
+    test_config.gameplay.allow_menu = False
+    ctx = GameContextBuilder.build_context(config=test_config)
+    ui_mgr = PriorityUIManager()
+
+    _, _, ui_container = GameUIBuilder.build_ui(
+        config=test_config,
+        context=ctx,
+        ui_manager=ui_mgr,
+    )
+
+    assert ui_container.menu_ui is None
+    assert ui_mgr.get_element_by_type(element_type=DefaultMenuUI) is None
+    assert ui_mgr.get_element_by_type(element_type=PauseModalUI) is None
+    assert ui_mgr.get_element_by_type(element_type=SaveLoadModalUI) is None

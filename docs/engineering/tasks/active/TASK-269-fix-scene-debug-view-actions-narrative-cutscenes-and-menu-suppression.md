@@ -2,7 +2,7 @@
 id: TASK-269
 title: Fix Scene Debug View Actions, Narrative, Cutscenes, and Menu Suppression
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: BUG_FIX
 description: "Task TASK-269: Fix Scene Debug View Actions, Narrative, Cutscenes, and Menu Suppression."
 tags: [task, bug_fix, pacdesigner, preview-runner, scene-debug-view]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, pacdesigner, preview-runner, scene-debug-view]
 # TASK-269: Fix Scene Debug View Actions, Narrative, Cutscenes, and Menu Suppression
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [DSN-PREVIEW-RUNNER.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-PREVIEW-RUNNER.md) (`F-DSN-PREVIEW-RUNNER-001`, `F-DSN-PREVIEW-RUNNER-003`, `F-DSN-PREVIEW-RUNNER-003-C-001`, `F-DSN-PREVIEW-RUNNER-004`)
@@ -20,7 +20,7 @@ tags: [task, bug_fix, pacdesigner, preview-runner, scene-debug-view]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `9b991eb3-4398-4b0b-ae14-63ab00216abc`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `9b991eb3-4398-4b0b-ae14-63ab00216abc`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-269-thoughts.md](../../../scratch/TASK-269-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -116,7 +116,7 @@ If a decision affects the global architecture, write an ADR first or update the 
   - `config.gameplay.allow_menu = False` (new): suppresses `DefaultMenuUI` HUD bar registration and pause/save/load modal overlays in preview.
   - `config.gameplay.scene_file_override = scene_file` (new): declaratively directs initial scene load to an explicit staged scene file without bypassing `PACGameplayView.setup()` or `SceneTransitionCoordinator`.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
+  - [x] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
     - Source: None
     - Tests:
       - `tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py` (reproduce missing Ink story / unconfigured camera on `scene_file` preview, and menu still active when `disable_menu=True`)
@@ -173,13 +173,13 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_preview_bootstrap.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py)
+  - [MODIFY] [test_ui_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/builder/test_ui_builder.py)
+  - [MODIFY] [test_scene_coordinator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Added 4 failing reproduction tests across `test_preview_bootstrap.py`, `test_ui_builder.py`, and `test_scene_coordinator.py`. Confirmed all 4 fail against unfixed code (`4 failed, 8 passed`).
 
 ---
 
