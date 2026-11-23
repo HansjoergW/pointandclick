@@ -28,6 +28,17 @@ last_audited_task: TASK-270
 
 ## 3. Implementation & Verification
 
+### LL-IMP-025: Deferred Host/Config Binding & Headless Arcade Window Isolation
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-270
+- **Tasks:** TASK-270
+- **Summary:** Views and canvas panes constructed before their host `arcade.Window` or project `game_config.yaml` is attached (`PACGameplayView` in `launch_preview_window`, `GamePane` in `MainWindow`) retained uninitialized (`None`) or hardcoded (`1280x720`) camera/viewport state. Additionally, an unclosed hidden `arcade.Window` from an earlier pytest test masked the fresh-subprocess `world_camera is None` defect.
+- **Actionable Rule:** Explicitly synchronize camera/viewport state during view `setup()` and `project_root_changed` / `scene_loaded` handlers rather than relying solely on `__init__` defaults. In pytest suites testing fresh-process Arcade window initialization, isolate global window state via `arcade.close_window()` before setup and `try/finally: window.close()`.
+- **Examples:**
+  - ❌ Bad: Initializing `GameplayViewportCoordinator` only in `__init__` and assuming `self.window` is already attached during preview bootstrap.
+  - ✅ Good: Re-binding `viewport_coordinator.window` and calling `setup_cameras()` in `PACGameplayView.setup()` when `self.window` becomes available, and closing windows in `try/finally` in tests.
+
+
 ### LL-IMP-024: Enforce LF Line Endings in File Generators on Windows
 
 - **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-269
