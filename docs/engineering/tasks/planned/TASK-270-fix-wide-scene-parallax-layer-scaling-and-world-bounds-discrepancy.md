@@ -1,0 +1,185 @@
+---
+id: TASK-270
+title: Fix Wide-Scene Parallax Layer Scaling and World Bounds Discrepancy
+type: task
+status: planned
+task_type: BUG_FIX
+description: "Task TASK-270: Fix Wide-Scene Parallax Layer Scaling and World Bounds Discrepancy."
+tags: [task, bug_fix]
+---
+
+# TASK-270: Fix Wide-Scene Parallax Layer Scaling and World Bounds Discrepancy
+
+## metadata
+- **Status:** READY_TO_IMPLEMENT
+- **Task Type:** BUG_FIX
+- **References:** 
+  - Requirement: [game_config.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/config/game_config.yaml) (`640x360` virtual resolution)
+  - Bug Report: User-reported wide-scene framing discrepancy (`room_wide_street` shows full height in `pacdesigner`, only bottom half in Game / RunDebug)
+  - ADR (Architecture Decision Record): None
+  - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
+- **Traceability & History (For Analysis):**
+  - **Preparation Conversation ID:** `325f590c-2575-4eaa-9f1e-ec35e63289d6`
+  - **Implementation Conversation ID:** `None`
+  - **Retrospective Conversation ID:** `None`
+  - **Design & Thought Log:** [TASK-270-thoughts.md](../../../scratch/TASK-270-thoughts.md) (Optional)
+  - **Execution Logs Archive:**
+    - Preparation Logs: [TASK-270-preparation-logs.zip](./TASK-270-preparation-logs.zip) (Optional)
+    - Implementation Logs: [TASK-270-logs.zip](./TASK-270-logs.zip) (Created during implementation archiving)
+    - Retrospective Logs: [TASK-270-retro-logs.zip](./TASK-270-retro-logs.zip) (Optional)
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **Strict 3-Stage Orientation Funnel (Module-Map -> AST -> Targeted View):**
+  1. **Bird's Eye:** Consult `docs/product/architecture/module_map.md` or execute `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py map [package]` to identify subsystem responsibilities and package entrypoints before touching unfamiliar modules.
+  2. **AST Navigation:** Explore package inventories, symbol signatures, methods, docstrings, dependencies, refactoring impact, class hierarchies, and test suites strictly via `inspect_ast.py` (`modules`, `symbol`, `find`, `tests`, `signature`, `body`, `imports`, `impact`, `subclasses`, `callers`) or indices (`code_index.json`, `test_index.json`).
+  3. **Targeted View Only:** Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited. `view_file` is reserved exclusively for pinpointing exact line ranges immediately before applying edits with `replace_file_content`.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+<!--
+To be filled out during the task planning phase and frozen after review. 
+No modifications allowed during implementation without moving the task back to UNDER_REVIEW.
+-->
+
+### 1. Goal
+Resolve the visual framing discrepancy for wide parallax scenes (`room_wide_street`) between `pacdesigner` and the runtime game / RunDebug preview, where the game only displays the bottom half of the scene. Update both `ParallaxSceneryRenderer` (`pacframework`) and `ParallaxLayerElement` (`pacdesigner`) to scale parallax layers proportionally to `world_bounds.height` (fallback: `viewport_height`), and align `demo_game/assets/data/scenes/room_wide_street.yaml` to `world_bounds: 1920 x 360` matching the `640 x 360` virtual resolution.
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] **AC-1 (Framework Parallax Proportional Scaling):** `ParallaxSceneryRenderer.draw_layers` scales parallax layer textures proportionally so their rendered height matches `world_bounds.height` (or `viewport_height` if `world_bounds` is absent), preserving aspect ratio (`scaled_w = tex_w * (target_h / tex_h)`) for both tiled (`repeat_x=True`) and non-tiled layers.
+- [ ] **AC-2 (Designer Parallax Proportional Scaling):** `ParallaxLayerElement.draw_game_pane` scales parallax layer pixmaps proportionally to `world_height`, preserving aspect ratio and tiling with scaled dimensions so `pacdesigner` matches runtime framing 1:1.
+- [ ] **AC-3 (`room_wide_street.yaml` Alignment):** `demo_game/assets/data/scenes/room_wide_street.yaml` defines `world_bounds: { width: 1920, height: 360 }`, scales walkbox, spawn/entrance, hotspots, drawings, and audio emitters proportionally into `[0..1920] x [0..360]`, and ensures `layer_buildings_mid` (`scroll_factor_x: 0.5`) covers the full horizontal scroll range without gaps.
+- [ ] **AC-4 (Zero Regression & QA Gate):** Reproduction tests fail before the fix and pass after; `room_wide_street.yaml` validates cleanly against `data/schemas/scene.schema.json`; `poetry run python run_qa.py` passes with ≥90% coverage.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+#### Bug Reproduction & Root Cause
+- **Observed Behavior:** In `pacdesigner`, `room_wide_street` displays the full vertical scene (sky, mountains, buildings, promenade). When launched in the game or RunDebug preview, only the bottom half (`y in [0, 360]`) is visible and the scene appears zoomed in 2×.
+- **Expected Behavior:** A horizontal-scrolling wide scene (`room_wide_street`) displays the full vertical framing from sky to promenade identically in `pacdesigner`, RunDebug preview, and direct game launch.
+- **Root Cause Hypothesis:** `game_config.yaml` defines virtual resolution `640 x 360`, whereas `room_wide_street.yaml` specifies `world_bounds: 3840 x 720` with `720px`-tall parallax PNGs (`1280x720`, `2560x720`, `3840x720`). At runtime, the `640 x 360` camera clamps to the bottom half (`y in [0, 360]`) around the player at `y=60`, and `ParallaxSceneryRenderer.draw_layers` draws non-1:1 parallax textures at raw pixel dimensions (`720` tall) instead of scaling proportionally to `world_bounds.height` (unlike `background_image`).
+
+- **Data Model Changes:** Update `demo_game/assets/data/scenes/room_wide_street.yaml` (`world_bounds: 1920 x 360`, scaled coordinates, `layer_buildings_mid.scroll_factor_x: 0.5`). No schema changes required.
+- **Interface & API Changes:** None. Internal rendering calculations updated in `ParallaxSceneryRenderer.draw_layers` (with private helper `_compute_layer_draw_size`) and `ParallaxLayerElement.draw_game_pane` (with private helper `_compute_scaled_size`).
+- **Design Decisions & Patterns:**
+  - Proportional height scaling: `target_h = float(world_bounds.height)` (or `viewport_height` when `world_bounds` is `None`); `scale = target_h / base_h`; `scaled_w = base_w * scale`, `scaled_h = target_h`.
+  - Existing full-world fit rule in `ParallaxSceneryRenderer` (`scroll_factor == (1.0, 1.0)`, `offset == (0, 0)`, `world_bounds` present) remains intact so `1:1` ground layers always match `world_bounds.width x world_bounds.height`.
+  - Both `ParallaxSceneryRenderer` and `ParallaxLayerElement` share identical scaling formulas to guarantee 1:1 visual parity between runtime and `pacdesigner`.
+- **Declarative Overrides & Behavior Suppression:** None.
+- **Target Files & Work Packages:**
+  - [ ] **WP1: Bug Reproduction & Regression Unit Tests**
+    - Source: None
+    - Tests:
+      - `tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py`
+      - `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py`
+    - Gate: Confirm new reproduction tests fail before fix (`poetry run pytest ...`)
+  - [ ] **WP2: Proportional Parallax Scaling & Wide-Scene Alignment**
+    - Source:
+      - `src/pacframework/presentation/rendering/parallax_scenery_renderer.py`
+      - `src/pacdesigner/canvaspane/elements/parallax_layer_element.py`
+      - `demo_game/assets/data/scenes/room_wide_street.yaml`
+    - Tests:
+      - `tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py`
+      - `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py`
+      - `tests/functional/unit/pacframework/presentation/ui/test_scene_section_parallax.py`
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
+  - [ ] **WP3: Compliance & Full Quality Gate**
+    - Verification: `poetry run python run_qa.py` (Full monolithic QA gate)
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
+  | :--- | :--- | :--- | :--- | :--- |
+  | `src/pacframework/presentation/rendering/parallax_scenery_renderer.py` | Source | 209 | +20 | Keep (<= 500 LOC green zone) |
+  | `src/pacdesigner/canvaspane/elements/parallax_layer_element.py` | Source | 145 | +15 | Keep (<= 500 LOC green zone) |
+  | `demo_game/assets/data/scenes/room_wide_street.yaml` | Data | 140 | 0 | Keep |
+  | `tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py` | Test | 131 | +55 | Keep (<= 500 LOC green zone) |
+  | `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py` | Test | 0 (NEW) | +95 | Keep (<= 500 LOC green zone) |
+- **ADR Reference:** None
+
+---
+
+## II. HOW (Implementation Log)
+<!--
+To be filled out continuously by the executing Agent / Developer during implementation.
+-->
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+*(If deviations were necessary, document them here explicitly with justification)*
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [ ] **Component: [Component Name]**
+  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+
+#### Test Code Changes (New & Modified Tests)
+- [ ] **Unit Tests**
+  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
+- [ ] **Integration & Smoke Tests**
+  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+
+### 3. Execution Log / Notes
+[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+
+---
+
+## III. QA (Validation & Quality Gate)
+<!--
+Executed after implementation is complete to demonstrate compliance with quality standards.
+-->
+
+### 1. Automated Verification
+- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
+- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected.
+- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [ ] Reproduction test confirmed failing before fix and passing after fix
+
+### 3. Test & Verification Output
+```bash
+# Copy and paste the terminal output of the successful test runs here
+```
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+<!--
+Automatically populated by finalize-task or filled out during task closing.
+Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
+-->
+
+### 1. Quantitative Metrics
+<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
+- **Turns & Steps:** [Turns / Tool Calls]
+- **Tool Distribution:** [Tool Percentages]
+- **Code Churn:** [Lines added/deleted/net]
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:** [Files inspected >= 4 times]
+- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+
+### 3. Detected Recurrences & Lessons Evaluated
+- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+
+### 4. Actionable Lessons Learned for Repository
+<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+<!--
+Steps to execute when closing the task.
+-->
+- [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-270-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+
