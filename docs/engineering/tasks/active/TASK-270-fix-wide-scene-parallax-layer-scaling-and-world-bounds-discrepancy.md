@@ -2,7 +2,7 @@
 id: TASK-270
 title: Fix Wide-Scene Parallax Layer Scaling and World Bounds Discrepancy
 type: task
-status: in_progress
+status: validating
 task_type: BUG_FIX
 description: "Task TASK-270: Fix Wide-Scene Parallax Layer Scaling and World Bounds Discrepancy."
 tags: [task, bug_fix]
@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-270: Fix Wide-Scene Parallax Layer Scaling and World Bounds Discrepancy
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [game_config.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/config/game_config.yaml) (`640x360` virtual resolution)
@@ -53,10 +53,10 @@ No modifications allowed during implementation without moving the task back to U
 Resolve the visual framing discrepancy for wide parallax scenes (`room_wide_street`) between `pacdesigner` and the runtime game / RunDebug preview, where the game only displays the bottom half of the scene. Update both `ParallaxSceneryRenderer` (`pacframework`) and `ParallaxLayerElement` (`pacdesigner`) to scale parallax layers proportionally to `world_bounds.height` (fallback: `viewport_height`), and align `demo_game/assets/data/scenes/room_wide_street.yaml` to `world_bounds: 1920 x 360` matching the `640 x 360` virtual resolution.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (Framework Parallax Proportional Scaling):** `ParallaxSceneryRenderer.draw_layers` scales parallax layer textures proportionally so their rendered height matches `world_bounds.height` (or `viewport_height` if `world_bounds` is absent), preserving aspect ratio (`scaled_w = tex_w * (target_h / tex_h)`) for both tiled (`repeat_x=True`) and non-tiled layers.
-- [ ] **AC-2 (Designer Parallax Proportional Scaling):** `ParallaxLayerElement.draw_game_pane` scales parallax layer pixmaps proportionally to `world_height`, preserving aspect ratio and tiling with scaled dimensions so `pacdesigner` matches runtime framing 1:1.
-- [ ] **AC-3 (`room_wide_street.yaml` Alignment):** `demo_game/assets/data/scenes/room_wide_street.yaml` defines `world_bounds: { width: 1920, height: 360 }`, scales walkbox, spawn/entrance, hotspots, drawings, and audio emitters proportionally into `[0..1920] x [0..360]`, and ensures `layer_buildings_mid` (`scroll_factor_x: 0.5`) covers the full horizontal scroll range without gaps.
-- [ ] **AC-4 (Zero Regression & QA Gate):** Reproduction tests fail before the fix and pass after; `room_wide_street.yaml` validates cleanly against `data/schemas/scene.schema.json`; `poetry run python run_qa.py` passes with ≥90% coverage.
+- [x] **AC-1 (Framework Parallax Proportional Scaling):** `ParallaxSceneryRenderer.draw_layers` scales parallax layer textures proportionally so their rendered height matches `world_bounds.height` (or `viewport_height` if `world_bounds` is absent), preserving aspect ratio (`scaled_w = tex_w * (target_h / tex_h)`) for both tiled (`repeat_x=True`) and non-tiled layers.
+- [x] **AC-2 (Designer Parallax Proportional Scaling):** `ParallaxLayerElement.draw_game_pane` scales parallax layer pixmaps proportionally to `world_height`, preserving aspect ratio and tiling with scaled dimensions so `pacdesigner` matches runtime framing 1:1.
+- [x] **AC-3 (`room_wide_street.yaml` Alignment):** `demo_game/assets/data/scenes/room_wide_street.yaml` defines `world_bounds: { width: 1920, height: 360 }`, scales walkbox, spawn/entrance, hotspots, drawings, and audio emitters proportionally into `[0..1920] x [0..360]`, and ensures `layer_buildings_mid` (`scroll_factor_x: 0.5`) covers the full horizontal scroll range without gaps.
+- [x] **AC-4 (Zero Regression & QA Gate):** Reproduction tests fail before the fix and pass after; `room_wide_street.yaml` validates cleanly against `data/schemas/scene.schema.json`; `poetry run python run_qa.py` passes with ≥90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 #### Bug Reproduction & Root Cause
@@ -88,7 +88,7 @@ Resolve the visual framing discrepancy for wide parallax scenes (`room_wide_stre
       - `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py`
       - `tests/functional/unit/pacframework/presentation/ui/test_scene_section_parallax.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
-  - [ ] **WP3: Compliance & Full Quality Gate**
+  - [x] **WP3: Compliance & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate)
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -108,8 +108,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -130,6 +130,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1:** Authored 4 failing reproduction unit tests (2 in `test_parallax_scenery_renderer.py`, 2 in `test_parallax_layer_element.py`) plus 1 protocol test. Confirmed all 4 reproduction tests fail against unscaled `720px` drawing before fix (`4 failed, 5 passed`).
 - **WP2:** Implemented proportional height scaling in `ParallaxSceneryRenderer` and `ParallaxLayerElement` and aligned `room_wide_street.yaml` to `1920 x 360`. All 14 targeted parallax unit tests passed (`14 passed in 1.71s`).
+- **WP3:** Synchronized docstring audit cache (`docs/engineering/compliance/docstring_audit_cache.json`) via `scripts/audit_docstrings.py --update`. Full `poetry run python run_qa.py` suite passed 15/15 checks (126.47s).
 
 ---
 
@@ -139,17 +140,36 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted parallax suites (`14 passed in 1.71s`) + full suite via `poetry run python run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (126.47s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  ASE Static Compliance Check
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

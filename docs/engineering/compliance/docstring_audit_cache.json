@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-11-22T08:10:16.988771+00:00",
-  "total_symbols": 953,
+  "last_updated": "2026-11-23T19:15:08.282494+00:00",
+  "total_symbols": 954,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -100,7 +100,7 @@
     "pacdesigner.canvaspane.elements.navigation_element.NavigationPointElement.set_visible_in_guide_pane": "ff3962d3da16215b226cb45221207f70fafcd258086da026b4144dbf2811ccaf",
     "pacdesigner.canvaspane.elements.parallax_layer_element.ParallaxLayerElement.compute_world_origin": "ae45e02730c0ad6b4bba1f72b7d0d267f2ef766d378cdb2d2d2a9f2a2a5f8229",
     "pacdesigner.canvaspane.elements.parallax_layer_element.ParallaxLayerElement.draw_edit_pane": "ba1ff6a45a2604970e6a06834bc232792b39707e5bef30bcd5734e8573443264",
-    "pacdesigner.canvaspane.elements.parallax_layer_element.ParallaxLayerElement.draw_game_pane": "2c7a9671d4ae5bdd4a431face9d01128d9ef95c8df722c87990c84db8ccadad2",
+    "pacdesigner.canvaspane.elements.parallax_layer_element.ParallaxLayerElement.draw_game_pane": "464d35edefe6c3f523a1586914597bae5df16ae129effec440cb4fcf773e69eb",
     "pacdesigner.canvaspane.elements.parallax_layer_element.ParallaxLayerElement.draw_guide_pane": "b512dcdfca4630e43aec109966a579815fec28b78acbbc25cbb6f0cbbfaf2e29",
     "pacdesigner.canvaspane.elements.parallax_layer_element.ParallaxLayerElement.nudge": "320978f916a0fa7653ba2b2dc1aa4e4639c63fd0e10123e624877ee3d9bb347c",
     "pacdesigner.canvaspane.elements.parallax_layer_element.ParallaxLayerElement.on_edit_mouse_move": "52d3f80c32b9cd87f122f7d8f65d196834ab1d45d1b461c7997412128974c331",
@@ -955,6 +955,7 @@
     "pacframework.testing.validators_i18n.validate_i18n_parity": "914357a139a8a9e528f9df0b1bf0401c669b757b93eef45c2462d3f4ce4b0836",
     "pacframework.testing.validators_items.validate_item_narrative_duality": "6fffa9a3c8fa420b55f977dddd4e767fab9efe14aad2aa97f66e381e3a1b0a1a",
     "pacframework.testing.validators_scenes.validate_scene_drawing_ids": "9ed49621c130c3f128491cf57f4975f320686e379ffbde61f63b8e8ee2f77bba",
-    "pacframework.testing.validators_story.validate_ink_knots": "1bb91b409382520d6287e38344aa15531ac5e78f4496c8df6607f9a503248f34"
+    "pacframework.testing.validators_story.validate_ink_knots": "1bb91b409382520d6287e38344aa15531ac5e78f4496c8df6607f9a503248f34",
+    "pacframework.testing.validators_story.validate_scene_visible_if_variables": "b4f95e1c46452c4f9308ab87d186a1b6b99c1a4d18c67bab4ee11b1e7c89e114"
   }
 }

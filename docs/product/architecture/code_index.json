@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-23T17:11:32.757443+00:00",
+  "generated_at": "2026-11-23T19:11:43.254093+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1023,7 +1023,7 @@
     "src/pacframework/presentation/rendering/parallax_scenery_renderer.py": {
       "summary": "Parallax Scenery Renderer.",
       "layer": "presentation",
-      "hash": "sha256:d7ec963b4fe55d6e996dd6fe7f4515d2cb1166d30c0c41f64535733883d319eb",
+      "hash": "sha256:db1a4d1f89b7f314d062feaa59b53f9d01d1307732bc9d39cab4e3583dcc28b2",
       "symbols": [
         "ParallaxSceneryRenderer"
       ]
@@ -1572,7 +1572,7 @@
     "src/pacdesigner/canvaspane/elements/parallax_layer_element.py": {
       "summary": "Parallax scenery layer canvas element for GamePane rendering.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:1599ee15f674acda5567da9db78eac2690261a9b05af4ca7725a0c783ca584f9",
+      "hash": "sha256:b3d8e17aaa2567de97e35b4dae5c6cdc75fda448bb54bb07f1c96ca9484aa702",
       "symbols": [
         "ParallaxLayerElement"
       ]

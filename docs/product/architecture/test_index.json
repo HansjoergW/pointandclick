@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-23T17:09:45.565883+00:00",
+  "generated_at": "2026-11-23T19:09:50.526725+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -496,6 +496,21 @@
         "test_navigation_element_manipulation",
         "test_navigation_element_mouse_events_interaction",
         "test_navigation_element_properties"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py": {
+      "summary": "Unit tests for ParallaxLayerElement proportional scaling and tiling.",
+      "category": "unit",
+      "hash": "sha256:328d5b2ac2803dc2bf9d117dfa651535d1cd1092ea1da3d428ea4a6cb92d896b",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestParallaxLayerElement",
+        "TestParallaxLayerElement.test_camera_offset_visibility_and_protocol_defaults",
+        "TestParallaxLayerElement.test_draw_game_pane_scales_non_repeating_layer_proportionally_to_world_height",
+        "TestParallaxLayerElement.test_draw_game_pane_scales_repeating_layer_and_tiles_across_world_width",
+        "test_camera_offset_visibility_and_protocol_defaults",
+        "test_draw_game_pane_scales_non_repeating_layer_proportionally_to_world_height",
+        "test_draw_game_pane_scales_repeating_layer_and_tiles_across_world_width"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py": {
@@ -2325,15 +2340,19 @@
     "tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py": {
       "summary": "Unit tests for ParallaxSceneryRenderer.",
       "category": "unit",
-      "hash": "sha256:695f35ed905c55430e523288a6e7dedf1da35a5264f3ae46efa81398eb5b0f75",
+      "hash": "sha256:c8a0c67d688f01691fe40a5e15dd9a40d810636cf73a1f0b6ec43eb48a483585",
       "compliance_rules": [],
       "test_cases": [
         "TestParallaxSceneryRenderer",
         "TestParallaxSceneryRenderer.test_draw_background_and_foreground",
+        "TestParallaxSceneryRenderer.test_draw_layers_scales_non_repeating_layer_proportionally_to_world_bounds_height",
+        "TestParallaxSceneryRenderer.test_draw_layers_scales_repeating_layer_proportionally_to_world_bounds_height",
         "TestParallaxSceneryRenderer.test_draw_layers_with_filter_and_mock_window",
         "TestParallaxSceneryRenderer.test_load_scene_textures_and_clear",
         "TestParallaxSceneryRenderer.test_resolve_texture_existing_and_missing",
         "test_draw_background_and_foreground",
+        "test_draw_layers_scales_non_repeating_layer_proportionally_to_world_bounds_height",
+        "test_draw_layers_scales_repeating_layer_proportionally_to_world_bounds_height",
         "test_draw_layers_with_filter_and_mock_window",
         "test_load_scene_textures_and_clear",
         "test_resolve_texture_existing_and_missing"
