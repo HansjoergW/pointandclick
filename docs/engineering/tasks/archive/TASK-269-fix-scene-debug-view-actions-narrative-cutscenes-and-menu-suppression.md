@@ -11,7 +11,7 @@ tags: [task, bug_fix, pacdesigner, preview-runner, scene-debug-view]
 # TASK-269: Fix Scene Debug View Actions, Narrative, Cutscenes, and Menu Suppression
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [DSN-PREVIEW-RUNNER.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-PREVIEW-RUNNER.md) (`F-DSN-PREVIEW-RUNNER-001`, `F-DSN-PREVIEW-RUNNER-003`, `F-DSN-PREVIEW-RUNNER-003-C-001`, `F-DSN-PREVIEW-RUNNER-004`)
@@ -239,29 +239,32 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 13 user turns / 81 agent steps
+- **Phases (Tools & Turns):** Prep: 14 tools (1 user turns) | Impl: 132 tools (12 user turns)
+- **Orientation Overhead:** Impl Orient: 65 calls (before first code edit) | Prep Orient: 14 calls
+- **Total Tool Invocations:** 146
+- **Top Tools:** `run_command`: 59 (40.4%), `edit_file`: 43 (29.5%), `read_file`: 38 (26.0%), `update_steps`: 5 (3.4%), `manage_task`: 1 (0.7%)
+- **Code Churn:** +439 / -311 lines (Net: +128, Total: 750 across 13 files)
+- **Read-to-Write Ratio:** 2.60 | **AST-to-View Ratio:** 0.29 | **Targeted Inspection Ratio:** 0.32
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (65 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (38 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Declarative Config Over Setup Monkey-Patching:** Replacing `_staged_scene_setup` in `preview_bootstrap.py` with declarative `GameplayConfig.scene_file_override` and `allow_menu` eliminated an entire class of preview-vs-gameplay drift (missing Ink story, unconfigured camera bounds, skipped audio preload).
+- **Windows LF Enforcement in Generators:** File-writing generators under `tools/` (e.g., `tools/ase_compliance/governance/spec/overview.py`) must always pass `newline="
+"` to `Path.write_text()` so running `run_qa.py` on Windows does not dirty LF-tracked Markdown files.
+- **Lessons Learned Audit:** Zero recurring friction patterns triggered (`0` failed edits, `0` failed commands); audited `docs/engineering/lessons_learned.md` for `TASK-269`.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
