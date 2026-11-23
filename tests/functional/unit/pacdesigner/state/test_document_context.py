@@ -227,3 +227,25 @@ def test_save_validates_against_scene_schema(tmp_path: Path) -> None:
         pytest.raises(ValidationError),
     ):
         ctx.save(path=tmp_path / "invalid_scene.yaml")
+
+
+def test_viewport_dimensions_remains_virtual_resolution_with_world_bounds(tmp_path: Path) -> None:
+    """DocumentContext.viewport_dimensions stays at project virtual resolution even when world_bounds is larger."""
+    from pacframework.core.scene.models import WorldBoundsModel
+
+    config_dir = tmp_path / "assets" / "config"
+    config_dir.mkdir(parents=True)
+    (config_dir / "game_config.yaml").write_text(
+        "assets:\n  assets_dir: assets\n"
+        "window:\n  width: 640\n  height: 360\n  title: Test\n"
+        "resolution:\n  virtual_width: 640\n  virtual_height: 360\n"
+        "gameplay:\n  starting_scene: room_test\n",
+        encoding="utf-8",
+    )
+
+    ctx = DocumentContext()
+    ctx.set_project_root(project_root=tmp_path)
+    ctx.scene.scenery.world_bounds = WorldBoundsModel(width=1920, height=360)
+
+    assert ctx.viewport_dimensions == (640, 360)
+    assert ctx.target_dimensions == (1920, 360)

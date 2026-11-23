@@ -376,3 +376,29 @@ def test_menu_bar_hierarchy_and_tools_menu_cleanup(qapp: object) -> None:
     assert "Create Hotspot" not in tools_items
     assert "Select / Move" in tools_items
     window.close()
+
+
+def test_main_window_syncs_game_pane_viewport_to_project_resolution(qapp: object, tmp_path: Path) -> None:
+    """Verify GamePane viewport syncs to project virtual resolution (e.g., 640x360) on load and project switch."""
+    from pacframework.core.scene.models import WorldBoundsModel
+
+    config_dir = tmp_path / "assets" / "config"
+    config_dir.mkdir(parents=True)
+    (config_dir / "game_config.yaml").write_text(
+        "assets:\n  assets_dir: assets\n"
+        "window:\n  width: 640\n  height: 360\n  title: Test\n"
+        "resolution:\n  virtual_width: 640\n  virtual_height: 360\n"
+        "gameplay:\n  starting_scene: room_test\n",
+        encoding="utf-8",
+    )
+
+    ctx = DocumentContext()
+    window = MainWindow(context=ctx)
+    ctx.set_project_root(project_root=tmp_path)
+    ctx.scene.scenery.world_bounds = WorldBoundsModel(width=1920, height=360)
+    ctx.scene_loaded.emit()
+
+    assert window._game_pane.viewport_width == 640
+    assert window._game_pane.viewport_height == 360
+    assert window._canvas_view._h_scrollbar.maximum() == 1280
+    window.close()

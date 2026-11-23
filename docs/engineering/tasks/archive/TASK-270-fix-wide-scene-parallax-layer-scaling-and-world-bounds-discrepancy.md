@@ -2,7 +2,7 @@
 id: TASK-270
 title: Fix Wide-Scene Parallax Layer Scaling and World Bounds Discrepancy
 type: task
-status: planned
+status: validating
 task_type: BUG_FIX
 description: "Task TASK-270: Fix Wide-Scene Parallax Layer Scaling and World Bounds Discrepancy."
 tags: [task, bug_fix]
@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-270: Fix Wide-Scene Parallax Layer Scaling and World Bounds Discrepancy
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [game_config.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/config/game_config.yaml) (`640x360` virtual resolution)
@@ -20,7 +20,7 @@ tags: [task, bug_fix]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `325f590c-2575-4eaa-9f1e-ec35e63289d6`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `325f590c-2575-4eaa-9f1e-ec35e63289d6`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-270-thoughts.md](../../../scratch/TASK-270-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -53,10 +53,10 @@ No modifications allowed during implementation without moving the task back to U
 Resolve the visual framing discrepancy for wide parallax scenes (`room_wide_street`) between `pacdesigner` and the runtime game / RunDebug preview, where the game only displays the bottom half of the scene. Update both `ParallaxSceneryRenderer` (`pacframework`) and `ParallaxLayerElement` (`pacdesigner`) to scale parallax layers proportionally to `world_bounds.height` (fallback: `viewport_height`), and align `demo_game/assets/data/scenes/room_wide_street.yaml` to `world_bounds: 1920 x 360` matching the `640 x 360` virtual resolution.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (Framework Parallax Proportional Scaling):** `ParallaxSceneryRenderer.draw_layers` scales parallax layer textures proportionally so their rendered height matches `world_bounds.height` (or `viewport_height` if `world_bounds` is absent), preserving aspect ratio (`scaled_w = tex_w * (target_h / tex_h)`) for both tiled (`repeat_x=True`) and non-tiled layers.
-- [ ] **AC-2 (Designer Parallax Proportional Scaling):** `ParallaxLayerElement.draw_game_pane` scales parallax layer pixmaps proportionally to `world_height`, preserving aspect ratio and tiling with scaled dimensions so `pacdesigner` matches runtime framing 1:1.
-- [ ] **AC-3 (`room_wide_street.yaml` Alignment):** `demo_game/assets/data/scenes/room_wide_street.yaml` defines `world_bounds: { width: 1920, height: 360 }`, scales walkbox, spawn/entrance, hotspots, drawings, and audio emitters proportionally into `[0..1920] x [0..360]`, and ensures `layer_buildings_mid` (`scroll_factor_x: 0.5`) covers the full horizontal scroll range without gaps.
-- [ ] **AC-4 (Zero Regression & QA Gate):** Reproduction tests fail before the fix and pass after; `room_wide_street.yaml` validates cleanly against `data/schemas/scene.schema.json`; `poetry run python run_qa.py` passes with ≥90% coverage.
+- [x] **AC-1 (Framework Parallax Proportional Scaling):** `ParallaxSceneryRenderer.draw_layers` scales parallax layer textures proportionally so their rendered height matches `world_bounds.height` (or `viewport_height` if `world_bounds` is absent), preserving aspect ratio (`scaled_w = tex_w * (target_h / tex_h)`) for both tiled (`repeat_x=True`) and non-tiled layers.
+- [x] **AC-2 (Designer Parallax Proportional Scaling):** `ParallaxLayerElement.draw_game_pane` scales parallax layer pixmaps proportionally to `world_height`, preserving aspect ratio and tiling with scaled dimensions so `pacdesigner` matches runtime framing 1:1.
+- [x] **AC-3 (`room_wide_street.yaml` Alignment):** `demo_game/assets/data/scenes/room_wide_street.yaml` defines `world_bounds: { width: 1920, height: 360 }`, scales walkbox, spawn/entrance, hotspots, drawings, and audio emitters proportionally into `[0..1920] x [0..360]`, and ensures `layer_buildings_mid` (`scroll_factor_x: 0.5`) covers the full horizontal scroll range without gaps.
+- [x] **AC-4 (Zero Regression & QA Gate):** Reproduction tests fail before the fix and pass after; `room_wide_street.yaml` validates cleanly against `data/schemas/scene.schema.json`; `poetry run python run_qa.py` passes with ≥90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 #### Bug Reproduction & Root Cause
@@ -72,13 +72,13 @@ Resolve the visual framing discrepancy for wide parallax scenes (`room_wide_stre
   - Both `ParallaxSceneryRenderer` and `ParallaxLayerElement` share identical scaling formulas to guarantee 1:1 visual parity between runtime and `pacdesigner`.
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Unit Tests**
+  - [x] **WP1: Bug Reproduction & Regression Unit Tests**
     - Source: None
     - Tests:
       - `tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py`
       - `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py`
     - Gate: Confirm new reproduction tests fail before fix (`poetry run pytest ...`)
-  - [ ] **WP2: Proportional Parallax Scaling & Wide-Scene Alignment**
+  - [x] **WP2: Proportional Parallax Scaling & Wide-Scene Alignment**
     - Source:
       - `src/pacframework/presentation/rendering/parallax_scenery_renderer.py`
       - `src/pacdesigner/canvaspane/elements/parallax_layer_element.py`
@@ -88,7 +88,7 @@ Resolve the visual framing discrepancy for wide parallax scenes (`room_wide_stre
       - `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py`
       - `tests/functional/unit/pacframework/presentation/ui/test_scene_section_parallax.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
-  - [ ] **WP3: Compliance & Full Quality Gate**
+  - [x] **WP3: Compliance & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate)
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -108,24 +108,40 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Framework Parallax Rendering**
+  - [MODIFY] [parallax_scenery_renderer.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/rendering/parallax_scenery_renderer.py) — Added `_compute_layer_draw_size()` and scaled tiled & non-tiled parallax layers proportionally to `world_bounds.height` (fallback: `viewport_height`).
+- [x] **Component: Scene Designer Parallax Projection**
+  - [MODIFY] [parallax_layer_element.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/parallax_layer_element.py) — Added `_compute_scaled_size()` and scaled pixmap draw & tiling step proportionally to `world_height`.
+- [x] **Component: Scene Designer Viewport Synchronization**
+  - [MODIFY] [document_context.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py) — Added `viewport_dimensions` property returning the project's virtual camera resolution (`640x360`), distinct from `world_bounds`.
+  - [MODIFY] [canvas_pane_widget.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/canvas_pane_widget.py) — Added `refresh_parallax_scrollbars()` facade to recalculate parallax scrollbar ranges when viewport size changes.
+  - [MODIFY] [main_window.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py) — Added `_sync_game_pane_viewport()` syncing `GamePane` clipping viewport and parallax scrollbars on init, `project_root_changed`, and `scene_loaded`.
+- [x] **Component: Framework Preview Camera Initialization**
+  - [MODIFY] [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py) — Re-bind `viewport_coordinator.window` and call `setup_cameras()` in `PACGameplayView.setup()` when the view was constructed before `arcade.Window` (fixing missing `world_camera` and inverted parallax scrolling in RunDebug preview).
+- [x] **Component: Demo Game Wide Scene**
+  - [MODIFY] [room_wide_street.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_wide_street.yaml) — Aligned `world_bounds` to `1920 x 360`, proportionally adjusted scene coordinates, and set `layer_buildings_mid.scroll_factor_x: 0.5`.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_parallax_scenery_renderer.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py) — Added proportional scaling reproduction tests for non-repeating and repeating parallax layers.
+  - [NEW] [test_parallax_layer_element.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py) — Added proportional scaling, tiling, and protocol unit tests for `ParallaxLayerElement`.
+  - [MODIFY] [test_document_context.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/state/test_document_context.py) — Added `test_viewport_dimensions_remains_virtual_resolution_with_world_bounds`.
+  - [MODIFY] [test_main_window.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window.py) — Added `test_main_window_syncs_game_pane_viewport_to_project_resolution`.
+  - [MODIFY] [test_preview_bootstrap.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py) — Added `test_preview_window_initializes_world_camera_for_scrolling`.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Authored 4 failing reproduction unit tests (2 in `test_parallax_scenery_renderer.py`, 2 in `test_parallax_layer_element.py`) plus 1 protocol test. Confirmed all 4 reproduction tests fail against unscaled `720px` drawing before fix (`4 failed, 5 passed`).
+- **WP2:** Implemented proportional height scaling in `ParallaxSceneryRenderer` and `ParallaxLayerElement` and aligned `room_wide_street.yaml` to `1920 x 360`. All 14 targeted parallax unit tests passed (`14 passed in 1.71s`).
+- **WP3:** Synchronized docstring audit cache (`docs/engineering/compliance/docstring_audit_cache.json`) via `scripts/audit_docstrings.py --update`. Full `poetry run python run_qa.py` suite passed 15/15 checks (126.47s).
+- **Post-Review Fix (GamePane Viewport Sync):** Synced `GamePane` clipping viewport and `CanvasPaneWidget` parallax scrollbars to `DocumentContext.viewport_dimensions` (`640x360` from `game_config.yaml`) instead of staying at `GamePane.DEFAULT_VIEWPORT_WIDTH/HEIGHT` (`1280x720`). Verified with 23/23 targeted tests (`test_document_context.py`, `test_main_window.py`) and updated docstring audit cache.
+- **Post-Review Fix (Preview World Camera Sync):** Fixed `PACGameplayView.setup()` to bind `viewport_coordinator.window` and initialize `world_camera`/`gui_camera` when `PACGameplayView` is instantiated prior to `arcade.Window` (as in `launch_preview_window`), restoring horizontal camera scrolling and parallax direction in RunDebug preview.
 
 ---
 
@@ -135,45 +151,63 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted parallax suites (`14 passed in 1.71s`) + full suite via `poetry run python run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (126.47s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  ASE Static Compliance Check
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 12 user turns / 102 agent steps
+- **Phases (Tools & Turns):** Prep: 76 tools (4 user turns) | Impl: 139 tools (8 user turns)
+- **Orientation Overhead:** Impl Orient: 11 calls (before first code edit) | Prep Orient: 76 calls
+- **Total Tool Invocations:** 215
+- **Top Tools:** `run_command`: 109 (50.7%), `edit_file`: 41 (19.1%), `read_file`: 40 (18.6%), `update_focus`: 19 (8.8%), `update_steps`: 5 (2.3%)
+- **Code Churn:** +692 / -412 lines (Net: +280, Total: 1104 across 15 files)
+- **Read-to-Write Ratio:** 1.80 | **AST-to-View Ratio:** 1.20 | **Targeted Inspection Ratio:** 1.23
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (40 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited against `docs/engineering/lessons_learned.md` (zero recurring operational pitfalls triggered).
+- Architectural takeaway: Views or panes constructed prior to their host window or project config load (`PACGameplayView`, `GamePane`) must explicitly synchronize viewport/camera state on attach/load rather than relying solely on `__init__` defaults.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

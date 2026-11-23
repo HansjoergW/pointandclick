@@ -295,3 +295,56 @@ def test_preview_disable_menu_suppresses_menu_ui_and_modals(tmp_path: Path) -> N
 
     gameplay_view.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.SAVE))
     assert not gameplay_view.ui_manager.has_active_modal()
+
+
+def test_preview_window_initializes_world_camera_for_scrolling(tmp_path: Path) -> None:
+    """Preview view created before Window must bind world_camera in setup() so wide scenes scroll."""
+    import arcade
+
+    from pacframework.core.navigation.geometry import Point
+
+    config_dir = tmp_path / "assets" / "config"
+    config_dir.mkdir(parents=True, exist_ok=True)
+    (config_dir / "game_config.json").write_text(
+        '{"assets": {"assets_dir": "assets", "scenes_dir": "data/scenes", '
+        '"items_file": "data/items.json", "player_sprite": "sprites/player.png"}, '
+        '"window": {"width": 640, "height": 360}, '
+        '"resolution": {"virtual_width": 640, "virtual_height": 360}, '
+        '"gameplay": {"starting_scene": "room_wide"}}',
+        encoding="utf-8",
+    )
+
+    data_dir = tmp_path / "assets" / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    (data_dir / "items.json").write_text('{"items": []}', encoding="utf-8")
+    sprites_dir = tmp_path / "assets" / "sprites"
+    sprites_dir.mkdir(parents=True, exist_ok=True)
+    (sprites_dir / "player.png").write_bytes(b"")
+    scenes_dir = data_dir / "scenes"
+    scenes_dir.mkdir(parents=True, exist_ok=True)
+    (scenes_dir / "room_wide.json").write_text(
+        '{"id": "room_wide", "player": {"start_point": [100, 40], '
+        '"walkbox": [[0,0],[1920,0],[1920,100],[0,100]]}, '
+        '"scenery": {"world_bounds": {"width": 1920, "height": 360}}, "hotspots": []}',
+        encoding="utf-8",
+    )
+
+    # Mirror fresh-subprocess launch_preview_window order: no Arcade window exists yet
+    arcade.close_window()
+    _, gameplay_view = create_preview_environment(project_root=tmp_path, scene_id="room_wide")
+    assert gameplay_view.viewport_coordinator.world_camera is None
+
+    window = arcade.Window(width=640, height=360, visible=False)
+    try:
+        window.show_view(new_view=gameplay_view)
+        gameplay_view.setup()
+
+        assert gameplay_view.viewport_coordinator.window is window
+        assert gameplay_view.viewport_coordinator.world_camera is not None
+        assert gameplay_view.viewport_coordinator.gui_camera is not None
+
+        gameplay_view.player.set_position(position=Point(x=1000.0, y=40.0))
+        gameplay_view.on_update(1.0)
+        assert gameplay_view.viewport_coordinator.world_camera.position.x > 320.0
+    finally:
+        window.close()

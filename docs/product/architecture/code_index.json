@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-23T17:11:32.757443+00:00",
+  "generated_at": "2026-11-23T19:34:33.001382+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1023,7 +1023,7 @@
     "src/pacframework/presentation/rendering/parallax_scenery_renderer.py": {
       "summary": "Parallax Scenery Renderer.",
       "layer": "presentation",
-      "hash": "sha256:d7ec963b4fe55d6e996dd6fe7f4515d2cb1166d30c0c41f64535733883d319eb",
+      "hash": "sha256:db1a4d1f89b7f314d062feaa59b53f9d01d1307732bc9d39cab4e3583dcc28b2",
       "symbols": [
         "ParallaxSceneryRenderer"
       ]
@@ -1194,7 +1194,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:bc00a84af2a3efe8e98dbb583c3eeb87c7b78f90fbd87d034f21e9a6572a7850",
+      "hash": "sha256:9f61956ee4b5fa4829026d8873c682ce8195899a82013aea853afa28a6098006",
       "symbols": [
         "PACGameplayView"
       ]
@@ -1430,7 +1430,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:aa9b9329a5b749f0eecb24d20724c2955b0074240a3be61920500ec6eb223ddf",
+      "hash": "sha256:98b0e060bb3ab6ee08e916672136d1fe1289ba39cc9c4c7c0fc78c25099c0db2",
       "symbols": [
         "MainWindow"
       ]
@@ -1476,7 +1476,7 @@
     "src/pacdesigner/canvaspane/canvas_pane_widget.py": {
       "summary": "CanvasPaneWidget embedding CanvasPaneManager rendering and view navigation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:2aabda2b747f0599571b11f01443f4d0e0a2947341768613c60b100f01f826ff",
+      "hash": "sha256:e6fad66fdbe409cbf63bce0e64f0170643299aa7fdcef4f7189395d1815ccaa9",
       "symbols": [
         "CanvasPaneWidget"
       ]
@@ -1572,7 +1572,7 @@
     "src/pacdesigner/canvaspane/elements/parallax_layer_element.py": {
       "summary": "Parallax scenery layer canvas element for GamePane rendering.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:1599ee15f674acda5567da9db78eac2690261a9b05af4ca7725a0c783ca584f9",
+      "hash": "sha256:b3d8e17aaa2567de97e35b4dae5c6cdc75fda448bb54bb07f1c96ca9484aa702",
       "symbols": [
         "ParallaxLayerElement"
       ]
@@ -2338,7 +2338,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:bbc6cd1052dc25ff349cbd4fa448aba3aa6d8de5b6e3368bf681c9c35725682a",
+      "hash": "sha256:2a153403908159f910f824ce0022c23b3f1bcbd12ed6f2a0ba441236ff4d23eb",
       "symbols": [
         "DocumentContext"
       ]

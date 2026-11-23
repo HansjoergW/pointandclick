@@ -106,6 +106,11 @@ class DocumentContext(QObject):
         return self._target_dimensions
 
     @property
+    def viewport_dimensions(self) -> tuple[int, int]:
+        """Get (width, height) virtual camera viewport dimensions from project config."""
+        return self._target_dimensions
+
+    @property
     def is_dirty(self) -> bool:
         """Return True if document has unsaved modifications."""
         return self._is_dirty

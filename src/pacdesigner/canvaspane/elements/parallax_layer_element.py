@@ -91,7 +91,7 @@ class ParallaxLayerElement:
         return (world_x, world_y)
 
     def draw_game_pane(self, *, painter: QPainter) -> None:
-        """Renders the parallax layer pixmap with optional tiling across world_bounds."""
+        """Renders the parallax layer pixmap scaled proportionally to world_height with optional tiling."""
         if not self._visible or self._pixmap.isNull():
             return
 
@@ -100,13 +100,31 @@ class ParallaxLayerElement:
         if pix_w <= 0 or pix_h <= 0:
             return
 
+        scaled_w, scaled_h = self._compute_scaled_size(
+            pix_w=pix_w,
+            pix_h=pix_h,
+            world_height=self._world_height,
+        )
+
         origin_x, origin_y = self.compute_world_origin()
-        x_positions = self._tile_positions(start=origin_x, step=pix_w, limit=self._world_width, repeat=self._repeat_x)
-        y_positions = self._tile_positions(start=origin_y, step=pix_h, limit=self._world_height, repeat=self._repeat_y)
+        x_positions = self._tile_positions(
+            start=origin_x, step=scaled_w, limit=self._world_width, repeat=self._repeat_x
+        )
+        y_positions = self._tile_positions(
+            start=origin_y, step=scaled_h, limit=self._world_height, repeat=self._repeat_y
+        )
 
         for y_pos in y_positions:
             for x_pos in x_positions:
-                painter.drawPixmap(QRectF(x_pos, y_pos, pix_w, pix_h), self._pixmap, QRectF(self._pixmap.rect()))
+                painter.drawPixmap(QRectF(x_pos, y_pos, scaled_w, scaled_h), self._pixmap, QRectF(self._pixmap.rect()))
+
+    @staticmethod
+    def _compute_scaled_size(*, pix_w: float, pix_h: float, world_height: float) -> tuple[float, float]:
+        """Computes proportionally scaled (width, height) matching world_height."""
+        if pix_h <= 0 or world_height <= 0:
+            return (pix_w, pix_h)
+        scale = world_height / pix_h
+        return (pix_w * scale, world_height)
 
     @staticmethod
     def _tile_positions(*, start: float, step: float, limit: float, repeat: bool) -> list[float]:

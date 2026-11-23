@@ -1,0 +1,17 @@
+character_id: old_man2
+assets_dir: localtools\lpc-spritesheets
+output_path: C:\ieu\projects\pointAndClick\demo_game\assets\sprites\old_man\old_man2_sheet.png
+layers:
+- body::bodies::male
+- head::heads::human::male_elderly
+- head::wrinkles::light
+- eyes::human::adult
+- facial::glasses::glasses::adult::brown
+- beards::beard::basic::ginger
+- feet::socks::ankle::male::brown
+- feet::shoes::male::leather
+- legs::pants::male::charcoal
+- torso::clothes::longsleeve::laced::male::gray
+- torso::jacket::collared::male::leather
+- hair::balding::adult::ash
+- hat::formal::tophat::adult::black

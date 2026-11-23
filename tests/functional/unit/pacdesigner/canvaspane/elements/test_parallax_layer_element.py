@@ -1,0 +1,101 @@
+"""Unit tests for ParallaxLayerElement proportional scaling and tiling."""
+
+from unittest.mock import MagicMock
+
+import pytest
+from PySide6.QtCore import QRectF
+from PySide6.QtGui import QPainter, QPixmap
+from PySide6.QtWidgets import QApplication
+
+from pacdesigner.canvaspane.elements.parallax_layer_element import ParallaxLayerElement
+from pacframework.core.navigation.geometry import Point
+
+
+class TestParallaxLayerElement:
+    """Unit tests verifying ParallaxLayerElement scaling, tiling, and protocol behavior."""
+
+    def test_draw_game_pane_scales_non_repeating_layer_proportionally_to_world_height(self, qapp: QApplication) -> None:
+        """Non-repeating parallax pixmaps scale proportionally to world_height."""
+        _ = qapp
+        pixmap = QPixmap(2560, 720)
+        element = ParallaxLayerElement(
+            element_id="layer:buildings_mid",
+            pixmap=pixmap,
+            z_index=-10,
+            scroll_factor_x=0.5,
+            scroll_factor_y=0.0,
+            repeat_x=False,
+            repeat_y=False,
+            world_width=1920.0,
+            world_height=360.0,
+        )
+        painter = MagicMock(spec=QPainter)
+
+        element.draw_game_pane(painter=painter)
+
+        assert painter.drawPixmap.call_count == 1
+        target_rect: QRectF = painter.drawPixmap.call_args.args[0]
+        assert target_rect.x() == pytest.approx(0.0)
+        assert target_rect.y() == pytest.approx(0.0)
+        assert target_rect.width() == pytest.approx(1280.0)
+        assert target_rect.height() == pytest.approx(360.0)
+
+    def test_draw_game_pane_scales_repeating_layer_and_tiles_across_world_width(self, qapp: QApplication) -> None:
+        """Repeating parallax pixmaps scale proportionally to world_height and tile by scaled width."""
+        _ = qapp
+        pixmap = QPixmap(1280, 720)
+        element = ParallaxLayerElement(
+            element_id="layer:mountains_far",
+            pixmap=pixmap,
+            z_index=-20,
+            scroll_factor_x=0.2,
+            scroll_factor_y=0.0,
+            repeat_x=True,
+            repeat_y=False,
+            world_width=1920.0,
+            world_height=360.0,
+        )
+        painter = MagicMock(spec=QPainter)
+
+        element.draw_game_pane(painter=painter)
+
+        assert painter.drawPixmap.call_count == 3
+        drawn_rects: list[QRectF] = [call.args[0] for call in painter.drawPixmap.call_args_list]
+        assert [r.x() for r in drawn_rects] == [pytest.approx(0.0), pytest.approx(640.0), pytest.approx(1280.0)]
+        for rect in drawn_rects:
+            assert rect.width() == pytest.approx(640.0)
+            assert rect.height() == pytest.approx(360.0)
+
+    def test_camera_offset_visibility_and_protocol_defaults(self, qapp: QApplication) -> None:
+        """ParallaxLayerElement tracks camera offset, visibility, and passive protocol properties."""
+        _ = qapp
+        pixmap = QPixmap(640, 360)
+        element = ParallaxLayerElement(
+            element_id="layer:test",
+            pixmap=pixmap,
+            z_index=-5,
+            scroll_factor_x=0.5,
+            scroll_factor_y=0.0,
+            offset_x=10.0,
+            offset_y=20.0,
+            world_width=1920.0,
+            world_height=360.0,
+        )
+
+        element.set_camera_offset(offset=Point(x=200.0, y=100.0))
+        origin_x, origin_y = element.compute_world_origin()
+        assert origin_x == pytest.approx(110.0)
+        assert origin_y == pytest.approx(120.0)
+
+        assert element.id == "layer:test"
+        assert element.z_index == -5
+        assert element.ground_y == pytest.approx(0.0)
+        assert element.is_visible_in_game_pane is True
+        assert element.is_visible_in_guide_pane is False
+        assert element.is_editable is False
+
+        element.set_visible_in_game_pane(visible=False)
+        assert element.is_visible_in_game_pane is False
+        painter = MagicMock(spec=QPainter)
+        element.draw_game_pane(painter=painter)
+        assert painter.drawPixmap.call_count == 0
