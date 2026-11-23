@@ -122,7 +122,10 @@ class SceneTransitionCoordinator:
         """
         previous_scene = self.scene_manager.current_scene.id if self.scene_manager.current_scene else None
 
-        scene = self.scene_manager.load_scene(scene_id=target_scene)
+        if previous_scene is None and self.config.gameplay.scene_file_override is not None:
+            scene = self.scene_manager.load_scene_from_file(path=self.config.gameplay.scene_file_override)
+        else:
+            scene = self.scene_manager.load_scene(scene_id=target_scene)
         self.player.perspective_scaling = scene.player.perspective_scaling
         self.player.waypoints.clear()
         self.player.on_arrival = None

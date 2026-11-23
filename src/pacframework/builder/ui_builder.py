@@ -79,10 +79,12 @@ class GameUIBuilder:
             on_close=_handle_pause_close,
         )
 
+        allow_menu = config.gameplay.allow_menu
+
         if ui is not None:
             resolved_dialog_ui = ui.dialog_ui
             resolved_inventory_ui = ui.inventory_ui
-            resolved_menu_ui = ui.menu_ui
+            resolved_menu_ui = ui.menu_ui if allow_menu else None
         else:
             resolved_dialog_ui = dialog_ui or DefaultDialogUI(
                 box_height=90, margin=10, screen_width=config.virtual_width, loc=context.loc
@@ -95,26 +97,37 @@ class GameUIBuilder:
                 loc=context.loc,
                 event_bus=context.event_bus,
             )
-            resolved_menu_ui = menu_ui or DefaultMenuUI(
-                bar_height=35,
-                screen_width=config.virtual_width,
-                screen_height=config.virtual_height,
-                loc=context.loc,
-                on_save=lambda: context.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.SAVE)),
-                on_load=lambda: context.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.LOAD)),
-                on_pause=lambda: context.event_bus.publish(event=TogglePauseRequestedEvent()),
-                on_action_sound=lambda: (
-                    context.audio.play_ui(file_path=config.resolve_asset_path(path_str=config.audio.ui_click_sound))
-                    if context.audio and config.audio.ui_click_sound
-                    else None
-                ),
+            resolved_menu_ui = (
+                menu_ui
+                or DefaultMenuUI(
+                    bar_height=35,
+                    screen_width=config.virtual_width,
+                    screen_height=config.virtual_height,
+                    loc=context.loc,
+                    on_save=lambda: context.event_bus.publish(
+                        event=OpenDialogRequestedEvent(dialog_type=DialogType.SAVE)
+                    ),
+                    on_load=lambda: context.event_bus.publish(
+                        event=OpenDialogRequestedEvent(dialog_type=DialogType.LOAD)
+                    ),
+                    on_pause=lambda: context.event_bus.publish(event=TogglePauseRequestedEvent()),
+                    on_action_sound=lambda: (
+                        context.audio.play_ui(file_path=config.resolve_asset_path(path_str=config.audio.ui_click_sound))
+                        if context.audio and config.audio.ui_click_sound
+                        else None
+                    ),
+                )
+                if allow_menu
+                else None
             )
 
         ui_manager.register_element(element=resolved_inventory_ui)
-        ui_manager.register_element(element=resolved_menu_ui)
+        if resolved_menu_ui is not None:
+            ui_manager.register_element(element=resolved_menu_ui)
         ui_manager.register_element(element=resolved_dialog_ui)
         ui_manager.register_element(element=save_load_dialog)
-        ui_manager.register_element(element=pause_dialog)
+        if allow_menu:
+            ui_manager.register_element(element=pause_dialog)
 
         ui_container = UIContainer(
             inventory_ui=resolved_inventory_ui,

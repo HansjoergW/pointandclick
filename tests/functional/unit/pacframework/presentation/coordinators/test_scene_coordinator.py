@@ -23,6 +23,7 @@ def coordinator_deps() -> dict[str, MagicMock]:
     mock_cutscene_runner = MagicMock()
     mock_config = MagicMock()
     mock_config.player_start_position = (100.0, 100.0)
+    mock_config.gameplay.scene_file_override = None
 
     return {
         "scene_manager": mock_scene_manager,
@@ -119,3 +120,43 @@ def test_scene_coordinator_subscribes_to_scene_change_requested(coordinator_deps
         )
     )
     coordinator_deps["scene_manager"].load_scene.assert_called_once_with(scene_id="courtyard")
+
+
+def test_scene_coordinator_loads_scene_file_override_on_initial_load(coordinator_deps: dict[str, MagicMock]) -> None:
+    """Reproduce TASK-269: scene_file_override loads initial scene via full coordinator pipeline."""
+    from pathlib import Path
+
+    mock_bus = MagicMock(spec=EventBus)
+    staged_path = Path("staged_room.yaml")
+    coordinator_deps["config"].gameplay.scene_file_override = staged_path
+    coordinator_deps["scene_manager"].current_scene = None
+
+    coord = SceneTransitionCoordinator(
+        scene_manager=coordinator_deps["scene_manager"],
+        player=coordinator_deps["player"],
+        camera_controller=coordinator_deps["camera_controller"],
+        viewport_coordinator=coordinator_deps["viewport_coordinator"],
+        cutscene_runner=coordinator_deps["cutscene_runner"],
+        config=coordinator_deps["config"],
+        event_bus=mock_bus,
+    )
+    mock_scene = MagicMock()
+    mock_scene.id = "staged_room"
+    mock_scene.player.perspective_scaling = None
+    mock_scene.player.start_point = Point(x=50.0, y=60.0)
+    mock_scene.scenery.world_bounds = None
+    mock_scene.initial_cutscene = None
+    coordinator_deps["scene_manager"].load_scene_from_file.return_value = mock_scene
+
+    coord.change_scene(target_scene="staged_room")
+
+    coordinator_deps["scene_manager"].load_scene_from_file.assert_called_once_with(path=staged_path)
+    coordinator_deps["scene_manager"].load_scene.assert_not_called()
+    coordinator_deps["camera_controller"].set_bounds.assert_called_once()
+    mock_bus.publish.assert_called_once_with(
+        event=SceneChangedEvent(
+            old_scene_id=None,
+            new_scene_id="staged_room",
+            scene=mock_scene,
+        )
+    )

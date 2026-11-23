@@ -2,7 +2,7 @@
 id: TASK-269
 title: Fix Scene Debug View Actions, Narrative, Cutscenes, and Menu Suppression
 type: task
-status: ready_to_implement
+status: validating
 task_type: BUG_FIX
 description: "Task TASK-269: Fix Scene Debug View Actions, Narrative, Cutscenes, and Menu Suppression."
 tags: [task, bug_fix, pacdesigner, preview-runner, scene-debug-view]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, pacdesigner, preview-runner, scene-debug-view]
 # TASK-269: Fix Scene Debug View Actions, Narrative, Cutscenes, and Menu Suppression
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [DSN-PREVIEW-RUNNER.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-PREVIEW-RUNNER.md) (`F-DSN-PREVIEW-RUNNER-001`, `F-DSN-PREVIEW-RUNNER-003`, `F-DSN-PREVIEW-RUNNER-003-C-001`, `F-DSN-PREVIEW-RUNNER-004`)
@@ -20,7 +20,7 @@ tags: [task, bug_fix, pacdesigner, preview-runner, scene-debug-view]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `9b991eb3-4398-4b0b-ae14-63ab00216abc`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `9b991eb3-4398-4b0b-ae14-63ab00216abc`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-269-thoughts.md](../../../scratch/TASK-269-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -56,11 +56,11 @@ Fix regressions in the **Scene Debug View** (RunDebug preview) launched from `pa
 3. Fix `visible_if` evaluation/synchronization for scene drawables and their attached hotspots so the gem ring disappears from the ground and is no longer clickable once picked up and added to the inventory (observed in both direct game launch and preview).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (Staged Scene Preview Full Initialization):** Launching a preview via `create_preview_environment(..., scene_file=<path>)` executes the full scene/gameplay initialization pipeline: Ink story is loaded (`gameplay_view.ink_runner.story is not None`), camera bounds/target are configured via `SceneTransitionCoordinator`, audio is preloaded, and `state_payload` narrative variables are injected without early-returning.
-- [ ] **AC-2 (Preview Gameplay Interactions):** In Scene Debug View on `room_street.yaml`, picking up the gem ring (`cutscene:pickup_ring` -> `ink:pickup_ring`) and talking to the old man (`cutscene:talk_to_old_man` -> `camera_zoom` + `ink:npc_talk`) execute identically to direct game launch.
-- [ ] **AC-3 (Menu Chrome & Modal Suppression in Preview):** When `disable_menu=True` (sets `config.gameplay.allow_menu = False`), `DefaultMenuUI` is not instantiated or registered on `ui_manager` (`ui_container.menu_ui is None`, `HUDVisibilityController.menu_ui is None`), and menu/pause/save/load modal requests (`TogglePauseRequestedEvent`, `OpenDialogRequestedEvent`) are suppressed (`F-DSN-PREVIEW-RUNNER-003`).
-- [ ] **AC-4 (Gem Ring Disappears After Pickup):** In `demo_game/assets/data/scenes/room_street.yaml`, both the `gem_ring` drawable and its embedded hotspot use `visible_if: '!has_item_gem_ring'` (matching `VAR has_item_gem_ring` in `demo_game/assets/story/main_story.ink`), so once picked up, the ring is neither rendered on the ground nor hit-testable as a hotspot.
-- [ ] **AC-5 (Regression & Quality Gate):** Reproduction tests (`WP1`) fail before the fix and pass after the fix; full QA suite (`poetry run python run_qa.py`) passes with >90% coverage.
+- [x] **AC-1 (Staged Scene Preview Full Initialization):** Launching a preview via `create_preview_environment(..., scene_file=<path>)` executes the full scene/gameplay initialization pipeline: Ink story is loaded (`gameplay_view.ink_runner.story is not None`), camera bounds/target are configured via `SceneTransitionCoordinator`, audio is preloaded, and `state_payload` narrative variables are injected without early-returning.
+- [x] **AC-2 (Preview Gameplay Interactions):** In Scene Debug View on `room_street.yaml`, picking up the gem ring (`cutscene:pickup_ring` -> `ink:pickup_ring`) and talking to the old man (`cutscene:talk_to_old_man` -> `camera_zoom` + `ink:npc_talk`) execute identically to direct game launch.
+- [x] **AC-3 (Menu Chrome & Modal Suppression in Preview):** When `disable_menu=True` (sets `config.gameplay.allow_menu = False`), `DefaultMenuUI` is not instantiated or registered on `ui_manager` (`ui_container.menu_ui is None`, `HUDVisibilityController.menu_ui is None`), and menu/pause/save/load modal requests (`TogglePauseRequestedEvent`, `OpenDialogRequestedEvent`) are suppressed (`F-DSN-PREVIEW-RUNNER-003`).
+- [x] **AC-4 (Gem Ring Disappears After Pickup):** In `demo_game/assets/data/scenes/room_street.yaml`, both the `gem_ring` drawable and its embedded hotspot use `visible_if: '!has_item_gem_ring'` (matching `VAR has_item_gem_ring` in `demo_game/assets/story/main_story.ink`), so once picked up, the ring is neither rendered on the ground nor hit-testable as a hotspot.
+- [x] **AC-5 (Regression & Quality Gate):** Reproduction tests (`WP1`) fail before the fix and pass after the fix; full QA suite (`poetry run python run_qa.py`) passes with >90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -116,14 +116,14 @@ If a decision affects the global architecture, write an ADR first or update the 
   - `config.gameplay.allow_menu = False` (new): suppresses `DefaultMenuUI` HUD bar registration and pause/save/load modal overlays in preview.
   - `config.gameplay.scene_file_override = scene_file` (new): declaratively directs initial scene load to an explicit staged scene file without bypassing `PACGameplayView.setup()` or `SceneTransitionCoordinator`.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
+  - [x] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
     - Source: None
     - Tests:
       - `tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py` (reproduce missing Ink story / unconfigured camera on `scene_file` preview, and menu still active when `disable_menu=True`)
       - `tests/functional/unit/pacframework/builder/test_ui_builder.py` (reproduce `allow_menu=False` omitting `menu_ui` and modal registration)
       - `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py` (reproduce `scene_file_override` loading initial scene through full coordinator pipeline including camera bounds)
     - Gate: Verify new reproduction tests fail prior to implementation fixes (`poetry run pytest tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py tests/functional/unit/pacframework/builder/test_ui_builder.py tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py`).
-  - [ ] **WP2: Declarative Preview Setup, Menu Suppression & Street Scene `visible_if` Fix**
+  - [x] **WP2: Declarative Preview Setup, Menu Suppression & Street Scene `visible_if` Fix**
     - Source:
       - `src/pacframework/core/engine/game_config.py`
       - `src/pacframework/presentation/ui/container.py`
@@ -137,7 +137,7 @@ If a decision affects the global architecture, write an ADR first or update the 
       - `tests/functional/unit/pacframework/builder/test_ui_builder.py`
       - `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py`
     - Gate: Targeted pytest passes + `poetry run python run_qa.py --preflight`.
-  - [ ] **WP3: Compliance & Full Quality Gate**
+  - [x] **WP3: Compliance & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Ruff, Pyright, Pytest + >90% coverage, compliance tests) + validate `demo_game/assets/data/scenes/room_street.yaml` against schema.
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -162,24 +162,35 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
+*(Minor note: `SaveLoadModalUI` remains registered in `PriorityUIManager` when `allow_menu=False` because `PACGameplayView.__init__` resolves it via `require_element_by_type(SaveLoadModalUI)` for `SaveLoadCoordinator`; `SaveLoadCoordinator._handle_open_dialog_request()` blocks opening it when `not allow_menu`.)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Engine Config (`core/engine`)**
+  - [MODIFY] [game_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py)
+- [x] **Component: Presentation UI & Coordinators (`presentation`)**
+  - [MODIFY] [container.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/container.py)
+  - [MODIFY] [scene_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/scene_coordinator.py)
+  - [MODIFY] [save_load_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/save_load_coordinator.py)
+  - [MODIFY] [preview_bootstrap.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/preview_bootstrap.py)
+- [x] **Component: UI Builder (`builder`)**
+  - [MODIFY] [ui_builder.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/builder/ui_builder.py)
+- [x] **Component: Demo Game Scene Data (`demo_game`)**
+  - [MODIFY] [room_street.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_preview_bootstrap.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py)
+  - [MODIFY] [test_ui_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/builder/test_ui_builder.py)
+  - [MODIFY] [test_scene_coordinator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Added 4 failing reproduction tests across `test_preview_bootstrap.py`, `test_ui_builder.py`, and `test_scene_coordinator.py`. Confirmed all 4 fail against unfixed code (`4 failed, 8 passed`).
+- **WP2:** Added declarative `allow_menu` and `scene_file_override` fields to `GameplayConfig`, routed initial staged scene loading through `SceneTransitionCoordinator.change_scene()` (removing the `_staged_scene_setup` monkey-patch in `preview_bootstrap.py`), omitted `DefaultMenuUI` and `PauseModalUI` registration when `allow_menu=False` (keeping `SaveLoadModalUI` registered for `PACGameplayView.__init__` while guarding `SaveLoadCoordinator._handle_open_dialog_request()`), and fixed `visible_if: '!has_item_gem_ring'` in `demo_game/assets/data/scenes/room_street.yaml`.
+- **WP3:** Executed full `poetry run python run_qa.py` — all 14 checks passed (150.79s), including framework/demo_game Ruff, Pyright, ASE Static Compliance, Functional/E2E/Tools/Scripts/Skills/Compliance suites.
 
 ---
 
@@ -189,45 +200,71 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted reproduction & regression suites (`12 passed in 1.34s`) -> `poetry run pytest tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py tests/functional/unit/pacframework/builder/test_ui_builder.py tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py -v`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (all 14 checks passed)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (150.79s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  ASE Static Compliance Check
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 13 user turns / 81 agent steps
+- **Phases (Tools & Turns):** Prep: 14 tools (1 user turns) | Impl: 132 tools (12 user turns)
+- **Orientation Overhead:** Impl Orient: 65 calls (before first code edit) | Prep Orient: 14 calls
+- **Total Tool Invocations:** 146
+- **Top Tools:** `run_command`: 59 (40.4%), `edit_file`: 43 (29.5%), `read_file`: 38 (26.0%), `update_steps`: 5 (3.4%), `manage_task`: 1 (0.7%)
+- **Code Churn:** +439 / -311 lines (Net: +128, Total: 750 across 13 files)
+- **Read-to-Write Ratio:** 2.60 | **AST-to-View Ratio:** 0.29 | **Targeted Inspection Ratio:** 0.32
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (65 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (38 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Declarative Config Over Setup Monkey-Patching:** Replacing `_staged_scene_setup` in `preview_bootstrap.py` with declarative `GameplayConfig.scene_file_override` and `allow_menu` eliminated an entire class of preview-vs-gameplay drift (missing Ink story, unconfigured camera bounds, skipped audio preload).
+- **Windows LF Enforcement in Generators:** File-writing generators under `tools/` (e.g., `tools/ase_compliance/governance/spec/overview.py`) must always pass `newline="
+"` to `Path.write_text()` so running `run_qa.py` on Windows does not dirty LF-tracked Markdown files.
+- **Lessons Learned Audit:** Zero recurring friction patterns triggered (`0` failed edits, `0` failed commands); audited `docs/engineering/lessons_learned.md` for `TASK-269`.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

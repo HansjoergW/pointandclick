@@ -106,7 +106,7 @@ scenery:
   - id: gem_ring
     type: animated_sprite
     image: assets/sprites/objects/ring.yaml
-    visible_if: '!has_gem_ring'
+    visible_if: '!has_item_gem_ring'
     scale: 0.1
     speed: 0.0
     ground_offset: 0
@@ -118,7 +118,7 @@ scenery:
       fps: 6
     hotspot:
       name: scene.street.hotspot.gem_ring.name
-      visible_if: '!has_gem_ring'
+      visible_if: '!has_item_gem_ring'
       actions:
         look: scene.street.hotspot.gem_ring.look
         use: cutscene:pickup_ring

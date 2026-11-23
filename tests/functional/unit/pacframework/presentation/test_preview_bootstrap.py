@@ -196,3 +196,101 @@ def test_preview_environment_with_explicit_scene_file(tmp_path: Path) -> None:
 
     assert gameplay_view.context.scene_manager.current_scene is not None
     assert gameplay_view.context.scene_manager.current_scene.id == "staged_room"
+
+
+def test_preview_staged_scene_loads_ink_story_and_configures_camera(tmp_path: Path) -> None:
+    """Reproduce TASK-269: staged scene_file preview must still load Ink story and configure camera."""
+    from unittest.mock import patch
+
+    from pacdesigner.state.scene_io import SceneIO
+
+    config_dir = tmp_path / "assets" / "config"
+    config_dir.mkdir(parents=True, exist_ok=True)
+    story_dir = tmp_path / "assets" / "story"
+    story_dir.mkdir(parents=True, exist_ok=True)
+    story_file = story_dir / "main_story.json"
+    story_file.write_text(
+        '{"inkVersion": 21, "root": [["done", {"#f": 5, "#n": "g-0"}], null], "listDefs": {}}', encoding="utf-8"
+    )
+
+    config_file = config_dir / "game_config.json"
+    config_file.write_text(
+        '{"assets": {"assets_dir": "assets", "scenes_dir": "data/scenes", '
+        '"items_file": "data/items.json", "player_sprite": "sprites/player.png", '
+        '"ink_story_file": "story/main_story.json"}, '
+        '"gameplay": {"starting_scene": "original_room"}}',
+        encoding="utf-8",
+    )
+
+    data_dir = tmp_path / "assets" / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    (data_dir / "items.json").write_text('{"items": []}', encoding="utf-8")
+    sprites_dir = tmp_path / "assets" / "sprites"
+    sprites_dir.mkdir(parents=True, exist_ok=True)
+    (sprites_dir / "player.png").write_bytes(b"")
+    (data_dir / "scenes").mkdir(parents=True, exist_ok=True)
+
+    staged_scene = SceneIO.create_empty_scene(scene_id="staged_room")
+    staged_file = tmp_path / "staged.yaml"
+    SceneIO.save_scene(scene=staged_scene, target_path=staged_file)
+
+    _, gameplay_view = create_preview_environment(
+        project_root=tmp_path,
+        scene_id="staged_room",
+        scene_file=staged_file,
+    )
+
+    with patch.object(
+        gameplay_view.camera_controller, "set_bounds", wraps=gameplay_view.camera_controller.set_bounds
+    ) as mock_set_bounds:
+        gameplay_view.setup()
+
+    assert gameplay_view.ink_runner.story is not None
+    mock_set_bounds.assert_called_once()
+
+
+def test_preview_disable_menu_suppresses_menu_ui_and_modals(tmp_path: Path) -> None:
+    """Reproduce TASK-269: disable_menu=True must hide HUD menu bar and suppress menu modals."""
+    from pacframework.core.events import DialogType, OpenDialogRequestedEvent, TogglePauseRequestedEvent
+
+    config_dir = tmp_path / "assets" / "config"
+    config_dir.mkdir(parents=True, exist_ok=True)
+    config_file = config_dir / "game_config.json"
+    config_file.write_text(
+        '{"assets": {"assets_dir": "assets", "scenes_dir": "data/scenes", '
+        '"items_file": "data/items.json", "player_sprite": "sprites/player.png"}, '
+        '"gameplay": {"starting_scene": "room_a"}}',
+        encoding="utf-8",
+    )
+
+    data_dir = tmp_path / "assets" / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    (data_dir / "items.json").write_text('{"items": []}', encoding="utf-8")
+    sprites_dir = tmp_path / "assets" / "sprites"
+    sprites_dir.mkdir(parents=True, exist_ok=True)
+    (sprites_dir / "player.png").write_bytes(b"")
+    scenes_dir = data_dir / "scenes"
+    scenes_dir.mkdir(parents=True, exist_ok=True)
+    (scenes_dir / "room_a.json").write_text(
+        '{"id": "room_a", "player": {"walkbox": [[0,0],[100,0],[100,100],[0,100]]}, "scenery": {}, "hotspots": []}',
+        encoding="utf-8",
+    )
+
+    config, gameplay_view = create_preview_environment(
+        project_root=tmp_path,
+        scene_id="room_a",
+        disable_menu=True,
+    )
+    gameplay_view.setup()
+
+    from pacframework.presentation.ui.menu_ui import DefaultMenuUI
+
+    assert config.gameplay.allow_menu is False
+    assert gameplay_view.ui_manager.get_element_by_type(element_type=DefaultMenuUI) is None
+    assert gameplay_view.hud_controller.menu_ui is None
+
+    gameplay_view.event_bus.publish(event=TogglePauseRequestedEvent())
+    assert not gameplay_view.ui_manager.has_active_modal()
+
+    gameplay_view.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.SAVE))
+    assert not gameplay_view.ui_manager.has_active_modal()

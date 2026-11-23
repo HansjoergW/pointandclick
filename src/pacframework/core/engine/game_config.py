@@ -56,6 +56,12 @@ class GameplayConfig(BaseModel):
     allow_scene_transitions: bool = Field(
         default=True, description="Whether runtime scene transitions between rooms are permitted."
     )
+    allow_menu: bool = Field(
+        default=True, description="Whether the top menu bar and pause/save/load menu modals are enabled."
+    )
+    scene_file_override: Path | None = Field(
+        default=None, description="Optional explicit scene file path overriding initial scene lookup."
+    )
 
 
 class I18nConfig(BaseModel):

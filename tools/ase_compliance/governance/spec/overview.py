@@ -164,7 +164,7 @@ def update_all_spec_overviews(*, specs_dir: Path = SPECS_ROOT) -> dict[Path, str
 
     root_readme_path = specs_dir / "README.md"
     root_content = generate_root_readme(specs=specs)
-    root_readme_path.write_text(root_content, encoding="utf-8")
+    root_readme_path.write_text(root_content, encoding="utf-8", newline="\n")
     results[root_readme_path] = root_content
 
     for domain in ALLOWED_DOMAINS:
@@ -172,7 +172,7 @@ def update_all_spec_overviews(*, specs_dir: Path = SPECS_ROOT) -> dict[Path, str
         domain_dir.mkdir(parents=True, exist_ok=True)
         domain_readme_path = domain_dir / "README.md"
         domain_content = generate_domain_readme(domain=domain, specs=specs)
-        domain_readme_path.write_text(domain_content, encoding="utf-8")
+        domain_readme_path.write_text(domain_content, encoding="utf-8", newline="\n")
         results[domain_readme_path] = domain_content
 
     return results
