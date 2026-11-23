@@ -78,7 +78,7 @@ Resolve the visual framing discrepancy for wide parallax scenes (`room_wide_stre
       - `tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py`
       - `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py`
     - Gate: Confirm new reproduction tests fail before fix (`poetry run pytest ...`)
-  - [ ] **WP2: Proportional Parallax Scaling & Wide-Scene Alignment**
+  - [x] **WP2: Proportional Parallax Scaling & Wide-Scene Alignment**
     - Source:
       - `src/pacframework/presentation/rendering/parallax_scenery_renderer.py`
       - `src/pacdesigner/canvaspane/elements/parallax_layer_element.py`
@@ -115,8 +115,12 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Framework Parallax Rendering**
+  - [MODIFY] [parallax_scenery_renderer.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/rendering/parallax_scenery_renderer.py) — Added `_compute_layer_draw_size()` and scaled tiled & non-tiled parallax layers proportionally to `world_bounds.height` (fallback: `viewport_height`).
+- [x] **Component: Scene Designer Parallax Projection**
+  - [MODIFY] [parallax_layer_element.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/parallax_layer_element.py) — Added `_compute_scaled_size()` and scaled pixmap draw & tiling step proportionally to `world_height`.
+- [x] **Component: Demo Game Wide Scene**
+  - [MODIFY] [room_wide_street.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_wide_street.yaml) — Aligned `world_bounds` to `1920 x 360`, proportionally adjusted scene coordinates, and set `layer_buildings_mid.scroll_factor_x: 0.5`.
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -125,6 +129,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1:** Authored 4 failing reproduction unit tests (2 in `test_parallax_scenery_renderer.py`, 2 in `test_parallax_layer_element.py`) plus 1 protocol test. Confirmed all 4 reproduction tests fail against unscaled `720px` drawing before fix (`4 failed, 5 passed`).
+- **WP2:** Implemented proportional height scaling in `ParallaxSceneryRenderer` and `ParallaxLayerElement` and aligned `room_wide_street.yaml` to `1920 x 360`. All 14 targeted parallax unit tests passed (`14 passed in 1.71s`).
 
 ---
 
