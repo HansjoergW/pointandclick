@@ -30,6 +30,7 @@ from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.hierarchy.scene_tree_view import SceneTreeView
 from pacdesigner.inspector.inspector_panel import InspectorPanel
 from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.navigation.geometry import Dimension
 
 
 class MainWindow(QMainWindow):
@@ -99,12 +100,15 @@ class MainWindow(QMainWindow):
         self._context.dirty_changed.connect(lambda is_dirty: self._update_title(is_dirty=is_dirty))
         self._context.scene_loaded.connect(self._update_status)
         self._context.scene_loaded.connect(self._refresh_scene_selector)
+        self._context.scene_loaded.connect(self._sync_game_pane_viewport)
         self._context.scene_loaded.connect(self._canvas_view.zoom_to_fit)
         self._context.scene_saved.connect(self._update_status)
         self._context.project_root_changed.connect(lambda _: self._refresh_scene_selector())
+        self._context.project_root_changed.connect(lambda _: self._sync_game_pane_viewport())
         self._context.pane_visibility_changed.connect(self._on_pane_visibility_changed)
         self._canvas_view.cursor_moved.connect(self._update_cursor_coords)
         self._canvas_view.cursor_left.connect(self._coords_label.clear)
+        self._sync_game_pane_viewport()
         self._update_title(is_dirty=self._context.is_dirty)
         self._update_status()
         self._refresh_scene_selector()
@@ -116,6 +120,13 @@ class MainWindow(QMainWindow):
         # Restore workspace geometry and panes if project root already active
         if self._context.project_root:
             self._workspace_coordinator.restore_workspace_state()
+
+    def _sync_game_pane_viewport(self) -> None:
+        """Synchronize GamePane clipping viewport with project virtual resolution."""
+        vw, vh = self._context.viewport_dimensions
+        self._pane_manager.set_viewport_size(size=Dimension(width=float(vw), height=float(vh)))
+        self._canvas_view.refresh_parallax_scrollbars()
+        self._canvas_view.update()
 
     @property
     def canvas_view(self) -> CanvasPaneWidget:

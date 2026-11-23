@@ -298,6 +298,10 @@ class CanvasPaneWidget(QWidget):
         else:
             super().keyPressEvent(event)
 
+    def refresh_parallax_scrollbars(self) -> None:
+        """Recalculates parallax scrollbar visibility and ranges for the current viewport size."""
+        self._update_parallax_scrollbars()
+
     def _update_parallax_scrollbars(self) -> None:
         """Updates parallax scrollbar visibility and ranges from world_bounds vs viewport."""
         game_pane = self._pane_manager.get_pane(name="game_pane")

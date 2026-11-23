@@ -119,6 +119,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [parallax_scenery_renderer.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/rendering/parallax_scenery_renderer.py) — Added `_compute_layer_draw_size()` and scaled tiled & non-tiled parallax layers proportionally to `world_bounds.height` (fallback: `viewport_height`).
 - [x] **Component: Scene Designer Parallax Projection**
   - [MODIFY] [parallax_layer_element.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/parallax_layer_element.py) — Added `_compute_scaled_size()` and scaled pixmap draw & tiling step proportionally to `world_height`.
+- [x] **Component: Scene Designer Viewport Synchronization**
+  - [MODIFY] [document_context.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py) — Added `viewport_dimensions` property returning the project's virtual camera resolution (`640x360`), distinct from `world_bounds`.
+  - [MODIFY] [canvas_pane_widget.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/canvas_pane_widget.py) — Added `refresh_parallax_scrollbars()` facade to recalculate parallax scrollbar ranges when viewport size changes.
+  - [MODIFY] [main_window.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py) — Added `_sync_game_pane_viewport()` syncing `GamePane` clipping viewport and parallax scrollbars on init, `project_root_changed`, and `scene_loaded`.
 - [x] **Component: Demo Game Wide Scene**
   - [MODIFY] [room_wide_street.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_wide_street.yaml) — Aligned `world_bounds` to `1920 x 360`, proportionally adjusted scene coordinates, and set `layer_buildings_mid.scroll_factor_x: 0.5`.
 
@@ -126,11 +130,14 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **Unit Tests**
   - [MODIFY] [test_parallax_scenery_renderer.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py) — Added proportional scaling reproduction tests for non-repeating and repeating parallax layers.
   - [NEW] [test_parallax_layer_element.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py) — Added proportional scaling, tiling, and protocol unit tests for `ParallaxLayerElement`.
+  - [MODIFY] [test_document_context.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/state/test_document_context.py) — Added `test_viewport_dimensions_remains_virtual_resolution_with_world_bounds`.
+  - [MODIFY] [test_main_window.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window.py) — Added `test_main_window_syncs_game_pane_viewport_to_project_resolution`.
 
 ### 3. Execution Log / Notes
 - **WP1:** Authored 4 failing reproduction unit tests (2 in `test_parallax_scenery_renderer.py`, 2 in `test_parallax_layer_element.py`) plus 1 protocol test. Confirmed all 4 reproduction tests fail against unscaled `720px` drawing before fix (`4 failed, 5 passed`).
 - **WP2:** Implemented proportional height scaling in `ParallaxSceneryRenderer` and `ParallaxLayerElement` and aligned `room_wide_street.yaml` to `1920 x 360`. All 14 targeted parallax unit tests passed (`14 passed in 1.71s`).
 - **WP3:** Synchronized docstring audit cache (`docs/engineering/compliance/docstring_audit_cache.json`) via `scripts/audit_docstrings.py --update`. Full `poetry run python run_qa.py` suite passed 15/15 checks (126.47s).
+- **Post-Review Fix (GamePane Viewport Sync):** Synced `GamePane` clipping viewport and `CanvasPaneWidget` parallax scrollbars to `DocumentContext.viewport_dimensions` (`640x360` from `game_config.yaml`) instead of staying at `GamePane.DEFAULT_VIEWPORT_WIDTH/HEIGHT` (`1280x720`). Verified with 23/23 targeted tests (`test_document_context.py`, `test_main_window.py`) and updated docstring audit cache.
 
 ---
 
