@@ -13,12 +13,9 @@ designer
 - cutscenes
 
 Probleme:
-- wenn vertex direkt in inspector editor eiditiert wird (via spinner oder durch eingabe der zahl), dann funktioniert Ctrl Z nicht, solange eine Vertex Zelle im Inspector noch aktiv ist. 
-  Erst wenn ausserhalb geklickt wird,  und der Fokus nicht mehr im Feld im Inspector ist, reagiert Ctrl Z wie erwartet.
 - audio emitter fehlen noch im tree und inspector
 - die meisten werte, ausser vlt scaling, sollten integer sein, nicht float
-- wir haben noch einen world-bound mismatch im spiel zwischen der wide-scene und den anderen szenen.   
-  im editor wird es eher so dargestellt, wie es sein müsste. berge gut sichtbar, häuser nciht bis ganz oben. 
+
 
 
 benötigen wir noch so eine art projekt-konfigurations editor?
