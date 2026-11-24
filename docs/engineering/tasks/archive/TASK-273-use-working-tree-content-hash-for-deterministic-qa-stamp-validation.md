@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-273: Use Working-Tree Content Hash for Deterministic QA Stamp Validation
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [task_workflows.md](../../harness/task_workflows.md) (`HRN-TSK-001` Section 3 `--stage archive` QA Stamp)
@@ -190,29 +190,29 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 7 user turns / 44 agent steps
+- **Phases (Tools & Turns):** Prep: 38 tools (5 user turns) | Impl: 62 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 15 calls (before first code edit) | Prep Orient: 38 calls
+- **Total Tool Invocations:** 100
+- **Top Tools:** `edit_file`: 26 (26.0%), `read_file`: 24 (24.0%), `update_focus`: 17 (17.0%), `run_command`: 15 (15.0%), `call_mcp_tool`: 8 (8.0%)
+- **Code Churn:** +381 / -214 lines (Net: +167, Total: 595 across 10 files)
+- **Read-to-Write Ratio:** 1.80 | **AST-to-View Ratio:** 0.33 | **Targeted Inspection Ratio:** 0.38
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (15 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Extensive file inspections (24 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Skill Test Fixture Coverage on Harness Schema Changes:** When extending required fields in harness contracts (`build/qa_last_run.json`), grep/check synthetic fixtures under `tests/skills/` as well as `tests/tools/` before running the full QA suite to avoid late single-test failures.
+- **Self-Excluding Build Artifacts in Content Hashers:** Always exclude `build/` inside the shared QA content hasher itself (not only via `.gitignore`) so isolated `git init` unit tests without a `.gitignore` do not self-invalidate when writing `build/qa_last_run.json`.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
