@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-275: Parallelize Read-Only QA Checks and Eliminate Duplicate E2E Execution in run_qa
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -72,35 +72,72 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Source / Trigger:** Sequential execution bottleneck in `tools/runqa/cli.py` (~180s full QA, ~33s preflight) and duplicate E2E execution in `tools/runqa/runner.py`.
 - **Affected Skills / Scripts / Rules:** `tools/runqa/cli.py`, `tools/runqa/runner.py`, `tools/runqa/prechecks.py`, `tools/runqa/models.py`, `tests/tools/` (unit tests for `tools.runqa`).
 
-- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
-- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
+- **Data Model Changes:**
+  - `CheckSpec` dataclass (`frozen=True, kw_only=True`) in `tools/runqa/models.py`:
+    - `name: str`
+    - `command: list[str]`
+    - `cwd: str = "."`
+    - `lane: Literal["parallel", "gui_serial"] = "parallel"`
+  - `CheckResult` dataclass (`kw_only=True`) in `tools/runqa/models.py`:
+    - Add `log_block: str = ""` (complete formatted header + captured stdout/stderr for deterministic `build/qa_last_run.log` flushing).
+    - Add `duration_seconds: float = 0.0` (measured wall-clock duration per check).
+
+- **Interface & API Changes:**
+  - `tools/runqa/runner.py`:
+    - `build_check_suite(*, is_preflight: bool, demo_python: str) -> list[CheckSpec]`:
+      - Adds `--ignore=tests/functional/e2e/pacdesigner` to `Pytest Functional (Framework)` (verified: coverage remains 92% ≥ 90% from unit + integration tests alone).
+      - Assigns `lane="gui_serial"` to `Pytest Functional (Framework)` and `Pytest E2E (Scene Designer)`; all other 12 static and headless pytest checks use `lane="parallel"`.
+    - `run_check(*, name: str, command: list[str], cwd: str = ".", verbose: bool = False, separator: str = SEPARATOR, emit_output: bool = True) -> CheckResult`:
+      - Always captures `stdout=PIPE, stderr=STDOUT` (`text=True, errors="replace"`) and measures `duration_seconds`.
+      - Builds `log_block = header + raw_output` and parses failure diagnostics into `CheckResult.diagnostics`.
+      - When `emit_output=False` (worker execution in parallel mode), performs **zero** file writes (`append_to_raw_log`) and **zero** `print()` calls so workers cannot interleave output.
+  - `tools/runqa/executor.py` (new cohesive submodule):
+    - `execute_check_suite(*, checks: list[CheckSpec], serial: bool = False, max_workers: int | None = None, separator: str = SEPARATOR) -> list[CheckResult]`:
+      - In `serial=True` mode: runs checks sequentially in order.
+      - In parallel mode (default): runs all `lane="parallel"` checks concurrently via `concurrent.futures.ThreadPoolExecutor` alongside a single chained worker task that executes all `lane="gui_serial"` checks sequentially (preventing Windows Qt/OpenGL contention).
+      - Stores results in a pre-sized list indexed by original `checks` position (`ordered_results[idx] = result`), guaranteeing deterministic order regardless of completion timing.
+  - `tools/runqa/prechecks.py`:
+    - Consolidate the 3 separate index subprocesses (`auto_update_code_index`, `auto_update_test_index`, `auto_update_module_map`) into a single `python -m tools.indexing` invocation inside `run_quiet_prechecks` / verbose pre-checks (saving 2 Python startup overheads).
+  - `tools/runqa/cli.py`:
+    - Add `--serial` flag (forces sequential execution for debugging) and optional `--workers <N>` flag.
+    - `--verbose` uses buffered deterministic output (prints each check's `log_block` in exact suite order on the main thread after execution, rather than interleaved live streaming).
+    - Main-thread flush phase writes all `res.log_block` entries sequentially to `build/qa_last_run.log` and prints failure diagnostics / summary table (or `--json` payload) in exact suite order.
+  - `tools/runqa/reporter.py`:
+    - Include per-check duration in summary table lines (e.g. `[PASS]  Pyright Type Check (Framework) (4.2s)`) and `duration_seconds` in `--json` check items.
+
+- **Design Decisions & Patterns:**
+  - **Stdlib-Only Concurrency:** Use `concurrent.futures.ThreadPoolExecutor` (each check spawns an external subprocess, so threads release the GIL immediately — zero new dependencies).
+  - **2-Phase Split:** Phase 1 (mutating pre-checks: Ruff format/fix + `tools.indexing`) strictly completes before Phase 2 (read-only checks) begins.
+  - **Two-Lane Scheduling:** GUI/OpenGL suites (`Pytest Functional (Framework)` + `Pytest E2E (Scene Designer)`) share a single serial lane while all 12 static and headless pytest checks run concurrently in the parallel pool.
+  - **Main-Thread Deterministic Flush:** Workers are pure buffered functions (`emit_output=False`); only the main thread writes `build/qa_last_run.log` and `stdout`, eliminating all race conditions and interleaved diagnostics.
+  - **Coverage Policy Confirmation:** Unit and integration tests under `tests/functional/` (excluding `tests/functional/e2e/pacdesigner`) already achieve **92% coverage** (`854 passed`), identical to the previous run with E2E included.
+
+- **Declarative Overrides & Behavior Suppression:** None (CLI flags `--serial` and `--workers` control execution mode declaratively).
+
 - **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
-      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
-      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/...`
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+  - [ ] **WP1: Buffered `CheckSpec`/`CheckResult`, Parallel `executor.py`, and Pre-check Consolidation**
+    - Source: `tools/runqa/models.py`, `tools/runqa/runner.py`, `tools/runqa/executor.py` (new), `tools/runqa/prechecks.py`
+    - Tests: `tests/tools/runqa/test_parallel_executor.py` (new)
+    - Gate: `poetry run pytest tests/tools/runqa/ tests/tools/ase_compliance/test_qa_*.py` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP2: Wire `cli.py` Main-Thread Ordered Flush, `--serial`/`--workers`, and Reporter Durations**
+    - Source: `tools/runqa/cli.py`, `tools/runqa/reporter.py`, `tools/runqa/__init__.py`
+    - Tests: `tests/tools/runqa/test_parallel_executor.py`, `tests/tools/ase_compliance/test_qa_preflight_compliance.py`, `tests/tools/ase_compliance/test_qa_stamp_hash.py`
+    - Gate: `poetry run pytest tests/tools/runqa/ tests/tools/ase_compliance/test_qa_*.py` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Independent Subagent Audit & Full QA Gate (Benchmarking Speedup)**
+    - Verification: Independent read-only `research` subagent audit + `poetry run python run_qa.py` (record before/after wall-clock timings in Section II.3) -> final atomic commit
+
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | `tools/runqa/models.py` | Source | 22 | +20 | Keep |
+  | `tools/runqa/runner.py` | Source | 270 | +15 | Keep (executor split into `executor.py`) |
+  | `tools/runqa/executor.py` | Source | 0 (new) | +95 | Keep (new cohesive scheduling module) |
+  | `tools/runqa/prechecks.py` | Source | 106 | -15 | Keep (consolidates 3 index subprocesses) |
+  | `tools/runqa/cli.py` | Source | 121 | +35 | Keep |
+  | `tools/runqa/reporter.py` | Source | 91 | +10 | Keep |
+  | `tools/runqa/__init__.py` | Source | 52 | +5 | Keep |
+  | `tests/tools/runqa/test_parallel_executor.py` | Test | 0 (new) | +140 | Keep (new dedicated test file under whitelisted `tests/tools/`) |
+- **ADR Reference:** None
 
 ---
 
