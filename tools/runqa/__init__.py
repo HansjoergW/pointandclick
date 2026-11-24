@@ -14,10 +14,7 @@ from tools.runqa.parsers import (
 )
 from tools.runqa.prechecks import (
     auto_format_codebase,
-    auto_update_code_index,
     auto_update_indices,
-    auto_update_module_map,
-    auto_update_test_index,
     run_quiet_prechecks,
 )
 from tools.runqa.reporter import SEPARATOR, format_json_report, print_summary_table
@@ -35,10 +32,7 @@ __all__ = [
     "CheckSpec",
     "append_to_raw_log",
     "auto_format_codebase",
-    "auto_update_code_index",
     "auto_update_indices",
-    "auto_update_module_map",
-    "auto_update_test_index",
     "build_check_suite",
     "execute_check_suite",
     "format_json_report",

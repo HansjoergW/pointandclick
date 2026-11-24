@@ -45,42 +45,6 @@ def auto_update_indices(*, separator: str) -> None:
     subprocess.run([sys.executable, "-m", "tools.indexing"], cwd=".")
 
 
-def auto_update_code_index(*, separator: str) -> None:
-    """Auto-update codebase index (docs/product/architecture/code_index.json).
-
-    Args:
-        separator: Visual separator string for terminal printing.
-    """
-    print(f"\n{separator}")
-    print("  Pre-Check: Auto-Updating Codebase Index")
-    print(separator)
-    subprocess.run([sys.executable, "-m", "tools.indexing.code_index"], cwd=".")
-
-
-def auto_update_test_index(*, separator: str) -> None:
-    """Auto-update test codebase index (docs/product/architecture/test_index.json).
-
-    Args:
-        separator: Visual separator string for terminal printing.
-    """
-    print(f"\n{separator}")
-    print("  Pre-Check: Auto-Updating Test Codebase Index")
-    print(separator)
-    subprocess.run([sys.executable, "-m", "tools.indexing.test_index"], cwd=".")
-
-
-def auto_update_module_map(*, separator: str) -> None:
-    """Auto-update architectural module map (docs/product/architecture/module_map.md).
-
-    Args:
-        separator: Visual separator string for terminal printing.
-    """
-    print(f"\n{separator}")
-    print("  Pre-Check: Auto-Updating Module Map")
-    print(separator)
-    subprocess.run([sys.executable, "-m", "tools.indexing.module_map"], cwd=".")
-
-
 def run_quiet_prechecks(*, demo_python: str) -> None:
     """Run formatting and index update pre-checks quietly without terminal banners.
 

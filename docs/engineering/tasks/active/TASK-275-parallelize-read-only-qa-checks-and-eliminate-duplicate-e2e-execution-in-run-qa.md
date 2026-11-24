@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-275: Parallelize Read-Only QA Checks and Eliminate Duplicate E2E Execution in run_qa
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -57,10 +57,10 @@ Speed up `run_qa.py` (both `--preflight` and full QA modes) without adding third
 4. Eliminating duplicate execution of `tests/functional/e2e/pacdesigner/` between `Pytest Functional (Framework)` and `Pytest E2E (Scene Designer)`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC1 (2-Phase Execution):** Mutating pre-checks finish before any read-only verification check starts; read-only static checks and headless pytest suites run concurrently via stdlib `ThreadPoolExecutor` (with an optional `--serial` / `--workers` flag if needed).
-- [ ] **AC2 (GUI/OpenGL Isolation & No Duplicate E2E):** `Pytest Functional (Framework)` excludes `tests/functional/e2e/pacdesigner/` (or runs E2E once without duplication), and GUI/OpenGL suites do not run concurrently with each other.
-- [ ] **AC3 (Deterministic Output & Logs):** Summary table order, JSON output (`--json`), exit code semantics, `build/qa_last_run.json` stamp, and `build/qa_last_run.log` section ordering remain deterministic with zero interleaved output.
-- [ ] **AC4 (Measured Speedup & Verification):** Unit tests under `tests/tools/` cover parallel execution, deterministic log ordering, and GUI lane serialization; `--preflight` and full `run_qa.py` show measurable wall-clock speedup and pass all checks.
+- [x] **AC1 (2-Phase Execution):** Mutating pre-checks finish before any read-only verification check starts; read-only static checks and headless pytest suites run concurrently via stdlib `ThreadPoolExecutor` (with an optional `--serial` / `--workers` flag if needed).
+- [x] **AC2 (GUI/OpenGL Isolation & No Duplicate E2E):** `Pytest Functional (Framework)` excludes `tests/functional/e2e/pacdesigner/` (or runs E2E once without duplication), and GUI/OpenGL suites do not run concurrently with each other.
+- [x] **AC3 (Deterministic Output & Logs):** Summary table order, JSON output (`--json`), exit code semantics, `build/qa_last_run.json` stamp, and `build/qa_last_run.log` section ordering remain deterministic with zero interleaved output.
+- [x] **AC4 (Measured Speedup & Verification):** Unit tests under `tests/tools/` cover parallel execution, deterministic log ordering, and GUI lane serialization; `--preflight` and full `run_qa.py` show measurable wall-clock speedup and pass all checks.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -123,7 +123,7 @@ If a decision affects the global architecture, write an ADR first or update the 
     - Source: `tools/runqa/cli.py`, `tools/runqa/reporter.py`, `tools/runqa/__init__.py`
     - Tests: `tests/tools/runqa/test_parallel_executor.py`, `tests/tools/ase_compliance/test_qa_preflight_compliance.py`, `tests/tools/ase_compliance/test_qa_stamp_hash.py`
     - Gate: `poetry run pytest tests/tools/runqa/ tests/tools/ase_compliance/test_qa_*.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Independent Subagent Audit & Full QA Gate (Benchmarking Speedup)**
+  - [x] **WP3: Independent Subagent Audit & Full QA Gate (Benchmarking Speedup)**
     - Verification: Independent read-only `research` subagent audit + `poetry run python run_qa.py` (record before/after wall-clock timings in Section II.3) -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -147,8 +147,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -177,6 +177,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `CheckSpec`, buffered `run_check(..., emit_output=False)`, two-lane `execute_check_suite`, and single-subprocess `auto_update_indices`. Targeted tests (`37 passed`) and serial `run_qa.py --preflight` (`31.94s`) passed.
 - **WP2 Completed:** Wired `cli.py` to `execute_check_suite` with `_flush_results` main-thread deterministic flushing, `--serial`/`--workers` flags, and per-check durations in `reporter.py`. Targeted tests (`38 passed`) passed; `--preflight` dropped from `31.94s` (serial w/ pre-checks) to `23.17s` (parallel w/ pre-checks; `28.91s` for `--preflight --serial --check-only`).
+- **WP3 & Independent Subagent Audit (`e8d50170-0f3d-44e7-9636-dc645166ce9c`):** Audit verdict **PASS** across all 11 changed files. Cleaned up 3 unused superseded single-index helpers (`auto_update_code_index`, `auto_update_test_index`, `auto_update_module_map`) per the "No Legacy Shims" guardrail. Full parallel `run_qa.py` passed all 14 checks in **`114.53s`** vs. **`183.89s`** serial baseline (**~38% faster / 1.61x speedup**; all 12 parallel checks finished completely in the shadow of the `112.24s` GUI serial lane).
 
 ---
 
@@ -186,18 +187,41 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted `tests/tools/runqa/` + `test_qa_*.py` (`38 passed`) + full `run_qa.py` suites -> `poetry run pytest tests/`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (114.53s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.32s)
+  [PASS]  Pyright Type Check (Framework) (34.42s)
+  [PASS]  ASE Static Compliance Check (26.75s)
+  [PASS]  Pytest Functional (Framework) (107.32s)
+  [PASS]  Pytest E2E (Scene Designer) (4.92s)
+  [PASS]  Pytest Tools (29.13s)
+  [PASS]  Pytest Repository Scripts (18.23s)
+  [PASS]  Pytest Agent Skills (44.15s)
+  [PASS]  Ruff Format Check (Demo Game) (0.26s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.26s)
+  [PASS]  Pyright Type Check (Demo Game) (7.61s)
+  [PASS]  Pytest Functional (Demo Game) (20.30s)
+  [PASS]  Pytest Compliance (Demo Game) (11.58s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
