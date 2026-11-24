@@ -247,7 +247,9 @@ Captures quantitative efficiency metrics, detected hotspots/loops, and actionabl
 
 ### 4. Actionable Lessons Learned for Repository
 <!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **LL-IMP-024 (Incremented):** `tools/ase_compliance/cli.py` (`_handle_docs`) lacked `newline="\n"` when writing generated Markdown guidelines on Windows; added `newline="\n"` to guarantee LF-clean diffs matching `GuidelineFreshnessRule`.
+- **Single-Rule Engine Filtering Invariant:** Project-level rules that inspect the global rule set (like `GuidelineFreshnessRule`) must receive all registered active rules from `RuleRegistry` on `ProjectContext.active_rules`, not just the CLI `--rule`-filtered subset.
+- **Unshadowing Audit:** Fixing silent `RuleRegistry` collisions immediately activated previously shadowed rules (`DOC-GEN-003`), surfacing real German prose in `docs/IdeasGathering/`. Always expect newly unshadowed rules to fire on pre-existing files during WP1 preflight.
 
 ---
 
