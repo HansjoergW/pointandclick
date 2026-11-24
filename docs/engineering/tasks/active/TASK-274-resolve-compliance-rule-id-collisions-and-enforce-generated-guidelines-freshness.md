@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-274: Resolve Compliance Rule ID Collisions and Enforce Generated Guidelines Freshness
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -20,7 +20,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `42e8850a-aa81-4759-99db-cc88bcaca1cc`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `93e65e55-2b4a-4b49-83a0-4dde5c95164b`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-274-thoughts.md](../../../scratch/TASK-274-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -102,7 +102,7 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Declarative Overrides & Behavior Suppression:** None (read-only compliance tooling).
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Registry Duplicate-ID Guard & Resolve All 7 Rule ID Collisions**
+  - [x] **WP1: Registry Duplicate-ID Guard & Resolve All 7 Rule ID Collisions**
     - Source: `tools/ase_compliance/core/registry.py`, `tools/ase_compliance/builtin_rules/docs/doc_rules.py`, `tools/ase_compliance/builtin_rules/code/python_rules.py`, `tools/ase_compliance/builtin_rules/code/packaging.py`, `tools/ase_compliance/builtin_rules/tests/test_rules.py`, `rules/compliance/code/exception_hierarchy.py`, `rules/compliance/code/parameter_encapsulation.py`
     - Tests: `tests/tools/ase_compliance/test_registry_uniqueness.py` (new), existing `tests/tools/ase_compliance/test_builtin_*.py`
     - Gate: `poetry run pytest tests/tools/ase_compliance/` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -148,17 +148,26 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1 — Registry Guard & Collision Fixes**
+  - [MODIFY] [registry.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/core/registry.py) — Added `DuplicateRuleIdError`, fail-fast guard in `register_rule_class`, and explicit re-raise in `load_from_directory`.
+  - [MODIFY] [doc_rules.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/builtin_rules/docs/doc_rules.py) — Reassigned `LanguagePolicyRule` (`DOC-GEN-003`), `SpecTestCoverageRule` (`DOC-SPC-005`), removed superseded `TaskWorkflowRule`.
+  - [MODIFY] [python_rules.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/builtin_rules/code/python_rules.py) — Reassigned `BooleanPredicateNamingRule` (`CDE-PYT-016`).
+  - [MODIFY] [test_rules.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/builtin_rules/tests/test_rules.py) — Removed superseded `UnitTestPathMirroringRule`.
+  - [MODIFY] [exception_hierarchy.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/code/exception_hierarchy.py) — Reassigned `PacExceptionHierarchyRule` (`CDE-PYT-002`).
+  - [MODIFY] [parameter_encapsulation.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/code/parameter_encapsulation.py) — Reassigned `ParameterEncapsulationRule` (`CDE-PYT-007`).
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) — Excluded `docs/IdeasGathering/**` from compliance checks (brainstorming notes flagged once `DOC-GEN-003` was unshadowed).
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 — Unit Tests**
+  - [NEW] [test_registry_uniqueness.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_registry_uniqueness.py)
+  - [MODIFY] [test_builtin_doc_rules.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_builtin_doc_rules.py)
+  - [MODIFY] [test_builtin_test_rules.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_builtin_test_rules.py)
+  - [MODIFY] [test_exception_hierarchy_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_exception_hierarchy_rule.py)
+  - [MODIFY] [test_parameter_encapsulation_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_parameter_encapsulation_rule.py)
+  - [MODIFY] [test_spec_rules.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_spec_rules.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Added `DuplicateRuleIdError` fail-fast guard and resolved all 7 duplicate rule IDs across built-in and custom rules. Unshadowing `LanguagePolicyRule` (`DOC-GEN-003`) surfaced 31 German prose matches in `docs/IdeasGathering/scene_editor_and_sprite_creator_concept.md`; excluded `docs/IdeasGathering/**` in `pyproject.toml`. Targeted tests (`102 passed`) and `run_qa.py --preflight` passed.
 
 ---
 

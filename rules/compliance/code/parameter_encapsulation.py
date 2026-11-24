@@ -1,4 +1,4 @@
-"""Rule CDE-PYT-008: Geometric and positional parameter encapsulation."""
+"""Rule CDE-PYT-007: Geometric and positional parameter encapsulation."""
 
 import ast
 from pathlib import Path
@@ -24,17 +24,17 @@ FORBIDDEN_PARAM_PAIRS = [
 
 
 class ParameterEncapsulationRule(ASTFileRule):
-    """Enforces encapsulation of geometric and positional parameter pairs in Point/Dimension objects (CDE-PYT-008)."""
+    """Enforces encapsulation of geometric and positional parameter pairs in Point/Dimension objects (CDE-PYT-007)."""
 
     metadata = RuleMetadata(
-        id="CDE-PYT-008",
+        id="CDE-PYT-007",
         title="Geometric and Positional Parameter Encapsulation",
         description="Functions must encapsulate coordinate and dimension pairs into Point and Dimension value objects.",
         category="code",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="CDE-PYT-008-C-01",
+                id="CDE-PYT-007-C-01",
                 description="Zero loose (x, y) or (width, height) coordinate pairs on public functions.",
                 check_type="Static",
                 reference="ParameterEncapsulationRule",
@@ -70,7 +70,7 @@ class ParameterEncapsulationRule(ASTFileRule):
                             file_path=context.file_path,
                             line=node.lineno,
                             column=node.col_offset + 1,
-                            message=f"[CDE-PYT-008-C-01] Function '{node.name}' has unencapsulated parameters {sorted(pair)}: {msg}",
+                            message=f"[CDE-PYT-007-C-01] Function '{node.name}' has unencapsulated parameters {sorted(pair)}: {msg}",
                             suggestion="Encapsulate into Point or Dimension value object.",
                         )
                     )

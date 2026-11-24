@@ -1,13 +1,10 @@
-"""Unit tests for built-in test rules (CDE-TST-001, CDE-TST-014)."""
+"""Unit tests for built-in test rules (CDE-TST-014)."""
 
 import ast
 from pathlib import Path
 
-from tools.ase_compliance.builtin_rules.tests.test_rules import (
-    AncestryArithmeticRule,
-    UnitTestPathMirroringRule,
-)
-from tools.ase_compliance.core.context import ASTContext, FileContext, ProjectContext
+from tools.ase_compliance.builtin_rules.tests.test_rules import AncestryArithmeticRule
+from tools.ase_compliance.core.context import ASTContext, FileContext
 
 
 def _make_ast_context(content: str, file_path: str = "tests/test_something.py") -> ASTContext:
@@ -30,9 +27,3 @@ def test_test_ancestry_arithmetic_rule() -> None:
 
     good_ctx = _make_ast_context("from tests.support.paths import REPO_ROOT")
     assert not rule.check_ast(context=good_ctx)
-
-
-def test_unit_test_path_mirroring_rule(tmp_path: Path) -> None:
-    rule = UnitTestPathMirroringRule()
-    context = ProjectContext.from_workspace(workspace_root=tmp_path)
-    assert not rule.check_project(context=context)

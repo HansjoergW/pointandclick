@@ -1,4 +1,4 @@
-"""Unit tests for PAC exception hierarchy rule (CDE-PYT-004)."""
+"""Unit tests for PAC exception hierarchy rule (CDE-PYT-002)."""
 
 import ast
 from pathlib import Path
@@ -23,7 +23,7 @@ def test_pac_exception_hierarchy_rule() -> None:
     bad_ctx = _make_ast_context("class BadError(Exception): pass")
     violations = rule.check_ast(context=bad_ctx)
     assert len(violations) == 1
-    assert violations[0].rule_id == "CDE-PYT-004"
+    assert violations[0].rule_id == "CDE-PYT-002"
 
     good_ctx = _make_ast_context("class GoodError(EngineError): pass")
     assert not rule.check_ast(context=good_ctx)
