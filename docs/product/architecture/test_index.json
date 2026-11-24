@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-23T19:34:33.805093+00:00",
+  "generated_at": "2026-11-24T15:29:51.368665+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -374,9 +374,12 @@
     "tests/functional/unit/pacdesigner/app/test_undo_shortcut_filter.py": {
       "summary": "Unit tests for UndoRedoShortcutFilter.",
       "category": "unit",
-      "hash": "sha256:d37488c6747344c1190a8d944d8cec7cbf503835c77b8bef9e80a443f6085f79",
+      "hash": "sha256:4df40fd80e6b642236d92cc0dc8ed8b967ef10f04f9a6cfb0f3731bee99035d1",
       "compliance_rules": [],
       "test_cases": [
+        "test_ctrl_z_undoes_spinner_edit_while_vertex_spinbox_focused",
+        "test_ctrl_z_undoes_typed_number_while_vertex_spinbox_focused",
+        "test_undo_filter_ignores_events_from_other_top_level_window",
         "test_undo_redo_shortcut_filter_dispatches_undo",
         "test_undo_redo_shortcut_filter_executes_undo_and_redo"
       ]
@@ -1029,11 +1032,12 @@
     "tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py": {
       "summary": "Unit tests for CoordinateListWidget.",
       "category": "unit",
-      "hash": "sha256:441801109da92c2f1fd318547d490ed09cb5b52d8295d84d0d6e8a165a664ff2",
+      "hash": "sha256:482e8e8f10290db639b6b0c33933bedbcb549b7b86e717743afbb485960fc09f",
       "compliance_rules": [],
       "test_cases": [
         "test_coordinate_list_widget_initialization_and_refresh",
         "test_coordinate_list_widget_realtime_typing_preserves_focus",
+        "test_coordinate_list_widget_refresh_syncs_start_values_after_undo",
         "test_coordinate_list_widget_reorder_add_delete",
         "test_coordinate_list_widget_selection_and_signals",
         "test_coordinate_list_widget_spinbox_dispatch_and_commit",

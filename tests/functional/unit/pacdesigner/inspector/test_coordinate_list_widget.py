@@ -276,3 +276,37 @@ def test_hotspot_polygon_adapter_full_operations(qapp: object) -> None:
     assert hs.polygon.vertices[1].x == 0.0
     ctx.undo_stack.undo()
     assert hs.polygon.vertices[0].x == 0.0
+
+
+def test_coordinate_list_widget_refresh_syncs_start_values_after_undo(qapp: object) -> None:
+    """Verify in-place refresh synchronizes _start_values so subsequent blur does not push a ghost command."""
+    ctx = DocumentContext()
+    ctx.scene.player.walkbox = Polygon(
+        vertices=[
+            Point(x=0.0, y=0.0),
+            Point(x=100.0, y=0.0),
+            Point(x=100.0, y=100.0),
+        ]
+    )
+    adapter = WalkboxPolygonAdapter(context=ctx)
+    widget = CoordinateListWidget(adapter=adapter)
+
+    x_spin, _ = widget._spinners[0]
+    x_spin.setValue(45.0)
+    x_spin.editingFinished.emit()
+    assert ctx.undo_stack.count() == 1
+    assert ctx.scene.player.walkbox.vertices[0].x == 45.0
+
+    # Undo and refresh widget in-place (simulating signal-driven refresh after Ctrl+Z)
+    ctx.undo_stack.undo()
+    widget.refresh()
+    assert ctx.scene.player.walkbox.vertices[0].x == 0.0
+    assert x_spin.value() == 0.0
+
+    # Subsequent editingFinished on focus loss must NOT push a spurious reverse command
+    x_spin.editingFinished.emit()
+    assert ctx.undo_stack.count() == 1
+    assert ctx.undo_stack.index() == 0
+    assert not ctx.undo_stack.canUndo()
+    assert ctx.undo_stack.canRedo()
+    assert ctx.scene.player.walkbox.vertices[0].x == 0.0

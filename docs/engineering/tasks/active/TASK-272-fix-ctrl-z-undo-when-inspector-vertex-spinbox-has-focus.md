@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-272: Fix Ctrl+Z Undo When Inspector Vertex Spinbox Has Focus
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [DSN-COMMAND-UNDO.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-COMMAND-UNDO.md) (`F-DSN-COMMAND-UNDO-004`, `F-DSN-COMMAND-UNDO-004-C-001`, `F-DSN-COMMAND-UNDO-004-C-002`)
@@ -20,7 +20,7 @@ tags: [task, bug_fix]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `1c4249b6-97bf-40a3-8bd4-f831ad5b3e4d`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `1c4249b6-97bf-40a3-8bd4-f831ad5b3e4d`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-272-thoughts.md](../../../scratch/TASK-272-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -92,7 +92,7 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Layering Check (`ARC-LAY`):** All changes remain strictly inside `designer.app` (`undo_shortcut_filter.py`, `main_window.py`) and `designer.inspector` (`coordinate_list_widget.py`); no cross-layer or `pacframework` imports introduced.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
+  - [x] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
     - Source: None
     - Tests:
       - `tests/functional/unit/pacdesigner/app/test_undo_shortcut_filter.py` (add `qtbot` tests hosting `MainWindow` + focused `CoordinateListWidget` `QDoubleSpinBox` verifying `Ctrl+Z` after spinner increment, `Ctrl+Z` after direct numeric typing, `Ctrl+Y`/`Ctrl+Shift+Z` redo, and no ghost command on subsequent blur)
@@ -139,13 +139,12 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_undo_shortcut_filter.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_undo_shortcut_filter.py) (added `qtbot` reproduction tests for spinner edit + `Ctrl+Z`/`Ctrl+Y`, typed number + `Ctrl+Z`, and other top-level window isolation)
+  - [MODIFY] [test_coordinate_list_widget.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py) (added reproduction test verifying in-place `refresh()` syncs `_start_values` to prevent ghost commands on blur)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Added 3 failing reproduction tests + 1 window-isolation test. Verified all 3 reproduction tests fail against unpatched code (`11.0 == 10.0`, `42.0 == 10.0`, `undo_stack.index() 1 == 0`).
 
 ---
 
