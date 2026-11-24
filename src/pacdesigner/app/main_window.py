@@ -5,6 +5,7 @@ from pathlib import Path
 from PySide6.QtCore import QSettings, QSize, Qt
 from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
+    QApplication,
     QComboBox,
     QLabel,
     QMainWindow,
@@ -114,8 +115,10 @@ class MainWindow(QMainWindow):
         self._refresh_scene_selector()
 
         # Install application-level event filter for immediate Ctrl+Z/Ctrl+Y undo/redo in input fields
-        self._undo_filter = UndoRedoShortcutFilter(context=self._context, parent=self)
-        self.installEventFilter(self._undo_filter)
+        self._undo_filter = UndoRedoShortcutFilter(context=self._context, window=self, parent=self)
+        app = QApplication.instance()
+        if app is not None:
+            app.installEventFilter(self._undo_filter)
 
         # Restore workspace geometry and panes if project root already active
         if self._context.project_root:
@@ -454,6 +457,9 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Ensure preview child process is terminated on window exit and workspace saved."""
+        app = QApplication.instance()
+        if app is not None:
+            app.removeEventFilter(self._undo_filter)
         self._preview_coordinator.action_stop_preview()
         self._workspace_coordinator.shutdown()
         super().closeEvent(event)

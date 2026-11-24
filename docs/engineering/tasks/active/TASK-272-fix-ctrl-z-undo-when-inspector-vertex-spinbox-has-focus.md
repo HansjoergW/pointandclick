@@ -98,7 +98,7 @@ If a decision affects the global architecture, write an ADR first or update the 
       - `tests/functional/unit/pacdesigner/app/test_undo_shortcut_filter.py` (add `qtbot` tests hosting `MainWindow` + focused `CoordinateListWidget` `QDoubleSpinBox` verifying `Ctrl+Z` after spinner increment, `Ctrl+Z` after direct numeric typing, `Ctrl+Y`/`Ctrl+Shift+Z` redo, and no ghost command on subsequent blur)
       - `tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py` (verify `refresh()` updates `_start_values` in-place so subsequent `editingFinished` does not push a spurious command)
     - Gate: Confirm new reproduction tests fail before fix (`poetry run pytest tests/functional/unit/pacdesigner/app/test_undo_shortcut_filter.py tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py`).
-  - [ ] **WP2: Application-Level Filter, Spinbox Commit Flush & In-Place Start-Value Sync**
+  - [x] **WP2: Application-Level Filter, Spinbox Commit Flush & In-Place Start-Value Sync**
     - Source:
       - `src/pacdesigner/app/undo_shortcut_filter.py`
       - `src/pacdesigner/app/main_window.py`
@@ -128,15 +128,20 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: `pacdesigner.app` (`UndoRedoShortcutFilter` & `MainWindow`)**
+  - [MODIFY] [undo_shortcut_filter.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/undo_shortcut_filter.py) (added optional `window` scoping, `ShortcutOverride` + `KeyPress` interception, and focused `QAbstractSpinBox` `interpretText()` + `editingFinished` flush before undo/redo)
+  - [MODIFY] [main_window.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py) (installed `UndoRedoShortcutFilter` on `QApplication.instance()` with `window=self` and removed it in `closeEvent`)
+- [x] **Component: `pacdesigner.inspector` (`CoordinateListWidget`)**
+  - [MODIFY] [coordinate_list_widget.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/coordinate_list_widget.py) (added `_in_realtime_update` reentrancy guard so in-place `refresh()` syncs `_start_values` on external updates like undo/redo while preserving pre-edit `_start_values` during live `valueChanged` dispatch)
+- [x] **Component: Project Configuration**
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) (added `"removeEventFilter"` to `pyside6_qt` keyword-only whitelist)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -145,6 +150,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Added 3 failing reproduction tests + 1 window-isolation test. Verified all 3 reproduction tests fail against unpatched code (`11.0 == 10.0`, `42.0 == 10.0`, `undo_stack.index() 1 == 0`).
+- **WP2 Completed:** Implemented application-level `UndoRedoShortcutFilter` (`ShortcutOverride` + `KeyPress` + spinbox flush), wired `QApplication.instance()` install/remove in `MainWindow`, and guarded `_start_values` sync in `CoordinateListWidget.refresh()` with `_in_realtime_update` (discovered during targeted test run that unconditional `_start_values = list(coords)` during live `valueChanged` overwrote the pre-edit value). All 29 targeted tests across `test_undo_shortcut_filter.py`, `test_coordinate_list_widget.py`, and `test_main_window.py` now pass.
 
 ---
 
