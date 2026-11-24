@@ -28,6 +28,17 @@ last_audited_task: TASK-275
 
 ## 3. Implementation & Verification
 
+### LL-IMP-026: Self-Contained Registry Fixtures for `pytest-xdist` Worker Isolation
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-275
+- **Tasks:** TASK-275
+- **Summary:** Enabling multi-process parallel execution (`pytest-xdist -n 4 --dist loadscope`) exposed a hidden test-order dependency in `test_drawable_projection.py`, which passed sequentially only because an earlier test module had called `register_default_canvas_projectors()` in the shared Python process.
+- **Actionable Rule:** Any unit test module invoking code backed by a global registry (e.g. canvas drawing/movement projectors, component registries) must declare a module-scoped or `autouse=True` fixture that explicitly initializes/resets that registry rather than relying on pytest collection order.
+- **Examples:**
+  - ❌ Bad: Calling `create_drawable_element(...)` directly in a unit test module without ensuring `reset_canvas_projector_registries()` has run in the current worker process.
+  - ✅ Good: Adding `@pytest.fixture(autouse=True) def _ensure_canvas_projectors_registered() -> None: reset_canvas_projector_registries()` at the top of the test module.
+
+
 ### LL-IMP-025: Deferred Host/Config Binding & Headless Arcade Window Isolation
 
 - **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-270
