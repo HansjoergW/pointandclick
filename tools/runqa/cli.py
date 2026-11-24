@@ -7,6 +7,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+from tools.ase_compliance.governance.task.qa_hash import compute_qa_content_hash
 from tools.runqa.logging import LOG_FILE_PATH, append_to_raw_log
 from tools.runqa.models import CheckResult
 from tools.runqa.prechecks import (
@@ -48,9 +49,11 @@ def write_qa_stamp(
 ) -> Path:
     """Write deterministic machine-readable QA stamp JSON for archive gate verification."""
     stamp_path.parent.mkdir(parents=True, exist_ok=True)
+    effective_root = repo_root if repo_root is not None else Path.cwd()
     payload = {
         "mode": mode,
         "git_head": _resolve_git_head(cwd=repo_root),
+        "content_hash": compute_qa_content_hash(repo_root=effective_root),
         "passed": passed,
         "timestamp": datetime.now(tz=UTC).isoformat(),
     }

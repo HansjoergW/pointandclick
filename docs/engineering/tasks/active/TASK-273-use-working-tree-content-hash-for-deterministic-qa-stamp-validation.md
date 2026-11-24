@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-273: Use Working-Tree Content Hash for Deterministic QA Stamp Validation
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [task_workflows.md](../../harness/task_workflows.md) (`HRN-TSK-001` Section 3 `--stage archive` QA Stamp)
@@ -20,7 +20,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `109e03a0-5f50-421c-aafb-ba36d1f4e818`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `109e03a0-5f50-421c-aafb-ba36d1f4e818`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-273-thoughts.md](../../../scratch/TASK-273-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -90,7 +90,7 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Declarative Overrides & Behavior Suppression:** None (read-only governance/hashing tooling).
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Shared Content Hasher, QA Stamp Writer & Archive Validator**
+  - [x] **WP1: Shared Content Hasher, QA Stamp Writer & Archive Validator**
     - Source: `tools/ase_compliance/governance/task/qa_hash.py` (new), `tools/ase_compliance/governance/task/archive_checks.py`, `tools/runqa/cli.py`
     - Tests: `tests/tools/ase_compliance/test_qa_stamp_hash.py` (new), `tests/tools/ase_compliance/test_task_governance.py`, `tests/tools/runqa/test_cli.py`
     - Gate: `poetry run pytest tests/tools/runqa/ tests/tools/ase_compliance/test_qa_stamp_hash.py tests/tools/ase_compliance/test_task_governance.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -117,24 +117,26 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1 — Shared QA Content Hasher, Stamp Writer & Archive Validator**
+  - [NEW] [qa_hash.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/governance/task/qa_hash.py) — Added `AUTO_GENERATED_BOOKKEEPING`, `is_bookkeeping_path`, and `compute_qa_content_hash`.
+  - [MODIFY] [cli.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/cli.py) — Extended `write_qa_stamp` to persist deterministic `content_hash`.
+  - [MODIFY] [archive_checks.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/governance/task/archive_checks.py) — Replaced `git diff`/`git status` staleness logic in `_validate_qa_stamp` with strict `content_hash` comparison.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 — Unit Tests**
+  - [NEW] [test_qa_stamp_hash.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_qa_stamp_hash.py)
+  - [MODIFY] [test_task_governance.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_task_governance.py)
+  - [MODIFY] [test_cli.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_cli.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `qa_hash.py` (using `git ls-files --cached --others --exclude-standard -z` with non-git `rglob` fallback and `build/` + `docs/engineering/tasks/` + auto-generated index exclusions), wired into `tools/runqa/cli.py` and `tools/ase_compliance/governance/task/archive_checks.py`, and added unit tests covering commit-invariance, post-QA edits/adds/deletes/renames, bookkeeping exemptions, and missing/empty `content_hash`.
 
 ---
 

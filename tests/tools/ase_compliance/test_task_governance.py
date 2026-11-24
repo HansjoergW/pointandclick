@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from tools.ase_compliance.governance.task.qa_hash import compute_qa_content_hash
 from tools.ase_compliance.governance.task.validator import (
     BUG_FIX_QA_CHECKBOX,
     HARNESS_QA_CHECKBOX,
@@ -438,7 +439,11 @@ class TestArchiveStage:
         assert any(i.code == "TSK-ARCH-006" for i in preflight.issues)
 
         # Passing full stamp passes
-        stamp_path.write_text(json.dumps({"mode": "full", "passed": True, "git_head": None}), encoding="utf-8")
+        content_hash = compute_qa_content_hash(repo_root=tmp_path)
+        stamp_path.write_text(
+            json.dumps({"mode": "full", "passed": True, "git_head": None, "content_hash": content_hash}),
+            encoding="utf-8",
+        )
         ok = validate_task_content(
             content=content,
             task_path=tmp_path / "TASK-999.md",

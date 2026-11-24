@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
+from tools.ase_compliance.governance.task.qa_hash import compute_qa_content_hash
 from tools.runqa.cli import main, write_qa_stamp
 from tools.runqa.models import CheckResult
 from tools.runqa.reporter import format_json_report, print_summary_table
@@ -92,7 +93,8 @@ def test_cli_main_failure_exit() -> None:
 
 
 def test_write_qa_stamp_creates_json(tmp_path: Path) -> None:
-    """Verify write_qa_stamp emits valid machine-readable JSON metadata."""
+    """Verify write_qa_stamp emits valid machine-readable JSON metadata with content_hash."""
+    (tmp_path / "src.py").write_text("x = 1\n", encoding="utf-8")
     stamp_file = tmp_path / "build" / "qa_last_run.json"
     with patch("tools.runqa.cli._resolve_git_head", return_value="abc12345"):
         out = write_qa_stamp(mode="full", passed=True, stamp_path=stamp_file, repo_root=tmp_path)
@@ -101,4 +103,6 @@ def test_write_qa_stamp_creates_json(tmp_path: Path) -> None:
     assert data["mode"] == "full"
     assert data["passed"] is True
     assert data["git_head"] == "abc12345"
+    assert data["content_hash"] == compute_qa_content_hash(repo_root=tmp_path)
+    assert len(data["content_hash"]) == 64
     assert "timestamp" in data
