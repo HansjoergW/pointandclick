@@ -35,6 +35,7 @@ def format_json_report(
                 "name": res.name,
                 "passed": res.passed,
                 "return_code": res.return_code,
+                "duration_seconds": round(res.duration_seconds, 2),
                 "diagnostics": res.diagnostics,
             }
             for res in results
@@ -66,7 +67,7 @@ def print_summary_table(
 
     for res in results:
         status_tag = "[PASS]" if res.passed else "[FAIL]"
-        print(f"  {status_tag:7s} {res.name}")
+        print(f"  {status_tag:7s} {res.name} ({res.duration_seconds:.2f}s)")
 
     print(SEPARATOR)
     print(f"  Full log saved to: {log_file_path.resolve()}")

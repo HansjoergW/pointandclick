@@ -1,8 +1,9 @@
 """QA Runner harness package for code quality, formatting, typing, and testing checks."""
 
 from tools.runqa.cli import main
+from tools.runqa.executor import execute_check_suite
 from tools.runqa.logging import LOG_FILE_PATH, append_to_raw_log
-from tools.runqa.models import CheckResult
+from tools.runqa.models import CheckResult, CheckSpec
 from tools.runqa.parsers import (
     parse_coverage_output,
     parse_pyright_output,
@@ -13,9 +14,7 @@ from tools.runqa.parsers import (
 )
 from tools.runqa.prechecks import (
     auto_format_codebase,
-    auto_update_code_index,
-    auto_update_module_map,
-    auto_update_test_index,
+    auto_update_indices,
     run_quiet_prechecks,
 )
 from tools.runqa.reporter import SEPARATOR, format_json_report, print_summary_table
@@ -30,12 +29,12 @@ __all__ = [
     "LOG_FILE_PATH",
     "SEPARATOR",
     "CheckResult",
+    "CheckSpec",
     "append_to_raw_log",
     "auto_format_codebase",
-    "auto_update_code_index",
-    "auto_update_module_map",
-    "auto_update_test_index",
+    "auto_update_indices",
     "build_check_suite",
+    "execute_check_suite",
     "format_json_report",
     "get_demo_game_python",
     "main",

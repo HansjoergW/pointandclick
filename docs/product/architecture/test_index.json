@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-24T17:26:54.811574+00:00",
+  "generated_at": "2026-11-24T18:51:58.265508+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -599,7 +599,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py": {
       "summary": "Tests for drawable and player character projection functions.",
       "category": "unit",
-      "hash": "sha256:71256d8abe1c802f4e9be92e7868456002e50de44ce92b7393d6aa482689dd54",
+      "hash": "sha256:99441a02bce6b1a18a4f8ddde9e62e7c256e86b003d3c99f37683e4c723dc2c9",
       "compliance_rules": [],
       "test_cases": [
         "test_create_drawable_element_animated_patrol_spawn",
@@ -3411,12 +3411,12 @@
       ]
     },
     "tests/tools/ase_compliance/test_qa_preflight_compliance.py": {
-      "summary": "Unit tests for QA preflight integration with ase-compliance.",
+      "summary": "Unit tests for QA preflight integration with ase-compliance and CheckSpec lanes.",
       "category": "tools",
-      "hash": "sha256:30d7571d0a862cd9ef2ca892fec0459e33dc7cbd748cf7c1c4c9bf00e26a5ccf",
+      "hash": "sha256:9560a7e315d6063b6f005430e8ac0bf8a75fae21c9464092359e3ef1ca91432c",
       "compliance_rules": [],
       "test_cases": [
-        "test_build_check_suite_includes_ase_compliance_in_full_run",
+        "test_build_check_suite_includes_ase_compliance_and_gui_lanes_in_full_run",
         "test_build_check_suite_includes_ase_compliance_in_preflight"
       ]
     },
@@ -3731,15 +3731,29 @@
     "tests/tools/runqa/test_cli.py": {
       "summary": "Unit tests for CLI dispatcher and reporter in tools.runqa.",
       "category": "tools",
-      "hash": "sha256:c46f190d5fe6603f045c73338598121e114fd0f1783818207983a7cb910ee2fa",
+      "hash": "sha256:bf213709a9e4a6ab2bdf79d2c58a70d2f39aef422bcd047df1f15b51e3152378",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_main_failure_exit",
+        "test_cli_main_passes_serial_and_workers_and_flushes_ordered_logs",
         "test_cli_main_success_exit",
         "test_format_json_report",
         "test_print_summary_table_all_passed",
         "test_print_summary_table_failed",
         "test_write_qa_stamp_creates_json"
+      ]
+    },
+    "tests/tools/runqa/test_parallel_executor.py": {
+      "summary": "Unit tests for two-lane parallel QA executor and buffered run_check behavior.",
+      "category": "tools",
+      "hash": "sha256:b5113e6c01aa1ab0565aea1a902d14468f5a66bb6be82cdfa2592661c70fdc61",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_execute_check_suite_preserves_deterministic_order_despite_reversed_completion",
+        "test_execute_check_suite_runs_parallel_checks_concurrently",
+        "test_execute_check_suite_serial_mode_runs_strictly_sequentially",
+        "test_execute_check_suite_serializes_gui_lane_while_running_parallel_lane",
+        "test_run_check_emit_output_false_buffers_without_side_effects"
       ]
     },
     "tests/tools/runqa/test_parsers.py": {
@@ -3764,7 +3778,7 @@
     "tests/tools/runqa/test_runner.py": {
       "summary": "Unit tests for check execution, environment detection, and suite building in tools.runqa.runner.",
       "category": "tools",
-      "hash": "sha256:f87db6770d45f28db5b8aaf90a4739234d855bbf44c168ecef692cf78f83c8d8",
+      "hash": "sha256:235fa76b32e24fc125cc108974a4a6c4ecbf479a8f80dcbb94a33595d0d59948",
       "compliance_rules": [],
       "test_cases": [
         "test_build_check_suite_full",

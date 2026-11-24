@@ -40,6 +40,7 @@ ruff = ">=0.11"
 pyright = ">=1.1"
 rope = "^1.14.0"
 google-antigravity = "^0.1.16"
+pytest-xdist = "^3.8.0"
 [tool.pyright]
 extraPaths = [
     ".",

@@ -56,7 +56,7 @@ def test_run_check_failure_with_diagnostics() -> None:
 def test_build_check_suite_preflight() -> None:
     """Verify build_check_suite produces only fast static checks in preflight mode."""
     suite = build_check_suite(is_preflight=True, demo_python="python")
-    names = [c[0] for c in suite]
+    names = [c.name for c in suite]
     assert "Ruff Format Check (Framework)" in names
     assert "Ruff Lint Check (Framework)" in names
     assert "Pyright Type Check (Framework)" in names
@@ -66,7 +66,7 @@ def test_build_check_suite_preflight() -> None:
 def test_build_check_suite_full() -> None:
     """Verify build_check_suite includes functional tests and ASE static compliance in full mode."""
     suite = build_check_suite(is_preflight=False, demo_python="python")
-    names = [c[0] for c in suite]
+    names = [c.name for c in suite]
     assert "Pytest Functional (Framework)" in names
     assert "ASE Static Compliance Check" in names
     assert "Pytest Functional (Demo Game)" in names

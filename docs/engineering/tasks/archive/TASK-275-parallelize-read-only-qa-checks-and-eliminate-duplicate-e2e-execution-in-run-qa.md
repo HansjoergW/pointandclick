@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-275: Parallelize Read-Only QA Checks and Eliminate Duplicate E2E Execution in run_qa
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -20,7 +20,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `93e65e55-2b4a-4b49-83a0-4dde5c95164b`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `93e65e55-2b4a-4b49-83a0-4dde5c95164b`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-275-thoughts.md](../../../scratch/TASK-275-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -57,10 +57,11 @@ Speed up `run_qa.py` (both `--preflight` and full QA modes) without adding third
 4. Eliminating duplicate execution of `tests/functional/e2e/pacdesigner/` between `Pytest Functional (Framework)` and `Pytest E2E (Scene Designer)`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC1 (2-Phase Execution):** Mutating pre-checks finish before any read-only verification check starts; read-only static checks and headless pytest suites run concurrently via stdlib `ThreadPoolExecutor` (with an optional `--serial` / `--workers` flag if needed).
-- [ ] **AC2 (GUI/OpenGL Isolation & No Duplicate E2E):** `Pytest Functional (Framework)` excludes `tests/functional/e2e/pacdesigner/` (or runs E2E once without duplication), and GUI/OpenGL suites do not run concurrently with each other.
-- [ ] **AC3 (Deterministic Output & Logs):** Summary table order, JSON output (`--json`), exit code semantics, `build/qa_last_run.json` stamp, and `build/qa_last_run.log` section ordering remain deterministic with zero interleaved output.
-- [ ] **AC4 (Measured Speedup & Verification):** Unit tests under `tests/tools/` cover parallel execution, deterministic log ordering, and GUI lane serialization; `--preflight` and full `run_qa.py` show measurable wall-clock speedup and pass all checks.
+- [x] **AC1 (2-Phase Execution):** Mutating pre-checks finish before any read-only verification check starts; read-only static checks and headless pytest suites run concurrently via stdlib `ThreadPoolExecutor` (with an optional `--serial` / `--workers` flag if needed).
+- [x] **AC2 (GUI/OpenGL Isolation & No Duplicate E2E):** `Pytest Functional (Framework)` excludes `tests/functional/e2e/pacdesigner/` (or runs E2E once without duplication), and GUI/OpenGL suites do not run concurrently with each other.
+- [x] **AC3 (Deterministic Output & Logs):** Summary table order, JSON output (`--json`), exit code semantics, `build/qa_last_run.json` stamp, and `build/qa_last_run.log` section ordering remain deterministic with zero interleaved output.
+- [x] **AC4 (Measured Speedup & Verification):** Unit tests under `tests/tools/` cover parallel execution, deterministic log ordering, and GUI lane serialization; `--preflight` and full `run_qa.py` show measurable wall-clock speedup and pass all checks.
+- [x] **AC5 (`pytest-xdist` Functional Suite Parallelization):** `pytest-xdist` is added to dev dependencies (`pyproject.toml`, `docs/product/architecture/tech_stack.md`), `Pytest Functional (Framework)` runs with `-n 4 --dist loadscope` by default (omitted in `--serial` mode), coverage remains ≥90%, and full `run_qa.py` passes with further wall-clock reduction.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -115,16 +116,20 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Declarative Overrides & Behavior Suppression:** None (CLI flags `--serial` and `--workers` control execution mode declaratively).
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Buffered `CheckSpec`/`CheckResult`, Parallel `executor.py`, and Pre-check Consolidation**
+  - [x] **WP1: Buffered `CheckSpec`/`CheckResult`, Parallel `executor.py`, and Pre-check Consolidation**
     - Source: `tools/runqa/models.py`, `tools/runqa/runner.py`, `tools/runqa/executor.py` (new), `tools/runqa/prechecks.py`
     - Tests: `tests/tools/runqa/test_parallel_executor.py` (new)
     - Gate: `poetry run pytest tests/tools/runqa/ tests/tools/ase_compliance/test_qa_*.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Wire `cli.py` Main-Thread Ordered Flush, `--serial`/`--workers`, and Reporter Durations**
+  - [x] **WP2: Wire `cli.py` Main-Thread Ordered Flush, `--serial`/`--workers`, and Reporter Durations**
     - Source: `tools/runqa/cli.py`, `tools/runqa/reporter.py`, `tools/runqa/__init__.py`
     - Tests: `tests/tools/runqa/test_parallel_executor.py`, `tests/tools/ase_compliance/test_qa_preflight_compliance.py`, `tests/tools/ase_compliance/test_qa_stamp_hash.py`
     - Gate: `poetry run pytest tests/tools/runqa/ tests/tools/ase_compliance/test_qa_*.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Independent Subagent Audit & Full QA Gate (Benchmarking Speedup)**
+  - [x] **WP3: Independent Subagent Audit & Full QA Gate (Benchmarking Speedup)**
     - Verification: Independent read-only `research` subagent audit + `poetry run python run_qa.py` (record before/after wall-clock timings in Section II.3) -> final atomic commit
+  - [x] **WP4: Add `pytest-xdist` (`-n 4 --dist loadscope`) for `Pytest Functional (Framework)`**
+    - Source: `pyproject.toml`, `poetry.lock`, `docs/product/architecture/tech_stack.md`, `tools/runqa/runner.py`, `tools/runqa/cli.py`
+    - Tests: `tests/tools/runqa/test_runner.py`, `tests/tools/ase_compliance/test_qa_preflight_compliance.py`
+    - Gate: Targeted pytest + full `poetry run python run_qa.py` (verify ≥90% coverage & benchmark speedup) -> `git commit`
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -147,24 +152,54 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1 — Buffered Models, Two-Lane Executor & Pre-check Consolidation**
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/models.py) — Added `CheckSpec` (`lane: Literal["parallel", "gui_serial"]`) and `CheckResult.log_block` + `duration_seconds`.
+  - [MODIFY] [runner.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/runner.py) — Updated `build_check_suite` to return `CheckSpec` with `--ignore=tests/functional/e2e/pacdesigner` and `gui_serial` lane tagging; added `emit_output` flag and duration/log buffering to `run_check`.
+  - [NEW] [executor.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/executor.py) — Implemented `execute_check_suite` with stdlib `ThreadPoolExecutor`, `gui_serial` lane isolation, and deterministic result ordering.
+  - [MODIFY] [prechecks.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/prechecks.py) — Added single-subprocess `auto_update_indices`.
+  - [MODIFY] [cli.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/cli.py) — Updated check loop to unpack `CheckSpec`.
+- [x] **WP2 — CLI Parallel Execution, Main-Thread Ordered Flush & Reporter Timings**
+  - [MODIFY] [cli.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/cli.py) — Wired `execute_check_suite`, `--serial`/`--workers`, `_flush_results` deterministic main-thread log/diagnostic flushing, and `auto_update_indices`.
+  - [MODIFY] [reporter.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/reporter.py) — Added per-check `duration_seconds` to summary table and JSON report.
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/__init__.py) — Exported `CheckSpec`, `execute_check_suite`, and `auto_update_indices`.
+- [x] **WP4 — `pytest-xdist` Functional Parallelization**
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) & `poetry.lock` — Added `pytest-xdist ^3.8.0` dev dependency.
+  - [MODIFY] [tech_stack.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md) — Documented `pytest-xdist` under Section 2.
+  - [MODIFY] [runner.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/runner.py) & [cli.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/cli.py) — Added `serial: bool = False` to `build_check_suite`, passing `-n 4 --dist loadscope` to `Pytest Functional (Framework)` when not serial.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 — Unit Tests**
+  - [NEW] [test_parallel_executor.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_parallel_executor.py)
+  - [MODIFY] [test_qa_preflight_compliance.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_qa_preflight_compliance.py)
+  - [MODIFY] [test_cli.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_cli.py)
+  - [MODIFY] [test_runner.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_runner.py)
+- [x] **WP2 — Unit Tests**
+  - [MODIFY] [test_cli.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_cli.py) — Added deterministic main-thread flush, `--serial`, `--workers`, and `duration_seconds` tests.
+- [x] **WP4 — Unit Tests & Isolation Fix**
+  - [MODIFY] [test_qa_preflight_compliance.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_qa_preflight_compliance.py) — Asserted `-n 4 --dist loadscope` default and omission in `serial=True` mode.
+  - [MODIFY] [test_drawable_projection.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py) — Added `autouse=True` fixture calling `reset_canvas_projector_registries()` to eliminate hidden test-order coupling exposed by isolated xdist workers.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Implemented `CheckSpec`, buffered `run_check(..., emit_output=False)`, two-lane `execute_check_suite`, and single-subprocess `auto_update_indices`. Targeted tests (`37 passed`) and serial `run_qa.py --preflight` (`31.94s`) passed.
+- **WP2 Completed:** Wired `cli.py` to `execute_check_suite` with `_flush_results` main-thread deterministic flushing, `--serial`/`--workers` flags, and per-check durations in `reporter.py`. Targeted tests (`38 passed`) passed; `--preflight` dropped from `31.94s` (serial w/ pre-checks) to `23.17s` (parallel w/ pre-checks; `28.91s` for `--preflight --serial --check-only`).
+- **WP3 & Independent Subagent Audit (`e8d50170-0f3d-44e7-9636-dc645166ce9c`):** Audit verdict **PASS** across all 11 changed files. Cleaned up 3 unused superseded single-index helpers (`auto_update_code_index`, `auto_update_test_index`, `auto_update_module_map`) per the "No Legacy Shims" guardrail. Full parallel `run_qa.py` passed all 14 checks in **`114.53s`** vs. **`183.89s`** serial baseline (**~38% faster / 1.61x speedup**; all 12 parallel checks finished completely in the shadow of the `112.24s` GUI serial lane).
+- **WP4 Completed (`pytest-xdist`):** Added `pytest-xdist ^3.8.0` (`-n 4 --dist loadscope` for `Pytest Functional (Framework)`, omitted in `--serial`). Fixed hidden test-order dependency in `test_drawable_projection.py` exposed by isolated workers. Full `run_qa.py` passed all 14 checks in **`73.70s`** (**-110.19s / -60.0% / 2.50x speedup** vs. `183.89s` serial baseline).
+
+#### Parallel vs. Serial Benchmark Comparison
+| Configuration | Full `run_qa.py` Wall-Clock | `Pytest Functional (Framework)` | Speedup vs. Serial |
+| :--- | :---: | :---: | :---: |
+| **Serial Baseline** (before TASK-275) | **183.89s** | ~107s+ (incl. dup E2E) | 1.00x |
+| **Parallel Runner Only** (WP1–WP3, no xdist) | **114.53s** | 107.32s | **1.61x (-37.7%)** |
+| **Parallel Runner + `pytest-xdist` (`-n 4`)** (WP4) | **73.70s** | **66.12s** | **2.50x (-60.0% / -110.2s)** |
+
+- **`run_qa.py --preflight`:** `31.94s` (serial w/ pre-checks) → **`23.17s`** (parallel w/ pre-checks, **1.38x / -27.5%**).
 
 ---
 
@@ -174,46 +209,70 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted `tests/tools/runqa/` + `test_qa_*.py` (`38 passed`) + full `run_qa.py` suites -> `poetry run pytest tests/`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (73.70s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.33s)
+  [PASS]  Ruff Lint Check (Framework) (0.33s)
+  [PASS]  Pyright Type Check (Framework) (42.99s)
+  [PASS]  ASE Static Compliance Check (39.05s)
+  [PASS]  Pytest Functional (Framework) (66.12s)
+  [PASS]  Pytest E2E (Scene Designer) (4.80s)
+  [PASS]  Pytest Tools (36.30s)
+  [PASS]  Pytest Repository Scripts (16.14s)
+  [PASS]  Pytest Agent Skills (53.39s)
+  [PASS]  Ruff Format Check (Demo Game) (0.40s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.44s)
+  [PASS]  Pyright Type Check (Demo Game) (7.97s)
+  [PASS]  Pytest Functional (Demo Game) (20.08s)
+  [PASS]  Pytest Compliance (Demo Game) (14.24s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 17 user turns / 125 agent steps
+- **Phases (Tools & Turns):** Prep: 48 tools (5 user turns) | Impl: 230 tools (12 user turns)
+- **Orientation Overhead:** Impl Orient: 29 calls (before first code edit) | Prep Orient: 48 calls
+- **Total Tool Invocations:** 278
+- **Top Tools:** `edit_file`: 99 (35.6%), `run_command`: 50 (18.0%), `read_file`: 49 (17.6%), `update_focus`: 33 (11.9%), `call_mcp_tool`: 23 (8.3%)
+- **Code Churn:** +1474 / -1054 lines (Net: +420, Total: 2528 across 37 files)
+- **Read-to-Write Ratio:** 0.90 | **AST-to-View Ratio:** 0.47 | **Targeted Inspection Ratio:** 0.49
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (29 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (49 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Isolated Worker Registry Initialization:** Running pytest under `pytest-xdist` immediately surfaces hidden test-order dependencies on global registries (e.g. `test_drawable_projection.py` relying on `register_default_canvas_projectors()` having been called by an earlier test). Unit test modules targeting registry-backed functions should include an `autouse=True` reset/registration fixture.
+- **Two-Lane Subprocess Parallelism + Main-Thread Flush:** Keeping subprocess workers pure (`emit_output=False`) and flushing buffered `log_block` and diagnostics on the main thread in deterministic `CheckSpec` order delivers 2.5x speedup with zero interleaved log corruption.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

@@ -33,40 +33,16 @@ def auto_format_codebase(*, separator: str, demo_python: str) -> None:
         subprocess.run([demo_python, "-m", "ruff", "check", "--fix", *existing_demo], cwd="demo_game")
 
 
-def auto_update_code_index(*, separator: str) -> None:
-    """Auto-update codebase index (docs/product/architecture/code_index.json).
+def auto_update_indices(*, separator: str) -> None:
+    """Auto-update codebase index, test index, and module map in a single subprocess.
 
     Args:
         separator: Visual separator string for terminal printing.
     """
     print(f"\n{separator}")
-    print("  Pre-Check: Auto-Updating Codebase Index")
+    print("  Pre-Check: Auto-Updating Code Index, Test Index & Module Map")
     print(separator)
-    subprocess.run([sys.executable, "-m", "tools.indexing.code_index"], cwd=".")
-
-
-def auto_update_test_index(*, separator: str) -> None:
-    """Auto-update test codebase index (docs/product/architecture/test_index.json).
-
-    Args:
-        separator: Visual separator string for terminal printing.
-    """
-    print(f"\n{separator}")
-    print("  Pre-Check: Auto-Updating Test Codebase Index")
-    print(separator)
-    subprocess.run([sys.executable, "-m", "tools.indexing.test_index"], cwd=".")
-
-
-def auto_update_module_map(*, separator: str) -> None:
-    """Auto-update architectural module map (docs/product/architecture/module_map.md).
-
-    Args:
-        separator: Visual separator string for terminal printing.
-    """
-    print(f"\n{separator}")
-    print("  Pre-Check: Auto-Updating Module Map")
-    print(separator)
-    subprocess.run([sys.executable, "-m", "tools.indexing.module_map"], cwd=".")
+    subprocess.run([sys.executable, "-m", "tools.indexing"], cwd=".")
 
 
 def run_quiet_prechecks(*, demo_python: str) -> None:
