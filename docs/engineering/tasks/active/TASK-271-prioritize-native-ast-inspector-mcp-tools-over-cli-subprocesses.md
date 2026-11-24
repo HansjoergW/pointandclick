@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-271: Prioritize Native ast-inspector MCP Tools Over CLI Subprocesses
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [TASK-270 Retrospective](file:///c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-270-fix-wide-scene-parallax-layer-scaling-and-world-bounds-discrepancy.md) (48 `inspect_ast.py` CLI calls vs 0 `ast-inspector` MCP calls)
@@ -53,11 +53,11 @@ No modifications allowed during implementation without moving the task back to U
 Eliminate repeated Python/Poetry subprocess startup latency from `inspect_ast.py` CLI invocations by making the native `ast-inspector` MCP server (`tools/ast_mcp/`) the primary, zero-friction AST inspection path. Extend `tools/ast_mcp/tools.py` with full CLI parity (`ast_get_map`, `ast_get_modules`, `ast_get_imports`, `ast_get_test_func`) and fix the broken `ast_get_impact` parameter mapping, inline exact `call_mcp_tool` schemas/examples into `.agents/AGENTS.md`, `docs/engineering/tasks/task_template.md`, and `.agents/skills/inspect-ast/SKILL.md`, and add a non-blocking PreToolUse advisory in `scripts/loop_detector.py` nudging CLI `inspect_ast.py` calls toward `ast-inspector` MCP.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC1 (Full MCP Tool Parity):** `tools/ast_mcp/server.py` (`tools/list`) exposes all 12 AST inspection tools with valid JSON schemas: existing 8 tools plus `ast_get_map`, `ast_get_modules`, `ast_get_imports`, and `ast_get_test_func`.
-- [ ] **AC2 (Working Execution & `ast_get_impact` Fix):** Executing each new tool (`ast_get_map`, `ast_get_modules`, `ast_get_imports`, `ast_get_test_func`) and `ast_get_impact` via `execute_ast_tool` / `tools/call` succeeds and returns formatted Markdown matching `inspect_ast.py` output, with controlled `isError: true` responses on missing or invalid arguments.
-- [ ] **AC3 (MCP-First Agent Directives & Inline Schemas):** `.agents/AGENTS.md`, `docs/engineering/tasks/task_template.md`, `.agents/skills/inspect-ast/SKILL.md`, and `tools/ast_mcp/DEV_README.md` declare `ast-inspector` MCP as the primary AST inspection interface, inline the exact `call_mcp_tool` tool names and argument schemas, and clearly position `inspect_ast.py` CLI as fallback-only.
-- [ ] **AC4 (Non-Blocking CLI-to-MCP Advisory in `loop_detector.py`):** Invoking `inspect_ast.py` via `run_command` triggers a non-blocking `{"decision": "allow", "reason": "[ADVISORY: PREFER_AST_MCP] ..."}` advisory recommending the equivalent `ast-inspector` MCP tool (while remaining exempt from the exploration budget), and existing `BROAD_VIEW` / `MULTI_VIEW` / `LOOP_PREVENTION_HOOK` hints reference `ast-inspector` MCP instead of `inspect_ast.py`.
-- [ ] **AC5 (Verification, Audit & Full QA Gate):** Unit tests in `tests/tools/test_ast_mcp_server.py` and `tests/scripts/test_loop_detector.py` verify all new MCP tools, `ast_get_impact`, and hook advisories; an independent read-only `research` subagent audit passes; and `poetry run python run_qa.py` passes with ≥90% coverage.
+- [x] **AC1 (Full MCP Tool Parity):** `tools/ast_mcp/server.py` (`tools/list`) exposes all 12 AST inspection tools with valid JSON schemas: existing 8 tools plus `ast_get_map`, `ast_get_modules`, `ast_get_imports`, and `ast_get_test_func`.
+- [x] **AC2 (Working Execution & `ast_get_impact` Fix):** Executing each new tool (`ast_get_map`, `ast_get_modules`, `ast_get_imports`, `ast_get_test_func`) and `ast_get_impact` via `execute_ast_tool` / `tools/call` succeeds and returns formatted Markdown matching `inspect_ast.py` output, with controlled `isError: true` responses on missing or invalid arguments.
+- [x] **AC3 (MCP-First Agent Directives & Inline Schemas):** `.agents/AGENTS.md`, `docs/engineering/tasks/task_template.md`, `.agents/skills/inspect-ast/SKILL.md`, and `tools/ast_mcp/DEV_README.md` declare `ast-inspector` MCP as the primary AST inspection interface, inline the exact `call_mcp_tool` tool names and argument schemas, and clearly position `inspect_ast.py` CLI as fallback-only.
+- [x] **AC4 (Non-Blocking CLI-to-MCP Advisory in `loop_detector.py`):** Invoking `inspect_ast.py` via `run_command` triggers a non-blocking `{"decision": "allow", "reason": "[ADVISORY: PREFER_AST_MCP] ..."}` advisory recommending the equivalent `ast-inspector` MCP tool (while remaining exempt from the exploration budget), and existing `BROAD_VIEW` / `MULTI_VIEW` / `LOOP_PREVENTION_HOOK` hints reference `ast-inspector` MCP instead of `inspect_ast.py`.
+- [x] **AC5 (Verification, Audit & Full QA Gate):** Unit tests in `tests/tools/test_ast_mcp_server.py` and `tests/scripts/test_loop_detector.py` verify all new MCP tools, `ast_get_impact`, and hook advisories; an independent read-only `research` subagent audit passes; and `poetry run python run_qa.py` passes with ≥90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 #### Target Friction / Governance Scope
@@ -91,7 +91,7 @@ Eliminate repeated Python/Poetry subprocess startup latency from `inspect_ast.py
     - Source: `scripts/loop_detector.py`, `.agents/AGENTS.md`, `docs/engineering/tasks/task_template.md`, `.agents/skills/inspect-ast/SKILL.md`
     - Tests: `tests/scripts/test_loop_detector.py`
     - Gate: `poetry run pytest tests/scripts/test_loop_detector.py` + `poetry run python run_qa.py --preflight`
-  - [ ] **WP3: Independent Subagent Audit & Full Quality Gate**
+  - [x] **WP3: Independent Subagent Audit & Full Quality Gate**
     - Verification: Independent read-only `research` subagent audit (`HRN-TSK-001`) + `poetry run python run_qa.py` (Full monolithic QA gate)
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -133,7 +133,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Extended `tools/ast_mcp/tools.py` with `ast_get_map`, `ast_get_modules`, `ast_get_imports`, and `ast_get_test_func`, and fixed `_tool_get_impact` to pass `symbol_name` and optional `search_paths` to `find_impact_markdown`. Verified with 25/25 passing tests in `test_ast_mcp_server.py` and clean `--preflight` (committed `2e3b6d29`).
-- **WP2 Completed:** Added non-blocking `[ADVISORY: PREFER_AST_MCP]` in `scripts/loop_detector.py`, updated existing loop/broad-view hints to recommend `ast-inspector` MCP, and updated `.agents/AGENTS.md`, `task_template.md`, and `inspect-ast/SKILL.md` with MCP-first directives and inline 12-tool schemas. Verified with targeted pytest and `--preflight`.
+- **WP2 Completed:** Added non-blocking `[ADVISORY: PREFER_AST_MCP]` in `scripts/loop_detector.py`, updated existing loop/broad-view hints to recommend `ast-inspector` MCP, and updated `.agents/AGENTS.md`, `task_template.md`, and `inspect-ast/SKILL.md` with MCP-first directives and inline 12-tool schemas. Verified with 10/10 passing tests in `test_loop_detector.py` and clean `--preflight` (committed `67c657f6`).
+- **Independent Read-Only Subagent Audit (`f6322090-2c7d-4cd7-a14c-94ce1fbfedbe`):** Verdict **PASS** across all 8 changed files against Section I (AC1–AC5) and `HRN-TSK-001`. Confirmed 1:1 schema/doc parity across all 12 MCP tools, `LL-IMP-020` hook response compliance, zero duplication, and all modified Python modules $\le 500$ LOC (`tools.py`: 419, `loop_detector.py`: 461, `test_ast_mcp_server.py`: 281, `test_loop_detector.py`: 334). Applied two minor non-blocking polish fixes (`_tool_get_map` explicit `None` handling and `evaluate_tool_call` return docstring).
 
 ---
 
@@ -143,18 +144,41 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted `test_ast_mcp_server.py` (25 passed) & `test_loop_detector.py` (10 passed) + full suite -> `poetry run pytest tests/`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (183.33s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  ASE Static Compliance Check
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

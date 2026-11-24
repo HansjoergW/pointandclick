@@ -260,7 +260,7 @@ def evaluate_tool_call(
         exploration_deny_threshold: Consecutive non-edit calls triggering hard intervention.
 
     Returns:
-        Hook response dictionary: {"decision": "allow" | "deny", "reason": ..., "advisory": ...}
+        Hook response dictionary: {"decision": "allow" | "deny", "reason": ...}
     """
     tool_call = payload.get("toolCall", {})
     if not isinstance(tool_call, dict):

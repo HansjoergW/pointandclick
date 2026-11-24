@@ -346,7 +346,8 @@ def _tool_find_tests(*, arguments: dict[str, Any]) -> tuple[str, bool]:
 
 
 def _tool_get_map(*, arguments: dict[str, Any]) -> tuple[str, bool]:
-    package_arg = str(arguments.get("package", "")).strip() or None
+    raw_package = arguments.get("package")
+    package_arg = str(raw_package).strip() or None if raw_package is not None else None
     result = get_module_map_markdown(package=package_arg)
     return result, result.startswith("Error:")
 
