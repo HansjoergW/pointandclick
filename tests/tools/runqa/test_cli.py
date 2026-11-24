@@ -29,6 +29,7 @@ def test_format_json_report() -> None:
     assert data["elapsed_seconds"] == 1.23
     assert len(data["checks"]) == 2
     assert data["checks"][0]["passed"] is True
+    assert data["checks"][0]["duration_seconds"] == 0.0
     assert data["checks"][1]["diagnostics"] == "Some diagnostic"
 
 
@@ -106,3 +107,44 @@ def test_write_qa_stamp_creates_json(tmp_path: Path) -> None:
     assert data["content_hash"] == compute_qa_content_hash(repo_root=tmp_path)
     assert len(data["content_hash"]) == 64
     assert "timestamp" in data
+
+
+def test_cli_main_passes_serial_and_workers_and_flushes_ordered_logs(capsys) -> None:
+    """Verify --serial, --workers, and deterministic main-thread log flushing."""
+    specs = [
+        CheckSpec(name="First", command=["cmd1"]),
+        CheckSpec(name="Second", command=["cmd2"]),
+    ]
+    ordered_results = [
+        CheckResult(name="First", passed=True, return_code=0, log_block="LOG-FIRST\n", duration_seconds=0.5),
+        CheckResult(
+            name="Second",
+            passed=False,
+            return_code=1,
+            log_block="LOG-SECOND\n",
+            diagnostics="ERR-SECOND",
+            duration_seconds=0.2,
+        ),
+    ]
+    written_logs: list[str] = []
+
+    def fake_append(*, content: str, mode: str = "a") -> None:
+        written_logs.append(content)
+
+    with (
+        patch("tools.runqa.cli.build_check_suite", return_value=specs),
+        patch("tools.runqa.cli.execute_check_suite", return_value=ordered_results) as mock_exec,
+        patch("tools.runqa.cli.append_to_raw_log", side_effect=fake_append),
+        patch("tools.runqa.cli.write_qa_stamp"),
+        pytest.raises(SystemExit) as exc_info,
+    ):
+        main(args=["--preflight", "--check-only", "--serial", "--workers", "2"])
+
+    assert exc_info.value.code == 1
+    assert mock_exec.call_args.kwargs["serial"] is True
+    assert mock_exec.call_args.kwargs["max_workers"] == 2
+    assert written_logs[1:] == ["LOG-FIRST\n", "LOG-SECOND\n"]
+    out = capsys.readouterr().out
+    assert "ERR-SECOND" in out
+    assert "[PASS]  First (0.50s)" in out
+    assert "[FAIL]  Second (0.20s)" in out

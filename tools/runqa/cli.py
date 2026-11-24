@@ -8,13 +8,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from tools.ase_compliance.governance.task.qa_hash import compute_qa_content_hash
+from tools.runqa.executor import execute_check_suite
 from tools.runqa.logging import LOG_FILE_PATH, append_to_raw_log
 from tools.runqa.models import CheckResult
 from tools.runqa.prechecks import (
     auto_format_codebase,
-    auto_update_code_index,
-    auto_update_module_map,
-    auto_update_test_index,
+    auto_update_indices,
     run_quiet_prechecks,
 )
 from tools.runqa.reporter import SEPARATOR, format_json_report, print_summary_table
@@ -61,6 +60,42 @@ def write_qa_stamp(
     return stamp_path
 
 
+def _parse_workers(*, argv: list[str]) -> int | None:
+    """Parse optional --workers <N> or --workers=<N> argument from CLI flags."""
+    for idx, arg in enumerate(argv):
+        if arg.startswith("--workers="):
+            raw_val = arg.split("=", 1)[1]
+            return int(raw_val) if raw_val.isdigit() and int(raw_val) > 0 else None
+        if arg == "--workers" and idx + 1 < len(argv):
+            raw_val = argv[idx + 1]
+            return int(raw_val) if raw_val.isdigit() and int(raw_val) > 0 else None
+    return None
+
+
+def _flush_results(
+    *,
+    results: list[CheckResult],
+    is_verbose: bool,
+    is_json: bool,
+) -> None:
+    """Flush buffered per-check logs and terminal diagnostics in deterministic suite order."""
+    for res in results:
+        if res.log_block:
+            append_to_raw_log(content=res.log_block)
+
+        if is_json:
+            continue
+
+        if is_verbose and res.log_block:
+            print(res.log_block, end="")
+        elif not res.passed and res.diagnostics:
+            print(f"\n{SEPARATOR}")
+            print(f"  [DIAGNOSTIC] {res.name} (Return Code: {res.return_code})")
+            print(SEPARATOR)
+            print(res.diagnostics)
+            print(SEPARATOR)
+
+
 def main(args: list[str] | None = None) -> None:
     """Run all QA checks and print a summary.
 
@@ -72,6 +107,8 @@ def main(args: list[str] | None = None) -> None:
     is_preflight = "--preflight" in argv or "--fast" in argv
     is_verbose = "--verbose" in argv or "-v" in argv
     is_json = "--json" in argv
+    is_serial = "--serial" in argv
+    max_workers = _parse_workers(argv=argv)
 
     # Initialize log file
     timestamp_str = time.strftime("%Y-%m-%d %H:%M:%S")
@@ -80,13 +117,11 @@ def main(args: list[str] | None = None) -> None:
 
     demo_python = get_demo_game_python()
 
-    # Pre-checks: formatting & index updates
+    # Phase 1: Mutating pre-checks (formatting & index updates)
     if "--check-only" not in argv:
         if is_verbose:
             auto_format_codebase(separator=SEPARATOR, demo_python=demo_python)
-            auto_update_code_index(separator=SEPARATOR)
-            auto_update_test_index(separator=SEPARATOR)
-            auto_update_module_map(separator=SEPARATOR)
+            auto_update_indices(separator=SEPARATOR)
         else:
             run_quiet_prechecks(demo_python=demo_python)
 
@@ -95,13 +130,18 @@ def main(args: list[str] | None = None) -> None:
         print(f"  Point & Click Adventure — {mode_str}")
         print(SEPARATOR)
 
+    # Phase 2: Read-only verification checks (parallel by default, --serial optional)
     checks = build_check_suite(is_preflight=is_preflight, demo_python=demo_python)
+    results = execute_check_suite(
+        checks=checks,
+        serial=is_serial,
+        max_workers=max_workers,
+        separator=SEPARATOR,
+        runner_fn=run_check,
+    )
 
-    results: list[CheckResult] = []
-    for spec in checks:
-        results.append(
-            run_check(name=spec.name, command=spec.command, cwd=spec.cwd, verbose=is_verbose, separator=SEPARATOR)
-        )
+    # Phase 3: Deterministic main-thread log & diagnostic flush
+    _flush_results(results=results, is_verbose=is_verbose, is_json=is_json)
 
     elapsed = time.time() - start_time
     all_passed = all(res.passed for res in results)

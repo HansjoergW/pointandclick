@@ -119,7 +119,7 @@ If a decision affects the global architecture, write an ADR first or update the 
     - Source: `tools/runqa/models.py`, `tools/runqa/runner.py`, `tools/runqa/executor.py` (new), `tools/runqa/prechecks.py`
     - Tests: `tests/tools/runqa/test_parallel_executor.py` (new)
     - Gate: `poetry run pytest tests/tools/runqa/ tests/tools/ase_compliance/test_qa_*.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Wire `cli.py` Main-Thread Ordered Flush, `--serial`/`--workers`, and Reporter Durations**
+  - [x] **WP2: Wire `cli.py` Main-Thread Ordered Flush, `--serial`/`--workers`, and Reporter Durations**
     - Source: `tools/runqa/cli.py`, `tools/runqa/reporter.py`, `tools/runqa/__init__.py`
     - Tests: `tests/tools/runqa/test_parallel_executor.py`, `tests/tools/ase_compliance/test_qa_preflight_compliance.py`, `tests/tools/ase_compliance/test_qa_stamp_hash.py`
     - Gate: `poetry run pytest tests/tools/runqa/ tests/tools/ase_compliance/test_qa_*.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -160,6 +160,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [executor.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/executor.py) — Implemented `execute_check_suite` with stdlib `ThreadPoolExecutor`, `gui_serial` lane isolation, and deterministic result ordering.
   - [MODIFY] [prechecks.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/prechecks.py) — Added single-subprocess `auto_update_indices`.
   - [MODIFY] [cli.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/cli.py) — Updated check loop to unpack `CheckSpec`.
+- [x] **WP2 — CLI Parallel Execution, Main-Thread Ordered Flush & Reporter Timings**
+  - [MODIFY] [cli.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/cli.py) — Wired `execute_check_suite`, `--serial`/`--workers`, `_flush_results` deterministic main-thread log/diagnostic flushing, and `auto_update_indices`.
+  - [MODIFY] [reporter.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/reporter.py) — Added per-check `duration_seconds` to summary table and JSON report.
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/__init__.py) — Exported `CheckSpec`, `execute_check_suite`, and `auto_update_indices`.
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 — Unit Tests**
@@ -167,9 +171,12 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_qa_preflight_compliance.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_qa_preflight_compliance.py)
   - [MODIFY] [test_cli.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_cli.py)
   - [MODIFY] [test_runner.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_runner.py)
+- [x] **WP2 — Unit Tests**
+  - [MODIFY] [test_cli.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_cli.py) — Added deterministic main-thread flush, `--serial`, `--workers`, and `duration_seconds` tests.
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `CheckSpec`, buffered `run_check(..., emit_output=False)`, two-lane `execute_check_suite`, and single-subprocess `auto_update_indices`. Targeted tests (`37 passed`) and serial `run_qa.py --preflight` (`31.94s`) passed.
+- **WP2 Completed:** Wired `cli.py` to `execute_check_suite` with `_flush_results` main-thread deterministic flushing, `--serial`/`--workers` flags, and per-check durations in `reporter.py`. Targeted tests (`38 passed`) passed; `--preflight` dropped from `31.94s` (serial w/ pre-checks) to `23.17s` (parallel w/ pre-checks; `28.91s` for `--preflight --serial --check-only`).
 
 ---
 

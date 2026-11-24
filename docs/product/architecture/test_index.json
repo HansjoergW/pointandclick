@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-24T18:00:35.713826+00:00",
+  "generated_at": "2026-11-24T18:02:41.747263+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3731,10 +3731,11 @@
     "tests/tools/runqa/test_cli.py": {
       "summary": "Unit tests for CLI dispatcher and reporter in tools.runqa.",
       "category": "tools",
-      "hash": "sha256:f79986c3aceec80fc07c47504466bceecef00e44f5988fe912e9024b5e0e73bc",
+      "hash": "sha256:bf213709a9e4a6ab2bdf79d2c58a70d2f39aef422bcd047df1f15b51e3152378",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_main_failure_exit",
+        "test_cli_main_passes_serial_and_workers_and_flushes_ordered_logs",
         "test_cli_main_success_exit",
         "test_format_json_report",
         "test_print_summary_table_all_passed",
