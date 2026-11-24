@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-24T16:51:50.509470+00:00",
+  "generated_at": "2026-11-24T17:26:54.811574+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3163,7 +3163,7 @@
     "tests/skills/test_finalize_task_multiphase.py": {
       "summary": "Unit tests for finalize_task script multi-phase conversation ID and metadata updates.",
       "category": "skills",
-      "hash": "sha256:059ba5393acf86dec7c62c33e5fda58ead971a71f3d4438997847b52a76ebe02",
+      "hash": "sha256:041766c748c0afa05066dcbad8c65297a1272bdab5d7e9c8e51c7f2354963e5c",
       "compliance_rules": [],
       "test_cases": [
         "test_extract_conversation_id_falls_back_to_legacy_id",
@@ -3420,6 +3420,28 @@
         "test_build_check_suite_includes_ase_compliance_in_preflight"
       ]
     },
+    "tests/tools/ase_compliance/test_qa_stamp_hash.py": {
+      "summary": "Unit tests for deterministic working-tree QA content hashing and TSK-ARCH-006 validation.",
+      "category": "tools",
+      "hash": "sha256:4d9a9ed6dce2aefcba084eaa0402d485fc9bd88b52ab51a761d252118b3bc3ef",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestQaContentHash",
+        "TestQaContentHash.test_bookkeeping_paths_are_exempt",
+        "TestQaContentHash.test_hash_changes_on_edit_add_delete_and_rename",
+        "TestQaContentHash.test_hash_is_deterministic_and_ignores_bookkeeping_edits",
+        "TestQaStampArchiveValidation",
+        "TestQaStampArchiveValidation.test_committing_already_tested_changes_keeps_stamp_valid",
+        "TestQaStampArchiveValidation.test_missing_or_empty_content_hash_fails_without_fallback",
+        "TestQaStampArchiveValidation.test_post_qa_uncommitted_and_committed_edits_fail_stamp",
+        "test_bookkeeping_paths_are_exempt",
+        "test_committing_already_tested_changes_keeps_stamp_valid",
+        "test_hash_changes_on_edit_add_delete_and_rename",
+        "test_hash_is_deterministic_and_ignores_bookkeeping_edits",
+        "test_missing_or_empty_content_hash_fails_without_fallback",
+        "test_post_qa_uncommitted_and_committed_edits_fail_stamp"
+      ]
+    },
     "tests/tools/ase_compliance/test_registry_uniqueness.py": {
       "summary": "Unit tests for RuleRegistry duplicate rule ID guard and workspace rule uniqueness.",
       "category": "tools",
@@ -3464,7 +3486,7 @@
     "tests/tools/ase_compliance/test_task_governance.py": {
       "summary": "Unit tests for tools.ase_compliance.governance.task.validator (HRN-TSK-001).",
       "category": "tools",
-      "hash": "sha256:b1793dbd1b8fc2f11fec34a72e842b9f7dfd1728942d8706d2cedfa84db299a8",
+      "hash": "sha256:99db40b4e0cf135449d0be5c450ba341b91cf15b9489508cbf9f334faf7c75dd",
       "compliance_rules": [],
       "test_cases": [
         "TestArchiveStage",
@@ -3709,7 +3731,7 @@
     "tests/tools/runqa/test_cli.py": {
       "summary": "Unit tests for CLI dispatcher and reporter in tools.runqa.",
       "category": "tools",
-      "hash": "sha256:51f1e41550a5c3413adcbc83756902babb5dfaed658a9e6a4db7df08224e9b91",
+      "hash": "sha256:c46f190d5fe6603f045c73338598121e114fd0f1783818207983a7cb910ee2fa",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_main_failure_exit",

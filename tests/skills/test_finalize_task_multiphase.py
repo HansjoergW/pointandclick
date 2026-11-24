@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
 import pytest
 from tests.support.paths import REPO_ROOT
+
+from tools.ase_compliance.governance.task.qa_hash import compute_qa_content_hash
 
 FINALIZE_SCRIPTS_DIR = REPO_ROOT / ".agents" / "skills" / "finalize-task" / "scripts"
 if str(FINALIZE_SCRIPTS_DIR) not in sys.path:
@@ -143,7 +146,11 @@ All checks passed.
 """
     stamp_path = tmp_path / "build" / "qa_last_run.json"
     stamp_path.parent.mkdir(parents=True, exist_ok=True)
-    stamp_path.write_text('{"mode": "full", "passed": true, "git_head": null}\n', encoding="utf-8")
+    content_hash = compute_qa_content_hash(repo_root=tmp_path)
+    stamp_path.write_text(
+        json.dumps({"mode": "full", "passed": True, "git_head": None, "content_hash": content_hash}) + "\n",
+        encoding="utf-8",
+    )
     validate_archive_gate(content=complete, task_file=tmp_path / "TASK-998.md", repo_root=tmp_path)
 
 

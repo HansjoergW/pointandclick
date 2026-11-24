@@ -51,13 +51,16 @@ def is_bookkeeping_path(*, rel_path: str) -> bool:
 
 def _discover_repo_files(*, repo_root: Path) -> list[str]:
     """Return sorted POSIX relative paths of tracked and untracked non-ignored files in repo_root."""
-    res = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
-        cwd=repo_root,
-        capture_output=True,
-        check=False,
-    )
-    if res.returncode == 0:
+    try:
+        res = subprocess.run(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+            cwd=repo_root,
+            capture_output=True,
+            check=False,
+        )
+    except OSError:
+        res = None
+    if res is not None and res.returncode == 0:
         entries = res.stdout.decode("utf-8", errors="surrogateescape").split("\0")
         normalized = {entry.replace("\\", "/").strip() for entry in entries if entry}
         return sorted(normalized)

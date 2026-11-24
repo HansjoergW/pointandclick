@@ -48,6 +48,16 @@ def _validate_qa_stamp(*, repo_root: Path, issues: list[ValidationIssue]) -> Non
         )
         return
 
+    if not isinstance(data, dict):
+        issues.append(
+            ValidationIssue(
+                code="TSK-ARCH-006",
+                message="Invalid build/qa_last_run.json: expected a JSON object.",
+                stage="archive",
+            )
+        )
+        return
+
     mode = data.get("mode")
     passed = data.get("passed")
     if mode != "full" or passed is not True:
