@@ -192,6 +192,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP3 & Independent Subagent Audit (`e8d50170-0f3d-44e7-9636-dc645166ce9c`):** Audit verdict **PASS** across all 11 changed files. Cleaned up 3 unused superseded single-index helpers (`auto_update_code_index`, `auto_update_test_index`, `auto_update_module_map`) per the "No Legacy Shims" guardrail. Full parallel `run_qa.py` passed all 14 checks in **`114.53s`** vs. **`183.89s`** serial baseline (**~38% faster / 1.61x speedup**; all 12 parallel checks finished completely in the shadow of the `112.24s` GUI serial lane).
 - **WP4 Completed (`pytest-xdist`):** Added `pytest-xdist ^3.8.0` (`-n 4 --dist loadscope` for `Pytest Functional (Framework)`, omitted in `--serial`). Fixed hidden test-order dependency in `test_drawable_projection.py` exposed by isolated workers. Full `run_qa.py` passed all 14 checks in **`73.70s`** (**-110.19s / -60.0% / 2.50x speedup** vs. `183.89s` serial baseline).
 
+#### Parallel vs. Serial Benchmark Comparison
+| Configuration | Full `run_qa.py` Wall-Clock | `Pytest Functional (Framework)` | Speedup vs. Serial |
+| :--- | :---: | :---: | :---: |
+| **Serial Baseline** (before TASK-275) | **183.89s** | ~107s+ (incl. dup E2E) | 1.00x |
+| **Parallel Runner Only** (WP1–WP3, no xdist) | **114.53s** | 107.32s | **1.61x (-37.7%)** |
+| **Parallel Runner + `pytest-xdist` (`-n 4`)** (WP4) | **73.70s** | **66.12s** | **2.50x (-60.0% / -110.2s)** |
+
+- **`run_qa.py --preflight`:** `31.94s` (serial w/ pre-checks) → **`23.17s`** (parallel w/ pre-checks, **1.38x / -27.5%**).
+
 ---
 
 ## III. QA (Validation & Quality Gate)
@@ -260,7 +269,8 @@ Captures quantitative efficiency metrics, detected hotspots/loops, and actionabl
 
 ### 4. Actionable Lessons Learned for Repository
 <!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Isolated Worker Registry Initialization:** Running pytest under `pytest-xdist` immediately surfaces hidden test-order dependencies on global registries (e.g. `test_drawable_projection.py` relying on `register_default_canvas_projectors()` having been called by an earlier test). Unit test modules targeting registry-backed functions should include an `autouse=True` reset/registration fixture.
+- **Two-Lane Subprocess Parallelism + Main-Thread Flush:** Keeping subprocess workers pure (`emit_output=False`) and flushing buffered `log_block` and diagnostics on the main thread in deterministic `CheckSpec` order delivers 2.5x speedup with zero interleaved log corruption.
 
 ---
 
