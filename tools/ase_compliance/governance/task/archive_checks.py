@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 from pathlib import Path
 
 from tools.ase_compliance.governance.spec.drift import audit_spec_drift, scan_specification_items
@@ -21,22 +20,7 @@ from tools.ase_compliance.governance.task.contracts import (
     has_checked_box,
     parse_spec_matrix_rows,
 )
-
-_AUTO_GENERATED_BOOKKEEPING: tuple[str, ...] = (
-    "docs/engineering/lessons_learned.md",
-    "notes.txt",
-    "docs/product/architecture/code_index.json",
-    "docs/product/architecture/test_index.json",
-    "docs/product/architecture/module_map.md",
-    "docs/product/architecture/module_dependencies_graph.md",
-    "docs/product/architecture/dependency_graph.html",
-)
-
-
-def _is_bookkeeping_path(*, rel_path: str) -> bool:
-    """Return True if path is a task/lessons/auto-generated index file allowed to change after QA."""
-    norm = rel_path.replace("\\", "/").strip()
-    return norm.startswith("docs/engineering/tasks/") or norm in _AUTO_GENERATED_BOOKKEEPING
+from tools.ase_compliance.governance.task.qa_hash import compute_qa_content_hash
 
 
 def _validate_qa_stamp(*, repo_root: Path, issues: list[ValidationIssue]) -> None:
@@ -64,9 +48,18 @@ def _validate_qa_stamp(*, repo_root: Path, issues: list[ValidationIssue]) -> Non
         )
         return
 
+    if not isinstance(data, dict):
+        issues.append(
+            ValidationIssue(
+                code="TSK-ARCH-006",
+                message="Invalid build/qa_last_run.json: expected a JSON object.",
+                stage="archive",
+            )
+        )
+        return
+
     mode = data.get("mode")
     passed = data.get("passed")
-    stamp_head = data.get("git_head")
     if mode != "full" or passed is not True:
         issues.append(
             ValidationIssue(
@@ -80,40 +73,28 @@ def _validate_qa_stamp(*, repo_root: Path, issues: list[ValidationIssue]) -> Non
         )
         return
 
-    if not stamp_head:
-        return
-
-    diff_res = subprocess.run(
-        ["git", "diff", "--name-only", str(stamp_head), "HEAD"],
-        cwd=repo_root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    status_res = subprocess.run(
-        ["git", "status", "--porcelain"],
-        cwd=repo_root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    changed_files: list[str] = []
-    if diff_res.returncode == 0:
-        changed_files.extend(ln.strip() for ln in diff_res.stdout.splitlines() if ln.strip())
-    if status_res.returncode == 0:
-        for raw_ln in status_res.stdout.splitlines():
-            if len(raw_ln) > 3:
-                changed_files.append(raw_ln[3:].strip())
-
-    stale_files = sorted({p for p in changed_files if not _is_bookkeeping_path(rel_path=p)})
-    if stale_files:
-        preview = ", ".join(stale_files[:5])
+    stamp_hash = data.get("content_hash")
+    if not isinstance(stamp_hash, str) or not stamp_hash.strip():
         issues.append(
             ValidationIssue(
                 code="TSK-ARCH-006",
                 message=(
-                    f"build/qa_last_run.json is stale (git_head={stamp_head[:8]}): "
-                    f"non-task files changed ({preview}). Re-run 'poetry run python run_qa.py'."
+                    "build/qa_last_run.json is missing a valid 'content_hash'. Re-run 'poetry run python run_qa.py'."
+                ),
+                stage="archive",
+            )
+        )
+        return
+
+    current_hash = compute_qa_content_hash(repo_root=repo_root)
+    if current_hash != stamp_hash:
+        issues.append(
+            ValidationIssue(
+                code="TSK-ARCH-006",
+                message=(
+                    f"build/qa_last_run.json is stale (stamped={stamp_hash[:12]}, "
+                    f"current={current_hash[:12]}): non-exempt files changed after QA. "
+                    "Re-run 'poetry run python run_qa.py'."
                 ),
                 stage="archive",
             )

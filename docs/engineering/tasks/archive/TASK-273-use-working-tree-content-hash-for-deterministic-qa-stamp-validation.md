@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-273: Use Working-Tree Content Hash for Deterministic QA Stamp Validation
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [task_workflows.md](../../harness/task_workflows.md) (`HRN-TSK-001` Section 3 `--stage archive` QA Stamp)
@@ -20,7 +20,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `109e03a0-5f50-421c-aafb-ba36d1f4e818`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `109e03a0-5f50-421c-aafb-ba36d1f4e818`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-273-thoughts.md](../../../scratch/TASK-273-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -53,10 +53,10 @@ No modifications allowed during implementation without moving the task back to U
 Eliminate unnecessary full `run_qa.py` re-runs during `finalize-task` when already-tested working-tree changes are committed after `run_qa.py` passes, while still strictly catching any real post-QA code or test edits (committed or uncommitted). Extend `build/qa_last_run.json` to stamp a deterministic SHA-256 `content_hash` over all non-exempt repository files (sharing the same ignore list as `TSK-ARCH-006`), and update `tools/ase_compliance/governance/` (`TSK-ARCH-006`) to validate `current_hash == qa_stamp["content_hash"]` instead of relying solely on `git_head` commit movement.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC1 (Deterministic Content Hash Computation):** A shared `compute_qa_content_hash(*, repo_root: Path) -> str` helper produces a deterministic SHA-256 hex digest over all non-exempt repository files (tracked and untracked non-ignored files), incorporating relative POSIX paths and file bytes so edits, additions, deletions, and renames change the hash, while changes to exempt bookkeeping paths (`docs/engineering/tasks/`, `docs/engineering/lessons_learned.md`, `notes.txt`, and `run_qa.py`-generated index/graph files under `docs/product/architecture/`) leave the hash unchanged.
-- [ ] **AC2 (QA Stamp Emits `content_hash`):** `tools.runqa.cli.write_qa_stamp(...)` writes `"content_hash": "<sha256>"` into `build/qa_last_run.json` alongside `"mode"`, `"passed"`, `"timestamp"`, and informational `"git_head"`.
-- [ ] **AC3 (Commit-Invariant Archive Validation):** `TSK-ARCH-006` (`_validate_qa_stamp`) validates `build/qa_last_run.json` by comparing `compute_qa_content_hash(repo_root=repo_root) == data["content_hash"]`: committing already-tested working-tree files passes without requiring a second QA run, while any post-QA edit, addition, deletion, or rename of a non-exempt file (committed or uncommitted) or a missing/empty `content_hash` fails `TSK-ARCH-006`.
-- [ ] **AC4 (Documentation, Audit & Full QA Gate):** `docs/engineering/harness/task_workflows.md` (`HRN-TSK-001` Section 3) documents the `content_hash` contract, unit tests cover both hashing and archive stamp validation, an independent read-only subagent audit passes, and `poetry run python run_qa.py` passes with $\ge 90\%$ coverage.
+- [x] **AC1 (Deterministic Content Hash Computation):** A shared `compute_qa_content_hash(*, repo_root: Path) -> str` helper produces a deterministic SHA-256 hex digest over all non-exempt repository files (tracked and untracked non-ignored files), incorporating relative POSIX paths and file bytes so edits, additions, deletions, and renames change the hash, while changes to exempt bookkeeping paths (`docs/engineering/tasks/`, `docs/engineering/lessons_learned.md`, `notes.txt`, and `run_qa.py`-generated index/graph files under `docs/product/architecture/`) leave the hash unchanged.
+- [x] **AC2 (QA Stamp Emits `content_hash`):** `tools.runqa.cli.write_qa_stamp(...)` writes `"content_hash": "<sha256>"` into `build/qa_last_run.json` alongside `"mode"`, `"passed"`, `"timestamp"`, and informational `"git_head"`.
+- [x] **AC3 (Commit-Invariant Archive Validation):** `TSK-ARCH-006` (`_validate_qa_stamp`) validates `build/qa_last_run.json` by comparing `compute_qa_content_hash(repo_root=repo_root) == data["content_hash"]`: committing already-tested working-tree files passes without requiring a second QA run, while any post-QA edit, addition, deletion, or rename of a non-exempt file (committed or uncommitted) or a missing/empty `content_hash` fails `TSK-ARCH-006`.
+- [x] **AC4 (Documentation, Audit & Full QA Gate):** `docs/engineering/harness/task_workflows.md` (`HRN-TSK-001` Section 3) documents the `content_hash` contract, unit tests cover both hashing and archive stamp validation, an independent read-only subagent audit passes, and `poetry run python run_qa.py` passes with $\ge 90\%$ coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -90,11 +90,11 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Declarative Overrides & Behavior Suppression:** None (read-only governance/hashing tooling).
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Shared Content Hasher, QA Stamp Writer & Archive Validator**
+  - [x] **WP1: Shared Content Hasher, QA Stamp Writer & Archive Validator**
     - Source: `tools/ase_compliance/governance/task/qa_hash.py` (new), `tools/ase_compliance/governance/task/archive_checks.py`, `tools/runqa/cli.py`
     - Tests: `tests/tools/ase_compliance/test_qa_stamp_hash.py` (new), `tests/tools/ase_compliance/test_task_governance.py`, `tests/tools/runqa/test_cli.py`
     - Gate: `poetry run pytest tests/tools/runqa/ tests/tools/ase_compliance/test_qa_stamp_hash.py tests/tools/ase_compliance/test_task_governance.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Harness Specification Sync, Subagent Audit & Full QA Gate**
+  - [x] **WP2: Harness Specification Sync, Subagent Audit & Full QA Gate**
     - Docs: `docs/engineering/harness/task_workflows.md` (`HRN-TSK-001` Section 3)
     - Verification: Independent read-only `research` subagent audit against AC1–AC4 + `poetry run python run_qa.py` -> final atomic commit
 
@@ -117,24 +117,30 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1 — Shared QA Content Hasher, Stamp Writer & Archive Validator**
+  - [NEW] [qa_hash.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/governance/task/qa_hash.py) — Added `AUTO_GENERATED_BOOKKEEPING`, `is_bookkeeping_path`, and `compute_qa_content_hash`.
+  - [MODIFY] [cli.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/cli.py) — Extended `write_qa_stamp` to persist deterministic `content_hash`.
+  - [MODIFY] [archive_checks.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/governance/task/archive_checks.py) — Replaced `git diff`/`git status` staleness logic in `_validate_qa_stamp` with strict `content_hash` comparison.
+- [x] **WP2 — Harness Specification Sync**
+  - [MODIFY] [task_workflows.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/harness/task_workflows.md) — Updated `HRN-TSK-001` Section 3 (`Deterministic QA Stamp`) to specify the `content_hash` contract.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 — Unit Tests**
+  - [NEW] [test_qa_stamp_hash.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_qa_stamp_hash.py)
+  - [MODIFY] [test_task_governance.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_task_governance.py)
+  - [MODIFY] [test_cli.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_cli.py)
+  - [MODIFY] [test_finalize_task_multiphase.py](file:///c:/ieu/projects/pointAndClick/tests/skills/test_finalize_task_multiphase.py) — Updated synthetic `build/qa_last_run.json` fixture to include `content_hash`.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `qa_hash.py` (using `git ls-files --cached --others --exclude-standard -z` with non-git `rglob` fallback and `build/` + `docs/engineering/tasks/` + auto-generated index exclusions), wired into `tools/runqa/cli.py` and `tools/ase_compliance/governance/task/archive_checks.py`, and added unit tests covering commit-invariance, post-QA edits/adds/deletes/renames, bookkeeping exemptions, and missing/empty `content_hash`. Committed atomically (`b02f072d`) after 47 targeted tests and `--preflight` passed.
+- **WP2 & Independent Subagent Audit (`b6a6fd35-13ad-4657-878e-45db37b9a746`):** Synced `docs/engineering/harness/task_workflows.md` (`HRN-TSK-001` Section 3). Independent read-only `research` subagent returned **AUDIT VERDICT: PASS** across AC1–AC4 and code quality; applied two minor hardening improvements suggested by the audit (`OSError` fallback in `qa_hash._discover_repo_files` and `isinstance(data, dict)` guard in `archive_checks._validate_qa_stamp`).
 
 ---
 
@@ -144,46 +150,69 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted QA stamp & skill suites (`47 + 7 passed`) + full `run_qa.py` pytest suites -> `poetry run pytest tests/`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (180.57s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  ASE Static Compliance Check
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 7 user turns / 44 agent steps
+- **Phases (Tools & Turns):** Prep: 38 tools (5 user turns) | Impl: 62 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 15 calls (before first code edit) | Prep Orient: 38 calls
+- **Total Tool Invocations:** 100
+- **Top Tools:** `edit_file`: 26 (26.0%), `read_file`: 24 (24.0%), `update_focus`: 17 (17.0%), `run_command`: 15 (15.0%), `call_mcp_tool`: 8 (8.0%)
+- **Code Churn:** +381 / -214 lines (Net: +167, Total: 595 across 10 files)
+- **Read-to-Write Ratio:** 1.80 | **AST-to-View Ratio:** 0.33 | **Targeted Inspection Ratio:** 0.38
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (15 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Extensive file inspections (24 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Skill Test Fixture Coverage on Harness Schema Changes:** When extending required fields in harness contracts (`build/qa_last_run.json`), grep/check synthetic fixtures under `tests/skills/` as well as `tests/tools/` before running the full QA suite to avoid late single-test failures.
+- **Self-Excluding Build Artifacts in Content Hashers:** Always exclude `build/` inside the shared QA content hasher itself (not only via `.gitignore`) so isolated `git init` unit tests without a `.gitignore` do not self-invalidate when writing `build/qa_last_run.json`.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
