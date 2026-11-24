@@ -107,6 +107,7 @@ class CoordinateListWidget(QWidget):
         self._del_buttons: list[QPushButton] = []
         self._selected_index: int | None = None
         self._is_updating: bool = False
+        self._in_realtime_update: bool = False
 
         self._layout = QVBoxLayout(self)
         self._layout.setContentsMargins(0, 0, 0, 0)
@@ -161,6 +162,8 @@ class CoordinateListWidget(QWidget):
                     y_spin.setValue(cy)
                     x_spin.blockSignals(False)
                     y_spin.blockSignals(False)
+                if not self._in_realtime_update:
+                    self._start_values = list(coords)
                 self._update_inline_button_states(count=len(coords))
                 self._apply_row_selection_styles()
             finally:
@@ -286,7 +289,11 @@ class CoordinateListWidget(QWidget):
             self._selected_index = index
             self._apply_row_selection_styles()
             self.vertex_selected.emit(index)
-            self._adapter.update_coordinate(index=index, coord=(x_val, y_val))
+            self._in_realtime_update = True
+            try:
+                self._adapter.update_coordinate(index=index, coord=(x_val, y_val))
+            finally:
+                self._in_realtime_update = False
 
         return handler
 

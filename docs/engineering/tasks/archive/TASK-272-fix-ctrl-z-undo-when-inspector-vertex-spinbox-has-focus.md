@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-272: Fix Ctrl+Z Undo When Inspector Vertex Spinbox Has Focus
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [DSN-COMMAND-UNDO.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-COMMAND-UNDO.md) (`F-DSN-COMMAND-UNDO-004`, `F-DSN-COMMAND-UNDO-004-C-001`, `F-DSN-COMMAND-UNDO-004-C-002`)
@@ -20,7 +20,7 @@ tags: [task, bug_fix]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `1c4249b6-97bf-40a3-8bd4-f831ad5b3e4d`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `1c4249b6-97bf-40a3-8bd4-f831ad5b3e4d`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-272-thoughts.md](../../../scratch/TASK-272-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -53,12 +53,12 @@ No modifications allowed during implementation without moving the task back to U
 Fix global `Ctrl+Z` (undo) and `Ctrl+Y` / `Ctrl+Shift+Z` (redo) dispatch in `pacdesigner` so that editing a vertex coordinate in the Inspector (`CoordinateListWidget` spinbox, via spinner arrows or direct numeric typing) can be undone immediately with `Ctrl+Z` while focus still resides inside the active spinbox, without requiring the user to click outside first (`F-DSN-COMMAND-UNDO-004`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC1 (Spinner Edit + Immediate `Ctrl+Z`):** Editing a vertex X/Y coordinate in `CoordinateListWidget` via spinner arrows while focus stays inside the spinbox and pressing `Ctrl+Z` immediately reverts the vertex coordinate in both the scene model and the spinbox without clicking outside (`F-DSN-COMMAND-UNDO-004-C-001`).
-- [ ] **AC2 (Typed Number Edit + Immediate `Ctrl+Z`):** Typing a new numeric coordinate into a focused `CoordinateListWidget` spinbox (without pressing Enter or blurring) and pressing `Ctrl+Z` immediately reverts the vertex coordinate to its prior value (`F-DSN-COMMAND-UNDO-004-C-001`).
-- [ ] **AC3 (Immediate `Ctrl+Y` / `Ctrl+Shift+Z` Redo):** Pressing `Ctrl+Y` or `Ctrl+Shift+Z` while focus remains in the spinbox immediately reapplies the undone vertex edit (`F-DSN-COMMAND-UNDO-004-C-002`).
-- [ ] **AC4 (No Ghost Command on Subsequent Focus Loss):** Clicking outside the spinbox after an in-focus `Ctrl+Z` undo does not push a spurious duplicate/reverse move command onto `DocumentContext.undo_stack`.
-- [ ] **AC5 (Window Isolation & Cleanup):** `UndoRedoShortcutFilter` only intercepts shortcuts for widgets belonging to its `MainWindow` (not unrelated top-level modal dialogs) and is cleanly removed from `QApplication` in `MainWindow.closeEvent`.
-- [ ] **AC6 (Full QA Gate):** All unit/integration tests and `poetry run python run_qa.py` pass with ≥90% coverage.
+- [x] **AC1 (Spinner Edit + Immediate `Ctrl+Z`):** Editing a vertex X/Y coordinate in `CoordinateListWidget` via spinner arrows while focus stays inside the spinbox and pressing `Ctrl+Z` immediately reverts the vertex coordinate in both the scene model and the spinbox without clicking outside (`F-DSN-COMMAND-UNDO-004-C-001`).
+- [x] **AC2 (Typed Number Edit + Immediate `Ctrl+Z`):** Typing a new numeric coordinate into a focused `CoordinateListWidget` spinbox (without pressing Enter or blurring) and pressing `Ctrl+Z` immediately reverts the vertex coordinate to its prior value (`F-DSN-COMMAND-UNDO-004-C-001`).
+- [x] **AC3 (Immediate `Ctrl+Y` / `Ctrl+Shift+Z` Redo):** Pressing `Ctrl+Y` or `Ctrl+Shift+Z` while focus remains in the spinbox immediately reapplies the undone vertex edit (`F-DSN-COMMAND-UNDO-004-C-002`).
+- [x] **AC4 (No Ghost Command on Subsequent Focus Loss):** Clicking outside the spinbox after an in-focus `Ctrl+Z` undo does not push a spurious duplicate/reverse move command onto `DocumentContext.undo_stack`.
+- [x] **AC5 (Window Isolation & Cleanup):** `UndoRedoShortcutFilter` only intercepts shortcuts for widgets belonging to its `MainWindow` (not unrelated top-level modal dialogs) and is cleanly removed from `QApplication` in `MainWindow.closeEvent`.
+- [x] **AC6 (Full QA Gate):** All unit/integration tests and `poetry run python run_qa.py` pass with ≥90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -92,13 +92,13 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Layering Check (`ARC-LAY`):** All changes remain strictly inside `designer.app` (`undo_shortcut_filter.py`, `main_window.py`) and `designer.inspector` (`coordinate_list_widget.py`); no cross-layer or `pacframework` imports introduced.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
+  - [x] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
     - Source: None
     - Tests:
       - `tests/functional/unit/pacdesigner/app/test_undo_shortcut_filter.py` (add `qtbot` tests hosting `MainWindow` + focused `CoordinateListWidget` `QDoubleSpinBox` verifying `Ctrl+Z` after spinner increment, `Ctrl+Z` after direct numeric typing, `Ctrl+Y`/`Ctrl+Shift+Z` redo, and no ghost command on subsequent blur)
       - `tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py` (verify `refresh()` updates `_start_values` in-place so subsequent `editingFinished` does not push a spurious command)
     - Gate: Confirm new reproduction tests fail before fix (`poetry run pytest tests/functional/unit/pacdesigner/app/test_undo_shortcut_filter.py tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py`).
-  - [ ] **WP2: Application-Level Filter, Spinbox Commit Flush & In-Place Start-Value Sync**
+  - [x] **WP2: Application-Level Filter, Spinbox Commit Flush & In-Place Start-Value Sync**
     - Source:
       - `src/pacdesigner/app/undo_shortcut_filter.py`
       - `src/pacdesigner/app/main_window.py`
@@ -108,7 +108,7 @@ If a decision affects the global architecture, write an ADR first or update the 
       - `tests/functional/unit/pacdesigner/app/test_undo_shortcut_filter.py`
       - `tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py`
     - Gate: Targeted pytest passes + `poetry run python run_qa.py --preflight`.
-  - [ ] **WP3: Compliance & Full Quality Gate**
+  - [x] **WP3: Compliance & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate: Ruff, Pyright, Compliance, Pytest ≥90% coverage).
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -128,24 +128,29 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: `pacdesigner.app` (`UndoRedoShortcutFilter` & `MainWindow`)**
+  - [MODIFY] [undo_shortcut_filter.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/undo_shortcut_filter.py) (added optional `window` scoping, `ShortcutOverride` + `KeyPress` interception, and focused `QAbstractSpinBox` `interpretText()` + `editingFinished` flush before undo/redo)
+  - [MODIFY] [main_window.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py) (installed `UndoRedoShortcutFilter` on `QApplication.instance()` with `window=self` and removed it in `closeEvent`)
+- [x] **Component: `pacdesigner.inspector` (`CoordinateListWidget`)**
+  - [MODIFY] [coordinate_list_widget.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/coordinate_list_widget.py) (added `_in_realtime_update` reentrancy guard so in-place `refresh()` syncs `_start_values` on external updates like undo/redo while preserving pre-edit `_start_values` during live `valueChanged` dispatch)
+- [x] **Component: Project Configuration**
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) (added `"removeEventFilter"` to `pyside6_qt` keyword-only whitelist)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_undo_shortcut_filter.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_undo_shortcut_filter.py) (added `qtbot` reproduction tests for spinner edit + `Ctrl+Z`/`Ctrl+Y`, typed number + `Ctrl+Z`, and other top-level window isolation)
+  - [MODIFY] [test_coordinate_list_widget.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py) (added reproduction test verifying in-place `refresh()` syncs `_start_values` to prevent ghost commands on blur)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Added 3 failing reproduction tests + 1 window-isolation test. Verified all 3 reproduction tests fail against unpatched code (`11.0 == 10.0`, `42.0 == 10.0`, `undo_stack.index() 1 == 0`).
+- **WP2 Completed:** Implemented application-level `UndoRedoShortcutFilter` (`ShortcutOverride` + `KeyPress` + spinbox flush), wired `QApplication.instance()` install/remove in `MainWindow`, and guarded `_start_values` sync in `CoordinateListWidget.refresh()` with `_in_realtime_update` (discovered during targeted test run that unconditional `_start_values = list(coords)` during live `valueChanged` overwrote the pre-edit value). All 29 targeted tests across `test_undo_shortcut_filter.py`, `test_coordinate_list_widget.py`, and `test_main_window.py` now pass.
 
 ---
 
@@ -155,45 +160,62 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted suites (`test_undo_shortcut_filter.py`, `test_coordinate_list_widget.py`, `test_main_window.py` — 29/29 passed) and full `pacdesigner` unit suite (`poetry run pytest tests/functional/unit/pacdesigner/ -q` — 310/310 passed)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (14/14 checks passed in 187.38s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (187.38s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  ASE Static Compliance Check
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 10 user turns / 81 agent steps
+- **Phases (Tools & Turns):** Prep: 68 tools (5 user turns) | Impl: 90 tools (5 user turns)
+- **Orientation Overhead:** Impl Orient: 12 calls (before first code edit) | Prep Orient: 68 calls
+- **Total Tool Invocations:** 158
+- **Top Tools:** `run_command`: 53 (33.5%), `edit_file`: 32 (20.3%), `read_file`: 29 (18.4%), `update_focus`: 21 (13.3%), `call_mcp_tool`: 16 (10.1%)
+- **Code Churn:** +354 / -219 lines (Net: +135, Total: 573 across 8 files)
+- **Read-to-Write Ratio:** 2.90 | **AST-to-View Ratio:** 0.55 | **Targeted Inspection Ratio:** 0.59
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (29 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Incremented `LL-IMP-009` (Occurrences -> 6, `[ESCALATE]`):** Two-tier Qt spinbox dispatch (`valueChanged` + `editingFinished`) requires two additional invariants for seamless undo/redo: (1) application-level shortcut interception (`ShortcutOverride` + `KeyPress`) must flush pending spinbox edits (`interpretText()` + `editingFinished.emit()`) before `QUndoStack.undo()`/`redo()`, and (2) in-place `refresh()` must synchronize `_start_values` only on external updates (guarded by `_in_realtime_update`) so live edits still commit while post-undo blurs never push ghost commands.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

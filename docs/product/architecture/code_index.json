@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-23T19:34:33.001382+00:00",
+  "generated_at": "2026-11-24T15:32:56.421620+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1430,7 +1430,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:98b0e060bb3ab6ee08e916672136d1fe1289ba39cc9c4c7c0fc78c25099c0db2",
+      "hash": "sha256:2ea9848f879d942d6bb6308501d33ac0ae1991b3269f9c34033708ac464915b2",
       "symbols": [
         "MainWindow"
       ]
@@ -1454,7 +1454,7 @@
     "src/pacdesigner/app/undo_shortcut_filter.py": {
       "summary": "Event filter redirecting undo/redo keyboard shortcuts to DocumentContext.undo_stack.",
       "layer": "designer.app",
-      "hash": "sha256:7a498e088f2ba1c5757a33f522f21041d1f6b8c8b43cbd524eca3ff321f7b73d",
+      "hash": "sha256:7b7fb8388f513b378ec0c1e709dd1efaea7bd394f84c10c1d7917f407a8c7b3e",
       "symbols": [
         "UndoRedoShortcutFilter"
       ]
@@ -2015,7 +2015,7 @@
     "src/pacdesigner/inspector/coordinate_list_widget.py": {
       "summary": "Reusable coordinate list editing widget with inline reordering, deletion, and insertion controls.",
       "layer": "designer.inspector",
-      "hash": "sha256:c42055c1032c597300cfefe1daa553197e1ac69e5873fe9430105cf6ac497775",
+      "hash": "sha256:d6c8067cc80c3f1066c729e2fa65a50fe3bbdadaf11c4e478f0d11e5636e953b",
       "symbols": [
         "CoordinateListAdapterProtocol",
         "CoordinateListWidget"
