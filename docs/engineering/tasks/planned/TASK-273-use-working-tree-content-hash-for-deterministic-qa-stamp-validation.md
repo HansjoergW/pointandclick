@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-273: Use Working-Tree Content Hash for Deterministic QA Stamp Validation
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [task_workflows.md](../../harness/task_workflows.md) (`HRN-TSK-001` Section 3 `--stage archive` QA Stamp)
@@ -19,7 +19,7 @@ tags: [task, harness_optimization]
   - ADR (Architecture Decision Record): None
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `69fb9b74-2c4d-44b3-af7e-fd2d0b494f33`
+  - **Preparation Conversation ID:** `109e03a0-5f50-421c-aafb-ba36d1f4e818`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-273-thoughts.md](../../../scratch/TASK-273-thoughts.md) (Optional)
@@ -53,9 +53,10 @@ No modifications allowed during implementation without moving the task back to U
 Eliminate unnecessary full `run_qa.py` re-runs during `finalize-task` when already-tested working-tree changes are committed after `run_qa.py` passes, while still strictly catching any real post-QA code or test edits (committed or uncommitted). Extend `build/qa_last_run.json` to stamp a deterministic SHA-256 `content_hash` over all non-exempt repository files (sharing the same ignore list as `TSK-ARCH-006`), and update `tools/ase_compliance/governance/` (`TSK-ARCH-006`) to validate `current_hash == qa_stamp["content_hash"]` instead of relying solely on `git_head` commit movement.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Criterion 1 (e.g., "The CLI command `payment refund <id>` exists")
-- [ ] Criterion 2 (e.g., "Invalid input raises a PaymentValidationError")
-*Note: Focus purely on observable behavior and requirements, not on implementation details.*
+- [ ] **AC1 (Deterministic Content Hash Computation):** A shared `compute_qa_content_hash(*, repo_root: Path) -> str` helper produces a deterministic SHA-256 hex digest over all non-exempt repository files (tracked and untracked non-ignored files), incorporating relative POSIX paths and file bytes so edits, additions, deletions, and renames change the hash, while changes to exempt bookkeeping paths (`docs/engineering/tasks/`, `docs/engineering/lessons_learned.md`, `notes.txt`, and `run_qa.py`-generated index/graph files under `docs/product/architecture/`) leave the hash unchanged.
+- [ ] **AC2 (QA Stamp Emits `content_hash`):** `tools.runqa.cli.write_qa_stamp(...)` writes `"content_hash": "<sha256>"` into `build/qa_last_run.json` alongside `"mode"`, `"passed"`, `"timestamp"`, and informational `"git_head"`.
+- [ ] **AC3 (Commit-Invariant Archive Validation):** `TSK-ARCH-006` (`_validate_qa_stamp`) validates `build/qa_last_run.json` by comparing `compute_qa_content_hash(repo_root=repo_root) == data["content_hash"]`: committing already-tested working-tree files passes without requiring a second QA run, while any post-QA edit, addition, deletion, or rename of a non-exempt file (committed or uncommitted) or a missing/empty `content_hash` fails `TSK-ARCH-006`.
+- [ ] **AC4 (Documentation, Audit & Full QA Gate):** `docs/engineering/harness/task_workflows.md` (`HRN-TSK-001` Section 3) documents the `content_hash` contract, unit tests cover both hashing and archive stamp validation, an independent read-only subagent audit passes, and `poetry run python run_qa.py` passes with $\ge 90\%$ coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -65,37 +66,48 @@ If a decision affects the global architecture, write an ADR first or update the 
 -->
 #### Target Friction / Governance Scope
 - **Source / Trigger:** `TASK-271` finalization friction (`TSK-ARCH-006` false-stale QA stamp after committing already-tested code edits) & `HRN-TSK-001` Section 3 (`build/qa_last_run.json`).
-- **Affected Skills / Scripts / Rules:** `tools/runqa/` (QA stamp writer), `tools/ase_compliance/governance/` (`TSK-ARCH-006` archive QA stamp validator), `docs/engineering/harness/task_workflows.md`, and corresponding unit tests under `tests/tools/runqa/` and `tests/tools/ase_compliance/`.
+- **Affected Skills / Scripts / Rules:** `tools/ase_compliance/governance/task/qa_hash.py` (new), `tools/ase_compliance/governance/task/archive_checks.py`, `tools/runqa/cli.py`, `docs/engineering/harness/task_workflows.md`, `tests/tools/ase_compliance/test_qa_stamp_hash.py` (new), `tests/tools/ase_compliance/test_task_governance.py`, `tests/tools/runqa/test_cli.py`.
 
-- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
-- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
+- **Data Model Changes:**
+  - `build/qa_last_run.json` schema adds required field `"content_hash": "<64-char sha256 hex>"` alongside `"mode"`, `"passed"`, `"timestamp"`, and informational `"git_head"`.
+
+- **Interface & API Changes:**
+  - New module `tools/ase_compliance/governance/task/qa_hash.py`:
+    - `AUTO_GENERATED_BOOKKEEPING: tuple[str, ...]` (relocated from `archive_checks.py` as single source of truth).
+    - `is_bookkeeping_path(*, rel_path: str) -> bool`: Returns `True` for `docs/engineering/tasks/` paths and `AUTO_GENERATED_BOOKKEEPING` entries.
+    - `compute_qa_content_hash(*, repo_root: Path) -> str`: Computes deterministic SHA-256 hex digest over sorted non-exempt repository files.
+  - `tools/runqa/cli.py`:
+    - `write_qa_stamp(*, mode: str, passed: bool, stamp_path: Path = STAMP_FILE_PATH, repo_root: Path | None = None) -> Path`: Resolves effective root (`repo_root or Path.cwd()`), computes `content_hash = compute_qa_content_hash(repo_root=effective_root)`, and persists it in `payload["content_hash"]`.
+  - `tools/ase_compliance/governance/task/archive_checks.py`:
+    - `_validate_qa_stamp(*, repo_root: Path, issues: list[ValidationIssue]) -> None`: Verifies `mode == "full"`, `passed is True`, non-empty string `content_hash`, and `compute_qa_content_hash(repo_root=repo_root) == content_hash`. Removes legacy `git diff` / `git status` staleness logic and duplicate `_AUTO_GENERATED_BOOKKEEPING` / `_is_bookkeeping_path` definitions.
+
+- **Design Decisions & Patterns:**
+  - **Single Source of Truth & Clean Dependency Direction:** `qa_hash.py` lives under `tools/ase_compliance/governance/task/` with stdlib-only imports (`hashlib`, `pathlib`, `subprocess`). Both `archive_checks.py` and `tools/runqa/cli.py` import from `qa_hash.py`, preventing ignore-list drift and avoiding circular dependencies.
+  - **Deterministic File Discovery:** Uses `git ls-files --cached --others --exclude-standard -z` (respects `.gitignore`, covers tracked + untracked non-ignored files, handles special characters safely, skips deleted files via `is_file()`). Falls back to `repo_root.rglob("*")` (skipping `.git`, `build`, `__pycache__`, `.pytest_cache`, `.ruff_cache`, `.venv`) when `repo_root` is not a git repository (e.g. isolated `tmp_path` unit tests).
+  - **Hash Framing:** Sorted normalized POSIX relative paths; for each existing non-bookkeeping file, feed `f"{rel_posix}\0{len(raw_bytes)}\0".encode("utf-8") + raw_bytes` into `hashlib.sha256()`. Captures content edits, additions, deletions, and renames unambiguously.
+  - **No Legacy Fallback Shim:** Missing or empty `content_hash` in `build/qa_last_run.json` fails `TSK-ARCH-006` directly with guidance to re-run `poetry run python run_qa.py`. `git_head` remains informational metadata only.
+
+- **Declarative Overrides & Behavior Suppression:** None (read-only governance/hashing tooling).
+
 - **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
-      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
-      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/...`
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+  - [ ] **WP1: Shared Content Hasher, QA Stamp Writer & Archive Validator**
+    - Source: `tools/ase_compliance/governance/task/qa_hash.py` (new), `tools/ase_compliance/governance/task/archive_checks.py`, `tools/runqa/cli.py`
+    - Tests: `tests/tools/ase_compliance/test_qa_stamp_hash.py` (new), `tests/tools/ase_compliance/test_task_governance.py`, `tests/tools/runqa/test_cli.py`
+    - Gate: `poetry run pytest tests/tools/runqa/ tests/tools/ase_compliance/test_qa_stamp_hash.py tests/tools/ase_compliance/test_task_governance.py` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP2: Harness Specification Sync, Subagent Audit & Full QA Gate**
+    - Docs: `docs/engineering/harness/task_workflows.md` (`HRN-TSK-001` Section 3)
+    - Verification: Independent read-only `research` subagent audit against AC1–AC4 + `poetry run python run_qa.py` -> final atomic commit
+
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | `tools/ase_compliance/governance/task/qa_hash.py` | Source | 0 (new) | +90 | Keep (new dedicated shared module) |
+  | `tools/ase_compliance/governance/task/archive_checks.py` | Source | 289 | -20 | Keep (shrinks by removing git diff/status logic) |
+  | `tools/runqa/cli.py` | Source | 121 | +5 | Keep |
+  | `tests/tools/ase_compliance/test_qa_stamp_hash.py` | Test | 0 (new) | +130 | Keep (new dedicated test file; avoids pushing `test_task_governance.py` >500 LOC) |
+  | `tests/tools/ase_compliance/test_task_governance.py` | Test | 464 | +5 | Keep (minimal stamp fixture sync only; remains <500 LOC) |
+  | `tests/tools/runqa/test_cli.py` | Test | 104 | +15 | Keep |
+- **ADR Reference:** None
 
 ---
 
