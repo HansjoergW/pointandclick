@@ -15,8 +15,8 @@ tags: [guidelines, compliance, spec]
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| DOC-SPC-002-C-01 | Specification feature hashes match specification markdown content. | Static | SpecificationGovernanceRule |
-| DOC-SPC-003-C-01 | Implemented specification features have tested: true and valid pytest markers. | Static | SpecificationGovernanceRule |
+| DOC-SPC-002-C-01 | Specification feature hashes match specification markdown content. | Static | SpecificationDriftRule |
+| DOC-SPC-003-C-01 | Implemented specification features have tested: true and valid pytest markers. | Static | SpecificationDriftRule |
 
 ### Examples
 ❌ **Incorrect:**

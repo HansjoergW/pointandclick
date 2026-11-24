@@ -24,7 +24,7 @@ class FileContext:
     stage: LifecycleStage = LifecycleStage.QA
 
     @classmethod
-    def from_file(cls, *, path: Path, stage: LifecycleStage = LifecycleStage.QA) -> "FileContext":
+    def from_file(cls, *, path: Path, stage: LifecycleStage = LifecycleStage.QA) -> FileContext:
         """Construct FileContext by reading file text with utf-8 fallback."""
         try:
             content = path.read_text(encoding="utf-8")
@@ -62,7 +62,7 @@ class ASTContext:
         return self.file_context.stage
 
     @classmethod
-    def from_file_context(cls, *, file_context: FileContext) -> "ASTContext | None":
+    def from_file_context(cls, *, file_context: FileContext) -> ASTContext | None:
         """Parse Python source into ASTContext, returning None if parsing fails."""
         try:
             tree = ast.parse(file_context.content, filename=str(file_context.file_path))
@@ -71,7 +71,7 @@ class ASTContext:
             return None
 
     @classmethod
-    def from_file(cls, *, path: Path) -> "ASTContext | None":
+    def from_file(cls, *, path: Path) -> ASTContext | None:
         """Convenience constructor from file path."""
         file_ctx = FileContext.from_file(path=path)
         return cls.from_file_context(file_context=file_ctx)

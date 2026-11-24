@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-24T16:46:40.411853+00:00",
+  "generated_at": "2026-11-24T16:51:50.509470+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3370,6 +3370,19 @@
         "test_registry_registration_and_filtering",
         "test_reporter_formatting",
         "test_rule_metadata_and_markdown_rendering"
+      ]
+    },
+    "tests/tools/ase_compliance/test_guideline_freshness.py": {
+      "summary": "Unit tests for GuidelineFreshnessRule (DOC-GDL-001) and render_category_guidelines.",
+      "category": "tools",
+      "hash": "sha256:458500031be079e03ff968dcd7b6c3edda905c49af33dfb1c363fe4d4316097e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_engine_passes_all_registered_rules_even_when_single_rule_filtered",
+        "test_guideline_freshness_detects_missing_file",
+        "test_guideline_freshness_detects_orphaned_file_and_ignores_readme",
+        "test_guideline_freshness_detects_stale_content",
+        "test_guideline_freshness_passes_when_synchronized"
       ]
     },
     "tests/tools/ase_compliance/test_hasher.py": {

@@ -1,4 +1,4 @@
-"""Built-in compliance rules for documentation and task workflows (DOC-TSK-001, DOC-GEN-001)."""
+"""Built-in compliance rules for documentation and specification coverage (DOC-GEN-003, DOC-SPC-005)."""
 
 import re
 from pathlib import Path

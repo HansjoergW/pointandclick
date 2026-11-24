@@ -1,4 +1,4 @@
-"""Built-in compliance rules for test suites and testing standards (CDE-TST-001, CDE-TST-003, CDE-TST-014)."""
+"""Built-in compliance rules for test suites and testing standards (CDE-TST-014)."""
 
 import ast
 from pathlib import Path
