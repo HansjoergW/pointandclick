@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-275: Parallelize Read-Only QA Checks and Eliminate Duplicate E2E Execution in run_qa
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -249,30 +249,30 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 17 user turns / 125 agent steps
+- **Phases (Tools & Turns):** Prep: 48 tools (5 user turns) | Impl: 230 tools (12 user turns)
+- **Orientation Overhead:** Impl Orient: 29 calls (before first code edit) | Prep Orient: 48 calls
+- **Total Tool Invocations:** 278
+- **Top Tools:** `edit_file`: 99 (35.6%), `run_command`: 50 (18.0%), `read_file`: 49 (17.6%), `update_focus`: 33 (11.9%), `call_mcp_tool`: 23 (8.3%)
+- **Code Churn:** +1474 / -1054 lines (Net: +420, Total: 2528 across 37 files)
+- **Read-to-Write Ratio:** 0.90 | **AST-to-View Ratio:** 0.47 | **Targeted Inspection Ratio:** 0.49
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (29 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (49 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - **Isolated Worker Registry Initialization:** Running pytest under `pytest-xdist` immediately surfaces hidden test-order dependencies on global registries (e.g. `test_drawable_projection.py` relying on `register_default_canvas_projectors()` having been called by an earlier test). Unit test modules targeting registry-backed functions should include an `autouse=True` reset/registration fixture.
 - **Two-Lane Subprocess Parallelism + Main-Thread Flush:** Keeping subprocess workers pure (`emit_output=False`) and flushing buffered `log_block` and diagnostics on the main thread in deterministic `CheckSpec` order delivers 2.5x speedup with zero interleaved log corruption.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
