@@ -14,6 +14,7 @@ if str(_SCRIPTS_DIR) not in sys.path:
 
 from lib.ast_extractor import (  # ruff: ignore[module-import-not-at-top-of-file] # type: ignore
     get_body_markdown,
+    get_module_imports_markdown,
     get_module_outline_markdown,
     get_signature_markdown,
     resolve_file_path,
@@ -21,6 +22,11 @@ from lib.ast_extractor import (  # ruff: ignore[module-import-not-at-top-of-file
 from lib.index_query import (  # ruff: ignore[module-import-not-at-top-of-file] # type: ignore
     find_symbol_in_code_index_markdown,
     find_tests_in_test_index_markdown,
+)
+from lib.module_mapper import (  # ruff: ignore[module-import-not-at-top-of-file] # type: ignore
+    get_module_map_markdown,
+    get_package_modules_markdown,
+    resolve_package_path,
 )
 from lib.workspace_search import (  # ruff: ignore[module-import-not-at-top-of-file] # type: ignore
     find_callers_markdown,
@@ -150,20 +156,16 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "path": {
-                    "type": "string",
-                    "description": "File path where the target symbol is defined",
-                },
                 "symbol": {
                     "type": "string",
-                    "description": "Symbol name (class, method, or function)",
+                    "description": "Symbol, attribute, or kwarg name to scan for refactoring impact",
                 },
                 "search_path": {
                     "type": "string",
-                    "description": "Subdirectory to search (defaults to 'src')",
+                    "description": "Optional subdirectory to restrict search (defaults to src/, tests/, demo_game/)",
                 },
             },
-            "required": ["path", "symbol"],
+            "required": ["symbol"],
         },
     },
     {
@@ -180,6 +182,73 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                 }
             },
             "required": ["target"],
+        },
+    },
+    {
+        "name": "ast_get_map",
+        "description": (
+            "Displays architectural layer groups and packages from docs/product/architecture/module_map.md."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "package": {
+                    "type": "string",
+                    "description": "Optional package name filter (e.g. 'pacframework', 'canvaspane')",
+                }
+            },
+            "required": [],
+        },
+    },
+    {
+        "name": "ast_get_modules",
+        "description": (
+            "Lists all Python modules in a package with LOC metrics, symbol counts, and docstring summaries."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "package": {
+                    "type": "string",
+                    "description": "Package path or dotted name (e.g. 'pacframework.core.scene' or 'src/pacdesigner/app')",
+                }
+            },
+            "required": ["package"],
+        },
+    },
+    {
+        "name": "ast_get_imports",
+        "description": "Extracts all import statements and imported symbols from a Python module.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "string",
+                    "description": "Path to Python file or dotted module name",
+                }
+            },
+            "required": ["path"],
+        },
+    },
+    {
+        "name": "ast_get_test_func",
+        "description": (
+            "Extracts the exact source body and line range of a test function from a test file "
+            "without loading the entire test file."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "string",
+                    "description": "Path to test file (e.g. 'tests/tools/test_ast_mcp_server.py')",
+                },
+                "func_name": {
+                    "type": "string",
+                    "description": "Name of the test function or TestClass.test_method",
+                },
+            },
+            "required": ["path", "func_name"],
         },
     },
 ]
@@ -259,19 +328,12 @@ def _tool_get_subclasses(*, arguments: dict[str, Any]) -> tuple[str, bool]:
 
 
 def _tool_get_impact(*, arguments: dict[str, Any]) -> tuple[str, bool]:
-    path_arg = str(arguments.get("path", "")).strip()
     symbol_arg = str(arguments.get("symbol", "")).strip()
-    search_path_arg = str(arguments.get("search_path", "src")).strip() or "src"
-    if not path_arg or not symbol_arg:
-        return "Error: Missing required arguments 'path' and 'symbol'.", True
-    try:
-        resolved = resolve_file_path(raw_path=path_arg)
-    except Exception as err:
-        return f"Error: Could not resolve file for '{path_arg}': {err}", True
-    if not resolved.exists():
-        return f"Error: Could not resolve file for '{path_arg}'.", True
-    search_dir = _REPO_ROOT / search_path_arg
-    result = find_impact_markdown(file_path=resolved, symbol_name=symbol_arg, search_path=search_dir)
+    search_path_arg = str(arguments.get("search_path", "")).strip()
+    if not symbol_arg:
+        return "Error: Missing required argument 'symbol'.", True
+    search_paths = [_REPO_ROOT / search_path_arg] if search_path_arg else None
+    result = find_impact_markdown(symbol_name=symbol_arg, search_paths=search_paths)
     return result, result.startswith("Error:")
 
 
@@ -280,6 +342,54 @@ def _tool_find_tests(*, arguments: dict[str, Any]) -> tuple[str, bool]:
     if not target_arg:
         return "Error: Missing required argument 'target'.", True
     result = find_tests_in_test_index_markdown(target=target_arg)
+    return result, result.startswith("Error:")
+
+
+def _tool_get_map(*, arguments: dict[str, Any]) -> tuple[str, bool]:
+    raw_package = arguments.get("package")
+    package_arg = str(raw_package).strip() or None if raw_package is not None else None
+    result = get_module_map_markdown(package=package_arg)
+    return result, result.startswith("Error:")
+
+
+def _tool_get_modules(*, arguments: dict[str, Any]) -> tuple[str, bool]:
+    package_arg = str(arguments.get("package", "")).strip()
+    if not package_arg:
+        return "Error: Missing required argument 'package'.", True
+    try:
+        pkg_path = resolve_package_path(raw_path=package_arg)
+    except Exception as err:
+        return f"Error: Could not resolve package for '{package_arg}': {err}", True
+    result = get_package_modules_markdown(package_path=pkg_path)
+    return result, result.startswith("Error:")
+
+
+def _tool_get_imports(*, arguments: dict[str, Any]) -> tuple[str, bool]:
+    path_arg = str(arguments.get("path", "")).strip()
+    if not path_arg:
+        return "Error: Missing required argument 'path'.", True
+    try:
+        resolved = resolve_file_path(raw_path=path_arg)
+    except Exception as err:
+        return f"Error: Could not resolve file for '{path_arg}': {err}", True
+    if not resolved.exists():
+        return f"Error: Could not resolve file for '{path_arg}'.", True
+    result = get_module_imports_markdown(file_path=resolved)
+    return result, result.startswith("Error:")
+
+
+def _tool_get_test_func(*, arguments: dict[str, Any]) -> tuple[str, bool]:
+    path_arg = str(arguments.get("path", "")).strip()
+    func_arg = str(arguments.get("func_name", "")).strip()
+    if not path_arg or not func_arg:
+        return "Error: Missing required arguments 'path' and 'func_name'.", True
+    try:
+        resolved = resolve_file_path(raw_path=path_arg)
+    except Exception as err:
+        return f"Error: Could not resolve file for '{path_arg}': {err}", True
+    if not resolved.exists():
+        return f"Error: Could not resolve file for '{path_arg}'.", True
+    result = get_body_markdown(file_path=resolved, symbol_name=func_arg)
     return result, result.startswith("Error:")
 
 
@@ -292,6 +402,10 @@ _DISPATCH_MAP = {
     "ast_get_subclasses": _tool_get_subclasses,
     "ast_get_impact": _tool_get_impact,
     "ast_find_tests": _tool_find_tests,
+    "ast_get_map": _tool_get_map,
+    "ast_get_modules": _tool_get_modules,
+    "ast_get_imports": _tool_get_imports,
+    "ast_get_test_func": _tool_get_test_func,
 }
 
 

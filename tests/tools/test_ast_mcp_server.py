@@ -77,7 +77,7 @@ class TestAstMcpServerLifecycle:
         response = handle_request(request=request)
         assert response is not None
         tools = response["result"]["tools"]
-        assert len(tools) >= 7
+        assert len(tools) >= 12
 
         tool_names = [t["name"] for t in tools]
         expected_tools = [
@@ -89,6 +89,10 @@ class TestAstMcpServerLifecycle:
             "ast_get_subclasses",
             "ast_get_impact",
             "ast_find_tests",
+            "ast_get_map",
+            "ast_get_modules",
+            "ast_get_imports",
+            "ast_get_test_func",
         ]
         for exp in expected_tools:
             assert exp in tool_names
@@ -184,6 +188,77 @@ class TestAstMcpToolsExecution:
         )
         assert not is_err
         assert "Test" in text
+
+    def test_tool_get_impact(self) -> None:
+        text, is_err = execute_ast_tool(
+            name="ast_get_impact",
+            arguments={"symbol": "SceneManager", "search_path": "src/pacframework/core/scene"},
+        )
+        assert not is_err
+        assert "SceneManager" in text
+
+    def test_tool_get_impact_missing_arg(self) -> None:
+        text, is_err = execute_ast_tool(name="ast_get_impact", arguments={})
+        assert is_err
+        assert "Missing required argument" in text
+
+    def test_tool_get_map(self) -> None:
+        text, is_err = execute_ast_tool(name="ast_get_map", arguments={})
+        assert not is_err
+        assert "pacframework" in text
+
+    def test_tool_get_map_filtered(self) -> None:
+        text, is_err = execute_ast_tool(name="ast_get_map", arguments={"package": "canvaspane"})
+        assert not is_err
+        assert "canvaspane" in text
+
+    def test_tool_get_modules(self) -> None:
+        text, is_err = execute_ast_tool(
+            name="ast_get_modules",
+            arguments={"package": "src/pacframework/core/scene"},
+        )
+        assert not is_err
+        assert "scene_manager" in text
+
+    def test_tool_get_modules_missing_arg(self) -> None:
+        text, is_err = execute_ast_tool(name="ast_get_modules", arguments={})
+        assert is_err
+        assert "Missing required argument" in text
+
+    def test_tool_get_imports(self) -> None:
+        text, is_err = execute_ast_tool(
+            name="ast_get_imports",
+            arguments={"path": "tools/ast_mcp/server.py"},
+        )
+        assert not is_err
+        assert "json" in text
+
+    def test_tool_get_imports_invalid_file(self) -> None:
+        text, is_err = execute_ast_tool(
+            name="ast_get_imports",
+            arguments={"path": "non_existent_module_xyz.py"},
+        )
+        assert is_err
+        assert "Could not resolve file" in text
+
+    def test_tool_get_test_func(self) -> None:
+        text, is_err = execute_ast_tool(
+            name="ast_get_test_func",
+            arguments={
+                "path": "tests/tools/test_ast_mcp_server.py",
+                "func_name": "TestAstMcpServerLifecycle.test_ping_request",
+            },
+        )
+        assert not is_err
+        assert "def test_ping_request" in text
+
+    def test_tool_get_test_func_missing_arg(self) -> None:
+        text, is_err = execute_ast_tool(
+            name="ast_get_test_func",
+            arguments={"path": "tests/tools/test_ast_mcp_server.py"},
+        )
+        assert is_err
+        assert "Missing required arguments" in text
 
     def test_tools_call_via_server_request(self) -> None:
         request: dict[str, Any] = {

@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **241** (Chronologically sorted by completion date)
+Total Tasks Tracked: **242** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-24 | `TASK-271` | Prioritize Native ast-inspector MCP T... | 189 (7/45) | 125 (49/76) | 19 | +524 | -348 | +176 | 1.9:1 | 2 | 262 (35844) | 241 (25182) | `2e527f7` |
 | 2026-11-24 | `TASK-272` | Fix Ctrl+Z Undo When Inspector Vertex... | 278 (10/81) | 158 (68/90) | 12 | +354 | -219 | +135 | 2.9:1 | 5 | 262 (35844) | 241 (25182) | `738c952` |
 | 2026-11-23 | `TASK-270` | Fix Wide-Scene Parallax Layer Scaling... | 357 (12/102) | 215 (76/139) | 11 | +692 | -412 | +280 | 1.8:1 | 6 | 262 (35770) | 241 (25021) | `07c7c59` |
 | 2026-11-23 | `TASK-269` | Fix Scene Debug View Actions, Narrati... | 261 (13/81) | 146 (14/132) | 65 | +439 | -311 | +128 | 2.6:1 | 4 | 262 (35587) | 240 (24688) | `f105d4b` |
