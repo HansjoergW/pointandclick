@@ -168,6 +168,39 @@ def _is_python_file(target_path: str) -> bool:
     return target_path.replace("\\", "/").lower().endswith(".py")
 
 
+_AST_CLI_TO_MCP_MAP: dict[str, str] = {
+    "find": "ast_find_symbol",
+    "symbol": "ast_find_symbol",
+    "outline": "ast_get_outline",
+    "signature": "ast_get_signature",
+    "body": "ast_get_body",
+    "callers": "ast_get_callers",
+    "subclasses": "ast_get_subclasses",
+    "impact": "ast_get_impact",
+    "tests": "ast_find_tests",
+    "map": "ast_get_map",
+    "modules": "ast_get_modules",
+    "imports": "ast_get_imports",
+    "test-func": "ast_get_test_func",
+}
+
+_AST_CLI_SUBCOMMAND_PATTERN = re.compile(r"inspect_ast\.py\s+([a-z-]+)", re.IGNORECASE)
+
+
+def _check_ast_cli_advisory(*, cmd_line: str) -> str | None:
+    """Return a non-blocking advisory when a shell command invokes inspect_ast.py CLI."""
+    if "inspect_ast.py" not in cmd_line.lower():
+        return None
+    match = _AST_CLI_SUBCOMMAND_PATTERN.search(cmd_line)
+    subcommand = match.group(1).lower() if match else ""
+    mcp_tool = _AST_CLI_TO_MCP_MAP.get(subcommand, "ast_find_symbol")
+    return (
+        f"[ADVISORY: PREFER_AST_MCP] Avoid spawning inspect_ast.py CLI subprocesses. "
+        f"Call the native MCP tool directly instead: "
+        f"call_mcp_tool(ServerName='ast-inspector', ToolName='{mcp_tool}', Arguments={{...}})."
+    )
+
+
 def _check_broad_view_advisory(raw_target_path: str, args: dict[str, Any]) -> str | None:
     """Check if a view/read call on a large Python file is overly broad (>100 lines)."""
     if not _is_python_file(raw_target_path):
@@ -191,8 +224,8 @@ def _check_broad_view_advisory(raw_target_path: str, args: dict[str, Any]) -> st
     if start_raw is None or end_raw is None:
         return (
             f"[ADVISORY: BROAD_VIEW] Full file inspection requested on large Python file ({total_lines} LOC). "
-            "If mapping architecture or symbols, consider targeted alternatives: "
-            "'poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py map [pkg]' or 'inspect_ast.py find <symbol>'."
+            "If mapping architecture or symbols, consider native ast-inspector MCP tools: "
+            "call_mcp_tool(ServerName='ast-inspector', ToolName='ast_get_map'/'ast_find_symbol'/'ast_get_outline', ...)."
         )
 
     try:
@@ -200,8 +233,8 @@ def _check_broad_view_advisory(raw_target_path: str, args: dict[str, Any]) -> st
         if span > 100:
             return (
                 f"[ADVISORY: BROAD_VIEW] Broad line slice ({span} lines) requested on large Python file. "
-                "Consider querying specific definitions or bodies directly: "
-                "'poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body <module> <func>'."
+                "Consider querying specific definitions or bodies directly via ast-inspector MCP: "
+                "call_mcp_tool(ServerName='ast-inspector', ToolName='ast_get_body', Arguments={'path': ..., 'symbol': ...})."
             )
     except (ValueError, TypeError):
         pass
@@ -347,7 +380,7 @@ def evaluate_tool_call(
         hint = (
             "Please proceed with editing the document, update requirements/tasks, or consult the user."
             if target_info.endswith((".md", ".txt"))
-            else "Please use targeted AST tools: 'poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body/map/impact', apply code edits, or request user feedback."
+            else "Please use native ast-inspector MCP tools (ast_get_body / ast_get_map / ast_get_impact), apply code edits, or request user feedback."
         )
         return {
             "decision": "deny",
@@ -359,6 +392,11 @@ def evaluate_tool_call(
 
     # Advisories
     advisories: list[str] = []
+
+    if tool_name == "run_command":
+        ast_cli_hint = _check_ast_cli_advisory(cmd_line=str(args.get("CommandLine", "")))
+        if ast_cli_hint:
+            advisories.append(ast_cli_hint)
 
     # Exploration budget advisory (>= 7 non-edit calls on source code during active task)
     if is_active_task_mode and not is_exempt_budget and consecutive_non_edit_calls >= exploration_advisory_threshold:
@@ -376,7 +414,8 @@ def evaluate_tool_call(
             advisories.append(
                 f"[ADVISORY: MULTI_VIEW] '{Path(raw_target_path).name}' has been viewed {recent_target_views + 1} times "
                 "in this session without edits. To inspect whole method bodies directly without paging, consider: "
-                "'poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body <module> <func>' or proceed with code modifications."
+                "call_mcp_tool(ServerName='ast-inspector', ToolName='ast_get_body', Arguments={'path': ..., 'symbol': ...}) "
+                "or proceed with code modifications."
             )
 
     history.append({"sig": current_sig, "target": current_target})

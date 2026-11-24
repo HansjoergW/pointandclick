@@ -87,7 +87,7 @@ Eliminate repeated Python/Poetry subprocess startup latency from `inspect_ast.py
     - Source: `tools/ast_mcp/tools.py`, `tools/ast_mcp/DEV_README.md`
     - Tests: `tests/tools/test_ast_mcp_server.py`
     - Gate: `poetry run pytest tests/tools/test_ast_mcp_server.py` + `poetry run python run_qa.py --preflight`
-  - [ ] **WP2: PreToolUse CLI-to-MCP Advisory & MCP-First Directives**
+  - [x] **WP2: PreToolUse CLI-to-MCP Advisory & MCP-First Directives**
     - Source: `scripts/loop_detector.py`, `.agents/AGENTS.md`, `docs/engineering/tasks/task_template.md`, `.agents/skills/inspect-ast/SKILL.md`
     - Tests: `tests/scripts/test_loop_detector.py`
     - Gate: `poetry run pytest tests/scripts/test_loop_detector.py` + `poetry run python run_qa.py --preflight`
@@ -120,13 +120,20 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **Component: `tools.ast_mcp` (MCP Server Tools & Protocol Docs)**
   - [MODIFY] [tools.py](file:///c:/ieu/projects/pointAndClick/tools/ast_mcp/tools.py) (added `ast_get_map`, `ast_get_modules`, `ast_get_imports`, `ast_get_test_func`; fixed `ast_get_impact` schema and `find_impact_markdown` kwargs)
   - [MODIFY] [DEV_README.md](file:///c:/ieu/projects/pointAndClick/tools/ast_mcp/DEV_README.md) (documented all 12 MCP tools in Section 2.3)
+- [x] **Component: Harness Guardrails & Agent Directives**
+  - [MODIFY] [loop_detector.py](file:///c:/ieu/projects/pointAndClick/scripts/loop_detector.py) (added `_check_ast_cli_advisory` emitting non-blocking `[ADVISORY: PREFER_AST_MCP]` for `inspect_ast.py` CLI calls; updated `BROAD_VIEW`, `MULTI_VIEW`, and `LOOP_PREVENTION_HOOK` hints to recommend `ast-inspector` MCP)
+  - [MODIFY] [AGENTS.md](file:///c:/ieu/projects/pointAndClick/.agents/AGENTS.md) (prioritized `ast-inspector` MCP tools as primary across Sections 0, 2.4, and 5; inlined 12-tool `call_mcp_tool` schema table)
+  - [MODIFY] [task_template.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md) (updated 3-Stage Orientation Funnel guardrail to prioritize `ast-inspector` MCP)
+  - [MODIFY] [SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/SKILL.md) (expanded Section 0 with all 12 MCP tools and JSON invocation examples; marked CLI sections as fallback-only)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
   - [MODIFY] [test_ast_mcp_server.py](file:///c:/ieu/projects/pointAndClick/tests/tools/test_ast_mcp_server.py) (updated schema assertion to 12 tools; added unit tests for `ast_get_impact`, `ast_get_map`, `ast_get_modules`, `ast_get_imports`, and `ast_get_test_func`)
+  - [MODIFY] [test_loop_detector.py](file:///c:/ieu/projects/pointAndClick/tests/scripts/test_loop_detector.py) (updated broad-view/multi-view advisory assertions for MCP hints; added `test_loop_detector_ast_cli_advisory_prefers_mcp`)
 
 ### 3. Execution Log / Notes
-- **WP1 Completed:** Extended `tools/ast_mcp/tools.py` with `ast_get_map`, `ast_get_modules`, `ast_get_imports`, and `ast_get_test_func`, and fixed `_tool_get_impact` to pass `symbol_name` and optional `search_paths` to `find_impact_markdown`. Verified with targeted pytest and `--preflight`.
+- **WP1 Completed:** Extended `tools/ast_mcp/tools.py` with `ast_get_map`, `ast_get_modules`, `ast_get_imports`, and `ast_get_test_func`, and fixed `_tool_get_impact` to pass `symbol_name` and optional `search_paths` to `find_impact_markdown`. Verified with 25/25 passing tests in `test_ast_mcp_server.py` and clean `--preflight` (committed `2e3b6d29`).
+- **WP2 Completed:** Added non-blocking `[ADVISORY: PREFER_AST_MCP]` in `scripts/loop_detector.py`, updated existing loop/broad-view hints to recommend `ast-inspector` MCP, and updated `.agents/AGENTS.md`, `task_template.md`, and `inspect-ast/SKILL.md` with MCP-first directives and inline 12-tool schemas. Verified with targeted pytest and `--preflight`.
 
 ---
 

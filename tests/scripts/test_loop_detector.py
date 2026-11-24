@@ -228,7 +228,7 @@ def test_loop_detector_broad_view_advisory(tmp_path: Path) -> None:
     assert res1["decision"] == "allow"
     assert "reason" in res1
     assert "BROAD_VIEW" in res1["reason"]
-    assert "inspect_ast.py map" in res1["reason"]
+    assert "ast_get_map" in res1["reason"]
 
     # 2. Broad slice (>100 lines)
     call_slice = {
@@ -242,7 +242,7 @@ def test_loop_detector_broad_view_advisory(tmp_path: Path) -> None:
     assert res2["decision"] == "allow"
     assert "reason" in res2
     assert "BROAD_VIEW" in res2["reason"]
-    assert "inspect_ast.py body" in res2["reason"]
+    assert "ast_get_body" in res2["reason"]
 
     # 3. Narrow slice (<= 80 lines) is silent
     call_narrow = {
@@ -288,4 +288,47 @@ def test_loop_detector_early_multi_view_advisory(tmp_path: Path) -> None:
     assert res4["decision"] == "allow"
     assert "reason" in res4
     assert "MULTI_VIEW" in res4["reason"]
-    assert "inspect_ast.py body" in res4["reason"]
+    assert "ast_get_body" in res4["reason"]
+
+
+def test_loop_detector_ast_cli_advisory_prefers_mcp(tmp_path: Path) -> None:
+    """Verify inspect_ast.py CLI commands trigger a non-blocking PREFER_AST_MCP advisory."""
+    hist_file = tmp_path / "ast_cli_hist.json"
+
+    cases = [
+        ("poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py find SceneManager", "ast_find_symbol"),
+        ("poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py map pacframework", "ast_get_map"),
+        (
+            "poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py modules pacdesigner.app",
+            "ast_get_modules",
+        ),
+        (
+            "poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py test-func tests/a.py test_x",
+            "ast_get_test_func",
+        ),
+    ]
+    for idx, (cmd, expected_tool) in enumerate(cases):
+        call = {
+            "conversationId": f"test_ast_cli_{idx}",
+            "toolCall": {
+                "name": "run_command",
+                "args": {"CommandLine": cmd},
+            },
+        }
+        res = evaluate_tool_call(payload=call, history_file=hist_file, threshold=3)
+        assert res["decision"] == "allow"
+        assert "reason" in res
+        assert "PREFER_AST_MCP" in res["reason"]
+        assert expected_tool in res["reason"]
+
+    # Non-AST shell commands remain silent
+    non_ast_call = {
+        "conversationId": "test_ast_cli_other",
+        "toolCall": {
+            "name": "run_command",
+            "args": {"CommandLine": "git status -sb"},
+        },
+    }
+    res_other = evaluate_tool_call(payload=non_ast_call, history_file=hist_file, threshold=3)
+    assert res_other["decision"] == "allow"
+    assert "reason" not in res_other
