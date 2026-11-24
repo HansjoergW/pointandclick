@@ -106,7 +106,7 @@ If a decision affects the global architecture, write an ADR first or update the 
     - Source: `tools/ase_compliance/core/registry.py`, `tools/ase_compliance/builtin_rules/docs/doc_rules.py`, `tools/ase_compliance/builtin_rules/code/python_rules.py`, `tools/ase_compliance/builtin_rules/code/packaging.py`, `tools/ase_compliance/builtin_rules/tests/test_rules.py`, `rules/compliance/code/exception_hierarchy.py`, `rules/compliance/code/parameter_encapsulation.py`
     - Tests: `tests/tools/ase_compliance/test_registry_uniqueness.py` (new), existing `tests/tools/ase_compliance/test_builtin_*.py`
     - Gate: `poetry run pytest tests/tools/ase_compliance/` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Shared Category Guideline Renderer & Built-in `GuidelineFreshnessRule` (Option A)**
+  - [x] **WP2: Shared Category Guideline Renderer & Built-in `GuidelineFreshnessRule` (Option A)**
     - Source: `tools/ase_compliance/core/reporter.py`, `tools/ase_compliance/core/context.py`, `tools/ase_compliance/core/engine.py`, `tools/ase_compliance/cli.py`, `tools/ase_compliance/builtin_rules/docs/guideline_freshness.py` (new)
     - Tests: `tests/tools/ase_compliance/test_guideline_freshness.py` (new), `tests/tools/ase_compliance/test_engine.py`
     - Gate: `poetry run pytest tests/tools/ase_compliance/` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -156,6 +156,12 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [exception_hierarchy.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/code/exception_hierarchy.py) — Reassigned `PacExceptionHierarchyRule` (`CDE-PYT-002`).
   - [MODIFY] [parameter_encapsulation.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/code/parameter_encapsulation.py) — Reassigned `ParameterEncapsulationRule` (`CDE-PYT-007`).
   - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) — Excluded `docs/IdeasGathering/**` from compliance checks (brainstorming notes flagged once `DOC-GEN-003` was unshadowed).
+- [x] **WP2 — Shared Guideline Renderer & `GuidelineFreshnessRule` (`DOC-GDL-001`)**
+  - [MODIFY] [reporter.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/core/reporter.py) — Added shared `DiagnosticReporter.render_category_guidelines(rules)`.
+  - [MODIFY] [cli.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/cli.py) — Updated `_handle_docs` to reuse `render_category_guidelines` and write files with `newline="\n"` (`LL-IMP-024`).
+  - [MODIFY] [context.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/core/context.py) — Added `active_rules: list[BaseRule]` to `ProjectContext`.
+  - [MODIFY] [engine.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/core/engine.py) — Populated `ProjectContext.active_rules` with all registered active rules during Phase 2.
+  - [NEW] [guideline_freshness.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/builtin_rules/docs/guideline_freshness.py) — Implemented `GuidelineFreshnessRule` (`DOC-GDL-001`).
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 — Unit Tests**
@@ -165,9 +171,12 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_exception_hierarchy_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_exception_hierarchy_rule.py)
   - [MODIFY] [test_parameter_encapsulation_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_parameter_encapsulation_rule.py)
   - [MODIFY] [test_spec_rules.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_spec_rules.py)
+- [x] **WP2 — Unit Tests**
+  - [NEW] [test_guideline_freshness.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_guideline_freshness.py)
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Added `DuplicateRuleIdError` fail-fast guard and resolved all 7 duplicate rule IDs across built-in and custom rules. Unshadowing `LanguagePolicyRule` (`DOC-GEN-003`) surfaced 31 German prose matches in `docs/IdeasGathering/scene_editor_and_sprite_creator_concept.md`; excluded `docs/IdeasGathering/**` in `pyproject.toml`. Targeted tests (`102 passed`) and `run_qa.py --preflight` passed.
+- **WP2 Completed:** Extracted `DiagnosticReporter.render_category_guidelines`, wired `ProjectContext.active_rules`, enforced LF writes (`newline="\n"`) in `cli._handle_docs`, and added `GuidelineFreshnessRule` (`DOC-GDL-001`). Live `--rule DOC-GDL-001` check confirmed detection of the 4 stale guideline files (`architecture.md`, `code.md`, `docs.md`, `spec.md`). Targeted tests (`107 passed`) passed.
 
 ---
 

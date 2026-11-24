@@ -120,10 +120,12 @@ class ComplianceEngine:
                 r for r in active_rules if getattr(r.__class__, "check_project", None) != BaseRule.check_project
             ]
             if project_rules:
+                all_registered_rules = list(self.registry.rules.values()) if self.registry.rules else active_rules
                 project_ctx = ProjectContext.from_workspace(
                     workspace_root=self.workspace_root,
                     all_files=all_target_files,
                     stage=stage,
+                    active_rules=all_registered_rules,
                 )
                 for rule in project_rules:
                     try:

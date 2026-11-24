@@ -171,23 +171,16 @@ def _handle_docs(
     if output_dir:
         output_dir.mkdir(parents=True, exist_ok=True)
         if split_categories:
-            # Group rules by category
-            categories_map: dict[str, list] = {}
-            for r in active_rules:
-                cat = r.metadata.category
-                categories_map.setdefault(cat, []).append(r)
-
-            for cat, rules in sorted(categories_map.items()):
-                file_path = output_dir / f"{cat}.md"
-                frontmatter = f"---\nid: GDL-{cat.upper()}\ntitle: {cat.capitalize()} Guidelines\ntype: guideline\nstatus: active\ndescription: Automatically generated compliance guidelines for category {cat}.\ntags: [guidelines, compliance, {cat}]\n---\n\n"
-                md_content = DiagnosticReporter.render_markdown_documentation(rules=rules)
-                file_path.write_text(frontmatter + md_content + "\n", encoding="utf-8")
+            rendered_files = DiagnosticReporter.render_category_guidelines(rules=active_rules)
+            for filename, content in rendered_files.items():
+                file_path = output_dir / filename
+                file_path.write_text(content, encoding="utf-8", newline="\n")
                 print(f"Generated category documentation: {file_path}")
             return 0
         else:
             file_path = output_dir / "rules_catalog.md"
             md_content = DiagnosticReporter.render_markdown_documentation(rules=active_rules)
-            file_path.write_text(md_content + "\n", encoding="utf-8")
+            file_path.write_text(md_content + "\n", encoding="utf-8", newline="\n")
             print(f"Generated unified documentation: {file_path}")
             return 0
 

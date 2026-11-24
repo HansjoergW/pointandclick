@@ -1,11 +1,17 @@
 """Inspection contexts for file-level, AST-level, and project-level checks."""
 
+from __future__ import annotations
+
 import ast
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from tools.ase_compliance.core.rule import LifecycleStage
+
+if TYPE_CHECKING:
+    from tools.ase_compliance.core.rule import BaseRule
 
 
 @dataclass(frozen=True)
@@ -78,6 +84,7 @@ class ProjectContext:
     workspace_root: Path
     all_files: list[Path]
     stage: LifecycleStage = LifecycleStage.QA
+    active_rules: list[BaseRule] = field(default_factory=list)
 
     @classmethod
     def from_workspace(
@@ -86,7 +93,14 @@ class ProjectContext:
         workspace_root: Path,
         all_files: list[Path] | None = None,
         stage: LifecycleStage = LifecycleStage.QA,
-    ) -> "ProjectContext":
+        active_rules: list[BaseRule] | None = None,
+    ) -> ProjectContext:
         """Construct ProjectContext for a given workspace root."""
         resolved_files = all_files if all_files is not None else []
-        return cls(workspace_root=workspace_root, all_files=resolved_files, stage=stage)
+        resolved_rules = active_rules if active_rules is not None else []
+        return cls(
+            workspace_root=workspace_root,
+            all_files=resolved_files,
+            stage=stage,
+            active_rules=resolved_rules,
+        )
