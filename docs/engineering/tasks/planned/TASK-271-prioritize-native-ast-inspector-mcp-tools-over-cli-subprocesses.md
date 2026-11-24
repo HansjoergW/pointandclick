@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-271: Prioritize Native ast-inspector MCP Tools Over CLI Subprocesses
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [TASK-270 Retrospective](file:///c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-270-fix-wide-scene-parallax-layer-scaling-and-world-bounds-discrepancy.md) (48 `inspect_ast.py` CLI calls vs 0 `ast-inspector` MCP calls)
@@ -50,52 +50,57 @@ No modifications allowed during implementation without moving the task back to U
 -->
 
 ### 1. Goal
-Eliminate repeated Python/Poetry subprocess startup latency from `inspect_ast.py` CLI invocations by making the native `ast-inspector` MCP server (`tools/ast_mcp/`) the primary, zero-friction AST inspection path. Extend `tools/ast_mcp/` with any missing subcommands (`modules`, `map`, `test-func`), inline exact `call_mcp_tool` schemas/examples into `.agents/AGENTS.md`, `docs/engineering/tasks/task_template.md`, and `.agents/skills/inspect-ast/SKILL.md`, and add a non-blocking PreToolUse advisory in `scripts/loop_detector.py` nudging CLI `inspect_ast.py` calls toward `ast-inspector` MCP.
+Eliminate repeated Python/Poetry subprocess startup latency from `inspect_ast.py` CLI invocations by making the native `ast-inspector` MCP server (`tools/ast_mcp/`) the primary, zero-friction AST inspection path. Extend `tools/ast_mcp/tools.py` with full CLI parity (`ast_get_map`, `ast_get_modules`, `ast_get_imports`, `ast_get_test_func`) and fix the broken `ast_get_impact` parameter mapping, inline exact `call_mcp_tool` schemas/examples into `.agents/AGENTS.md`, `docs/engineering/tasks/task_template.md`, and `.agents/skills/inspect-ast/SKILL.md`, and add a non-blocking PreToolUse advisory in `scripts/loop_detector.py` nudging CLI `inspect_ast.py` calls toward `ast-inspector` MCP.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Criterion 1 (e.g., "The CLI command `payment refund <id>` exists")
-- [ ] Criterion 2 (e.g., "Invalid input raises a PaymentValidationError")
-*Note: Focus purely on observable behavior and requirements, not on implementation details.*
+- [ ] **AC1 (Full MCP Tool Parity):** `tools/ast_mcp/server.py` (`tools/list`) exposes all 12 AST inspection tools with valid JSON schemas: existing 8 tools plus `ast_get_map`, `ast_get_modules`, `ast_get_imports`, and `ast_get_test_func`.
+- [ ] **AC2 (Working Execution & `ast_get_impact` Fix):** Executing each new tool (`ast_get_map`, `ast_get_modules`, `ast_get_imports`, `ast_get_test_func`) and `ast_get_impact` via `execute_ast_tool` / `tools/call` succeeds and returns formatted Markdown matching `inspect_ast.py` output, with controlled `isError: true` responses on missing or invalid arguments.
+- [ ] **AC3 (MCP-First Agent Directives & Inline Schemas):** `.agents/AGENTS.md`, `docs/engineering/tasks/task_template.md`, `.agents/skills/inspect-ast/SKILL.md`, and `tools/ast_mcp/DEV_README.md` declare `ast-inspector` MCP as the primary AST inspection interface, inline the exact `call_mcp_tool` tool names and argument schemas, and clearly position `inspect_ast.py` CLI as fallback-only.
+- [ ] **AC4 (Non-Blocking CLI-to-MCP Advisory in `loop_detector.py`):** Invoking `inspect_ast.py` via `run_command` triggers a non-blocking `{"decision": "allow", "reason": "[ADVISORY: PREFER_AST_MCP] ..."}` advisory recommending the equivalent `ast-inspector` MCP tool (while remaining exempt from the exploration budget), and existing `BROAD_VIEW` / `MULTI_VIEW` / `LOOP_PREVENTION_HOOK` hints reference `ast-inspector` MCP instead of `inspect_ast.py`.
+- [ ] **AC5 (Verification, Audit & Full QA Gate):** Unit tests in `tests/tools/test_ast_mcp_server.py` and `tests/scripts/test_loop_detector.py` verify all new MCP tools, `ast_get_impact`, and hook advisories; an independent read-only `research` subagent audit passes; and `poetry run python run_qa.py` passes with ≥90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-<!-- 
-Architecture and design decisions must be clarified during the review phase. 
-This prevents the agent or developer from making ad-hoc structural decisions during implementation.
-If a decision affects the global architecture, write an ADR first or update the global Guidelines.
--->
 #### Target Friction / Governance Scope
-- **Source / Trigger:** `TASK-270` Retrospective Efficiency Report (48 `inspect_ast.py` subprocess calls vs 0 `ast-inspector` MCP calls due to lazy MCP schemas and CLI-first instructions in `AGENTS.md`).
-- **Affected Skills / Scripts / Rules:** `tools/ast_mcp/server.py`, `tools/ast_mcp/tools.py`, `.agents/AGENTS.md`, `docs/engineering/tasks/task_template.md`, `.agents/skills/inspect-ast/SKILL.md`, `scripts/loop_detector.py`.
+- **Source / Trigger:** `TASK-270` Retrospective Efficiency Report (48 `inspect_ast.py` CLI subprocess calls vs. 0 `ast-inspector` MCP calls caused by lazy MCP tool schemas, CLI-first wording in `.agents/AGENTS.md` / `task_template.md` / `loop_detector.py`, and missing `map`/`modules`/`imports`/`test-func` MCP tools).
+- **Affected Skills / Scripts / Rules:** `tools/ast_mcp/tools.py`, `tools/ast_mcp/DEV_README.md`, `scripts/loop_detector.py`, `.agents/AGENTS.md`, `docs/engineering/tasks/task_template.md`, `.agents/skills/inspect-ast/SKILL.md`.
 
-- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
-- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
+- **Data Model Changes:** None.
+- **Interface & API Changes:**
+  - `tools/ast_mcp/tools.py` (`TOOL_DEFINITIONS`, `_DISPATCH_MAP`, and handlers):
+    - **NEW `ast_get_map`** (`package?: str`): `_tool_get_map(*, arguments: dict[str, Any]) -> tuple[str, bool]` calling `get_module_map_markdown(package=package_arg)`.
+    - **NEW `ast_get_modules`** (`package: str`, required): `_tool_get_modules(*, arguments: dict[str, Any]) -> tuple[str, bool]` calling `resolve_package_path(raw_path=package_arg)` + `get_package_modules_markdown(package_path=pkg_path)`.
+    - **NEW `ast_get_imports`** (`path: str`, required): `_tool_get_imports(*, arguments: dict[str, Any]) -> tuple[str, bool]` calling `resolve_file_path(raw_path=path_arg)` + `get_module_imports_markdown(file_path=resolved)`.
+    - **NEW `ast_get_test_func`** (`path: str`, `func_name: str`, both required): `_tool_get_test_func(*, arguments: dict[str, Any]) -> tuple[str, bool]` calling `resolve_file_path(raw_path=path_arg)` + `get_body_markdown(file_path=resolved, symbol_name=func_name)`.
+    - **FIX `ast_get_impact`** (`symbol: str` required, `search_path?: str` optional): update `TOOL_DEFINITIONS` schema (`required: ["symbol"]`, optional `search_path`) and `_tool_get_impact` to call `find_impact_markdown(symbol_name=symbol_arg, search_paths=[_REPO_ROOT / search_path_arg] if search_path_arg else None)` matching `lib/workspace_search.py`.
+  - `scripts/loop_detector.py`:
+    - **NEW helper** `_check_ast_cli_advisory(*, cmd_line: str) -> str | None`: detects `inspect_ast.py` CLI invocations and returns a `[ADVISORY: PREFER_AST_MCP]` message mapping the CLI subcommand (`find`, `outline`, `signature`, `body`, `callers`, `subclasses`, `impact`, `tests`, `map`, `modules`, `imports`, `test-func`, `symbol`) to its equivalent `ast-inspector` MCP tool name.
+    - Update `evaluate_tool_call` to append `_check_ast_cli_advisory` when `tool_name == "run_command"` (non-blocking `"decision": "allow"`, advisory in `"reason"` per `LL-IMP-020`), and update `_check_broad_view_advisory`, `MULTI_VIEW`, and `LOOP_PREVENTION_HOOK` hints to recommend `ast-inspector` MCP tools.
+- **Design Decisions & Patterns:**
+  - **Engine Reuse (Zero Duplication):** New MCP handlers wrap existing functions in `.agents/skills/inspect-ast/scripts/lib/` (`module_mapper.py`, `ast_extractor.py`) rather than reimplementing AST parsing.
+  - **Stdio Purity Preserved:** `tools/ast_mcp/server.py` requires no protocol changes; all tool definitions and dispatch remain centralized in `tools/ast_mcp/tools.py`.
+  - **Non-Blocking Advisory (`LL-IMP-020`):** `loop_detector.py` nudges CLI `inspect_ast.py` calls via `"decision": "allow"` + `"reason"` (never blocking fallback when an MCP server is offline) and keeps `inspect_ast.py` exempt from the exploration budget.
+  - **Zero-Lookup Inline Schemas:** `.agents/AGENTS.md` and `.agents/skills/inspect-ast/SKILL.md` inline the compact `ServerName="ast-inspector"` tool/argument table so agents can invoke `call_mcp_tool` on the first turn without reading schema files.
+- **Declarative Overrides & Behavior Suppression:** None.
+- **Layering Check (`ARC-LAY`):** All modified code resides strictly in dev harness tooling (`tools/ast_mcp/`, `scripts/loop_detector.py`, `.agents/`, `docs/`); zero changes to `src/pacframework/`, `src/pacdesigner/`, or `demo_game/`.
 - **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
-      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
-      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/...`
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+  - [ ] **WP1: Extend `ast-inspector` MCP Tools & Fix `ast_get_impact`**
+    - Source: `tools/ast_mcp/tools.py`, `tools/ast_mcp/DEV_README.md`
+    - Tests: `tests/tools/test_ast_mcp_server.py`
+    - Gate: `poetry run pytest tests/tools/test_ast_mcp_server.py` + `poetry run python run_qa.py --preflight`
+  - [ ] **WP2: PreToolUse CLI-to-MCP Advisory & MCP-First Directives**
+    - Source: `scripts/loop_detector.py`, `.agents/AGENTS.md`, `docs/engineering/tasks/task_template.md`, `.agents/skills/inspect-ast/SKILL.md`
+    - Tests: `tests/scripts/test_loop_detector.py`
+    - Gate: `poetry run pytest tests/scripts/test_loop_detector.py` + `poetry run python run_qa.py --preflight`
+  - [ ] **WP3: Independent Subagent Audit & Full Quality Gate**
+    - Verification: Independent read-only `research` subagent audit (`HRN-TSK-001`) + `poetry run python run_qa.py` (Full monolithic QA gate)
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | `tools/ast_mcp/tools.py` | Source | 306 | +95 | Keep (≤500 LOC green zone) |
+  | `scripts/loop_detector.py` | Source | 422 | +35 | Keep (≤500 LOC green zone; helper extraction preserves low complexity) |
+  | `tests/tools/test_ast_mcp_server.py` | Test | 206 | +85 | Keep (≤500 LOC green zone) |
+  | `tests/scripts/test_loop_detector.py` | Test | 291 | +55 | Keep (≤500 LOC green zone) |
+- **ADR Reference:** None (extends existing `tools/ast_mcp/` harness tooling without changing product architecture).
 
 ---
 
