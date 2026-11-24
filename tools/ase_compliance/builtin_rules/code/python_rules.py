@@ -408,17 +408,17 @@ class BroadExceptionLoggingRule(ASTFileRule):
 
 
 class BooleanPredicateNamingRule(ASTFileRule):
-    """Checks that boolean model attributes and properties follow standard boolean naming conventions (CDE-PYT-015)."""
+    """Checks that boolean model attributes and properties follow standard boolean naming conventions (CDE-PYT-016)."""
 
     metadata = RuleMetadata(
-        id="CDE-PYT-015",
+        id="CDE-PYT-016",
         title="Boolean Predicate Naming Policy",
         description="Public boolean fields on classes use predicate prefixes like is_, has_, can_.",
         category="code",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="CDE-PYT-015-C-01",
+                id="CDE-PYT-016-C-01",
                 description="Public boolean fields use predicate prefix or established flag name.",
                 check_type="Static",
                 reference="BooleanPredicateNamingRule",
@@ -489,7 +489,7 @@ class BooleanPredicateNamingRule(ASTFileRule):
                             file_path=context.file_path,
                             line=node.lineno,
                             column=node.col_offset + 1,
-                            message=f"[CDE-PYT-015-C-01] Boolean field '{attr_name}' should use a predicate prefix (e.g. is_, has_, can_).",
+                            message=f"[CDE-PYT-016-C-01] Boolean field '{attr_name}' should use a predicate prefix (e.g. is_, has_, can_).",
                             severity=self.metadata.default_severity,
                             suggestion="Rename boolean attribute with prefix is_, has_, can_, etc.",
                         )

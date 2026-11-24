@@ -27,6 +27,33 @@ class RegisteredRuleInfo:
     source_file: Path | None = None
 
 
+class DuplicateRuleIdError(ValueError):
+    """Raised when attempting to register a compliance rule with a duplicate rule ID."""
+
+    def __init__(
+        self,
+        *,
+        rule_id: str,
+        existing_class: str,
+        new_class: str,
+        existing_source: Path | None = None,
+        new_source: Path | None = None,
+    ) -> None:
+        """Initialize error with colliding rule ID and class/source provenance."""
+        self.rule_id = rule_id
+        self.existing_class = existing_class
+        self.new_class = new_class
+        self.existing_source = existing_source
+        self.new_source = new_source
+        existing_loc = f" ({existing_source})" if existing_source is not None else ""
+        new_loc = f" ({new_source})" if new_source is not None else ""
+        super().__init__(
+            f"Duplicate compliance rule ID '{rule_id}': "
+            f"already registered by {existing_class}{existing_loc}, "
+            f"cannot also register {new_class}{new_loc}."
+        )
+
+
 class RuleRegistry:
     """Registry maintaining active rules, categories, and dynamic loaders."""
 
@@ -35,6 +62,7 @@ class RuleRegistry:
         self.config: ComplianceConfig = config or ComplianceConfig()
         self._rules: dict[str, BaseRule] = {}
         self._rule_classes: dict[str, type[BaseRule]] = {}
+        self._rule_sources: dict[str, Path | None] = {}
         self._rule_info: dict[str, RegisteredRuleInfo] = {}
 
     @property
@@ -59,7 +87,18 @@ class RuleRegistry:
             return
 
         rule_id = rule_cls.metadata.id
+        if rule_id in self._rule_classes:
+            existing_cls = self._rule_classes[rule_id]
+            raise DuplicateRuleIdError(
+                rule_id=rule_id,
+                existing_class=existing_cls.__name__,
+                new_class=rule_cls.__name__,
+                existing_source=self._rule_sources.get(rule_id),
+                new_source=source_file,
+            )
+
         self._rule_classes[rule_id] = rule_cls
+        self._rule_sources[rule_id] = source_file
 
         rule_cfg = self.config.rules.get(rule_id, {})
         if rule_cfg.get("enabled") is False:
@@ -84,7 +123,7 @@ class RuleRegistry:
             return 0
 
         registered_count = 0
-        for py_file in directory.rglob("*.py"):
+        for py_file in sorted(directory.rglob("*.py")):
             if py_file.name.startswith("_") or py_file.name == "__init__.py":
                 continue
 
@@ -105,6 +144,8 @@ class RuleRegistry:
                             source_file=py_file.resolve(),
                         )
                         registered_count += 1
+            except DuplicateRuleIdError:
+                raise
             except Exception:
                 continue
 

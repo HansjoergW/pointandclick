@@ -32,13 +32,13 @@ Rules are strictly partitioned between project-agnostic framework standards and 
 General ASE coding guardrails, docstring requirements, module size policies, and task document structures that ship with the framework:
 - **`code/`**: Python language conventions (zero positional args `CDE-PYT-001`, logging enforcement `CDE-PYT-006`, prohibition of `hasattr`/`getattr` `CDE-PYT-008`, static imports `CDE-PYT-015`, module size ceiling `CDE-PYT-018`).
 - **`tests/`**: Test suite standards (bi-directional unit test mirroring `CDE-TST-001`, central test paths `CDE-TST-014`, test module sizing `CDE-TST-011`).
-- **`docs/`**: Documentation and workflow integrity (task document completeness `DOC-TSK-001`, English language policy `DOC-GEN-001`).
+- **`docs/`**: Documentation and workflow integrity (task document completeness `DOC-TSK-001`, English language policy `DOC-GEN-003`, guideline freshness `DOC-GDL-001`).
 
 ### B. Project-Specific Custom Rules (`rules/compliance/`)
 Custom architectural boundaries and domain validations specific to the Point & Click engine:
 - **`architecture/`**: Strict layer dependency flows (`ARC-LAY-005`), game layer isolation (`ARC-LAY-002`), reactive coordinator encapsulation (`ARC-LAY-011`).
 - **`designer/`**: PySide6 Scene Designer package isolation (`DES-ARC-001`), scene YAML coordinate integrity (`DES-ARC-003`).
-- **`code/`**: PAC exception hierarchy (`CDE-PYT-004`).
+- **`code/`**: PAC exception hierarchy (`CDE-PYT-002`), geometric parameter encapsulation (`CDE-PYT-007`).
 
 ---
 

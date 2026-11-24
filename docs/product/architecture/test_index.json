@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-24T16:17:40.605102+00:00",
+  "generated_at": "2026-11-24T16:51:50.509470+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3284,15 +3284,14 @@
       ]
     },
     "tests/tools/ase_compliance/test_builtin_doc_rules.py": {
-      "summary": "Unit tests for built-in doc rules (DOC-GEN-001, DOC-TSK-001).",
+      "summary": "Unit tests for built-in doc rules (DOC-GEN-003, DOC-TSK-001, DOC-SPC-002).",
       "category": "tools",
-      "hash": "sha256:94510d610867964749d5e208ff046f6d58787e4c6dca77809401241f9cee7c21",
+      "hash": "sha256:764a28961c39d06e56321a58e5572dabafdf024bdf22658eea4337184b707f12",
       "compliance_rules": [],
       "test_cases": [
         "test_language_policy_rule",
         "test_specification_drift_rule_detects_hash_mismatch",
-        "test_task_workflow_integrity_rule_stage_gating",
-        "test_task_workflow_rule"
+        "test_task_workflow_integrity_rule_stage_gating"
       ]
     },
     "tests/tools/ase_compliance/test_builtin_frontmatter_and_assertions.py": {
@@ -3320,13 +3319,12 @@
       ]
     },
     "tests/tools/ase_compliance/test_builtin_test_rules.py": {
-      "summary": "Unit tests for built-in test rules (CDE-TST-001, CDE-TST-014).",
+      "summary": "Unit tests for built-in test rules (CDE-TST-014).",
       "category": "tools",
-      "hash": "sha256:f527aa775e87da035ff1adc6964559a169b88222385bc0d4560a4aa9ddd5cb22",
+      "hash": "sha256:20ab803ccb93e8a147f4972adbf6578002fead74e2b5755f58f17ed8262f2e49",
       "compliance_rules": [],
       "test_cases": [
-        "test_test_ancestry_arithmetic_rule",
-        "test_unit_test_path_mirroring_rule"
+        "test_test_ancestry_arithmetic_rule"
       ]
     },
     "tests/tools/ase_compliance/test_config_loader.py": {
@@ -3374,6 +3372,19 @@
         "test_rule_metadata_and_markdown_rendering"
       ]
     },
+    "tests/tools/ase_compliance/test_guideline_freshness.py": {
+      "summary": "Unit tests for GuidelineFreshnessRule (DOC-GDL-001) and render_category_guidelines.",
+      "category": "tools",
+      "hash": "sha256:458500031be079e03ff968dcd7b6c3edda905c49af33dfb1c363fe4d4316097e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_engine_passes_all_registered_rules_even_when_single_rule_filtered",
+        "test_guideline_freshness_detects_missing_file",
+        "test_guideline_freshness_detects_orphaned_file_and_ignores_readme",
+        "test_guideline_freshness_detects_stale_content",
+        "test_guideline_freshness_passes_when_synchronized"
+      ]
+    },
     "tests/tools/ase_compliance/test_hasher.py": {
       "summary": "Unit tests for specification text normalization and hashing (ase_compliance.governance.spec.hasher).",
       "category": "tools",
@@ -3407,6 +3418,18 @@
       "test_cases": [
         "test_build_check_suite_includes_ase_compliance_in_full_run",
         "test_build_check_suite_includes_ase_compliance_in_preflight"
+      ]
+    },
+    "tests/tools/ase_compliance/test_registry_uniqueness.py": {
+      "summary": "Unit tests for RuleRegistry duplicate rule ID guard and workspace rule uniqueness.",
+      "category": "tools",
+      "hash": "sha256:57fa1a12fbdaa16e52521327ab56a10b2b1ed9f5bf0126abd5e6b55dca0613c1",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_load_from_directory_propagates_duplicate_rule_id_error",
+        "test_register_rule_class_raises_even_when_first_rule_disabled",
+        "test_register_rule_class_raises_on_duplicate_id",
+        "test_workspace_builtin_and_custom_rules_have_zero_collisions"
       ]
     },
     "tests/tools/ase_compliance/test_shims_rule.py": {
@@ -3515,9 +3538,9 @@
       ]
     },
     "tests/tools/compliance_rules/test_exception_hierarchy_rule.py": {
-      "summary": "Unit tests for PAC exception hierarchy rule (CDE-PYT-004).",
+      "summary": "Unit tests for PAC exception hierarchy rule (CDE-PYT-002).",
       "category": "tools",
-      "hash": "sha256:3b6c1b696591e80ac91640b70e2ea3fafb989b32e8fc322ef48d048cb354d62e",
+      "hash": "sha256:4c6d35bc9c99d4e50d20d2ce5a0aa098d64570c8c38639b56c9c8b5aec9156ca",
       "compliance_rules": [],
       "test_cases": [
         "test_pac_exception_hierarchy_rule"
@@ -3554,9 +3577,9 @@
       ]
     },
     "tests/tools/compliance_rules/test_parameter_encapsulation_rule.py": {
-      "summary": "Unit tests for ParameterEncapsulationRule (CDE-PYT-008).",
+      "summary": "Unit tests for ParameterEncapsulationRule (CDE-PYT-007).",
       "category": "tools",
-      "hash": "sha256:ea89a9c985ee36b7e1d7253cea9e52853d3606f52b590c2f55a15d24ecab24f7",
+      "hash": "sha256:85e153ee28cbf8dc96deff97bb2d8a6cc77e0b41eb86f80179eb1125de16d7ad",
       "compliance_rules": [],
       "test_cases": [
         "test_parameter_encapsulation_detects_loose_coordinates"
@@ -3588,7 +3611,7 @@
     "tests/tools/compliance_rules/test_spec_rules.py": {
       "summary": "Unit tests for DOC-SPC-001 SpecificationDocumentRule.",
       "category": "tools",
-      "hash": "sha256:a66e87eae3398783cbf5057bc23f096707ff18f53daf7283aaa1020581ad2262",
+      "hash": "sha256:a3d68ac4618dff1903e81adb9cd7a383f260bacd9384b92a85fbb8c9605f4b5f",
       "compliance_rules": [],
       "test_cases": [
         "test_spec_feature_description_rule_flags_bullet_and_empty_description",

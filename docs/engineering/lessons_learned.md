@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-271
+last_audited_task: TASK-274
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -41,8 +41,8 @@ last_audited_task: TASK-271
 
 ### LL-IMP-024: Enforce LF Line Endings in File Generators on Windows
 
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-269
-- **Tasks:** TASK-269
+- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-274
+- **Tasks:** TASK-269, TASK-274
 - **Summary:** Running `run_qa.py` or CLI documentation generators on Windows dirtied `docs/product/specs/**/README.md` with CRLF-only diffs because `Path.write_text(..., encoding="utf-8")` defaults to platform `os.linesep` (`\r\n`).
 - **Actionable Rule:** Every file-writing generator under `tools/`, `scripts/`, or `.agents/skills/` that writes text or Markdown files into the repository must explicitly pass `newline="\n"` to `Path.write_text()` or `open()` so generated files remain LF-clean on Windows.
 - **Examples:**

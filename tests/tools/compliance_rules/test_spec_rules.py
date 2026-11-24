@@ -83,7 +83,7 @@ def test_spec_test_coverage_rule_detects_untested_implemented_feature() -> None:
     context = FileContext(file_path=path, content=content, lines=content.splitlines())
     violations = rule.check_text(context=context)
     assert len(violations) == 1
-    assert violations[0].rule_id == "DOC-SPC-002"
+    assert violations[0].rule_id == "DOC-SPC-005"
 
 
 def test_spec_feature_description_rule_passes_for_plain_prose() -> None:
@@ -129,7 +129,7 @@ def test_spec_test_coverage_rule_detects_untested_implemented_constraint_row() -
     context = FileContext(file_path=path, content=content, lines=content.splitlines())
     violations = rule.check_text(context=context)
     assert len(violations) == 1
-    assert violations[0].rule_id == "DOC-SPC-002"
+    assert violations[0].rule_id == "DOC-SPC-005"
 
 
 def test_spec_hash_integrity_rule_passes_when_hash_matches() -> None:

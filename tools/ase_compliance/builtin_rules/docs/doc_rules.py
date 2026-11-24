@@ -1,4 +1,4 @@
-"""Built-in compliance rules for documentation and task workflows (DOC-TSK-001, DOC-GEN-001)."""
+"""Built-in compliance rules for documentation and specification coverage (DOC-GEN-003, DOC-SPC-005)."""
 
 import re
 from pathlib import Path
@@ -57,17 +57,17 @@ STOPWORD_REGEX = re.compile(r"\b(" + "|".join(re.escape(w) for w in sorted(GERMA
 
 
 class LanguagePolicyRule(TextFileRule):
-    """Enforces English language policy across documentation and tasks (DOC-GEN-001)."""
+    """Enforces English language policy across documentation and tasks (DOC-GEN-003)."""
 
     metadata = RuleMetadata(
-        id="DOC-GEN-001",
+        id="DOC-GEN-003",
         title="Mandatory English Language Policy",
         description="All project documentation, specifications, guidelines, and task files must strictly be written in English.",
         category="docs",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="DOC-GEN-001-C-01",
+                id="DOC-GEN-003-C-01",
                 description="Zero German conversational stopwords in documentation and task prose.",
                 check_type="Static",
                 reference="LanguagePolicyRule",
@@ -117,77 +117,18 @@ class LanguagePolicyRule(TextFileRule):
         return violations
 
 
-class TaskWorkflowRule(TextFileRule):
-    """Enforces standardized task document structure and section completeness (DOC-TSK-001)."""
-
-    metadata = RuleMetadata(
-        id="DOC-TSK-001",
-        title="Task Document Structure and Section Completeness",
-        description="Task markdown documents must contain standard Section headers (I. WHAT, II. HOW, III. QA).",
-        category="docs",
-        default_severity=Severity.ERROR,
-        checks=[
-            CheckItem(
-                id="DOC-TSK-001-C-01",
-                description="Task document contains Section I, Section II, and Section III headers.",
-                check_type="Static",
-                reference="TaskWorkflowRule",
-            )
-        ],
-        rationale="Standardized structure enables automated extraction of acceptance criteria, implementation logs, and QA metrics.",
-        bad_example="# Task\nSome notes without sections",
-        good_example="# TASK-001\n## I. WHAT\n## II. HOW\n## III. QA",
-    )
-
-    def applies_to(self, *, file_path: Path) -> bool:
-        """Applies to active and planned task markdown files."""
-        path_str = file_path.as_posix()
-        if "archive" in path_str or "task_template.md" in path_str:
-            return False
-        return (
-            file_path.suffix == ".md" and "docs/engineering/tasks/" in path_str and file_path.name.startswith("TASK-")
-        )
-
-    def check_text(self, *, context: FileContext) -> list[Violation]:
-        """Check for mandatory section headers."""
-        violations: list[Violation] = []
-        content = context.content
-
-        required_sections = [
-            ("I. WHAT", "## I. WHAT"),
-            ("II. HOW", "## II. HOW"),
-            ("III. QA", "## III. QA"),
-        ]
-
-        for sec_name, header in required_sections:
-            if header not in content:
-                violations.append(
-                    Violation(
-                        rule_id=self.metadata.id,
-                        file_path=context.file_path,
-                        line=1,
-                        column=1,
-                        message=f"Mandatory task section '{sec_name}' missing from task document.",
-                        severity=self.metadata.default_severity,
-                        suggestion=f"Add standard section '{header}' following task_template.md.",
-                    )
-                )
-
-        return violations
-
-
 class SpecTestCoverageRule(TextFileRule):
-    """Enforces that every IMPLEMENTED spec feature or constraint has Tested: true (DOC-SPC-002)."""
+    """Enforces that every IMPLEMENTED spec feature or constraint has Tested: true (DOC-SPC-005)."""
 
     metadata = RuleMetadata(
-        id="DOC-SPC-002",
+        id="DOC-SPC-005",
         title="Specification Implemented Test Coverage",
         description="Every IMPLEMENTED feature or constraint in docs/product/specs/ must have Tested: true.",
         category="docs",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="DOC-SPC-002-C-01",
+                id="DOC-SPC-005-C-01",
                 description="IMPLEMENTED spec features and constraints must not have Tested: false.",
                 check_type="Static",
                 reference="SpecTestCoverageRule",

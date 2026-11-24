@@ -29,6 +29,28 @@ create_item(id='id', name='name', count=10)
 
 ---
 
+## CDE-PYT-002 PAC Exception Hierarchy Enforcement
+**Description:** All custom exceptions defined in pacframework must inherit from EngineError.
+
+**Rationale:** A unified exception hierarchy guarantees catching engine-level errors reliably without broad except.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-002-C-01 | Custom exceptions inherit from EngineError or a subclass thereof. | Static | PacExceptionHierarchyRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+class MyCustomError(Exception): pass
+```
+✅ **Correct:**
+```python
+class MyCustomError(EngineError): pass
+```
+
+---
+
 ## CDE-PYT-003 Exception Handling and Logging
 **Description:** Broad except blocks must either log the error, re-raise, or perform meaningful handling.
 
@@ -54,24 +76,26 @@ except Exception:
 
 ---
 
-## CDE-PYT-004 PAC Exception Hierarchy Enforcement
-**Description:** All custom exceptions defined in pacframework must inherit from EngineError.
+## CDE-PYT-004 Python Packaging and Dependency Hygiene
+**Description:** Verify pyproject.toml, poetry.lock presence, and absence of legacy requirements.txt.
 
-**Rationale:** A unified exception hierarchy guarantees catching engine-level errors reliably without broad except.
+**Rationale:** Standardizing on Poetry avoids fragmented dependency specifications and non-deterministic builds.
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-PYT-004-C-01 | Custom exceptions inherit from EngineError or a subclass thereof. | Static | PacExceptionHierarchyRule |
+| CDE-PYT-004-C-01 | pyproject.toml contains valid [tool.poetry] or [project] section. | Static | PackagingHygieneRule |
+| CDE-PYT-004-C-02 | poetry.lock exists in repository root for reproducible builds. | Static | PackagingHygieneRule |
+| CDE-PYT-004-C-03 | requirements.txt is absent from repository root. | Static | PackagingHygieneRule |
 
 ### Examples
 ❌ **Incorrect:**
 ```python
-class MyCustomError(Exception): pass
+requirements.txt in root without lock file
 ```
 ✅ **Correct:**
 ```python
-class MyCustomError(EngineError): pass
+pyproject.toml with poetry.lock
 ```
 
 ---
@@ -120,7 +144,7 @@ logger.info('Starting engine...')
 
 ---
 
-## CDE-PYT-008 Geometric and Positional Parameter Encapsulation
+## CDE-PYT-007 Geometric and Positional Parameter Encapsulation
 **Description:** Functions must encapsulate coordinate and dimension pairs into Point and Dimension value objects.
 
 **Rationale:** Loose pairs lead to parameter confusion and violate ubiquitous language domain modeling.
@@ -128,7 +152,7 @@ logger.info('Starting engine...')
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-PYT-008-C-01 | Zero loose (x, y) or (width, height) coordinate pairs on public functions. | Static | ParameterEncapsulationRule |
+| CDE-PYT-007-C-01 | Zero loose (x, y) or (width, height) coordinate pairs on public functions. | Static | ParameterEncapsulationRule |
 
 ### Examples
 ❌ **Incorrect:**
@@ -138,6 +162,28 @@ def draw_box(x: float, y: float, width: float, height: float): ...
 ✅ **Correct:**
 ```python
 def draw_box(position: Point, size: Dimension): ...
+```
+
+---
+
+## CDE-PYT-008 Prohibit Dynamic hasattr/getattr Fallbacks
+**Description:** Production code must rely on explicit typing and canonical attribute access.
+
+**Rationale:** Dynamic attribute checks mask typing bugs, violate object contracts, and prevent static analysis.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-008-C-01 | Zero hasattr() or getattr() calls on domain entities/objects in src/. | Static | ProhibitHasattrRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+if hasattr(entity, 'name'): print(entity.name)
+```
+✅ **Correct:**
+```python
+if entity.name is not None: logger.info(entity.name)
 ```
 
 ---
@@ -211,33 +257,24 @@ import module
 
 ---
 
-## CDE-PYT-016 Google-Style Docstring Completeness
-**Description:** Public functions and methods must have docstrings documenting arguments and return values.
+## CDE-PYT-016 Boolean Predicate Naming Policy
+**Description:** Public boolean fields on classes use predicate prefixes like is_, has_, can_.
 
-**Rationale:** Comprehensive docstrings provide immediate context and maintainable API documentation.
+**Rationale:** Standard boolean prefixes make truth-value state self-evident in models and conditions.
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-PYT-016-C-01 | Public functions document Args: and Returns: in Google docstring format. | Static | GoogleDocstringCompletenessRule |
+| CDE-PYT-016-C-01 | Public boolean fields use predicate prefix or established flag name. | Static | BooleanPredicateNamingRule |
 
 ### Examples
 ❌ **Incorrect:**
 ```python
-def load_scene(path: str):
-    ...
+door_open: bool = True
 ```
 ✅ **Correct:**
 ```python
-def load_scene(path: str) -> Scene:
-    """Load scene from path.
-
-    Args:
-        path: Path string.
-
-    Returns:
-        Loaded scene.
-    """
+is_open: bool = True
 ```
 
 ---

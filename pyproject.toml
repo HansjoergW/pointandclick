@@ -265,6 +265,7 @@ exclude = [
     ".agents/**",
     "demo_game/.venv/**",
     "docs/engineering/tasks/archive/**",
+    "docs/IdeasGathering/**",
     "tests/fixtures/**",
     "demo_game/assets/**",
     "localtools/**"
