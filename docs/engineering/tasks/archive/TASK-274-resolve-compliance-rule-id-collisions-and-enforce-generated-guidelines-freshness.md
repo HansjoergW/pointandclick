@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-274: Resolve Compliance Rule ID Collisions and Enforce Generated Guidelines Freshness
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -227,31 +227,33 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 7 user turns / 62 agent steps
+- **Phases (Tools & Turns):** Prep: 48 tools (5 user turns) | Impl: 103 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 29 calls (before first code edit) | Prep Orient: 48 calls
+- **Total Tool Invocations:** 151
+- **Top Tools:** `edit_file`: 47 (31.1%), `read_file`: 33 (21.9%), `run_command`: 25 (16.6%), `call_mcp_tool`: 19 (12.6%), `update_focus`: 17 (11.3%)
+- **Code Churn:** +650 / -526 lines (Net: +124, Total: 1176 across 22 files)
+- **Read-to-Write Ratio:** 1.20 | **AST-to-View Ratio:** 0.58 | **Targeted Inspection Ratio:** 0.61
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (29 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (33 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- **LL-IMP-024 (Incremented):** `tools/ase_compliance/cli.py` (`_handle_docs`) lacked `newline="\n"` when writing generated Markdown guidelines on Windows; added `newline="\n"` to guarantee LF-clean diffs matching `GuidelineFreshnessRule`.
+- **LL-IMP-024 (Incremented):** `tools/ase_compliance/cli.py` (`_handle_docs`) lacked `newline="
+"` when writing generated Markdown guidelines on Windows; added `newline="
+"` to guarantee LF-clean diffs matching `GuidelineFreshnessRule`.
 - **Single-Rule Engine Filtering Invariant:** Project-level rules that inspect the global rule set (like `GuidelineFreshnessRule`) must receive all registered active rules from `RuleRegistry` on `ProjectContext.active_rules`, not just the CLI `--rule`-filtered subset.
 - **Unshadowing Audit:** Fixing silent `RuleRegistry` collisions immediately activated previously shadowed rules (`DOC-GEN-003`), surfacing real German prose in `docs/IdeasGathering/`. Always expect newly unshadowed rules to fire on pre-existing files during WP1 preflight.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
