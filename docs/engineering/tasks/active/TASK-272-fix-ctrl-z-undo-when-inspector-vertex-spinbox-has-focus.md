@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-272: Fix Ctrl+Z Undo When Inspector Vertex Spinbox Has Focus
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [DSN-COMMAND-UNDO.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-COMMAND-UNDO.md) (`F-DSN-COMMAND-UNDO-004`, `F-DSN-COMMAND-UNDO-004-C-001`, `F-DSN-COMMAND-UNDO-004-C-002`)
@@ -53,12 +53,12 @@ No modifications allowed during implementation without moving the task back to U
 Fix global `Ctrl+Z` (undo) and `Ctrl+Y` / `Ctrl+Shift+Z` (redo) dispatch in `pacdesigner` so that editing a vertex coordinate in the Inspector (`CoordinateListWidget` spinbox, via spinner arrows or direct numeric typing) can be undone immediately with `Ctrl+Z` while focus still resides inside the active spinbox, without requiring the user to click outside first (`F-DSN-COMMAND-UNDO-004`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC1 (Spinner Edit + Immediate `Ctrl+Z`):** Editing a vertex X/Y coordinate in `CoordinateListWidget` via spinner arrows while focus stays inside the spinbox and pressing `Ctrl+Z` immediately reverts the vertex coordinate in both the scene model and the spinbox without clicking outside (`F-DSN-COMMAND-UNDO-004-C-001`).
-- [ ] **AC2 (Typed Number Edit + Immediate `Ctrl+Z`):** Typing a new numeric coordinate into a focused `CoordinateListWidget` spinbox (without pressing Enter or blurring) and pressing `Ctrl+Z` immediately reverts the vertex coordinate to its prior value (`F-DSN-COMMAND-UNDO-004-C-001`).
-- [ ] **AC3 (Immediate `Ctrl+Y` / `Ctrl+Shift+Z` Redo):** Pressing `Ctrl+Y` or `Ctrl+Shift+Z` while focus remains in the spinbox immediately reapplies the undone vertex edit (`F-DSN-COMMAND-UNDO-004-C-002`).
-- [ ] **AC4 (No Ghost Command on Subsequent Focus Loss):** Clicking outside the spinbox after an in-focus `Ctrl+Z` undo does not push a spurious duplicate/reverse move command onto `DocumentContext.undo_stack`.
-- [ ] **AC5 (Window Isolation & Cleanup):** `UndoRedoShortcutFilter` only intercepts shortcuts for widgets belonging to its `MainWindow` (not unrelated top-level modal dialogs) and is cleanly removed from `QApplication` in `MainWindow.closeEvent`.
-- [ ] **AC6 (Full QA Gate):** All unit/integration tests and `poetry run python run_qa.py` pass with ≥90% coverage.
+- [x] **AC1 (Spinner Edit + Immediate `Ctrl+Z`):** Editing a vertex X/Y coordinate in `CoordinateListWidget` via spinner arrows while focus stays inside the spinbox and pressing `Ctrl+Z` immediately reverts the vertex coordinate in both the scene model and the spinbox without clicking outside (`F-DSN-COMMAND-UNDO-004-C-001`).
+- [x] **AC2 (Typed Number Edit + Immediate `Ctrl+Z`):** Typing a new numeric coordinate into a focused `CoordinateListWidget` spinbox (without pressing Enter or blurring) and pressing `Ctrl+Z` immediately reverts the vertex coordinate to its prior value (`F-DSN-COMMAND-UNDO-004-C-001`).
+- [x] **AC3 (Immediate `Ctrl+Y` / `Ctrl+Shift+Z` Redo):** Pressing `Ctrl+Y` or `Ctrl+Shift+Z` while focus remains in the spinbox immediately reapplies the undone vertex edit (`F-DSN-COMMAND-UNDO-004-C-002`).
+- [x] **AC4 (No Ghost Command on Subsequent Focus Loss):** Clicking outside the spinbox after an in-focus `Ctrl+Z` undo does not push a spurious duplicate/reverse move command onto `DocumentContext.undo_stack`.
+- [x] **AC5 (Window Isolation & Cleanup):** `UndoRedoShortcutFilter` only intercepts shortcuts for widgets belonging to its `MainWindow` (not unrelated top-level modal dialogs) and is cleanly removed from `QApplication` in `MainWindow.closeEvent`.
+- [x] **AC6 (Full QA Gate):** All unit/integration tests and `poetry run python run_qa.py` pass with ≥90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -108,7 +108,7 @@ If a decision affects the global architecture, write an ADR first or update the 
       - `tests/functional/unit/pacdesigner/app/test_undo_shortcut_filter.py`
       - `tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py`
     - Gate: Targeted pytest passes + `poetry run python run_qa.py --preflight`.
-  - [ ] **WP3: Compliance & Full Quality Gate**
+  - [x] **WP3: Compliance & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate: Ruff, Pyright, Compliance, Pytest ≥90% coverage).
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -160,17 +160,36 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted suites (`test_undo_shortcut_filter.py`, `test_coordinate_list_widget.py`, `test_main_window.py` — 29/29 passed) and full `pacdesigner` unit suite (`poetry run pytest tests/functional/unit/pacdesigner/ -q` — 310/310 passed)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (14/14 checks passed in 187.38s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (187.38s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  ASE Static Compliance Check
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

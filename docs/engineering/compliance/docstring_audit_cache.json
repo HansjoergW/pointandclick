@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "last_updated": "2026-11-23T19:24:50.565644+00:00",
+  "last_updated": "2026-11-24T15:36:55.623830+00:00",
   "total_symbols": 955,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
@@ -18,7 +18,7 @@
     "pacdesigner.app.preview_actions_coordinator.PreviewActionsCoordinator.action_run_preview": "1d4479dc7ee3c614419025a29d66538bc6e708ac89d21efca3e0050f1f82e4ef",
     "pacdesigner.app.preview_actions_coordinator.PreviewActionsCoordinator.action_stop_preview": "ac41c23fd4be69514935ec95c0429a8d93604ffd76d6ae853fb6c390334145c0",
     "pacdesigner.app.preview_actions_coordinator.PreviewActionsCoordinator.attach_to_menu_and_toolbar": "292e9c8bc870317c3c71ee1899f12a41b082db77f200fd42c12c5fc12df9dba1",
-    "pacdesigner.app.undo_shortcut_filter.UndoRedoShortcutFilter.eventFilter": "791ffc78ee498dc7525cbdca974e2970a9249dfb03b0fd7d03fb351f99ecacf3",
+    "pacdesigner.app.undo_shortcut_filter.UndoRedoShortcutFilter.eventFilter": "be81fe72f9b7e48ea29c93a45bb96637e0683f727171ac4b50ab008e95435139",
     "pacdesigner.app.workspace_coordinator.WorkspaceCoordinator.get_lpc_spritesheets_dir": "303440234ba5aa071ebeced32ef6872378473a54155cc80ddde54d8e630cef50",
     "pacdesigner.app.workspace_coordinator.WorkspaceCoordinator.persist_current_scene_settings": "b18888d1097bd1ea98b68f857936ef118b71eeb20442e2aa24089e37ad7aa748",
     "pacdesigner.app.workspace_coordinator.WorkspaceCoordinator.prepare_scene_switch": "66dbe66ae3b898380d451baf6083976662a93943fcd04d9a48caf648f7e62cc5",
