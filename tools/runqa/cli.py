@@ -98,8 +98,10 @@ def main(args: list[str] | None = None) -> None:
     checks = build_check_suite(is_preflight=is_preflight, demo_python=demo_python)
 
     results: list[CheckResult] = []
-    for name, command, cwd in checks:
-        results.append(run_check(name=name, command=command, cwd=cwd, verbose=is_verbose, separator=SEPARATOR))
+    for spec in checks:
+        results.append(
+            run_check(name=spec.name, command=spec.command, cwd=spec.cwd, verbose=is_verbose, separator=SEPARATOR)
+        )
 
     elapsed = time.time() - start_time
     all_passed = all(res.passed for res in results)

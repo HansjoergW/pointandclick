@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-275: Parallelize Read-Only QA Checks and Eliminate Duplicate E2E Execution in run_qa
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -20,7 +20,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `93e65e55-2b4a-4b49-83a0-4dde5c95164b`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `93e65e55-2b4a-4b49-83a0-4dde5c95164b`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-275-thoughts.md](../../../scratch/TASK-275-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -115,7 +115,7 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Declarative Overrides & Behavior Suppression:** None (CLI flags `--serial` and `--workers` control execution mode declaratively).
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Buffered `CheckSpec`/`CheckResult`, Parallel `executor.py`, and Pre-check Consolidation**
+  - [x] **WP1: Buffered `CheckSpec`/`CheckResult`, Parallel `executor.py`, and Pre-check Consolidation**
     - Source: `tools/runqa/models.py`, `tools/runqa/runner.py`, `tools/runqa/executor.py` (new), `tools/runqa/prechecks.py`
     - Tests: `tests/tools/runqa/test_parallel_executor.py` (new)
     - Gate: `poetry run pytest tests/tools/runqa/ tests/tools/ase_compliance/test_qa_*.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -154,17 +154,22 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1 — Buffered Models, Two-Lane Executor & Pre-check Consolidation**
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/models.py) — Added `CheckSpec` (`lane: Literal["parallel", "gui_serial"]`) and `CheckResult.log_block` + `duration_seconds`.
+  - [MODIFY] [runner.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/runner.py) — Updated `build_check_suite` to return `CheckSpec` with `--ignore=tests/functional/e2e/pacdesigner` and `gui_serial` lane tagging; added `emit_output` flag and duration/log buffering to `run_check`.
+  - [NEW] [executor.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/executor.py) — Implemented `execute_check_suite` with stdlib `ThreadPoolExecutor`, `gui_serial` lane isolation, and deterministic result ordering.
+  - [MODIFY] [prechecks.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/prechecks.py) — Added single-subprocess `auto_update_indices`.
+  - [MODIFY] [cli.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/cli.py) — Updated check loop to unpack `CheckSpec`.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 — Unit Tests**
+  - [NEW] [test_parallel_executor.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_parallel_executor.py)
+  - [MODIFY] [test_qa_preflight_compliance.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_qa_preflight_compliance.py)
+  - [MODIFY] [test_cli.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_cli.py)
+  - [MODIFY] [test_runner.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_runner.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Implemented `CheckSpec`, buffered `run_check(..., emit_output=False)`, two-lane `execute_check_suite`, and single-subprocess `auto_update_indices`. Targeted tests (`37 passed`) and serial `run_qa.py --preflight` (`31.94s`) passed.
 
 ---
 

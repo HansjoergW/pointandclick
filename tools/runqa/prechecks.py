@@ -33,6 +33,18 @@ def auto_format_codebase(*, separator: str, demo_python: str) -> None:
         subprocess.run([demo_python, "-m", "ruff", "check", "--fix", *existing_demo], cwd="demo_game")
 
 
+def auto_update_indices(*, separator: str) -> None:
+    """Auto-update codebase index, test index, and module map in a single subprocess.
+
+    Args:
+        separator: Visual separator string for terminal printing.
+    """
+    print(f"\n{separator}")
+    print("  Pre-Check: Auto-Updating Code Index, Test Index & Module Map")
+    print(separator)
+    subprocess.run([sys.executable, "-m", "tools.indexing"], cwd=".")
+
+
 def auto_update_code_index(*, separator: str) -> None:
     """Auto-update codebase index (docs/product/architecture/code_index.json).
 

@@ -8,7 +8,7 @@ import pytest
 
 from tools.ase_compliance.governance.task.qa_hash import compute_qa_content_hash
 from tools.runqa.cli import main, write_qa_stamp
-from tools.runqa.models import CheckResult
+from tools.runqa.models import CheckResult, CheckSpec
 from tools.runqa.reporter import format_json_report, print_summary_table
 
 
@@ -66,7 +66,7 @@ def test_cli_main_success_exit() -> None:
     """Verify CLI main exits with 0 on all passed checks."""
     dummy_results = [CheckResult(name="Dummy", passed=True, return_code=0)]
     with (
-        patch("tools.runqa.cli.build_check_suite", return_value=[("Dummy", ["cmd"], ".")]),
+        patch("tools.runqa.cli.build_check_suite", return_value=[CheckSpec(name="Dummy", command=["cmd"], cwd=".")]),
         patch("tools.runqa.cli.run_check", return_value=dummy_results[0]),
         patch("tools.runqa.cli.run_quiet_prechecks"),
         patch("tools.runqa.cli.write_qa_stamp") as mock_stamp,
@@ -81,7 +81,7 @@ def test_cli_main_failure_exit() -> None:
     """Verify CLI main exits with 1 on failed checks."""
     dummy_results = [CheckResult(name="Dummy", passed=False, return_code=1)]
     with (
-        patch("tools.runqa.cli.build_check_suite", return_value=[("Dummy", ["cmd"], ".")]),
+        patch("tools.runqa.cli.build_check_suite", return_value=[CheckSpec(name="Dummy", command=["cmd"], cwd=".")]),
         patch("tools.runqa.cli.run_check", return_value=dummy_results[0]),
         patch("tools.runqa.cli.run_quiet_prechecks"),
         patch("tools.runqa.cli.write_qa_stamp") as mock_stamp,

@@ -1,4 +1,4 @@
-"""Unit tests for QA preflight integration with ase-compliance."""
+"""Unit tests for QA preflight integration with ase-compliance and CheckSpec lanes."""
 
 import sys
 
@@ -7,18 +7,25 @@ from tools.runqa.runner import build_check_suite
 
 def test_build_check_suite_includes_ase_compliance_in_preflight() -> None:
     suite = build_check_suite(is_preflight=True, demo_python=sys.executable)
-    check_names = [name for name, _, _ in suite]
+    check_names = [spec.name for spec in suite]
     assert "ASE Static Compliance Check" in check_names
 
-    # Verify command execution arguments
-    compliance_check = next(item for item in suite if item[0] == "ASE Static Compliance Check")
-    cmd = compliance_check[1]
-    assert "-m" in cmd
-    assert "tools.ase_compliance" in cmd
-    assert "check" in cmd
+    compliance_check = next(spec for spec in suite if spec.name == "ASE Static Compliance Check")
+    assert "-m" in compliance_check.command
+    assert "tools.ase_compliance" in compliance_check.command
+    assert "check" in compliance_check.command
+    assert all(spec.lane == "parallel" for spec in suite)
 
 
-def test_build_check_suite_includes_ase_compliance_in_full_run() -> None:
+def test_build_check_suite_includes_ase_compliance_and_gui_lanes_in_full_run() -> None:
     suite = build_check_suite(is_preflight=False, demo_python=sys.executable)
-    check_names = [name for name, _, _ in suite]
+    check_names = [spec.name for spec in suite]
     assert "ASE Static Compliance Check" in check_names
+
+    func_spec = next(spec for spec in suite if spec.name == "Pytest Functional (Framework)")
+    assert "--ignore=tests/functional/e2e/pacdesigner" in func_spec.command
+    assert func_spec.lane == "gui_serial"
+
+    e2e_specs = [spec for spec in suite if spec.name == "Pytest E2E (Scene Designer)"]
+    if e2e_specs:
+        assert e2e_specs[0].lane == "gui_serial"
