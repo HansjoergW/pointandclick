@@ -501,12 +501,16 @@ def main() -> None:
     )
 
     args = parser.parse_args()
-    finalize_task(
-        args.task_id,
-        merge_to_main=not args.no_merge,
-        push=not args.no_push,
-        resume_conv_id=args.resume_conv_id,
-    )
+    try:
+        finalize_task(
+            args.task_id,
+            merge_to_main=not args.no_merge,
+            push=not args.no_push,
+            resume_conv_id=args.resume_conv_id,
+        )
+    except (RuntimeError, FileNotFoundError, ValueError) as exc:
+        print(f"\n{exc}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -12,6 +12,7 @@ FINALIZE_SCRIPTS_DIR = REPO_ROOT / ".agents" / "skills" / "finalize-task" / "scr
 if str(FINALIZE_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(FINALIZE_SCRIPTS_DIR))
 
+import finalize_task as finalize_task_mod  # ruff: ignore[module-import-not-at-top-of-file]
 from finalize_task import (  # ruff: ignore[module-import-not-at-top-of-file]
     extract_conversation_id,
     update_task_metadata,
@@ -144,3 +145,24 @@ All checks passed.
     stamp_path.parent.mkdir(parents=True, exist_ok=True)
     stamp_path.write_text('{"mode": "full", "passed": true, "git_head": null}\n', encoding="utf-8")
     validate_archive_gate(content=complete, task_file=tmp_path / "TASK-998.md", repo_root=tmp_path)
+
+
+def test_main_exits_cleanly_on_runtime_error(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Verify CLI main() prints clean error message to stderr and exits 1 without traceback."""
+    monkeypatch.setattr(sys, "argv", ["finalize_task.py", "TASK-999"])
+    monkeypatch.setattr(
+        finalize_task_mod,
+        "finalize_task",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError("Archive gate failed cleanly.")),
+    )
+
+    with pytest.raises(SystemExit) as exc_info:
+        finalize_task_mod.main()
+
+    assert exc_info.value.code == 1
+    captured = capsys.readouterr()
+    assert "Archive gate failed cleanly." in captured.err
+    assert "Traceback" not in captured.err
