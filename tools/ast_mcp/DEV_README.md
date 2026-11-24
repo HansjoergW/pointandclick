@@ -99,6 +99,10 @@ Returns an array of tool descriptors with JSON Schema `inputSchema` specificatio
 - `ast_get_subclasses`: Inheritance discovery.
 - `ast_get_impact`: Refactoring downstream dependencies.
 - `ast_find_tests`: Test mapping via `test_index.json`.
+- `ast_get_map`: Architectural subsystem overview via `module_map.md`.
+- `ast_get_modules`: Package module inventory with LOC and docstrings.
+- `ast_get_imports`: Module import dependency extraction.
+- `ast_get_test_func`: Direct test function source body extraction.
 
 ---
 

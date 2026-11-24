@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-271: Prioritize Native ast-inspector MCP Tools Over CLI Subprocesses
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [TASK-270 Retrospective](file:///c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-270-fix-wide-scene-parallax-layer-scaling-and-world-bounds-discrepancy.md) (48 `inspect_ast.py` CLI calls vs 0 `ast-inspector` MCP calls)
@@ -20,7 +20,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `325f590c-2575-4eaa-9f1e-ec35e63289d6`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `69fb9b74-2c4d-44b3-af7e-fd2d0b494f33`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-271-thoughts.md](../../../scratch/TASK-271-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -83,7 +83,7 @@ Eliminate repeated Python/Poetry subprocess startup latency from `inspect_ast.py
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Layering Check (`ARC-LAY`):** All modified code resides strictly in dev harness tooling (`tools/ast_mcp/`, `scripts/loop_detector.py`, `.agents/`, `docs/`); zero changes to `src/pacframework/`, `src/pacdesigner/`, or `demo_game/`.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Extend `ast-inspector` MCP Tools & Fix `ast_get_impact`**
+  - [x] **WP1: Extend `ast-inspector` MCP Tools & Fix `ast_get_impact`**
     - Source: `tools/ast_mcp/tools.py`, `tools/ast_mcp/DEV_README.md`
     - Tests: `tests/tools/test_ast_mcp_server.py`
     - Gate: `poetry run pytest tests/tools/test_ast_mcp_server.py` + `poetry run python run_qa.py --preflight`
@@ -110,24 +110,23 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: `tools.ast_mcp` (MCP Server Tools & Protocol Docs)**
+  - [MODIFY] [tools.py](file:///c:/ieu/projects/pointAndClick/tools/ast_mcp/tools.py) (added `ast_get_map`, `ast_get_modules`, `ast_get_imports`, `ast_get_test_func`; fixed `ast_get_impact` schema and `find_impact_markdown` kwargs)
+  - [MODIFY] [DEV_README.md](file:///c:/ieu/projects/pointAndClick/tools/ast_mcp/DEV_README.md) (documented all 12 MCP tools in Section 2.3)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_ast_mcp_server.py](file:///c:/ieu/projects/pointAndClick/tests/tools/test_ast_mcp_server.py) (updated schema assertion to 12 tools; added unit tests for `ast_get_impact`, `ast_get_map`, `ast_get_modules`, `ast_get_imports`, and `ast_get_test_func`)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Extended `tools/ast_mcp/tools.py` with `ast_get_map`, `ast_get_modules`, `ast_get_imports`, and `ast_get_test_func`, and fixed `_tool_get_impact` to pass `symbol_name` and optional `search_paths` to `find_impact_markdown`. Verified with targeted pytest and `--preflight`.
 
 ---
 
