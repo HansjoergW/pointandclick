@@ -3006,12 +3006,12 @@
   {
     "id": "pacframework.core.audio.audio_manager",
     "label": "core.audio.audio_manager",
-    "title": "<b>pacframework.core.audio.audio_manager</b><br>Out (Imports): 6<br>In (Imported by): 6",
+    "title": "<b>pacframework.core.audio.audio_manager</b><br>Out (Imports): 6<br>In (Imported by): 0",
     "group": "core",
     "outDegree": 6,
-    "inDegree": 6,
+    "inDegree": 0,
     "isLeafOnly": false,
-    "isRootOnly": false,
+    "isRootOnly": true,
     "isHubUtil": false,
     "hasBidirectional": false,
     "borderWidth": 1,
@@ -3062,10 +3062,10 @@
   {
     "id": "pacframework.core.audio.emitter",
     "label": "core.audio.emitter",
-    "title": "<b>pacframework.core.audio.emitter</b><br>Out (Imports): 3<br>In (Imported by): 2",
+    "title": "<b>pacframework.core.audio.emitter</b><br>Out (Imports): 3<br>In (Imported by): 8",
     "group": "core",
     "outDegree": 3,
-    "inDegree": 2,
+    "inDegree": 8,
     "isLeafOnly": false,
     "isRootOnly": false,
     "isHubUtil": false,
@@ -3286,11 +3286,11 @@
   {
     "id": "pacframework.core.events.camera",
     "label": "core.events.camera",
-    "title": "<b>pacframework.core.events.camera</b><br>Out (Imports): 0<br>In (Imported by): 19",
+    "title": "<b>pacframework.core.events.camera</b><br>Out (Imports): 0<br>In (Imported by): 0",
     "group": "core",
     "outDegree": 0,
-    "inDegree": 19,
-    "isLeafOnly": true,
+    "inDegree": 0,
+    "isLeafOnly": false,
     "isRootOnly": false,
     "isHubUtil": true,
     "hasBidirectional": false,
@@ -3426,12 +3426,12 @@
   {
     "id": "pacframework.core.events.scene",
     "label": "core.events.scene",
-    "title": "<b>pacframework.core.events.scene</b><br>Out (Imports): 2<br>In (Imported by): 0",
+    "title": "<b>pacframework.core.events.scene</b><br>Out (Imports): 2<br>In (Imported by): 19",
     "group": "core",
     "outDegree": 2,
-    "inDegree": 0,
+    "inDegree": 19,
     "isLeafOnly": false,
-    "isRootOnly": true,
+    "isRootOnly": false,
     "isHubUtil": true,
     "hasBidirectional": false,
     "borderWidth": 1,
@@ -3566,10 +3566,10 @@
   {
     "id": "pacframework.core.inventory.inventory_manager",
     "label": "core.inventory.inventory_manager",
-    "title": "<b>pacframework.core.inventory.inventory_manager</b><br>Out (Imports): 3<br>In (Imported by): 1",
+    "title": "<b>pacframework.core.inventory.inventory_manager</b><br>Out (Imports): 3<br>In (Imported by): 6",
     "group": "core",
     "outDegree": 3,
-    "inDegree": 1,
+    "inDegree": 6,
     "isLeafOnly": false,
     "isRootOnly": false,
     "isHubUtil": false,
@@ -3622,10 +3622,10 @@
   {
     "id": "pacframework.core.inventory.naming",
     "label": "core.inventory.naming",
-    "title": "<b>pacframework.core.inventory.naming</b><br>Out (Imports): 0<br>In (Imported by): 8",
+    "title": "<b>pacframework.core.inventory.naming</b><br>Out (Imports): 0<br>In (Imported by): 4",
     "group": "core",
     "outDegree": 0,
-    "inDegree": 8,
+    "inDegree": 4,
     "isLeafOnly": true,
     "isRootOnly": false,
     "isHubUtil": false,
@@ -4210,9 +4210,9 @@
   {
     "id": "pacframework.core.registries.ink_event",
     "label": "core.registries.ink_event",
-    "title": "<b>pacframework.core.registries.ink_event</b><br>Out (Imports): 8<br>In (Imported by): 4",
+    "title": "<b>pacframework.core.registries.ink_event</b><br>Out (Imports): 9<br>In (Imported by): 4",
     "group": "core",
-    "outDegree": 8,
+    "outDegree": 9,
     "inDegree": 4,
     "isLeafOnly": false,
     "isRootOnly": false,
@@ -5526,10 +5526,10 @@
   {
     "id": "pacframework.rendering.animation.manifest",
     "label": "rendering.animation.manifest",
-    "title": "<b>pacframework.rendering.animation.manifest</b><br>Out (Imports): 5<br>In (Imported by): 2",
+    "title": "<b>pacframework.rendering.animation.manifest</b><br>Out (Imports): 5<br>In (Imported by): 3",
     "group": "rendering",
     "outDegree": 5,
-    "inDegree": 2,
+    "inDegree": 3,
     "isLeafOnly": false,
     "isRootOnly": false,
     "isHubUtil": false,
@@ -5554,10 +5554,10 @@
   {
     "id": "pacframework.rendering.animation.models",
     "label": "rendering.animation.models",
-    "title": "<b>pacframework.rendering.animation.models</b><br>Out (Imports): 0<br>In (Imported by): 3",
+    "title": "<b>pacframework.rendering.animation.models</b><br>Out (Imports): 0<br>In (Imported by): 2",
     "group": "rendering",
     "outDegree": 0,
-    "inDegree": 3,
+    "inDegree": 2,
     "isLeafOnly": true,
     "isRootOnly": false,
     "isHubUtil": true,
@@ -12549,7 +12549,7 @@
   {
     "id": 386,
     "from": "pacframework.builder.context_builder",
-    "to": "pacframework.core.audio.audio_manager",
+    "to": "pacframework.core.audio.emitter",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -12634,7 +12634,7 @@
   {
     "id": 391,
     "from": "pacframework.builder.context_builder",
-    "to": "pacframework.core.inventory.naming",
+    "to": "pacframework.core.inventory.inventory_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -12855,7 +12855,7 @@
   {
     "id": 404,
     "from": "pacframework.builder.environment_builder",
-    "to": "pacframework.core.audio.audio_manager",
+    "to": "pacframework.core.audio.emitter",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -12923,7 +12923,7 @@
   {
     "id": 408,
     "from": "pacframework.builder.environment_builder",
-    "to": "pacframework.core.events.camera",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -12957,7 +12957,7 @@
   {
     "id": 410,
     "from": "pacframework.builder.environment_builder",
-    "to": "pacframework.core.inventory.naming",
+    "to": "pacframework.core.inventory.inventory_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -13280,7 +13280,7 @@
   {
     "id": 429,
     "from": "pacframework.builder.ui_builder",
-    "to": "pacframework.core.events.camera",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -13705,7 +13705,7 @@
   {
     "id": 454,
     "from": "pacframework.core.context",
-    "to": "pacframework.core.audio.audio_manager",
+    "to": "pacframework.core.audio.emitter",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -13773,7 +13773,7 @@
   {
     "id": 458,
     "from": "pacframework.core.context",
-    "to": "pacframework.core.inventory.naming",
+    "to": "pacframework.core.inventory.inventory_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -14198,7 +14198,7 @@
   {
     "id": 483,
     "from": "pacframework.core.narrative.cutscene_runner",
-    "to": "pacframework.core.events.camera",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -14861,7 +14861,7 @@
   {
     "id": 522,
     "from": "pacframework.core.registries.hotspot_action",
-    "to": "pacframework.core.audio.audio_manager",
+    "to": "pacframework.core.audio.emitter",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -14912,7 +14912,7 @@
   {
     "id": 525,
     "from": "pacframework.core.registries.hotspot_action",
-    "to": "pacframework.core.events.camera",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -14946,7 +14946,7 @@
   {
     "id": 527,
     "from": "pacframework.core.registries.ink_event",
-    "to": "pacframework.core.audio.audio_manager",
+    "to": "pacframework.core.audio.emitter",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -14997,7 +14997,7 @@
   {
     "id": 530,
     "from": "pacframework.core.registries.ink_event",
-    "to": "pacframework.core.events.camera",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15014,7 +15014,7 @@
   {
     "id": 531,
     "from": "pacframework.core.registries.ink_event",
-    "to": "pacframework.core.inventory.naming",
+    "to": "pacframework.core.inventory.inventory_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15031,7 +15031,7 @@
   {
     "id": 532,
     "from": "pacframework.core.registries.ink_event",
-    "to": "pacframework.core.narrative.ink_runner",
+    "to": "pacframework.core.inventory.naming",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15048,7 +15048,7 @@
   {
     "id": 533,
     "from": "pacframework.core.registries.ink_event",
-    "to": "pacframework.core.scene.entities",
+    "to": "pacframework.core.narrative.ink_runner",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15065,7 +15065,7 @@
   {
     "id": 534,
     "from": "pacframework.core.registries.ink_event",
-    "to": "pacframework.core.scene.scene_manager",
+    "to": "pacframework.core.scene.entities",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15081,8 +15081,8 @@
   },
   {
     "id": 535,
-    "from": "pacframework.core.registries.input",
-    "to": "pacframework.core.audio.audio_manager",
+    "from": "pacframework.core.registries.ink_event",
+    "to": "pacframework.core.scene.scene_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15099,7 +15099,7 @@
   {
     "id": 536,
     "from": "pacframework.core.registries.input",
-    "to": "pacframework.core.engine.game_config",
+    "to": "pacframework.core.audio.emitter",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15116,7 +15116,7 @@
   {
     "id": 537,
     "from": "pacframework.core.registries.input",
-    "to": "pacframework.core.events.bus",
+    "to": "pacframework.core.engine.game_config",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15133,7 +15133,7 @@
   {
     "id": 538,
     "from": "pacframework.core.registries.input",
-    "to": "pacframework.core.events.camera",
+    "to": "pacframework.core.events.bus",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15150,7 +15150,7 @@
   {
     "id": 539,
     "from": "pacframework.core.registries.input",
-    "to": "pacframework.core.inventory.naming",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15167,7 +15167,7 @@
   {
     "id": 540,
     "from": "pacframework.core.registries.input",
-    "to": "pacframework.core.registries.key_mapping",
+    "to": "pacframework.core.inventory.inventory_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15184,7 +15184,7 @@
   {
     "id": 541,
     "from": "pacframework.core.registries.input",
-    "to": "pacframework.core.scene.scene_manager",
+    "to": "pacframework.core.registries.key_mapping",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15200,8 +15200,8 @@
   },
   {
     "id": 542,
-    "from": "pacframework.core.registries.movement",
-    "to": "pacframework.core.navigation.controllers.base",
+    "from": "pacframework.core.registries.input",
+    "to": "pacframework.core.scene.scene_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15218,7 +15218,7 @@
   {
     "id": 543,
     "from": "pacframework.core.registries.movement",
-    "to": "pacframework.core.registries.registry",
+    "to": "pacframework.core.navigation.controllers.base",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15234,8 +15234,8 @@
   },
   {
     "id": 544,
-    "from": "pacframework.core.savegame.save_manager",
-    "to": "pacframework.core.json.loader",
+    "from": "pacframework.core.registries.movement",
+    "to": "pacframework.core.registries.registry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15252,7 +15252,7 @@
   {
     "id": 545,
     "from": "pacframework.core.savegame.save_manager",
-    "to": "pacframework.core.savegame.models",
+    "to": "pacframework.core.json.loader",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15269,7 +15269,7 @@
   {
     "id": 546,
     "from": "pacframework.core.savegame.save_manager",
-    "to": "pacframework.exceptions",
+    "to": "pacframework.core.savegame.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15285,8 +15285,8 @@
   },
   {
     "id": 547,
-    "from": "pacframework.core.scene.drawings",
-    "to": "pacframework.core.interactions.models",
+    "from": "pacframework.core.savegame.save_manager",
+    "to": "pacframework.exceptions",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15303,7 +15303,7 @@
   {
     "id": 548,
     "from": "pacframework.core.scene.drawings",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.interactions.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15319,8 +15319,8 @@
   },
   {
     "id": 549,
-    "from": "pacframework.core.scene.entities",
-    "to": "pacframework.core.navigation.controllers.base",
+    "from": "pacframework.core.scene.drawings",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15337,7 +15337,7 @@
   {
     "id": 550,
     "from": "pacframework.core.scene.entities",
-    "to": "pacframework.core.navigation.controllers.destination",
+    "to": "pacframework.core.navigation.controllers.base",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15354,7 +15354,7 @@
   {
     "id": 551,
     "from": "pacframework.core.scene.entities",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.navigation.controllers.destination",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15371,7 +15371,7 @@
   {
     "id": 552,
     "from": "pacframework.core.scene.entities",
-    "to": "pacframework.core.scene.entities_animator",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15387,8 +15387,8 @@
   },
   {
     "id": 553,
-    "from": "pacframework.core.scene.models",
-    "to": "pacframework.core.audio.models",
+    "from": "pacframework.core.scene.entities",
+    "to": "pacframework.core.scene.entities_animator",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15405,7 +15405,7 @@
   {
     "id": 554,
     "from": "pacframework.core.scene.models",
-    "to": "pacframework.core.interactions.models",
+    "to": "pacframework.core.audio.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15422,7 +15422,7 @@
   {
     "id": 555,
     "from": "pacframework.core.scene.models",
-    "to": "pacframework.core.json.registry_deserializer",
+    "to": "pacframework.core.interactions.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15439,7 +15439,7 @@
   {
     "id": 556,
     "from": "pacframework.core.scene.models",
-    "to": "pacframework.core.narrative.cutscenes.models",
+    "to": "pacframework.core.json.registry_deserializer",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15456,7 +15456,7 @@
   {
     "id": 557,
     "from": "pacframework.core.scene.models",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.narrative.cutscenes.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15473,7 +15473,7 @@
   {
     "id": 558,
     "from": "pacframework.core.scene.models",
-    "to": "pacframework.core.registries.drawable",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15490,7 +15490,7 @@
   {
     "id": 559,
     "from": "pacframework.core.scene.models",
-    "to": "pacframework.core.scene.drawings",
+    "to": "pacframework.core.registries.drawable",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15506,8 +15506,8 @@
   },
   {
     "id": 560,
-    "from": "pacframework.core.scene.scene_manager",
-    "to": "pacframework.core.interactions.models",
+    "from": "pacframework.core.scene.models",
+    "to": "pacframework.core.scene.drawings",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15524,7 +15524,7 @@
   {
     "id": 561,
     "from": "pacframework.core.scene.scene_manager",
-    "to": "pacframework.core.json.loader",
+    "to": "pacframework.core.interactions.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15541,7 +15541,7 @@
   {
     "id": 562,
     "from": "pacframework.core.scene.scene_manager",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.json.loader",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15558,7 +15558,7 @@
   {
     "id": 563,
     "from": "pacframework.core.scene.scene_manager",
-    "to": "pacframework.core.scene.entities",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15575,7 +15575,7 @@
   {
     "id": 564,
     "from": "pacframework.core.scene.scene_manager",
-    "to": "pacframework.core.scene.models",
+    "to": "pacframework.core.scene.entities",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15591,6 +15591,23 @@
   },
   {
     "id": 565,
+    "from": "pacframework.core.scene.scene_manager",
+    "to": "pacframework.core.scene.models",
+    "isBidirectional": false,
+    "arrows": "to",
+    "color": {
+      "color": "#94a3b8",
+      "highlight": "#ef4444",
+      "opacity": 0.5
+    },
+    "width": 1.2,
+    "smooth": {
+      "type": "cubicBezier",
+      "roundness": 0.4
+    }
+  },
+  {
+    "id": 566,
     "from": "pacframework.presentation.camera_controller",
     "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
@@ -15607,26 +15624,9 @@
     }
   },
   {
-    "id": 566,
-    "from": "pacframework.presentation.commands.base",
-    "to": "pacframework.core.events.bus",
-    "isBidirectional": false,
-    "arrows": "to",
-    "color": {
-      "color": "#94a3b8",
-      "highlight": "#ef4444",
-      "opacity": 0.5
-    },
-    "width": 1.2,
-    "smooth": {
-      "type": "cubicBezier",
-      "roundness": 0.4
-    }
-  },
-  {
     "id": 567,
     "from": "pacframework.presentation.commands.base",
-    "to": "pacframework.presentation.coordinators.audio_coordinator",
+    "to": "pacframework.core.events.bus",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15643,7 +15643,7 @@
   {
     "id": 568,
     "from": "pacframework.presentation.commands.base",
-    "to": "pacframework.presentation.coordinators.interaction_coordinator",
+    "to": "pacframework.presentation.coordinators.audio_coordinator",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15660,7 +15660,7 @@
   {
     "id": 569,
     "from": "pacframework.presentation.commands.base",
-    "to": "pacframework.presentation.coordinators.narrative_coordinator",
+    "to": "pacframework.presentation.coordinators.interaction_coordinator",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15677,7 +15677,7 @@
   {
     "id": 570,
     "from": "pacframework.presentation.commands.base",
-    "to": "pacframework.presentation.coordinators.save_load_coordinator",
+    "to": "pacframework.presentation.coordinators.narrative_coordinator",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15694,7 +15694,7 @@
   {
     "id": 571,
     "from": "pacframework.presentation.commands.base",
-    "to": "pacframework.presentation.coordinators.scene_coordinator",
+    "to": "pacframework.presentation.coordinators.save_load_coordinator",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15710,6 +15710,23 @@
   },
   {
     "id": 572,
+    "from": "pacframework.presentation.commands.base",
+    "to": "pacframework.presentation.coordinators.scene_coordinator",
+    "isBidirectional": false,
+    "arrows": "to",
+    "color": {
+      "color": "#94a3b8",
+      "highlight": "#ef4444",
+      "opacity": 0.5
+    },
+    "width": 1.2,
+    "smooth": {
+      "type": "cubicBezier",
+      "roundness": 0.4
+    }
+  },
+  {
+    "id": 573,
     "from": "pacframework.presentation.commands.dispatcher",
     "to": "pacframework.presentation.commands.base",
     "isBidirectional": false,
@@ -15726,26 +15743,9 @@
     }
   },
   {
-    "id": 573,
-    "from": "pacframework.presentation.commands.gameplay_control_commands",
-    "to": "pacframework.core.events.camera",
-    "isBidirectional": false,
-    "arrows": "to",
-    "color": {
-      "color": "#94a3b8",
-      "highlight": "#ef4444",
-      "opacity": 0.5
-    },
-    "width": 1.2,
-    "smooth": {
-      "type": "cubicBezier",
-      "roundness": 0.4
-    }
-  },
-  {
     "id": 574,
     "from": "pacframework.presentation.commands.gameplay_control_commands",
-    "to": "pacframework.presentation.commands.base",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15761,8 +15761,8 @@
   },
   {
     "id": 575,
-    "from": "pacframework.presentation.commands.save_load_commands",
-    "to": "pacframework.core.events.camera",
+    "from": "pacframework.presentation.commands.gameplay_control_commands",
+    "to": "pacframework.presentation.commands.base",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15779,7 +15779,7 @@
   {
     "id": 576,
     "from": "pacframework.presentation.commands.save_load_commands",
-    "to": "pacframework.presentation.commands.base",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15795,8 +15795,8 @@
   },
   {
     "id": 577,
-    "from": "pacframework.presentation.commands.scene_commands",
-    "to": "pacframework.core.events.camera",
+    "from": "pacframework.presentation.commands.save_load_commands",
+    "to": "pacframework.presentation.commands.base",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15813,7 +15813,7 @@
   {
     "id": 578,
     "from": "pacframework.presentation.commands.scene_commands",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15830,7 +15830,7 @@
   {
     "id": 579,
     "from": "pacframework.presentation.commands.scene_commands",
-    "to": "pacframework.presentation.commands.base",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15846,8 +15846,8 @@
   },
   {
     "id": 580,
-    "from": "pacframework.presentation.context",
-    "to": "pacframework.presentation.camera_controller",
+    "from": "pacframework.presentation.commands.scene_commands",
+    "to": "pacframework.presentation.commands.base",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15864,7 +15864,7 @@
   {
     "id": 581,
     "from": "pacframework.presentation.context",
-    "to": "pacframework.presentation.ui.hud_visibility_controller",
+    "to": "pacframework.presentation.camera_controller",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15881,7 +15881,7 @@
   {
     "id": 582,
     "from": "pacframework.presentation.context",
-    "to": "pacframework.presentation.ui.manager",
+    "to": "pacframework.presentation.ui.hud_visibility_controller",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15897,8 +15897,8 @@
   },
   {
     "id": 583,
-    "from": "pacframework.presentation.coordinators.audio_coordinator",
-    "to": "pacframework.core.audio.models",
+    "from": "pacframework.presentation.context",
+    "to": "pacframework.presentation.ui.manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15915,7 +15915,7 @@
   {
     "id": 584,
     "from": "pacframework.presentation.coordinators.audio_coordinator",
-    "to": "pacframework.core.context",
+    "to": "pacframework.core.audio.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15932,7 +15932,7 @@
   {
     "id": 585,
     "from": "pacframework.presentation.coordinators.audio_coordinator",
-    "to": "pacframework.core.events.bus",
+    "to": "pacframework.core.context",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15949,7 +15949,7 @@
   {
     "id": 586,
     "from": "pacframework.presentation.coordinators.audio_coordinator",
-    "to": "pacframework.core.events.camera",
+    "to": "pacframework.core.events.bus",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15966,7 +15966,7 @@
   {
     "id": 587,
     "from": "pacframework.presentation.coordinators.audio_coordinator",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -15983,7 +15983,7 @@
   {
     "id": 588,
     "from": "pacframework.presentation.coordinators.audio_coordinator",
-    "to": "pacframework.core.scene.models",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16000,7 +16000,7 @@
   {
     "id": 589,
     "from": "pacframework.presentation.coordinators.audio_coordinator",
-    "to": "pacframework.presentation.camera_controller",
+    "to": "pacframework.core.scene.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16016,8 +16016,8 @@
   },
   {
     "id": 590,
-    "from": "pacframework.presentation.coordinators.interaction_coordinator",
-    "to": "pacframework.core.context",
+    "from": "pacframework.presentation.coordinators.audio_coordinator",
+    "to": "pacframework.presentation.camera_controller",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16034,7 +16034,7 @@
   {
     "id": 591,
     "from": "pacframework.presentation.coordinators.interaction_coordinator",
-    "to": "pacframework.core.events.camera",
+    "to": "pacframework.core.context",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16051,7 +16051,7 @@
   {
     "id": 592,
     "from": "pacframework.presentation.coordinators.interaction_coordinator",
-    "to": "pacframework.core.scene.models",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16067,8 +16067,8 @@
   },
   {
     "id": 593,
-    "from": "pacframework.presentation.coordinators.narrative_coordinator",
-    "to": "pacframework.core.context",
+    "from": "pacframework.presentation.coordinators.interaction_coordinator",
+    "to": "pacframework.core.scene.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16085,7 +16085,7 @@
   {
     "id": 594,
     "from": "pacframework.presentation.coordinators.narrative_coordinator",
-    "to": "pacframework.core.events.bus",
+    "to": "pacframework.core.context",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16102,7 +16102,7 @@
   {
     "id": 595,
     "from": "pacframework.presentation.coordinators.narrative_coordinator",
-    "to": "pacframework.core.events.camera",
+    "to": "pacframework.core.events.bus",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16119,7 +16119,7 @@
   {
     "id": 596,
     "from": "pacframework.presentation.coordinators.narrative_coordinator",
-    "to": "pacframework.core.registries.ink_event",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16136,7 +16136,7 @@
   {
     "id": 597,
     "from": "pacframework.presentation.coordinators.narrative_coordinator",
-    "to": "pacframework.presentation.ui.protocols",
+    "to": "pacframework.core.registries.ink_event",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16152,8 +16152,8 @@
   },
   {
     "id": 598,
-    "from": "pacframework.presentation.coordinators.save_load_coordinator",
-    "to": "pacframework.core.context",
+    "from": "pacframework.presentation.coordinators.narrative_coordinator",
+    "to": "pacframework.presentation.ui.protocols",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16170,7 +16170,7 @@
   {
     "id": 599,
     "from": "pacframework.presentation.coordinators.save_load_coordinator",
-    "to": "pacframework.core.events.bus",
+    "to": "pacframework.core.context",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16187,7 +16187,7 @@
   {
     "id": 600,
     "from": "pacframework.presentation.coordinators.save_load_coordinator",
-    "to": "pacframework.core.events.camera",
+    "to": "pacframework.core.events.bus",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16204,7 +16204,7 @@
   {
     "id": 601,
     "from": "pacframework.presentation.coordinators.save_load_coordinator",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16221,7 +16221,7 @@
   {
     "id": 602,
     "from": "pacframework.presentation.coordinators.save_load_coordinator",
-    "to": "pacframework.core.savegame.models",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16238,7 +16238,7 @@
   {
     "id": 603,
     "from": "pacframework.presentation.coordinators.save_load_coordinator",
-    "to": "pacframework.presentation.ui.manager",
+    "to": "pacframework.core.savegame.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16255,7 +16255,7 @@
   {
     "id": 604,
     "from": "pacframework.presentation.coordinators.save_load_coordinator",
-    "to": "pacframework.presentation.ui.save_load_dialog",
+    "to": "pacframework.presentation.ui.manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16271,8 +16271,8 @@
   },
   {
     "id": 605,
-    "from": "pacframework.presentation.coordinators.scene_coordinator",
-    "to": "pacframework.core.engine.game_config",
+    "from": "pacframework.presentation.coordinators.save_load_coordinator",
+    "to": "pacframework.presentation.ui.save_load_dialog",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16289,7 +16289,7 @@
   {
     "id": 606,
     "from": "pacframework.presentation.coordinators.scene_coordinator",
-    "to": "pacframework.core.events.bus",
+    "to": "pacframework.core.engine.game_config",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16306,7 +16306,7 @@
   {
     "id": 607,
     "from": "pacframework.presentation.coordinators.scene_coordinator",
-    "to": "pacframework.core.events.camera",
+    "to": "pacframework.core.events.bus",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16323,7 +16323,7 @@
   {
     "id": 608,
     "from": "pacframework.presentation.coordinators.scene_coordinator",
-    "to": "pacframework.core.narrative.cutscene_runner",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16340,7 +16340,7 @@
   {
     "id": 609,
     "from": "pacframework.presentation.coordinators.scene_coordinator",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.narrative.cutscene_runner",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16357,7 +16357,7 @@
   {
     "id": 610,
     "from": "pacframework.presentation.coordinators.scene_coordinator",
-    "to": "pacframework.core.scene.entities",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16374,7 +16374,7 @@
   {
     "id": 611,
     "from": "pacframework.presentation.coordinators.scene_coordinator",
-    "to": "pacframework.core.scene.models",
+    "to": "pacframework.core.scene.entities",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16391,7 +16391,7 @@
   {
     "id": 612,
     "from": "pacframework.presentation.coordinators.scene_coordinator",
-    "to": "pacframework.core.scene.scene_manager",
+    "to": "pacframework.core.scene.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16408,7 +16408,7 @@
   {
     "id": 613,
     "from": "pacframework.presentation.coordinators.scene_coordinator",
-    "to": "pacframework.presentation.camera_controller",
+    "to": "pacframework.core.scene.scene_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16425,7 +16425,7 @@
   {
     "id": 614,
     "from": "pacframework.presentation.coordinators.scene_coordinator",
-    "to": "pacframework.presentation.coordinators.viewport_coordinator",
+    "to": "pacframework.presentation.camera_controller",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16441,8 +16441,8 @@
   },
   {
     "id": 615,
-    "from": "pacframework.presentation.coordinators.viewport_coordinator",
-    "to": "pacframework.core.engine.game_config",
+    "from": "pacframework.presentation.coordinators.scene_coordinator",
+    "to": "pacframework.presentation.coordinators.viewport_coordinator",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16459,7 +16459,7 @@
   {
     "id": 616,
     "from": "pacframework.presentation.coordinators.viewport_coordinator",
-    "to": "pacframework.presentation.camera_controller",
+    "to": "pacframework.core.engine.game_config",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16476,7 +16476,7 @@
   {
     "id": 617,
     "from": "pacframework.presentation.coordinators.viewport_coordinator",
-    "to": "pacframework.presentation.viewport",
+    "to": "pacframework.presentation.camera_controller",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16492,8 +16492,8 @@
   },
   {
     "id": 618,
-    "from": "pacframework.presentation.coordinators.window_coordinator",
-    "to": "pacframework.core.events.camera",
+    "from": "pacframework.presentation.coordinators.viewport_coordinator",
+    "to": "pacframework.presentation.viewport",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16510,7 +16510,7 @@
   {
     "id": 619,
     "from": "pacframework.presentation.coordinators.window_coordinator",
-    "to": "pacframework.core.registries.input",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16527,7 +16527,7 @@
   {
     "id": 620,
     "from": "pacframework.presentation.coordinators.window_coordinator",
-    "to": "pacframework.presentation.coordinators.viewport_coordinator",
+    "to": "pacframework.core.registries.input",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16544,7 +16544,7 @@
   {
     "id": 621,
     "from": "pacframework.presentation.coordinators.window_coordinator",
-    "to": "pacframework.presentation.ui.manager",
+    "to": "pacframework.presentation.coordinators.viewport_coordinator",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16561,7 +16561,7 @@
   {
     "id": 622,
     "from": "pacframework.presentation.coordinators.window_coordinator",
-    "to": "pacframework.presentation.ui.pause_dialog",
+    "to": "pacframework.presentation.ui.manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16577,8 +16577,8 @@
   },
   {
     "id": 623,
-    "from": "pacframework.presentation.interactions.scene_interaction_handler",
-    "to": "pacframework.core.events.bus",
+    "from": "pacframework.presentation.coordinators.window_coordinator",
+    "to": "pacframework.presentation.ui.pause_dialog",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16595,7 +16595,7 @@
   {
     "id": 624,
     "from": "pacframework.presentation.interactions.scene_interaction_handler",
-    "to": "pacframework.core.events.camera",
+    "to": "pacframework.core.events.bus",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16612,7 +16612,7 @@
   {
     "id": 625,
     "from": "pacframework.presentation.interactions.scene_interaction_handler",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16629,7 +16629,7 @@
   {
     "id": 626,
     "from": "pacframework.presentation.interactions.scene_interaction_handler",
-    "to": "pacframework.core.scene.entities",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16646,7 +16646,7 @@
   {
     "id": 627,
     "from": "pacframework.presentation.interactions.scene_interaction_handler",
-    "to": "pacframework.core.scene.scene_manager",
+    "to": "pacframework.core.scene.entities",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16662,8 +16662,8 @@
   },
   {
     "id": 628,
-    "from": "pacframework.presentation.preview_bootstrap",
-    "to": "pacframework.builder.environment_builder",
+    "from": "pacframework.presentation.interactions.scene_interaction_handler",
+    "to": "pacframework.core.scene.scene_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16680,7 +16680,7 @@
   {
     "id": 629,
     "from": "pacframework.presentation.preview_bootstrap",
-    "to": "pacframework.core.engine.game_config",
+    "to": "pacframework.builder.environment_builder",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16697,7 +16697,7 @@
   {
     "id": 630,
     "from": "pacframework.presentation.preview_bootstrap",
-    "to": "pacframework.core.events.system",
+    "to": "pacframework.core.engine.game_config",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16714,7 +16714,7 @@
   {
     "id": 631,
     "from": "pacframework.presentation.preview_bootstrap",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.events.system",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16731,7 +16731,7 @@
   {
     "id": 632,
     "from": "pacframework.presentation.preview_bootstrap",
-    "to": "pacframework.core.savegame.models",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16748,7 +16748,7 @@
   {
     "id": 633,
     "from": "pacframework.presentation.preview_bootstrap",
-    "to": "pacframework.presentation.views.gameplay_view",
+    "to": "pacframework.core.savegame.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16764,8 +16764,8 @@
   },
   {
     "id": 634,
-    "from": "pacframework.presentation.rendering.parallax_scenery_renderer",
-    "to": "pacframework.core.scene.models",
+    "from": "pacframework.presentation.preview_bootstrap",
+    "to": "pacframework.presentation.views.gameplay_view",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16782,7 +16782,7 @@
   {
     "id": 635,
     "from": "pacframework.presentation.rendering.parallax_scenery_renderer",
-    "to": "pacframework.core.scene.scene_manager",
+    "to": "pacframework.core.scene.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16799,7 +16799,7 @@
   {
     "id": 636,
     "from": "pacframework.presentation.rendering.parallax_scenery_renderer",
-    "to": "pacframework.presentation.camera_controller",
+    "to": "pacframework.core.scene.scene_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16815,6 +16815,23 @@
   },
   {
     "id": 637,
+    "from": "pacframework.presentation.rendering.parallax_scenery_renderer",
+    "to": "pacframework.presentation.camera_controller",
+    "isBidirectional": false,
+    "arrows": "to",
+    "color": {
+      "color": "#94a3b8",
+      "highlight": "#ef4444",
+      "opacity": 0.5
+    },
+    "width": 1.2,
+    "smooth": {
+      "type": "cubicBezier",
+      "roundness": 0.4
+    }
+  },
+  {
+    "id": 638,
     "from": "pacframework.presentation.ui.arcade_gui_element",
     "to": "pacframework.presentation.ui.protocols",
     "isBidirectional": false,
@@ -16831,7 +16848,7 @@
     }
   },
   {
-    "id": 638,
+    "id": 639,
     "from": "pacframework.presentation.ui.container",
     "to": "pacframework.presentation.ui.protocols",
     "isBidirectional": false,
@@ -16848,26 +16865,9 @@
     }
   },
   {
-    "id": 639,
-    "from": "pacframework.presentation.ui.dialog_ui",
-    "to": "pacframework.core.i18n.localization_manager",
-    "isBidirectional": false,
-    "arrows": "to",
-    "color": {
-      "color": "#94a3b8",
-      "highlight": "#ef4444",
-      "opacity": 0.5
-    },
-    "width": 1.2,
-    "smooth": {
-      "type": "cubicBezier",
-      "roundness": 0.4
-    }
-  },
-  {
     "id": 640,
     "from": "pacframework.presentation.ui.dialog_ui",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.i18n.localization_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16884,7 +16884,7 @@
   {
     "id": 641,
     "from": "pacframework.presentation.ui.dialog_ui",
-    "to": "pacframework.presentation.ui.protocols",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16900,7 +16900,7 @@
   },
   {
     "id": 642,
-    "from": "pacframework.presentation.ui.hud_visibility_controller",
+    "from": "pacframework.presentation.ui.dialog_ui",
     "to": "pacframework.presentation.ui.protocols",
     "isBidirectional": false,
     "arrows": "to",
@@ -16917,6 +16917,23 @@
   },
   {
     "id": 643,
+    "from": "pacframework.presentation.ui.hud_visibility_controller",
+    "to": "pacframework.presentation.ui.protocols",
+    "isBidirectional": false,
+    "arrows": "to",
+    "color": {
+      "color": "#94a3b8",
+      "highlight": "#ef4444",
+      "opacity": 0.5
+    },
+    "width": 1.2,
+    "smooth": {
+      "type": "cubicBezier",
+      "roundness": 0.4
+    }
+  },
+  {
+    "id": 644,
     "from": "pacframework.presentation.ui.inventory_layout",
     "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
@@ -16933,26 +16950,9 @@
     }
   },
   {
-    "id": 644,
-    "from": "pacframework.presentation.ui.inventory_ui",
-    "to": "pacframework.core.events.bus",
-    "isBidirectional": false,
-    "arrows": "to",
-    "color": {
-      "color": "#94a3b8",
-      "highlight": "#ef4444",
-      "opacity": 0.5
-    },
-    "width": 1.2,
-    "smooth": {
-      "type": "cubicBezier",
-      "roundness": 0.4
-    }
-  },
-  {
     "id": 645,
     "from": "pacframework.presentation.ui.inventory_ui",
-    "to": "pacframework.core.events.camera",
+    "to": "pacframework.core.events.bus",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16969,7 +16969,7 @@
   {
     "id": 646,
     "from": "pacframework.presentation.ui.inventory_ui",
-    "to": "pacframework.core.i18n.localization_manager",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -16986,7 +16986,7 @@
   {
     "id": 647,
     "from": "pacframework.presentation.ui.inventory_ui",
-    "to": "pacframework.core.inventory.inventory_manager",
+    "to": "pacframework.core.i18n.localization_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17003,7 +17003,7 @@
   {
     "id": 648,
     "from": "pacframework.presentation.ui.inventory_ui",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.inventory.inventory_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17020,7 +17020,7 @@
   {
     "id": 649,
     "from": "pacframework.presentation.ui.inventory_ui",
-    "to": "pacframework.presentation.ui.inventory_layout",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17037,7 +17037,7 @@
   {
     "id": 650,
     "from": "pacframework.presentation.ui.inventory_ui",
-    "to": "pacframework.presentation.ui.protocols",
+    "to": "pacframework.presentation.ui.inventory_layout",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17053,8 +17053,8 @@
   },
   {
     "id": 651,
-    "from": "pacframework.presentation.ui.manager",
-    "to": "pacframework.exceptions",
+    "from": "pacframework.presentation.ui.inventory_ui",
+    "to": "pacframework.presentation.ui.protocols",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17071,7 +17071,7 @@
   {
     "id": 652,
     "from": "pacframework.presentation.ui.manager",
-    "to": "pacframework.presentation.ui.protocols",
+    "to": "pacframework.exceptions",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17087,8 +17087,8 @@
   },
   {
     "id": 653,
-    "from": "pacframework.presentation.ui.menu_ui",
-    "to": "pacframework.core.i18n.localization_manager",
+    "from": "pacframework.presentation.ui.manager",
+    "to": "pacframework.presentation.ui.protocols",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17105,7 +17105,7 @@
   {
     "id": 654,
     "from": "pacframework.presentation.ui.menu_ui",
-    "to": "pacframework.presentation.ui.models",
+    "to": "pacframework.core.i18n.localization_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17122,7 +17122,7 @@
   {
     "id": 655,
     "from": "pacframework.presentation.ui.menu_ui",
-    "to": "pacframework.presentation.ui.protocols",
+    "to": "pacframework.presentation.ui.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17138,8 +17138,8 @@
   },
   {
     "id": 656,
-    "from": "pacframework.presentation.ui.pause_dialog",
-    "to": "pacframework.core.i18n.localization_manager",
+    "from": "pacframework.presentation.ui.menu_ui",
+    "to": "pacframework.presentation.ui.protocols",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17156,7 +17156,7 @@
   {
     "id": 657,
     "from": "pacframework.presentation.ui.pause_dialog",
-    "to": "pacframework.presentation.ui.protocols",
+    "to": "pacframework.core.i18n.localization_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17172,6 +17172,23 @@
   },
   {
     "id": 658,
+    "from": "pacframework.presentation.ui.pause_dialog",
+    "to": "pacframework.presentation.ui.protocols",
+    "isBidirectional": false,
+    "arrows": "to",
+    "color": {
+      "color": "#94a3b8",
+      "highlight": "#ef4444",
+      "opacity": 0.5
+    },
+    "width": 1.2,
+    "smooth": {
+      "type": "cubicBezier",
+      "roundness": 0.4
+    }
+  },
+  {
+    "id": 659,
     "from": "pacframework.presentation.ui.protocols",
     "to": "pacframework.presentation.ui.models",
     "isBidirectional": false,
@@ -17188,26 +17205,9 @@
     }
   },
   {
-    "id": 659,
-    "from": "pacframework.presentation.ui.save_load_dialog",
-    "to": "pacframework.core.i18n.localization_manager",
-    "isBidirectional": false,
-    "arrows": "to",
-    "color": {
-      "color": "#94a3b8",
-      "highlight": "#ef4444",
-      "opacity": 0.5
-    },
-    "width": 1.2,
-    "smooth": {
-      "type": "cubicBezier",
-      "roundness": 0.4
-    }
-  },
-  {
     "id": 660,
     "from": "pacframework.presentation.ui.save_load_dialog",
-    "to": "pacframework.core.savegame.models",
+    "to": "pacframework.core.i18n.localization_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17224,7 +17224,7 @@
   {
     "id": 661,
     "from": "pacframework.presentation.ui.save_load_dialog",
-    "to": "pacframework.core.savegame.save_manager",
+    "to": "pacframework.core.savegame.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17241,7 +17241,7 @@
   {
     "id": 662,
     "from": "pacframework.presentation.ui.save_load_dialog",
-    "to": "pacframework.presentation.ui.protocols",
+    "to": "pacframework.core.savegame.save_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17258,7 +17258,7 @@
   {
     "id": 663,
     "from": "pacframework.presentation.ui.save_load_dialog",
-    "to": "pacframework.presentation.ui.save_slot_card",
+    "to": "pacframework.presentation.ui.protocols",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17274,8 +17274,8 @@
   },
   {
     "id": 664,
-    "from": "pacframework.presentation.ui.save_slot_card",
-    "to": "pacframework.core.i18n.localization_manager",
+    "from": "pacframework.presentation.ui.save_load_dialog",
+    "to": "pacframework.presentation.ui.save_slot_card",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17292,7 +17292,7 @@
   {
     "id": 665,
     "from": "pacframework.presentation.ui.save_slot_card",
-    "to": "pacframework.core.savegame.models",
+    "to": "pacframework.core.i18n.localization_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17308,8 +17308,8 @@
   },
   {
     "id": 666,
-    "from": "pacframework.presentation.ui.scene_debug_renderer",
-    "to": "pacframework.core.interactions.models",
+    "from": "pacframework.presentation.ui.save_slot_card",
+    "to": "pacframework.core.savegame.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17326,7 +17326,7 @@
   {
     "id": 667,
     "from": "pacframework.presentation.ui.scene_debug_renderer",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.interactions.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17343,7 +17343,7 @@
   {
     "id": 668,
     "from": "pacframework.presentation.ui.scene_debug_renderer",
-    "to": "pacframework.core.scene.models",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17360,7 +17360,7 @@
   {
     "id": 669,
     "from": "pacframework.presentation.ui.scene_debug_renderer",
-    "to": "pacframework.core.scene.scene_manager",
+    "to": "pacframework.core.scene.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17376,8 +17376,8 @@
   },
   {
     "id": 670,
-    "from": "pacframework.presentation.ui.scene_section",
-    "to": "pacframework.core.events.bus",
+    "from": "pacframework.presentation.ui.scene_debug_renderer",
+    "to": "pacframework.core.scene.scene_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17394,7 +17394,7 @@
   {
     "id": 671,
     "from": "pacframework.presentation.ui.scene_section",
-    "to": "pacframework.core.events.camera",
+    "to": "pacframework.core.events.bus",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17411,7 +17411,7 @@
   {
     "id": 672,
     "from": "pacframework.presentation.ui.scene_section",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17428,7 +17428,7 @@
   {
     "id": 673,
     "from": "pacframework.presentation.ui.scene_section",
-    "to": "pacframework.core.registries.drawable",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17445,7 +17445,7 @@
   {
     "id": 674,
     "from": "pacframework.presentation.ui.scene_section",
-    "to": "pacframework.core.scene.entities",
+    "to": "pacframework.core.registries.drawable",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17462,7 +17462,7 @@
   {
     "id": 675,
     "from": "pacframework.presentation.ui.scene_section",
-    "to": "pacframework.core.scene.models",
+    "to": "pacframework.core.scene.entities",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17479,7 +17479,7 @@
   {
     "id": 676,
     "from": "pacframework.presentation.ui.scene_section",
-    "to": "pacframework.core.scene.scene_manager",
+    "to": "pacframework.core.scene.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17496,7 +17496,7 @@
   {
     "id": 677,
     "from": "pacframework.presentation.ui.scene_section",
-    "to": "pacframework.presentation.camera_controller",
+    "to": "pacframework.core.scene.scene_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17513,7 +17513,7 @@
   {
     "id": 678,
     "from": "pacframework.presentation.ui.scene_section",
-    "to": "pacframework.presentation.interactions.scene_interaction_handler",
+    "to": "pacframework.presentation.camera_controller",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17530,7 +17530,7 @@
   {
     "id": 679,
     "from": "pacframework.presentation.ui.scene_section",
-    "to": "pacframework.presentation.rendering.parallax_scenery_renderer",
+    "to": "pacframework.presentation.interactions.scene_interaction_handler",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17547,7 +17547,7 @@
   {
     "id": 680,
     "from": "pacframework.presentation.ui.scene_section",
-    "to": "pacframework.presentation.ui.scene_debug_renderer",
+    "to": "pacframework.presentation.rendering.parallax_scenery_renderer",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17564,7 +17564,7 @@
   {
     "id": 681,
     "from": "pacframework.presentation.ui.scene_section",
-    "to": "pacframework.rendering.drawables.player",
+    "to": "pacframework.presentation.ui.scene_debug_renderer",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17580,8 +17580,8 @@
   },
   {
     "id": 682,
-    "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.core.context",
+    "from": "pacframework.presentation.ui.scene_section",
+    "to": "pacframework.rendering.drawables.player",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17598,7 +17598,7 @@
   {
     "id": 683,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.core.engine.asset_config",
+    "to": "pacframework.core.context",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17615,7 +17615,7 @@
   {
     "id": 684,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.core.events.camera",
+    "to": "pacframework.core.engine.asset_config",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17632,7 +17632,7 @@
   {
     "id": 685,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.core.inventory.naming",
+    "to": "pacframework.core.events.scene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17649,7 +17649,7 @@
   {
     "id": 686,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.presentation.commands.base",
+    "to": "pacframework.core.inventory.naming",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17666,7 +17666,7 @@
   {
     "id": 687,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.presentation.commands.dispatcher",
+    "to": "pacframework.presentation.commands.base",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17683,7 +17683,7 @@
   {
     "id": 688,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.presentation.context",
+    "to": "pacframework.presentation.commands.dispatcher",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17700,7 +17700,7 @@
   {
     "id": 689,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.presentation.coordinators.audio_coordinator",
+    "to": "pacframework.presentation.context",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17717,7 +17717,7 @@
   {
     "id": 690,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.presentation.coordinators.interaction_coordinator",
+    "to": "pacframework.presentation.coordinators.audio_coordinator",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17734,7 +17734,7 @@
   {
     "id": 691,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.presentation.coordinators.narrative_coordinator",
+    "to": "pacframework.presentation.coordinators.interaction_coordinator",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17751,7 +17751,7 @@
   {
     "id": 692,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.presentation.coordinators.save_load_coordinator",
+    "to": "pacframework.presentation.coordinators.narrative_coordinator",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17768,7 +17768,7 @@
   {
     "id": 693,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.presentation.coordinators.scene_coordinator",
+    "to": "pacframework.presentation.coordinators.save_load_coordinator",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17785,7 +17785,7 @@
   {
     "id": 694,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.presentation.coordinators.viewport_coordinator",
+    "to": "pacframework.presentation.coordinators.scene_coordinator",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17802,7 +17802,7 @@
   {
     "id": 695,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.presentation.coordinators.window_coordinator",
+    "to": "pacframework.presentation.coordinators.viewport_coordinator",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17819,7 +17819,7 @@
   {
     "id": 696,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.presentation.ui.protocols",
+    "to": "pacframework.presentation.coordinators.window_coordinator",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17836,7 +17836,7 @@
   {
     "id": 697,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.presentation.ui.save_load_dialog",
+    "to": "pacframework.presentation.ui.protocols",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17853,7 +17853,7 @@
   {
     "id": 698,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.presentation.ui.scene_section",
+    "to": "pacframework.presentation.ui.save_load_dialog",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17869,8 +17869,8 @@
   },
   {
     "id": 699,
-    "from": "pacframework.rendering.animation.manifest",
-    "to": "pacframework.core.json.loader",
+    "from": "pacframework.presentation.views.gameplay_view",
+    "to": "pacframework.presentation.ui.scene_section",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17887,7 +17887,7 @@
   {
     "id": 700,
     "from": "pacframework.rendering.animation.manifest",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.json.loader",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17904,7 +17904,7 @@
   {
     "id": 701,
     "from": "pacframework.rendering.animation.manifest",
-    "to": "pacframework.exceptions",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17921,7 +17921,7 @@
   {
     "id": 702,
     "from": "pacframework.rendering.animation.manifest",
-    "to": "pacframework.rendering.animation.models",
+    "to": "pacframework.exceptions",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17938,7 +17938,7 @@
   {
     "id": 703,
     "from": "pacframework.rendering.animation.manifest",
-    "to": "pacframework.rendering.animation.provider",
+    "to": "pacframework.rendering.animation.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -17954,6 +17954,23 @@
   },
   {
     "id": 704,
+    "from": "pacframework.rendering.animation.manifest",
+    "to": "pacframework.rendering.animation.provider",
+    "isBidirectional": false,
+    "arrows": "to",
+    "color": {
+      "color": "#94a3b8",
+      "highlight": "#ef4444",
+      "opacity": 0.5
+    },
+    "width": 1.2,
+    "smooth": {
+      "type": "cubicBezier",
+      "roundness": 0.4
+    }
+  },
+  {
+    "id": 705,
     "from": "pacframework.rendering.animation.provider",
     "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
@@ -17970,26 +17987,9 @@
     }
   },
   {
-    "id": 705,
-    "from": "pacframework.rendering.drawables.animated_sprite",
-    "to": "pacframework.core.navigation.controllers.base",
-    "isBidirectional": false,
-    "arrows": "to",
-    "color": {
-      "color": "#94a3b8",
-      "highlight": "#ef4444",
-      "opacity": 0.5
-    },
-    "width": 1.2,
-    "smooth": {
-      "type": "cubicBezier",
-      "roundness": 0.4
-    }
-  },
-  {
     "id": 706,
     "from": "pacframework.rendering.drawables.animated_sprite",
-    "to": "pacframework.core.navigation.geometry",
+    "to": "pacframework.core.navigation.controllers.base",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18006,7 +18006,7 @@
   {
     "id": 707,
     "from": "pacframework.rendering.drawables.animated_sprite",
-    "to": "pacframework.core.registries.drawable",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18023,7 +18023,7 @@
   {
     "id": 708,
     "from": "pacframework.rendering.drawables.animated_sprite",
-    "to": "pacframework.core.registries.movement",
+    "to": "pacframework.core.registries.drawable",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18040,7 +18040,7 @@
   {
     "id": 709,
     "from": "pacframework.rendering.drawables.animated_sprite",
-    "to": "pacframework.core.scene.drawings",
+    "to": "pacframework.core.registries.movement",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18057,7 +18057,7 @@
   {
     "id": 710,
     "from": "pacframework.rendering.drawables.animated_sprite",
-    "to": "pacframework.core.scene.entities",
+    "to": "pacframework.core.scene.drawings",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18074,7 +18074,7 @@
   {
     "id": 711,
     "from": "pacframework.rendering.drawables.animated_sprite",
-    "to": "pacframework.core.scene.scene_manager",
+    "to": "pacframework.core.scene.entities",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18091,7 +18091,7 @@
   {
     "id": 712,
     "from": "pacframework.rendering.drawables.animated_sprite",
-    "to": "pacframework.rendering.animation.manifest",
+    "to": "pacframework.core.scene.scene_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18108,7 +18108,7 @@
   {
     "id": 713,
     "from": "pacframework.rendering.drawables.animated_sprite",
-    "to": "pacframework.rendering.drawables.base",
+    "to": "pacframework.rendering.animation.manifest",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18125,7 +18125,7 @@
   {
     "id": 714,
     "from": "pacframework.rendering.drawables.animated_sprite",
-    "to": "pacframework.rendering.entity_sprite_renderer",
+    "to": "pacframework.rendering.drawables.base",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18141,6 +18141,23 @@
   },
   {
     "id": 715,
+    "from": "pacframework.rendering.drawables.animated_sprite",
+    "to": "pacframework.rendering.entity_sprite_renderer",
+    "isBidirectional": false,
+    "arrows": "to",
+    "color": {
+      "color": "#94a3b8",
+      "highlight": "#ef4444",
+      "opacity": 0.5
+    },
+    "width": 1.2,
+    "smooth": {
+      "type": "cubicBezier",
+      "roundness": 0.4
+    }
+  },
+  {
+    "id": 716,
     "from": "pacframework.rendering.drawables.base",
     "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
@@ -18157,7 +18174,7 @@
     }
   },
   {
-    "id": 716,
+    "id": 717,
     "from": "pacframework.rendering.drawables.moving_image",
     "to": "pacframework.core.navigation.controllers.base",
     "isBidirectional": false,
@@ -18174,26 +18191,9 @@
     }
   },
   {
-    "id": 717,
-    "from": "pacframework.rendering.drawables.moving_image",
-    "to": "pacframework.core.navigation.geometry",
-    "isBidirectional": false,
-    "arrows": "to",
-    "color": {
-      "color": "#94a3b8",
-      "highlight": "#ef4444",
-      "opacity": 0.5
-    },
-    "width": 1.2,
-    "smooth": {
-      "type": "cubicBezier",
-      "roundness": 0.4
-    }
-  },
-  {
     "id": 718,
     "from": "pacframework.rendering.drawables.moving_image",
-    "to": "pacframework.core.registries.drawable",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18210,7 +18210,7 @@
   {
     "id": 719,
     "from": "pacframework.rendering.drawables.moving_image",
-    "to": "pacframework.core.registries.movement",
+    "to": "pacframework.core.registries.drawable",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18227,7 +18227,7 @@
   {
     "id": 720,
     "from": "pacframework.rendering.drawables.moving_image",
-    "to": "pacframework.core.scene.drawings",
+    "to": "pacframework.core.registries.movement",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18244,7 +18244,7 @@
   {
     "id": 721,
     "from": "pacframework.rendering.drawables.moving_image",
-    "to": "pacframework.core.scene.entities",
+    "to": "pacframework.core.scene.drawings",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18261,7 +18261,7 @@
   {
     "id": 722,
     "from": "pacframework.rendering.drawables.moving_image",
-    "to": "pacframework.core.scene.scene_manager",
+    "to": "pacframework.core.scene.entities",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18278,7 +18278,7 @@
   {
     "id": 723,
     "from": "pacframework.rendering.drawables.moving_image",
-    "to": "pacframework.rendering.drawables.base",
+    "to": "pacframework.core.scene.scene_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18295,7 +18295,7 @@
   {
     "id": 724,
     "from": "pacframework.rendering.drawables.moving_image",
-    "to": "pacframework.rendering.static_image_renderer",
+    "to": "pacframework.rendering.drawables.base",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18311,8 +18311,8 @@
   },
   {
     "id": 725,
-    "from": "pacframework.rendering.drawables.player",
-    "to": "pacframework.core.navigation.geometry",
+    "from": "pacframework.rendering.drawables.moving_image",
+    "to": "pacframework.rendering.static_image_renderer",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18329,7 +18329,7 @@
   {
     "id": 726,
     "from": "pacframework.rendering.drawables.player",
-    "to": "pacframework.core.scene.entities",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18346,7 +18346,7 @@
   {
     "id": 727,
     "from": "pacframework.rendering.drawables.player",
-    "to": "pacframework.rendering.drawables.base",
+    "to": "pacframework.core.scene.entities",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18363,7 +18363,7 @@
   {
     "id": 728,
     "from": "pacframework.rendering.drawables.player",
-    "to": "pacframework.rendering.entity_sprite_renderer",
+    "to": "pacframework.rendering.drawables.base",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18379,8 +18379,8 @@
   },
   {
     "id": 729,
-    "from": "pacframework.rendering.drawables.static_image",
-    "to": "pacframework.core.navigation.geometry",
+    "from": "pacframework.rendering.drawables.player",
+    "to": "pacframework.rendering.entity_sprite_renderer",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18397,7 +18397,7 @@
   {
     "id": 730,
     "from": "pacframework.rendering.drawables.static_image",
-    "to": "pacframework.core.registries.drawable",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18414,7 +18414,7 @@
   {
     "id": 731,
     "from": "pacframework.rendering.drawables.static_image",
-    "to": "pacframework.core.scene.drawings",
+    "to": "pacframework.core.registries.drawable",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18431,7 +18431,7 @@
   {
     "id": 732,
     "from": "pacframework.rendering.drawables.static_image",
-    "to": "pacframework.core.scene.entities",
+    "to": "pacframework.core.scene.drawings",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18448,7 +18448,7 @@
   {
     "id": 733,
     "from": "pacframework.rendering.drawables.static_image",
-    "to": "pacframework.rendering.drawables.base",
+    "to": "pacframework.core.scene.entities",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18465,7 +18465,7 @@
   {
     "id": 734,
     "from": "pacframework.rendering.drawables.static_image",
-    "to": "pacframework.rendering.static_image_renderer",
+    "to": "pacframework.rendering.drawables.base",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18481,8 +18481,8 @@
   },
   {
     "id": 735,
-    "from": "pacframework.rendering.entity_sprite_renderer",
-    "to": "pacframework.core.navigation.geometry",
+    "from": "pacframework.rendering.drawables.static_image",
+    "to": "pacframework.rendering.static_image_renderer",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18499,7 +18499,7 @@
   {
     "id": 736,
     "from": "pacframework.rendering.entity_sprite_renderer",
-    "to": "pacframework.core.scene.entities",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18516,7 +18516,7 @@
   {
     "id": 737,
     "from": "pacframework.rendering.entity_sprite_renderer",
-    "to": "pacframework.rendering.animation.models",
+    "to": "pacframework.core.scene.entities",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18533,7 +18533,7 @@
   {
     "id": 738,
     "from": "pacframework.rendering.entity_sprite_renderer",
-    "to": "pacframework.rendering.layout",
+    "to": "pacframework.rendering.animation.manifest",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18549,8 +18549,8 @@
   },
   {
     "id": 739,
-    "from": "pacframework.rendering.static_image_renderer",
-    "to": "pacframework.core.navigation.geometry",
+    "from": "pacframework.rendering.entity_sprite_renderer",
+    "to": "pacframework.rendering.layout",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18567,7 +18567,7 @@
   {
     "id": 740,
     "from": "pacframework.rendering.static_image_renderer",
-    "to": "pacframework.rendering.layout",
+    "to": "pacframework.core.navigation.geometry",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18583,8 +18583,8 @@
   },
   {
     "id": 741,
-    "from": "pacframework.testing.validators_config",
-    "to": "pacframework.core.assets.models",
+    "from": "pacframework.rendering.static_image_renderer",
+    "to": "pacframework.rendering.layout",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18601,7 +18601,7 @@
   {
     "id": 742,
     "from": "pacframework.testing.validators_config",
-    "to": "pacframework.core.engine.game_config",
+    "to": "pacframework.core.assets.models",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18618,7 +18618,7 @@
   {
     "id": 743,
     "from": "pacframework.testing.validators_config",
-    "to": "pacframework.core.json.loader",
+    "to": "pacframework.core.engine.game_config",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18634,7 +18634,7 @@
   },
   {
     "id": 744,
-    "from": "pacframework.testing.validators_i18n",
+    "from": "pacframework.testing.validators_config",
     "to": "pacframework.core.json.loader",
     "isBidirectional": false,
     "arrows": "to",
@@ -18651,8 +18651,8 @@
   },
   {
     "id": 745,
-    "from": "pacframework.testing.validators_items",
-    "to": "pacframework.core.inventory.naming",
+    "from": "pacframework.testing.validators_i18n",
+    "to": "pacframework.core.json.loader",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18669,7 +18669,7 @@
   {
     "id": 746,
     "from": "pacframework.testing.validators_items",
-    "to": "pacframework.core.json.loader",
+    "to": "pacframework.core.inventory.naming",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18685,7 +18685,7 @@
   },
   {
     "id": 747,
-    "from": "pacframework.testing.validators_scenes",
+    "from": "pacframework.testing.validators_items",
     "to": "pacframework.core.json.loader",
     "isBidirectional": false,
     "arrows": "to",
@@ -18702,7 +18702,7 @@
   },
   {
     "id": 748,
-    "from": "pacframework.testing.validators_story",
+    "from": "pacframework.testing.validators_scenes",
     "to": "pacframework.core.json.loader",
     "isBidirectional": false,
     "arrows": "to",
@@ -18719,8 +18719,8 @@
   },
   {
     "id": 749,
-    "from": "pacframework.testingtest_plugin",
-    "to": "pacframework.core.engine.game_config",
+    "from": "pacframework.testing.validators_story",
+    "to": "pacframework.core.json.loader",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18737,7 +18737,7 @@
   {
     "id": 750,
     "from": "pacframework.testingtest_plugin",
-    "to": "pacframework.testing.validators_config",
+    "to": "pacframework.core.engine.game_config",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18754,7 +18754,7 @@
   {
     "id": 751,
     "from": "pacframework.testingtest_plugin",
-    "to": "pacframework.testing.validators_i18n",
+    "to": "pacframework.testing.validators_config",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18771,7 +18771,7 @@
   {
     "id": 752,
     "from": "pacframework.testingtest_plugin",
-    "to": "pacframework.testing.validators_items",
+    "to": "pacframework.testing.validators_i18n",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18788,7 +18788,7 @@
   {
     "id": 753,
     "from": "pacframework.testingtest_plugin",
-    "to": "pacframework.testing.validators_scenes",
+    "to": "pacframework.testing.validators_items",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -18804,6 +18804,23 @@
   },
   {
     "id": 754,
+    "from": "pacframework.testingtest_plugin",
+    "to": "pacframework.testing.validators_scenes",
+    "isBidirectional": false,
+    "arrows": "to",
+    "color": {
+      "color": "#94a3b8",
+      "highlight": "#ef4444",
+      "opacity": 0.5
+    },
+    "width": 1.2,
+    "smooth": {
+      "type": "cubicBezier",
+      "roundness": 0.4
+    }
+  },
+  {
+    "id": 755,
     "from": "pacframework.testingtest_plugin",
     "to": "pacframework.testing.validators_story",
     "isBidirectional": false,

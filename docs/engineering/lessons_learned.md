@@ -85,8 +85,8 @@ last_audited_task: TASK-271
 
 ### LL-IMP-020: Phase-Aware Environmental Guardrails & IDE Hook Protobuf Schema Compliance
 
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-229
-- **Tasks:** TASK-229
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-271
+- **Tasks:** TASK-229, TASK-271
 - **Summary:** Rigid environmental exploration budgets break legitimate research during planning and specification phases when no active task exists. In addition, returning custom non-schema fields in IDE PreToolUse hooks causes proto unmarshaling errors.
 - **Actionable Rule:** Condition exploration limits strictly on the presence of an active implementation task file in `docs/engineering/tasks/active/`. Exempt documentation reads (`.md`, `.txt`, `.json`, `/docs/`), AST navigation tools, and git status commands from the consecutive non-edit count. Hook JSON responses must strictly adhere to the supported protobuf schema (`decision`, `reason`).
 - **Examples:**
