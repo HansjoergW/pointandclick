@@ -61,6 +61,7 @@ Speed up `run_qa.py` (both `--preflight` and full QA modes) without adding third
 - [x] **AC2 (GUI/OpenGL Isolation & No Duplicate E2E):** `Pytest Functional (Framework)` excludes `tests/functional/e2e/pacdesigner/` (or runs E2E once without duplication), and GUI/OpenGL suites do not run concurrently with each other.
 - [x] **AC3 (Deterministic Output & Logs):** Summary table order, JSON output (`--json`), exit code semantics, `build/qa_last_run.json` stamp, and `build/qa_last_run.log` section ordering remain deterministic with zero interleaved output.
 - [x] **AC4 (Measured Speedup & Verification):** Unit tests under `tests/tools/` cover parallel execution, deterministic log ordering, and GUI lane serialization; `--preflight` and full `run_qa.py` show measurable wall-clock speedup and pass all checks.
+- [x] **AC5 (`pytest-xdist` Functional Suite Parallelization):** `pytest-xdist` is added to dev dependencies (`pyproject.toml`, `docs/product/architecture/tech_stack.md`), `Pytest Functional (Framework)` runs with `-n 4 --dist loadscope` by default (omitted in `--serial` mode), coverage remains ≥90%, and full `run_qa.py` passes with further wall-clock reduction.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -125,6 +126,10 @@ If a decision affects the global architecture, write an ADR first or update the 
     - Gate: `poetry run pytest tests/tools/runqa/ tests/tools/ase_compliance/test_qa_*.py` + `poetry run python run_qa.py --preflight` -> `git commit`
   - [x] **WP3: Independent Subagent Audit & Full QA Gate (Benchmarking Speedup)**
     - Verification: Independent read-only `research` subagent audit + `poetry run python run_qa.py` (record before/after wall-clock timings in Section II.3) -> final atomic commit
+  - [x] **WP4: Add `pytest-xdist` (`-n 4 --dist loadscope`) for `Pytest Functional (Framework)`**
+    - Source: `pyproject.toml`, `poetry.lock`, `docs/product/architecture/tech_stack.md`, `tools/runqa/runner.py`, `tools/runqa/cli.py`
+    - Tests: `tests/tools/runqa/test_runner.py`, `tests/tools/ase_compliance/test_qa_preflight_compliance.py`
+    - Gate: Targeted pytest + full `poetry run python run_qa.py` (verify ≥90% coverage & benchmark speedup) -> `git commit`
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -164,6 +169,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [cli.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/cli.py) — Wired `execute_check_suite`, `--serial`/`--workers`, `_flush_results` deterministic main-thread log/diagnostic flushing, and `auto_update_indices`.
   - [MODIFY] [reporter.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/reporter.py) — Added per-check `duration_seconds` to summary table and JSON report.
   - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/__init__.py) — Exported `CheckSpec`, `execute_check_suite`, and `auto_update_indices`.
+- [x] **WP4 — `pytest-xdist` Functional Parallelization**
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) & `poetry.lock` — Added `pytest-xdist ^3.8.0` dev dependency.
+  - [MODIFY] [tech_stack.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md) — Documented `pytest-xdist` under Section 2.
+  - [MODIFY] [runner.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/runner.py) & [cli.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/cli.py) — Added `serial: bool = False` to `build_check_suite`, passing `-n 4 --dist loadscope` to `Pytest Functional (Framework)` when not serial.
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 — Unit Tests**
@@ -173,11 +182,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_runner.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_runner.py)
 - [x] **WP2 — Unit Tests**
   - [MODIFY] [test_cli.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_cli.py) — Added deterministic main-thread flush, `--serial`, `--workers`, and `duration_seconds` tests.
+- [x] **WP4 — Unit Tests & Isolation Fix**
+  - [MODIFY] [test_qa_preflight_compliance.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_qa_preflight_compliance.py) — Asserted `-n 4 --dist loadscope` default and omission in `serial=True` mode.
+  - [MODIFY] [test_drawable_projection.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py) — Added `autouse=True` fixture calling `reset_canvas_projector_registries()` to eliminate hidden test-order coupling exposed by isolated xdist workers.
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `CheckSpec`, buffered `run_check(..., emit_output=False)`, two-lane `execute_check_suite`, and single-subprocess `auto_update_indices`. Targeted tests (`37 passed`) and serial `run_qa.py --preflight` (`31.94s`) passed.
 - **WP2 Completed:** Wired `cli.py` to `execute_check_suite` with `_flush_results` main-thread deterministic flushing, `--serial`/`--workers` flags, and per-check durations in `reporter.py`. Targeted tests (`38 passed`) passed; `--preflight` dropped from `31.94s` (serial w/ pre-checks) to `23.17s` (parallel w/ pre-checks; `28.91s` for `--preflight --serial --check-only`).
 - **WP3 & Independent Subagent Audit (`e8d50170-0f3d-44e7-9636-dc645166ce9c`):** Audit verdict **PASS** across all 11 changed files. Cleaned up 3 unused superseded single-index helpers (`auto_update_code_index`, `auto_update_test_index`, `auto_update_module_map`) per the "No Legacy Shims" guardrail. Full parallel `run_qa.py` passed all 14 checks in **`114.53s`** vs. **`183.89s`** serial baseline (**~38% faster / 1.61x speedup**; all 12 parallel checks finished completely in the shadow of the `112.24s` GUI serial lane).
+- **WP4 Completed (`pytest-xdist`):** Added `pytest-xdist ^3.8.0` (`-n 4 --dist loadscope` for `Pytest Functional (Framework)`, omitted in `--serial`). Fixed hidden test-order dependency in `test_drawable_projection.py` exposed by isolated workers. Full `run_qa.py` passed all 14 checks in **`73.70s`** (**-110.19s / -60.0% / 2.50x speedup** vs. `183.89s` serial baseline).
 
 ---
 
@@ -203,22 +216,22 @@ Executed after implementation is complete to demonstrate compliance with quality
 ========================================================================
 
 ========================================================================
-  SUMMARY (114.53s elapsed)
+  SUMMARY (73.70s elapsed)
 ========================================================================
-  [PASS]  Ruff Format Check (Framework) (0.32s)
-  [PASS]  Ruff Lint Check (Framework) (0.32s)
-  [PASS]  Pyright Type Check (Framework) (34.42s)
-  [PASS]  ASE Static Compliance Check (26.75s)
-  [PASS]  Pytest Functional (Framework) (107.32s)
-  [PASS]  Pytest E2E (Scene Designer) (4.92s)
-  [PASS]  Pytest Tools (29.13s)
-  [PASS]  Pytest Repository Scripts (18.23s)
-  [PASS]  Pytest Agent Skills (44.15s)
-  [PASS]  Ruff Format Check (Demo Game) (0.26s)
-  [PASS]  Ruff Lint Check (Demo Game) (0.26s)
-  [PASS]  Pyright Type Check (Demo Game) (7.61s)
-  [PASS]  Pytest Functional (Demo Game) (20.30s)
-  [PASS]  Pytest Compliance (Demo Game) (11.58s)
+  [PASS]  Ruff Format Check (Framework) (0.33s)
+  [PASS]  Ruff Lint Check (Framework) (0.33s)
+  [PASS]  Pyright Type Check (Framework) (42.99s)
+  [PASS]  ASE Static Compliance Check (39.05s)
+  [PASS]  Pytest Functional (Framework) (66.12s)
+  [PASS]  Pytest E2E (Scene Designer) (4.80s)
+  [PASS]  Pytest Tools (36.30s)
+  [PASS]  Pytest Repository Scripts (16.14s)
+  [PASS]  Pytest Agent Skills (53.39s)
+  [PASS]  Ruff Format Check (Demo Game) (0.40s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.44s)
+  [PASS]  Pyright Type Check (Demo Game) (7.97s)
+  [PASS]  Pytest Functional (Demo Game) (20.08s)
+  [PASS]  Pytest Compliance (Demo Game) (14.24s)
 ========================================================================
   All checks passed!
 ========================================================================

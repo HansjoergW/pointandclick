@@ -39,6 +39,7 @@ This document serves as the single source of truth for all technologies, framewo
 | **Linter / Formatter** | Ruff | `ruff check`, `ruff format` | Code style enforcement (rules: pyflakes, pycodestyle, isort, bugbear, etc.). |
 | **Type Checker** | Pyright | `pyrightconfig.json` | Static type checker running in `standard` mode (disabled rules in `tests/`). |
 | **Test Framework** | pytest | `tests/` | Unit, integration, and compliance test runner. |
+| **Parallel Test Runner** | pytest-xdist | `>=3.8` | Multi-process parallel execution for framework functional tests (`-n 4 --dist loadscope`). |
 | **Qt Test Extension** | pytest-qt | `>=4.4` | Headless widget testing harness and `qtbot` fixtures for PySide6 components. |
 | **Coverage Tool** | pytest-cov | `>=90%` | Test coverage enforcement. |
 | **Codebase Indexer** | update_code_index.py | `docs/product/architecture/code_index.json` | AST-based codebase symbol, layer, docstring and integrity hash index generator. |

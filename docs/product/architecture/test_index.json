@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-24T18:02:41.747263+00:00",
+  "generated_at": "2026-11-24T18:51:58.265508+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -599,7 +599,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py": {
       "summary": "Tests for drawable and player character projection functions.",
       "category": "unit",
-      "hash": "sha256:71256d8abe1c802f4e9be92e7868456002e50de44ce92b7393d6aa482689dd54",
+      "hash": "sha256:99441a02bce6b1a18a4f8ddde9e62e7c256e86b003d3c99f37683e4c723dc2c9",
       "compliance_rules": [],
       "test_cases": [
         "test_create_drawable_element_animated_patrol_spawn",
@@ -3413,7 +3413,7 @@
     "tests/tools/ase_compliance/test_qa_preflight_compliance.py": {
       "summary": "Unit tests for QA preflight integration with ase-compliance and CheckSpec lanes.",
       "category": "tools",
-      "hash": "sha256:34d3de214241ae9f4313d0be85c2986a9bd1106cc30363f8bf78a42bb60c7ec5",
+      "hash": "sha256:9560a7e315d6063b6f005430e8ac0bf8a75fae21c9464092359e3ef1ca91432c",
       "compliance_rules": [],
       "test_cases": [
         "test_build_check_suite_includes_ase_compliance_and_gui_lanes_in_full_run",

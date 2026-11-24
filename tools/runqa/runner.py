@@ -144,12 +144,14 @@ def build_check_suite(
     *,
     is_preflight: bool,
     demo_python: str,
+    serial: bool = False,
 ) -> list[CheckSpec]:
     """Assemble the sequence of checks to run based on preflight mode.
 
     Args:
         is_preflight: Whether only fast static checks should be scheduled.
         demo_python: Resolved Python interpreter path for demo_game.
+        serial: Whether execution is forced into single-process serial mode.
 
     Returns:
         Ordered list of declarative CheckSpec entries with lane assignments.
@@ -188,6 +190,7 @@ def build_check_suite(
     ]
 
     if not is_preflight:
+        xdist_args = [] if serial else ["-n", "4", "--dist", "loadscope"]
         checks.append(
             CheckSpec(
                 name="Pytest Functional (Framework)",
@@ -197,6 +200,7 @@ def build_check_suite(
                     "pytest",
                     "tests/functional/",
                     "--ignore=tests/functional/e2e/pacdesigner",
+                    *xdist_args,
                     "-v",
                     "--tb=short",
                     "--cov=src",

@@ -131,7 +131,7 @@ def main(args: list[str] | None = None) -> None:
         print(SEPARATOR)
 
     # Phase 2: Read-only verification checks (parallel by default, --serial optional)
-    checks = build_check_suite(is_preflight=is_preflight, demo_python=demo_python)
+    checks = build_check_suite(is_preflight=is_preflight, demo_python=demo_python, serial=is_serial)
     results = execute_check_suite(
         checks=checks,
         serial=is_serial,

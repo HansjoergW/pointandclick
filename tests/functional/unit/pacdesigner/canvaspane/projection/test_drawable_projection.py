@@ -11,6 +11,7 @@ from pacdesigner.canvaspane.projection.drawable_projection import (
     create_drawable_element,
     create_player_element,
 )
+from pacdesigner.canvaspane.registries import reset_canvas_projector_registries
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon
 from pacframework.core.scene.drawings import PerspectiveScalingModel
@@ -18,6 +19,12 @@ from pacframework.core.scene.models import PlayerSceneModel, SceneModel, Scenery
 from pacframework.rendering.animation.models import AnimationConfigModel, FrameSizeModel, SpriteManifestModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+
+@pytest.fixture(autouse=True)
+def _ensure_canvas_projectors_registered() -> None:
+    """Guarantee default canvas drawing/movement projectors are registered in isolated workers."""
+    reset_canvas_projector_registries()
 
 
 def test_create_drawable_element_static_image(qapp: object, tmp_path: Path) -> None:
