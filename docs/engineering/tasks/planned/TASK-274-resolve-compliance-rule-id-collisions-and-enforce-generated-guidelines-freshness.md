@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-274: Resolve Compliance Rule ID Collisions and Enforce Generated Guidelines Freshness
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -69,38 +69,69 @@ This prevents the agent or developer from making ad-hoc structural decisions dur
 If a decision affects the global architecture, write an ADR first or update the global Guidelines.
 -->
 #### Target Friction / Governance Scope
-- **Source / Trigger:** Discovered `DOC-GEN-001` mismatch (`LanguagePolicyRule` in `doc_rules.py` silently overwritten by `MarkdownSvgProhibitionRule` in `markdown_rules.py`, plus `DOC-TSK-001` and `DOC-SPC-002` collisions) and missing `DOC-SPC-003` / `DOC-SPC-004` in `docs/engineering/guidelines/docs.md`.
-- **Affected Skills / Scripts / Rules:** `tools/ase_compliance/core/registry.py`, `tools/ase_compliance/builtin_rules/docs/doc_rules.py`, `tools/ase_compliance/builtin_rules/docs/markdown_rules.py`, `tools/ase_compliance/builtin_rules/docs/` (new guideline freshness rule), `docs/engineering/guidelines/*.md`.
+- **Source / Trigger:** Discovered 7 silent rule ID collisions across built-in and custom compliance rules (3 in `doc_rules.py` plus 4 in code/test rules), and missing/stale entries (e.g. `DOC-SPC-003`, `DOC-SPC-004`) in `docs/engineering/guidelines/*.md`.
+- **Affected Skills / Scripts / Rules:** `tools/ase_compliance/core/registry.py`, `tools/ase_compliance/core/context.py`, `tools/ase_compliance/core/engine.py`, `tools/ase_compliance/core/reporter.py`, `tools/ase_compliance/cli.py`, `tools/ase_compliance/builtin_rules/docs/doc_rules.py`, `tools/ase_compliance/builtin_rules/docs/guideline_freshness.py` (new), `tools/ase_compliance/builtin_rules/code/python_rules.py`, `tools/ase_compliance/builtin_rules/code/packaging.py`, `tools/ase_compliance/builtin_rules/tests/test_rules.py`, `rules/compliance/code/exception_hierarchy.py`, `rules/compliance/code/parameter_encapsulation.py`, `docs/engineering/guidelines/*.md`.
 
-- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
-- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
+- **Data Model Changes:**
+  - `ProjectContext` (`tools/ase_compliance/core/context.py`): Add optional `active_rules: list[BaseRule] = field(default_factory=list)` populated by `ComplianceEngine.run_checks()` during Phase 2 so project-level rules can inspect all active built-in and custom rules loaded in memory without re-discovering them.
+  - `DuplicateRuleIdError(ValueError)` in `tools/ase_compliance/core/registry.py`: Explicit exception carrying the colliding `rule_id`, existing class/source, and new class/source.
+
+- **Interface & API Changes:**
+  - `DiagnosticReporter.render_category_guidelines(*, rules: list[BaseRule]) -> dict[str, str]` in `tools/ase_compliance/core/reporter.py`: Pure shared helper returning `{f"{cat}.md": expected_markdown_with_frontmatter}` with normalized LF line endings. Reused identically by both `cli._handle_docs(..., split_categories=True)` (writing with `newline="\n"` per `LL-IMP-024`) and `GuidelineFreshnessRule`.
+  - `RuleRegistry.register_rule_class(...)`: Raises `DuplicateRuleIdError` if `rule_id` is already present in `self._rule_classes` (regardless of whether the rule is enabled or disabled).
+  - `RuleRegistry.load_from_directory(...)`: Explicitly re-raises `DuplicateRuleIdError` instead of swallowing it inside `except Exception:` so collisions fail fast during discovery.
+  - New built-in rule `GuidelineFreshnessRule(ProjectRule)` (`DOC-GDL-001`, category `docs`) in `tools/ase_compliance/builtin_rules/docs/guideline_freshness.py`.
+
+- **Design Decisions & Patterns:**
+  - **Guideline Freshness Strategy — Option A (In-Memory Render Comparison, Read-Only `run_qa`):**
+    - Selected over source-file hashing (which causes false positives on implementation refactors/comments and requires an extra hash manifest) and over auto-regenerating inside `run_qa.py` (which would mutate tracked files during verification and break clean-tree / QA stamp invariants).
+    - `GuidelineFreshnessRule` calls `DiagnosticReporter.render_category_guidelines(rules=context.active_rules)` in memory (<2 ms), covering both built-in and `rules/compliance/` rules automatically from a single source of truth.
+    - Compares rendered `{cat}.md` content (LF-normalized) against `docs/engineering/guidelines/{cat}.md` on disk, flagging: (1) missing category files, (2) stale/mismatched content, and (3) orphaned extra `.md` files (excluding `README.md`).
+    - Every violation includes the exact regeneration command in `suggestion`: `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories`.
+    - `run_qa.py` remains strictly read-only; `cli._handle_docs` writes files with `newline="\n"` (`LL-IMP-024`).
+  - **Frozen Resolution Plan for All 7 Duplicate Rule IDs (AC1):**
+    1. `DOC-GEN-001`: Keep `MarkdownSvgProhibitionRule` (`markdown_rules.py`) as `DOC-GEN-001`; reassign `LanguagePolicyRule` (`doc_rules.py`) to `DOC-GEN-003` (preserves active English language checks).
+    2. `DOC-TSK-001`: Keep `TaskWorkflowIntegrityRule` (`task_rules.py`) as `DOC-TSK-001`; remove superseded `TaskWorkflowRule` (`doc_rules.py`).
+    3. `DOC-SPC-002`: Keep `SpecificationDriftRule` (`spec_drift_rule.py`) as `DOC-SPC-002`; reassign `SpecTestCoverageRule` (`doc_rules.py`) to `DOC-SPC-005` (preserves distinct `IMPLEMENTED` -> `Tested: true` check).
+    4. `CDE-PYT-004`: Keep `PackagingHygieneRule` (`builtin_rules/code/packaging.py`) as `CDE-PYT-004`; reassign `PacExceptionHierarchyRule` (`rules/compliance/code/exception_hierarchy.py`) to `CDE-PYT-002`.
+    5. `CDE-PYT-008`: Keep `ProhibitHasattrRule` (`builtin_rules/code/python_rules.py`) as `CDE-PYT-008`; reassign `ParameterEncapsulationRule` (`rules/compliance/code/parameter_encapsulation.py`) to `CDE-PYT-007`.
+    6. `CDE-PYT-015`: Keep `ProhibitDynamicImportsRule` (`python_rules.py`) as `CDE-PYT-015`; reassign `BooleanPredicateNamingRule` (`python_rules.py`) to `CDE-PYT-016`.
+    7. `CDE-TST-001`: Keep `TestSuiteStructureRule` (`builtin_rules/tests/test_structure.py`) as `CDE-TST-001`; remove superseded `UnitTestPathMirroringRule` (`builtin_rules/tests/test_rules.py`).
+    - Any rule ID references in `pyproject.toml`, config files, or unit tests are updated atomically in WP1.
+
+- **Declarative Overrides & Behavior Suppression:** None (read-only compliance tooling).
+
 - **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
-      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
-      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/...`
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+  - [ ] **WP1: Registry Duplicate-ID Guard & Resolve All 7 Rule ID Collisions**
+    - Source: `tools/ase_compliance/core/registry.py`, `tools/ase_compliance/builtin_rules/docs/doc_rules.py`, `tools/ase_compliance/builtin_rules/code/python_rules.py`, `tools/ase_compliance/builtin_rules/code/packaging.py`, `tools/ase_compliance/builtin_rules/tests/test_rules.py`, `rules/compliance/code/exception_hierarchy.py`, `rules/compliance/code/parameter_encapsulation.py`
+    - Tests: `tests/tools/ase_compliance/test_registry_uniqueness.py` (new), existing `tests/tools/ase_compliance/test_builtin_*.py`
+    - Gate: `poetry run pytest tests/tools/ase_compliance/` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP2: Shared Category Guideline Renderer & Built-in `GuidelineFreshnessRule` (Option A)**
+    - Source: `tools/ase_compliance/core/reporter.py`, `tools/ase_compliance/core/context.py`, `tools/ase_compliance/core/engine.py`, `tools/ase_compliance/cli.py`, `tools/ase_compliance/builtin_rules/docs/guideline_freshness.py` (new)
+    - Tests: `tests/tools/ase_compliance/test_guideline_freshness.py` (new), `tests/tools/ase_compliance/test_engine.py`
+    - Gate: `poetry run pytest tests/tools/ase_compliance/` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Regenerate `docs/engineering/guidelines/*.md`, Subagent Audit & Full QA Gate**
+    - Docs: `docs/engineering/guidelines/*.md` (regenerated via `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories`)
+    - Verification: Independent read-only subagent audit + `poetry run python run_qa.py` -> final atomic commit
+
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | `tools/ase_compliance/core/registry.py` | Source | 138 | +20 | Keep |
+  | `tools/ase_compliance/core/context.py` | Source | 92 | +10 | Keep |
+  | `tools/ase_compliance/core/engine.py` | Source | 134 | +5 | Keep |
+  | `tools/ase_compliance/core/reporter.py` | Source | 43 | +35 | Keep |
+  | `tools/ase_compliance/cli.py` | Source | 300 | -15 | Keep (extracts rendering to `reporter.py`) |
+  | `tools/ase_compliance/builtin_rules/docs/doc_rules.py` | Source | 259 | -120 | Keep (shrinks after removing superseded rules) |
+  | `tools/ase_compliance/builtin_rules/docs/guideline_freshness.py` | Source | 0 (new) | +110 | Keep (new cohesive rule module) |
+  | `tools/ase_compliance/builtin_rules/code/python_rules.py` | Source | 497 | 0 | Keep (ID fix only; do not exceed 500 LOC) |
+  | `tools/ase_compliance/builtin_rules/code/packaging.py` | Source | 94 | 0 | Keep (ID fix only) |
+  | `tools/ase_compliance/builtin_rules/tests/test_rules.py` | Source | 151 | 0 | Keep (ID fix only) |
+  | `rules/compliance/code/exception_hierarchy.py` | Source | 83 | 0 | Keep (ID fix only) |
+  | `rules/compliance/code/parameter_encapsulation.py` | Source | 77 | 0 | Keep (ID fix only) |
+  | `tests/tools/ase_compliance/test_registry_uniqueness.py` | Test | 0 (new) | +80 | Keep (new dedicated test file) |
+  | `tests/tools/ase_compliance/test_guideline_freshness.py` | Test | 0 (new) | +130 | Keep (new dedicated test file) |
+- **ADR Reference:** None
 
 ---
 
