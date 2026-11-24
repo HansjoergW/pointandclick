@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-272: Fix Ctrl+Z Undo When Inspector Vertex Spinbox Has Focus
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [DSN-COMMAND-UNDO.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-COMMAND-UNDO.md) (`F-DSN-COMMAND-UNDO-004`, `F-DSN-COMMAND-UNDO-004-C-001`, `F-DSN-COMMAND-UNDO-004-C-002`)
@@ -195,29 +195,27 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 10 user turns / 81 agent steps
+- **Phases (Tools & Turns):** Prep: 68 tools (5 user turns) | Impl: 90 tools (5 user turns)
+- **Orientation Overhead:** Impl Orient: 12 calls (before first code edit) | Prep Orient: 68 calls
+- **Total Tool Invocations:** 158
+- **Top Tools:** `run_command`: 53 (33.5%), `edit_file`: 32 (20.3%), `read_file`: 29 (18.4%), `update_focus`: 21 (13.3%), `call_mcp_tool`: 16 (10.1%)
+- **Code Churn:** +354 / -219 lines (Net: +135, Total: 573 across 8 files)
+- **Read-to-Write Ratio:** 2.90 | **AST-to-View Ratio:** 0.55 | **Targeted Inspection Ratio:** 0.59
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (29 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Incremented `LL-IMP-009` (Occurrences -> 6, `[ESCALATE]`):** Two-tier Qt spinbox dispatch (`valueChanged` + `editingFinished`) requires two additional invariants for seamless undo/redo: (1) application-level shortcut interception (`ShortcutOverride` + `KeyPress`) must flush pending spinbox edits (`interpretText()` + `editingFinished.emit()`) before `QUndoStack.undo()`/`redo()`, and (2) in-place `refresh()` must synchronize `_start_values` only on external updates (guarded by `_in_realtime_update`) so live edits still commit while post-undo blurs never push ghost commands.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

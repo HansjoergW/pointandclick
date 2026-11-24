@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **240** (Chronologically sorted by completion date)
+Total Tasks Tracked: **241** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-24 | `TASK-272` | Fix Ctrl+Z Undo When Inspector Vertex... | 278 (10/81) | 158 (68/90) | 12 | +354 | -219 | +135 | 2.9:1 | 5 | 262 (35844) | 241 (25182) | `738c952` |
 | 2026-11-23 | `TASK-270` | Fix Wide-Scene Parallax Layer Scaling... | 357 (12/102) | 215 (76/139) | 11 | +692 | -412 | +280 | 1.8:1 | 6 | 262 (35770) | 241 (25021) | `07c7c59` |
 | 2026-11-23 | `TASK-269` | Fix Scene Debug View Actions, Narrati... | 261 (13/81) | 146 (14/132) | 65 | +439 | -311 | +128 | 2.6:1 | 4 | 262 (35587) | 240 (24688) | `f105d4b` |
 | 2026-11-22 | `TASK-267` | Stage-Aware Governance Rules in ASE C... | 290 (8/69) | 194 (48/146) | 27 | +848 | -552 | +296 | 1.7:1 | 3 | 262 (35595) | 240 (24527) | `107d85e` |
