@@ -274,7 +274,7 @@ def test_gameplay_view_cutscene_runner_receives_event(default_config: PACGameCon
     """Verify CutsceneStartRequestedEvent published on view event bus is handled by cutscene_runner."""
     from pacframework.core.events import CutsceneStartRequestedEvent
     from pacframework.core.narrative.cutscenes.models import CutsceneStepModel, CutsceneStepWalkTo
-    from pacframework.core.navigation.geometry import Point
+    from pacframework.core.navigation.pixel_geometry import PixelPoint
 
     win = arcade.Window(width=640, height=360, visible=False)
     view = GameEnvironmentBuilder.build_default(config=default_config)
@@ -285,7 +285,7 @@ def test_gameplay_view_cutscene_runner_receives_event(default_config: PACGameCon
         CutsceneStepWalkTo(
             action="walk_to",
             entity_id="player",
-            position=Point(x=100, y=100),
+            position=PixelPoint(x=100, y=100),
         )
     ]
     view.event_bus.publish(

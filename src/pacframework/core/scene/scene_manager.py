@@ -142,7 +142,7 @@ class SceneManager:
         if self.current_scene and self.current_scene.player.entrances:
             entrance = self.current_scene.player.entrances.get(entrance_id)
             if entrance:
-                return entrance.position
+                return entrance.position.to_point()
         return fallback_point
 
     def get_entity(self, *, entity_id: str) -> Entity | None:
@@ -180,7 +180,7 @@ class SceneManager:
                     "Hotspot %s references entity %s, but it was not found.", hotspot.id, hotspot.target_entity_id
                 )
 
-        return hotspot.walk_to
+        return hotspot.walk_to.to_point()
 
     def _check_entity_bbox_hit(self, *, entity: Entity, rel_pt: Point) -> bool:
         """Check if relative point falls inside entity bounding box."""
@@ -367,5 +367,5 @@ class SceneManager:
             The Polygon walkbox of the current scene or None.
         """
         if self.current_scene:
-            return self.current_scene.player.walkbox
+            return self.current_scene.player.walkbox.to_polygon()
         return None

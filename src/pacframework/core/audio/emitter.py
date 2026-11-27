@@ -138,7 +138,11 @@ class AudioEmitterController:
             camera_center_x: Current horizontal center of the active camera/viewport.
             half_viewport_width: Half of the virtual screen width for panning normalization.
         """
-        resolved_pos = emitter_position or self.config.position
+        resolved_pos = (
+            emitter_position
+            if emitter_position is not None
+            else (self.config.position.to_point() if self.config.position is not None else None)
+        )
         self.state.current_position = resolved_pos
 
         if resolved_pos is None:

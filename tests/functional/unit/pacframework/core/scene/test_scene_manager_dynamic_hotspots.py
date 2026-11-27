@@ -1,6 +1,7 @@
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig, PatrolMovementController
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.core.scene.models import (
     PlayerSceneModel,
@@ -15,7 +16,7 @@ from pacframework.rendering.drawables.animated_sprite import (
 
 def test_dynamic_hotspot_movement():
     # 1. Setup a mock SceneModel
-    waypoints = [Point(x=390, y=80), Point(x=230, y=80)]
+    waypoints = [PixelPoint(x=390, y=80), PixelPoint(x=230, y=80)]
     movement = PatrolMovementConfig(type="patrol", waypoints=waypoints, mode="pingpong")
 
     drawing = AnimatedSpriteDrawingModel(
@@ -33,16 +34,30 @@ def test_dynamic_hotspot_movement():
     hotspot = HotspotModel(
         id="old_man_hotspot",
         target_entity_id="old_man",
-        polygon=Polygon(vertices=[Point(x=-10, y=-10), Point(x=10, y=-10), Point(x=10, y=10), Point(x=-10, y=10)]),
-        walk_to=Point(x=-20, y=0),
+        polygon=PixelPolygon(
+            vertices=[
+                PixelPoint(x=-10, y=-10),
+                PixelPoint(x=10, y=-10),
+                PixelPoint(x=10, y=10),
+                PixelPoint(x=-10, y=10),
+            ]
+        ),
+        walk_to=PixelPoint(x=-20, y=0),
         actions={"look": "Der alte Mann."},
     )
 
     scene_model = SceneModel(
         id="test_scene",
         player=PlayerSceneModel(
-            start_point=Point(x=100, y=50),
-            walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=500, y=0), Point(x=500, y=200), Point(x=0, y=200)]),
+            start_point=PixelPoint(x=100, y=50),
+            walkbox=PixelPolygon(
+                vertices=[
+                    PixelPoint(x=0, y=0),
+                    PixelPoint(x=500, y=0),
+                    PixelPoint(x=500, y=200),
+                    PixelPoint(x=0, y=200),
+                ]
+            ),
             initial_action="wait",
         ),
         scenery=SceneryModel(background_image="assets/backgrounds/test.png", drawings=[drawing]),
@@ -59,7 +74,9 @@ def test_dynamic_hotspot_movement():
         speed=50.0,
         scale=1.5,
         ground_offset=-10,
-        movement_controller=PatrolMovementController(patrol_path=waypoints, patrol_mode="pingpong"),
+        movement_controller=PatrolMovementController(
+            patrol_path=[wp.to_point() for wp in waypoints], patrol_mode="pingpong"
+        ),
     )
     sm.register_entity(entity_id="old_man", entity=character)
 
@@ -98,7 +115,7 @@ def test_dynamic_hotspot_movement():
 
 def test_dynamic_hotspot_default_bounding_box():
     # Setup a mock SceneModel with hotspot having no polygon
-    waypoints = [Point(x=100, y=100)]
+    waypoints = [PixelPoint(x=100, y=100)]
     movement = PatrolMovementConfig(type="patrol", waypoints=waypoints, mode="pingpong")
     drawing = AnimatedSpriteDrawingModel(
         id="character_id",
@@ -115,15 +132,22 @@ def test_dynamic_hotspot_default_bounding_box():
         id="talk_hotspot",
         target_entity_id="character_id",
         polygon=None,
-        walk_to=Point(x=-20, y=0),
+        walk_to=PixelPoint(x=-20, y=0),
         actions={"talk": "Hallo!"},
     )
 
     scene_model = SceneModel(
         id="test_scene",
         player=PlayerSceneModel(
-            start_point=Point(x=100, y=50),
-            walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=500, y=0), Point(x=500, y=200), Point(x=0, y=200)]),
+            start_point=PixelPoint(x=100, y=50),
+            walkbox=PixelPolygon(
+                vertices=[
+                    PixelPoint(x=0, y=0),
+                    PixelPoint(x=500, y=0),
+                    PixelPoint(x=500, y=200),
+                    PixelPoint(x=0, y=200),
+                ]
+            ),
             initial_action="wait",
         ),
         scenery=SceneryModel(background_image="assets/backgrounds/test.png", drawings=[drawing]),
@@ -139,7 +163,9 @@ def test_dynamic_hotspot_default_bounding_box():
         scale=1.5,
         ground_offset=-10,
         radius=16.0,  # default radius
-        movement_controller=PatrolMovementController(patrol_path=waypoints, patrol_mode="pingpong"),
+        movement_controller=PatrolMovementController(
+            patrol_path=[wp.to_point() for wp in waypoints], patrol_mode="pingpong"
+        ),
     )
     sm.register_entity(entity_id="character_id", entity=character)
 
@@ -163,12 +189,12 @@ def test_embedded_hotspot_on_moving_drawing():
     """Verify that an embedded hotspot on an animated/moving drawing hit-tests dynamically."""
     from pacframework.core.interactions.models import EmbeddedHotspotModel
 
-    waypoints = [Point(x=100, y=50), Point(x=200, y=50)]
+    waypoints = [PixelPoint(x=100, y=50), PixelPoint(x=200, y=50)]
     movement = PatrolMovementConfig(type="patrol", waypoints=waypoints, mode="pingpong")
 
     embedded_hs = EmbeddedHotspotModel(
         name="Old Man",
-        walk_to=Point(x=-20, y=0),
+        walk_to=PixelPoint(x=-20, y=0),
         actions={"talk": "cutscene:talk_to_old_man", "look": "Der alte Mann."},
     )
 
@@ -186,8 +212,15 @@ def test_embedded_hotspot_on_moving_drawing():
     scene_model = SceneModel(
         id="test_scene",
         player=PlayerSceneModel(
-            start_point=Point(x=50, y=50),
-            walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=500, y=0), Point(x=500, y=200), Point(x=0, y=200)]),
+            start_point=PixelPoint(x=50, y=50),
+            walkbox=PixelPolygon(
+                vertices=[
+                    PixelPoint(x=0, y=0),
+                    PixelPoint(x=500, y=0),
+                    PixelPoint(x=500, y=200),
+                    PixelPoint(x=0, y=200),
+                ]
+            ),
             initial_action="wait",
         ),
         scenery=SceneryModel(background_image="assets/backgrounds/test.png", drawings=[drawing]),
@@ -203,7 +236,9 @@ def test_embedded_hotspot_on_moving_drawing():
         scale=1.5,
         ground_offset=-10,
         radius=16.0,
-        movement_controller=PatrolMovementController(patrol_path=waypoints, patrol_mode="pingpong"),
+        movement_controller=PatrolMovementController(
+            patrol_path=[wp.to_point() for wp in waypoints], patrol_mode="pingpong"
+        ),
     )
     sm.register_entity(entity_id="old_man", entity=character)
 
@@ -221,14 +256,13 @@ def test_embedded_hotspot_on_moving_drawing():
 def test_embedded_hotspot_on_static_drawing():
     """Verify that an embedded hotspot on a static drawing hit-tests against its drawbox."""
     from pacframework.core.interactions.models import EmbeddedHotspotModel
-    from pacframework.core.navigation.geometry import BoundingBox
     from pacframework.core.scene.drawings import DrawingBaseModel
 
     drawing = DrawingBaseModel(
         id="lantern",
-        drawbox=BoundingBox(
-            bottom_left=Point(x=250.0, y=65.0),
-            top_right=Point(x=270.0, y=213.0),
+        drawbox=PixelBoundingBox(
+            bottom_left=PixelPoint(x=250, y=65),
+            top_right=PixelPoint(x=270, y=213),
         ),
         hotspot=EmbeddedHotspotModel(
             name="Lantern",
@@ -239,8 +273,15 @@ def test_embedded_hotspot_on_static_drawing():
     scene_model = SceneModel(
         id="test_scene",
         player=PlayerSceneModel(
-            start_point=Point(x=50, y=50),
-            walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=500, y=0), Point(x=500, y=200), Point(x=0, y=200)]),
+            start_point=PixelPoint(x=50, y=50),
+            walkbox=PixelPolygon(
+                vertices=[
+                    PixelPoint(x=0, y=0),
+                    PixelPoint(x=500, y=0),
+                    PixelPoint(x=500, y=200),
+                    PixelPoint(x=0, y=200),
+                ]
+            ),
             initial_action="wait",
         ),
         scenery=SceneryModel(background_image="assets/backgrounds/test.png", drawings=[drawing]),

@@ -4,6 +4,7 @@ from pydantic import Field
 
 from pacframework.core.navigation.controllers.base import BaseMovementConfig, MovementController
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.navigation.protocols import NavigableEntity
 from pacframework.core.registries.movement import movement_registry
 
@@ -12,7 +13,7 @@ class StationaryMovementConfig(BaseMovementConfig):
     """Configuration for stationary/fixed position entities playing looped actions."""
 
     movement_type: Literal["stationary"] = Field(default="stationary", alias="type")
-    position: Point = Field(description="Fixed coordinate where the entity is placed.")
+    position: PixelPoint = Field(description="Fixed coordinate where the entity is placed in virtual pixels.")
     action: str = Field(default="loop", description="Animation action name to play/loop.")
     fps: float | None = Field(default=None, description="Optional custom playback frame rate.")
 
@@ -47,7 +48,7 @@ class StationaryMovementController(MovementController):
         Returns:
             The instantiated StationaryMovementController.
         """
-        return cls(position=config.position, action=config.action, fps=config.fps)
+        return cls(position=config.position.to_point(), action=config.action, fps=config.fps)
 
     def update(self, *, delta_time: float, entity: NavigableEntity) -> None:
         """Advance animation timer and lock entity to configured stationary position.

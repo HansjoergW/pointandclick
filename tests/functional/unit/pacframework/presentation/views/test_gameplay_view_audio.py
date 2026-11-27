@@ -13,7 +13,7 @@ from pacframework.core.engine import AudioConfig, GameplayConfig, ResolutionConf
 from pacframework.core.engine.asset_config import AssetConfig
 from pacframework.core.engine.game_config import PACGameConfig
 from pacframework.core.events import SceneChangeRequestedEvent
-from pacframework.core.navigation.geometry import Polygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.models import HotspotModel
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
@@ -136,7 +136,7 @@ def test_gameplay_view_fallback_item_plays_failure_sound(
     hotspot = HotspotModel(
         id="test_door",
         name="Door",
-        polygon=Polygon.model_validate([[0.0, 0.0], [50.0, 0.0], [50.0, 50.0], [0.0, 50.0]]),
+        polygon=PixelPolygon.model_validate([[0, 0], [50, 0], [50, 50], [0, 50]]),
         actions={"use_item_valid_key": "door_unlocked"},
     )
 
@@ -196,9 +196,9 @@ def test_scene_emitters_lifecycle_in_gameplay_view(
     emitter_model = AudioEmitterModel(
         id="fountain",
         file="audio/ambience/fountain.wav",
-        position=Point(x=200.0, y=100.0),
-        min_distance=50.0,
-        max_distance=300.0,
+        position=PixelPoint(x=200, y=100),
+        min_distance=50,
+        max_distance=300,
         volume=1.0,
     )
     if view.scene_manager.current_scene:
@@ -230,7 +230,6 @@ def test_ink_start_stop_emitter_events(
 ) -> None:
     """Verify Ink narrative events START_EMITTER and STOP_EMITTER control playback."""
     from pacframework.core.audio.models import AudioEmitterModel
-    from pacframework.core.navigation.geometry import Point
 
     view = GameEnvironmentBuilder.create(config=audio_game_config).with_audio(audio=audio_manager).build()
     shared_window.show_view(new_view=view)
@@ -239,7 +238,7 @@ def test_ink_start_stop_emitter_events(
     emitter_model = AudioEmitterModel(
         id="radio",
         file="audio/sfx/radio.wav",
-        position=Point(x=100.0, y=100.0),
+        position=PixelPoint(x=100, y=100),
     )
     emitter = audio_manager.register_emitter(emitter=emitter_model)
     assert emitter.is_playing is False

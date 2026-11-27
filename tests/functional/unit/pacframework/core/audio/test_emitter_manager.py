@@ -4,6 +4,7 @@ from pacframework.core.audio.driver import HeadlessAudioDriver
 from pacframework.core.audio.emitter_manager import AudioEmitterManager
 from pacframework.core.audio.models import AudioBus, AudioEmitterModel
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 class TestAudioEmitterManager:
@@ -21,7 +22,7 @@ class TestAudioEmitterManager:
             id="torch_1",
             file="sfx/torch.ogg",
             bus=AudioBus.SFX,
-            position=Point(x=100.0, y=200.0),
+            position=PixelPoint(x=100, y=200),
         )
 
         inst = tracker.register_emitter(emitter=model)
@@ -42,7 +43,7 @@ class TestAudioEmitterManager:
             id="fountain",
             file="sfx/fountain.ogg",
             bus=AudioBus.SFX,
-            position=Point(x=300.0, y=100.0),
+            position=PixelPoint(x=300, y=100),
         )
         inst = tracker.register_emitter(emitter=model)
         inst.play()
@@ -66,7 +67,7 @@ class TestAudioEmitterManager:
                 id="e1",
                 file="sfx/e1.ogg",
                 bus=AudioBus.SFX,
-                position=Point(x=0.0, y=0.0),
+                position=PixelPoint(x=0, y=0),
             )
         )
         e2 = tracker.register_emitter(
@@ -74,7 +75,7 @@ class TestAudioEmitterManager:
                 id="e2",
                 file="sfx/e2.ogg",
                 bus=AudioBus.SFX,
-                position=Point(x=100.0, y=100.0),
+                position=PixelPoint(x=100, y=100),
             )
         )
         e1.play()

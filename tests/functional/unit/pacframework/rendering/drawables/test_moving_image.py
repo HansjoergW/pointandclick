@@ -2,6 +2,7 @@
 
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.core.scene.entities import MovingEntity, StaticSceneryEntity
 from pacframework.rendering.drawables.moving_image import (
     MovingImageDrawable,
@@ -15,12 +16,10 @@ from pacframework.rendering.drawables.static_image import (
 
 def test_static_image_drawable_has_static_scenery_entity():
     """Verify StaticImageDrawable instantiates and holds a StaticSceneryEntity."""
-    from pacframework.core.navigation.geometry import BoundingBox
-
     model = StaticImageDrawingModel(
         type="static_img_object",
         image="assets/objects/lantern.png",
-        drawbox=BoundingBox(bottom_left=Point(x=100, y=50), top_right=Point(x=120, y=90)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=120, y=90)),
         ground_offset=5,
     )
     drawable = StaticImageDrawable(model=model)
@@ -36,13 +35,13 @@ def test_moving_image_drawable_movement_and_rendering():
         id="cloud_1",
         type="moving_image",
         image="assets/objects/lantern.png",
-        width=40.0,
-        height=30.0,
+        width=40,
+        height=30,
         speed=50.0,
         ground_offset=10,
         movement=PatrolMovementConfig(
             type="patrol",
-            waypoints=[Point(x=100, y=200), Point(x=300, y=200)],
+            waypoints=[PixelPoint(x=100, y=200), PixelPoint(x=300, y=200)],
             mode="loop",
         ),
     )
@@ -75,12 +74,12 @@ def test_moving_image_drawable_draw_with_texture():
         id="cloud_2",
         type="moving_image",
         image="test_cloud.png",
-        width=50.0,
-        height=40.0,
+        width=50,
+        height=40,
         speed=10.0,
         movement=PatrolMovementConfig(
             type="patrol",
-            waypoints=[Point(x=0, y=0), Point(x=10, y=0)],
+            waypoints=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0)],
         ),
     )
     drawable = MovingImageDrawable(model=model)

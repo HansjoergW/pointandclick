@@ -11,7 +11,7 @@ tags: [task, refactoring]
 # TASK-276: Enforce Discrete PixelPoint and Integer Coordinates for Scene Authoring
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:** 
   - Domain Rule: [domain_rules.md](../../../domain/domain_rules.md) (`DR-007`: Discrete Authoring Pixel Grid vs. Continuous Runtime Simulation)
@@ -21,7 +21,7 @@ tags: [task, refactoring]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `c78688d8-2a3a-412c-adeb-1c8a40bcf349`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `c78688d8-2a3a-412c-adeb-1c8a40bcf349`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-276-thoughts.md](../../../scratch/TASK-276-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -113,7 +113,7 @@ Separate discrete authoring pixel coordinates from continuous runtime simulation
 - **Declarative Overrides & Behavior Suppression:** None.
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Core Geometry Value Objects & Declarative Scene/Controller/Drawable Models (`pacframework`)**
+  - [x] **WP1: Core Geometry Value Objects & Declarative Scene/Controller/Drawable Models (`pacframework`)**
     - Source:
       - `src/pacframework/core/navigation/geometry.py` (`PixelPoint`, `PixelPolygon`, `PixelBoundingBox`)
       - `src/pacframework/core/scene/models.py`
@@ -253,7 +253,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 completed:** Created `src/pacframework/core/navigation/pixel_geometry.py` (`PixelPoint`, `PixelPolygon`, `PixelBoundingBox`) proactively to keep `geometry.py` under 500 LOC (`CDE-PYT-018`). Updated all declarative scene, interaction, controller, audio emitter, cutscene, and drawable models to `PixelPoint`/`PixelPolygon`/`PixelBoundingBox`/`int` per `DR-007` while keeping `speed`, `scale*`, `scroll_factor*`, audio, and runtime simulation as `float`/`Point`. Pyright `src/pacframework` = 0 errors; Ruff = clean; 516/516 `pacframework` unit tests passing (2 `SceneIO` tests in `test_preview_bootstrap.py` depend on WP2).
 
 ---
 

@@ -13,6 +13,7 @@ from pacframework.core.audio.models import (
     AudioEmitterModel,
 )
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 class TestAttenuationCalculations:
@@ -169,9 +170,9 @@ class TestAudioEmitterRuntime:
             id="generator",
             file="assets/audio/ambience/generator.wav",
             bus=AudioBus.AMBIENCE,
-            position=Point(x=500.0, y=300.0),
-            min_distance=100.0,
-            max_distance=500.0,
+            position=PixelPoint(x=500, y=300),
+            min_distance=100,
+            max_distance=500,
             volume=1.0,
             loop=True,
             enable_panning=True,
@@ -273,12 +274,12 @@ class TestAudioEmitterRuntime:
         model1 = AudioEmitterModel(
             id="e1",
             file="assets/audio/e1.wav",
-            position=Point(x=10.0, y=10.0),
+            position=PixelPoint(x=10, y=10),
         )
         model2 = AudioEmitterModel(
             id="e2",
             file="assets/audio/e2.wav",
-            position=Point(x=20.0, y=20.0),
+            position=PixelPoint(x=20, y=20),
         )
         e1 = manager.register_emitter(emitter=model1)
         e2 = manager.register_emitter(emitter=model2)

@@ -4,6 +4,7 @@ from pacframework.core.navigation.controllers.ellipse import EllipseMovementConf
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.entities import MovingEntity
 
 
@@ -19,24 +20,24 @@ def test_static_movement_controller():
 
 
 def test_base_movement_config_polymorphic_spawn():
-    base_cfg = BaseMovementConfig(render_y_offset=5.0)
-    assert base_cfg.render_y_offset == 5.0
+    base_cfg = BaseMovementConfig(render_y_offset=5)
+    assert base_cfg.render_y_offset == 5
     assert base_cfg.get_initial_spawn_position() == Point(x=0.0, y=0.0)
 
-    patrol_cfg = PatrolMovementConfig(waypoints=[Point(x=12.0, y=34.0), Point(x=56.0, y=78.0)])
-    assert patrol_cfg.render_y_offset == 0.0
+    patrol_cfg = PatrolMovementConfig(waypoints=[PixelPoint(x=12, y=34), PixelPoint(x=56, y=78)])
+    assert patrol_cfg.render_y_offset == 0
     assert patrol_cfg.get_initial_spawn_position() == Point(x=12.0, y=34.0)
 
     empty_patrol = PatrolMovementConfig(waypoints=[])
     assert empty_patrol.get_initial_spawn_position() == Point(x=0.0, y=0.0)
 
-    ellipse_cfg = EllipseMovementConfig(center=Point(x=100.0, y=200.0), radius_x=50.0, radius_y=25.0)
+    ellipse_cfg = EllipseMovementConfig(center=PixelPoint(x=100, y=200), radius_x=50, radius_y=25)
     assert ellipse_cfg.get_initial_spawn_position() == Point(x=150.0, y=200.0)
 
-    stationary_cfg = StationaryMovementConfig(position=Point(x=42.0, y=84.0))
+    stationary_cfg = StationaryMovementConfig(position=PixelPoint(x=42, y=84))
     assert stationary_cfg.get_initial_spawn_position() == Point(x=42.0, y=84.0)
 
-    dest_cfg_with_target = DestinationMovementConfig(target=Point(x=77.0, y=99.0))
+    dest_cfg_with_target = DestinationMovementConfig(target=PixelPoint(x=77, y=99))
     assert dest_cfg_with_target.get_initial_spawn_position() == Point(x=77.0, y=99.0)
 
     dest_cfg_empty = DestinationMovementConfig(target=None)

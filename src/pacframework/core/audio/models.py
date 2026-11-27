@@ -7,6 +7,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 class AudioBus(StrEnum):
@@ -62,15 +63,15 @@ class AudioEmitterModel(BaseModel):
     id: str = Field(description="Unique emitter identifier.")
     file: str = Field(description="Relative path to audio file.")
     bus: AudioBus = Field(default=AudioBus.AMBIENCE, description="Audio mixer bus.")
-    position: Point | None = Field(default=None, description="Static coordinate origin [x, y] in scene.")
+    position: PixelPoint | None = Field(default=None, description="Static coordinate origin [x, y] in scene.")
     target_entity_id: str | None = Field(
         default=None, description="Optional ID of a scene drawing or character to attach to."
     )
-    min_distance: float = Field(
-        default=100.0, ge=0.0, description="Radius within which the emitter is heard at 100% volume."
+    min_distance: int = Field(
+        default=100, ge=0, description="Radius in virtual pixels within which the emitter is heard at 100% volume."
     )
-    max_distance: float = Field(
-        default=600.0, gt=0.0, description="Radius beyond which the sound is attenuated to 0% (inaudible)."
+    max_distance: int = Field(
+        default=600, gt=0, description="Radius in virtual pixels beyond which the sound is attenuated to 0%."
     )
     volume: float = Field(default=1.0, ge=0.0, le=1.0, description="Base emitter volume factor.")
     loop: bool = Field(default=True, description="Whether the emitter loops continuously.")

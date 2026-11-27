@@ -6,7 +6,8 @@ import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.events.bus import EventBus
-from pacframework.core.navigation.geometry import Dimension, Point, Polygon
+from pacframework.core.navigation.geometry import Dimension, Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.models import (
     PlayerSceneModel,
@@ -105,9 +106,14 @@ class TestParallaxLayering:
         scene = SceneModel(
             id="room_parallax_test",
             player=PlayerSceneModel(
-                start_point=Point(x=100, y=50),
-                walkbox=Polygon(
-                    vertices=[Point(x=0, y=0), Point(x=3840, y=0), Point(x=3840, y=200), Point(x=0, y=200)]
+                start_point=PixelPoint(x=100, y=50),
+                walkbox=PixelPolygon(
+                    vertices=[
+                        PixelPoint(x=0, y=0),
+                        PixelPoint(x=3840, y=0),
+                        PixelPoint(x=3840, y=200),
+                        PixelPoint(x=0, y=200),
+                    ]
                 ),
             ),
             scenery=SceneryModel(
@@ -221,9 +227,14 @@ class TestParallaxLayering:
         scene = SceneModel(
             id="room_ctx_test",
             player=PlayerSceneModel(
-                start_point=Point(x=100, y=50),
-                walkbox=Polygon(
-                    vertices=[Point(x=0, y=0), Point(x=3840, y=0), Point(x=3840, y=100), Point(x=0, y=100)]
+                start_point=PixelPoint(x=100, y=50),
+                walkbox=PixelPolygon(
+                    vertices=[
+                        PixelPoint(x=0, y=0),
+                        PixelPoint(x=3840, y=0),
+                        PixelPoint(x=3840, y=100),
+                        PixelPoint(x=0, y=100),
+                    ]
                 ),
             ),
             scenery=SceneryModel(

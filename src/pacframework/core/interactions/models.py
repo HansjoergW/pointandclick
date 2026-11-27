@@ -4,13 +4,13 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 
 
 class EntranceModel(BaseModel):
     """Sub-model for entrance configuration defining spawn state."""
 
-    position: Point = Field(description="Spawn coordinates.")
+    position: PixelPoint = Field(description="Spawn coordinates.")
     direction: Literal["left", "right", "up", "down"] | None = Field(default=None, description="Spawn direction.")
     initial_action: str | None = Field(default=None, description="Spawn action.")
 
@@ -27,13 +27,13 @@ class HotspotModel(BaseModel):
     """Pydantic model representing an interactive area (hotspot) in a scene."""
 
     id: str = Field(description="Unique hotspot identifier within the scene.")
-    polygon: Polygon | None = Field(default=None, description="Polygon defining the clickable area.")
+    polygon: PixelPolygon | None = Field(default=None, description="Polygon defining the clickable area.")
     target_entity_id: str | None = Field(
         default=None, description="Optional ID of a drawing or character this hotspot is relative to."
     )
     name: str | None = Field(default=None, description="Display name shown to the player on hover.")
     name_key: str | None = Field(default=None, description="Translation key for the hotspot display name.")
-    walk_to: Point | None = Field(default=None, description="Position where the player walks before interacting.")
+    walk_to: PixelPoint | None = Field(default=None, description="Position where the player walks before interacting.")
     actions: dict[str, str] = Field(description="Map of verb -> action string.")
     visible_if: str | None = Field(
         default=None, description="Optional Ink variable condition (e.g. '!has_ring') for hotspot interactivity."
@@ -45,12 +45,12 @@ class EmbeddedHotspotModel(BaseModel):
     """Pydantic model representing an embedded interaction/hotspot on a scenery drawing."""
 
     id: str | None = Field(default=None, description="Optional explicit hotspot identifier; defaults to drawing ID.")
-    polygon: Polygon | None = Field(
+    polygon: PixelPolygon | None = Field(
         default=None, description="Optional explicit polygon; defaults to entity bounding box."
     )
     name: str | None = Field(default=None, description="Display name shown to the player on hover.")
     name_key: str | None = Field(default=None, description="Translation key for the hotspot display name.")
-    walk_to: Point | None = Field(default=None, description="Position where the player walks before interacting.")
+    walk_to: PixelPoint | None = Field(default=None, description="Position where the player walks before interacting.")
     actions: dict[str, str] = Field(description="Map of verb -> action string.")
     visible_if: str | None = Field(
         default=None, description="Optional Ink variable condition overriding drawing visibility."

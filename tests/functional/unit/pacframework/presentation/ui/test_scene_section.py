@@ -2,7 +2,8 @@ from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.events import HotspotClickedEvent
 from pacframework.core.events.bus import EventBus
-from pacframework.core.navigation.geometry import BoundingBox, Dimension, Point, Polygon
+from pacframework.core.navigation.geometry import Dimension, Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
 from pacframework.core.scene.scene_manager import SceneManager
@@ -47,8 +48,15 @@ class TestSceneSection:
         scene = SceneModel(
             id="mock_street",
             player=PlayerSceneModel(
-                start_point=Point(x=100, y=50),
-                walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=500, y=0), Point(x=500, y=200), Point(x=0, y=200)]),
+                start_point=PixelPoint(x=100, y=50),
+                walkbox=PixelPolygon(
+                    vertices=[
+                        PixelPoint(x=0, y=0),
+                        PixelPoint(x=500, y=0),
+                        PixelPoint(x=500, y=200),
+                        PixelPoint(x=0, y=200),
+                    ]
+                ),
                 initial_action="wait",
             ),
             scenery=SceneryModel(
@@ -58,13 +66,17 @@ class TestSceneSection:
                     StaticImageDrawingModel(
                         type="static_img_object",
                         image="assets/objects/lantern.png",
-                        drawbox=BoundingBox(bottom_left=Point(x=250, y=65), top_right=Point(x=270, y=213)),
+                        drawbox=PixelBoundingBox(
+                            bottom_left=PixelPoint(x=250, y=65), top_right=PixelPoint(x=270, y=213)
+                        ),
                         ground_offset=0,
                     ),
                     StaticImageDrawingModel(
                         type="static_img_object",
                         image="assets/objects/lantern.png",
-                        drawbox=BoundingBox(bottom_left=Point(x=500, y=55), top_right=Point(x=520, y=203)),
+                        drawbox=PixelBoundingBox(
+                            bottom_left=PixelPoint(x=500, y=55), top_right=PixelPoint(x=520, y=203)
+                        ),
                         ground_offset=0,
                     ),
                 ],
@@ -76,7 +88,7 @@ class TestSceneSection:
         custom_drawing = StaticImageDrawingModel(
             type="static_img_object",
             image="assets/objects/lantern.png",
-            drawbox=BoundingBox(bottom_left=Point(x=100, y=125), top_right=Point(x=120, y=200)),
+            drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=125), top_right=PixelPoint(x=120, y=200)),
             ground_offset=0,
         )
         sm.current_scene.scenery.drawings.append(custom_drawing)

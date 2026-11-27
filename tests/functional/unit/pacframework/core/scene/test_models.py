@@ -1,5 +1,5 @@
 from pacframework.core.interactions.models import HotspotModel
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.models import (
     PlayerSceneModel,
     SceneModel,
@@ -12,8 +12,8 @@ def test_scene_model_instantiation():
     scene = SceneModel(
         id="test_room",
         player=PlayerSceneModel(
-            start_point=Point(x=10, y=20),
-            walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=100, y=100)]),
+            start_point=PixelPoint(x=10, y=20),
+            walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=100)]),
         ),
         scenery=SceneryModel(
             background_image="assets/bg.png",
@@ -22,7 +22,7 @@ def test_scene_model_instantiation():
         hotspots=[
             HotspotModel(
                 id="door",
-                polygon=Polygon(vertices=[Point(x=0, y=0), Point(x=10, y=10)]),
+                polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=10)]),
                 actions={"look": "A door"},
             )
         ],

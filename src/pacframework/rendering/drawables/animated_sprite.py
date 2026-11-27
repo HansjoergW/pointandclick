@@ -31,7 +31,7 @@ class AnimatedSpriteDrawingModel(DrawingBaseModel):
     movement: Any = Field(description="Movement configuration pattern.")
     ground_offset: int = Field(default=-10, description="Visual Y draw offset for character sorting.")
     draw_shadow: bool = Field(default=True, description="Whether to render a drop shadow.")
-    render_y_offset: float = Field(default=0.0, description="Visual render offset added to drawing Y coordinate.")
+    render_y_offset: int = Field(default=0, description="Visual render offset added to drawing Y coordinate in pixels.")
     perspective_scaling: PerspectiveScalingModel | None = Field(
         default=None, description="Optional configuration for dynamic/perspective scaling."
     )

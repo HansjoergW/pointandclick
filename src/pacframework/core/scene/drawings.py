@@ -3,7 +3,7 @@
 from pydantic import BaseModel, Field
 
 from pacframework.core.interactions.models import EmbeddedHotspotModel
-from pacframework.core.navigation.geometry import BoundingBox
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
 
 
 class DrawingBaseModel(BaseModel):
@@ -16,13 +16,13 @@ class DrawingBaseModel(BaseModel):
     blocks_movement: bool = Field(
         default=False, description="Whether this scenery drawing acts as a pathfinding obstacle."
     )
-    obstacle_depth_y: float = Field(
-        default=6.0, description="Vertical depth (+/- depth_y / 2) of the blocking footprint around ground pivot."
+    obstacle_depth_y: int = Field(
+        default=6, description="Vertical depth (+/- depth_y / 2) of the blocking footprint around ground pivot."
     )
-    obstacle_width: float | None = Field(
+    obstacle_width: int | None = Field(
         default=None, description="Optional explicit width of the blocking footprint. Defaults to drawbox/entity width."
     )
-    drawbox: BoundingBox | None = Field(
+    drawbox: PixelBoundingBox | None = Field(
         default=None, description="Optional bounding box coordinates for static drawings."
     )
     ground_offset: int = Field(
@@ -37,7 +37,7 @@ class DrawingBaseModel(BaseModel):
 class PerspectiveScalingModel(BaseModel):
     """Configuration for perspective/dynamic scaling of a character based on Y position."""
 
-    y_near: float = Field(description="Y coordinate at the near plane.")
+    y_near: int = Field(description="Y coordinate at the near plane in virtual pixels.")
     scale_near: float = Field(description="Scale factor at the near plane.")
-    y_far: float = Field(description="Y coordinate at the far plane.")
+    y_far: int = Field(description="Y coordinate at the far plane in virtual pixels.")
     scale_far: float = Field(description="Scale factor at the far plane.")

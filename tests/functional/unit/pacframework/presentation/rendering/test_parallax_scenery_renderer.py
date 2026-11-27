@@ -6,7 +6,8 @@ import arcade
 import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
-from pacframework.core.navigation.geometry import Dimension, Point, Polygon
+from pacframework.core.navigation.geometry import Dimension, Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.models import (
     PlayerSceneModel,
     SceneModel,
@@ -26,8 +27,15 @@ def _make_dummy_scene(
     return SceneModel(
         id="test_scene",
         player=PlayerSceneModel(
-            start_point=Point(x=100, y=50),
-            walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=500, y=0), Point(x=500, y=200), Point(x=0, y=200)]),
+            start_point=PixelPoint(x=100, y=50),
+            walkbox=PixelPolygon(
+                vertices=[
+                    PixelPoint(x=0, y=0),
+                    PixelPoint(x=500, y=0),
+                    PixelPoint(x=500, y=200),
+                    PixelPoint(x=0, y=200),
+                ]
+            ),
             initial_action="wait",
         ),
         scenery=SceneryModel(

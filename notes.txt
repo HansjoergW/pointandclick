@@ -14,7 +14,6 @@ designer
 
 Probleme:
 - audio emitter fehlen noch im tree und inspector
-- die meisten werte, ausser vlt scaling, sollten integer sein, nicht float
 
 
 
