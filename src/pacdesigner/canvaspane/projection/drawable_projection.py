@@ -30,13 +30,18 @@ def create_drawable_element(
     Returns:
         DrawableElement instance, or None if drawing model is unrecognized or projection fails.
     """
-    return create_projected_drawing(
+    elem = create_projected_drawing(
         context=context,
         drawing_id=drawing_id,
         model=model,
         layer_visible=layer_visible,
         scene_height=scene_height,
     )
+    if elem is not None:
+        emitter = context.get_drawing_audio_emitter(drawing_id=drawing_id)
+        audio_guide_visible = context.get_item_visible(entity_id=f"{drawing_id}:audio", pane="guide")
+        elem.set_audio_emitter(emitter=emitter, guide_visible=audio_guide_visible)
+    return elem
 
 
 def create_player_element(

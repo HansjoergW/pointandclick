@@ -233,3 +233,66 @@ def test_create_player_element_without_perspective_defaults_to_canonical_base_sc
     assert player_elem is not None
     assert player_elem._base_scale == 1.5
     assert player_elem.effective_scale == 1.5
+
+
+@pytest.mark.constraint("F-DSN-CANVAS-009-C-015", hash="7fdfc")
+def test_create_drawable_element_attaches_audio_emitter_and_visibility(qapp: object, tmp_path: Path) -> None:
+    """Verify create_drawable_element binds AudioEmitterModel and respects <id>:audio guide visibility."""
+    from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
+    from pacdesigner.canvaspane.scene_model import CanvasSceneModel
+    from pacframework.core.audio.models import AudioBus, AudioEmitterModel
+    from pacframework.core.scene.models import SceneAudioConfig
+
+    img_path = tmp_path / "fountain.png"
+    img_path.write_bytes(b"")
+    model = StaticImageDrawingModel(
+        id="fountain",
+        image="fountain.png",
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=160, y=150)),
+    )
+    emitter = AudioEmitterModel(
+        id="fountain_audio",
+        file="water.wav",
+        bus=AudioBus.AMBIENCE,
+        target_entity_id="fountain",
+        min_distance=90,
+        max_distance=400,
+    )
+    scene = SceneModel(
+        id="audio_scene",
+        scenery=SceneryModel(drawings=[model]),
+        audio=SceneAudioConfig(emitters=[emitter]),
+        player=PlayerSceneModel(
+            start_point=PixelPoint(x=100, y=100),
+            walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
+        ),
+        hotspots=[],
+    )
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+    context.set_item_visibility(entity_id="fountain:audio", pane="guide", visible=False)
+
+    elem = create_drawable_element(
+        context=context,
+        drawing_id="fountain",
+        model=model,
+        layer_visible=True,
+        scene_height=720.0,
+    )
+    assert elem is not None
+    assert elem.audio_emitter == emitter
+    assert elem.is_audio_guide_visible is False
+
+    # Verify SceneProjectionBuilder routes <drawing_id>:audio guide visibility toggle dynamically
+    scene_model = CanvasSceneModel()
+    _builder = SceneProjectionBuilder(context=context, scene_model=scene_model)
+    projected = scene_model.get_element(entity_id="fountain")
+    assert projected is not None
+    context.set_item_visibility(entity_id="fountain:audio", pane="guide", visible=True)
+    assert elem.is_audio_guide_visible is False  # standalone element unaffected
+    from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
+
+    assert isinstance(projected, DrawableElement)
+    assert projected.is_audio_guide_visible is True
+    context.set_item_visibility(entity_id="fountain:audio", pane="guide", visible=False)
+    assert projected.is_audio_guide_visible is False

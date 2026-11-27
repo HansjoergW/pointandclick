@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-27T16:11:26.479030+00:00",
+  "generated_at": "2026-11-27T16:33:41.351358+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -90,7 +90,7 @@
     "tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py": {
       "summary": "End-to-End test for property inspector editing, scoped asset pickers, and component lifecycle (UC-DSN-003).",
       "category": "e2e",
-      "hash": "sha256:119ba2244a4c4a8f9ecd9f6c6344851b8ab130c95c21ac3d47ac6fb783f33b6c",
+      "hash": "sha256:3538f500134a90207c2457bca7d33954ef12a0de7970372e8c12ad515fcbdb87",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_inspector_lifecycle_and_editing"
@@ -453,9 +453,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py": {
       "summary": "Tests for DrawableElement.",
       "category": "unit",
-      "hash": "sha256:fa6327d8a94bf7c01ad262447a9cbe8104ea4b81e5ac475a40c1380340440e9e",
+      "hash": "sha256:31926727d66372536a321bbe5c5d5a57e86e4c88f17d5b1261f5f8f2577e0934",
       "compliance_rules": [],
       "test_cases": [
+        "test_drawable_element_audio_emitter_guide_rings",
         "test_drawable_element_drawbox_rect_rendering",
         "test_drawable_element_guide_pane_canonical_obstacle_polygon",
         "test_drawable_element_guide_pane_features",
@@ -599,10 +600,11 @@
     "tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py": {
       "summary": "Tests for drawable and player character projection functions.",
       "category": "unit",
-      "hash": "sha256:4390a86c1454cc9a70197c3d1e5bb8b4627b739d90793e64f39114d7c7d56428",
+      "hash": "sha256:82b448f28cdb6caee9e23f1e8a978fb347a3565b748b35de6aad28bf92d7c3ad",
       "compliance_rules": [],
       "test_cases": [
         "test_create_drawable_element_animated_patrol_spawn",
+        "test_create_drawable_element_attaches_audio_emitter_and_visibility",
         "test_create_drawable_element_ellipse_and_obstacle",
         "test_create_drawable_element_static_image",
         "test_create_player_element",
@@ -754,14 +756,25 @@
         "test_canvas_scene_model_lifecycle"
       ]
     },
+    "tests/functional/unit/pacdesigner/commands/test_drawing_audio_commands.py": {
+      "summary": "Unit tests for UpdateDrawingAudioCommand.",
+      "category": "unit",
+      "hash": "sha256:57b48b0887da3fff3baca3932f705d3fd4da9257d4f2df05737512f346782824",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_update_drawing_audio_command_missing_audio_noop",
+        "test_update_drawing_audio_command_redo_and_undo"
+      ]
+    },
     "tests/functional/unit/pacdesigner/commands/test_drawing_commands.py": {
       "summary": "Comprehensive unit tests covering drawing_commands lifecycle commands.",
       "category": "unit",
-      "hash": "sha256:64318e01257d87f7849ff79292f6a7f66b992e9323f083ed57677a9b910376e3",
+      "hash": "sha256:be06530baa34a5cc425beb9e2fea7050e61bd3a259181a33872105236ed4de8e",
       "compliance_rules": [],
       "test_cases": [
         "test_add_and_delete_drawing_commands",
         "test_attach_and_detach_components_commands",
+        "test_attach_detach_and_delete_drawing_audio_emitter",
         "test_move_drawing_command_all_branches"
       ]
     },
@@ -894,7 +907,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:b8de0213a0bb31e0505351dda99ce2a9ada2606ff14511a409e4da1432f2123e",
+      "hash": "sha256:fc9550a9a7eecf9edcbda6d79d55638f352bdd1f095b2b175c4f91dbd261d50a",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings_composite_nodes",
@@ -923,9 +936,10 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_tree_builder.py": {
       "summary": "Unit tests for TreeBuilder hierarchy construction.",
       "category": "unit",
-      "hash": "sha256:f653ffeeea8d42cc8bfeff04b42c97fe7ca520fdb117b1f7a9c063d2dd0eb0d9",
+      "hash": "sha256:139dbaa3bbe1ac59d106a7ecd51b8aa34dc9d0fa1620eac2752113a3a3330bac",
       "compliance_rules": [],
       "test_cases": [
+        "test_tree_builder_drawing_audio_component_node",
         "test_tree_builder_layers_node_sorted_by_z_index"
       ]
     },
@@ -1055,12 +1069,24 @@
         "test_walkbox_polygon_adapter_full_operations"
       ]
     },
+    "tests/functional/unit/pacdesigner/inspector/test_drawing_audio_section.py": {
+      "summary": "Unit tests for DrawingAudioSection inspector card.",
+      "category": "unit",
+      "hash": "sha256:63609a23b6f19c49a9d635d0d5c8af1ea6937eacf59f9d2f8259fe215505cf66",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_drawing_audio_section_hosted_in_inspector_panel_tier2_undo_and_id_volume",
+        "test_drawing_audio_section_picker_clear_toggles_and_remove",
+        "test_drawing_audio_section_refresh_preview_commit_and_undo"
+      ]
+    },
     "tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py": {
       "summary": "Unit tests for DrawingInspector and InspectorPanel integration.",
       "category": "unit",
-      "hash": "sha256:2ce9827daebe7183f87cbb45bd72c59d041005f748fb32fd4fbf7f58f8a7cdf1",
+      "hash": "sha256:95abddffd34a273237750744dba81e3cc7fc4fedb701e8135d3587c651d950aa",
       "compliance_rules": [],
       "test_cases": [
+        "test_drawing_inspector_audio_component_lifecycle_and_focus",
         "test_drawing_inspector_recreates_movement_section_on_type_change",
         "test_drawing_inspector_refresh_and_mutations",
         "test_inspector_panel_drawing_switching"
@@ -1262,7 +1288,7 @@
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
       "summary": "Tests for DocumentContext state management and native Qt Signals.",
       "category": "unit",
-      "hash": "sha256:d644df1c7c84c65b3aa317f8fc65e10579d4e8deb2ab7b15b6a4a41b429108ee",
+      "hash": "sha256:92cdc1095cfc4f9ac14ac5904644e086df6308176cf88c826cf888d74086865b",
       "compliance_rules": [],
       "test_cases": [
         "test_document_context_initialization",
@@ -1270,6 +1296,7 @@
         "test_document_context_mutations",
         "test_document_context_project_root_and_scene_discovery",
         "test_document_context_selection",
+        "test_get_drawing_audio_emitter_and_mapping",
         "test_save_validates_against_scene_schema",
         "test_viewport_dimensions_remains_virtual_resolution_with_world_bounds"
       ]

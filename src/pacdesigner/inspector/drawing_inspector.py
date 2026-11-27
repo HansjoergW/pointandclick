@@ -20,6 +20,7 @@ from pacdesigner.commands.drawing_commands import (
     AttachEntityComponentCommand,
     DetachEntityComponentCommand,
 )
+from pacdesigner.inspector.drawing_audio_section import DrawingAudioSection
 from pacdesigner.inspector.drawing_perspective_section import DrawingPerspectiveSection
 from pacdesigner.inspector.drawing_visual_section import DrawingVisualSection
 from pacdesigner.inspector.hotspot.embedded_hotspot_section import EmbeddedHotspotSection
@@ -88,6 +89,9 @@ class DrawingInspector(QWidget):
 
         # Perspective scaling section
         self._setup_perspective_section()
+
+        # Audio emitter section
+        self._setup_audio_section()
 
         # Add Component toolbar
         self._setup_add_component_bar()
@@ -184,6 +188,17 @@ class DrawingInspector(QWidget):
         self._sections["perspective"] = self._perspective_section
         self._layout.addWidget(self._perspective_section)
 
+    def _setup_audio_section(self) -> None:
+        """Create positional audio emitter component card."""
+        self._audio_section = DrawingAudioSection(
+            drawing_id=self._drawing_id,
+            context=self._context,
+            on_remove=lambda: self._on_remove_component(component_type="audio"),
+            parent=self,
+        )
+        self._sections["audio"] = self._audio_section
+        self._layout.addWidget(self._audio_section)
+
     def _setup_add_component_bar(self) -> None:
         """Create '+ Add Component' dropdown button."""
         bar = QHBoxLayout()
@@ -199,6 +214,9 @@ class DrawingInspector(QWidget):
         self._act_add_obstacle = menu.addAction("Obstacle Footprint")
         self._act_add_obstacle.triggered.connect(lambda: self._on_add_component(component_type="obstacle"))
 
+        self._act_add_audio = menu.addAction("Audio Emitter")
+        self._act_add_audio.triggered.connect(lambda: self._on_add_component(component_type="audio"))
+
         self._add_btn.setMenu(menu)
         bar.addWidget(self._add_btn)
         self._layout.addLayout(bar)
@@ -207,7 +225,7 @@ class DrawingInspector(QWidget):
         """Scroll to and visually focus the target component section card.
 
         Args:
-            aspect_name: Name of section ('visual', 'movement', 'hotspot', 'obstacle').
+            aspect_name: Name of section ('visual', 'movement', 'hotspot', 'obstacle', 'perspective', 'audio').
         """
         section = self._sections.get(aspect_name)
         if not section or not section.isVisible():
@@ -281,6 +299,27 @@ class DrawingInspector(QWidget):
             self._hotspot_section.refresh()
 
         # Obstacle section
+        has_obstacle = self._refresh_obstacle_section(drawing=drawing)
+
+        # Perspective scaling section
+        self._perspective_section.set_drawing(drawing_id=self._drawing_id)
+
+        # Audio emitter section
+        has_audio = self._context.get_drawing_audio_emitter(drawing_id=self._drawing_id) is not None
+        self._audio_section.setVisible(has_audio)
+        if has_audio:
+            self._audio_section.refresh()
+
+        # Add Component actions
+        self._act_add_hotspot.setEnabled(drawing.hotspot is None)
+        can_move = isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel))
+        has_current_movement = can_move and drawing.movement is not None
+        self._act_add_movement.setEnabled(can_move and not has_current_movement)
+        self._act_add_obstacle.setEnabled(not has_obstacle)
+        self._act_add_audio.setEnabled(not has_audio)
+
+    def _refresh_obstacle_section(self, *, drawing: DrawingBaseModel) -> bool:
+        """Synchronize obstacle widgets in-place and return whether the obstacle card is active."""
         has_obstacle = drawing.blocks_movement or drawing.obstacle_depth_y != 6 or drawing.obstacle_width is not None
         self._obstacle_box.setVisible(has_obstacle)
         self._blocks_movement_check.blockSignals(True)
@@ -294,16 +333,7 @@ class DrawingInspector(QWidget):
         self._obstacle_width_spin.blockSignals(True)
         self._obstacle_width_spin.setValue(drawing.obstacle_width if drawing.obstacle_width is not None else 0)
         self._obstacle_width_spin.blockSignals(False)
-
-        # Perspective scaling section
-        self._perspective_section.set_drawing(drawing_id=self._drawing_id)
-
-        # Add Component actions
-        self._act_add_hotspot.setEnabled(drawing.hotspot is None)
-        can_move = isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel))
-        has_current_movement = can_move and drawing.movement is not None
-        self._act_add_movement.setEnabled(can_move and not has_current_movement)
-        self._act_add_obstacle.setEnabled(not has_obstacle)
+        return has_obstacle
 
     def _update_movement_section(self, *, drawing: DrawingBaseModel) -> None:
         """Update trajectory section widget."""

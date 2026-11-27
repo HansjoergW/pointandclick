@@ -47,7 +47,7 @@ def test_add_and_delete_drawing_commands() -> None:
 
 
 @pytest.mark.feature("F-DSN-INSPECTOR-004", hash="f7401")
-@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-007", hash="24563")
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-007", hash="b7d1a")
 @pytest.mark.constraint("F-DSN-INSPECTOR-004-C-008", hash="4c83f")
 def test_attach_and_detach_components_commands() -> None:
     """Verify AttachEntityComponentCommand and DetachEntityComponentCommand."""
@@ -139,3 +139,62 @@ def test_move_drawing_command_all_branches() -> None:
     missing_cmd = MoveDrawingCommand(context=context, drawing_id="non_existent", delta_x=1, delta_y=1)
     missing_cmd.redo()
     missing_cmd.undo()
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-007", hash="b7d1a")
+@pytest.mark.constraint("F-DSN-INSPECTOR-013-C-001", hash="0f19c")
+def test_attach_detach_and_delete_drawing_audio_emitter() -> None:
+    """Verify audio emitter attach/detach and DeleteDrawingCommand cleanup with undo/redo."""
+    from pacframework.core.audio.models import AudioBus, AudioEmitterModel
+    from pacframework.core.scene.models import SceneAudioConfig
+
+    context = DocumentContext()
+    drawing = AnimatedSpriteDrawingModel(id="bat_patrol", image="bat.yaml", movement=None)
+    context.scene.scenery.drawings = [drawing]
+    context.scene.audio = None
+
+    # Attach default audio emitter (initializes SceneAudioConfig when None)
+    attach_cmd = AttachEntityComponentCommand(context=context, drawing_id="bat_patrol", component_type="audio")
+    attach_cmd.redo()
+    emitter = context.get_drawing_audio_emitter(drawing_id="bat_patrol")
+    assert emitter is not None
+    assert emitter.id == "bat_patrol_audio"
+    assert emitter.target_entity_id == "bat_patrol"
+    assert emitter.bus == AudioBus.SFX
+
+    attach_cmd.undo()
+    assert context.get_drawing_audio_emitter(drawing_id="bat_patrol") is None
+
+    # Unique ID collision handling when bat_patrol_audio already exists as static emitter
+    context.scene.audio = SceneAudioConfig(
+        emitters=[AudioEmitterModel(id="bat_patrol_audio", file="other.wav", bus=AudioBus.AMBIENCE)]
+    )
+    attach_cmd2 = AttachEntityComponentCommand(context=context, drawing_id="bat_patrol", component_type="audio")
+    attach_cmd2.redo()
+    emitter2 = context.get_drawing_audio_emitter(drawing_id="bat_patrol")
+    assert emitter2 is not None
+    assert emitter2.id == "bat_patrol_audio_2"
+
+    # Detach and undo restores exact emitter
+    detach_cmd = DetachEntityComponentCommand(context=context, drawing_id="bat_patrol", component_type="audio")
+    detach_cmd.redo()
+    assert context.get_drawing_audio_emitter(drawing_id="bat_patrol") is None
+    assert len(context.scene.audio.emitters) == 1  # static emitter untouched
+
+    detach_cmd.undo()
+    restored = context.get_drawing_audio_emitter(drawing_id="bat_patrol")
+    assert restored is not None
+    assert restored.id == "bat_patrol_audio_2"
+
+    # Deleting drawing removes bound emitter and undo restores both
+    del_cmd = DeleteDrawingCommand(context=context, drawing_id="bat_patrol")
+    del_cmd.redo()
+    assert context.get_drawing(drawing_id="bat_patrol") is None
+    assert context.get_drawing_audio_emitter(drawing_id="bat_patrol") is None
+    assert len(context.scene.audio.emitters) == 1  # static emitter still untouched
+
+    del_cmd.undo()
+    assert context.get_drawing(drawing_id="bat_patrol") is not None
+    restored_after_del = context.get_drawing_audio_emitter(drawing_id="bat_patrol")
+    assert restored_after_del is not None
+    assert restored_after_del.id == "bat_patrol_audio_2"

@@ -249,3 +249,32 @@ def test_viewport_dimensions_remains_virtual_resolution_with_world_bounds(tmp_pa
 
     assert ctx.viewport_dimensions == (640, 360)
     assert ctx.target_dimensions == (1920, 360)
+
+
+def test_get_drawing_audio_emitter_and_mapping() -> None:
+    """Verify DocumentContext resolves entity-bound AudioEmitterModel entries."""
+    from pacframework.core.audio.models import AudioBus, AudioEmitterModel
+    from pacframework.core.scene.models import SceneAudioConfig
+
+    ctx = DocumentContext()
+    ctx.scene.audio = None
+    assert ctx.get_drawing_audio_emitter(drawing_id="bat_patrol") is None
+    assert ctx.get_drawing_audio_emitters() == {}
+
+    static_em = AudioEmitterModel(
+        id="stadium_cheering",
+        file="assets/audio/ambience/cheering.wav",
+        bus=AudioBus.AMBIENCE,
+        position=PixelPoint(x=960, y=175),
+    )
+    bat_em = AudioEmitterModel(
+        id="bat_emitter",
+        file="assets/audio/sfx/bat_chirp.wav",
+        bus=AudioBus.SFX,
+        target_entity_id="bat_patrol",
+    )
+    ctx.scene.audio = SceneAudioConfig(emitters=[static_em, bat_em])
+
+    assert ctx.get_drawing_audio_emitter(drawing_id="bat_patrol") == bat_em
+    assert ctx.get_drawing_audio_emitter(drawing_id="unknown") is None
+    assert ctx.get_drawing_audio_emitters() == {"bat_patrol": bat_em}

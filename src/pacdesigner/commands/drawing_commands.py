@@ -5,10 +5,12 @@ from typing import TYPE_CHECKING, Any, override
 from pydantic import BaseModel
 
 from pacdesigner.commands.base_command import BaseCommand
+from pacframework.core.audio.models import AudioBus, AudioEmitterModel
 from pacframework.core.interactions.models import EmbeddedHotspotModel
 from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
 from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.drawings import DrawingBaseModel
+from pacframework.core.scene.models import SceneAudioConfig
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
@@ -125,29 +127,49 @@ class DeleteDrawingCommand(BaseCommand):
         self._drawing_id: str = drawing_id
         target = context.get_drawing(drawing_id=drawing_id)
         self._saved_drawing: DrawingBaseModel | None = target.model_copy(deep=True) if target else None
+        self._saved_emitters: list[AudioEmitterModel] = []
+        if context.scene.audio is not None:
+            self._saved_emitters = [
+                em.model_copy(deep=True) for em in context.scene.audio.emitters if em.target_entity_id == drawing_id
+            ]
 
     @override
     def redo(self) -> None:
-        """Remove drawing from scenery model and notify document context listeners."""
+        """Remove drawing and any bound audio emitters from scene and notify listeners."""
         if not self._saved_drawing:
             return
         self._context.scene.scenery.drawings = [
             d for d in self._context.scene.scenery.drawings if d.id != self._drawing_id
         ]
+        if self._context.scene.audio is not None and self._saved_emitters:
+            self._context.scene.audio.emitters = [
+                em for em in self._context.scene.audio.emitters if em.target_entity_id != self._drawing_id
+            ]
         if self._context.selected_item_id == self._drawing_id:
             self._context.set_selection(item_id=None)
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)
+        if self._saved_emitters:
+            self._context.environment_changed.emit()
         self._context.scene_structure_changed.emit()
 
     @override
     def undo(self) -> None:
-        """Restore previously removed drawing back into scenery collection."""
+        """Restore previously removed drawing and its bound audio emitters back into scene."""
         if self._saved_drawing and not any(d.id == self._drawing_id for d in self._context.scene.scenery.drawings):
             self._context.scene.scenery.drawings.append(self._saved_drawing)
+            if self._saved_emitters:
+                if self._context.scene.audio is None:
+                    self._context.scene.audio = SceneAudioConfig()
+                existing_ids = {em.id for em in self._context.scene.audio.emitters}
+                for em in self._saved_emitters:
+                    if em.id not in existing_ids:
+                        self._context.scene.audio.emitters.append(em.model_copy(deep=True))
             self._context.set_selection(item_id=self._drawing_id)
             self._context._set_dirty(is_dirty=True)
             self._context.drawing_changed.emit(self._drawing_id)
+            if self._saved_emitters:
+                self._context.environment_changed.emit()
             self._context.scene_structure_changed.emit()
 
 
@@ -191,6 +213,26 @@ class AttachEntityComponentCommand(BaseCommand):
                     )
             elif component_type == "obstacle":
                 self._old_data = (drawing.blocks_movement, drawing.obstacle_depth_y, drawing.obstacle_width)
+            elif component_type == "audio":
+                existing = context.get_drawing_audio_emitter(drawing_id=drawing_id)
+                self._old_data = existing.model_copy(deep=True) if existing is not None else None
+        self._attached_emitter_id: str | None = None
+
+    def _build_default_audio_emitter(self) -> AudioEmitterModel:
+        """Create a default AudioEmitterModel with a unique ID bound to this drawing."""
+        existing_ids = {em.id for em in self._context.scene.audio.emitters} if self._context.scene.audio else set()
+        base_id = f"{self._drawing_id}_audio"
+        emitter_id = base_id
+        suffix = 2
+        while emitter_id in existing_ids:
+            emitter_id = f"{base_id}_{suffix}"
+            suffix += 1
+        return AudioEmitterModel(
+            id=emitter_id,
+            file="",
+            bus=AudioBus.SFX,
+            target_entity_id=self._drawing_id,
+        )
 
     @override
     def redo(self) -> None:
@@ -207,9 +249,24 @@ class AttachEntityComponentCommand(BaseCommand):
         elif self._component_type == "obstacle":
             drawing.blocks_movement = True
             drawing.obstacle_depth_y = 20
+        elif self._component_type == "audio":
+            if self._context.scene.audio is None:
+                self._context.scene.audio = SceneAudioConfig()
+            emitter = (
+                self._component_data.model_copy(deep=True)
+                if isinstance(self._component_data, AudioEmitterModel)
+                else self._build_default_audio_emitter()
+            )
+            self._attached_emitter_id = emitter.id
+            self._context.scene.audio.emitters = [
+                em for em in self._context.scene.audio.emitters if em.target_entity_id != self._drawing_id
+            ]
+            self._context.scene.audio.emitters.append(emitter)
 
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)
+        if self._component_type == "audio":
+            self._context.environment_changed.emit()
         self._context.scene_structure_changed.emit()
 
     @override
@@ -229,9 +286,19 @@ class AttachEntityComponentCommand(BaseCommand):
                 drawing.blocks_movement, drawing.obstacle_depth_y, drawing.obstacle_width = self._old_data
             else:
                 drawing.blocks_movement = False
+        elif self._component_type == "audio" and self._context.scene.audio is not None:
+            self._context.scene.audio.emitters = [
+                em
+                for em in self._context.scene.audio.emitters
+                if em.id != self._attached_emitter_id and em.target_entity_id != self._drawing_id
+            ]
+            if isinstance(self._old_data, AudioEmitterModel):
+                self._context.scene.audio.emitters.append(self._old_data.model_copy(deep=True))
 
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)
+        if self._component_type == "audio":
+            self._context.environment_changed.emit()
         self._context.scene_structure_changed.emit()
 
 
@@ -272,6 +339,9 @@ class DetachEntityComponentCommand(BaseCommand):
                     )
             elif component_type == "obstacle":
                 self._saved_data = (drawing.blocks_movement, drawing.obstacle_depth_y, drawing.obstacle_width)
+            elif component_type == "audio":
+                existing = context.get_drawing_audio_emitter(drawing_id=drawing_id)
+                self._saved_data = existing.model_copy(deep=True) if existing is not None else None
 
     @override
     def redo(self) -> None:
@@ -287,9 +357,15 @@ class DetachEntityComponentCommand(BaseCommand):
                 drawing.movement = None
         elif self._component_type == "obstacle":
             drawing.blocks_movement = False
+        elif self._component_type == "audio" and self._context.scene.audio is not None:
+            self._context.scene.audio.emitters = [
+                em for em in self._context.scene.audio.emitters if em.target_entity_id != self._drawing_id
+            ]
 
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)
+        if self._component_type == "audio":
+            self._context.environment_changed.emit()
         self._context.scene_structure_changed.emit()
 
     @override
@@ -306,7 +382,14 @@ class DetachEntityComponentCommand(BaseCommand):
                 drawing.movement = self._saved_data
         elif self._component_type == "obstacle":
             drawing.blocks_movement, drawing.obstacle_depth_y, drawing.obstacle_width = self._saved_data
+        elif self._component_type == "audio":
+            if self._context.scene.audio is None:
+                self._context.scene.audio = SceneAudioConfig()
+            if isinstance(self._saved_data, AudioEmitterModel):
+                self._context.scene.audio.emitters.append(self._saved_data.model_copy(deep=True))
 
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)
+        if self._component_type == "audio":
+            self._context.environment_changed.emit()
         self._context.scene_structure_changed.emit()

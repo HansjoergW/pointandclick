@@ -138,3 +138,49 @@ def test_drawing_inspector_recreates_movement_section_on_type_change(qapp: objec
     drawing.movement = PatrolMovementConfig(waypoints=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0)])
     inspector.refresh()
     assert isinstance(inspector._movement_subwidget, PatrolMovementSection)
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-013-C-001", hash="0f19c")
+@pytest.mark.constraint("F-DSN-INSPECTOR-013-C-003", hash="2ea0c")
+def test_drawing_inspector_audio_component_lifecycle_and_focus(qapp: object) -> None:
+    """Verify + Add Component attaches/detaches Audio Emitter and selecting <id>:audio focuses it."""
+    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+    ctx = DocumentContext()
+    ctx.scene.scenery.drawings = [StaticImageDrawingModel(id="fountain", image="fountain.png")]
+
+    inspector = DrawingInspector(drawing_id="fountain", context=ctx)
+    assert inspector._audio_section.isHidden() is True
+    assert inspector._act_add_audio.isEnabled() is True
+
+    # Attach via + Add Component action
+    inspector._act_add_audio.trigger()
+    assert ctx.get_drawing_audio_emitter(drawing_id="fountain") is not None
+    assert inspector._audio_section.isHidden() is False
+    assert inspector._act_add_audio.isEnabled() is False
+
+    # Selecting fountain:audio in InspectorPanel mounts DrawingInspector and scrolls to 'audio' section
+    from unittest.mock import patch
+
+    panel = InspectorPanel(context=ctx)
+    panel.show()
+    try:
+        with patch.object(panel._scroll, "ensureWidgetVisible") as mock_scroll:
+            ctx.set_selection(item_id="fountain:audio")
+            assert isinstance(panel._current_widget, DrawingInspector)
+            assert "audio" in panel._current_widget._sections
+            assert panel._current_widget._sections["audio"].isHidden() is False
+            mock_scroll.assert_called_once_with(panel._current_widget._sections["audio"])
+    finally:
+        panel.close()
+
+    # Detach via section Remove button and verify undo restores
+    inspector._audio_section._remove_btn.click()
+    assert ctx.get_drawing_audio_emitter(drawing_id="fountain") is None
+    assert inspector._audio_section.isHidden() is True
+    assert inspector._act_add_audio.isEnabled() is True
+
+    ctx.undo_stack.undo()
+    inspector.refresh()
+    assert ctx.get_drawing_audio_emitter(drawing_id="fountain") is not None
+    assert inspector._audio_section.isHidden() is False

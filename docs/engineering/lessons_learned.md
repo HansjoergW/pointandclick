@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-276
+last_audited_task: TASK-277
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -118,8 +118,8 @@ last_audited_task: TASK-276
 
 ### LL-IMP-003: Headless Modals and Native Dialogs in PySide6 Tests
 
-- **Status:** [ESCALATE] | **Occurrences:** 7 | **Last Seen:** TASK-248
-- **Tasks:** TASK-160, TASK-162, TASK-219, TASK-225, TASK-226, TASK-246, TASK-248
+- **Status:** [ESCALATE] | **Occurrences:** 8 | **Last Seen:** TASK-277
+- **Tasks:** TASK-160, TASK-162, TASK-219, TASK-225, TASK-226, TASK-246, TASK-248, TASK-277
 - **Summary:** Native file/folder dialogs (`QFileDialog.getExistingDirectory`, `QFileDialog.getOpenFileName`) can stall test suites if triggered without mocking in headless CI environments.
 - **Actionable Rule:** Always patch dialog methods via `monkeypatch.setattr(QFileDialog, "...", ...)` in unit tests. Ensure synthetic scenes created in tests define complete dimensions (`WorldBoundsModel(width=..., height=...)`).
 - **Examples:**
@@ -157,8 +157,8 @@ last_audited_task: TASK-276
 
 ### LL-IMP-009: Two-Tier Dispatch for Responsive Qt Spinners with Atomic Undo
 
-- **Status:** [ESCALATE] | **Occurrences:** 8 | **Last Seen:** TASK-276
-- **Tasks:** TASK-185, TASK-186, TASK-219, TASK-228, TASK-231, TASK-272, TASK-276
+- **Status:** [ESCALATE] | **Occurrences:** 10 | **Last Seen:** TASK-277
+- **Tasks:** TASK-185, TASK-186, TASK-219, TASK-228, TASK-231, TASK-272, TASK-276, TASK-277
 - **Summary:** Binding numeric property fields (`QDoubleSpinBox`) solely to `editingFinished` guarantees atomic `QUndoCommand` entries, but produces sluggish UI feedback because clicking up/down arrow buttons or typing does not update the visual canvas until focus is lost. Conversely, binding `valueChanged` directly to commands floods the undo history.
 - **Actionable Rule:** Implement a two-tier dispatch pattern for inspector spinners:
   1. **Visual Tier (`valueChanged`):** Dispatches real-time visual updates to the document context / canvas without pushing commands.
@@ -252,8 +252,8 @@ last_audited_task: TASK-276
 
 ### LL-IMP-019: PySide6 / Shiboken Child Lifecycle Guarding in Replaced Inspector Widgets
 
-- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-276
-- **Tasks:** TASK-228, TASK-236, TASK-276
+- **Status:** [ESCALATE] | **Occurrences:** 4 | **Last Seen:** TASK-277
+- **Tasks:** TASK-228, TASK-236, TASK-276, TASK-277
 - **Summary:** In PySide6 inspector panels, dynamically replacing active editor widgets inside container layouts or scroll areas (e.g. `QScrollArea.setWidget()`) causes C++ underlying child widgets (`QDoubleSpinBox`) to be deleted. Any pending event callbacks, signal handlers, or deferred `refresh()` routines accessing deleted child widgets raise `RuntimeError: libshiboken: Internal C++ object already deleted`.
 - **Actionable Rule:** In composite editor widgets that can be replaced or cleared dynamically, guard public refresh and synchronization loops by verifying object validity using `shiboken6.isValid(self)`. Additionally, verify `shiboken6.isValid(child)` before blocking signals or reading attributes on cached child references.
 - **Examples:**
