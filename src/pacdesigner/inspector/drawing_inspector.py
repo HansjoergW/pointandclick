@@ -20,6 +20,7 @@ from pacdesigner.commands.drawing_commands import (
     AttachEntityComponentCommand,
     DetachEntityComponentCommand,
 )
+from pacdesigner.inspector.drawing_audio_section import DrawingAudioSection
 from pacdesigner.inspector.drawing_perspective_section import DrawingPerspectiveSection
 from pacdesigner.inspector.drawing_visual_section import DrawingVisualSection
 from pacdesigner.inspector.hotspot.embedded_hotspot_section import EmbeddedHotspotSection
@@ -88,6 +89,9 @@ class DrawingInspector(QWidget):
 
         # Perspective scaling section
         self._setup_perspective_section()
+
+        # Audio emitter section
+        self._setup_audio_section()
 
         # Add Component toolbar
         self._setup_add_component_bar()
@@ -184,6 +188,17 @@ class DrawingInspector(QWidget):
         self._sections["perspective"] = self._perspective_section
         self._layout.addWidget(self._perspective_section)
 
+    def _setup_audio_section(self) -> None:
+        """Create positional audio emitter component card."""
+        self._audio_section = DrawingAudioSection(
+            drawing_id=self._drawing_id,
+            context=self._context,
+            on_remove=lambda: self._on_remove_component(component_type="audio"),
+            parent=self,
+        )
+        self._sections["audio"] = self._audio_section
+        self._layout.addWidget(self._audio_section)
+
     def _setup_add_component_bar(self) -> None:
         """Create '+ Add Component' dropdown button."""
         bar = QHBoxLayout()
@@ -198,6 +213,9 @@ class DrawingInspector(QWidget):
 
         self._act_add_obstacle = menu.addAction("Obstacle Footprint")
         self._act_add_obstacle.triggered.connect(lambda: self._on_add_component(component_type="obstacle"))
+
+        self._act_add_audio = menu.addAction("Audio Emitter")
+        self._act_add_audio.triggered.connect(lambda: self._on_add_component(component_type="audio"))
 
         self._add_btn.setMenu(menu)
         bar.addWidget(self._add_btn)
@@ -298,12 +316,19 @@ class DrawingInspector(QWidget):
         # Perspective scaling section
         self._perspective_section.set_drawing(drawing_id=self._drawing_id)
 
+        # Audio emitter section
+        has_audio = self._context.get_drawing_audio_emitter(drawing_id=self._drawing_id) is not None
+        self._audio_section.setVisible(has_audio)
+        if has_audio:
+            self._audio_section.refresh()
+
         # Add Component actions
         self._act_add_hotspot.setEnabled(drawing.hotspot is None)
         can_move = isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel))
         has_current_movement = can_move and drawing.movement is not None
         self._act_add_movement.setEnabled(can_move and not has_current_movement)
         self._act_add_obstacle.setEnabled(not has_obstacle)
+        self._act_add_audio.setEnabled(not has_audio)
 
     def _update_movement_section(self, *, drawing: DrawingBaseModel) -> None:
         """Update trajectory section widget."""

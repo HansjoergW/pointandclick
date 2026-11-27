@@ -205,6 +205,9 @@ class TreeBuilder:
     ) -> None:
         """Construct Drawings group with composite drawing parent nodes and component sub-nodes."""
         drawings = scene.scenery.drawings or []
+        audio_target_ids: set[str] = set()
+        if scene.audio is not None:
+            audio_target_ids = {em.target_entity_id for em in scene.audio.emitters if em.target_entity_id}
         drawings_node = TreeNode(
             title="Drawings",
             item_id="drawings",
@@ -224,6 +227,7 @@ class TreeBuilder:
                 drawing_id=d_id,
                 parent=entity_node,
                 bound_hotspots=entity_hotspots.get(d_id, []),
+                has_audio=d_id in audio_target_ids,
             )
             drawings_node.add_child(child=entity_node)
 
@@ -234,6 +238,7 @@ class TreeBuilder:
         drawing_id: str,
         parent: TreeNode,
         bound_hotspots: list[HotspotModel],
+        has_audio: bool = False,
     ) -> None:
         """Populate component sub-nodes for a composite drawing entity."""
         # 1. Visual (always present)
@@ -309,5 +314,16 @@ class TreeBuilder:
                     item_id=f"{drawing_id}:perspective",
                     category="drawings",
                     component_type="perspective",
+                )
+            )
+
+        # 6. Positional Audio Emitter
+        if has_audio:
+            parent.add_child(
+                child=TreeNode(
+                    title="Audio",
+                    item_id=f"{drawing_id}:audio",
+                    category="drawings",
+                    component_type="audio",
                 )
             )

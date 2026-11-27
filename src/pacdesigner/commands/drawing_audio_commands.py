@@ -52,10 +52,10 @@ class UpdateDrawingAudioCommand(BaseCommand):
 
     @override
     def redo(self) -> None:
-        """Apply updated AudioEmitterModel."""
+        """Apply the updated AudioEmitterModel snapshot to the target drawing."""
         self._apply(emitter=self._new_emitter)
 
     @override
     def undo(self) -> None:
-        """Restore previous AudioEmitterModel."""
+        """Restore the previous AudioEmitterModel snapshot on the target drawing."""
         self._apply(emitter=self._old_emitter)

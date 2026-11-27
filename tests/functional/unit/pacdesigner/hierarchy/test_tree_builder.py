@@ -31,3 +31,47 @@ def test_tree_builder_layers_node_sorted_by_z_index() -> None:
         "layer:fg_mist",
     ]
     assert layers_node.children[0].title == "[-30] bg_sky"
+
+
+@pytest.mark.constraint("F-DSN-HIERARCHY-001-C-006", hash="145ec")
+@pytest.mark.constraint("F-DSN-HIERARCHY-003-C-003", hash="09ea7")
+def test_tree_builder_drawing_audio_component_node() -> None:
+    """TreeBuilder adds Audio child node iff a drawing has a bound AudioEmitterModel with GuidePane-only toggle."""
+    from pacdesigner.hierarchy.tree_visibility_helper import TreeVisibilityHelper
+    from pacframework.core.audio.models import AudioBus, AudioEmitterModel
+    from pacframework.core.scene.models import SceneAudioConfig
+    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+    ctx = DocumentContext()
+    ctx.scene.scenery.drawings = [
+        StaticImageDrawingModel(id="fountain", image="fountain.png"),
+        StaticImageDrawingModel(id="bench", image="bench.png"),
+    ]
+    ctx.scene.audio = SceneAudioConfig(
+        emitters=[
+            AudioEmitterModel(
+                id="fountain_audio",
+                file="assets/audio/ambience/water.wav",
+                bus=AudioBus.AMBIENCE,
+                target_entity_id="fountain",
+            )
+        ]
+    )
+
+    root = TreeNode(title="Root", item_id="root", category=None)
+    TreeBuilder.build_scene_tree(scene=ctx.scene, root=root)
+
+    scene_node = root.children[0]
+    drawings_node = next(c for c in scene_node.children if c.item_id == "drawings")
+    fountain_node = next(c for c in drawings_node.children if c.item_id == "fountain")
+    bench_node = next(c for c in drawings_node.children if c.item_id == "bench")
+
+    fountain_audio_nodes = [c for c in fountain_node.children if c.component_type == "audio"]
+    assert len(fountain_audio_nodes) == 1
+    audio_node = fountain_audio_nodes[0]
+    assert audio_node.title == "Audio"
+    assert audio_node.item_id == "fountain:audio"
+    assert not TreeVisibilityHelper.is_column_checkable(node=audio_node, column=TreeVisibilityHelper.COL_GAME)
+    assert TreeVisibilityHelper.is_column_checkable(node=audio_node, column=TreeVisibilityHelper.COL_GUIDE)
+
+    assert not any(c.component_type == "audio" for c in bench_node.children)

@@ -125,7 +125,7 @@ In `pacframework`, a scene drawing can have an attached positional `AudioEmitter
       - `tests/functional/unit/pacdesigner/commands/test_drawing_commands.py`
       - `tests/functional/unit/pacdesigner/commands/test_drawing_audio_commands.py` [NEW]
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Hierarchy Tree Integration & Drawing Audio Inspector Section**
+  - [x] **WP2: Hierarchy Tree Integration & Drawing Audio Inspector Section**
     - Source:
       - `src/pacdesigner/hierarchy/tree_builder.py`
       - `src/pacdesigner/inspector/drawing_audio_section.py` [NEW]
@@ -197,15 +197,24 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [drawing_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/drawing_commands.py)
   - [NEW] [drawing_audio_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/drawing_audio_commands.py)
   - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/__init__.py)
+- [x] **WP2: Hierarchy Tree & Drawing Audio Inspector Section**
+  - [MODIFY] [tree_builder.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/tree_builder.py)
+  - [NEW] [drawing_audio_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_audio_section.py)
+  - [MODIFY] [drawing_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Unit Tests**
   - [MODIFY] [test_document_context.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/state/test_document_context.py)
   - [MODIFY] [test_drawing_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_drawing_commands.py)
   - [NEW] [test_drawing_audio_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_drawing_audio_commands.py)
+- [x] **WP2 Unit Tests**
+  - [MODIFY] [test_tree_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/hierarchy/test_tree_builder.py)
+  - [NEW] [test_drawing_audio_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_drawing_audio_section.py)
+  - [MODIFY] [test_drawing_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py)
 
 ### 3. Execution Log / Notes
-- **WP1 Complete:** Added `get_drawing_audio_emitter` / `get_drawing_audio_emitters` on `DocumentContext`, extended `AttachEntityComponentCommand` / `DetachEntityComponentCommand` / `DeleteDrawingCommand` for `"audio"`, created `UpdateDrawingAudioCommand`, and added unit tests (14/14 passing). Note: `AudioEmitterModel.min_distance` and `max_distance` are `int` (virtual pixels), so WP2 `DrawingAudioSection` will use `QSpinBox` for distances.
+- **WP1 Complete:** Added `get_drawing_audio_emitter` / `get_drawing_audio_emitters` on `DocumentContext`, extended `AttachEntityComponentCommand` / `DetachEntityComponentCommand` / `DeleteDrawingCommand` for `"audio"`, created `UpdateDrawingAudioCommand`, and added unit tests (14/14 passing). Note: `AudioEmitterModel.min_distance` and `max_distance` are `int` (virtual pixels), so WP2 `DrawingAudioSection` uses `QSpinBox` for distances.
+- **WP2 Complete:** Added `Audio` child node (`<drawing_id>:audio`, `component_type="audio"`) to `TreeBuilder`, created `DrawingAudioSection` with two-tier spinner dispatch + `AudioPreviewPicker` + `shiboken6.isValid` guards, integrated into `DrawingInspector` (`+ Add Component -> Audio Emitter`, focus section `"audio"`), and added mirrored unit tests.
 
 ---
 
