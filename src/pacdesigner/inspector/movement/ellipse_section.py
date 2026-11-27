@@ -1,7 +1,6 @@
 """Inspector section for editing Ellipse movement trajectory parameters."""
 
 from PySide6.QtWidgets import (
-    QDoubleSpinBox,
     QFormLayout,
     QHBoxLayout,
     QSpinBox,
@@ -12,7 +11,7 @@ from PySide6.QtWidgets import (
 from pacdesigner.commands.movement_commands import ModifyEllipseGeometryCommand
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
@@ -57,10 +56,10 @@ class EllipseMovementSection(QWidget):
 
         # Radius X / Y
         radii_row = QHBoxLayout()
-        self._radius_x_spin = QDoubleSpinBox(self)
-        self._radius_x_spin.setRange(1.0, 9999.0)
-        self._radius_y_spin = QDoubleSpinBox(self)
-        self._radius_y_spin.setRange(1.0, 9999.0)
+        self._radius_x_spin = QSpinBox(self)
+        self._radius_x_spin.setRange(1, 9999)
+        self._radius_y_spin = QSpinBox(self)
+        self._radius_y_spin.setRange(1, 9999)
         radii_row.addWidget(self._radius_x_spin)
         radii_row.addWidget(self._radius_y_spin)
         self._form.addRow("Radii [X, Y]:", radii_row)
@@ -69,14 +68,14 @@ class EllipseMovementSection(QWidget):
         self._radius_y_spin.valueChanged.connect(lambda val: self._on_radii_changed(rx=None, ry=val))
 
         # Altitude (render_y_offset)
-        self._altitude_spin = QDoubleSpinBox(self)
-        self._altitude_spin.setRange(0.0, 9999.0)
+        self._altitude_spin = QSpinBox(self)
+        self._altitude_spin.setRange(0, 9999)
         self._form.addRow("Altitude (Y Offset):", self._altitude_spin)
         self._altitude_spin.valueChanged.connect(lambda val: self._on_altitude_changed(value=val))
 
         # Drift envelope (render_y_offset_random)
-        self._drift_spin = QDoubleSpinBox(self)
-        self._drift_spin.setRange(0.0, 9999.0)
+        self._drift_spin = QSpinBox(self)
+        self._drift_spin.setRange(0, 9999)
         self._form.addRow("Random Drift ±:", self._drift_spin)
         self._drift_spin.valueChanged.connect(lambda val: self._on_drift_changed(value=val))
 
@@ -99,27 +98,27 @@ class EllipseMovementSection(QWidget):
             return
 
         self._center_x_spin.blockSignals(True)
-        self._center_x_spin.setValue(int(movement.center.x))
+        self._center_x_spin.setValue(movement.center.x)
         self._center_x_spin.blockSignals(False)
 
         self._center_y_spin.blockSignals(True)
-        self._center_y_spin.setValue(int(movement.center.y))
+        self._center_y_spin.setValue(movement.center.y)
         self._center_y_spin.blockSignals(False)
 
         self._radius_x_spin.blockSignals(True)
-        self._radius_x_spin.setValue(float(movement.radius_x))
+        self._radius_x_spin.setValue(movement.radius_x)
         self._radius_x_spin.blockSignals(False)
 
         self._radius_y_spin.blockSignals(True)
-        self._radius_y_spin.setValue(float(movement.radius_y))
+        self._radius_y_spin.setValue(movement.radius_y)
         self._radius_y_spin.blockSignals(False)
 
         self._altitude_spin.blockSignals(True)
-        self._altitude_spin.setValue(float(movement.render_y_offset))
+        self._altitude_spin.setValue(movement.render_y_offset)
         self._altitude_spin.blockSignals(False)
 
         self._drift_spin.blockSignals(True)
-        self._drift_spin.setValue(float(movement.effective_random_max))
+        self._drift_spin.setValue(movement.effective_random_max)
         self._drift_spin.blockSignals(False)
 
     def _on_center_changed(self, *, x: int | None, y: int | None) -> None:
@@ -131,14 +130,14 @@ class EllipseMovementSection(QWidget):
             return
         old_center = (drawing.movement.center.x, drawing.movement.center.y)
         new_center = (
-            float(x) if x is not None else old_center[0],
-            float(y) if y is not None else old_center[1],
+            x if x is not None else old_center[0],
+            y if y is not None else old_center[1],
         )
         cmd = ModifyEllipseGeometryCommand(
             context=self._context,
             drawing_id=self._drawing_id,
-            old_center=Point(x=old_center[0], y=old_center[1]),
-            new_center=Point(x=new_center[0], y=new_center[1]),
+            old_center=PixelPoint(x=old_center[0], y=old_center[1]),
+            new_center=PixelPoint(x=new_center[0], y=new_center[1]),
             old_radius_x=drawing.movement.radius_x,
             new_radius_x=drawing.movement.radius_x,
             old_radius_y=drawing.movement.radius_y,
@@ -148,7 +147,7 @@ class EllipseMovementSection(QWidget):
         )
         self._context.push_command(command=cmd)
 
-    def _on_radii_changed(self, *, rx: float | None, ry: float | None) -> None:
+    def _on_radii_changed(self, *, rx: int | None, ry: int | None) -> None:
         """Handle radius edit."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
@@ -163,8 +162,8 @@ class EllipseMovementSection(QWidget):
         cmd = ModifyEllipseGeometryCommand(
             context=self._context,
             drawing_id=self._drawing_id,
-            old_center=Point(x=center[0], y=center[1]),
-            new_center=Point(x=center[0], y=center[1]),
+            old_center=PixelPoint(x=center[0], y=center[1]),
+            new_center=PixelPoint(x=center[0], y=center[1]),
             old_radius_x=old_rx,
             new_radius_x=new_rx,
             old_radius_y=old_ry,
@@ -174,7 +173,7 @@ class EllipseMovementSection(QWidget):
         )
         self._context.push_command(command=cmd)
 
-    def _on_altitude_changed(self, *, value: float) -> None:
+    def _on_altitude_changed(self, *, value: int) -> None:
         """Handle altitude edit."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
@@ -188,8 +187,8 @@ class EllipseMovementSection(QWidget):
         cmd = ModifyEllipseGeometryCommand(
             context=self._context,
             drawing_id=self._drawing_id,
-            old_center=Point(x=center[0], y=center[1]),
-            new_center=Point(x=center[0], y=center[1]),
+            old_center=PixelPoint(x=center[0], y=center[1]),
+            new_center=PixelPoint(x=center[0], y=center[1]),
             old_radius_x=rx,
             new_radius_x=rx,
             old_radius_y=ry,
@@ -199,7 +198,7 @@ class EllipseMovementSection(QWidget):
         )
         self._context.push_command(command=cmd)
 
-    def _on_drift_changed(self, *, value: float) -> None:
+    def _on_drift_changed(self, *, value: int) -> None:
         """Handle drift edit."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):

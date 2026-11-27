@@ -7,7 +7,7 @@ from pacdesigner.inspector.inspector_panel import InspectorPanel
 from pacdesigner.inspector.walkbox_inspector import WalkboxInspector
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import HotspotModel
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 
 
 @pytest.mark.feature("F-DSN-INSPECTOR-002", hash="e7010")
@@ -23,17 +23,17 @@ def test_walkbox_inspector_spinners(qapp: object) -> None:
 
     # Change spinner value
     x_spin, _ = inspector._spinners[0]
-    x_spin.setValue(150.0)
+    x_spin.setValue(150)
     x_spin.editingFinished.emit()
 
     assert ctx.is_dirty
-    assert ctx.scene.player.walkbox.vertices[0].x == 150.0
+    assert ctx.scene.player.walkbox.vertices[0].x == 150
 
-    # In-place refresh must keep the exact same QDoubleSpinBox instances alive
+    # In-place refresh must keep the exact same QSpinBox instances alive
     inspector.refresh()
     assert len(inspector._spinners) == 4
     assert inspector._spinners == initial_spinners
-    assert inspector._spinners[0][0].value() == 150.0
+    assert inspector._spinners[0][0].value() == 150
 
 
 @pytest.mark.feature("F-DSN-INSPECTOR-003", hash="69b12")
@@ -45,7 +45,7 @@ def test_hotspot_inspector_fields(qapp: object) -> None:
         HotspotModel(
             id="hs_safe",
             name="Old Safe",
-            walk_to=Point(x=200, y=100),
+            walk_to=PixelPoint(x=200, y=100),
             actions={},
         )
     )
@@ -71,7 +71,7 @@ def test_inspector_panel_switching(qapp: object) -> None:
         HotspotModel(
             id="hs_lamp",
             name="Desk Lamp",
-            walk_to=Point(x=10, y=10),
+            walk_to=PixelPoint(x=10, y=10),
             actions={},
         )
     )
@@ -100,8 +100,8 @@ def test_hotspot_inspector_vertex_selected_slot(qapp: object) -> None:
         HotspotModel(
             id="hs_door",
             name="Door",
-            walk_to=Point(x=10, y=10),
-            polygon=Polygon(vertices=[Point(x=10, y=10), Point(x=20, y=10), Point(x=20, y=20)]),
+            walk_to=PixelPoint(x=10, y=10),
+            polygon=PixelPolygon(vertices=[PixelPoint(x=10, y=10), PixelPoint(x=20, y=10), PixelPoint(x=20, y=20)]),
             actions={},
         )
     )
@@ -121,7 +121,7 @@ def test_inspector_panel_entrance_and_player_perspective_selection(qapp: object)
 
     ctx = DocumentContext()
     assert ctx.scene.player.entrances is not None
-    ctx.scene.player.entrances["door_left"] = EntranceModel(position=Point(x=50.0, y=100.0), direction="right")
+    ctx.scene.player.entrances["door_left"] = EntranceModel(position=PixelPoint(x=50, y=100), direction="right")
     panel = InspectorPanel(context=ctx)
 
     ctx.set_selection(item_id="entrance:door_left")

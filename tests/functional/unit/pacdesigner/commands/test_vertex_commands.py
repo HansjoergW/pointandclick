@@ -41,8 +41,8 @@ def test_move_walkbox_vertex_command_redo_and_undo() -> None:
     cmd = MoveWalkboxVertexCommand(
         context=context,
         index=1,
-        old_coord=(100.0, 0.0),
-        new_coord=(150.0, 20.0),
+        old_coord=(100, 0),
+        new_coord=(150, 20),
     )
 
     cmd.redo()
@@ -64,8 +64,8 @@ def test_move_hotspot_vertex_command_redo_and_undo() -> None:
         context=context,
         hotspot_id="hs_test",
         index=0,
-        old_coord=(10.0, 10.0),
-        new_coord=(25.0, 30.0),
+        old_coord=(10, 10),
+        new_coord=(25, 30),
     )
 
     cmd.redo()
@@ -86,8 +86,8 @@ def test_move_polygon_command_walkbox_and_hotspot() -> None:
     """Verify MovePolygonCommand applies and reverts full polygon translations."""
     context = _create_mock_context()
 
-    old_wb = [(0.0, 0.0), (100.0, 0.0), (100.0, 100.0)]
-    new_wb = [(10.0, 10.0), (110.0, 10.0), (110.0, 110.0)]
+    old_wb = [(0, 0), (100, 0), (100, 100)]
+    new_wb = [(10, 10), (110, 10), (110, 110)]
     cmd_wb = MovePolygonCommand(
         context=context,
         target_type="walkbox",
@@ -96,15 +96,15 @@ def test_move_polygon_command_walkbox_and_hotspot() -> None:
     )
 
     cmd_wb.redo()
-    assert context.scene.player.walkbox.vertices[0].x == 10.0
+    assert context.scene.player.walkbox.vertices[0].x == 10
     context.walkbox_changed.emit.assert_called_once()
 
     cmd_wb.undo()
-    assert context.scene.player.walkbox.vertices[0].x == 0.0
+    assert context.scene.player.walkbox.vertices[0].x == 0
 
     # Hotspot polygon translation
-    old_hs = [(10.0, 10.0), (50.0, 10.0), (50.0, 50.0)]
-    new_hs = [(20.0, 20.0), (60.0, 20.0), (60.0, 60.0)]
+    old_hs = [(10, 10), (50, 10), (50, 50)]
+    new_hs = [(20, 20), (60, 20), (60, 60)]
     cmd_hs = MovePolygonCommand(
         context=context,
         target_type="hotspot",
@@ -116,11 +116,11 @@ def test_move_polygon_command_walkbox_and_hotspot() -> None:
     cmd_hs.redo()
     hs = context.get_hotspot(hotspot_id="hs_test")
     assert hs is not None
-    assert hs.polygon.vertices[0].x == 20.0
+    assert hs.polygon.vertices[0].x == 20
     context.hotspot_changed.emit.assert_called_with("hs_test")
 
     cmd_hs.undo()
-    assert hs.polygon.vertices[0].x == 10.0
+    assert hs.polygon.vertices[0].x == 10
 
 
 def test_move_multiple_vertices_command_walkbox_and_hotspot() -> None:
@@ -131,17 +131,17 @@ def test_move_multiple_vertices_command_walkbox_and_hotspot() -> None:
         context=context,
         target_type="walkbox",
         displacements=[
-            (0, (0.0, 0.0), (5.0, 5.0)),
-            (2, (100.0, 100.0), (105.0, 105.0)),
+            (0, (0, 0), (5, 5)),
+            (2, (100, 100), (105, 105)),
         ],
     )
     cmd_wb.redo()
-    assert context.scene.player.walkbox.vertices[0].x == 5.0
-    assert context.scene.player.walkbox.vertices[2].x == 105.0
+    assert context.scene.player.walkbox.vertices[0].x == 5
+    assert context.scene.player.walkbox.vertices[2].x == 105
 
     cmd_wb.undo()
-    assert context.scene.player.walkbox.vertices[0].x == 0.0
-    assert context.scene.player.walkbox.vertices[2].x == 100.0
+    assert context.scene.player.walkbox.vertices[0].x == 0
+    assert context.scene.player.walkbox.vertices[2].x == 100
 
 
 @pytest.mark.feature("F-DSN-COMMAND-UNDO-003", hash="99025")
@@ -156,11 +156,11 @@ def test_insert_and_delete_vertex_commands() -> None:
         context=context,
         target_type="walkbox",
         index=1,
-        coord=(50.0, 50.0),
+        coord=(50, 50),
     )
     insert_cmd.redo()
     assert len(context.scene.player.walkbox.vertices) == 4
-    assert context.scene.player.walkbox.vertices[1].x == 50.0
+    assert context.scene.player.walkbox.vertices[1].x == 50
 
     insert_cmd.undo()
     assert len(context.scene.player.walkbox.vertices) == 3
@@ -170,7 +170,7 @@ def test_insert_and_delete_vertex_commands() -> None:
         context=context,
         target_type="walkbox",
         index=1,
-        deleted_coord=(100.0, 0.0),
+        deleted_coord=(100, 0),
     )
     del_cmd.redo()
     assert len(context.scene.player.walkbox.vertices) == 3

@@ -99,8 +99,8 @@ class TestAudioEmitterManager:
             file="sfx/npc.ogg",
             bus=AudioBus.SFX,
             target_entity_id="npc_guard",
-            min_distance=50.0,
-            max_distance=200.0,
+            min_distance=50,
+            max_distance=200,
         )
         inst = tracker.register_emitter(emitter=model)
 

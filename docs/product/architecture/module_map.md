@@ -26,7 +26,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`inventory`](file:///src/pacframework/core/inventory) | Inventory package. | `InventoryManager`, `InventoryStateModel`, `ItemModel` |
 | [`json`](file:///src/pacframework/core/json) | Universal data file loader (JSON & YAML) and SceneLoader. | `SceneLoader`, `create_registry_validator`, `load_data_file` |
 | [`narrative`](file:///src/pacframework/core/narrative) | Cutscene Runner — State machine and interpreter for declarative cutscene sequences. | `CameraResolver`, `CutsceneContext`, `CutsceneRunner`, `CutsceneState` |
-| [`navigation`](file:///src/pacframework/core/navigation) | Navigation Framework package. | `BoundingBox`, `Dimension`, `Direction`, `Point` |
+| [`navigation`](file:///src/pacframework/core/navigation) | Navigation Framework package. | `BoundingBox`, `Dimension`, `Direction`, `PixelBoundingBox` |
 | [`controllers`](file:///src/pacframework/core/navigation/controllers) | Navigation movement controllers package. | `BaseMovementConfig`, `DestinationMovementConfig`, `DestinationMovementController`, `EllipseMovementConfig` |
 | [`registries`](file:///src/pacframework/core/registries) | Component system base and registries. | `CameraResolver`, `ComponentRegistration`, `ComponentRegistry`, `CutsceneContext` |
 | [`savegame`](file:///src/pacframework/core/savegame) | Savegame data models — Strictly typed representations of save state and metadata. | `SaveGameDataModel`, `SaveGameManager`, `SaveMetadataModel` |

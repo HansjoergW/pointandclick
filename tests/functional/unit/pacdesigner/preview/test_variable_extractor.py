@@ -5,7 +5,7 @@ from pathlib import Path
 
 from pacdesigner.preview.variable_extractor import discover_item_catalog, extract_story_variables
 from pacframework.core.interactions.models import HotspotModel
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 def test_discover_item_catalog(tmp_path: Path) -> None:
@@ -99,7 +99,7 @@ def test_extract_story_variables_from_scene_hotspots(tmp_path: Path) -> None:
         HotspotModel(
             id="hs_safe",
             name="Safe",
-            walk_to=Point(x=10, y=10),
+            walk_to=PixelPoint(x=10, y=10),
             actions={"use": "ink:open_safe_knot", "look": "ink:examine_safe"},
         )
     )

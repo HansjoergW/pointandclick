@@ -1,17 +1,17 @@
 """EmbeddedHotspotSection widget for inspecting and editing drawing interaction attributes."""
 
 from PySide6.QtWidgets import (
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QSpinBox,
     QWidget,
 )
 
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 class EmbeddedHotspotSection(QGroupBox):
@@ -47,10 +47,10 @@ class EmbeddedHotspotSection(QGroupBox):
         walk_to_layout = QHBoxLayout(walk_to_widget)
         walk_to_layout.setContentsMargins(0, 0, 0, 0)
 
-        self._walk_x_spin = QDoubleSpinBox(walk_to_widget)
-        self._walk_x_spin.setRange(-9999.0, 9999.0)
-        self._walk_y_spin = QDoubleSpinBox(walk_to_widget)
-        self._walk_y_spin.setRange(-9999.0, 9999.0)
+        self._walk_x_spin = QSpinBox(walk_to_widget)
+        self._walk_x_spin.setRange(-9999, 9999)
+        self._walk_y_spin = QSpinBox(walk_to_widget)
+        self._walk_y_spin.setRange(-9999, 9999)
 
         self._walk_x_spin.editingFinished.connect(self._on_walk_to_committed)
         self._walk_y_spin.editingFinished.connect(self._on_walk_to_committed)
@@ -80,11 +80,11 @@ class EmbeddedHotspotSection(QGroupBox):
         self._walk_x_spin.blockSignals(True)
         self._walk_y_spin.blockSignals(True)
         if hs.walk_to:
-            self._walk_x_spin.setValue(float(hs.walk_to.x))
-            self._walk_y_spin.setValue(float(hs.walk_to.y))
+            self._walk_x_spin.setValue(hs.walk_to.x)
+            self._walk_y_spin.setValue(hs.walk_to.y)
         else:
-            self._walk_x_spin.setValue(0.0)
-            self._walk_y_spin.setValue(0.0)
+            self._walk_x_spin.setValue(0)
+            self._walk_y_spin.setValue(0)
         self._walk_x_spin.blockSignals(False)
         self._walk_y_spin.blockSignals(False)
 
@@ -103,7 +103,7 @@ class EmbeddedHotspotSection(QGroupBox):
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not drawing or drawing.hotspot is None:
             return
-        new_pt = Point(x=self._walk_x_spin.value(), y=self._walk_y_spin.value())
+        new_pt = PixelPoint(x=self._walk_x_spin.value(), y=self._walk_y_spin.value())
         curr_pt = drawing.hotspot.walk_to
         if curr_pt is not None and curr_pt.x == new_pt.x and curr_pt.y == new_pt.y:
             return

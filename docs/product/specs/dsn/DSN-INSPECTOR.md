@@ -130,7 +130,7 @@ Provides a reusable polygon detail table and vertex manipulation widget bound vi
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-INSPECTOR-006-C-001` | Displays vertices in a tabular format with indexed rows and integer spinboxes (`QSpinBox`) for X and Y virtual-pixel coordinates (per `DR-007`). | `DEFINED` | `false` | `1b1d8` |
+| `F-DSN-INSPECTOR-006-C-001` | Displays vertices in a tabular format with indexed rows and integer spinboxes (`QSpinBox`) for X and Y virtual-pixel coordinates (per `DR-007`). | `IMPLEMENTED` | `true` | `1b1d8` |
 | `F-DSN-INSPECTOR-006-C-002` | In-place coordinate updates preserve active spinbox instances when vertex count is unchanged. | `IMPLEMENTED` | `true` | `07c28` |
 | `F-DSN-INSPECTOR-006-C-003` | Action buttons allow adding points, deleting points respecting minimum vertex count, and reordering vertex sequence. | `IMPLEMENTED` | `true` | `eec96` |
 | `F-DSN-INSPECTOR-006-C-004` | Selecting a vertex on the canvas synchronizes and highlights the corresponding row in the detail table. | `IMPLEMENTED` | `true` | `14cf5` |

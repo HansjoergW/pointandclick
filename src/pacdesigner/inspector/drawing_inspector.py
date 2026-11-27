@@ -3,7 +3,6 @@
 from pydantic import BaseModel
 from PySide6.QtWidgets import (
     QCheckBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -12,6 +11,7 @@ from PySide6.QtWidgets import (
     QMenu,
     QPushButton,
     QScrollArea,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -155,15 +155,15 @@ class DrawingInspector(QWidget):
         self._blocks_movement_check.toggled.connect(lambda chk: self._on_blocks_movement_toggled(checked=chk))
         form.addRow("", self._blocks_movement_check)
 
-        self._obstacle_depth_spin = QDoubleSpinBox(self._obstacle_box)
-        self._obstacle_depth_spin.setRange(0.0, 999.0)
-        self._obstacle_depth_spin.setSingleStep(1.0)
+        self._obstacle_depth_spin = QSpinBox(self._obstacle_box)
+        self._obstacle_depth_spin.setRange(0, 999)
+        self._obstacle_depth_spin.setSingleStep(1)
         self._obstacle_depth_spin.valueChanged.connect(lambda val: self._on_obstacle_depth_changed(value=val))
         form.addRow("Depth (Y):", self._obstacle_depth_spin)
 
-        self._obstacle_width_spin = QDoubleSpinBox(self._obstacle_box)
-        self._obstacle_width_spin.setRange(0.0, 999.0)
-        self._obstacle_width_spin.setSingleStep(1.0)
+        self._obstacle_width_spin = QSpinBox(self._obstacle_box)
+        self._obstacle_width_spin.setRange(0, 999)
+        self._obstacle_width_spin.setSingleStep(1)
         self._obstacle_width_spin.setSpecialValueText("Auto (Drawbox Width)")
         self._obstacle_width_spin.valueChanged.connect(lambda val: self._on_obstacle_width_changed(value=val))
         form.addRow("Width (X):", self._obstacle_width_spin)
@@ -281,7 +281,7 @@ class DrawingInspector(QWidget):
             self._hotspot_section.refresh()
 
         # Obstacle section
-        has_obstacle = drawing.blocks_movement or drawing.obstacle_depth_y != 6.0 or drawing.obstacle_width is not None
+        has_obstacle = drawing.blocks_movement or drawing.obstacle_depth_y != 6 or drawing.obstacle_width is not None
         self._obstacle_box.setVisible(has_obstacle)
         self._blocks_movement_check.blockSignals(True)
         self._blocks_movement_check.setChecked(drawing.blocks_movement)
@@ -292,7 +292,7 @@ class DrawingInspector(QWidget):
         self._obstacle_depth_spin.blockSignals(False)
 
         self._obstacle_width_spin.blockSignals(True)
-        self._obstacle_width_spin.setValue(drawing.obstacle_width if drawing.obstacle_width is not None else 0.0)
+        self._obstacle_width_spin.setValue(drawing.obstacle_width if drawing.obstacle_width is not None else 0)
         self._obstacle_width_spin.blockSignals(False)
 
         # Perspective scaling section
@@ -367,11 +367,11 @@ class DrawingInspector(QWidget):
         self._context.update_drawing_properties(drawing_id=self._drawing_id, blocks_movement=checked)
         self._obstacle_box.setVisible(checked)
 
-    def _on_obstacle_depth_changed(self, *, value: float) -> None:
+    def _on_obstacle_depth_changed(self, *, value: int) -> None:
         """Update obstacle depth."""
         self._context.update_drawing_properties(drawing_id=self._drawing_id, obstacle_depth_y=value)
 
-    def _on_obstacle_width_changed(self, *, value: float) -> None:
+    def _on_obstacle_width_changed(self, *, value: int) -> None:
         """Update obstacle width."""
-        width_val = None if value <= 0.0 else value
+        width_val = None if value <= 0 else value
         self._context.update_drawing_properties(drawing_id=self._drawing_id, obstacle_width=width_val)

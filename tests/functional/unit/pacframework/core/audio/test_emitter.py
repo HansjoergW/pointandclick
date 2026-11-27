@@ -233,8 +233,8 @@ class TestAudioEmitterRuntime:
             file="assets/audio/sfx/bat_chirp.wav",
             bus=AudioBus.SFX,
             target_entity_id="bat_entity",
-            min_distance=50.0,
-            max_distance=300.0,
+            min_distance=50,
+            max_distance=300,
             volume=1.0,
             attenuation_model="linear",
         )

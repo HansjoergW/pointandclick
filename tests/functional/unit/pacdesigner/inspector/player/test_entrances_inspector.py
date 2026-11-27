@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QApplication
 from pacdesigner.inspector.player.entrances_inspector import EntrancesInspector
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EntranceModel
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 @pytest.mark.feature("F-DSN-INSPECTOR-009", hash="47946")
@@ -18,8 +18,8 @@ def test_entrances_inspector_table(tmp_path: Path, qapp: QApplication) -> None:
     context = DocumentContext()
     context.set_project_root(project_root=tmp_path)
     context.scene.player.entrances = {
-        "door_north": EntranceModel(position=Point(x=100.0, y=200.0), direction="down"),
-        "door_south": EntranceModel(position=Point(x=300.0, y=50.0), direction="up"),
+        "door_north": EntranceModel(position=PixelPoint(x=100, y=200), direction="down"),
+        "door_south": EntranceModel(position=PixelPoint(x=300, y=50), direction="up"),
     }
 
     inspector = EntrancesInspector(context=context)
@@ -35,12 +35,9 @@ def test_entrances_inspector_add_and_remove(qapp: QApplication) -> None:
     """Verify EntrancesInspector table operations, adding, and removing entrances."""
     from unittest.mock import patch
 
-    from pacframework.core.interactions.models import EntranceModel
-    from pacframework.core.navigation.geometry import Point
-
     context = DocumentContext()
     context.scene.player.entrances = {
-        "door_1": EntranceModel(position=Point(x=50.0, y=50.0), direction="left"),
+        "door_1": EntranceModel(position=PixelPoint(x=50, y=50), direction="left"),
     }
     inspector = EntrancesInspector(context=context)
     with patch("PySide6.QtWidgets.QInputDialog.getText", return_value=("door_2", True)):

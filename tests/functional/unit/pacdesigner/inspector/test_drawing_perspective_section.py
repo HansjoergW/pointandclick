@@ -1,12 +1,12 @@
 """Unit tests for DrawingPerspectiveSection in pacdesigner."""
 
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QDoubleSpinBox, QSpinBox
 
 from pacdesigner.inspector.drawing_perspective_section import DrawingPerspectiveSection
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.models import PerspectiveScalingModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 
@@ -18,11 +18,11 @@ def test_drawing_perspective_section_initialization(qapp: QApplication) -> None:
     drawing = AnimatedSpriteDrawingModel(
         id="rat",
         image="assets/sprites/animals/rat.yaml",
-        movement=StationaryMovementConfig(position=Point(x=100.0, y=100.0)),
+        movement=StationaryMovementConfig(position=PixelPoint(x=100, y=100)),
         perspective_scaling=PerspectiveScalingModel(
-            y_near=65.0,
+            y_near=65,
             scale_near=0.6,
-            y_far=110.0,
+            y_far=110,
             scale_far=0.1,
         ),
     )
@@ -32,9 +32,13 @@ def test_drawing_perspective_section_initialization(qapp: QApplication) -> None:
     section.set_drawing(drawing_id="rat")
 
     assert section._group_box.isChecked() is True
-    assert section._y_near_spin.value() == 65.0
+    assert isinstance(section._y_near_spin, QSpinBox)
+    assert isinstance(section._y_far_spin, QSpinBox)
+    assert isinstance(section._scale_near_spin, QDoubleSpinBox)
+    assert isinstance(section._scale_far_spin, QDoubleSpinBox)
+    assert section._y_near_spin.value() == 65
     assert section._scale_near_spin.value() == 0.6
-    assert section._y_far_spin.value() == 110.0
+    assert section._y_far_spin.value() == 110
     assert section._scale_far_spin.value() == 0.1
 
 
@@ -44,7 +48,7 @@ def test_drawing_perspective_section_toggle_and_undo(qapp: QApplication) -> None
     drawing = AnimatedSpriteDrawingModel(
         id="rat",
         image="assets/sprites/animals/rat.yaml",
-        movement=StationaryMovementConfig(position=Point(x=100.0, y=100.0)),
+        movement=StationaryMovementConfig(position=PixelPoint(x=100, y=100)),
         perspective_scaling=None,
     )
     context.scene.scenery.drawings.append(drawing)
@@ -56,7 +60,7 @@ def test_drawing_perspective_section_toggle_and_undo(qapp: QApplication) -> None
     # Toggle on
     section._group_box.setChecked(True)
     assert drawing.perspective_scaling is not None
-    assert drawing.perspective_scaling.y_near == 50.0
+    assert drawing.perspective_scaling.y_near == 50
 
     # Undo
     context.undo_stack.undo()

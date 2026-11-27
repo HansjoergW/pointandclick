@@ -12,7 +12,7 @@ from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
-from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
 
@@ -59,9 +59,9 @@ def test_patrol_movement_section_refresh(qtbot) -> None:
     drawing = MovingImageDrawingModel(
         id="patrol_npc",
         image="test.png",
-        drawbox=BoundingBox(bottom_left=Point(x=10, y=10), top_right=Point(x=50, y=50)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
         movement=PatrolMovementConfig(
-            waypoints=[Point(x=100.0, y=200.0), Point(x=300.0, y=400.0)],
+            waypoints=[PixelPoint(x=100, y=200), PixelPoint(x=300, y=400)],
             mode="loop",
         ),
     )
@@ -95,13 +95,13 @@ def test_ellipse_movement_section_refresh(qtbot) -> None:
     drawing = MovingImageDrawingModel(
         id="bat_prop",
         image="bat.png",
-        drawbox=BoundingBox(bottom_left=Point(x=10, y=10), top_right=Point(x=50, y=50)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
         movement=EllipseMovementConfig(
-            center=Point(x=250.0, y=180.0),
-            radius_x=90.0,
-            radius_y=45.0,
-            render_y_offset=30.0,
-            render_y_offset_random=10.0,
+            center=PixelPoint(x=250, y=180),
+            radius_x=90,
+            radius_y=45,
+            render_y_offset=30,
+            render_y_offset_random=10,
         ),
     )
     context.scene.scenery.drawings = [drawing]
@@ -113,27 +113,27 @@ def test_ellipse_movement_section_refresh(qtbot) -> None:
 
     assert section._center_x_spin.value() == 250
     assert section._center_y_spin.value() == 180
-    assert section._radius_x_spin.value() == 90.0
-    assert section._radius_y_spin.value() == 45.0
-    assert section._altitude_spin.value() == 30.0
-    assert section._drift_spin.value() == 10.0
+    assert section._radius_x_spin.value() == 90
+    assert section._radius_y_spin.value() == 45
+    assert section._altitude_spin.value() == 30
+    assert section._drift_spin.value() == 10
 
     # Test center change
     section._on_center_changed(x=260, y=None)
-    assert drawing.movement.center.x == 260.0
+    assert drawing.movement.center.x == 260
 
     # Test radii change
-    section._on_radii_changed(rx=100.0, ry=50.0)
-    assert drawing.movement.radius_x == 100.0
-    assert drawing.movement.radius_y == 50.0
+    section._on_radii_changed(rx=100, ry=50)
+    assert drawing.movement.radius_x == 100
+    assert drawing.movement.radius_y == 50
 
     # Test altitude change
-    section._on_altitude_changed(value=40.0)
-    assert drawing.movement.render_y_offset == 40.0
+    section._on_altitude_changed(value=40)
+    assert drawing.movement.render_y_offset == 40
 
     # Test drift change
-    section._on_drift_changed(value=15.0)
-    assert drawing.movement.render_y_offset_random == 15.0
+    section._on_drift_changed(value=15)
+    assert drawing.movement.render_y_offset_random == 15
 
 
 def test_stationary_movement_section_refresh_and_commit(qtbot) -> None:
@@ -142,9 +142,9 @@ def test_stationary_movement_section_refresh_and_commit(qtbot) -> None:
     drawing = MovingImageDrawingModel(
         id="smoke_prop",
         image="smoke.png",
-        drawbox=BoundingBox(bottom_left=Point(x=10, y=10), top_right=Point(x=50, y=50)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
         movement=StationaryMovementConfig(
-            position=Point(x=275.0, y=310.0),
+            position=PixelPoint(x=275, y=310),
             action="smoke_loop",
             fps=5.0,
         ),
@@ -168,7 +168,7 @@ def test_stationary_movement_section_refresh_and_commit(qtbot) -> None:
     section._fps_spin.setValue(8.0)
     section._on_values_committed()
 
-    assert drawing.movement.position == Point(x=290.0, y=320.0)
+    assert drawing.movement.position == PixelPoint(x=290, y=320)
     assert drawing.movement.action == "idle"
     assert drawing.movement.fps == 8.0
     assert context.is_dirty is True

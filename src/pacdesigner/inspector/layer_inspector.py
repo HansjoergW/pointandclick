@@ -75,13 +75,13 @@ class LayerInspector(QWidget):
         )
         self._form.addRow("Scroll Factor Y:", self._scroll_y_spin)
 
-        self._offset_x_spin = self._make_double_spin(min_val=-32768.0, max_val=32768.0, step=1.0)
+        self._offset_x_spin = self._make_int_spin(min_val=-32768, max_val=32768)
         self._offset_x_spin.valueChanged.connect(
             lambda val: self._commit_property(field_name="offset_x", new_value=val)
         )
         self._form.addRow("Offset X:", self._offset_x_spin)
 
-        self._offset_y_spin = self._make_double_spin(min_val=-32768.0, max_val=32768.0, step=1.0)
+        self._offset_y_spin = self._make_int_spin(min_val=-32768, max_val=32768)
         self._offset_y_spin.valueChanged.connect(
             lambda val: self._commit_property(field_name="offset_y", new_value=val)
         )
@@ -103,6 +103,12 @@ class LayerInspector(QWidget):
         spin.setRange(min_val, max_val)
         spin.setSingleStep(step)
         spin.setDecimals(2)
+        return spin
+
+    def _make_int_spin(self, *, min_val: int, max_val: int) -> QSpinBox:
+        spin = QSpinBox(self)
+        spin.setRange(min_val, max_val)
+        spin.setSingleStep(1)
         return spin
 
     def _get_layer(self) -> SceneryLayerModel | None:

@@ -10,7 +10,7 @@ from pacdesigner.preview.run_dialog import RunConfigurationDialog
 from pacdesigner.state.document_context import DocumentContext
 from pacdesigner.state.scene_io import SceneIO
 from pacframework.core.interactions.models import EntranceModel
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 @pytest.mark.feature("F-DSN-PREVIEW-RUNNER-005", hash="2c069")
@@ -19,7 +19,7 @@ def test_run_configuration_dialog_defaults(tmp_path: Path, qtbot) -> None:
     """Test default values of RunConfigurationDialog."""
     scene = SceneIO.create_empty_scene(scene_id="scene_courtyard")
     scene.player.entrances = {
-        "main_gate": EntranceModel(position=Point(x=100.0, y=200.0)),
+        "main_gate": EntranceModel(position=PixelPoint(x=100, y=200)),
     }
     ctx = DocumentContext(scene=scene)
     ctx.set_project_root(project_root=tmp_path)
@@ -92,9 +92,9 @@ def test_run_configuration_dialog_persistence_and_spawn(tmp_path: Path, qtbot) -
     from pacdesigner.preview.models import PreviewConfigModel
 
     scene = SceneIO.create_empty_scene(scene_id="scene_hall")
-    scene.player.start_point = Point(x=350.0, y=85.0)
+    scene.player.start_point = PixelPoint(x=350, y=85)
     scene.player.entrances = {
-        "side_door": EntranceModel(position=Point(x=120.0, y=70.0)),
+        "side_door": EntranceModel(position=PixelPoint(x=120, y=70)),
     }
     ctx = DocumentContext(scene=scene)
     ctx.set_project_root(project_root=tmp_path)

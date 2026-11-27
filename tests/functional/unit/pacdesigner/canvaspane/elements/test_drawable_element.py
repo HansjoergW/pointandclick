@@ -63,9 +63,9 @@ def sample_sprite_file(tmp_path: Path) -> Path:
 def test_perspective_scale_calculation() -> None:
     """Verifies runtime-matched perspective scaling formula."""
     ps = PerspectiveScalingModel(
-        y_near=100.0,
+        y_near=100,
         scale_near=1.0,
-        y_far=300.0,
+        y_far=300,
         scale_far=0.5,
     )
     # y = 100 -> scale 1.0

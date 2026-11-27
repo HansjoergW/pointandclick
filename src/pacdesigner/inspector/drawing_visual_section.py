@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLineEdit,
     QPushButton,
+    QSpinBox,
     QWidget,
 )
 
@@ -66,19 +67,19 @@ class DrawingVisualSection(QGroupBox):
         self._drawbox_group = QGroupBox("Drawbox Coordinates", self)
         db_form = QFormLayout(self._drawbox_group)
 
-        self._x1_spin = QDoubleSpinBox(self._drawbox_group)
-        self._x1_spin.setRange(-9999.0, 9999.0)
+        self._x1_spin = QSpinBox(self._drawbox_group)
+        self._x1_spin.setRange(-9999, 9999)
         self._x1_spin.valueChanged.connect(lambda _: self._on_drawbox_x_changed())
-        self._y1_spin = QDoubleSpinBox(self._drawbox_group)
-        self._y1_spin.setRange(-9999.0, 9999.0)
+        self._y1_spin = QSpinBox(self._drawbox_group)
+        self._y1_spin.setRange(-9999, 9999)
         self._y1_spin.valueChanged.connect(lambda _: self._on_drawbox_y_changed())
         db_form.addRow("Bottom-Left (X1, Y1):", self._make_pair_row(w1=self._x1_spin, w2=self._y1_spin))
 
-        self._x2_spin = QDoubleSpinBox(self._drawbox_group)
-        self._x2_spin.setRange(-9999.0, 9999.0)
+        self._x2_spin = QSpinBox(self._drawbox_group)
+        self._x2_spin.setRange(-9999, 9999)
         self._x2_spin.valueChanged.connect(lambda _: self._on_drawbox_x_changed())
-        self._y2_spin = QDoubleSpinBox(self._drawbox_group)
-        self._y2_spin.setRange(-9999.0, 9999.0)
+        self._y2_spin = QSpinBox(self._drawbox_group)
+        self._y2_spin.setRange(-9999, 9999)
         self._y2_spin.valueChanged.connect(lambda _: self._on_drawbox_y_changed())
         db_form.addRow("Top-Right (X2, Y2):", self._make_pair_row(w1=self._x2_spin, w2=self._y2_spin))
 
@@ -89,9 +90,9 @@ class DrawingVisualSection(QGroupBox):
     def _init_entity_properties(self, *, form: QFormLayout) -> None:
         """Initialize ground offset, scale, speed, and shadow controls."""
         # Ground offset
-        self._ground_offset_spin = QDoubleSpinBox(self)
-        self._ground_offset_spin.setRange(-9999.0, 9999.0)
-        self._ground_offset_spin.setSingleStep(1.0)
+        self._ground_offset_spin = QSpinBox(self)
+        self._ground_offset_spin.setRange(-9999, 9999)
+        self._ground_offset_spin.setSingleStep(1)
         self._ground_offset_spin.setToolTip("Vertical visual offset for ground alignment and depth sorting")
         self._ground_offset_spin.valueChanged.connect(lambda val: self._on_ground_offset_changed(value=val))
         form.addRow("Ground Offset:", self._ground_offset_spin)
@@ -129,7 +130,7 @@ class DrawingVisualSection(QGroupBox):
         *,
         image_text: str,
         is_static: bool,
-        drawbox: list[float] | None,
+        drawbox: list[int] | None,
         ground_offset: int,
         scale: float | None = None,
         speed: float | None = None,
@@ -157,7 +158,7 @@ class DrawingVisualSection(QGroupBox):
             self._y2_spin.blockSignals(False)
 
         self._ground_offset_spin.blockSignals(True)
-        self._ground_offset_spin.setValue(float(ground_offset))
+        self._ground_offset_spin.setValue(ground_offset)
         self._ground_offset_spin.blockSignals(False)
 
         # Dynamic entity properties
@@ -267,7 +268,7 @@ class DrawingVisualSection(QGroupBox):
         w = abs(x2 - x1)
         if self._aspect_lock_chk.isChecked():
             aspect = self._get_native_aspect()
-            h = w / aspect if aspect > 0.0 else w
+            h = round(w / aspect) if aspect > 0.0 else w
             y1 = self._y1_spin.value()
             self._y2_spin.setValue(y1 + h)
 
@@ -279,7 +280,7 @@ class DrawingVisualSection(QGroupBox):
         h = abs(y2 - y1)
         if self._aspect_lock_chk.isChecked():
             aspect = self._get_native_aspect()
-            w = h * aspect if aspect > 0.0 else h
+            w = round(h * aspect) if aspect > 0.0 else h
             x1 = self._x1_spin.value()
             self._x2_spin.setValue(x1 + w)
 
@@ -304,9 +305,9 @@ class DrawingVisualSection(QGroupBox):
         new_box = [self._x1_spin.value(), self._y1_spin.value(), self._x2_spin.value(), self._y2_spin.value()]
         self._context.update_drawing_properties(drawing_id=self._drawing_id, drawbox=new_box)
 
-    def _on_ground_offset_changed(self, *, value: float) -> None:
+    def _on_ground_offset_changed(self, *, value: int) -> None:
         """Update ground offset."""
-        self._context.update_drawing_properties(drawing_id=self._drawing_id, ground_offset=int(value))
+        self._context.update_drawing_properties(drawing_id=self._drawing_id, ground_offset=value)
 
     def _on_scale_changed(self, *, value: float) -> None:
         """Update visual scale factor."""

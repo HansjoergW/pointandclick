@@ -7,13 +7,14 @@ from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
     QLabel,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
 from pacdesigner.commands.scene_property_commands import UpdatePlayerPropertyCommand
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.models import PerspectiveScalingModel
 
 
@@ -39,13 +40,13 @@ class PlayerInspector(QWidget):
 
         # Start position (X, Y)
         pos_layout = QHBoxLayout()
-        self._x_spin = QDoubleSpinBox(self)
-        self._x_spin.setRange(-10000.0, 10000.0)
+        self._x_spin = QSpinBox(self)
+        self._x_spin.setRange(-10000, 10000)
         self._x_spin.setPrefix("X: ")
         self._x_spin.editingFinished.connect(self._on_values_committed)
 
-        self._y_spin = QDoubleSpinBox(self)
-        self._y_spin.setRange(-10000.0, 10000.0)
+        self._y_spin = QSpinBox(self)
+        self._y_spin.setRange(-10000, 10000)
         self._y_spin.setPrefix("Y: ")
         self._y_spin.editingFinished.connect(self._on_values_committed)
 
@@ -65,8 +66,8 @@ class PlayerInspector(QWidget):
         self._scaling_box.toggled.connect(lambda checked: self._on_scaling_toggled(checked=checked))
         scale_form = QFormLayout(self._scaling_box)
 
-        self._y_near_spin = QDoubleSpinBox(self._scaling_box)
-        self._y_near_spin.setRange(-5000.0, 5000.0)
+        self._y_near_spin = QSpinBox(self._scaling_box)
+        self._y_near_spin.setRange(-5000, 5000)
         self._y_near_spin.editingFinished.connect(self._on_values_committed)
         scale_form.addRow("Y Near (Foreground):", self._y_near_spin)
 
@@ -76,8 +77,8 @@ class PlayerInspector(QWidget):
         self._scale_near_spin.editingFinished.connect(self._on_values_committed)
         scale_form.addRow("Scale Near:", self._scale_near_spin)
 
-        self._y_far_spin = QDoubleSpinBox(self._scaling_box)
-        self._y_far_spin.setRange(-5000.0, 5000.0)
+        self._y_far_spin = QSpinBox(self._scaling_box)
+        self._y_far_spin.setRange(-5000, 5000)
         self._y_far_spin.editingFinished.connect(self._on_values_committed)
         scale_form.addRow("Y Far (Background):", self._y_far_spin)
 
@@ -102,8 +103,8 @@ class PlayerInspector(QWidget):
             self._x_spin.setValue(player.start_point.x)
             self._y_spin.setValue(player.start_point.y)
         else:
-            self._x_spin.setValue(0.0)
-            self._y_spin.setValue(0.0)
+            self._x_spin.setValue(0)
+            self._y_spin.setValue(0)
         self._x_spin.blockSignals(False)
         self._y_spin.blockSignals(False)
 
@@ -140,9 +141,9 @@ class PlayerInspector(QWidget):
         """Handle toggle of perspective scaling checkbox."""
         if checked:
             new_scaling = PerspectiveScalingModel(
-                y_near=self._y_near_spin.value() or 100.0,
+                y_near=self._y_near_spin.value() or 100,
                 scale_near=self._scale_near_spin.value() or 1.0,
-                y_far=self._y_far_spin.value() or 300.0,
+                y_far=self._y_far_spin.value() or 300,
                 scale_far=self._scale_far_spin.value() or 0.5,
             )
             cmd = UpdatePlayerPropertyCommand(context=self._context, perspective_scaling=new_scaling)
@@ -154,7 +155,7 @@ class PlayerInspector(QWidget):
 
     def _on_values_committed(self) -> None:
         """Handle editing finished on coordinate and parameter spinboxes."""
-        new_start = Point(x=self._x_spin.value(), y=self._y_spin.value())
+        new_start = PixelPoint(x=self._x_spin.value(), y=self._y_spin.value())
         new_action = self._action_combo.currentText()
 
         new_scaling: PerspectiveScalingModel | None = None

@@ -36,8 +36,8 @@ def test_main_window_edit_menu_actions(qapp: object) -> None:
     cmd = MoveWalkboxVertexCommand(
         context=ctx,
         index=0,
-        old_coord=(0.0, 0.0),
-        new_coord=(10.0, 10.0),
+        old_coord=(0, 0),
+        new_coord=(10, 10),
         text="Move Point",
     )
     ctx.push_command(command=cmd)

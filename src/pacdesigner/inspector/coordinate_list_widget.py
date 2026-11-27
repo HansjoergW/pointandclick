@@ -6,10 +6,10 @@ from typing import Protocol, runtime_checkable
 import shiboken6
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
-    QDoubleSpinBox,
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -17,13 +17,13 @@ from PySide6.QtWidgets import (
 
 @runtime_checkable
 class CoordinateListAdapterProtocol(Protocol):
-    """Protocol abstracting ordered 2D coordinate collections."""
+    """Protocol abstracting ordered 2D integer virtual-pixel coordinate collections."""
 
-    def get_coordinates(self) -> list[tuple[float, float]]:
-        """Get list of (x, y) coordinates."""
+    def get_coordinates(self) -> list[tuple[int, int]]:
+        """Get list of (x, y) integer virtual-pixel coordinates."""
         ...
 
-    def update_coordinate(self, *, index: int, coord: tuple[float, float]) -> None:
+    def update_coordinate(self, *, index: int, coord: tuple[int, int]) -> None:
         """Update a single coordinate in the underlying model in-memory."""
         ...
 
@@ -39,8 +39,8 @@ class CoordinateListAdapterProtocol(Protocol):
         self,
         *,
         index: int,
-        old_coord: tuple[float, float],
-        new_coord: tuple[float, float],
+        old_coord: tuple[int, int],
+        new_coord: tuple[int, int],
     ) -> None:
         """Commit an atomic move command to document context."""
         ...
@@ -49,7 +49,7 @@ class CoordinateListAdapterProtocol(Protocol):
         self,
         *,
         index: int,
-        coord: tuple[float, float],
+        coord: tuple[int, int],
     ) -> None:
         """Commit an insert command to document context."""
         ...
@@ -58,7 +58,7 @@ class CoordinateListAdapterProtocol(Protocol):
         self,
         *,
         index: int,
-        deleted_coord: tuple[float, float],
+        deleted_coord: tuple[int, int],
     ) -> None:
         """Commit a delete command to document context."""
         ...
@@ -99,8 +99,8 @@ class CoordinateListWidget(QWidget):
         self._label_prefix: str = label_prefix
         self._add_button_label: str = add_button_label
 
-        self._spinners: list[tuple[QDoubleSpinBox, QDoubleSpinBox]] = []
-        self._start_values: list[tuple[float, float]] = []
+        self._spinners: list[tuple[QSpinBox, QSpinBox]] = []
+        self._start_values: list[tuple[int, int]] = []
         self._row_widgets: list[QWidget] = []
         self._up_buttons: list[QPushButton] = []
         self._down_buttons: list[QPushButton] = []
@@ -188,17 +188,17 @@ class CoordinateListWidget(QWidget):
         self._down_buttons.clear()
         self._del_buttons.clear()
 
-    def _create_row_spinbox(self, *, value: float, index: int) -> QDoubleSpinBox:
-        """Create and configure a coordinate spinbox."""
-        spin = QDoubleSpinBox(self)
+    def _create_row_spinbox(self, *, value: int, index: int) -> QSpinBox:
+        """Create and configure an integer virtual-pixel coordinate spinbox."""
+        spin = QSpinBox(self)
         spin.setKeyboardTracking(False)
-        spin.setRange(-9999.0, 9999.0)
+        spin.setRange(-9999, 9999)
         spin.setValue(value)
         spin.valueChanged.connect(self._create_realtime_handler(index=index))
         spin.editingFinished.connect(self._create_commit_handler(index=index))
         return spin
 
-    def _build_row_widget(self, *, index: int, coord: tuple[float, float]) -> QWidget:
+    def _build_row_widget(self, *, index: int, coord: tuple[int, int]) -> QWidget:
         """Construct a single row widget with label, spinboxes, and inline action buttons."""
         cx, cy = coord
         row_widget = QWidget(self)
@@ -242,7 +242,7 @@ class CoordinateListWidget(QWidget):
         self._del_buttons.append(del_btn)
         return row_widget
 
-    def _rebuild_rows(self, *, coords: list[tuple[float, float]]) -> None:
+    def _rebuild_rows(self, *, coords: list[tuple[int, int]]) -> None:
         """Reconstruct all row widgets when coordinate count changes."""
         self._is_updating = True
         try:
@@ -361,7 +361,7 @@ class CoordinateListWidget(QWidget):
         """Insert a new coordinate with intelligent offset based on current selection."""
         coords = self._adapter.get_coordinates()
         if not coords:
-            self._adapter.create_insert_command(index=0, coord=(100.0, 100.0))
+            self._adapter.create_insert_command(index=0, coord=(100, 100))
             self.set_selected_vertex(index=0)
             self.vertex_selected.emit(0)
             return
@@ -372,11 +372,11 @@ class CoordinateListWidget(QWidget):
         if sel_idx < len(coords) - 1:
             p1 = coords[sel_idx]
             p2 = coords[sel_idx + 1]
-            new_coord = ((p1[0] + p2[0]) / 2.0, (p1[1] + p2[1]) / 2.0)
+            new_coord = (round((p1[0] + p2[0]) / 2.0), round((p1[1] + p2[1]) / 2.0))
             insert_idx = sel_idx + 1
         else:
             last_x, last_y = coords[-1]
-            new_coord = (last_x + 50.0, last_y)
+            new_coord = (last_x + 50, last_y)
             insert_idx = len(coords)
 
         self._adapter.create_insert_command(index=insert_idx, coord=new_coord)

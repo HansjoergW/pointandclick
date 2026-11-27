@@ -106,8 +106,8 @@ def test_move_hotspot_geometry_command_redo_and_undo() -> None:
     cmd = MoveHotspotGeometryCommand(
         context=context,
         hotspot_id=hotspot.id,
-        vertex_displacements=[(0, (10.0, 10.0), (25.0, 35.0))],
-        walk_to_displacement=((15.0, 20.0), (30.0, 45.0)),
+        vertex_displacements=[(0, (10, 10), (25, 35))],
+        walk_to_displacement=((15, 20), (30, 45)),
     )
 
     cmd.redo()

@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import shiboken6
 from PySide6.QtCore import Slot
-from PySide6.QtWidgets import QDoubleSpinBox, QFormLayout, QGroupBox, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDoubleSpinBox, QFormLayout, QGroupBox, QSpinBox, QVBoxLayout, QWidget
 
 from pacdesigner.commands.drawing_perspective_commands import UpdateDrawingPerspectiveScalingCommand
 from pacframework.core.scene.models import PerspectiveScalingModel
@@ -42,9 +42,9 @@ class DrawingPerspectiveSection(QWidget):
         form_layout = QFormLayout(self._group_box)
         form_layout.setContentsMargins(8, 8, 8, 8)
 
-        self._y_near_spin = QDoubleSpinBox(self._group_box)
-        self._y_near_spin.setRange(0.0, 5000.0)
-        self._y_near_spin.setSingleStep(5.0)
+        self._y_near_spin = QSpinBox(self._group_box)
+        self._y_near_spin.setRange(0, 5000)
+        self._y_near_spin.setSingleStep(5)
         self._y_near_spin.valueChanged.connect(self._on_value_changed)
         form_layout.addRow("Y Near:", self._y_near_spin)
 
@@ -54,9 +54,9 @@ class DrawingPerspectiveSection(QWidget):
         self._scale_near_spin.valueChanged.connect(self._on_value_changed)
         form_layout.addRow("Scale Near:", self._scale_near_spin)
 
-        self._y_far_spin = QDoubleSpinBox(self._group_box)
-        self._y_far_spin.setRange(0.0, 5000.0)
-        self._y_far_spin.setSingleStep(5.0)
+        self._y_far_spin = QSpinBox(self._group_box)
+        self._y_far_spin.setRange(0, 5000)
+        self._y_far_spin.setSingleStep(5)
         self._y_far_spin.valueChanged.connect(self._on_value_changed)
         form_layout.addRow("Y Far:", self._y_far_spin)
 
@@ -132,9 +132,9 @@ class DrawingPerspectiveSection(QWidget):
         new_scaling: PerspectiveScalingModel | None = None
         if checked:
             new_scaling = PerspectiveScalingModel(
-                y_near=self._y_near_spin.value() or 50.0,
+                y_near=self._y_near_spin.value() or 50,
                 scale_near=self._scale_near_spin.value() or 1.0,
-                y_far=self._y_far_spin.value() or 150.0,
+                y_far=self._y_far_spin.value() or 150,
                 scale_far=self._scale_far_spin.value() or 0.5,
             )
             self._y_near_spin.blockSignals(True)

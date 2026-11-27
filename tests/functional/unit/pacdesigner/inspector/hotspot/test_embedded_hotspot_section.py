@@ -1,12 +1,12 @@
 """Unit tests for EmbeddedHotspotSection property inspector widget."""
 
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QSpinBox
 
 from pacdesigner.inspector.hotspot.embedded_hotspot_section import EmbeddedHotspotSection
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EmbeddedHotspotModel
-from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.models import (
     PlayerSceneModel,
@@ -29,28 +29,28 @@ def sample_context():
     """Create a DocumentContext containing a drawing with an embedded hotspot."""
     drawing = DrawingBaseModel(
         id="old_man",
-        drawbox=BoundingBox(bottom_left=Point(x=100.0, y=50.0), top_right=Point(x=150.0, y=120.0)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=150, y=120)),
         hotspot=EmbeddedHotspotModel(
             name="Old Man",
-            walk_to=Point(x=80.0, y=50.0),
+            walk_to=PixelPoint(x=80, y=50),
             actions={"talk": "dialog_old_man"},
         ),
     )
     plain_drawing = DrawingBaseModel(
         id="plain_tree",
-        drawbox=BoundingBox(bottom_left=Point(x=200.0, y=50.0), top_right=Point(x=250.0, y=120.0)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=200, y=50), top_right=PixelPoint(x=250, y=120)),
         hotspot=None,
     )
     scene = SceneModel(
         id="test_room",
         player=PlayerSceneModel(
-            start_point=Point(x=50.0, y=50.0),
-            walkbox=Polygon(
+            start_point=PixelPoint(x=50, y=50),
+            walkbox=PixelPolygon(
                 vertices=[
-                    Point(x=0.0, y=0.0),
-                    Point(x=500.0, y=0.0),
-                    Point(x=500.0, y=200.0),
-                    Point(x=0.0, y=200.0),
+                    PixelPoint(x=0, y=0),
+                    PixelPoint(x=500, y=0),
+                    PixelPoint(x=500, y=200),
+                    PixelPoint(x=0, y=200),
                 ]
             ),
             initial_action="wait",
@@ -66,8 +66,10 @@ def test_embedded_hotspot_section_visibility(app, sample_context):
     section_with_hs = EmbeddedHotspotSection(drawing_id="old_man", context=sample_context)
     assert section_with_hs.isVisible() is True
     assert section_with_hs._name_edit.text() == "Old Man"
-    assert section_with_hs._walk_x_spin.value() == 80.0
-    assert section_with_hs._walk_y_spin.value() == 50.0
+    assert isinstance(section_with_hs._walk_x_spin, QSpinBox)
+    assert isinstance(section_with_hs._walk_y_spin, QSpinBox)
+    assert section_with_hs._walk_x_spin.value() == 80
+    assert section_with_hs._walk_y_spin.value() == 50
 
     section_no_hs = EmbeddedHotspotSection(drawing_id="plain_tree", context=sample_context)
     assert section_no_hs.isVisible() is False
@@ -86,12 +88,12 @@ def test_embedded_hotspot_section_commits(app, sample_context):
     assert drawing.hotspot.name == "Wise Sage"
 
     # Edit walk-to coordinate
-    section._walk_x_spin.setValue(95.0)
-    section._walk_y_spin.setValue(60.0)
+    section._walk_x_spin.setValue(95)
+    section._walk_y_spin.setValue(60)
     section._on_walk_to_committed()
     drawing = sample_context.get_drawing(drawing_id="old_man")
     assert drawing is not None
     assert drawing.hotspot is not None
     assert drawing.hotspot.walk_to is not None
-    assert drawing.hotspot.walk_to.x == 95.0
-    assert drawing.hotspot.walk_to.y == 60.0
+    assert drawing.hotspot.walk_to.x == 95
+    assert drawing.hotspot.walk_to.y == 60

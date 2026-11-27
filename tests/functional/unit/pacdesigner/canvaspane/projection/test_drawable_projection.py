@@ -147,8 +147,8 @@ def test_create_drawable_element_ellipse_and_obstacle(qapp: object, tmp_path: Pa
             "render_y_offset": 110.0,
         },
         blocks_movement=True,
-        obstacle_depth_y=6.0,
-        obstacle_width=20.0,
+        obstacle_depth_y=6,
+        obstacle_width=20,
         draw_shadow=False,
     )
     scene = SceneModel(

@@ -4,12 +4,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QDoubleSpinBox, QSpinBox
 from pytestqt.qtbot import QtBot
 
 from pacdesigner.inspector.drawing_visual_section import DrawingVisualSection
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
@@ -23,24 +23,32 @@ def test_drawing_visual_section_drawbox_and_aspect(tmp_path: Path, qapp: QApplic
     drawing = StaticImageDrawingModel(
         id="signpost",
         image="assets/objects/sign.png",
-        drawbox=BoundingBox(bottom_left=Point(x=10.0, y=20.0), top_right=Point(x=50.0, y=100.0)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=20), top_right=PixelPoint(x=50, y=100)),
         ground_offset=5,
     )
     context.scene.scenery.drawings = [drawing]
 
     section = DrawingVisualSection(drawing_id="signpost", context=context)
+    assert isinstance(section._x1_spin, QSpinBox)
+    assert isinstance(section._y1_spin, QSpinBox)
+    assert isinstance(section._x2_spin, QSpinBox)
+    assert isinstance(section._y2_spin, QSpinBox)
+    assert isinstance(section._ground_offset_spin, QSpinBox)
+    assert isinstance(section._scale_spin, QDoubleSpinBox)
+    assert isinstance(section._speed_spin, QDoubleSpinBox)
+
     section.refresh(
         image_text="assets/objects/sign.png",
         is_static=True,
-        drawbox=[10.0, 20.0, 50.0, 100.0],
+        drawbox=[10, 20, 50, 100],
         ground_offset=5,
     )
 
     # Change X and Y values
-    section._x1_spin.setValue(15.0)
-    section._y1_spin.setValue(25.0)
-    section._x2_spin.setValue(60.0)
-    section._y2_spin.setValue(110.0)
+    section._x1_spin.setValue(15)
+    section._y1_spin.setValue(25)
+    section._x2_spin.setValue(60)
+    section._y2_spin.setValue(110)
     assert context.is_dirty
 
     # Lock aspect ratio and change
@@ -49,7 +57,7 @@ def test_drawing_visual_section_drawbox_and_aspect(tmp_path: Path, qapp: QApplic
     section._on_drawbox_y_changed()
 
     # Ground offset
-    section._ground_offset_spin.setValue(12.0)
+    section._ground_offset_spin.setValue(12)
     assert drawing.ground_offset == 12
 
     # Browse asset
@@ -128,9 +136,7 @@ def test_create_sprite_button_visibility_and_auto_assign(qtbot: QtBot, tmp_path:
     section = DrawingVisualSection(context=context, drawing_id="hero")
     qtbot.addWidget(section)
 
-    section.refresh(
-        image_text="assets/sprites/old.yaml", is_static=True, drawbox=[0.0, 0.0, 10.0, 10.0], ground_offset=0
-    )
+    section.refresh(image_text="assets/sprites/old.yaml", is_static=True, drawbox=[0, 0, 10, 10], ground_offset=0)
     assert section._create_sprite_btn.isHidden()
 
     section.refresh(image_text="assets/sprites/old.yaml", is_static=False, drawbox=None, ground_offset=0)

@@ -3,12 +3,12 @@
 import shiboken6
 from PySide6.QtCore import Slot
 from PySide6.QtWidgets import (
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 from pacdesigner.inspector.coordinate_list_widget import CoordinateListWidget
 from pacdesigner.inspector.polygon_adapters import HotspotPolygonAdapter
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 class HotspotInspector(QWidget):
@@ -57,10 +57,10 @@ class HotspotInspector(QWidget):
         walk_to_layout = QHBoxLayout(walk_to_widget)
         walk_to_layout.setContentsMargins(0, 0, 0, 0)
 
-        self._walk_x_spin = QDoubleSpinBox(walk_to_widget)
-        self._walk_x_spin.setRange(-9999.0, 9999.0)
-        self._walk_y_spin = QDoubleSpinBox(walk_to_widget)
-        self._walk_y_spin.setRange(-9999.0, 9999.0)
+        self._walk_x_spin = QSpinBox(walk_to_widget)
+        self._walk_x_spin.setRange(-9999, 9999)
+        self._walk_y_spin = QSpinBox(walk_to_widget)
+        self._walk_y_spin.setRange(-9999, 9999)
 
         self._walk_x_spin.editingFinished.connect(self._on_walk_to_committed)
         self._walk_y_spin.editingFinished.connect(self._on_walk_to_committed)
@@ -151,7 +151,7 @@ class HotspotInspector(QWidget):
         """Dispatch walk-to coordinate changes to DocumentContext via QUndoCommand."""
         from pacdesigner.commands.hotspot_commands import UpdateHotspotPropertyCommand
 
-        pt = Point(x=self._walk_x_spin.value(), y=self._walk_y_spin.value())
+        pt = PixelPoint(x=self._walk_x_spin.value(), y=self._walk_y_spin.value())
         hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
         if hs and hs.walk_to and hs.walk_to.x == pt.x and hs.walk_to.y == pt.y:
             return

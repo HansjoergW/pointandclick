@@ -7,14 +7,15 @@ from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerApp
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
-from pacframework.core.scene.models import Point
+from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 
 
 def _setup_patrol_drawing(driver: DesignerAppDriver, drawing_id: str) -> None:
     """Helper to populate scene with patrol animated drawing."""
     patrol_config = PatrolMovementConfig(
-        waypoints=[Point(x=100.0, y=100.0), Point(x=200.0, y=100.0), Point(x=150.0, y=180.0)],
+        waypoints=[PixelPoint(x=100, y=100), PixelPoint(x=200, y=100), PixelPoint(x=150, y=180)],
         mode="loop",
     )
     patrol_drawing = AnimatedSpriteDrawingModel(
