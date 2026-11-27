@@ -189,6 +189,15 @@ def build_check_suite(
         ),
     ]
 
+    if is_preflight and Path("scripts/audit_docstrings.py").exists():
+        checks.append(
+            CheckSpec(
+                name="Docstring Audit Cache Check",
+                command=[sys.executable, "scripts/audit_docstrings.py", "--check"],
+                cwd=".",
+            )
+        )
+
     if not is_preflight:
         xdist_args = [] if serial else ["-n", "4", "--dist", "loadscope"]
         checks.append(

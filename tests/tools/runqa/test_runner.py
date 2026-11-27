@@ -60,6 +60,7 @@ def test_build_check_suite_preflight() -> None:
     assert "Ruff Format Check (Framework)" in names
     assert "Ruff Lint Check (Framework)" in names
     assert "Pyright Type Check (Framework)" in names
+    assert "Docstring Audit Cache Check" in names
     assert "Pytest Functional (Framework)" not in names
 
 
@@ -69,4 +70,5 @@ def test_build_check_suite_full() -> None:
     names = [c.name for c in suite]
     assert "Pytest Functional (Framework)" in names
     assert "ASE Static Compliance Check" in names
+    assert "Docstring Audit Cache Check" not in names
     assert "Pytest Functional (Demo Game)" in names

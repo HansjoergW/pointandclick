@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-27T15:45:19.646081+00:00",
+  "generated_at": "2026-11-27T16:11:26.479030+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3823,7 +3823,7 @@
     "tests/tools/runqa/test_runner.py": {
       "summary": "Unit tests for check execution, environment detection, and suite building in tools.runqa.runner.",
       "category": "tools",
-      "hash": "sha256:235fa76b32e24fc125cc108974a4a6c4ecbf479a8f80dcbb94a33595d0d59948",
+      "hash": "sha256:7876dc8d4258504f4d2734a736831854d7d4f80ba7025562b29d9a88537b27a5",
       "compliance_rules": [],
       "test_cases": [
         "test_build_check_suite_full",
