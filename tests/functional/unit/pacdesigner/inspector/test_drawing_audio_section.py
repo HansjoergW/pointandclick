@@ -129,3 +129,66 @@ def test_drawing_audio_section_picker_clear_toggles_and_remove(
     # Remove callback
     section._remove_btn.click()
     assert removed_calls == [True]
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-013-C-002", hash="2467e")
+def test_drawing_audio_section_hosted_in_inspector_panel_tier2_undo_and_id_volume(qapp: object) -> None:
+    """Verify Tier-1 preview + Tier-2 commit works when hosted in InspectorPanel (drawing_changed connected)."""
+    from pacdesigner.inspector.drawing_inspector import DrawingInspector
+    from pacdesigner.inspector.inspector_panel import InspectorPanel
+
+    ctx = DocumentContext()
+    ctx.scene.scenery.drawings = [StaticImageDrawingModel(id="fountain", image="fountain.png")]
+    ctx.scene.audio = SceneAudioConfig(
+        emitters=[
+            AudioEmitterModel(
+                id="fountain_audio",
+                file="assets/audio/ambience/water.wav",
+                bus=AudioBus.AMBIENCE,
+                target_entity_id="fountain",
+                min_distance=100,
+                max_distance=400,
+                volume=0.8,
+            )
+        ]
+    )
+
+    panel = InspectorPanel(context=ctx)
+    ctx.set_selection(item_id="fountain")
+    assert isinstance(panel._current_widget, DrawingInspector)
+    section = panel._current_widget._audio_section
+
+    # Tier-1 preview emits drawing_changed -> InspectorPanel refreshes -> snapshot MUST be preserved
+    section._max_distance_spin.setValue(700)
+    assert ctx.undo_stack.count() == 0
+    section._max_distance_spin.editingFinished.emit()
+    assert ctx.undo_stack.count() == 1
+
+    ctx.undo_stack.undo()
+    reverted = ctx.get_drawing_audio_emitter(drawing_id="fountain")
+    assert reverted is not None
+    assert reverted.max_distance == 400
+
+    # Volume slider preview + sliderReleased commit (after undo, index is 0 -> pushing moves index to 1)
+    assert ctx.undo_stack.index() == 0
+    section._volume_slider.setValue(40)
+    assert ctx.undo_stack.index() == 0
+    assert section._volume_spin.value() == pytest.approx(0.4)
+    section._volume_slider.sliderReleased.emit()
+    assert ctx.undo_stack.index() == 1
+    updated = ctx.get_drawing_audio_emitter(drawing_id="fountain")
+    assert updated is not None
+    assert updated.volume == pytest.approx(0.4)
+
+    # Emitter ID edit + empty fallback preserves existing ID
+    section._id_edit.setText("fountain_sfx")
+    section._id_edit.editingFinished.emit()
+    renamed = ctx.get_drawing_audio_emitter(drawing_id="fountain")
+    assert renamed is not None
+    assert renamed.id == "fountain_sfx"
+
+    section._id_edit.setText("   ")
+    section._id_edit.editingFinished.emit()
+    kept = ctx.get_drawing_audio_emitter(drawing_id="fountain")
+    assert kept is not None
+    assert kept.id == "fountain_sfx"

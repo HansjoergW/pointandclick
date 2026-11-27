@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-27T16:22:09.554845+00:00",
+  "generated_at": "2026-11-27T16:33:40.215867+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1553,7 +1553,7 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:b86f58c3bfa36a73447e649c215db457e4cac575c0f0f932cbbbfa9fe77bebf3",
+      "hash": "sha256:d5925120182d55bad6273479eb3821e46acb578a6d70c11c4d45a8ed67199cee",
       "symbols": [
         "DrawableElement"
       ]
@@ -1700,7 +1700,7 @@
     "src/pacdesigner/canvaspane/projection/drawable_projection.py": {
       "summary": "Drawable projection functions for static images, animated sprites, and player character.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:a07cb189a4d0d980bbebde1a86871ff0f0898fce28e2b0ead7475ba9abc386f8",
+      "hash": "sha256:0f6baab9db93a218d6665c25bc61e58fcd6ab32c44b9af2f1f5ce50089fa3462",
       "symbols": [
         "create_drawable_element",
         "create_player_element"
@@ -1717,7 +1717,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:ec99b12b9f101c154e2e91f3d1d94d9dc38d998ef73cc87e854451db0b889084",
+      "hash": "sha256:dcf7fde89a288fbc7b1e7d360951d7b0a2f30bd4019b52a1742d3b67d5540875",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1830,7 +1830,7 @@
     "src/pacdesigner/commands/drawing_audio_commands.py": {
       "summary": "Reversible commands for updating a drawing's positional audio emitter.",
       "layer": "designer.commands",
-      "hash": "sha256:8c0eee2d8fb3fb17e9f5b0d634b944580176e55fce874ee9acf2d0f25c902aa8",
+      "hash": "sha256:83681180bb8f75791de2257eaf2d00acf07aa390598dd9ef0fb91c206ed5c4c0",
       "symbols": [
         "UpdateDrawingAudioCommand"
       ]
@@ -2007,7 +2007,7 @@
     "src/pacdesigner/hierarchy/tree_builder.py": {
       "summary": "Builder service for constructing SceneTreeModel hierarchy according to 3-pillar taxonomy.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:16102d2d65ec23d9511855a4c4135162f7fdee9c9f5c4d5bb1df48efc0802aeb",
+      "hash": "sha256:deb06a6901e355865b4cf4d22bfe09563b46b20fc73af286cc235b8b9edf418f",
       "symbols": [
         "TreeBuilder"
       ]
@@ -2043,10 +2043,18 @@
         "CoordinateListWidget"
       ]
     },
+    "src/pacdesigner/inspector/drawing_audio_section.py": {
+      "summary": "DrawingAudioSection providing collapsible positional audio emitter controls for drawing models.",
+      "layer": "designer.inspector",
+      "hash": "sha256:644552f3ae012ddf6af6c7c84dfeb7d21ed52732a91f4c0327f8f64332291456",
+      "symbols": [
+        "DrawingAudioSection"
+      ]
+    },
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "Composite drawing inspector hosting collapsible component cards with focus anchors.",
       "layer": "designer.inspector",
-      "hash": "sha256:37b858eeb32c0ebaece9cc16a732e11d588bec4dbd96cd9ff323ed81ad37ca4b",
+      "hash": "sha256:bb617ddcaa1186542aad2dd386536b4235d64449b474e0dd0c817e93d83c7279",
       "symbols": [
         "DrawingInspector"
       ]

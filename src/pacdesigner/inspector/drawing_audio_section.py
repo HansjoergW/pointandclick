@@ -60,6 +60,7 @@ class DrawingAudioSection(QWidget):
         self._context: DocumentContext = context
         self._on_remove: Callable[[], None] | None = on_remove
         self._committed_snapshot: AudioEmitterModel | None = None
+        self._is_previewing: bool = False
 
         self._layout = QVBoxLayout(self)
         self._layout.setContentsMargins(0, 0, 0, 0)
@@ -158,7 +159,7 @@ class DrawingAudioSection(QWidget):
 
     def refresh(self) -> None:
         """Synchronize all audio emitter widgets in-place from DocumentContext."""
-        if not shiboken6.isValid(self):
+        if not shiboken6.isValid(self) or self._is_previewing:
             return
         emitter = self._context.get_drawing_audio_emitter(drawing_id=self._drawing_id)
         if emitter is None:
@@ -251,7 +252,11 @@ class DrawingAudioSection(QWidget):
             if existing.target_entity_id == self._drawing_id:
                 self._context.scene.audio.emitters[idx] = updated
                 break
-        self._context.drawing_changed.emit(self._drawing_id)
+        self._is_previewing = True
+        try:
+            self._context.drawing_changed.emit(self._drawing_id)
+        finally:
+            self._is_previewing = False
 
     def _commit_current_state(self) -> None:
         """Tier-2 commit pushing an atomic UpdateDrawingAudioCommand if values changed."""

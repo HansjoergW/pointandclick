@@ -159,12 +159,20 @@ def test_drawing_inspector_audio_component_lifecycle_and_focus(qapp: object) -> 
     assert inspector._audio_section.isHidden() is False
     assert inspector._act_add_audio.isEnabled() is False
 
-    # Selecting fountain:audio in InspectorPanel mounts DrawingInspector and registers 'audio' section
+    # Selecting fountain:audio in InspectorPanel mounts DrawingInspector and scrolls to 'audio' section
+    from unittest.mock import patch
+
     panel = InspectorPanel(context=ctx)
-    ctx.set_selection(item_id="fountain:audio")
-    assert isinstance(panel._current_widget, DrawingInspector)
-    assert "audio" in panel._current_widget._sections
-    assert panel._current_widget._sections["audio"].isHidden() is False
+    panel.show()
+    try:
+        with patch.object(panel._scroll, "ensureWidgetVisible") as mock_scroll:
+            ctx.set_selection(item_id="fountain:audio")
+            assert isinstance(panel._current_widget, DrawingInspector)
+            assert "audio" in panel._current_widget._sections
+            assert panel._current_widget._sections["audio"].isHidden() is False
+            mock_scroll.assert_called_once_with(panel._current_widget._sections["audio"])
+    finally:
+        panel.close()
 
     # Detach via section Remove button and verify undo restores
     inspector._audio_section._remove_btn.click()

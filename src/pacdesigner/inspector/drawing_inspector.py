@@ -225,7 +225,7 @@ class DrawingInspector(QWidget):
         """Scroll to and visually focus the target component section card.
 
         Args:
-            aspect_name: Name of section ('visual', 'movement', 'hotspot', 'obstacle').
+            aspect_name: Name of section ('visual', 'movement', 'hotspot', 'obstacle', 'perspective', 'audio').
         """
         section = self._sections.get(aspect_name)
         if not section or not section.isVisible():

@@ -230,8 +230,8 @@ Scene and Layer Inspectors expose `world_bounds` (`width`, `height`) and `scener
 ---
 
 ### F-DSN-INSPECTOR-013: Drawing Audio Emitter Component Inspector
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `8dd01`
 - **References:** [Ref: Inspector Architecture](#ref-inspector-architecture)
 
@@ -240,9 +240,9 @@ Provides a collapsible Audio Emitter component card (`DrawingAudioSection`) with
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-INSPECTOR-013-C-001` | `DrawingInspector` displays a collapsible Audio Emitter card when an `AudioEmitterModel` with `target_entity_id == drawing.id` exists in `scene.audio.emitters`, and supports attaching/detaching it via `+ Add Component` and Remove controls with atomic `QUndoCommand` undo/redo. | `DEFINED` | `false` | `0f19c` |
-| `F-DSN-INSPECTOR-013-C-002` | `DrawingAudioSection` exposes editable fields for `id`, `file` (via `AudioPreviewPicker` scoped to `assets/audio`), `bus`, `volume`, `min_distance`, `max_distance`, `attenuation_model`, `loop`, and `enable_panning` using two-tier spinner dispatch and atomic `QUndoCommand` commits. | `DEFINED` | `false` | `2467e` |
-| `F-DSN-INSPECTOR-013-C-003` | Selecting the `<drawing_id>:audio` child node in the Hierarchy Tree mounts `DrawingInspector` and automatically scrolls and focuses the Audio Emitter section. | `DEFINED` | `false` | `2ea0c` |
+| `F-DSN-INSPECTOR-013-C-001` | `DrawingInspector` displays a collapsible Audio Emitter card when an `AudioEmitterModel` with `target_entity_id == drawing.id` exists in `scene.audio.emitters`, and supports attaching/detaching it via `+ Add Component` and Remove controls with atomic `QUndoCommand` undo/redo. | `IMPLEMENTED` | `true` | `0f19c` |
+| `F-DSN-INSPECTOR-013-C-002` | `DrawingAudioSection` exposes editable fields for `id`, `file` (via `AudioPreviewPicker` scoped to `assets/audio`), `bus`, `volume`, `min_distance`, `max_distance`, `attenuation_model`, `loop`, and `enable_panning` using two-tier spinner dispatch and atomic `QUndoCommand` commits. | `IMPLEMENTED` | `true` | `2467e` |
+| `F-DSN-INSPECTOR-013-C-003` | Selecting the `<drawing_id>:audio` child node in the Hierarchy Tree mounts `DrawingInspector` and automatically scrolls and focuses the Audio Emitter section. | `IMPLEMENTED` | `true` | `2ea0c` |
 
 ---
 

@@ -316,10 +316,15 @@ def test_drawable_element_audio_emitter_guide_rings(qapp: object, sample_sprite_
     assert mock_painter.drawEllipse.call_count == 2
     mock_painter.drawEllipse.assert_any_call(QPointF(200.0, 300.0), 80.0, 80.0)
     mock_painter.drawEllipse.assert_any_call(QPointF(200.0, 300.0), 320.0, 320.0)
+    mock_painter.setBrush.assert_any_call(Qt.BrushStyle.NoBrush)
+    pen_styles = [call.args[0].style() for call in mock_painter.setPen.call_args_list]
+    assert Qt.PenStyle.SolidLine in pen_styles
+    assert Qt.PenStyle.DashLine in pen_styles
 
-    # Toggling audio guide visibility hides rings independently without hiding parent guide
+    # Toggling audio guide visibility hides rings independently without hiding parent anchor guide
     elem.set_audio_guide_visible(visible=False)
     assert elem.is_audio_guide_visible is False
-    mock_painter.drawEllipse.reset_mock()
+    mock_painter.reset_mock()
     elem.draw_guide_pane(painter=mock_painter)
     mock_painter.drawEllipse.assert_not_called()
+    assert mock_painter.drawLine.call_count == 2  # anchor crosshair preserved
