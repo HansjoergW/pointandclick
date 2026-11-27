@@ -157,8 +157,8 @@ last_audited_task: TASK-276
 
 ### LL-IMP-009: Two-Tier Dispatch for Responsive Qt Spinners with Atomic Undo
 
-- **Status:** [ESCALATE] | **Occurrences:** 7 | **Last Seen:** TASK-272
-- **Tasks:** TASK-185, TASK-186, TASK-219, TASK-228, TASK-231, TASK-272
+- **Status:** [ESCALATE] | **Occurrences:** 8 | **Last Seen:** TASK-276
+- **Tasks:** TASK-185, TASK-186, TASK-219, TASK-228, TASK-231, TASK-272, TASK-276
 - **Summary:** Binding numeric property fields (`QDoubleSpinBox`) solely to `editingFinished` guarantees atomic `QUndoCommand` entries, but produces sluggish UI feedback because clicking up/down arrow buttons or typing does not update the visual canvas until focus is lost. Conversely, binding `valueChanged` directly to commands floods the undo history.
 - **Actionable Rule:** Implement a two-tier dispatch pattern for inspector spinners:
   1. **Visual Tier (`valueChanged`):** Dispatches real-time visual updates to the document context / canvas without pushing commands.
@@ -252,8 +252,8 @@ last_audited_task: TASK-276
 
 ### LL-IMP-019: PySide6 / Shiboken Child Lifecycle Guarding in Replaced Inspector Widgets
 
-- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-236
-- **Tasks:** TASK-228, TASK-236
+- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-276
+- **Tasks:** TASK-228, TASK-236, TASK-276
 - **Summary:** In PySide6 inspector panels, dynamically replacing active editor widgets inside container layouts or scroll areas (e.g. `QScrollArea.setWidget()`) causes C++ underlying child widgets (`QDoubleSpinBox`) to be deleted. Any pending event callbacks, signal handlers, or deferred `refresh()` routines accessing deleted child widgets raise `RuntimeError: libshiboken: Internal C++ object already deleted`.
 - **Actionable Rule:** In composite editor widgets that can be replaced or cleared dynamically, guard public refresh and synchronization loops by verifying object validity using `shiboken6.isValid(self)`. Additionally, verify `shiboken6.isValid(child)` before blocking signals or reading attributes on cached child references.
 - **Examples:**

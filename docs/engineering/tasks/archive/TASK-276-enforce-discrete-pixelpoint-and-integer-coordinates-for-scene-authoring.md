@@ -11,7 +11,7 @@ tags: [task, refactoring]
 # TASK-276: Enforce Discrete PixelPoint and Integer Coordinates for Scene Authoring
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Domain Rule: [domain_rules.md](../../../domain/domain_rules.md) (`DR-007`: Discrete Authoring Pixel Grid vs. Continuous Runtime Simulation)
@@ -330,29 +330,33 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 8 user turns / 133 agent steps
+- **Phases (Tools & Turns):** Prep: 33 tools (3 user turns) | Impl: 562 tools (5 user turns)
+- **Orientation Overhead:** Impl Orient: 59 calls (before first code edit) | Prep Orient: 33 calls
+- **Total Tool Invocations:** 595
+- **Top Tools:** `edit_file`: 319 (53.6%), `read_file`: 187 (31.4%), `run_command`: 38 (6.4%), `call_mcp_tool`: 23 (3.9%), `update_focus`: 14 (2.4%)
+- **Code Churn:** +4061 / -3757 lines (Net: +304, Total: 7818 across 132 files)
+- **Read-to-Write Ratio:** 2.50 | **AST-to-View Ratio:** 0.12 | **Targeted Inspection Ratio:** 0.13
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `TASK-276-enforce-discrete-pixelpoint-and-integer-coordinates-for-scene-authoring.md` (4 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-276-enforce-discrete-pixelpoint-and-integer-coordinates-for-scene-authoring.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (4x on 'TASK-276-enforce-discrete-pixelpoint-and-integer-coordinates-for-scene-authoring.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (59 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (5 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (187 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- When introducing new public value objects or modifying public method signatures (e.g., `PixelPoint`, `PixelPolygon`, `PixelBoundingBox`), run `poetry run python scripts/audit_docstrings.py --update` before invoking the final monolithic `run_qa.py` gate to avoid a redundant 60s full-QA re-run on `test_docstring_cache_integrity`.
+- Batch small read-then-edit cycles (≤4 files per batch) during large multi-file refactorings to stay within the exploration gate budget and keep incremental Pyright/Pytest feedback tight.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

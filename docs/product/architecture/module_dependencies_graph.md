@@ -55,6 +55,7 @@ graph TD
         pacframework_core_navigation_direction["core.navigation.direction"]
         pacframework_core_navigation_geometry["core.navigation.geometry"]
         pacframework_core_navigation_pathfinding["core.navigation.pathfinding"]
+        pacframework_core_navigation_pixel_geometry["core.navigation.pixel_geometry"]
         pacframework_core_navigation_protocols["core.navigation.protocols"]
         pacframework_core_navigation_visibility_graph["core.navigation.visibility_graph"]
         pacframework_core_registries_cutscene["core.registries.cutscene"]
@@ -298,8 +299,10 @@ graph TD
     pacdesigner_canvaspane_canvas_pane_widget --> pacframework_core_navigation_geometry
     pacdesigner_canvaspane_drawing_animated_drawing --> pacframework_core_json_loader
     pacdesigner_canvaspane_drawing_animated_drawing --> pacframework_core_navigation_geometry
+    pacdesigner_canvaspane_drawing_animated_drawing --> pacframework_core_navigation_pixel_geometry
     pacdesigner_canvaspane_drawing_animated_drawing --> pacframework_rendering_animation_models
     pacdesigner_canvaspane_drawing_static_drawing --> pacframework_core_navigation_geometry
+    pacdesigner_canvaspane_drawing_static_drawing --> pacframework_core_navigation_pixel_geometry
     pacdesigner_canvaspane_elements_background_element --> pacdesigner_canvaspane_events
     pacdesigner_canvaspane_elements_drawable_element --> pacdesigner_canvaspane_elements_perspective_scaling
     pacdesigner_canvaspane_elements_drawable_element --> pacdesigner_canvaspane_ellipse_movement_gizmo
@@ -322,7 +325,7 @@ graph TD
     pacdesigner_canvaspane_elements_navigation_element --> pacdesigner_commands_scene_property_commands
     pacdesigner_canvaspane_elements_navigation_element --> pacdesigner_state_document_context
     pacdesigner_canvaspane_elements_navigation_element --> pacframework_core_interactions_models
-    pacdesigner_canvaspane_elements_navigation_element --> pacframework_core_navigation_geometry
+    pacdesigner_canvaspane_elements_navigation_element --> pacframework_core_navigation_pixel_geometry
     pacdesigner_canvaspane_elements_parallax_layer_element --> pacdesigner_canvaspane_events
     pacdesigner_canvaspane_elements_parallax_layer_element --> pacframework_core_navigation_geometry
     pacdesigner_canvaspane_elements_perspective_scaling --> pacframework_core_scene_drawings
@@ -332,7 +335,7 @@ graph TD
     pacdesigner_canvaspane_elements_player_element --> pacdesigner_canvaspane_protocols
     pacdesigner_canvaspane_elements_player_element --> pacdesigner_commands_scene_property_commands
     pacdesigner_canvaspane_elements_player_element --> pacdesigner_state_document_context
-    pacdesigner_canvaspane_elements_player_element --> pacframework_core_navigation_geometry
+    pacdesigner_canvaspane_elements_player_element --> pacframework_core_navigation_pixel_geometry
     pacdesigner_canvaspane_elements_player_element --> pacframework_core_scene_drawings
     pacdesigner_canvaspane_elements_player_element --> pacframework_rendering_layout
     pacdesigner_canvaspane_elements_walkbox_element --> pacdesigner_canvaspane_events
@@ -344,7 +347,7 @@ graph TD
     pacdesigner_canvaspane_ellipse_movement_gizmo --> pacdesigner_commands_movement_commands
     pacdesigner_canvaspane_ellipse_movement_gizmo --> pacdesigner_state_document_context
     pacdesigner_canvaspane_ellipse_movement_gizmo --> pacframework_core_navigation_controllers_ellipse
-    pacdesigner_canvaspane_ellipse_movement_gizmo --> pacframework_core_navigation_geometry
+    pacdesigner_canvaspane_ellipse_movement_gizmo --> pacframework_core_navigation_pixel_geometry
     pacdesigner_canvaspane_events --> pacframework_core_navigation_geometry
     pacdesigner_canvaspane_manipulator --> pacdesigner_canvaspane_events
     pacdesigner_canvaspane_movement_gizmos --> pacdesigner_canvaspane_ellipse_movement_gizmo
@@ -353,7 +356,7 @@ graph TD
     pacdesigner_canvaspane_movement_gizmos --> pacdesigner_commands_movement_commands
     pacdesigner_canvaspane_movement_gizmos --> pacdesigner_state_document_context
     pacdesigner_canvaspane_movement_gizmos --> pacframework_core_navigation_controllers_patrol
-    pacdesigner_canvaspane_movement_gizmos --> pacframework_core_navigation_geometry
+    pacdesigner_canvaspane_movement_gizmos --> pacframework_core_navigation_pixel_geometry
     pacdesigner_canvaspane_pane_manager --> pacdesigner_canvaspane_events
     pacdesigner_canvaspane_pane_manager --> pacdesigner_canvaspane_panes_game_pane
     pacdesigner_canvaspane_pane_manager --> pacdesigner_canvaspane_protocols
@@ -370,7 +373,7 @@ graph TD
     pacdesigner_canvaspane_projection_drawable_projection --> pacdesigner_canvaspane_drawing_animated_drawing
     pacdesigner_canvaspane_projection_drawable_projection --> pacdesigner_canvaspane_elements_drawable_element
     pacdesigner_canvaspane_projection_drawable_projection --> pacdesigner_canvaspane_elements_player_element
-    pacdesigner_canvaspane_projection_drawable_projection --> pacdesigner_canvaspane_registries_movement_strategies
+    pacdesigner_canvaspane_projection_drawable_projection --> pacdesigner_canvaspane_registries_registries
     pacdesigner_canvaspane_projection_drawable_projection --> pacdesigner_state_document_context
     pacdesigner_canvaspane_projection_drawable_projection --> pacframework_core_scene_drawings
     pacdesigner_canvaspane_projection_geometry_projection --> pacdesigner_canvaspane_elements_drawable_element
@@ -388,7 +391,7 @@ graph TD
     pacdesigner_canvaspane_projection_builder --> pacdesigner_canvaspane_projection_drawable_projection
     pacdesigner_canvaspane_projection_builder --> pacdesigner_canvaspane_projection_geometry_projection
     pacdesigner_canvaspane_projection_builder --> pacdesigner_canvaspane_protocols
-    pacdesigner_canvaspane_projection_builder --> pacdesigner_canvaspane_registries_movement_strategies
+    pacdesigner_canvaspane_projection_builder --> pacdesigner_canvaspane_registries_registries
     pacdesigner_canvaspane_projection_builder --> pacdesigner_canvaspane_scene_model
     pacdesigner_canvaspane_projection_builder --> pacdesigner_state_document_context
     pacdesigner_canvaspane_protocols --> pacdesigner_canvaspane_events
@@ -398,6 +401,7 @@ graph TD
     pacdesigner_canvaspane_registries_drawing_strategies --> pacdesigner_canvaspane_registries_registries
     pacdesigner_canvaspane_registries_drawing_strategies --> pacdesigner_state_document_context
     pacdesigner_canvaspane_registries_drawing_strategies --> pacframework_core_navigation_controllers_base
+    pacdesigner_canvaspane_registries_drawing_strategies --> pacframework_core_navigation_pixel_geometry
     pacdesigner_canvaspane_registries_drawing_strategies --> pacframework_core_scene_drawings
     pacdesigner_canvaspane_registries_drawing_strategies --> pacframework_rendering_drawables_animated_sprite
     pacdesigner_canvaspane_registries_drawing_strategies --> pacframework_rendering_drawables_static_image
@@ -421,7 +425,7 @@ graph TD
     pacdesigner_commands_drawing_commands --> pacdesigner_state_document_context
     pacdesigner_commands_drawing_commands --> pacframework_core_interactions_models
     pacdesigner_commands_drawing_commands --> pacframework_core_navigation_controllers_stationary
-    pacdesigner_commands_drawing_commands --> pacframework_core_navigation_geometry
+    pacdesigner_commands_drawing_commands --> pacframework_core_navigation_pixel_geometry
     pacdesigner_commands_drawing_commands --> pacframework_core_scene_drawings
     pacdesigner_commands_drawing_commands --> pacframework_rendering_drawables_animated_sprite
     pacdesigner_commands_drawing_commands --> pacframework_rendering_drawables_moving_image
@@ -434,7 +438,7 @@ graph TD
     pacdesigner_commands_hotspot_commands --> pacdesigner_state_document_context
     pacdesigner_commands_hotspot_commands --> pacdesigner_state_scene_io
     pacdesigner_commands_hotspot_commands --> pacframework_core_interactions_models
-    pacdesigner_commands_hotspot_commands --> pacframework_core_navigation_geometry
+    pacdesigner_commands_hotspot_commands --> pacframework_core_navigation_pixel_geometry
     pacdesigner_commands_layer_commands --> pacdesigner_commands_base_command
     pacdesigner_commands_layer_commands --> pacdesigner_state_document_context
     pacdesigner_commands_layer_commands --> pacframework_core_scene_models
@@ -443,17 +447,17 @@ graph TD
     pacdesigner_commands_movement_commands --> pacframework_core_navigation_controllers_ellipse
     pacdesigner_commands_movement_commands --> pacframework_core_navigation_controllers_patrol
     pacdesigner_commands_movement_commands --> pacframework_core_navigation_controllers_stationary
-    pacdesigner_commands_movement_commands --> pacframework_core_navigation_geometry
+    pacdesigner_commands_movement_commands --> pacframework_core_navigation_pixel_geometry
     pacdesigner_commands_movement_commands --> pacframework_rendering_drawables_animated_sprite
     pacdesigner_commands_movement_commands --> pacframework_rendering_drawables_moving_image
     pacdesigner_commands_scene_property_commands --> pacdesigner_commands_base_command
     pacdesigner_commands_scene_property_commands --> pacdesigner_state_document_context
     pacdesigner_commands_scene_property_commands --> pacframework_core_interactions_models
-    pacdesigner_commands_scene_property_commands --> pacframework_core_navigation_geometry
+    pacdesigner_commands_scene_property_commands --> pacframework_core_navigation_pixel_geometry
     pacdesigner_commands_scene_property_commands --> pacframework_core_scene_models
     pacdesigner_commands_vertex_commands --> pacdesigner_commands_base_command
     pacdesigner_commands_vertex_commands --> pacdesigner_state_document_context
-    pacdesigner_commands_vertex_commands --> pacframework_core_navigation_geometry
+    pacdesigner_commands_vertex_commands --> pacframework_core_navigation_pixel_geometry
     pacdesigner_dialogs_animation_preview_widget --> pacdesigner_dialogs_spritesheet_manifest
     pacdesigner_dialogs_audio_preview_picker --> pacdesigner_state_document_context
     pacdesigner_dialogs_scoped_asset_picker --> pacdesigner_dialogs_thumbnail_cache
@@ -465,7 +469,7 @@ graph TD
     pacdesigner_hierarchy_add_drawing_dialog --> pacdesigner_dialogs_spritesheet_picker
     pacdesigner_hierarchy_add_drawing_dialog --> pacdesigner_state_document_context
     pacdesigner_hierarchy_add_drawing_dialog --> pacframework_core_navigation_controllers_stationary
-    pacdesigner_hierarchy_add_drawing_dialog --> pacframework_core_navigation_geometry
+    pacdesigner_hierarchy_add_drawing_dialog --> pacframework_core_navigation_pixel_geometry
     pacdesigner_hierarchy_add_drawing_dialog --> pacframework_core_scene_drawings
     pacdesigner_hierarchy_add_drawing_dialog --> pacframework_rendering_drawables_animated_sprite
     pacdesigner_hierarchy_add_drawing_dialog --> pacframework_rendering_drawables_static_image
@@ -480,7 +484,7 @@ graph TD
     pacdesigner_hierarchy_scene_tree_view --> pacdesigner_hierarchy_scene_tree_model
     pacdesigner_hierarchy_scene_tree_view --> pacdesigner_state_document_context
     pacdesigner_hierarchy_scene_tree_view --> pacframework_core_interactions_models
-    pacdesigner_hierarchy_scene_tree_view --> pacframework_core_navigation_geometry
+    pacdesigner_hierarchy_scene_tree_view --> pacframework_core_navigation_pixel_geometry
     pacdesigner_hierarchy_scene_tree_view --> pacframework_core_scene_models
     pacdesigner_hierarchy_tree_builder --> pacdesigner_hierarchy_tree_node
     pacdesigner_hierarchy_tree_builder --> pacframework_core_interactions_models
@@ -522,12 +526,12 @@ graph TD
     pacdesigner_inspector_environment_environment_inspector --> pacdesigner_dialogs_scoped_asset_picker
     pacdesigner_inspector_environment_environment_inspector --> pacdesigner_state_document_context
     pacdesigner_inspector_hotspot_embedded_hotspot_section --> pacdesigner_state_document_context
-    pacdesigner_inspector_hotspot_embedded_hotspot_section --> pacframework_core_navigation_geometry
+    pacdesigner_inspector_hotspot_embedded_hotspot_section --> pacframework_core_navigation_pixel_geometry
     pacdesigner_inspector_hotspot_inspector --> pacdesigner_commands_hotspot_commands
     pacdesigner_inspector_hotspot_inspector --> pacdesigner_inspector_coordinate_list_widget
     pacdesigner_inspector_hotspot_inspector --> pacdesigner_inspector_polygon_adapters
     pacdesigner_inspector_hotspot_inspector --> pacdesigner_state_document_context
-    pacdesigner_inspector_hotspot_inspector --> pacframework_core_navigation_geometry
+    pacdesigner_inspector_hotspot_inspector --> pacframework_core_navigation_pixel_geometry
     pacdesigner_inspector_inspector_panel --> pacdesigner_inspector_drawing_inspector
     pacdesigner_inspector_inspector_panel --> pacdesigner_inspector_environment_audio_inspector
     pacdesigner_inspector_inspector_panel --> pacdesigner_inspector_environment_environment_inspector
@@ -545,13 +549,13 @@ graph TD
     pacdesigner_inspector_movement_ellipse_section --> pacdesigner_commands_movement_commands
     pacdesigner_inspector_movement_ellipse_section --> pacdesigner_state_document_context
     pacdesigner_inspector_movement_ellipse_section --> pacframework_core_navigation_controllers_ellipse
-    pacdesigner_inspector_movement_ellipse_section --> pacframework_core_navigation_geometry
+    pacdesigner_inspector_movement_ellipse_section --> pacframework_core_navigation_pixel_geometry
     pacdesigner_inspector_movement_ellipse_section --> pacframework_rendering_drawables_animated_sprite
     pacdesigner_inspector_movement_ellipse_section --> pacframework_rendering_drawables_moving_image
     pacdesigner_inspector_movement_patrol_adapter --> pacdesigner_commands_movement_commands
     pacdesigner_inspector_movement_patrol_adapter --> pacdesigner_state_document_context
     pacdesigner_inspector_movement_patrol_adapter --> pacframework_core_navigation_controllers_patrol
-    pacdesigner_inspector_movement_patrol_adapter --> pacframework_core_navigation_geometry
+    pacdesigner_inspector_movement_patrol_adapter --> pacframework_core_navigation_pixel_geometry
     pacdesigner_inspector_movement_patrol_adapter --> pacframework_rendering_drawables_animated_sprite
     pacdesigner_inspector_movement_patrol_adapter --> pacframework_rendering_drawables_moving_image
     pacdesigner_inspector_movement_patrol_section --> pacdesigner_commands_movement_commands
@@ -568,24 +572,24 @@ graph TD
     pacdesigner_inspector_movement_stationary_section --> pacdesigner_commands_movement_commands
     pacdesigner_inspector_movement_stationary_section --> pacdesigner_state_document_context
     pacdesigner_inspector_movement_stationary_section --> pacframework_core_navigation_controllers_stationary
-    pacdesigner_inspector_movement_stationary_section --> pacframework_core_navigation_geometry
+    pacdesigner_inspector_movement_stationary_section --> pacframework_core_navigation_pixel_geometry
     pacdesigner_inspector_movement_stationary_section --> pacframework_rendering_drawables_animated_sprite
     pacdesigner_inspector_movement_stationary_section --> pacframework_rendering_drawables_moving_image
     pacdesigner_inspector_player_entrance_detail_inspector --> pacdesigner_commands_scene_property_commands
     pacdesigner_inspector_player_entrance_detail_inspector --> pacdesigner_state_document_context
     pacdesigner_inspector_player_entrance_detail_inspector --> pacframework_core_interactions_models
-    pacdesigner_inspector_player_entrance_detail_inspector --> pacframework_core_navigation_geometry
+    pacdesigner_inspector_player_entrance_detail_inspector --> pacframework_core_navigation_pixel_geometry
     pacdesigner_inspector_player_entrances_inspector --> pacdesigner_commands_scene_property_commands
     pacdesigner_inspector_player_entrances_inspector --> pacdesigner_state_document_context
     pacdesigner_inspector_player_entrances_inspector --> pacframework_core_interactions_models
-    pacdesigner_inspector_player_entrances_inspector --> pacframework_core_navigation_geometry
+    pacdesigner_inspector_player_entrances_inspector --> pacframework_core_navigation_pixel_geometry
     pacdesigner_inspector_player_player_inspector --> pacdesigner_commands_scene_property_commands
     pacdesigner_inspector_player_player_inspector --> pacdesigner_state_document_context
-    pacdesigner_inspector_player_player_inspector --> pacframework_core_navigation_geometry
+    pacdesigner_inspector_player_player_inspector --> pacframework_core_navigation_pixel_geometry
     pacdesigner_inspector_player_player_inspector --> pacframework_core_scene_models
     pacdesigner_inspector_polygon_adapters --> pacdesigner_commands_vertex_commands
     pacdesigner_inspector_polygon_adapters --> pacdesigner_state_document_context
-    pacdesigner_inspector_polygon_adapters --> pacframework_core_navigation_geometry
+    pacdesigner_inspector_polygon_adapters --> pacframework_core_navigation_pixel_geometry
     pacdesigner_inspector_walkbox_inspector --> pacdesigner_inspector_coordinate_list_widget
     pacdesigner_inspector_walkbox_inspector --> pacdesigner_inspector_polygon_adapters
     pacdesigner_inspector_walkbox_inspector --> pacdesigner_state_document_context
@@ -615,22 +619,22 @@ graph TD
     pacdesigner_state_document_context --> pacdesigner_state_scene_io
     pacdesigner_state_document_context --> pacdesigner_state_visibility_manager
     pacdesigner_state_document_context --> pacframework_core_interactions_models
-    pacdesigner_state_document_context --> pacframework_core_navigation_geometry
+    pacdesigner_state_document_context --> pacframework_core_navigation_pixel_geometry
     pacdesigner_state_document_context --> pacframework_core_scene_drawings
     pacdesigner_state_document_context --> pacframework_core_scene_models
     pacdesigner_state_drawing_mutator --> pacdesigner_state_scene_io
-    pacdesigner_state_drawing_mutator --> pacframework_core_navigation_geometry
+    pacdesigner_state_drawing_mutator --> pacframework_core_navigation_pixel_geometry
     pacdesigner_state_drawing_mutator --> pacframework_core_scene_models
     pacdesigner_state_drawing_mutator --> pacframework_rendering_drawables_animated_sprite
     pacdesigner_state_drawing_mutator --> pacframework_rendering_drawables_moving_image
     pacdesigner_state_drawing_mutator --> pacframework_rendering_drawables_static_image
     pacdesigner_state_geometry_mutator --> pacdesigner_state_scene_io
-    pacdesigner_state_geometry_mutator --> pacframework_core_navigation_geometry
+    pacdesigner_state_geometry_mutator --> pacframework_core_navigation_pixel_geometry
     pacdesigner_state_geometry_mutator --> pacframework_core_scene_models
     pacdesigner_state_project_resolver --> pacframework_core_engine_game_config
     pacdesigner_state_scene_io --> pacframework_core_interactions_models
     pacdesigner_state_scene_io --> pacframework_core_json_loader
-    pacdesigner_state_scene_io --> pacframework_core_navigation_geometry
+    pacdesigner_state_scene_io --> pacframework_core_navigation_pixel_geometry
     pacdesigner_state_scene_io --> pacframework_core_scene_drawings
     pacdesigner_state_scene_io --> pacframework_core_scene_models
     pacdesigner_state_scene_io --> pacframework_rendering_drawables_animated_sprite
@@ -640,9 +644,9 @@ graph TD
     pacdesigner_state_staging_manager --> pacdesigner_state_scene_io
     pacdesigner_state_staging_manager --> pacframework_core_scene_models
     pacdesigner_state_workspace_manager --> pacdesigner_state_workspace_models
-    pacframework_builder_context_builder --> pacframework_core_audio_driver
+    pacframework_builder_context_builder --> pacframework_core_audio_emitter
     pacframework_builder_context_builder --> pacframework_core_context
-    pacframework_builder_context_builder --> pacframework_core_engine_asset_config
+    pacframework_builder_context_builder --> pacframework_core_engine_game_config
     pacframework_builder_context_builder --> pacframework_core_events_bus
     pacframework_builder_context_builder --> pacframework_core_i18n_localization_manager
     pacframework_builder_context_builder --> pacframework_core_inventory_models
@@ -652,15 +656,15 @@ graph TD
     pacframework_builder_context_builder --> pacframework_core_registries_hotspot_action
     pacframework_builder_context_builder --> pacframework_core_registries_ink_event
     pacframework_builder_context_builder --> pacframework_core_registries_input
-    pacframework_builder_context_builder --> pacframework_core_savegame_models
+    pacframework_builder_context_builder --> pacframework_core_savegame_save_manager
     pacframework_builder_context_builder --> pacframework_core_scene_entities
     pacframework_builder_context_builder --> pacframework_core_scene_scene_manager
     pacframework_builder_context_builder --> pacframework_rendering_animation_manifest
     pacframework_builder_environment_builder --> pacframework_builder_context_builder
     pacframework_builder_environment_builder --> pacframework_builder_ui_builder
-    pacframework_builder_environment_builder --> pacframework_core_audio_driver
+    pacframework_builder_environment_builder --> pacframework_core_audio_emitter
     pacframework_builder_environment_builder --> pacframework_core_context
-    pacframework_builder_environment_builder --> pacframework_core_engine_asset_config
+    pacframework_builder_environment_builder --> pacframework_core_engine_game_config
     pacframework_builder_environment_builder --> pacframework_core_events_bus
     pacframework_builder_environment_builder --> pacframework_core_events_narrative
     pacframework_builder_environment_builder --> pacframework_core_i18n_localization_manager
@@ -671,7 +675,7 @@ graph TD
     pacframework_builder_environment_builder --> pacframework_core_registries_hotspot_action
     pacframework_builder_environment_builder --> pacframework_core_registries_ink_event
     pacframework_builder_environment_builder --> pacframework_core_registries_input
-    pacframework_builder_environment_builder --> pacframework_core_savegame_models
+    pacframework_builder_environment_builder --> pacframework_core_savegame_save_manager
     pacframework_builder_environment_builder --> pacframework_core_scene_entities
     pacframework_builder_environment_builder --> pacframework_core_scene_scene_manager
     pacframework_builder_environment_builder --> pacframework_presentation_camera_controller
@@ -682,7 +686,7 @@ graph TD
     pacframework_builder_environment_builder --> pacframework_presentation_ui_protocols
     pacframework_builder_environment_builder --> pacframework_presentation_views_gameplay_view
     pacframework_builder_ui_builder --> pacframework_core_context
-    pacframework_builder_ui_builder --> pacframework_core_engine_asset_config
+    pacframework_builder_ui_builder --> pacframework_core_engine_game_config
     pacframework_builder_ui_builder --> pacframework_core_events_narrative
     pacframework_builder_ui_builder --> pacframework_presentation_ui_container
     pacframework_builder_ui_builder --> pacframework_presentation_ui_dialog_ui
@@ -708,7 +712,8 @@ graph TD
     pacframework_core_audio_fade_controller --> pacframework_core_audio_driver
     pacframework_core_audio_fade_controller --> pacframework_core_audio_models
     pacframework_core_audio_models --> pacframework_core_navigation_geometry
-    pacframework_core_context --> pacframework_core_audio_driver
+    pacframework_core_audio_models --> pacframework_core_navigation_pixel_geometry
+    pacframework_core_context --> pacframework_core_audio_emitter
     pacframework_core_context --> pacframework_core_engine_game_config
     pacframework_core_context --> pacframework_core_events_bus
     pacframework_core_context --> pacframework_core_i18n_localization_manager
@@ -718,7 +723,7 @@ graph TD
     pacframework_core_context --> pacframework_core_registries_hotspot_action
     pacframework_core_context --> pacframework_core_registries_ink_event
     pacframework_core_context --> pacframework_core_registries_input
-    pacframework_core_context --> pacframework_core_savegame_models
+    pacframework_core_context --> pacframework_core_savegame_save_manager
     pacframework_core_context --> pacframework_core_scene_entities
     pacframework_core_context --> pacframework_core_scene_scene_manager
     pacframework_core_engine_game_config --> pacframework_core_engine_asset_config
@@ -730,7 +735,7 @@ graph TD
     pacframework_core_events_system --> pacframework_core_savegame_models
     pacframework_core_i18n_localization_manager --> pacframework_core_i18n_models
     pacframework_core_i18n_localization_manager --> pacframework_core_json_loader
-    pacframework_core_interactions_models --> pacframework_core_navigation_geometry
+    pacframework_core_interactions_models --> pacframework_core_navigation_pixel_geometry
     pacframework_core_inventory_inventory_manager --> pacframework_core_i18n_localization_manager
     pacframework_core_inventory_inventory_manager --> pacframework_core_inventory_models
     pacframework_core_inventory_inventory_manager --> pacframework_core_json_loader
@@ -741,31 +746,36 @@ graph TD
     pacframework_core_narrative_cutscene_runner --> pacframework_core_narrative_cutscenes_models
     pacframework_core_narrative_cutscene_runner --> pacframework_core_navigation_geometry
     pacframework_core_narrative_cutscene_runner --> pacframework_core_registries_cutscene
-    pacframework_core_narrative_cutscenes_models --> pacframework_core_navigation_geometry
+    pacframework_core_narrative_cutscenes_models --> pacframework_core_navigation_pixel_geometry
     pacframework_core_narrative_ink_runner --> pacframework_exceptions
     pacframework_core_navigation_controllers_base --> pacframework_core_navigation_geometry
     pacframework_core_navigation_controllers_base --> pacframework_core_navigation_protocols
     pacframework_core_navigation_controllers_destination --> pacframework_core_navigation_controllers_base
     pacframework_core_navigation_controllers_destination --> pacframework_core_navigation_geometry
     pacframework_core_navigation_controllers_destination --> pacframework_core_navigation_pathfinding
+    pacframework_core_navigation_controllers_destination --> pacframework_core_navigation_pixel_geometry
     pacframework_core_navigation_controllers_destination --> pacframework_core_navigation_protocols
     pacframework_core_navigation_controllers_destination --> pacframework_core_registries_movement
     pacframework_core_navigation_controllers_ellipse --> pacframework_core_navigation_controllers_base
     pacframework_core_navigation_controllers_ellipse --> pacframework_core_navigation_geometry
+    pacframework_core_navigation_controllers_ellipse --> pacframework_core_navigation_pixel_geometry
     pacframework_core_navigation_controllers_ellipse --> pacframework_core_navigation_protocols
     pacframework_core_navigation_controllers_ellipse --> pacframework_core_registries_movement
     pacframework_core_navigation_controllers_patrol --> pacframework_core_navigation_controllers_base
     pacframework_core_navigation_controllers_patrol --> pacframework_core_navigation_geometry
+    pacframework_core_navigation_controllers_patrol --> pacframework_core_navigation_pixel_geometry
     pacframework_core_navigation_controllers_patrol --> pacframework_core_navigation_protocols
     pacframework_core_navigation_controllers_patrol --> pacframework_core_registries_movement
     pacframework_core_navigation_controllers_stationary --> pacframework_core_navigation_controllers_base
     pacframework_core_navigation_controllers_stationary --> pacframework_core_navigation_geometry
+    pacframework_core_navigation_controllers_stationary --> pacframework_core_navigation_pixel_geometry
     pacframework_core_navigation_controllers_stationary --> pacframework_core_navigation_protocols
     pacframework_core_navigation_controllers_stationary --> pacframework_core_registries_movement
     pacframework_core_navigation_geometry --> pacframework_core_navigation_direction
     pacframework_core_navigation_pathfinding --> pacframework_core_navigation_astar
     pacframework_core_navigation_pathfinding --> pacframework_core_navigation_geometry
     pacframework_core_navigation_pathfinding --> pacframework_core_navigation_visibility_graph
+    pacframework_core_navigation_pixel_geometry --> pacframework_core_navigation_geometry
     pacframework_core_navigation_visibility_graph --> pacframework_core_navigation_geometry
     pacframework_core_registries_cutscene --> pacframework_core_narrative_cutscenes_models
     pacframework_core_registries_cutscene --> pacframework_core_navigation_geometry
@@ -776,12 +786,12 @@ graph TD
     pacframework_core_registries_cutscene_handlers --> pacframework_core_registries_cutscene
     pacframework_core_registries_drawable --> pacframework_core_navigation_geometry
     pacframework_core_registries_drawable --> pacframework_core_registries_registry
-    pacframework_core_registries_hotspot_action --> pacframework_core_audio_driver
+    pacframework_core_registries_hotspot_action --> pacframework_core_audio_emitter
     pacframework_core_registries_hotspot_action --> pacframework_core_engine_game_config
     pacframework_core_registries_hotspot_action --> pacframework_core_events_bus
     pacframework_core_registries_hotspot_action --> pacframework_core_events_narrative
     pacframework_core_registries_hotspot_action --> pacframework_core_scene_scene_manager
-    pacframework_core_registries_ink_event --> pacframework_core_audio_driver
+    pacframework_core_registries_ink_event --> pacframework_core_audio_emitter
     pacframework_core_registries_ink_event --> pacframework_core_engine_game_config
     pacframework_core_registries_ink_event --> pacframework_core_events_bus
     pacframework_core_registries_ink_event --> pacframework_core_events_narrative
@@ -790,7 +800,7 @@ graph TD
     pacframework_core_registries_ink_event --> pacframework_core_narrative_ink_runner
     pacframework_core_registries_ink_event --> pacframework_core_scene_entities
     pacframework_core_registries_ink_event --> pacframework_core_scene_scene_manager
-    pacframework_core_registries_input --> pacframework_core_audio_driver
+    pacframework_core_registries_input --> pacframework_core_audio_emitter
     pacframework_core_registries_input --> pacframework_core_engine_game_config
     pacframework_core_registries_input --> pacframework_core_events_bus
     pacframework_core_registries_input --> pacframework_core_events_narrative
@@ -803,7 +813,7 @@ graph TD
     pacframework_core_savegame_save_manager --> pacframework_core_savegame_models
     pacframework_core_savegame_save_manager --> pacframework_exceptions
     pacframework_core_scene_drawings --> pacframework_core_interactions_models
-    pacframework_core_scene_drawings --> pacframework_core_navigation_geometry
+    pacframework_core_scene_drawings --> pacframework_core_navigation_pixel_geometry
     pacframework_core_scene_entities --> pacframework_core_navigation_controllers_base
     pacframework_core_scene_entities --> pacframework_core_navigation_controllers_destination
     pacframework_core_scene_entities --> pacframework_core_navigation_geometry
@@ -812,7 +822,7 @@ graph TD
     pacframework_core_scene_models --> pacframework_core_interactions_models
     pacframework_core_scene_models --> pacframework_core_json_registry_deserializer
     pacframework_core_scene_models --> pacframework_core_narrative_cutscenes_models
-    pacframework_core_scene_models --> pacframework_core_navigation_geometry
+    pacframework_core_scene_models --> pacframework_core_navigation_pixel_geometry
     pacframework_core_scene_models --> pacframework_core_registries_drawable
     pacframework_core_scene_models --> pacframework_core_scene_drawings
     pacframework_core_scene_scene_manager --> pacframework_core_interactions_models
@@ -938,7 +948,7 @@ graph TD
     pacframework_presentation_ui_scene_section --> pacframework_presentation_ui_scene_debug_renderer
     pacframework_presentation_ui_scene_section --> pacframework_rendering_drawables_player
     pacframework_presentation_views_gameplay_view --> pacframework_core_context
-    pacframework_presentation_views_gameplay_view --> pacframework_core_engine_asset_config
+    pacframework_presentation_views_gameplay_view --> pacframework_core_engine_game_config
     pacframework_presentation_views_gameplay_view --> pacframework_core_events_narrative
     pacframework_presentation_views_gameplay_view --> pacframework_core_inventory_naming
     pacframework_presentation_views_gameplay_view --> pacframework_presentation_commands_base
@@ -985,6 +995,7 @@ graph TD
     pacframework_rendering_drawables_player --> pacframework_rendering_drawables_base
     pacframework_rendering_drawables_player --> pacframework_rendering_entity_sprite_renderer
     pacframework_rendering_drawables_static_image --> pacframework_core_navigation_geometry
+    pacframework_rendering_drawables_static_image --> pacframework_core_navigation_pixel_geometry
     pacframework_rendering_drawables_static_image --> pacframework_core_registries_drawable
     pacframework_rendering_drawables_static_image --> pacframework_core_scene_drawings
     pacframework_rendering_drawables_static_image --> pacframework_core_scene_entities
