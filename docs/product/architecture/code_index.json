@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-27T15:41:53.845947+00:00",
+  "generated_at": "2026-11-27T16:22:09.554845+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1798,7 +1798,7 @@
     "src/pacdesigner/commands/__init__.py": {
       "summary": "",
       "layer": "designer.commands",
-      "hash": "sha256:adcf106a7f9b8c405f32a29ad0f9102d0aed0c63331f61d15137042d6c06dd18",
+      "hash": "sha256:08b23a85468cfc94ce1843f9b8d9b7f3df1aa0e45a9cd9c094ecba69e4cf7935",
       "symbols": [
         "AddHotspotCommand",
         "BaseCommand",
@@ -1815,6 +1815,7 @@
         "RemoveHotspotCommand",
         "ReorderVertexCommand",
         "TranslateTrajectoryCommand",
+        "UpdateDrawingAudioCommand",
         "UpdateHotspotPropertyCommand"
       ]
     },
@@ -1826,10 +1827,18 @@
         "BaseCommand"
       ]
     },
+    "src/pacdesigner/commands/drawing_audio_commands.py": {
+      "summary": "Reversible commands for updating a drawing's positional audio emitter.",
+      "layer": "designer.commands",
+      "hash": "sha256:8c0eee2d8fb3fb17e9f5b0d634b944580176e55fce874ee9acf2d0f25c902aa8",
+      "symbols": [
+        "UpdateDrawingAudioCommand"
+      ]
+    },
     "src/pacdesigner/commands/drawing_commands.py": {
       "summary": "Reversible commands for scene drawing manipulations and dynamic component lifecycle.",
       "layer": "designer.commands",
-      "hash": "sha256:6956bce0bff4098a56d9a154d99907826e36bff54651c1dc8d02b81f72a2738d",
+      "hash": "sha256:34517936f8d6323cd89282740c4863728f7b71a26377162645130a0bba04340b",
       "symbols": [
         "AddDrawingCommand",
         "AttachEntityComponentCommand",
@@ -2351,7 +2360,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:f2307a3ca16ba4137abf6b590dd023b232751361eca5cb0861f485da071b5878",
+      "hash": "sha256:8958dfbb839ac6372b8bba1756f76d1b16c3d5ceb2bc5d7a85de59f554497cb8",
       "symbols": [
         "DocumentContext"
       ]

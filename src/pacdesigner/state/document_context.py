@@ -11,6 +11,7 @@ from pacdesigner.state.geometry_mutator import GeometryMutator
 from pacdesigner.state.project_resolver import ProjectResolver
 from pacdesigner.state.scene_io import SceneIO
 from pacdesigner.state.visibility_manager import VisibilityManager
+from pacframework.core.audio.models import AudioEmitterModel
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.core.scene.drawings import DrawingBaseModel
@@ -258,6 +259,36 @@ class DocumentContext(QObject):
     def get_drawing(self, *, drawing_id: str) -> DrawingBaseModel | None:
         """Find a scenery drawing by ID in the active scene."""
         return SceneIO.find_drawing(scene=self._scene, drawing_id=drawing_id)
+
+    def get_drawing_audio_emitter(self, *, drawing_id: str) -> AudioEmitterModel | None:
+        """Find the first positional audio emitter bound to a drawing via target_entity_id.
+
+        Args:
+            drawing_id: Target drawing identifier.
+
+        Returns:
+            Bound AudioEmitterModel if present, otherwise None.
+        """
+        if self._scene.audio is None:
+            return None
+        for emitter in self._scene.audio.emitters:
+            if emitter.target_entity_id == drawing_id:
+                return emitter
+        return None
+
+    def get_drawing_audio_emitters(self) -> dict[str, AudioEmitterModel]:
+        """Return a mapping of drawing ID to its first bound AudioEmitterModel.
+
+        Returns:
+            Dictionary keyed by target_entity_id for all entity-bound emitters.
+        """
+        result: dict[str, AudioEmitterModel] = {}
+        if self._scene.audio is None:
+            return result
+        for emitter in self._scene.audio.emitters:
+            if emitter.target_entity_id and emitter.target_entity_id not in result:
+                result[emitter.target_entity_id] = emitter
+        return result
 
     def move_drawing(self, *, drawing_id: str, delta_x: int, delta_y: int) -> None:
         """Translate a drawing's bounding box coordinates in virtual pixels.

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-27T16:11:26.479030+00:00",
+  "generated_at": "2026-11-27T16:22:10.236540+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -754,14 +754,25 @@
         "test_canvas_scene_model_lifecycle"
       ]
     },
+    "tests/functional/unit/pacdesigner/commands/test_drawing_audio_commands.py": {
+      "summary": "Unit tests for UpdateDrawingAudioCommand.",
+      "category": "unit",
+      "hash": "sha256:b7d3306532b5d6fc4ffd5d3dc0a6c8ebba46b5591b1e37775f3f7d81b33eb16f",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_update_drawing_audio_command_missing_audio_noop",
+        "test_update_drawing_audio_command_redo_and_undo"
+      ]
+    },
     "tests/functional/unit/pacdesigner/commands/test_drawing_commands.py": {
       "summary": "Comprehensive unit tests covering drawing_commands lifecycle commands.",
       "category": "unit",
-      "hash": "sha256:64318e01257d87f7849ff79292f6a7f66b992e9323f083ed57677a9b910376e3",
+      "hash": "sha256:be06530baa34a5cc425beb9e2fea7050e61bd3a259181a33872105236ed4de8e",
       "compliance_rules": [],
       "test_cases": [
         "test_add_and_delete_drawing_commands",
         "test_attach_and_detach_components_commands",
+        "test_attach_detach_and_delete_drawing_audio_emitter",
         "test_move_drawing_command_all_branches"
       ]
     },
@@ -1262,7 +1273,7 @@
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
       "summary": "Tests for DocumentContext state management and native Qt Signals.",
       "category": "unit",
-      "hash": "sha256:d644df1c7c84c65b3aa317f8fc65e10579d4e8deb2ab7b15b6a4a41b429108ee",
+      "hash": "sha256:92cdc1095cfc4f9ac14ac5904644e086df6308176cf88c826cf888d74086865b",
       "compliance_rules": [],
       "test_cases": [
         "test_document_context_initialization",
@@ -1270,6 +1281,7 @@
         "test_document_context_mutations",
         "test_document_context_project_root_and_scene_discovery",
         "test_document_context_selection",
+        "test_get_drawing_audio_emitter_and_mapping",
         "test_save_validates_against_scene_schema",
         "test_viewport_dimensions_remains_virtual_resolution_with_world_bounds"
       ]

@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-277: Support Audio Emitter Component on Drawables in Scene Designer
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specifications:
@@ -24,7 +24,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `46513817-f7c7-495b-80a4-391c5daab3d9`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `46513817-f7c7-495b-80a4-391c5daab3d9`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-277-thoughts.md](../../../scratch/TASK-277-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -114,7 +114,7 @@ In `pacframework`, a scene drawing can have an attached positional `AudioEmitter
   - **PySide6 Safety (`CDE-QT6`, `LL-IMP-009`, `LL-IMP-014`, `LL-IMP-019`):** All Qt slots use keyword-only signatures with explicit lambda adapters; programmatic widget refreshes block signals and check `shiboken6.isValid`; all required C++ Qt methods (`drawEllipse`, `findData`, `findText`, `blockSignals`, `isValid`) are already whitelisted in `pyproject.toml`.
 - **Declarative Overrides & Behavior Suppression:** None (pure authoring UI, no runtime gameplay suppression).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: DocumentContext & Reversible Audio Emitter Commands**
+  - [x] **WP1: DocumentContext & Reversible Audio Emitter Commands**
     - Source:
       - `src/pacdesigner/state/document_context.py`
       - `src/pacdesigner/commands/drawing_commands.py`
@@ -192,17 +192,20 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1: DocumentContext & Reversible Audio Emitter Commands**
+  - [MODIFY] [document_context.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py)
+  - [MODIFY] [drawing_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/drawing_commands.py)
+  - [NEW] [drawing_audio_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/drawing_audio_commands.py)
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/__init__.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 Unit Tests**
+  - [MODIFY] [test_document_context.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/state/test_document_context.py)
+  - [MODIFY] [test_drawing_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_drawing_commands.py)
+  - [NEW] [test_drawing_audio_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_drawing_audio_commands.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Complete:** Added `get_drawing_audio_emitter` / `get_drawing_audio_emitters` on `DocumentContext`, extended `AttachEntityComponentCommand` / `DetachEntityComponentCommand` / `DeleteDrawingCommand` for `"audio"`, created `UpdateDrawingAudioCommand`, and added unit tests (14/14 passing). Note: `AudioEmitterModel.min_distance` and `max_distance` are `int` (virtual pixels), so WP2 `DrawingAudioSection` will use `QSpinBox` for distances.
 
 ---
 
