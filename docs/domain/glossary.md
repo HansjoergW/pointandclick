@@ -80,9 +80,24 @@ This glossary defines the single source of truth for all domain terms used in pr
 - **Example:** A* pathfinding computes the points the player character must walk through to get around an obstacle in the street.
 
 ### Point
-- **Definition:** A 2D coordinate Value Object representing a discrete position `(x, y)` in scene or screen space.
+- **Definition:** A continuous 2D coordinate Value Object (`x: float, y: float`) representing a sub-pixel position or spatial offset in runtime simulation, kinematics, interpolation, camera scrolling, and pathfinding math.
 - **Synonyms / Forbidden Terms:** Coordinate Pair, Pos, Vector2D.
-- **Example:** The player character walks towards the target Point(x=320, y=140).
+- **Example:** During frame updates, the player character interpolates smoothly towards `Point(x=320.5, y=140.25)`.
+
+### PixelPoint
+- **Definition:** A discrete 2D coordinate Value Object (`x: int, y: int`) representing an exact integer virtual-pixel position in declarative scene and authoring definitions (e.g., walkbox vertices, hotspot polygons, `walk_to`, `start_point`, entrances, drawbox corners, patrol waypoints, ellipse centers).
+- **Synonyms / Forbidden Terms:** IntPoint, GridPos, PixelCoord.
+- **Example:** The hotspot defines its interaction target at `PixelPoint(x=320, y=140)`.
+
+### PixelPolygon
+- **Definition:** A 2D polygon Value Object defined by an ordered sequence of `PixelPoint` vertices representing declarative scene geometry such as a walkbox or hotspot boundary.
+- **Synonyms / Forbidden Terms:** IntPolygon, GridPoly.
+- **Example:** The scene walkbox is authored as a `PixelPolygon` on the integer virtual-pixel grid.
+
+### PixelBoundingBox
+- **Definition:** A 2D axis-aligned bounding box Value Object defined by `bottom_left: PixelPoint` and `top_right: PixelPoint` representing declarative scene `drawbox` bounds.
+- **Synonyms / Forbidden Terms:** IntRect, PixelRect, GridBox.
+- **Example:** A static scenery drawing specifies its placement using `PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=160, y=130))`.
 
 ### Dimension
 - **Definition:** A 2D size Value Object representing the spatial extent `(width, height)` of an entity, viewport, or bounding region.
