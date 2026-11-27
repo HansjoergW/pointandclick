@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-276
+last_audited_task: TASK-277
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -157,8 +157,8 @@ last_audited_task: TASK-276
 
 ### LL-IMP-009: Two-Tier Dispatch for Responsive Qt Spinners with Atomic Undo
 
-- **Status:** [ESCALATE] | **Occurrences:** 8 | **Last Seen:** TASK-276
-- **Tasks:** TASK-185, TASK-186, TASK-219, TASK-228, TASK-231, TASK-272, TASK-276
+- **Status:** [ESCALATE] | **Occurrences:** 9 | **Last Seen:** TASK-277
+- **Tasks:** TASK-185, TASK-186, TASK-219, TASK-228, TASK-231, TASK-272, TASK-276, TASK-277
 - **Summary:** Binding numeric property fields (`QDoubleSpinBox`) solely to `editingFinished` guarantees atomic `QUndoCommand` entries, but produces sluggish UI feedback because clicking up/down arrow buttons or typing does not update the visual canvas until focus is lost. Conversely, binding `valueChanged` directly to commands floods the undo history.
 - **Actionable Rule:** Implement a two-tier dispatch pattern for inspector spinners:
   1. **Visual Tier (`valueChanged`):** Dispatches real-time visual updates to the document context / canvas without pushing commands.
