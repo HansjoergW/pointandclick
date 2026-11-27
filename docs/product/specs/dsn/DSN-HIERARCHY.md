@@ -56,7 +56,7 @@ Provides the hierarchical scene tree model and view displaying all elements in t
 | `F-DSN-HIERARCHY-001-C-003` | Entity selection occurs strictly via the tree view, with canvas clicks over passive items never stealing or mutating tree selection. | `IMPLEMENTED` | `true` | `3f66d` |
 | `F-DSN-HIERARCHY-001-C-004` | Tree view enforces strict SingleSelection mode where selecting an entity activates its interactive handles on the canvas Edit Plane. | `IMPLEMENTED` | `true` | `05088` |
 | `F-DSN-HIERARCHY-001-C-005` | Entity selection is cleared strictly by clicking empty space in the hierarchy tree view; clicks on empty canvas areas never deselect. | `IMPLEMENTED` | `true` | `5467e` |
-| `F-DSN-HIERARCHY-001-C-006` | Drawings in tree view are structured as composite entity nodes displaying defined component child nodes only (Visual, optional dynamic Movement, optional Hotspot, optional Obstacle, optional Perspective Scaling). | `IMPLEMENTED` | `true` | `8ac4f` |
+| `F-DSN-HIERARCHY-001-C-006` | Drawings in tree view are structured as composite entity nodes displaying defined component child nodes only (Visual, optional dynamic Movement, optional Hotspot, optional Obstacle, optional Perspective Scaling, optional Audio). | `IMPLEMENTED` | `true` | `145ec` |
 | `F-DSN-HIERARCHY-001-C-007` | Player node in tree view represents initial placement (edited in inspector) and provides optional individual Perspective Scaling child item. | `IMPLEMENTED` | `true` | `a8da3` |
 | `F-DSN-HIERARCHY-001-C-008` | Tree node labels display clean identifiers and category names without file paths, start coordinates, vertex counts, obstacle dimensions, or redundant item count badges. | `IMPLEMENTED` | `true` | `8ecdb` |
 | `F-DSN-HIERARCHY-001-C-009` | Drawing and entrance tree nodes display bare identifiers without redundant Drawing: or Entrance: title prefixes. | `IMPLEMENTED` | `true` | `dcb67` |
@@ -166,7 +166,8 @@ Scene: <scene_name>
     │   ├── 🚶 Movement (omitted if stationary)                [-]         [👁️]
     │   ├── 🎯 Hotspot                                         [-]         [👁️]
     │   ├── 🚧 Obstacle                                        [-]         [👁️]
-    │   └── 📈 Perspective Scaling                             [-]         [👁️]
+    │   ├── 📈 Perspective Scaling                             [-]         [👁️]
+    │   └── 🔊 Audio                                           [-]         [👁️]
     └── 📦 <stationary_drawing_id>                             [👁️]        [👁️]
         └── 🖼️ Visual                                          [👁️]        [-]
 ```

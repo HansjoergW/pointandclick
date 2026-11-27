@@ -101,7 +101,7 @@ Provides a unified, card-based drawing inspector displaying all entity component
 | `F-DSN-INSPECTOR-004-C-004` | Selecting either drawing parent or child component nodes in the hierarchy tree displays the complete composite drawing inspector. | `IMPLEMENTED` | `true` | `37f74` |
 | `F-DSN-INSPECTOR-004-C-005` | Selecting a specific child node in the tree automatically scrolls and focuses the corresponding component section. | `IMPLEMENTED` | `true` | `ad331` |
 | `F-DSN-INSPECTOR-004-C-006` | Provides interactive drawbox coordinate spinners with auto-calculated aspect ratio from image pixel dimensions. | `IMPLEMENTED` | `true` | `01b5d` |
-| `F-DSN-INSPECTOR-004-C-007` | Provides explicit action controls to dynamically add or remove movement, hotspot, and obstacle components on a drawing entity. | `IMPLEMENTED` | `true` | `24563` |
+| `F-DSN-INSPECTOR-004-C-007` | Provides explicit action controls to dynamically add or remove movement, hotspot, obstacle, and audio components on a drawing entity. | `IMPLEMENTED` | `true` | `b7d1a` |
 | `F-DSN-INSPECTOR-004-C-008` | Hotspot component on drawings exposes localized name key and action verbs without requiring polygon boundary definition. | `IMPLEMENTED` | `true` | `4c83f` |
 
 ### F-DSN-INSPECTOR-005: Extensible Movement Trajectory Inspector Registry
@@ -226,6 +226,23 @@ Scene and Layer Inspectors expose `world_bounds` (`width`, `height`) and `scener
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-INSPECTOR-012-C-001` | Environment/Scene Inspector exposes `world_bounds` `width` and `height` editing with `QUndoCommand` undo/redo. | `IMPLEMENTED` | `true` | `1ac16` |
 | `F-DSN-INSPECTOR-012-C-002` | Selecting a layer in the Hierarchy Tree opens a Layer Inspector for `image`, `z_index`, `scroll_factor_x/y`, `offset_x/y`, and `repeat_x/y` with `QUndoCommand` undo/redo. | `IMPLEMENTED` | `true` | `e64cc` |
+
+---
+
+### F-DSN-INSPECTOR-013: Drawing Audio Emitter Component Inspector
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `8dd01`
+- **References:** [Ref: Inspector Architecture](#ref-inspector-architecture)
+
+Provides a collapsible Audio Emitter component card (`DrawingAudioSection`) within `DrawingInspector` bound to `scene.audio.emitters` via `target_entity_id == drawing.id` with atomic undo/redo.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-INSPECTOR-013-C-001` | `DrawingInspector` displays a collapsible Audio Emitter card when an `AudioEmitterModel` with `target_entity_id == drawing.id` exists in `scene.audio.emitters`, and supports attaching/detaching it via `+ Add Component` and Remove controls with atomic `QUndoCommand` undo/redo. | `DEFINED` | `false` | `0f19c` |
+| `F-DSN-INSPECTOR-013-C-002` | `DrawingAudioSection` exposes editable fields for `id`, `file` (via `AudioPreviewPicker` scoped to `assets/audio`), `bus`, `volume`, `min_distance`, `max_distance`, `attenuation_model`, `loop`, and `enable_panning` using two-tier spinner dispatch and atomic `QUndoCommand` commits. | `DEFINED` | `false` | `2467e` |
+| `F-DSN-INSPECTOR-013-C-003` | Selecting the `<drawing_id>:audio` child node in the Hierarchy Tree mounts `DrawingInspector` and automatically scrolls and focuses the Audio Emitter section. | `DEFINED` | `false` | `2ea0c` |
 
 ---
 

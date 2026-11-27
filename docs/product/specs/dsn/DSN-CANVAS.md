@@ -202,6 +202,7 @@ Renders neutral, non-interactive reference wireframes and motion trajectories fo
 | `F-DSN-CANVAS-009-C-012` | When a hotspot defines a walk_to coordinate, GuidePane renders a target pin connected by a thin dashed line to the polygon. | `IMPLEMENTED` | `true` | `2b8ca` |
 | `F-DSN-CANVAS-009-C-013` | Scene geometry elements (walkboxes, hotspots, entrances) are projected as CanvasElement instances in CanvasSceneModel and delegate rendering to draw_guide_pane. | `IMPLEMENTED` | `true` | `1fbc9` |
 | `F-DSN-CANVAS-009-C-014` | Disabling GuidePane does not affect or hide the interactive edit handles of the currently selected entity on EditorPane. | `IMPLEMENTED` | `true` | `15756` |
+| `F-DSN-CANVAS-009-C-015` | When a drawing has an attached positional audio emitter and its `audio` guide toggle is enabled, GuidePane renders concentric non-interactive `min_distance` (inner) and `max_distance` (outer dashed) attenuation circles centered on the drawing's anchor position. | `DEFINED` | `false` | `7fdfc` |
 
 ### F-DSN-CANVAS-010: Selection-Exclusive Geometry Direct Manipulation (EditorPane)
 - **Status:** IMPLEMENTED
