@@ -136,7 +136,7 @@ In `pacframework`, a scene drawing can have an attached positional `AudioEmitter
       - `tests/functional/unit/pacdesigner/inspector/test_drawing_audio_section.py` [NEW]
       - `tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: GuidePane Attenuation Range Visualization & Per-Component Visibility**
+  - [x] **WP3: GuidePane Attenuation Range Visualization & Per-Component Visibility**
     - Source:
       - `src/pacdesigner/canvaspane/elements/drawable_element.py`
       - `src/pacdesigner/canvaspane/projection/drawable_projection.py`
@@ -201,6 +201,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [tree_builder.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/tree_builder.py)
   - [NEW] [drawing_audio_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_audio_section.py)
   - [MODIFY] [drawing_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py)
+- [x] **WP3: GuidePane Attenuation Rings & Per-Component Visibility**
+  - [MODIFY] [drawable_element.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py)
+  - [MODIFY] [drawable_projection.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection/drawable_projection.py)
+  - [MODIFY] [projection_builder.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection_builder.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Unit Tests**
@@ -211,10 +215,14 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_tree_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/hierarchy/test_tree_builder.py)
   - [NEW] [test_drawing_audio_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_drawing_audio_section.py)
   - [MODIFY] [test_drawing_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py)
+- [x] **WP3 Unit Tests**
+  - [MODIFY] [test_drawable_element.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py)
+  - [MODIFY] [test_drawable_projection.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py)
 
 ### 3. Execution Log / Notes
 - **WP1 Complete:** Added `get_drawing_audio_emitter` / `get_drawing_audio_emitters` on `DocumentContext`, extended `AttachEntityComponentCommand` / `DetachEntityComponentCommand` / `DeleteDrawingCommand` for `"audio"`, created `UpdateDrawingAudioCommand`, and added unit tests (14/14 passing). Note: `AudioEmitterModel.min_distance` and `max_distance` are `int` (virtual pixels), so WP2 `DrawingAudioSection` uses `QSpinBox` for distances.
-- **WP2 Complete:** Added `Audio` child node (`<drawing_id>:audio`, `component_type="audio"`) to `TreeBuilder`, created `DrawingAudioSection` with two-tier spinner dispatch + `AudioPreviewPicker` + `shiboken6.isValid` guards, integrated into `DrawingInspector` (`+ Add Component -> Audio Emitter`, focus section `"audio"`), and added mirrored unit tests.
+- **WP2 Complete:** Added `Audio` child node (`<drawing_id>:audio`, `component_type="audio"`) to `TreeBuilder`, created `DrawingAudioSection` with two-tier spinner dispatch + `AudioPreviewPicker` + `shiboken6.isValid` guards, integrated into `DrawingInspector` (`+ Add Component -> Audio Emitter`, focus section `"audio"`), extracted `_refresh_obstacle_section` to keep `DrawingInspector.refresh` under 50 statements, and added mirrored unit tests.
+- **WP3 Complete:** Added `audio_emitter` / `audio_guide_visible` + `_draw_audio_emitter_guide` concentric rings to `DrawableElement`, wired initial emitter & visibility in `create_drawable_element`, routed `<drawing_id>:audio` guide visibility toggles in `SceneProjectionBuilder._on_item_visibility_changed`, and added unit tests.
 
 ---
 

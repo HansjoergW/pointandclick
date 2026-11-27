@@ -7,6 +7,7 @@ from PySide6.QtCore import QObject
 from PySide6.QtGui import QPixmap
 
 from pacdesigner.canvaspane.elements.background_element import BackgroundElement
+from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.elements.foreground_element import ForegroundElement
 from pacdesigner.canvaspane.elements.parallax_layer_element import ParallaxLayerElement
 from pacdesigner.canvaspane.projection.drawable_projection import create_drawable_element, create_player_element
@@ -301,6 +302,13 @@ class SceneProjectionBuilder(QObject):
         visible: bool,
     ) -> None:
         """Updates specific item visibility on target pane."""
+        if entity_id.endswith(":audio") and pane == "guide":
+            drawing_id = entity_id.removesuffix(":audio")
+            drawing_elem = self._scene_model.get_element(entity_id=drawing_id)
+            if isinstance(drawing_elem, DrawableElement):
+                drawing_elem.set_audio_guide_visible(visible=visible)
+            return
+
         target_id = "walkbox_main" if entity_id == "walkbox" else entity_id
         elem = self._scene_model.get_element(entity_id=target_id)
         if elem is None and not entity_id.startswith("hotspot:"):

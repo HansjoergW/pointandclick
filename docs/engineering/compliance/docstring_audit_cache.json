@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-11-27T16:25:50.689251+00:00",
-  "total_symbols": 969,
+  "last_updated": "2026-11-27T16:27:58.481503+00:00",
+  "total_symbols": 971,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -62,6 +62,8 @@
     "pacdesigner.canvaspane.elements.drawable_element.DrawableElement.on_edit_mouse_press": "e3320789128ba8b43f817864f8d911e99e923a1ea3c0f5bcb9ec5f5d0617d316",
     "pacdesigner.canvaspane.elements.drawable_element.DrawableElement.on_edit_mouse_release": "4bdeaeac9c987398801441f172b25f2e8b9dc44e5a17aa334de8a35bf45caf08",
     "pacdesigner.canvaspane.elements.drawable_element.DrawableElement.restore_selected_vertex_indices": "f11c3b48ff73ac8471cee3edf0b5de4825a7ac1fcf443bec9356f43ae1492dfb",
+    "pacdesigner.canvaspane.elements.drawable_element.DrawableElement.set_audio_emitter": "0a0f86e42b628bf96409966ad4ad2361599509c217fd3276482eae431780966c",
+    "pacdesigner.canvaspane.elements.drawable_element.DrawableElement.set_audio_guide_visible": "247939ea008f658c35d3151e040a38d94d269f0d804201cc4e8efedc24cedbc1",
     "pacdesigner.canvaspane.elements.drawable_element.DrawableElement.set_edit_mode": "b96458fba2a56b2e19b1196d78843c62580998b14352de730d9ea9159d7a6e01",
     "pacdesigner.canvaspane.elements.drawable_element.DrawableElement.set_ground_y": "2df7ef83e65176411330770e30281dd724733f8358ee2ef9784fe33e8af14372",
     "pacdesigner.canvaspane.elements.drawable_element.DrawableElement.set_pivot": "0aa157fe1538d7def84901e0fb8ddd01b3f2b02299ff422f128b07dc5de512df",

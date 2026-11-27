@@ -299,19 +299,7 @@ class DrawingInspector(QWidget):
             self._hotspot_section.refresh()
 
         # Obstacle section
-        has_obstacle = drawing.blocks_movement or drawing.obstacle_depth_y != 6 or drawing.obstacle_width is not None
-        self._obstacle_box.setVisible(has_obstacle)
-        self._blocks_movement_check.blockSignals(True)
-        self._blocks_movement_check.setChecked(drawing.blocks_movement)
-        self._blocks_movement_check.blockSignals(False)
-
-        self._obstacle_depth_spin.blockSignals(True)
-        self._obstacle_depth_spin.setValue(drawing.obstacle_depth_y)
-        self._obstacle_depth_spin.blockSignals(False)
-
-        self._obstacle_width_spin.blockSignals(True)
-        self._obstacle_width_spin.setValue(drawing.obstacle_width if drawing.obstacle_width is not None else 0)
-        self._obstacle_width_spin.blockSignals(False)
+        has_obstacle = self._refresh_obstacle_section(drawing=drawing)
 
         # Perspective scaling section
         self._perspective_section.set_drawing(drawing_id=self._drawing_id)
@@ -329,6 +317,23 @@ class DrawingInspector(QWidget):
         self._act_add_movement.setEnabled(can_move and not has_current_movement)
         self._act_add_obstacle.setEnabled(not has_obstacle)
         self._act_add_audio.setEnabled(not has_audio)
+
+    def _refresh_obstacle_section(self, *, drawing: DrawingBaseModel) -> bool:
+        """Synchronize obstacle widgets in-place and return whether the obstacle card is active."""
+        has_obstacle = drawing.blocks_movement or drawing.obstacle_depth_y != 6 or drawing.obstacle_width is not None
+        self._obstacle_box.setVisible(has_obstacle)
+        self._blocks_movement_check.blockSignals(True)
+        self._blocks_movement_check.setChecked(drawing.blocks_movement)
+        self._blocks_movement_check.blockSignals(False)
+
+        self._obstacle_depth_spin.blockSignals(True)
+        self._obstacle_depth_spin.setValue(drawing.obstacle_depth_y)
+        self._obstacle_depth_spin.blockSignals(False)
+
+        self._obstacle_width_spin.blockSignals(True)
+        self._obstacle_width_spin.setValue(drawing.obstacle_width if drawing.obstacle_width is not None else 0)
+        self._obstacle_width_spin.blockSignals(False)
+        return has_obstacle
 
     def _update_movement_section(self, *, drawing: DrawingBaseModel) -> None:
         """Update trajectory section widget."""

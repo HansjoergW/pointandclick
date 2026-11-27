@@ -282,3 +282,44 @@ def test_drawable_element_manipulation() -> None:
     move_anchor = CanvasMouseEvent(scene_pos=Point(x=205.0, y=405.0), button=Qt.MouseButton.LeftButton)
     elem.on_edit_mouse_move(event=move_anchor)
     elem.on_edit_mouse_release(event=move_anchor)
+
+
+@pytest.mark.constraint("F-DSN-CANVAS-009-C-015", hash="7fdfc")
+def test_drawable_element_audio_emitter_guide_rings(qapp: object, sample_sprite_file: Path) -> None:
+    """Verify GuidePane renders concentric min_distance and max_distance rings when audio guide is visible."""
+    from unittest.mock import MagicMock
+
+    from pacframework.core.audio.models import AudioBus, AudioEmitterModel
+
+    drawing = StaticDrawing(image_path=sample_sprite_file)
+    emitter = AudioEmitterModel(
+        id="fountain_audio",
+        file="assets/audio/ambience/water.wav",
+        bus=AudioBus.AMBIENCE,
+        target_entity_id="fountain",
+        min_distance=80,
+        max_distance=320,
+    )
+    elem = DrawableElement(
+        element_id="fountain",
+        drawing=drawing,
+        pivot=QPointF(200.0, 300.0),
+        audio_emitter=emitter,
+        audio_guide_visible=True,
+        visible=True,
+    )
+    assert elem.audio_emitter == emitter
+    assert elem.is_audio_guide_visible is True
+
+    mock_painter = MagicMock()
+    elem.draw_guide_pane(painter=mock_painter)
+    assert mock_painter.drawEllipse.call_count == 2
+    mock_painter.drawEllipse.assert_any_call(QPointF(200.0, 300.0), 80.0, 80.0)
+    mock_painter.drawEllipse.assert_any_call(QPointF(200.0, 300.0), 320.0, 320.0)
+
+    # Toggling audio guide visibility hides rings independently without hiding parent guide
+    elem.set_audio_guide_visible(visible=False)
+    assert elem.is_audio_guide_visible is False
+    mock_painter.drawEllipse.reset_mock()
+    elem.draw_guide_pane(painter=mock_painter)
+    mock_painter.drawEllipse.assert_not_called()

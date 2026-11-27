@@ -12,6 +12,7 @@ from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.manipulator import _get_coord
 from pacdesigner.canvaspane.movement_gizmos import PatrolMovementGizmo
 from pacdesigner.canvaspane.protocols import Drawing, MovementGizmo
+from pacframework.core.audio.models import AudioEmitterModel
 from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.rendering.layout import calculate_entity_sprite_rect, project_bottom_left_to_top_left
 
@@ -38,6 +39,8 @@ class DrawableElement:
         blocks_movement: bool = False,
         obstacle_polygon: object | None = None,
         is_animated: bool = False,
+        audio_emitter: AudioEmitterModel | None = None,
+        audio_guide_visible: bool = True,
         visible: bool = True,
         on_selected: Callable[[str], None] | None = None,
         context: "DocumentContext | None" = None,
@@ -75,6 +78,8 @@ class DrawableElement:
         self._blocks_movement: bool = blocks_movement
         self._obstacle_polygon: object | None = obstacle_polygon
         self._is_animated: bool = is_animated
+        self._audio_emitter: AudioEmitterModel | None = audio_emitter
+        self._audio_guide_visible: bool = audio_guide_visible
         self._visible: bool = visible
         self._visible_in_guide: bool = visible
         self._on_selected: Callable[[str], None] | None = on_selected
@@ -286,6 +291,58 @@ class DrawableElement:
 
         if self._movement is not None:
             self._movement.draw_guide(painter=painter)
+
+        if self._audio_emitter is not None and self._audio_guide_visible:
+            self._draw_audio_emitter_guide(painter=painter)
+
+    @property
+    def audio_emitter(self) -> AudioEmitterModel | None:
+        """Return the attached positional AudioEmitterModel, if configured."""
+        return self._audio_emitter
+
+    @property
+    def is_audio_guide_visible(self) -> bool:
+        """Return whether the positional audio attenuation guide rings are visible."""
+        return self._audio_guide_visible
+
+    def set_audio_emitter(self, *, emitter: AudioEmitterModel | None, guide_visible: bool = True) -> None:
+        """Attach or update the positional audio emitter and its guide visibility state.
+
+        Args:
+            emitter: Bound AudioEmitterModel, or None if detached.
+            guide_visible: Initial GuidePane visibility for attenuation rings.
+        """
+        self._audio_emitter = emitter
+        self._audio_guide_visible = guide_visible
+
+    def set_audio_guide_visible(self, *, visible: bool) -> None:
+        """Toggle GuidePane visibility of the positional audio attenuation rings independently.
+
+        Args:
+            visible: Whether audio attenuation rings should be drawn on GuidePane.
+        """
+        self._audio_guide_visible = visible
+
+    def _draw_audio_emitter_guide(self, *, painter: QPainter) -> None:
+        """Render concentric min_distance (inner) and max_distance (outer dashed) attenuation circles."""
+        emitter = self._audio_emitter
+        if emitter is None:
+            return
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+
+        if emitter.min_distance > 0:
+            inner_pen = QPen(QColor(80, 220, 180, 210), 1.5, Qt.PenStyle.SolidLine)
+            inner_pen.setCosmetic(True)
+            painter.setPen(inner_pen)
+            r_min = float(emitter.min_distance)
+            painter.drawEllipse(self._pivot, r_min, r_min)
+
+        if emitter.max_distance > 0:
+            outer_pen = QPen(QColor(80, 220, 180, 140), 1.0, Qt.PenStyle.DashLine)
+            outer_pen.setCosmetic(True)
+            painter.setPen(outer_pen)
+            r_max = float(emitter.max_distance)
+            painter.drawEllipse(self._pivot, r_max, r_max)
 
     def get_bounding_rect(self) -> QRectF | None:
         """Helper to resolve current visual bounding rect in canvas coordinates."""
