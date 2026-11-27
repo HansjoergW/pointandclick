@@ -10,18 +10,18 @@ from pacdesigner.commands.hotspot_commands import (
     UpdateHotspotPropertyCommand,
 )
 from pacframework.core.interactions.models import HotspotModel
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
 from pacframework.core.scene.models import SceneModel
 
 
 def _create_mock_context() -> tuple[MagicMock, HotspotModel]:
     """Create a mock DocumentContext with a HotspotModel."""
-    hs_poly = Polygon(vertices=[Point(x=10.0, y=10.0), Point(x=50.0, y=10.0), Point(x=50.0, y=50.0)])
+    hs_poly = PixelPolygon(vertices=[PixelPoint(x=10, y=10), PixelPoint(x=50, y=10), PixelPoint(x=50, y=50)])
     hotspot = HotspotModel(
         id="hs_door",
         name="Old Door",
         polygon=hs_poly,
-        walk_to=Point(x=30.0, y=10.0),
+        walk_to=PixelPoint(x=30, y=10),
         actions={"look": "A sturdy wooden door."},
     )
     scene = MagicMock(spec=SceneModel)
@@ -45,7 +45,7 @@ def test_update_hotspot_property_command_redo_and_undo() -> None:
         context=context,
         hotspot_id="hs_door",
         name="New Door Name",
-        walk_to=Point(x=35.0, y=15.0),
+        walk_to=PixelPoint(x=35, y=15),
     )
 
     cmd.redo()
@@ -67,7 +67,7 @@ def test_add_hotspot_command_redo_and_undo() -> None:
     new_hs = HotspotModel(
         id="hs_window",
         name="Window",
-        polygon=Polygon(vertices=[Point(x=60.0, y=60.0), Point(x=80.0, y=80.0), Point(x=60.0, y=80.0)]),
+        polygon=PixelPolygon(vertices=[PixelPoint(x=60, y=60), PixelPoint(x=80, y=80), PixelPoint(x=60, y=80)]),
         actions={},
     )
 
@@ -132,18 +132,17 @@ def test_embedded_hotspot_mutation_persists_on_parent_drawing() -> None:
     from pacdesigner.commands.hotspot_commands import MoveHotspotGeometryCommand, UpdateHotspotPropertyCommand
     from pacdesigner.state.document_context import DocumentContext
     from pacframework.core.interactions.models import EmbeddedHotspotModel
-    from pacframework.core.navigation.geometry import BoundingBox, Point
     from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
     ctx = DocumentContext()
     drawing = StaticImageDrawingModel(
         id="desk_prop",
         image="desk.png",
-        drawbox=BoundingBox(bottom_left=Point(x=0.0, y=0.0), top_right=Point(x=50.0, y=50.0)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=50, y=50)),
         hotspot=EmbeddedHotspotModel(
             id="hs_desk",
             name="Old Desk",
-            walk_to=Point(x=10.0, y=10.0),
+            walk_to=PixelPoint(x=10, y=10),
             actions={},
         ),
     )
@@ -164,9 +163,9 @@ def test_embedded_hotspot_mutation_persists_on_parent_drawing() -> None:
         context=ctx,
         hotspot_id="hs_desk",
         vertex_displacements=[],
-        walk_to_displacement=((10.0, 10.0), (25.0, 30.0)),
+        walk_to_displacement=((10, 10), (25, 30)),
     )
     cmd_geom.redo()
-    assert drawing.hotspot.walk_to == Point(x=25.0, y=30.0)
+    assert drawing.hotspot.walk_to == PixelPoint(x=25, y=30)
     cmd_geom.undo()
-    assert drawing.hotspot.walk_to == Point(x=10.0, y=10.0)
+    assert drawing.hotspot.walk_to == PixelPoint(x=10, y=10)

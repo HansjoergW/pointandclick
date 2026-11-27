@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from pacdesigner.state.scene_io import SceneIO
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 def test_create_empty_scene() -> None:
@@ -32,7 +32,7 @@ def test_scene_to_dict_flow_coordinates(tmp_path: Path) -> None:
     loaded = SceneIO.load_scene(path=file_path)
     assert loaded.id == "flow_test"
     assert len(loaded.player.walkbox.vertices) == 4
-    assert loaded.player.walkbox.vertices[0] == Point(x=100, y=50)
+    assert loaded.player.walkbox.vertices[0] == PixelPoint(x=100, y=50)
 
 
 def test_scene_to_dict_preserves_polymorphic_drawings(tmp_path: Path) -> None:
@@ -50,7 +50,7 @@ def test_scene_to_dict_preserves_polymorphic_drawings(tmp_path: Path) -> None:
         ground_offset=-10,
         draw_shadow=True,
         movement=PatrolMovementConfig(
-            waypoints=[Point(x=100, y=200), Point(x=300, y=200)],
+            waypoints=[PixelPoint(x=100, y=200), PixelPoint(x=300, y=200)],
             mode="pingpong",
         ),
     )
@@ -60,7 +60,7 @@ def test_scene_to_dict_preserves_polymorphic_drawings(tmp_path: Path) -> None:
         scale=2.0,
         speed=0.0,
         movement=StationaryMovementConfig(
-            position=Point(x=50, y=80),
+            position=PixelPoint(x=50, y=80),
             action="smoke_loop",
             fps=8.0,
         ),
@@ -82,7 +82,7 @@ def test_scene_to_dict_preserves_polymorphic_drawings(tmp_path: Path) -> None:
     assert isinstance(p_dr.movement, PatrolMovementConfig)
     assert p_dr.movement.mode == "pingpong"
     assert len(p_dr.movement.waypoints) == 2
-    assert p_dr.movement.waypoints[0] == Point(x=100, y=200)
+    assert p_dr.movement.waypoints[0] == PixelPoint(x=100, y=200)
 
     s_dr = loaded.scenery.drawings[1]
     assert isinstance(s_dr, AnimatedSpriteDrawingModel)
@@ -90,4 +90,4 @@ def test_scene_to_dict_preserves_polymorphic_drawings(tmp_path: Path) -> None:
     assert isinstance(s_dr.movement, StationaryMovementConfig)
     assert s_dr.movement.action == "smoke_loop"
     assert s_dr.movement.fps == 8.0
-    assert s_dr.movement.position == Point(x=50, y=80)
+    assert s_dr.movement.position == PixelPoint(x=50, y=80)

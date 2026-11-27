@@ -18,7 +18,7 @@ from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
@@ -92,7 +92,7 @@ def test_drawing_registry_project_animated_sprite() -> None:
     """Verifies that AnimatedSpriteDrawingModel projects to a valid DrawableElement."""
     reset_canvas_projector_registries()
     context = DocumentContext()
-    movement = PatrolMovementConfig(waypoints=[Point(x=0.0, y=0.0), Point(x=10.0, y=10.0)])
+    movement = PatrolMovementConfig(waypoints=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=10)])
     model = AnimatedSpriteDrawingModel(id="torch", image="torch.json", movement=movement)
     element = create_projected_drawing(
         context=context,
@@ -109,7 +109,7 @@ def test_drawing_registry_project_animated_sprite() -> None:
 def test_patrol_movement_trajectory_projection() -> None:
     """Verifies that PatrolMovementConfig resolves to PatrolMovementGizmo."""
     reset_canvas_projector_registries()
-    config = PatrolMovementConfig(waypoints=[Point(x=10.0, y=20.0), Point(x=30.0, y=40.0)])
+    config = PatrolMovementConfig(waypoints=[PixelPoint(x=10, y=20), PixelPoint(x=30, y=40)])
     gizmo = create_projected_movement_gizmo(
         movement=config,
         scene_height=600.0,
@@ -122,9 +122,9 @@ def test_ellipse_movement_trajectory_projection() -> None:
     """Verifies that EllipseMovementConfig resolves to EllipseMovementGizmo."""
     reset_canvas_projector_registries()
     config = EllipseMovementConfig(
-        center=Point(x=100.0, y=100.0),
-        radius_x=50.0,
-        radius_y=20.0,
+        center=PixelPoint(x=100, y=100),
+        radius_x=50,
+        radius_y=20,
     )
     gizmo = create_projected_movement_gizmo(
         movement=config,

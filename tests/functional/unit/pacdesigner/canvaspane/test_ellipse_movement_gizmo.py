@@ -8,14 +8,14 @@ from PySide6.QtCore import QPointF
 from pacdesigner.canvaspane.ellipse_movement_gizmo import EllipseMovementGizmo
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 def _make_gizmo(*, render_y_offset: float) -> EllipseMovementGizmo:
     config = EllipseMovementConfig(
-        center=Point(x=200.0, y=100.0),
-        radius_x=80.0,
-        radius_y=40.0,
+        center=PixelPoint(x=200, y=100),
+        radius_x=80,
+        radius_y=40,
     )
     return EllipseMovementGizmo(
         drawing_id="scenery:bird",

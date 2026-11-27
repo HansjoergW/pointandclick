@@ -10,6 +10,7 @@ from pacdesigner.canvaspane.elements.navigation_element import NavigationPointEl
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacframework.core.interactions.models import EntranceModel
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 @pytest.mark.trace("F-DSN-CANVAS-009")
@@ -100,7 +101,7 @@ def test_navigation_element_manipulation() -> None:
     ctx = MagicMock()
     ctx.scene.height = 600.0
     ctx.scene.player.entrances = {
-        "door_a": EntranceModel(position=Point(x=50.0, y=50.0), direction="left", initial_action=None)
+        "door_a": EntranceModel(position=PixelPoint(x=50, y=50), direction="left", initial_action=None)
     }
     elem = NavigationPointElement(
         element_id="door_a",

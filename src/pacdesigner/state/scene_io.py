@@ -7,7 +7,7 @@ import yaml
 
 from pacframework.core.interactions.models import EmbeddedHotspotModel, HotspotModel
 from pacframework.core.json.loader import load_data_file
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.models import EntranceModel, PlayerSceneModel, SceneModel, SceneryModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
@@ -153,11 +153,7 @@ class SceneIO:
         """Recursively scan data structures and wrap 2D coordinate pairs in FlowSequence."""
         if isinstance(data, dict):
             if set(data.keys()) == {"x", "y"}:
-                x_val = data["x"]
-                y_val = data["y"]
-                x_num = int(x_val) if isinstance(x_val, float) and x_val.is_integer() else x_val
-                y_num = int(y_val) if isinstance(y_val, float) and y_val.is_integer() else y_val
-                return FlowSequence([x_num, y_num])
+                return FlowSequence([data["x"], data["y"]])
 
             transformed_dict: dict[str, Any] = {}
             for k, v in data.items():
@@ -174,11 +170,7 @@ class SceneIO:
 
         if isinstance(data, list):
             if cls._is_coord_pair(val=data):
-                x_val = data[0]
-                y_val = data[1]
-                x_num = int(x_val) if isinstance(x_val, float) and x_val.is_integer() else x_val
-                y_num = int(y_val) if isinstance(y_val, float) and y_val.is_integer() else y_val
-                return FlowSequence([x_num, y_num])
+                return FlowSequence([data[0], data[1]])
             return [cls._transform_coordinates_to_flow(data=item) for item in data]
 
         return data
@@ -199,19 +191,19 @@ class SceneIO:
         Returns:
             A minimal valid SceneModel.
         """
-        default_walkbox = Polygon(
+        default_walkbox = PixelPolygon(
             vertices=[
-                Point(x=100, y=50),
-                Point(x=700, y=50),
-                Point(x=700, y=150),
-                Point(x=100, y=150),
+                PixelPoint(x=100, y=50),
+                PixelPoint(x=700, y=50),
+                PixelPoint(x=700, y=150),
+                PixelPoint(x=100, y=150),
             ]
         )
         player = PlayerSceneModel(
-            start_point=Point(x=400, y=100),
+            start_point=PixelPoint(x=400, y=100),
             walkbox=default_walkbox,
             initial_action="wait",
-            entrances={"default": EntranceModel(position=Point(x=400, y=100), direction="down")},
+            entrances={"default": EntranceModel(position=PixelPoint(x=400, y=100), direction="down")},
         )
         scenery = SceneryModel(
             background_image=background_path,

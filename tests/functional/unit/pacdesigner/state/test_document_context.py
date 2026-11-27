@@ -6,7 +6,7 @@ import pytest
 from PySide6.QtWidgets import QApplication
 
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.models import HotspotModel
 
 
@@ -58,7 +58,7 @@ def test_document_context_mutations(qapp: QApplication, tmp_path: Path) -> None:
         HotspotModel(
             id="hs_1",
             name="Inspect Door",
-            walk_to=Point(x=50, y=50),
+            walk_to=PixelPoint(x=50, y=50),
             actions={},
         )
     )
@@ -67,7 +67,7 @@ def test_document_context_mutations(qapp: QApplication, tmp_path: Path) -> None:
     assert ctx.is_dirty
     assert len(walkbox_events) == 1
     assert len(ctx.scene.player.walkbox.vertices) == 4
-    assert ctx.scene.player.walkbox.vertices[0] == Point(x=0, y=0)
+    assert ctx.scene.player.walkbox.vertices[0] == PixelPoint(x=0, y=0)
 
     ctx.update_hotspot_properties(hotspot_id="hs_1", name="Secret Door")
     assert len(hotspot_events) == 1
@@ -83,8 +83,8 @@ def test_document_context_mutations(qapp: QApplication, tmp_path: Path) -> None:
     # Test non-existent updates
     assert ctx.update_hotspot_polygon(hotspot_id="non_existent", polygon=[(0, 0)]) is None
     assert ctx.update_hotspot_properties(hotspot_id="non_existent", name="ghost") is None
-    ctx.update_hotspot_properties(hotspot_id="hs_1", walk_to=Point(x=10, y=20), actions={"look": "text"})
-    assert hs.walk_to == Point(x=10, y=20)
+    ctx.update_hotspot_properties(hotspot_id="hs_1", walk_to=PixelPoint(x=10, y=20), actions={"look": "text"})
+    assert hs.walk_to == PixelPoint(x=10, y=20)
     assert hs.actions == {"look": "text"}
 
     # Test delete_hotspot

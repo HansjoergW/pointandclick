@@ -9,6 +9,7 @@ from PySide6.QtGui import QPixmap
 
 from pacframework.core.json.loader import load_data_file
 from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
 from pacframework.rendering.animation.models import SpriteManifestModel
 
 logger = logging.getLogger(__name__)
@@ -21,7 +22,7 @@ class AnimatedDrawing:
         self,
         *,
         manifest_path: Path | str | None = None,
-        drawbox: BoundingBox | None = None,
+        drawbox: PixelBoundingBox | BoundingBox | None = None,
         draw_shadow: bool = False,
         render_y_offset: float = 0.0,
         ground_offset: float = 0.0,
@@ -31,14 +32,16 @@ class AnimatedDrawing:
 
         Args:
             manifest_path: Path to the sprite manifest (.yaml, .yml, or .json).
-            drawbox: Optional canonical framework BoundingBox.
+            drawbox: Optional canonical framework PixelBoundingBox or BoundingBox.
             draw_shadow: Whether to render ground drop shadow.
             render_y_offset: Visual vertical elevation offset.
             ground_offset: Ground offset for anchor positioning.
             frame_index: Linear frame index to display at rest (defaults to 0).
         """
         self._manifest_path: Path | None = Path(manifest_path) if manifest_path is not None else None
-        self._drawbox: BoundingBox | None = drawbox
+        self._drawbox: BoundingBox | None = (
+            drawbox.to_bounding_box() if isinstance(drawbox, PixelBoundingBox) else drawbox
+        )
         self._draw_shadow: bool = draw_shadow
         self._render_y_offset: float = float(render_y_offset)
         self._ground_offset: float = float(ground_offset)

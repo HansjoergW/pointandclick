@@ -11,7 +11,7 @@ from pacdesigner.commands.movement_commands import (
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
-from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
 
@@ -21,17 +21,17 @@ def test_modify_patrol_waypoints_command_redo_and_undo() -> None:
     drawing = MovingImageDrawingModel(
         id="guard",
         image="guard.png",
-        drawbox=BoundingBox(bottom_left=Point(x=10.0, y=10.0), top_right=Point(x=50.0, y=50.0)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
         movement=PatrolMovementConfig(
-            waypoints=[Point(x=10.0, y=10.0), Point(x=100.0, y=10.0)],
+            waypoints=[PixelPoint(x=10, y=10), PixelPoint(x=100, y=10)],
         ),
     )
     context.scene.scenery.drawings = [drawing]
     drawing_changed_mock = MagicMock()
     context.drawing_changed.connect(drawing_changed_mock)
 
-    old_wps = [Point(x=10.0, y=10.0), Point(x=100.0, y=10.0)]
-    new_wps = [Point(x=20.0, y=20.0), Point(x=150.0, y=30.0)]
+    old_wps = [PixelPoint(x=10, y=10), PixelPoint(x=100, y=10)]
+    new_wps = [PixelPoint(x=20, y=20), PixelPoint(x=150, y=30)]
 
     cmd = ModifyPatrolWaypointsCommand(
         context=context,
@@ -43,13 +43,13 @@ def test_modify_patrol_waypoints_command_redo_and_undo() -> None:
     cmd.redo()
     assert drawing.movement is not None
     assert isinstance(drawing.movement, PatrolMovementConfig)
-    assert drawing.movement.waypoints[0].x == 20.0
-    assert drawing.movement.waypoints[0].y == 20.0
+    assert drawing.movement.waypoints[0].x == 20
+    assert drawing.movement.waypoints[0].y == 20
     drawing_changed_mock.assert_called_with("guard")
 
     cmd.undo()
-    assert drawing.movement.waypoints[0].x == 10.0
-    assert drawing.movement.waypoints[0].y == 10.0
+    assert drawing.movement.waypoints[0].x == 10
+    assert drawing.movement.waypoints[0].y == 10
 
 
 def test_modify_patrol_mode_command_redo_and_undo() -> None:
@@ -58,9 +58,9 @@ def test_modify_patrol_mode_command_redo_and_undo() -> None:
     drawing = MovingImageDrawingModel(
         id="guard",
         image="guard.png",
-        drawbox=BoundingBox(bottom_left=Point(x=10.0, y=10.0), top_right=Point(x=50.0, y=50.0)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
         movement=PatrolMovementConfig(
-            waypoints=[Point(x=10.0, y=10.0), Point(x=100.0, y=10.0)],
+            waypoints=[PixelPoint(x=10, y=10), PixelPoint(x=100, y=10)],
             mode="loop",
         ),
     )
@@ -91,12 +91,12 @@ def test_modify_ellipse_geometry_command_redo_and_undo() -> None:
     drawing = MovingImageDrawingModel(
         id="bat",
         image="bat.png",
-        drawbox=BoundingBox(bottom_left=Point(x=10.0, y=10.0), top_right=Point(x=50.0, y=50.0)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
         movement=EllipseMovementConfig(
-            center=Point(x=100.0, y=100.0),
-            radius_x=50.0,
-            radius_y=25.0,
-            render_y_offset=15.0,
+            center=PixelPoint(x=100, y=100),
+            radius_x=50,
+            radius_y=25,
+            render_y_offset=15,
         ),
     )
     context.scene.scenery.drawings = [drawing]
@@ -104,27 +104,27 @@ def test_modify_ellipse_geometry_command_redo_and_undo() -> None:
     cmd = ModifyEllipseGeometryCommand(
         context=context,
         drawing_id="bat",
-        old_center=Point(x=100.0, y=100.0),
-        new_center=Point(x=120.0, y=110.0),
-        old_radius_x=50.0,
-        new_radius_x=80.0,
-        old_radius_y=25.0,
-        new_radius_y=40.0,
-        old_render_y_offset=15.0,
-        new_render_y_offset=30.0,
+        old_center=PixelPoint(x=100, y=100),
+        new_center=PixelPoint(x=120, y=110),
+        old_radius_x=50,
+        new_radius_x=80,
+        old_radius_y=25,
+        new_radius_y=40,
+        old_render_y_offset=15,
+        new_render_y_offset=30,
     )
 
     cmd.redo()
     assert drawing.movement is not None
     assert isinstance(drawing.movement, EllipseMovementConfig)
-    assert drawing.movement.center.x == 120.0
-    assert drawing.movement.radius_x == 80.0
-    assert drawing.movement.render_y_offset == 30.0
+    assert drawing.movement.center.x == 120
+    assert drawing.movement.radius_x == 80
+    assert drawing.movement.render_y_offset == 30
 
     cmd.undo()
-    assert drawing.movement.center.x == 100.0
-    assert drawing.movement.radius_x == 50.0
-    assert drawing.movement.render_y_offset == 15.0
+    assert drawing.movement.center.x == 100
+    assert drawing.movement.radius_x == 50
+    assert drawing.movement.render_y_offset == 15
 
 
 def test_translate_trajectory_command_redo_and_undo() -> None:
@@ -133,19 +133,19 @@ def test_translate_trajectory_command_redo_and_undo() -> None:
     patrol_drawing = MovingImageDrawingModel(
         id="patrol_entity",
         image="p.png",
-        drawbox=BoundingBox(bottom_left=Point(x=0.0, y=0.0), top_right=Point(x=10.0, y=10.0)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=10, y=10)),
         movement=PatrolMovementConfig(
-            waypoints=[Point(x=10.0, y=20.0), Point(x=30.0, y=40.0)],
+            waypoints=[PixelPoint(x=10, y=20), PixelPoint(x=30, y=40)],
         ),
     )
     ellipse_drawing = MovingImageDrawingModel(
         id="ellipse_entity",
         image="e.png",
-        drawbox=BoundingBox(bottom_left=Point(x=0.0, y=0.0), top_right=Point(x=10.0, y=10.0)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=10, y=10)),
         movement=EllipseMovementConfig(
-            center=Point(x=50.0, y=60.0),
-            radius_x=20.0,
-            radius_y=10.0,
+            center=PixelPoint(x=50, y=60),
+            radius_x=20,
+            radius_y=10,
         ),
     )
     context.scene.scenery.drawings = [patrol_drawing, ellipse_drawing]
@@ -154,30 +154,30 @@ def test_translate_trajectory_command_redo_and_undo() -> None:
     cmd_patrol = TranslateTrajectoryCommand(
         context=context,
         drawing_id="patrol_entity",
-        delta_x=15.0,
-        delta_y=25.0,
+        delta_x=15,
+        delta_y=25,
     )
     cmd_patrol.redo()
     assert patrol_drawing.movement is not None
     assert isinstance(patrol_drawing.movement, PatrolMovementConfig)
-    assert patrol_drawing.movement.waypoints[0].x == 25.0
-    assert patrol_drawing.movement.waypoints[0].y == 45.0
+    assert patrol_drawing.movement.waypoints[0].x == 25
+    assert patrol_drawing.movement.waypoints[0].y == 45
     cmd_patrol.undo()
-    assert patrol_drawing.movement.waypoints[0].x == 10.0
-    assert patrol_drawing.movement.waypoints[0].y == 20.0
+    assert patrol_drawing.movement.waypoints[0].x == 10
+    assert patrol_drawing.movement.waypoints[0].y == 20
 
     # Test ellipse translate
     cmd_ellipse = TranslateTrajectoryCommand(
         context=context,
         drawing_id="ellipse_entity",
-        delta_x=10.0,
-        delta_y=-5.0,
+        delta_x=10,
+        delta_y=-5,
     )
     cmd_ellipse.redo()
     assert ellipse_drawing.movement is not None
     assert isinstance(ellipse_drawing.movement, EllipseMovementConfig)
-    assert ellipse_drawing.movement.center.x == 60.0
-    assert ellipse_drawing.movement.center.y == 55.0
+    assert ellipse_drawing.movement.center.x == 60
+    assert ellipse_drawing.movement.center.y == 55
     cmd_ellipse.undo()
-    assert ellipse_drawing.movement.center.x == 50.0
-    assert ellipse_drawing.movement.center.y == 60.0
+    assert ellipse_drawing.movement.center.x == 50
+    assert ellipse_drawing.movement.center.y == 60

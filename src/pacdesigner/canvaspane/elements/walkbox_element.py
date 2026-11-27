@@ -73,10 +73,10 @@ class WalkboxElement:
         """Convert canvas displacements to game coordinates and dispatch command."""
         if not self._context:
             return
-        game_displacements: list[tuple[int, tuple[float, float], tuple[float, float]]] = []
+        game_displacements: list[tuple[int, tuple[int, int], tuple[int, int]]] = []
         for idx, old_pt, new_pt in displacements:
-            old_game = (old_pt[0], self._scene_height - old_pt[1])
-            new_game = (new_pt[0], self._scene_height - new_pt[1])
+            old_game = (round(old_pt[0]), round(self._scene_height - old_pt[1]))
+            new_game = (round(new_pt[0]), round(self._scene_height - new_pt[1]))
             game_displacements.append((idx, old_game, new_game))
 
         cmd = MoveMultipleVerticesCommand(

@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, override
 
 from pacdesigner.commands.base_command import BaseCommand
 from pacframework.core.interactions.models import HotspotModel
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 
 if TYPE_CHECKING:
     from pacdesigner.state.document_context import DocumentContext
@@ -19,7 +19,7 @@ class UpdateHotspotPropertyCommand(BaseCommand):
         context: "DocumentContext",
         hotspot_id: str,
         name: str | None = None,
-        walk_to: Point | None = None,
+        walk_to: PixelPoint | None = None,
         actions: dict[str, str] | None = None,
         text: str = "Update Hotspot Properties",
     ) -> None:
@@ -29,7 +29,7 @@ class UpdateHotspotPropertyCommand(BaseCommand):
             context: Reference to DocumentContext.
             hotspot_id: Target hotspot identifier.
             name: New name (or None to leave unchanged).
-            walk_to: New walk_to Point (or None to leave unchanged).
+            walk_to: New walk_to PixelPoint (or None to leave unchanged).
             actions: New actions dictionary (or None to leave unchanged).
             text: Command description text.
         """
@@ -39,11 +39,11 @@ class UpdateHotspotPropertyCommand(BaseCommand):
         # Capture old values
         hs = context.get_hotspot(hotspot_id=hotspot_id)
         self._old_name: str | None = hs.name if hs else None
-        self._old_walk_to: Point | None = hs.walk_to if hs else None
+        self._old_walk_to: PixelPoint | None = hs.walk_to if hs else None
         self._old_actions: dict[str, str] | None = dict(hs.actions) if hs and hs.actions is not None else None
 
         self._new_name: str | None = name
-        self._new_walk_to: Point | None = walk_to
+        self._new_walk_to: PixelPoint | None = walk_to
         self._new_actions: dict[str, str] | None = dict(actions) if actions is not None else None
 
     @override
@@ -60,7 +60,7 @@ class UpdateHotspotPropertyCommand(BaseCommand):
         self,
         *,
         name: str | None,
-        walk_to: Point | None,
+        walk_to: PixelPoint | None,
         actions: dict[str, str] | None,
     ) -> None:
         """Update hotspot attributes on scene model and emit notification signal."""
@@ -173,8 +173,8 @@ class MoveHotspotGeometryCommand(BaseCommand):
         *,
         context: "DocumentContext",
         hotspot_id: str,
-        vertex_displacements: list[tuple[int, tuple[float, float], tuple[float, float]]],
-        walk_to_displacement: tuple[tuple[float, float], tuple[float, float]] | None = None,
+        vertex_displacements: list[tuple[int, tuple[int, int], tuple[int, int]]],
+        walk_to_displacement: tuple[tuple[int, int], tuple[int, int]] | None = None,
         text: str = "Move Hotspot Geometry",
     ) -> None:
         """Initialize MoveHotspotGeometryCommand.
@@ -188,10 +188,18 @@ class MoveHotspotGeometryCommand(BaseCommand):
         """
         super().__init__(context=context, text=text)
         self._hotspot_id: str = hotspot_id
-        self._vertex_displacements: list[tuple[int, tuple[float, float], tuple[float, float]]] = list(
-            vertex_displacements
+        self._vertex_displacements: list[tuple[int, tuple[int, int], tuple[int, int]]] = [
+            (idx, (round(old[0]), round(old[1])), (round(new[0]), round(new[1])))
+            for idx, old, new in vertex_displacements
+        ]
+        self._walk_to_displacement: tuple[tuple[int, int], tuple[int, int]] | None = (
+            (
+                (round(walk_to_displacement[0][0]), round(walk_to_displacement[0][1])),
+                (round(walk_to_displacement[1][0]), round(walk_to_displacement[1][1])),
+            )
+            if walk_to_displacement is not None
+            else None
         )
-        self._walk_to_displacement: tuple[tuple[float, float], tuple[float, float]] | None = walk_to_displacement
 
     @override
     def redo(self) -> None:
@@ -206,27 +214,24 @@ class MoveHotspotGeometryCommand(BaseCommand):
     def _apply(self, *, use_new: bool) -> None:
         """Apply coordinates to target hotspot."""
         from pacdesigner.state.scene_io import SceneIO
-        from pacframework.core.navigation.geometry import Point, Polygon
 
         found = SceneIO.find_hotspot_target(scene=self._context.scene, hotspot_id=self._hotspot_id)
         if not found:
             return
         hs, _ = found
 
-        from pacframework.core.interactions.models import HotspotModel
-
         if isinstance(hs, HotspotModel) and hs.polygon and hs.polygon.vertices and self._vertex_displacements:
             verts = list(hs.polygon.vertices)
             for idx, old_coord, new_coord in self._vertex_displacements:
                 coord = new_coord if use_new else old_coord
                 if 0 <= idx < len(verts):
-                    verts[idx] = Point(x=coord[0], y=coord[1])
-            hs.polygon = Polygon(vertices=verts)
+                    verts[idx] = PixelPoint(x=coord[0], y=coord[1])
+            hs.polygon = PixelPolygon(vertices=verts)
 
         if self._walk_to_displacement is not None:
             old_wt, new_wt = self._walk_to_displacement
             wt_coord = new_wt if use_new else old_wt
-            hs.walk_to = Point(x=wt_coord[0], y=wt_coord[1])
+            hs.walk_to = PixelPoint(x=wt_coord[0], y=wt_coord[1])
 
         self._context._set_dirty(is_dirty=True)
         self._context.hotspot_changed.emit(self._hotspot_id)

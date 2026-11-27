@@ -1,7 +1,7 @@
 """Mutators for modifying scene geometry (walkbox vertices and hotspots)."""
 
 from pacdesigner.state.scene_io import SceneIO
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.models import SceneModel
 
 
@@ -13,20 +13,20 @@ class GeometryMutator:
         cls,
         *,
         scene: SceneModel,
-        vertices: list[tuple[float, float]],
+        vertices: list[tuple[int, int]],
     ) -> bool:
         """Update walkbox polygon vertices.
 
         Args:
             scene: Target SceneModel.
-            vertices: List of (x, y) coordinates.
+            vertices: List of (x, y) integer virtual-pixel coordinates.
 
         Returns:
             True if player model exists and was updated, False otherwise.
         """
         if scene.player is None:
             return False
-        scene.player.walkbox = Polygon(vertices=[Point(x=x, y=y) for x, y in vertices])
+        scene.player.walkbox = PixelPolygon(vertices=[PixelPoint(x=round(x), y=round(y)) for x, y in vertices])
         return True
 
     @classmethod
@@ -35,14 +35,14 @@ class GeometryMutator:
         *,
         scene: SceneModel,
         hotspot_id: str,
-        polygon: list[tuple[float, float]],
+        polygon: list[tuple[int, int]],
     ) -> bool:
         """Update polygon bounds of a hotspot.
 
         Args:
             scene: Target SceneModel.
             hotspot_id: Hotspot identifier.
-            polygon: List of (x, y) coordinates.
+            polygon: List of (x, y) integer virtual-pixel coordinates.
 
         Returns:
             True if hotspot exists and was updated, False otherwise.
@@ -50,7 +50,7 @@ class GeometryMutator:
         hotspot = SceneIO.find_hotspot(scene=scene, hotspot_id=hotspot_id)
         if hotspot is None:
             return False
-        hotspot.polygon = Polygon(vertices=[Point(x=x, y=y) for x, y in polygon])
+        hotspot.polygon = PixelPolygon(vertices=[PixelPoint(x=round(x), y=round(y)) for x, y in polygon])
         return True
 
     @classmethod
@@ -60,7 +60,7 @@ class GeometryMutator:
         scene: SceneModel,
         hotspot_id: str,
         name: str | None = None,
-        walk_to: Point | None = None,
+        walk_to: PixelPoint | None = None,
         actions: dict[str, str] | None = None,
     ) -> bool:
         """Update attributes of a hotspot.

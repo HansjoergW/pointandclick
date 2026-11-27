@@ -1,7 +1,7 @@
 """Mutators for updating drawing attributes and embedded hotspots."""
 
 from pacdesigner.state.scene_io import SceneIO
-from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.core.scene.models import SceneModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
@@ -18,14 +18,14 @@ class DrawingMutator:
         scene: SceneModel,
         drawing_id: str,
         image: str | None = None,
-        drawbox: BoundingBox | None = None,
+        drawbox: PixelBoundingBox | None = None,
         ground_offset: int | None = None,
         scale: float | None = None,
         speed: float | None = None,
         draw_shadow: bool | None = None,
         blocks_movement: bool | None = None,
-        obstacle_depth_y: float | None = None,
-        obstacle_width: float | None = None,
+        obstacle_depth_y: int | None = None,
+        obstacle_width: int | None = None,
     ) -> bool:
         """Update configurable properties of a drawing.
 
@@ -77,7 +77,7 @@ class DrawingMutator:
         scene: SceneModel,
         drawing_id: str,
         name: str | None = None,
-        walk_to: Point | None = None,
+        walk_to: PixelPoint | None = None,
         actions: dict[str, str] | None = None,
     ) -> str | None:
         """Update embedded hotspot attributes on a drawing.

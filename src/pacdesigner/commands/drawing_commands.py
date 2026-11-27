@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from pacdesigner.commands.base_command import BaseCommand
 from pacframework.core.interactions.models import EmbeddedHotspotModel
 from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
@@ -24,8 +24,8 @@ class MoveDrawingCommand(BaseCommand):
         *,
         context: "DocumentContext",
         drawing_id: str,
-        delta_x: float,
-        delta_y: float,
+        delta_x: int,
+        delta_y: int,
         text: str = "Move Drawing",
     ) -> None:
         """Initialize MoveDrawingCommand.
@@ -33,14 +33,14 @@ class MoveDrawingCommand(BaseCommand):
         Args:
             context: Reference to DocumentContext.
             drawing_id: Identifier of the target drawing.
-            delta_x: Horizontal shift in game units.
-            delta_y: Vertical shift in game units.
+            delta_x: Horizontal shift in virtual pixels.
+            delta_y: Vertical shift in virtual pixels.
             text: Human-readable command description.
         """
         super().__init__(context=context, text=text)
         self._drawing_id: str = drawing_id
-        self._delta_x: float = float(delta_x)
-        self._delta_y: float = float(delta_y)
+        self._delta_x: int = delta_x
+        self._delta_y: int = delta_y
 
     @override
     def redo(self) -> None:
@@ -203,10 +203,10 @@ class AttachEntityComponentCommand(BaseCommand):
             drawing.hotspot = self._component_data or EmbeddedHotspotModel(name="New Hotspot", actions={})
         elif self._component_type == "movement":
             if isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
-                drawing.movement = self._component_data or StationaryMovementConfig(position=Point(x=100.0, y=100.0))
+                drawing.movement = self._component_data or StationaryMovementConfig(position=PixelPoint(x=100, y=100))
         elif self._component_type == "obstacle":
             drawing.blocks_movement = True
-            drawing.obstacle_depth_y = 20.0
+            drawing.obstacle_depth_y = 20
 
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)

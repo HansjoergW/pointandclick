@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
-from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
@@ -119,16 +119,16 @@ class AddDrawingDialog(QDialog):
             self._created_drawing = StaticImageDrawingModel(
                 id=d_id,
                 image=asset_path,
-                drawbox=BoundingBox(
-                    bottom_left=Point(x=100.0, y=100.0),
-                    top_right=Point(x=200.0, y=200.0),
+                drawbox=PixelBoundingBox(
+                    bottom_left=PixelPoint(x=100, y=100),
+                    top_right=PixelPoint(x=200, y=200),
                 ),
             )
         else:
             self._created_drawing = AnimatedSpriteDrawingModel(
                 id=d_id,
                 image=asset_path,
-                movement=StationaryMovementConfig(position=Point(x=100.0, y=100.0)),
+                movement=StationaryMovementConfig(position=PixelPoint(x=100, y=100)),
             )
 
         self.accept()

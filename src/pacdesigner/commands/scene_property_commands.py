@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, override
 
 from pacdesigner.commands.base_command import BaseCommand
 from pacframework.core.interactions.models import EntranceModel
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.models import PerspectiveScalingModel, SceneAudioConfig
 
 if TYPE_CHECKING:
@@ -81,7 +81,7 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         self,
         *,
         context: "DocumentContext",
-        start_point: Point | None = None,
+        start_point: PixelPoint | None = None,
         initial_action: str | None = None,
         perspective_scaling: PerspectiveScalingModel | None = None,
         clear_perspective_scaling: bool = False,
@@ -98,13 +98,13 @@ class UpdatePlayerPropertyCommand(BaseCommand):
             text: Command description text.
         """
         super().__init__(context=context, text=text)
-        self._new_start: Point | None = start_point
+        self._new_start: PixelPoint | None = start_point
         self._new_action: str | None = initial_action
         self._new_scaling: PerspectiveScalingModel | None = perspective_scaling
         self._clear_scaling: bool = clear_perspective_scaling
 
         player = context.scene.player
-        self._old_start: Point | None = player.start_point
+        self._old_start: PixelPoint | None = player.start_point
         self._old_action: str | None = player.initial_action
         self._old_scaling: PerspectiveScalingModel | None = (
             player.perspective_scaling.model_copy(deep=True) if player.perspective_scaling else None
@@ -121,7 +121,7 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         """Revert player property modifications."""
         self._apply(start=self._old_start, action=self._old_action, scaling=self._old_scaling)
 
-    def _apply(self, *, start: Point | None, action: str | None, scaling: PerspectiveScalingModel | None) -> None:
+    def _apply(self, *, start: PixelPoint | None, action: str | None, scaling: PerspectiveScalingModel | None) -> None:
         """Apply attributes to player submodel."""
         if start is not None:
             self._context.scene.player.start_point = start

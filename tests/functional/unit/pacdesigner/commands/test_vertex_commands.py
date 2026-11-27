@@ -13,15 +13,15 @@ from pacdesigner.commands.vertex_commands import (
     MoveWalkboxVertexCommand,
     ReorderVertexCommand,
 )
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.models import HotspotModel, PlayerSceneModel, SceneModel
 
 
 def _create_mock_context() -> MagicMock:
     """Create a mock DocumentContext with a valid SceneModel."""
-    walkbox = Polygon(vertices=[Point(x=0.0, y=0.0), Point(x=100.0, y=0.0), Point(x=100.0, y=100.0)])
+    walkbox = PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0), PixelPoint(x=100, y=100)])
     player = PlayerSceneModel(walkbox=walkbox)
-    hs_poly = Polygon(vertices=[Point(x=10.0, y=10.0), Point(x=50.0, y=10.0), Point(x=50.0, y=50.0)])
+    hs_poly = PixelPolygon(vertices=[PixelPoint(x=10, y=10), PixelPoint(x=50, y=10), PixelPoint(x=50, y=50)])
     hotspot = HotspotModel(id="hs_test", name="Test Hotspot", polygon=hs_poly, actions={})
     scene = MagicMock(spec=SceneModel)
     scene.player = player

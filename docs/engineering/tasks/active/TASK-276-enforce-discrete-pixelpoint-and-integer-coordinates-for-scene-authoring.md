@@ -129,7 +129,7 @@ Separate discrete authoring pixel coordinates from continuous runtime simulation
       - Affected unit tests under `tests/functional/unit/pacframework/` (`test_drawings.py`, `test_scene_manager_dynamic_hotspots.py`, `test_moving_image.py`, `test_static_image.py`, `test_static_image_renderer.py`, `test_scene_section.py`, controller tests).
     - Gate: Targeted pytest on `tests/functional/unit/pacframework/` + `poetry run python run_qa.py --preflight` -> `git commit`
 
-  - [ ] **WP2: Scene Designer State, YAML IO, Undo Commands & Canvas Pixel Snapping (`pacdesigner`)**
+  - [x] **WP2: Scene Designer State, YAML IO, Undo Commands & Canvas Pixel Snapping (`pacdesigner`)**
     - Source:
       - `src/pacdesigner/state/scene_io.py`, `document_context.py`, `drawing_mutator.py`
       - `src/pacdesigner/commands/vertex_commands.py`, `drawing_commands.py`, `drawing_perspective_commands.py`, `hotspot_commands.py`, `layer_commands.py`, `movement_commands.py`, `scene_property_commands.py`
@@ -254,6 +254,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1 completed:** Created `src/pacframework/core/navigation/pixel_geometry.py` (`PixelPoint`, `PixelPolygon`, `PixelBoundingBox`) proactively to keep `geometry.py` under 500 LOC (`CDE-PYT-018`). Updated all declarative scene, interaction, controller, audio emitter, cutscene, and drawable models to `PixelPoint`/`PixelPolygon`/`PixelBoundingBox`/`int` per `DR-007` while keeping `speed`, `scale*`, `scroll_factor*`, audio, and runtime simulation as `float`/`Point`. Pyright `src/pacframework` = 0 errors; Ruff = clean; 516/516 `pacframework` unit tests passing (2 `SceneIO` tests in `test_preview_bootstrap.py` depend on WP2).
+- **WP2 completed:** Updated `pacdesigner` state (`scene_io.py`, `document_context.py`, `drawing_mutator.py`, `geometry_mutator.py`), all undo commands (`vertex_commands.py`, `drawing_commands.py`, `hotspot_commands.py`, `movement_commands.py`, `scene_property_commands.py`), canvas elements/gizmos (`drawable_element.py`, `hotspot_element.py`, `walkbox_element.py`, `navigation_element.py`, `player_element.py`, `ellipse_movement_gizmo.py`, `movement_gizmos.py`, `drawing_strategies.py`, `static_drawing.py`, `animated_drawing.py`), and hierarchy dialogs (`add_drawing_dialog.py`, `scene_tree_view.py`) to `PixelPoint`/`PixelPolygon`/`PixelBoundingBox`/`int` with `round()` pixel snapping on drags and nudges. Pyright = 0 errors; Ruff = clean; 184/184 WP2 + preview bootstrap tests passing.
 
 ---
 
