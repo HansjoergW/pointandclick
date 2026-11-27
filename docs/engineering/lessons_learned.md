@@ -159,10 +159,12 @@ last_audited_task: TASK-277
 
 - **Status:** [ESCALATE] | **Occurrences:** 10 | **Last Seen:** TASK-277
 - **Tasks:** TASK-185, TASK-186, TASK-219, TASK-228, TASK-231, TASK-272, TASK-276, TASK-277
-- **Summary:** Binding numeric property fields (`QDoubleSpinBox`) solely to `editingFinished` guarantees atomic `QUndoCommand` entries, but produces sluggish UI feedback because clicking up/down arrow buttons or typing does not update the visual canvas until focus is lost. Conversely, binding `valueChanged` directly to commands floods the undo history.
-- **Actionable Rule:** Implement a two-tier dispatch pattern for inspector spinners:
-  1. **Visual Tier (`valueChanged`):** Dispatches real-time visual updates to the document context / canvas without pushing commands.
-  2. **Commit Tier (`editingFinished`):** Compares start vs. end values and pushes a single `QUndoCommand` onto `QUndoStack`.
+- **Summary:** Binding numeric property fields (`QDoubleSpinBox` / `QSpinBox`) solely to `editingFinished` guarantees atomic `QUndoCommand` entries, but produces sluggish UI feedback because clicking up/down arrow buttons or typing does not update the visual canvas until focus is lost. Conversely, binding `valueChanged` directly to commands floods the undo history. Furthermore, when Tier-1 preview emits `drawing_changed` (or equivalent) to update the canvas live, `InspectorPanel` triggers `refresh()` on the active inspector section; without a preview reentrancy guard, `refresh()` overwrites `_committed_snapshot` with the previewed value, causing Tier-2 `editingFinished` to silently skip pushing a `QUndoCommand`.
+- **Actionable Rule:** Implement a two-tier dispatch pattern for inspector spinners with a preview reentrancy guard:
+  1. **Visual Tier (`valueChanged`):** Mutates live preview state and emits canvas update signals wrapped in `self._is_previewing = True / finally: False` without pushing undo commands.
+  2. **Reentrancy Guard (`refresh()`):** Exit early (`if self._is_previewing: return`) so `InspectorPanel` refreshes triggered by Tier-1 preview never overwrite `_committed_snapshot`.
+  3. **Commit Tier (`editingFinished` / `sliderReleased`):** Compares `_committed_snapshot` vs. current values and pushes a single `QUndoCommand` onto `QUndoStack`.
+  4. **Hosted Unit Test:** Always verify Tier-1 preview + Tier-2 undo commit while the section is hosted inside `InspectorPanel` (not only standalone).
 - **Examples:**
   - ❌ Bad:
     ```python
