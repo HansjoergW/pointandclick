@@ -79,13 +79,13 @@ class SceneTransitionCoordinator:
         if previous_scene and scene.player.entrances and previous_scene in scene.player.entrances:
             entrance = scene.player.entrances[previous_scene]
             if entrance:
-                self.player.set_position(position=entrance.position)
+                self.player.set_position(position=entrance.position.to_point())
                 if entrance.direction:
                     self.player.current_direction = entrance.direction
                 return
 
         if scene.player.start_point:
-            self.player.set_position(position=scene.player.start_point)
+            self.player.set_position(position=scene.player.start_point.to_point())
         else:
             default_pos = Point.model_validate(self.config.player_start_position)
             self.player.set_position(position=default_pos)

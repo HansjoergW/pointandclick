@@ -202,14 +202,14 @@ class PatrolMovementGizmo:
         dx = px - self._drag_start_pos.x()
         dy = py - self._drag_start_pos.y()
 
-        from pacframework.core.navigation.geometry import Point
+        from pacframework.core.navigation.pixel_geometry import PixelPoint
 
         for idx in self._selected_indices:
             init_pt = self._initial_coords[idx]
-            new_x = init_pt.x() + dx
-            new_y = init_pt.y() + dy
-            game_y = self._scene_height - new_y
-            self._config.waypoints[idx] = Point(x=new_x, y=game_y)
+            new_x = round(init_pt.x() + dx)
+            new_y = round(init_pt.y() + dy)
+            game_y = round(self._scene_height - new_y)
+            self._config.waypoints[idx] = PixelPoint(x=new_x, y=game_y)
 
         return True
 
@@ -221,14 +221,14 @@ class PatrolMovementGizmo:
         self._is_dragging = False
         if self._context and self._drawing_id:
             from pacdesigner.commands.movement_commands import ModifyPatrolWaypointsCommand
-            from pacframework.core.navigation.geometry import Point
+            from pacframework.core.navigation.pixel_geometry import PixelPoint
 
-            old_pts = [Point(x=wp.x, y=wp.y) for wp in self._config.waypoints]
+            old_pts = [PixelPoint(x=wp.x, y=wp.y) for wp in self._config.waypoints]
             for idx in self._selected_indices:
                 init_pt = self._initial_coords[idx]
-                old_pts[idx] = Point(x=init_pt.x(), y=self._scene_height - init_pt.y())
+                old_pts[idx] = PixelPoint(x=round(init_pt.x()), y=round(self._scene_height - init_pt.y()))
 
-            new_pts = [Point(x=wp.x, y=wp.y) for wp in self._config.waypoints]
+            new_pts = [PixelPoint(x=wp.x, y=wp.y) for wp in self._config.waypoints]
             cmd = ModifyPatrolWaypointsCommand(
                 context=self._context,
                 drawing_id=self._drawing_id,
@@ -250,15 +250,16 @@ class PatrolMovementGizmo:
             return False
 
         from pacdesigner.commands.movement_commands import ModifyPatrolWaypointsCommand
-        from pacframework.core.navigation.geometry import Point
+        from pacframework.core.navigation.pixel_geometry import PixelPoint
 
-        old_pts = [Point(x=wp.x, y=wp.y) for wp in self._config.waypoints]
-        new_pts = [Point(x=wp.x, y=wp.y) for wp in self._config.waypoints]
-        game_dy = -dy
+        old_pts = [PixelPoint(x=wp.x, y=wp.y) for wp in self._config.waypoints]
+        new_pts = [PixelPoint(x=wp.x, y=wp.y) for wp in self._config.waypoints]
+        int_dx = round(dx)
+        game_dy = round(-dy)
 
         for idx in range(len(self._config.waypoints)):
             if idx in self._selected_indices:
-                new_pts[idx] = Point(x=new_pts[idx].x + dx, y=new_pts[idx].y + game_dy)
+                new_pts[idx] = PixelPoint(x=new_pts[idx].x + int_dx, y=new_pts[idx].y + game_dy)
                 self._config.waypoints[idx] = new_pts[idx]
 
         cmd = ModifyPatrolWaypointsCommand(

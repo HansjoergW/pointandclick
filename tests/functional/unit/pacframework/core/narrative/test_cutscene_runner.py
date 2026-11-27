@@ -14,6 +14,7 @@ from pacframework.core.narrative.cutscenes.models import (
 )
 from pacframework.core.navigation.controllers.patrol import PatrolMovementController
 from pacframework.core.navigation.geometry import Direction, Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.entities import MovingEntity, PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 
@@ -65,7 +66,7 @@ def test_cutscene_runner_step_execution():
             entity_id="player",
             target="relative_entity",
             target_entity_id="npc_character",
-            offset=Point(x=-15, y=0),
+            offset=PixelPoint(x=-15, y=0),
         ),
         CutsceneStepFaceEntity(action="face_entity", entity_id="player", direction="left"),
         CutsceneStepStartDialog(action="start_dialog", dialog="ink:npc_talk"),
@@ -117,7 +118,7 @@ def test_cutscene_runner_subscribes_to_cutscene_start_requested_event() -> None:
         CutsceneStepWalkTo(
             action="walk_to",
             entity_id="player",
-            position=Point(x=200, y=80),
+            position=PixelPoint(x=200, y=80),
         ),
     ]
     event_bus.publish(

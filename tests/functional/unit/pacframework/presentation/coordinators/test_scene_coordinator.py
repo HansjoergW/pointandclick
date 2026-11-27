@@ -126,6 +126,8 @@ def test_scene_coordinator_loads_scene_file_override_on_initial_load(coordinator
     """Reproduce TASK-269: scene_file_override loads initial scene via full coordinator pipeline."""
     from pathlib import Path
 
+    from pacframework.core.navigation.pixel_geometry import PixelPoint
+
     mock_bus = MagicMock(spec=EventBus)
     staged_path = Path("staged_room.yaml")
     coordinator_deps["config"].gameplay.scene_file_override = staged_path
@@ -143,7 +145,7 @@ def test_scene_coordinator_loads_scene_file_override_on_initial_load(coordinator
     mock_scene = MagicMock()
     mock_scene.id = "staged_room"
     mock_scene.player.perspective_scaling = None
-    mock_scene.player.start_point = Point(x=50.0, y=60.0)
+    mock_scene.player.start_point = PixelPoint(x=50, y=60)
     mock_scene.scenery.world_bounds = None
     mock_scene.initial_cutscene = None
     coordinator_deps["scene_manager"].load_scene_from_file.return_value = mock_scene

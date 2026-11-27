@@ -1,4 +1,5 @@
-from pacframework.core.navigation.geometry import BoundingBox, Drawable, Point
+from pacframework.core.navigation.geometry import Drawable
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.core.scene.entities import StaticSceneryEntity
 from pacframework.rendering.drawables.static_image import (
     StaticImageDrawable,
@@ -10,7 +11,7 @@ def test_static_image_drawable():
     model = StaticImageDrawingModel(
         type="static_img_object",
         image="assets/objects/lantern.png",
-        drawbox=BoundingBox(bottom_left=Point(x=100, y=50), top_right=Point(x=120, y=90)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=120, y=90)),
         ground_offset=5,
     )
     drawable = StaticImageDrawable(model=model)

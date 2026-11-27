@@ -11,7 +11,7 @@ from pacframework.core.navigation.protocols import NavigableEntity
 class BaseMovementConfig(BaseModel):
     """Base configuration model for movement patterns providing default polymorphic hooks."""
 
-    render_y_offset: float = Field(default=0.0, description="Visual render offset added to drawing Y coordinate.")
+    render_y_offset: int = Field(default=0, description="Visual render offset added to drawing Y coordinate in pixels.")
     model_config = {"populate_by_name": True}
 
     def get_initial_spawn_position(self) -> Point:

@@ -6,7 +6,8 @@ from typing import Any, Literal
 import arcade
 from pydantic import Field
 
-from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
 from pacframework.core.registries.drawable import drawable_registry
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.entities import StaticSceneryEntity
@@ -21,7 +22,9 @@ class StaticImageDrawingModel(DrawingBaseModel):
 
     draw_type: Literal["static_img_object"] = Field(default="static_img_object", alias="type")
     image: str = Field(description="Relative path to the image resource.")
-    drawbox: BoundingBox | None = Field(default=None, description="Bounding box coordinates to draw the image inside.")
+    drawbox: PixelBoundingBox | None = Field(
+        default=None, description="Bounding box coordinates to draw the image inside."
+    )
     ground_offset: int = Field(default=0, description="Y-offset added to determine the sort depth.")
 
 
@@ -116,4 +119,4 @@ class StaticImageDrawable(BaseDrawable):
                 logger.debug("Failed to load texture for %s: %s", self.model.image, e)
                 return
 
-        StaticImageRenderer.draw_texture(texture=self._texture, drawbox=self.model.drawbox)
+        StaticImageRenderer.draw_texture(texture=self._texture, drawbox=self.model.drawbox.to_bounding_box())

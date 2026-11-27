@@ -8,10 +8,8 @@ from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.registries.registries import create_projected_movement_gizmo
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
-from pacframework.core.scene.drawings import (
-    BoundingBox,
-    DrawingBaseModel,
-)
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
+from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 from pacframework.rendering.layout import calculate_drawbox_rect, project_bottom_left_to_top_left
@@ -20,7 +18,7 @@ from pacframework.rendering.layout import calculate_drawbox_rect, project_bottom
 def _calculate_obstacle_polygon(
     *,
     model: DrawingBaseModel,
-    drawbox: BoundingBox | None,
+    drawbox: PixelBoundingBox | None,
     drawbox_rect: QRectF | None,
     pivot: QPointF,
     scene_ground_y: float,

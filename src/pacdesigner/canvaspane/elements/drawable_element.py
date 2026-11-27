@@ -380,9 +380,9 @@ class DrawableElement:
 
         if self._is_dragging_anchor:
             self._is_dragging_anchor = False
-            dx = self._pivot.x() - self._anchor_drag_origin.x()
-            dy = self._pivot.y() - self._anchor_drag_origin.y()
-            if (dx != 0.0 or dy != 0.0) and self._context is not None:
+            dx = round(self._pivot.x() - self._anchor_drag_origin.x())
+            dy = round(self._pivot.y() - self._anchor_drag_origin.y())
+            if (dx != 0 or dy != 0) and self._context is not None:
                 from pacdesigner.commands.drawing_commands import MoveDrawingCommand
 
                 cmd = MoveDrawingCommand(
@@ -409,14 +409,15 @@ class DrawableElement:
         if self._anchor_selected and self._context:
             from pacdesigner.commands.drawing_commands import MoveDrawingCommand
 
-            game_dy = -dy
+            int_dx = round(dx)
+            game_dy = round(-dy)
             cmd = MoveDrawingCommand(
                 context=self._context,
                 drawing_id=self._id,
-                delta_x=dx,
+                delta_x=int_dx,
                 delta_y=game_dy,
             )
             self._context.push_command(command=cmd)
-            self._pivot = QPointF(self._pivot.x() + dx, self._pivot.y() + dy)
+            self._pivot = QPointF(self._pivot.x() + int_dx, self._pivot.y() - game_dy)
             return True
         return False

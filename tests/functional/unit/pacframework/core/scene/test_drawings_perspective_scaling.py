@@ -9,7 +9,7 @@ from pacframework.rendering.drawables.animated_sprite import (
 
 
 def test_perspective_scaling_interpolation():
-    ps = PerspectiveScalingModel(y_near=40.0, scale_near=1.0, y_far=80.0, scale_far=0.5)
+    ps = PerspectiveScalingModel(y_near=40, scale_near=1.0, y_far=80, scale_far=0.5)
 
     entity = MovingEntity(position=Point(x=100.0, y=40.0), speed=10.0, scale=1.0, perspective_scaling=ps)
 
@@ -33,7 +33,7 @@ def test_perspective_scaling_interpolation():
 
 
 def test_perspective_scaling_speed_modification():
-    ps = PerspectiveScalingModel(y_near=40.0, scale_near=1.0, y_far=80.0, scale_far=0.5)
+    ps = PerspectiveScalingModel(y_near=40, scale_near=1.0, y_far=80, scale_far=0.5)
 
     entity = MovingEntity(position=Point(x=100.0, y=80.0), speed=10.0, scale=1.0, perspective_scaling=ps)
 

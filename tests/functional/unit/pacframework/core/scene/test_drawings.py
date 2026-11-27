@@ -1,7 +1,7 @@
 """Unit tests for DrawingBaseModel and embedded hotspot configurations."""
 
 from pacframework.core.interactions.models import EmbeddedHotspotModel
-from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.core.scene.drawings import DrawingBaseModel
 
 
@@ -17,14 +17,14 @@ def test_drawing_base_model_with_embedded_hotspot():
     """Verify embedded hotspot instantiation with minimal parameters."""
     hotspot = EmbeddedHotspotModel(
         name="Old Man",
-        walk_to=Point(x=300.0, y=80.0),
+        walk_to=PixelPoint(x=300, y=80),
         actions={"talk": "dialog_old_man", "look": "look_old_man"},
     )
     drawing = DrawingBaseModel(
         id="old_man",
-        drawbox=BoundingBox(
-            bottom_left=Point(x=280.0, y=80.0),
-            top_right=Point(x=320.0, y=140.0),
+        drawbox=PixelBoundingBox(
+            bottom_left=PixelPoint(x=280, y=80),
+            top_right=PixelPoint(x=320, y=140),
         ),
         hotspot=hotspot,
     )
@@ -35,7 +35,7 @@ def test_drawing_base_model_with_embedded_hotspot():
     assert drawing.hotspot.name == "Old Man"
     assert drawing.hotspot.actions["talk"] == "dialog_old_man"
     assert drawing.hotspot.walk_to is not None
-    assert drawing.hotspot.walk_to.x == 300.0
+    assert drawing.hotspot.walk_to.x == 300
 
 
 def test_drawing_base_model_dict_serialization():

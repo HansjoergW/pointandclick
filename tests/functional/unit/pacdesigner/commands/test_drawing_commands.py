@@ -10,7 +10,7 @@ from pacdesigner.commands.drawing_commands import (
     MoveDrawingCommand,
 )
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.core.scene.drawings import EmbeddedHotspotModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
@@ -23,7 +23,7 @@ def test_add_and_delete_drawing_commands() -> None:
     drawing = StaticImageDrawingModel(
         id="statue_1",
         image="statue.png",
-        drawbox=BoundingBox(bottom_left=Point(x=10.0, y=10.0), top_right=Point(x=50.0, y=80.0)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=80)),
     )
 
     add_cmd = AddDrawingCommand(context=context, drawing=drawing)
@@ -96,7 +96,7 @@ def test_attach_and_detach_components_commands() -> None:
     # Detach movement with saved state
     from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
 
-    drawing.movement = StationaryMovementConfig(position=Point(x=50.0, y=50.0))
+    drawing.movement = StationaryMovementConfig(position=PixelPoint(x=50, y=50))
     detach_mv = DetachEntityComponentCommand(context=context, drawing_id="hero_npc", component_type="movement")
     detach_mv.redo()
     assert drawing.movement is None
@@ -105,13 +105,13 @@ def test_attach_and_detach_components_commands() -> None:
 
     # Detach obstacle with saved state
     drawing.blocks_movement = True
-    drawing.obstacle_depth_y = 12.0
+    drawing.obstacle_depth_y = 12
     detach_obs = DetachEntityComponentCommand(context=context, drawing_id="hero_npc", component_type="obstacle")
     detach_obs.redo()
     assert drawing.blocks_movement is False
     detach_obs.undo()
     assert drawing.blocks_movement is True
-    assert drawing.obstacle_depth_y == 12.0
+    assert drawing.obstacle_depth_y == 12
 
 
 def test_move_drawing_command_all_branches() -> None:
@@ -120,22 +120,22 @@ def test_move_drawing_command_all_branches() -> None:
     img_drawing = MovingImageDrawingModel(
         id="fly_bird",
         image="bird.png",
-        drawbox=BoundingBox(bottom_left=Point(x=0.0, y=0.0), top_right=Point(x=10.0, y=10.0)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=10, y=10)),
         movement=None,
     )
     context.scene.scenery.drawings = [img_drawing]
 
-    move_cmd = MoveDrawingCommand(context=context, drawing_id="fly_bird", delta_x=5.0, delta_y=10.0)
+    move_cmd = MoveDrawingCommand(context=context, drawing_id="fly_bird", delta_x=5, delta_y=10)
     move_cmd.redo()
     assert img_drawing.drawbox is not None
-    assert img_drawing.drawbox.bottom_left.x == 5.0
-    assert img_drawing.drawbox.bottom_left.y == 10.0
+    assert img_drawing.drawbox.bottom_left.x == 5
+    assert img_drawing.drawbox.bottom_left.y == 10
 
     move_cmd.undo()
-    assert img_drawing.drawbox.bottom_left.x == 0.0
-    assert img_drawing.drawbox.bottom_left.y == 0.0
+    assert img_drawing.drawbox.bottom_left.x == 0
+    assert img_drawing.drawbox.bottom_left.y == 0
 
     # Missing drawing guard
-    missing_cmd = MoveDrawingCommand(context=context, drawing_id="non_existent", delta_x=1.0, delta_y=1.0)
+    missing_cmd = MoveDrawingCommand(context=context, drawing_id="non_existent", delta_x=1, delta_y=1)
     missing_cmd.redo()
     missing_cmd.undo()

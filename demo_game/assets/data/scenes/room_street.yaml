@@ -60,7 +60,7 @@ scenery:
       radius_x: 70
       radius_y: 10
       render_y_offset: 110
-      render_y_offset_random: 20.0
+      render_y_offset_random: 20
   - id: rat
     type: animated_sprite
     image: assets/sprites/animals/rat.yaml
@@ -69,9 +69,9 @@ scenery:
     ground_offset: 0
     draw_shadow: false
     perspective_scaling:
-      y_near: 65.0
+      y_near: 65
       scale_near: 0.6
-      y_far: 110.0
+      y_far: 110
       scale_far: 0.1
     movement:
       type: patrol
@@ -135,9 +135,9 @@ player:
   - [150, 80]
   - [40, 80]
   perspective_scaling:
-    y_near: 80.0
+    y_near: 80
     scale_near: 1.5
-    y_far: 110.0
+    y_far: 110
     scale_far: 0.7
   initial_action: wait
   entrances:

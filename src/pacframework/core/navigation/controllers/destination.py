@@ -8,6 +8,7 @@ from pydantic import Field
 from pacframework.core.navigation.controllers.base import BaseMovementConfig, MovementController
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.navigation.pathfinding import find_path
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.navigation.protocols import NavigableEntity
 from pacframework.core.registries.movement import movement_registry
 
@@ -18,7 +19,7 @@ class DestinationMovementConfig(BaseMovementConfig):
     """Configuration for destination movement controller."""
 
     movement_type: Literal["destination"] = Field(default="destination", alias="type")
-    target: Point | None = Field(default=None, description="Optional initial target coordinate.")
+    target: PixelPoint | None = Field(default=None, description="Optional initial target coordinate in virtual pixels.")
 
     def get_initial_spawn_position(self) -> Point:
         """Resolve initial spawn coordinates from target point if set.
@@ -57,7 +58,7 @@ class DestinationMovementController(MovementController):
         Returns:
             The instantiated DestinationMovementController.
         """
-        return cls(target=config.target)
+        return cls(target=config.target.to_point() if config.target is not None else None)
 
     @property
     def waypoints(self) -> list[Point]:

@@ -52,7 +52,7 @@ hotspots: []
     assert inspector._image_edit.text() == "objects/lantern.png"
     assert inspector._ground_offset_spin.value() == 5
     assert inspector._blocks_movement_check.isChecked()
-    assert inspector._obstacle_depth_spin.value() == 12.0
+    assert inspector._obstacle_depth_spin.value() == 12
 
     # Test spinbox changes propagate to context
     inspector._ground_offset_spin.setValue(10)
@@ -63,8 +63,8 @@ hotspots: []
     inspector._blocks_movement_check.setChecked(False)
     assert not drawing.blocks_movement
 
-    inspector._obstacle_depth_spin.setValue(18.0)
-    assert drawing.obstacle_depth_y == 18.0
+    inspector._obstacle_depth_spin.setValue(18)
+    assert drawing.obstacle_depth_y == 18
 
 
 @pytest.mark.feature("F-DSN-INSPECTOR-004", hash="f7401")
@@ -120,21 +120,21 @@ def test_drawing_inspector_recreates_movement_section_on_type_change(qapp: objec
     from pacdesigner.inspector.movement.stationary_section import StationaryMovementSection
     from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
     from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
-    from pacframework.core.navigation.geometry import BoundingBox, Point
+    from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
     from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
     ctx = DocumentContext()
     drawing = MovingImageDrawingModel(
         id="guard",
         image="guard.png",
-        drawbox=BoundingBox(bottom_left=Point(x=0.0, y=0.0), top_right=Point(x=40.0, y=80.0)),
-        movement=StationaryMovementConfig(position=Point(x=20.0, y=40.0)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=40, y=80)),
+        movement=StationaryMovementConfig(position=PixelPoint(x=20, y=40)),
     )
     ctx.scene.scenery.drawings = [drawing]
 
     inspector = DrawingInspector(drawing_id="guard", context=ctx)
     assert isinstance(inspector._movement_subwidget, StationaryMovementSection)
 
-    drawing.movement = PatrolMovementConfig(waypoints=[Point(x=0.0, y=0.0), Point(x=100.0, y=0.0)])
+    drawing.movement = PatrolMovementConfig(waypoints=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0)])
     inspector.refresh()
     assert isinstance(inspector._movement_subwidget, PatrolMovementSection)

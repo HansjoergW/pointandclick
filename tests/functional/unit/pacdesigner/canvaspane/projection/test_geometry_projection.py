@@ -12,25 +12,25 @@ from pacdesigner.canvaspane.projection.geometry_projection import project_geomet
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EntranceModel, HotspotModel
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
 from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
 
 
 def test_project_geometry_elements(qapp: object, tmp_path: Path) -> None:
     """Verifies that walkbox, hotspots, entrance pins, and spawn points are projected."""
     player = PlayerSceneModel(
-        start_point=Point(x=100.0, y=100.0),
-        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=100)]),
+        start_point=PixelPoint(x=100, y=100),
+        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=200, y=0), PixelPoint(x=200, y=100)]),
         entrances={
-            "door_main": EntranceModel(position=Point(x=150.0, y=80.0), direction="up"),
+            "door_main": EntranceModel(position=PixelPoint(x=150, y=80), direction="up"),
         },
     )
     door_hotspot = HotspotModel(
         id="hs_door",
         name="Exit Door",
-        polygon=Polygon(vertices=[Point(x=140, y=80), Point(x=160, y=80), Point(x=160, y=120)]),
+        polygon=PixelPolygon(vertices=[PixelPoint(x=140, y=80), PixelPoint(x=160, y=80), PixelPoint(x=160, y=120)]),
         actions={"exit": "room_hallway"},
-        walk_to=Point(x=150.0, y=85.0),
+        walk_to=PixelPoint(x=150, y=85),
     )
     scene = SceneModel(
         id="geo_scene",
@@ -101,7 +101,9 @@ def test_project_geometry_elements_target_entity_hotspot(qapp: object, tmp_path:
     scene = SceneModel(
         id="target_geo_scene",
         scenery=SceneryModel(drawings=[]),
-        player=PlayerSceneModel(start_point=Point(x=0, y=0), walkbox=Polygon(vertices=[Point(x=0, y=0)])),
+        player=PlayerSceneModel(
+            start_point=PixelPoint(x=0, y=0), walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0)])
+        ),
         hotspots=[entity_hotspot],
     )
     context = DocumentContext(scene=scene)
@@ -126,7 +128,6 @@ def test_project_geometry_elements_embedded_drawing_hotspot(qapp: object, tmp_pa
     from pacdesigner.canvaspane.drawing.static_drawing import StaticDrawing
     from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
     from pacframework.core.interactions.models import EmbeddedHotspotModel
-    from pacframework.core.navigation.geometry import BoundingBox
     from pacframework.core.scene.drawings import DrawingBaseModel
 
     scene_model = CanvasSceneModel()
@@ -143,17 +144,19 @@ def test_project_geometry_elements_embedded_drawing_hotspot(qapp: object, tmp_pa
 
     drawing = DrawingBaseModel(
         id="old_man",
-        drawbox=BoundingBox(bottom_left=Point(x=200.0, y=150.0), top_right=Point(x=250.0, y=220.0)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=200, y=150), top_right=PixelPoint(x=250, y=220)),
         hotspot=EmbeddedHotspotModel(
             name="Old Man",
-            walk_to=Point(x=190.0, y=150.0),
+            walk_to=PixelPoint(x=190, y=150),
             actions={"talk": "cutscene:talk_to_old_man"},
         ),
     )
     scene = SceneModel(
         id="embedded_geo_scene",
         scenery=SceneryModel(drawings=[drawing]),
-        player=PlayerSceneModel(start_point=Point(x=0, y=0), walkbox=Polygon(vertices=[Point(x=0, y=0)])),
+        player=PlayerSceneModel(
+            start_point=PixelPoint(x=0, y=0), walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0)])
+        ),
         hotspots=[],
     )
     context = DocumentContext(scene=scene)

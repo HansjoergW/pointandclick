@@ -5,6 +5,7 @@ from pydantic import Field
 
 from pacframework.core.navigation.controllers.base import BaseMovementConfig, MovementController
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.navigation.protocols import NavigableEntity
 from pacframework.core.registries.movement import movement_registry
 
@@ -13,7 +14,7 @@ class PatrolMovementConfig(BaseMovementConfig):
     """Configuration for patrol movement pattern."""
 
     movement_type: Literal["patrol"] = Field(default="patrol", alias="type")
-    waypoints: list[Point] = Field(description="Coordinates defining the patrol path.")
+    waypoints: list[PixelPoint] = Field(description="Coordinates defining the patrol path in virtual pixels.")
     mode: Literal["pingpong", "loop"] = Field(default="pingpong", description="Patrol path completion behavior.")
 
     def get_initial_spawn_position(self) -> Point:
@@ -60,7 +61,7 @@ class PatrolMovementController(MovementController):
         Returns:
             The instantiated PatrolMovementController.
         """
-        return cls(patrol_path=config.waypoints, patrol_mode=config.mode)
+        return cls(patrol_path=[wp.to_point() for wp in config.waypoints], patrol_mode=config.mode)
 
     @property
     def waypoints(self) -> list[Point]:

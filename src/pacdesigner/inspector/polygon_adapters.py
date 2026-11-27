@@ -10,7 +10,7 @@ from pacdesigner.commands.vertex_commands import (
     ReorderVertexCommand,
 )
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 
 
 class WalkboxPolygonAdapter:
@@ -24,22 +24,22 @@ class WalkboxPolygonAdapter:
         """
         self._context: DocumentContext = context
 
-    def get_coordinates(self) -> list[tuple[float, float]]:
+    def get_coordinates(self) -> list[tuple[int, int]]:
         """Get list of walkbox vertex coordinates."""
         wb = self._context.scene.player.walkbox
         if not wb or not wb.vertices:
             return []
         return [(v.x, v.y) for v in wb.vertices]
 
-    def update_coordinate(self, *, index: int, coord: tuple[float, float]) -> None:
+    def update_coordinate(self, *, index: int, coord: tuple[int, int]) -> None:
         """Update walkbox vertex in-memory and emit change."""
         wb = self._context.scene.player.walkbox
         if not wb or not wb.vertices:
             return
         verts = list(wb.vertices)
         if 0 <= index < len(verts):
-            verts[index] = Point(x=coord[0], y=coord[1])
-            self._context.scene.player.walkbox = Polygon(vertices=verts)
+            verts[index] = PixelPoint(x=coord[0], y=coord[1])
+            self._context.scene.player.walkbox = PixelPolygon(vertices=verts)
             self._context.walkbox_changed.emit()
 
     def min_coordinates(self) -> int:
@@ -54,8 +54,8 @@ class WalkboxPolygonAdapter:
         self,
         *,
         index: int,
-        old_coord: tuple[float, float],
-        new_coord: tuple[float, float],
+        old_coord: tuple[int, int],
+        new_coord: tuple[int, int],
     ) -> None:
         """Create and commit a reversible command to move a walkbox vertex."""
         cmd = MoveWalkboxVertexCommand(
@@ -70,7 +70,7 @@ class WalkboxPolygonAdapter:
         self,
         *,
         index: int,
-        coord: tuple[float, float],
+        coord: tuple[int, int],
     ) -> None:
         """Create and commit a reversible command to insert a vertex into the walkbox."""
         cmd = InsertVertexCommand(
@@ -85,7 +85,7 @@ class WalkboxPolygonAdapter:
         self,
         *,
         index: int,
-        deleted_coord: tuple[float, float],
+        deleted_coord: tuple[int, int],
     ) -> None:
         """Create and commit a reversible command to delete a vertex from the walkbox."""
         cmd = DeleteVertexCommand(
@@ -125,22 +125,22 @@ class HotspotPolygonAdapter:
         self._hotspot_id: str = hotspot_id
         self._context: DocumentContext = context
 
-    def get_coordinates(self) -> list[tuple[float, float]]:
+    def get_coordinates(self) -> list[tuple[int, int]]:
         """Get list of hotspot polygon coordinates."""
         hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
         if not hs or not hs.polygon or not hs.polygon.vertices:
             return []
         return [(v.x, v.y) for v in hs.polygon.vertices]
 
-    def update_coordinate(self, *, index: int, coord: tuple[float, float]) -> None:
+    def update_coordinate(self, *, index: int, coord: tuple[int, int]) -> None:
         """Update hotspot vertex in-memory and emit change."""
         hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
         if not hs or not hs.polygon or not hs.polygon.vertices:
             return
         verts = list(hs.polygon.vertices)
         if 0 <= index < len(verts):
-            verts[index] = Point(x=coord[0], y=coord[1])
-            hs.polygon = Polygon(vertices=verts)
+            verts[index] = PixelPoint(x=coord[0], y=coord[1])
+            hs.polygon = PixelPolygon(vertices=verts)
             self._context.hotspot_changed.emit(self._hotspot_id)
 
     def min_coordinates(self) -> int:
@@ -155,8 +155,8 @@ class HotspotPolygonAdapter:
         self,
         *,
         index: int,
-        old_coord: tuple[float, float],
-        new_coord: tuple[float, float],
+        old_coord: tuple[int, int],
+        new_coord: tuple[int, int],
     ) -> None:
         """Create and commit a reversible command to move a hotspot vertex."""
         cmd = MoveHotspotVertexCommand(
@@ -172,7 +172,7 @@ class HotspotPolygonAdapter:
         self,
         *,
         index: int,
-        coord: tuple[float, float],
+        coord: tuple[int, int],
     ) -> None:
         """Create and commit a reversible command to insert a vertex into the hotspot."""
         cmd = InsertVertexCommand(
@@ -188,7 +188,7 @@ class HotspotPolygonAdapter:
         self,
         *,
         index: int,
-        deleted_coord: tuple[float, float],
+        deleted_coord: tuple[int, int],
     ) -> None:
         """Create and commit a reversible command to delete a vertex from the hotspot."""
         cmd = DeleteVertexCommand(

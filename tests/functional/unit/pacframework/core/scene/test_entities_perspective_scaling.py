@@ -8,7 +8,7 @@ from pacframework.core.scene.models import PlayerSceneModel
 
 def test_player_perspective_scaling_interpolation():
     """Test that PlayerCharacterEntity correctly computes current_scale via linear interpolation."""
-    ps = PerspectiveScalingModel(y_near=40.0, scale_near=1.5, y_far=110.0, scale_far=0.3)
+    ps = PerspectiveScalingModel(y_near=40, scale_near=1.5, y_far=110, scale_far=0.3)
 
     player = PlayerCharacterEntity(position=Point(x=100.0, y=40.0), scale=1.5, perspective_scaling=ps)
 
@@ -48,7 +48,7 @@ def test_player_perspective_scaling_speed_ratio():
     )
 
     # At y_far=80, scale_far=0.5 => scale_ratio = 0.5 / 1.0 = 0.5
-    ps = PerspectiveScalingModel(y_near=40.0, scale_near=1.0, y_far=80.0, scale_far=0.5)
+    ps = PerspectiveScalingModel(y_near=40, scale_near=1.0, y_far=80, scale_far=0.5)
     player = PlayerCharacterEntity(position=Point(x=100.0, y=80.0), scale=1.0, perspective_scaling=ps)
 
     controller = DestinationMovementController()
@@ -96,7 +96,7 @@ def test_player_perspective_scaling_shadow_scaling():
     """Test that renderer scales shadow with perspective scale factor."""
     from pacframework.rendering.drawables.player import PlayerDrawable
 
-    ps = PerspectiveScalingModel(y_near=40.0, scale_near=1.0, y_far=80.0, scale_far=0.5)
+    ps = PerspectiveScalingModel(y_near=40, scale_near=1.0, y_far=80, scale_far=0.5)
     player = PlayerCharacterEntity(position=Point(x=100.0, y=80.0), scale=1.0, radius=20.0, perspective_scaling=ps)
     drawable = PlayerDrawable(player=player)
 

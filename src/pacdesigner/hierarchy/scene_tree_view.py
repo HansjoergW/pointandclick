@@ -17,7 +17,7 @@ from pacdesigner.hierarchy.add_drawing_dialog import AddDrawingDialog
 from pacdesigner.hierarchy.scene_tree_model import SceneTreeModel
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import HotspotModel
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 
 
 class SceneTreeView(QTreeView):
@@ -163,15 +163,15 @@ class SceneTreeView(QTreeView):
             idx += 1
             new_id = f"hotspot_{idx}"
 
-        polygon = Polygon(
+        polygon = PixelPolygon(
             vertices=[
-                Point(x=cx - half_w, y=cy - half_h),
-                Point(x=cx + half_w, y=cy - half_h),
-                Point(x=cx + half_w, y=cy + half_h),
-                Point(x=cx - half_w, y=cy + half_h),
+                PixelPoint(x=round(cx - half_w), y=round(cy - half_h)),
+                PixelPoint(x=round(cx + half_w), y=round(cy - half_h)),
+                PixelPoint(x=round(cx + half_w), y=round(cy + half_h)),
+                PixelPoint(x=round(cx - half_w), y=round(cy + half_h)),
             ]
         )
-        walk_to = Point(x=cx, y=cy - half_h - 20.0)
+        walk_to = PixelPoint(x=round(cx), y=round(cy - half_h - 20.0))
         new_hotspot = HotspotModel(
             id=new_id,
             name=f"Hotspot {idx}",

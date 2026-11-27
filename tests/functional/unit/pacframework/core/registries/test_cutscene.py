@@ -17,6 +17,7 @@ from pacframework.core.narrative.cutscenes.models import (
 )
 from pacframework.core.navigation.controllers.patrol import PatrolMovementController
 from pacframework.core.navigation.geometry import Direction, Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.registries.cutscene import (
     CameraResolver,
     CutsceneContext,
@@ -95,7 +96,7 @@ def test_cutscene_step_handlers_individual_branches() -> None:
     ctx.mock_entity_resolver.get_entity.return_value = None
 
     # Missing entity branches
-    walk_step = CutsceneStepWalkTo(action="walk_to", entity_id="missing", position=Point(x=10, y=10))
+    walk_step = CutsceneStepWalkTo(action="walk_to", entity_id="missing", position=PixelPoint(x=10, y=10))
     res_walk = cutscene_step_registry.execute_step(step=walk_step, context=ctx)
     assert res_walk.check_finished() is True
 
@@ -138,13 +139,13 @@ def _build_reference_cutscene_steps() -> list[CutsceneStepModel]:
         CutsceneStepWalkTo(  # type: ignore[reportCallIssue,reportAssignmentType]
             action="walk_to",
             entity_id="old_man",
-            position=Point(x=310, y=50),
+            position=PixelPoint(x=310, y=50),
             store_origin=True,
         ),
         CutsceneStepWalkTo(  # type: ignore[reportCallIssue,reportAssignmentType]
             action="walk_to",
             entity_id="player",
-            position=Point(x=345, y=50),
+            position=PixelPoint(x=345, y=50),
             store_origin=True,
         ),
     ]

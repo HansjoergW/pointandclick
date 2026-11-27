@@ -5,13 +5,13 @@ from typing import Literal, cast
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox,
-    QDoubleSpinBox,
     QHBoxLayout,
     QHeaderView,
     QInputDialog,
     QLabel,
     QMessageBox,
     QPushButton,
+    QSpinBox,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
 from pacdesigner.commands.scene_property_commands import RemoveEntranceCommand, SetEntranceCommand
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EntranceModel
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 class EntrancesInspector(QWidget):
@@ -77,15 +77,15 @@ class EntrancesInspector(QWidget):
             self._table.setItem(row, 0, id_item)
 
             # X Coordinate Spinbox
-            x_spin = QDoubleSpinBox(self._table)
-            x_spin.setRange(-10000.0, 10000.0)
+            x_spin = QSpinBox(self._table)
+            x_spin.setRange(-10000, 10000)
             x_spin.setValue(ent_model.position.x)
             x_spin.editingFinished.connect(lambda r=row: self._on_row_edited(row_idx=r))
             self._table.setCellWidget(row, 1, x_spin)
 
             # Y Coordinate Spinbox
-            y_spin = QDoubleSpinBox(self._table)
-            y_spin.setRange(-10000.0, 10000.0)
+            y_spin = QSpinBox(self._table)
+            y_spin.setRange(-10000, 10000)
             y_spin.setValue(ent_model.position.y)
             y_spin.editingFinished.connect(lambda r=row: self._on_row_edited(row_idx=r))
             self._table.setCellWidget(row, 2, y_spin)
@@ -111,7 +111,7 @@ class EntrancesInspector(QWidget):
         y_widget = self._table.cellWidget(row_idx, 2)
         dir_widget = self._table.cellWidget(row_idx, 3)
 
-        if not isinstance(x_widget, QDoubleSpinBox) or not isinstance(y_widget, QDoubleSpinBox):
+        if not isinstance(x_widget, QSpinBox) or not isinstance(y_widget, QSpinBox):
             return
 
         direction_val = dir_widget.currentText() if isinstance(dir_widget, QComboBox) else None
@@ -122,7 +122,7 @@ class EntrancesInspector(QWidget):
         )
 
         new_ent = EntranceModel(
-            position=Point(x=x_widget.value(), y=y_widget.value()),
+            position=PixelPoint(x=x_widget.value(), y=y_widget.value()),
             direction=direction_type,
         )
 
@@ -141,7 +141,7 @@ class EntrancesInspector(QWidget):
             QMessageBox.warning(self, "Duplicate ID", f"An entrance with ID '{ent_id}' already exists.")
             return
 
-        default_ent = EntranceModel(position=Point(x=100.0, y=100.0), direction="right")
+        default_ent = EntranceModel(position=PixelPoint(x=100, y=100), direction="right")
         cmd = SetEntranceCommand(context=self._context, entrance_id=ent_id, entrance=default_ent)
         self._context.push_command(command=cmd)
         self.refresh()

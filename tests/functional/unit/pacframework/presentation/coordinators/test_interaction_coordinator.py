@@ -10,7 +10,7 @@ from pacframework.core.events import (
     HotspotClickedEvent,
     TriggerDialogRequestedEvent,
 )
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.models import HotspotModel
 from pacframework.presentation.coordinators.interaction_coordinator import InteractionCoordinator
 
@@ -29,7 +29,7 @@ def test_interaction_coordinator_resolves_selected_item_action(mock_context: Mag
     hotspot = HotspotModel(
         id="door",
         name="Old Door",
-        polygon=Polygon(vertices=[Point(x=0.0, y=0.0), Point(x=10.0, y=0.0), Point(x=10.0, y=10.0)]),
+        polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
         actions={"use_item_brass_key": "ink:unlock_door", "look": "ink:look_door"},
     )
 
@@ -45,7 +45,7 @@ def test_interaction_coordinator_handles_fallback_item_use(mock_context: MagicMo
     hotspot = HotspotModel(
         id="door",
         name="Old Door",
-        polygon=Polygon(vertices=[Point(x=0.0, y=0.0), Point(x=10.0, y=0.0), Point(x=10.0, y=10.0)]),
+        polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
         actions={"look": "ink:look_door"},
     )
 
@@ -68,7 +68,7 @@ def test_interaction_coordinator_execute_and_handle(mock_context: MagicMock) -> 
     hotspot = HotspotModel(
         id="chest",
         name="Treasure Chest",
-        polygon=Polygon(vertices=[Point(x=0.0, y=0.0), Point(x=10.0, y=0.0), Point(x=10.0, y=10.0)]),
+        polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
         actions={"open": "ink:open_chest"},
     )
 
@@ -86,7 +86,7 @@ def test_interaction_coordinator_subscribes_to_hotspot_clicked_event(mock_contex
     hotspot = HotspotModel(
         id="lever",
         name="Rusty Lever",
-        polygon=Polygon(vertices=[Point(x=0.0, y=0.0), Point(x=5.0, y=0.0), Point(x=5.0, y=5.0)]),
+        polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=5, y=0), PixelPoint(x=5, y=5)]),
         actions={"pull": "ink:pull_lever"},
     )
 

@@ -16,7 +16,7 @@ from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EntranceModel, HotspotModel
-from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
 from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
@@ -36,16 +36,16 @@ def sample_scene_with_drawings(tmp_path: Path) -> tuple[DocumentContext, Path]:
     drawing_model = StaticImageDrawingModel(
         id="chair_1",
         image="obj.png",
-        drawbox=BoundingBox(
-            bottom_left=Point(x=10.0, y=20.0),
-            top_right=Point(x=40.0, y=60.0),
+        drawbox=PixelBoundingBox(
+            bottom_left=PixelPoint(x=10, y=20),
+            top_right=PixelPoint(x=40, y=60),
         ),
         ground_offset=0,
     )
 
     player = PlayerSceneModel(
-        start_point=Point(x=50.0, y=50.0),
-        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=100, y=0), Point(x=100, y=100)]),
+        start_point=PixelPoint(x=50, y=50),
+        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0), PixelPoint(x=100, y=100)]),
     )
 
     scenery = SceneryModel(
@@ -165,17 +165,17 @@ def test_scene_projection_builder_animated_sprite_and_drawing_changed(qapp: obje
     anim_drawing = AnimatedSpriteDrawingModel(
         id="npc_1",
         image="anim_npc.json",
-        drawbox=BoundingBox(bottom_left=Point(x=10, y=10), top_right=Point(x=42, y=42)),
-        movement={"type": "stationary", "position": [10.0, 10.0]},
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=42, y=42)),
+        movement={"type": "stationary", "position": [10, 10]},
         draw_shadow=True,
-        render_y_offset=5.0,
+        render_y_offset=5,
         ground_offset=0,
         scale=1.5,
     )
 
     player = PlayerSceneModel(
-        start_point=Point(x=0.0, y=0.0),
-        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=10, y=0), Point(x=10, y=10)]),
+        start_point=PixelPoint(x=0, y=0),
+        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
     )
     scene = SceneModel(
         id="anim_scene",
@@ -239,8 +239,8 @@ def test_scene_projection_builder_animated_sprite_movement_spawn(qapp: object, t
     )
 
     player = PlayerSceneModel(
-        start_point=Point(x=0.0, y=0.0),
-        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=10, y=0), Point(x=10, y=10)]),
+        start_point=PixelPoint(x=0, y=0),
+        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
     )
     scene = SceneModel(
         id="patrol_scene",
@@ -298,12 +298,12 @@ def test_scene_projection_builder_movement_effective_render_y_offset(qapp: objec
     )
 
     player = PlayerSceneModel(
-        start_point=Point(x=540.0, y=50.0),
-        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=10, y=0), Point(x=10, y=10)]),
+        start_point=PixelPoint(x=540, y=50),
+        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
         perspective_scaling=PerspectiveScalingModel(
-            y_near=80.0,
+            y_near=80,
             scale_near=1.5,
-            y_far=110.0,
+            y_far=110,
             scale_far=0.7,
         ),
     )
@@ -333,18 +333,18 @@ def test_scene_projection_builder_movement_effective_render_y_offset(qapp: objec
 def test_scene_projection_builder_geometry_elements(qapp: object, tmp_path: Path) -> None:
     """Verifies that walkbox, hotspots, and entrance navigation elements are projected for GuidePane."""
     player = PlayerSceneModel(
-        start_point=Point(x=100.0, y=100.0),
-        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=100)]),
+        start_point=PixelPoint(x=100, y=100),
+        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=200, y=0), PixelPoint(x=200, y=100)]),
         entrances={
-            "door_main": EntranceModel(position=Point(x=150.0, y=80.0), direction="up"),
+            "door_main": EntranceModel(position=PixelPoint(x=150, y=80), direction="up"),
         },
     )
     door_hotspot = HotspotModel(
         id="hs_door",
         name="Exit Door",
-        polygon=Polygon(vertices=[Point(x=140, y=80), Point(x=160, y=80), Point(x=160, y=120)]),
+        polygon=PixelPolygon(vertices=[PixelPoint(x=140, y=80), PixelPoint(x=160, y=80), PixelPoint(x=160, y=120)]),
         actions={"exit": "room_hallway"},
-        walk_to=Point(x=150.0, y=85.0),
+        walk_to=PixelPoint(x=150, y=85),
     )
     scene = SceneModel(
         id="geo_scene",
@@ -400,9 +400,16 @@ def test_sync_player_preview_for_entrance_selection_and_deselection(qapp: object
         scenery=SceneryModel(background=StaticImageDrawingModel(type="static_img_object", image="bg.png")),  # type: ignore[call-arg]
         hotspots=[],
         player=PlayerSceneModel(
-            start_point=Point(x=100, y=150),
-            walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=500, y=0), Point(x=500, y=500), Point(x=0, y=500)]),
-            entrances={"door": EntranceModel(position=Point(x=300, y=400), direction="left")},
+            start_point=PixelPoint(x=100, y=150),
+            walkbox=PixelPolygon(
+                vertices=[
+                    PixelPoint(x=0, y=0),
+                    PixelPoint(x=500, y=0),
+                    PixelPoint(x=500, y=500),
+                    PixelPoint(x=0, y=500),
+                ]
+            ),
+            entrances={"door": EntranceModel(position=PixelPoint(x=300, y=400), direction="left")},
         ),
     )
     context._scene = scene

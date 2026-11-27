@@ -11,6 +11,7 @@ from pacframework.core.audio.models import (
     AudioEmitterStateModel,
 )
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 def test_audio_bus_and_attenuation_enums() -> None:
@@ -48,9 +49,9 @@ def test_audio_emitter_and_state_models() -> None:
         id="fountain",
         file="audio/ambience/water.ogg",
         bus=AudioBus.AMBIENCE,
-        position=Point(x=150, y=200),
-        min_distance=50.0,
-        max_distance=400.0,
+        position=PixelPoint(x=150, y=200),
+        min_distance=50,
+        max_distance=400,
     )
     assert emitter.id == "fountain"
     assert emitter.loop is True

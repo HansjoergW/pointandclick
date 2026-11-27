@@ -6,6 +6,7 @@ from PySide6.QtCore import QRectF
 from PySide6.QtGui import QPixmap
 
 from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
 
 
 class StaticDrawing:
@@ -15,7 +16,7 @@ class StaticDrawing:
         self,
         *,
         image_path: Path | str | None = None,
-        drawbox: BoundingBox | None = None,
+        drawbox: PixelBoundingBox | BoundingBox | None = None,
         draw_shadow: bool = False,
         render_y_offset: float = 0.0,
         ground_offset: float = 0.0,
@@ -24,13 +25,15 @@ class StaticDrawing:
 
         Args:
             image_path: Optional path to the static image asset.
-            drawbox: Optional canonical framework BoundingBox (bottom_left to top_right).
+            drawbox: Optional canonical framework PixelBoundingBox or BoundingBox.
             draw_shadow: Whether to render ground drop shadow.
             render_y_offset: Visual vertical elevation offset.
             ground_offset: Ground offset for anchor positioning.
         """
         self._image_path: Path | None = Path(image_path) if image_path is not None else None
-        self._drawbox: BoundingBox | None = drawbox
+        self._drawbox: BoundingBox | None = (
+            drawbox.to_bounding_box() if isinstance(drawbox, PixelBoundingBox) else drawbox
+        )
         self._draw_shadow: bool = draw_shadow
         self._render_y_offset: float = float(render_y_offset)
         self._ground_offset: float = float(ground_offset)

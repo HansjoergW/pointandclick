@@ -15,6 +15,7 @@ from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepWalkTo,
 )
 from pacframework.core.navigation.geometry import Direction, Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.registries.cutscene import (
     CameraResolver,
     EntityResolver,
@@ -113,7 +114,9 @@ def test_handle_walk_to_and_return_to_origin() -> None:
     resolver.get_walkbox.return_value = None
     context = DummyContext(entity_resolver=resolver)
 
-    step_walk = CutsceneStepWalkTo(action="walk_to", entity_id="hero", position=Point(x=120, y=50), store_origin=True)
+    step_walk = CutsceneStepWalkTo(
+        action="walk_to", entity_id="hero", position=PixelPoint(x=120, y=50), store_origin=True
+    )
     res_walk = handle_walk_to(step=step_walk, context=context)
     assert res_walk.is_complete is False
     assert context.entity_origins["hero"] == Point(x=50, y=50)

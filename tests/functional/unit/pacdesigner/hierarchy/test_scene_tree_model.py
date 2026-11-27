@@ -6,7 +6,7 @@ from pacdesigner.hierarchy.scene_tree_view import SceneTreeView
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EntranceModel, HotspotModel
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
@@ -29,7 +29,7 @@ def test_scene_tree_model_granular_updates(qapp: object) -> None:
         HotspotModel(
             id="hs_clock",
             name="Old Clock",
-            walk_to=Point(x=10, y=10),
+            walk_to=PixelPoint(x=10, y=10),
             actions={},
         )
     )
@@ -63,12 +63,12 @@ def test_scene_tree_model_granular_updates(qapp: object) -> None:
 def test_scene_tree_model_structure(qapp: object) -> None:
     """Verify hierarchy model exposes scene components according to 3-pillar taxonomy with clean labels."""
     ctx = DocumentContext()
-    ctx.scene.player.entrances = {"door_tavern": EntranceModel(position=Point(x=10, y=20))}
+    ctx.scene.player.entrances = {"door_tavern": EntranceModel(position=PixelPoint(x=10, y=20))}
     ctx.scene.hotspots.append(
         HotspotModel(
             id="hs_bench",
             name="Wooden Bench",
-            walk_to=Point(x=100, y=100),
+            walk_to=PixelPoint(x=100, y=100),
             actions={},
         )
     )
@@ -132,7 +132,7 @@ def test_scene_tree_model_drawings_composite_nodes(qapp: object) -> None:
         MovingImageDrawingModel(
             id="cat_1",
             image="objects/cat.png",
-            movement=PatrolMovementConfig(type="patrol", waypoints=[Point(x=0, y=0), Point(x=50, y=0)]),
+            movement=PatrolMovementConfig(type="patrol", waypoints=[PixelPoint(x=0, y=0), PixelPoint(x=50, y=0)]),
         )
     )
     model = SceneTreeModel(context=ctx)
@@ -177,7 +177,7 @@ def test_scene_tree_model_entity_bound_hotspot(qapp: object) -> None:
             id="hs_chest",
             name="Treasure Chest",
             target_entity_id="chest_1",
-            walk_to=Point(x=50, y=50),
+            walk_to=PixelPoint(x=50, y=50),
             actions={},
         )
     )
@@ -197,7 +197,7 @@ def test_scene_tree_model_dual_column_visibility_toggles(qapp: object) -> None:
         MovingImageDrawingModel(
             id="barrel_1",
             image="objects/barrel.png",
-            movement=PatrolMovementConfig(type="patrol", waypoints=[Point(x=10, y=10), Point(x=50, y=10)]),
+            movement=PatrolMovementConfig(type="patrol", waypoints=[PixelPoint(x=10, y=10), PixelPoint(x=50, y=10)]),
         )
     )
     model = SceneTreeModel(context=ctx)
@@ -305,14 +305,13 @@ def test_scene_tree_view_sync_and_deselection(qapp: object) -> None:
 
 def test_scene_tree_view_delete_action() -> None:
     """Verify SceneTreeView _delete_drawing helper."""
-    from pacframework.core.navigation.geometry import BoundingBox, Point
     from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
     context = DocumentContext()
     drawing = StaticImageDrawingModel(
         id="chest_box",
         image="box.png",
-        drawbox=BoundingBox(bottom_left=Point(x=0.0, y=0.0), top_right=Point(x=10.0, y=10.0)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=10, y=10)),
     )
     context.scene.scenery.drawings = [drawing]
     view = SceneTreeView(context=context)
@@ -324,14 +323,13 @@ def test_scene_tree_view_delete_action() -> None:
 
 def test_scene_tree_model_on_drawing_changed_preserves_bare_id() -> None:
     """Verify SceneTreeModel._on_drawing_changed preserves bare drawing ID without 'Drawing: ' prefix."""
-    from pacframework.core.navigation.geometry import BoundingBox, Point
     from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
     context = DocumentContext()
     drawing = StaticImageDrawingModel(
         id="chest_box",
         image="box.png",
-        drawbox=BoundingBox(bottom_left=Point(x=0.0, y=0.0), top_right=Point(x=10.0, y=10.0)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=10, y=10)),
     )
     context.scene.scenery.drawings = [drawing]
     model = SceneTreeModel(context=context)

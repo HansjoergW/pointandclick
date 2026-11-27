@@ -15,7 +15,7 @@ from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepStartDialog,
     CutsceneStepWalkTo,
 )
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 def test_cutscene_step_atomic_models() -> None:
@@ -29,8 +29,8 @@ def test_cutscene_step_atomic_models() -> None:
     face_step = CutsceneStepFaceEntity(action="face_entity", entity_id="player", direction="right")
     assert face_step.direction == "right"
 
-    walk_step = CutsceneStepWalkTo(action="walk_to", entity_id="player", position=Point(x=100, y=50))
-    assert walk_step.position == Point(x=100, y=50)
+    walk_step = CutsceneStepWalkTo(action="walk_to", entity_id="player", position=PixelPoint(x=100, y=50))
+    assert walk_step.position == PixelPoint(x=100, y=50)
 
     return_step = CutsceneStepReturnToOrigin(action="return_to_origin", entity_id="player")
     assert return_step.entity_id == "player"

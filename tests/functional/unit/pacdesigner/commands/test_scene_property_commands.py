@@ -10,7 +10,7 @@ from pacdesigner.commands.scene_property_commands import (
 )
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EntranceModel
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.models import PerspectiveScalingModel, SceneAudioConfig, SceneAudioTrackModel
 
 
@@ -44,12 +44,12 @@ def test_player_and_entrances_commands(tmp_path: Path) -> None:
     # 1. Update player properties
     cmd_player = UpdatePlayerPropertyCommand(
         context=context,
-        start_point=Point(x=150.0, y=250.0),
+        start_point=PixelPoint(x=150, y=250),
         initial_action="walk",
-        perspective_scaling=PerspectiveScalingModel(y_near=100.0, scale_near=1.0, y_far=300.0, scale_far=0.5),
+        perspective_scaling=PerspectiveScalingModel(y_near=100, scale_near=1.0, y_far=300, scale_far=0.5),
     )
     context.push_command(command=cmd_player)
-    assert context.scene.player.start_point == Point(x=150.0, y=250.0)
+    assert context.scene.player.start_point == PixelPoint(x=150, y=250)
     assert context.scene.player.initial_action == "walk"
     assert context.scene.player.perspective_scaling is not None
 
@@ -57,7 +57,7 @@ def test_player_and_entrances_commands(tmp_path: Path) -> None:
     cmd_entrance = SetEntranceCommand(
         context=context,
         entrance_id="door_left",
-        entrance=EntranceModel(position=Point(x=50.0, y=100.0), direction="right"),
+        entrance=EntranceModel(position=PixelPoint(x=50, y=100), direction="right"),
     )
     context.push_command(command=cmd_entrance)
     assert context.scene.player.entrances is not None
@@ -92,14 +92,14 @@ def test_scene_property_commands_do_not_emit_scene_loaded() -> None:
     context.push_command(
         command=UpdatePlayerPropertyCommand(
             context=context,
-            start_point=Point(x=100.0, y=200.0),
+            start_point=PixelPoint(x=100, y=200),
         )
     )
     context.push_command(
         command=SetEntranceCommand(
             context=context,
             entrance_id="door_main",
-            entrance=EntranceModel(position=Point(x=50.0, y=50.0), direction="down"),
+            entrance=EntranceModel(position=PixelPoint(x=50, y=50), direction="down"),
         )
     )
     context.push_command(command=RemoveEntranceCommand(context=context, entrance_id="door_main"))

@@ -213,15 +213,15 @@ class NavigationPointElement:
         if isinstance(self._context, DocumentContext) and not self._is_spawn:
             from pacdesigner.commands.scene_property_commands import SetEntranceCommand
             from pacframework.core.interactions.models import EntranceModel
-            from pacframework.core.navigation.geometry import Point
+            from pacframework.core.navigation.pixel_geometry import PixelPoint
 
-            new_game_y = self._scene_height - self._position.y()
+            new_game_y = round(self._scene_height - self._position.y())
 
             entrances = self._context.scene.player.entrances if self._context.scene.player else {}
             old_entrance = entrances.get(self._name) if entrances else None
             if old_entrance:
                 new_entrance = EntranceModel(
-                    position=Point(x=self._position.x(), y=new_game_y),
+                    position=PixelPoint(x=round(self._position.x()), y=new_game_y),
                     direction=old_entrance.direction,
                     initial_action=old_entrance.initial_action,
                 )
@@ -242,17 +242,17 @@ class NavigationPointElement:
         if self._context is not None and not self._is_spawn:
             from pacdesigner.commands.scene_property_commands import SetEntranceCommand
             from pacframework.core.interactions.models import EntranceModel
-            from pacframework.core.navigation.geometry import Point
+            from pacframework.core.navigation.pixel_geometry import PixelPoint
 
-            new_canvas_x = self._position.x() + dx
-            new_canvas_y = self._position.y() + dy
-            new_game_y = self._scene_height - new_canvas_y
+            new_canvas_x = round(self._position.x() + dx)
+            new_canvas_y = round(self._position.y() + dy)
+            new_game_y = round(self._scene_height - new_canvas_y)
 
             entrances = self._context.scene.player.entrances if self._context.scene.player else {}
             old_entrance = entrances.get(target_name) if entrances else None
             if old_entrance:
                 new_entrance = EntranceModel(
-                    position=Point(x=new_canvas_x, y=new_game_y),
+                    position=PixelPoint(x=new_canvas_x, y=new_game_y),
                     direction=old_entrance.direction,
                     initial_action=old_entrance.initial_action,
                 )

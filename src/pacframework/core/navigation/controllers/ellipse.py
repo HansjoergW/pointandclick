@@ -6,6 +6,7 @@ from pydantic import Field
 
 from pacframework.core.navigation.controllers.base import BaseMovementConfig, MovementController
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.navigation.protocols import NavigableEntity
 from pacframework.core.registries.movement import movement_registry
 
@@ -14,14 +15,14 @@ class EllipseMovementConfig(BaseMovementConfig):
     """Configuration for elliptical movement pattern."""
 
     movement_type: Literal["ellipse"] = Field(default="ellipse", alias="type")
-    center: Point = Field(description="Center coordinate of the ellipse.")
-    radius_x: float = Field(description="Radius along the X axis.")
-    radius_y: float = Field(description="Radius along the Y axis.")
-    render_y_offset: float = Field(default=0.0, description="Visual render offset added to drawing Y coordinate.")
-    render_y_offset_random: float = Field(
-        default=0.0, ge=0.0, description="Maximum vertical random variation band in pixels."
+    center: PixelPoint = Field(description="Center coordinate of the ellipse in virtual pixels.")
+    radius_x: int = Field(description="Radius along the X axis in virtual pixels.")
+    radius_y: int = Field(description="Radius along the Y axis in virtual pixels.")
+    render_y_offset: int = Field(default=0, description="Visual render offset added to drawing Y coordinate in pixels.")
+    render_y_offset_random: int = Field(
+        default=0, ge=0, description="Maximum vertical random variation band in pixels."
     )
-    y_random_max: float = Field(default=0.0, ge=0.0, description="Deprecated alias for render_y_offset_random.")
+    y_random_max: int = Field(default=0, ge=0, description="Deprecated alias for render_y_offset_random.")
 
     def get_initial_spawn_position(self) -> Point:
         """Resolve initial spawn coordinates on the right vertex of the ellipse.
@@ -29,12 +30,12 @@ class EllipseMovementConfig(BaseMovementConfig):
         Returns:
             Initial spawn Point coordinates calculated from center and radius_x.
         """
-        return Point(x=float(self.center.x) + float(self.radius_x), y=float(self.center.y))
+        return Point(x=float(self.center.x + self.radius_x), y=float(self.center.y))
 
     @property
-    def effective_random_max(self) -> float:
+    def effective_random_max(self) -> int:
         """Return render_y_offset_random if set, otherwise fallback to y_random_max."""
-        return self.render_y_offset_random if self.render_y_offset_random > 0.0 else self.y_random_max
+        return self.render_y_offset_random if self.render_y_offset_random > 0 else self.y_random_max
 
 
 @movement_registry.register(type_name="ellipse", config_model=EllipseMovementConfig)
@@ -83,13 +84,13 @@ class EllipseMovementController(MovementController):
         Returns:
             The instantiated EllipseMovementController.
         """
-        effective_offset = config.render_y_offset if render_y_offset is None else render_y_offset
+        effective_offset = float(config.render_y_offset) if render_y_offset is None else render_y_offset
         return cls(
-            center=config.center,
-            radius_x=config.radius_x,
-            radius_y=config.radius_y,
+            center=config.center.to_point(),
+            radius_x=float(config.radius_x),
+            radius_y=float(config.radius_y),
             render_y_offset=effective_offset,
-            render_y_offset_random=config.effective_random_max,
+            render_y_offset_random=float(config.effective_random_max),
         )
 
     @property

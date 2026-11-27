@@ -68,9 +68,9 @@ def test_player_character_element_rendering(qapp: object, sample_player_file: Pa
         draw_shadow=True,
     )
     ps = PerspectiveScalingModel(
-        y_near=100.0,
+        y_near=100,
         scale_near=1.0,
-        y_far=300.0,
+        y_far=300,
         scale_far=0.5,
     )
     player = PlayerCharacterElement(

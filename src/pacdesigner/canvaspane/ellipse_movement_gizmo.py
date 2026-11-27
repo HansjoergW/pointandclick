@@ -177,19 +177,19 @@ class EllipseMovementGizmo:
         dx = px - self._drag_start_pos.x()
         dy = py - self._drag_start_pos.y()
 
-        from pacframework.core.navigation.geometry import Point
+        from pacframework.core.navigation.pixel_geometry import PixelPoint
 
         if self._active_handle == "center":
-            new_cx = self._initial_values["center_x"] + dx
-            new_cy = self._initial_values["center_y"] - dy
-            self._config.center = Point(x=new_cx, y=new_cy)
+            new_cx = round(self._initial_values["center_x"] + dx)
+            new_cy = round(self._initial_values["center_y"] - dy)
+            self._config.center = PixelPoint(x=new_cx, y=new_cy)
         elif self._active_handle == "altitude":
-            self._render_y_offset = max(0.0, self._initial_values["render_y_offset"] - dy)
+            self._render_y_offset = max(0, round(self._initial_values["render_y_offset"] - dy))
         elif self._active_handle == "rx":
-            new_rx = max(5.0, self._initial_values["radius_x"] + dx)
+            new_rx = max(5, round(self._initial_values["radius_x"] + dx))
             self._config.radius_x = new_rx
         elif self._active_handle == "ry":
-            new_ry = max(5.0, self._initial_values["radius_y"] + dy)
+            new_ry = max(5, round(self._initial_values["radius_y"] + dy))
             self._config.radius_y = new_ry
 
         return True
@@ -202,20 +202,23 @@ class EllipseMovementGizmo:
         self._is_dragging = False
         if self._context and self._drawing_id:
             from pacdesigner.commands.movement_commands import ModifyEllipseGeometryCommand
-            from pacframework.core.navigation.geometry import Point
+            from pacframework.core.navigation.pixel_geometry import PixelPoint
 
-            old_center = Point(x=self._initial_values["center_x"], y=self._initial_values["center_y"])
+            old_center = PixelPoint(
+                x=round(self._initial_values["center_x"]),
+                y=round(self._initial_values["center_y"]),
+            )
             cmd = ModifyEllipseGeometryCommand(
                 context=self._context,
                 drawing_id=self._drawing_id,
                 old_center=old_center,
                 new_center=self._config.center,
-                old_radius_x=self._initial_values["radius_x"],
+                old_radius_x=round(self._initial_values["radius_x"]),
                 new_radius_x=self._config.radius_x,
-                old_radius_y=self._initial_values["radius_y"],
+                old_radius_y=round(self._initial_values["radius_y"]),
                 new_radius_y=self._config.radius_y,
-                old_render_y_offset=self._initial_values["render_y_offset"],
-                new_render_y_offset=self._render_y_offset,
+                old_render_y_offset=round(self._initial_values["render_y_offset"]),
+                new_render_y_offset=round(self._render_y_offset),
             )
             self._context.push_command(command=cmd)
 
@@ -228,29 +231,30 @@ class EllipseMovementGizmo:
             return False
 
         from pacdesigner.commands.movement_commands import ModifyEllipseGeometryCommand
-        from pacframework.core.navigation.geometry import Point
+        from pacframework.core.navigation.pixel_geometry import PixelPoint
 
-        old_center = Point(x=self._config.center.x, y=self._config.center.y)
+        old_center = PixelPoint(x=self._config.center.x, y=self._config.center.y)
         new_center = old_center
         old_rx = self._config.radius_x
         new_rx = old_rx
         old_ry = self._config.radius_y
         new_ry = old_ry
-        old_offset = self._render_y_offset
+        old_offset = round(self._render_y_offset)
         new_offset = old_offset
 
-        game_dy = -dy
+        int_dx = round(dx)
+        game_dy = round(-dy)
         if self._active_handle == "rx":
-            new_rx = max(0.0, old_rx + dx)
+            new_rx = max(0, old_rx + int_dx)
             self._config.radius_x = new_rx
         elif self._active_handle == "ry":
-            new_ry = max(0.0, old_ry + game_dy)
+            new_ry = max(0, old_ry + game_dy)
             self._config.radius_y = new_ry
         elif self._active_handle == "altitude":
-            new_offset = max(0.0, old_offset + game_dy)
-            self._render_y_offset = new_offset
+            new_offset = max(0, old_offset + game_dy)
+            self._render_y_offset = float(new_offset)
         else:
-            new_center = Point(x=old_center.x + dx, y=old_center.y + game_dy)
+            new_center = PixelPoint(x=old_center.x + int_dx, y=old_center.y + game_dy)
             self._config.center = new_center
 
         cmd = ModifyEllipseGeometryCommand(

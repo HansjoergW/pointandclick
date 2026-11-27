@@ -5,6 +5,7 @@ from pacframework.core.navigation.controllers.stationary import (
     StationaryMovementController,
 )
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.rendering.drawables.animated_sprite import (
     AnimatedSpriteDrawable,
@@ -16,17 +17,17 @@ def test_stationary_movement_config_model_parsing():
     """Verify StationaryMovementConfig schema parsing and defaults."""
     default_model = StationaryMovementConfig(
         type="stationary",
-        position=Point(x=100, y=100),
+        position=PixelPoint(x=100, y=100),
     )
     assert default_model.action == "loop"
 
     model = StationaryMovementConfig(
         type="stationary",
-        position=Point(x=410, y=360),
+        position=PixelPoint(x=410, y=360),
         action="loop",
     )
     assert model.movement_type == "stationary"
-    assert model.position == Point(x=410, y=360)
+    assert model.position == PixelPoint(x=410, y=360)
     assert model.action == "loop"
     assert model.fps is None
 
@@ -76,7 +77,7 @@ def test_animated_sprite_drawable_with_stationary_movement():
         draw_shadow=False,
         movement=StationaryMovementConfig(
             type="stationary",
-            position=Point(x=410, y=360),
+            position=PixelPoint(x=410, y=360),
             action="loop",
         ),
     )

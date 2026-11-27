@@ -2,6 +2,7 @@
 
 from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.rendering.drawables.animated_sprite import (
     AnimatedSpriteDrawable,
     AnimatedSpriteDrawingModel,
@@ -21,7 +22,7 @@ def test_animated_sprite_drawing_model_validation() -> None:
     assert model.scale == 2.0
     assert model.speed == 120.0
     assert isinstance(model.movement, StationaryMovementConfig)
-    assert model.movement.position == Point(x=100.0, y=50.0)
+    assert model.movement.position == PixelPoint(x=100, y=50)
 
 
 def test_animated_sprite_drawable_creation() -> None:

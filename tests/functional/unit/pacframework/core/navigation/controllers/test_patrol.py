@@ -1,5 +1,6 @@
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig, PatrolMovementController
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.rendering.drawables.animated_sprite import (
     AnimatedSpriteDrawingModel,
@@ -7,7 +8,7 @@ from pacframework.rendering.drawables.animated_sprite import (
 
 
 def test_patrol_path_parsing():
-    waypoints = [Point(x=100, y=50), Point(x=200, y=50)]
+    waypoints = [PixelPoint(x=100, y=50), PixelPoint(x=200, y=50)]
     movement = PatrolMovementConfig(type="patrol", waypoints=waypoints, mode="pingpong")
     drawing = AnimatedSpriteDrawingModel(
         type="animated_sprite",

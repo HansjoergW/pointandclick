@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 class CutsceneStepPauseEntity(BaseModel):
@@ -37,9 +37,9 @@ class CutsceneStepWalkTo(BaseModel):
     target: Literal["absolute", "relative_entity"] = Field(
         default="absolute", description="Whether position is absolute or relative to target_entity_id."
     )
-    position: Point | None = Field(default=None, description="Absolute target position.")
+    position: PixelPoint | None = Field(default=None, description="Absolute target position in virtual pixels.")
     target_entity_id: str | None = Field(default=None, description="Target entity ID for relative movement.")
-    offset: Point | None = Field(default=None, description="Relative offset from target entity.")
+    offset: PixelPoint | None = Field(default=None, description="Relative offset from target entity in virtual pixels.")
     is_origin_stored: bool = Field(
         default=False, alias="store_origin", description="Whether to record current position as pre-cutscene origin."
     )

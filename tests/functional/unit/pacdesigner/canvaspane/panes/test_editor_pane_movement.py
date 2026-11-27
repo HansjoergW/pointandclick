@@ -17,7 +17,9 @@ from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
-from pacframework.core.scene.models import PlayerSceneModel, Point, Polygon, SceneModel, SceneryModel
+from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
+from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
 
 
 def _create_mock_context() -> MagicMock:
@@ -40,15 +42,15 @@ def test_reproduce_movement_subnode_selection_activation() -> None:
         id="guard",
         image="",
         movement=PatrolMovementConfig(
-            waypoints=[Point(x=100.0, y=100.0), Point(x=200.0, y=100.0)],
+            waypoints=[PixelPoint(x=100, y=100), PixelPoint(x=200, y=100)],
             mode="loop",
         ),
     )
     scene = SceneModel(
         id="test_scene",
         player=PlayerSceneModel(
-            start_point=Point(x=50.0, y=50.0),
-            walkbox=Polygon(vertices=[Point(x=0.0, y=0.0), Point(x=100.0, y=0.0), Point(x=100.0, y=100.0)]),
+            start_point=PixelPoint(x=50, y=50),
+            walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0), PixelPoint(x=100, y=100)]),
         ),
         scenery=SceneryModel(
             background_image=None,
@@ -85,7 +87,7 @@ def test_reproduce_patrol_waypoint_persistence_on_drag_and_nudge() -> None:
     """
     ctx = _create_mock_context()
     config = PatrolMovementConfig(
-        waypoints=[Point(x=10.0, y=20.0), Point(x=50.0, y=20.0)],
+        waypoints=[PixelPoint(x=10, y=20), PixelPoint(x=50, y=20)],
         mode="loop",
     )
     gizmo = PatrolMovementGizmo(config=config, scene_height=600.0, drawing_id="guard", context=ctx)
@@ -134,7 +136,7 @@ def test_reproduce_movement_wireframe_rendered_in_edit_pane() -> None:
 
     # 1. Patrol Gizmo wireframe in edit handles
     patrol_cfg = PatrolMovementConfig(
-        waypoints=[Point(x=10.0, y=20.0), Point(x=50.0, y=80.0), Point(x=100.0, y=20.0)],
+        waypoints=[PixelPoint(x=10, y=20), PixelPoint(x=50, y=80), PixelPoint(x=100, y=20)],
         mode="loop",
     )
     patrol_gizmo = PatrolMovementGizmo(config=patrol_cfg, scene_height=600.0, drawing_id="guard", context=ctx)
@@ -145,7 +147,7 @@ def test_reproduce_movement_wireframe_rendered_in_edit_pane() -> None:
     p.end()
 
     # 2. Ellipse Gizmo wireframe in edit handles
-    ellipse_cfg = EllipseMovementConfig(center=Point(x=100.0, y=100.0), radius_x=40.0, radius_y=20.0)
+    ellipse_cfg = EllipseMovementConfig(center=PixelPoint(x=100, y=100), radius_x=40, radius_y=20)
     ellipse_gizmo = EllipseMovementGizmo(
         config=ellipse_cfg,
         scene_height=600.0,

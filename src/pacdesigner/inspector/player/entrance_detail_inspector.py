@@ -3,10 +3,10 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox,
-    QDoubleSpinBox,
     QFormLayout,
     QLabel,
     QLineEdit,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 from pacdesigner.commands.scene_property_commands import SetEntranceCommand
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EntranceModel
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 class EntranceDetailInspector(QWidget):
@@ -43,13 +44,13 @@ class EntranceDetailInspector(QWidget):
         self._initial_action_edit.editingFinished.connect(self._on_property_changed)
         form.addRow("Initial Action:", self._initial_action_edit)
 
-        self._x_spin = QDoubleSpinBox()
-        self._x_spin.setRange(-9999.0, 9999.0)
+        self._x_spin = QSpinBox()
+        self._x_spin.setRange(-9999, 9999)
         self._x_spin.valueChanged.connect(self._on_property_changed)
         form.addRow("Position X:", self._x_spin)
 
-        self._y_spin = QDoubleSpinBox()
-        self._y_spin.setRange(-9999.0, 9999.0)
+        self._y_spin = QSpinBox()
+        self._y_spin.setRange(-9999, 9999)
         self._y_spin.valueChanged.connect(self._on_property_changed)
         form.addRow("Position Y:", self._y_spin)
 
@@ -76,8 +77,8 @@ class EntranceDetailInspector(QWidget):
             widget.blockSignals(True)
         try:
             self._initial_action_edit.setText(entrance.initial_action or "")
-            self._x_spin.setValue(float(entrance.position.x))
-            self._y_spin.setValue(float(entrance.position.y))
+            self._x_spin.setValue(entrance.position.x)
+            self._y_spin.setValue(entrance.position.y)
             idx = self._direction_combo.findData(entrance.direction)
             if idx >= 0:
                 self._direction_combo.setCurrentIndex(idx)
@@ -91,11 +92,9 @@ class EntranceDetailInspector(QWidget):
         if not old_entrance:
             return
 
-        from pacframework.core.navigation.geometry import Point
-
         new_entrance = EntranceModel(
             initial_action=self._initial_action_edit.text().strip() or None,
-            position=Point(x=self._x_spin.value(), y=self._y_spin.value()),
+            position=PixelPoint(x=self._x_spin.value(), y=self._y_spin.value()),
             direction=self._direction_combo.currentData(),
         )
 

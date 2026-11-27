@@ -5,7 +5,7 @@ from collections.abc import Callable
 from pacdesigner.commands.movement_commands import ModifyPatrolWaypointsCommand
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
@@ -31,20 +31,20 @@ class PatrolWaypointsAdapter:
             return None
         return drawing.movement
 
-    def get_coordinates(self) -> list[tuple[float, float]]:
+    def get_coordinates(self) -> list[tuple[int, int]]:
         """Get list of waypoint coordinates."""
         mov = self._get_movement()
         if not mov or not mov.waypoints:
             return []
         return [(p.x, p.y) for p in mov.waypoints]
 
-    def update_coordinate(self, *, index: int, coord: tuple[float, float]) -> None:
+    def update_coordinate(self, *, index: int, coord: tuple[int, int]) -> None:
         """Update waypoint in-memory and emit change."""
         mov = self._get_movement()
         if not mov or not mov.waypoints:
             return
         if 0 <= index < len(mov.waypoints):
-            mov.waypoints[index] = Point(x=coord[0], y=coord[1])
+            mov.waypoints[index] = PixelPoint(x=coord[0], y=coord[1])
             self._context.drawing_changed.emit(self._drawing_id)
 
     def min_coordinates(self) -> int:
@@ -64,18 +64,18 @@ class PatrolWaypointsAdapter:
         self,
         *,
         index: int,
-        old_coord: tuple[float, float],
-        new_coord: tuple[float, float],
+        old_coord: tuple[int, int],
+        new_coord: tuple[int, int],
     ) -> None:
         """Commit an atomic command to move a waypoint."""
         mov = self._get_movement()
         if not mov:
             return
         current_wps = list(mov.waypoints)
-        old_wps = [Point(x=p.x, y=p.y) for p in current_wps]
-        old_wps[index] = Point(x=old_coord[0], y=old_coord[1])
-        new_wps = [Point(x=p.x, y=p.y) for p in current_wps]
-        new_wps[index] = Point(x=new_coord[0], y=new_coord[1])
+        old_wps = [PixelPoint(x=p.x, y=p.y) for p in current_wps]
+        old_wps[index] = PixelPoint(x=old_coord[0], y=old_coord[1])
+        new_wps = [PixelPoint(x=p.x, y=p.y) for p in current_wps]
+        new_wps[index] = PixelPoint(x=new_coord[0], y=new_coord[1])
 
         cmd = ModifyPatrolWaypointsCommand(
             context=self._context,
@@ -89,16 +89,16 @@ class PatrolWaypointsAdapter:
         self,
         *,
         index: int,
-        coord: tuple[float, float],
+        coord: tuple[int, int],
     ) -> None:
         """Commit an atomic command to insert a waypoint."""
         mov = self._get_movement()
         if not mov:
             return
         current_wps = list(mov.waypoints)
-        old_wps = [Point(x=p.x, y=p.y) for p in current_wps]
-        new_wps = [Point(x=p.x, y=p.y) for p in current_wps]
-        new_wps.insert(index, Point(x=coord[0], y=coord[1]))
+        old_wps = [PixelPoint(x=p.x, y=p.y) for p in current_wps]
+        new_wps = [PixelPoint(x=p.x, y=p.y) for p in current_wps]
+        new_wps.insert(index, PixelPoint(x=coord[0], y=coord[1]))
 
         cmd = ModifyPatrolWaypointsCommand(
             context=self._context,
@@ -112,15 +112,15 @@ class PatrolWaypointsAdapter:
         self,
         *,
         index: int,
-        deleted_coord: tuple[float, float],
+        deleted_coord: tuple[int, int],
     ) -> None:
         """Commit an atomic command to delete a waypoint."""
         mov = self._get_movement()
         if not mov:
             return
         current_wps = list(mov.waypoints)
-        old_wps = [Point(x=p.x, y=p.y) for p in current_wps]
-        new_wps = [Point(x=p.x, y=p.y) for i, p in enumerate(current_wps) if i != index]
+        old_wps = [PixelPoint(x=p.x, y=p.y) for p in current_wps]
+        new_wps = [PixelPoint(x=p.x, y=p.y) for i, p in enumerate(current_wps) if i != index]
 
         cmd = ModifyPatrolWaypointsCommand(
             context=self._context,
@@ -141,8 +141,8 @@ class PatrolWaypointsAdapter:
         if not mov:
             return
         current_wps = list(mov.waypoints)
-        old_wps = [Point(x=p.x, y=p.y) for p in current_wps]
-        new_wps = [Point(x=p.x, y=p.y) for p in current_wps]
+        old_wps = [PixelPoint(x=p.x, y=p.y) for p in current_wps]
+        new_wps = [PixelPoint(x=p.x, y=p.y) for p in current_wps]
         item = new_wps.pop(from_index)
         new_wps.insert(to_index, item)
 

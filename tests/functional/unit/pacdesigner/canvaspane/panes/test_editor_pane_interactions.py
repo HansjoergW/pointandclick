@@ -10,7 +10,7 @@ from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import HotspotModel
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
 
 
@@ -19,7 +19,14 @@ def test_scene() -> SceneModel:
     return SceneModel(
         id="test_scene",
         player=PlayerSceneModel(
-            walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=100, y=0), Point(x=100, y=100), Point(x=0, y=100)])
+            walkbox=PixelPolygon(
+                vertices=[
+                    PixelPoint(x=0, y=0),
+                    PixelPoint(x=100, y=0),
+                    PixelPoint(x=100, y=100),
+                    PixelPoint(x=0, y=100),
+                ]
+            )
         ),
         scenery=SceneryModel(
             background_image="bg.png",
@@ -28,7 +35,14 @@ def test_scene() -> SceneModel:
             HotspotModel(
                 id="door",
                 name="Door",
-                polygon=Polygon(vertices=[Point(x=10, y=10), Point(x=50, y=10), Point(x=50, y=50), Point(x=10, y=50)]),
+                polygon=PixelPolygon(
+                    vertices=[
+                        PixelPoint(x=10, y=10),
+                        PixelPoint(x=50, y=10),
+                        PixelPoint(x=50, y=50),
+                        PixelPoint(x=10, y=50),
+                    ]
+                ),
                 actions={"look_at": "look"},
             )
         ],

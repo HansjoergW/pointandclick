@@ -100,20 +100,20 @@ class HotspotElement:
         if not self._context:
             return
         raw_hs_id = self._id.removeprefix("hotspot:")
-        game_displacements: list[tuple[int, tuple[float, float], tuple[float, float]]] = []
+        game_displacements: list[tuple[int, tuple[int, int], tuple[int, int]]] = []
         for idx, old_pt, new_pt in displacements:
-            old_game = (old_pt[0], self._scene_height - old_pt[1])
-            new_game = (new_pt[0], self._scene_height - new_pt[1])
+            old_game = (round(old_pt[0]), round(self._scene_height - old_pt[1]))
+            new_game = (round(new_pt[0]), round(self._scene_height - new_pt[1]))
             game_displacements.append((idx, old_game, new_game))
 
-        walk_to_disp = None
+        walk_to_disp: tuple[tuple[int, int], tuple[int, int]] | None = None
         if self._walk_to_selected and self._walk_to is not None and displacements:
             # Shift walk_to along with the dragged vertices
             _, old_pt0, new_pt0 = displacements[0]
-            dx = new_pt0[0] - old_pt0[0]
-            dy = new_pt0[1] - old_pt0[1]
-            old_wt_game = (self._walk_to.x(), self._scene_height - self._walk_to.y())
-            new_wt_game = (self._walk_to.x() + dx, self._scene_height - (self._walk_to.y() + dy))
+            dx = round(new_pt0[0] - old_pt0[0])
+            dy = round(new_pt0[1] - old_pt0[1])
+            old_wt_game = (round(self._walk_to.x()), round(self._scene_height - self._walk_to.y()))
+            new_wt_game = (round(self._walk_to.x() + dx), round(self._scene_height - (self._walk_to.y() + dy)))
             walk_to_disp = (old_wt_game, new_wt_game)
             self._walk_to = QPointF(self._walk_to.x() + dx, self._walk_to.y() + dy)
 
@@ -131,9 +131,14 @@ class HotspotElement:
         if self._walk_to_selected and not self._manipulator.selected_indices:
             if self._walk_to is not None and self._context:
                 raw_hs_id = self._id.removeprefix("hotspot:")
-                old_wt_game = (self._walk_to.x(), self._scene_height - self._walk_to.y())
-                new_wt_game = (self._walk_to.x() + dx, self._scene_height - (self._walk_to.y() + dy))
-                self._walk_to = QPointF(self._walk_to.x() + dx, self._walk_to.y() + dy)
+                int_dx = round(dx)
+                int_dy = round(dy)
+                old_wt_game = (round(self._walk_to.x()), round(self._scene_height - self._walk_to.y()))
+                new_wt_game = (
+                    round(self._walk_to.x() + int_dx),
+                    round(self._scene_height - (self._walk_to.y() + int_dy)),
+                )
+                self._walk_to = QPointF(self._walk_to.x() + int_dx, self._walk_to.y() + int_dy)
                 cmd = MoveHotspotGeometryCommand(
                     context=self._context,
                     hotspot_id=raw_hs_id,
@@ -333,8 +338,11 @@ class HotspotElement:
         if self._is_dragging_walk_to:
             self._is_dragging_walk_to = False
             if self._walk_to is not None and self._context is not None:
-                old_wt_game = (self._walk_to_drag_origin.x(), self._scene_height - self._walk_to_drag_origin.y())
-                new_wt_game = (self._walk_to.x(), self._scene_height - self._walk_to.y())
+                old_wt_game = (
+                    round(self._walk_to_drag_origin.x()),
+                    round(self._scene_height - self._walk_to_drag_origin.y()),
+                )
+                new_wt_game = (round(self._walk_to.x()), round(self._scene_height - self._walk_to.y()))
                 if old_wt_game != new_wt_game:
                     cmd = MoveHotspotGeometryCommand(
                         context=self._context,

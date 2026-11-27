@@ -8,7 +8,7 @@ from pacframework.core.audio.models import AudioEmitterModel
 from pacframework.core.interactions.models import EntranceModel, HotspotModel
 from pacframework.core.json.registry_deserializer import create_registry_validator
 from pacframework.core.narrative.cutscenes.models import CutsceneStepModel
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.registries.drawable import drawable_registry
 from pacframework.core.scene.drawings import (
     DrawingBaseModel,
@@ -38,8 +38,8 @@ class SceneryLayerModel(BaseModel):
     scroll_factor_y: float = Field(default=1.0, description="Vertical scroll factor multiplier.")
     repeat_x: bool = Field(default=False, description="Whether to horizontally tile the texture.")
     repeat_y: bool = Field(default=False, description="Whether to vertically tile the texture.")
-    offset_x: float = Field(default=0.0, description="Base horizontal offset in virtual pixels.")
-    offset_y: float = Field(default=0.0, description="Base vertical offset in virtual pixels.")
+    offset_x: int = Field(default=0, description="Base horizontal offset in virtual pixels.")
+    offset_y: int = Field(default=0, description="Base vertical offset in virtual pixels.")
     visible_if: str | None = Field(default=None, description="Optional condition variable controlling visibility.")
 
 
@@ -65,8 +65,8 @@ class SceneryModel(BaseModel):
 class PlayerSceneModel(BaseModel):
     """Sub-model for player-related settings in a scene."""
 
-    start_point: Point | None = Field(default=None, description="Default spawn position for the player.")
-    walkbox: Polygon = Field(description="Polygon defining the walkable area.")
+    start_point: PixelPoint | None = Field(default=None, description="Default spawn position for the player.")
+    walkbox: PixelPolygon = Field(description="Polygon defining the walkable area.")
     initial_action: str | None = Field(default="wait", description="Starting action/state of the player character.")
     entrances: dict[str, EntranceModel] | None = Field(
         default=None, description="Spawn coordinates for the player when transitioning from specific scenes."

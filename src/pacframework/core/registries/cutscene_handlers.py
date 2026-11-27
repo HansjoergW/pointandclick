@@ -84,7 +84,7 @@ def handle_face_entity(*, step: CutsceneStepFaceEntity, context: "CutsceneContex
 def _resolve_walk_target(*, step: CutsceneStepWalkTo, context: "CutsceneContext") -> Point | None:
     """Resolve target destination coordinates for a walk_to step."""
     if step.target == "absolute":
-        return step.position
+        return step.position.to_point() if step.position is not None else None
     if step.target == "relative_entity" and step.target_entity_id:
         rel_entity = context.entity_resolver.get_entity(entity_id=step.target_entity_id)
         if rel_entity:

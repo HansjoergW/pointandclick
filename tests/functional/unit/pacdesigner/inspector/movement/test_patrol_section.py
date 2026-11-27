@@ -3,7 +3,7 @@
 from pacdesigner.inspector.movement.patrol_section import PatrolMovementSection
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
-from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
 
@@ -13,9 +13,9 @@ def test_patrol_movement_section_refresh(qapp: object) -> None:
     drawing = MovingImageDrawingModel(
         id="patrol_npc",
         image="test.png",
-        drawbox=BoundingBox(bottom_left=Point(x=10, y=10), top_right=Point(x=50, y=50)),
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
         movement=PatrolMovementConfig(
-            waypoints=[Point(x=100.0, y=200.0), Point(x=300.0, y=400.0)],
+            waypoints=[PixelPoint(x=100, y=200), PixelPoint(x=300, y=400)],
             mode="loop",
         ),
     )

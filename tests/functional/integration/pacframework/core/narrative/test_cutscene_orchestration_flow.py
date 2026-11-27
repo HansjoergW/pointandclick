@@ -11,6 +11,7 @@ from pacframework.core.narrative.cutscenes.models import (
 )
 from pacframework.core.narrative.ink_runner import InkRunner
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
@@ -78,7 +79,7 @@ def test_cutscene_orchestration_flow():
     )
 
     steps: list[CutsceneStepModel] = [
-        CutsceneStepWalkTo(action="walk_to", entity_id="guide_npc", position=Point(x=250, y=50)),
+        CutsceneStepWalkTo(action="walk_to", entity_id="guide_npc", position=PixelPoint(x=250, y=50)),
         CutsceneStepStartDialog(action="start_dialog", speaker="Guide", dialog="ink:npc_talk"),
     ]
 

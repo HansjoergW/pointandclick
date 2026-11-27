@@ -13,7 +13,7 @@ from pacdesigner.canvaspane.projection.drawable_projection import (
 )
 from pacdesigner.canvaspane.registries import reset_canvas_projector_registries
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
 from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
 from pacframework.rendering.animation.models import AnimationConfigModel, FrameSizeModel, SpriteManifestModel
@@ -37,16 +37,18 @@ def test_create_drawable_element_static_image(qapp: object, tmp_path: Path) -> N
     drawing_model = StaticImageDrawingModel(
         id="chair_1",
         image="obj.png",
-        drawbox=BoundingBox(
-            bottom_left=Point(x=10.0, y=20.0),
-            top_right=Point(x=40.0, y=60.0),
+        drawbox=PixelBoundingBox(
+            bottom_left=PixelPoint(x=10, y=20),
+            top_right=PixelPoint(x=40, y=60),
         ),
         ground_offset=0,
     )
     scene = SceneModel(
         id="test_scene",
         scenery=SceneryModel(drawings=[drawing_model]),
-        player=PlayerSceneModel(start_point=Point(x=0, y=0), walkbox=Polygon(vertices=[Point(x=0, y=0)])),
+        player=PlayerSceneModel(
+            start_point=PixelPoint(x=0, y=0), walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0)])
+        ),
         hotspots=[],
     )
     context = DocumentContext(scene=scene)
@@ -95,7 +97,9 @@ def test_create_drawable_element_animated_patrol_spawn(qapp: object, tmp_path: P
     scene = SceneModel(
         id="patrol_scene",
         scenery=SceneryModel(drawings=[anim_drawing]),
-        player=PlayerSceneModel(start_point=Point(x=0, y=0), walkbox=Polygon(vertices=[Point(x=0, y=0)])),
+        player=PlayerSceneModel(
+            start_point=PixelPoint(x=0, y=0), walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0)])
+        ),
         hotspots=[],
     )
     context = DocumentContext(scene=scene)
@@ -143,14 +147,16 @@ def test_create_drawable_element_ellipse_and_obstacle(qapp: object, tmp_path: Pa
             "render_y_offset": 110.0,
         },
         blocks_movement=True,
-        obstacle_depth_y=6.0,
-        obstacle_width=20.0,
+        obstacle_depth_y=6,
+        obstacle_width=20,
         draw_shadow=False,
     )
     scene = SceneModel(
         id="bat_scene",
         scenery=SceneryModel(drawings=[bat_drawing]),
-        player=PlayerSceneModel(start_point=Point(x=0, y=0), walkbox=Polygon(vertices=[Point(x=0, y=0)])),
+        player=PlayerSceneModel(
+            start_point=PixelPoint(x=0, y=0), walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0)])
+        ),
         hotspots=[],
     )
     context = DocumentContext(scene=scene)
@@ -173,12 +179,12 @@ def test_create_drawable_element_ellipse_and_obstacle(qapp: object, tmp_path: Pa
 def test_create_player_element(qapp: object, tmp_path: Path) -> None:
     """Verifies player preview character creation and perspective scaling."""
     player_config = PlayerSceneModel(
-        start_point=Point(x=540.0, y=50.0),
-        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=10, y=0), Point(x=10, y=10)]),
+        start_point=PixelPoint(x=540, y=50),
+        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
         perspective_scaling=PerspectiveScalingModel(
-            y_near=80.0,
+            y_near=80,
             scale_near=1.5,
-            y_far=110.0,
+            y_far=110,
             scale_far=0.7,
         ),
     )
@@ -207,8 +213,8 @@ def test_create_player_element_without_perspective_defaults_to_canonical_base_sc
 ) -> None:
     """Verifies player character element defaults to canonical base_scale=1.5 when perspective scaling is None."""
     player_config = PlayerSceneModel(
-        start_point=Point(x=320.0, y=90.0),
-        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=10, y=0), Point(x=10, y=10)]),
+        start_point=PixelPoint(x=320, y=90),
+        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
         perspective_scaling=None,
     )
     scene = SceneModel(

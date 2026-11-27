@@ -12,7 +12,7 @@ from pacdesigner.state.project_resolver import ProjectResolver
 from pacdesigner.state.scene_io import SceneIO
 from pacdesigner.state.visibility_manager import VisibilityManager
 from pacframework.core.interactions.models import HotspotModel
-from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.models import SceneModel
 
@@ -206,13 +206,13 @@ class DocumentContext(QObject):
         self._set_dirty(is_dirty=False)
         self.scene_saved.emit()
 
-    def update_walkbox_vertices(self, *, vertices: list[tuple[float, float]]) -> None:
+    def update_walkbox_vertices(self, *, vertices: list[tuple[int, int]]) -> None:
         """Update the walkbox polygon vertices."""
         if GeometryMutator.update_walkbox_vertices(scene=self._scene, vertices=vertices):
             self._set_dirty(is_dirty=True)
             self.walkbox_changed.emit()
 
-    def update_hotspot_polygon(self, *, hotspot_id: str, polygon: list[tuple[float, float]]) -> None:
+    def update_hotspot_polygon(self, *, hotspot_id: str, polygon: list[tuple[int, int]]) -> None:
         """Update polygon bounds of a hotspot."""
         if GeometryMutator.update_hotspot_polygon(scene=self._scene, hotspot_id=hotspot_id, polygon=polygon):
             self._set_dirty(is_dirty=True)
@@ -223,7 +223,7 @@ class DocumentContext(QObject):
         *,
         hotspot_id: str,
         name: str | None = None,
-        walk_to: Point | None = None,
+        walk_to: PixelPoint | None = None,
         actions: dict[str, str] | None = None,
     ) -> None:
         """Update attributes of a hotspot."""
@@ -259,13 +259,13 @@ class DocumentContext(QObject):
         """Find a scenery drawing by ID in the active scene."""
         return SceneIO.find_drawing(scene=self._scene, drawing_id=drawing_id)
 
-    def move_drawing(self, *, drawing_id: str, delta_x: float, delta_y: float) -> None:
-        """Translate a drawing's bounding box coordinates in game space.
+    def move_drawing(self, *, drawing_id: str, delta_x: int, delta_y: int) -> None:
+        """Translate a drawing's bounding box coordinates in virtual pixels.
 
         Args:
             drawing_id: Target drawing identifier.
-            delta_x: Horizontal shift in game units.
-            delta_y: Vertical shift in game units.
+            delta_x: Horizontal shift in virtual pixels.
+            delta_y: Vertical shift in virtual pixels.
         """
         drawing = self.get_drawing(drawing_id=drawing_id)
         if drawing is not None and drawing.drawbox is not None:
@@ -281,23 +281,23 @@ class DocumentContext(QObject):
         *,
         drawing_id: str,
         image: str | None = None,
-        drawbox: BoundingBox | list[float] | None = None,
+        drawbox: PixelBoundingBox | list[int] | None = None,
         ground_offset: int | None = None,
         scale: float | None = None,
         speed: float | None = None,
         draw_shadow: bool | None = None,
         blocks_movement: bool | None = None,
-        obstacle_depth_y: float | None = None,
-        obstacle_width: float | None = None,
+        obstacle_depth_y: int | None = None,
+        obstacle_width: int | None = None,
     ) -> None:
         """Update configurable properties of a drawing and emit drawing_changed."""
-        box: BoundingBox | None = None
+        box: PixelBoundingBox | None = None
         if isinstance(drawbox, list) and len(drawbox) == 4:
-            box = BoundingBox(
-                bottom_left=Point(x=drawbox[0], y=drawbox[1]),
-                top_right=Point(x=drawbox[2], y=drawbox[3]),
+            box = PixelBoundingBox(
+                bottom_left=PixelPoint(x=round(drawbox[0]), y=round(drawbox[1])),
+                top_right=PixelPoint(x=round(drawbox[2]), y=round(drawbox[3])),
             )
-        elif isinstance(drawbox, BoundingBox):
+        elif isinstance(drawbox, PixelBoundingBox):
             box = drawbox
 
         updated = DrawingMutator.update_drawing_properties(
@@ -322,7 +322,7 @@ class DocumentContext(QObject):
         *,
         drawing_id: str,
         name: str | None = None,
-        walk_to: Point | None = None,
+        walk_to: PixelPoint | None = None,
         actions: dict[str, str] | None = None,
     ) -> None:
         """Update embedded hotspot attributes on a drawing."""

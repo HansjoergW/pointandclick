@@ -27,14 +27,14 @@ class MovingImageDrawingModel(DrawingBaseModel):
 
     draw_type: Literal["moving_image"] = Field(default="moving_image", alias="type")
     image: str = Field(description="Relative path to the image resource.")
-    width: float = Field(default=32.0, description="Width of the drawn image in pixels.")
-    height: float = Field(default=32.0, description="Height of the drawn image in pixels.")
+    width: int = Field(default=32, description="Width of the drawn image in virtual pixels.")
+    height: int = Field(default=32, description="Height of the drawn image in virtual pixels.")
     scale: float = Field(default=1.0, description="Visual scale factor of the image.")
     speed: float = Field(default=100.0, description="Movement speed in pixels per second.")
     movement: Any = Field(description="Movement configuration pattern.")
     ground_offset: int = Field(default=0, description="Visual Y draw offset for sorting.")
     draw_shadow: bool = Field(default=False, description="Whether to render a drop shadow.")
-    render_y_offset: float = Field(default=0.0, description="Visual render offset added to drawing Y coordinate.")
+    render_y_offset: int = Field(default=0, description="Visual render offset added to drawing Y coordinate in pixels.")
     perspective_scaling: PerspectiveScalingModel | None = Field(
         default=None, description="Optional configuration for dynamic/perspective scaling."
     )

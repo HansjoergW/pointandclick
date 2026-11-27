@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
 from pacdesigner.commands.movement_commands import ModifyStationaryMovementCommand
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
@@ -81,11 +81,11 @@ class StationaryMovementSection(QWidget):
         cfg = drawing.movement
 
         self._x_spin.blockSignals(True)
-        self._x_spin.setValue(int(cfg.position.x))
+        self._x_spin.setValue(cfg.position.x)
         self._x_spin.blockSignals(False)
 
         self._y_spin.blockSignals(True)
-        self._y_spin.setValue(int(cfg.position.y))
+        self._y_spin.setValue(cfg.position.y)
         self._y_spin.blockSignals(False)
 
         self._action_edit.blockSignals(True)
@@ -105,7 +105,7 @@ class StationaryMovementSection(QWidget):
             return
 
         old_cfg = drawing.movement
-        new_pos = Point(x=float(self._x_spin.value()), y=float(self._y_spin.value()))
+        new_pos = PixelPoint(x=self._x_spin.value(), y=self._y_spin.value())
         action_text = self._action_edit.text().strip()
         new_action = action_text if action_text else "loop"
         fps_val = self._fps_spin.value()

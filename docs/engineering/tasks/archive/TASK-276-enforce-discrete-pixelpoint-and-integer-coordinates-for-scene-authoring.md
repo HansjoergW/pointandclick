@@ -11,7 +11,7 @@ tags: [task, refactoring]
 # TASK-276: Enforce Discrete PixelPoint and Integer Coordinates for Scene Authoring
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Domain Rule: [domain_rules.md](../../../domain/domain_rules.md) (`DR-007`: Discrete Authoring Pixel Grid vs. Continuous Runtime Simulation)
@@ -21,7 +21,7 @@ tags: [task, refactoring]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `c78688d8-2a3a-412c-adeb-1c8a40bcf349`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `c78688d8-2a3a-412c-adeb-1c8a40bcf349`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-276-thoughts.md](../../../scratch/TASK-276-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -54,13 +54,13 @@ No modifications allowed during implementation without moving the task back to U
 Separate discrete authoring pixel coordinates from continuous runtime simulation coordinates per `DR-007` (Variant B1): introduce integer-backed `PixelPoint`, `PixelPolygon`, and `PixelBoundingBox` Value Objects alongside integer scalar pixel fields across declarative scene/controller/drawable Pydantic models, while keeping `Point(x: float, y: float)` strictly for continuous runtime math (kinematics, interpolation, pathfinding, camera scrolling). Align Scene Designer (`pacdesigner`) inspectors to use `QSpinBox` for all discrete pixel fields, snap canvas gizmo drags to whole pixels, and remove float-stripping serialization workarounds in `SceneIO`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `PixelPoint(x: int, y: int)`, `PixelPolygon`, and `PixelBoundingBox` exist in `pacframework.core.navigation.geometry` with standard Pydantic v2 integer validation (coercing whole-number floats like `65.0` → `65`, rejecting fractional floats like `12.5` and `bool` with `ValidationError`), list/tuple coercion (`[x, y]`), and explicit conversion helpers (`to_point() -> Point`, `PixelPoint.from_point(point=...) -> PixelPoint`).
-- [ ] All declarative scene, interaction, controller (`BaseMovementConfig`, `Destination`, `Ellipse`, `Patrol`, `Stationary`), audio emitter (`AudioEmitterModel`), cutscene (`CutsceneStepWalkTo`), and drawable Pydantic models enforce `int` / `PixelPoint` / `PixelPolygon` / `PixelBoundingBox` for every discrete virtual-pixel property listed in `DR-007`, while keeping continuous/dimensionless/time-based properties (`scale`, `scale_near`, `scale_far`, `scroll_factor_x`, `scroll_factor_y`, `speed`, `volume`, `fade_in_sec`, `fade_out_sec`, `fps`, `zoom`, `duration`) as `float`.
-- [ ] Runtime entities, movement controllers, pathfinding, and camera systems continue operating on continuous `float` / `Point` coordinates with lossless conversion from declarative `PixelPoint` definitions.
-- [ ] All Scene Designer Inspector widgets (`pacdesigner.inspector`) expose `QSpinBox` for every discrete pixel field (preserving two-tier dispatch `valueChanged` preview + `editingFinished` atomic `QUndoCommand` per `LL-IMP-009` and Shiboken lifecycle guards per `LL-IMP-019`) and keep `QDoubleSpinBox` exclusively for continuous float fields (`scale*`, `scroll_factor*`, `speed`, `volume`, `fade*`, `fps`).
-- [ ] All Scene Designer canvas drag and direct-manipulation handlers (`pacdesigner.canvaspane`) snap mouse-projected coordinates via `round()` to integer `PixelPoint` / `int` values so canvas edits never emit fractional pixel coordinates.
-- [ ] `SceneIO` serializes integer pixel coordinates cleanly without float-to-int coercion hacks, and all `demo_game/assets/data/scenes/*.yaml` files validate cleanly with integer values for discrete pixel fields.
-- [ ] `DSN-INSPECTOR.md` (`F-DSN-INSPECTOR-006-C-001`) status/hash and corresponding pytest `@pytest.mark.spec` markers are synchronized (`DOC-SPC-002` passes with zero drift), and `poetry run python run_qa.py` passes with >=90% coverage.
+- [x] `PixelPoint(x: int, y: int)`, `PixelPolygon`, and `PixelBoundingBox` exist in `pacframework.core.navigation.geometry` with standard Pydantic v2 integer validation (coercing whole-number floats like `65.0` → `65`, rejecting fractional floats like `12.5` and `bool` with `ValidationError`), list/tuple coercion (`[x, y]`), and explicit conversion helpers (`to_point() -> Point`, `PixelPoint.from_point(point=...) -> PixelPoint`). *(Proactively extracted to `pacframework.core.navigation.pixel_geometry` and re-exported from `pacframework.core.navigation` per `CDE-PYT-018`.)*
+- [x] All declarative scene, interaction, controller (`BaseMovementConfig`, `Destination`, `Ellipse`, `Patrol`, `Stationary`), audio emitter (`AudioEmitterModel`), cutscene (`CutsceneStepWalkTo`), and drawable Pydantic models enforce `int` / `PixelPoint` / `PixelPolygon` / `PixelBoundingBox` for every discrete virtual-pixel property listed in `DR-007`, while keeping continuous/dimensionless/time-based properties (`scale`, `scale_near`, `scale_far`, `scroll_factor_x`, `scroll_factor_y`, `speed`, `volume`, `fade_in_sec`, `fade_out_sec`, `fps`, `zoom`, `duration`) as `float`.
+- [x] Runtime entities, movement controllers, pathfinding, and camera systems continue operating on continuous `float` / `Point` coordinates with lossless conversion from declarative `PixelPoint` definitions.
+- [x] All Scene Designer Inspector widgets (`pacdesigner.inspector`) expose `QSpinBox` for every discrete pixel field (preserving two-tier dispatch `valueChanged` preview + `editingFinished` atomic `QUndoCommand` per `LL-IMP-009` and Shiboken lifecycle guards per `LL-IMP-019`) and keep `QDoubleSpinBox` exclusively for continuous float fields (`scale*`, `scroll_factor*`, `speed`, `volume`, `fade*`, `fps`).
+- [x] All Scene Designer canvas drag and direct-manipulation handlers (`pacdesigner.canvaspane`) snap mouse-projected coordinates via `round()` to integer `PixelPoint` / `int` values so canvas edits never emit fractional pixel coordinates.
+- [x] `SceneIO` serializes integer pixel coordinates cleanly without float-to-int coercion hacks, and all `demo_game/assets/data/scenes/*.yaml` files validate cleanly with integer values for discrete pixel fields.
+- [x] `DSN-INSPECTOR.md` (`F-DSN-INSPECTOR-006-C-001`) status/hash and corresponding pytest `@pytest.mark.spec` markers are synchronized (`DOC-SPC-002` passes with zero drift), and `poetry run python run_qa.py` passes with >=90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -113,7 +113,7 @@ Separate discrete authoring pixel coordinates from continuous runtime simulation
 - **Declarative Overrides & Behavior Suppression:** None.
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Core Geometry Value Objects & Declarative Scene/Controller/Drawable Models (`pacframework`)**
+  - [x] **WP1: Core Geometry Value Objects & Declarative Scene/Controller/Drawable Models (`pacframework`)**
     - Source:
       - `src/pacframework/core/navigation/geometry.py` (`PixelPoint`, `PixelPolygon`, `PixelBoundingBox`)
       - `src/pacframework/core/scene/models.py`
@@ -129,7 +129,7 @@ Separate discrete authoring pixel coordinates from continuous runtime simulation
       - Affected unit tests under `tests/functional/unit/pacframework/` (`test_drawings.py`, `test_scene_manager_dynamic_hotspots.py`, `test_moving_image.py`, `test_static_image.py`, `test_static_image_renderer.py`, `test_scene_section.py`, controller tests).
     - Gate: Targeted pytest on `tests/functional/unit/pacframework/` + `poetry run python run_qa.py --preflight` -> `git commit`
 
-  - [ ] **WP2: Scene Designer State, YAML IO, Undo Commands & Canvas Pixel Snapping (`pacdesigner`)**
+  - [x] **WP2: Scene Designer State, YAML IO, Undo Commands & Canvas Pixel Snapping (`pacdesigner`)**
     - Source:
       - `src/pacdesigner/state/scene_io.py`, `document_context.py`, `drawing_mutator.py`
       - `src/pacdesigner/commands/vertex_commands.py`, `drawing_commands.py`, `drawing_perspective_commands.py`, `hotspot_commands.py`, `layer_commands.py`, `movement_commands.py`, `scene_property_commands.py`
@@ -144,7 +144,7 @@ Separate discrete authoring pixel coordinates from continuous runtime simulation
       - `tests/functional/unit/pacdesigner/canvaspane/` (verify integer pixel snapping on drags and `PixelPoint`/`PixelBoundingBox` projection).
     - Gate: Targeted pytest on `tests/functional/unit/pacdesigner/state/`, `commands/`, `canvaspane/` + `poetry run python run_qa.py --preflight` -> `git commit`
 
-  - [ ] **WP3: Scene Designer Inspector Widgets (`QDoubleSpinBox` → `QSpinBox`) & Spec Sync**
+  - [x] **WP3: Scene Designer Inspector Widgets (`QDoubleSpinBox` → `QSpinBox`) & Spec Sync**
     - Source:
       - `src/pacdesigner/inspector/coordinate_list_widget.py`, `polygon_adapters.py`
       - `src/pacdesigner/inspector/drawing_visual_section.py`, `drawing_inspector.py`, `drawing_perspective_section.py`
@@ -162,7 +162,7 @@ Separate discrete authoring pixel coordinates from continuous runtime simulation
       - `tests/functional/e2e/pacdesigner/` (verify E2E scenarios with `QSpinBox`).
     - Gate: Targeted pytest on `tests/functional/unit/pacdesigner/inspector/` & `tests/functional/e2e/pacdesigner/` + `poetry run python run_qa.py --preflight` -> `git commit`
 
-  - [ ] **WP4: Demo Game Scene Data Normalization, Index Sync & Full QA Gate**
+  - [x] **WP4: Demo Game Scene Data Normalization, Index Sync & Full QA Gate**
     - Assets:
       - `demo_game/assets/data/scenes/room_street.yaml` (normalize whole-number floats on discrete pixel fields: `y_near: 65`, `y_far: 110`, `render_y_offset_random: 20`; keep `speed`, `scale*`, `volume`, `fade_in_sec`, `zoom`, `duration` as floats)
       - Verify `room_alley.yaml`, `room_wide_street.yaml`, and all other demo scenes load cleanly via `SceneIO.load_scene()`.
@@ -236,24 +236,51 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
+- **Deviation (Proactive Decomposition per `CDE-PYT-018`):** Created `src/pacframework/core/navigation/pixel_geometry.py` for `PixelPoint`, `PixelPolygon`, and `PixelBoundingBox` (re-exported from `pacframework.core.navigation`) rather than appending to `geometry.py`, keeping both modules well below the 500 LOC advisory threshold.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Framework Core Navigation & Declarative Models (`pacframework`)**
+  - [NEW] [pixel_geometry.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/pixel_geometry.py)
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/__init__.py)
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/models.py), [drawings.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/drawings.py), [scene_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py)
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/interactions/models.py), [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/audio/models.py), [emitter.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/audio/emitter.py), [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/cutscenes/models.py), [cutscene_handlers.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/registries/cutscene_handlers.py)
+  - [MODIFY] `src/pacframework/core/navigation/controllers/{base,destination,ellipse,patrol,stationary}.py`
+  - [MODIFY] `src/pacframework/rendering/drawables/{moving_image,animated_sprite,static_image}.py`
+  - [MODIFY] [scene_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/scene_coordinator.py), [scene_debug_renderer.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_debug_renderer.py), [scene_section.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_section.py)
+- [x] **Component: Scene Designer State, Commands, Canvas & Hierarchy (`pacdesigner`)**
+  - [MODIFY] `src/pacdesigner/state/{scene_io,document_context,drawing_mutator,geometry_mutator}.py`
+  - [MODIFY] `src/pacdesigner/commands/{vertex,drawing,hotspot,movement,scene_property}_commands.py`
+  - [MODIFY] `src/pacdesigner/canvaspane/{ellipse_movement_gizmo,movement_gizmos}.py`, `elements/{drawable,hotspot,navigation,player,walkbox}_element.py`, `drawing/{static,animated}_drawing.py`, `registries/drawing_strategies.py`
+  - [MODIFY] `src/pacdesigner/hierarchy/{add_drawing_dialog,scene_tree_view}.py`
+- [x] **Component: Scene Designer Inspectors (`pacdesigner.inspector`)**
+  - [MODIFY] `src/pacdesigner/inspector/{coordinate_list_widget,polygon_adapters,drawing_inspector,drawing_visual_section,drawing_perspective_section,hotspot_inspector,layer_inspector}.py`
+  - [MODIFY] `src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py`
+  - [MODIFY] `src/pacdesigner/inspector/movement/{ellipse_section,patrol_adapter,stationary_section}.py`
+  - [MODIFY] `src/pacdesigner/inspector/player/{player_inspector,entrances_inspector,entrance_detail_inspector}.py`
+- [x] **Component: Demo Game Assets & Specs**
+  - [MODIFY] [room_street.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml), [room_wide_street.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_wide_street.yaml)
+  - [MODIFY] [DSN-INSPECTOR.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md), [docstring_audit_cache.json](file:///c:/ieu/projects/pointAndClick/docs/engineering/compliance/docstring_audit_cache.json)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [test_pixel_geometry.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/navigation/test_pixel_geometry.py)
+  - [NEW] [test_hotspot_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py)
+  - [NEW] [test_ellipse_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/movement/test_ellipse_section.py)
+  - [MODIFY] Updated affected unit test suites across `tests/functional/unit/pacframework/` and `tests/functional/unit/pacdesigner/` to `PixelPoint`/`PixelPolygon`/`PixelBoundingBox`/`int` and `QSpinBox`.
+- [x] **Integration & E2E Tests**
+  - [MODIFY] [test_cutscene_orchestration_flow.py](file:///c:/ieu/projects/pointAndClick/tests/functional/integration/pacframework/core/narrative/test_cutscene_orchestration_flow.py)
+  - [MODIFY] [test_e2e_movement_editing.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 completed (`e0414066`):** Created `src/pacframework/core/navigation/pixel_geometry.py` (`PixelPoint`, `PixelPolygon`, `PixelBoundingBox`) proactively to keep `geometry.py` under 500 LOC (`CDE-PYT-018`). Updated all declarative scene, interaction, controller, audio emitter, cutscene, and drawable models to `PixelPoint`/`PixelPolygon`/`PixelBoundingBox`/`int` per `DR-007` while keeping `speed`, `scale*`, `scroll_factor*`, audio, and runtime simulation as `float`/`Point`. Pyright `src/pacframework` = 0 errors; Ruff = clean; 516/516 `pacframework` unit tests passing (2 `SceneIO` tests in `test_preview_bootstrap.py` depend on WP2).
+- **WP2 completed (`1f0dca66`):** Updated `pacdesigner` state (`scene_io.py`, `document_context.py`, `drawing_mutator.py`, `geometry_mutator.py`), all undo commands (`vertex_commands.py`, `drawing_commands.py`, `hotspot_commands.py`, `movement_commands.py`, `scene_property_commands.py`), canvas elements/gizmos (`drawable_element.py`, `hotspot_element.py`, `walkbox_element.py`, `navigation_element.py`, `player_element.py`, `ellipse_movement_gizmo.py`, `movement_gizmos.py`, `drawing_strategies.py`, `static_drawing.py`, `animated_drawing.py`), and hierarchy dialogs (`add_drawing_dialog.py`, `scene_tree_view.py`) to `PixelPoint`/`PixelPolygon`/`PixelBoundingBox`/`int` with `round()` pixel snapping on drags and nudges. Pyright = 0 errors; Ruff = clean; 184/184 WP2 + preview bootstrap tests passing.
+- **WP3 completed (`1ceb4df8`):** Switched all discrete virtual-pixel inspector spinboxes across `src/pacdesigner/inspector/` (`CoordinateListWidget`, `DrawingVisualSection`, `DrawingInspector`, `DrawingPerspectiveSection`, `HotspotInspector`, `EmbeddedHotspotSection`, `LayerInspector`, `EllipseMovementSection`, `PatrolWaypointsAdapter`, `StationaryMovementSection`, `PlayerInspector`, `EntrancesInspector`, `EntranceDetailInspector`) from `QDoubleSpinBox` to `QSpinBox` and `PixelPoint`/`int` while preserving `QDoubleSpinBox` for continuous fields (`scale`, `scale_near`, `scale_far`, `scroll_factor_x/y`, `speed`, `fps`, audio). Added new mirrored unit tests (`test_hotspot_inspector.py`, `movement/test_ellipse_section.py`), updated all affected inspector/app/preview/E2E/integration tests, and synced `DSN-INSPECTOR.md` (`F-DSN-INSPECTOR-006-C-001` → `IMPLEMENTED` / `true`, hash `1b1d8`). Verified: 322/322 `pacdesigner` unit+E2E+integration tests passing; `run_qa.py --preflight` 7/7 checks passing (0 Pyright errors across `src/` and `tests/`).
+- **WP4 completed:** Normalized whole-number float pixel fields in `demo_game/assets/data/scenes/room_street.yaml` (`y_near`, `y_far`, `render_y_offset_random`) and `room_wide_street.yaml` (`min_distance`, `max_distance` per audit note). Verified all 4 demo scenes load cleanly via `SceneIO.load_scene()`, ran `poetry run python -m tools.indexing`, synced `docstring_audit_cache.json` (13/13 docstrings passed), and passed full `poetry run python run_qa.py` (14/14 checks).
+- **Independent Read-Only Subagent Audit (`Refactoring Invariant Auditor`, `e2354558-a949-4c96-a55d-688cb7d4be0d`):** Verdict **PASS WITH NOTES** — confirmed 100% alignment with `DR-007`, `DSN-INSPECTOR.md` (`F-DSN-INSPECTOR-006-C-001`), runtime `float`/`Point` preservation, `QSpinBox`/`QDoubleSpinBox` split, canvas `round()` snapping, and zero weakened test assertions. Audit note on whole-number floats in `room_wide_street.yaml` (`min_distance`/`max_distance`) resolved before final QA run.
 
 ---
 
@@ -263,46 +290,73 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit, Integration, E2E & Compliance Tests:** `poetry run python run_qa.py` — 14/14 suites PASS
+- [x] **Static Code Analysis (Linting/Formatting/Typing):** Ruff Format, Ruff Lint, Pyright, ASE Static Compliance — PASS
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Existing test suite passes without relaxed assertions (behavior preserved)
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Existing test suite passes without relaxed assertions (behavior preserved)
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (58.80s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.29s)
+  [PASS]  Ruff Lint Check (Framework) (0.30s)
+  [PASS]  Pyright Type Check (Framework) (32.83s)
+  [PASS]  ASE Static Compliance Check (25.97s)
+  [PASS]  Pytest Functional (Framework) (52.06s)
+  [PASS]  Pytest E2E (Scene Designer) (4.62s)
+  [PASS]  Pytest Tools (27.35s)
+  [PASS]  Pytest Repository Scripts (13.56s)
+  [PASS]  Pytest Agent Skills (40.06s)
+  [PASS]  Ruff Format Check (Demo Game) (0.24s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.26s)
+  [PASS]  Pyright Type Check (Demo Game) (6.95s)
+  [PASS]  Pytest Functional (Demo Game) (15.96s)
+  [PASS]  Pytest Compliance (Demo Game) (11.79s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 8 user turns / 133 agent steps
+- **Phases (Tools & Turns):** Prep: 33 tools (3 user turns) | Impl: 562 tools (5 user turns)
+- **Orientation Overhead:** Impl Orient: 59 calls (before first code edit) | Prep Orient: 33 calls
+- **Total Tool Invocations:** 595
+- **Top Tools:** `edit_file`: 319 (53.6%), `read_file`: 187 (31.4%), `run_command`: 38 (6.4%), `call_mcp_tool`: 23 (3.9%), `update_focus`: 14 (2.4%)
+- **Code Churn:** +4061 / -3757 lines (Net: +304, Total: 7818 across 132 files)
+- **Read-to-Write Ratio:** 2.50 | **AST-to-View Ratio:** 0.12 | **Targeted Inspection Ratio:** 0.13
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `TASK-276-enforce-discrete-pixelpoint-and-integer-coordinates-for-scene-authoring.md` (4 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-276-enforce-discrete-pixelpoint-and-integer-coordinates-for-scene-authoring.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (4x on 'TASK-276-enforce-discrete-pixelpoint-and-integer-coordinates-for-scene-authoring.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (59 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (5 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (187 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- When introducing new public value objects or modifying public method signatures (e.g., `PixelPoint`, `PixelPolygon`, `PixelBoundingBox`), run `poetry run python scripts/audit_docstrings.py --update` before invoking the final monolithic `run_qa.py` gate to avoid a redundant 60s full-QA re-run on `test_docstring_cache_integrity`.
+- Batch small read-then-edit cycles (≤4 files per batch) during large multi-file refactorings to stay within the exploration gate budget and keep incremental Pyright/Pytest feedback tight.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

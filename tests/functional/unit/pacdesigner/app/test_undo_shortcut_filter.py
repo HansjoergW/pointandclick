@@ -3,14 +3,14 @@
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeyEvent, QUndoCommand
-from PySide6.QtWidgets import QApplication, QDialog, QDoubleSpinBox, QVBoxLayout
+from PySide6.QtWidgets import QApplication, QDialog, QDoubleSpinBox, QSpinBox, QVBoxLayout
 from pytestqt.qtbot import QtBot
 
 from pacdesigner.app.main_window import MainWindow
 from pacdesigner.app.undo_shortcut_filter import UndoRedoShortcutFilter
 from pacdesigner.inspector.coordinate_list_widget import CoordinateListWidget
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 
 
 def test_undo_redo_shortcut_filter_dispatches_undo(qapp: object) -> None:
@@ -68,14 +68,14 @@ def test_undo_redo_shortcut_filter_executes_undo_and_redo(qapp: object) -> None:
     assert log[-1] == "redo"
 
 
-def _create_walkbox_main_window(*, qtbot: QtBot) -> tuple[DocumentContext, MainWindow, QDoubleSpinBox]:
+def _create_walkbox_main_window(*, qtbot: QtBot) -> tuple[DocumentContext, MainWindow, QSpinBox]:
     """Create a MainWindow with a 3-vertex walkbox selected and return its first X vertex spinbox."""
     ctx = DocumentContext()
-    ctx.scene.player.walkbox = Polygon(
+    ctx.scene.player.walkbox = PixelPolygon(
         vertices=[
-            Point(x=10.0, y=20.0),
-            Point(x=100.0, y=20.0),
-            Point(x=100.0, y=120.0),
+            PixelPoint(x=10, y=20),
+            PixelPoint(x=100, y=20),
+            PixelPoint(x=100, y=120),
         ]
     )
     window = MainWindow(context=ctx)
@@ -87,7 +87,7 @@ def _create_walkbox_main_window(*, qtbot: QtBot) -> tuple[DocumentContext, MainW
     coord_widgets = window.inspector_panel.findChildren(CoordinateListWidget)
     assert coord_widgets, "Expected CoordinateListWidget in inspector for walkbox"
     x_spin, _ = coord_widgets[0]._spinners[0]
-    assert isinstance(x_spin, QDoubleSpinBox)
+    assert isinstance(x_spin, QSpinBox)
     return ctx, window, x_spin
 
 

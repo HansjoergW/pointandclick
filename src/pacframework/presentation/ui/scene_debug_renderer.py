@@ -103,7 +103,7 @@ class SceneDebugRenderer:
             return
 
         try:
-            self.draw_debug_walkbox(walkbox=scene.player.walkbox)
+            self.draw_debug_walkbox(walkbox=scene.player.walkbox.to_polygon())
             self.draw_debug_hotspots(hotspots=scene.hotspots)
             self.draw_debug_obstacles()
         except RuntimeError as e:

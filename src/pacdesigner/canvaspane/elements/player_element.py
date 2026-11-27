@@ -247,10 +247,10 @@ class PlayerCharacterElement:
 
         if self._context is not None:
             from pacdesigner.commands.scene_property_commands import UpdatePlayerPropertyCommand
-            from pacframework.core.navigation.geometry import Point
+            from pacframework.core.navigation.pixel_geometry import PixelPoint
 
-            new_game_y = self._scene_height - self._spawn_point.y()
-            new_pt = Point(x=self._spawn_point.x(), y=new_game_y)
+            new_game_y = round(self._scene_height - self._spawn_point.y())
+            new_pt = PixelPoint(x=round(self._spawn_point.x()), y=new_game_y)
 
             cmd = UpdatePlayerPropertyCommand(
                 context=self._context,
@@ -266,12 +266,12 @@ class PlayerCharacterElement:
 
         if self._context is not None:
             from pacdesigner.commands.scene_property_commands import UpdatePlayerPropertyCommand
-            from pacframework.core.navigation.geometry import Point
+            from pacframework.core.navigation.pixel_geometry import PixelPoint
 
-            new_canvas_x = self._spawn_point.x() + dx
-            new_canvas_y = self._spawn_point.y() + dy
-            new_game_y = self._scene_height - new_canvas_y
-            new_pt = Point(x=new_canvas_x, y=new_game_y)
+            new_canvas_x = round(self._spawn_point.x() + dx)
+            new_canvas_y = round(self._spawn_point.y() + dy)
+            new_game_y = round(self._scene_height - new_canvas_y)
+            new_pt = PixelPoint(x=new_canvas_x, y=new_game_y)
 
             cmd = UpdatePlayerPropertyCommand(
                 context=self._context,
