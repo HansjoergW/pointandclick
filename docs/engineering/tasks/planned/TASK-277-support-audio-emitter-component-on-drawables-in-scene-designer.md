@@ -1,0 +1,253 @@
+---
+id: TASK-277
+title: Support Audio Emitter Component on Drawables in Scene Designer
+type: task
+status: planned
+task_type: FEATURE_IMPLEMENTATION
+description: "Task TASK-277: Support Audio Emitter Component on Drawables in Scene Designer."
+tags: [task, feature_implementation]
+---
+
+# TASK-277: Support Audio Emitter Component on Drawables in Scene Designer
+
+## metadata
+- **Status:** PLANNED
+- **Task Type:** FEATURE_IMPLEMENTATION
+- **References:** 
+  - Specifications:
+    - [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md) (`F-DSN-INSPECTOR-004`, new `F-DSN-INSPECTOR-013`)
+    - [DSN-HIERARCHY.md](../../../product/specs/dsn/DSN-HIERARCHY.md) (`F-DSN-HIERARCHY-001-C-006`, `F-DSN-HIERARCHY-003-C-003`)
+    - [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-009`, new `F-DSN-CANVAS-009-C-015`)
+    - [DSN-COMMAND-UNDO.md](../../../product/specs/dsn/DSN-COMMAND-UNDO.md) (`F-DSN-COMMAND-UNDO-001`)
+  - Bug Report: None
+  - ADR (Architecture Decision Record): None
+  - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
+- **Traceability & History (For Analysis):**
+  - **Preparation Conversation ID:** `46513817-f7c7-495b-80a4-391c5daab3d9`
+  - **Implementation Conversation ID:** `None`
+  - **Retrospective Conversation ID:** `None`
+  - **Design & Thought Log:** [TASK-277-thoughts.md](../../../scratch/TASK-277-thoughts.md) (Optional)
+  - **Execution Logs Archive:**
+    - Preparation Logs: [TASK-277-preparation-logs.zip](./TASK-277-preparation-logs.zip) (Optional)
+    - Implementation Logs: [TASK-277-logs.zip](./TASK-277-logs.zip) (Created during implementation archiving)
+    - Retrospective Logs: [TASK-277-retro-logs.zip](./TASK-277-retro-logs.zip) (Optional)
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **Strict 3-Stage Orientation Funnel (Module-Map -> AST MCP -> Targeted View):**
+  1. **Bird's Eye:** Consult `docs/product/architecture/module_map.md` or call `call_mcp_tool(ServerName="ast-inspector", ToolName="ast_get_map", Arguments={})` to identify subsystem responsibilities and package entrypoints before touching unfamiliar modules.
+  2. **AST Navigation (MCP Primary):** Explore package inventories, symbol signatures, methods, docstrings, dependencies, refactoring impact, class hierarchies, and test suites directly via `call_mcp_tool(ServerName="ast-inspector", ...)` (`ast_get_map`, `ast_get_modules`, `ast_find_symbol`, `ast_get_outline`, `ast_get_imports`, `ast_get_signature`, `ast_get_body`, `ast_get_callers`, `ast_get_subclasses`, `ast_get_impact`, `ast_find_tests`, `ast_get_test_func`). Fall back to `inspect_ast.py` CLI only if the MCP server is unavailable.
+  3. **Targeted View Only:** Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited. `view_file` is reserved exclusively for pinpointing exact line ranges immediately before applying edits with `replace_file_content`.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+<!--
+To be filled out during the task planning phase and frozen after review. 
+No modifications allowed during implementation without moving the task back to UNDER_REVIEW.
+-->
+
+### 1. Goal
+In `pacframework`, a scene drawing can have an attached positional `AudioEmitterModel` in `scene.audio.emitters` bound via `target_entity_id == drawing.id` (evaluated at runtime by `GameplayAudioCoordinator`). However, `pacdesigner` currently provides no UI to view, attach, edit, or detach an audio emitter component on a drawing. This task adds full Audio Emitter component support to the Scene Designer—covering the Hierarchy Tree, `DrawingInspector` (`+ Add Component` / dedicated `DrawingAudioSection`), atomic Undo/Redo commands, and `GuidePane` attenuation radius visualization—while synchronizing the corresponding `DSN-*` specification documents.
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] **Specification Synchronization (Spec-First):** `DSN-INSPECTOR.md`, `DSN-HIERARCHY.md`, and `DSN-CANVAS.md` are updated with the Drawing Audio Emitter feature and constraints (`F-DSN-INSPECTOR-013`, updated `F-DSN-INSPECTOR-004-C-007`, updated `F-DSN-HIERARCHY-001-C-006`, and `F-DSN-CANVAS-009-C-015`).
+- [ ] **Hierarchy Tree Component Node:** Drawings with a bound `AudioEmitterModel` (`target_entity_id == drawing.id`) display an `Audio` child node (`item_id="<drawing_id>:audio"`, `component_type="audio"`) under the drawing in `SceneTreeView`, with a GuidePane-only visibility toggle (`F-DSN-HIERARCHY-003-C-003`).
+- [ ] **Dynamic Attach / Detach Component:** `DrawingInspector`'s `+ Add Component` menu includes an `Audio Emitter` action (disabled when an emitter is already attached). Adding or removing the component executes via atomic `QUndoCommand` (`AttachEntityComponentCommand` / `DetachEntityComponentCommand`), creating/removing the `AudioEmitterModel` in `scene.audio.emitters` with `target_entity_id=drawing_id`, and supports full undo/redo.
+- [ ] **Drawing Audio Emitter Inspector Section:** `DrawingInspector` displays a collapsible `DrawingAudioSection` card when an audio emitter is attached, allowing editing of `id`, `file` (via `AudioPreviewPicker`), `bus` (`AudioBus`), `volume`, `min_distance`, `max_distance`, `attenuation_model`, `loop`, and `enable_panning` with two-tier spinner dispatch (`LL-IMP-009`) and atomic `QUndoCommand` undo/redo (`UpdateDrawingAudioCommand`).
+- [ ] **Hierarchy-to-Inspector Focus:** Selecting `<drawing_id>:audio` in the Hierarchy Tree opens `DrawingInspector` and scrolls/focuses the Audio Emitter card.
+- [ ] **Delete Drawing Cleanup:** Deleting a drawing via `DeleteDrawingCommand` also removes any bound `AudioEmitterModel` entries (`target_entity_id == drawing_id`) from `scene.audio.emitters` and restores them cleanly on undo.
+- [ ] **GuidePane Attenuation Visualization:** When a drawing has an attached audio emitter and its `audio` guide toggle is enabled, `GuidePane` renders concentric non-interactive `min_distance` (inner) and `max_distance` (outer dashed) attenuation circles centered on the drawing's anchor position, updating live when emitter radii change.
+- [ ] **Passive Spec Drift Alignment (`DOC-SPC-002`):** Align the drifted `@pytest.mark.spec` hash for `F-DSN-INSPECTOR-006-C-001` in `tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py` (`d7e8d` -> `1b1d8`).
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+
+#### Spec Traceability Matrix
+| Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| `F-DSN-HIERARCHY-001-C-006` | Constraint | Drawings in tree view display optional `Audio` component child node alongside Visual, Movement, Hotspot, Obstacle, Perspective | [ ] | [ ] | [ ] |
+| `F-DSN-HIERARCHY-003-C-003` | Constraint | Drawing `Audio` component sub-node exposes GuidePane-only visibility toggle | [ ] | [ ] | [ ] |
+| `F-DSN-INSPECTOR-004-C-007` | Constraint | `+ Add Component` / Remove controls support dynamic attach/detach of `audio` component on drawings | [ ] | [ ] | [ ] |
+| `F-DSN-INSPECTOR-013-C-001` | Constraint | `DrawingInspector` mounts collapsible `DrawingAudioSection` card for bound `AudioEmitterModel` with undoable attach/detach | [ ] | [ ] | [ ] |
+| `F-DSN-INSPECTOR-013-C-002` | Constraint | `DrawingAudioSection` edits emitter `id`, `file` (`AudioPreviewPicker`), `bus`, `volume`, `min_distance`, `max_distance`, `attenuation_model`, `loop`, `enable_panning` with atomic undo | [ ] | [ ] | [ ] |
+| `F-DSN-INSPECTOR-013-C-003` | Constraint | Selecting `<drawing_id>:audio` in Hierarchy Tree focuses and scrolls to the Audio Emitter section | [ ] | [ ] | [ ] |
+| `F-DSN-CANVAS-009-C-015` | Constraint | `GuidePane` renders concentric non-interactive `min_distance` and `max_distance` attenuation rings for drawings with an attached audio emitter | [ ] | [ ] | [ ] |
+
+- **Data Model Changes:**
+  - **No `pacframework` model changes required.** `SceneModel.audio` (`SceneAudioConfig`) already defines `emitters: list[AudioEmitterModel]`, and `AudioEmitterModel` already supports `target_entity_id: str | None` (consumed by `GameplayAudioCoordinator` at runtime and already used in `demo_game/assets/data/scenes/room_wide_street.yaml`).
+  - Scene Designer binds a drawing's `Audio` component directly to `scene.audio.emitters` where `emitter.target_entity_id == drawing.id` (single source of truth, zero schema duplication).
+- **Interface & API Changes:**
+  - `DocumentContext`:
+    - `get_drawing_audio_emitter(self, *, drawing_id: str) -> AudioEmitterModel | None`
+    - `get_drawing_audio_emitters(self) -> dict[str, AudioEmitterModel]` (helper for `TreeBuilder` / `SceneProjectionBuilder`).
+  - `AttachEntityComponentCommand` & `DetachEntityComponentCommand` (`src/pacdesigner/commands/drawing_commands.py`):
+    - Extend `component_type` handling to support `"audio"`.
+    - Default attached `AudioEmitterModel`: `id=f"{drawing_id}_audio"` (uniquified if collision exists in `scene.audio.emitters`), `file=""`, `bus=AudioBus.SFX`, `target_entity_id=drawing_id`, `min_distance=100.0`, `max_distance=600.0`, `volume=1.0`, `loop=True`, `enable_panning=True`, `attenuation_model="smoothstep"`.
+    - Initialize `scene.audio = SceneAudioConfig()` if `scene.audio is None` before appending.
+  - `DeleteDrawingCommand` (`src/pacdesigner/commands/drawing_commands.py`):
+    - Snapshot and remove bound `AudioEmitterModel` entries on `redo()`, restore them on `undo()`.
+  - New `UpdateDrawingAudioCommand` (`src/pacdesigner/commands/drawing_audio_commands.py`):
+    - Stores deep copies of `old_emitter` and `new_emitter` (or updates targeted emitter in `scene.audio.emitters`), emits `drawing_changed(drawing_id)` and `environment_changed` on `redo()`/`undo()`.
+  - New `DrawingAudioSection(QWidget)` (`src/pacdesigner/inspector/drawing_audio_section.py`):
+    - Collapsible/titled component card matching `DrawingPerspectiveSection` style, guarded with `shiboken6.isValid` (`LL-IMP-019`) and two-tier spinner dispatch (`valueChanged` preview + `editingFinished` `UpdateDrawingAudioCommand` commit per `LL-IMP-009`).
+    - Reuses `AudioPreviewPicker` (`src/pacdesigner/dialogs/audio_preview_picker.py`) for `file` selection (monkeypatched in headless tests per `LL-IMP-003`).
+    - Exposes a Remove button delegating to `DrawingInspector._on_remove_component(component_type="audio")`.
+  - `DrawableElement` (`src/pacdesigner/canvaspane/elements/drawable_element.py`):
+    - Accept optional `audio_emitter: AudioEmitterModel | None = None` and `audio_guide_visible: bool = True`.
+    - Extract private `_draw_audio_emitter_guide(self, *, painter: QPainter, anchor: QPointF) -> None` (`CDE-PYT-021`) rendering inner (`min_distance`) and outer dashed (`max_distance`) circles on `GuidePane`.
+- **Design Decisions & Patterns:**
+  - **Single Source of Truth via `target_entity_id`:** Mirrors how `TreeBuilder` maps `scene.hotspots` with `target_entity_id` under Drawings, ensuring existing scenes (`room_wide_street.yaml` -> `bat_emitter` on `bat_patrol`) work out-of-the-box without schema migration.
+  - **Proactive Module Decomposition (`CDE-PYT-018`):** Inspector UI lives in dedicated `drawing_audio_section.py` and mutation command lives in dedicated `drawing_audio_commands.py` (mirroring `drawing_perspective_section.py` and `drawing_perspective_commands.py`), keeping `drawing_inspector.py` and `drawing_commands.py` comfortably in the <= 500 LOC green zone.
+  - **PySide6 Safety (`CDE-QT6`, `LL-IMP-009`, `LL-IMP-019`):** All Qt slots use keyword-only signatures with explicit lambda adapters; programmatic widget refreshes block signals and check `shiboken6.isValid`.
+- **Declarative Overrides & Behavior Suppression:** None (pure authoring UI, no runtime gameplay suppression).
+- **Target Files & Work Packages:**
+  - [ ] **WP1: Specification Updates (Spec-First)**
+    - Docs: `docs/product/specs/dsn/DSN-HIERARCHY.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/specs/dsn/DSN-CANVAS.md`
+    - Action: Add `F-DSN-INSPECTOR-013` (C-001..C-003), `F-DSN-CANVAS-009-C-015`, update `F-DSN-HIERARCHY-001-C-006` + taxonomy and `F-DSN-INSPECTOR-004-C-007`; regenerate spec hashes (`poetry run python -m tools.specs sync` or compliance verification).
+    - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-001`
+  - [ ] **WP2: DocumentContext & Reversible Audio Emitter Commands**
+    - Source:
+      - `src/pacdesigner/state/document_context.py`
+      - `src/pacdesigner/commands/drawing_commands.py`
+      - `src/pacdesigner/commands/drawing_audio_commands.py` [NEW]
+      - `src/pacdesigner/commands/__init__.py`
+    - Tests:
+      - `tests/functional/unit/pacdesigner/state/test_document_context.py`
+      - `tests/functional/unit/pacdesigner/commands/test_drawing_commands.py`
+      - `tests/functional/unit/pacdesigner/commands/test_drawing_audio_commands.py` [NEW]
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Hierarchy Tree Integration & Drawing Audio Inspector Section**
+    - Source:
+      - `src/pacdesigner/hierarchy/tree_builder.py`
+      - `src/pacdesigner/inspector/drawing_audio_section.py` [NEW]
+      - `src/pacdesigner/inspector/drawing_inspector.py`
+      - `src/pacdesigner/inspector/__init__.py`
+    - Tests:
+      - `tests/functional/unit/pacdesigner/hierarchy/test_tree_builder.py`
+      - `tests/functional/unit/pacdesigner/inspector/test_drawing_audio_section.py` [NEW]
+      - `tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py`
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP4: GuidePane Attenuation Range Visualization**
+    - Source:
+      - `src/pacdesigner/canvaspane/elements/drawable_element.py`
+      - `src/pacdesigner/canvaspane/projection/drawable_projection.py`
+      - `src/pacdesigner/canvaspane/projection_builder.py`
+    - Tests:
+      - `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py`
+      - `tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py`
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP5: Compliance, Spec Sync & Full Quality Gate**
+    - Tests: `tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py` (align drifted `F-DSN-INSPECTOR-006-C-001` marker hash `d7e8d` -> `1b1d8`)
+    - Action: Mark implemented/tested constraints in `DSN-HIERARCHY.md`, `DSN-INSPECTOR.md`, `DSN-CANVAS.md` with `@pytest.mark.spec(...)` traceability markers, run `poetry run python run_qa.py` (Full QA Gate), and perform independent read-only audit.
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
+  | :--- | :--- | :--- | :--- | :--- |
+  | `src/pacdesigner/state/document_context.py` | Source | 405 | +25 | Keep (~430 LOC, green zone) |
+  | `src/pacdesigner/commands/drawing_commands.py` | Source | 312 | +65 | Keep (~377 LOC, green zone; edit command split out) |
+  | `src/pacdesigner/commands/drawing_audio_commands.py` | Source (NEW) | 0 | +85 | New cohesive module (~85 LOC, green zone) |
+  | `src/pacdesigner/hierarchy/tree_builder.py` | Source | 313 | +25 | Keep (~338 LOC, green zone) |
+  | `src/pacdesigner/inspector/drawing_audio_section.py` | Source (NEW) | 0 | +220 | New cohesive module (~220 LOC, green zone) |
+  | `src/pacdesigner/inspector/drawing_inspector.py` | Source | 377 | +45 | Keep (~422 LOC, green zone; UI card split out) |
+  | `src/pacdesigner/canvaspane/elements/drawable_element.py` | Source | 422 | +45 | Keep (~467 LOC, green zone; private helper extracted) |
+  | `src/pacdesigner/canvaspane/projection/drawable_projection.py` | Source | 78 | +15 | Keep (~93 LOC, green zone) |
+  | `src/pacdesigner/canvaspane/projection_builder.py` | Source | 347 | +20 | Keep (~367 LOC, green zone) |
+  | `tests/functional/unit/pacdesigner/state/test_document_context.py` | Test | 251 | +35 | Keep (~286 LOC, green zone) |
+  | `tests/functional/unit/pacdesigner/commands/test_drawing_commands.py` | Test | 141 | +70 | Keep (~211 LOC, green zone) |
+  | `tests/functional/unit/pacdesigner/commands/test_drawing_audio_commands.py` | Test (NEW) | 0 | +110 | New mirrored test module (~110 LOC, green zone) |
+  | `tests/functional/unit/pacdesigner/hierarchy/test_tree_builder.py` | Test | 33 | +55 | Keep (~88 LOC, green zone) |
+  | `tests/functional/unit/pacdesigner/inspector/test_drawing_audio_section.py` | Test (NEW) | 0 | +180 | New mirrored test module (~180 LOC, green zone) |
+  | `tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py` | Test | 140 | +65 | Keep (~205 LOC, green zone) |
+  | `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py` | Test | 284 | +60 | Keep (~344 LOC, green zone) |
+  | `tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py` | Test | 229 | +35 | Keep (~264 LOC, green zone) |
+  | `tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py` | Test | 312 | +0 | Keep (312 LOC, green zone; 1-line hash sync) |
+- **ADR Reference:** None (follows existing 3-pane canvas, `target_entity_id` binding, and component card architecture).
+
+---
+
+## II. HOW (Implementation Log)
+<!--
+To be filled out continuously by the executing Agent / Developer during implementation.
+-->
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+*(If deviations were necessary, document them here explicitly with justification)*
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [ ] **Component: [Component Name]**
+  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+
+#### Test Code Changes (New & Modified Tests)
+- [ ] **Unit Tests**
+  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
+- [ ] **Integration & Smoke Tests**
+  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+
+### 3. Execution Log / Notes
+[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+
+---
+
+## III. QA (Validation & Quality Gate)
+<!--
+Executed after implementation is complete to demonstrate compliance with quality standards.
+-->
+
+### 1. Automated Verification
+- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
+- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected.
+- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+
+### 3. Test & Verification Output
+```bash
+# Copy and paste the terminal output of the successful test runs here
+```
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+<!--
+Automatically populated by finalize-task or filled out during task closing.
+Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
+-->
+
+### 1. Quantitative Metrics
+<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
+- **Turns & Steps:** [Turns / Tool Calls]
+- **Tool Distribution:** [Tool Percentages]
+- **Code Churn:** [Lines added/deleted/net]
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:** [Files inspected >= 4 times]
+- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+
+### 3. Detected Recurrences & Lessons Evaluated
+- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+
+### 4. Actionable Lessons Learned for Repository
+<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+<!--
+Steps to execute when closing the task.
+-->
+- [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-277-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+
