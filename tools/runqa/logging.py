@@ -13,5 +13,5 @@ def append_to_raw_log(*, content: str, mode: str = "a") -> None:
         mode: File open mode (default: "a" for append, or "w" to truncate/initialize).
     """
     LOG_FILE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with LOG_FILE_PATH.open(mode, encoding="utf-8", errors="replace") as f:
+    with LOG_FILE_PATH.open(mode, encoding="utf-8", errors="replace", newline="\n") as f:
         f.write(content)

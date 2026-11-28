@@ -93,7 +93,7 @@ def main():
         character_id = config.get("character_id", os.path.splitext(os.path.basename(output_path))[0])
         manifest_path = os.path.join(os.path.dirname(output_path), f"{character_id}.yaml")
         manifest_data = generate_lpc_manifest_dict(character_id=character_id, image_filename=os.path.basename(output_path))
-        with open(manifest_path, "w", encoding="utf-8") as mf:
+        with open(manifest_path, "w", encoding="utf-8", newline="\n") as mf:
             yaml.safe_dump(manifest_data, mf, sort_keys=False)
         print(f"[LPC-Builder Erfolg] Companion Manifest generiert: {manifest_path}")
     except Exception as me:

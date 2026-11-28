@@ -426,6 +426,7 @@ def evaluate_tool_call(
         hist_path.write_text(
             json.dumps({"history": history, "consecutive_non_edit": consecutive_non_edit_calls}),
             encoding="utf-8",
+            newline="\n",
         )
     except OSError:
         pass

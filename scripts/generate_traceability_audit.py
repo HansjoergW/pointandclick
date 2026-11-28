@@ -88,13 +88,13 @@ print(f"Migrated into ase-compliance: {len(migrated)}")
 print(f"Enforced via Ruff/Pyright/Poetry Tooling: {len(tooling)}")
 print(f"Active in tests/compliance/: {len(legacy)}")
 
-with open("tools/ase_compliance/docs/audit_report.json", "w", encoding="utf-8") as out:
+with open("tools/ase_compliance/docs/audit_report.json", "w", encoding="utf-8", newline="\n") as out:
     json.dump(audit_results, out, indent=2)
 
 report_path = "docs/engineering/reports/compliance_migration_final_report.md"
 os.makedirs(os.path.dirname(report_path), exist_ok=True)
 
-with open(report_path, "w", encoding="utf-8") as out:
+with open(report_path, "w", encoding="utf-8", newline="\n") as out:
     out.write("# Compliance Migration Final Traceability Report\n\n")
     out.write(f"- **Total Historical Guideline Rules Audited:** {len(audit_results)}\n")
     out.write(f"- **Migrated into `ase-compliance`:** {len(migrated)}\n")

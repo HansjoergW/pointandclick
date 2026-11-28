@@ -345,3 +345,26 @@ pyproject.toml with missing PLR rules or relaxed complexity limits
 ```python
 pyproject.toml with strictly enforced McCabe and Ruff metrics rules
 ```
+
+---
+
+## CDE-PYT-022 Explicit LF Line Endings in File Writers
+**Description:** Require explicit newline='\n' on Path.write_text() and text-mode open() write calls in tools/, scripts/, and .agents/.
+
+**Rationale:** Prevents Windows os.linesep (CRLF) diffs and git warnings from repository file generators (graduated from LL-IMP-024).
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-022-C-01 | Path.write_text() calls explicitly pass newline='\n'. | Static | ExplicitLfLineEndingRule |
+| CDE-PYT-022-C-02 | Text-mode open() write/append calls explicitly pass newline='\n' (or '' for CSV). | Static | ExplicitLfLineEndingRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+path.write_text(content, encoding="utf-8")
+```
+✅ **Correct:**
+```python
+path.write_text(content, encoding="utf-8", newline="\n")
+```

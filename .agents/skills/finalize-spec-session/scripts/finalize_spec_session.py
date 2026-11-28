@@ -221,7 +221,7 @@ def main() -> None:
     dest_file = archive_dir / session_file.name
     if session_file.resolve() != dest_file.resolve():
         session_file.unlink()
-    dest_file.write_text(updated_content, encoding="utf-8")
+    dest_file.write_text(updated_content, encoding="utf-8", newline="\n")
     print(f"🚚 Moved and updated: {dest_file.relative_to(Path.cwd())}")
 
     # Regenerate specification catalog overviews and dependency diagrams

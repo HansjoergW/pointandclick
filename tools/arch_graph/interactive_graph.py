@@ -120,7 +120,7 @@ def generate_interactive_html(
             return False
 
     out_html.parent.mkdir(parents=True, exist_ok=True)
-    out_html.write_text(html_content, encoding="utf-8")
+    out_html.write_text(html_content, encoding="utf-8", newline="\n")
     return True
 
 

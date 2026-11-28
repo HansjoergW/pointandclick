@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-28T07:03:02.189599+00:00",
+  "generated_at": "2026-11-28T08:10:12.729763+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3482,6 +3482,17 @@
         "test_compute_spec_hash_length_and_determinism",
         "test_normalize_spec_text_lowercasing_and_whitespace",
         "test_normalize_spec_text_removes_punctuation"
+      ]
+    },
+    "tests/tools/ase_compliance/test_line_endings_rule.py": {
+      "summary": "Unit tests for CDE-PYT-022 ExplicitLfLineEndingRule.",
+      "category": "tools",
+      "hash": "sha256:492c2c37dc6bf0c7be129857fdf6eb996caff3c4d9615949ed7d90236dd12f7a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_text_mode_open_write_and_exemptions",
+        "test_write_text_requires_explicit_lf_newline",
+        "test_write_text_with_lf_newline_passes"
       ]
     },
     "tests/tools/ase_compliance/test_overview.py": {

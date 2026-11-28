@@ -167,7 +167,7 @@ def finalize_retro(
 
     print("📝 Updating task metadata with retrospective links...")
     updated_content = update_retro_metadata(task_content=content, task_id=task_id, conversation_id=cid)
-    task_file.write_text(updated_content, encoding="utf-8")
+    task_file.write_text(updated_content, encoding="utf-8", newline="\n")
 
     if commit:
         print("📌 Committing retrospective artifacts in git...")

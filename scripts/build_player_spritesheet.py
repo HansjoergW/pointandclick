@@ -67,7 +67,7 @@ def main() -> None:
         },
     }
 
-    with open(output_manifest, "w", encoding="utf-8") as f:
+    with open(output_manifest, "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest_data, f, indent=2)
 
     print(f"Manifest successfully written to: {output_manifest}")

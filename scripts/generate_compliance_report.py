@@ -135,7 +135,7 @@ report_lines.insert(10, f"- **Pending Migration in TASK-244 (WP1–WP6):** {pend
 
 os.makedirs("docs/engineering/reports", exist_ok=True)
 report_path = "docs/engineering/reports/compliance_migration_final_report.md"
-with open(report_path, "w", encoding="utf-8") as out:
+with open(report_path, "w", encoding="utf-8", newline="\n") as out:
     out.write("\n".join(report_lines) + "\n")
 
 print(f"Generated {report_path} with {len(all_data)} rules ({migrated_count} migrated, {tooling_count} tooling, {pending_count} pending).")
