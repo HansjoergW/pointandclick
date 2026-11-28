@@ -11,15 +11,14 @@ tags: [task, harness_optimization]
 # TASK-278: Credit ast-inspector MCP Calls in Efficiency Analyzer and Add Spec Hash Sync CLI
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
-  - Requirement: [Link to docs/product/requirements/...] (Optional, e.g., empty for pure refactorings)
-  - Bug Report: [Link to bug description / issue] (Optional)
-  - ADR (Architecture Decision Record): [Link to docs/engineering/adr/...] (Optional)
-  - Active Guidelines: [Link to docs/engineering/guidelines/...] (Always linked, applies implicitly)
+  - Retrospective Origin: [TASK-277](../archive/TASK-277-support-audio-emitter-component-on-drawables-in-scene-designer.md)
+  - Lessons Learned: [docs/engineering/lessons_learned.md](../../lessons_learned.md) (`LL-IMP-024`)
+  - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`GDL-SPEC`, `CDE-PYT-018`, `CDE-TST-011`)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `46513817-f7c7-495b-80a4-391c5daab3d9`
+  - **Preparation Conversation ID:** `ebfa9916-a07b-45e7-b27d-bb75a385cdab`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-278-thoughts.md](../../../scratch/TASK-278-thoughts.md) (Optional)
@@ -60,44 +59,58 @@ Address two harness friction points surfaced during the `TASK-277` retrospective
 - [ ] Unit tests under `tests/tools/` cover both the updated efficiency heuristic and `--sync-hashes` in-place rewriting (including idempotency and LF preservation).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-<!-- 
-Architecture and design decisions must be clarified during the review phase. 
-This prevents the agent or developer from making ad-hoc structural decisions during implementation.
-If a decision affects the global architecture, write an ADR first or update the global Guidelines.
--->
-#### Target Friction / Governance Scope
-- **Source / Trigger:** [LL-XXX / Guideline Rule / Workflow Gap]
-- **Affected Skills / Scripts / Rules:** ...
 
-- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
-- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
+#### Target Friction / Governance Scope
+- **Source / Trigger:** `TASK-277` retrospective friction findings (false-positive index warnings under MCP-first `TASK-271` policy, and ad-hoc `python -c` spec hash computation); `LL-IMP-024` (LF line endings on Windows).
+- **Affected Skills / Scripts / Rules:**
+  - `tools/task_efficiency/parsers/transcript.py`
+  - `tools/task_efficiency/parsers/recommendations.py` (new extracted module)
+  - `tools/ase_compliance/governance/spec/drift.py`
+  - `tests/tools/task_efficiency/test_heuristics.py`
+  - `tests/tools/ase_compliance/test_drift.py`
+
+- **Data Model Changes:**
+  - Add frozen dataclass `HashSyncRecord(item_id: str, kind: str, spec_path: str, old_hash: str, new_hash: str)` in `tools/ase_compliance/governance/spec/drift.py`.
+  - No schema or field changes to `TaskEfficiencyReport`.
+- **Interface & API Changes:**
+  - **`tools/task_efficiency/parsers/recommendations.py` (NEW):**
+    - `INDEX_CONSULTING_MCP_TOOLS: frozenset[str] = frozenset({"ast_find_symbol", "ast_find_tests", "ast_get_map", "ast_get_modules"})`
+    - `generate_recommendations(*, tool_counter: Counter[str], edit_tools: set[str], view_tools: set[str], top_files: list[FileInspectionStat], failed_commands: int, orientation_calls: int, code_index_inspections: int = 0, test_index_inspections: int = 0, module_map_inspections: int = 0, mcp_tool_calls: dict[str, int] | None = None, read_to_write_ratio: float = 0.0, re_edited_files_count: int = 0, failed_edits_count: int = 0) -> list[str]`
+    - Computes `index_consultations = code_index_inspections + test_index_inspections + module_map_inspections + sum(mcp_tool_calls.get(name, 0) for name in INDEX_CONSULTING_MCP_TOOLS)` and uses `index_consultations == 0` for both the `orientation_calls > 12` and `total_views >= 8` index warnings.
+    - Preserves direct-read warnings when `code_index_inspections > 0` or `test_index_inspections > 0`.
+  - **`tools/task_efficiency/parsers/transcript.py` (MODIFY):**
+    - Replace inline `_generate_recommendations` body by calling `generate_recommendations(...)` with `mcp_tool_calls=dict(mcp_counter)` and `module_map_inspections=module_map_inspections`.
+  - **`tools/ase_compliance/governance/spec/drift.py` (MODIFY):**
+    - `sync_specification_hashes(*, target_path: Path = SPECS_DIR, repo_root: Path = REPO_ROOT) -> list[HashSyncRecord]`
+    - Supports both a single `.md` file and a directory (recursively scanning `**/*.md`, skipping `.gitkeep`).
+    - Updates feature `- **Hash:** \`...\`` lines and constraint table 5th-column hash cells (`| \`...\` |`), matching both existing hex hashes and draft placeholders (e.g., `TBD`, `00000`, `pending`, empty backticks), replacing them with `compute_spec_hash(text=...)`.
+    - Writes modified files strictly with `encoding="utf-8", newline="\n"` (`LL-IMP-024`); untouched files are not rewritten (idempotent).
+    - CLI flag: `--sync-hashes [path]` (`nargs="?"`, `const=str(SPECS_DIR)`, `default=None`) on `python -m tools.ase_compliance.governance.spec.drift`. Reports updated items (`old -> new`) and total count (and supports `--json`). Existing default drift audit behavior when `--sync-hashes` is omitted remains unchanged.
+- **Design Decisions & Patterns:**
+  - Extract `_generate_recommendations` (~103 LOC) out of `transcript.py` (939 LOC) into `recommendations.py` to improve cohesion and reduce `transcript.py` size under `CDE-PYT-018`.
+  - Reuse `_extract_feature_description` and `compute_spec_hash` inside `drift.py` as single source of truth so `--sync-hashes` and `scan_specification_items` remain 100% consistent.
+  - All new public functions and dataclasses enforce keyword-only arguments (`*`).
+- **Declarative Overrides & Behavior Suppression:** Not applicable (tooling/CLI only; no runtime engine behavior suppression).
 - **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
-      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
-      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/...`
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+  - [ ] **WP1: Efficiency Analyzer MCP Index Credit & Recommendation Extraction**
+    - Source: `tools/task_efficiency/parsers/recommendations.py` (NEW), `tools/task_efficiency/parsers/transcript.py` (MODIFY)
+    - Tests: `tests/tools/task_efficiency/test_heuristics.py` (MODIFY)
+    - Gate: `poetry run pytest tests/tools/task_efficiency/` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP2: Spec Hash Sync CLI (`--sync-hashes`)**
+    - Source: `tools/ase_compliance/governance/spec/drift.py` (MODIFY)
+    - Tests: `tests/tools/ase_compliance/test_drift.py` (MODIFY)
+    - Gate: `poetry run pytest tests/tools/ase_compliance/test_drift.py` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Compliance & Full Quality Gate**
+    - Verification: `poetry run python run_qa.py` + independent read-only subagent audit -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | `tools/task_efficiency/parsers/transcript.py` | Source | 939 | -95 | Split (`_generate_recommendations` extracted to `recommendations.py`) |
+  | `tools/task_efficiency/parsers/recommendations.py` | Source | 0 | +120 | Keep (new cohesive module, green zone) |
+  | `tools/ase_compliance/governance/spec/drift.py` | Source | 259 | +95 | Keep (~354 LOC, green zone) |
+  | `tests/tools/task_efficiency/test_heuristics.py` | Test | 98 | +65 | Keep (~163 LOC, green zone) |
+  | `tests/tools/ase_compliance/test_drift.py` | Test | 116 | +85 | Keep (~201 LOC, green zone) |
+- **ADR Reference:** None (scoped harness tooling optimization; no architectural layer or dependency changes).
 
 ---
 
