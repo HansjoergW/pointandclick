@@ -267,8 +267,13 @@ class WorkspaceCoordinator(QObject):
             self._workspace_manager.config.lpc_spritesheets_dir = str(path)
             self._workspace_manager.save_config()
 
+    def suppress_next_disk_change(self) -> None:
+        """Suppress the next disk watcher event triggered by an internal designer save."""
+        self._disk_watcher.suppress_next_change()
+
     def shutdown(self) -> None:
         """Perform orderly shutdown: stop preview, persist settings, clean staging."""
+        self._disk_watcher.watch_file(file_path=None)
         self.persist_current_scene_settings()
         self.save_workspace_state()
         if self._staging_manager:

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-28T08:20:27.384523+00:00",
+  "generated_at": "2026-11-28T11:48:39.570093+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -33,7 +33,7 @@
     "tests/functional/e2e/pacdesigner/conftest.py": {
       "summary": "Pytest fixtures and configuration for pacdesigner End-to-End (E2E) tests.",
       "category": "e2e",
-      "hash": "sha256:d777c28b6009cf5c1bcabee2dc370d9ae1b8f274cdcb8c93f5cdb4d6aa6acb83",
+      "hash": "sha256:51f49d83524b8d623a935a515c8264f792cf57ea7f12c3bf509026b488e9cedd",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -96,7 +96,7 @@
     "tests/functional/e2e/pacdesigner/support/shell_driver.py": {
       "summary": "Shell, menu bar, toolbar, undo/redo, and project I/O driver mixin.",
       "category": "e2e",
-      "hash": "sha256:4494539f260db97aa6782f2f20770ca52b8c3877f51189d9613895e3599af684",
+      "hash": "sha256:380e830fb2e3123250800742a5b8c5f166fc41d684250210f8c0d86681a90708",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -125,6 +125,17 @@
       "compliance_rules": [],
       "test_cases": [
         "test_pane_and_hierarchy_visibility_toggles"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py": {
+      "summary": "End-to-End tests for DSN-PROJECT-IO: YAML serialization, session restore, and staging.",
+      "category": "e2e",
+      "hash": "sha256:8f80404a1feb97987ff13e59e3e595bad54216f8ab6242ea27394764fb6e0a00",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_project_io_dirty_switch_external_change_and_preview_cleanup",
+        "test_project_io_save_yaml_schema_signals_and_transient_undo",
+        "test_project_io_session_restore_and_per_scene_settings"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_shell_menus_and_toolbar.py": {
@@ -401,16 +412,16 @@
       ]
     },
     "tests/functional/unit/pacdesigner/app/test_main_window_file_actions.py": {
-      "summary": "Unit tests for MainWindowFileActions.",
+      "summary": "Unit tests for MainWindowFileActions disk-watcher suppression on save.",
       "category": "unit",
-      "hash": "sha256:42ffad4e14bcaee00665255fb3c418bd529d5b17e69b48ebed5ced5772f758a6",
+      "hash": "sha256:3a1188586902ce7829e6da2a4f2b8ba1c7ba5e51e2b05d0f6a91b255ebae7c0e",
       "compliance_rules": [],
       "test_cases": [
-        "test_main_window_file_actions_open_project",
-        "test_main_window_file_actions_open_scene",
-        "test_main_window_file_actions_open_scene_error",
-        "test_main_window_file_actions_save_scene",
-        "test_main_window_file_actions_save_scene_with_existing_path"
+        "TestMainWindowFileActions",
+        "TestMainWindowFileActions.test_action_save_as_scene_suppresses_disk_watcher",
+        "TestMainWindowFileActions.test_action_save_scene_suppresses_disk_watcher",
+        "test_action_save_as_scene_suppresses_disk_watcher",
+        "test_action_save_scene_suppresses_disk_watcher"
       ]
     },
     "tests/functional/unit/pacdesigner/app/test_main_window_undo.py": {

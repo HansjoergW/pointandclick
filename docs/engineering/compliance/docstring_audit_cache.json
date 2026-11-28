@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-11-27T16:33:35.899818+00:00",
-  "total_symbols": 971,
+  "last_updated": "2026-11-28T11:47:42.974286+00:00",
+  "total_symbols": 972,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -27,6 +27,7 @@
     "pacdesigner.app.workspace_coordinator.WorkspaceCoordinator.save_workspace_state": "93029bd740cccdf676c15c3ea2b10bf7cd253a491b7e23532da76d1642ea8ed9",
     "pacdesigner.app.workspace_coordinator.WorkspaceCoordinator.set_lpc_spritesheets_dir": "9aeef99a26e859d3d870a5a3df4fce53948a11836930a997adf1968d84eeef8d",
     "pacdesigner.app.workspace_coordinator.WorkspaceCoordinator.shutdown": "b3c3cba8330f291d04be671b7a7cee31daba8c8887de478e4607e78fcfef4a9b",
+    "pacdesigner.app.workspace_coordinator.WorkspaceCoordinator.suppress_next_disk_change": "27dcb90f24c559fd72f3f48b3c936902d0d12b2a5b16439d0985d0226a8a0e14",
     "pacdesigner.canvaspane.canvas_pane_widget.CanvasPaneWidget.keyPressEvent": "f30ebe0b9fe911882fb4a4b39cdaf0f548b0edce39d2bcbf529638c782256713",
     "pacdesigner.canvaspane.canvas_pane_widget.CanvasPaneWidget.leaveEvent": "0e85403a39b66515990c4b20d74c26a86c5807d2fb932e7a7eda9ddcba53134c",
     "pacdesigner.canvaspane.canvas_pane_widget.CanvasPaneWidget.paintEvent": "a1ea45f9a873a6b30407df43d070fe60d949d9fc2354770d615bcd630a58a5b4",
@@ -411,7 +412,7 @@
     "pacdesigner.sprite_creator.preview_widget.LpcPreviewWidget.set_include_extended": "30152f1b40071e66f840857d08a58c8f3d45d5b441fe48036e9c3bbbc34386cc",
     "pacdesigner.sprite_creator.preview_widget.LpcPreviewWidget.set_layers": "703eeece3c4ceb97a14aeed0ae7adf7414375016cc3f608af975a484a462a3fb",
     "pacdesigner.sprite_creator.preview_widget.LpcPreviewWidget.toggle_playback": "77f0f6e9f029f7d66e9f2b2677cfce6cce134930b85ed11ce4eaedc5068292a3",
-    "pacdesigner.state.disk_watcher.DiskChangeWatcher.suppress_next_change": "b5dc6f283e23252a2c1454259637f71847db64a574e7db81454c915a11ae876e",
+    "pacdesigner.state.disk_watcher.DiskChangeWatcher.suppress_next_change": "cf9c404999202d6736edcaf1454d4033705e90116f5e45ec4c36d6a8421da32a",
     "pacdesigner.state.disk_watcher.DiskChangeWatcher.watch_file": "04ecb7e1b6ceeb4d4e16ecbcf2b15d698fcb64c00f0a3b03ca9a4eda7a2fe69e",
     "pacdesigner.state.document_context.DocumentContext.add_hotspot": "8296a1aaf329b2ef3c42a3eae2262f18759956cf3206d6a51566eb1da3a75f0a",
     "pacdesigner.state.document_context.DocumentContext.delete_hotspot": "a47d3b04ca4ff1d144051440c3d817a7c6e7809a8e78c3f4c4801ca5b8e2a8e0",

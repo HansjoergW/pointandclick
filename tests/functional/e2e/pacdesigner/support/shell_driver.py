@@ -178,3 +178,38 @@ class ShellDriverMixin:
         self._context.set_project_root(project_root="")
         self._context.set_project_root(project_root=str(project_root))
         self._pace("Reloaded project root")
+
+    def save_scene(self) -> None:
+        """Trigger File -> Save Scene action."""
+        self._window.action_save_scene()
+        self._pace("Saved active scene")
+
+    def get_window_title(self) -> str:
+        """Return MainWindow title string."""
+        return self._window.windowTitle()
+
+    def get_status_bar_message(self) -> str:
+        """Return current status bar message text."""
+        return self._window.statusBar().currentMessage()
+
+    def create_window_for_project(self, *, project_root: object) -> "ShellDriverMixin":
+        """Create a new MainWindow attached to an existing project root (restoring workspace state)."""
+        from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerAppDriver
+
+        from pacdesigner.app.main_window import MainWindow
+        from pacdesigner.state.document_context import DocumentContext
+
+        ctx = DocumentContext()
+        ctx.set_project_root(project_root=str(project_root))
+        win = MainWindow(context=ctx)
+        return DesignerAppDriver(
+            window=win,
+            qtbot=self._qtbot,  # type: ignore[attr-defined]
+            slowmo_ms=self._slowmo_ms,  # type: ignore[attr-defined]
+            capsys=self._capsys,  # type: ignore[attr-defined]
+        )
+
+    def shutdown_workspace(self) -> None:
+        """Persist workspace and per-scene settings via WorkspaceCoordinator.shutdown()."""
+        self._window.workspace_coordinator.shutdown()
+        self._pace("Shutdown workspace coordinator")

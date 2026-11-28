@@ -85,7 +85,7 @@ Close the Scene Designer (`pacdesigner`) E2E test coverage gap exposed by `TASK-
     - Tests: Create `tests/functional/e2e/pacdesigner/test_e2e_shell_menus_and_toolbar.py`, extend `support/shell_driver.py`
     - Scope: `F-DSN-SHELL-001..003` (dockable workspace layout, menu bar hierarchy & action dispatch, main toolbar & quick actions)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Domain `DSN-PROJECT-IO` (6 Features, 24 Constraints)**
+  - [x] **WP3: Domain `DSN-PROJECT-IO` (6 Features, 24 Constraints)**
     - Docs: Expand `docs/product/usecases/dsn/UC-DSN-006-workspace-lifecycle-and-preview-staging.md`, update `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Tests: Expand `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py` (or add `test_e2e_project_io_persistence.py` to stay $\le 400$ LOC), extend `support/shell_driver.py`
     - Scope: `F-DSN-PROJECT-IO-001..006` (project root discovery, YAML save/reload, dirty-state/document context, workspace session persistence, per-scene guide/editor settings, staging & transient undo)
@@ -195,10 +195,21 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [test_e2e_shell_menus_and_toolbar.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_shell_menus_and_toolbar.py)
   - [MODIFY] [shell_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/shell_driver.py)
   - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (3/3 Features, 12/12 Constraints covered for `DSN-SHELL`)
+- [x] **WP3: Domain `DSN-PROJECT-IO` (6 Features, 24 Constraints) + Localized Bug Fix**
+  - [MODIFY] [UC-DSN-006-workspace-lifecycle-and-preview-staging.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-006-workspace-lifecycle-and-preview-staging.md) (expanded Scenarios A–D)
+  - [NEW] [test_e2e_project_io_persistence.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py)
+  - [MODIFY] [conftest.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/conftest.py) (added 20s per-test `pytest_runtest_protocol` timeout watchdog)
+  - [MODIFY] [shell_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/shell_driver.py)
+  - [MODIFY] [disk_watcher.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/disk_watcher.py) (Option A bug fix: ignore events when unwatched + 1s cooldown on internal save)
+  - [MODIFY] [workspace_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/workspace_coordinator.py) (added `suppress_next_disk_change()` + unwatch on `shutdown()`)
+  - [MODIFY] [main_window_file_actions.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window_file_actions.py) (suppress disk watcher on `action_save_scene` / `action_save_as_scene`)
+  - [NEW] [test_main_window_file_actions.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window_file_actions.py)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (6/6 Features, 22 covered + 2 skipped of 24 Constraints for `DSN-PROJECT-IO`)
 
 ### 3. Execution Log / Notes
 - **WP1:** Modularized `DesignerAppDriver` into `BaseDriver` + 6 domain mixins (`ShellDriverMixin`, `HierarchyDriverMixin`, `InspectorDriverMixin`, `CanvasDriverMixin`, `PreviewDriverMixin`, `LpcDriverMixin`). Verified 7/7 E2E tests pass (1.55s) and `run_qa.py --preflight` passes. Triaged `F-DSN-PROJECT-IO-005-C-003` (`DRAFT`) into `skipped`.
 - **WP2:** Implemented `UC-DSN-008` and `test_e2e_shell_menus_and_toolbar.py` covering `DSN-SHELL` (3/3 features, 12/12 constraints). Verified 10/10 E2E tests pass (1.86s) and `run_qa.py --preflight` passes.
+- **WP3:** Implemented `UC-DSN-006` Scenarios B–D (`test_e2e_project_io_persistence.py`) covering `DSN-PROJECT-IO` (6/6 features, 22 covered / 2 skipped). Uncovered and fixed a localized bug under Option A where `MainWindowFileActions.action_save_scene` did not suppress `DiskChangeWatcher`, causing duplicate Windows `QFileSystemWatcher` events to pop `QMessageBox.question` during teardown; added a 20s per-test timeout watchdog in `conftest.py` and mirrored unit tests in `test_main_window_file_actions.py`. Verified 15/15 unit+E2E tests pass (2.15s) and `run_qa.py --preflight` passes.
 
 ---
 

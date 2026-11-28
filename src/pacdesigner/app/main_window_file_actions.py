@@ -54,6 +54,7 @@ class MainWindowFileActions:
             MainWindowFileActions.action_save_as_scene(window=window)
             return
         try:
+            window._workspace_coordinator.suppress_next_disk_change()
             window._context.save()
         except Exception as exc:
             QMessageBox.critical(window, "Error Saving Scene", f"Failed to save scene:\n{exc}")
@@ -69,6 +70,7 @@ class MainWindowFileActions:
         )
         if file_path:
             try:
+                window._workspace_coordinator.suppress_next_disk_change()
                 window._context.save(path=file_path)
             except Exception as exc:
                 QMessageBox.critical(window, "Error Saving Scene", f"Failed to save scene:\n{exc}")

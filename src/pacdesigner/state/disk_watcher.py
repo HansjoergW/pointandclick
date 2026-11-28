@@ -1,6 +1,7 @@
 """File system watcher for detecting external disk modifications to scene files."""
 
 import logging
+import time
 from pathlib import Path
 
 from PySide6.QtCore import QFileSystemWatcher, QObject, Signal
@@ -19,6 +20,7 @@ class DiskChangeWatcher(QObject):
         self._watcher = QFileSystemWatcher(self)
         self._watched_path: Path | None = None
         self._suppress_next: bool = False
+        self._suppress_until: float = 0.0
         self._watcher.fileChanged.connect(lambda path: self._on_file_changed(path=path))
 
     @property
@@ -40,11 +42,14 @@ class DiskChangeWatcher(QObject):
             logger.debug("Watching file for external modifications: %s", file_path)
 
     def suppress_next_change(self) -> None:
-        """Suppress the next notification, useful when saving explicitly from designer."""
+        """Suppress notifications briefly, useful when saving explicitly from designer."""
         self._suppress_next = True
+        self._suppress_until = time.monotonic() + 1.0
 
     def _on_file_changed(self, *, path: str) -> None:
         """Handle QFileSystemWatcher fileChanged signal."""
+        if self._watched_path is None:
+            return
         # QFileSystemWatcher sometimes removes the path if the editor writes via atomic replace
         if (
             self._watched_path is not None
@@ -53,7 +58,7 @@ class DiskChangeWatcher(QObject):
         ):
             self._watcher.addPath(str(self._watched_path))
 
-        if self._suppress_next:
+        if self._suppress_next or time.monotonic() < self._suppress_until:
             self._suppress_next = False
             logger.debug("Suppressed internal modification event for %s", path)
             return

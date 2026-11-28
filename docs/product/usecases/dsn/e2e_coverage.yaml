@@ -65,14 +65,71 @@ covered:
     by: [UC-DSN-005]
 
   # UC-DSN-006: Workspace Lifecycle & Preview Staging
+  F-DSN-PROJECT-IO-001-C-001:
+    hash: "fdad0"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-001-C-002:
+    hash: "a986c"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-002-C-001:
+    hash: "80f04"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-002-C-002:
+    hash: "60a57"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-002-C-003:
+    hash: "98a9b"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-003-C-001:
+    hash: "3f606"
+    by: [UC-DSN-006]
   F-DSN-PROJECT-IO-004-C-001:
     hash: "876ec"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-004-C-002:
+    hash: "afc3c"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-004-C-003:
+    hash: "2c69d"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-004-C-004:
+    hash: "ab4cc"
     by: [UC-DSN-006]
   F-DSN-PROJECT-IO-005-C-001:
     hash: "cf9ea"
     by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-005-C-002:
+    hash: "aa003"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-005-C-004:
+    hash: "add65"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-005-C-005:
+    hash: "54426"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-006-C-001:
+    hash: "61085"
+    by: [UC-DSN-006]
   F-DSN-PROJECT-IO-006-C-002:
     hash: "5aad2"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-006-C-003:
+    hash: "9d77c"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-006-C-004:
+    hash: "c7e13"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-006-C-005:
+    hash: "625bd"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-006-C-006:
+    hash: "5d237"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-006-C-007:
+    hash: "75e67"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-006-C-008:
+    hash: "91a36"
     by: [UC-DSN-006]
 
   # UC-DSN-007: LPC Sprite Creator Export & Auto-Assignment
