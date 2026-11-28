@@ -9,7 +9,7 @@ from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerApp
 
 
 @pytest.mark.e2e
-@pytest.mark.usecase("UC-DSN-PROJECT-IO")
+@pytest.mark.usecase("UC-DSN-006")
 @pytest.mark.feature("F-DSN-PROJECT-IO-004", hash="3f629")
 @pytest.mark.feature("F-DSN-PROJECT-IO-005", hash="eeec1")
 @pytest.mark.feature("F-DSN-PROJECT-IO-006", hash="288a6")

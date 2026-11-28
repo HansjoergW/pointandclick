@@ -26,7 +26,7 @@ related_specs:
 > **So that** [benefit/outcome].
 
 ### E2E Use Cases
-- [Optional links to concrete E2E Use Cases in docs/product/usecases/, e.g. [UC-DSN-001](../../usecases/UC-DSN-001-*.md)]
+- [Optional links to concrete E2E Use Cases in docs/product/usecases/<context>/, e.g. [UC-DSN-001](../../usecases/dsn/UC-DSN-001-*.md)]
 
 ### Related Specifications
 - [SPEC-[OTHER_CONTEXT_ID]](./[OTHER_CONTEXT_ID].md) — [Concise note on dependency or interaction]

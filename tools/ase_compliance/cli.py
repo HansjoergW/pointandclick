@@ -124,6 +124,36 @@ def create_parser() -> argparse.ArgumentParser:
         help="Workspace root path.",
     )
 
+    e2e_parser = subparsers.add_parser(
+        "e2e-coverage",
+        help="Report Spec-to-E2E Use Case coverage and verify e2e_coverage.yaml hashes.",
+    )
+    e2e_parser.add_argument(
+        "--context",
+        type=str,
+        default="dsn",
+        help="Specification/UseCase context folder (default: dsn).",
+    )
+    e2e_parser.add_argument(
+        "--format",
+        choices=["text", "json"],
+        default="text",
+        dest="output_format",
+        help="Output format (default: text).",
+    )
+    e2e_parser.add_argument(
+        "--only-uncovered",
+        action="store_true",
+        dest="only_uncovered",
+        help="Include detailed list of uncovered and partial Spec items.",
+    )
+    e2e_parser.add_argument(
+        "--workspace-root",
+        type=Path,
+        default=Path(),
+        help="Workspace root path.",
+    )
+
     return parser
 
 
@@ -280,6 +310,27 @@ def run_cli(*, args: Sequence[str] | None = None) -> int:
             registry=registry,
             config=config,
         )
+
+    if parsed_args.command == "e2e-coverage":
+        from tools.ase_compliance.governance.spec.e2e_coverage import (
+            compute_e2e_coverage,
+            format_coverage_report,
+        )
+
+        report = compute_e2e_coverage(
+            specs_dir=workspace_root / "docs" / "product" / "specs",
+            usecases_dir=workspace_root / "docs" / "product" / "usecases",
+            e2e_tests_dir=workspace_root / "tests" / "functional" / "e2e",
+            context=parsed_args.context,
+        )
+        print(
+            format_coverage_report(
+                report=report,
+                fmt=parsed_args.output_format,
+                only_uncovered=parsed_args.only_uncovered,
+            )
+        )
+        return 1 if report.issues else 0
 
     return 0
 

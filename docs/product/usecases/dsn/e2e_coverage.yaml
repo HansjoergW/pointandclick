@@ -1,0 +1,95 @@
+# Single Source of Truth (SSOT) for Scene Designer (dsn) Spec-to-E2E Coverage.
+# Every Spec ID must carry its exact 5-char SHA hash from docs/product/specs/dsn/.
+# Validated by DOC-SPC-006 and `poetry run python -m tools.ase_compliance e2e-coverage --context dsn`.
+
+covered:
+  # UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox
+  F-DSN-CANVAS-004-C-001:
+    hash: "6e254"
+    by: [UC-DSN-001, UC-DSN-004]
+  F-DSN-CANVAS-004-C-002:
+    hash: "3b094"
+    by: [UC-DSN-001]
+  F-DSN-COMMAND-UNDO-001-C-001:
+    hash: "e6219"
+    by: [UC-DSN-001, UC-DSN-003, UC-DSN-004, UC-DSN-005]
+  F-DSN-COMMAND-UNDO-001-C-002:
+    hash: "6029a"
+    by: [UC-DSN-001, UC-DSN-004, UC-DSN-005]
+
+  # UC-DSN-002: Independent 3-Pane and Hierarchy Selective Visibility Toggles
+  F-DSN-CANVAS-001-C-004:
+    hash: "f7c64"
+    by: [UC-DSN-002]
+  F-DSN-CANVAS-007-C-001:
+    hash: "bc2d7"
+    by: [UC-DSN-002]
+  F-DSN-CANVAS-007-C-002:
+    hash: "c51b1"
+    by: [UC-DSN-002]
+  F-DSN-HIERARCHY-001-C-001:
+    hash: "235c3"
+    by: [UC-DSN-002, UC-DSN-003, UC-DSN-004]
+
+  # UC-DSN-003: Property Inspector Editing, Component Lifecycle & Scoped Asset Selection
+  F-DSN-INSPECTOR-004-C-004:
+    hash: "37f74"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-004-C-005:
+    hash: "ad331"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-004-C-007:
+    hash: "b7d1a"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-008-C-001:
+    hash: "8ce9a"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-009-C-001:
+    hash: "c1022"
+    by: [UC-DSN-003]
+
+  # UC-DSN-004: Hotspot and Walkbox Direct Manipulation in EditorPane
+  F-DSN-CANVAS-008-C-001:
+    hash: "fb6f9"
+    by: [UC-DSN-004, UC-DSN-005]
+  F-DSN-CANVAS-008-C-002:
+    hash: "04d4c"
+    by: [UC-DSN-004, UC-DSN-005]
+
+  # UC-DSN-005: Movement Trajectory Direct Manipulation in EditorPane
+  F-DSN-CANVAS-010-C-001:
+    hash: "9cc22"
+    by: [UC-DSN-005]
+  F-DSN-CANVAS-010-C-002:
+    hash: "34e18"
+    by: [UC-DSN-005]
+
+  # UC-DSN-006: Workspace Lifecycle & Preview Staging
+  F-DSN-PROJECT-IO-004-C-001:
+    hash: "876ec"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-005-C-001:
+    hash: "cf9ea"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-006-C-002:
+    hash: "5aad2"
+    by: [UC-DSN-006]
+
+  # UC-DSN-007: LPC Sprite Creator Export & Auto-Assignment
+  F-DSN-LPC-SPRITE-CREATOR-001-C-001:
+    hash: "2a8db"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-005-C-001:
+    hash: "4fe1e"
+    by: [UC-DSN-007]
+
+implicit:
+  F-DSN-SHELL-001-C-002:
+    hash: "f259e"
+    by: UC-DSN-001
+    reason: "Main window shell and central dock layout are bootstrapped in every E2E scenario."
+
+skipped:
+  F-DSN-PROJECT-IO-003-C-002:
+    hash: "84855"
+    reason: "Low-level YAML flow-style coordinate serialization invariant; verified by unit tests."
