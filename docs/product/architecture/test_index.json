@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-28T11:48:39.570093+00:00",
+  "generated_at": "2026-11-28T11:53:45.773790+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -82,7 +82,7 @@
     "tests/functional/e2e/pacdesigner/support/preview_driver.py": {
       "summary": "Preview Runner and Run Configuration Dialog driver mixin.",
       "category": "e2e",
-      "hash": "sha256:7c4757997e838cdc9d7a9b9d55de3b9ed23706e81aa906e1388f3d781f3bfc4d",
+      "hash": "sha256:786f5943d1086eb5d8ed668262542fc9d4407f8d97599357894cc0fc9dd3a320",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -125,6 +125,16 @@
       "compliance_rules": [],
       "test_cases": [
         "test_pane_and_hierarchy_visibility_toggles"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_preview_runner.py": {
+      "summary": "End-to-End tests for DSN-PREVIEW-RUNNER: RunConfigurationDialog, state injection, and runner lifecycle.",
+      "category": "e2e",
+      "hash": "sha256:4ce30d49f5726ac6ae3213c3dfd4b780886f662c01239b5b6b2c0bf10be2b2ce",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_preview_run_configuration_dialog_and_persistence",
+        "test_preview_runner_state_injection_flags_and_lifecycle"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py": {

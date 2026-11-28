@@ -178,6 +178,41 @@ covered:
     hash: "f8e46"
     by: [UC-DSN-008]
 
+  # UC-DSN-009: Preview Runner and Run Configuration
+  F-DSN-PREVIEW-RUNNER-001-C-001:
+    hash: "09063"
+    by: [UC-DSN-009]
+  F-DSN-PREVIEW-RUNNER-001-C-002:
+    hash: "15339"
+    by: [UC-DSN-009]
+  F-DSN-PREVIEW-RUNNER-001-C-003:
+    hash: "ac841"
+    by: [UC-DSN-009]
+  F-DSN-PREVIEW-RUNNER-002-C-001:
+    hash: "350c7"
+    by: [UC-DSN-009]
+  F-DSN-PREVIEW-RUNNER-003-C-001:
+    hash: "ed189"
+    by: [UC-DSN-009]
+  F-DSN-PREVIEW-RUNNER-003-C-002:
+    hash: "f0fe4"
+    by: [UC-DSN-009]
+  F-DSN-PREVIEW-RUNNER-004-C-001:
+    hash: "7d33c"
+    by: [UC-DSN-009]
+  F-DSN-PREVIEW-RUNNER-004-C-002:
+    hash: "afd35"
+    by: [UC-DSN-009]
+  F-DSN-PREVIEW-RUNNER-005-C-001:
+    hash: "8de6e"
+    by: [UC-DSN-009]
+  F-DSN-PREVIEW-RUNNER-005-C-002:
+    hash: "c4a35"
+    by: [UC-DSN-009]
+  F-DSN-PREVIEW-RUNNER-005-C-003:
+    hash: "e628a"
+    by: [UC-DSN-009]
+
 implicit: {}
 
 skipped:
