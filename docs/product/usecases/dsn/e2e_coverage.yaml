@@ -1,6 +1,6 @@
 # Single Source of Truth (SSOT) for Scene Designer (dsn) Spec-to-E2E Coverage.
 # Every Spec ID must carry its exact 5-char SHA hash from docs/product/specs/dsn/.
-# Validated by DOC-SPC-004 and `poetry run python -m tools.ase_compliance e2e-coverage --context dsn`.
+# Validated by DOC-SPC-006 and `poetry run python -m tools.ase_compliance e2e-coverage --context dsn`.
 
 covered:
   # UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox

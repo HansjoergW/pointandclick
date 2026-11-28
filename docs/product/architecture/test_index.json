@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-28T06:26:10.843414+00:00",
+  "generated_at": "2026-11-28T06:30:44.233383+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3428,6 +3428,19 @@
         "test_audit_spec_drift_detection",
         "test_audit_spec_drift_no_drift",
         "test_scan_specification_items"
+      ]
+    },
+    "tests/tools/ase_compliance/test_e2e_coverage.py": {
+      "summary": "Unit tests for E2E coverage engine, DOC-SPC-006 rule, and CLI subcommand.",
+      "category": "tools",
+      "hash": "sha256:8e1c103301d868e273652d606ee5b8ce4689888b962639dd52562e712f71fd85",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cli_e2e_coverage_text_and_json",
+        "test_compute_e2e_coverage_rollup_and_dispositions",
+        "test_e2e_coverage_rule_emits_single_compact_warning",
+        "test_integrity_errors_hash_drift_unknown_ids_and_conflicts",
+        "test_parent_feature_does_not_auto_cover_child_constraints"
       ]
     },
     "tests/tools/ase_compliance/test_engine.py": {

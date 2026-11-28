@@ -147,7 +147,7 @@ Reorganize E2E Use Case documents under `docs/product/usecases/` into context-sc
       - Update `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py` (replace `@pytest.mark.usecase("UC-DSN-PROJECT-IO")` with `@pytest.mark.usecase("UC-DSN-006")`)
       - Update `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py` (replace `@pytest.mark.usecase("UC-DSN-001")` with `@pytest.mark.usecase("UC-DSN-007")`)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: E2E Coverage Check Engine, CLI, Compliance Rule (`DOC-SPC-004`) & Tests**
+  - [x] **WP3: E2E Coverage Check Engine, CLI, Compliance Rule (`DOC-SPC-004`) & Tests**
     - Source:
       - Create `tools/ase_compliance/governance/spec/e2e_coverage.py`
       - Create `tools/ase_compliance/builtin_rules/docs/e2e_coverage_rule.py`
@@ -196,17 +196,23 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] `docs/product/usecases/dsn/UC-DSN-006-workspace-lifecycle-and-preview-staging.md`
   - [NEW] `docs/product/usecases/dsn/UC-DSN-007-lpc-sprite-creator-export-and-assignment.md`
   - [NEW] `docs/product/usecases/dsn/e2e_coverage.yaml`
+- [x] **WP3: E2E Coverage Engine, CLI, Rule (`DOC-SPC-006`) & Guidelines**
+  - [NEW] `tools/ase_compliance/governance/spec/e2e_coverage.py`
+  - [NEW] `tools/ase_compliance/builtin_rules/docs/e2e_coverage_rule.py`
+  - [MODIFY] `tools/ase_compliance/cli.py`
+  - [MODIFY] `docs/engineering/guidelines/spec.md`
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP2 E2E Marker Fixes**
   - [MODIFY] `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py`
   - [MODIFY] `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py`
-- [ ] **WP3 Unit Tests**
+- [x] **WP3 Unit Tests**
   - [NEW] `tests/tools/ase_compliance/test_e2e_coverage.py`
 
 ### 3. Execution Log / Notes
 - **WP1:** Moved `UC-DSN-001`..`UC-DSN-005` into `docs/product/usecases/dsn/`, updated `usecase_template.md` for multi-scenario Action-State DSL & `e2e_coverage.yaml` SSOT, updated `implement-e2e-test` and `spec_template.md`, and created `.agents/skills/create-usecase/SKILL.md`. `run_qa.py --preflight` passed (8/8 checks).
-- **WP2:** Converted `UC-DSN-003` to multi-scenario Action-State DSL, authored `UC-DSN-006` and `UC-DSN-007`, replaced stale `@pytest.mark.usecase` markers in `test_workspace_lifecycle_e2e.py` and `test_lpc_sprite_creator_e2e.py`, and seeded `docs/product/usecases/dsn/e2e_coverage.yaml` with hash-verified `covered`, `implicit`, and `skipped` entries. Targeted E2E tests (2/2) passed.
+- **WP2:** Converted `UC-DSN-003` to multi-scenario Action-State DSL, authored `UC-DSN-006` and `UC-DSN-007`, replaced stale `@pytest.mark.usecase` markers in `test_workspace_lifecycle_e2e.py` and `test_lpc_sprite_creator_e2e.py`, and seeded `docs/product/usecases/dsn/e2e_coverage.yaml` with hash-verified `covered`, `implicit`, and `skipped` entries. Targeted E2E tests (2/2) and `--preflight` (8/8) passed.
+- **WP3:** Implemented `e2e_coverage.py`, `E2ECoverageRule`, CLI `e2e-coverage` subcommand, regenerated `docs/engineering/guidelines/spec.md`, and added `test_e2e_coverage.py`. **Rule ID Deviation:** Assigned `DOC-SPC-006` instead of `DOC-SPC-004` because `DOC-SPC-004` (`SpecFeatureDescriptionRule`) and `DOC-SPC-005` (`SpecTestCoverageRule`) are already registered (`DuplicateRuleIdError` guard). Targeted tests (14/14) passed.
 
 ---
 
