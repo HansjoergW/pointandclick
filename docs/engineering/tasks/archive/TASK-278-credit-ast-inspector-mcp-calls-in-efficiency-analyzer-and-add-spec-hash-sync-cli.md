@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-278: Credit ast-inspector MCP Calls in Efficiency Analyzer and Add Spec Hash Sync CLI
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Retrospective Origin: [TASK-277](../archive/TASK-277-support-audio-emitter-component-on-drawables-in-scene-designer.md)
@@ -19,7 +19,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`GDL-SPEC`, `CDE-PYT-018`, `CDE-TST-011`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `ebfa9916-a07b-45e7-b27d-bb75a385cdab`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `ebfa9916-a07b-45e7-b27d-bb75a385cdab`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-278-thoughts.md](../../../scratch/TASK-278-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -189,29 +189,27 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 7 user turns / 43 agent steps
+- **Phases (Tools & Turns):** Prep: 45 tools (5 user turns) | Impl: 63 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 16 calls (before first code edit) | Prep Orient: 45 calls
+- **Total Tool Invocations:** 108
+- **Top Tools:** `read_file`: 30 (27.8%), `edit_file`: 28 (25.9%), `run_command`: 19 (17.6%), `update_focus`: 13 (12.0%), `call_mcp_tool`: 11 (10.2%)
+- **Code Churn:** +532 / -312 lines (Net: +220, Total: 844 across 7 files)
+- **Read-to-Write Ratio:** 1.60 | **AST-to-View Ratio:** 0.37 | **Targeted Inspection Ratio:** 0.40
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (16 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Independent read-only subagent audit (`HRN-TSK-001`) proved high value on `tools/` changes: it caught `kw_only=True` omission on `HashSyncRecord` and `set[str]` vs `frozenset[str]` typing mismatch (`AbstractSet[str]`) before archiving, even where `tools/` is outside `pyproject.toml`'s default `src` scope.
+- Audited `docs/engineering/lessons_learned.md` for `TASK-278` (no new friction pattern required).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **248** (Chronologically sorted by completion date)
+Total Tasks Tracked: **249** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-28 | `TASK-278` | Credit ast-inspector MCP Calls in Eff... | 171 (7/43) | 108 (45/63) | 16 | +532 | -312 | +220 | 1.6:1 | 2 | 265 (36676) | 246 (26133) | `3f42aec` |
 | 2026-11-28 | `TASK-279` | Reorganize Use Cases, Extend Spec Tra... | 289 (11/80) | 177 (81/96) | 28 | +888 | -335 | +553 | 1.7:1 | 6 | 265 (36676) | 246 (26133) | `af21de5` |
 | 2026-11-27 | `TASK-277` | Support Audio Emitter Component on Dr... | 395 (8/87) | 273 (142/131) | 16 | +1507 | -720 | +787 | 1.2:1 | 13 | 265 (36676) | 246 (26133) | `2811ce2` |
 | 2026-11-27 | `TASK-276` | Enforce Discrete PixelPoint and Integ... | 775 (8/133) | 595 (33/562) | 59 | +4061 | -3757 | +304 | 2.5:1 | 13 | 263 (36080) | 244 (25552) | `ff00423` |
