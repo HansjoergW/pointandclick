@@ -80,7 +80,7 @@ Close the Scene Designer (`pacdesigner`) E2E test coverage gap exposed by `TASK-
     - Support: Refactor `tests/functional/e2e/pacdesigner/support/designer_driver.py` into facade + domain mixins (`shell_driver.py`, `hierarchy_driver.py`, `inspector_driver.py`, `canvas_driver.py`, `preview_driver.py`, `lpc_driver.py`)
     - Docs: Audit all 242 `DSN-*` constraints and record legitimate `implicit`/`skipped` entries in `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Domain `DSN-SHELL` (3 Features, 12 Constraints)**
+  - [x] **WP2: Domain `DSN-SHELL` (3 Features, 12 Constraints)**
     - Docs: Create `docs/product/usecases/dsn/UC-DSN-008-shell-menus-toolbar-and-dock-layout.md`, update `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Tests: Create `tests/functional/e2e/pacdesigner/test_e2e_shell_menus_and_toolbar.py`, extend `support/shell_driver.py`
     - Scope: `F-DSN-SHELL-001..003` (dockable workspace layout, menu bar hierarchy & action dispatch, main toolbar & quick actions)
@@ -190,8 +190,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [designer_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/designer_driver.py) (refactored to Page Object facade)
   - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (triaged `F-DSN-PROJECT-IO-005-C-003` as `skipped` since status is `DRAFT`)
 
+- [x] **WP2: Domain `DSN-SHELL` (3 Features, 12 Constraints)**
+  - [NEW] [UC-DSN-008-shell-menus-toolbar-and-dock-layout.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-008-shell-menus-toolbar-and-dock-layout.md)
+  - [NEW] [test_e2e_shell_menus_and_toolbar.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_shell_menus_and_toolbar.py)
+  - [MODIFY] [shell_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/shell_driver.py)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (3/3 Features, 12/12 Constraints covered for `DSN-SHELL`)
+
 ### 3. Execution Log / Notes
 - **WP1:** Modularized `DesignerAppDriver` into `BaseDriver` + 6 domain mixins (`ShellDriverMixin`, `HierarchyDriverMixin`, `InspectorDriverMixin`, `CanvasDriverMixin`, `PreviewDriverMixin`, `LpcDriverMixin`). Verified 7/7 E2E tests pass (1.55s) and `run_qa.py --preflight` passes. Triaged `F-DSN-PROJECT-IO-005-C-003` (`DRAFT`) into `skipped`.
+- **WP2:** Implemented `UC-DSN-008` and `test_e2e_shell_menus_and_toolbar.py` covering `DSN-SHELL` (3/3 features, 12/12 constraints). Verified 10/10 E2E tests pass (1.86s) and `run_qa.py --preflight` passes.
 
 ---
 

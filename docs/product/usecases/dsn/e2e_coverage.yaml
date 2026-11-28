@@ -83,11 +83,45 @@ covered:
     hash: "4fe1e"
     by: [UC-DSN-007]
 
-implicit:
+  # UC-DSN-008: Shell Menus, Toolbar Zones, and Dock Layout
   F-DSN-SHELL-001-C-002:
     hash: "f259e"
-    by: UC-DSN-001
-    reason: "Main window shell and central dock layout are bootstrapped in every E2E scenario."
+    by: [UC-DSN-008]
+  F-DSN-SHELL-002-C-001:
+    hash: "78cf8"
+    by: [UC-DSN-008]
+  F-DSN-SHELL-002-C-002:
+    hash: "4417e"
+    by: [UC-DSN-008]
+  F-DSN-SHELL-002-C-003:
+    hash: "8afac"
+    by: [UC-DSN-008]
+  F-DSN-SHELL-003-C-001:
+    hash: "09149"
+    by: [UC-DSN-008]
+  F-DSN-SHELL-003-C-002:
+    hash: "464b7"
+    by: [UC-DSN-008]
+  F-DSN-SHELL-003-C-003:
+    hash: "b1236"
+    by: [UC-DSN-008]
+  F-DSN-SHELL-003-C-004:
+    hash: "589af"
+    by: [UC-DSN-008]
+  F-DSN-SHELL-003-C-005:
+    hash: "68f59"
+    by: [UC-DSN-008]
+  F-DSN-SHELL-003-C-006:
+    hash: "e37d6"
+    by: [UC-DSN-008]
+  F-DSN-SHELL-003-C-007:
+    hash: "2ad08"
+    by: [UC-DSN-008]
+  F-DSN-SHELL-003-C-008:
+    hash: "f8e46"
+    by: [UC-DSN-008]
+
+implicit: {}
 
 skipped:
   F-DSN-PROJECT-IO-003-C-002:

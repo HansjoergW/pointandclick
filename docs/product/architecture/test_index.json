@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-28T08:15:41.631334+00:00",
+  "generated_at": "2026-11-28T08:20:27.384523+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -96,7 +96,7 @@
     "tests/functional/e2e/pacdesigner/support/shell_driver.py": {
       "summary": "Shell, menu bar, toolbar, undo/redo, and project I/O driver mixin.",
       "category": "e2e",
-      "hash": "sha256:bb26a54dc1008fff9cd1f7e3ca1d44bee3287fcabf26115cdd2c5112904ff089",
+      "hash": "sha256:4494539f260db97aa6782f2f20770ca52b8c3877f51189d9613895e3599af684",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -125,6 +125,17 @@
       "compliance_rules": [],
       "test_cases": [
         "test_pane_and_hierarchy_visibility_toggles"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_shell_menus_and_toolbar.py": {
+      "summary": "End-to-End tests for DSN-SHELL: menu hierarchy, toolbar zones, scene combobox, and status bar.",
+      "category": "e2e",
+      "hash": "sha256:ffcd0fb5f9a939174cbea958bfac51be6c729ddfc3ac0cea13db4148ff056a17",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_shell_empty_state_menu_hierarchy_and_shortcuts",
+        "test_shell_pane_shortcuts_and_status_coords",
+        "test_shell_toolbar_zones_and_scene_combobox"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py": {
