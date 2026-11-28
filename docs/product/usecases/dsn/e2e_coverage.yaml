@@ -433,6 +433,177 @@ covered:
   F-DSN-INSPECTOR-013-C-003:
     hash: "2ea0c"
     by: [UC-DSN-003]
+  F-DSN-CANVAS-001:
+    hash: "8ad2f"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-001-C-001:
+    hash: "90ac5"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-001-C-002:
+    hash: "e0fe6"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-001-C-003:
+    hash: "b56e1"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-001-C-005:
+    hash: "c36be"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-001-C-006:
+    hash: "2b2a4"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-002:
+    hash: "79ba2"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-002-C-001:
+    hash: "e3fb2"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-005:
+    hash: "4d569"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-005-C-001:
+    hash: "793b8"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-005-C-002:
+    hash: "553e6"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-006:
+    hash: "4cbe4"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-006-C-001:
+    hash: "c080c"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-006-C-002:
+    hash: "80271"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-006-C-003:
+    hash: "78a09"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-007:
+    hash: "5886d"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-007-C-003:
+    hash: "38b6a"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-007-C-004:
+    hash: "2e077"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-007-C-005:
+    hash: "2938a"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-008:
+    hash: "97298"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-008-C-003:
+    hash: "a4c2c"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-008-C-004:
+    hash: "44623"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-008-C-005:
+    hash: "3ef3b"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-008-C-006:
+    hash: "ac8bd"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-008-C-007:
+    hash: "19e50"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-008-C-008:
+    hash: "4770f"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-008-C-009:
+    hash: "135d1"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-008-C-010:
+    hash: "ffa04"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-008-C-011:
+    hash: "c965d"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-008-C-012:
+    hash: "145c6"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-008-C-013:
+    hash: "11fa1"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009:
+    hash: "1a135"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-001:
+    hash: "0a92e"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-002:
+    hash: "9750b"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-003:
+    hash: "15133"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-004:
+    hash: "4dd25"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-005:
+    hash: "ee143"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-006:
+    hash: "aa648"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-007:
+    hash: "494d2"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-008:
+    hash: "063a5"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-009:
+    hash: "6f825"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-010:
+    hash: "5ff31"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-011:
+    hash: "ab9f8"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-012:
+    hash: "2b8ca"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-013:
+    hash: "1fbc9"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-014:
+    hash: "15756"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-015:
+    hash: "7fdfc"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-015:
+    hash: "7ee79"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-015-C-001:
+    hash: "c8969"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-015-C-002:
+    hash: "9e8ba"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-015-C-003:
+    hash: "f95ed"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-016:
+    hash: "d7705"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-016-C-001:
+    hash: "b842b"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-016-C-002:
+    hash: "86617"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-016-C-003:
+    hash: "50537"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-016-C-004:
+    hash: "fa242"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-016-C-005:
+    hash: "590cc"
+    by: [UC-DSN-013]
 
 implicit: {}
 

@@ -2,7 +2,11 @@
 
 from typing import TYPE_CHECKING, Literal
 
+from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
+from PySide6.QtGui import QImage, QMouseEvent, QPainter, QWheelEvent
+
 from pacdesigner.canvaspane.elements.walkbox_element import WalkboxElement
+from pacframework.core.navigation.geometry import Point
 
 if TYPE_CHECKING:
     from pacdesigner.app.main_window import MainWindow
@@ -87,3 +91,114 @@ class CanvasDriverMixin:
         elif pane == "edit":
             self._window._toggle_edit_pane_action.setChecked(visible)
         self._pace(f"Toggled pane '{pane}' visibility to {visible}")
+
+    def zoom_canvas_at(self, *, pos: QPointF, delta: int) -> None:
+        """Send a wheel zoom event to CanvasPaneWidget at the given viewport position."""
+        canvas = self._window.canvas_view
+        event = QWheelEvent(
+            pos,
+            pos,
+            QPoint(0, 0),
+            QPoint(0, delta),
+            Qt.MouseButton.NoButton,
+            Qt.KeyboardModifier.NoModifier,
+            Qt.ScrollPhase.NoScrollPhase,
+            False,
+        )
+        canvas.wheelEvent(event)
+        self._pace(f"Zoomed canvas at ({pos.x():.1f}, {pos.y():.1f}) delta={delta}")
+
+    def pan_canvas(self, *, start: QPointF, end: QPointF) -> None:
+        """Pan CanvasPaneWidget using middle mouse button drag."""
+        canvas = self._window.canvas_view
+        press = QMouseEvent(
+            QEvent.Type.MouseButtonPress,
+            start,
+            start,
+            Qt.MouseButton.MiddleButton,
+            Qt.MouseButton.MiddleButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
+        move = QMouseEvent(
+            QEvent.Type.MouseMove,
+            end,
+            end,
+            Qt.MouseButton.NoButton,
+            Qt.MouseButton.MiddleButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
+        release = QMouseEvent(
+            QEvent.Type.MouseButtonRelease,
+            end,
+            end,
+            Qt.MouseButton.MiddleButton,
+            Qt.MouseButton.NoButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
+        canvas.mousePressEvent(press)
+        canvas.mouseMoveEvent(move)
+        canvas.mouseReleaseEvent(release)
+        self._pace(f"Panned canvas from ({start.x():.1f}, {start.y():.1f}) to ({end.x():.1f}, {end.y():.1f})")
+
+    def click_canvas_at(self, *, scene_pos: Point) -> bool:
+        """Click CanvasPaneWidget at a scene-space coordinate via viewport mapping."""
+        canvas = self._window.canvas_view
+        vp_pt = QPointF(
+            scene_pos.x * canvas.current_zoom + canvas.pan_offset.x(),
+            scene_pos.y * canvas.current_zoom + canvas.pan_offset.y(),
+        )
+        press = QMouseEvent(
+            QEvent.Type.MouseButtonPress,
+            vp_pt,
+            vp_pt,
+            Qt.MouseButton.LeftButton,
+            Qt.MouseButton.LeftButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
+        release = QMouseEvent(
+            QEvent.Type.MouseButtonRelease,
+            vp_pt,
+            vp_pt,
+            Qt.MouseButton.LeftButton,
+            Qt.MouseButton.NoButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
+        canvas.mousePressEvent(press)
+        canvas.mouseReleaseEvent(release)
+        self._pace(f"Clicked canvas at scene ({scene_pos.x:.1f}, {scene_pos.y:.1f})")
+        return press.isAccepted()
+
+    def get_pane_states(self) -> dict[str, tuple[int, bool]]:
+        """Return {pane_name: (z_index, is_active)} for all managed panes."""
+        pm = self._window.canvas_view.pane_manager
+        return {p.name: (p.z_index, p.is_active) for p in pm.panes}
+
+    def set_pin_game_pane(self, *, pinned: bool) -> None:
+        """Toggle the Pin GamePane action on MainWindow."""
+        self._window._pin_game_pane_action.setChecked(pinned)
+        self._pace(f"Set Pin GamePane to {pinned}")
+
+    def scrub_parallax_scrollbars(self, *, x: int, y: int) -> None:
+        """Set horizontal and vertical parallax scrollbar values on CanvasPaneWidget."""
+        canvas = self._window.canvas_view
+        canvas.refresh_parallax_scrollbars()
+        canvas._h_scrollbar.setValue(x)
+        canvas._v_scrollbar.setValue(y)
+        self._pace(f"Scrubbed parallax scrollbars to ({x}, {y})")
+
+    def render_pane_to_image(self, *, pane_name: str | None = None, width: int = 800, height: int = 600) -> QImage:
+        """Render either a single named pane or the full CanvasPaneManager into an offscreen QImage."""
+        img = QImage(width, height, QImage.Format.Format_ARGB32)
+        img.fill(0)
+        painter = QPainter(img)
+        try:
+            pm = self._window.canvas_view.pane_manager
+            if pane_name is None:
+                pm.render(painter=painter)
+            else:
+                pane = pm.get_pane(name=pane_name)
+                assert pane is not None
+                pane.draw(painter=painter)
+        finally:
+            painter.end()
+        return img

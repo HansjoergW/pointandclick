@@ -115,7 +115,7 @@ Close the Scene Designer (`pacdesigner`) E2E test coverage gap exposed by `TASK-
     - Tests: Expand `tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py` and add `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py`, extend `support/inspector_driver.py`
     - Scope: `F-DSN-INSPECTOR-004..005`, `007`, `010..011`, `013` (unified component-composed drawing inspector, movement trajectory registry, scoped asset & audio pickers, component section registry, perspective scaling & bidirectional vertex selection sync, drawing audio emitter inspector)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP9: Domain `DSN-CANVAS` — Part A: Viewport, 3-Pane Rendering, Guides, Clipping & Parallax (9 Features)**
+  - [x] **WP9: Domain `DSN-CANVAS` — Part A: Viewport, 3-Pane Rendering, Guides, Clipping & Parallax (9 Features)**
     - Docs: Create `docs/product/usecases/dsn/UC-DSN-013-canvas-viewport-panes-guides-and-parallax.md`, update `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Tests: Create `tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py`, extend `support/canvas_driver.py`
     - Scope: `F-DSN-CANVAS-001..002`, `005..009`, `015..016` (viewport navigation/zoom/pan, Y-axis transform, static scenery/pivots/obstacles, movement trajectory guides, 3-mode guide visibility, `GamePane`, `GuidePane`, zoom-invariant handles & selection retention, 3-pane viewport clipping & parallax scrollbars)
@@ -230,6 +230,11 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [test_e2e_inspector_drawables_and_components.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py)
   - [MODIFY] [inspector_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_driver.py)
   - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (13/13 Features, 43 covered + 2 skipped of 45 Constraints for `DSN-INSPECTOR`)
+- [x] **WP9: Domain `DSN-CANVAS` — Part A (9 Features)**
+  - [NEW] [UC-DSN-013-canvas-viewport-panes-guides-and-parallax.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-013-canvas-viewport-panes-guides-and-parallax.md)
+  - [NEW] [test_e2e_canvas_viewport_and_guides.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py)
+  - [MODIFY] [canvas_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/canvas_driver.py)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (covered `F-DSN-CANVAS-001..002`, `005..009`, `015..016`)
 
 ### 3. Execution Log / Notes
 - **WP1:** Modularized `DesignerAppDriver` into `BaseDriver` + 6 domain mixins (`ShellDriverMixin`, `HierarchyDriverMixin`, `InspectorDriverMixin`, `CanvasDriverMixin`, `PreviewDriverMixin`, `LpcDriverMixin`). Verified 7/7 E2E tests pass (1.55s) and `run_qa.py --preflight` passes. Triaged `F-DSN-PROJECT-IO-005-C-003` (`DRAFT`) into `skipped`.
@@ -240,6 +245,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP6:** Implemented `UC-DSN-011` and `test_e2e_hierarchy_lifecycle_and_parallax.py` covering `DSN-HIERARCHY` (5/5 features, 28/28 constraints). Verified 21/21 E2E tests pass (3.30s) and `run_qa.py --preflight` passes.
 - **WP7:** Implemented `UC-DSN-012` and `test_e2e_inspector_geometry_and_scene.py` covering `DSN-INSPECTOR` Part A (17 constraints). Verified 24/24 E2E tests pass (3.79s) and `run_qa.py --preflight` passes.
 - **WP8:** Expanded `UC-DSN-003` (Scenarios D–F) and created `test_e2e_inspector_drawables_and_components.py` covering `DSN-INSPECTOR` Part B (all 13/13 features, 43 covered + 2 skipped of 45 constraints). Verified 27/27 E2E tests pass (4.27s) and `run_qa.py --preflight` passes.
+- **WP9:** Implemented `UC-DSN-013` and `test_e2e_canvas_viewport_and_guides.py` covering `DSN-CANVAS` Part A (`F-DSN-CANVAS-001..002`, `005..009`, `015..016`). Verified 31/31 E2E tests pass (5.03s) and `run_qa.py --preflight` passes.
 
 ---
 
