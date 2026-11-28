@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-279: Reorganize Use Cases, Extend Spec Traceability, and Add E2E Coverage Check
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Specifications: [docs/product/specs/dsn/README.md](../../../product/specs/dsn/README.md) (8 active `DSN-*` specs, 57 Features)
@@ -53,17 +53,17 @@ No modifications allowed during implementation without moving the task back to U
 Reorganize E2E Use Case documents under `docs/product/usecases/` into context-scoped subdirectories (`dsn/`, mirroring `docs/product/specs/`), standardize `usecase_template.md` with multi-scenario Action-State DSL subsections, align all existing Scene Designer use cases (including documenting the two undocumented E2E test suites), and establish `docs/product/usecases/<ctx>/e2e_coverage.yaml` as the hash-verified Single Source of Truth (SSOT) for Spec-to-E2E coverage (`covered`, `implicit`, `skipped`), backed by an automated E2E Coverage Check (`DOC-SPC-004` + CLI report) so Phase 2 E2E expansion can be driven by an exact gap report.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] All Scene Designer use cases (`UC-DSN-001` through `UC-DSN-007`) reside under `docs/product/usecases/dsn/`, mirroring `docs/product/specs/dsn/`, with `docs/product/usecases/usecase_template.md` retained at the root of `usecases/`.
-- [ ] `usecase_template.md` supports multiple `### Scenario <X>` Action-State DSL tables for complex multi-flow use cases, keeps frontmatter lean (`test_file` + `test_marker` only; no duplicated spec IDs in UC frontmatter), and documents `e2e_coverage.yaml` as the SSOT for Spec-to-E2E coverage mapping.
-- [ ] All existing `UC-DSN-001`..`UC-DSN-005` documents are aligned with the updated template (including converting `UC-DSN-003` to multi-scenario Action-State DSL tables).
-- [ ] Existing E2E tests `test_workspace_lifecycle_e2e.py` (currently `@pytest.mark.usecase("UC-DSN-PROJECT-IO")`) and `test_lpc_sprite_creator_e2e.py` (currently `@pytest.mark.usecase("UC-DSN-001")`) have corresponding `UC-DSN-006` and `UC-DSN-007` documents under `docs/product/usecases/dsn/`, with their stale/wrong markers **replaced** by `@pytest.mark.usecase("UC-DSN-006")` and `@pytest.mark.usecase("UC-DSN-007")`.
-- [ ] `docs/product/usecases/dsn/e2e_coverage.yaml` is created as the SSOT mapping Spec Features/Constraints (`F-DSN-*`, `F-DSN-*-C-*`) into `covered` (`hash` + `by: [UC-DSN-...]`), `implicit` (`hash` + `by: UC-DSN-...` + non-empty `reason`), and `skipped` (`hash` + non-empty `reason`), with strict schema & contradiction validation (only `covered`/`implicit`/`skipped` top-level keys; no Spec ID in multiple buckets).
-- [ ] An E2E Coverage Check engine (`tools/ase_compliance/governance/spec/e2e_coverage.py`) compares all `F-*` Features and `F-*-C-*` Constraints (and their 5-char SHA hashes) in `docs/product/specs/<ctx>/` against `docs/product/usecases/<ctx>/e2e_coverage.yaml`, `docs/product/usecases/<ctx>/UC-*.md`, and `@pytest.mark.usecase(...)` markers in `tests/functional/e2e/`.
-- [ ] Feature status rolls up automatically from constraints (`COVERED`, `PARTIAL`, `IMPLICIT`, `SKIPPED`, `UNCOVERED`): listing a parent Feature ID in `covered` does **not** auto-cover its constraints; Features with no constraints are marked `COVERED` directly when listed.
-- [ ] Compliance rule `DOC-SPC-004` emits `Severity.ERROR` on `SPEC_HASH_MISMATCH` (spec drift on any `covered`, `implicit`, or `skipped` entry), unknown Spec IDs, invalid `e2e_coverage.yaml` schema/contradictions, unknown `by` UC references, or `status: approved` UCs missing a matching `@pytest.mark.usecase(...)` test (`status: draft` UCs are allowed without tests), and emits **at most 1 compact `Severity.WARNING` advisory summary line per context** (avoiding `run_qa.py` log spam).
-- [ ] CLI command `poetry run python -m tools.ase_compliance e2e-coverage [--context dsn] [--format text|json] [--only-uncovered]` outputs a clear per-spec coverage summary and uncovered item list.
-- [ ] `.agents/skills/implement-e2e-test/SKILL.md` and `.agents/skills/create-spec-doc/resources/spec_template.md` are updated to reference `docs/product/usecases/<ctx>/`, and a new `.agents/skills/create-usecase/SKILL.md` skill is provided for authoring context-scoped Use Cases and updating `e2e_coverage.yaml`.
-- [ ] Generated guideline docs (`docs/engineering/guidelines/spec.md`) are regenerated and pass `poetry run python run_qa.py`.
+- [x] All Scene Designer use cases (`UC-DSN-001` through `UC-DSN-007`) reside under `docs/product/usecases/dsn/`, mirroring `docs/product/specs/dsn/`, with `docs/product/usecases/usecase_template.md` retained at the root of `usecases/`.
+- [x] `usecase_template.md` supports multiple `### Scenario <X>` Action-State DSL tables for complex multi-flow use cases, keeps frontmatter lean (`test_file` + `test_marker` only; no duplicated spec IDs in UC frontmatter), and documents `e2e_coverage.yaml` as the SSOT for Spec-to-E2E coverage mapping.
+- [x] All existing `UC-DSN-001`..`UC-DSN-005` documents are aligned with the updated template (including converting `UC-DSN-003` to multi-scenario Action-State DSL tables).
+- [x] Existing E2E tests `test_workspace_lifecycle_e2e.py` (currently `@pytest.mark.usecase("UC-DSN-PROJECT-IO")`) and `test_lpc_sprite_creator_e2e.py` (currently `@pytest.mark.usecase("UC-DSN-001")`) have corresponding `UC-DSN-006` and `UC-DSN-007` documents under `docs/product/usecases/dsn/`, with their stale/wrong markers **replaced** by `@pytest.mark.usecase("UC-DSN-006")` and `@pytest.mark.usecase("UC-DSN-007")`.
+- [x] `docs/product/usecases/dsn/e2e_coverage.yaml` is created as the SSOT mapping Spec Features/Constraints (`F-DSN-*`, `F-DSN-*-C-*`) into `covered` (`hash` + `by: [UC-DSN-...]`), `implicit` (`hash` + `by: UC-DSN-...` + non-empty `reason`), and `skipped` (`hash` + non-empty `reason`), with strict schema & contradiction validation (only `covered`/`implicit`/`skipped` top-level keys; no Spec ID in multiple buckets).
+- [x] An E2E Coverage Check engine (`tools/ase_compliance/governance/spec/e2e_coverage.py`) compares all `F-*` Features and `F-*-C-*` Constraints (and their 5-char SHA hashes) in `docs/product/specs/<ctx>/` against `docs/product/usecases/<ctx>/e2e_coverage.yaml`, `docs/product/usecases/<ctx>/UC-*.md`, and `@pytest.mark.usecase(...)` markers in `tests/functional/e2e/`.
+- [x] Feature status rolls up automatically from constraints (`COVERED`, `PARTIAL`, `IMPLICIT`, `SKIPPED`, `UNCOVERED`): listing a parent Feature ID in `covered` does **not** auto-cover its constraints; Features with no constraints are marked `COVERED` directly when listed.
+- [x] Compliance rule `DOC-SPC-004` emits `Severity.ERROR` on `SPEC_HASH_MISMATCH` (spec drift on any `covered`, `implicit`, or `skipped` entry), unknown Spec IDs, invalid `e2e_coverage.yaml` schema/contradictions, unknown `by` UC references, or `status: approved` UCs missing a matching `@pytest.mark.usecase(...)` test (`status: draft` UCs are allowed without tests), and emits **at most 1 compact `Severity.WARNING` advisory summary line per context** (avoiding `run_qa.py` log spam).
+- [x] CLI command `poetry run python -m tools.ase_compliance e2e-coverage [--context dsn] [--format text|json] [--only-uncovered]` outputs a clear per-spec coverage summary and uncovered item list.
+- [x] `.agents/skills/implement-e2e-test/SKILL.md` and `.agents/skills/create-spec-doc/resources/spec_template.md` are updated to reference `docs/product/usecases/<ctx>/`, and a new `.agents/skills/create-usecase/SKILL.md` skill is provided for authoring context-scoped Use Cases and updating `e2e_coverage.yaml`.
+- [x] Generated guideline docs (`docs/engineering/guidelines/spec.md`) are regenerated and pass `poetry run python run_qa.py`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -271,29 +271,29 @@ DSN-SHELL                  | 0/0/1/0/2 (of 3)                 | 0/1/0/11 (of 12)
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 11 user turns / 80 agent steps
+- **Phases (Tools & Turns):** Prep: 81 tools (9 user turns) | Impl: 96 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 28 calls (before first code edit) | Prep Orient: 81 calls
+- **Total Tool Invocations:** 177
+- **Top Tools:** `edit_file`: 46 (26.0%), `run_command`: 36 (20.3%), `read_file`: 35 (19.8%), `update_focus`: 22 (12.4%), `call_mcp_tool`: 19 (10.7%)
+- **Code Churn:** +888 / -335 lines (Net: +553, Total: 1223 across 16 files)
+- **Read-to-Write Ratio:** 1.70 | **AST-to-View Ratio:** 0.54 | **Targeted Inspection Ratio:** 0.57
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (28 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (35 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Run `poetry run python -m tools.ase_compliance list-rules --category <cat>` during task planning/review before choosing a new compliance rule ID so built-in (`tools/ase_compliance/builtin_rules/`) and custom (`rules/compliance/`) rule IDs never collide (`DuplicateRuleIdError`).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
