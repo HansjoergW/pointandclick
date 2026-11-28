@@ -203,4 +203,4 @@ def generate_dashboard_html(
 
     html_content = render_dashboard_html(json_payload=json_payload)
     out_html.parent.mkdir(parents=True, exist_ok=True)
-    out_html.write_text(html_content, encoding="utf-8")
+    out_html.write_text(html_content, encoding="utf-8", newline="\n")

@@ -271,7 +271,7 @@ def migrate_file(file_path: Path) -> None:
 
     fm_str = serialize_frontmatter(new_fm)
     new_content = f"{fm_str}\n\n{body.lstrip()}"
-    file_path.write_text(new_content, encoding="utf-8")
+    file_path.write_text(new_content, encoding="utf-8", newline="\n")
     print(f"Migrated: {rel_path} -> id: {new_fm['id']}")
 
 

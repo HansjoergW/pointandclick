@@ -418,10 +418,10 @@ def finalize_task(
     # Step 4: Move/Write to archive directory
     print(f"🚚 Moving task file to archive: {target_task_file.relative_to(repo_root)}")
     if task_file.resolve() != target_task_file.resolve():
-        target_task_file.write_text(updated_content, encoding="utf-8")
+        target_task_file.write_text(updated_content, encoding="utf-8", newline="\n")
         task_file.unlink()
     else:
-        target_task_file.write_text(updated_content, encoding="utf-8")
+        target_task_file.write_text(updated_content, encoding="utf-8", newline="\n")
 
 
     # Step 4: Git stage & commit archive

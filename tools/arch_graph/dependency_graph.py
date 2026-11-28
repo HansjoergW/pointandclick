@@ -84,7 +84,7 @@ tags: [architecture, module, dependencies, graph, mermaid]
             return False
 
     out_file.parent.mkdir(parents=True, exist_ok=True)
-    out_file.write_text(full_doc, encoding="utf-8")
+    out_file.write_text(full_doc, encoding="utf-8", newline="\n")
     return True
 
 

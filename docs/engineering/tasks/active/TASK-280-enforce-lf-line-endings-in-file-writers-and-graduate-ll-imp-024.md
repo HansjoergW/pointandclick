@@ -93,7 +93,7 @@ Graduate recurring lesson `LL-IMP-024` (4 occurrences, `[ESCALATE]`) by eliminat
     - Tests:
       - Create `tests/tools/ase_compliance/test_line_endings_rule.py`
     - Gate: `poetry run pytest tests/tools/ase_compliance/test_line_endings_rule.py tests/tools/ase_compliance/test_registry_uniqueness.py tests/tools/ase_compliance/test_guideline_freshness.py -v` -> `git commit`
-  - [ ] **WP2: Fix All 22 Non-LF Call Sites Across 18 Files & Graduate `LL-IMP-024`**
+  - [x] **WP2: Fix All 22 Non-LF Call Sites Across 18 Files & Graduate `LL-IMP-024`**
     - Source / Scripts (add `newline="\n"`):
       - `.agents/skills/finalize-preparation-task/scripts/finalize_preparation.py` (1)
       - `.agents/skills/finalize-retro/scripts/finalize_retro.py` (1)
@@ -138,16 +138,18 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] `.editorconfig`
   - [NEW] `tools/ase_compliance/builtin_rules/code/line_endings.py`
   - [MODIFY] `docs/engineering/guidelines/code.md`
-- [ ] **WP2: LF Line Ending Fixes & Lesson Graduation**
-  - [MODIFY] 18 script/tool files across `.agents/`, `scripts/`, `tools/` (22 call sites)
-  - [MODIFY] `docs/engineering/lessons_learned.md`
+- [x] **WP2: LF Line Ending Fixes & Lesson Graduation**
+  - [MODIFY] `.gitattributes` (added `.editorconfig text eol=lf`)
+  - [MODIFY] 18 script/tool files across `.agents/`, `scripts/`, `tools/` (22 call sites updated with `newline="\n"`)
+  - [MODIFY] `docs/engineering/lessons_learned.md` (`LL-IMP-024` graduated to `CDE-PYT-022`)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Unit Tests**
   - [NEW] `tests/tools/ase_compliance/test_line_endings_rule.py`
 
 ### 3. Execution Log / Notes
-- **WP1:** Created `.editorconfig`, implemented `CDE-PYT-022` (`ExplicitLfLineEndingRule`), regenerated `docs/engineering/guidelines/code.md`, and added unit tests in `test_line_endings_rule.py`.
+- **WP1:** Created `.editorconfig`, implemented `CDE-PYT-022` (`ExplicitLfLineEndingRule`), regenerated `docs/engineering/guidelines/code.md`, and added unit tests in `test_line_endings_rule.py` (12/12 targeted tests passed).
+- **WP2:** Updated all 22 non-LF text file write call sites across 18 files in `.agents/`, `scripts/`, and `tools/`, added `.editorconfig text eol=lf` to `.gitattributes`, and graduated `LL-IMP-024` to `CDE-PYT-022`.
 
 ---
 

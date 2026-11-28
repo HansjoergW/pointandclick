@@ -170,7 +170,7 @@ def increment_lesson_occurrence(
     new_content = content[:start_pos] + block + content[block_end:]
     # Automatically update last_audited metadata on increment
     new_content = update_lessons_metadata(content=new_content, task_id=task_id)
-    file_path.write_text(new_content, encoding="utf-8")
+    file_path.write_text(new_content, encoding="utf-8", newline="\n")
     return True
 
 
@@ -231,7 +231,7 @@ def record_task_audit(
         task_id=task_id,
         conversation_id=conversation_id,
     )
-    file_path.write_text(updated, encoding="utf-8")
+    file_path.write_text(updated, encoding="utf-8", newline="\n")
     return True
 
 
@@ -261,7 +261,7 @@ def graduate_lesson(
     replacement = rf"\1 [GRADUATED -> {rule_id}]"
     new_content, count = pattern.subn(replacement, content, count=1)
     if count > 0:
-        file_path.write_text(new_content, encoding="utf-8")
+        file_path.write_text(new_content, encoding="utf-8", newline="\n")
         return True
     return False
 

@@ -619,7 +619,7 @@ class EfficiencyDatabase:
         content = "\n".join(lines) + "\n"
         if not output_path.parent.exists():
             output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(content, encoding="utf-8")
+        output_path.write_text(content, encoding="utf-8", newline="\n")
         return content
 
     def bootstrap_from_json(self, *, json_path: Path) -> int:

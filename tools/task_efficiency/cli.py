@@ -283,7 +283,7 @@ def main(*, argv: list[str] | None = None) -> int:
 
     if args.output_file:
         args.output_file.parent.mkdir(parents=True, exist_ok=True)
-        args.output_file.write_text(output_str, encoding="utf-8")
+        args.output_file.write_text(output_str, encoding="utf-8", newline="\n")
         print(f"Report saved to: {args.output_file}")
     else:
         print(output_str)

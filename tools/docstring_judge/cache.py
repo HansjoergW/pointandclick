@@ -128,7 +128,7 @@ def save_audit_cache(
         "total_symbols": len(symbols),
         "symbols": dict(sorted(symbols.items())),
     }
-    cache_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    cache_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def _compute_module_path(py_file: Path, repo_root: Path) -> str:

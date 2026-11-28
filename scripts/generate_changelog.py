@@ -122,5 +122,5 @@ for t in tasks_data:
     )
 
 out_path = Path("docs/engineering/reports/project_changelog.md")
-out_path.write_text("\n".join(output_lines) + "\n", encoding="utf-8")
+out_path.write_text("\n".join(output_lines) + "\n", encoding="utf-8", newline="\n")
 print(f"Successfully generated {out_path} with {len(tasks_data)} tasks.")
