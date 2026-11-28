@@ -213,3 +213,70 @@ class ShellDriverMixin:
         """Persist workspace and per-scene settings via WorkspaceCoordinator.shutdown()."""
         self._window.workspace_coordinator.shutdown()
         self._pace("Shutdown workspace coordinator")
+
+    def add_hotspot_via_command(self, *, hotspot_id: str, name: str) -> None:
+        """Push an AddHotspotCommand onto the DocumentContext undo stack."""
+        from pacdesigner.commands.hotspot_commands import AddHotspotCommand
+        from pacframework.core.interactions.models import HotspotModel
+        from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
+
+        hotspot = HotspotModel(
+            id=hotspot_id,
+            name=name,
+            polygon=PixelPolygon(
+                vertices=[
+                    PixelPoint(x=10, y=10),
+                    PixelPoint(x=60, y=10),
+                    PixelPoint(x=60, y=60),
+                    PixelPoint(x=10, y=60),
+                ]
+            ),
+            walk_to=PixelPoint(x=35, y=10),
+            actions={"look": "A test hotspot."},
+        )
+        self._context.push_command(command=AddHotspotCommand(context=self._context, hotspot=hotspot))
+        self._pace(f"Added hotspot '{hotspot_id}' via AddHotspotCommand")
+
+    def delete_walkbox_vertex(self, *, index: int) -> None:
+        """Push a DeleteVertexCommand for the walkbox at the given vertex index."""
+        from pacdesigner.commands.vertex_commands import DeleteVertexCommand
+
+        assert self._context.scene.player is not None
+        assert self._context.scene.player.walkbox is not None
+        verts = self._context.scene.player.walkbox.vertices
+        coord = (int(verts[index].x), int(verts[index].y))
+        self._context.push_command(
+            command=DeleteVertexCommand(
+                context=self._context,
+                target_type="walkbox",
+                index=index,
+                deleted_coord=coord,
+            )
+        )
+        self._pace(f"Deleted walkbox vertex at index {index}")
+
+    def trigger_undo_shortcut_in_inspector(self, *, redo: bool = False, use_shift_z: bool = False) -> None:
+        """Focus an inspector input widget and dispatch Ctrl+Z/Ctrl+Y via UndoRedoShortcutFilter."""
+        from PySide6.QtCore import QEvent
+        from PySide6.QtGui import QKeyEvent
+        from PySide6.QtWidgets import QDoubleSpinBox, QLineEdit, QSpinBox
+
+        panel = self._window.inspector_panel
+        target = panel.findChild(QSpinBox) or panel.findChild(QDoubleSpinBox) or panel.findChild(QLineEdit)
+        assert target is not None, "No focusable input editor found in InspectorPanel."
+        target.setFocus()
+
+        if redo:
+            key = Qt.Key.Key_Z if use_shift_z else Qt.Key.Key_Y
+            mods = (
+                Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
+                if use_shift_z
+                else Qt.KeyboardModifier.ControlModifier
+            )
+        else:
+            key = Qt.Key.Key_Z
+            mods = Qt.KeyboardModifier.ControlModifier
+
+        event = QKeyEvent(QEvent.Type.KeyPress, key, mods)
+        self._window._undo_filter.eventFilter(target, event)
+        self._pace(f"Dispatched {'Redo' if redo else 'Undo'} shortcut from focused inspector field")

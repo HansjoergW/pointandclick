@@ -95,7 +95,7 @@ Close the Scene Designer (`pacdesigner`) E2E test coverage gap exposed by `TASK-
     - Tests: Create `tests/functional/e2e/pacdesigner/test_e2e_preview_runner.py`, extend `support/preview_driver.py`
     - Scope: `F-DSN-PREVIEW-RUNNER-001..005` (Run Configuration Dialog, entrance/inventory/flag state injection, subprocess preview launch & isolation payload, exit suppression & UI chrome flags)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: Domain `DSN-COMMAND-UNDO` (4 Features, 8 Constraints)**
+  - [x] **WP5: Domain `DSN-COMMAND-UNDO` (4 Features, 8 Constraints)**
     - Docs: Create `docs/product/usecases/dsn/UC-DSN-010-command-undo-redo-and-input-forwarding.md`, update `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Tests: Create `tests/functional/e2e/pacdesigner/test_e2e_command_undo_and_forwarding.py`, extend `support/shell_driver.py` & `support/canvas_driver.py`
     - Scope: `F-DSN-COMMAND-UNDO-001..004` (atomic undo/redo stack, reversible hotspot lifecycle commands, atomic walkbox vertex insert/delete commands, window-level `Ctrl+Z`/`Ctrl+Y` forwarding from focused editors)
@@ -210,12 +210,18 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [test_e2e_preview_runner.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_preview_runner.py)
   - [MODIFY] [preview_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/preview_driver.py)
   - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (5/5 Features, 11/11 Constraints covered for `DSN-PREVIEW-RUNNER`)
+- [x] **WP5: Domain `DSN-COMMAND-UNDO` (4 Features, 8 Constraints)**
+  - [NEW] [UC-DSN-010-command-undo-redo-and-input-forwarding.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-010-command-undo-redo-and-input-forwarding.md)
+  - [NEW] [test_e2e_command_undo_and_forwarding.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_command_undo_and_forwarding.py)
+  - [MODIFY] [shell_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/shell_driver.py)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (4/4 Features, 8/8 Constraints covered for `DSN-COMMAND-UNDO`)
 
 ### 3. Execution Log / Notes
 - **WP1:** Modularized `DesignerAppDriver` into `BaseDriver` + 6 domain mixins (`ShellDriverMixin`, `HierarchyDriverMixin`, `InspectorDriverMixin`, `CanvasDriverMixin`, `PreviewDriverMixin`, `LpcDriverMixin`). Verified 7/7 E2E tests pass (1.55s) and `run_qa.py --preflight` passes. Triaged `F-DSN-PROJECT-IO-005-C-003` (`DRAFT`) into `skipped`.
 - **WP2:** Implemented `UC-DSN-008` and `test_e2e_shell_menus_and_toolbar.py` covering `DSN-SHELL` (3/3 features, 12/12 constraints). Verified 10/10 E2E tests pass (1.86s) and `run_qa.py --preflight` passes.
 - **WP3:** Implemented `UC-DSN-006` Scenarios B–D (`test_e2e_project_io_persistence.py`) covering `DSN-PROJECT-IO` (6/6 features, 22 covered / 2 skipped). Uncovered and fixed a localized bug under Option A where `MainWindowFileActions.action_save_scene` did not suppress `DiskChangeWatcher`, causing duplicate Windows `QFileSystemWatcher` events to pop `QMessageBox.question` during teardown; added a 20s per-test timeout watchdog in `conftest.py` and mirrored unit tests in `test_main_window_file_actions.py`. Verified 15/15 unit+E2E tests pass (2.15s) and `run_qa.py --preflight` passes.
 - **WP4:** Implemented `UC-DSN-009` and `test_e2e_preview_runner.py` covering `DSN-PREVIEW-RUNNER` (5/5 features, 11/11 constraints). Verified 15/15 E2E tests pass (2.79s) and `run_qa.py --preflight` passes.
+- **WP5:** Implemented `UC-DSN-010` and `test_e2e_command_undo_and_forwarding.py` covering `DSN-COMMAND-UNDO` (4/4 features, 8/8 constraints). Verified 18/18 E2E tests pass (2.71s) and `run_qa.py --preflight` passes.
 
 ---
 

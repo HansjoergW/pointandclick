@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-28T11:53:45.773790+00:00",
+  "generated_at": "2026-11-28T11:57:09.110265+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -96,9 +96,20 @@
     "tests/functional/e2e/pacdesigner/support/shell_driver.py": {
       "summary": "Shell, menu bar, toolbar, undo/redo, and project I/O driver mixin.",
       "category": "e2e",
-      "hash": "sha256:380e830fb2e3123250800742a5b8c5f166fc41d684250210f8c0d86681a90708",
+      "hash": "sha256:c44db1096f5df973491f34e94b86752aaaa94c19858941b2e406a3e2c09240bd",
       "compliance_rules": [],
       "test_cases": []
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_command_undo_and_forwarding.py": {
+      "summary": "End-to-End tests for DSN-COMMAND-UNDO: hotspot commands, vertex delete/undo, and shortcut forwarding.",
+      "category": "e2e",
+      "hash": "sha256:f348a0fc224ab672a7d53ff5dd2d3bc36d2763ad4c8c99480f834dd0b88e00d3",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_command_undo_forwarding_from_focused_inspector_editor",
+        "test_command_undo_reversible_hotspot_lifecycle",
+        "test_command_undo_walkbox_vertex_delete_and_min_guard"
+      ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py": {
       "summary": "End-to-End test for direct manipulation of walkbox and hotspots in EditorPane (UC-DSN-004).",

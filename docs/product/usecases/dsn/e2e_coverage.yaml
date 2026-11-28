@@ -213,6 +213,26 @@ covered:
     hash: "e628a"
     by: [UC-DSN-009]
 
+  # UC-DSN-010: Command Undo/Redo and Input Shortcut Forwarding
+  F-DSN-COMMAND-UNDO-002-C-001:
+    hash: "5ee90"
+    by: [UC-DSN-010]
+  F-DSN-COMMAND-UNDO-002-C-002:
+    hash: "7c0ec"
+    by: [UC-DSN-010]
+  F-DSN-COMMAND-UNDO-003-C-001:
+    hash: "83215"
+    by: [UC-DSN-010]
+  F-DSN-COMMAND-UNDO-003-C-002:
+    hash: "2ec36"
+    by: [UC-DSN-010]
+  F-DSN-COMMAND-UNDO-004-C-001:
+    hash: "95b6a"
+    by: [UC-DSN-010]
+  F-DSN-COMMAND-UNDO-004-C-002:
+    hash: "204fb"
+    by: [UC-DSN-010]
+
 implicit: {}
 
 skipped:
