@@ -93,3 +93,6 @@ skipped:
   F-DSN-PROJECT-IO-003-C-002:
     hash: "84855"
     reason: "Low-level YAML flow-style coordinate serialization invariant; verified by unit tests."
+  F-DSN-PROJECT-IO-005-C-003:
+    hash: "f4cd6"
+    reason: "Status is DRAFT (grid spacing & snap toggles not yet implemented in pacdesigner)."

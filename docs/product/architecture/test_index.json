@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-28T08:10:12.729763+00:00",
+  "generated_at": "2026-11-28T08:15:41.631334+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -37,10 +37,52 @@
       "compliance_rules": [],
       "test_cases": []
     },
-    "tests/functional/e2e/pacdesigner/support/designer_driver.py": {
-      "summary": "High-level Action-State DSL driver for pacdesigner End-to-End tests.",
+    "tests/functional/e2e/pacdesigner/support/base_driver.py": {
+      "summary": "Shared base state and pacing utilities for pacdesigner E2E driver mixins.",
       "category": "e2e",
-      "hash": "sha256:dccd8ba47b2f8cb26d5ec0c64e1ebb57cb7bd906c4fbfd77d18dac10284c85b5",
+      "hash": "sha256:24ef991622c6517d65deaeaf0ae2f8a95912a4fd81121a877a942f7c968dc47a",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacdesigner/support/canvas_driver.py": {
+      "summary": "3-Pane Canvas viewport, selection, and direct manipulation driver mixin.",
+      "category": "e2e",
+      "hash": "sha256:14fcdf56ee290fa4ab8b57081fce14d75bf276b6f7314da7f118fa8d40306788",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacdesigner/support/designer_driver.py": {
+      "summary": "High-level Action-State DSL driver facade for pacdesigner End-to-End tests.",
+      "category": "e2e",
+      "hash": "sha256:ad8034e8b23f71f3db268c0a30094f3aa7dcc20df7ec2c1fbe429473d7283acb",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacdesigner/support/hierarchy_driver.py": {
+      "summary": "Scene Hierarchy tree driver mixin.",
+      "category": "e2e",
+      "hash": "sha256:a361cbd6e00f3fae5afb7cbfb8314591a1b6d8c009d97e557043de813ad4a4bb",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacdesigner/support/inspector_driver.py": {
+      "summary": "Property Inspector driver mixin.",
+      "category": "e2e",
+      "hash": "sha256:d97d331868238308134020f43f477994d46adfc206522f8956c114b1bf488926",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacdesigner/support/lpc_driver.py": {
+      "summary": "LPC Sprite Creator dialog driver mixin.",
+      "category": "e2e",
+      "hash": "sha256:5db55c3615687abbd9fd93bebd05e10c88c6501f30f33a4447b537f9174157c8",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacdesigner/support/preview_driver.py": {
+      "summary": "Preview Runner and Run Configuration Dialog driver mixin.",
+      "category": "e2e",
+      "hash": "sha256:7c4757997e838cdc9d7a9b9d55de3b9ed23706e81aa906e1388f3d781f3bfc4d",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -48,6 +90,13 @@
       "summary": "Synthetic project builder and fixtures for pacdesigner E2E testing.",
       "category": "e2e",
       "hash": "sha256:0b5a530cf6acd9438a4d8c14f4d0b4bc60ef01cdd27d10c3d668b6f01f2635cb",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacdesigner/support/shell_driver.py": {
+      "summary": "Shell, menu bar, toolbar, undo/redo, and project I/O driver mixin.",
+      "category": "e2e",
+      "hash": "sha256:bb26a54dc1008fff9cd1f7e3ca1d44bee3287fcabf26115cdd2c5112904ff089",
       "compliance_rules": [],
       "test_cases": []
     },

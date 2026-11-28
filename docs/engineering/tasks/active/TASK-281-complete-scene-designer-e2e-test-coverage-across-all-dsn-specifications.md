@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-281: Complete Scene Designer E2E Test Coverage Across All DSN Specifications
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:** 
   - Specifications: [docs/product/specs/dsn/README.md](../../../product/specs/dsn/README.md) (8 `DSN-*` specs: 57 `IMPLEMENTED` Features, 242 Constraints)
@@ -76,7 +76,7 @@ Close the Scene Designer (`pacdesigner`) E2E test coverage gap exposed by `TASK-
   - **One Work Package (or Two for Large Domains) per `DSN-*` Domain:** Each domain WP (`WP1`–`WP11`) updates/creates its `UC-DSN-*.md`, extends the relevant driver submodule, implements E2E tests ($\le 400$ LOC/file), updates `e2e_coverage.yaml` with verified hashes, and runs **all E2E tests** (`poetry run pytest tests/functional/e2e/pacdesigner/ -v`) + `poetry run python run_qa.py --preflight` before committing. Full `poetry run python run_qa.py` runs only once at the end in `WP12`.
 - **Declarative Overrides & Behavior Suppression:** Not applicable (E2E tests drive real `pacdesigner` UI; only native OS file dialogs and external preview subprocesses are patched in test fixtures per `LL-IMP-003`).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Driver Facade Modularization & Baseline Coverage Triage**
+  - [x] **WP1: Driver Facade Modularization & Baseline Coverage Triage**
     - Support: Refactor `tests/functional/e2e/pacdesigner/support/designer_driver.py` into facade + domain mixins (`shell_driver.py`, `hierarchy_driver.py`, `inspector_driver.py`, `canvas_driver.py`, `preview_driver.py`, `lpc_driver.py`)
     - Docs: Audit all 242 `DSN-*` constraints and record legitimate `implicit`/`skipped` entries in `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -179,13 +179,19 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1: Driver Facade Modularization & Baseline Coverage Triage**
+  - [NEW] [base_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/base_driver.py)
+  - [NEW] [shell_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/shell_driver.py)
+  - [NEW] [hierarchy_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/hierarchy_driver.py)
+  - [NEW] [inspector_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_driver.py)
+  - [NEW] [canvas_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/canvas_driver.py)
+  - [NEW] [preview_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/preview_driver.py)
+  - [NEW] [lpc_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/lpc_driver.py)
+  - [MODIFY] [designer_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/designer_driver.py) (refactored to Page Object facade)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (triaged `F-DSN-PROJECT-IO-005-C-003` as `skipped` since status is `DRAFT`)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Modularized `DesignerAppDriver` into `BaseDriver` + 6 domain mixins (`ShellDriverMixin`, `HierarchyDriverMixin`, `InspectorDriverMixin`, `CanvasDriverMixin`, `PreviewDriverMixin`, `LpcDriverMixin`). Verified 7/7 E2E tests pass (1.55s) and `run_qa.py --preflight` passes. Triaged `F-DSN-PROJECT-IO-005-C-003` (`DRAFT`) into `skipped`.
 
 ---
 
