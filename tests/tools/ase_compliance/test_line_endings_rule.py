@@ -44,7 +44,7 @@ def test_write_text_with_lf_newline_passes(tmp_path: Path) -> None:
 
 
 def test_text_mode_open_write_and_exemptions(tmp_path: Path) -> None:
-    """Text-mode open('w'/'a') requires newline='\\n' or ''; binary and read modes are exempt."""
+    """Text-mode open('w'/'a') requires newline='\\n' or ''; binary, read, and non-mode args are exempt."""
     msgs = _run_rule_on_snippet(
         tmp_path=tmp_path,
         rel_path=".agents/skills/demo/scripts/run.py",
@@ -52,12 +52,15 @@ def test_text_mode_open_write_and_exemptions(tmp_path: Path) -> None:
             "from pathlib import Path\n"
             'open("bad1.txt", "w", encoding="utf-8")\n'
             'Path("bad2.txt").open(mode="a", encoding="utf-8")\n'
+            'Path("bad3.txt").open("w", encoding="utf-8")\n'
+            'Path("ok_pos.txt").open("w", encoding="utf-8", newline="\\n")\n'
             'open("ok_lf.txt", "w", encoding="utf-8", newline="\\n")\n'
             'open("ok_csv.csv", "w", encoding="utf-8", newline="")\n'
             'open("ok_bin.bin", "wb")\n'
             'open("ok_read.txt", "r", encoding="utf-8")\n'
             'open("ok_default.txt", encoding="utf-8")\n'
+            'Image.open("wall.png")\n'
         ),
     )
-    assert len(msgs) == 2
+    assert len(msgs) == 3
     assert all("CDE-PYT-022-C-02" in m for m in msgs)

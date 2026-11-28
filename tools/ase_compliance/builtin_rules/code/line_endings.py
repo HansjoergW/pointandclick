@@ -17,15 +17,30 @@ from tools.ase_compliance.core.rule import (
 
 SCANNED_DIRECTORIES = ("tools", "scripts", ".agents")
 WRITE_MODE_CHARS = frozenset({"w", "a", "x"})
+VALID_OPEN_MODE_CHARS = frozenset("rwax+btU")
 
 
 def _extract_open_mode(*, call: ast.Call) -> str | None:
     """Extract constant string mode argument from open() or Path.open() call."""
-    if len(call.args) >= 2 and isinstance(call.args[1], ast.Constant) and isinstance(call.args[1].value, str):
-        return call.args[1].value
     for kw in call.keywords:
         if kw.arg == "mode" and isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str):
-            return kw.value.value
+            val = kw.value.value
+            return val if val and set(val) <= VALID_OPEN_MODE_CHARS else None
+
+    if isinstance(call.func, ast.Name):
+        # Builtin open(file, mode, ...)
+        if len(call.args) >= 2 and isinstance(call.args[1], ast.Constant) and isinstance(call.args[1].value, str):
+            val = call.args[1].value
+            return val if val and set(val) <= VALID_OPEN_MODE_CHARS else None
+    elif isinstance(call.func, ast.Attribute) and call.args:
+        # Path.open(mode, ...) -> args[0]; fallback args[1] for file-like helpers
+        for idx in (0, 1):
+            if idx < len(call.args):
+                arg = call.args[idx]
+                if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                    val = arg.value
+                    if val and set(val) <= VALID_OPEN_MODE_CHARS:
+                        return val
     return None
 
 
