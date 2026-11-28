@@ -316,6 +316,59 @@ covered:
     hash: "5a0ba"
     by: [UC-DSN-011]
 
+  # UC-DSN-012: Inspector Geometry, Environment, Player, Entrances & Parallax
+  F-DSN-INSPECTOR-001-C-001:
+    hash: "64185"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-001-C-002:
+    hash: "60eff"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-001-C-003:
+    hash: "e0f4e"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-002-C-001:
+    hash: "a9db5"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-002-C-002:
+    hash: "7ce80"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-003-C-001:
+    hash: "a1eda"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-003-C-002:
+    hash: "55db1"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-003-C-003:
+    hash: "aa0f1"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-006-C-001:
+    hash: "1b1d8"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-006-C-002:
+    hash: "07c28"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-006-C-003:
+    hash: "eec96"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-006-C-004:
+    hash: "14cf5"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-008-C-002:
+    hash: "2f5e7"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-009-C-002:
+    hash: "bdafb"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-009-C-003:
+    hash: "bdb27"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-012-C-001:
+    hash: "1ac16"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-012-C-002:
+    hash: "e64cc"
+    by: [UC-DSN-012]
+
 implicit: {}
 
 skipped:

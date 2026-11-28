@@ -105,7 +105,7 @@ Close the Scene Designer (`pacdesigner`) E2E test coverage gap exposed by `TASK-
     - Tests: Create `tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py`, extend `support/hierarchy_driver.py`
     - Scope: `F-DSN-HIERARCHY-001..003`, `005..006` (tree navigation & selection sync, granular updates, visibility toggles, entity creation/deletion lifecycle, parallax scenery layers tree integration)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP7: Domain `DSN-INSPECTOR` — Part A: Geometry, Polygon Table, Environment, Player & Parallax (7 Features)**
+  - [x] **WP7: Domain `DSN-INSPECTOR` — Part A: Geometry, Polygon Table, Environment, Player & Parallax (7 Features)**
     - Docs: Create `docs/product/usecases/dsn/UC-DSN-012-inspector-geometry-environment-player-and-parallax.md`, update `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Tests: Create `tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py`, extend `support/inspector_driver.py`
     - Scope: `F-DSN-INSPECTOR-001..003`, `006`, `008..009`, `012` (context switching, walkbox/hotspot inspectors, polygon detail table & vertex manipulation, environment/audio, player/entrances, world bounds & parallax layer inspector)
@@ -220,6 +220,11 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [test_e2e_hierarchy_lifecycle_and_parallax.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py)
   - [MODIFY] [hierarchy_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/hierarchy_driver.py)
   - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (5/5 Features, 28/28 Constraints covered for `DSN-HIERARCHY`)
+- [x] **WP7: Domain `DSN-INSPECTOR` — Part A (7 Features)**
+  - [NEW] [UC-DSN-012-inspector-geometry-environment-player-and-parallax.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-012-inspector-geometry-environment-player-and-parallax.md)
+  - [NEW] [test_e2e_inspector_geometry_and_scene.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py)
+  - [MODIFY] [inspector_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_driver.py)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (covered 17 `DSN-INSPECTOR` Part A constraints)
 
 ### 3. Execution Log / Notes
 - **WP1:** Modularized `DesignerAppDriver` into `BaseDriver` + 6 domain mixins (`ShellDriverMixin`, `HierarchyDriverMixin`, `InspectorDriverMixin`, `CanvasDriverMixin`, `PreviewDriverMixin`, `LpcDriverMixin`). Verified 7/7 E2E tests pass (1.55s) and `run_qa.py --preflight` passes. Triaged `F-DSN-PROJECT-IO-005-C-003` (`DRAFT`) into `skipped`.
@@ -228,6 +233,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP4:** Implemented `UC-DSN-009` and `test_e2e_preview_runner.py` covering `DSN-PREVIEW-RUNNER` (5/5 features, 11/11 constraints). Verified 15/15 E2E tests pass (2.79s) and `run_qa.py --preflight` passes.
 - **WP5:** Implemented `UC-DSN-010` and `test_e2e_command_undo_and_forwarding.py` covering `DSN-COMMAND-UNDO` (4/4 features, 8/8 constraints). Verified 18/18 E2E tests pass (2.71s) and `run_qa.py --preflight` passes.
 - **WP6:** Implemented `UC-DSN-011` and `test_e2e_hierarchy_lifecycle_and_parallax.py` covering `DSN-HIERARCHY` (5/5 features, 28/28 constraints). Verified 21/21 E2E tests pass (3.30s) and `run_qa.py --preflight` passes.
+- **WP7:** Implemented `UC-DSN-012` and `test_e2e_inspector_geometry_and_scene.py` covering `DSN-INSPECTOR` Part A (17 constraints). Verified 24/24 E2E tests pass (3.79s) and `run_qa.py --preflight` passes.
 
 ---
 

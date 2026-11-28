@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-28T12:03:10.425474+00:00",
+  "generated_at": "2026-11-28T12:09:37.812174+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -68,7 +68,7 @@
     "tests/functional/e2e/pacdesigner/support/inspector_driver.py": {
       "summary": "Property Inspector driver mixin.",
       "category": "e2e",
-      "hash": "sha256:d97d331868238308134020f43f477994d46adfc206522f8956c114b1bf488926",
+      "hash": "sha256:22345c133a348e395b569115981d54f1eeedd39670f82c43a445c08de944c548",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -129,6 +129,17 @@
         "test_hierarchy_entity_creation_deletion_and_parallax_layers",
         "test_hierarchy_selection_taxonomy_and_clean_labels",
         "test_hierarchy_visibility_columns_auto_reveal_and_granular_updates"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py": {
+      "summary": "End-to-End tests for DSN-INSPECTOR Part A: context switching, polygon table, environment, entrances, and layers.",
+      "category": "e2e",
+      "hash": "sha256:d6f31c622882a5164931daa8e2a99a5d0094c57613572a9c53ab67300e2f8afc",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_inspector_context_switching_walkbox_and_polygon_detail",
+        "test_inspector_entrances_and_parallax_layer_editing",
+        "test_inspector_hotspot_environment_world_bounds_and_audio"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py": {
