@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-281: Complete Scene Designer E2E Test Coverage Across All DSN Specifications
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** GENERAL
 - **References:** 
   - Specifications: [docs/product/specs/dsn/README.md](../../../product/specs/dsn/README.md) (8 `DSN-*` specs: 57 `IMPLEMENTED` Features, 242 Constraints)
@@ -54,15 +54,15 @@ No modifications allowed during implementation without moving the task back to U
 Close the Scene Designer (`pacdesigner`) E2E test coverage gap exposed by `TASK-279` across all 8 `IMPLEMENTED` specifications under `docs/product/specs/dsn/` (57 Features, 242 Constraints; currently 22 covered, 1 implicit, 1 skipped, 218 uncovered). Systematically author or expand context-scoped Use Cases (`docs/product/usecases/dsn/UC-DSN-*.md`), modularize and extend `DesignerAppDriver`, implement compliant PySide6 E2E test suites (`tests/functional/e2e/pacdesigner/`), and classify every remaining feature and constraint in `docs/product/usecases/dsn/e2e_coverage.yaml` until `e2e-coverage --context dsn --only-uncovered` reports **0 uncovered items**.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] All 8 `DSN-*` specification domains (`DSN-SHELL`, `DSN-PROJECT-IO`, `DSN-PREVIEW-RUNNER`, `DSN-COMMAND-UNDO`, `DSN-HIERARCHY`, `DSN-INSPECTOR`, `DSN-CANVAS`, `DSN-LPC-SPRITE-CREATOR`) have complete E2E Use Case documentation under `docs/product/usecases/dsn/UC-DSN-*.md` following `usecase_template.md` (multi-scenario Action-State DSL tables).
-- [ ] Every implemented user-observable Feature and Constraint across all 8 `DSN-*` specs is verified by automated PySide6 E2E tests under `tests/functional/e2e/pacdesigner/` decorated with `@pytest.mark.e2e` and `@pytest.mark.usecase("UC-DSN-XXX")`.
-- [ ] `docs/product/usecases/dsn/e2e_coverage.yaml` accounts for 100% of `DSN-*` Features and Constraints with exact 5-char SHA hashes (`covered` for direct E2E verification, `implicit` with rationale for always-bootstrapped behaviors, and `skipped` with rationale strictly for pure low-level/unit-only invariants).
-- [ ] `poetry run python -m tools.ase_compliance e2e-coverage --context dsn --only-uncovered` reports **0 uncovered Features and 0 uncovered Constraints**, and `DOC-SPC-004` emits 0 errors and 0 warnings.
-- [ ] `DesignerAppDriver` is decomposed into modular domain helper/mixin modules under `tests/functional/e2e/pacdesigner/support/` so all E2E support and test modules stay compliant with `CDE-E2E-001..006` and `CDE-TST-011` (E2E test files $\le 400$ LOC, support modules $\le 500$ LOC).
-- [ ] **Scope Boundary & Defect Escalation Policy:** Default edits are strictly confined to `docs/product/usecases/dsn/` and `tests/functional/e2e/pacdesigner/` (no opportunistic refactors or new features in `src/`). If an E2E test uncovers a genuine defect in `pacdesigner`:
+- [x] All 8 `DSN-*` specification domains (`DSN-SHELL`, `DSN-PROJECT-IO`, `DSN-PREVIEW-RUNNER`, `DSN-COMMAND-UNDO`, `DSN-HIERARCHY`, `DSN-INSPECTOR`, `DSN-CANVAS`, `DSN-LPC-SPRITE-CREATOR`) have complete E2E Use Case documentation under `docs/product/usecases/dsn/UC-DSN-*.md` following `usecase_template.md` (multi-scenario Action-State DSL tables).
+- [x] Every implemented user-observable Feature and Constraint across all 8 `DSN-*` specs is verified by automated PySide6 E2E tests under `tests/functional/e2e/pacdesigner/` decorated with `@pytest.mark.e2e` and `@pytest.mark.usecase("UC-DSN-XXX")`.
+- [x] `docs/product/usecases/dsn/e2e_coverage.yaml` accounts for 100% of `DSN-*` Features and Constraints with exact 5-char SHA hashes (`covered` for direct E2E verification, `implicit` with rationale for always-bootstrapped behaviors, and `skipped` with rationale strictly for pure low-level/unit-only invariants).
+- [x] `poetry run python -m tools.ase_compliance e2e-coverage --context dsn --only-uncovered` reports **0 uncovered Features and 0 uncovered Constraints**, and `DOC-SPC-004` emits 0 errors and 0 warnings.
+- [x] `DesignerAppDriver` is decomposed into modular domain helper/mixin modules under `tests/functional/e2e/pacdesigner/support/` so all E2E support and test modules stay compliant with `CDE-E2E-001..006` and `CDE-TST-011` (E2E test files $\le 400$ LOC, support modules $\le 500$ LOC).
+- [x] **Scope Boundary & Defect Escalation Policy:** Default edits are strictly confined to `docs/product/usecases/dsn/` and `tests/functional/e2e/pacdesigner/` (no opportunistic refactors or new features in `src/`). If an E2E test uncovers a genuine defect in `pacdesigner`:
   - **Localized bug:** Fix minimally in `src/pacdesigner/` with a mirrored unit regression test (`CDE-TST-001`) and document in Section II (HOW).
   - **Architectural/large defect:** Annotate the failing E2E test with `@pytest.mark.xfail(strict=True, reason="Tracked in TASK-XXX")` and create a dedicated `BUG_FIX` task so `run_qa.py` stays green.
-- [ ] All E2E tests pass headlessly and in full QA (`poetry run python run_qa.py`) without native dialog hangs (`LL-IMP-003`) or `QTest` direct imports in test modules (`CDE-E2E-001`).
+- [x] All E2E tests pass headlessly and in full QA (`poetry run python run_qa.py`) without native dialog hangs (`LL-IMP-003`) or `QTest` direct imports in test modules (`CDE-E2E-001`).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None (default scope is `docs/product/usecases/dsn/` and `tests/functional/e2e/pacdesigner/` only; `src/pacdesigner/` is touched only for minimal localized bug fixes uncovered during E2E execution).
@@ -130,7 +130,7 @@ Close the Scene Designer (`pacdesigner`) E2E test coverage gap exposed by `TASK-
     - Tests: Expand `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py` (or add `test_e2e_lpc_sprite_creator_ui.py` to stay $\le 400$ LOC), extend `support/lpc_driver.py`
     - Scope: `F-DSN-LPC-SPRITE-CREATOR-001..005` (entry points & definition loading, 4-column layer/sub-layer/asset selection UI, body-type & animation-mode filtering, live animation preview, spritesheet & manifest export)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP12: Zero-Gap E2E Coverage Audit & Full Quality Gate**
+  - [x] **WP12: Zero-Gap E2E Coverage Audit & Full Quality Gate**
     - Verification: `poetry run python -m tools.ase_compliance e2e-coverage --context dsn --only-uncovered` (must report 0 uncovered) + `poetry run python -m tools.ase_compliance check --rule CDE-E2E-001 --rule DOC-SPC-004` + `poetry run python run_qa.py` (Full QA run — executed once here at the end) -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -258,6 +258,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP9:** Implemented `UC-DSN-013` and `test_e2e_canvas_viewport_and_guides.py` covering `DSN-CANVAS` Part A (`F-DSN-CANVAS-001..002`, `005..009`, `015..016`). Verified 31/31 E2E tests pass (5.03s) and `run_qa.py --preflight` passes.
 - **WP10:** Implemented `UC-DSN-014` and `test_e2e_canvas_pins_and_gizmos.py` covering `DSN-CANVAS` Part B (`F-DSN-CANVAS-003`, `010..014`; 16/16 features, 100/100 constraints). Verified 34/34 E2E tests pass (6.55s) and `run_qa.py --preflight` passes.
 - **WP11:** Expanded `UC-DSN-007` (Scenarios B–C) and created `test_e2e_lpc_sprite_creator_ui.py` covering `DSN-LPC-SPRITE-CREATOR` (5/5 features, 14/14 constraints). Verified 36/36 E2E tests pass (5.63s) and `run_qa.py --preflight` passes.
+- **WP12:** Verified `e2e-coverage --context dsn --only-uncovered` reports **0 uncovered/partial items** across all 8 `DSN-*` specs (57/57 features, 238 covered + 4 skipped of 242 constraints), `CDE-E2E-001` & `DOC-SPC-004` pass with 0 violations, and full `poetry run python run_qa.py` passes all 14 checks (70.55s).
 
 ---
 
@@ -267,16 +268,50 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit & E2E Tests:** `poetry run pytest tests/functional/e2e/pacdesigner/ -v` (36/36 E2E tests passed)
+- [x] **Static Code Analysis & Full QA Gate:** `poetry run python run_qa.py` (all 14 checks passed in 70.55s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected (`CDE-E2E-001`, `DOC-SPC-004` 0 violations).
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+E2E Coverage Report (context: dsn)
+========================================================================
+Spec Document              | Features (Cov/Part/Imp/Skip/Unc) | Constraints (Cov/Imp/Skip/Unc)
+------------------------------------------------------------------------
+DSN-CANVAS                 | 16/0/0/0/0 (of 16)               | 100/0/0/0 (of 100)
+DSN-COMMAND-UNDO           | 4/0/0/0/0 (of 4)                 | 8/0/0/0 (of 8)
+DSN-HIERARCHY              | 5/0/0/0/0 (of 5)                 | 28/0/0/0 (of 28)
+DSN-INSPECTOR              | 13/0/0/0/0 (of 13)               | 43/0/2/0 (of 45)
+DSN-LPC-SPRITE-CREATOR     | 5/0/0/0/0 (of 5)                 | 14/0/0/0 (of 14)
+DSN-PREVIEW-RUNNER         | 5/0/0/0/0 (of 5)                 | 11/0/0/0 (of 11)
+DSN-PROJECT-IO             | 6/0/0/0/0 (of 6)                 | 22/0/2/0 (of 24)
+DSN-SHELL                  | 3/0/0/0/0 (of 3)                 | 12/0/0/0 (of 12)
+
+Uncovered / Partial Items (0):
+[PASS] 0 violations found (1 rules) in 13.579s.
+
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (70.55s elapsed)
+  [PASS]  Ruff Format Check (Framework) (0.28s)
+  [PASS]  Ruff Lint Check (Framework) (0.28s)
+  [PASS]  Pyright Type Check (Framework) (35.44s)
+  [PASS]  ASE Static Compliance Check (29.19s)
+  [PASS]  Pytest Functional (Framework) (58.78s)
+  [PASS]  Pytest E2E (Scene Designer) (9.21s)
+  [PASS]  Pytest Tools (32.12s)
+  [PASS]  Pytest Repository Scripts (16.19s)
+  [PASS]  Pytest Agent Skills (67.51s)
+  [PASS]  Ruff Format Check (Demo Game) (0.22s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.22s)
+  [PASS]  Pyright Type Check (Demo Game) (7.18s)
+  [PASS]  Pytest Functional (Demo Game) (17.85s)
+  [PASS]  Pytest Compliance (Demo Game) (11.67s)
+  All checks passed!
 ```
 
 ---
