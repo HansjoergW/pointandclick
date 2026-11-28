@@ -6,7 +6,7 @@ next steps:
 - Featureübersicht
 
 nächste Schritte:
-  - E2E Tests vervollständigen
+  - E2E Tests vervollständigen, nachdem Framewoakr und E2ETest Coverage ready
   - Feature Dokumente auch für Framework erstellen lassen
 
 designer
@@ -15,7 +15,7 @@ designer
 
 benötigen wir noch so eine art projekt-konfigurations editor?
 oder würden wir dasganz trivial via yaml editor mit schema prüfung machen?
-wäre vielleicht auch interessant, wenn wir scenen so auch editieren könnten.
+wäre vielleicht auch interessant, wenn wir szenen so auch editieren könnten.
 
 
 Sonst:
