@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-27T16:33:41.351358+00:00",
+  "generated_at": "2026-11-28T06:26:10.843414+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -99,7 +99,7 @@
     "tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py": {
       "summary": "E2E tests for LPC Sprite Creator integration in PacDesigner.",
       "category": "e2e",
-      "hash": "sha256:0ba21bcb692c59460f7c253962eeb5a3b6ee5d53d7314ab48096dcd493af24a7",
+      "hash": "sha256:409fd829563f82e018933a84982f53569617fcf618b8ddd519e26c801555d9e3",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_sprite_creator_e2e_export_and_assign"
@@ -108,7 +108,7 @@
     "tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py": {
       "summary": "End-to-end tests for pacdesigner workspace lifecycle and preview staging.",
       "category": "e2e",
-      "hash": "sha256:ad8eaf0e6d7d26b6702640a45c251e62e501174977264465dc4933afc0b3b18c",
+      "hash": "sha256:c8d819e1643a25640ee41ab8f23357d9028bc80e24266719cbc20445313a1fb9",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_workspace_session_and_staging"

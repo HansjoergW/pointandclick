@@ -137,7 +137,7 @@ Reorganize E2E Use Case documents under `docs/product/usecases/` into context-sc
       - Update `.agents/skills/create-spec-doc/resources/spec_template.md`
       - Create `.agents/skills/create-usecase/SKILL.md`
     - Gate: Verify markdown frontmatter & links via `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Align Existing DSN Use Cases, Document Missing E2E Suites & Author `e2e_coverage.yaml` SSOT**
+  - [x] **WP2: Align Existing DSN Use Cases, Document Missing E2E Suites & Author `e2e_coverage.yaml` SSOT**
     - Docs:
       - Update `docs/product/usecases/dsn/UC-DSN-001..005*.md` (convert `UC-DSN-003` to multi-scenario Action-State DSL; keep frontmatter lean)
       - Create `docs/product/usecases/dsn/UC-DSN-006-workspace-lifecycle-and-preview-staging.md`
@@ -191,9 +191,14 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] `.agents/skills/implement-e2e-test/SKILL.md`
   - [MODIFY] `.agents/skills/create-spec-doc/resources/spec_template.md`
   - [NEW] `.agents/skills/create-usecase/SKILL.md`
+- [x] **WP2: DSN Use Case Alignment & Coverage SSOT**
+  - [MODIFY] `docs/product/usecases/dsn/UC-DSN-003-property-inspector-editing-and-component-lifecycle.md`
+  - [NEW] `docs/product/usecases/dsn/UC-DSN-006-workspace-lifecycle-and-preview-staging.md`
+  - [NEW] `docs/product/usecases/dsn/UC-DSN-007-lpc-sprite-creator-export-and-assignment.md`
+  - [NEW] `docs/product/usecases/dsn/e2e_coverage.yaml`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **WP2 E2E Marker Fixes**
+- [x] **WP2 E2E Marker Fixes**
   - [MODIFY] `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py`
   - [MODIFY] `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py`
 - [ ] **WP3 Unit Tests**
@@ -201,6 +206,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1:** Moved `UC-DSN-001`..`UC-DSN-005` into `docs/product/usecases/dsn/`, updated `usecase_template.md` for multi-scenario Action-State DSL & `e2e_coverage.yaml` SSOT, updated `implement-e2e-test` and `spec_template.md`, and created `.agents/skills/create-usecase/SKILL.md`. `run_qa.py --preflight` passed (8/8 checks).
+- **WP2:** Converted `UC-DSN-003` to multi-scenario Action-State DSL, authored `UC-DSN-006` and `UC-DSN-007`, replaced stale `@pytest.mark.usecase` markers in `test_workspace_lifecycle_e2e.py` and `test_lpc_sprite_creator_e2e.py`, and seeded `docs/product/usecases/dsn/e2e_coverage.yaml` with hash-verified `covered`, `implicit`, and `skipped` entries. Targeted E2E tests (2/2) passed.
 
 ---
 

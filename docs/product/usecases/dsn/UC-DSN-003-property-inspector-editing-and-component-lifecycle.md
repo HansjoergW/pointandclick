@@ -20,65 +20,47 @@ traceability:
 - **Subsystem:** `pacdesigner`
 - **Actor:** `Game Designer`
 - **Status:** `APPROVED`
+- **Spec Coverage SSOT:** Mapped in `docs/product/usecases/dsn/e2e_coverage.yaml`.
 
 ---
 
-## 1. Description
-A game designer configures scene entities, assets, audio channels, and player navigation parameters through the context-sensitive property inspector. The designer swaps assets using the scoped visual/audio pickers, selects entity subnodes in the scene tree to focus specific component cards, adds and removes drawing components dynamically, and verifies changes with undo/redo.
+## 1. Context & Preconditions
+- **Initial Document State:** Active scene document loaded in `DocumentContext` with background, audio config, player start/entrances, and at least one animated drawing (`old_man`) with visual and movement aspects.
+- **Inspector Dock Panel:** Visible and synchronized with `SceneTreeView`.
+- **Undo Stack:** Empty and clean.
 
 ---
 
-## 2. Preconditions
-- The Scene Designer is running with an active scene document loaded (e.g. `room_street.yaml`).
-- The Inspector dock panel is visible.
-- The Undo stack is empty and clean.
+## 2. Declarative Workflow Steps (Action-State DSL)
+
+### Scenario A: Environment, Asset Swapping & Audio Auditioning
+
+| Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
+| :--- | :--- | :--- | :--- |
+| 1 | `select_tree_node` | `node_id="environment.background"` | `EnvironmentInspector` mounts in the inspector panel. |
+| 2 | `browse_scoped_asset` | `scope="backgrounds"`, `asset="assets/backgrounds/street_bg.png"` | `SetBackgroundImageCommand` dispatched; canvas background redraws and undo stack increments. |
+| 3 | `select_tree_node` | `node_id="environment.audio"` | `AudioInspector` mounts with scene BGM and ambient audio controls. |
+| 4 | `audition_audio_track` | `channel="bgm"` | Audio preview playback triggers cleanly without mutating document dirty state. |
+
+### Scenario B: Player Start, Perspective Scaling & Entrances
+
+| Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
+| :--- | :--- | :--- | :--- |
+| 1 | `select_tree_node` | `node_id="player"` | `PlayerInspector` mounts showing start position and perspective scaling controls. |
+| 2 | `edit_player_start` | `x=160`, `y=90`, `perspective_scaling=True` | Player start coordinates and scaling config update atomically on undo stack. |
+| 3 | `add_scene_entrance` | `entrance_id="from_alley"`, `x=40`, `y=80` | New entrance row appears in `EntrancesInspector` and scene model. |
+
+### Scenario C: Unified Drawing Inspector, Focus Anchor & Dynamic Component Lifecycle
+
+| Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
+| :--- | :--- | :--- | :--- |
+| 1 | `select_tree_node` | `node_id="drawings.old_man:movement"` | Unified `DrawingInspector` mounts and scrolls to expanded `Movement` card with focus accent. |
+| 2 | `adjust_movement_waypoint` | `waypoint_index=0`, `delta_y=10` | `UpdateDrawingPropertyCommand` updates patrol waypoint and `GuidePane` trajectory. |
+| 3 | `attach_drawing_component` | `drawing_id="old_man"`, `component="hotspot"` | `AttachEntityComponentCommand` inserts `Hotspot` child node in tree and mounts Hotspot card in inspector. |
+| 4 | `trigger_undo` | `shortcut="Ctrl+Z"` | Hotspot component card detaches cleanly and tree child node is removed. |
 
 ---
 
-## 3. Basic Flow (Step-by-Step)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Designer
-    participant Tree as SceneTreeView
-    participant Context as DocumentContext
-    participant Inspector as InspectorPanel
-    participant Dialog as ScopedAssetPicker
-    participant Canvas as SceneCanvasView
-
-    Designer->>Tree: Click Environment -> Background
-    Tree->>Context: Select background element
-    Context->>Inspector: Mount EnvironmentInspector
-    Designer->>Inspector: Click "Browse Asset..."
-    Inspector->>Dialog: Open scoped image picker
-    Designer->>Dialog: Select "assets/backgrounds/street_bg.png"
-    Dialog->>Context: Dispatch SetBackgroundImageCommand
-    Context->>Canvas: Redraw background layer
-
-    Designer->>Tree: Click Drawings -> old_man -> Movement
-    Tree->>Context: Select old_man (aspect="movement")
-    Context->>Inspector: Mount unified DrawingInspector & focus Movement section
-    Designer->>Inspector: Adjust patrol waypoint Y coordinate spinner
-    Inspector->>Context: Dispatch UpdateDrawingPropertyCommand
-    Context->>Canvas: Update patrol trajectory on GuidePane
-
-    Designer->>Inspector: Click "[+ Add Component] -> Hotspot"
-    Inspector->>Context: Dispatch AttachEntityComponentCommand
-    Context->>Tree: Insert Hotspot child node under old_man
-    Context->>Inspector: Mount Hotspot card section in inspector
-```
-
-### Flow Steps:
-1. **Environment & Asset Swapping:** Designer selects `Environment -> Background` in the tree. The inspector mounts `EnvironmentInspector`. The designer opens the asset picker, selects an image from `assets/backgrounds/`, and confirms. Canvas updates and an undo command is created.
-2. **Audio Auditioning:** Designer selects `Environment -> Audio`. The inspector mounts `AudioInspector`. Designer tests the pre-play button on background music.
-3. **Player Start & Entrances:** Designer selects `Player & Navigation -> Player`. Designer edits start coordinates and enables perspective scaling. Designer adds a new entrance transition via the entrances table.
-4. **Drawing Navigation & Focus Anchor:** Designer clicks `Drawings -> old_man -> Movement` in the tree. The inspector mounts the full `DrawingInspector` and automatically scrolls to the expanded `Movement` card with focus accent.
-5. **Dynamic Component Lifecycle:** Designer clicks `[+ Add Component]` to attach a new Hotspot component to a drawing that lacks one. The tree and inspector update dynamically.
-6. **Undo Verification:** Designer presses `Ctrl+Z` to undo component addition. The component card is detached and the tree item removed.
-
----
-
-## 4. Postconditions
-- All modifications are reflected in the scene document model.
-- Every modification step is recorded on the undo stack and reversible via `undo()`.
+## 3. Boundary & Error Scenarios
+- Switching rapidly between tree subnodes does not leak or trigger deleted Qt child widget callbacks.
+- Undoing component attachment restores both tree taxonomy and inspector card layout atomically.

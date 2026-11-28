@@ -28,7 +28,7 @@ def _create_synthetic_lpc_assets(root: Path) -> Path:
 
 
 @pytest.mark.e2e
-@pytest.mark.usecase("UC-DSN-001")
+@pytest.mark.usecase("UC-DSN-007")
 @pytest.mark.spec("F-DSN-LPC-SPRITE-CREATOR-001", "F-DSN-LPC-SPRITE-CREATOR-001-C-001")
 def test_lpc_sprite_creator_e2e_export_and_assign(qtbot: QtBot, tmp_path: Path) -> None:
     """E2E: Configure LPC dir, open creator, select layer, export, and auto-assign to animated drawable."""
