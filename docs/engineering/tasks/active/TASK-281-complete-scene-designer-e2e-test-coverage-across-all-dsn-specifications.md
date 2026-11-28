@@ -125,7 +125,7 @@ Close the Scene Designer (`pacdesigner`) E2E test coverage gap exposed by `TASK-
     - Tests: Expand `test_e2e_walkbox_manipulation.py`, `test_e2e_editor_pane_manipulation.py`, `test_e2e_movement_editing.py`, and create `tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py`, extend `support/canvas_driver.py`
     - Scope: `F-DSN-CANVAS-003..004`, `010..014` (walkbox & hotspot polygon/bbox direct manipulation, selection-exclusive `EditorPane` editing, drawable anchor & patrol/ellipse trajectory editing, hotspot walk-to pin, player spawn & scene entrance pins)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP11: Domain `DSN-LPC-SPRITE-CREATOR` (5 Features, 14 Constraints)**
+  - [x] **WP11: Domain `DSN-LPC-SPRITE-CREATOR` (5 Features, 14 Constraints)**
     - Docs: Expand `docs/product/usecases/dsn/UC-DSN-007-lpc-sprite-creator-export-and-assignment.md`, update `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Tests: Expand `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py` (or add `test_e2e_lpc_sprite_creator_ui.py` to stay $\le 400$ LOC), extend `support/lpc_driver.py`
     - Scope: `F-DSN-LPC-SPRITE-CREATOR-001..005` (entry points & definition loading, 4-column layer/sub-layer/asset selection UI, body-type & animation-mode filtering, live animation preview, spritesheet & manifest export)
@@ -240,6 +240,11 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [test_e2e_canvas_pins_and_gizmos.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py)
   - [MODIFY] [canvas_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/canvas_driver.py)
   - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (16/16 Features, 100/100 Constraints covered for `DSN-CANVAS`)
+- [x] **WP11: Domain `DSN-LPC-SPRITE-CREATOR` (5 Features, 14 Constraints)**
+  - [MODIFY] [UC-DSN-007-lpc-sprite-creator-export-and-assignment.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-007-lpc-sprite-creator-export-and-assignment.md) (added Scenarios B–C)
+  - [NEW] [test_e2e_lpc_sprite_creator_ui.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_lpc_sprite_creator_ui.py)
+  - [MODIFY] [lpc_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/lpc_driver.py)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (5/5 Features, 14/14 Constraints covered for `DSN-LPC-SPRITE-CREATOR`)
 
 ### 3. Execution Log / Notes
 - **WP1:** Modularized `DesignerAppDriver` into `BaseDriver` + 6 domain mixins (`ShellDriverMixin`, `HierarchyDriverMixin`, `InspectorDriverMixin`, `CanvasDriverMixin`, `PreviewDriverMixin`, `LpcDriverMixin`). Verified 7/7 E2E tests pass (1.55s) and `run_qa.py --preflight` passes. Triaged `F-DSN-PROJECT-IO-005-C-003` (`DRAFT`) into `skipped`.
@@ -252,6 +257,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP8:** Expanded `UC-DSN-003` (Scenarios D–F) and created `test_e2e_inspector_drawables_and_components.py` covering `DSN-INSPECTOR` Part B (all 13/13 features, 43 covered + 2 skipped of 45 constraints). Verified 27/27 E2E tests pass (4.27s) and `run_qa.py --preflight` passes.
 - **WP9:** Implemented `UC-DSN-013` and `test_e2e_canvas_viewport_and_guides.py` covering `DSN-CANVAS` Part A (`F-DSN-CANVAS-001..002`, `005..009`, `015..016`). Verified 31/31 E2E tests pass (5.03s) and `run_qa.py --preflight` passes.
 - **WP10:** Implemented `UC-DSN-014` and `test_e2e_canvas_pins_and_gizmos.py` covering `DSN-CANVAS` Part B (`F-DSN-CANVAS-003`, `010..014`; 16/16 features, 100/100 constraints). Verified 34/34 E2E tests pass (6.55s) and `run_qa.py --preflight` passes.
+- **WP11:** Expanded `UC-DSN-007` (Scenarios B–C) and created `test_e2e_lpc_sprite_creator_ui.py` covering `DSN-LPC-SPRITE-CREATOR` (5/5 features, 14/14 constraints). Verified 36/36 E2E tests pass (5.63s) and `run_qa.py --preflight` passes.
 
 ---
 

@@ -748,6 +748,57 @@ covered:
   F-DSN-CANVAS-014-C-005:
     hash: "504dc"
     by: [UC-DSN-014]
+  F-DSN-LPC-SPRITE-CREATOR-001:
+    hash: "e2ab5"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-001-C-002:
+    hash: "a00af"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-001-C-003:
+    hash: "d7227"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-002:
+    hash: "cf987"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-002-C-001:
+    hash: "7c193"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-002-C-002:
+    hash: "c0ef6"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-002-C-003:
+    hash: "ee159"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-003:
+    hash: "17c45"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-003-C-001:
+    hash: "c2a6e"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-003-C-002:
+    hash: "aa4d1"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-003-C-003:
+    hash: "4db7f"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-004:
+    hash: "e7e39"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-004-C-001:
+    hash: "94d64"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-004-C-002:
+    hash: "36d97"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-005:
+    hash: "93856"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-005-C-002:
+    hash: "a3262"
+    by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-005-C-003:
+    hash: "d6ace"
+    by: [UC-DSN-007]
 
 implicit: {}
 

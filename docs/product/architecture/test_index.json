@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-28T12:33:19.518357+00:00",
+  "generated_at": "2026-11-28T12:36:08.601799+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -75,7 +75,7 @@
     "tests/functional/e2e/pacdesigner/support/lpc_driver.py": {
       "summary": "LPC Sprite Creator dialog driver mixin.",
       "category": "e2e",
-      "hash": "sha256:5db55c3615687abbd9fd93bebd05e10c88c6501f30f33a4447b537f9174157c8",
+      "hash": "sha256:049c5a45cc5fddaab25c2108490c0a0e596237c394c7882a4c9fe7ddf2272dde",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -174,6 +174,16 @@
         "test_inspector_context_switching_walkbox_and_polygon_detail",
         "test_inspector_entrances_and_parallax_layer_editing",
         "test_inspector_hotspot_environment_world_bounds_and_audio"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_lpc_sprite_creator_ui.py": {
+      "summary": "End-to-End tests for DSN-LPC-SPRITE-CREATOR 4-column UI, filtering, preview, and definition loading.",
+      "category": "e2e",
+      "hash": "sha256:e0270f34e89c54bb20f015602919a1a5d9b33931c1ff4c6bda9b7cf7ec8f510f",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_lpc_4column_ui_filtering_and_live_preview",
+        "test_lpc_tools_config_definition_reload_and_manifest"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py": {
