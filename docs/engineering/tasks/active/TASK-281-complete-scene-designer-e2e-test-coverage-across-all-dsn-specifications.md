@@ -120,7 +120,7 @@ Close the Scene Designer (`pacdesigner`) E2E test coverage gap exposed by `TASK-
     - Tests: Create `tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py`, extend `support/canvas_driver.py`
     - Scope: `F-DSN-CANVAS-001..002`, `005..009`, `015..016` (viewport navigation/zoom/pan, Y-axis transform, static scenery/pivots/obstacles, movement trajectory guides, 3-mode guide visibility, `GamePane`, `GuidePane`, zoom-invariant handles & selection retention, 3-pane viewport clipping & parallax scrollbars)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP10: Domain `DSN-CANVAS` — Part B: Direct Manipulation Gizmos & Pins in `EditorPane` (7 Features)**
+  - [x] **WP10: Domain `DSN-CANVAS` — Part B: Direct Manipulation Gizmos & Pins in `EditorPane` (7 Features)**
     - Docs: Expand `UC-DSN-001`/`UC-DSN-004`/`UC-DSN-005` and create `docs/product/usecases/dsn/UC-DSN-014-canvas-entity-pins-and-gizmo-manipulation.md`, update `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Tests: Expand `test_e2e_walkbox_manipulation.py`, `test_e2e_editor_pane_manipulation.py`, `test_e2e_movement_editing.py`, and create `tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py`, extend `support/canvas_driver.py`
     - Scope: `F-DSN-CANVAS-003..004`, `010..014` (walkbox & hotspot polygon/bbox direct manipulation, selection-exclusive `EditorPane` editing, drawable anchor & patrol/ellipse trajectory editing, hotspot walk-to pin, player spawn & scene entrance pins)
@@ -235,6 +235,11 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [test_e2e_canvas_viewport_and_guides.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py)
   - [MODIFY] [canvas_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/canvas_driver.py)
   - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (covered `F-DSN-CANVAS-001..002`, `005..009`, `015..016`)
+- [x] **WP10: Domain `DSN-CANVAS` — Part B (7 Features)**
+  - [NEW] [UC-DSN-014-canvas-entity-pins-and-gizmo-manipulation.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-014-canvas-entity-pins-and-gizmo-manipulation.md)
+  - [NEW] [test_e2e_canvas_pins_and_gizmos.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py)
+  - [MODIFY] [canvas_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/canvas_driver.py)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (16/16 Features, 100/100 Constraints covered for `DSN-CANVAS`)
 
 ### 3. Execution Log / Notes
 - **WP1:** Modularized `DesignerAppDriver` into `BaseDriver` + 6 domain mixins (`ShellDriverMixin`, `HierarchyDriverMixin`, `InspectorDriverMixin`, `CanvasDriverMixin`, `PreviewDriverMixin`, `LpcDriverMixin`). Verified 7/7 E2E tests pass (1.55s) and `run_qa.py --preflight` passes. Triaged `F-DSN-PROJECT-IO-005-C-003` (`DRAFT`) into `skipped`.
@@ -246,6 +251,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP7:** Implemented `UC-DSN-012` and `test_e2e_inspector_geometry_and_scene.py` covering `DSN-INSPECTOR` Part A (17 constraints). Verified 24/24 E2E tests pass (3.79s) and `run_qa.py --preflight` passes.
 - **WP8:** Expanded `UC-DSN-003` (Scenarios D–F) and created `test_e2e_inspector_drawables_and_components.py` covering `DSN-INSPECTOR` Part B (all 13/13 features, 43 covered + 2 skipped of 45 constraints). Verified 27/27 E2E tests pass (4.27s) and `run_qa.py --preflight` passes.
 - **WP9:** Implemented `UC-DSN-013` and `test_e2e_canvas_viewport_and_guides.py` covering `DSN-CANVAS` Part A (`F-DSN-CANVAS-001..002`, `005..009`, `015..016`). Verified 31/31 E2E tests pass (5.03s) and `run_qa.py --preflight` passes.
+- **WP10:** Implemented `UC-DSN-014` and `test_e2e_canvas_pins_and_gizmos.py` covering `DSN-CANVAS` Part B (`F-DSN-CANVAS-003`, `010..014`; 16/16 features, 100/100 constraints). Verified 34/34 E2E tests pass (6.55s) and `run_qa.py --preflight` passes.
 
 ---
 

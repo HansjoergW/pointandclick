@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-28T12:24:22.202171+00:00",
+  "generated_at": "2026-11-28T12:33:19.518357+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -47,7 +47,7 @@
     "tests/functional/e2e/pacdesigner/support/canvas_driver.py": {
       "summary": "3-Pane Canvas viewport, selection, and direct manipulation driver mixin.",
       "category": "e2e",
-      "hash": "sha256:30ff28fed5248f5b316bb894b7b190e229a93b0330252335aa1862f8447dbd0f",
+      "hash": "sha256:79f9ebbafea77862b493bcdffad360e8c68a9a759f4c879e5f49e526e6892cb0",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -99,6 +99,17 @@
       "hash": "sha256:c44db1096f5df973491f34e94b86752aaaa94c19858941b2e406a3e2c09240bd",
       "compliance_rules": [],
       "test_cases": []
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py": {
+      "summary": "End-to-End tests for DSN-CANVAS Part B: direct manipulation gizmos and pins in EditorPane.",
+      "category": "e2e",
+      "hash": "sha256:61ab23383102a97fe25ce51f288bf05337b2467c48075e56dba4784778e4d503",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_canvas_drawable_anchor_patrol_and_ellipse_gizmos",
+        "test_canvas_walk_to_player_and_entrance_pins",
+        "test_canvas_walkbox_and_hotspot_handle_manipulation"
+      ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py": {
       "summary": "End-to-End tests for DSN-CANVAS Part A: viewport, 3-pane rendering, guides, clipping & parallax.",

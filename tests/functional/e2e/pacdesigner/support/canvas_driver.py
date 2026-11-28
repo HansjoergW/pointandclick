@@ -3,7 +3,7 @@
 from typing import TYPE_CHECKING, Literal
 
 from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
-from PySide6.QtGui import QImage, QMouseEvent, QPainter, QWheelEvent
+from PySide6.QtGui import QImage, QKeyEvent, QMouseEvent, QPainter, QWheelEvent
 
 from pacdesigner.canvaspane.elements.walkbox_element import WalkboxElement
 from pacframework.core.navigation.geometry import Point
@@ -140,9 +140,10 @@ class CanvasDriverMixin:
         canvas.mouseReleaseEvent(release)
         self._pace(f"Panned canvas from ({start.x():.1f}, {start.y():.1f}) to ({end.x():.1f}, {end.y():.1f})")
 
-    def click_canvas_at(self, *, scene_pos: Point) -> bool:
+    def click_canvas_at(self, *, scene_pos: Point, shift: bool = False) -> bool:
         """Click CanvasPaneWidget at a scene-space coordinate via viewport mapping."""
         canvas = self._window.canvas_view
+        mods = Qt.KeyboardModifier.ShiftModifier if shift else Qt.KeyboardModifier.NoModifier
         vp_pt = QPointF(
             scene_pos.x * canvas.current_zoom + canvas.pan_offset.x(),
             scene_pos.y * canvas.current_zoom + canvas.pan_offset.y(),
@@ -153,7 +154,7 @@ class CanvasDriverMixin:
             vp_pt,
             Qt.MouseButton.LeftButton,
             Qt.MouseButton.LeftButton,
-            Qt.KeyboardModifier.NoModifier,
+            mods,
         )
         release = QMouseEvent(
             QEvent.Type.MouseButtonRelease,
@@ -161,12 +162,65 @@ class CanvasDriverMixin:
             vp_pt,
             Qt.MouseButton.LeftButton,
             Qt.MouseButton.NoButton,
-            Qt.KeyboardModifier.NoModifier,
+            mods,
         )
         canvas.mousePressEvent(press)
         canvas.mouseReleaseEvent(release)
         self._pace(f"Clicked canvas at scene ({scene_pos.x:.1f}, {scene_pos.y:.1f})")
         return press.isAccepted()
+
+    def game_to_canvas_point(self, *, game_x: float, game_y: float) -> Point:
+        """Convert bottom-left game coordinates into top-left canvas scene coordinates."""
+        _, bg_h = self._context.target_dimensions
+        return Point(x=float(game_x), y=float(bg_h) - float(game_y))
+
+    def drag_canvas_scene(self, *, start: Point, end: Point, shift: bool = False) -> None:
+        """Drag on CanvasPaneWidget from start to end in canvas scene coordinates."""
+        canvas = self._window.canvas_view
+        mods = Qt.KeyboardModifier.ShiftModifier if shift else Qt.KeyboardModifier.NoModifier
+        vp_start = QPointF(
+            start.x * canvas.current_zoom + canvas.pan_offset.x(),
+            start.y * canvas.current_zoom + canvas.pan_offset.y(),
+        )
+        vp_end = QPointF(
+            end.x * canvas.current_zoom + canvas.pan_offset.x(),
+            end.y * canvas.current_zoom + canvas.pan_offset.y(),
+        )
+        press = QMouseEvent(
+            QEvent.Type.MouseButtonPress,
+            vp_start,
+            vp_start,
+            Qt.MouseButton.LeftButton,
+            Qt.MouseButton.LeftButton,
+            mods,
+        )
+        move = QMouseEvent(
+            QEvent.Type.MouseMove,
+            vp_end,
+            vp_end,
+            Qt.MouseButton.NoButton,
+            Qt.MouseButton.LeftButton,
+            mods,
+        )
+        release = QMouseEvent(
+            QEvent.Type.MouseButtonRelease,
+            vp_end,
+            vp_end,
+            Qt.MouseButton.LeftButton,
+            Qt.MouseButton.NoButton,
+            mods,
+        )
+        canvas.mousePressEvent(press)
+        canvas.mouseMoveEvent(move)
+        canvas.mouseReleaseEvent(release)
+        self._pace(f"Dragged canvas from ({start.x:.1f}, {start.y:.1f}) to ({end.x:.1f}, {end.y:.1f})")
+
+    def nudge_canvas(self, *, key: Qt.Key, shift: bool = False) -> None:
+        """Send an arrow key nudge event to CanvasPaneWidget."""
+        mods = Qt.KeyboardModifier.ShiftModifier if shift else Qt.KeyboardModifier.NoModifier
+        ev = QKeyEvent(QEvent.Type.KeyPress, key, mods)
+        self._window.canvas_view.keyPressEvent(ev)
+        self._pace(f"Nudged canvas key={key.name} shift={shift}")
 
     def get_pane_states(self) -> dict[str, tuple[int, bool]]:
         """Return {pane_name: (z_index, is_active)} for all managed panes."""
