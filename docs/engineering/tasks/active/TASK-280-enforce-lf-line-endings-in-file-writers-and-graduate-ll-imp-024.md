@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-280: Enforce LF Line Endings in File Writers and Graduate LL-IMP-024
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Lesson Learned: [docs/engineering/lessons_learned.md](../../lessons_learned.md) (`LL-IMP-024`, Count: 4, `[ESCALATE]`)
@@ -19,7 +19,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `258afcb9-51e3-420c-93cd-e305affd5bc4`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `258afcb9-51e3-420c-93cd-e305affd5bc4`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-280-thoughts.md](../../../scratch/TASK-280-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -85,7 +85,7 @@ Graduate recurring lesson `LL-IMP-024` (4 occurrences, `[ESCALATE]`) by eliminat
   - Accept `newline="\n"` on `write_text()`, and `newline="\n"` or `newline=""` (standard `csv.writer` convention) on text-mode `open()`. Ignore binary modes (`"wb"`, `"ab"`, `"xb"`) and read-only modes (`"r"`, omitted mode).
 - **Declarative Overrides & Behavior Suppression:** Not applicable.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Rule `CDE-PYT-022`, `.editorconfig` & Unit Tests (Rule-First)**
+  - [x] **WP1: Rule `CDE-PYT-022`, `.editorconfig` & Unit Tests (Rule-First)**
     - Source:
       - Create `.editorconfig`
       - Create `tools/ase_compliance/builtin_rules/code/line_endings.py`
@@ -133,18 +133,21 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 2. Implementation Checklist & Files Changed
 
-#### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+#### Source Code & Documentation Changes
+- [x] **WP1: `.editorconfig`, `CDE-PYT-022` Rule & Guidelines**
+  - [NEW] `.editorconfig`
+  - [NEW] `tools/ase_compliance/builtin_rules/code/line_endings.py`
+  - [MODIFY] `docs/engineering/guidelines/code.md`
+- [ ] **WP2: LF Line Ending Fixes & Lesson Graduation**
+  - [MODIFY] 18 script/tool files across `.agents/`, `scripts/`, `tools/` (22 call sites)
+  - [MODIFY] `docs/engineering/lessons_learned.md`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 Unit Tests**
+  - [NEW] `tests/tools/ase_compliance/test_line_endings_rule.py`
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Created `.editorconfig`, implemented `CDE-PYT-022` (`ExplicitLfLineEndingRule`), regenerated `docs/engineering/guidelines/code.md`, and added unit tests in `test_line_endings_rule.py`.
 
 ---
 
