@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-279: Reorganize Use Cases, Extend Spec Traceability, and Add E2E Coverage Check
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Specifications: [docs/product/specs/dsn/README.md](../../../product/specs/dsn/README.md) (8 active `DSN-*` specs, 57 Features)
@@ -20,7 +20,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`GDL-SPEC`, `GDL-PYTHON-PYSIDE6-E2E`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `258afcb9-51e3-420c-93cd-e305affd5bc4`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `258afcb9-51e3-420c-93cd-e305affd5bc4`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-279-thoughts.md](../../../scratch/TASK-279-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -129,7 +129,7 @@ Reorganize E2E Use Case documents under `docs/product/usecases/` into context-sc
 - **Declarative Overrides & Behavior Suppression:** Not applicable (no runtime game/designer engine overrides).
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Use Case Hierarchy Reorganization, Template & Skills**
+  - [x] **WP1: Use Case Hierarchy Reorganization, Template & Skills**
     - Docs / Skills:
       - Move `docs/product/usecases/UC-DSN-001..005*.md` -> `docs/product/usecases/dsn/`
       - Update `docs/product/usecases/usecase_template.md`
@@ -184,18 +184,23 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 2. Implementation Checklist & Files Changed
 
-#### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+#### Source Code & Documentation Changes
+- [x] **WP1: Use Case Hierarchy, Template & Skills**
+  - [MOVE] `docs/product/usecases/UC-DSN-001..005*.md` -> `docs/product/usecases/dsn/`
+  - [MODIFY] `docs/product/usecases/usecase_template.md`
+  - [MODIFY] `.agents/skills/implement-e2e-test/SKILL.md`
+  - [MODIFY] `.agents/skills/create-spec-doc/resources/spec_template.md`
+  - [NEW] `.agents/skills/create-usecase/SKILL.md`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [ ] **WP2 E2E Marker Fixes**
+  - [MODIFY] `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py`
+  - [MODIFY] `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py`
+- [ ] **WP3 Unit Tests**
+  - [NEW] `tests/tools/ase_compliance/test_e2e_coverage.py`
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Moved `UC-DSN-001`..`UC-DSN-005` into `docs/product/usecases/dsn/`, updated `usecase_template.md` for multi-scenario Action-State DSL & `e2e_coverage.yaml` SSOT, updated `implement-e2e-test` and `spec_template.md`, and created `.agents/skills/create-usecase/SKILL.md`. `run_qa.py --preflight` passed (8/8 checks).
 
 ---
 

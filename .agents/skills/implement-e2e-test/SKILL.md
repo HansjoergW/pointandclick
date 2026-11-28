@@ -35,8 +35,9 @@ E2E tests must strictly follow `GDL-PYTHON-PYSIDE6-E2E` (`docs/engineering/guide
 ## 2. Implementation Workflow
 
 ### Step 1: Read the Source Use Case
-1. Locate the target Use Case under `docs/product/usecases/` (e.g., `UC-DSN-001-multi-vertex-selection-drag-and-undo.md`).
-2. Read the Use Case metadata, preconditions, scenario steps, and postconditions.
+1. Locate the target Use Case under `docs/product/usecases/<context>/` (e.g., `docs/product/usecases/dsn/UC-DSN-001-multi-vertex-selection-drag-and-undo.md`).
+2. Read the Use Case metadata, preconditions, scenario steps, and boundary scenarios.
+3. Verify its Spec-to-E2E mapping in `docs/product/usecases/<context>/e2e_coverage.yaml` (the hash-verified SSOT for `covered`, `implicit`, and `skipped` Spec Features/Constraints).
 
 ### Step 2: Verify Driver Capabilities
 1. Inspect `tests/functional/e2e/pacdesigner/support/designer_driver.py`.
