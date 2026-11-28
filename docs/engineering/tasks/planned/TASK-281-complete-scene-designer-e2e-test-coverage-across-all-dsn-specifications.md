@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-281: Complete Scene Designer E2E Test Coverage Across All DSN Specifications
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** GENERAL
 - **References:** 
   - Specifications: [docs/product/specs/dsn/README.md](../../../product/specs/dsn/README.md) (8 `DSN-*` specs: 57 `IMPLEMENTED` Features, 242 Constraints)
