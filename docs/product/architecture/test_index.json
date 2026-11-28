@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-28T08:06:11.219895+00:00",
+  "generated_at": "2026-11-28T08:10:12.729763+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3487,7 +3487,7 @@
     "tests/tools/ase_compliance/test_line_endings_rule.py": {
       "summary": "Unit tests for CDE-PYT-022 ExplicitLfLineEndingRule.",
       "category": "tools",
-      "hash": "sha256:b61df88b4462b18f794d4a76ae2b91803ff1ef0fc6d93b5d13b4c8778597c00a",
+      "hash": "sha256:492c2c37dc6bf0c7be129857fdf6eb996caff3c4d9615949ed7d90236dd12f7a",
       "compliance_rules": [],
       "test_cases": [
         "test_text_mode_open_write_and_exemptions",
