@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-280: Enforce LF Line Endings in File Writers and Graduate LL-IMP-024
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Lesson Learned: [docs/engineering/lessons_learned.md](../../lessons_learned.md) (`LL-IMP-024`, Count: 4, `[ESCALATE]`)
@@ -52,49 +52,72 @@ No modifications allowed during implementation without moving the task back to U
 Graduate recurring lesson `LL-IMP-024` (4 occurrences, `[ESCALATE]`) by eliminating CRLF writes on Windows at the source: add a root `.editorconfig` enforcing `end_of_line = lf`, introduce a static AST compliance rule in `tools/ase_compliance` requiring explicit `newline="\n"` on `Path.write_text(...)` and text-mode `open(..., "w"/"a")` calls across `tools/`, `scripts/`, and `.agents/`, fix existing non-compliant file writers (e.g., `create_task.py`, `finalize_*.py`), and graduate `LL-IMP-024` in `docs/engineering/lessons_learned.md`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Criterion 1 (e.g., "The CLI command `payment refund <id>` exists")
-- [ ] Criterion 2 (e.g., "Invalid input raises a PaymentValidationError")
-*Note: Focus purely on observable behavior and requirements, not on implementation details.*
+- [ ] Root `.editorconfig` is created enforcing `end_of_line = lf`, `charset = utf-8`, and `insert_final_newline = true` for repository text files (`*.py`, `*.md`, `*.yaml`, `*.yml`, `*.json`, `*.toml`, `*.ink`, `*.sh`).
+- [ ] Built-in compliance rule `CDE-PYT-022` (`ExplicitLfLineEndingRule` in `tools/ase_compliance/builtin_rules/code/line_endings.py`) scans all Python modules under `tools/`, `scripts/`, and `.agents/` and flags:
+  - Any `*.write_text(...)` call missing `newline="\n"` (or passing a non-LF value like `"\r\n"`).
+  - Any text-mode `open(..., mode)` / `*.open(..., mode)` write/append call (`w`, `a`, `x` without `b`) missing `newline="\n"` (allowing `newline=""` for `csv` writers).
+- [ ] All 22 existing non-compliant text file write call sites across 18 files in `.agents/`, `scripts/`, and `tools/` are updated to pass `newline="\n"`.
+- [ ] Unit tests in `tests/tools/ase_compliance/test_line_endings_rule.py` verify pass/fail detection for `write_text()`, text-mode `open()`, binary-mode `open("wb")` exemption, read-mode `open("r")` exemption, and `csv` `newline=""` exemption.
+- [ ] Generated guideline documentation (`docs/engineering/guidelines/code.md`) is regenerated to include `CDE-PYT-022` (`DOC-GDL-001`).
+- [ ] `LL-IMP-024` in `docs/engineering/lessons_learned.md` is graduated (`[GRADUATED]`) referencing `CDE-PYT-022`.
+- [ ] Full QA gate (`poetry run python run_qa.py`) passes with zero `CDE-PYT-022` violations and zero `DuplicateRuleIdError` collisions.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-<!-- 
-Architecture and design decisions must be clarified during the review phase. 
-This prevents the agent or developer from making ad-hoc structural decisions during implementation.
-If a decision affects the global architecture, write an ADR first or update the global Guidelines.
--->
-#### Target Friction / Governance Scope
-- **Source / Trigger:** `LL-IMP-024` (Enforce LF Line Endings in File Generators on Windows — Count 4, `[ESCALATE]`). Although `.gitattributes` enforces `eol=lf` at Git commit/checkout time, Python's `Path.write_text()` and `open(..., "w")` still write CRLF to the working tree on Windows unless `newline="\n"` is passed.
-- **Affected Skills / Scripts / Rules:** Root `.editorconfig` (new), new AST compliance rule in `tools/ase_compliance/builtin_rules/` (check `ase_compliance list-rules` first for free rule ID), existing writers in `tools/`, `scripts/`, `.agents/`, and `docs/engineering/lessons_learned.md`.
 
-- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
-- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
+#### Target Friction / Governance Scope
+- **Source / Trigger:** `LL-IMP-024` (Enforce LF Line Endings in File Generators on Windows — Count 5, `[ESCALATE]`). Although `.gitattributes` enforces `eol=lf` at Git commit/checkout time, Python's `Path.write_text()` and `open(..., "w")` still write CRLF to the working tree on Windows unless `newline="\n"` is passed.
+- **Affected Skills / Scripts / Rules:**
+  - Root `.editorconfig` (new)
+  - `tools/ase_compliance/builtin_rules/code/line_endings.py` (new, `CDE-PYT-022` — verified collision-free via `ase_compliance list-rules --category code`)
+  - 18 existing script/tool files across `.agents/skills/*/scripts/`, `scripts/`, and `tools/` (22 call sites total)
+  - `docs/engineering/guidelines/code.md` (regenerated) and `docs/engineering/lessons_learned.md` (`LL-IMP-024` graduated)
+
+- **Data Model Changes:** None.
+- **Interface & API Changes:**
+  - `tools/ase_compliance/builtin_rules/code/line_endings.py`:
+    - `class ExplicitLfLineEndingRule(ProjectRule)`:
+      - `metadata.id = "CDE-PYT-022"`, `category = "code"`, `default_severity = Severity.ERROR`, `stages = (LifecycleStage.QA,)`
+      - `check_project(self, *, context: ProjectContext) -> list[Violation]`
+      - Private AST helper `_inspect_python_file(*, py_file: Path) -> list[Violation]`
+- **Design Decisions & Patterns:**
+  - Implement as a dedicated module `tools/ase_compliance/builtin_rules/code/line_endings.py` rather than appending to `python_rules.py` (which is already at 497 LOC, near the 500 LOC advisory boundary).
+  - Use `ProjectRule` (scanning `context.workspace_root / d` for `d in ("tools", "scripts", ".agents")`) so dot-directories like `.agents/skills/*/scripts/` are guaranteed to be inspected deterministically regardless of default `ASTFileRule` file filters.
+  - Accept `newline="\n"` on `write_text()`, and `newline="\n"` or `newline=""` (standard `csv.writer` convention) on text-mode `open()`. Ignore binary modes (`"wb"`, `"ab"`, `"xb"`) and read-only modes (`"r"`, omitted mode).
+- **Declarative Overrides & Behavior Suppression:** Not applicable.
 - **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
-      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
-      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/...`
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+  - [ ] **WP1: Rule `CDE-PYT-022`, `.editorconfig` & Unit Tests (Rule-First)**
+    - Source:
+      - Create `.editorconfig`
+      - Create `tools/ase_compliance/builtin_rules/code/line_endings.py`
+      - Regenerate `docs/engineering/guidelines/code.md`
+    - Tests:
+      - Create `tests/tools/ase_compliance/test_line_endings_rule.py`
+    - Gate: `poetry run pytest tests/tools/ase_compliance/test_line_endings_rule.py tests/tools/ase_compliance/test_registry_uniqueness.py tests/tools/ase_compliance/test_guideline_freshness.py -v` -> `git commit`
+  - [ ] **WP2: Fix All 22 Non-LF Call Sites Across 18 Files & Graduate `LL-IMP-024`**
+    - Source / Scripts (add `newline="\n"`):
+      - `.agents/skills/finalize-preparation-task/scripts/finalize_preparation.py` (1)
+      - `.agents/skills/finalize-retro/scripts/finalize_retro.py` (1)
+      - `.agents/skills/finalize-spec-session/scripts/finalize_spec_session.py` (1)
+      - `.agents/skills/finalize-task/scripts/finalize_task.py` (2)
+      - `.agents/skills/lpcg-builder/scripts/build_lpc_character.py` (1)
+      - `.agents/skills/manage-lessons-learned/scripts/manage_lessons.py` (3)
+      - `scripts/build_player_spritesheet.py` (1), `scripts/generate_changelog.py` (1), `scripts/generate_compliance_report.py` (1), `scripts/generate_traceability_audit.py` (2), `scripts/loop_detector.py` (1), `scripts/migrate_docs_frontmatter.py` (1)
+      - `tools/arch_graph/dependency_graph.py` (1), `tools/arch_graph/interactive_graph.py` (1), `tools/docstring_judge/cache.py` (1), `tools/task_efficiency/cli.py` (1), `tools/task_efficiency/dashboard/builder.py` (1), `tools/task_efficiency/db.py` (1)
+    - Docs:
+      - Update `docs/engineering/lessons_learned.md` (graduate `LL-IMP-024` -> `CDE-PYT-022`)
+    - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule CDE-PYT-022` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Independent Subagent Audit & Full Quality Gate**
+    - Verification: Read-only `research` subagent audit (`HRN-TSK-001`) + `poetry run python run_qa.py` -> final atomic commit
+
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | `tools/ase_compliance/builtin_rules/code/line_endings.py` | Source (New) | 0 | ~110 | Keep (green zone; avoids pushing `python_rules.py` over 500 LOC) |
+  | `tests/tools/ase_compliance/test_line_endings_rule.py` | Test (New) | 0 | ~120 | Keep (green zone) |
+  | `.agents/skills/finalize-task/scripts/finalize_task.py` | Script | 517 | 0 (in-place kwarg) | Keep (advisory zone, 0 net lines added) |
+  | `.agents/skills/manage-lessons-learned/scripts/manage_lessons.py` | Script | 341 | 0 (in-place kwarg) | Keep (green zone) |
+  | `tools/task_efficiency/dashboard/builder.py` | Source | 206 | 0 (in-place kwarg) | Keep (green zone) |
+- **ADR Reference:** None (graduates `LL-IMP-024` into existing `tools/ase_compliance` rule architecture).
 
 ---
 
