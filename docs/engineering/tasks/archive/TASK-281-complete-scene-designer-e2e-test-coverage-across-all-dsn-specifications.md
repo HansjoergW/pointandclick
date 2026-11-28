@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-281: Complete Scene Designer E2E Test Coverage Across All DSN Specifications
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** GENERAL
 - **References:** 
   - Specifications: [docs/product/specs/dsn/README.md](../../../product/specs/dsn/README.md) (8 `DSN-*` specs: 57 `IMPLEMENTED` Features, 242 Constraints)
@@ -21,7 +21,7 @@ tags: [task, general]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`GDL-DESIGNER` / `CDE-E2E-001`, `GDL-SPEC` / `DOC-SPC-004`, `GDL-TESTS` / `CDE-TST-011`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `5b87f665-d97a-4a5c-bd45-d57e57006a29`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `5b87f665-d97a-4a5c-bd45-d57e57006a29`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-281-thoughts.md](../../../scratch/TASK-281-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -317,29 +317,31 @@ Uncovered / Partial Items (0):
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 13 user turns / 345 agent steps
+- **Phases (Tools & Turns):** Prep: 54 tools (9 user turns) | Impl: 516 tools (4 user turns)
+- **Orientation Overhead:** Impl Orient: 12 calls (before first code edit) | Prep Orient: 54 calls
+- **Total Tool Invocations:** 570
+- **Top Tools:** `edit_file`: 166 (29.1%), `read_file`: 117 (20.5%), `run_command`: 108 (18.9%), `call_mcp_tool`: 90 (15.8%), `update_focus`: 38 (6.7%)
+- **Code Churn:** +3714 / -1197 lines (Net: +2517, Total: 4911 across 36 files)
+- **Read-to-Write Ratio:** 1.80 | **AST-to-View Ratio:** 0.77 | **Targeted Inspection Ratio:** 0.78
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `e2e_coverage.yaml` (4 views): `c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (4x on 'e2e_coverage.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Multiple failed commands detected (12 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (21 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Added a 20s per-test timeout watchdog in `tests/functional/e2e/pacdesigner/conftest.py` to prevent hung Qt event loops from stalling CI/agent runs.
+- Suppressed `DiskChangeWatcher` in `MainWindowFileActions.action_save_scene` / `action_save_as_scene` to prevent duplicate Windows `QFileSystemWatcher` events from popping `QMessageBox.question` during headless teardown.
+- Use `not widget.isHidden()` rather than `widget.isVisible()` in headless Qt E2E assertions when `MainWindow` is not explicitly `show()`n.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
