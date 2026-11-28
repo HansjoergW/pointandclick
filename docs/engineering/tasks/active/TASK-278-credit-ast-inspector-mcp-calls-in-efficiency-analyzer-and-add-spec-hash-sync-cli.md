@@ -96,7 +96,7 @@ Address two harness friction points surfaced during the `TASK-277` retrospective
     - Source: `tools/task_efficiency/parsers/recommendations.py` (NEW), `tools/task_efficiency/parsers/transcript.py` (MODIFY)
     - Tests: `tests/tools/task_efficiency/test_heuristics.py` (MODIFY)
     - Gate: `poetry run pytest tests/tools/task_efficiency/` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Spec Hash Sync CLI (`--sync-hashes`)**
+  - [x] **WP2: Spec Hash Sync CLI (`--sync-hashes`)**
     - Source: `tools/ase_compliance/governance/spec/drift.py` (MODIFY)
     - Tests: `tests/tools/ase_compliance/test_drift.py` (MODIFY)
     - Gate: `poetry run pytest tests/tools/ase_compliance/test_drift.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -130,13 +130,17 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **Component: Efficiency Analyzer (`tools/task_efficiency/`)**
   - [NEW] [recommendations.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/recommendations.py)
   - [MODIFY] [transcript.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/transcript.py)
+- [x] **Component: Spec Drift & Hash Sync (`tools/ase_compliance/governance/spec/`)**
+  - [MODIFY] [drift.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/governance/spec/drift.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
   - [MODIFY] [test_heuristics.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_heuristics.py)
+  - [MODIFY] [test_drift.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_drift.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Extracted `generate_recommendations()` into `tools/task_efficiency/parsers/recommendations.py` (reducing `transcript.py` by 99 LOC) and credited `ast_find_symbol`, `ast_find_tests`, `ast_get_map`, `ast_get_modules`, and `module_map_inspections` as architectural index consultations.
+- **WP2:** Added `HashSyncRecord`, `sync_specification_hashes()`, and `--sync-hashes [path]` CLI option to `tools/ase_compliance/governance/spec/drift.py` with idempotent LF-only writes (`newline="\n"`).
 
 ---
 
