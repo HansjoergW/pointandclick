@@ -233,6 +233,89 @@ covered:
     hash: "204fb"
     by: [UC-DSN-010]
 
+  # UC-DSN-011: Hierarchy Tree Navigation, Creation, Deletion & Parallax Layers
+  F-DSN-HIERARCHY-001-C-002:
+    hash: "cbe72"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-001-C-003:
+    hash: "3f66d"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-001-C-004:
+    hash: "05088"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-001-C-005:
+    hash: "5467e"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-001-C-006:
+    hash: "145ec"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-001-C-007:
+    hash: "a8da3"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-001-C-008:
+    hash: "8ecdb"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-001-C-009:
+    hash: "dcb67"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-001-C-010:
+    hash: "bf730"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-001-C-011:
+    hash: "f1088"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-001-C-012:
+    hash: "fc70f"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-002-C-001:
+    hash: "bf813"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-002-C-002:
+    hash: "5d473"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-003-C-001:
+    hash: "c8e03"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-003-C-002:
+    hash: "f70ca"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-003-C-003:
+    hash: "09ea7"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-003-C-004:
+    hash: "5826f"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-003-C-005:
+    hash: "98a01"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-003-C-006:
+    hash: "a3d36"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-003-C-007:
+    hash: "675d7"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-003-C-008:
+    hash: "8b171"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-003-C-009:
+    hash: "aa134"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-003-C-010:
+    hash: "92fa0"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-005-C-001:
+    hash: "e00bf"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-005-C-002:
+    hash: "1a703"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-006-C-001:
+    hash: "85662"
+    by: [UC-DSN-011]
+  F-DSN-HIERARCHY-006-C-002:
+    hash: "5a0ba"
+    by: [UC-DSN-011]
+
 implicit: {}
 
 skipped:

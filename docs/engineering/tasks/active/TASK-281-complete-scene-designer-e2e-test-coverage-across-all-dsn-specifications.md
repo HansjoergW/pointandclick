@@ -100,7 +100,7 @@ Close the Scene Designer (`pacdesigner`) E2E test coverage gap exposed by `TASK-
     - Tests: Create `tests/functional/e2e/pacdesigner/test_e2e_command_undo_and_forwarding.py`, extend `support/shell_driver.py` & `support/canvas_driver.py`
     - Scope: `F-DSN-COMMAND-UNDO-001..004` (atomic undo/redo stack, reversible hotspot lifecycle commands, atomic walkbox vertex insert/delete commands, window-level `Ctrl+Z`/`Ctrl+Y` forwarding from focused editors)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP6: Domain `DSN-HIERARCHY` (5 Features, 28 Constraints)**
+  - [x] **WP6: Domain `DSN-HIERARCHY` (5 Features, 28 Constraints)**
     - Docs: Expand `UC-DSN-002` and create `docs/product/usecases/dsn/UC-DSN-011-hierarchy-navigation-creation-deletion-and-parallax.md`, update `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Tests: Create `tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py`, extend `support/hierarchy_driver.py`
     - Scope: `F-DSN-HIERARCHY-001..003`, `005..006` (tree navigation & selection sync, granular updates, visibility toggles, entity creation/deletion lifecycle, parallax scenery layers tree integration)
@@ -215,6 +215,11 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [test_e2e_command_undo_and_forwarding.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_command_undo_and_forwarding.py)
   - [MODIFY] [shell_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/shell_driver.py)
   - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (4/4 Features, 8/8 Constraints covered for `DSN-COMMAND-UNDO`)
+- [x] **WP6: Domain `DSN-HIERARCHY` (5 Features, 28 Constraints)**
+  - [NEW] [UC-DSN-011-hierarchy-navigation-creation-deletion-and-parallax.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-011-hierarchy-navigation-creation-deletion-and-parallax.md)
+  - [NEW] [test_e2e_hierarchy_lifecycle_and_parallax.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py)
+  - [MODIFY] [hierarchy_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/hierarchy_driver.py)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (5/5 Features, 28/28 Constraints covered for `DSN-HIERARCHY`)
 
 ### 3. Execution Log / Notes
 - **WP1:** Modularized `DesignerAppDriver` into `BaseDriver` + 6 domain mixins (`ShellDriverMixin`, `HierarchyDriverMixin`, `InspectorDriverMixin`, `CanvasDriverMixin`, `PreviewDriverMixin`, `LpcDriverMixin`). Verified 7/7 E2E tests pass (1.55s) and `run_qa.py --preflight` passes. Triaged `F-DSN-PROJECT-IO-005-C-003` (`DRAFT`) into `skipped`.
@@ -222,6 +227,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP3:** Implemented `UC-DSN-006` Scenarios B–D (`test_e2e_project_io_persistence.py`) covering `DSN-PROJECT-IO` (6/6 features, 22 covered / 2 skipped). Uncovered and fixed a localized bug under Option A where `MainWindowFileActions.action_save_scene` did not suppress `DiskChangeWatcher`, causing duplicate Windows `QFileSystemWatcher` events to pop `QMessageBox.question` during teardown; added a 20s per-test timeout watchdog in `conftest.py` and mirrored unit tests in `test_main_window_file_actions.py`. Verified 15/15 unit+E2E tests pass (2.15s) and `run_qa.py --preflight` passes.
 - **WP4:** Implemented `UC-DSN-009` and `test_e2e_preview_runner.py` covering `DSN-PREVIEW-RUNNER` (5/5 features, 11/11 constraints). Verified 15/15 E2E tests pass (2.79s) and `run_qa.py --preflight` passes.
 - **WP5:** Implemented `UC-DSN-010` and `test_e2e_command_undo_and_forwarding.py` covering `DSN-COMMAND-UNDO` (4/4 features, 8/8 constraints). Verified 18/18 E2E tests pass (2.71s) and `run_qa.py --preflight` passes.
+- **WP6:** Implemented `UC-DSN-011` and `test_e2e_hierarchy_lifecycle_and_parallax.py` covering `DSN-HIERARCHY` (5/5 features, 28/28 constraints). Verified 21/21 E2E tests pass (3.30s) and `run_qa.py --preflight` passes.
 
 ---
 

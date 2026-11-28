@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-28T11:57:09.110265+00:00",
+  "generated_at": "2026-11-28T12:03:10.425474+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -61,7 +61,7 @@
     "tests/functional/e2e/pacdesigner/support/hierarchy_driver.py": {
       "summary": "Scene Hierarchy tree driver mixin.",
       "category": "e2e",
-      "hash": "sha256:a361cbd6e00f3fae5afb7cbfb8314591a1b6d8c009d97e557043de813ad4a4bb",
+      "hash": "sha256:f9a140279c679dc0173957dfe55484f4e160fea41985e75d7fa2766abe63f25b",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -118,6 +118,17 @@
       "compliance_rules": [],
       "test_cases": [
         "test_editor_pane_direct_manipulation_e2e"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py": {
+      "summary": "End-to-End tests for DSN-HIERARCHY: navigation, visibility columns, entity lifecycle, and parallax.",
+      "category": "e2e",
+      "hash": "sha256:2c0df28eecb6588c2132a36eac052f35b3eb4262e3b1198881d722cec1a81e7d",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_hierarchy_entity_creation_deletion_and_parallax_layers",
+        "test_hierarchy_selection_taxonomy_and_clean_labels",
+        "test_hierarchy_visibility_columns_auto_reveal_and_granular_updates"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py": {
