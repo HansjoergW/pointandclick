@@ -175,3 +175,139 @@ class InspectorDriverMixin:
         w._z_index_spin.setValue(z_index)
         w._scroll_x_spin.setValue(scroll_x)
         self._pace(f"Edited LayerInspector: z={z_index}, scroll_x={scroll_x}")
+
+    def edit_drawing_visual_and_obstacle(
+        self,
+        *,
+        ground_offset: int,
+        blocks_movement: bool,
+        obstacle_depth: int,
+        obstacle_width: int,
+    ) -> dict[str, str]:
+        """Edit DrawingInspector visual ground_offset and obstacle fields; return ID & type labels."""
+        from pacdesigner.inspector.drawing_inspector import DrawingInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, DrawingInspector)
+        w._visual_section._ground_offset_spin.setValue(ground_offset)
+        w._visual_section._ground_offset_spin.editingFinished.emit()
+        w._blocks_movement_check.setChecked(blocks_movement)
+        w._obstacle_depth_spin.setValue(obstacle_depth)
+        w._obstacle_width_spin.setValue(obstacle_width)
+        self._pace("Edited DrawingInspector visual ground_offset & obstacle")
+        return {"id": w._id_label.text(), "type": w._type_label.text()}
+
+    def edit_drawing_hotspot_component(self, *, name: str, look_text: str) -> None:
+        """Edit embedded hotspot name and look action in DrawingInspector."""
+        from pacdesigner.inspector.drawing_inspector import DrawingInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, DrawingInspector)
+        hs_sec = w._hotspot_section
+        hs_sec._name_edit.setText(name)
+        hs_sec._name_edit.editingFinished.emit()
+        if hasattr(hs_sec, "_look_edit"):
+            hs_sec._look_edit.setText(look_text)
+            hs_sec._look_edit.editingFinished.emit()
+        self._pace("Edited DrawingInspector hotspot component")
+
+    def edit_drawing_perspective(
+        self,
+        *,
+        enabled: bool,
+        y_near: int,
+        scale_near: float,
+        y_far: int,
+        scale_far: float,
+    ) -> None:
+        """Enable and configure DrawingPerspectiveSection in DrawingInspector."""
+        from pacdesigner.inspector.drawing_inspector import DrawingInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, DrawingInspector)
+        sec = w._perspective_section
+        sec._group_box.setChecked(enabled)
+        if enabled:
+            sec._y_near_spin.setValue(y_near)
+            sec._scale_near_spin.setValue(scale_near)
+            sec._y_far_spin.setValue(y_far)
+            sec._scale_far_spin.setValue(scale_far)
+        self._pace("Edited DrawingPerspectiveSection")
+
+    def attach_and_edit_drawing_audio_emitter(
+        self,
+        *,
+        emitter_id: str,
+        min_dist: int,
+        max_dist: int,
+        volume: float,
+        attenuation: str,
+        loop: bool,
+        panning: bool,
+    ) -> None:
+        """Attach audio emitter via DrawingInspector + Add Component and edit all fields."""
+        from pacdesigner.inspector.drawing_inspector import DrawingInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, DrawingInspector)
+        w._on_add_component(component_type="audio")
+        sec = w._audio_section
+        sec._id_edit.setText(emitter_id)
+        sec._id_edit.editingFinished.emit()
+        sec._volume_spin.setValue(volume)
+        sec._volume_spin.editingFinished.emit()
+        sec._min_distance_spin.setValue(min_dist)
+        sec._min_distance_spin.editingFinished.emit()
+        sec._max_distance_spin.setValue(max_dist)
+        sec._max_distance_spin.editingFinished.emit()
+        sec._attenuation_combo.setCurrentText(attenuation)
+        sec._loop_check.setChecked(loop)
+        sec._panning_check.setChecked(panning)
+        self._pace(f"Attached and configured DrawingAudioSection '{emitter_id}'")
+
+    def detach_drawing_audio_emitter(self) -> None:
+        """Detach audio emitter from active DrawingInspector."""
+        from pacdesigner.inspector.drawing_inspector import DrawingInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, DrawingInspector)
+        w._on_remove_component(component_type="audio")
+        self._pace("Detached audio emitter from DrawingInspector")
+
+    def inspect_scoped_pickers(self) -> dict[str, object]:
+        """Instantiate and inspect ScopedAssetPicker, AudioPreviewPicker, and SpriteSheetPicker."""
+        from PySide6.QtWidgets import QListWidget, QPushButton
+
+        from pacdesigner.dialogs.animation_preview_widget import AnimationPreviewWidget
+        from pacdesigner.dialogs.audio_preview_picker import AudioPreviewPicker
+        from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
+        from pacdesigner.dialogs.spritesheet_picker import SpriteSheetPicker
+
+        ctx = self._window._context
+        img_picker = ScopedAssetPicker(context=ctx, scope_dir="assets/backgrounds", parent=self._window)
+        img_list = img_picker.findChild(QListWidget)
+        assert img_list is not None
+        bg_items = [img_list.item(i).text() for i in range(img_list.count())]
+        img_picker.close()
+
+        audio_picker = AudioPreviewPicker(context=ctx, parent=self._window)
+        has_play_btn = any(
+            "play" in btn.text().lower() or "audition" in btn.text().lower()
+            for btn in audio_picker.findChildren(QPushButton)
+        )
+        audio_picker.close()
+
+        sprite_picker = SpriteSheetPicker(context=ctx, parent=self._window)
+        sprite_list = sprite_picker.findChild(QListWidget)
+        assert sprite_list is not None
+        sprite_items = [sprite_list.item(i).text() for i in range(sprite_list.count())]
+        has_preview = sprite_picker.findChild(AnimationPreviewWidget) is not None
+        sprite_picker.close()
+
+        self._pace("Inspected ScopedAssetPicker, AudioPreviewPicker, and SpriteSheetPicker")
+        return {
+            "bg_items": bg_items,
+            "has_audio_play": has_play_btn,
+            "sprite_items": sprite_items,
+            "has_sprite_preview": has_preview,
+        }

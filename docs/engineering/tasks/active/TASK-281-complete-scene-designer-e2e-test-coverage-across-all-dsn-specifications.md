@@ -110,7 +110,7 @@ Close the Scene Designer (`pacdesigner`) E2E test coverage gap exposed by `TASK-
     - Tests: Create `tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py`, extend `support/inspector_driver.py`
     - Scope: `F-DSN-INSPECTOR-001..003`, `006`, `008..009`, `012` (context switching, walkbox/hotspot inspectors, polygon detail table & vertex manipulation, environment/audio, player/entrances, world bounds & parallax layer inspector)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP8: Domain `DSN-INSPECTOR` — Part B: Drawables, Components, Movement, Audio Emitter & Pickers (6 Features)**
+  - [x] **WP8: Domain `DSN-INSPECTOR` — Part B: Drawables, Components, Movement, Audio Emitter & Pickers (6 Features)**
     - Docs: Expand `docs/product/usecases/dsn/UC-DSN-003-property-inspector-editing-and-component-lifecycle.md`, update `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Tests: Expand `tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py` and add `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py`, extend `support/inspector_driver.py`
     - Scope: `F-DSN-INSPECTOR-004..005`, `007`, `010..011`, `013` (unified component-composed drawing inspector, movement trajectory registry, scoped asset & audio pickers, component section registry, perspective scaling & bidirectional vertex selection sync, drawing audio emitter inspector)
@@ -225,6 +225,11 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [test_e2e_inspector_geometry_and_scene.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py)
   - [MODIFY] [inspector_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_driver.py)
   - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (covered 17 `DSN-INSPECTOR` Part A constraints)
+- [x] **WP8: Domain `DSN-INSPECTOR` — Part B (6 Features)**
+  - [MODIFY] [UC-DSN-003-property-inspector-editing-and-component-lifecycle.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-003-property-inspector-editing-and-component-lifecycle.md) (added Scenarios D–F)
+  - [NEW] [test_e2e_inspector_drawables_and_components.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py)
+  - [MODIFY] [inspector_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_driver.py)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml) (13/13 Features, 43 covered + 2 skipped of 45 Constraints for `DSN-INSPECTOR`)
 
 ### 3. Execution Log / Notes
 - **WP1:** Modularized `DesignerAppDriver` into `BaseDriver` + 6 domain mixins (`ShellDriverMixin`, `HierarchyDriverMixin`, `InspectorDriverMixin`, `CanvasDriverMixin`, `PreviewDriverMixin`, `LpcDriverMixin`). Verified 7/7 E2E tests pass (1.55s) and `run_qa.py --preflight` passes. Triaged `F-DSN-PROJECT-IO-005-C-003` (`DRAFT`) into `skipped`.
@@ -234,6 +239,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP5:** Implemented `UC-DSN-010` and `test_e2e_command_undo_and_forwarding.py` covering `DSN-COMMAND-UNDO` (4/4 features, 8/8 constraints). Verified 18/18 E2E tests pass (2.71s) and `run_qa.py --preflight` passes.
 - **WP6:** Implemented `UC-DSN-011` and `test_e2e_hierarchy_lifecycle_and_parallax.py` covering `DSN-HIERARCHY` (5/5 features, 28/28 constraints). Verified 21/21 E2E tests pass (3.30s) and `run_qa.py --preflight` passes.
 - **WP7:** Implemented `UC-DSN-012` and `test_e2e_inspector_geometry_and_scene.py` covering `DSN-INSPECTOR` Part A (17 constraints). Verified 24/24 E2E tests pass (3.79s) and `run_qa.py --preflight` passes.
+- **WP8:** Expanded `UC-DSN-003` (Scenarios D–F) and created `test_e2e_inspector_drawables_and_components.py` covering `DSN-INSPECTOR` Part B (all 13/13 features, 43 covered + 2 skipped of 45 constraints). Verified 27/27 E2E tests pass (4.27s) and `run_qa.py --preflight` passes.
 
 ---
 

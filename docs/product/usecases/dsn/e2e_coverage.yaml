@@ -369,6 +369,71 @@ covered:
     hash: "e64cc"
     by: [UC-DSN-012]
 
+  # UC-DSN-003 (Expanded): Drawables, Components, Movement, Audio Emitter & Scoped Pickers
+  F-DSN-INSPECTOR-004-C-001:
+    hash: "b5eda"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-004-C-002:
+    hash: "66c9b"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-004-C-003:
+    hash: "cb39f"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-004-C-006:
+    hash: "01b5d"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-004-C-008:
+    hash: "4c83f"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-005-C-001:
+    hash: "faf93"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-005-C-002:
+    hash: "be349"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-005-C-003:
+    hash: "558cd"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-007-C-001:
+    hash: "87a0d"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-007-C-002:
+    hash: "9702d"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-007-C-003:
+    hash: "a890f"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-007-C-004:
+    hash: "e1091"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-007-C-005:
+    hash: "f21a2"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-007-C-006:
+    hash: "91bca"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-007-C-007:
+    hash: "be2cf"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-010-C-001:
+    hash: "1589d"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-011-C-001:
+    hash: "fb5af"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-011-C-002:
+    hash: "90f09"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-013-C-001:
+    hash: "0f19c"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-013-C-002:
+    hash: "2467e"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-013-C-003:
+    hash: "2ea0c"
+    by: [UC-DSN-003]
+
 implicit: {}
 
 skipped:
@@ -378,3 +443,9 @@ skipped:
   F-DSN-PROJECT-IO-005-C-003:
     hash: "f4cd6"
     reason: "Status is DRAFT (grid spacing & snap toggles not yet implemented in pacdesigner)."
+  F-DSN-INSPECTOR-010-C-002:
+    hash: "a8fb9"
+    reason: "Internal metadata descriptor pipeline hook for external plugins; verified by unit tests."
+  F-DSN-INSPECTOR-010-C-003:
+    hash: "e90dd"
+    reason: "Internal schema-driven fallback inspector hook for unregistered models; verified by unit tests."

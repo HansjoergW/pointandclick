@@ -61,6 +61,18 @@ traceability:
 
 ---
 
+### Scenario D: Drawing Visual, Obstacle, Hotspot, and Perspective Scaling
+- **ACTION**: Select a `static_image` or `animated_sprite` drawing, edit its visual geometry (position, drawbox, lock aspect ratio), attach/edit an obstacle footprint, edit its hotspot component, and toggle perspective scaling.
+- **STATE**: `DrawingVisualSection`, `DrawingObstacleSection`, `DrawingHotspotSection`, and `DrawingPerspectiveSection` commit typed mutations to the scene model and undo stack.
+
+### Scenario E: Drawing Audio Emitter Lifecycle and Movement Registry
+- **ACTION**: Attach an audio emitter to a drawing, edit its clip/volume/loop/spatial properties, focus the `:audio` subnode, detach it (testing two-tier undo), and verify movement inspector registry factories.
+- **STATE**: `DrawingAudioSection` supports two-tier undo on detachment, `:audio` subnode selection isolates audio properties, and `default_movement_inspector_registry` maps movement types to inspector sections.
+
+### Scenario F: Scoped Asset, Audio, and SpriteSheet Pickers
+- **ACTION**: Inspect `ScopedAssetPicker`, `AudioPreviewPicker`, and `SpriteSheetPicker` widgets on drawing/audio/sprite sections, including the Create Sprite button.
+- **STATE**: Pickers populate scoped project assets, trigger audio preview/spritesheet selection, and expose the LPC Sprite Creator launch action.
+
 ## 3. Boundary & Error Scenarios
 - Switching rapidly between tree subnodes does not leak or trigger deleted Qt child widget callbacks.
 - Undoing component attachment restores both tree taxonomy and inspector card layout atomically.

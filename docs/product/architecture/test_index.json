@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-28T12:09:37.812174+00:00",
+  "generated_at": "2026-11-28T12:17:19.833896+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -68,7 +68,7 @@
     "tests/functional/e2e/pacdesigner/support/inspector_driver.py": {
       "summary": "Property Inspector driver mixin.",
       "category": "e2e",
-      "hash": "sha256:22345c133a348e395b569115981d54f1eeedd39670f82c43a445c08de944c548",
+      "hash": "sha256:1b6cfab8fd6aaf3851678493f75349f60a47d4358337c77803d760bca9a0e91d",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -129,6 +129,17 @@
         "test_hierarchy_entity_creation_deletion_and_parallax_layers",
         "test_hierarchy_selection_taxonomy_and_clean_labels",
         "test_hierarchy_visibility_columns_auto_reveal_and_granular_updates"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py": {
+      "summary": "End-to-End tests for DSN-INSPECTOR Part B: drawables, components, audio emitter, perspective, and pickers.",
+      "category": "e2e",
+      "hash": "sha256:c6b086e69cb667067acc14d5d68fb338bc57dc514e3a9dd14428d0b01d6edf60",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_inspector_drawing_audio_emitter_and_movement_registry",
+        "test_inspector_drawing_visual_obstacle_hotspot_and_perspective",
+        "test_inspector_scoped_asset_audio_and_spritesheet_pickers"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py": {
