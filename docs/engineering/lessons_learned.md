@@ -28,6 +28,17 @@ last_audited_task: TASK-281
 
 ## 3. Implementation & Verification
 
+### LL-IMP-027: Headless Qt Widget Visibility & Ephemeral Rebuild State
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-281
+- **Tasks:** TASK-281
+- **Summary:** In headless PySide6 E2E tests where `MainWindow` is not explicitly `show()`n, `widget.isVisible()` returns `False` even after `setVisible(True)` is called. Furthermore, `SceneProjectionBuilder._rebuild_all` replaces `CanvasElement` instances on model/undo signals, invalidating stale element references held across commands (related to `LL-IMP-021`).
+- **Actionable Rule:** Assert `not widget.isHidden()` (or explicit widget state) instead of `widget.isVisible()` in headless Qt tests when the parent window is not shown, and re-query `CanvasSceneModel.get_element(...)` after any command or `undo()` that triggers scene projection rebuilds.
+- **Examples:**
+  - ❌ Bad: `assert w._movement_box.isVisible()` on an unshown `MainWindow`, or reusing `elem = scene_model.get_element(...)` after `driver.undo()`.
+  - ✅ Good: `assert not w._movement_box.isHidden()`, and re-fetching `elem = scene_model.get_element(...)` after `driver.undo()`.
+
+
 ### LL-IMP-026: Self-Contained Registry Fixtures for `pytest-xdist` Worker Isolation
 
 - **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-275
