@@ -1,0 +1,313 @@
+"""Property Inspector driver mixin."""
+
+from typing import TYPE_CHECKING
+from unittest.mock import patch
+
+from PySide6.QtWidgets import QInputDialog, QLabel, QWidget
+
+if TYPE_CHECKING:
+    from pacdesigner.app.main_window import MainWindow
+
+
+class InspectorDriverMixin:
+    """Driver actions for Property Inspector panels, components, and scoped pickers."""
+
+    _window: "MainWindow"
+
+    def _pace(self, message: str | None = None) -> None: ...
+
+    def get_active_inspector_widget(self) -> QWidget | None:
+        """Return the currently mounted widget inside InspectorPanel."""
+        return self._window.inspector_panel._current_widget
+
+    def get_active_inspector_class_name(self) -> str:
+        """Return class name of the currently mounted inspector widget."""
+        w = self._window.inspector_panel._current_widget
+        return type(w).__name__ if w is not None else "None"
+
+    def get_empty_inspector_placeholder_text(self) -> str:
+        """Return text of the empty-selection placeholder QLabel."""
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, QLabel), f"Expected QLabel placeholder, got {type(w).__name__}"
+        return w.text()
+
+    def get_coordinate_list_spinbox_ids(self) -> list[int]:
+        """Return Python object ids of X/Y QSpinBoxes in the active CoordinateListWidget."""
+        from pacdesigner.inspector.coordinate_list_widget import CoordinateListWidget
+
+        w = self._window.inspector_panel._current_widget
+        assert w is not None
+        coord_widget = w.findChild(CoordinateListWidget)
+        assert coord_widget is not None, "CoordinateListWidget not found in active inspector."
+        ids: list[int] = []
+        for x_w, y_w in coord_widget._spinners:
+            ids.append(id(x_w))
+            ids.append(id(y_w))
+        return ids
+
+    def get_selected_coordinate_list_row(self) -> int:
+        """Return selected row index of the active CoordinateListWidget."""
+        from pacdesigner.inspector.coordinate_list_widget import CoordinateListWidget
+
+        w = self._window.inspector_panel._current_widget
+        assert w is not None
+        coord_widget = w.findChild(CoordinateListWidget)
+        assert coord_widget is not None
+        return coord_widget._selected_index if coord_widget._selected_index is not None else -1
+
+    def edit_coordinate_row_in_inspector(self, *, row: int, x: int, y: int) -> None:
+        """Edit X/Y spinboxes in CoordinateListWidget row and commit."""
+        from pacdesigner.inspector.coordinate_list_widget import CoordinateListWidget
+
+        w = self._window.inspector_panel._current_widget
+        assert w is not None
+        coord_widget = w.findChild(CoordinateListWidget)
+        assert coord_widget is not None
+        x_spin, y_spin = coord_widget._spinners[row]
+        x_spin.setValue(x)
+        x_spin.editingFinished.emit()
+        y_spin.setValue(y)
+        y_spin.editingFinished.emit()
+        self._pace(f"Edited inspector coordinate row {row} to ({x}, {y})")
+
+    def add_polygon_point_in_inspector(self) -> None:
+        """Click Add Point in active CoordinateListWidget."""
+        from pacdesigner.inspector.coordinate_list_widget import CoordinateListWidget
+
+        w = self._window.inspector_panel._current_widget
+        assert w is not None
+        coord_widget = w.findChild(CoordinateListWidget)
+        assert coord_widget is not None
+        coord_widget._add_btn.click()
+        self._pace("Added polygon point in inspector")
+
+    def delete_polygon_point_in_inspector(self, *, row: int) -> None:
+        """Click Remove Point on row in active CoordinateListWidget."""
+        from pacdesigner.inspector.coordinate_list_widget import CoordinateListWidget
+
+        w = self._window.inspector_panel._current_widget
+        assert w is not None
+        coord_widget = w.findChild(CoordinateListWidget)
+        assert coord_widget is not None
+        coord_widget._del_buttons[row].click()
+        self._pace(f"Deleted polygon point row {row} in inspector")
+
+    def move_polygon_point_up_in_inspector(self, *, row: int) -> None:
+        """Click Move Up on row in active CoordinateListWidget."""
+        from pacdesigner.inspector.coordinate_list_widget import CoordinateListWidget
+
+        w = self._window.inspector_panel._current_widget
+        assert w is not None
+        coord_widget = w.findChild(CoordinateListWidget)
+        assert coord_widget is not None
+        coord_widget._up_buttons[row].click()
+        self._pace(f"Moved polygon point row {row} up in inspector")
+
+    def edit_hotspot_in_inspector(self, *, name: str, walk_to_x: int, walk_to_y: int) -> None:
+        """Edit hotspot name and walk_to coordinates in HotspotInspector."""
+        from pacdesigner.inspector.hotspot_inspector import HotspotInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, HotspotInspector), f"Expected HotspotInspector, got {type(w).__name__}"
+        w._name_edit.setText(name)
+        w._name_edit.editingFinished.emit()
+        w._walk_x_spin.setValue(walk_to_x)
+        w._walk_x_spin.editingFinished.emit()
+        w._walk_y_spin.setValue(walk_to_y)
+        w._walk_y_spin.editingFinished.emit()
+        self._pace(f"Edited hotspot in inspector: name='{name}', walk_to=({walk_to_x}, {walk_to_y})")
+
+    def edit_world_bounds_in_inspector(self, *, width: int, height: int) -> None:
+        """Edit world_bounds width and height in EnvironmentInspector."""
+        from pacdesigner.inspector.environment.environment_inspector import EnvironmentInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, EnvironmentInspector)
+        w._wb_width_spin.setValue(width)
+        w._wb_width_spin.editingFinished.emit()
+        w._wb_height_spin.setValue(height)
+        w._wb_height_spin.editingFinished.emit()
+        self._pace(f"Edited world bounds in inspector to {width}x{height}")
+
+    def edit_audio_in_inspector(self, *, music_volume: float, music_loop: bool, fade_in: float) -> None:
+        """Edit music volume, loop, and fade-in in AudioInspector."""
+        from pacdesigner.inspector.environment.audio_inspector import AudioInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, AudioInspector)
+        w._music_spin.setValue(music_volume)
+        w._music_spin.editingFinished.emit()
+        w._music_loop.setChecked(music_loop)
+        w._music_fade.setValue(fade_in)
+        w._music_fade.editingFinished.emit()
+        self._pace(f"Edited audio in inspector: vol={music_volume}, loop={music_loop}, fade={fade_in}")
+
+    def add_entrance_in_inspector(self, *, entrance_id: str) -> None:
+        """Add an entrance via EntrancesInspector (mocking QInputDialog)."""
+        from pacdesigner.inspector.player.entrances_inspector import EntrancesInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, EntrancesInspector)
+        with patch.object(QInputDialog, "getText", return_value=(entrance_id, True)):
+            w._on_add_entrance()
+        self._pace(f"Added entrance '{entrance_id}' in EntrancesInspector")
+
+    def edit_entrance_detail_in_inspector(self, *, x: int, y: int, direction: str) -> str:
+        """Edit entrance x, y, direction in EntranceDetailInspector and return read-only ID label."""
+        from pacdesigner.inspector.player.entrance_detail_inspector import EntranceDetailInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, EntranceDetailInspector)
+        w._x_spin.setValue(x)
+        w._y_spin.setValue(y)
+        w._direction_combo.setCurrentText(direction)
+        self._pace(f"Edited EntranceDetailInspector to ({x}, {y}), dir='{direction}'")
+        label = w.findChild(QLabel)
+        assert label is not None
+        return label.text()
+
+    def edit_layer_in_inspector(self, *, z_index: int, scroll_x: float) -> None:
+        """Edit z_index and scroll_factor_x in LayerInspector."""
+        from pacdesigner.inspector.layer_inspector import LayerInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, LayerInspector)
+        w._z_index_spin.setValue(z_index)
+        w._scroll_x_spin.setValue(scroll_x)
+        self._pace(f"Edited LayerInspector: z={z_index}, scroll_x={scroll_x}")
+
+    def edit_drawing_visual_and_obstacle(
+        self,
+        *,
+        ground_offset: int,
+        blocks_movement: bool,
+        obstacle_depth: int,
+        obstacle_width: int,
+    ) -> dict[str, str]:
+        """Edit DrawingInspector visual ground_offset and obstacle fields; return ID & type labels."""
+        from pacdesigner.inspector.drawing_inspector import DrawingInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, DrawingInspector)
+        w._visual_section._ground_offset_spin.setValue(ground_offset)
+        w._visual_section._ground_offset_spin.editingFinished.emit()
+        w._blocks_movement_check.setChecked(blocks_movement)
+        w._obstacle_depth_spin.setValue(obstacle_depth)
+        w._obstacle_width_spin.setValue(obstacle_width)
+        self._pace("Edited DrawingInspector visual ground_offset & obstacle")
+        return {"id": w._id_label.text(), "type": w._type_label.text()}
+
+    def edit_drawing_hotspot_component(self, *, name: str, look_text: str) -> None:
+        """Edit embedded hotspot name and look action in DrawingInspector."""
+        from pacdesigner.inspector.drawing_inspector import DrawingInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, DrawingInspector)
+        hs_sec = w._hotspot_section
+        hs_sec._name_edit.setText(name)
+        hs_sec._name_edit.editingFinished.emit()
+        if hasattr(hs_sec, "_look_edit"):
+            hs_sec._look_edit.setText(look_text)
+            hs_sec._look_edit.editingFinished.emit()
+        self._pace("Edited DrawingInspector hotspot component")
+
+    def edit_drawing_perspective(
+        self,
+        *,
+        enabled: bool,
+        y_near: int,
+        scale_near: float,
+        y_far: int,
+        scale_far: float,
+    ) -> None:
+        """Enable and configure DrawingPerspectiveSection in DrawingInspector."""
+        from pacdesigner.inspector.drawing_inspector import DrawingInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, DrawingInspector)
+        sec = w._perspective_section
+        sec._group_box.setChecked(enabled)
+        if enabled:
+            sec._y_near_spin.setValue(y_near)
+            sec._scale_near_spin.setValue(scale_near)
+            sec._y_far_spin.setValue(y_far)
+            sec._scale_far_spin.setValue(scale_far)
+        self._pace("Edited DrawingPerspectiveSection")
+
+    def attach_and_edit_drawing_audio_emitter(
+        self,
+        *,
+        emitter_id: str,
+        min_dist: int,
+        max_dist: int,
+        volume: float,
+        attenuation: str,
+        loop: bool,
+        panning: bool,
+    ) -> None:
+        """Attach audio emitter via DrawingInspector + Add Component and edit all fields."""
+        from pacdesigner.inspector.drawing_inspector import DrawingInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, DrawingInspector)
+        w._on_add_component(component_type="audio")
+        sec = w._audio_section
+        sec._id_edit.setText(emitter_id)
+        sec._id_edit.editingFinished.emit()
+        sec._volume_spin.setValue(volume)
+        sec._volume_spin.editingFinished.emit()
+        sec._min_distance_spin.setValue(min_dist)
+        sec._min_distance_spin.editingFinished.emit()
+        sec._max_distance_spin.setValue(max_dist)
+        sec._max_distance_spin.editingFinished.emit()
+        sec._attenuation_combo.setCurrentText(attenuation)
+        sec._loop_check.setChecked(loop)
+        sec._panning_check.setChecked(panning)
+        self._pace(f"Attached and configured DrawingAudioSection '{emitter_id}'")
+
+    def detach_drawing_audio_emitter(self) -> None:
+        """Detach audio emitter from active DrawingInspector."""
+        from pacdesigner.inspector.drawing_inspector import DrawingInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, DrawingInspector)
+        w._on_remove_component(component_type="audio")
+        self._pace("Detached audio emitter from DrawingInspector")
+
+    def inspect_scoped_pickers(self) -> dict[str, object]:
+        """Instantiate and inspect ScopedAssetPicker, AudioPreviewPicker, and SpriteSheetPicker."""
+        from PySide6.QtWidgets import QListWidget, QPushButton
+
+        from pacdesigner.dialogs.animation_preview_widget import AnimationPreviewWidget
+        from pacdesigner.dialogs.audio_preview_picker import AudioPreviewPicker
+        from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
+        from pacdesigner.dialogs.spritesheet_picker import SpriteSheetPicker
+
+        ctx = self._window._context
+        img_picker = ScopedAssetPicker(context=ctx, scope_dir="assets/backgrounds", parent=self._window)
+        img_list = img_picker.findChild(QListWidget)
+        assert img_list is not None
+        bg_items = [img_list.item(i).text() for i in range(img_list.count())]
+        img_picker.close()
+
+        audio_picker = AudioPreviewPicker(context=ctx, parent=self._window)
+        has_play_btn = any(
+            "play" in btn.text().lower() or "audition" in btn.text().lower()
+            for btn in audio_picker.findChildren(QPushButton)
+        )
+        audio_picker.close()
+
+        sprite_picker = SpriteSheetPicker(context=ctx, parent=self._window)
+        sprite_list = sprite_picker.findChild(QListWidget)
+        assert sprite_list is not None
+        sprite_items = [sprite_list.item(i).text() for i in range(sprite_list.count())]
+        has_preview = sprite_picker.findChild(AnimationPreviewWidget) is not None
+        sprite_picker.close()
+
+        self._pace("Inspected ScopedAssetPicker, AudioPreviewPicker, and SpriteSheetPicker")
+        return {
+            "bg_items": bg_items,
+            "has_audio_play": has_play_btn,
+            "sprite_items": sprite_items,
+            "has_sprite_preview": has_preview,
+        }

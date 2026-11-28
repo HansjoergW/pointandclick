@@ -1,0 +1,197 @@
+"""Scene Hierarchy tree driver mixin."""
+
+from typing import TYPE_CHECKING, Literal
+from unittest.mock import patch
+
+from PySide6.QtCore import QEvent, QModelIndex, QPoint, QPointF, Qt
+from PySide6.QtGui import QKeyEvent, QMouseEvent
+from PySide6.QtWidgets import QAbstractItemView
+
+if TYPE_CHECKING:
+    from pacdesigner.app.main_window import MainWindow
+
+
+class HierarchyDriverMixin:
+    """Driver actions for SceneTreeView navigation, visibility toggles, and entity lifecycle."""
+
+    _window: "MainWindow"
+
+    def _pace(self, message: str | None = None) -> None: ...
+
+    def toggle_hierarchy_visibility(
+        self,
+        *,
+        item_id: str,
+        column: Literal["game", "guide"] | int,
+        checked: bool,
+    ) -> None:
+        """Toggle selective visibility checkbox in SceneTreeView for an item."""
+        from pacdesigner.hierarchy.scene_tree_model import SceneTreeModel
+
+        col_idx = (
+            SceneTreeModel.COL_GAME
+            if column == "game"
+            else SceneTreeModel.COL_GUIDE
+            if column == "guide"
+            else int(column)
+        )
+        model = self._window._tree_view._model
+        idx = model.find_index_by_id(item_id=item_id, column=col_idx)
+        assert idx.isValid(), f"Tree node with item_id='{item_id}' not found in SceneTreeModel."
+
+        target_state = Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked
+        model.setData(idx, target_state, Qt.ItemDataRole.CheckStateRole)
+        self._pace(f"Toggled hierarchy item '{item_id}' column '{column}' to {checked}")
+
+    def select_tree_item(self, *, item_id: str) -> None:
+        """Select a node in SceneTreeView by its item_id."""
+        tree = self._window.tree_view
+        idx = tree._model.find_index_by_id(item_id=item_id, column=0)
+        assert idx.isValid(), f"Tree node '{item_id}' not found."
+        tree.setCurrentIndex(idx)
+        self._window._context.set_selection(item_id=item_id)
+        self._pace(f"Selected tree item '{item_id}'")
+
+    def click_empty_tree_space(self) -> None:
+        """Simulate clicking empty space below tree rows in SceneTreeView."""
+        tree = self._window.tree_view
+        empty_pos = QPointF(float(tree.viewport().width() - 5), float(tree.viewport().height() - 5))
+        event = QMouseEvent(
+            QEvent.Type.MouseButtonPress,
+            empty_pos,
+            tree.mapToGlobal(empty_pos.toPoint()).toPointF(),
+            Qt.MouseButton.LeftButton,
+            Qt.MouseButton.LeftButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
+        tree.mousePressEvent(event)
+        self._pace("Clicked empty space in SceneTreeView")
+
+    def get_tree_selection_mode(self) -> QAbstractItemView.SelectionMode:
+        """Return SceneTreeView selectionMode."""
+        return self._window.tree_view.selectionMode()
+
+    def get_tree_child_labels(self, *, parent_item_id: str) -> list[str]:
+        """Return display text labels of all direct children of parent_item_id."""
+        model = self._window.tree_view._model
+        parent_idx = model.find_index_by_id(item_id=parent_item_id, column=0)
+        assert parent_idx.isValid(), f"Parent item '{parent_item_id}' not found."
+        return [
+            str(model.data(model.index(row, 0, parent_idx), Qt.ItemDataRole.DisplayRole))
+            for row in range(model.rowCount(parent_idx))
+        ]
+
+    def get_tree_node_label(self, *, item_id: str) -> str:
+        """Return display text of a tree node."""
+        model = self._window.tree_view._model
+        idx = model.find_index_by_id(item_id=item_id, column=0)
+        assert idx.isValid(), f"Item '{item_id}' not found."
+        return str(model.data(idx, Qt.ItemDataRole.DisplayRole))
+
+    def has_tree_checkbox(self, *, item_id: str, column: Literal["game", "guide"]) -> bool:
+        """Return True if the tree cell has ItemIsUserCheckable flag."""
+        from pacdesigner.hierarchy.scene_tree_model import SceneTreeModel
+
+        model = self._window.tree_view._model
+        col = SceneTreeModel.COL_GAME if column == "game" else SceneTreeModel.COL_GUIDE
+        idx = model.find_index_by_id(item_id=item_id, column=col)
+        assert idx.isValid(), f"Item '{item_id}' not found."
+        return bool(model.flags(idx) & Qt.ItemFlag.ItemIsUserCheckable)
+
+    def get_tree_checkbox_state(self, *, item_id: str, column: Literal["game", "guide"]) -> bool:
+        """Return True if the tree checkbox is currently Checked."""
+        from pacdesigner.hierarchy.scene_tree_model import SceneTreeModel
+
+        model = self._window.tree_view._model
+        col = SceneTreeModel.COL_GAME if column == "game" else SceneTreeModel.COL_GUIDE
+        idx = model.find_index_by_id(item_id=item_id, column=col)
+        assert idx.isValid(), f"Item '{item_id}' not found."
+        return model.data(idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.Checked
+
+    def get_tree_header_info(self) -> tuple[bool, int, int]:
+        """Return (stretchLastSection, col_game_width, col_guide_width)."""
+        from pacdesigner.hierarchy.scene_tree_model import SceneTreeModel
+
+        header = self._window.tree_view.header()
+        return (
+            header.stretchLastSection(),
+            self._window.tree_view.columnWidth(SceneTreeModel.COL_GAME),
+            self._window.tree_view.columnWidth(SceneTreeModel.COL_GUIDE),
+        )
+
+    def get_tree_item_foreground_is_dimmed(self, *, item_id: str) -> bool:
+        """Return True if the tree node renders with a non-default dimmed ForegroundRole."""
+        model = self._window.tree_view._model
+        idx = model.find_index_by_id(item_id=item_id, column=0)
+        assert idx.isValid(), f"Item '{item_id}' not found."
+        return model.data(idx, Qt.ItemDataRole.ForegroundRole) is not None
+
+    def create_hotspot_via_tree_context_menu(self) -> None:
+        """Invoke the Scenery Hotspots context menu action to create a new hotspot."""
+        self._window.tree_view._create_scenery_hotspot()
+        self._pace("Created hotspot via SceneTreeView context menu")
+
+    def add_drawing_via_tree_context_menu(self, *, drawing_id: str, image_path: str) -> None:
+        """Invoke AddDrawingDialog via tree context menu and accept a static drawing."""
+        from pacdesigner.hierarchy.add_drawing_dialog import AddDrawingDialog
+        from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+        from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+        created = StaticImageDrawingModel(
+            id=drawing_id,
+            image=image_path,
+            drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
+        )
+        with (
+            patch.object(AddDrawingDialog, "exec", return_value=AddDrawingDialog.DialogCode.Accepted),
+            patch.object(AddDrawingDialog, "get_created_drawing", return_value=created),
+        ):
+            self._window.tree_view._prompt_add_drawing()
+        self._pace(f"Added drawing '{drawing_id}' via tree context menu")
+
+    def delete_drawing_via_tree_context_menu(self, *, drawing_id: str) -> None:
+        """Invoke Delete Drawing action from SceneTreeView."""
+        self._window.tree_view._delete_drawing(drawing_id=drawing_id)
+        self._pace(f"Deleted drawing '{drawing_id}' via tree context menu")
+
+    def add_layer_via_tree_context_menu(self) -> None:
+        """Invoke Add Layer action from SceneTreeView."""
+        self._window.tree_view._add_layer()
+        self._pace("Added parallax layer via tree context menu")
+
+    def delete_selected_layer_via_del_key(self) -> None:
+        """Press Del key in SceneTreeView to delete the selected parallax layer."""
+        event = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Delete, Qt.KeyboardModifier.NoModifier)
+        self._window.tree_view.keyPressEvent(event)
+        self._pace("Pressed Del key in SceneTreeView to delete selected layer")
+
+    def get_tree_item_index_valid(self, *, item_id: str) -> bool:
+        """Return True if item_id exists in SceneTreeModel."""
+        idx: QModelIndex = self._window.tree_view._model.find_index_by_id(item_id=item_id, column=0)
+        return idx.isValid()
+
+    def get_tree_context_menu_actions(self, *, item_id: str) -> list[str]:
+        """Open context menu logic for item_id (mocking popup exec) and return action labels."""
+        tree = self._window.tree_view
+        idx = tree._model.find_index_by_id(item_id=item_id, column=0)
+        assert idx.isValid(), f"Item '{item_id}' not found."
+        tree.expandAll()
+        rect = tree.visualRect(idx)
+        captured: list[str] = []
+
+        def _capture_menu(*, menu: object, pos: QPoint) -> None:
+            del pos
+            from PySide6.QtWidgets import QMenu
+
+            assert isinstance(menu, QMenu)
+            captured.extend(act.text() for act in menu.actions())
+
+        from PySide6.QtGui import QContextMenuEvent
+
+        with (
+            patch.object(tree, "indexAt", return_value=idx),
+            patch.object(tree, "_exec_menu", side_effect=_capture_menu),
+        ):
+            evt = QContextMenuEvent(QContextMenuEvent.Reason.Mouse, rect.center(), tree.mapToGlobal(rect.center()))
+            tree.contextMenuEvent(evt)
+        return captured

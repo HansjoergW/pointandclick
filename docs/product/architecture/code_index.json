@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-27T16:33:40.215867+00:00",
+  "generated_at": "2026-11-28T11:47:08.149903+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1451,7 +1451,7 @@
     "src/pacdesigner/app/main_window_file_actions.py": {
       "summary": "File dialog and scene IO action handlers for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:c8fdd17a2146469d5f129d9f14e4f7f4fd0adfde27855d7ef50955368f90b20c",
+      "hash": "sha256:60cc208055d3688b90f650992c9e211b32399f72b4411d20ac9230c9f12f38aa",
       "symbols": [
         "MainWindowFileActions"
       ]
@@ -1475,7 +1475,7 @@
     "src/pacdesigner/app/workspace_coordinator.py": {
       "summary": "Coordinator managing workspace persistence, scene configuration, and preview lifecycle.",
       "layer": "designer.app",
-      "hash": "sha256:4b21da3032906d625c119a6f2cb36a028ea5eecdcde411696da03b5ad8b551a5",
+      "hash": "sha256:15fca382cf266642ea7d36cb0ea57f7528bcc1e141b9f3a7cf72a9d56d60e999",
       "symbols": [
         "WorkspaceCoordinator"
       ]
@@ -2360,7 +2360,7 @@
     "src/pacdesigner/state/disk_watcher.py": {
       "summary": "File system watcher for detecting external disk modifications to scene files.",
       "layer": "designer.state",
-      "hash": "sha256:ca528e757dc95ea8f938c299ff819aaa8c8e45ead25bd968ab3c38a54fc24d83",
+      "hash": "sha256:c6f59a1c00dc94b48bdb8b0e14f7f8dff227b17d175961723458654db0319a2d",
       "symbols": [
         "DiskChangeWatcher"
       ]
