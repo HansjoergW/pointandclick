@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-279: Reorganize Use Cases, Extend Spec Traceability, and Add E2E Coverage Check
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Specifications: [docs/product/specs/dsn/README.md](../../../product/specs/dsn/README.md) (8 active `DSN-*` specs, 57 Features)
@@ -156,7 +156,7 @@ Reorganize E2E Use Case documents under `docs/product/usecases/` into context-sc
     - Tests:
       - Create `tests/tools/ase_compliance/test_e2e_coverage.py`
     - Gate: `poetry run pytest tests/tools/ase_compliance/test_e2e_coverage.py tests/tools/ase_compliance/test_registry_uniqueness.py tests/tools/ase_compliance/test_guideline_freshness.py -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Full Quality Gate & Baseline `dsn` Coverage Report**
+  - [x] **WP4: Full Quality Gate & Baseline `dsn` Coverage Report**
     - Verification: `poetry run python -m tools.ase_compliance e2e-coverage --context dsn` + `poetry run python run_qa.py` -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -178,9 +178,9 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
+*(Deviation documented in Section II.3: compliance rule ID assigned `DOC-SPC-006` instead of `DOC-SPC-004` to avoid collision with existing `DOC-SPC-004`/`DOC-SPC-005` rules.)*
 
 ### 2. Implementation Checklist & Files Changed
 
@@ -212,7 +212,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1:** Moved `UC-DSN-001`..`UC-DSN-005` into `docs/product/usecases/dsn/`, updated `usecase_template.md` for multi-scenario Action-State DSL & `e2e_coverage.yaml` SSOT, updated `implement-e2e-test` and `spec_template.md`, and created `.agents/skills/create-usecase/SKILL.md`. `run_qa.py --preflight` passed (8/8 checks).
 - **WP2:** Converted `UC-DSN-003` to multi-scenario Action-State DSL, authored `UC-DSN-006` and `UC-DSN-007`, replaced stale `@pytest.mark.usecase` markers in `test_workspace_lifecycle_e2e.py` and `test_lpc_sprite_creator_e2e.py`, and seeded `docs/product/usecases/dsn/e2e_coverage.yaml` with hash-verified `covered`, `implicit`, and `skipped` entries. Targeted E2E tests (2/2) and `--preflight` (8/8) passed.
-- **WP3:** Implemented `e2e_coverage.py`, `E2ECoverageRule`, CLI `e2e-coverage` subcommand, regenerated `docs/engineering/guidelines/spec.md`, and added `test_e2e_coverage.py`. **Rule ID Deviation:** Assigned `DOC-SPC-006` instead of `DOC-SPC-004` because `DOC-SPC-004` (`SpecFeatureDescriptionRule`) and `DOC-SPC-005` (`SpecTestCoverageRule`) are already registered (`DuplicateRuleIdError` guard). Targeted tests (14/14) passed.
+- **WP3:** Implemented `e2e_coverage.py`, `E2ECoverageRule`, CLI `e2e-coverage` subcommand, regenerated `docs/engineering/guidelines/spec.md`, and added `test_e2e_coverage.py`. **Rule ID Deviation:** Assigned `DOC-SPC-006` instead of `DOC-SPC-004` because `DOC-SPC-004` (`SpecFeatureDescriptionRule`) and `DOC-SPC-005` (`SpecTestCoverageRule`) are already registered (`DuplicateRuleIdError` guard). Targeted tests (14/14), live `e2e-coverage --context dsn`, and `--preflight` (8/8) passed.
+- **Independent Subagent Audit (`f2f68878-d843-4654-9735-de3aa875ffc7`):** Verdict `PASS` (0 blocking defects; verified SSOT schema, hash drift across all 3 buckets, feature/constraint roll-up, `DOC-SPC-006` rule, CLI exit codes, and skill/template consistency).
 
 ---
 
@@ -222,18 +223,49 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/tools/ase_compliance/test_e2e_coverage.py tests/tools/ase_compliance/test_registry_uniqueness.py tests/tools/ase_compliance/test_guideline_freshness.py -v` -> 14 passed
+- [x] **Static Code Analysis & Full Suite:** `poetry run python run_qa.py` -> 14/14 checks passed (64.72s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (64.72s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.30s)
+  [PASS]  Ruff Lint Check (Framework) (0.27s)
+  [PASS]  Pyright Type Check (Framework) (32.90s)
+  [PASS]  ASE Static Compliance Check (23.82s)
+  [PASS]  Pytest Functional (Framework) (55.00s)
+  [PASS]  Pytest E2E (Scene Designer) (4.81s)
+  [PASS]  Pytest Tools (29.15s)
+  [PASS]  Pytest Repository Scripts (15.16s)
+  [PASS]  Pytest Agent Skills (62.55s)
+  [PASS]  Ruff Format Check (Demo Game) (0.25s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.22s)
+  [PASS]  Pyright Type Check (Demo Game) (7.35s)
+  [PASS]  Pytest Functional (Demo Game) (16.50s)
+  [PASS]  Pytest Compliance (Demo Game) (9.88s)
+========================================================================
+  All checks passed!
+
+E2E Coverage Report (context: dsn)
+========================================================================
+Spec Document              | Features (Cov/Part/Imp/Skip/Unc) | Constraints (Cov/Imp/Skip/Unc)
+------------------------------------------------------------------------
+DSN-CANVAS                 | 1/4/0/0/11 (of 16)               | 9/0/0/91 (of 100)
+DSN-COMMAND-UNDO           | 1/0/0/0/3 (of 4)                 | 2/0/0/6 (of 8)
+DSN-HIERARCHY              | 0/1/0/0/4 (of 5)                 | 1/0/0/27 (of 28)
+DSN-INSPECTOR              | 0/3/0/0/10 (of 13)               | 5/0/0/40 (of 45)
+DSN-LPC-SPRITE-CREATOR     | 0/2/0/0/3 (of 5)                 | 2/0/0/12 (of 14)
+DSN-PREVIEW-RUNNER         | 0/0/0/0/5 (of 5)                 | 0/0/0/11 (of 11)
+DSN-PROJECT-IO             | 0/3/0/0/3 (of 6)                 | 3/0/1/20 (of 24)
+DSN-SHELL                  | 0/0/1/0/2 (of 3)                 | 0/1/0/11 (of 12)
 ```
 
 ---
