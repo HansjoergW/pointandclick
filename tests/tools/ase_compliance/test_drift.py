@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import json
+import sys
 from pathlib import Path
+
+from pytest import CaptureFixture, MonkeyPatch
 
 from tools.ase_compliance.governance.spec.drift import (
     MarkerRef,
     SpecItem,
     audit_spec_drift,
+    main,
     scan_specification_items,
+    sync_specification_hashes,
 )
 
 
@@ -114,3 +120,83 @@ def test_audit_spec_drift_no_drift() -> None:
     ]
     drift = audit_spec_drift(spec_items=spec_items, test_markers=test_markers)
     assert drift == []
+
+
+def test_sync_specification_hashes_updates_in_place_with_lf_and_is_idempotent(tmp_path: Path) -> None:
+    """Validate --sync-hashes rewrites stale/placeholder hashes with LF line endings and is idempotent."""
+    spec_dir = tmp_path / "dsn"
+    spec_dir.mkdir(parents=True)
+    spec_file = spec_dir / "DSN-SYNC.md"
+    spec_file.write_text(
+        """---
+id: SPEC-DSN-SYNC
+context_id: DSN-SYNC
+title: "Sync Test Spec"
+status: ACTIVE
+---
+### F-DSN-SYNC-001: Sample Feature
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `TBD`
+
+Allows users to toggle foreground visibility or reduce its opacity during editing.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-SYNC-001-C-001` | Default state on new scene load is foreground disabled. | `DEFINED` | `false` | `00000` |
+""",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    first_updates = sync_specification_hashes(target_path=spec_dir, repo_root=tmp_path)
+    assert len(first_updates) == 2
+    assert first_updates[0].item_id == "F-DSN-SYNC-001"
+    assert first_updates[0].old_hash == "TBD"
+    assert first_updates[0].new_hash == "02cb6"
+    assert first_updates[1].item_id == "F-DSN-SYNC-001-C-001"
+    assert first_updates[1].old_hash == "00000"
+    assert first_updates[1].new_hash == "bbadb"
+
+    raw_bytes = spec_file.read_bytes()
+    assert b"\r\n" not in raw_bytes
+    text = raw_bytes.decode("utf-8")
+    assert "- **Hash:** `02cb6`" in text
+    expected_row = (
+        "| `F-DSN-SYNC-001-C-001` | Default state on new scene load is foreground disabled. "
+        "| `DEFINED` | `false` | `bbadb` |"
+    )
+    assert expected_row in text
+
+    # Second run must be a no-op (idempotent)
+    second_updates = sync_specification_hashes(target_path=spec_dir, repo_root=tmp_path)
+    assert second_updates == []
+
+
+def test_cli_sync_hashes_single_file_json(
+    tmp_path: Path, monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]
+) -> None:
+    """Validate CLI --sync-hashes [file] --json updates a single spec file and reports JSON output."""
+    spec_file = tmp_path / "DSN-CLI.md"
+    spec_file.write_text(
+        """### F-DSN-CLI-001: Sample Feature
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `stale`
+
+Allows users to toggle foreground visibility or reduce its opacity during editing.
+""",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    monkeypatch.setattr(sys, "argv", ["drift.py", "--sync-hashes", str(spec_file), "--json"])
+    exit_code = main()
+    assert exit_code == 0
+
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["updated_count"] == 1
+    assert payload["updated_items"][0]["item_id"] == "F-DSN-CLI-001"
+    assert payload["updated_items"][0]["new_hash"] == "02cb6"
+    assert b"\r\n" not in spec_file.read_bytes()

@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-278: Credit ast-inspector MCP Calls in Efficiency Analyzer and Add Spec Hash Sync CLI
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Retrospective Origin: [TASK-277](../archive/TASK-277-support-audio-emitter-component-on-drawables-in-scene-designer.md)
@@ -19,7 +19,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`GDL-SPEC`, `CDE-PYT-018`, `CDE-TST-011`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `ebfa9916-a07b-45e7-b27d-bb75a385cdab`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `ebfa9916-a07b-45e7-b27d-bb75a385cdab`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-278-thoughts.md](../../../scratch/TASK-278-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -54,9 +54,9 @@ Address two harness friction points surfaced during the `TASK-277` retrospective
 2. Spec-First reviews currently require ad-hoc `python -c` commands to compute and write deterministic 5-character SHA-256 spec hashes into `docs/product/specs/**/*.md` whenever features/constraints are added or refined. Adding a deterministic `--sync-hashes` CLI option to `tools.ase_compliance.governance.spec.drift` eliminates this friction and enforces LF endings (`LL-IMP-024`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `tools/task_efficiency/` credits `ast-inspector` MCP calls (`ast_find_symbol`, `ast_find_tests`, and optionally `ast_get_map`/`ast_get_modules`) as architectural index consultations so compliant MCP-first sessions no longer trigger false-positive index warnings.
-- [ ] `poetry run python -m tools.ase_compliance.governance.spec.drift --sync-hashes [path]` deterministically computes and updates 5-character spec hashes in-place for declared features (`- **Hash:** \`...\``) and constraint table rows (`| \`...\` |`) using LF line endings (`newline="\n"`), and reports updated items.
-- [ ] Unit tests under `tests/tools/` cover both the updated efficiency heuristic and `--sync-hashes` in-place rewriting (including idempotency and LF preservation).
+- [x] `tools/task_efficiency/` credits `ast-inspector` MCP calls (`ast_find_symbol`, `ast_find_tests`, and optionally `ast_get_map`/`ast_get_modules`) as architectural index consultations so compliant MCP-first sessions no longer trigger false-positive index warnings.
+- [x] `poetry run python -m tools.ase_compliance.governance.spec.drift --sync-hashes [path]` deterministically computes and updates 5-character spec hashes in-place for declared features (`- **Hash:** \`...\``) and constraint table rows (`| \`...\` |`) using LF line endings (`newline="\n"`), and reports updated items.
+- [x] Unit tests under `tests/tools/` cover both the updated efficiency heuristic and `--sync-hashes` in-place rewriting (including idempotency and LF preservation).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -92,11 +92,11 @@ Address two harness friction points surfaced during the `TASK-277` retrospective
   - All new public functions and dataclasses enforce keyword-only arguments (`*`).
 - **Declarative Overrides & Behavior Suppression:** Not applicable (tooling/CLI only; no runtime engine behavior suppression).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Efficiency Analyzer MCP Index Credit & Recommendation Extraction**
+  - [x] **WP1: Efficiency Analyzer MCP Index Credit & Recommendation Extraction**
     - Source: `tools/task_efficiency/parsers/recommendations.py` (NEW), `tools/task_efficiency/parsers/transcript.py` (MODIFY)
     - Tests: `tests/tools/task_efficiency/test_heuristics.py` (MODIFY)
     - Gate: `poetry run pytest tests/tools/task_efficiency/` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Spec Hash Sync CLI (`--sync-hashes`)**
+  - [x] **WP2: Spec Hash Sync CLI (`--sync-hashes`)**
     - Source: `tools/ase_compliance/governance/spec/drift.py` (MODIFY)
     - Tests: `tests/tools/ase_compliance/test_drift.py` (MODIFY)
     - Gate: `poetry run pytest tests/tools/ase_compliance/test_drift.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -120,24 +120,28 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
+*(Minor adjustment from independent audit: typed `edit_tools`/`view_tools` in `recommendations.py` as `AbstractSet[str]` instead of `set[str]` to match `frozenset[str]` on `TranscriptAnalyzer` cleanly under Pyright.)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Efficiency Analyzer (`tools/task_efficiency/`)**
+  - [NEW] [recommendations.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/recommendations.py)
+  - [MODIFY] [transcript.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/transcript.py)
+- [x] **Component: Spec Drift & Hash Sync (`tools/ase_compliance/governance/spec/`)**
+  - [MODIFY] [drift.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/governance/spec/drift.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_heuristics.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_heuristics.py)
+  - [MODIFY] [test_drift.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_drift.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Extracted `generate_recommendations()` into `tools/task_efficiency/parsers/recommendations.py` (reducing `transcript.py` by 99 LOC) and credited `ast_find_symbol`, `ast_find_tests`, `ast_get_map`, `ast_get_modules`, and `module_map_inspections` as architectural index consultations.
+- **WP2:** Added `HashSyncRecord`, `sync_specification_hashes()`, and `--sync-hashes [path]` CLI option to `tools/ase_compliance/governance/spec/drift.py` with idempotent LF-only writes (`newline="\n"`).
+- **WP3 Independent Read-Only Audit (`research` subagent):** Initially flagged 2 blocking defects (`HashSyncRecord` missing `kw_only=True`; `edit_tools`/`view_tools` typed as `set[str]` instead of `AbstractSet[str]` against `frozenset[str]`) plus Ruff complexity/loop-mutation advisories on `tools/`. All blocking defects and advisories were resolved (`kw_only=True`, `AbstractSet[str]`, helper extraction in `recommendations.py` and `drift.py`, Google-style docstrings) and re-verified with `ruff check`, `pyright`, `pytest`, and full `run_qa.py`.
 
 ---
 
@@ -147,46 +151,65 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/tools/task_efficiency/test_heuristics.py tests/tools/ase_compliance/test_drift.py -v` -> 9 passed (0.33s)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` -> All 14 checks passed (60.42s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (60.42s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.27s)
+  [PASS]  Ruff Lint Check (Framework) (0.28s)
+  [PASS]  Pyright Type Check (Framework) (31.63s)
+  [PASS]  ASE Static Compliance Check (25.03s)
+  [PASS]  Pytest Functional (Framework) (53.87s)
+  [PASS]  Pytest E2E (Scene Designer) (4.50s)
+  [PASS]  Pytest Tools (26.95s)
+  [PASS]  Pytest Repository Scripts (14.23s)
+  [PASS]  Pytest Agent Skills (39.85s)
+  [PASS]  Ruff Format Check (Demo Game) (0.21s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.23s)
+  [PASS]  Pyright Type Check (Demo Game) (6.05s)
+  [PASS]  Pytest Functional (Demo Game) (15.16s)
+  [PASS]  Pytest Compliance (Demo Game) (9.71s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 7 user turns / 43 agent steps
+- **Phases (Tools & Turns):** Prep: 45 tools (5 user turns) | Impl: 63 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 16 calls (before first code edit) | Prep Orient: 45 calls
+- **Total Tool Invocations:** 108
+- **Top Tools:** `read_file`: 30 (27.8%), `edit_file`: 28 (25.9%), `run_command`: 19 (17.6%), `update_focus`: 13 (12.0%), `call_mcp_tool`: 11 (10.2%)
+- **Code Churn:** +532 / -312 lines (Net: +220, Total: 844 across 7 files)
+- **Read-to-Write Ratio:** 1.60 | **AST-to-View Ratio:** 0.37 | **Targeted Inspection Ratio:** 0.40
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (16 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Independent read-only subagent audit (`HRN-TSK-001`) proved high value on `tools/` changes: it caught `kw_only=True` omission on `HashSyncRecord` and `set[str]` vs `frozenset[str]` typing mismatch (`AbstractSet[str]`) before archiving, even where `tools/` is outside `pyproject.toml`'s default `src` scope.
+- Audited `docs/engineering/lessons_learned.md` for `TASK-278` (no new friction pattern required).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

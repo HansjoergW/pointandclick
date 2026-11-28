@@ -20,6 +20,13 @@ CONSTRAINT_ROW_PATTERN = re.compile(
     r"^\|\s*`?(F-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}-C-(\d{3}))`?\s*\|\s*([^|]+)\|\s*`?([A-Z]+)`?\s*\|\s*`?(true|false)`?\s*\|\s*`?([a-f0-9]+)`?\s*\|"
 )
 HASH_ATTR_PATTERN = re.compile(r"^\s*-\s*\*\*Hash:\*\*\s*`?([a-f0-9]{5})`?\s*$", re.MULTILINE | re.IGNORECASE)
+SYNC_FEATURE_HASH_LINE_PATTERN = re.compile(
+    r"^(\s*-\s*\*\*Hash:\*\*\s*)(?:`([^`]*)`|(\S+))(\s*)$",
+    re.IGNORECASE,
+)
+SYNC_CONSTRAINT_ROW_PATTERN = re.compile(
+    r"^(\|\s*`?(F-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}-C-\d{3})`?\s*\|\s*([^|]+)\|\s*`?[A-Z]+`?\s*\|\s*`?(?:true|false)`?\s*\|\s*)(?:`([^`]*)`|([^|\s]+))(\s*\|.*)$"
+)
 
 TEST_MARKER_PATTERN = re.compile(
     r"@pytest\.mark\.(feature|constraint)\(\s*[\"']([^\"']+)[\"'](?:\s*,\s*hash\s*=\s*[\"']([a-f0-9]+)[\"'])?"
@@ -59,6 +66,17 @@ class DriftRecord:
     line_number: int
     test_hash: str | None
     drift_type: str  # "HASH_MISMATCH" or "MISSING_TEST_HASH"
+
+
+@dataclass(frozen=True, kw_only=True)
+class HashSyncRecord:
+    """Record of a single specification hash updated in-place."""
+
+    item_id: str
+    kind: str  # "feature" or "constraint"
+    spec_path: str
+    old_hash: str
+    new_hash: str
 
 
 def _extract_feature_description(*, feature_block: str) -> str:
@@ -210,11 +228,177 @@ def audit_spec_drift(
 check_spec_drift = audit_spec_drift
 
 
+def _find_feature_block_end(*, lines: list[str], start_idx: int) -> int:
+    """Find the exclusive end index of a feature section starting at start_idx."""
+    for next_idx in range(start_idx + 1, len(lines)):
+        stripped = lines[next_idx].strip()
+        if stripped.startswith("### ") or stripped.startswith("## "):
+            return next_idx
+    return len(lines)
+
+
+def _sync_feature_block_hash(
+    *,
+    lines: list[str],
+    updated_lines: list[str],
+    start_idx: int,
+    feature_id: str,
+    rel_spec_path: str,
+) -> HashSyncRecord | None:
+    """Recompute and update the hash metadata line for a single feature block if stale."""
+    block_end = _find_feature_block_end(lines=lines, start_idx=start_idx)
+    block_text = "\n".join(lines[start_idx:block_end])
+    expected_hash = compute_spec_hash(text=_extract_feature_description(feature_block=block_text))
+
+    for meta_idx in range(start_idx + 1, block_end):
+        meta_stripped = lines[meta_idx].strip()
+        if meta_stripped and not meta_stripped.startswith("- "):
+            return None
+        hash_match = SYNC_FEATURE_HASH_LINE_PATTERN.match(lines[meta_idx])
+        if not hash_match:
+            continue
+        old_hash = (hash_match.group(2) if hash_match.group(2) is not None else (hash_match.group(3) or "")).strip()
+        if old_hash == expected_hash:
+            return None
+        updated_lines[meta_idx] = f"{hash_match.group(1)}`{expected_hash}`{hash_match.group(4)}"
+        return HashSyncRecord(
+            item_id=feature_id,
+            kind="feature",
+            spec_path=rel_spec_path,
+            old_hash=old_hash,
+            new_hash=expected_hash,
+        )
+    return None
+
+
+def _sync_constraint_line_hash(
+    *,
+    line: str,
+    rel_spec_path: str,
+) -> tuple[str, HashSyncRecord | None]:
+    """Recompute and update the hash column for a single constraint table row if stale."""
+    con_match = SYNC_CONSTRAINT_ROW_PATTERN.match(line)
+    if not con_match:
+        return line, None
+    con_id = con_match.group(2)
+    desc_cell = con_match.group(3)
+    old_hash = (con_match.group(4) if con_match.group(4) is not None else (con_match.group(5) or "")).strip()
+    expected_hash = compute_spec_hash(text=desc_cell)
+    if old_hash == expected_hash:
+        return line, None
+    new_line = f"{con_match.group(1)}`{expected_hash}`{con_match.group(6)}"
+    record = HashSyncRecord(
+        item_id=con_id,
+        kind="constraint",
+        spec_path=rel_spec_path,
+        old_hash=old_hash,
+        new_hash=expected_hash,
+    )
+    return new_line, record
+
+
+def _sync_single_spec_file(*, spec_file: Path, repo_root: Path) -> list[HashSyncRecord]:
+    """Recompute and update feature and constraint hashes in-place for one specification file.
+
+    Args:
+        spec_file: Path to the markdown specification document.
+        repo_root: Repository root used to compute relative paths in sync records.
+
+    Returns:
+        List of HashSyncRecord entries for hashes updated in this file.
+    """
+    content = spec_file.read_text(encoding="utf-8")
+    trailing_newline = content.endswith("\n")
+    lines = content.splitlines()
+    updated_lines = list(lines)
+
+    try:
+        rel_spec_path = spec_file.relative_to(repo_root).as_posix()
+    except ValueError:
+        rel_spec_path = spec_file.as_posix()
+
+    updates: list[HashSyncRecord] = []
+    for idx, line in enumerate(lines):
+        feature_match = FEATURE_HEADER_PATTERN.match(line)
+        if feature_match:
+            record = _sync_feature_block_hash(
+                lines=lines,
+                updated_lines=updated_lines,
+                start_idx=idx,
+                feature_id=feature_match.group(1),
+                rel_spec_path=rel_spec_path,
+            )
+            if record is not None:
+                updates.append(record)
+            continue
+
+        new_line, con_record = _sync_constraint_line_hash(line=line, rel_spec_path=rel_spec_path)
+        if con_record is not None:
+            updated_lines[idx] = new_line
+            updates.append(con_record)
+
+    if updates:
+        updated_content = "\n".join(updated_lines) + ("\n" if trailing_newline else "")
+        spec_file.write_text(updated_content, encoding="utf-8", newline="\n")
+
+    return updates
+
+
+def sync_specification_hashes(*, target_path: Path = SPECS_DIR, repo_root: Path = REPO_ROOT) -> list[HashSyncRecord]:
+    """Deterministically compute and update 5-character SHA-256 hashes in specification markdown files.
+
+    Args:
+        target_path: Single specification markdown file or directory to scan recursively.
+        repo_root: Repository root used for relative path reporting.
+
+    Returns:
+        List of HashSyncRecord entries for all updated feature and constraint hashes.
+    """
+    if target_path.is_file():
+        spec_files = [target_path]
+    elif target_path.is_dir():
+        spec_files = sorted(p for p in target_path.glob("**/*.md") if p.name != ".gitkeep")
+    else:
+        return []
+
+    all_updates: list[HashSyncRecord] = []
+    for spec_file in spec_files:
+        all_updates.extend(_sync_single_spec_file(spec_file=spec_file, repo_root=repo_root))
+    return all_updates
+
+
 def main() -> int:
     """CLI entry point for check_spec_drift."""
     parser = argparse.ArgumentParser(description="Audit specification drift between specs and test markers.")
-    parser.add_argument("--json", action="store_true", help="Output drift report in structured JSON format.")
+    parser.add_argument("--json", action="store_true", help="Output report in structured JSON format.")
+    parser.add_argument(
+        "--sync-hashes",
+        nargs="?",
+        const=str(SPECS_DIR),
+        default=None,
+        metavar="PATH",
+        help="Compute and update 5-character SHA-256 spec hashes in-place for a spec file or directory.",
+    )
     args = parser.parse_args()
+
+    if args.sync_hashes is not None:
+        target = Path(args.sync_hashes)
+        updates = sync_specification_hashes(target_path=target)
+        if args.json:
+            sync_data: dict[str, Any] = {
+                "target": target.as_posix(),
+                "updated_count": len(updates),
+                "updated_items": [asdict(u) for u in updates],
+            }
+            print(json.dumps(sync_data, indent=2))
+            return 0
+        if not updates:
+            print("[OK] All specification hashes are already up to date.")
+            return 0
+        print(f"[SYNC] Updated {len(updates)} specification hash(es):")
+        for record in updates:
+            print(f"  - [{record.item_id}] {record.spec_path} ('{record.old_hash}' -> '{record.new_hash}')")
+        return 0
 
     spec_items = scan_specification_items()
     test_markers = scan_test_markers()
