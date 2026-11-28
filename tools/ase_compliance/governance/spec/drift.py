@@ -68,7 +68,7 @@ class DriftRecord:
     drift_type: str  # "HASH_MISMATCH" or "MISSING_TEST_HASH"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HashSyncRecord:
     """Record of a single specification hash updated in-place."""
 
@@ -228,11 +228,89 @@ def audit_spec_drift(
 check_spec_drift = audit_spec_drift
 
 
+def _find_feature_block_end(*, lines: list[str], start_idx: int) -> int:
+    """Find the exclusive end index of a feature section starting at start_idx."""
+    for next_idx in range(start_idx + 1, len(lines)):
+        stripped = lines[next_idx].strip()
+        if stripped.startswith("### ") or stripped.startswith("## "):
+            return next_idx
+    return len(lines)
+
+
+def _sync_feature_block_hash(
+    *,
+    lines: list[str],
+    updated_lines: list[str],
+    start_idx: int,
+    feature_id: str,
+    rel_spec_path: str,
+) -> HashSyncRecord | None:
+    """Recompute and update the hash metadata line for a single feature block if stale."""
+    block_end = _find_feature_block_end(lines=lines, start_idx=start_idx)
+    block_text = "\n".join(lines[start_idx:block_end])
+    expected_hash = compute_spec_hash(text=_extract_feature_description(feature_block=block_text))
+
+    for meta_idx in range(start_idx + 1, block_end):
+        meta_stripped = lines[meta_idx].strip()
+        if meta_stripped and not meta_stripped.startswith("- "):
+            return None
+        hash_match = SYNC_FEATURE_HASH_LINE_PATTERN.match(lines[meta_idx])
+        if not hash_match:
+            continue
+        old_hash = (hash_match.group(2) if hash_match.group(2) is not None else (hash_match.group(3) or "")).strip()
+        if old_hash == expected_hash:
+            return None
+        updated_lines[meta_idx] = f"{hash_match.group(1)}`{expected_hash}`{hash_match.group(4)}"
+        return HashSyncRecord(
+            item_id=feature_id,
+            kind="feature",
+            spec_path=rel_spec_path,
+            old_hash=old_hash,
+            new_hash=expected_hash,
+        )
+    return None
+
+
+def _sync_constraint_line_hash(
+    *,
+    line: str,
+    rel_spec_path: str,
+) -> tuple[str, HashSyncRecord | None]:
+    """Recompute and update the hash column for a single constraint table row if stale."""
+    con_match = SYNC_CONSTRAINT_ROW_PATTERN.match(line)
+    if not con_match:
+        return line, None
+    con_id = con_match.group(2)
+    desc_cell = con_match.group(3)
+    old_hash = (con_match.group(4) if con_match.group(4) is not None else (con_match.group(5) or "")).strip()
+    expected_hash = compute_spec_hash(text=desc_cell)
+    if old_hash == expected_hash:
+        return line, None
+    new_line = f"{con_match.group(1)}`{expected_hash}`{con_match.group(6)}"
+    record = HashSyncRecord(
+        item_id=con_id,
+        kind="constraint",
+        spec_path=rel_spec_path,
+        old_hash=old_hash,
+        new_hash=expected_hash,
+    )
+    return new_line, record
+
+
 def _sync_single_spec_file(*, spec_file: Path, repo_root: Path) -> list[HashSyncRecord]:
-    """Recompute and update feature and constraint hashes in-place for one specification file."""
+    """Recompute and update feature and constraint hashes in-place for one specification file.
+
+    Args:
+        spec_file: Path to the markdown specification document.
+        repo_root: Repository root used to compute relative paths in sync records.
+
+    Returns:
+        List of HashSyncRecord entries for hashes updated in this file.
+    """
     content = spec_file.read_text(encoding="utf-8")
     trailing_newline = content.endswith("\n")
     lines = content.splitlines()
+    updated_lines = list(lines)
 
     try:
         rel_spec_path = spec_file.relative_to(repo_root).as_posix()
@@ -240,71 +318,42 @@ def _sync_single_spec_file(*, spec_file: Path, repo_root: Path) -> list[HashSync
         rel_spec_path = spec_file.as_posix()
 
     updates: list[HashSyncRecord] = []
-    line_count = len(lines)
-
     for idx, line in enumerate(lines):
         feature_match = FEATURE_HEADER_PATTERN.match(line)
         if feature_match:
-            feature_id = feature_match.group(1)
-            block_end = line_count
-            for next_idx in range(idx + 1, line_count):
-                stripped = lines[next_idx].strip()
-                if stripped.startswith("### ") or stripped.startswith("## "):
-                    block_end = next_idx
-                    break
-            block_text = "\n".join(lines[idx:block_end])
-            expected_hash = compute_spec_hash(text=_extract_feature_description(feature_block=block_text))
-
-            for meta_idx in range(idx + 1, block_end):
-                meta_stripped = lines[meta_idx].strip()
-                if meta_stripped and not meta_stripped.startswith("- "):
-                    break
-                hash_match = SYNC_FEATURE_HASH_LINE_PATTERN.match(lines[meta_idx])
-                if hash_match:
-                    old_hash = (
-                        hash_match.group(2) if hash_match.group(2) is not None else (hash_match.group(3) or "")
-                    ).strip()
-                    if old_hash != expected_hash:
-                        lines[meta_idx] = f"{hash_match.group(1)}`{expected_hash}`{hash_match.group(4)}"
-                        updates.append(
-                            HashSyncRecord(
-                                item_id=feature_id,
-                                kind="feature",
-                                spec_path=rel_spec_path,
-                                old_hash=old_hash,
-                                new_hash=expected_hash,
-                            )
-                        )
-                    break
+            record = _sync_feature_block_hash(
+                lines=lines,
+                updated_lines=updated_lines,
+                start_idx=idx,
+                feature_id=feature_match.group(1),
+                rel_spec_path=rel_spec_path,
+            )
+            if record is not None:
+                updates.append(record)
             continue
 
-        con_match = SYNC_CONSTRAINT_ROW_PATTERN.match(line)
-        if con_match:
-            con_id = con_match.group(2)
-            desc_cell = con_match.group(3)
-            old_hash = (con_match.group(4) if con_match.group(4) is not None else (con_match.group(5) or "")).strip()
-            expected_hash = compute_spec_hash(text=desc_cell)
-            if old_hash != expected_hash:
-                lines[idx] = f"{con_match.group(1)}`{expected_hash}`{con_match.group(6)}"
-                updates.append(
-                    HashSyncRecord(
-                        item_id=con_id,
-                        kind="constraint",
-                        spec_path=rel_spec_path,
-                        old_hash=old_hash,
-                        new_hash=expected_hash,
-                    )
-                )
+        new_line, con_record = _sync_constraint_line_hash(line=line, rel_spec_path=rel_spec_path)
+        if con_record is not None:
+            updated_lines[idx] = new_line
+            updates.append(con_record)
 
     if updates:
-        updated_content = "\n".join(lines) + ("\n" if trailing_newline else "")
+        updated_content = "\n".join(updated_lines) + ("\n" if trailing_newline else "")
         spec_file.write_text(updated_content, encoding="utf-8", newline="\n")
 
     return updates
 
 
 def sync_specification_hashes(*, target_path: Path = SPECS_DIR, repo_root: Path = REPO_ROOT) -> list[HashSyncRecord]:
-    """Deterministically compute and update 5-character SHA-256 hashes in specification markdown files."""
+    """Deterministically compute and update 5-character SHA-256 hashes in specification markdown files.
+
+    Args:
+        target_path: Single specification markdown file or directory to scan recursively.
+        repo_root: Repository root used for relative path reporting.
+
+    Returns:
+        List of HashSyncRecord entries for all updated feature and constraint hashes.
+    """
     if target_path.is_file():
         spec_files = [target_path]
     elif target_path.is_dir():

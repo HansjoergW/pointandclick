@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Set as AbstractSet
 from pathlib import Path
 
 from tools.task_efficiency.models import FileInspectionStat
@@ -17,11 +18,54 @@ INDEX_CONSULTING_MCP_TOOLS: frozenset[str] = frozenset(
 )
 
 
+def _count_index_consultations(
+    *,
+    code_index_inspections: int,
+    test_index_inspections: int,
+    module_map_inspections: int,
+    mcp_tool_calls: dict[str, int] | None,
+) -> int:
+    """Count total architectural index consultations across file reads and MCP tools."""
+    mcp_index_consultations = (
+        sum(mcp_tool_calls.get(tool_name, 0) for tool_name in INDEX_CONSULTING_MCP_TOOLS)
+        if mcp_tool_calls is not None
+        else 0
+    )
+    return code_index_inspections + test_index_inspections + module_map_inspections + mcp_index_consultations
+
+
+def _append_direct_index_and_hotspot_recs(
+    *,
+    recs: list[str],
+    code_index_inspections: int,
+    test_index_inspections: int,
+    top_files: list[FileInspectionStat],
+) -> None:
+    """Append warnings for raw index file reads and high-frequency file inspection hotspots."""
+    if code_index_inspections > 0:
+        recs.append(
+            f"Direct file reading on 'code_index.json' detected ({code_index_inspections}x). "
+            "Use 'inspect_ast.py find <symbol>' or MCP 'ast_find_symbol' instead of reading raw index JSON files."
+        )
+    if test_index_inspections > 0:
+        recs.append(
+            f"Direct file reading on 'test_index.json' detected ({test_index_inspections}x). "
+            "Use 'inspect_ast.py tests <target>' or MCP 'ast_find_tests' instead of reading raw index JSON files."
+        )
+    for stat in top_files:
+        if stat.inspection_count >= 4:
+            file_name = Path(stat.file_path).name
+            recs.append(
+                f"Frequent file inspection ({stat.inspection_count}x on '{file_name}'). "
+                "Consider decomposing this module, caching symbol references, or creating a specialized index."
+            )
+
+
 def generate_recommendations(
     *,
     tool_counter: Counter[str],
-    edit_tools: set[str],
-    view_tools: set[str],
+    edit_tools: AbstractSet[str],
+    view_tools: AbstractSet[str],
     top_files: list[FileInspectionStat],
     failed_commands: int,
     orientation_calls: int,
@@ -54,34 +98,18 @@ def generate_recommendations(
         List of recommendation strings.
     """
     recs: list[str] = []
-
-    mcp_index_consultations = (
-        sum(mcp_tool_calls.get(tool_name, 0) for tool_name in INDEX_CONSULTING_MCP_TOOLS)
-        if mcp_tool_calls is not None
-        else 0
+    index_consultations = _count_index_consultations(
+        code_index_inspections=code_index_inspections,
+        test_index_inspections=test_index_inspections,
+        module_map_inspections=module_map_inspections,
+        mcp_tool_calls=mcp_tool_calls,
     )
-    index_consultations = (
-        code_index_inspections + test_index_inspections + module_map_inspections + mcp_index_consultations
+    _append_direct_index_and_hotspot_recs(
+        recs=recs,
+        code_index_inspections=code_index_inspections,
+        test_index_inspections=test_index_inspections,
+        top_files=top_files,
     )
-
-    if code_index_inspections > 0:
-        recs.append(
-            f"Direct file reading on 'code_index.json' detected ({code_index_inspections}x). "
-            "Use 'inspect_ast.py find <symbol>' or MCP 'ast_find_symbol' instead of reading raw index JSON files."
-        )
-    if test_index_inspections > 0:
-        recs.append(
-            f"Direct file reading on 'test_index.json' detected ({test_index_inspections}x). "
-            "Use 'inspect_ast.py tests <target>' or MCP 'ast_find_tests' instead of reading raw index JSON files."
-        )
-
-    for stat in top_files:
-        if stat.inspection_count >= 4:
-            file_name = Path(stat.file_path).name
-            recs.append(
-                f"Frequent file inspection ({stat.inspection_count}x on '{file_name}'). "
-                "Consider decomposing this module, caching symbol references, or creating a specialized index."
-            )
 
     if orientation_calls > 12:
         recs.append(

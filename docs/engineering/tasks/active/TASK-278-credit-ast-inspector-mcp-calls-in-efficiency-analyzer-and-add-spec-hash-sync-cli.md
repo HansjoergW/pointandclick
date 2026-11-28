@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-278: Credit ast-inspector MCP Calls in Efficiency Analyzer and Add Spec Hash Sync CLI
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Retrospective Origin: [TASK-277](../archive/TASK-277-support-audio-emitter-component-on-drawables-in-scene-designer.md)
@@ -54,9 +54,9 @@ Address two harness friction points surfaced during the `TASK-277` retrospective
 2. Spec-First reviews currently require ad-hoc `python -c` commands to compute and write deterministic 5-character SHA-256 spec hashes into `docs/product/specs/**/*.md` whenever features/constraints are added or refined. Adding a deterministic `--sync-hashes` CLI option to `tools.ase_compliance.governance.spec.drift` eliminates this friction and enforces LF endings (`LL-IMP-024`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `tools/task_efficiency/` credits `ast-inspector` MCP calls (`ast_find_symbol`, `ast_find_tests`, and optionally `ast_get_map`/`ast_get_modules`) as architectural index consultations so compliant MCP-first sessions no longer trigger false-positive index warnings.
-- [ ] `poetry run python -m tools.ase_compliance.governance.spec.drift --sync-hashes [path]` deterministically computes and updates 5-character spec hashes in-place for declared features (`- **Hash:** \`...\``) and constraint table rows (`| \`...\` |`) using LF line endings (`newline="\n"`), and reports updated items.
-- [ ] Unit tests under `tests/tools/` cover both the updated efficiency heuristic and `--sync-hashes` in-place rewriting (including idempotency and LF preservation).
+- [x] `tools/task_efficiency/` credits `ast-inspector` MCP calls (`ast_find_symbol`, `ast_find_tests`, and optionally `ast_get_map`/`ast_get_modules`) as architectural index consultations so compliant MCP-first sessions no longer trigger false-positive index warnings.
+- [x] `poetry run python -m tools.ase_compliance.governance.spec.drift --sync-hashes [path]` deterministically computes and updates 5-character spec hashes in-place for declared features (`- **Hash:** \`...\``) and constraint table rows (`| \`...\` |`) using LF line endings (`newline="\n"`), and reports updated items.
+- [x] Unit tests under `tests/tools/` cover both the updated efficiency heuristic and `--sync-hashes` in-place rewriting (including idempotency and LF preservation).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -120,9 +120,9 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
+*(Minor adjustment from independent audit: typed `edit_tools`/`view_tools` in `recommendations.py` as `AbstractSet[str]` instead of `set[str]` to match `frozenset[str]` on `TranscriptAnalyzer` cleanly under Pyright.)*
 
 ### 2. Implementation Checklist & Files Changed
 
@@ -141,6 +141,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1:** Extracted `generate_recommendations()` into `tools/task_efficiency/parsers/recommendations.py` (reducing `transcript.py` by 99 LOC) and credited `ast_find_symbol`, `ast_find_tests`, `ast_get_map`, `ast_get_modules`, and `module_map_inspections` as architectural index consultations.
 - **WP2:** Added `HashSyncRecord`, `sync_specification_hashes()`, and `--sync-hashes [path]` CLI option to `tools/ase_compliance/governance/spec/drift.py` with idempotent LF-only writes (`newline="\n"`).
+- **WP3 Independent Read-Only Audit (`research` subagent):** Initially flagged 2 blocking defects (`HashSyncRecord` missing `kw_only=True`; `edit_tools`/`view_tools` typed as `set[str]` instead of `AbstractSet[str]` against `frozenset[str]`) plus Ruff complexity/loop-mutation advisories on `tools/`. All blocking defects and advisories were resolved (`kw_only=True`, `AbstractSet[str]`, helper extraction in `recommendations.py` and `drift.py`, Google-style docstrings) and re-verified with `ruff check`, `pyright`, `pytest`, and full `run_qa.py`.
 
 ---
 
@@ -150,18 +151,39 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/tools/task_efficiency/test_heuristics.py tests/tools/ase_compliance/test_drift.py -v` -> 9 passed (0.33s)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` -> All 14 checks passed (60.42s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (60.42s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.27s)
+  [PASS]  Ruff Lint Check (Framework) (0.28s)
+  [PASS]  Pyright Type Check (Framework) (31.63s)
+  [PASS]  ASE Static Compliance Check (25.03s)
+  [PASS]  Pytest Functional (Framework) (53.87s)
+  [PASS]  Pytest E2E (Scene Designer) (4.50s)
+  [PASS]  Pytest Tools (26.95s)
+  [PASS]  Pytest Repository Scripts (14.23s)
+  [PASS]  Pytest Agent Skills (39.85s)
+  [PASS]  Ruff Format Check (Demo Game) (0.21s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.23s)
+  [PASS]  Pyright Type Check (Demo Game) (6.05s)
+  [PASS]  Pytest Functional (Demo Game) (15.16s)
+  [PASS]  Pytest Compliance (Demo Game) (9.71s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
