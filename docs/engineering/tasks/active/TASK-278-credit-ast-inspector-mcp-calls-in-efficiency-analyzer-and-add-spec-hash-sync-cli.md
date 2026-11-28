@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-278: Credit ast-inspector MCP Calls in Efficiency Analyzer and Add Spec Hash Sync CLI
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Retrospective Origin: [TASK-277](../archive/TASK-277-support-audio-emitter-component-on-drawables-in-scene-designer.md)
@@ -92,7 +92,7 @@ Address two harness friction points surfaced during the `TASK-277` retrospective
   - All new public functions and dataclasses enforce keyword-only arguments (`*`).
 - **Declarative Overrides & Behavior Suppression:** Not applicable (tooling/CLI only; no runtime engine behavior suppression).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Efficiency Analyzer MCP Index Credit & Recommendation Extraction**
+  - [x] **WP1: Efficiency Analyzer MCP Index Credit & Recommendation Extraction**
     - Source: `tools/task_efficiency/parsers/recommendations.py` (NEW), `tools/task_efficiency/parsers/transcript.py` (MODIFY)
     - Tests: `tests/tools/task_efficiency/test_heuristics.py` (MODIFY)
     - Gate: `poetry run pytest tests/tools/task_efficiency/` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -127,17 +127,16 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Efficiency Analyzer (`tools/task_efficiency/`)**
+  - [NEW] [recommendations.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/recommendations.py)
+  - [MODIFY] [transcript.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/transcript.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_heuristics.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_heuristics.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Extracted `generate_recommendations()` into `tools/task_efficiency/parsers/recommendations.py` (reducing `transcript.py` by 99 LOC) and credited `ast_find_symbol`, `ast_find_tests`, `ast_get_map`, `ast_get_modules`, and `module_map_inspections` as architectural index consultations.
 
 ---
 
