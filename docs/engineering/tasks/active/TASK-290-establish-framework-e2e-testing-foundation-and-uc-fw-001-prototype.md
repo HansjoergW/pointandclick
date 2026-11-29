@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-290: Establish Framework E2E Testing Foundation and UC-FW-001 Prototype
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Framework Specifications: [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md)
@@ -52,13 +52,13 @@ No modifications allowed during implementation without moving the task back to U
 Establish the End-to-End (E2E) Use Case specification, project-specific compliance rules, and automated test foundation for `pacframework` (`UC-FW-*`) — mirroring the `pacdesigner` (`UC-DSN-*`) Action-State DSL, hash-verified `e2e_coverage.yaml` SSOT, and Page Object Driver Facade architecture — and validate it with two working prototypes covering both primary perspectives: **Player** (`UC-FW-001` via `GameplayAppDriver`) and **Game Developer** (`UC-FW-002` via `BootstrapAppDriver`), while preparing governance for **CLI User** (`CliAppDriver`) as well.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Framework E2E Guidelines:** `docs/engineering/guidelines/tests.md` defines `CDE-FW-E2E-*` rules covering three-actor driver facade exclusivity (`GameplayAppDriver`, `BootstrapAppDriver`, `CliAppDriver`), deterministic frame stepping (no `time.sleep()`), mandatory `driver.step(...)` announcements, `@pytest.mark.e2e` + `@pytest.mark.usecase("UC-FW-XXX")` markers, synthetic fixture isolation (no `demo_game/` or `localtools/` paths), and headless-first + optional `--game-headed --slowmo` execution.
-- [ ] **Project-Specific Static Compliance Rule:** `rules/compliance/framework/e2e_rules.py` implements `FrameworkE2ETestingRule` (enforcing `CDE-FW-E2E-*` on `tests/functional/e2e/pacframework/`), with unit tests in `tests/tools/compliance_rules/test_framework_e2e_rules.py`.
-- [ ] **Use Case Template, Skill & `fw` Coverage SSOT:** `docs/product/usecases/usecase_template.md` supports `fw` actors (`Player`, `Game Developer`, `CLI User`) and `FW-*` categories; `.agents/skills/implement-e2e-test/SKILL.md` documents `pacframework` E2E driver patterns; `docs/product/usecases/fw/e2e_coverage.yaml` is initialized and validated via `poetry run python -m tools.ase_compliance e2e-coverage --context fw`.
-- [ ] **Shared E2E Pytest Options & `run_qa.py` Serial Lane:** Shared `--slowmo` option and `pytest_configure` capture handling live in `tests/functional/e2e/conftest.py` (preventing option conflicts between `pacdesigner` and `pacframework`); `tools/runqa/runner.py` ignores `tests/functional/e2e/pacframework` in the parallel `pytest-xdist` pass and runs it in a dedicated `Pytest E2E (Framework)` `gui_serial` lane.
-- [ ] **Player Prototype (`UC-FW-001`):** `GameplayAppDriver` (`tests/functional/e2e/pacframework/support/gameplay_driver.py`) clones `tests/functional/support/resources/` into `tmp_path`, boots `PACGameplayView` + `GameContext` + `HeadlessAudioDriver` inside an offscreen `arcade.Window(visible=False)` (closing `win.close()` in teardown), dispatches input via `ViewportManager`/`CameraController` through `view.on_mouse_press`/`on_mouse_release`, and `UC-FW-001` passes in `tests/functional/e2e/pacframework/test_e2e_fw_walk_and_interact.py`.
-- [ ] **Game Developer Prototype (`UC-FW-002`):** `BootstrapAppDriver` (`tests/functional/e2e/pacframework/support/bootstrap_driver.py`) scaffolds a synthetic game config in `tmp_path`, builds `PACGameplayView` via `GameEnvironmentBuilder`, registers a custom `EventBus` subscriber / command hook, and `UC-FW-002` passes in `tests/functional/e2e/pacframework/test_e2e_fw_sdk_bootstrap.py`.
-- [ ] **QA Gate:** `poetry run pytest tests/functional/e2e/pacframework/ -v`, `poetry run python -m tools.ase_compliance e2e-coverage --context fw`, and `poetry run python run_qa.py` pass without regressions.
+- [x] **Framework E2E Guidelines:** `docs/engineering/guidelines/tests.md` defines `CDE-FW-E2E-*` rules covering three-actor driver facade exclusivity (`GameplayAppDriver`, `BootstrapAppDriver`, `CliAppDriver`), deterministic frame stepping (no `time.sleep()`), mandatory `driver.step(...)` announcements, `@pytest.mark.e2e` + `@pytest.mark.usecase("UC-FW-XXX")` markers, synthetic fixture isolation (no `demo_game/` or `localtools/` paths), and headless-first + optional `--game-headed --slowmo` execution.
+- [x] **Project-Specific Static Compliance Rule:** `rules/compliance/framework/e2e_rules.py` implements `FrameworkE2ETestingRule` (enforcing `CDE-FW-E2E-*` on `tests/functional/e2e/pacframework/`), with unit tests in `tests/tools/compliance_rules/test_framework_e2e_rules.py`.
+- [x] **Use Case Template, Skill & `fw` Coverage SSOT:** `docs/product/usecases/usecase_template.md` supports `fw` actors (`Player`, `Game Developer`, `CLI User`) and `FW-*` categories; `.agents/skills/implement-e2e-test/SKILL.md` documents `pacframework` E2E driver patterns; `docs/product/usecases/fw/e2e_coverage.yaml` is initialized and validated via `poetry run python -m tools.ase_compliance e2e-coverage --context fw`.
+- [x] **Shared E2E Pytest Options & `run_qa.py` Serial Lane:** Shared `--slowmo` option and `pytest_configure` capture handling live in `tests/functional/e2e/conftest.py` (preventing option conflicts between `pacdesigner` and `pacframework`); `tools/runqa/runner.py` ignores `tests/functional/e2e/pacframework` in the parallel `pytest-xdist` pass and runs it in a dedicated `Pytest E2E (Framework)` `gui_serial` lane.
+- [x] **Player Prototype (`UC-FW-001`):** `GameplayAppDriver` (`tests/functional/e2e/pacframework/support/gameplay_driver.py`) clones `tests/functional/support/resources/` into `tmp_path`, boots `PACGameplayView` + `GameContext` + `HeadlessAudioDriver` inside an offscreen `arcade.Window(visible=False)` (closing `win.close()` in teardown), dispatches input via `ViewportManager`/`CameraController` through `view.on_mouse_press`/`on_mouse_release`, and `UC-FW-001` passes in `tests/functional/e2e/pacframework/test_e2e_fw_walk_and_interact.py`.
+- [x] **Game Developer Prototype (`UC-FW-002`):** `BootstrapAppDriver` (`tests/functional/e2e/pacframework/support/bootstrap_driver.py`) scaffolds a synthetic game config in `tmp_path`, builds `PACGameplayView` via `GameEnvironmentBuilder`, registers a custom `EventBus` subscriber / command hook, and `UC-FW-002` passes in `tests/functional/e2e/pacframework/test_e2e_fw_sdk_bootstrap.py`.
+- [x] **QA Gate:** `poetry run pytest tests/functional/e2e/pacframework/ -v`, `poetry run python -m tools.ase_compliance e2e-coverage --context fw`, and `poetry run python run_qa.py` pass without regressions.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 #### Target Friction / Governance Scope
@@ -91,7 +91,7 @@ Establish the End-to-End (E2E) Use Case specification, project-specific complian
     - Use Cases & Coverage: `docs/product/usecases/fw/UC-FW-001-walk-interact-and-dialogue.md`, `docs/product/usecases/fw/UC-FW-002-sdk-bootstrap-and-event-hook.md`, `docs/product/usecases/fw/e2e_coverage.yaml`
     - E2E Tests: `tests/functional/e2e/pacframework/test_e2e_fw_walk_and_interact.py`, `tests/functional/e2e/pacframework/test_e2e_fw_sdk_bootstrap.py`
     - Gate: `poetry run pytest tests/functional/e2e/pacframework/ -v` + `poetry run python -m tools.ase_compliance e2e-coverage --context fw`
-  - [ ] **WP3: Compliance & Full Quality Gate**
+  - [x] **WP3: Compliance & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate)
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -120,9 +120,9 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/tests.md).
+*(Minor naming refinement: `BootstrapAppDriver` methods were named `scaffold_game_config`, `boot_runtime`, and `transition_to_scene` to match the Action-State DSL commands in `UC-FW-002`, and `rules/compliance/designer/e2e_rules.py` was scoped to `tests/functional/e2e/pacdesigner/` per the independent audit to prevent Qt-specific diagnostics on `pacframework` tests.)*
 
 ### 2. Implementation Checklist & Files Changed
 
@@ -154,6 +154,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Added `FrameworkE2ETestingRule` (`CDE-FW-E2E-001` / `CDE-FW-E2E-002`) under `rules/compliance/framework/e2e_rules.py`, regenerated `docs/engineering/guidelines/tests.md` via `tools.ase_compliance docs`, updated `usecase_template.md` and `implement-e2e-test/SKILL.md` for `fw` actors (`Player`, `Game Developer`, `CLI User`). Verified via `test_framework_e2e_rules.py` (3 passed) and `run_qa.py --preflight` (all PASS).
 - **WP2 Completed:** Migrated shared `--slowmo` option to `tests/functional/e2e/conftest.py`, added `Pytest E2E (Framework)` `gui_serial` lane in `tools/runqa/runner.py`, implemented `GameplayAppDriver` (true viewport/camera coordinate mapping + `win.close()` teardown) and `BootstrapAppDriver`, cloned `tests/functional/support/resources/` via `create_synthetic_game_sandbox`, authored `UC-FW-001` (Player) and `UC-FW-002` (Game Developer) + `docs/product/usecases/fw/e2e_coverage.yaml`. Verified via `pytest tests/functional/e2e/pacframework/ -v` (2 passed in 1.32s), `tools.ase_compliance e2e-coverage --context fw` (0 errors, 9 constraints covered), and `run_qa.py --preflight` (all PASS).
+- **Independent Read-Only Subagent Audit (`Harness Compliance Auditor`, `a86cb45f`):** Initial verdict flagged two gaps: (1) `FrameworkE2ETestingRule` omitted `driver.step`, `@pytest.mark.e2e`/`usecase`, `time.sleep()`, and `demo_game`/`localtools` checks; (2) `rules/compliance/designer/e2e_rules.py` overlapped onto `tests/functional/e2e/pacframework/`; plus minor polish (`SKILL.md` frontmatter, `GameplayAppDriver.close()` clearing `_window`, dynamic timeout log). All findings were resolved (`CDE-FW-E2E-001`–`004` fully enforced, `designer/e2e_rules.py` scoped to `pacdesigner/`, `tests.md` regenerated, 10/10 targeted tests passed in `1.85s`).
+- **WP3 Completed:** Full monolithic QA suite (`poetry run python run_qa.py`) passed all 15 checks in `94.44s` (including `Pytest E2E (Scene Designer)` and `Pytest E2E (Framework)`).
 
 ---
 
@@ -163,18 +165,38 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit & E2E Tests:** `poetry run pytest tests/tools/compliance_rules/test_framework_e2e_rules.py tests/tools/compliance_rules/test_pyside6_rules.py tests/functional/e2e/pacframework/ -v` (10 passed in 1.85s)
+- [x] **Static Code Analysis & Full Suite:** `poetry run python run_qa.py` (15/15 PASS in 94.44s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (94.44s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.41s)
+  [PASS]  Ruff Lint Check (Framework) (0.42s)
+  [PASS]  Pyright Type Check (Framework) (52.59s)
+  [PASS]  ASE Static Compliance Check (49.96s)
+  [PASS]  Pytest Functional (Framework) (74.26s)
+  [PASS]  Pytest E2E (Scene Designer) (10.91s)
+  [PASS]  Pytest E2E (Framework) (5.89s)
+  [PASS]  Pytest Tools (44.35s)
+  [PASS]  Pytest Repository Scripts (24.27s)
+  [PASS]  Pytest Agent Skills (61.55s)
+  [PASS]  Ruff Format Check (Demo Game) (0.32s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.35s)
+  [PASS]  Pyright Type Check (Demo Game) (10.77s)
+  [PASS]  Pytest Functional (Demo Game) (23.17s)
+  [PASS]  Pytest Compliance (Demo Game) (16.77s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

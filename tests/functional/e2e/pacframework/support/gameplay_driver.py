@@ -43,7 +43,7 @@ class GameplayAppDriver:
         self._config = config
         self._headed = headed
         self._slowmo_ms = slowmo_ms
-        self._window = arcade.Window(
+        self._window: arcade.Window | None = arcade.Window(
             width=config.window.width,
             height=config.window.height,
             title="PACFramework E2E",
@@ -61,6 +61,7 @@ class GameplayAppDriver:
         """Close the Arcade window cleanly to prevent OpenGL context leaks."""
         if self._window is not None:
             self._window.close()
+            self._window = None
 
     def step(self, description: str) -> None:
         """Announce an E2E scenario step and apply optional slowmo pacing."""
@@ -199,7 +200,7 @@ class GameplayAppDriver:
         return list(self._view.context.inventory.items)
 
     def _render_if_headed(self) -> None:
-        if self._headed:
+        if self._headed and self._window is not None:
             self._window.dispatch_events()
             self._view.on_draw()
             self._window.flip()

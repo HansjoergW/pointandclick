@@ -43,13 +43,16 @@ def test_walk_and_interact(gameplay_driver):
     assert not rule.check_ast(context=context)
 
 
-def test_framework_e2e_rule_detects_direct_arcade_and_internal_dispatch() -> None:
+def test_framework_e2e_rule_detects_all_violations() -> None:
     rule = FrameworkE2ETestingRule()
     snippet = """
 import arcade
+import time
 
 def test_bad_e2e(view):
     win = arcade.Window(visible=False)
+    time.sleep(0.5)
+    path = "demo_game/assets/data/scenes/room_street.yaml"
     view.scene_section.on_mouse_press(100, 100, 1, 0)
     view.on_update(2.0)
 """
@@ -62,6 +65,13 @@ def test_bad_e2e(view):
     messages = [v.message for v in violations]
     assert "CDE-FW-E2E-001" in rule_ids
     assert "CDE-FW-E2E-002" in rule_ids
+    assert "CDE-FW-E2E-003" in rule_ids
+    assert "CDE-FW-E2E-004" in rule_ids
     assert any("arcade" in m for m in messages)
+    assert any("time.sleep" in m for m in messages)
     assert any("scene_section" in m for m in messages)
     assert any("on_update" in m for m in messages)
+    assert any("no driver.step" in m for m in messages)
+    assert any("missing @pytest.mark.e2e" in m for m in messages)
+    assert any("missing @pytest.mark.usecase" in m for m in messages)
+    assert any("demo_game" in m for m in messages)

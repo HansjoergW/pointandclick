@@ -8,28 +8,35 @@ tags: [guidelines, compliance, tests]
 ---
 
 ## CDE-FW-E2E-001 Framework End-to-End Testing Guidelines
-**Description:** Framework E2E tests under tests/functional/e2e/pacframework/ must interact exclusively via three-actor driver facades (GameplayAppDriver, BootstrapAppDriver, CliAppDriver) using deterministic frame stepping without direct Arcade window or internal view calls.
+**Description:** Framework E2E tests under tests/functional/e2e/pacframework/ must interact exclusively via three-actor driver facades (GameplayAppDriver, BootstrapAppDriver, CliAppDriver), use deterministic frame stepping (no time.sleep() or view.on_update), announce steps via driver.step(...), carry @pytest.mark.e2e and @pytest.mark.usecase markers, and isolate synthetic fixtures (no demo_game/ or localtools/ paths; headless by default with optional --game-headed --slowmo).
 
-**Rationale:** Keeps framework E2E tests decoupled from Arcade window lifecycles, guarantees viewport/camera coordinate fidelity, and ensures deterministic frame-stepped execution in headless and headed modes.
+**Rationale:** Keeps framework E2E tests hermetic, decoupled from Arcade window lifecycles, and deterministic across headless CI and interactive --game-headed --slowmo observation.
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-FW-E2E-001-C-01 | Framework E2E tests do not directly import arcade or bypass drivers to scene_section. | Static | FrameworkE2ETestingRule |
-| CDE-FW-E2E-002-C-01 | Framework E2E tests step simulation via driver.advance_frames/advance_until, not view.on_update. | Static | FrameworkE2ETestingRule |
+| CDE-FW-E2E-001-C-01 | Framework E2E tests do not directly import arcade or bypass drivers to scene_section/mouse handlers. | Static | FrameworkE2ETestingRule |
+| CDE-FW-E2E-002-C-01 | Framework E2E tests step simulation via driver.advance_frames/advance_until (no view.on_update or time.sleep()). | Static | FrameworkE2ETestingRule |
+| CDE-FW-E2E-003-C-01 | Framework E2E test functions announce driver.step(...) and carry @pytest.mark.e2e and @pytest.mark.usecase markers. | Static | FrameworkE2ETestingRule |
+| CDE-FW-E2E-004-C-01 | Framework E2E tests do not reference demo_game/ or localtools/ paths (use synthetic sandbox; headless default, --game-headed --slowmo optional). | Static | FrameworkE2ETestingRule |
 
 ### Examples
 ❌ **Incorrect:**
 ```python
 import arcade
+import time
+time.sleep(0.5)
 view.scene_section.on_mouse_press(x, y, 1, 0)
 view.on_update(2.0)
 ```
 ✅ **Correct:**
 ```python
-gameplay_driver.step("Step 1: Click hotspot")
-gameplay_driver.click_hotspot(hotspot_id="npc_character")
-gameplay_driver.advance_until(predicate=lambda d: d.is_dialog_active)
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-FW-001")
+def test_walk(gameplay_driver):
+    gameplay_driver.step("Step 1: Click hotspot")
+    gameplay_driver.click_hotspot(hotspot_id="npc_character")
+    gameplay_driver.advance_until(predicate=lambda d: d.is_dialog_active)
 ```
 
 ---

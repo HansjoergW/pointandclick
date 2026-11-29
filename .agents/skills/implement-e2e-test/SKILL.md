@@ -1,11 +1,11 @@
 ---
 name: implement-e2e-test
-description: Use this skill to implement or modify PySide6 End-to-End (E2E) automated tests under tests/functional/e2e/pacdesigner/ following the Action-State DSL pattern, Page Object facade discipline (CDE-E2E-001), mandatory step announcements (CDE-E2E-002), and traceability markers (CDE-E2E-003). Trigger when translating a Use Case document (UC-DSN-XXX) into an automated E2E test or expanding the DesignerAppDriver.
+description: Use this skill to implement or modify End-to-End (E2E) automated tests under tests/functional/e2e/pacdesigner/ (UC-DSN-XXX, PySide6 DesignerAppDriver) and tests/functional/e2e/pacframework/ (UC-FW-XXX, GameplayAppDriver / BootstrapAppDriver / CliAppDriver) following the Action-State DSL pattern, Page Object facade discipline, mandatory step announcements, and traceability markers.
 ---
 
 # Implement E2E Test Skill
 
-This skill guides the implementation of high-quality, maintainable, and compliant End-to-End (E2E) automated tests for `pacdesigner` under `tests/functional/e2e/pacdesigner/`.
+This skill guides the implementation of high-quality, maintainable, and compliant End-to-End (E2E) automated tests for `pacdesigner` (`tests/functional/e2e/pacdesigner/`, `UC-DSN-XXX`) and `pacframework` (`tests/functional/e2e/pacframework/`, `UC-FW-XXX`).
 
 ## 1. Architectural Principles & Guidelines
 
@@ -97,7 +97,7 @@ def test_<scenario_name>(designer_driver: DesignerAppDriver) -> None:
 
 ## 3. Framework E2E Tests (`pacframework`, `UC-FW-XXX`)
 
-Framework E2E tests under `tests/functional/e2e/pacframework/` follow the same Action-State DSL, `e2e_coverage.yaml` SSOT, and Driver Facade discipline (`CDE-FW-E2E-001` & `CDE-FW-E2E-002` in `docs/engineering/guidelines/tests.md`, enforced by `rules/compliance/framework/e2e_rules.py`):
+Framework E2E tests under `tests/functional/e2e/pacframework/` follow the same Action-State DSL, `e2e_coverage.yaml` SSOT, and Driver Facade discipline (`CDE-FW-E2E-001` in `docs/engineering/guidelines/tests.md`, enforced by `rules/compliance/framework/e2e_rules.py`):
 
 - **Three-Actor Driver Facades (`tests/functional/e2e/pacframework/support/`):**
   - **Player (`GameplayAppDriver`):** Boots `PACGameplayView` + `GameContext` + `HeadlessAudioDriver` inside an offscreen `arcade.Window(visible=False)` (closing `win.close()` in fixture teardown). Dispatches user input via `ViewportManager`/`CameraController` through `view.on_mouse_press`/`on_mouse_release`.

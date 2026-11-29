@@ -33,18 +33,18 @@ def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None) -> 
     """Enforce a hard 20s per-test timeout (covering setup, call, and teardown) on framework E2E tests."""
     del nextitem
 
+    raw_slowmo = item.config.getoption("--slowmo", default=0)
+    slowmo_ms = int(raw_slowmo) if raw_slowmo is not None else 0
+    timeout_s = 120.0 if slowmo_ms > 0 else 20.0
+
     def _on_timeout() -> None:
         log_path = Path("build") / "e2e_fw_timeout_last.log"
         log_path.parent.mkdir(parents=True, exist_ok=True)
         with log_path.open("w", encoding="utf-8", newline="\n") as f:
-            f.write(f"[FW-E2E TIMEOUT] Test '{item.nodeid}' exceeded 20s!\n")
+            f.write(f"[FW-E2E TIMEOUT] Test '{item.nodeid}' exceeded {timeout_s:.0f}s!\n")
             faulthandler.dump_traceback(file=f, all_threads=True)
-        os.write(1, f"\n[FW-E2E TIMEOUT] Test '{item.nodeid}' exceeded 20s! See {log_path}\n".encode())
+        os.write(1, f"\n[FW-E2E TIMEOUT] Test '{item.nodeid}' exceeded {timeout_s:.0f}s! See {log_path}\n".encode())
         os._exit(1)
-
-    raw_slowmo = item.config.getoption("--slowmo", default=0)
-    slowmo_ms = int(raw_slowmo) if raw_slowmo is not None else 0
-    timeout_s = 120.0 if slowmo_ms > 0 else 20.0
 
     timer = threading.Timer(timeout_s, _on_timeout)
     timer.daemon = True

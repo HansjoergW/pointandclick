@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-29T14:47:10.466946+00:00",
+  "generated_at": "2026-11-29T14:51:56.216452+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -282,7 +282,7 @@
     "tests/functional/e2e/pacframework/conftest.py": {
       "summary": "Pytest fixtures and configuration for pacframework End-to-End (E2E) tests.",
       "category": "e2e",
-      "hash": "sha256:969a4b0a57026559f0c24d548696032ffeec82a5ae7adfd0d5c862baacf0361e",
+      "hash": "sha256:dcf1200219822bf8b4fbb4059c93a760735cc7f1f3b1098b62287b8cfe483a44",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -303,7 +303,7 @@
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:73722c70fcb90007f49060f55022936e2319fb65e3980a2c2253e756a9fb37dd",
+      "hash": "sha256:42597a7c3cc714b0c78165620f3fc507e8fdc9832b456f6a9c3463d31e24302a",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -3940,12 +3940,12 @@
     "tests/tools/compliance_rules/test_framework_e2e_rules.py": {
       "summary": "Unit tests for pacframework E2E compliance rules (CDE-FW-E2E).",
       "category": "tools",
-      "hash": "sha256:6236a5c8265e47536b9fcdaed751a639e14ed2d94288b1b4923ecf7624e15dea",
+      "hash": "sha256:e73da580560627e65236a74a3eca2efe929e6e1f24af41cb6d82e17765e5414f",
       "compliance_rules": [],
       "test_cases": [
         "test_framework_e2e_rule_applies_only_to_pacframework_e2e_tests",
         "test_framework_e2e_rule_clean_passes",
-        "test_framework_e2e_rule_detects_direct_arcade_and_internal_dispatch"
+        "test_framework_e2e_rule_detects_all_violations"
       ]
     },
     "tests/tools/compliance_rules/test_game_and_designer_rules.py": {
