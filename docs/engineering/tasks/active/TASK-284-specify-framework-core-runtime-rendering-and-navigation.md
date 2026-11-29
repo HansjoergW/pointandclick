@@ -78,7 +78,7 @@ Reverse-engineer and document the first batch of user-facing Framework (`fw/`) c
     - Target Spec: `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`
     - Codebase & Docs Inspected (via `ast-inspector` MCP): `src/pacframework/core/engine/`, `src/pacframework/core/assets/`, `src/pacframework/core/json/`, `src/pacframework/core/registries/`, `src/pacframework/core/events/`, `src/pacframework/builder/`, `docs/product/architecture/subsystems/engine_config_and_assets.md`, `docs/product/architecture/subsystems/event_bus.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP2: Author `FW-SCENE-RENDERING.md`**
+  - [x] **WP2: Author `FW-SCENE-RENDERING.md`**
     - Target Spec: `docs/product/specs/fw/FW-SCENE-RENDERING.md`
     - Codebase & Docs Inspected (via `ast-inspector` MCP): `src/pacframework/core/scene/`, `src/pacframework/rendering/` (`animation/`, `drawables/`), `docs/product/architecture/subsystems/scene_and_scenery.md`, `docs/product/architecture/subsystems/drawables_and_rendering.md`, `docs/product/architecture/subsystems/sprites_and_animations.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
@@ -121,9 +121,12 @@ To be filled out continuously by the executing Agent / Developer during implemen
 #### Specification Documents
 - [x] **WP1: Framework Engine Bootstrap Specification**
   - [NEW] [FW-ENGINE-BOOTSTRAP.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md) (6 Features, 18 Constraints; hashes synced via `tools.ase_compliance.governance.spec.drift --sync-hashes`)
+- [x] **WP2: Framework Scene & Rendering Specification**
+  - [NEW] [FW-SCENE-RENDERING.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-SCENE-RENDERING.md) (6 Features, 18 Constraints; hashes synced)
 
 ### 3. Execution Log / Notes
 - **WP1:** Authored `FW-ENGINE-BOOTSTRAP.md` covering `PACGameConfig`, `AssetConfig` & catalog, `load_data_file`/`SceneLoader`/polymorphic registry deserialization, fluent builders (`GameEnvironmentBuilder`, `GameContextBuilder`, `GameUIBuilder`), `ComponentRegistry`, and `EventBus`. Verified `DOC-SPC-002` (0 violations).
+- **WP2:** Authored `FW-SCENE-RENDERING.md` covering `SceneModel` & entrances, multi-layer parallax & `visible_if`, Y-depth sorting & `PerspectiveScalingModel`, built-in drawables (`static_image`, `animated_sprite`, `moving_image`, player), `SpriteManifestModel`/`ManifestSpriteSheet` lifecycles, and canonical layout/shadow calculations. Verified `DOC-SPC-002` (0 violations).
 
 ---
 
