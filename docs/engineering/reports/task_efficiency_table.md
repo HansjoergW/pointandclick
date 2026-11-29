@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **253** (Chronologically sorted by completion date)
+Total Tasks Tracked: **254** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-29 | `TASK-284` | Specify Framework Core Runtime Render... | 190 (4/51) | 130 (11/119) | 119 | +221 | -106 | +115 | 4.4:1 | 1 | 265 (36688) | 262 (28567) | `a3afd64` |
 | 2026-11-29 | `TASK-283` | Add E2E Test Distribution to Task Eff... | 196 (7/70) | 112 (44/68) | 22 | +395 | -218 | +177 | 3.7:1 | 4 | 265 (36688) | 262 (28567) | `83cf704` |
 | 2026-11-28 | `TASK-282` | Migrate Remaining Compliance Rules wi... | 356 (12/109) | 212 (70/142) | 20 | +1403 | -375 | +1028 | 2.2:1 | 8 | 265 (36688) | 262 (28567) | `10c2dd1` |
 | 2026-11-28 | `TASK-281` | Complete Scene Designer E2E Test Cove... | 1067 (13/345) | 570 (54/516) | 12 | +3714 | -1197 | +2517 | 1.8:1 | 21 | 265 (36688) | 263 (28637) | `63183be` |
