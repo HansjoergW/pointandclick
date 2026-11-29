@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-285: Specify Framework Gameplay Narrative and UI
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:** 
   - Specification Catalog: [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md)
@@ -20,7 +20,7 @@ tags: [task, general]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`spec.md`, `architecture.md`, `code.md`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `23847fd1-1a84-4421-8faf-7c01d7fb0516`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `02584b83-0931-4de4-a252-51e92b31bf5e`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-285-thoughts.md](../../../scratch/TASK-285-thoughts.md) (Optional)
   - **Execution Logs Archive:**
