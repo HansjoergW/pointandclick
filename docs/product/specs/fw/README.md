@@ -16,13 +16,32 @@ tags: [specification, fw, overview]
 ```mermaid
 graph TD
     subgraph FW["Framework & Engine Runtime (`fw`)"]
+        FW-ENGINE-BOOTSTRAP["<b>FW-ENGINE-BOOTSTRAP</b><br>Framework Engine Bootstrap, Configuration, Registries & Event Bus"]
         FW-LPC-CLI["<b>FW-LPC-CLI</b><br>LPC Sprite Creator CLI & Asset Setup"]
+        FW-NAVIGATION-MOVEMENT["<b>FW-NAVIGATION-MOVEMENT</b><br>Framework Walkbox Navigation, A* Pathfinding & Movement Controllers"]
+        FW-SCENE-RENDERING["<b>FW-SCENE-RENDERING</b><br>Framework Scene Structure, Layered Rendering & Sprite Animation"]
+        FW-VIEWPORT-CAMERA["<b>FW-VIEWPORT-CAMERA</b><br>Framework Virtual Viewport, Letterboxing & 2D Camera System"]
     end
-    %% No inter-specification links declared
+    FW-ENGINE-BOOTSTRAP --> FW-SCENE-RENDERING
+    FW-ENGINE-BOOTSTRAP --> FW-VIEWPORT-CAMERA
+    FW-ENGINE-BOOTSTRAP --> FW-NAVIGATION-MOVEMENT
+    FW-NAVIGATION-MOVEMENT --> FW-ENGINE-BOOTSTRAP
+    FW-NAVIGATION-MOVEMENT --> FW-SCENE-RENDERING
+    FW-NAVIGATION-MOVEMENT --> FW-VIEWPORT-CAMERA
+    FW-SCENE-RENDERING --> FW-ENGINE-BOOTSTRAP
+    FW-SCENE-RENDERING --> FW-VIEWPORT-CAMERA
+    FW-SCENE-RENDERING --> FW-NAVIGATION-MOVEMENT
+    FW-VIEWPORT-CAMERA --> FW-ENGINE-BOOTSTRAP
+    FW-VIEWPORT-CAMERA --> FW-SCENE-RENDERING
+    FW-VIEWPORT-CAMERA --> FW-NAVIGATION-MOVEMENT
 ```
 
 ## Specifications
 
 | Context ID | Title | Status | Features | Description |
 | :--- | :--- | :--- | :--- | :--- |
+| `[FW-ENGINE-BOOTSTRAP](./FW-ENGINE-BOOTSTRAP.md)` | Framework Engine Bootstrap, Configuration, Registries & Event Bus | `ACTIVE` | 6 | Defines declarative game configuration (PACGameConfig), convention-over-configuration asset resolution, universal YAML/JSON data loading, fluent engine builders, component registries, and EventBus extensibility. |
 | `[FW-LPC-CLI](./FW-LPC-CLI.md)` | LPC Sprite Creator CLI & Asset Setup | `DRAFT` | 2 | Defines the pacframework CLI commands for automated LPC spritesheet asset setup into localtools/lpc-spritesheets/ and standalone launching of the LPC Sprite Creator UI. |
+| `[FW-NAVIGATION-MOVEMENT](./FW-NAVIGATION-MOVEMENT.md)` | Framework Walkbox Navigation, A* Pathfinding & Movement Controllers | `ACTIVE` | 4 | Defines walkbox geometry Value Objects, visibility-graph A* pathfinding with obstacle avoidance, point-and-click destination walking with entrance transitions, and autonomous movement controllers (patrol, ellipse/orbit, stationary). |
+| `[FW-SCENE-RENDERING](./FW-SCENE-RENDERING.md)` | Framework Scene Structure, Layered Rendering & Sprite Animation | `ACTIVE` | 6 | Defines declarative scenes, backgrounds/foregrounds, parallax layers, entrances, Y-depth sorting, perspective scaling, static and animated drawables, Sprite-Sheet Manifests, and canonical layout/shadow rendering. |
+| `[FW-VIEWPORT-CAMERA](./FW-VIEWPORT-CAMERA.md)` | Framework Virtual Viewport, Letterboxing & 2D Camera System | `ACTIVE` | 4 | Defines fixed virtual canvas resolution, responsive letterbox/pillarbox scaling, 2D camera follow/deadzone/world clamping, dynamic zoom, and three-tier screen-to-world coordinate projection. |

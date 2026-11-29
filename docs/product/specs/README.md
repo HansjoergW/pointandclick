@@ -31,7 +31,11 @@ graph TD
         DSN-SHELL["<b>DSN-SHELL</b><br>Scene Designer Application Shell, Window Layout, and Action Dispatch"]
     end
     subgraph FW["Framework & Engine Runtime (`fw`)"]
+        FW-ENGINE-BOOTSTRAP["<b>FW-ENGINE-BOOTSTRAP</b><br>Framework Engine Bootstrap, Configuration, Registries & Event Bus"]
         FW-LPC-CLI["<b>FW-LPC-CLI</b><br>LPC Sprite Creator CLI & Asset Setup"]
+        FW-NAVIGATION-MOVEMENT["<b>FW-NAVIGATION-MOVEMENT</b><br>Framework Walkbox Navigation, A* Pathfinding & Movement Controllers"]
+        FW-SCENE-RENDERING["<b>FW-SCENE-RENDERING</b><br>Framework Scene Structure, Layered Rendering & Sprite Animation"]
+        FW-VIEWPORT-CAMERA["<b>FW-VIEWPORT-CAMERA</b><br>Framework Virtual Viewport, Letterboxing & 2D Camera System"]
     end
     DSN-CANVAS --> DSN-COMMAND-UNDO
     DSN-CANVAS --> DSN-HIERARCHY
@@ -61,7 +65,19 @@ graph TD
     DSN-SHELL --> DSN-INSPECTOR
     DSN-SHELL --> DSN-PREVIEW-RUNNER
     DSN-SHELL --> DSN-PROJECT-IO
+    FW-ENGINE-BOOTSTRAP --> FW-SCENE-RENDERING
+    FW-ENGINE-BOOTSTRAP --> FW-VIEWPORT-CAMERA
+    FW-ENGINE-BOOTSTRAP --> FW-NAVIGATION-MOVEMENT
     FW-LPC-CLI --> DSN-LPC-SPRITE-CREATOR
+    FW-NAVIGATION-MOVEMENT --> FW-ENGINE-BOOTSTRAP
+    FW-NAVIGATION-MOVEMENT --> FW-SCENE-RENDERING
+    FW-NAVIGATION-MOVEMENT --> FW-VIEWPORT-CAMERA
+    FW-SCENE-RENDERING --> FW-ENGINE-BOOTSTRAP
+    FW-SCENE-RENDERING --> FW-VIEWPORT-CAMERA
+    FW-SCENE-RENDERING --> FW-NAVIGATION-MOVEMENT
+    FW-VIEWPORT-CAMERA --> FW-ENGINE-BOOTSTRAP
+    FW-VIEWPORT-CAMERA --> FW-SCENE-RENDERING
+    FW-VIEWPORT-CAMERA --> FW-NAVIGATION-MOVEMENT
 ```
 
 ## Master Specification Index
@@ -76,4 +92,8 @@ graph TD
 | `dsn` | `[DSN-PREVIEW-RUNNER](./dsn/DSN-PREVIEW-RUNNER.md)` | Scene Designer Gameplay Preview Subprocess and Debug Configuration | `ACTIVE` | 5 | [DSN-PREVIEW-RUNNER.md](./dsn/DSN-PREVIEW-RUNNER.md) |
 | `dsn` | `[DSN-PROJECT-IO](./dsn/DSN-PROJECT-IO.md)` | Scene Designer Workspace Project Resolution, Document Context, and YAML I/O | `ACTIVE` | 6 | [DSN-PROJECT-IO.md](./dsn/DSN-PROJECT-IO.md) |
 | `dsn` | `[DSN-SHELL](./dsn/DSN-SHELL.md)` | Scene Designer Application Shell, Window Layout, and Action Dispatch | `ACTIVE` | 3 | [DSN-SHELL.md](./dsn/DSN-SHELL.md) |
+| `fw` | `[FW-ENGINE-BOOTSTRAP](./fw/FW-ENGINE-BOOTSTRAP.md)` | Framework Engine Bootstrap, Configuration, Registries & Event Bus | `ACTIVE` | 6 | [FW-ENGINE-BOOTSTRAP.md](./fw/FW-ENGINE-BOOTSTRAP.md) |
 | `fw` | `[FW-LPC-CLI](./fw/FW-LPC-CLI.md)` | LPC Sprite Creator CLI & Asset Setup | `DRAFT` | 2 | [FW-LPC-CLI.md](./fw/FW-LPC-CLI.md) |
+| `fw` | `[FW-NAVIGATION-MOVEMENT](./fw/FW-NAVIGATION-MOVEMENT.md)` | Framework Walkbox Navigation, A* Pathfinding & Movement Controllers | `ACTIVE` | 4 | [FW-NAVIGATION-MOVEMENT.md](./fw/FW-NAVIGATION-MOVEMENT.md) |
+| `fw` | `[FW-SCENE-RENDERING](./fw/FW-SCENE-RENDERING.md)` | Framework Scene Structure, Layered Rendering & Sprite Animation | `ACTIVE` | 6 | [FW-SCENE-RENDERING.md](./fw/FW-SCENE-RENDERING.md) |
+| `fw` | `[FW-VIEWPORT-CAMERA](./fw/FW-VIEWPORT-CAMERA.md)` | Framework Virtual Viewport, Letterboxing & 2D Camera System | `ACTIVE` | 4 | [FW-VIEWPORT-CAMERA.md](./fw/FW-VIEWPORT-CAMERA.md) |

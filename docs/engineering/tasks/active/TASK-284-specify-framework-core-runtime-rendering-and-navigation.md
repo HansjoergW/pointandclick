@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-284: Specify Framework Core Runtime Rendering and Navigation
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** GENERAL
 - **References:** 
   - Specification Catalog: [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md)
@@ -57,12 +57,12 @@ Reverse-engineer and document the first batch of user-facing Framework (`fw/`) c
 - **`FW-NAVIGATION-MOVEMENT`**: Walkboxes, point-and-click A* pathfinding, obstacle avoidance, entrance transitions, and autonomous movement controllers (patrol, ellipse/orbit, destination).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **4 Context Specifications Created:** `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`, `FW-SCENE-RENDERING.md`, `FW-VIEWPORT-CAMERA.md`, and `FW-NAVIGATION-MOVEMENT.md` are scaffolded from `.agents/skills/create-spec-doc/resources/spec_template.md` with uppercase Context IDs, `status: ACTIVE` (or `DRAFT` if unreviewed), Scope & Boundaries, Narrative Story, and `related_specs` cross-links.
-- [ ] **User-Facing Reverse-Engineering Accuracy:** Every Feature (`F-FW-<CONTEXT>-XXX`) and Constraint (`F-FW-<CONTEXT>-XXX-C-YYY`) describes observable capabilities from a **Game Developer** or **Player** perspective, verified against the actual `src/pacframework/` implementation and subsystem docs (no hallucinated or unimplemented capabilities presented as existing).
-- [ ] **Deterministic Status & Hash Compliance (`DOC-SPC-002`):** All authored Features and Constraints are recorded with `Status: DEFINED`, `Tested: false`, and exact 5-character SHA-256 hashes computed via `scripts.spec_hash.compute_spec_hash()`. No existing test files under `tests/` are modified in this task.
-- [ ] **Ubiquitous Language Adherence:** All terminology strictly follows `docs/domain/glossary.md` (e.g., `Scene`, `Walkbox`, `Hotspot`, `Sprite-Sheet Manifest`, `Perspective Scaling`, `Point`/`PixelPoint`/`PixelPolygon`/`PixelBoundingBox`/`Dimension`).
-- [ ] **Overview Catalog & Dependency Graph Sync:** `docs/product/specs/README.md` and `docs/product/specs/fw/README.md` are regenerated cleanly via `poetry run python -m tools.ase_compliance.governance.spec.overview` (or `overview.py`), displaying all 4 new `FW-*` specs and their inter-spec dependencies.
-- [ ] **Quality Gate Pass:** `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` and `poetry run python run_qa.py` pass with 0 violations.
+- [x] **4 Context Specifications Created:** `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`, `FW-SCENE-RENDERING.md`, `FW-VIEWPORT-CAMERA.md`, and `FW-NAVIGATION-MOVEMENT.md` are scaffolded from `.agents/skills/create-spec-doc/resources/spec_template.md` with uppercase Context IDs, `status: ACTIVE` (or `DRAFT` if unreviewed), Scope & Boundaries, Narrative Story, and `related_specs` cross-links.
+- [x] **User-Facing Reverse-Engineering Accuracy:** Every Feature (`F-FW-<CONTEXT>-XXX`) and Constraint (`F-FW-<CONTEXT>-XXX-C-YYY`) describes observable capabilities from a **Game Developer** or **Player** perspective, verified against the actual `src/pacframework/` implementation and subsystem docs (no hallucinated or unimplemented capabilities presented as existing).
+- [x] **Deterministic Status & Hash Compliance (`DOC-SPC-002`):** All authored Features and Constraints are recorded with `Status: DEFINED`, `Tested: false`, and exact 5-character SHA-256 hashes computed via `scripts.spec_hash.compute_spec_hash()`. No existing test files under `tests/` are modified in this task.
+- [x] **Ubiquitous Language Adherence:** All terminology strictly follows `docs/domain/glossary.md` (e.g., `Scene`, `Walkbox`, `Hotspot`, `Sprite-Sheet Manifest`, `Perspective Scaling`, `Point`/`PixelPoint`/`PixelPolygon`/`PixelBoundingBox`/`Dimension`).
+- [x] **Overview Catalog & Dependency Graph Sync:** `docs/product/specs/README.md` and `docs/product/specs/fw/README.md` are regenerated cleanly via `poetry run python -m tools.ase_compliance.governance.spec.overview` (or `overview.py`), displaying all 4 new `FW-*` specs and their inter-spec dependencies.
+- [x] **Quality Gate Pass:** `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` and `poetry run python run_qa.py` pass with 0 violations.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None (documentation-only reverse-engineering task; no Python source or JSON/YAML schema files are modified).
@@ -90,7 +90,7 @@ Reverse-engineer and document the first batch of user-facing Framework (`fw/`) c
     - Target Spec: `docs/product/specs/fw/FW-NAVIGATION-MOVEMENT.md`
     - Codebase & Docs Inspected (via `ast-inspector` MCP): `src/pacframework/core/navigation/` (`pathfinding.py`, `walkbox.py`, `controllers/`), `docs/product/architecture/subsystems/navigation_and_movement.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP5: Regenerate Specification Overviews & Full QA Gate**
+  - [x] **WP5: Regenerate Specification Overviews & Full QA Gate**
     - Target Files: `docs/product/specs/README.md`, `docs/product/specs/fw/README.md` (auto-generated via `overview.py`)
     - Verification: `poetry run python run_qa.py` (Full QA gate) -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -112,9 +112,9 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/spec.md).
+*(Note: `scripts/spec_hash.py` was previously migrated to `tools/ase_compliance/governance/spec/hasher.py` and `drift.py`; hashes were deterministically computed via `poetry run python -m tools.ase_compliance.governance.spec.drift --sync-hashes`.)*
 
 ### 2. Implementation Checklist & Files Changed
 
@@ -127,12 +127,16 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [FW-VIEWPORT-CAMERA.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-VIEWPORT-CAMERA.md) (4 Features, 12 Constraints; hashes synced)
 - [x] **WP4: Framework Navigation & Movement Specification**
   - [NEW] [FW-NAVIGATION-MOVEMENT.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-NAVIGATION-MOVEMENT.md) (4 Features, 13 Constraints; hashes synced)
+- [x] **WP5: Regenerated Specification Overviews**
+  - [MODIFY] [README.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/README.md)
+  - [MODIFY] [README.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/README.md)
 
 ### 3. Execution Log / Notes
 - **WP1:** Authored `FW-ENGINE-BOOTSTRAP.md` covering `PACGameConfig`, `AssetConfig` & catalog, `load_data_file`/`SceneLoader`/polymorphic registry deserialization, fluent builders (`GameEnvironmentBuilder`, `GameContextBuilder`, `GameUIBuilder`), `ComponentRegistry`, and `EventBus`. Verified `DOC-SPC-002` (0 violations).
 - **WP2:** Authored `FW-SCENE-RENDERING.md` covering `SceneModel` & entrances, multi-layer parallax & `visible_if`, Y-depth sorting & `PerspectiveScalingModel`, built-in drawables (`static_image`, `animated_sprite`, `moving_image`, player), `SpriteManifestModel`/`ManifestSpriteSheet` lifecycles, and canonical layout/shadow calculations. Verified `DOC-SPC-002` (0 violations).
 - **WP3:** Authored `FW-VIEWPORT-CAMERA.md` covering `ViewportManager` letterboxing, three-tier coordinate projection (`screen_to_virtual`, `virtual_to_screen`, `GameplayViewportCoordinator`), `CameraController` smooth follow/deadzone/clamping/pixel-snap, and dynamic zoom via `CameraZoomRequestedEvent`/`CameraResetRequestedEvent`. Verified `DOC-SPC-002` (0 violations).
 - **WP4:** Authored `FW-NAVIGATION-MOVEMENT.md` covering geometric Value Objects (`Point`/`PixelPoint`/`PixelPolygon`/`PixelBoundingBox`/`Direction`), walkbox clamping, visibility-graph A* pathfinding & obstacle avoidance, destination/entrance navigation, and autonomous movement controllers (`Patrol`, `Ellipse`, `Stationary`). Verified `DOC-SPC-002` (0 violations).
+- **WP5:** Regenerated specification overview catalogs (`docs/product/specs/README.md`, `docs/product/specs/fw/README.md`) via `poetry run python -m tools.ase_compliance.governance.spec.overview` and passed full QA gate (`poetry run python run_qa.py`, 14/14 checks passed).
 
 ---
 
@@ -142,16 +146,35 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Specification Compliance (`DOC-SPC-002`):** `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> 0 violations
+- [x] **Full QA Suite (Ruff, Pyright, Compliance, Pytest):** `poetry run python run_qa.py` -> All 14 checks passed (80.71s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected (documentation-only task; zero `src/` or `tests/` modifications).
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (80.71s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.39s)
+  [PASS]  Ruff Lint Check (Framework) (0.40s)
+  [PASS]  Pyright Type Check (Framework) (48.10s)
+  [PASS]  ASE Static Compliance Check (41.67s)
+  [PASS]  Pytest Functional (Framework) (67.86s)
+  [PASS]  Pytest E2E (Scene Designer) (9.97s)
+  [PASS]  Pytest Tools (41.09s)
+  [PASS]  Pytest Repository Scripts (21.57s)
+  [PASS]  Pytest Agent Skills (56.72s)
+  [PASS]  Ruff Format Check (Demo Game) (0.27s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.27s)
+  [PASS]  Pyright Type Check (Demo Game) (8.74s)
+  [PASS]  Pytest Functional (Demo Game) (20.65s)
+  [PASS]  Pytest Compliance (Demo Game) (16.53s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
