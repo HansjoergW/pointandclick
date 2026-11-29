@@ -6,8 +6,9 @@ next steps:
 - Featureübersicht
 
 nächste Schritte:
-   E2E Coverage im Dashboard
   - Feature Dokumente auch für Framework erstellen lassen
+  - anschliessen mit tests abgleichen: status implemented/tested
+  - anschliessend e2e tests für neu defniierte feature docs -> macht das für fw sinn, wie sieht das aus
 
 designer
 - cutscenes
