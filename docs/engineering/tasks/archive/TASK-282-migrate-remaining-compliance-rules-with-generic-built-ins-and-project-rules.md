@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-282: Migrate Remaining Compliance Rules with Generic Built-ins and Project Rules
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Migration Report: [compliance_migration_final_report.md](../../reports/compliance_migration_final_report.md)
@@ -53,13 +53,13 @@ Audit and migrate all remaining unimplemented compliance rules identified in `co
 Prioritize implementing rules generically as **built-in rules** under `tools/ase_compliance/builtin_rules/` (for example, enforcing that functional/unit/integration/E2E tests only define and reference resources located under `tests/functional/` or synthetic `tmp_path` rather than `demo_game/` or external directories), and place only rules with genuine project-specific dependencies under `rules/compliance/`. Ensure all migrated rules are documented in `docs/engineering/guidelines/*.md` via `ase-compliance docs` and covered by unit tests under `tests/tools/ase_compliance/`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] All missing compliance rules from `compliance_migration_final_report.md` are classified and implemented with explicit Rule IDs:
+- [x] All missing compliance rules from `compliance_migration_final_report.md` are classified and implemented with explicit Rule IDs:
   - **Built-in Rules (`tools/ase_compliance/builtin_rules/`):** `CDE-TST-007`, `CDE-TST-004`, `CDE-TST-006`, `CDE-TST-012`, `CDE-PYT-013`, `CDE-PYT-021`, `ARC-LAY-007`, `DOC-AST-003`.
   - **Project Rules (`rules/compliance/`):** `CDE-E2E-004`, `CDE-E2E-005`, `CDE-E2E-006`, `DES-ARC-004`, `CDE-QT6-002`, `CDE-QT6-003`, `CDE-QT6-006`, `CDE-QT6-009`, `CDE-QT6-010`, `ARC-GAM-002`, `ARC-GAM-003`, `ARC-GAM-004`, `ARC-LAY-003`, `ARC-LAY-004`, `ARC-LAY-008`, `ARC-LAY-010`, `ARC-LAY-014`, `CDE-INK-002`, `CDE-INK-003`, `DOC-AST-002`.
   - **Superseded / Consolidated:** `ARC-LAY-006` explicitly mapped as superseded by `CDE-PYT-018` in `compliance_migration_final_report.md`.
-- [ ] `CDE-TST-007` (*Test Resource Isolation*) is implemented generically in `tools/ase_compliance/builtin_rules/tests/` and verifies that tests under `tests/functional/` only define/reference resources under `tests/functional/` or `tmp_path` (forbidding `demo_game/`, `localtools/`, etc. via configurable `[tool.ase-compliance.rules."CDE-TST-007"]`).
-- [ ] Every newly implemented rule has unit tests under `tests/tools/ase_compliance/` (testing both compliant and violating fixtures).
-- [ ] `poetry run python -m tools.ase_compliance docs` regenerates `docs/engineering/guidelines/*.md` with zero freshness drift (`DOC-GDL-001`), and `poetry run python run_qa.py` passes with 0 errors.
+- [x] `CDE-TST-007` (*Test Resource Isolation*) is implemented generically in `tools/ase_compliance/builtin_rules/tests/` and verifies that tests under `tests/functional/` only define/reference resources under `tests/functional/` or `tmp_path` (forbidding `demo_game/`, `localtools/`, etc. via configurable `[tool.ase-compliance.rules."CDE-TST-007"]`).
+- [x] Every newly implemented rule has unit tests under `tests/tools/ase_compliance/` (testing both compliant and violating fixtures).
+- [x] `poetry run python -m tools.ase_compliance docs` regenerates `docs/engineering/guidelines/*.md` with zero freshness drift (`DOC-GDL-001`), and `poetry run python run_qa.py` passes with 0 errors.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -99,7 +99,7 @@ If a decision affects the global architecture, write an ADR first or update the 
     - Source: `rules/compliance/architecture/layer_boundaries.py`, `rules/compliance/game/game_and_designer_rules.py`, `rules/compliance/game/narrative_rules.py`, `rules/compliance/game/asset_rules.py`
     - Tests: `tests/tools/ase_compliance/test_project_architecture_and_game_rules.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: Guideline Regeneration, Report Sync & Full Quality Gate**
+  - [x] **WP5: Guideline Regeneration, Report Sync & Full Quality Gate**
     - Source: `docs/engineering/guidelines/*.md` (via `ase-compliance docs`), `docs/engineering/reports/compliance_migration_final_report.md`
     - Verification: `poetry run python run_qa.py` -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -174,7 +174,7 @@ Executed after implementation is complete to demonstrate compliance with quality
 ### 1. Automated Verification
 - [x] **Unit Tests (Compliance Rules):** `poetry run pytest tests/tools/ase_compliance/ -q` -> **104 passed** (3.11s)
 - [x] **Static Code Analysis & Compliance:** Ruff, Pyright, and `ASE Static Compliance Check` (all 74 rules) -> **PASS**
-- [ ] **Full QA Gate (`poetry run python run_qa.py`):** 13/14 checks passed; `Pytest Functional (Framework)` blocked by headless Windows OpenGL driver (`pyglet.gl.lib.MissingFunctionException: wglChoosePixelFormatARB is not exported by the available OpenGL driver`).
+- [x] **Full QA Gate (`poetry run python run_qa.py`):** **14/14 checks passed** (`All checks passed!` in 79.71s).
 
 ### 2. Compliance Check
 - [x] Layer boundaries are respected.
@@ -188,48 +188,50 @@ $ poetry run pytest tests/tools/ase_compliance/ -q
 104 passed, 116 warnings in 3.11s
 
 $ poetry run python run_qa.py
-  [PASS]  Ruff Format Check (Framework) (0.30s)
-  [PASS]  Ruff Lint Check (Framework) (0.29s)
-  [PASS]  Pyright Type Check (Framework) (36.70s)
-  [PASS]  ASE Static Compliance Check (32.42s)
-  [FAIL]  Pytest Functional (Framework) (48.87s)  # MissingFunctionException: wglChoosePixelFormatARB (headless OpenGL driver)
-  [PASS]  Pytest E2E (Scene Designer) (9.68s)
-  [PASS]  Pytest Tools (30.14s)
-  [PASS]  Pytest Repository Scripts (14.19s)
-  [PASS]  Pytest Agent Skills (68.79s)
-  [PASS]  Ruff Format Check (Demo Game) (0.24s)
-  [PASS]  Ruff Lint Check (Demo Game) (0.24s)
-  [PASS]  Pyright Type Check (Demo Game) (6.91s)
-  [PASS]  Pytest Functional (Demo Game) (11.21s)
-  [PASS]  Pytest Compliance (Demo Game) (10.60s)
+  [PASS]  Ruff Format Check (Framework) (0.29s)
+  [PASS]  Ruff Lint Check (Framework) (0.37s)
+  [PASS]  Pyright Type Check (Framework) (48.13s)
+  [PASS]  ASE Static Compliance Check (42.96s)
+  [PASS]  Pytest Functional (Framework) (66.46s)
+  [PASS]  Pytest E2E (Scene Designer) (10.38s)
+  [PASS]  Pytest Tools (38.22s)
+  [PASS]  Pytest Repository Scripts (20.70s)
+  [PASS]  Pytest Agent Skills (55.02s)
+  [PASS]  Ruff Format Check (Demo Game) (0.40s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.33s)
+  [PASS]  Pyright Type Check (Demo Game) (8.95s)
+  [PASS]  Pytest Functional (Demo Game) (18.64s)
+  [PASS]  Pytest Compliance (Demo Game) (12.83s)
+  All checks passed! (79.71s elapsed)
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 12 user turns / 109 agent steps
+- **Phases (Tools & Turns):** Prep: 70 tools (10 user turns) | Impl: 142 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 20 calls (before first code edit) | Prep Orient: 70 calls
+- **Total Tool Invocations:** 212
+- **Top Tools:** `edit_file`: 55 (25.9%), `run_command`: 50 (23.6%), `read_file`: 42 (19.8%), `update_focus`: 29 (13.7%), `write_file`: 15 (7.1%)
+- **Code Churn:** +1403 / -375 lines (Net: +1028, Total: 1778 across 24 files)
+- **Read-to-Write Ratio:** 2.20 | **AST-to-View Ratio:** 0.21 | **Targeted Inspection Ratio:** 0.24
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (20 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (6 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Rules targeting non-Python files (such as `pyproject.toml` in `CDE-QT6-010`) must inherit `TextFileRule`, not `ASTFileRule`, so the compliance engine dispatches `check_text()`.
+- Advisory compliance rules (`Severity.WARNING`) must explicitly pass `severity=Severity.WARNING` on `Violation(...)` instances rather than relying solely on `RuleMetadata.default_severity`.
+- Pre-checking new static rules against the live repository before committing each WP caught real legacy test isolation issues (`test_sprite.py`, `test_workspace_coordinator.py`, `test_spec_stats.py`) and `demo_game/assets/objects` early.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
