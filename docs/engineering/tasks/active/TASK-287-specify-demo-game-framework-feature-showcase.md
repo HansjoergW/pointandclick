@@ -107,14 +107,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
 #### Specification & Documentation Changes
 - [x] **WP1: World, Rendering, Navigation & Spatial Audio Showcase**
   - [NEW] [GAME-WORLD-SHOWCASE.md](../../../product/specs/game/GAME-WORLD-SHOWCASE.md) — 6 Features, 18 Constraints (`Status: DEFINED`, `Tested: false`, synced SHA-256 hashes).
-- [ ] **WP2: Playflow, Narrative, Inventory, UI & i18n Showcase**
-  - [NEW] `docs/product/specs/game/GAME-PLAYFLOW-SHOWCASE.md`
+- [x] **WP2: Playflow, Narrative, Inventory, UI & i18n Showcase**
+  - [NEW] [GAME-PLAYFLOW-SHOWCASE.md](../../../product/specs/game/GAME-PLAYFLOW-SHOWCASE.md) — 5 Features, 14 Constraints (`Status: DEFINED`, `Tested: false`, synced SHA-256 hashes) + Framework Showcase Gap Summary.
 - [ ] **WP3: Specification Overview Regeneration**
   - [MODIFY] `docs/product/specs/README.md`
   - [MODIFY] `docs/product/specs/game/README.md`
 
 ### 3. Execution Log / Notes
-- **WP1:** Inspected `demo_game/src/game/main.py`, `game_config.yaml`, `assets.yaml`, all 4 scenes (`room_street`, `room_wide_street`, `room_alley`, `room_inside`), sprite manifests, and audio assets. Authored `GAME-WORLD-SHOWCASE.md` (6 Features, 18 Constraints) mapping world/rendering/camera/navigation/audio capabilities to `F-FW-*` IDs and `SPEC-FW-AUDIO`. Synced 24 hashes via `tools.ase_compliance.governance.spec.drift --sync-hashes` and passed `DOC-SPC-002` (0 violations). Note: `TASK-286` (`SPEC-FW-AUDIO`, `SPEC-FW-SAVEGAME`, `SPEC-FW-I18N`) is being implemented concurrently in another worktree; reciprocal `related_specs` entries are pre-wired and resolve automatically upon merge.
+- **WP1:** Inspected `demo_game/src/game/main.py`, `game_config.yaml`, `assets.yaml`, all 4 scenes (`room_street`, `room_wide_street`, `room_alley`, `room_inside`), sprite manifests, and audio assets. Authored `GAME-WORLD-SHOWCASE.md` (6 Features, 18 Constraints) mapping world/rendering/camera/navigation/audio capabilities to `F-FW-*` IDs and `SPEC-FW-AUDIO`. Synced 24 hashes via `tools.ase_compliance.governance.spec.drift --sync-hashes` and passed `DOC-SPC-002` (0 violations). Committed as `6951b261`. Note: `TASK-286` (`SPEC-FW-AUDIO`, `SPEC-FW-SAVEGAME`, `SPEC-FW-I18N`) is being implemented concurrently in another worktree; reciprocal `related_specs` entries are pre-wired and resolve automatically upon merge.
+- **WP2:** Inspected `main_story.ink`, `items.yaml`, `i18n_manifest.yaml`, `en/ui.yaml`, `demo_game/saves/`, and `demo_game/tests/compliance/test_game_compliance.py`. Authored `GAME-PLAYFLOW-SHOWCASE.md` (5 Features, 14 Constraints) plus explicit Framework Showcase Gap Summary for unshowcased `FW-*` capabilities. Synced 19 hashes via `tools.ase_compliance.governance.spec.drift --sync-hashes` and passed `DOC-SPC-002` (0 violations).
 
 ---
 
