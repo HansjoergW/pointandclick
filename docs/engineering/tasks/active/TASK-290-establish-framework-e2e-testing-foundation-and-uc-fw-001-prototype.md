@@ -85,7 +85,7 @@ Establish the End-to-End (E2E) Use Case specification, project-specific complian
     - Docs & Skills: `docs/engineering/guidelines/tests.md`, `docs/product/usecases/usecase_template.md`, `.agents/skills/implement-e2e-test/SKILL.md`
     - Compliance Rule & Unit Tests: `rules/compliance/framework/__init__.py`, `rules/compliance/framework/e2e_rules.py`, `tests/tools/compliance_rules/test_framework_e2e_rules.py`
     - Gate: `poetry run pytest tests/tools/compliance_rules/test_framework_e2e_rules.py -v` + `poetry run python run_qa.py --preflight`
-  - [ ] **WP2: Shared E2E Harness, `run_qa.py` Lane & `UC-FW-001` (Player) + `UC-FW-002` (Game Developer) Prototypes**
+  - [x] **WP2: Shared E2E Harness, `run_qa.py` Lane & `UC-FW-001` (Player) + `UC-FW-002` (Game Developer) Prototypes**
     - Runner & Conftest: `tools/runqa/runner.py`, `tests/functional/e2e/conftest.py`, `tests/functional/e2e/pacdesigner/conftest.py`, `tests/functional/e2e/pacframework/conftest.py`
     - Support Drivers: `tests/functional/e2e/pacframework/support/__init__.py`, `tests/functional/e2e/pacframework/support/synthetic_game_fixture.py`, `tests/functional/e2e/pacframework/support/gameplay_driver.py`, `tests/functional/e2e/pacframework/support/bootstrap_driver.py`
     - Use Cases & Coverage: `docs/product/usecases/fw/UC-FW-001-walk-interact-and-dialogue.md`, `docs/product/usecases/fw/UC-FW-002-sdk-bootstrap-and-event-hook.md`, `docs/product/usecases/fw/e2e_coverage.yaml`
@@ -132,13 +132,28 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [tests.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/tests.md)
   - [MODIFY] [usecase_template.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/usecase_template.md)
   - [MODIFY] [SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/implement-e2e-test/SKILL.md)
+- [x] **WP2: Runner Lane, Use Cases & Coverage Manifest**
+  - [MODIFY] [runner.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/runner.py)
+  - [NEW] [UC-FW-001-walk-interact-and-dialogue.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/UC-FW-001-walk-interact-and-dialogue.md)
+  - [NEW] [UC-FW-002-sdk-bootstrap-and-event-hook.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/UC-FW-002-sdk-bootstrap-and-event-hook.md)
+  - [NEW] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1: Compliance Rule Unit Tests**
   - [NEW] [test_framework_e2e_rules.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_framework_e2e_rules.py)
+- [x] **WP2: Shared E2E Conftest, Framework Drivers & Prototype Suites**
+  - [NEW] [conftest.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/conftest.py)
+  - [MODIFY] [conftest.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/conftest.py)
+  - [NEW] [conftest.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/conftest.py)
+  - [NEW] [synthetic_game_fixture.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/synthetic_game_fixture.py)
+  - [NEW] [gameplay_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/gameplay_driver.py)
+  - [NEW] [bootstrap_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/bootstrap_driver.py)
+  - [NEW] [test_e2e_fw_walk_and_interact.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_walk_and_interact.py)
+  - [NEW] [test_e2e_fw_sdk_bootstrap.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_sdk_bootstrap.py)
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Added `FrameworkE2ETestingRule` (`CDE-FW-E2E-001` / `CDE-FW-E2E-002`) under `rules/compliance/framework/e2e_rules.py`, regenerated `docs/engineering/guidelines/tests.md` via `tools.ase_compliance docs`, updated `usecase_template.md` and `implement-e2e-test/SKILL.md` for `fw` actors (`Player`, `Game Developer`, `CLI User`). Verified via `test_framework_e2e_rules.py` (3 passed) and `run_qa.py --preflight` (all PASS).
+- **WP2 Completed:** Migrated shared `--slowmo` option to `tests/functional/e2e/conftest.py`, added `Pytest E2E (Framework)` `gui_serial` lane in `tools/runqa/runner.py`, implemented `GameplayAppDriver` (true viewport/camera coordinate mapping + `win.close()` teardown) and `BootstrapAppDriver`, cloned `tests/functional/support/resources/` via `create_synthetic_game_sandbox`, authored `UC-FW-001` (Player) and `UC-FW-002` (Game Developer) + `docs/product/usecases/fw/e2e_coverage.yaml`. Verified via `pytest tests/functional/e2e/pacframework/ -v` (2 passed in 1.32s), `tools.ase_compliance e2e-coverage --context fw` (0 errors, 9 constraints covered), and `run_qa.py --preflight` (all PASS).
 
 ---
 

@@ -209,6 +209,7 @@ def build_check_suite(
                     "pytest",
                     "tests/functional/",
                     "--ignore=tests/functional/e2e/pacdesigner",
+                    "--ignore=tests/functional/e2e/pacframework",
                     *xdist_args,
                     "-v",
                     "--tb=short",
@@ -230,6 +231,23 @@ def build_check_suite(
                         "-m",
                         "pytest",
                         "tests/functional/e2e/pacdesigner/",
+                        "-v",
+                        "--tb=short",
+                    ],
+                    cwd=".",
+                    lane="gui_serial",
+                )
+            )
+
+        if Path("tests/functional/e2e/pacframework").exists():
+            checks.append(
+                CheckSpec(
+                    name="Pytest E2E (Framework)",
+                    command=[
+                        sys.executable,
+                        "-m",
+                        "pytest",
+                        "tests/functional/e2e/pacframework/",
                         "-v",
                         "--tb=short",
                     ],
