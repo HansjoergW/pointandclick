@@ -1,0 +1,206 @@
+"""Player-perspective Page Object Driver facade for pacframework E2E tests."""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Callable
+
+import arcade
+
+from pacframework.builder.context_builder import GameContextBuilder
+from pacframework.builder.environment_builder import GameEnvironmentBuilder
+from pacframework.core.audio.audio_manager import AudioManager
+from pacframework.core.audio.driver import HeadlessAudioDriver
+from pacframework.core.engine.game_config import PACGameConfig
+from pacframework.core.navigation.geometry import Point
+from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
+from pacframework.presentation.viewport import ViewportManager
+from pacframework.presentation.views.gameplay_view import PACGameplayView
+
+
+class GameplayAppDriver:
+    """User-intent driver facade wrapping PACGameplayView and an Arcade window.
+
+    All Player E2E tests under ``tests/functional/e2e/pacframework/`` interact
+    exclusively through this facade so tests remain decoupled from Arcade
+    window lifecycles and internal view sections.
+    """
+
+    def __init__(
+        self,
+        *,
+        config: PACGameConfig,
+        headed: bool = False,
+        slowmo_ms: int = 0,
+    ) -> None:
+        """Boot PACGameplayView inside a headless or visible Arcade window.
+
+        Args:
+            config: Synthetic game configuration profile.
+            headed: If True, open a visible desktop window for visual inspection.
+            slowmo_ms: Optional pacing delay in milliseconds between announced steps.
+        """
+        self._config = config
+        self._headed = headed
+        self._slowmo_ms = slowmo_ms
+        self._window: arcade.Window | None = arcade.Window(
+            width=config.window.width,
+            height=config.window.height,
+            title="PACFramework E2E",
+            visible=headed,
+        )
+        headless_audio = AudioManager(driver=HeadlessAudioDriver())
+        context = GameContextBuilder.build_context(config=config, audio=headless_audio)
+        self._view: PACGameplayView = GameEnvironmentBuilder.build_default(config=config, context=context)
+        self._window.show_view(new_view=self._view)
+        self._view.setup(starting_scene=config.gameplay.starting_scene)
+        self._view.on_resize(width=config.window.width, height=config.window.height)
+        self._render_if_headed()
+
+    def close(self) -> None:
+        """Close the Arcade window cleanly to prevent OpenGL context leaks."""
+        if self._window is not None:
+            self._window.close()
+            self._window = None
+
+    def step(self, description: str) -> None:
+        """Announce an E2E scenario step and apply optional slowmo pacing."""
+        if self._slowmo_ms > 0:
+            print(f"  [FW-E2E] {description}", flush=True)
+            time.sleep(self._slowmo_ms / 1000.0)
+
+    def world_to_screen(self, *, x: float, y: float) -> tuple[float, float]:
+        """Convert virtual world coordinates to physical window coordinates.
+
+        Args:
+            x: Virtual world X coordinate.
+            y: Virtual world Y coordinate.
+
+        Returns:
+            Physical ``(screen_x, screen_y)`` window coordinates.
+        """
+        coord = self._view.viewport_coordinator
+        cam_pos = coord.camera_controller.get_position()
+        zoom = max(0.1, coord.camera_controller.get_zoom())
+        virt_x = (x - cam_pos.x) * zoom + (coord.virtual_width / 2.0)
+        virt_y = (y - cam_pos.y) * zoom + (coord.virtual_height / 2.0)
+        return ViewportManager.virtual_to_screen(
+            virtual_pos=(virt_x, virt_y),
+            viewport=coord.viewport_rect,
+        )
+
+    def click_world(self, *, x: float, y: float, button: int = arcade.MOUSE_BUTTON_LEFT) -> None:
+        """Click a virtual world coordinate via PACGameplayView's full viewport/UI pipeline.
+
+        Args:
+            x: Virtual world X coordinate.
+            y: Virtual world Y coordinate.
+            button: Arcade mouse button constant (default left click).
+        """
+        screen_x, screen_y = self.world_to_screen(x=x, y=y)
+        self._view.on_mouse_press(screen_x, screen_y, button, 0)
+        self._view.on_mouse_release(screen_x, screen_y, button, 0)
+        self._render_if_headed()
+
+    def click_hotspot(self, *, hotspot_id: str, button: int = arcade.MOUSE_BUTTON_LEFT) -> None:
+        """Locate a hotspot in the active scene and click its world-space center.
+
+        Args:
+            hotspot_id: Identifier of the hotspot to click.
+            button: Arcade mouse button constant (default left click).
+        """
+        scene = self._view.scene_manager.current_scene
+        assert scene is not None, "No active scene loaded"
+        hotspot = next((hs for hs in scene.hotspots if hs.id == hotspot_id), None)
+        assert hotspot is not None, f"Hotspot '{hotspot_id}' not found in scene '{scene.id}'"
+
+        entity = self._view.scene_manager.get_entity(entity_id=hotspot_id)
+        if hotspot.polygon is not None and hotspot.polygon.vertices:
+            verts = hotspot.polygon.vertices
+            cx = sum(p.x for p in verts) / len(verts) + (entity.x if entity is not None else 0.0)
+            cy = sum(p.y for p in verts) / len(verts) + (entity.y if entity is not None else 0.0)
+        elif entity is not None:
+            cx = entity.x
+            cy = entity.y + entity.radius * 2.0
+        else:
+            msg = f"Hotspot '{hotspot_id}' has neither polygon vertices nor a bound entity"
+            raise AssertionError(msg)
+
+        self.click_world(x=cx, y=cy, button=button)
+
+    def advance_frames(self, *, count: int, dt: float = 1.0 / 60.0) -> None:
+        """Step the gameplay simulation forward deterministically by ``count`` frames.
+
+        Args:
+            count: Number of fixed-timestep updates to execute.
+            dt: Simulated delta time per frame in seconds.
+        """
+        for _ in range(count):
+            self._view.on_update(delta_time=dt)
+            self._render_if_headed()
+
+    def advance_until(
+        self,
+        *,
+        predicate: Callable[[GameplayAppDriver], bool],
+        timeout_s: float = 5.0,
+        dt: float = 1.0 / 60.0,
+    ) -> None:
+        """Step simulation deterministically until ``predicate(self)`` becomes True.
+
+        Args:
+            predicate: Condition evaluated after each simulated frame.
+            timeout_s: Maximum simulated time in seconds before failing.
+            dt: Simulated delta time per frame in seconds.
+        """
+        elapsed = 0.0
+        while elapsed <= timeout_s:
+            if predicate(self):
+                return
+            self._view.on_update(delta_time=dt)
+            self._render_if_headed()
+            elapsed += dt
+        msg = f"Condition not satisfied within {timeout_s:.2f}s of simulated time."
+        raise AssertionError(msg)
+
+    @property
+    def current_scene_id(self) -> str:
+        """Return the active scene ID."""
+        scene = self._view.scene_manager.current_scene
+        assert scene is not None, "No active scene loaded"
+        return scene.id
+
+    @property
+    def player_position(self) -> Point:
+        """Return the player's current world-space position."""
+        return Point(x=self._view.player.x, y=self._view.player.y)
+
+    @property
+    def is_player_moving(self) -> bool:
+        """Return True while the player character is traversing a path."""
+        return bool(self._view.player.is_moving)
+
+    @property
+    def is_dialog_active(self) -> bool:
+        """Return True when DefaultDialogUI is currently displaying modal dialogue."""
+        dialog_ui = self._view.ui_manager.get_element_by_type(element_type=DefaultDialogUI)
+        return dialog_ui is not None and bool(dialog_ui.active)
+
+    @property
+    def active_dialog_text(self) -> str:
+        """Return the text currently shown in DefaultDialogUI (empty if inactive)."""
+        dialog_ui = self._view.ui_manager.get_element_by_type(element_type=DefaultDialogUI)
+        if dialog_ui is None or not dialog_ui.active:
+            return ""
+        return str(dialog_ui.text)
+
+    @property
+    def inventory_items(self) -> list[str]:
+        """Return the list of item IDs currently held in the player's inventory."""
+        return list(self._view.context.inventory.items)
+
+    def _render_if_headed(self) -> None:
+        if self._headed and self._window is not None:
+            self._window.dispatch_events()
+            self._view.on_draw()
+            self._window.flip()

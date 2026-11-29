@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-29T12:48:53.570449+00:00",
+  "generated_at": "2026-11-29T14:51:56.216452+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -30,10 +30,17 @@
       "compliance_rules": [],
       "test_cases": []
     },
+    "tests/functional/e2e/conftest.py": {
+      "summary": "Shared pytest CLI options and configuration for all E2E test suites.",
+      "category": "e2e",
+      "hash": "sha256:b51321639754ee3180affac5f3fdca894f95f6991f7521480332545d5d9ec133",
+      "compliance_rules": [],
+      "test_cases": []
+    },
     "tests/functional/e2e/pacdesigner/conftest.py": {
       "summary": "Pytest fixtures and configuration for pacdesigner End-to-End (E2E) tests.",
       "category": "e2e",
-      "hash": "sha256:51f49d83524b8d623a935a515c8264f792cf57ea7f12c3bf509026b488e9cedd",
+      "hash": "sha256:5006b0ffb749556b61ba0f8151138921d992723462f8ef3025d7271d7db0d59b",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -270,6 +277,59 @@
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_workspace_session_and_staging"
+      ]
+    },
+    "tests/functional/e2e/pacframework/conftest.py": {
+      "summary": "Pytest fixtures and configuration for pacframework End-to-End (E2E) tests.",
+      "category": "e2e",
+      "hash": "sha256:dcf1200219822bf8b4fbb4059c93a760735cc7f1f3b1098b62287b8cfe483a44",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacframework/support/__init__.py": {
+      "summary": "Support drivers and fixtures for pacframework End-to-End (E2E) tests.",
+      "category": "e2e",
+      "hash": "sha256:bc0563f5d24e13204ffc0f3248bd5775e0ec455e902fa31ba0b3bddfe62715a4",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacframework/support/bootstrap_driver.py": {
+      "summary": "Game-Developer-perspective Driver facade for pacframework SDK E2E tests.",
+      "category": "e2e",
+      "hash": "sha256:8658cc5bb8a52fd7534e6904531da358e65b1399d7a1c9ee93bcdfbf0e46ab02",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
+      "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
+      "category": "e2e",
+      "hash": "sha256:42597a7c3cc714b0c78165620f3fc507e8fdc9832b456f6a9c3463d31e24302a",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacframework/support/synthetic_game_fixture.py": {
+      "summary": "Synthetic game sandbox fixture cloning tests/functional/support/resources into tmp_path.",
+      "category": "e2e",
+      "hash": "sha256:1bf04440fc4c131e30bdd1c9d489f3c6c6a7fb2c029ce3e117d02635a62d93c8",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacframework/test_e2e_fw_sdk_bootstrap.py": {
+      "summary": "End-to-End test for UC-FW-002: Game Developer SDK bootstrap and EventBus hook.",
+      "category": "e2e",
+      "hash": "sha256:a5197997d2dc86a14a3534c2a95d9934d6ef43a08ff42023428c3e26691424e9",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_sdk_bootstrap_and_event_bus_hook"
+      ]
+    },
+    "tests/functional/e2e/pacframework/test_e2e_fw_walk_and_interact.py": {
+      "summary": "End-to-End test for UC-FW-001: Walkbox navigation, hotspot interaction, and dialogue.",
+      "category": "e2e",
+      "hash": "sha256:785f85f8ff9ad586c36d5d1dcb9de3b6ad8260ed425fa3ebf74c33cb4f793fc7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_walk_interact_and_dialogue"
       ]
     },
     "tests/functional/integration/__init__.py": {
@@ -3875,6 +3935,17 @@
       "compliance_rules": [],
       "test_cases": [
         "test_pac_exception_hierarchy_rule"
+      ]
+    },
+    "tests/tools/compliance_rules/test_framework_e2e_rules.py": {
+      "summary": "Unit tests for pacframework E2E compliance rules (CDE-FW-E2E).",
+      "category": "tools",
+      "hash": "sha256:e73da580560627e65236a74a3eca2efe929e6e1f24af41cb6d82e17765e5414f",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_framework_e2e_rule_applies_only_to_pacframework_e2e_tests",
+        "test_framework_e2e_rule_clean_passes",
+        "test_framework_e2e_rule_detects_all_violations"
       ]
     },
     "tests/tools/compliance_rules/test_game_and_designer_rules.py": {

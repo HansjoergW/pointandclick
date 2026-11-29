@@ -57,7 +57,7 @@ class PySide6E2ETestingRule(ASTFileRule):
         return (
             file_path.suffix == ".py"
             and file_path.name.startswith("test_")
-            and ("tests/functional/e2e/" in path_str or path_str.startswith("tests/functional/e2e/"))
+            and ("tests/functional/e2e/pacdesigner/" in path_str or path_str.startswith("tests/functional/e2e/pacdesigner/"))
         )
 
     def check_ast(self, *, context: ASTContext) -> list[Violation]:
@@ -182,7 +182,7 @@ class E2EHeadedCompatibilityRule(ASTFileRule):
         return (
             file_path.suffix == ".py"
             and file_path.name.startswith("test_")
-            and ("tests/functional/e2e/" in path_str or path_str.startswith("tests/functional/e2e/"))
+            and ("tests/functional/e2e/pacdesigner/" in path_str or path_str.startswith("tests/functional/e2e/pacdesigner/"))
         )
 
     def check_ast(self, *, context: ASTContext) -> list[Violation]:
@@ -248,7 +248,7 @@ class E2EQuantizationToleranceRule(ASTFileRule):
         return (
             file_path.suffix == ".py"
             and file_path.name.startswith("test_")
-            and ("tests/functional/e2e/" in path_str or path_str.startswith("tests/functional/e2e/"))
+            and ("tests/functional/e2e/pacdesigner/" in path_str or path_str.startswith("tests/functional/e2e/pacdesigner/"))
         )
 
     def check_ast(self, *, context: ASTContext) -> list[Violation]:
@@ -303,7 +303,7 @@ class E2ESyntheticAssetIntegrityRule(ASTFileRule):
         return (
             file_path.suffix == ".py"
             and file_path.name.startswith("test_")
-            and ("tests/functional/e2e/" in path_str or path_str.startswith("tests/functional/e2e/"))
+            and ("tests/functional/e2e/pacdesigner/" in path_str or path_str.startswith("tests/functional/e2e/pacdesigner/"))
         )
 
     def check_ast(self, *, context: ASTContext) -> list[Violation]:

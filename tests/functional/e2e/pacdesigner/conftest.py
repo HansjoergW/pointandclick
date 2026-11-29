@@ -23,26 +23,6 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         default=False,
         help="Run pacdesigner E2E tests with a visible desktop window instead of offscreen mode.",
     )
-    group.addoption(
-        "--slowmo",
-        action="store",
-        type=int,
-        default=0,
-        help="Pacing delay in milliseconds between E2E user actions (useful with --designer-headed).",
-    )
-
-
-def pytest_configure(config: pytest.Config) -> None:
-    """Configure pytest environment.
-
-    When --slowmo is active (> 0), automatically disable pytest stdout capture (-s / --capture=no)
-    so step progress prints directly to the console in real time without requiring manual -s flag.
-    """
-    raw_slowmo = config.getoption("--slowmo", default=0)
-    slowmo_ms = int(raw_slowmo) if raw_slowmo is not None else 0
-    if slowmo_ms > 0:
-        # Disable capture so prints appear live during the test run
-        config.option.capture = "no"
 
 
 @pytest.hookimpl(hookwrapper=True)

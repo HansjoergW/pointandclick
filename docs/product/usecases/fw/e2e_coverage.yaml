@@ -1,0 +1,35 @@
+# Spec-to-E2E Coverage Manifest (SSOT) for Framework (`fw`)
+# Validated by: poetry run python -m tools.ase_compliance e2e-coverage --context fw
+
+covered:
+  F-FW-NAVIGATION-MOVEMENT-002-C-001:
+    hash: "d7c10"
+    by: [UC-FW-001]
+  F-FW-NAVIGATION-MOVEMENT-003-C-001:
+    hash: "faca4"
+    by: [UC-FW-001]
+  F-FW-INTERACTION-INVENTORY-002-C-001:
+    hash: "b9a48"
+    by: [UC-FW-001]
+  F-FW-INTERACTION-INVENTORY-003-C-001:
+    hash: "f2f4e"
+    by: [UC-FW-001]
+  F-FW-ENGINE-BOOTSTRAP-001-C-002:
+    hash: "3cb44"
+    by: [UC-FW-002]
+  F-FW-ENGINE-BOOTSTRAP-004-C-001:
+    hash: "13e65"
+    by: [UC-FW-002]
+  F-FW-ENGINE-BOOTSTRAP-004-C-002:
+    hash: "68678"
+    by: [UC-FW-002]
+  F-FW-ENGINE-BOOTSTRAP-006-C-001:
+    hash: "f2265"
+    by: [UC-FW-002]
+  F-FW-ENGINE-BOOTSTRAP-006-C-002:
+    hash: "6f7bf"
+    by: [UC-FW-002]
+
+implicit: {}
+
+skipped: {}
