@@ -1,33 +1,35 @@
 ---
-id: UC-DSN-000
+id: UC-<CTX>-000
 title: usecase_template
 type: usecase
 status: approved
-description: "Template for End-to-End Use Cases with Action-State DSL."
-subsystem: pacdesigner
+description: "Template for End-to-End Use Cases with Action-State DSL across dsn, fw, and game contexts."
+subsystem: pacdesigner # or pacframework | demo_game
 category: CANVAS_GEOMETRY_AND_TOOLS
-actor: Game Designer
-tags: [usecase, template, pacdesigner, e2e]
+actor: Game Designer # dsn: Game Designer | fw: Player, Game Developer, CLI User | game: Player
+tags: [usecase, template, e2e]
 traceability:
   test_file: tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py
-  test_marker: UC-DSN-000
+  test_marker: UC-<CTX>-000
 ---
 
-# UC-DSN-[ID]: [Use Case Title]
+# UC-<CTX>-[ID]: [Use Case Title]
 
 ## Metadata
-- **Category:** `[PROJECT_AND_SCENE_LIFECYCLE | SCENE_HIERARCHY_TREE | CANVAS_GEOMETRY_AND_TOOLS | ENTITY_AND_HOTSPOT_AUTHORING | PROPERTY_INSPECTORS_AND_LIFECYCLE | UNDO_REDO_COMMANDS | SIMULATION_AND_PREVIEW]`
-- **Subsystem:** `pacdesigner`
-- **Actor:** `Game Designer`
+- **Category:**
+  - `dsn`: `[PROJECT_AND_SCENE_LIFECYCLE | SCENE_HIERARCHY_TREE | CANVAS_GEOMETRY_AND_TOOLS | ENTITY_AND_HOTSPOT_AUTHORING | PROPERTY_INSPECTORS_AND_LIFECYCLE | UNDO_REDO_COMMANDS | SIMULATION_AND_PREVIEW]`
+  - `fw`: `[ENGINE_BOOTSTRAP_AND_SDK | SCENE_RENDERING_AND_CAMERA | NAVIGATION_AND_MOVEMENT | INTERACTION_AND_INVENTORY | NARRATIVE_AND_CUTSCENES | UI_AND_HUD | AUDIO_AND_MIXING | SAVEGAME_AND_I18N | DEVELOPER_CLI]`
+  - `game`: `[WORLD_SHOWCASE | PLAYFLOW_SHOWCASE]`
+- **Subsystem:** `pacdesigner | pacframework | demo_game`
+- **Actor:** `Game Designer | Player | Game Developer | CLI User`
 - **Status:** `DRAFT | APPROVED | DEPRECATED`
 - **Spec Coverage SSOT:** Mapped with verified 5-char Spec hashes in `docs/product/usecases/<context>/e2e_coverage.yaml` (do not duplicate Spec IDs in Use Case frontmatter).
 
 ---
 
 ## 1. Context & Preconditions
-- **Initial Document State:** [e.g. Existing scene with 4-point walkbox loaded into DocumentContext]
-- **Active Canvas Tool:** [e.g. SelectTool | AddVertexTool | HotspotCreationTool]
-- **Active Selection:** [e.g. Walkbox selected, no vertex handles active]
+- **Initial State / Fixture:** [dsn: DocumentContext + scene | fw (Player): SyntheticGameFixture + starting scene + initial items/flags | fw (Game Developer): Sandbox dir + PACGameConfig + builder hooks | fw (CLI): Sandbox project dir]
+- **Active Tool / Runtime Mode:** [dsn: Active Canvas Tool & Selection | fw: Offscreen/Headless or Headed Arcade runtime (`HeadlessAudioDriver`) | CLI runner]
 
 ---
 

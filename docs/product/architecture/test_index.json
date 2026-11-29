@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-29T12:48:53.570449+00:00",
+  "generated_at": "2026-11-29T14:41:00.659801+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3875,6 +3875,17 @@
       "compliance_rules": [],
       "test_cases": [
         "test_pac_exception_hierarchy_rule"
+      ]
+    },
+    "tests/tools/compliance_rules/test_framework_e2e_rules.py": {
+      "summary": "Unit tests for pacframework E2E compliance rules (CDE-FW-E2E).",
+      "category": "tools",
+      "hash": "sha256:6236a5c8265e47536b9fcdaed751a639e14ed2d94288b1b4923ecf7624e15dea",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_framework_e2e_rule_applies_only_to_pacframework_e2e_tests",
+        "test_framework_e2e_rule_clean_passes",
+        "test_framework_e2e_rule_detects_direct_arcade_and_internal_dispatch"
       ]
     },
     "tests/tools/compliance_rules/test_game_and_designer_rules.py": {

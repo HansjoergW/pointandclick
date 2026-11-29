@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-290: Establish Framework E2E Testing Foundation and UC-FW-001 Prototype
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Framework Specifications: [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md)
@@ -19,7 +19,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [tests.md](../../guidelines/tests.md), [designer.md](../../guidelines/designer.md) (`CDE-E2E-*` reference pattern)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `1adc00c4-711e-426e-b4cd-4cac3474aab4`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `1adc00c4-711e-426e-b4cd-4cac3474aab4`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-290-thoughts.md](../../../scratch/TASK-290-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -81,7 +81,7 @@ Establish the End-to-End (E2E) Use Case specification, project-specific complian
   - **Synthetic Fixture Reuse:** Copy `tests/functional/support/resources/` into `tmp_path` per test rather than maintaining a duplicate asset generator.
 - **Declarative Overrides & Behavior Suppression:** Audio playback in headless E2E uses `HeadlessAudioDriver` configured declaratively via `GameContextBuilder` / `AudioConfig`; no runtime monkey-patching of `PACGameplayView`.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Governance, Guidelines, Project Compliance Rule, Template & Skill Alignment**
+  - [x] **WP1: Governance, Guidelines, Project Compliance Rule, Template & Skill Alignment**
     - Docs & Skills: `docs/engineering/guidelines/tests.md`, `docs/product/usecases/usecase_template.md`, `.agents/skills/implement-e2e-test/SKILL.md`
     - Compliance Rule & Unit Tests: `rules/compliance/framework/__init__.py`, `rules/compliance/framework/e2e_rules.py`, `tests/tools/compliance_rules/test_framework_e2e_rules.py`
     - Gate: `poetry run pytest tests/tools/compliance_rules/test_framework_e2e_rules.py -v` + `poetry run python run_qa.py --preflight`
@@ -126,18 +126,19 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 2. Implementation Checklist & Files Changed
 
-#### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+#### Source Code & Governance Changes
+- [x] **WP1: Framework E2E Compliance Rule, Guidelines, Template & Skill**
+  - [NEW] [e2e_rules.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/framework/e2e_rules.py)
+  - [MODIFY] [tests.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/tests.md)
+  - [MODIFY] [usecase_template.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/usecase_template.md)
+  - [MODIFY] [SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/implement-e2e-test/SKILL.md)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1: Compliance Rule Unit Tests**
+  - [NEW] [test_framework_e2e_rules.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_framework_e2e_rules.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Added `FrameworkE2ETestingRule` (`CDE-FW-E2E-001` / `CDE-FW-E2E-002`) under `rules/compliance/framework/e2e_rules.py`, regenerated `docs/engineering/guidelines/tests.md` via `tools.ase_compliance docs`, updated `usecase_template.md` and `implement-e2e-test/SKILL.md` for `fw` actors (`Player`, `Game Developer`, `CLI User`). Verified via `test_framework_e2e_rules.py` (3 passed) and `run_qa.py --preflight` (all PASS).
 
 ---
 

@@ -7,6 +7,33 @@ description: Automatically generated compliance guidelines for category tests.
 tags: [guidelines, compliance, tests]
 ---
 
+## CDE-FW-E2E-001 Framework End-to-End Testing Guidelines
+**Description:** Framework E2E tests under tests/functional/e2e/pacframework/ must interact exclusively via three-actor driver facades (GameplayAppDriver, BootstrapAppDriver, CliAppDriver) using deterministic frame stepping without direct Arcade window or internal view calls.
+
+**Rationale:** Keeps framework E2E tests decoupled from Arcade window lifecycles, guarantees viewport/camera coordinate fidelity, and ensures deterministic frame-stepped execution in headless and headed modes.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-FW-E2E-001-C-01 | Framework E2E tests do not directly import arcade or bypass drivers to scene_section. | Static | FrameworkE2ETestingRule |
+| CDE-FW-E2E-002-C-01 | Framework E2E tests step simulation via driver.advance_frames/advance_until, not view.on_update. | Static | FrameworkE2ETestingRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+import arcade
+view.scene_section.on_mouse_press(x, y, 1, 0)
+view.on_update(2.0)
+```
+✅ **Correct:**
+```python
+gameplay_driver.step("Step 1: Click hotspot")
+gameplay_driver.click_hotspot(hotspot_id="npc_character")
+gameplay_driver.advance_until(predicate=lambda d: d.is_dialog_active)
+```
+
+---
+
 ## CDE-TST-001 Test Suite Structure and Mirroring Architecture
 **Description:** Verify functional test directories, unit test mirroring, and test naming conventions.
 
