@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-283: Add E2E Test Distribution to Task Efficiency Dashboard
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - E2E Coverage Engine: [tools/ase_compliance/governance/spec/e2e_coverage.py](../../../../tools/ase_compliance/governance/spec/e2e_coverage.py)
@@ -19,7 +19,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`spec.md`, `code.md`, `tests.md`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `edfc8047-d38f-4463-b445-3cf5bfee36aa`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `edfc8047-d38f-4463-b445-3cf5bfee36aa`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-283-thoughts.md](../../../scratch/TASK-283-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -74,7 +74,7 @@ Extend the Task Efficiency Dashboard's "SpecDocs Status & Drift Breakdown" table
   - Pure CSS stacked bar segments (`renderE2EBar(e2e)`) mirroring `renderSpecBar(item)` in `templates.py`, with dedicated CSS classes for `e2e-covered` (green), `e2e-implicit` (blue/teal), `e2e-skipped` (muted gray), and `e2e-uncovered` (amber/yellow), plus `.e2e-none` muted badge for `"No E2E manifest"`.
 - **Declarative Overrides & Behavior Suppression:** Not applicable (read-only reporting pipeline).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Dashboard E2E Stats Aggregation & HTML Template Rendering**
+  - [x] **WP1: Dashboard E2E Stats Aggregation & HTML Template Rendering**
     - Source: `tools/task_efficiency/dashboard/builder.py`, `tools/task_efficiency/dashboard/templates.py`
     - Tests: `tests/tools/task_efficiency/test_dashboard_spec_stats.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/test_dashboard_spec_stats.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -97,24 +97,22 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Task Efficiency Dashboard**
+  - [MODIFY] [builder.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/builder.py)
+  - [MODIFY] [templates.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/templates.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_dashboard_spec_stats.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_dashboard_spec_stats.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `_collect_e2e_summaries()` and `usecases_root`/`e2e_tests_root` parameters in `_compute_spec_stats()`, added `E2E Distribution F`/`C` columns and `renderE2EBar()` in `templates.py`, and verified with 3/3 passing tests in `test_dashboard_spec_stats.py` + passing `run_qa.py --preflight`.
 
 ---
 
