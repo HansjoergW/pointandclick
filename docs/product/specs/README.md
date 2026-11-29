@@ -31,9 +31,13 @@ graph TD
         DSN-SHELL["<b>DSN-SHELL</b><br>Scene Designer Application Shell, Window Layout, and Action Dispatch"]
     end
     subgraph FW["Framework & Engine Runtime (`fw`)"]
+        FW-AUDIO["<b>FW-AUDIO</b><br>Framework Audio Mixer, Scene Transitions & Positional Emitters"]
+        FW-CLI["<b>FW-CLI</b><br>Framework Developer CLI Tooling (info, schema, preview, sprite)"]
         FW-ENGINE-BOOTSTRAP["<b>FW-ENGINE-BOOTSTRAP</b><br>Framework Engine Bootstrap, Configuration, Registries & Event Bus"]
+        FW-I18N["<b>FW-I18N</b><br>Framework Internationalization, Localization & Catalog Validation"]
         FW-LPC-CLI["<b>FW-LPC-CLI</b><br>LPC Sprite Creator CLI & Asset Setup"]
         FW-NAVIGATION-MOVEMENT["<b>FW-NAVIGATION-MOVEMENT</b><br>Framework Walkbox Navigation, A* Pathfinding & Movement Controllers"]
+        FW-SAVEGAME["<b>FW-SAVEGAME</b><br>Framework Savegame Persistence, Slots & State Restoration"]
         FW-SCENE-RENDERING["<b>FW-SCENE-RENDERING</b><br>Framework Scene Structure, Layered Rendering & Sprite Animation"]
         FW-VIEWPORT-CAMERA["<b>FW-VIEWPORT-CAMERA</b><br>Framework Virtual Viewport, Letterboxing & 2D Camera System"]
     end
@@ -65,13 +69,26 @@ graph TD
     DSN-SHELL --> DSN-INSPECTOR
     DSN-SHELL --> DSN-PREVIEW-RUNNER
     DSN-SHELL --> DSN-PROJECT-IO
+    FW-AUDIO --> FW-ENGINE-BOOTSTRAP
+    FW-AUDIO --> FW-SCENE-RENDERING
+    FW-AUDIO --> FW-VIEWPORT-CAMERA
+    FW-CLI --> FW-ENGINE-BOOTSTRAP
+    FW-CLI --> FW-SAVEGAME
+    FW-CLI --> FW-SCENE-RENDERING
+    FW-CLI --> FW-I18N
+    FW-CLI --> FW-LPC-CLI
     FW-ENGINE-BOOTSTRAP --> FW-SCENE-RENDERING
     FW-ENGINE-BOOTSTRAP --> FW-VIEWPORT-CAMERA
     FW-ENGINE-BOOTSTRAP --> FW-NAVIGATION-MOVEMENT
+    FW-I18N --> FW-ENGINE-BOOTSTRAP
     FW-LPC-CLI --> DSN-LPC-SPRITE-CREATOR
+    FW-LPC-CLI --> FW-CLI
     FW-NAVIGATION-MOVEMENT --> FW-ENGINE-BOOTSTRAP
     FW-NAVIGATION-MOVEMENT --> FW-SCENE-RENDERING
     FW-NAVIGATION-MOVEMENT --> FW-VIEWPORT-CAMERA
+    FW-SAVEGAME --> FW-ENGINE-BOOTSTRAP
+    FW-SAVEGAME --> FW-AUDIO
+    FW-SAVEGAME --> FW-SCENE-RENDERING
     FW-SCENE-RENDERING --> FW-ENGINE-BOOTSTRAP
     FW-SCENE-RENDERING --> FW-VIEWPORT-CAMERA
     FW-SCENE-RENDERING --> FW-NAVIGATION-MOVEMENT
@@ -92,8 +109,12 @@ graph TD
 | `dsn` | `[DSN-PREVIEW-RUNNER](./dsn/DSN-PREVIEW-RUNNER.md)` | Scene Designer Gameplay Preview Subprocess and Debug Configuration | `ACTIVE` | 5 | [DSN-PREVIEW-RUNNER.md](./dsn/DSN-PREVIEW-RUNNER.md) |
 | `dsn` | `[DSN-PROJECT-IO](./dsn/DSN-PROJECT-IO.md)` | Scene Designer Workspace Project Resolution, Document Context, and YAML I/O | `ACTIVE` | 6 | [DSN-PROJECT-IO.md](./dsn/DSN-PROJECT-IO.md) |
 | `dsn` | `[DSN-SHELL](./dsn/DSN-SHELL.md)` | Scene Designer Application Shell, Window Layout, and Action Dispatch | `ACTIVE` | 3 | [DSN-SHELL.md](./dsn/DSN-SHELL.md) |
+| `fw` | `[FW-AUDIO](./fw/FW-AUDIO.md)` | Framework Audio Mixer, Scene Transitions & Positional Emitters | `ACTIVE` | 4 | [FW-AUDIO.md](./fw/FW-AUDIO.md) |
+| `fw` | `[FW-CLI](./fw/FW-CLI.md)` | Framework Developer CLI Tooling (info, schema, preview, sprite) | `ACTIVE` | 4 | [FW-CLI.md](./fw/FW-CLI.md) |
 | `fw` | `[FW-ENGINE-BOOTSTRAP](./fw/FW-ENGINE-BOOTSTRAP.md)` | Framework Engine Bootstrap, Configuration, Registries & Event Bus | `ACTIVE` | 6 | [FW-ENGINE-BOOTSTRAP.md](./fw/FW-ENGINE-BOOTSTRAP.md) |
+| `fw` | `[FW-I18N](./fw/FW-I18N.md)` | Framework Internationalization, Localization & Catalog Validation | `ACTIVE` | 4 | [FW-I18N.md](./fw/FW-I18N.md) |
 | `fw` | `[FW-LPC-CLI](./fw/FW-LPC-CLI.md)` | LPC Sprite Creator CLI & Asset Setup | `DRAFT` | 2 | [FW-LPC-CLI.md](./fw/FW-LPC-CLI.md) |
 | `fw` | `[FW-NAVIGATION-MOVEMENT](./fw/FW-NAVIGATION-MOVEMENT.md)` | Framework Walkbox Navigation, A* Pathfinding & Movement Controllers | `ACTIVE` | 4 | [FW-NAVIGATION-MOVEMENT.md](./fw/FW-NAVIGATION-MOVEMENT.md) |
+| `fw` | `[FW-SAVEGAME](./fw/FW-SAVEGAME.md)` | Framework Savegame Persistence, Slots & State Restoration | `ACTIVE` | 4 | [FW-SAVEGAME.md](./fw/FW-SAVEGAME.md) |
 | `fw` | `[FW-SCENE-RENDERING](./fw/FW-SCENE-RENDERING.md)` | Framework Scene Structure, Layered Rendering & Sprite Animation | `ACTIVE` | 6 | [FW-SCENE-RENDERING.md](./fw/FW-SCENE-RENDERING.md) |
 | `fw` | `[FW-VIEWPORT-CAMERA](./fw/FW-VIEWPORT-CAMERA.md)` | Framework Virtual Viewport, Letterboxing & 2D Camera System | `ACTIVE` | 4 | [FW-VIEWPORT-CAMERA.md](./fw/FW-VIEWPORT-CAMERA.md) |

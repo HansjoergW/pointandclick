@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-286: Specify Framework Platform Services and CLI
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** GENERAL
 - **References:** 
   - Specification Catalog: [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md), [FW-LPC-CLI.md](../../../product/specs/fw/FW-LPC-CLI.md)
@@ -57,13 +57,13 @@ Reverse-engineer and document the third batch of user-facing Framework (`fw/`) c
 - **`FW-CLI`**: General `pac` developer CLI commands (`info`, `preview`, `schema`, `sprite`), cleanly linked/aligned with existing [FW-LPC-CLI.md](../../../product/specs/fw/FW-LPC-CLI.md).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **4 Context Specifications Created:** `docs/product/specs/fw/FW-AUDIO.md`, `FW-SAVEGAME.md`, `FW-I18N.md`, and `FW-CLI.md` are scaffolded from `.agents/skills/create-spec-doc/resources/spec_template.md` with uppercase Context IDs, `status: ACTIVE` (or `DRAFT` if unreviewed), Scope & Boundaries, Narrative Story, and `related_specs` cross-links (including links to Batch 1/2 `FW-*` specs).
-- [ ] **Alignment with `FW-LPC-CLI.md`:** Existing `docs/product/specs/fw/FW-LPC-CLI.md` is cross-linked from `FW-CLI.md` (and updated with a reciprocal `related_specs: SPEC-FW-CLI` entry if needed, without altering its existing feature hashes).
-- [ ] **User-Facing Reverse-Engineering Accuracy:** Every Feature (`F-FW-<CONTEXT>-XXX`) and Constraint (`F-FW-<CONTEXT>-XXX-C-YYY`) describes observable capabilities from a **Game Developer** or **Player** perspective, verified against `src/pacframework/`, `src/paccli/`, and subsystem docs (no hallucinated or unimplemented capabilities presented as existing).
-- [ ] **Deterministic Status & Hash Compliance (`DOC-SPC-002`):** All newly authored Features and Constraints are recorded with `Status: DEFINED`, `Tested: false`, and exact 5-character SHA-256 hashes computed via `scripts.spec_hash.compute_spec_hash()`. No existing test files under `tests/` are modified in this task.
-- [ ] **Ubiquitous Language Adherence:** All terminology strictly follows `docs/domain/glossary.md`.
-- [ ] **Overview Catalog & Dependency Graph Sync:** `docs/product/specs/README.md` and `docs/product/specs/fw/README.md` are regenerated cleanly via `overview.py`, displaying all `FW-*` specs and their inter-spec dependencies.
-- [ ] **Quality Gate Pass:** `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` and `poetry run python run_qa.py` pass with 0 violations.
+- [x] **4 Context Specifications Created:** `docs/product/specs/fw/FW-AUDIO.md`, `FW-SAVEGAME.md`, `FW-I18N.md`, and `FW-CLI.md` are scaffolded from `.agents/skills/create-spec-doc/resources/spec_template.md` with uppercase Context IDs, `status: ACTIVE` (or `DRAFT` if unreviewed), Scope & Boundaries, Narrative Story, and `related_specs` cross-links (including links to Batch 1/2 `FW-*` specs).
+- [x] **Alignment with `FW-LPC-CLI.md`:** Existing `docs/product/specs/fw/FW-LPC-CLI.md` is cross-linked from `FW-CLI.md` (and updated with a reciprocal `related_specs: SPEC-FW-CLI` entry if needed, without altering its existing feature hashes).
+- [x] **User-Facing Reverse-Engineering Accuracy:** Every Feature (`F-FW-<CONTEXT>-XXX`) and Constraint (`F-FW-<CONTEXT>-XXX-C-YYY`) describes observable capabilities from a **Game Developer** or **Player** perspective, verified against `src/pacframework/`, `src/paccli/`, and subsystem docs (no hallucinated or unimplemented capabilities presented as existing).
+- [x] **Deterministic Status & Hash Compliance (`DOC-SPC-002`):** All newly authored Features and Constraints are recorded with `Status: DEFINED`, `Tested: false`, and exact 5-character SHA-256 hashes computed via `scripts.spec_hash.compute_spec_hash()`. No existing test files under `tests/` are modified in this task.
+- [x] **Ubiquitous Language Adherence:** All terminology strictly follows `docs/domain/glossary.md`.
+- [x] **Overview Catalog & Dependency Graph Sync:** `docs/product/specs/README.md` and `docs/product/specs/fw/README.md` are regenerated cleanly via `overview.py`, displaying all `FW-*` specs and their inter-spec dependencies.
+- [x] **Quality Gate Pass:** `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` and `poetry run python run_qa.py` pass with 0 violations.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None (documentation-only reverse-engineering task; no Python source or JSON/YAML schema files are modified).
@@ -75,23 +75,23 @@ Reverse-engineer and document the third batch of user-facing Framework (`fw/`) c
   - **Zero Layer Impact:** No code under `src/` or `tests/` is created or edited; Clean Architecture boundaries (`ARC-LAY`) are unaffected.
 - **Declarative Overrides & Behavior Suppression:** N/A (documentation-only task).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Author `FW-AUDIO.md`**
+  - [x] **WP1: Author `FW-AUDIO.md`**
     - Target Spec: `docs/product/specs/fw/FW-AUDIO.md`
     - Codebase & Docs Inspected (via `ast-inspector` MCP): `src/pacframework/core/audio/`, `src/pacframework/presentation/coordinators/` (`GameplayAudioCoordinator`), `docs/product/architecture/subsystems/audio.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP2: Author `FW-SAVEGAME.md`**
+  - [x] **WP2: Author `FW-SAVEGAME.md`**
     - Target Spec: `docs/product/specs/fw/FW-SAVEGAME.md`
     - Codebase & Docs Inspected (via `ast-inspector` MCP): `src/pacframework/core/savegame/`, `src/pacframework/presentation/coordinators/`, `docs/product/architecture/subsystems/save_and_load.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP3: Author `FW-I18N.md`**
+  - [x] **WP3: Author `FW-I18N.md`**
     - Target Spec: `docs/product/specs/fw/FW-I18N.md`
     - Codebase & Docs Inspected (via `ast-inspector` MCP): `src/pacframework/core/i18n/`, `src/pacframework/testing/` (i18n validation helpers)
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP4: Author `FW-CLI.md` & Cross-Link `FW-LPC-CLI.md`**
+  - [x] **WP4: Author `FW-CLI.md` & Cross-Link `FW-LPC-CLI.md`**
     - Target Specs: `docs/product/specs/fw/FW-CLI.md` (new), `docs/product/specs/fw/FW-LPC-CLI.md` (optional `related_specs` link only)
     - Codebase & Docs Inspected (via `ast-inspector` MCP): `src/paccli/` (`main.py`, `info.py`, `preview.py`, `schema.py`, `sprite.py`, `lpc_creator.py`), `docs/product/architecture/subsystems/cli.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP5: Regenerate Specification Overviews & Full QA Gate**
+  - [x] **WP5: Regenerate Specification Overviews & Full QA Gate**
     - Target Files: `docs/product/specs/README.md`, `docs/product/specs/fw/README.md` (auto-generated via `overview.py`)
     - Verification: `poetry run python run_qa.py` (Full QA gate) -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -114,24 +114,36 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
+*(Documentation-only reverse-engineering task; no `src/` or `tests/` files modified. All hashes synced deterministically via `tools.ase_compliance.governance.spec.drift`.)*
 
 ### 2. Implementation Checklist & Files Changed
 
-#### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+#### Specification & Documentation Changes
+- [x] **WP1: Audio Specification**
+  - [NEW] [FW-AUDIO.md](../../../product/specs/fw/FW-AUDIO.md) — 4 Features, 14 Constraints (`DEFINED` / `Tested: false`, 18 hashes synced)
+- [x] **WP2: Savegame Specification**
+  - [NEW] [FW-SAVEGAME.md](../../../product/specs/fw/FW-SAVEGAME.md) — 4 Features, 13 Constraints (`DEFINED` / `Tested: false`, 17 hashes synced)
+- [x] **WP3: I18N Specification**
+  - [NEW] [FW-I18N.md](../../../product/specs/fw/FW-I18N.md) — 4 Features, 12 Constraints (`DEFINED` / `Tested: false`, 16 hashes synced)
+- [x] **WP4: CLI Specification & Cross-Link**
+  - [NEW] [FW-CLI.md](../../../product/specs/fw/FW-CLI.md) — 4 Features, 12 Constraints (`DEFINED` / `Tested: false`, 16 hashes synced)
+  - [MODIFY] [FW-LPC-CLI.md](../../../product/specs/fw/FW-LPC-CLI.md) — Added reciprocal `SPEC-FW-CLI` cross-link only (existing feature hashes untouched)
+- [x] **WP5: Specification Overviews**
+  - [MODIFY] [docs/product/specs/README.md](../../../product/specs/README.md) — Auto-regenerated via `tools.ase_compliance.governance.spec.overview`
+  - [MODIFY] [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md) — Auto-regenerated via `tools.ase_compliance.governance.spec.overview`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- None (documentation-only specification task; test marker linking deferred to dedicated pass).
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- Created feature branch `feat/task-286-fw-platform-specs` and moved `TASK-286` to `docs/engineering/tasks/active/`.
+- WP1 (`04de07ef`): Authored `FW-AUDIO.md` from `src/pacframework/core/audio/`, `GameplayAudioCoordinator`, `AudioConfig`, and `docs/product/architecture/subsystems/audio.md`. Synced 18 hashes; `DOC-SPC-002` passed (0 violations).
+- WP2 (`273e5d29`): Authored `FW-SAVEGAME.md` from `src/pacframework/core/savegame/`, `SaveLoadCoordinator`, and `docs/product/architecture/subsystems/save_and_load.md`. Synced 17 hashes; `DOC-SPC-002` passed (0 violations).
+- WP3 (`0f44585c`): Authored `FW-I18N.md` from `src/pacframework/core/i18n/` and `src/pacframework/testing/validators_i18n.py`. Synced 16 hashes; `DOC-SPC-002` passed (0 violations).
+- WP4 (`d209f236`): Authored `FW-CLI.md` from `src/paccli/` (`main.py`, `info.py`, `schema.py`, `preview.py`, `sprite.py`) and `docs/product/architecture/subsystems/cli.md`, and added reciprocal `SPEC-FW-CLI` cross-link in `FW-LPC-CLI.md`. Synced 16 hashes; `DOC-SPC-002` passed (0 violations).
+- WP5: Regenerated `docs/product/specs/README.md` and `docs/product/specs/fw/README.md` via `tools.ase_compliance.governance.spec.overview`; executing full QA gate (`run_qa.py`).
 
 ---
 
@@ -141,16 +153,29 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Compliance Check (`DOC-SPC-002`):** `python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `[PASS] 0 violations found`
+- [x] **Static Code Analysis & Full QA Suite:** `run_qa.py` + `pyright --venvpath C:\ieu\projects\pointAndClick` (Framework & Demo Game) -> All 14 checks passed.
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected (documentation-only task; 0 violations in ASE Static Compliance Check).
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+[PASS]  Ruff Format Check (Framework) (0.41s)
+[PASS]  Ruff Lint Check (Framework) (0.39s)
+[PASS]  Pyright Type Check (Framework) --venvpath C:\ieu\projects\pointAndClick: 0 errors, 0 warnings, 0 informations
+[PASS]  ASE Static Compliance Check (30.99s)
+[PASS]  Pytest Functional (Framework) (86.54s)
+[PASS]  Pytest E2E (Scene Designer) (10.09s)
+[PASS]  Pytest Tools (57.28s)
+[PASS]  Pytest Repository Scripts (25.03s)
+[PASS]  Pytest Agent Skills (58.23s)
+[PASS]  Ruff Format Check (Demo Game) (0.38s)
+[PASS]  Ruff Lint Check (Demo Game) (0.43s)
+[PASS]  Pyright Type Check (Demo Game) --venvpath C:\ieu\projects\pointAndClick: 0 errors, 0 warnings, 0 informations
+[PASS]  Pytest Functional (Demo Game) (28.98s)
+[PASS]  Pytest Compliance (Demo Game) (18.76s)
 ```
 
 ---
@@ -176,7 +201,8 @@ Captures quantitative efficiency metrics, detected hotspots/loops, and actionabl
 
 ### 4. Actionable Lessons Learned for Repository
 <!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- In Windows git worktrees with long paths, `poetry install` fails on `pyside6-essentials` due to Windows MAX_PATH; linking the main repository `.venv` via a directory junction (`mklink /J .venv C:\ieu\projects\pointAndClick\.venv`) keeps git clean and allows `run_qa.py` and Pyright to pass natively.
+- Deterministic specification hash synchronization is built into `tools.ase_compliance.governance.spec.drift._sync_single_spec_file` (avoiding manual PowerShell backtick escaping pitfalls).
 
 ---
 
