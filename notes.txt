@@ -6,7 +6,6 @@ next steps:
 - Featureübersicht
 
 nächste Schritte:
-  - anschliessen mit tests abgleichen: status implemented/tested
   - anschliessend e2e tests für neu defniierte feature docs -> macht das für fw sinn, wie sieht das aus
 
 designer
