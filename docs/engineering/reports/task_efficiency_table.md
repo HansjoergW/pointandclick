@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **255** (Chronologically sorted by completion date)
+Total Tasks Tracked: **256** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-29 | `TASK-287` | Specify Demo Game Framework Feature S... | 118 (4/33) | 79 (17/62) | 62 | +150 | -92 | +58 | 9.0:1 | 1 | 265 (36688) | 262 (28567) | `67047c5` |
 | 2026-11-29 | `TASK-285` | Specify Framework Gameplay Narrative ... | 128 (4/35) | 85 (17/68) | 68 | +146 | -76 | +70 | 3.7:1 | 0 | 265 (36688) | 262 (28567) | `df5583b` |
 | 2026-11-29 | `TASK-284` | Specify Framework Core Runtime Render... | 190 (4/51) | 130 (11/119) | 119 | +221 | -106 | +115 | 4.4:1 | 1 | 265 (36688) | 262 (28567) | `a3afd64` |
 | 2026-11-29 | `TASK-283` | Add E2E Test Distribution to Task Eff... | 196 (7/70) | 112 (44/68) | 22 | +395 | -218 | +177 | 3.7:1 | 4 | 265 (36688) | 262 (28567) | `83cf704` |

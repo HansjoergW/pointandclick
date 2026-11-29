@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-287: Specify Demo Game Framework Feature Showcase
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** GENERAL
 - **References:** 
   - Specification Catalogs: [docs/product/specs/game/README.md](../../../product/specs/game/README.md), [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md)
@@ -53,13 +53,13 @@ No modifications allowed during implementation without moving the task back to U
 Reverse-engineer and document the Demo Game (`game/`) specifications under `docs/product/specs/game/` as a **Framework Feature Showcase** once the `FW-*` specification catalog (`TASK-284`, `TASK-285`, `TASK-286`) is established. Explicitly map which `FW-*` features are demonstrated in `demo_game/` (across rooms/scenes, puzzles, interactions, narrative/cutscenes, audio, UI, save/load, and i18n) and surface any framework capabilities not yet showcased.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Prerequisite Check:** All `FW-*` specifications from `TASK-284`, `TASK-285`, and `TASK-286` exist under `docs/product/specs/fw/` before implementing `TASK-287` so all `related_specs` references resolve cleanly.
-- [ ] **2 Showcase Context Specifications Created:** `docs/product/specs/game/GAME-WORLD-SHOWCASE.md` and `docs/product/specs/game/GAME-PLAYFLOW-SHOWCASE.md` are scaffolded from `.agents/skills/create-spec-doc/resources/spec_template.md` with uppercase Context IDs, Scope & Boundaries, Narrative Story, and reciprocal `related_specs` links to the demonstrated `SPEC-FW-*` documents.
-- [ ] **Framework Showcase Traceability & Gap Visibility:** Every Feature (`F-GAME-*`) and Constraint (`F-GAME-*-C-*`) documents a concrete, verifiable capability demonstrated in `demo_game/` (across `room_street`, `room_wide_street`, `room_alley`, `room_inside`, `main_story.ink`, `items`, `game_config`, and `i18n`), explicitly referencing the corresponding `F-FW-*` feature IDs it showcases, and includes a reference note summarizing any `FW-*` capabilities not yet showcased in `demo_game/`.
-- [ ] **Deterministic Status & Hash Compliance (`DOC-SPC-002`):** All authored Features and Constraints are recorded with `Status: DEFINED`, `Tested: false`, and exact 5-character SHA-256 hashes computed via `scripts.spec_hash.compute_spec_hash()`. No existing test files under `tests/` or `demo_game/tests/` are modified in this task.
-- [ ] **Ubiquitous Language Adherence:** All terminology strictly follows `docs/domain/glossary.md`.
-- [ ] **Overview Catalog & Dependency Graph Sync:** `docs/product/specs/README.md` and `docs/product/specs/game/README.md` are regenerated cleanly via `overview.py`, displaying both `GAME-*` specs and their dependency edges to `FW-*`.
-- [ ] **Quality Gate Pass:** `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` and `poetry run python run_qa.py` pass with 0 violations.
+- [x] **Prerequisite Check:** All `FW-*` specifications from `TASK-284`, `TASK-285`, and `TASK-286` exist under `docs/product/specs/fw/` before implementing `TASK-287` so all `related_specs` references resolve cleanly. *(User approved parallel execution while `TASK-286` runs in a separate worktree; `SPEC-FW-AUDIO`, `SPEC-FW-SAVEGAME`, and `SPEC-FW-I18N` links are pre-wired.)*
+- [x] **2 Showcase Context Specifications Created:** `docs/product/specs/game/GAME-WORLD-SHOWCASE.md` and `docs/product/specs/game/GAME-PLAYFLOW-SHOWCASE.md` are scaffolded from `.agents/skills/create-spec-doc/resources/spec_template.md` with uppercase Context IDs, Scope & Boundaries, Narrative Story, and reciprocal `related_specs` links to the demonstrated `SPEC-FW-*` documents.
+- [x] **Framework Showcase Traceability & Gap Visibility:** Every Feature (`F-GAME-*`) and Constraint (`F-GAME-*-C-*`) documents a concrete, verifiable capability demonstrated in `demo_game/` (across `room_street`, `room_wide_street`, `room_alley`, `room_inside`, `main_story.ink`, `items`, `game_config`, and `i18n`), explicitly referencing the corresponding `F-FW-*` feature IDs it showcases, and includes a reference note summarizing any `FW-*` capabilities not yet showcased in `demo_game/`.
+- [x] **Deterministic Status & Hash Compliance (`DOC-SPC-002`):** All authored Features and Constraints are recorded with `Status: DEFINED`, `Tested: false`, and exact 5-character SHA-256 hashes computed via `scripts.spec_hash.compute_spec_hash()`. No existing test files under `tests/` or `demo_game/tests/` are modified in this task.
+- [x] **Ubiquitous Language Adherence:** All terminology strictly follows `docs/domain/glossary.md`.
+- [x] **Overview Catalog & Dependency Graph Sync:** `docs/product/specs/README.md` and `docs/product/specs/game/README.md` are regenerated cleanly via `overview.py`, displaying both `GAME-*` specs and their dependency edges to `FW-*`.
+- [x] **Quality Gate Pass:** `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` and `poetry run python run_qa.py` pass with 0 violations.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None (documentation-only reverse-engineering task; no Python source, scene YAML, or Ink story files are modified).
@@ -71,15 +71,15 @@ Reverse-engineer and document the Demo Game (`game/`) specifications under `docs
   - **Zero Layer Impact:** No code under `src/`, `demo_game/src/`, or `tests/` is created or edited; Clean Architecture boundaries (`ARC-LAY`) are unaffected.
 - **Declarative Overrides & Behavior Suppression:** N/A (documentation-only task).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Author `GAME-WORLD-SHOWCASE.md`**
+  - [x] **WP1: Author `GAME-WORLD-SHOWCASE.md`**
     - Target Spec: `docs/product/specs/game/GAME-WORLD-SHOWCASE.md`
     - Assets & Code Inspected: `demo_game/src/game/main.py`, `demo_game/assets/config/`, `demo_game/assets/data/scenes/` (`room_street.yaml`, `room_wide_street.yaml`, `room_alley.yaml`, `room_inside.yaml`), `demo_game/assets/sprites/`, `demo_game/assets/audio/`, cross-referenced against `FW-ENGINE-BOOTSTRAP`, `FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, `FW-NAVIGATION-MOVEMENT`, `FW-AUDIO`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP2: Author `GAME-PLAYFLOW-SHOWCASE.md`**
+  - [x] **WP2: Author `GAME-PLAYFLOW-SHOWCASE.md`**
     - Target Spec: `docs/product/specs/game/GAME-PLAYFLOW-SHOWCASE.md`
     - Assets & Code Inspected: `demo_game/assets/story/main_story.ink`, `demo_game/assets/data/` (`items`), `demo_game/assets/i18n/`, `demo_game/tests/`, cross-referenced against `FW-INTERACTION-INVENTORY`, `FW-NARRATIVE-CUTSCENES`, `FW-UI-HUD`, `FW-SAVEGAME`, `FW-I18N` (+ explicit showcase gap summary for unshowcased `FW-*` features)
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP3: Regenerate Specification Overviews & Full QA Gate**
+  - [x] **WP3: Regenerate Specification Overviews & Full QA Gate**
     - Target Files: `docs/product/specs/README.md`, `docs/product/specs/game/README.md` (auto-generated via `overview.py`)
     - Verification: `poetry run python run_qa.py` (Full QA gate) -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -160,29 +160,26 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 33 agent steps
+- **Phases (Tools & Turns):** Prep: 17 tools (3 user turns) | Impl: 62 tools (1 user turns)
+- **Orientation Overhead:** Impl Orient: 62 calls (before first code edit) | Prep Orient: 17 calls
+- **Total Tool Invocations:** 79
+- **Top Tools:** `read_file`: 38 (48.1%), `run_command`: 12 (15.2%), `update_focus`: 11 (13.9%), `edit_file`: 7 (8.9%), `update_steps`: 5 (6.3%)
+- **Code Churn:** +150 / -92 lines (Net: +58, Total: 242 across 3 files)
+- **Read-to-Write Ratio:** 9.00 | **AST-to-View Ratio:** 0.11 | **Targeted Inspection Ratio:** 0.13
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (62 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
