@@ -2,7 +2,7 @@
 id: TASK-284
 title: Specify Framework Core Runtime Rendering and Navigation
 type: task
-status: planned
+status: active
 task_type: GENERAL
 description: "Task TASK-284: Specify Framework Core Runtime Rendering and Navigation."
 tags: [task, general]
@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-284: Specify Framework Core Runtime Rendering and Navigation
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:** 
   - Specification Catalog: [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md)
@@ -20,7 +20,7 @@ tags: [task, general]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`spec.md`, `architecture.md`, `code.md`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `23847fd1-1a84-4421-8faf-7c01d7fb0516`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `faf36340-235d-45db-9633-a16f54bd4b9e`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-284-thoughts.md](../../../scratch/TASK-284-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -74,7 +74,7 @@ Reverse-engineer and document the first batch of user-facing Framework (`fw/`) c
   - **Zero Layer Impact:** No code under `src/` or `tests/` is created or edited; Clean Architecture boundaries (`ARC-LAY`) are unaffected.
 - **Declarative Overrides & Behavior Suppression:** N/A (documentation-only task).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Author `FW-ENGINE-BOOTSTRAP.md`**
+  - [x] **WP1: Author `FW-ENGINE-BOOTSTRAP.md`**
     - Target Spec: `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`
     - Codebase & Docs Inspected (via `ast-inspector` MCP): `src/pacframework/core/engine/`, `src/pacframework/core/assets/`, `src/pacframework/core/json/`, `src/pacframework/core/registries/`, `src/pacframework/core/events/`, `src/pacframework/builder/`, `docs/product/architecture/subsystems/engine_config_and_assets.md`, `docs/product/architecture/subsystems/event_bus.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
@@ -118,18 +118,12 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 2. Implementation Checklist & Files Changed
 
-#### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
-
-#### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+#### Specification Documents
+- [x] **WP1: Framework Engine Bootstrap Specification**
+  - [NEW] [FW-ENGINE-BOOTSTRAP.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md) (6 Features, 18 Constraints; hashes synced via `tools.ase_compliance.governance.spec.drift --sync-hashes`)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Authored `FW-ENGINE-BOOTSTRAP.md` covering `PACGameConfig`, `AssetConfig` & catalog, `load_data_file`/`SceneLoader`/polymorphic registry deserialization, fluent builders (`GameEnvironmentBuilder`, `GameContextBuilder`, `GameUIBuilder`), `ComponentRegistry`, and `EventBus`. Verified `DOC-SPC-002` (0 violations).
 
 ---
 
