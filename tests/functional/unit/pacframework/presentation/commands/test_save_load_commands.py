@@ -2,6 +2,8 @@
 
 from unittest.mock import MagicMock
 
+import pytest
+
 from pacframework.core.events import CloseDialogRequestedEvent
 from pacframework.presentation.commands.base import CommandContext
 from pacframework.presentation.commands.save_load_commands import (
@@ -13,6 +15,7 @@ from pacframework.presentation.commands.save_load_commands import (
 )
 
 
+@pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-006-C-002", hash="04539")
 def test_save_game_command() -> None:
     mock_bus = MagicMock()
     ctx = CommandContext(event_bus=mock_bus)

@@ -41,6 +41,7 @@ class TestSceneManager:
         assert sm.is_walkable(position=Point(x=cx, y=cy)) is True
         assert sm.is_walkable(position=Point(x=cx, y=cy + 300)) is False
 
+    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-001-C-002", hash="06a9f")
     def test_hotspot_detection(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         scene = sm.load_scene(scene_id="scene_primary")

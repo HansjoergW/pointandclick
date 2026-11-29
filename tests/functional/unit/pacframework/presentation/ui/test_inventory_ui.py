@@ -1,4 +1,5 @@
 import arcade
+import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.inventory import InventoryManager
@@ -22,6 +23,8 @@ class TestInventoryUI:
         inv_ui.select_item(item_id=None)
         assert inv_ui.get_selected_item() is None
 
+    @pytest.mark.feature("F-FW-UI-HUD-004", hash="f1dc8")
+    @pytest.mark.constraint("F-FW-UI-HUD-004-C-001", hash="f3a4f")
     def test_click_selection_and_toggle(self):
         inv = InventoryManager(items_file=ITEMS_FILE)
         inv.add_item(item_id="key_primary")

@@ -79,7 +79,7 @@ Link all 13 Framework (`fw/`) and Demo Game (`game/`) context specifications aut
     - Specs: `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`, `FW-SCENE-RENDERING.md`, `FW-VIEWPORT-CAMERA.md`, `FW-NAVIGATION-MOVEMENT.md`
     - Tests: Existing tests under `tests/functional/` (plus mirrored gap tests if needed)
     - Gate: Targeted `pytest` + `DOC-SPC-002` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Batch 2 — Gameplay, Narrative & UI (`TASK-285` Specs)**
+  - [x] **WP2: Batch 2 — Gameplay, Narrative & UI (`TASK-285` Specs)**
     - Specs: `docs/product/specs/fw/FW-INTERACTION-INVENTORY.md`, `FW-NARRATIVE-CUTSCENES.md`, `FW-UI-HUD.md`
     - Tests: Existing tests under `tests/functional/` (plus mirrored gap tests if needed)
     - Gate: Targeted `pytest` + `DOC-SPC-002` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -129,6 +129,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Linked 81 markers (20 Features, 61 Constraints) across `FW-ENGINE-BOOTSTRAP`, `FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, and `FW-NAVIGATION-MOVEMENT` in 40 test files; synced all 4 specs to `IMPLEMENTED` / `Tested: true`. Targeted pytest (213 passed), `DOC-SPC-002` (0 drift), and `run_qa.py --preflight` passed.
+- **WP2 Completed:** Linked 62 markers (16 Features, 46 Constraints) across `FW-INTERACTION-INVENTORY`, `FW-NARRATIVE-CUTSCENES`, and `FW-UI-HUD` in 27 test files; synced all 3 specs to `IMPLEMENTED` / `Tested: true`. Targeted pytest (168 passed), `DOC-SPC-002` (0 drift), and `run_qa.py --preflight` passed.
 
 ---
 

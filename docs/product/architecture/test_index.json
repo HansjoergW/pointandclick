@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-29T12:42:52.570158+00:00",
+  "generated_at": "2026-11-29T12:45:32.131814+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -327,7 +327,7 @@
     "tests/functional/integration/pacframework/presentation/test_dialog_event_pacing.py": {
       "summary": "Tests for dialog pacing and deferred scene transitions.",
       "category": "integration",
-      "hash": "sha256:acad56ce98660bf0ba73fe95af9a3298150b6d7d3048d3e6c21520f822546e68",
+      "hash": "sha256:c711cdf6881d87dd8a7801d7e3bf37f182c97b3397d167091c0c727b81ab5643",
       "compliance_rules": [],
       "test_cases": [
         "TestDialogEventPacing",
@@ -1830,7 +1830,7 @@
     "tests/functional/unit/pacframework/core/inventory/test_inventory_manager.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:1f837295a8c229c156a733cf3cc6e2063e4e640108b6fd7cefe01ce79ca4008e",
+      "hash": "sha256:0be1f5db3a60bc57d7edf34e2f7c9447d6d288ef31449826dc0f5901c4a349d3",
       "compliance_rules": [],
       "test_cases": [
         "TestInventory",
@@ -1859,7 +1859,7 @@
     "tests/functional/unit/pacframework/core/inventory/test_naming.py": {
       "summary": "Unit tests for inventory naming conventions (DR-006).",
       "category": "unit",
-      "hash": "sha256:1a3dad9d3f9222a443360fd91ed3efa7b79980a6648a1abd3087d5dd03e2ce99",
+      "hash": "sha256:300125405ddda4fc11e8cb2f2c7b021c4bf9cb7976db8e0a6942ff7985d9e5d9",
       "compliance_rules": [],
       "test_cases": [
         "test_item_id_to_var_name",
@@ -1903,7 +1903,7 @@
     "tests/functional/unit/pacframework/core/narrative/test_cutscene_runner.py": {
       "summary": "Unit tests for CutsceneRunner and declarative action sequences.",
       "category": "unit",
-      "hash": "sha256:3c0ca3fab62fbac17b15f60c14c4f2c26ee6ce4884484c441e09b48265883f97",
+      "hash": "sha256:c81796f4354efbb08d5ae8b61defd310162a0c39929b119c5eaed562f1275250",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_runner_step_execution",
@@ -1913,7 +1913,7 @@
     "tests/functional/unit/pacframework/core/narrative/test_ink_runner.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:c7f42662553451316ab40cd2bae9fbb70f72e90042ed2c446c02b0a7700d0c9e",
+      "hash": "sha256:eff42471bba351826a7fbc1bf4f80042655065a0b520b66c6646921d5032f554",
       "compliance_rules": [],
       "test_cases": [
         "TestInkRunner",
@@ -2129,7 +2129,7 @@
     "tests/functional/unit/pacframework/core/registries/test_cutscene.py": {
       "summary": "Unit tests for CutsceneStepRegistry, built-in handlers, and Cutscenes 2.0 execution.",
       "category": "unit",
-      "hash": "sha256:a5420eed133a2de0fd7dda6f37b8b49c62e71aa90b03ebf540675cc334e05d6f",
+      "hash": "sha256:a0e3d99ce970e1cb18d8fade7461992516cc82981ead1efd70fe2e0cabe5efab",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_context_protocol_conformance",
@@ -2141,7 +2141,7 @@
     "tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py": {
       "summary": "Unit tests for built-in cutscene step handlers.",
       "category": "unit",
-      "hash": "sha256:d66f65ec16aa34c9e56f5fb6cde7c6535c2ea457344d7eb7c8140d2fb86dedd9",
+      "hash": "sha256:ed69dc243bdc18f4b3564bb53acaaee7e405bffa0d9d188cc66ebd382383447a",
       "compliance_rules": [],
       "test_cases": [
         "test_handle_camera_zoom_and_reset",
@@ -2164,7 +2164,7 @@
     "tests/functional/unit/pacframework/core/registries/test_hotspot_action.py": {
       "summary": "Unit tests for HotspotActionRegistry and built-in action handlers.",
       "category": "unit",
-      "hash": "sha256:9f2a739cc6f3e88f41b2ec2ee6ef10f86a834a2b984b089cb457bc3083d7fbdf",
+      "hash": "sha256:23bc9614604846fb786883036551d5386712f5b0456262aa0686a3a72f8be454",
       "compliance_rules": [],
       "test_cases": [
         "test_builtin_audio_handlers",
@@ -2181,7 +2181,7 @@
     "tests/functional/unit/pacframework/core/registries/test_ink_event.py": {
       "summary": "Tests for InkEventRegistry and narrative event dispatching.",
       "category": "unit",
-      "hash": "sha256:37cba23826477e73b8750dce04f654edece6dc641776b280fbba0df22c740893",
+      "hash": "sha256:aec991b62a3ef0ec1a4e1a834adb7448581f8bddff5255e4af93aded7598703e",
       "compliance_rules": [],
       "test_cases": [
         "TestBuiltinInkEventHandlers",
@@ -2368,7 +2368,7 @@
     "tests/functional/unit/pacframework/core/scene/test_models.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:5d6a1d83a14a9c048a009fbbaa314502e9cbecfab86cc2e674ce0d46fc8d848b",
+      "hash": "sha256:e7be17dcfa7bf1fad1ddd17ca436f97188f214de44dcc3d35e2dca170a8876e1",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_audio_config_parsing",
@@ -2379,7 +2379,7 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:c1a949f04aaae98e14bfbd9245a92a198c4023b1875ff61523ba2fbd4088cf7c",
+      "hash": "sha256:b22552f89eb79434a351558ee3f44cd8a6b729247971e7b6ebb2fe8a081bc71f",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneManager",
@@ -2408,7 +2408,7 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager_dynamic_hotspots.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:72f06422d9b098424d440429156f18365587d5f50777de62bae0e956d5ef39e5",
+      "hash": "sha256:de73e96009efcff259460df413b285df21ba7fed6d4a39bcf1b7b4615cde1079",
       "compliance_rules": [],
       "test_cases": [
         "test_dynamic_hotspot_default_bounding_box",
@@ -2438,7 +2438,7 @@
     "tests/functional/unit/pacframework/presentation/commands/test_dispatcher.py": {
       "summary": "Unit tests for presentation CommandDispatcher.",
       "category": "unit",
-      "hash": "sha256:b22e0e1eb5cb0ebaa8a61ae9814cd2b3ff15dad1884a4e2612acd7d8e78a7aec",
+      "hash": "sha256:39e166510f9e2424862bb37a3ba39e12fde8a49a63fe91c97c23ce648a86d9e1",
       "compliance_rules": [],
       "test_cases": [
         "test_command_dispatcher_execution"
@@ -2456,7 +2456,7 @@
     "tests/functional/unit/pacframework/presentation/commands/test_save_load_commands.py": {
       "summary": "Unit tests for presentation save and load commands.",
       "category": "unit",
-      "hash": "sha256:d49e604e158cf817582af424793496c92cc6581cd855ccb75db080443ed8d5b6",
+      "hash": "sha256:15a1e8929341debadeb9e1b2f530985103f323861add5888638a29bd35513101",
       "compliance_rules": [],
       "test_cases": [
         "test_dialog_commands",
@@ -2488,7 +2488,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py": {
       "summary": "Unit tests for InteractionCoordinator.",
       "category": "unit",
-      "hash": "sha256:3b8cab26d55b223456d09e99ad2a01f8c1611006049c99d1e10844568c443dbc",
+      "hash": "sha256:22ee282adb15c67f010557f42951671e5127721cc2c8084dec8880af51574cb3",
       "compliance_rules": [],
       "test_cases": [
         "test_interaction_coordinator_execute_and_handle",
@@ -2500,7 +2500,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_narrative_coordinator.py": {
       "summary": "Unit tests for NarrativeCoordinator.",
       "category": "unit",
-      "hash": "sha256:9e36d67132aea32dcebbea152fb9efbe5f526b351f775ecb382a6e90db1e1c9d",
+      "hash": "sha256:30c0fc12bd42d68861b5112db1500817df27e7826e9adf2a54fda011827dc825",
       "compliance_rules": [],
       "test_cases": [
         "test_narrative_coordinator_evaluates_ink_dialog_empty_text",
@@ -2561,7 +2561,7 @@
     "tests/functional/unit/pacframework/presentation/interactions/test_scene_interaction_handler.py": {
       "summary": "Unit tests for SceneInteractionHandler.",
       "category": "unit",
-      "hash": "sha256:540df49aad3cb481e4074732fcaf8447c4b170d0bddc9382b860e53a38bbaec8",
+      "hash": "sha256:a508360e362cbedd46e6ec4e676fb40170dd237a7c9e12e8fae9df8bf505763d",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneInteractionHandler",
@@ -2705,7 +2705,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_arcade_gui_element.py": {
       "summary": "Unit tests for ArcadeGUIElement in pacframework.presentation.ui.",
       "category": "unit",
-      "hash": "sha256:66cb756c0f8ae06ed3511eefa1398be8caf5c222df7c53785879e2cebe2df1ad",
+      "hash": "sha256:46df8ac1d9e3b3c13d5deae7bffc49850785c636252930360b0f89d2e6d2a219",
       "compliance_rules": [],
       "test_cases": [
         "TestArcadeGUIElement",
@@ -2735,7 +2735,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_dialog_ui.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:f509f46a72b885cc8ecc624ee2e3662847fdfd00e9129fa837d19bf9de41890b",
+      "hash": "sha256:e6ed5b4c39fd212342f030026fac87b0d13273428ec0393ca37e457b395ca7b1",
       "compliance_rules": [],
       "test_cases": [
         "TestDialogUI",
@@ -2762,7 +2762,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_hud_visibility_controller_hover.py": {
       "summary": "Unit tests for HUDVisibilityController.",
       "category": "unit",
-      "hash": "sha256:86877b34de9de1972c71dc695a1727a8b050d54727a289c2d521d4d5f5bfe63c",
+      "hash": "sha256:6fdd42b24fd3e590701c63747a9c246dfd53eece0e091310a89f423b72c7eef5",
       "compliance_rules": [],
       "test_cases": [
         "TestHUDVisibilityController",
@@ -2796,7 +2796,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:85ad83652f2ffc0011653ad04fc377d93311ca104cd85988656406511a4b24d7",
+      "hash": "sha256:bb1e1e066a03273ef3456e4fd621f37f03f8556934025f72b3cd27dbe9ff363f",
       "compliance_rules": [],
       "test_cases": [
         "TestInventoryUI",
@@ -2817,7 +2817,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_manager.py": {
       "summary": "Unit tests for PriorityUIManager and UIElementProtocol in pacframework.presentation.ui.",
       "category": "unit",
-      "hash": "sha256:4cc32bd3397d86aaef3f70629fd096439955e9eda5d053ff2af407a15510382c",
+      "hash": "sha256:933bbb747fd7ffa0e20edf70b365400c6fc4c4f90f7c504756b7615eb6793b8b",
       "compliance_rules": [],
       "test_cases": [
         "TestPriorityUIManager",
@@ -2840,7 +2840,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_menu_ui.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:8d6ad29a3f6886f6d7e2f1dc41bb396a1f3c490193285ca9ff8f9c8cc5b0d0cb",
+      "hash": "sha256:e3e44f110e046f7b00bedc9bf737ccf9771b3d935d1abf764d2e1c141ab68c6a",
       "compliance_rules": [],
       "test_cases": [
         "TestMenuUI",
@@ -2872,7 +2872,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_pause_dialog.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:92fb6b5c81b3a3e2c815a0c50a14d8752b840817d2057a702a4d8a29352c0177",
+      "hash": "sha256:370a0ba10aa4d50f2cf24b755319f5c0eba26a66834e313929e8c03d16f92d58",
       "compliance_rules": [],
       "test_cases": [
         "TestPauseModalUI",
@@ -2893,7 +2893,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_protocols.py": {
       "summary": "Unit tests for presentation UI protocols, models, and UIContainer.",
       "category": "unit",
-      "hash": "sha256:70e7e0c254ff9677884202f8ad814bea7908ba9ec5ba4449f0c2b77781a889c6",
+      "hash": "sha256:5fb6db160ec985396296f8635ca64a2bd1087983f0e66e771ed92621abca2d93",
       "compliance_rules": [],
       "test_cases": [
         "test_menu_action_customization",
@@ -2944,7 +2944,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:881ea1ff61eb4d92ae884fbd615f4c7a0d206703359db6c5f21f096ac5543a9c",
+      "hash": "sha256:ca68df522e7e062143abf2592c948970a7bc374113e08e6a655ff0f3d71d1b8c",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneSection",
@@ -2996,7 +2996,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:d9ec8f64654fdcf835f463e1242c6004068272176c117a1623e4c46374c978d8",
+      "hash": "sha256:1932f150052d30154b92467355bcecd726e397900ab040331eb0590edffed452",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",

@@ -1,5 +1,7 @@
 """Unit tests for presentation UI protocols, models, and UIContainer."""
 
+import pytest
+
 from pacframework.core.inventory import InventoryManager
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
@@ -49,6 +51,7 @@ def test_menu_action_customization() -> None:
     assert executed is True
 
 
+@pytest.mark.constraint("F-FW-UI-HUD-005-C-002", hash="9a9ad")
 def test_ui_container_injection() -> None:
     """Verify bundling subsystems in UIContainer."""
     inv_ui = DefaultInventoryUI(inventory=InventoryManager())

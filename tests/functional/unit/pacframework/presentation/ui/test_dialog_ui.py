@@ -1,3 +1,5 @@
+import pytest
+
 from pacframework.core.navigation.geometry import Point
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 
@@ -17,6 +19,7 @@ class TestDialogUI:
         ui.hide()
         assert ui.active is False
 
+    @pytest.mark.constraint("F-FW-UI-HUD-004-C-003", hash="70245")
     def test_advance_callback(self):
         ui = DefaultDialogUI()
         called = False

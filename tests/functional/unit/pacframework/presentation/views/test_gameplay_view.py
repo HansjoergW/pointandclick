@@ -228,6 +228,7 @@ def test_pac_gameplay_view_audio_events_and_menu_sound(default_config: PACGameCo
     view.on_update(delta_time=0.1)
 
 
+@pytest.mark.constraint("F-FW-UI-HUD-002-C-002", hash="b4327")
 def test_pac_gameplay_view_pause_behavior(default_config: PACGameConfig):
     """Verify pause dialog modal focus, update suppression, and keyboard toggle."""
     view = GameEnvironmentBuilder.build_default(config=default_config)

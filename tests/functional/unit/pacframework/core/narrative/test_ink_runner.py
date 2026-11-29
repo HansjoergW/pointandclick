@@ -27,6 +27,8 @@ class TestInkRunner:
         events = parse_ink_events(ink_output=output)
         assert len(events) == 0
 
+    @pytest.mark.feature("F-FW-NARRATIVE-CUTSCENES-001", hash="9c4dc")
+    @pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-001-C-001", hash="7acda")
     def test_load_story(self):
         runner = InkRunner(json_file_path=STORY_FILE)
         assert runner.story is not None
@@ -35,12 +37,15 @@ class TestInkRunner:
         with pytest.raises(InkEvaluationError):
             InkRunner(json_file_path=SUPPORT_RESOURCES_DIR / "story" / "non_existent.json")
 
+    @pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-001-C-002", hash="8b63f")
     def test_evaluate_knot(self):
         runner = InkRunner(json_file_path=STORY_FILE)
         text, _events = runner.evaluate_knot(knot_name="npc_talk")
         assert "Alter Mann" in text
         assert runner.get_variable(var_name="knows_key_location") is True
 
+    @pytest.mark.feature("F-FW-NARRATIVE-CUTSCENES-002", hash="f05c6")
+    @pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-002-C-001", hash="bad92")
     def test_get_and_set_variable(self):
         runner = InkRunner(json_file_path=STORY_FILE)
         assert runner.get_variable(var_name="has_key") is False
@@ -68,6 +73,7 @@ class TestInkRunner:
         with pytest.raises(InkEvaluationError, match="Failed to load story from string"):
             runner.load_story_string(json_string="not-a-valid-ink-json")
 
+    @pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-001-C-003", hash="7bb83")
     def test_uninitialized_runner_raises(self):
         empty_runner = InkRunner()
         with pytest.raises(InkEvaluationError, match="No story loaded"):
@@ -89,6 +95,7 @@ class TestInkRunner:
         with pytest.raises(InkEvaluationError, match="Failed to get variable"):
             runner.get_variable(var_name="non_existent_variable_xyz")
 
+    @pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-002-C-002", hash="6e20b")
     def test_export_and_import_state(self):
         runner = InkRunner(json_file_path=STORY_FILE)
         runner.set_variable(var_name="has_key", value=True)

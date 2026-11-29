@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.inventory.inventory_manager import InventoryManager
@@ -10,6 +11,7 @@ ITEMS_FILE = SUPPORT_RESOURCES_DIR / "data" / "items.json"
 class TestInventory:
     """Tests for the Inventory system."""
 
+    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-004-C-002", hash="df5f1")
     def test_add_and_has_item(self):
         inv = InventoryManager(items_file=ITEMS_FILE)
         assert inv.has_item(item_id="key_primary") is False
@@ -27,12 +29,15 @@ class TestInventory:
         assert inv.remove_item(item_id="key_primary") is True
         assert inv.has_item(item_id="key_primary") is False
 
+    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-004-C-003", hash="35b45")
     def test_item_info(self):
         inv = InventoryManager(items_file=ITEMS_FILE)
         info = inv.get_item_info(item_id="key_primary")
         assert info is not None
         assert info["name"] == "Primary Key"
 
+    @pytest.mark.feature("F-FW-INTERACTION-INVENTORY-004", hash="2e9fc")
+    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-004-C-001", hash="ddf73")
     def test_inventory_from_yaml(self, tmp_path: Path):
         import yaml
 

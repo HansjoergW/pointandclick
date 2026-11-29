@@ -2,6 +2,8 @@
 
 from unittest.mock import MagicMock
 
+import pytest
+
 from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepCameraReset,
     CutsceneStepCameraZoom,
@@ -106,6 +108,7 @@ def test_handle_face_entity() -> None:
     assert entity.current_direction == Direction.NORTH
 
 
+@pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-005-C-002", hash="26275")
 def test_handle_walk_to_and_return_to_origin() -> None:
     """Verifies walk_to stores origin and orders entity destination navigation."""
     entity = MovingEntity(position=Point(x=50, y=50))

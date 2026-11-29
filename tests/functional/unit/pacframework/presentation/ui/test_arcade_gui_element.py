@@ -70,6 +70,8 @@ class TestArcadeGUIElement:
         assert adapter.on_mouse_motion(x=10.0, y=10.0, dx=1.0, dy=1.0) is False
         assert adapter.on_key_press(symbol=arcade.key.ENTER, modifiers=0) is False
 
+    @pytest.mark.feature("F-FW-UI-HUD-005", hash="1d369")
+    @pytest.mark.constraint("F-FW-UI-HUD-005-C-001", hash="bc1b3")
     def test_event_dispatch_when_visible(self) -> None:
         """Verify event dispatch forwarding when visible."""
         adapter = ArcadeGUIElement(priority=100, is_visible=True)

@@ -23,6 +23,8 @@ def mock_context() -> MagicMock:
     return ctx
 
 
+@pytest.mark.feature("F-FW-INTERACTION-INVENTORY-005", hash="32c8e")
+@pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-005-C-001", hash="eb24a")
 def test_interaction_coordinator_resolves_selected_item_action(mock_context: MagicMock) -> None:
     event_bus = MagicMock(spec=EventBus)
     coord = InteractionCoordinator(context=mock_context, event_bus=event_bus)
@@ -39,6 +41,8 @@ def test_interaction_coordinator_resolves_selected_item_action(mock_context: Mag
     assert isinstance(event_bus.publish.call_args.kwargs["event"], ClearSelectedItemRequestedEvent)
 
 
+@pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-005-C-002", hash="18d40")
+@pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-005-C-003", hash="3852e")
 def test_interaction_coordinator_handles_fallback_item_use(mock_context: MagicMock) -> None:
     event_bus = MagicMock(spec=EventBus)
     coord = InteractionCoordinator(context=mock_context, event_bus=event_bus)
@@ -62,6 +66,8 @@ def test_interaction_coordinator_handles_fallback_item_use(mock_context: MagicMo
     )
 
 
+@pytest.mark.feature("F-FW-INTERACTION-INVENTORY-003", hash="35794")
+@pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-003-C-001", hash="f2f4e")
 def test_interaction_coordinator_execute_and_handle(mock_context: MagicMock) -> None:
     mock_bus = MagicMock(spec=EventBus)
     coord = InteractionCoordinator(context=mock_context, event_bus=mock_bus)

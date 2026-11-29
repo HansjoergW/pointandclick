@@ -159,6 +159,7 @@ class TestSceneSection:
         section.draw_debug()
         win.close()
 
+    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-002-C-002", hash="2b2f6")
     def test_mouse_press_hotspot_and_walkable(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(position=Point(x=100, y=50))

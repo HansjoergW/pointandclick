@@ -1,3 +1,5 @@
+import pytest
+
 from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.presentation.ui.pause_dialog import PauseModalUI
 
@@ -14,6 +16,7 @@ class TestPauseModalUI:
         assert pause.pauses_gameplay is True
         assert pause.priority == 1000
 
+    @pytest.mark.constraint("F-FW-UI-HUD-002-C-003", hash="da3ef")
     def test_pause_modal_open_and_close(self):
         closed = False
 

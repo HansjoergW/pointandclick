@@ -1,6 +1,7 @@
 """Unit tests for PriorityUIManager and UIElementProtocol in pacframework.presentation.ui."""
 
 import arcade
+import pytest
 
 from pacframework.presentation.ui.manager import PriorityUIManager
 from pacframework.presentation.ui.protocols import UIElementProtocol
@@ -88,6 +89,8 @@ class MockUIElement(UIElementProtocol):
 class TestPriorityUIManager:
     """Tests for PriorityUIManager registration, Z-ordering, modal stack, and dispatching."""
 
+    @pytest.mark.feature("F-FW-UI-HUD-001", hash="c4c4e")
+    @pytest.mark.constraint("F-FW-UI-HUD-001-C-001", hash="f577d")
     def test_registration_and_priority_sorting(self) -> None:
         """Verify elements are kept sorted by priority."""
         mgr = PriorityUIManager()
@@ -109,6 +112,7 @@ class TestPriorityUIManager:
         mgr.unregister_element(element=el_mid)
         assert mgr.elements == [el_low, el_high]
 
+    @pytest.mark.constraint("F-FW-UI-HUD-001-C-002", hash="f4344")
     def test_draw_draws_visible_elements_in_ascending_priority(self) -> None:
         """Verify draw orders from bottom (lowest priority) to top (highest priority)."""
         mgr = PriorityUIManager()
@@ -140,6 +144,7 @@ class TestPriorityUIManager:
         assert el_vis.update_count == 1
         assert el_invis.update_count == 0
 
+    @pytest.mark.constraint("F-FW-UI-HUD-001-C-003", hash="64370")
     def test_mouse_press_dispatch_descending_priority(self) -> None:
         """Verify mouse press is dispatched from highest to lowest priority, stopping on consumed."""
         mgr = PriorityUIManager()
@@ -173,6 +178,8 @@ class TestPriorityUIManager:
         assert len(el_high.mouse_presses) == 1
         assert len(el_low.mouse_presses) == 1
 
+    @pytest.mark.feature("F-FW-UI-HUD-002", hash="b13bc")
+    @pytest.mark.constraint("F-FW-UI-HUD-002-C-001", hash="14580")
     def test_modal_focus_stack_captures_all_events(self) -> None:
         """Verify active modal captures mouse and keyboard events and blocks underlying elements."""
         mgr = PriorityUIManager()

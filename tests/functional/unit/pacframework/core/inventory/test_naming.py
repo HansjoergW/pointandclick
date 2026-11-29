@@ -1,8 +1,11 @@
 """Unit tests for inventory naming conventions (DR-006)."""
 
+import pytest
+
 from pacframework.core.inventory.naming import item_id_to_var_name, var_name_to_item_id
 
 
+@pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-004-C-004", hash="da5f3")
 def test_item_id_to_var_name() -> None:
     """Verify conversion from canonical item ID to narrative variable name."""
     assert item_id_to_var_name(item_id="item.small_key") == "has_item_small_key"
