@@ -2,7 +2,7 @@
 id: TASK-287
 title: Specify Demo Game Framework Feature Showcase
 type: task
-status: planned
+status: active
 task_type: GENERAL
 description: "Task TASK-287: Specify Demo Game Framework Feature Showcase."
 tags: [task, general]
@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-287: Specify Demo Game Framework Feature Showcase
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:** 
   - Specification Catalogs: [docs/product/specs/game/README.md](../../../product/specs/game/README.md), [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md)
@@ -20,7 +20,7 @@ tags: [task, general]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`spec.md`, `game.md`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `23847fd1-1a84-4421-8faf-7c01d7fb0516`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `c79c0415-d494-4142-9404-8b45c583e6d6`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-287-thoughts.md](../../../scratch/TASK-287-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -99,24 +99,22 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
 
-#### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
-
-#### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+#### Specification & Documentation Changes
+- [x] **WP1: World, Rendering, Navigation & Spatial Audio Showcase**
+  - [NEW] [GAME-WORLD-SHOWCASE.md](../../../product/specs/game/GAME-WORLD-SHOWCASE.md) — 6 Features, 18 Constraints (`Status: DEFINED`, `Tested: false`, synced SHA-256 hashes).
+- [ ] **WP2: Playflow, Narrative, Inventory, UI & i18n Showcase**
+  - [NEW] `docs/product/specs/game/GAME-PLAYFLOW-SHOWCASE.md`
+- [ ] **WP3: Specification Overview Regeneration**
+  - [MODIFY] `docs/product/specs/README.md`
+  - [MODIFY] `docs/product/specs/game/README.md`
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Inspected `demo_game/src/game/main.py`, `game_config.yaml`, `assets.yaml`, all 4 scenes (`room_street`, `room_wide_street`, `room_alley`, `room_inside`), sprite manifests, and audio assets. Authored `GAME-WORLD-SHOWCASE.md` (6 Features, 18 Constraints) mapping world/rendering/camera/navigation/audio capabilities to `F-FW-*` IDs and `SPEC-FW-AUDIO`. Synced 24 hashes via `tools.ase_compliance.governance.spec.drift --sync-hashes` and passed `DOC-SPC-002` (0 violations). Note: `TASK-286` (`SPEC-FW-AUDIO`, `SPEC-FW-SAVEGAME`, `SPEC-FW-I18N`) is being implemented concurrently in another worktree; reciprocal `related_specs` entries are pre-wired and resolve automatically upon merge.
 
 ---
 
