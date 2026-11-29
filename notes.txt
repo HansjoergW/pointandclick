@@ -6,10 +6,7 @@ next steps:
 - Featureübersicht
 
 nächste Schritte:
-  - E2E Tests vervollständigen, nachdem Framewoakr und E2ETest Coverage ready
-     haben die E2E Tests unabhängie Ressourcen? -> z.B. SpriteCreator Tests?
    E2E Coverage im Dashboard
-   
   - Feature Dokumente auch für Framework erstellen lassen
 
 designer
