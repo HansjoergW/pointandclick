@@ -2,7 +2,7 @@
 id: TASK-286
 title: Specify Framework Platform Services and CLI
 type: task
-status: planned
+status: active
 task_type: GENERAL
 description: "Task TASK-286: Specify Framework Platform Services and CLI."
 tags: [task, general]
@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-286: Specify Framework Platform Services and CLI
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:** 
   - Specification Catalog: [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md), [FW-LPC-CLI.md](../../../product/specs/fw/FW-LPC-CLI.md)
@@ -20,7 +20,7 @@ tags: [task, general]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`spec.md`, `architecture.md`, `code.md`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `23847fd1-1a84-4421-8faf-7c01d7fb0516`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `48c44076-3f83-4a4b-a808-0eabce5079ba`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-286-thoughts.md](../../../scratch/TASK-286-thoughts.md) (Optional)
   - **Execution Logs Archive:**
