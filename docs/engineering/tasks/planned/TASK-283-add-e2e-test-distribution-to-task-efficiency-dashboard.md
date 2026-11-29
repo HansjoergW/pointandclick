@@ -1,0 +1,175 @@
+---
+id: TASK-283
+title: Add E2E Test Distribution to Task Efficiency Dashboard
+type: task
+status: planned
+task_type: HARNESS_OPTIMIZATION
+description: "Task TASK-283: Add E2E Test Distribution to Task Efficiency Dashboard."
+tags: [task, harness_optimization]
+---
+
+# TASK-283: Add E2E Test Distribution to Task Efficiency Dashboard
+
+## metadata
+- **Status:** READY_TO_IMPLEMENT
+- **Task Type:** HARNESS_OPTIMIZATION
+- **References:** 
+  - E2E Coverage Engine: [tools/ase_compliance/governance/spec/e2e_coverage.py](../../../../tools/ase_compliance/governance/spec/e2e_coverage.py)
+  - Dashboard Builder & Templates: [tools/task_efficiency/dashboard/builder.py](../../../../tools/task_efficiency/dashboard/builder.py), [tools/task_efficiency/dashboard/templates.py](../../../../tools/task_efficiency/dashboard/templates.py)
+  - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`spec.md`, `code.md`, `tests.md`)
+- **Traceability & History (For Analysis):**
+  - **Preparation Conversation ID:** `edfc8047-d38f-4463-b445-3cf5bfee36aa`
+  - **Implementation Conversation ID:** `None`
+  - **Retrospective Conversation ID:** `None`
+  - **Design & Thought Log:** [TASK-283-thoughts.md](../../../scratch/TASK-283-thoughts.md) (Optional)
+  - **Execution Logs Archive:**
+    - Preparation Logs: [TASK-283-preparation-logs.zip](./TASK-283-preparation-logs.zip) (Optional)
+    - Implementation Logs: [TASK-283-logs.zip](./TASK-283-logs.zip) (Created during implementation archiving)
+    - Retrospective Logs: [TASK-283-retro-logs.zip](./TASK-283-retro-logs.zip) (Optional)
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **Strict 3-Stage Orientation Funnel (Module-Map -> AST MCP -> Targeted View):**
+  1. **Bird's Eye:** Consult `docs/product/architecture/module_map.md` or call `call_mcp_tool(ServerName="ast-inspector", ToolName="ast_get_map", Arguments={})` to identify subsystem responsibilities and package entrypoints before touching unfamiliar modules.
+  2. **AST Navigation (MCP Primary):** Explore package inventories, symbol signatures, methods, docstrings, dependencies, refactoring impact, class hierarchies, and test suites directly via `call_mcp_tool(ServerName="ast-inspector", ...)` (`ast_get_map`, `ast_get_modules`, `ast_find_symbol`, `ast_get_outline`, `ast_get_imports`, `ast_get_signature`, `ast_get_body`, `ast_get_callers`, `ast_get_subclasses`, `ast_get_impact`, `ast_find_tests`, `ast_get_test_func`). Fall back to `inspect_ast.py` CLI only if the MCP server is unavailable.
+  3. **Targeted View Only:** Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited. `view_file` is reserved exclusively for pinpointing exact line ranges immediately before applying edits with `replace_file_content`.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+<!--
+To be filled out during the task planning phase and frozen after review. 
+No modifications allowed during implementation without moving the task back to UNDER_REVIEW.
+-->
+
+### 1. Goal
+Extend the Task Efficiency Dashboard's "SpecDocs Status & Drift Breakdown" table to display E2E Test Distribution (`E2E Distribution F` and `E2E Distribution C`) alongside the existing Status Distribution bars. Aggregate per-document direct (`covered`) and indirect (`implicit`) E2E coverage—as well as `partial`, `skipped`, and `uncovered` counts—dynamically across all specification contexts (`dsn`, `fw`, `game`) that define a `docs/product/usecases/<context>/e2e_coverage.yaml` manifest via `compute_e2e_coverage()`.
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] **Multi-Context E2E Coverage Aggregation:** `_compute_spec_stats()` in `tools/task_efficiency/dashboard/builder.py` automatically discovers every context in `ALLOWED_DOMAINS` (`dsn`, `fw`, `game`) that has a `docs/product/usecases/<context>/e2e_coverage.yaml` manifest, runs `compute_e2e_coverage()`, and attaches per-document E2E coverage counts (`covered`, `implicit`, `partial`, `skipped`, `uncovered`) for both Features (`F`) and Constraints (`C`).
+- [ ] **E2E Distribution Columns in Breakdown Table:** The "SpecDocs Status & Drift Breakdown" table in `tools/task_efficiency/dashboard/templates.py` renders `E2E Distribution F` alongside `Status Distribution F` and `E2E Distribution C` alongside `Status Distribution C`, displaying 4 distinct stacked segments: `Covered` (Green), `Implicit` (Blue/Teal), `Skipped` (Muted Gray), and `Partial/Uncovered` (Amber/Yellow), with a clear legend in the card header.
+- [ ] **Graceful Placeholder for Contexts Without Manifest:** Spec documents in contexts without an `e2e_coverage.yaml` (e.g., `fw`, `game` initially) render a muted `"No E2E manifest"` placeholder instead of misleading `0%` / `Uncovered` bars.
+- [ ] **KPI Subtext Summary:** The top `Spec Features` and `Spec Constraints` KPI cards include E2E `Covered` and `Implicit` totals in their subtext.
+- [ ] **Headless Unit Verification & Regenerated Dashboard:** Unit tests in `tests/tools/task_efficiency/test_dashboard_spec_stats.py` verify multi-context E2E stats aggregation, missing-manifest fallback, and HTML rendering, and `docs/engineering/reports/task_efficiency_dashboard.html` is regenerated cleanly.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+#### Target Friction / Governance Scope
+- **Source / Trigger:** User request to surface Spec-to-E2E coverage (`e2e_coverage.yaml` SSOT) directly in the Task Efficiency Dashboard alongside SpecDocs Status Distribution.
+- **Affected Skills / Scripts / Rules:** `tools/task_efficiency/dashboard/builder.py`, `tools/task_efficiency/dashboard/templates.py`, `tests/tools/task_efficiency/test_dashboard_spec_stats.py`, `docs/engineering/reports/task_efficiency_dashboard.html`.
+
+- **Data Model Changes:** Extend `spec_stats` payload in `_compute_spec_stats()` (`tools/task_efficiency/dashboard/builder.py`):
+  - `features` & `constraints` top-level dicts gain `"e2e_covered": int` and `"e2e_implicit": int`.
+  - Each `documents` entry gains `"e2e_features": dict[str, int] | None` (`covered`, `implicit`, `skipped`, `partial_uncovered`) and `"e2e_constraints": dict[str, int] | None` (`covered`, `implicit`, `skipped`, `uncovered`); `None` when the document's context has no `e2e_coverage.yaml`.
+- **Interface & API Changes:**
+  - Extend `_compute_spec_stats(*, specs_root: Path = SPECS_ROOT, usecases_root: Path = Path("docs/product/usecases")) -> dict[str, Any]` with keyword-only `usecases_root` parameter (defaulting to `Path("docs/product/usecases")`) for isolated `tmp_path` unit testing.
+  - Reuse `compute_e2e_coverage(context=domain, specs_dir=specs_root, usecases_dir=usecases_root, tests_dir=...)` from `tools/ase_compliance/governance/spec/e2e_coverage.py`.
+- **Design Decisions & Patterns:**
+  - Single-pass context aggregation: compute `E2ECoverageReport` once per domain that has `e2e_coverage.yaml` and index `report.summaries` by `summary.spec_doc` (`O(1)` lookup per spec document).
+  - Pure CSS stacked bar segments (`renderE2EBar(e2e)`) mirroring `renderSpecBar(item)` in `templates.py`, with dedicated CSS classes for `e2e-covered` (green), `e2e-implicit` (blue/teal), `e2e-skipped` (muted gray), and `e2e-uncovered` (amber/yellow), plus `.e2e-none` muted badge for `"No E2E manifest"`.
+- **Declarative Overrides & Behavior Suppression:** Not applicable (read-only reporting pipeline).
+- **Target Files & Work Packages:**
+  - [ ] **WP1: Dashboard E2E Stats Aggregation & HTML Template Rendering**
+    - Source: `tools/task_efficiency/dashboard/builder.py`, `tools/task_efficiency/dashboard/templates.py`
+    - Tests: `tests/tools/task_efficiency/test_dashboard_spec_stats.py`
+    - Gate: `poetry run pytest tests/tools/task_efficiency/test_dashboard_spec_stats.py` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP2: Regenerate Dashboard Report & Full QA Gate**
+    - Artifact: `docs/engineering/reports/task_efficiency_dashboard.html` (via `poetry run python -m tools.task_efficiency.dashboard`)
+    - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
+  | :--- | :--- | :--- | :--- | :--- |
+  | `tools/task_efficiency/dashboard/builder.py` | Source | 206 | +35 | Keep (stays ~241 LOC, green zone) |
+  | `tools/task_efficiency/dashboard/templates.py` | Source | 542 | +45 | Keep (advisory zone ~587 LOC; HTML/JS/CSS template stays cohesive and well below 800 LOC ceiling) |
+  | `tests/tools/task_efficiency/test_dashboard_spec_stats.py` | Test | 77 | +70 | Keep (stays ~147 LOC, green zone) |
+- **ADR Reference:** None (extends existing dashboard reporting without introducing new architectural patterns).
+
+---
+
+## II. HOW (Implementation Log)
+<!--
+To be filled out continuously by the executing Agent / Developer during implementation.
+-->
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+*(If deviations were necessary, document them here explicitly with justification)*
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [ ] **Component: [Component Name]**
+  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+
+#### Test Code Changes (New & Modified Tests)
+- [ ] **Unit Tests**
+  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
+- [ ] **Integration & Smoke Tests**
+  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+
+### 3. Execution Log / Notes
+[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+
+---
+
+## III. QA (Validation & Quality Gate)
+<!--
+Executed after implementation is complete to demonstrate compliance with quality standards.
+-->
+
+### 1. Automated Verification
+- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
+- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected.
+- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [ ] Modified skill, rule, or governance script verified via test or dry-run
+- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+
+### 3. Test & Verification Output
+```bash
+# Copy and paste the terminal output of the successful test runs here
+```
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+<!--
+Automatically populated by finalize-task or filled out during task closing.
+Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
+-->
+
+### 1. Quantitative Metrics
+<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
+- **Turns & Steps:** [Turns / Tool Calls]
+- **Tool Distribution:** [Tool Percentages]
+- **Code Churn:** [Lines added/deleted/net]
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:** [Files inspected >= 4 times]
+- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+
+### 3. Detected Recurrences & Lessons Evaluated
+- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+
+### 4. Actionable Lessons Learned for Repository
+<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+<!--
+Steps to execute when closing the task.
+-->
+- [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-283-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+
