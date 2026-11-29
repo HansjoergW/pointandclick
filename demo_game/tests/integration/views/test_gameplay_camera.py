@@ -39,6 +39,8 @@ def _get_dialog_ui(view: PACGameplayView) -> DefaultDialogUI:
     return ui
 
 
+@pytest.mark.constraint("F-GAME-WORLD-SHOWCASE-003-C-003", hash="9aed4")
+@pytest.mark.constraint("F-GAME-PLAYFLOW-SHOWCASE-004-C-002", hash="0d5ad")
 def test_camera_zoom_interpolates_during_dialogue(game_config: PACGameConfig):
     """Scenario: Camera zoom smoothly interpolates during an active dialogue without pausing.
 
@@ -87,6 +89,9 @@ def test_camera_zoom_interpolates_during_dialogue(game_config: PACGameConfig):
     assert view.camera_controller.get_zoom() == 1.5
 
 
+@pytest.mark.feature("F-GAME-WORLD-SHOWCASE-002", hash="e1a6f")
+@pytest.mark.constraint("F-GAME-WORLD-SHOWCASE-002-C-001", hash="a6a9e")
+@pytest.mark.constraint("F-GAME-WORLD-SHOWCASE-002-C-002", hash="9c9fd")
 def test_scene_transition_rebinds_camera_target_to_player(game_config: PACGameConfig):
     """Scenario: Transitioning to a new scene rebinds camera target to player character.
 

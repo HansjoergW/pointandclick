@@ -1,5 +1,6 @@
 """Unit tests for SceneInteractionHandler."""
 
+import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.events import HotspotClickedEvent
@@ -16,6 +17,8 @@ ASSETS_PATH = SUPPORT_RESOURCES_DIR
 class TestSceneInteractionHandler:
     """Unit tests verifying SceneInteractionHandler behavior and contract."""
 
+    @pytest.mark.feature("F-FW-INTERACTION-INVENTORY-002", hash="2a85a")
+    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-002-C-001", hash="b9a48")
     def test_handle_mouse_press_on_hotspot_triggers_walk_and_event(self) -> None:
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(position=Point(x=100, y=50))
@@ -41,6 +44,7 @@ class TestSceneInteractionHandler:
         assert handled is True
         assert player.is_moving is True or len(action_records) > 0
 
+    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-002-C-003", hash="c78d2")
     def test_handle_mouse_press_on_walkable_area(self) -> None:
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(position=Point(x=100, y=50))

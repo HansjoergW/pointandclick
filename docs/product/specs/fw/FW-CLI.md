@@ -40,8 +40,8 @@ related_specs:
 ## Features
 
 ### F-FW-CLI-001: Root `pac` Entrypoint & Runtime Environment Info (`pac info`)
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `0db1e`
 
 The `pac` CLI provides a unified Click root command group with version/help inspection and an `info` command reporting runtime environment metadata.
@@ -49,15 +49,15 @@ The `pac` CLI provides a unified Click root command group with version/help insp
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-CLI-001-C-001` | Exposes the root Click group `pac` (callable as console script `pac` or module `python -m paccli`) supporting `-h`/`--help` and `--version` (`pacframework, version <version>`). | `DEFINED` | `false` | `67ba9` |
-| `F-FW-CLI-001-C-002` | Registers the `info`, `schema`, `preview`, `sprite`, and `lpc-creator` subcommands on the root `pac` CLI group. | `DEFINED` | `false` | `e2834` |
-| `F-FW-CLI-001-C-003` | `pac info` outputs the installed `PACFramework` version, Python version and executable path, OS platform string, and `Arcade` version. | `DEFINED` | `false` | `12bf2` |
+| `F-FW-CLI-001-C-001` | Exposes the root Click group `pac` (callable as console script `pac` or module `python -m paccli`) supporting `-h`/`--help` and `--version` (`pacframework, version <version>`). | `IMPLEMENTED` | `true` | `67ba9` |
+| `F-FW-CLI-001-C-002` | Registers the `info`, `schema`, `preview`, `sprite`, and `lpc-creator` subcommands on the root `pac` CLI group. | `IMPLEMENTED` | `true` | `e2834` |
+| `F-FW-CLI-001-C-003` | `pac info` outputs the installed `PACFramework` version, Python version and executable path, OS platform string, and `Arcade` version. | `IMPLEMENTED` | `true` | `12bf2` |
 
 ---
 
 ### F-FW-CLI-002: Declarative Schema Export (`pac schema export`)
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `30d58`
 
 `pac schema export` dynamically generates and writes Draft-07 JSON or YAML validation schemas from the framework's Pydantic data models.
@@ -65,15 +65,15 @@ The `pac` CLI provides a unified Click root command group with version/help insp
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-CLI-002-C-001` | Supports exporting schemas for all six registered models in `SCHEMA_REGISTRY`: `scene` (`SceneModel`), `game_config` (`PACGameConfig`), `inventory` (`InventoryDatabaseModel`), `sprite` (`SpriteManifestModel`), `i18n` (`I18nManifest`), and `asset` (`AssetCatalogModel`). | `DEFINED` | `false` | `608fb` |
-| `F-FW-CLI-002-C-002` | Supports `-o`/`--out-dir` (default `data/schemas`, created automatically if absent), `-s`/`--schema` (case-insensitive single schema selector; exports all when omitted), and `-f`/`--format` (`json` default or `yaml`). | `DEFINED` | `false` | `6d742` |
-| `F-FW-CLI-002-C-003` | Every exported schema embeds canonical metadata (`$schema: http://json-schema.org/draft-07/schema#`, `$id: <filename>`, and `title`) and reports each exported file path and total count to stdout. | `DEFINED` | `false` | `7479f` |
+| `F-FW-CLI-002-C-001` | Supports exporting schemas for all six registered models in `SCHEMA_REGISTRY`: `scene` (`SceneModel`), `game_config` (`PACGameConfig`), `inventory` (`InventoryDatabaseModel`), `sprite` (`SpriteManifestModel`), `i18n` (`I18nManifest`), and `asset` (`AssetCatalogModel`). | `IMPLEMENTED` | `true` | `608fb` |
+| `F-FW-CLI-002-C-002` | Supports `-o`/`--out-dir` (default `data/schemas`, created automatically if absent), `-s`/`--schema` (case-insensitive single schema selector; exports all when omitted), and `-f`/`--format` (`json` default or `yaml`). | `IMPLEMENTED` | `true` | `6d742` |
+| `F-FW-CLI-002-C-003` | Every exported schema embeds canonical metadata (`$schema: http://json-schema.org/draft-07/schema#`, `$id: <filename>`, and `title`) and reports each exported file path and total count to stdout. | `IMPLEMENTED` | `true` | `7479f` |
 
 ---
 
 ### F-FW-CLI-003: Isolated Scene Preview Launcher (`pac preview`)
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `75e77`
 
 `pac preview` launches an isolated runtime preview of a single scene with optional savegame state injection and staged scene file loading.
@@ -81,15 +81,15 @@ The `pac` CLI provides a unified Click root command group with version/help insp
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-CLI-003-C-001` | Accepts `-p`/`--project` (default `.`), `-s`/`--scene`, `--state-file` (JSON validated against `SaveGameDataModel`), `--scene-file` (explicit YAML/JSON scene definition), `--isolate-scene/--no-isolate-scene` (default `True`), and `--disable-menu/--no-disable-menu` (default `True`). | `DEFINED` | `false` | `00f7d` |
-| `F-FW-CLI-003-C-002` | Resolves the target scene ID in strict precedence: explicit `--scene`, fallback to `state_payload.scene_id` from `--state-file`, fallback to `SceneLoader.load_scene_from_file(path=scene_file).id`; raises `click.UsageError` if none supplies a scene ID. | `DEFINED` | `false` | `513da` |
-| `F-FW-CLI-003-C-003` | Delegates runtime startup to `launch_preview_window(project_root=..., scene_id=..., scene_file=..., state_payload=..., isolate_scene=..., disable_menu=...)`. | `DEFINED` | `false` | `c1e70` |
+| `F-FW-CLI-003-C-001` | Accepts `-p`/`--project` (default `.`), `-s`/`--scene`, `--state-file` (JSON validated against `SaveGameDataModel`), `--scene-file` (explicit YAML/JSON scene definition), `--isolate-scene/--no-isolate-scene` (default `True`), and `--disable-menu/--no-disable-menu` (default `True`). | `IMPLEMENTED` | `true` | `00f7d` |
+| `F-FW-CLI-003-C-002` | Resolves the target scene ID in strict precedence: explicit `--scene`, fallback to `state_payload.scene_id` from `--state-file`, fallback to `SceneLoader.load_scene_from_file(path=scene_file).id`; raises `click.UsageError` if none supplies a scene ID. | `IMPLEMENTED` | `true` | `513da` |
+| `F-FW-CLI-003-C-003` | Delegates runtime startup to `launch_preview_window(project_root=..., scene_id=..., scene_file=..., state_payload=..., isolate_scene=..., disable_menu=...)`. | `IMPLEMENTED` | `true` | `c1e70` |
 
 ---
 
 ### F-FW-CLI-004: LPC Spritesheet Build & Manifest Generation (`pac sprite build`)
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `65178`
 
 `pac sprite build` compiles an LPC character spritesheet via `lpcg-build` and emits a standardized companion `SpriteManifestModel` YAML file.
@@ -97,9 +97,9 @@ The `pac` CLI provides a unified Click root command group with version/help insp
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-CLI-004-C-001` | `pac sprite build -c/--config <path>` parses a YAML or JSON character definition (`character_id`, `output_path`, optional `assets_dir` and `layers`) and aborts with an error message if `character_id` or `output_path` is missing. | `DEFINED` | `false` | `c356f` |
-| `F-FW-CLI-004-C-002` | Invokes `lpcg-build` to compile the target PNG spritesheet, emitting a warning and continuing to manifest generation if `lpcg-build` is not found on PATH, or aborting on non-zero exit status. | `DEFINED` | `false` | `78f58` |
-| `F-FW-CLI-004-C-003` | Writes a companion `<character_id>.yaml` `SpriteManifestModel` (`64x64` frame size) alongside the output PNG defining standard LPC animations (`idle_*`, `wait_*`, `loop` 360-degree turntable, `walk_*`, `cast_*`, `thrust_*`, `slash_*`, `shoot_*`, `hurt`, `die`). | `DEFINED` | `false` | `a6298` |
+| `F-FW-CLI-004-C-001` | `pac sprite build -c/--config <path>` parses a YAML or JSON character definition (`character_id`, `output_path`, optional `assets_dir` and `layers`) and aborts with an error message if `character_id` or `output_path` is missing. | `IMPLEMENTED` | `true` | `c356f` |
+| `F-FW-CLI-004-C-002` | Invokes `lpcg-build` to compile the target PNG spritesheet, emitting a warning and continuing to manifest generation if `lpcg-build` is not found on PATH, or aborting on non-zero exit status. | `IMPLEMENTED` | `true` | `78f58` |
+| `F-FW-CLI-004-C-003` | Writes a companion `<character_id>.yaml` `SpriteManifestModel` (`64x64` frame size) alongside the output PNG defining standard LPC animations (`idle_*`, `wait_*`, `loop` 360-degree turntable, `walk_*`, `cast_*`, `thrust_*`, `slash_*`, `shoot_*`, `hurt`, `die`). | `IMPLEMENTED` | `true` | `a6298` |
 
 ---
 

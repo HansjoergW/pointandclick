@@ -1,5 +1,6 @@
 from unittest.mock import Mock
 
+import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.navigation.geometry import Point
@@ -13,6 +14,7 @@ ASSETS_PATH = SUPPORT_RESOURCES_DIR
 class TestSceneManager:
     """Tests for the SceneManager."""
 
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-001-C-003", hash="fdfaf")
     def test_load_scene(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         scene = sm.load_scene(scene_id="scene_primary")
@@ -39,6 +41,7 @@ class TestSceneManager:
         assert sm.is_walkable(position=Point(x=cx, y=cy)) is True
         assert sm.is_walkable(position=Point(x=cx, y=cy + 300)) is False
 
+    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-001-C-002", hash="06a9f")
     def test_hotspot_detection(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         scene = sm.load_scene(scene_id="scene_primary")

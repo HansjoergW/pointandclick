@@ -1,3 +1,5 @@
+import pytest
+
 from pacframework.core.navigation.geometry import Dimension, Point
 from pacframework.presentation.camera_controller import CameraController
 
@@ -30,6 +32,7 @@ def test_camera_controller_snap_to_within_bounds():
     assert cam.get_view_offset() == Point(x=860.0, y=0.0)
 
 
+@pytest.mark.constraint("F-FW-VIEWPORT-CAMERA-003-C-002", hash="2b984")
 def test_camera_controller_clamping_left_and_right():
     cam = CameraController(
         viewport_size=Dimension(width=1280, height=720),
@@ -54,6 +57,8 @@ def test_camera_controller_world_smaller_than_viewport():
     assert cam.get_position() == Point(x=400.0, y=300.0)
 
 
+@pytest.mark.feature("F-FW-VIEWPORT-CAMERA-003", hash="43633")
+@pytest.mark.constraint("F-FW-VIEWPORT-CAMERA-003-C-001", hash="7eafc")
 def test_camera_controller_entity_tracking_with_lerp():
     player = DummyEntity(x=640.0, y=360.0)
     cam = CameraController(
@@ -185,6 +190,8 @@ def test_camera_controller_zoom_methods():
     assert round(cam.get_zoom(), 2) == 1.8
 
 
+@pytest.mark.feature("F-FW-VIEWPORT-CAMERA-004", hash="21bfb")
+@pytest.mark.constraint("F-FW-VIEWPORT-CAMERA-004-C-001", hash="ee1b1")
 def test_camera_controller_zoom_aware_clamping():
     cam = CameraController(
         viewport_size=Dimension(width=1280, height=720),

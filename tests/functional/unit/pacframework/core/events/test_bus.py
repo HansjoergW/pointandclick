@@ -2,6 +2,8 @@
 
 from unittest.mock import MagicMock
 
+import pytest
+
 from pacframework.core.events import (
     SceneChangedEvent,
     SceneChangeRequestedEvent,
@@ -9,6 +11,8 @@ from pacframework.core.events import (
 from pacframework.core.events.bus import EventBus
 
 
+@pytest.mark.feature("F-FW-ENGINE-BOOTSTRAP-006", hash="e6ab5")
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-006-C-001", hash="f2265")
 def test_event_bus_subscribe_and_publish() -> None:
     bus = EventBus()
     received: list[SceneChangeRequestedEvent] = []
@@ -29,6 +33,7 @@ def test_event_bus_subscribe_and_publish() -> None:
     assert len(received) == 1
 
 
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-006-C-002", hash="6f7bf")
 def test_event_bus_priority_ordering() -> None:
     bus = EventBus()
     order: list[str] = []
@@ -42,6 +47,7 @@ def test_event_bus_priority_ordering() -> None:
     assert order == ["high", "normal", "normal_2", "low"]
 
 
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-006-C-003", hash="b67ae")
 def test_event_bus_polymorphic_dispatch() -> None:
     bus = EventBus()
     caught_base: list[object] = []

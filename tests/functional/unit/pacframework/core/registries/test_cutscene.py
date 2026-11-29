@@ -2,6 +2,8 @@
 
 from unittest.mock import MagicMock
 
+import pytest
+
 from pacframework.core.events.bus import EventBus
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner, CutsceneState
 from pacframework.core.narrative.cutscenes.models import (
@@ -67,6 +69,7 @@ def test_cutscene_context_protocol_conformance() -> None:
     assert isinstance(ctx, CutsceneContext)
 
 
+@pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-005-C-004", hash="daf9a")
 def test_cutscene_step_registry_custom_registration() -> None:
     """Verifies custom cutscene action handler registration and dispatching."""
     custom_registry = CutsceneStepRegistry(name="test_registry")
@@ -204,6 +207,7 @@ def _advance_entities_to_origin(
     return old_man_arrived, player_arrived
 
 
+@pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-005-C-003", hash="0194e")
 def test_cutscene_runner_parallel_and_return_to_origin_flow() -> None:
     """Verifies Cutscenes 2.0 parallel movement, zoom, dialog, and return_to_origin."""
     player = PlayerCharacterEntity(position=Point(x=100.0, y=50.0), speed=100.0)

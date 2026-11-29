@@ -1,11 +1,14 @@
 import math
 
+import pytest
+
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.models import PlayerSceneModel
 
 
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-003-C-003", hash="30196")
 def test_player_perspective_scaling_interpolation():
     """Test that PlayerCharacterEntity correctly computes current_scale via linear interpolation."""
     ps = PerspectiveScalingModel(y_near=40, scale_near=1.5, y_far=110, scale_far=0.3)

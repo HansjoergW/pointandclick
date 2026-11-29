@@ -25,6 +25,7 @@ class TestDialogEventPacing:
         view.ink_runner = view.context.ink_runner
         return view
 
+    @pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-004-C-003", hash="d5681")
     def test_dialog_with_change_scene_defers_scene_change_until_advance(self, gameplay_view: PACGameplayView) -> None:
         """Scenario: Deferred scene change when Ink dialogue knot contains dialogue text.
 

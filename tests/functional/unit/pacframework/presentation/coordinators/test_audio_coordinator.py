@@ -34,6 +34,7 @@ def mock_camera_controller() -> MagicMock:
     return cam
 
 
+@pytest.mark.constraint("F-FW-AUDIO-002-C-003", hash="12ebe")
 def test_audio_coordinator_preload_audio(
     mock_context: MagicMock, mock_camera_controller: MagicMock, tmp_path: Path
 ) -> None:
@@ -50,6 +51,9 @@ def test_audio_coordinator_preload_audio(
     )
 
 
+@pytest.mark.feature("F-FW-AUDIO-002", hash="027ba")
+@pytest.mark.constraint("F-FW-AUDIO-002-C-001", hash="d7d20")
+@pytest.mark.constraint("F-FW-AUDIO-002-C-002", hash="ba8ad")
 def test_audio_coordinator_apply_scene_audio_with_music_and_ambience(
     mock_context: MagicMock, mock_camera_controller: MagicMock, tmp_path: Path
 ) -> None:

@@ -32,6 +32,8 @@ def test_config() -> PACGameConfig:
     )
 
 
+@pytest.mark.feature("F-FW-ENGINE-BOOTSTRAP-004", hash="d4156")
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-004-C-001", hash="13e65")
 def test_build_context_defaults(test_config: PACGameConfig):
     """Verify building a GameContext from config without overrides using fluent builder."""
     context = GameEnvironmentBuilder(config=test_config).build_context()

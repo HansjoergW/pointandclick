@@ -27,6 +27,7 @@ def test_config() -> PACGameConfig:
     )
 
 
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-004-C-002", hash="68678")
 def test_game_context_builder(test_config: PACGameConfig) -> None:
     """Verify GameContextBuilder constructs a populated GameContext."""
     ctx = GameContextBuilder.build_context(config=test_config)

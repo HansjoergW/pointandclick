@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import pytest
 from click.testing import CliRunner
 
 from paccli.commands.preview import preview_cmd
@@ -39,6 +40,9 @@ def test_preview_cmd_with_scene_file(mock_launch: MagicMock, tmp_path: Path) -> 
 
 
 @patch("pacframework.presentation.preview_bootstrap.launch_preview_window")
+@pytest.mark.feature("F-FW-CLI-003", hash="75e77")
+@pytest.mark.constraint("F-FW-CLI-003-C-001", hash="00f7d")
+@pytest.mark.constraint("F-FW-CLI-003-C-003", hash="c1e70")
 def test_preview_cmd_with_scene(mock_launch: MagicMock, tmp_path: Path) -> None:
     """Test preview command with explicit scene."""
     runner = CliRunner()
@@ -52,6 +56,7 @@ def test_preview_cmd_with_scene(mock_launch: MagicMock, tmp_path: Path) -> None:
 
 
 @patch("pacframework.presentation.preview_bootstrap.launch_preview_window")
+@pytest.mark.constraint("F-FW-CLI-003-C-002", hash="513da")
 def test_preview_cmd_with_state_file(mock_launch: MagicMock, tmp_path: Path) -> None:
     """Test preview command reading scene from state file."""
     state_file = tmp_path / "preview_state.json"

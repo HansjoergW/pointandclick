@@ -35,6 +35,8 @@ def test_viewport_coordinator_init(mock_view: MagicMock) -> None:
     assert coord.gui_camera is None
 
 
+@pytest.mark.constraint("F-FW-VIEWPORT-CAMERA-002-C-003", hash="f421f")
+@pytest.mark.constraint("F-FW-VIEWPORT-CAMERA-004-C-003", hash="b36e1")
 def test_viewport_coordinator_screen_to_world_and_gui(mock_view: MagicMock) -> None:
     coord = GameplayViewportCoordinator(
         window=mock_view.window,

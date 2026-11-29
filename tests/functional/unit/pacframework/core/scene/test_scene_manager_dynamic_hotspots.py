@@ -1,3 +1,5 @@
+import pytest
+
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig, PatrolMovementController
 from pacframework.core.navigation.geometry import Point
@@ -14,6 +16,7 @@ from pacframework.rendering.drawables.animated_sprite import (
 )
 
 
+@pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-001-C-003", hash="2ecb1")
 def test_dynamic_hotspot_movement():
     # 1. Setup a mock SceneModel
     waypoints = [PixelPoint(x=390, y=80), PixelPoint(x=230, y=80)]

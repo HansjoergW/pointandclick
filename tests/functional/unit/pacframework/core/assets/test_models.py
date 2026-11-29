@@ -1,5 +1,7 @@
 """Unit tests for core.assets.models AssetCatalogModel and AssetItemModel."""
 
+import pytest
+
 from pacframework.core.assets.models import AssetCatalogModel, AssetItemModel
 
 
@@ -21,6 +23,7 @@ def test_asset_item_model_instantiation() -> None:
     assert item.properties == {}
 
 
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-002-C-003", hash="856b0")
 def test_asset_catalog_model_validation() -> None:
     """Verifies collection validation in AssetCatalogModel."""
     catalog = AssetCatalogModel(

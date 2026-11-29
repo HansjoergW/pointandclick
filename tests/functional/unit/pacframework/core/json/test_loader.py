@@ -25,6 +25,8 @@ def test_scene_loader_not_found():
         SceneLoader.load_scene(scenes_path=SCENES_PATH, scene_id="non_existent_scene_xyz")
 
 
+@pytest.mark.feature("F-FW-ENGINE-BOOTSTRAP-003", hash="44755")
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-003-C-001", hash="3cc7e")
 def test_load_data_file_json_and_yaml(tmp_path: Path) -> None:
     """Verify load_data_file correctly parses .json, .yaml, and .yml files."""
     payload = {"title": "Test Scene", "count": 42, "nested": {"key": "value"}}
@@ -61,6 +63,7 @@ def test_load_data_file_errors(tmp_path: Path) -> None:
     assert load_data_file(path=custom_ext_file) == {"custom": True}
 
 
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-003-C-002", hash="1e91a")
 def test_scene_loader_discovers_yaml_and_json(tmp_path: Path) -> None:
     """Verify SceneLoader finds and parses .yaml, .yml, and .json scenes seamlessly."""
     scenes_dir = tmp_path / "scenes"

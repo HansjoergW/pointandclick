@@ -20,6 +20,7 @@ def clean_registry() -> InkEventRegistry:
 class TestInkEventRegistry:
     """Test suite for InkEventRegistry registration and dispatch mechanisms."""
 
+    @pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-003-C-002", hash="f05ab")
     def test_register_and_has(self, clean_registry: InkEventRegistry) -> None:
         """Verify registration and lookup of event handlers."""
         handler_called = False
@@ -70,6 +71,8 @@ class TestInkEventRegistry:
 class TestBuiltinInkEventHandlers:
     """Test built-in handlers pre-registered in ink_event_registry."""
 
+    @pytest.mark.feature("F-FW-NARRATIVE-CUTSCENES-003", hash="43834")
+    @pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-003-C-001", hash="cc392")
     def test_builtin_add_item_event(self) -> None:
         """Verify ADD_ITEM built-in handler calls inventory and sets ink variable."""
         context = MagicMock()

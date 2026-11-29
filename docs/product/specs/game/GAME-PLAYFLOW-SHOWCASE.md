@@ -44,8 +44,8 @@ related_specs:
 ## Features
 
 ### F-GAME-PLAYFLOW-SHOWCASE-001: Static & Entity-Attached Hotspots and Prefix Action Dispatch
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `fca67`
 
 `demo_game` exercises both static polygon hotspots and drawable-attached hotspots with conditional visibility, routing player clicks through all built-in action prefix dispatchers (`change_scene:`, `ink:`, `cutscene:`, and direct/localized inspection text). Showcases `F-FW-INTERACTION-INVENTORY-001`, `F-FW-INTERACTION-INVENTORY-002`, and `F-FW-INTERACTION-INVENTORY-003`.
@@ -53,15 +53,15 @@ related_specs:
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-GAME-PLAYFLOW-SHOWCASE-001-C-001` | Static scene hotspots (`door`, `exit_to_alley`, `exit_to_wide_street`, `trash_can`, `exit_to_street`, `signpost_middle`, `bench_east`) declare explicit `PixelPolygon` hit areas and `walk_to` `PixelPoint` interaction targets. | `DEFINED` | `false` | `70872` |
-| `F-GAME-PLAYFLOW-SHOWCASE-001-C-002` | `room_street` showcases entity-attached hotspots on both a patrolling actor (`old_man`) and a conditional stationary prop (`gem_ring`, gated by `visible_if: '!has_item_gem_ring'`). | `DEFINED` | `false` | `7b297` |
-| `F-GAME-PLAYFLOW-SHOWCASE-001-C-003` | Hotspot actions demonstrate every built-in dispatch prefix: scene transitions (`change_scene:room_alley`, `change_scene:room_wide_street`, `change_scene:room_street`), Ink evaluation (`ink:enter_door`, `ink:unlock_door`, `ink:search_alley`), cutscene execution (`cutscene:talk_to_old_man`, `cutscene:pickup_ring`), and localized or inline `look` inspection text. | `DEFINED` | `false` | `fc064` |
+| `F-GAME-PLAYFLOW-SHOWCASE-001-C-001` | Static scene hotspots (`door`, `exit_to_alley`, `exit_to_wide_street`, `trash_can`, `exit_to_street`, `signpost_middle`, `bench_east`) declare explicit `PixelPolygon` hit areas and `walk_to` `PixelPoint` interaction targets. | `IMPLEMENTED` | `true` | `70872` |
+| `F-GAME-PLAYFLOW-SHOWCASE-001-C-002` | `room_street` showcases entity-attached hotspots on both a patrolling actor (`old_man`) and a conditional stationary prop (`gem_ring`, gated by `visible_if: '!has_item_gem_ring'`). | `IMPLEMENTED` | `true` | `7b297` |
+| `F-GAME-PLAYFLOW-SHOWCASE-001-C-003` | Hotspot actions demonstrate every built-in dispatch prefix: scene transitions (`change_scene:room_alley`, `change_scene:room_wide_street`, `change_scene:room_street`), Ink evaluation (`ink:enter_door`, `ink:unlock_door`, `ink:search_alley`), cutscene execution (`cutscene:talk_to_old_man`, `cutscene:pickup_ring`), and localized or inline `look` inspection text. | `IMPLEMENTED` | `true` | `fc064` |
 
 ---
 
 ### F-GAME-PLAYFLOW-SHOWCASE-002: Inventory Items, Narrative Synchronization & Item-on-Hotspot Puzzle
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `d8f3a`
 
 The demo adventure implements a classic key-and-door inventory puzzle backed by declarative YAML items, bidirectional Ink ownership flags, targeted `use_item_<id>` matching, and global mismatch fallback feedback. Showcases `F-FW-INTERACTION-INVENTORY-004`, `F-FW-INTERACTION-INVENTORY-005`, and `F-FW-NARRATIVE-CUTSCENES-002`.
@@ -69,15 +69,15 @@ The demo adventure implements a classic key-and-door inventory puzzle backed by 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-GAME-PLAYFLOW-SHOWCASE-002-C-001` | `assets/data/items.yaml` defines three canonical `Inventory Item` entries (`item.key`, `item.small_key`, `item.gem_ring`) with localized `name`/`description` keys and icon textures (`key.png`, `small_key.png`, `gem.png`). | `DEFINED` | `false` | `6ff18` |
-| `F-GAME-PLAYFLOW-SHOWCASE-002-C-002` | `main_story.ink` initializes `has_item_small_key = true` (red-herring starting item) and tracks collectible ownership (`has_item_key`, `has_item_gem_ring`) synchronized via `# EVENT: ADD_ITEM(item.key)` and `# EVENT: ADD_ITEM(item.gem_ring)`. | `DEFINED` | `false` | `3b6ff` |
-| `F-GAME-PLAYFLOW-SHOWCASE-002-C-003` | Applying `item.key` to `room_street`'s `door` triggers `use_item_key: ink:unlock_door`, whereas applying any non-matching item (such as `item.small_key` or `item.gem_ring`) falls back to `gameplay.fallback_use_item_payload` (`ink:fallback_use_item`) and plays `action_failed_sound`. | `DEFINED` | `false` | `359bd` |
+| `F-GAME-PLAYFLOW-SHOWCASE-002-C-001` | `assets/data/items.yaml` defines three canonical `Inventory Item` entries (`item.key`, `item.small_key`, `item.gem_ring`) with localized `name`/`description` keys and icon textures (`key.png`, `small_key.png`, `gem.png`). | `IMPLEMENTED` | `true` | `6ff18` |
+| `F-GAME-PLAYFLOW-SHOWCASE-002-C-002` | `main_story.ink` initializes `has_item_small_key = true` (red-herring starting item) and tracks collectible ownership (`has_item_key`, `has_item_gem_ring`) synchronized via `# EVENT: ADD_ITEM(item.key)` and `# EVENT: ADD_ITEM(item.gem_ring)`. | `IMPLEMENTED` | `true` | `3b6ff` |
+| `F-GAME-PLAYFLOW-SHOWCASE-002-C-003` | Applying `item.key` to `room_street`'s `door` triggers `use_item_key: ink:unlock_door`, whereas applying any non-matching item (such as `item.small_key` or `item.gem_ring`) falls back to `gameplay.fallback_use_item_payload` (`ink:fallback_use_item`) and plays `action_failed_sound`. | `IMPLEMENTED` | `true` | `359bd` |
 
 ---
 
 ### F-GAME-PLAYFLOW-SHOWCASE-003: Ink Story Progression, Story Events & Deferred Scene Transitions
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `fb7c5`
 
 All puzzle state and branching dialogue reside in `assets/story/main_story.ink` (zero puzzle state in Python), showcasing conditional Ink knots, built-in `# EVENT:` tags, localized dialogue keys, and deferred room transitions after dialogue dismissal. Showcases `F-FW-NARRATIVE-CUTSCENES-001`, `F-FW-NARRATIVE-CUTSCENES-002`, `F-FW-NARRATIVE-CUTSCENES-003`, and `F-FW-NARRATIVE-CUTSCENES-004`.
@@ -85,15 +85,15 @@ All puzzle state and branching dialogue reside in `assets/story/main_story.ink` 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-GAME-PLAYFLOW-SHOWCASE-003-C-001` | `main_story.ink` (compiled to `main_story.json`) defines six knots (`npc_talk`, `search_alley`, `unlock_door`, `enter_door`, `pickup_ring`, `fallback_use_item`) gated by five Ink state variables (`knows_key_location`, `has_item_small_key`, `has_item_key`, `has_item_gem_ring`, `door_unlocked`). | `DEFINED` | `false` | `6524a` |
-| `F-GAME-PLAYFLOW-SHOWCASE-003-C-002` | Story knots showcase three built-in Ink event tags: immediate item grants (`# EVENT: ADD_ITEM(...)`), audio jingle playback (`# EVENT: PLAY_JINGLE(puzzle_solved)`), and deferred scene transition (`# EVENT: CHANGE_SCENE(room_inside)` executed after dialogue dismissal). | `DEFINED` | `false` | `8bbd8` |
-| `F-GAME-PLAYFLOW-SHOWCASE-003-C-003` | Every Ink dialogue output emits a canonical localization key (`dialogue.*`) resolved against `assets/data/i18n/<lang>/dialogues/main_story.yaml` instead of hardcoded prose. | `DEFINED` | `false` | `f3782` |
+| `F-GAME-PLAYFLOW-SHOWCASE-003-C-001` | `main_story.ink` (compiled to `main_story.json`) defines six knots (`npc_talk`, `search_alley`, `unlock_door`, `enter_door`, `pickup_ring`, `fallback_use_item`) gated by five Ink state variables (`knows_key_location`, `has_item_small_key`, `has_item_key`, `has_item_gem_ring`, `door_unlocked`). | `IMPLEMENTED` | `true` | `6524a` |
+| `F-GAME-PLAYFLOW-SHOWCASE-003-C-002` | Story knots showcase three built-in Ink event tags: immediate item grants (`# EVENT: ADD_ITEM(...)`), audio jingle playback (`# EVENT: PLAY_JINGLE(puzzle_solved)`), and deferred scene transition (`# EVENT: CHANGE_SCENE(room_inside)` executed after dialogue dismissal). | `IMPLEMENTED` | `true` | `8bbd8` |
+| `F-GAME-PLAYFLOW-SHOWCASE-003-C-003` | Every Ink dialogue output emits a canonical localization key (`dialogue.*`) resolved against `assets/data/i18n/<lang>/dialogues/main_story.yaml` instead of hardcoded prose. | `IMPLEMENTED` | `true` | `f3782` |
 
 ---
 
 ### F-GAME-PLAYFLOW-SHOWCASE-004: Declarative Cutscene ActionLists & Parallel Choreography
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `b1e39`
 
 `room_street.yaml` showcases declarative `ActionList` cutscene sequences combining relative and absolute actor movement, parallel choreography blocks, synchronized facing, narrative camera zoom, dialogue triggering, and origin restoration. Showcases `F-FW-NARRATIVE-CUTSCENES-005` and `F-FW-VIEWPORT-CAMERA-004`.
@@ -101,14 +101,14 @@ All puzzle state and branching dialogue reside in `assets/story/main_story.ink` 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-GAME-PLAYFLOW-SHOWCASE-004-C-001` | `cutscenes.pickup_ring` demonstrates sequential ActionList execution: `walk_to` with `target: relative_entity` (`target_entity_id: gem_ring`, `offset: [25, 0]`), `face_entity` (`direction: left`), and `start_dialog` (`ink:pickup_ring`). | `DEFINED` | `false` | `00e08` |
-| `F-GAME-PLAYFLOW-SHOWCASE-004-C-002` | `cutscenes.talk_to_old_man` demonstrates `parallel` choreography combining simultaneous `walk_to` (`target: absolute`, `store_origin: true`) for `old_man` and `player`, synchronized `face_entity`, `camera_zoom` (`1.4` over `0.8s`), `start_dialog` (`ink:npc_talk`), `camera_reset` (`0.6s`), and parallel `return_to_origin` restoration. | `DEFINED` | `false` | `0d5ad` |
+| `F-GAME-PLAYFLOW-SHOWCASE-004-C-001` | `cutscenes.pickup_ring` demonstrates sequential ActionList execution: `walk_to` with `target: relative_entity` (`target_entity_id: gem_ring`, `offset: [25, 0]`), `face_entity` (`direction: left`), and `start_dialog` (`ink:pickup_ring`). | `IMPLEMENTED` | `true` | `00e08` |
+| `F-GAME-PLAYFLOW-SHOWCASE-004-C-002` | `cutscenes.talk_to_old_man` demonstrates `parallel` choreography combining simultaneous `walk_to` (`target: absolute`, `store_origin: true`) for `old_man` and `player`, synchronized `face_entity`, `camera_zoom` (`1.4` over `0.8s`), `start_dialog` (`ink:npc_talk`), `camera_reset` (`0.6s`), and parallel `return_to_origin` restoration. | `IMPLEMENTED` | `true` | `0d5ad` |
 
 ---
 
 ### F-GAME-PLAYFLOW-SHOWCASE-005: Default HUD, Modals, Savegames, Multilingual i18n & Compliance Plugin
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `74cde`
 
 `demo_game` showcases the complete default HUD and modal stack, persistent savegame slots with thumbnails, 4-language live localization switching, and automated `pacframework` pytest compliance verification. Showcases `F-FW-UI-HUD-001`, `F-FW-UI-HUD-002`, `F-FW-UI-HUD-003`, `F-FW-UI-HUD-004`, `F-FW-INTERACTION-INVENTORY-006`, `SPEC-FW-SAVEGAME`, and `SPEC-FW-I18N`.
@@ -116,9 +116,9 @@ All puzzle state and branching dialogue reside in `assets/story/main_story.ink` 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-GAME-PLAYFLOW-SHOWCASE-005-C-001` | `demo_game` uses the complete default UI stack (`DefaultMenuUI`, `DefaultInventoryUI`, `DefaultDialogUI`, `PauseModalUI`, `SaveLoadModalUI`) with edge-hover visibility, dialogue suppression, modal gameplay pause, and command-dispatched save/load/pause/quit/language actions. | `DEFINED` | `false` | `e78f8` |
-| `F-GAME-PLAYFLOW-SHOWCASE-005-C-002` | Persistent savegame workflows (`quicksave` plus numbered `slot_01..slot_06` YAML state files paired with `.png` viewport thumbnails under `demo_game/saves/`) demonstrate full runtime state save and restore. | `DEFINED` | `false` | `a6996` |
-| `F-GAME-PLAYFLOW-SHOWCASE-005-C-003` | `assets/data/i18n/i18n_manifest.yaml` configures four languages (`en` default, `de`, `es`, `ja`), each backed by modular YAML catalogs (`ui.yaml`, `items.yaml`, `dialogues/main_story.yaml`, `scenes/street.yaml`, `scenes/alley.yaml`, `scenes/inside.yaml`), and `demo_game/tests/compliance/test_game_compliance.py` activates the `pacframework` compliance pytest plugin (`pac_game_root`, `pac_game_config`). | `DEFINED` | `false` | `a6184` |
+| `F-GAME-PLAYFLOW-SHOWCASE-005-C-001` | `demo_game` uses the complete default UI stack (`DefaultMenuUI`, `DefaultInventoryUI`, `DefaultDialogUI`, `PauseModalUI`, `SaveLoadModalUI`) with edge-hover visibility, dialogue suppression, modal gameplay pause, and command-dispatched save/load/pause/quit/language actions. | `IMPLEMENTED` | `true` | `e78f8` |
+| `F-GAME-PLAYFLOW-SHOWCASE-005-C-002` | Persistent savegame workflows (`quicksave` plus numbered `slot_01..slot_06` YAML state files paired with `.png` viewport thumbnails under `demo_game/saves/`) demonstrate full runtime state save and restore. | `IMPLEMENTED` | `true` | `a6996` |
+| `F-GAME-PLAYFLOW-SHOWCASE-005-C-003` | `assets/data/i18n/i18n_manifest.yaml` configures four languages (`en` default, `de`, `es`, `ja`), each backed by modular YAML catalogs (`ui.yaml`, `items.yaml`, `dialogues/main_story.yaml`, `scenes/street.yaml`, `scenes/alley.yaml`, `scenes/inside.yaml`), and `demo_game/tests/compliance/test_game_compliance.py` activates the `pacframework` compliance pytest plugin (`pac_game_root`, `pac_game_config`). | `IMPLEMENTED` | `true` | `a6184` |
 
 ---
 

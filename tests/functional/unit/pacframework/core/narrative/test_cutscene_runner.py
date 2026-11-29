@@ -1,5 +1,6 @@
 """Unit tests for CutsceneRunner and declarative action sequences."""
 
+import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.events import CutsceneStartRequestedEvent, EventBus
@@ -19,6 +20,8 @@ from pacframework.core.scene.entities import MovingEntity, PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 
 
+@pytest.mark.feature("F-FW-NARRATIVE-CUTSCENES-005", hash="58710")
+@pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-005-C-001", hash="87a21")
 def test_cutscene_runner_step_execution():
     """Test step execution sequence (pause, face, walk, dialog, resume)."""
     scenes_path = SUPPORT_RESOURCES_DIR / "data" / "scenes"

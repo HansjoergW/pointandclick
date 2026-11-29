@@ -1,3 +1,5 @@
+import pytest
+
 from pacframework.core.navigation.controllers.base import BaseMovementConfig, StaticMovementController
 from pacframework.core.navigation.controllers.destination import DestinationMovementConfig
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
@@ -19,6 +21,7 @@ def test_static_movement_controller():
     assert entity.y == 20.0
 
 
+@pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-004-C-004", hash="ea013")
 def test_base_movement_config_polymorphic_spawn():
     base_cfg = BaseMovementConfig(render_y_offset=5)
     assert base_cfg.render_y_offset == 5

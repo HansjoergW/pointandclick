@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from pacframework.core.audio.models import (
     ActiveTrackModel,
     AttenuationModel,
@@ -43,6 +45,8 @@ def test_active_track_model_defaults() -> None:
     assert track.is_fading is False
 
 
+@pytest.mark.feature("F-FW-AUDIO-003", hash="5e146")
+@pytest.mark.constraint("F-FW-AUDIO-003-C-001", hash="88731")
 def test_audio_emitter_and_state_models() -> None:
     """Verifies declarative emitter and runtime state model bindings."""
     emitter = AudioEmitterModel(

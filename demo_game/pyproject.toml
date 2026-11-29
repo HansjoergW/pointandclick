@@ -33,6 +33,8 @@ pythonpath = [".", "src"]
 addopts = "--import-mode=importlib"
 markers = [
     "compliance: marks tests verifying engineering compliance rules",
+    "feature: marks tests verifying a specification feature",
+    "constraint: marks tests verifying a specification constraint",
 ]
 
 # ---------- ruff ----------

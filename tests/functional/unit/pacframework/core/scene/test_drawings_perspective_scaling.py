@@ -1,5 +1,7 @@
 import math
 
+import pytest
+
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.core.scene.entities import MovingEntity
@@ -8,6 +10,7 @@ from pacframework.rendering.drawables.animated_sprite import (
 )
 
 
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-003-C-002", hash="753ec")
 def test_perspective_scaling_interpolation():
     ps = PerspectiveScalingModel(y_near=40, scale_near=1.0, y_far=80, scale_far=0.5)
 

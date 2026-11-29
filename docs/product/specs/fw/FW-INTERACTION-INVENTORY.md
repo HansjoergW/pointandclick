@@ -40,8 +40,8 @@ related_specs:
 ## Features
 
 ### F-FW-INTERACTION-INVENTORY-001: Hotspot Detection & Conditional Interactivity
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `b4356`
 
 Scenes expose interactive Hotspot regions defined as static polygons, entity-attached dynamic regions, or embedded scenery hotspots, filtered dynamically by enabled state and narrative conditions.
@@ -49,15 +49,15 @@ Scenes expose interactive Hotspot regions defined as static polygons, entity-att
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-INTERACTION-INVENTORY-001-C-001` | `HotspotModel` defines an interactive region with unique `id`, optional `polygon` (`PixelPolygon`), optional `target_entity_id`, display `name` / `name_key`, optional `walk_to` (`PixelPoint`), `actions` mapping, optional `visible_if` condition, and `enabled` flag (defaulting to `True`). | `DEFINED` | `false` | `5f134` |
-| `F-FW-INTERACTION-INVENTORY-001-C-002` | `SceneManager.get_hotspot_at` evaluates scene hotspots in reverse definition order so topmost hotspots take priority, skipping hotspots where `enabled` is `False` or `visible_if` evaluates to `False`. | `DEFINED` | `false` | `06a9f` |
-| `F-FW-INTERACTION-INVENTORY-001-C-003` | Hit detection supports static polygon hotspots, dynamic hotspots attached to a moving or scenery entity via `target_entity_id`, and embedded hotspots declared directly on scenery drawings. | `DEFINED` | `false` | `2ecb1` |
+| `F-FW-INTERACTION-INVENTORY-001-C-001` | `HotspotModel` defines an interactive region with unique `id`, optional `polygon` (`PixelPolygon`), optional `target_entity_id`, display `name` / `name_key`, optional `walk_to` (`PixelPoint`), `actions` mapping, optional `visible_if` condition, and `enabled` flag (defaulting to `True`). | `IMPLEMENTED` | `true` | `5f134` |
+| `F-FW-INTERACTION-INVENTORY-001-C-002` | `SceneManager.get_hotspot_at` evaluates scene hotspots in reverse definition order so topmost hotspots take priority, skipping hotspots where `enabled` is `False` or `visible_if` evaluates to `False`. | `IMPLEMENTED` | `true` | `06a9f` |
+| `F-FW-INTERACTION-INVENTORY-001-C-003` | Hit detection supports static polygon hotspots, dynamic hotspots attached to a moving or scenery entity via `target_entity_id`, and embedded hotspots declared directly on scenery drawings. | `IMPLEMENTED` | `true` | `2ecb1` |
 
 ---
 
 ### F-FW-INTERACTION-INVENTORY-002: Walk-to-Interact & Click Routing
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `2a85a`
 
 Clicking a scene hotspot routes the player character to the hotspot's resolved walk-to target before triggering interaction, while clicking walkable ground outside hotspots moves the player directly.
@@ -65,15 +65,15 @@ Clicking a scene hotspot routes the player character to the hotspot's resolved w
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-INTERACTION-INVENTORY-002-C-001` | When a clicked hotspot defines a resolved `walk_to` coordinate, `SceneInteractionHandler` navigates the player around active scene obstacles and publishes `HotspotClickedEvent` only via the `on_arrival` callback. | `DEFINED` | `false` | `b9a48` |
-| `F-FW-INTERACTION-INVENTORY-002-C-002` | When a clicked hotspot has no `walk_to` target, `SceneInteractionHandler` publishes `HotspotClickedEvent` immediately without initiating player movement. | `DEFINED` | `false` | `2b2f6` |
-| `F-FW-INTERACTION-INVENTORY-002-C-003` | Clicking a non-hotspot position inside the active scene's Walkbox dispatches player pathfinding toward the clicked `Point` while avoiding active obstacles. | `DEFINED` | `false` | `c78d2` |
+| `F-FW-INTERACTION-INVENTORY-002-C-001` | When a clicked hotspot defines a resolved `walk_to` coordinate, `SceneInteractionHandler` navigates the player around active scene obstacles and publishes `HotspotClickedEvent` only via the `on_arrival` callback. | `IMPLEMENTED` | `true` | `b9a48` |
+| `F-FW-INTERACTION-INVENTORY-002-C-002` | When a clicked hotspot has no `walk_to` target, `SceneInteractionHandler` publishes `HotspotClickedEvent` immediately without initiating player movement. | `IMPLEMENTED` | `true` | `2b2f6` |
+| `F-FW-INTERACTION-INVENTORY-002-C-003` | Clicking a non-hotspot position inside the active scene's Walkbox dispatches player pathfinding toward the clicked `Point` while avoiding active obstacles. | `IMPLEMENTED` | `true` | `c78d2` |
 
 ---
 
 ### F-FW-INTERACTION-INVENTORY-003: Hotspot Action Resolution & Prefix Registry Dispatch
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `35794`
 
 `InteractionCoordinator` resolves declarative hotspot action payloads and dispatches them through an extensible prefix-based `HotspotActionRegistry` to trigger dialogue, cutscenes, scene transitions, or audio.
@@ -81,15 +81,15 @@ Clicking a scene hotspot routes the player character to the hotspot's resolved w
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-INTERACTION-INVENTORY-003-C-001` | Without a selected Inventory Item, `InteractionCoordinator.resolve_hotspot_action_payload` selects the first present verb key in priority order (`talk`, `use`, `look`, `walk`), falling back to the first declared entry in `hotspot.actions`. | `DEFINED` | `false` | `f2f4e` |
-| `F-FW-INTERACTION-INVENTORY-003-C-002` | `HotspotActionRegistry.dispatch` matches payload strings by longest-registered prefix first (including built-in `cutscene:`, `ink:`, `change_scene:`, and `audio:` handlers) and falls back to the default dialog handler when no prefix matches. | `DEFINED` | `false` | `b4594` |
-| `F-FW-INTERACTION-INVENTORY-003-C-003` | Game developers can register custom action prefixes via `register_hotspot_action` without modifying framework source code, and every executed hotspot action publishes `HotspotInteractedEvent(hotspot_id, action_name)`. | `DEFINED` | `false` | `d0632` |
+| `F-FW-INTERACTION-INVENTORY-003-C-001` | Without a selected Inventory Item, `InteractionCoordinator.resolve_hotspot_action_payload` selects the first present verb key in priority order (`talk`, `use`, `look`, `walk`), falling back to the first declared entry in `hotspot.actions`. | `IMPLEMENTED` | `true` | `f2f4e` |
+| `F-FW-INTERACTION-INVENTORY-003-C-002` | `HotspotActionRegistry.dispatch` matches payload strings by longest-registered prefix first (including built-in `cutscene:`, `ink:`, `change_scene:`, and `audio:` handlers) and falls back to the default dialog handler when no prefix matches. | `IMPLEMENTED` | `true` | `b4594` |
+| `F-FW-INTERACTION-INVENTORY-003-C-003` | Game developers can register custom action prefixes via `register_hotspot_action` without modifying framework source code, and every executed hotspot action publishes `HotspotInteractedEvent(hotspot_id, action_name)`. | `IMPLEMENTED` | `true` | `d0632` |
 
 ---
 
 ### F-FW-INTERACTION-INVENTORY-004: Inventory Database, State & Narrative Variable Mapping
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `2e9fc`
 
 `InventoryManager` loads declarative item definitions from YAML or JSON, tracks unique collected Inventory Items, resolves localized item metadata, and maps canonical item IDs to narrative variables.
@@ -97,16 +97,16 @@ Clicking a scene hotspot routes the player character to the hotspot's resolved w
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-INTERACTION-INVENTORY-004-C-001` | `InventoryManager` loads and validates item catalogs via `InventoryDatabaseModel` and `ItemModel` from YAML or JSON files, storing item metadata keyed by canonical item ID (`item.<identifier>`). | `DEFINED` | `false` | `ddf73` |
-| `F-FW-INTERACTION-INVENTORY-004-C-002` | `add_item` enforces uniqueness and database membership (returning `False` for duplicates or unknown IDs), `remove_item` removes owned items, `has_item` queries ownership, and `set_items` replaces current inventory state cleanly. | `DEFINED` | `false` | `df5f1` |
-| `F-FW-INTERACTION-INVENTORY-004-C-003` | `get_item_info` returns item metadata with localized `name` and `description` resolved through `LocalizationManager` when configured, falling back to raw keys or database strings. | `DEFINED` | `false` | `35b45` |
-| `F-FW-INTERACTION-INVENTORY-004-C-004` | Naming helpers (`item_id_to_var_name` and `var_name_to_item_id`) convert bidirectionally between canonical `item.<identifier>` IDs and Ink narrative variables (`has_item_<identifier>`). | `DEFINED` | `false` | `da5f3` |
+| `F-FW-INTERACTION-INVENTORY-004-C-001` | `InventoryManager` loads and validates item catalogs via `InventoryDatabaseModel` and `ItemModel` from YAML or JSON files, storing item metadata keyed by canonical item ID (`item.<identifier>`). | `IMPLEMENTED` | `true` | `ddf73` |
+| `F-FW-INTERACTION-INVENTORY-004-C-002` | `add_item` enforces uniqueness and database membership (returning `False` for duplicates or unknown IDs), `remove_item` removes owned items, `has_item` queries ownership, and `set_items` replaces current inventory state cleanly. | `IMPLEMENTED` | `true` | `df5f1` |
+| `F-FW-INTERACTION-INVENTORY-004-C-003` | `get_item_info` returns item metadata with localized `name` and `description` resolved through `LocalizationManager` when configured, falling back to raw keys or database strings. | `IMPLEMENTED` | `true` | `35b45` |
+| `F-FW-INTERACTION-INVENTORY-004-C-004` | Naming helpers (`item_id_to_var_name` and `var_name_to_item_id`) convert bidirectionally between canonical `item.<identifier>` IDs and Ink narrative variables (`has_item_<identifier>`). | `IMPLEMENTED` | `true` | `da5f3` |
 
 ---
 
 ### F-FW-INTERACTION-INVENTORY-005: Item-on-Hotspot Application & Fallback Feedback
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `32c8e`
 
 Players combine a selected Inventory Item with any scene Hotspot through event-driven selection state, matching item-specific action keys or triggering configurable failure feedback.
@@ -114,15 +114,15 @@ Players combine a selected Inventory Item with any scene Hotspot through event-d
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-INTERACTION-INVENTORY-005-C-001` | When a hotspot is clicked while an Inventory Item is selected (`ItemSelectedEvent`), `InteractionCoordinator` resolves action keys in order: `use_item_<id>`, `use_<id>`, `use_item_<clean_id>`, and `use_<clean_id>` (replacing `.` with `_`). | `DEFINED` | `false` | `eb24a` |
-| `F-FW-INTERACTION-INVENTORY-005-C-002` | Every item-on-hotspot attempt (whether matched or unmatched) publishes `ClearSelectedItemRequestedEvent` so UI components reset active item selection without direct coupling. | `DEFINED` | `false` | `18d40` |
-| `F-FW-INTERACTION-INVENTORY-005-C-003` | When no item action key matches on the target hotspot, `InteractionCoordinator` plays `AudioConfig.action_failed_sound` if configured and publishes `TriggerDialogRequestedEvent` using `PACGameConfig.fallback_use_item_payload`. | `DEFINED` | `false` | `3852e` |
+| `F-FW-INTERACTION-INVENTORY-005-C-001` | When a hotspot is clicked while an Inventory Item is selected (`ItemSelectedEvent`), `InteractionCoordinator` resolves action keys in order: `use_item_<id>`, `use_<id>`, `use_item_<clean_id>`, and `use_<clean_id>` (replacing `.` with `_`). | `IMPLEMENTED` | `true` | `eb24a` |
+| `F-FW-INTERACTION-INVENTORY-005-C-002` | Every item-on-hotspot attempt (whether matched or unmatched) publishes `ClearSelectedItemRequestedEvent` so UI components reset active item selection without direct coupling. | `IMPLEMENTED` | `true` | `18d40` |
+| `F-FW-INTERACTION-INVENTORY-005-C-003` | When no item action key matches on the target hotspot, `InteractionCoordinator` plays `AudioConfig.action_failed_sound` if configured and publishes `TriggerDialogRequestedEvent` using `PACGameConfig.fallback_use_item_payload`. | `IMPLEMENTED` | `true` | `3852e` |
 
 ---
 
 ### F-FW-INTERACTION-INVENTORY-006: Presentation Command Dispatch
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `be9ac`
 
 Presentation-layer actions such as scene changes, pause toggling, fullscreen switching, quitting, and save/load workflows are encapsulated as strongly-typed `GameCommand` objects executed through `CommandDispatcher`.
@@ -130,8 +130,8 @@ Presentation-layer actions such as scene changes, pause toggling, fullscreen swi
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-INTERACTION-INVENTORY-006-C-001` | `CommandDispatcher` executes any object conforming to the `GameCommand` protocol against a typed `CommandContext`, decoupling UI triggers and input shortcuts from view internals. | `DEFINED` | `false` | `de400` |
-| `F-FW-INTERACTION-INVENTORY-006-C-002` | Built-in presentation commands provide scene navigation (`ChangeSceneCommand`), gameplay control (`TogglePauseCommand`, `ToggleFullscreenCommand`, `QuitGameCommand`), and persistence modal actions (`OpenSaveDialogCommand`, `OpenLoadDialogCommand`, `CloseModalDialogCommand`, `SaveGameCommand`, `LoadGameCommand`). | `DEFINED` | `false` | `04539` |
+| `F-FW-INTERACTION-INVENTORY-006-C-001` | `CommandDispatcher` executes any object conforming to the `GameCommand` protocol against a typed `CommandContext`, decoupling UI triggers and input shortcuts from view internals. | `IMPLEMENTED` | `true` | `de400` |
+| `F-FW-INTERACTION-INVENTORY-006-C-002` | Built-in presentation commands provide scene navigation (`ChangeSceneCommand`), gameplay control (`TogglePauseCommand`, `ToggleFullscreenCommand`, `QuitGameCommand`), and persistence modal actions (`OpenSaveDialogCommand`, `OpenLoadDialogCommand`, `CloseModalDialogCommand`, `SaveGameCommand`, `LoadGameCommand`). | `IMPLEMENTED` | `true` | `04539` |
 
 ---
 

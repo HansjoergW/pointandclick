@@ -33,6 +33,8 @@ def test_animation_config_model_fields() -> None:
     assert cfg.sound_triggers["2"] == "audio/step.ogg"
 
 
+@pytest.mark.feature("F-FW-SCENE-RENDERING-005", hash="e1b0e")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-005-C-001", hash="01796")
 def test_sprite_manifest_model_validation() -> None:
     """Verifies SpriteManifestModel parsing and nesting."""
     manifest = SpriteManifestModel(

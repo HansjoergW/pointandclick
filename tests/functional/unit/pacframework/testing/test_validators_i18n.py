@@ -47,6 +47,8 @@ def test_load_language_keys(tmp_path: Path) -> None:
     }
 
 
+@pytest.mark.feature("F-FW-I18N-004", hash="5e578")
+@pytest.mark.constraint("F-FW-I18N-004-C-001", hash="9babf")
 def test_validate_i18n_parity_success(tmp_path: Path) -> None:
     """Test successful parity validation across multiple languages with and without manifest."""
     i18n_dir = tmp_path / "i18n"
@@ -68,6 +70,8 @@ def test_validate_i18n_parity_success(tmp_path: Path) -> None:
     validate_i18n_parity(i18n_dir=i18n_dir, default_language="en")
 
 
+@pytest.mark.constraint("F-FW-I18N-004-C-002", hash="b2849")
+@pytest.mark.constraint("F-FW-I18N-004-C-003", hash="b9bbc")
 def test_validate_i18n_parity_errors(tmp_path: Path) -> None:
     """Test error handling in validate_i18n_parity."""
     # 1. Non-existent root directory

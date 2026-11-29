@@ -43,6 +43,9 @@ def _get_inventory_ui(view: PACGameplayView) -> DefaultInventoryUI:
     return ui
 
 
+@pytest.mark.feature("F-GAME-PLAYFLOW-SHOWCASE-001", hash="fca67")
+@pytest.mark.constraint("F-GAME-PLAYFLOW-SHOWCASE-001-C-001", hash="70872")
+@pytest.mark.constraint("F-GAME-PLAYFLOW-SHOWCASE-001-C-003", hash="fc064")
 def test_hotspot_click_triggers_walk_and_action(game_config: PACGameConfig):
     """Scenario: Clicking an NPC hotspot walks character to entity and triggers dialogue cutscene.
 
@@ -92,6 +95,8 @@ def test_hotspot_click_triggers_walk_and_action(game_config: PACGameConfig):
     assert "Schlüssel" in dialog_ui.text
 
 
+@pytest.mark.feature("F-GAME-PLAYFLOW-SHOWCASE-002", hash="d8f3a")
+@pytest.mark.constraint("F-GAME-PLAYFLOW-SHOWCASE-002-C-002", hash="3b6ff")
 def test_wrong_item_on_door(game_config: PACGameConfig):
     """Scenario: Using an incorrect item on a locked door hotspot displays refusal dialogue.
 
@@ -139,6 +144,7 @@ def test_wrong_item_on_door(game_config: PACGameConfig):
     assert inventory_ui.get_selected_item() is None
 
 
+@pytest.mark.constraint("F-GAME-PLAYFLOW-SHOWCASE-002-C-003", hash="359bd")
 def test_correct_item_on_door(game_config: PACGameConfig):
     """Scenario: Using the correct primary key on the locked door unlocks it.
 
@@ -263,6 +269,10 @@ def _click_polygon_hotspot(view: PACGameplayView, hotspot_id: str, update_time: 
     view.on_update(delta_time=update_time)
 
 
+@pytest.mark.feature("F-GAME-PLAYFLOW-SHOWCASE-003", hash="fb7c5")
+@pytest.mark.constraint("F-GAME-PLAYFLOW-SHOWCASE-003-C-002", hash="8bbd8")
+@pytest.mark.feature("F-GAME-PLAYFLOW-SHOWCASE-004", hash="b1e39")
+@pytest.mark.constraint("F-GAME-PLAYFLOW-SHOWCASE-004-C-001", hash="00e08")
 def test_full_mvp_game_loop(game_config: PACGameConfig):
     """Scenario: Complete puzzle playthrough from NPC talk to scene transition.
 

@@ -4,6 +4,7 @@ import platform
 import sys
 
 import arcade
+import pytest
 from click.testing import CliRunner
 
 import pacframework
@@ -11,6 +12,7 @@ from paccli.commands.info import info_cmd
 from paccli.main import cli
 
 
+@pytest.mark.constraint("F-FW-CLI-001-C-003", hash="12bf2")
 def test_cli_info_command() -> None:
     """Test that 'pac info' prints framework, runtime, system, and arcade details."""
     assert info_cmd.name == "info"

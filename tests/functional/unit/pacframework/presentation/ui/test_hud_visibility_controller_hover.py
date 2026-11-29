@@ -2,12 +2,16 @@
 
 from unittest.mock import MagicMock
 
+import pytest
+
 from pacframework.presentation.ui.hud_visibility_controller import HUDVisibilityController
 
 
 class TestHUDVisibilityController:
     """Verify pointer edge-hover calculations, bar toggles, hysteresis, and dialogue suppression."""
 
+    @pytest.mark.feature("F-FW-UI-HUD-003", hash="55752")
+    @pytest.mark.constraint("F-FW-UI-HUD-003-C-001", hash="3411a")
     def test_top_menu_bar_shows_when_pointer_at_top_edge(self) -> None:
         """Menu bar enables when pointer reaches top trigger boundary."""
         menu_ui = MagicMock()
@@ -77,6 +81,7 @@ class TestHUDVisibilityController:
         controller.on_mouse_motion(virt_x=100.0, virt_y=70.0, dx=0.0, dy=20.0)
         assert inv_ui.enabled is False
 
+    @pytest.mark.constraint("F-FW-UI-HUD-003-C-002", hash="58eac")
     def test_inventory_bar_suppressed_when_dialog_is_active(self) -> None:
         """Inventory bar remains disabled when dialogue is active, even if pointer is at bottom edge."""
         inv_ui = MagicMock()

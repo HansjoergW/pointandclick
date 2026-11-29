@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-289: Link Spec Traceability Markers and Sync Status for TASK-284 to TASK-287 Specs
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** GENERAL
 - **References:** 
   - Related Archived Tasks: [TASK-284](../archive/TASK-284-specify-framework-core-runtime-rendering-and-navigation.md), [TASK-285](../archive/TASK-285-specify-framework-gameplay-narrative-and-ui.md), [TASK-286](../archive/TASK-286-specify-framework-platform-services-and-cli.md), [TASK-287](../archive/TASK-287-specify-demo-game-framework-feature-showcase.md)
@@ -19,7 +19,7 @@ tags: [task, general]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`spec.md`, `tests.md`, `code.md`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `2765381f-a32e-4521-a35b-f60494fad14b`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `2765381f-a32e-4521-a35b-f60494fad14b`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-289-thoughts.md](../../../scratch/TASK-289-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -59,12 +59,12 @@ Link all 13 Framework (`fw/`) and Demo Game (`game/`) context specifications aut
 3. **Sync Spec Statuses & Overviews:** Transition verified Features and Constraints from `Status: DEFINED` / `Tested: false` to `Status: IMPLEMENTED` / `Tested: true`, regenerate `docs/product/specs/**/README.md` via `overview.py`, and verify `DOC-SPC-002` reports `0` drift alongside a full passing `run_qa.py`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Every Feature (`F-*`) and Constraint (`F-*-C-*`) across the 11 `FW-*` specs (`FW-ENGINE-BOOTSTRAP`, `FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, `FW-NAVIGATION-MOVEMENT`, `FW-INTERACTION-INVENTORY`, `FW-NARRATIVE-CUTSCENES`, `FW-UI-HUD`, `FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, `FW-CLI`) and 2 `GAME-*` specs (`GAME-WORLD-SHOWCASE`, `GAME-PLAYFLOW-SHOWCASE`) is audited against its implementation and automated test suite.
-- [ ] All verified Features (up to 63) and Constraints (up to 190) are linked via `@pytest.mark.feature("F-...", hash="...")` and `@pytest.mark.constraint("F-...-C-...", hash="...")` in `tests/` and `demo_game/tests/` using each item's exact 5-character SHA-256 hash.
-- [ ] Genuine test coverage gaps for implemented behaviors are closed with focused regression tests (following `CDE-TST-001` mirrored paths and `CDE-TST-011` size limits); any genuinely unimplemented/untested item is explicitly documented in Section II.3 and kept at `Status: DEFINED` / `Tested: false`.
-- [ ] All verified Features and Constraints are transitioned to `Status: IMPLEMENTED` and `Tested: true`.
-- [ ] `docs/product/specs/README.md`, `docs/product/specs/fw/README.md`, and `docs/product/specs/game/README.md` are regenerated via `tools/ase_compliance/governance/spec/overview.py`.
-- [ ] `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` reports `0` drift and `poetry run python run_qa.py` passes completely.
+- [x] Every Feature (`F-*`) and Constraint (`F-*-C-*`) across the 11 `FW-*` specs (`FW-ENGINE-BOOTSTRAP`, `FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, `FW-NAVIGATION-MOVEMENT`, `FW-INTERACTION-INVENTORY`, `FW-NARRATIVE-CUTSCENES`, `FW-UI-HUD`, `FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, `FW-CLI`) and 2 `GAME-*` specs (`GAME-WORLD-SHOWCASE`, `GAME-PLAYFLOW-SHOWCASE`) is audited against its implementation and automated test suite.
+- [x] All verified Features (63) and Constraints (189 of 190; `F-FW-AUDIO-001-C-004` unimplemented) are linked via `@pytest.mark.feature("F-...", hash="...")` and `@pytest.mark.constraint("F-...-C-...", hash="...")` in `tests/` and `demo_game/tests/` using each item's exact 5-character SHA-256 hash.
+- [x] Genuine test coverage gaps for implemented behaviors are closed with focused regression tests (following `CDE-TST-001` mirrored paths and `CDE-TST-011` size limits); any genuinely unimplemented/untested item is explicitly documented in Section II.3 and kept at `Status: DEFINED` / `Tested: false`.
+- [x] All verified Features and Constraints are transitioned to `Status: IMPLEMENTED` and `Tested: true`.
+- [x] `docs/product/specs/README.md`, `docs/product/specs/fw/README.md`, and `docs/product/specs/game/README.md` are regenerated via `tools/ase_compliance/governance/spec/overview.py`.
+- [x] `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` reports `0` drift and `poetry run python run_qa.py` passes completely.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None (specification metadata & pytest marker annotations only; no production `src/` schema or model changes).
@@ -75,23 +75,23 @@ Link all 13 Framework (`fw/`) and Demo Game (`game/`) context specifications aut
   - Overview tables and Mermaid dependency graphs are regenerated deterministically via `poetry run python -m tools.ase_compliance.governance.spec.overview`.
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Batch 1 — Core Runtime, Rendering & Navigation (`TASK-284` Specs)**
+  - [x] **WP1: Batch 1 — Core Runtime, Rendering & Navigation (`TASK-284` Specs)**
     - Specs: `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`, `FW-SCENE-RENDERING.md`, `FW-VIEWPORT-CAMERA.md`, `FW-NAVIGATION-MOVEMENT.md`
     - Tests: Existing tests under `tests/functional/` (plus mirrored gap tests if needed)
     - Gate: Targeted `pytest` + `DOC-SPC-002` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Batch 2 — Gameplay, Narrative & UI (`TASK-285` Specs)**
+  - [x] **WP2: Batch 2 — Gameplay, Narrative & UI (`TASK-285` Specs)**
     - Specs: `docs/product/specs/fw/FW-INTERACTION-INVENTORY.md`, `FW-NARRATIVE-CUTSCENES.md`, `FW-UI-HUD.md`
     - Tests: Existing tests under `tests/functional/` (plus mirrored gap tests if needed)
     - Gate: Targeted `pytest` + `DOC-SPC-002` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Batch 3 — Platform Services & CLI (`TASK-286` Specs)**
+  - [x] **WP3: Batch 3 — Platform Services & CLI (`TASK-286` Specs)**
     - Specs: `docs/product/specs/fw/FW-AUDIO.md`, `FW-SAVEGAME.md`, `FW-I18N.md`, `FW-CLI.md`
     - Tests: Existing tests under `tests/functional/` (plus mirrored gap tests if needed)
     - Gate: Targeted `pytest` + `DOC-SPC-002` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Batch 4 — Demo Game Showcase (`TASK-287` Specs)**
+  - [x] **WP4: Batch 4 — Demo Game Showcase (`TASK-287` Specs)**
     - Specs: `docs/product/specs/game/GAME-WORLD-SHOWCASE.md`, `GAME-PLAYFLOW-SHOWCASE.md`
     - Tests: `demo_game/tests/compliance/`, `demo_game/tests/integration/views/`, `demo_game/tests/test_main.py` (plus focused gap tests if needed)
     - Gate: Targeted `pytest` + `DOC-SPC-002` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: Overview Regeneration & Full Quality Gate**
+  - [x] **WP5: Overview Regeneration & Full Quality Gate**
     - Docs: `docs/product/specs/README.md`, `docs/product/specs/fw/README.md`, `docs/product/specs/game/README.md` via `poetry run python -m tools.ase_compliance.governance.spec.overview`
     - Verification: `DOC-SPC-002` (0 drift) + `poetry run python run_qa.py` -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -111,24 +111,29 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- None (specification metadata and test traceability task).
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Framework Unit & Integration Tests (`tests/functional/`)**
+  - [MODIFY] Decorated 85+ test files across `tests/functional/` with `@pytest.mark.feature` / `@pytest.mark.constraint` for all 11 `FW-*` specs; added 2 unit tests in `tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py`.
+- [x] **Demo Game Tests (`demo_game/tests/`)**
+  - [NEW] [test_world_showcase_specs.py](file:///c:/ieu/projects/pointAndClick/demo_game/tests/compliance/test_world_showcase_specs.py)
+  - [MODIFY] Decorated `demo_game/tests/test_main.py`, `demo_game/tests/compliance/test_game_compliance.py`, `demo_game/tests/integration/views/test_gameplay_camera.py`, `demo_game/tests/integration/views/test_gameplay_loop.py`, and registered `feature`/`constraint` markers in `demo_game/pyproject.toml`.
+- [x] **Specifications & Overviews (`docs/product/specs/`)**
+  - [MODIFY] Updated Status/Tested across 13 spec files (`fw/FW-*.md`, `game/GAME-*.md`) and regenerated `docs/product/specs/README.md`, `dsn/README.md`, `fw/README.md`, `game/README.md`.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Linked 81 markers (20 Features, 61 Constraints) across `FW-ENGINE-BOOTSTRAP`, `FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, and `FW-NAVIGATION-MOVEMENT` in 40 test files; synced all 4 specs to `IMPLEMENTED` / `Tested: true`. Targeted pytest (213 passed), `DOC-SPC-002` (0 drift), and `run_qa.py --preflight` passed.
+- **WP2 Completed:** Linked 62 markers (16 Features, 46 Constraints) across `FW-INTERACTION-INVENTORY`, `FW-NARRATIVE-CUTSCENES`, and `FW-UI-HUD` in 27 test files; synced all 3 specs to `IMPLEMENTED` / `Tested: true`. Targeted pytest (168 passed), `DOC-SPC-002` (0 drift), and `run_qa.py --preflight` passed.
+- **WP3 Completed:** Linked 66 markers (16 Features, 50 Constraints) across `FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, and `FW-CLI` in 18 test files, adding 2 unit tests in `test_save_load_coordinator.py` for `capture_thumbnail_bytes()` (`F-FW-SAVEGAME-004-C-002`/`C-003`). Documented `F-FW-AUDIO-001-C-004` (`PauseStateChangedEvent` master bus mute) as unimplemented (`DEFINED` / `Tested: false`). Targeted pytest (116 passed), `DOC-SPC-002` (0 drift), and `run_qa.py --preflight` passed.
+- **WP4 Completed:** Linked all 43 markers (11 Features, 32 Constraints) across `GAME-WORLD-SHOWCASE` and `GAME-PLAYFLOW-SHOWCASE` in `demo_game/tests/` (adding `demo_game/tests/compliance/test_world_showcase_specs.py` and registering `feature`/`constraint` markers in `demo_game/pyproject.toml`). Synced both `GAME-*` specs to `IMPLEMENTED` / `Tested: true`. `demo_game/tests` (23 passed), `DOC-SPC-002` (0 drift), and `run_qa.py --preflight` passed.
 
 ---
 
@@ -138,44 +143,61 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests & Compliance:** `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002 --format json` -> `[]` (0 drift)
+- [x] **Full QA Suite:** `poetry run python run_qa.py` -> All 14 checks passed (89.25s elapsed)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.49s)
+  [PASS]  Ruff Lint Check (Framework) (0.51s)
+  [PASS]  Pyright Type Check (Framework) (51.07s)
+  [PASS]  ASE Static Compliance Check (48.07s)
+  [PASS]  Pytest Functional (Framework) (74.38s)
+  [PASS]  Pytest E2E (Scene Designer) (10.71s)
+  [PASS]  Pytest Tools (46.11s)
+  [PASS]  Pytest Repository Scripts (22.57s)
+  [PASS]  Pytest Agent Skills (61.52s)
+  [PASS]  Ruff Format Check (Demo Game) (0.54s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.46s)
+  [PASS]  Pyright Type Check (Demo Game) (11.24s)
+  [PASS]  Pytest Functional (Demo Game) (23.63s)
+  [PASS]  Pytest Compliance (Demo Game) (17.49s)
+========================================================================
+  All checks passed! (89.25s elapsed)
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 6 user turns / 103 agent steps
+- **Phases (Tools & Turns):** Prep: 31 tools (4 user turns) | Impl: 116 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 17 calls (before first code edit) | Prep Orient: 31 calls
+- **Total Tool Invocations:** 147
+- **Top Tools:** `run_command`: 70 (47.6%), `edit_file`: 31 (21.1%), `read_file`: 19 (12.9%), `update_focus`: 9 (6.1%), `call_mcp_tool`: 9 (6.1%)
+- **Code Churn:** +303 / -108 lines (Net: +195, Total: 411 across 7 files)
+- **Read-to-Write Ratio:** 2.10 | **AST-to-View Ratio:** 0.47 | **Targeted Inspection Ratio:** 0.53
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (17 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Inspect target model/API signatures (`ast_get_body` / `ast_get_signature`) and sample scene YAML data *before* authoring new compliance tests (`test_world_showcase_specs.py`) to avoid multi-iteration field-name retries.
+- Track consecutive inspection commands against the 10-call exploration gate when auditing large batches of spec/test files.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

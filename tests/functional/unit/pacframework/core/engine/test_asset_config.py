@@ -8,6 +8,8 @@ from pydantic import ValidationError
 from pacframework.core.engine.asset_config import AssetConfig
 
 
+@pytest.mark.feature("F-FW-ENGINE-BOOTSTRAP-002", hash="f3af0")
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-002-C-001", hash="27108")
 def test_asset_config_defaults(tmp_path: Path) -> None:
     """Verifies default path conventions in AssetConfig."""
     assets = tmp_path / "assets"
@@ -28,6 +30,7 @@ def test_asset_config_defaults(tmp_path: Path) -> None:
     assert asset_cfg.ink_story_file == (assets / "story" / "main_story.json").resolve()
 
 
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-002-C-002", hash="6278e")
 def test_asset_config_explicit_overrides(tmp_path: Path) -> None:
     """Verifies overriding default relative paths in AssetConfig."""
     assets = tmp_path / "custom_assets"

@@ -65,6 +65,7 @@ class TestAttenuationCalculations:
         )
         assert pytest.approx(factor, rel=1e-3) == 0.5
 
+    @pytest.mark.constraint("F-FW-AUDIO-003-C-002", hash="240e8")
     def test_attenuation_smoothstep_midpoint(self) -> None:
         """Smoothstep at midpoint (t=0.5) must yield 0.5."""
         # 1 - (3*(0.5)^2 - 2*(0.5)^3) = 1 - (0.75 - 0.25) = 0.5
@@ -100,6 +101,7 @@ class TestAttenuationCalculations:
 class TestStereoPanningCalculations:
     """Tests for stereo pan calculations relative to camera viewport center."""
 
+    @pytest.mark.constraint("F-FW-AUDIO-003-C-003", hash="5d790")
     def test_centered_sound_produces_zero_pan(self) -> None:
         """An emitter aligned horizontally with the camera center produces pan 0.0."""
         pan = calculate_stereo_pan(

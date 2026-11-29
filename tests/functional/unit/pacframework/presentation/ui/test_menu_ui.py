@@ -1,5 +1,7 @@
 from unittest.mock import patch
 
+import pytest
+
 from pacframework.presentation.ui.menu_ui import DefaultMenuUI
 
 
@@ -32,6 +34,7 @@ class TestMenuUI:
         res = menu.on_mouse_press(x=25.0, y=340.0, button=1, modifiers=0)
         assert res is False
 
+    @pytest.mark.constraint("F-FW-UI-HUD-004-C-002", hash="1fb97")
     def test_menu_ui_mouse_press_hit_buttons(self):
         menu = DefaultMenuUI(screen_width=640, screen_height=360)
         menu.enabled = True

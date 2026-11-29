@@ -2,6 +2,8 @@
 
 from unittest.mock import MagicMock
 
+import pytest
+
 from pacframework.core.events import CutsceneStartRequestedEvent
 from pacframework.core.narrative.cutscenes.models import CutsceneStepPauseEntity
 from pacframework.core.registries.hotspot_action import (
@@ -35,6 +37,7 @@ def test_hotspot_action_context_protocol_conformance() -> None:
     assert isinstance(ctx, HotspotActionContext)
 
 
+@pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-003-C-003", hash="d0632")
 def test_custom_registry_registration_and_dispatch() -> None:
     """Verifies custom prefix registration, stripping, and execution."""
     registry = HotspotActionRegistry(name="test_registry")
@@ -93,6 +96,7 @@ def test_default_fallback_handler() -> None:
     assert fallback_received == ["Just a normal dialog text"]
 
 
+@pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-003-C-002", hash="b4594")
 def test_builtin_cutscene_handler_success() -> None:
     """Verifies built-in cutscene handler triggers CutsceneStartRequestedEvent."""
     ctx = DummyHotspotContext()

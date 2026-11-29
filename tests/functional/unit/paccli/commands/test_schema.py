@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner
 
 from paccli.commands.schema import SCHEMA_REGISTRY, schema_group
@@ -21,6 +22,10 @@ def test_schema_group_help() -> None:
     assert "export" in result_short.output
 
 
+@pytest.mark.feature("F-FW-CLI-002", hash="30d58")
+@pytest.mark.constraint("F-FW-CLI-002-C-001", hash="608fb")
+@pytest.mark.constraint("F-FW-CLI-002-C-002", hash="6d742")
+@pytest.mark.constraint("F-FW-CLI-002-C-003", hash="7479f")
 def test_schema_export_all_schemas(tmp_path: Path) -> None:
     """Verify that 'pac schema export' exports all registered schemas to the specified directory."""
     runner = CliRunner()

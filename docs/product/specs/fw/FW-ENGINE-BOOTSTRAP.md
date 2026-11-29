@@ -36,8 +36,8 @@ related_specs:
 ## Features
 
 ### F-FW-ENGINE-BOOTSTRAP-001: Declarative Game Configuration (`PACGameConfig`)
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `f4f20`
 
 Game projects configure windowing, virtual resolution, asset directories, controls, gameplay defaults, localization, and audio declaratively through a strongly-typed `PACGameConfig` loaded from YAML or JSON files.
@@ -45,15 +45,15 @@ Game projects configure windowing, virtual resolution, asset directories, contro
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-ENGINE-BOOTSTRAP-001-C-001` | Supports loading `PACGameConfig` from `.yaml`, `.yml`, or `.json` files via `PACGameConfig.from_file(path=..., base_dir=...)` with Pydantic validation. | `DEFINED` | `false` | `16f75` |
-| `F-FW-ENGINE-BOOTSTRAP-001-C-002` | Composes modular sub-configurations for `assets` (`AssetConfig`), `window` (`WindowConfig`), `resolution` (`ResolutionConfig`), `controls` (`ControlsConfig`), `gameplay` (`GameplayConfig`), `i18n` (`I18nConfig`), and `audio` (`AudioConfig`) with sensible defaults. | `DEFINED` | `false` | `3cb44` |
-| `F-FW-ENGINE-BOOTSTRAP-001-C-003` | Missing configuration files raise `FileNotFoundError` and invalid configuration fields raise Pydantic validation errors before game startup. | `DEFINED` | `false` | `48750` |
+| `F-FW-ENGINE-BOOTSTRAP-001-C-001` | Supports loading `PACGameConfig` from `.yaml`, `.yml`, or `.json` files via `PACGameConfig.from_file(path=..., base_dir=...)` with Pydantic validation. | `IMPLEMENTED` | `true` | `16f75` |
+| `F-FW-ENGINE-BOOTSTRAP-001-C-002` | Composes modular sub-configurations for `assets` (`AssetConfig`), `window` (`WindowConfig`), `resolution` (`ResolutionConfig`), `controls` (`ControlsConfig`), `gameplay` (`GameplayConfig`), `i18n` (`I18nConfig`), and `audio` (`AudioConfig`) with sensible defaults. | `IMPLEMENTED` | `true` | `3cb44` |
+| `F-FW-ENGINE-BOOTSTRAP-001-C-003` | Missing configuration files raise `FileNotFoundError` and invalid configuration fields raise Pydantic validation errors before game startup. | `IMPLEMENTED` | `true` | `48750` |
 
 ---
 
 ### F-FW-ENGINE-BOOTSTRAP-002: Convention-over-Configuration Asset Layout & Catalog
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `f3af0`
 
 Asset paths resolve automatically against a single `assets_dir` root using convention-over-configuration directory rules, alongside a typed asset catalog model.
@@ -61,15 +61,15 @@ Asset paths resolve automatically against a single `assets_dir` root using conve
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-ENGINE-BOOTSTRAP-002-C-001` | `AssetConfig` requires `assets_dir` and automatically resolves relative paths for `scenes_dir` (`scenes/` or `data/scenes/`), `items_file` (`items.{yaml,yml,json}` or `data/items.{yaml,yml,json}`), `player_sprite` (`sprites/player/player.yaml`), and optional `ink_story_file` (`story/main_story.json` if present). | `DEFINED` | `false` | `27108` |
-| `F-FW-ENGINE-BOOTSTRAP-002-C-002` | Explicit absolute or relative path overrides in `AssetConfig` take precedence over convention defaults. | `DEFINED` | `false` | `6278e` |
-| `F-FW-ENGINE-BOOTSTRAP-002-C-003` | Asset catalog definitions (`AssetCatalogModel` and `AssetItemModel`) validate structured asset metadata entries via Pydantic. | `DEFINED` | `false` | `856b0` |
+| `F-FW-ENGINE-BOOTSTRAP-002-C-001` | `AssetConfig` requires `assets_dir` and automatically resolves relative paths for `scenes_dir` (`scenes/` or `data/scenes/`), `items_file` (`items.{yaml,yml,json}` or `data/items.{yaml,yml,json}`), `player_sprite` (`sprites/player/player.yaml`), and optional `ink_story_file` (`story/main_story.json` if present). | `IMPLEMENTED` | `true` | `27108` |
+| `F-FW-ENGINE-BOOTSTRAP-002-C-002` | Explicit absolute or relative path overrides in `AssetConfig` take precedence over convention defaults. | `IMPLEMENTED` | `true` | `6278e` |
+| `F-FW-ENGINE-BOOTSTRAP-002-C-003` | Asset catalog definitions (`AssetCatalogModel` and `AssetItemModel`) validate structured asset metadata entries via Pydantic. | `IMPLEMENTED` | `true` | `856b0` |
 
 ---
 
 ### F-FW-ENGINE-BOOTSTRAP-003: Universal YAML/JSON Data Loading & Polymorphic Deserialization
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `44755`
 
 The framework loads declarative game data transparently from both YAML and JSON files and dynamically deserializes polymorphic component schemas.
@@ -77,15 +77,15 @@ The framework loads declarative game data transparently from both YAML and JSON 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-ENGINE-BOOTSTRAP-003-C-001` | `load_data_file` transparently parses `.json`, `.yaml`, and `.yml` files using UTF-8 encoding and raises descriptive errors on missing files or malformed syntax. | `DEFINED` | `false` | `3cc7e` |
-| `F-FW-ENGINE-BOOTSTRAP-003-C-002` | `SceneLoader` locates, parses, and validates scene definitions (`*.yaml` or `*.json`) from the configured `scenes_dir`. | `DEFINED` | `false` | `1e91a` |
-| `F-FW-ENGINE-BOOTSTRAP-003-C-003` | Polymorphic component definitions (such as drawables and movement controllers) are dynamically deserialized against registered `ComponentRegistry` config models via `create_registry_validator`. | `DEFINED` | `false` | `813b7` |
+| `F-FW-ENGINE-BOOTSTRAP-003-C-001` | `load_data_file` transparently parses `.json`, `.yaml`, and `.yml` files using UTF-8 encoding and raises descriptive errors on missing files or malformed syntax. | `IMPLEMENTED` | `true` | `3cc7e` |
+| `F-FW-ENGINE-BOOTSTRAP-003-C-002` | `SceneLoader` locates, parses, and validates scene definitions (`*.yaml` or `*.json`) from the configured `scenes_dir`. | `IMPLEMENTED` | `true` | `1e91a` |
+| `F-FW-ENGINE-BOOTSTRAP-003-C-003` | Polymorphic component definitions (such as drawables and movement controllers) are dynamically deserialized against registered `ComponentRegistry` config models via `create_registry_validator`. | `IMPLEMENTED` | `true` | `813b7` |
 
 ---
 
 ### F-FW-ENGINE-BOOTSTRAP-004: Fluent Engine Bootstrapping Builders
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `d4156`
 
 Fluent builder classes assemble the core `GameContext`, UI components, and `PACGameplayView` from a `PACGameConfig` with minimal boilerplate while supporting targeted subsystem overrides.
@@ -93,15 +93,15 @@ Fluent builder classes assemble the core `GameContext`, UI components, and `PACG
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-ENGINE-BOOTSTRAP-004-C-001` | `GameEnvironmentBuilder.build_default(config=...)` and fluent `GameEnvironmentBuilder(config=...).build()` assemble a wired `PACGameplayView`, `GameContext`, and default UI components from a `PACGameConfig`. | `DEFINED` | `false` | `13e65` |
-| `F-FW-ENGINE-BOOTSTRAP-004-C-002` | `GameContextBuilder` assembles core engine subsystems into a strongly-typed `GameContext` while allowing game developers to inject custom subsystem overrides. | `DEFINED` | `false` | `68678` |
-| `F-FW-ENGINE-BOOTSTRAP-004-C-003` | `GameUIBuilder` assembles and registers default HUD and modal UI components for `PACGameplayView` while supporting custom UI component substitution. | `DEFINED` | `false` | `01d50` |
+| `F-FW-ENGINE-BOOTSTRAP-004-C-001` | `GameEnvironmentBuilder.build_default(config=...)` and fluent `GameEnvironmentBuilder(config=...).build()` assemble a wired `PACGameplayView`, `GameContext`, and default UI components from a `PACGameConfig`. | `IMPLEMENTED` | `true` | `13e65` |
+| `F-FW-ENGINE-BOOTSTRAP-004-C-002` | `GameContextBuilder` assembles core engine subsystems into a strongly-typed `GameContext` while allowing game developers to inject custom subsystem overrides. | `IMPLEMENTED` | `true` | `68678` |
+| `F-FW-ENGINE-BOOTSTRAP-004-C-003` | `GameUIBuilder` assembles and registers default HUD and modal UI components for `PACGameplayView` while supporting custom UI component substitution. | `IMPLEMENTED` | `true` | `01d50` |
 
 ---
 
 ### F-FW-ENGINE-BOOTSTRAP-005: Extensible Component Registry Infrastructure
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `362a7`
 
 A generic component registry system enables declarative registration and instantiation of extensible framework and game-specific components without modifying core engine code.
@@ -109,15 +109,15 @@ A generic component registry system enables declarative registration and instant
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-ENGINE-BOOTSTRAP-005-C-001` | `ComponentRegistry` registers named component types pairing a Pydantic configuration model with a factory callable. | `DEFINED` | `false` | `e332e` |
-| `F-FW-ENGINE-BOOTSTRAP-005-C-002` | Specialized framework registries (drawables, movement controllers, hotspot actions, Ink events, cutscene steps, and input actions) allow game developers to register custom extensions without modifying framework source code. | `DEFINED` | `false` | `77884` |
-| `F-FW-ENGINE-BOOTSTRAP-005-C-003` | Looking up an unregistered component type raises a descriptive error rather than failing silently. | `DEFINED` | `false` | `a8eb6` |
+| `F-FW-ENGINE-BOOTSTRAP-005-C-001` | `ComponentRegistry` registers named component types pairing a Pydantic configuration model with a factory callable. | `IMPLEMENTED` | `true` | `e332e` |
+| `F-FW-ENGINE-BOOTSTRAP-005-C-002` | Specialized framework registries (drawables, movement controllers, hotspot actions, Ink events, cutscene steps, and input actions) allow game developers to register custom extensions without modifying framework source code. | `IMPLEMENTED` | `true` | `77884` |
+| `F-FW-ENGINE-BOOTSTRAP-005-C-003` | Looking up an unregistered component type raises a descriptive error rather than failing silently. | `IMPLEMENTED` | `true` | `a8eb6` |
 
 ---
 
 ### F-FW-ENGINE-BOOTSTRAP-006: Synchronous Typed Event Bus Extensibility
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `e6ab5`
 
 A central, synchronous publish/subscribe `EventBus` decouples core subsystems, presentation coordinators, and custom game hooks via strongly-typed immutable events.
@@ -125,9 +125,9 @@ A central, synchronous publish/subscribe `EventBus` decouples core subsystems, p
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-ENGINE-BOOTSTRAP-006-C-001` | `EventBus` dispatches immutable, keyword-only event dataclasses synchronously via `publish(event=...)` to all handlers subscribed to that event type. | `DEFINED` | `false` | `f2265` |
-| `F-FW-ENGINE-BOOTSTRAP-006-C-002` | `subscribe(event_type=..., handler=..., priority=...)` executes handlers deterministically by descending priority (and registration order on ties) and returns an unsubscribe callable. | `DEFINED` | `false` | `6f7bf` |
-| `F-FW-ENGINE-BOOTSTRAP-006-C-003` | Game developers can define, publish, and subscribe to custom game-specific event dataclasses alongside built-in framework Request (`*RequestedEvent`) and Notification (`*Event`) events. | `DEFINED` | `false` | `b67ae` |
+| `F-FW-ENGINE-BOOTSTRAP-006-C-001` | `EventBus` dispatches immutable, keyword-only event dataclasses synchronously via `publish(event=...)` to all handlers subscribed to that event type. | `IMPLEMENTED` | `true` | `f2265` |
+| `F-FW-ENGINE-BOOTSTRAP-006-C-002` | `subscribe(event_type=..., handler=..., priority=...)` executes handlers deterministically by descending priority (and registration order on ties) and returns an unsubscribe callable. | `IMPLEMENTED` | `true` | `6f7bf` |
+| `F-FW-ENGINE-BOOTSTRAP-006-C-003` | Game developers can define, publish, and subscribe to custom game-specific event dataclasses alongside built-in framework Request (`*RequestedEvent`) and Notification (`*Event`) events. | `IMPLEMENTED` | `true` | `b67ae` |
 
 ---
 

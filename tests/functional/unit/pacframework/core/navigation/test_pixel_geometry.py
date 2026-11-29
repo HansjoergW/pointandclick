@@ -32,6 +32,8 @@ class TestPixelPoint:
         with pytest.raises(ValidationError):
             PixelPoint.model_validate({"x": True, "y": 0})
 
+    @pytest.mark.feature("F-FW-NAVIGATION-MOVEMENT-001", hash="bcbf3")
+    @pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-001-C-001", hash="dad1f")
     def test_point_conversions_and_arithmetic(self) -> None:
         pp = PixelPoint(x=320, y=140)
         pt = pp.to_point()

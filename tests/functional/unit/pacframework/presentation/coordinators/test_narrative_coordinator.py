@@ -30,6 +30,7 @@ def test_narrative_coordinator_trigger_plain_dialog(mock_context: MagicMock) -> 
     )
 
 
+@pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-004-C-002", hash="ef440")
 def test_narrative_coordinator_trigger_localized_dialog(mock_context: MagicMock) -> None:
     mock_loc = MagicMock()
     mock_loc.t.side_effect = lambda *, key, default=None: f"LOC_{key}"
@@ -45,6 +46,8 @@ def test_narrative_coordinator_trigger_localized_dialog(mock_context: MagicMock)
     )
 
 
+@pytest.mark.feature("F-FW-NARRATIVE-CUTSCENES-004", hash="a8472")
+@pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-004-C-001", hash="8a11c")
 def test_narrative_coordinator_evaluates_ink_dialog_with_immediate_and_deferred_events(
     mock_context: MagicMock,
 ) -> None:
@@ -121,6 +124,7 @@ def test_narrative_coordinator_subscribes_to_event_bus(mock_context: MagicMock) 
     )
 
 
+@pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-002-C-003", hash="afcbf")
 def test_narrative_coordinator_restores_ink_state_on_game_loaded(mock_context: MagicMock) -> None:
     from pacframework.core.events import GameLoadedEvent
     from pacframework.core.savegame.models import SaveGameDataModel, SaveMetadataModel
