@@ -141,6 +141,11 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **WP3: Project-Specific E2E & PySide6 Designer Rules**
   - [MODIFY] `rules/compliance/designer/e2e_rules.py` (`CDE-E2E-004`, `CDE-E2E-005`, `CDE-E2E-006`)
   - [MODIFY] `rules/compliance/designer/pyside6_rules.py` (`DES-ARC-004`, `CDE-QT6-002`, `CDE-QT6-003`, `CDE-QT6-006`, `CDE-QT6-009`, `CDE-QT6-010`)
+- [x] **WP4: Project-Specific Architecture, Game, Narrative & Asset Rules**
+  - [NEW] `rules/compliance/architecture/layer_boundaries.py` (`ARC-LAY-003`, `ARC-LAY-004`, `ARC-LAY-008`, `ARC-LAY-010`, `ARC-LAY-014`)
+  - [MODIFY] `rules/compliance/game/game_and_designer_rules.py` (`ARC-GAM-002`, `ARC-GAM-003`, `ARC-GAM-004`)
+  - [NEW] `rules/compliance/game/narrative_rules.py` (`CDE-INK-002`, `CDE-INK-003`)
+  - [NEW] `rules/compliance/game/asset_rules.py` (`DOC-AST-002`)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -150,11 +155,13 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] `tests/tools/ase_compliance/test_signature_and_naming_rules.py`
   - [NEW] `tests/tools/ase_compliance/test_yaml_flow_rule.py`
   - [NEW] `tests/tools/ase_compliance/test_designer_e2e_and_qt_rules.py`
+  - [NEW] `tests/tools/ase_compliance/test_project_architecture_and_game_rules.py`
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented generic test isolation & hygiene built-in rules (`CDE-TST-007`, `CDE-TST-004`, `CDE-TST-006`, `CDE-TST-012`); 5/5 targeted unit tests and `ase_compliance` check passed with 0 violations.
 - **WP2:** Implemented generic code & YAML built-in rules (`CDE-PYT-013` as advisory warning in `pyproject.toml`, `CDE-PYT-021`, `ARC-LAY-007`, `DOC-AST-003`); 4/4 targeted unit tests passed.
 - **WP3:** Implemented Designer E2E & PySide6 rules (`CDE-E2E-004..006`, `DES-ARC-004`, `CDE-QT6-002/003/006/009/010`); 2/2 targeted unit tests and `--preflight` passed.
+- **WP4:** Implemented project architecture, game, narrative & asset rules (`ARC-LAY-003/004/008/010/014`, `ARC-GAM-002..004`, `CDE-INK-002/003`, `DOC-AST-002`); 2/2 targeted unit tests and `--preflight` passed.
 
 ---
 

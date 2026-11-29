@@ -148,3 +148,140 @@ class AssetCatalogRule(TextFileRule):
     def check_text(self, *, context: FileContext) -> list[Violation]:
         return []
 
+
+class WalkToPointTransitionRule(ASTFileRule):
+    """Enforces scene transitions via SceneManager/ChangeSceneCommand rather than raw show_view() (ARC-GAM-002)."""
+
+    metadata = RuleMetadata(
+        id="ARC-GAM-002",
+        title="Walk-To Point Scene Transitions",
+        description="Game scene transitions must route through ChangeSceneCommand/SceneManager rather than raw show_view().",
+        category="game",
+        default_severity=Severity.ERROR,
+        checks=[
+            CheckItem(
+                id="ARC-GAM-002-C-01",
+                description="demo_game/ non-entrypoint modules do not bypass SceneManager with raw show_view() calls.",
+                check_type="Static",
+                reference="WalkToPointTransitionRule",
+            ),
+        ],
+        rationale="Walk-to-point navigation and fade/event hooks are orchestrated by SceneManager and ChangeSceneCommand.",
+        bad_example="window.show_view(next_scene_view)",
+        good_example="dispatcher.dispatch(ChangeSceneCommand(target_scene='room_alley'))",
+    )
+
+    def applies_to(self, *, file_path: Path) -> bool:
+        """Applies to demo_game/src/ modules excluding main.py bootstrap."""
+        norm = file_path.as_posix()
+        return norm.endswith(".py") and "demo_game/src/" in norm and file_path.name != "main.py"
+
+    def check_ast(self, *, context: ASTContext) -> list[Violation]:
+        """Flag raw show_view() calls outside main.py."""
+        violations: list[Violation] = []
+        for node in ast.walk(context.tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "show_view":
+                violations.append(
+                    Violation(
+                        rule_id=self.metadata.id,
+                        file_path=context.file_path,
+                        line=node.lineno,
+                        column=node.col_offset + 1,
+                        message="[ARC-GAM-002-C-01] Direct show_view() bypasses ChangeSceneCommand / SceneManager.",
+                        suggestion="Use ChangeSceneCommand or SceneManager for scene transitions.",
+                    )
+                )
+        return violations
+
+
+class ViewSectionModularityRule(ASTFileRule):
+    """Enforces modular Section/UIBuilder delegation in presentation views (ARC-GAM-003)."""
+
+    metadata = RuleMetadata(
+        id="ARC-GAM-003",
+        title="View and Section Modular Architecture",
+        description="Presentation views must delegate GUI widgets to dedicated UI sections/builders.",
+        category="game",
+        default_severity=Severity.ERROR,
+        checks=[
+            CheckItem(
+                id="ARC-GAM-003-C-01",
+                description="Views under src/pacframework/presentation/views/ do not import arcade.gui.UIManager directly.",
+                check_type="Static",
+                reference="ViewSectionModularityRule",
+            ),
+        ],
+        rationale="Separating views from arcade.gui widget construction keeps gameplay views clean and testable.",
+        bad_example="from arcade.gui import UIManager  # inside presentation/views/",
+        good_example="Inject DefaultDialogUI / DefaultInventoryUI via GameUIBuilder.",
+    )
+
+    def applies_to(self, *, file_path: Path) -> bool:
+        """Applies to view modules under src/pacframework/presentation/views/."""
+        norm = file_path.as_posix()
+        return norm.endswith(".py") and "src/pacframework/presentation/views/" in norm
+
+    def check_ast(self, *, context: ASTContext) -> list[Violation]:
+        """Flag direct arcade.gui UIManager imports in presentation views."""
+        violations: list[Violation] = []
+        for node in ast.walk(context.tree):
+            if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("arcade.gui"):
+                if any(alias.name == "UIManager" for alias in node.names):
+                    violations.append(
+                        Violation(
+                            rule_id=self.metadata.id,
+                            file_path=context.file_path,
+                            line=node.lineno,
+                            column=node.col_offset + 1,
+                            message="[ARC-GAM-003-C-01] Presentation view must not import UIManager directly.",
+                            suggestion="Delegate UI widget management to presentation/ui/ sections.",
+                        )
+                    )
+        return violations
+
+
+class ComponentRegistryPatternRule(ASTFileRule):
+    """Enforces generic ComponentRegistry extensibility without game-specific imports (ARC-GAM-004)."""
+
+    metadata = RuleMetadata(
+        id="ARC-GAM-004",
+        title="Component Registry Pattern for Extensibility",
+        description="Framework registries under src/pacframework/core/registries/ must remain game-agnostic.",
+        category="game",
+        default_severity=Severity.ERROR,
+        checks=[
+            CheckItem(
+                id="ARC-GAM-004-C-01",
+                description="src/pacframework/core/registries/ contains zero imports from demo_game or presentation.",
+                check_type="Static",
+                reference="ComponentRegistryPatternRule",
+            ),
+        ],
+        rationale="ComponentRegistry must allow games to register extensions dynamically without modifying framework core.",
+        bad_example="from demo_game import custom_component  # inside core/registries/",
+        good_example="Register custom components at game startup via ComponentRegistry.register(...).",
+    )
+
+    def applies_to(self, *, file_path: Path) -> bool:
+        """Applies to modules under src/pacframework/core/registries/."""
+        norm = file_path.as_posix()
+        return norm.endswith(".py") and "src/pacframework/core/registries/" in norm
+
+    def check_ast(self, *, context: ASTContext) -> list[Violation]:
+        """Flag demo_game or presentation imports inside core/registries/."""
+        violations: list[Violation] = []
+        for node in ast.walk(context.tree):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                if node.module.startswith(("demo_game", "pacframework.presentation")):
+                    violations.append(
+                        Violation(
+                            rule_id=self.metadata.id,
+                            file_path=context.file_path,
+                            line=node.lineno,
+                            column=node.col_offset + 1,
+                            message=f"[ARC-GAM-004-C-01] Registry must not import '{node.module}'.",
+                            suggestion="Keep ComponentRegistry generic and register game components at bootstrap.",
+                        )
+                    )
+        return violations
+

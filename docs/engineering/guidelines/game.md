@@ -30,6 +30,72 @@ Update state exclusively in on_update() handlers.
 
 ---
 
+## ARC-GAM-002 Walk-To Point Scene Transitions
+**Description:** Game scene transitions must route through ChangeSceneCommand/SceneManager rather than raw show_view().
+
+**Rationale:** Walk-to-point navigation and fade/event hooks are orchestrated by SceneManager and ChangeSceneCommand.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-GAM-002-C-01 | demo_game/ non-entrypoint modules do not bypass SceneManager with raw show_view() calls. | Static | WalkToPointTransitionRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+window.show_view(next_scene_view)
+```
+✅ **Correct:**
+```python
+dispatcher.dispatch(ChangeSceneCommand(target_scene='room_alley'))
+```
+
+---
+
+## ARC-GAM-003 View and Section Modular Architecture
+**Description:** Presentation views must delegate GUI widgets to dedicated UI sections/builders.
+
+**Rationale:** Separating views from arcade.gui widget construction keeps gameplay views clean and testable.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-GAM-003-C-01 | Views under src/pacframework/presentation/views/ do not import arcade.gui.UIManager directly. | Static | ViewSectionModularityRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+from arcade.gui import UIManager  # inside presentation/views/
+```
+✅ **Correct:**
+```python
+Inject DefaultDialogUI / DefaultInventoryUI via GameUIBuilder.
+```
+
+---
+
+## ARC-GAM-004 Component Registry Pattern for Extensibility
+**Description:** Framework registries under src/pacframework/core/registries/ must remain game-agnostic.
+
+**Rationale:** ComponentRegistry must allow games to register extensions dynamically without modifying framework core.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-GAM-004-C-01 | src/pacframework/core/registries/ contains zero imports from demo_game or presentation. | Static | ComponentRegistryPatternRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+from demo_game import custom_component  # inside core/registries/
+```
+✅ **Correct:**
+```python
+Register custom components at game startup via ComponentRegistry.register(...).
+```
+
+---
+
 ## CDE-INK-001 Narrative Integration & Story Encapsulation
 **Description:** Verify Ink story state encapsulation and declarative hotspot action resolution.
 
@@ -52,6 +118,50 @@ Interact strictly through InkRunner protocols.
 
 ---
 
+## CDE-INK-002 Hotspot Action Routing
+**Description:** Game application code in demo_game/ must not import bink directly; route through pacframework.
+
+**Rationale:** Routing narrative evaluation through InkRunner/NarrativeCoordinator preserves EventBus state sync.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-INK-002-C-01 | demo_game/src/ does not import bink directly outside pacframework narrative runner. | Static | HotspotActionRoutingRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+import bink  # inside demo_game/src/
+```
+✅ **Correct:**
+```python
+Use InkRunner and NarrativeCoordinator from pacframework.
+```
+
+---
+
+## CDE-INK-003 Ink Knot Validation
+**Description:** Compiled Ink story files under demo_game/assets/story/ must be valid non-empty JSON.
+
+**Rationale:** Corrupt or empty compiled Ink story JSON files cause runtime failures on first hotspot interaction.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-INK-003-C-01 | Compiled .json story files under demo_game/assets/story/ parse as valid JSON objects. | Static | InkKnotValidationRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+demo_game/assets/story/main_story.json contains invalid JSON
+```
+✅ **Correct:**
+```python
+Compile .ink sources with inklecate into valid JSON story files.
+```
+
+---
+
 ## DOC-AST-001 Asset Catalog & Path Hygiene
 **Description:** Verify runtime resources reside inside assets directories.
 
@@ -70,4 +180,26 @@ src/pacframework/sprites/player.png
 ✅ **Correct:**
 ```python
 assets/sprites/player.png
+```
+
+---
+
+## DOC-AST-002 Resource Directory Organization
+**Description:** Runtime assets under demo_game/assets/ must reside in canonical asset subdirectories without Python code.
+
+**Rationale:** Predictable asset folder structure enables convention-over-configuration loading.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| DOC-AST-002-C-01 | demo_game/assets/ contains only recognized resource directories and zero .py source files. | Static | ResourceDirectoryOrganizationRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+demo_game/assets/helper.py or demo_game/assets/misc_dump/
+```
+✅ **Correct:**
+```python
+demo_game/assets/backgrounds/, demo_game/assets/data/scenes/, demo_game/assets/sprites/
 ```

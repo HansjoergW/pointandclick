@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-29T05:36:20.584300+00:00",
+  "generated_at": "2026-11-29T05:37:57.271609+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3664,6 +3664,16 @@
         "test_generate_domain_readme_for_dsn",
         "test_generate_root_readme_contains_table_and_diagram",
         "test_update_all_spec_overviews_is_idempotent"
+      ]
+    },
+    "tests/tools/ase_compliance/test_project_architecture_and_game_rules.py": {
+      "summary": "Unit tests for WP4 project architecture, game, narrative, and asset rules.",
+      "category": "tools",
+      "hash": "sha256:4594b1078cead883f602d41f1d72394bd8546222c7d6889656c2cc65333f399e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_architecture_layer_boundary_rules",
+        "test_game_narrative_and_asset_rules"
       ]
     },
     "tests/tools/ase_compliance/test_qa_preflight_compliance.py": {
