@@ -8,9 +8,15 @@ Verifies plugin compliance checks coverage for:
 
 from pathlib import Path
 
+import pytest
+
 from pacframework.core.engine.game_config import PACGameConfig
 
 
+@pytest.mark.constraint("F-GAME-WORLD-SHOWCASE-001-C-003", hash="bd22e")
+@pytest.mark.constraint("F-GAME-PLAYFLOW-SHOWCASE-003-C-001", hash="6524a")
+@pytest.mark.constraint("F-GAME-PLAYFLOW-SHOWCASE-003-C-003", hash="f3782")
+@pytest.mark.constraint("F-GAME-PLAYFLOW-SHOWCASE-005-C-003", hash="a6184")
 def test_pac_compliance_plugin_fixtures(pac_game_root: Path, pac_game_config: PACGameConfig) -> None:
     """Verify that pacframework pytest plugin fixtures resolve the game root and config."""
     assert pac_game_root.is_dir()

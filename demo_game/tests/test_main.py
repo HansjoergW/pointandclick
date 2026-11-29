@@ -2,12 +2,17 @@
 
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from game.main import GameWindow, main
 
 
 class TestGameMain:
     """Tests for GameWindow initialization, viewport resize, setup and main function."""
 
+    @pytest.mark.feature("F-GAME-WORLD-SHOWCASE-001", hash="dc8f0")
+    @pytest.mark.constraint("F-GAME-WORLD-SHOWCASE-001-C-001", hash="4a1b2")
+    @pytest.mark.constraint("F-GAME-WORLD-SHOWCASE-001-C-002", hash="6eaec")
     def test_game_window_headless(self):
         """Test GameWindow initialization and localization setup in headless mode."""
         win = GameWindow(visible=False)
@@ -36,6 +41,9 @@ class TestGameMain:
         assert win.current_view is not None
         win.close()
 
+    @pytest.mark.feature("F-GAME-PLAYFLOW-SHOWCASE-005", hash="74cde")
+    @pytest.mark.constraint("F-GAME-PLAYFLOW-SHOWCASE-005-C-001", hash="e78f8")
+    @pytest.mark.constraint("F-GAME-PLAYFLOW-SHOWCASE-005-C-002", hash="a6996")
     def test_game_full_lifecycle_and_draw_headless(self):
         """Test full game initialization, update loop, drawing, and scene transitions in headless mode."""
         import pyglet.gl.lib

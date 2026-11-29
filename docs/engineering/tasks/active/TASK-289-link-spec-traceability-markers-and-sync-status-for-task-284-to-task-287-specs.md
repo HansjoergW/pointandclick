@@ -87,7 +87,7 @@ Link all 13 Framework (`fw/`) and Demo Game (`game/`) context specifications aut
     - Specs: `docs/product/specs/fw/FW-AUDIO.md`, `FW-SAVEGAME.md`, `FW-I18N.md`, `FW-CLI.md`
     - Tests: Existing tests under `tests/functional/` (plus mirrored gap tests if needed)
     - Gate: Targeted `pytest` + `DOC-SPC-002` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Batch 4 — Demo Game Showcase (`TASK-287` Specs)**
+  - [x] **WP4: Batch 4 — Demo Game Showcase (`TASK-287` Specs)**
     - Specs: `docs/product/specs/game/GAME-WORLD-SHOWCASE.md`, `GAME-PLAYFLOW-SHOWCASE.md`
     - Tests: `demo_game/tests/compliance/`, `demo_game/tests/integration/views/`, `demo_game/tests/test_main.py` (plus focused gap tests if needed)
     - Gate: Targeted `pytest` + `DOC-SPC-002` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -131,6 +131,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP1 Completed:** Linked 81 markers (20 Features, 61 Constraints) across `FW-ENGINE-BOOTSTRAP`, `FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, and `FW-NAVIGATION-MOVEMENT` in 40 test files; synced all 4 specs to `IMPLEMENTED` / `Tested: true`. Targeted pytest (213 passed), `DOC-SPC-002` (0 drift), and `run_qa.py --preflight` passed.
 - **WP2 Completed:** Linked 62 markers (16 Features, 46 Constraints) across `FW-INTERACTION-INVENTORY`, `FW-NARRATIVE-CUTSCENES`, and `FW-UI-HUD` in 27 test files; synced all 3 specs to `IMPLEMENTED` / `Tested: true`. Targeted pytest (168 passed), `DOC-SPC-002` (0 drift), and `run_qa.py --preflight` passed.
 - **WP3 Completed:** Linked 66 markers (16 Features, 50 Constraints) across `FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, and `FW-CLI` in 18 test files, adding 2 unit tests in `test_save_load_coordinator.py` for `capture_thumbnail_bytes()` (`F-FW-SAVEGAME-004-C-002`/`C-003`). Documented `F-FW-AUDIO-001-C-004` (`PauseStateChangedEvent` master bus mute) as unimplemented (`DEFINED` / `Tested: false`). Targeted pytest (116 passed), `DOC-SPC-002` (0 drift), and `run_qa.py --preflight` passed.
+- **WP4 Completed:** Linked all 43 markers (11 Features, 32 Constraints) across `GAME-WORLD-SHOWCASE` and `GAME-PLAYFLOW-SHOWCASE` in `demo_game/tests/` (adding `demo_game/tests/compliance/test_world_showcase_specs.py` and registering `feature`/`constraint` markers in `demo_game/pyproject.toml`). Synced both `GAME-*` specs to `IMPLEMENTED` / `Tested: true`. `demo_game/tests` (23 passed), `DOC-SPC-002` (0 drift), and `run_qa.py --preflight` passed.
 
 ---
 
