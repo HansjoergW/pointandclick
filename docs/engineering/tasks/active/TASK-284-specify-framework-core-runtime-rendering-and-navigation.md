@@ -86,7 +86,7 @@ Reverse-engineer and document the first batch of user-facing Framework (`fw/`) c
     - Target Spec: `docs/product/specs/fw/FW-VIEWPORT-CAMERA.md`
     - Codebase & Docs Inspected (via `ast-inspector` MCP): `src/pacframework/presentation/` (`viewport_manager.py`, `camera_controller.py`, `coordinators/viewport_coordinator.py`), `docs/product/architecture/subsystems/viewport_and_cameras.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP4: Author `FW-NAVIGATION-MOVEMENT.md`**
+  - [x] **WP4: Author `FW-NAVIGATION-MOVEMENT.md`**
     - Target Spec: `docs/product/specs/fw/FW-NAVIGATION-MOVEMENT.md`
     - Codebase & Docs Inspected (via `ast-inspector` MCP): `src/pacframework/core/navigation/` (`pathfinding.py`, `walkbox.py`, `controllers/`), `docs/product/architecture/subsystems/navigation_and_movement.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
@@ -125,11 +125,14 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [FW-SCENE-RENDERING.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-SCENE-RENDERING.md) (6 Features, 18 Constraints; hashes synced)
 - [x] **WP3: Framework Viewport & Camera Specification**
   - [NEW] [FW-VIEWPORT-CAMERA.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-VIEWPORT-CAMERA.md) (4 Features, 12 Constraints; hashes synced)
+- [x] **WP4: Framework Navigation & Movement Specification**
+  - [NEW] [FW-NAVIGATION-MOVEMENT.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-NAVIGATION-MOVEMENT.md) (4 Features, 13 Constraints; hashes synced)
 
 ### 3. Execution Log / Notes
 - **WP1:** Authored `FW-ENGINE-BOOTSTRAP.md` covering `PACGameConfig`, `AssetConfig` & catalog, `load_data_file`/`SceneLoader`/polymorphic registry deserialization, fluent builders (`GameEnvironmentBuilder`, `GameContextBuilder`, `GameUIBuilder`), `ComponentRegistry`, and `EventBus`. Verified `DOC-SPC-002` (0 violations).
 - **WP2:** Authored `FW-SCENE-RENDERING.md` covering `SceneModel` & entrances, multi-layer parallax & `visible_if`, Y-depth sorting & `PerspectiveScalingModel`, built-in drawables (`static_image`, `animated_sprite`, `moving_image`, player), `SpriteManifestModel`/`ManifestSpriteSheet` lifecycles, and canonical layout/shadow calculations. Verified `DOC-SPC-002` (0 violations).
 - **WP3:** Authored `FW-VIEWPORT-CAMERA.md` covering `ViewportManager` letterboxing, three-tier coordinate projection (`screen_to_virtual`, `virtual_to_screen`, `GameplayViewportCoordinator`), `CameraController` smooth follow/deadzone/clamping/pixel-snap, and dynamic zoom via `CameraZoomRequestedEvent`/`CameraResetRequestedEvent`. Verified `DOC-SPC-002` (0 violations).
+- **WP4:** Authored `FW-NAVIGATION-MOVEMENT.md` covering geometric Value Objects (`Point`/`PixelPoint`/`PixelPolygon`/`PixelBoundingBox`/`Direction`), walkbox clamping, visibility-graph A* pathfinding & obstacle avoidance, destination/entrance navigation, and autonomous movement controllers (`Patrol`, `Ellipse`, `Stationary`). Verified `DOC-SPC-002` (0 violations).
 
 ---
 
