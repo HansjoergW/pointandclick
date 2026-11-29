@@ -56,12 +56,12 @@ Reverse-engineer and document the second batch of user-facing Framework (`fw/`) 
 - **`FW-UI-HUD`**: Built-in UI sections (Title/Main Menu, Pause/Settings Menu, Inventory Bar, Dialog/Subtitle overlay, Verb Coin UI, tooltips), UI input routing, and custom UI extension hooks.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **3 Context Specifications Created:** `docs/product/specs/fw/FW-INTERACTION-INVENTORY.md`, `FW-NARRATIVE-CUTSCENES.md`, and `FW-UI-HUD.md` are scaffolded from `.agents/skills/create-spec-doc/resources/spec_template.md` with uppercase Context IDs, `status: ACTIVE` (or `DRAFT` if unreviewed), Scope & Boundaries, Narrative Story, and `related_specs` cross-links (including links to Batch 1 `FW-*` specs).
-- [ ] **User-Facing Reverse-Engineering Accuracy:** Every Feature (`F-FW-<CONTEXT>-XXX`) and Constraint (`F-FW-<CONTEXT>-XXX-C-YYY`) describes observable capabilities from a **Game Developer** or **Player** perspective, verified against the actual `src/pacframework/` implementation and subsystem docs (no hallucinated or unimplemented capabilities presented as existing).
-- [ ] **Deterministic Status & Hash Compliance (`DOC-SPC-002`):** All authored Features and Constraints are recorded with `Status: DEFINED`, `Tested: false`, and exact 5-character SHA-256 hashes computed via `scripts.spec_hash.compute_spec_hash()`. No existing test files under `tests/` are modified in this task.
-- [ ] **Ubiquitous Language Adherence:** All terminology strictly follows `docs/domain/glossary.md` (e.g., `Hotspot`, `Verb Coin`, `Inventory Item`, `Inventory State`, `ActionList / Cutscene Queue`, `Scene`).
-- [ ] **Overview Catalog & Dependency Graph Sync:** `docs/product/specs/README.md` and `docs/product/specs/fw/README.md` are regenerated cleanly via `overview.py`, displaying all 3 new `FW-*` specs and their inter-spec dependencies.
-- [ ] **Quality Gate Pass:** `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` and `poetry run python run_qa.py` pass with 0 violations.
+- [x] **3 Context Specifications Created:** `docs/product/specs/fw/FW-INTERACTION-INVENTORY.md`, `FW-NARRATIVE-CUTSCENES.md`, and `FW-UI-HUD.md` are scaffolded from `.agents/skills/create-spec-doc/resources/spec_template.md` with uppercase Context IDs, `status: ACTIVE` (or `DRAFT` if unreviewed), Scope & Boundaries, Narrative Story, and `related_specs` cross-links (including links to Batch 1 `FW-*` specs).
+- [x] **User-Facing Reverse-Engineering Accuracy:** Every Feature (`F-FW-<CONTEXT>-XXX`) and Constraint (`F-FW-<CONTEXT>-XXX-C-YYY`) describes observable capabilities from a **Game Developer** or **Player** perspective, verified against the actual `src/pacframework/` implementation and subsystem docs (no hallucinated or unimplemented capabilities presented as existing).
+- [x] **Deterministic Status & Hash Compliance (`DOC-SPC-002`):** All authored Features and Constraints are recorded with `Status: DEFINED`, `Tested: false`, and exact 5-character SHA-256 hashes computed via `scripts.spec_hash.compute_spec_hash()`. No existing test files under `tests/` are modified in this task.
+- [x] **Ubiquitous Language Adherence:** All terminology strictly follows `docs/domain/glossary.md` (e.g., `Hotspot`, `Verb Coin`, `Inventory Item`, `Inventory State`, `ActionList / Cutscene Queue`, `Scene`).
+- [x] **Overview Catalog & Dependency Graph Sync:** `docs/product/specs/README.md` and `docs/product/specs/fw/README.md` are regenerated cleanly via `overview.py`, displaying all 3 new `FW-*` specs and their inter-spec dependencies.
+- [x] **Quality Gate Pass:** `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` and `poetry run python run_qa.py` pass with 0 violations.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None (documentation-only reverse-engineering task; no Python source or JSON/YAML schema files are modified).
@@ -73,19 +73,19 @@ Reverse-engineer and document the second batch of user-facing Framework (`fw/`) 
   - **Zero Layer Impact:** No code under `src/` or `tests/` is created or edited; Clean Architecture boundaries (`ARC-LAY`) are unaffected.
 - **Declarative Overrides & Behavior Suppression:** N/A (documentation-only task).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Author `FW-INTERACTION-INVENTORY.md`**
+  - [x] **WP1: Author `FW-INTERACTION-INVENTORY.md`**
     - Target Spec: `docs/product/specs/fw/FW-INTERACTION-INVENTORY.md`
     - Codebase & Docs Inspected (via `ast-inspector` MCP): `src/pacframework/core/inventory/`, `src/pacframework/presentation/coordinators/` (`InteractionCoordinator`), `src/pacframework/presentation/commands/`, `docs/product/architecture/subsystems/interactions_and_hotspots.md`, `docs/product/architecture/subsystems/ui_and_inventory.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP2: Author `FW-NARRATIVE-CUTSCENES.md`**
+  - [x] **WP2: Author `FW-NARRATIVE-CUTSCENES.md`**
     - Target Spec: `docs/product/specs/fw/FW-NARRATIVE-CUTSCENES.md`
     - Codebase & Docs Inspected (via `ast-inspector` MCP): `src/pacframework/core/narrative/` (`InkRunner`, `CutsceneRunner`, `CutsceneContext`), `src/pacframework/presentation/coordinators/` (`NarrativeCoordinator`), `docs/product/architecture/subsystems/narrative_and_cutscenes.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP3: Author `FW-UI-HUD.md`**
+  - [x] **WP3: Author `FW-UI-HUD.md`**
     - Target Spec: `docs/product/specs/fw/FW-UI-HUD.md`
     - Codebase & Docs Inspected (via `ast-inspector` MCP): `src/pacframework/presentation/ui/`, `src/pacframework/presentation/views/gameplay_view.py`, `docs/product/architecture/subsystems/gui.md`, `docs/product/architecture/subsystems/ui_and_inventory.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP4: Regenerate Specification Overviews & Full QA Gate**
+  - [x] **WP4: Regenerate Specification Overviews & Full QA Gate**
     - Target Files: `docs/product/specs/README.md`, `docs/product/specs/fw/README.md` (auto-generated via `overview.py`)
     - Verification: `poetry run python run_qa.py` (Full QA gate) -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -106,24 +106,27 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
 
-#### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
-
-#### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+#### Specification & Documentation Changes
+- [x] **WP1: Interactions, Hotspots, Inventory & Command Dispatch**
+  - [NEW] [FW-INTERACTION-INVENTORY.md](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) — 6 Features, 18 Constraints (`Status: DEFINED`, `Tested: false`, synced SHA-256 hashes).
+- [x] **WP2: Narrative Execution, Ink Events & Cutscene ActionLists**
+  - [NEW] [FW-NARRATIVE-CUTSCENES.md](../../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md) — 5 Features, 15 Constraints (`Status: DEFINED`, `Tested: false`, synced SHA-256 hashes).
+- [x] **WP3: UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks**
+  - [NEW] [FW-UI-HUD.md](../../../product/specs/fw/FW-UI-HUD.md) — 5 Features, 13 Constraints (`Status: DEFINED`, `Tested: false`, synced SHA-256 hashes).
+- [x] **WP4: Specification Overview Regeneration**
+  - [MODIFY] [docs/product/specs/README.md](../../../product/specs/README.md)
+  - [MODIFY] [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Verified actual implementation via `ast-inspector` MCP (`InventoryManager`, `HotspotModel`, `SceneManager.get_hotspot_at`, `SceneInteractionHandler`, `InteractionCoordinator`, `HotspotActionRegistry`, `presentation/commands`). Confirmed direct-click priority resolution (`talk`, `use`, `look`, `walk`) and item-on-hotspot fallback (`action_failed_sound` + `fallback_use_item_payload`) rather than an unimplemented Verb Coin overlay. Synced hashes via `tools.ase_compliance.governance.spec.drift --sync-hashes` and passed `DOC-SPC-002` (0 violations). Committed as `7eb8ca47`.
+- **WP2:** Inspected `InkRunner`, `CutsceneRunner`, `InkEventRegistry`, `cutscene_handlers.py`, and `NarrativeCoordinator` via `ast-inspector` MCP. Documented Ink story loading/evaluation, variable/state persistence, 13 built-in Ink events, immediate vs. deferred `CHANGE_SCENE` dispatch, and declarative ActionList steps including `parallel`/`sequential` composition. Passed `DOC-SPC-002` (0 violations). Committed as `8c581c77`.
+- **WP3:** Inspected `presentation/ui/` (`PriorityUIManager`, `UIElementProtocol`, `HUDVisibilityController`, `DefaultInventoryUI`, `DefaultMenuUI`, `DefaultDialogUI`, `PauseModalUI`, `SaveLoadModalUI`, `ArcadeGUIElement`). Documented Z-order layering, modal focus stack gameplay pause, edge-hover hysteresis, built-in HUD/modal panels, and dual canvas + `arcade.gui` extensibility. Passed `DOC-SPC-002` (0 violations). Committed as `516dc4b7`.
+- **WP4:** Regenerated specification overview catalogs (`poetry run python -m tools.ase_compliance.governance.spec.overview`) and passed full QA gate (`poetry run python run_qa.py`, 14/14 checks passed in 103.02s).
 
 ---
 
@@ -133,16 +136,35 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Specification Compliance (`DOC-SPC-002`):** `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> 0 violations
+- [x] **Full QA Suite (Ruff, Pyright, Compliance, Pytest):** `poetry run python run_qa.py` -> All 14 checks passed (103.02s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected (documentation-only task; zero `src/` or `tests/` modifications).
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (103.02s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.55s)
+  [PASS]  Ruff Lint Check (Framework) (0.57s)
+  [PASS]  Pyright Type Check (Framework) (59.87s)
+  [PASS]  ASE Static Compliance Check (55.10s)
+  [PASS]  Pytest Functional (Framework) (87.61s)
+  [PASS]  Pytest E2E (Scene Designer) (11.99s)
+  [PASS]  Pytest Tools (56.13s)
+  [PASS]  Pytest Repository Scripts (29.37s)
+  [PASS]  Pytest Agent Skills (74.82s)
+  [PASS]  Ruff Format Check (Demo Game) (0.44s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.43s)
+  [PASS]  Pyright Type Check (Demo Game) (10.19s)
+  [PASS]  Pytest Functional (Demo Game) (28.46s)
+  [PASS]  Pytest Compliance (Demo Game) (22.09s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
