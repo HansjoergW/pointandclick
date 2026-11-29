@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-29T12:45:32.131814+00:00",
+  "generated_at": "2026-11-29T12:48:53.570449+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -387,7 +387,7 @@
     "tests/functional/unit/paccli/commands/test_info.py": {
       "summary": "Unit tests for 'pac info' command.",
       "category": "unit",
-      "hash": "sha256:11849e6c4555758dce258716262e2fd843a1b9feea029bd28c5567ab5259995a",
+      "hash": "sha256:6b423340135b9289dfb36357bb262c11225f4aa0717cfd9472a30cfc80a116e2",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_info_command"
@@ -396,7 +396,7 @@
     "tests/functional/unit/paccli/commands/test_preview.py": {
       "summary": "Unit tests for 'pac preview' CLI command.",
       "category": "unit",
-      "hash": "sha256:0b1aa0d379ac5a4713f53ff62a04cc6c22a642d7fbb114900d8a4297874ee497",
+      "hash": "sha256:c98cd21c73e26fb39c094f9584e9fd64bca71faef4943b9d25abb2f0bbe18173",
       "compliance_rules": [],
       "test_cases": [
         "test_preview_cmd_missing_scene_and_state",
@@ -408,7 +408,7 @@
     "tests/functional/unit/paccli/commands/test_schema.py": {
       "summary": "Unit and functional tests for 'pac schema export' CLI command.",
       "category": "unit",
-      "hash": "sha256:c47bb218ba1249890bbbaf8032f40e45005b60dd468bbe59b39bc83c5c6dbbd5",
+      "hash": "sha256:38fccafb5c8e84b645a33f476c94479c45a9cf34b25ffe2fc0e60ebb20772ba3",
       "compliance_rules": [],
       "test_cases": [
         "test_schema_export_all_schemas",
@@ -421,7 +421,7 @@
     "tests/functional/unit/paccli/commands/test_sprite.py": {
       "summary": "Unit tests for 'pac sprite' CLI command group.",
       "category": "unit",
-      "hash": "sha256:07702652e750ac6bd11ff32a33e95ee770a484080ac75a0d9449cea2384b5f99",
+      "hash": "sha256:cb4da384d842b243725fe9b42eba529325a6643fa73cc4f0c99bb80bd565ed89",
       "compliance_rules": [],
       "test_cases": [
         "test_generate_lpc_manifest_dict",
@@ -454,7 +454,7 @@
     "tests/functional/unit/paccli/test_main.py": {
       "summary": "Unit tests for PACFramework CLI entry point and root command group.",
       "category": "unit",
-      "hash": "sha256:1eb07db22e72fdf43a77f73a2e3e9747bcb619959ff14fa39bcfccf1ecc713b8",
+      "hash": "sha256:5f20c90188514cd191c0bd3c17b614ed226cffdd39ef57b3b992ac32a434a35e",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_help",
@@ -1560,7 +1560,7 @@
     "tests/functional/unit/pacframework/core/audio/test_audio_manager.py": {
       "summary": "Unit tests for the core AudioManager and audio channels.",
       "category": "unit",
-      "hash": "sha256:99092bda8dde950a5769ee1b97c25349c77bd5b04992e27fd3f7496e25ee9357",
+      "hash": "sha256:6cb438ae5fce7142e85273026bafa57aac5f11a9ae5258741d6bbb618fe292c4",
       "compliance_rules": [],
       "test_cases": [
         "TestAudioManager",
@@ -1590,7 +1590,7 @@
     "tests/functional/unit/pacframework/core/audio/test_driver.py": {
       "summary": "Unit tests for the low-level AudioDriver protocol, ArcadeAudioDriver, and HeadlessAudioDriver.",
       "category": "unit",
-      "hash": "sha256:058e840dc48497daad662460273eb4a8d864f0382858f441cdf1f590bd35fa14",
+      "hash": "sha256:d8871e8050d10f7a2edf3b27e812b830926e892e51e501a913466cc0de71608c",
       "compliance_rules": [],
       "test_cases": [
         "TestArcadeAudioDriver",
@@ -1606,7 +1606,7 @@
     "tests/functional/unit/pacframework/core/audio/test_emitter.py": {
       "summary": "Functional unit tests for positional audio emitters, distance attenuation, and panning.",
       "category": "unit",
-      "hash": "sha256:9096c300d575f7cc8f17b6ce50435259a4e3a5ddf7c9fcddd98d0e16a53e81fe",
+      "hash": "sha256:fa508de66f4ad25a1804ecc1986dc79b17fce874bc6b04ab6934e1cbde2c27e4",
       "compliance_rules": [],
       "test_cases": [
         "TestAttenuationCalculations",
@@ -1677,7 +1677,7 @@
     "tests/functional/unit/pacframework/core/audio/test_models.py": {
       "summary": "Unit tests for core.audio.models audio representations and data structures.",
       "category": "unit",
-      "hash": "sha256:87373ded50ff96b33b71f2ddb6bd76ce00e2b7dba6861138b254caa3956faa1a",
+      "hash": "sha256:04a8fa0c2e1e19e91787324d63e068b2214fe4776cc28cfa25573b8013d9f4e9",
       "compliance_rules": [],
       "test_cases": [
         "test_active_track_model_defaults",
@@ -1700,7 +1700,7 @@
     "tests/functional/unit/pacframework/core/engine/test_game_config.py": {
       "summary": "Unit tests for top-level PACGameConfig parsing, file loading, and sub-config extraction.",
       "category": "unit",
-      "hash": "sha256:5d0eb81cd846dba2c94bd841d7037e5488e94763eededc8be49421061cf095a2",
+      "hash": "sha256:02f780238e1f6500c308f82a09ab5c5dfe3a0008d835fbd41dce1f49ba3202a0",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_config_defaults_bounds_and_validation",
@@ -1797,7 +1797,7 @@
     "tests/functional/unit/pacframework/core/i18n/test_localization_manager.py": {
       "summary": "Unit tests for LocalizationManager and i18n data models.",
       "category": "unit",
-      "hash": "sha256:72003f1b156b8b0f3b69bf8614e0f1f65348a123ca4f68fd4a30408639d0a6fc",
+      "hash": "sha256:5e5c08b2d1bca1a38f048db167d2b7a85eaa3fb91ad9471ad09c1de1b94723f5",
       "compliance_rules": [],
       "test_cases": [
         "test_i18n_manifest_model",
@@ -2261,7 +2261,7 @@
     "tests/functional/unit/pacframework/core/savegame/test_models.py": {
       "summary": "Functional tests for savegame data models.",
       "category": "unit",
-      "hash": "sha256:2e05f89236f71fa0da0fd319ff394fae78f02b600e43b1f62073e87d420e6772",
+      "hash": "sha256:af6fd03b1abe4ce845bf0e1fccef6f70f9b7e7bc0c4788073e586d46db7ba3a8",
       "compliance_rules": [],
       "test_cases": [
         "test_save_game_data_serialization_roundtrip",
@@ -2271,7 +2271,7 @@
     "tests/functional/unit/pacframework/core/savegame/test_save_manager.py": {
       "summary": "Functional tests for headless SaveGameManager.",
       "category": "unit",
-      "hash": "sha256:26f76dd7e8bf35a164bae2c4efd0251843829ea812bfe28250b8488a6116ddaf",
+      "hash": "sha256:1ba9b63ea3b1a2386f883fbf78b86524dc6dddf3bf15870a50ccd0d6480dfb96",
       "compliance_rules": [],
       "test_cases": [
         "test_delete_slot",
@@ -2476,7 +2476,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_audio_coordinator.py": {
       "summary": "Unit tests for GameplayAudioCoordinator.",
       "category": "unit",
-      "hash": "sha256:489bef252a8e487dde7e282382783caf1615c335e1a9fb8ebe0ea321adb8c04d",
+      "hash": "sha256:6913c37c85f923bb6e7ab5573083bc8593c7a57d3533a7a77866e460cc35c599",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_coordinator_apply_scene_audio_with_music_and_ambience",
@@ -2514,9 +2514,11 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py": {
       "summary": "Unit tests for SaveLoadCoordinator.",
       "category": "unit",
-      "hash": "sha256:bcd95cc4c5cf842441367ce5ac7e7f64a5b7dfc1f12929a67214bee78ec84dbb",
+      "hash": "sha256:713519d124b281fd51f90e6b0609e261f356627d4bf286ba74cba9a1bd577fd8",
       "compliance_rules": [],
       "test_cases": [
+        "test_save_load_coordinator_capture_thumbnail_bytes",
+        "test_save_load_coordinator_capture_thumbnail_headless_fallback",
         "test_save_load_coordinator_dialogs",
         "test_save_load_coordinator_load_game",
         "test_save_load_coordinator_save_game"
@@ -2996,7 +2998,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:1932f150052d30154b92467355bcecd726e397900ab040331eb0590edffed452",
+      "hash": "sha256:caca01a0d73239b62980259abbec7555afb75b1c03648d7a2617e2a9ddbcedf4",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
@@ -3015,7 +3017,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_audio.py": {
       "summary": "Unit tests for audio handling in PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:03a4b5d7d28ef4ef6e210f6262ca618d03927fc660fbc39d6f11a996da5440b8",
+      "hash": "sha256:95dba0aae3039047023ff01209d022fbae1da41716a2ae91d9d2a31db6bed1a1",
       "compliance_rules": [],
       "test_cases": [
         "test_gameplay_view_audio_preload_on_setup",
@@ -3218,7 +3220,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_i18n.py": {
       "summary": "Unit tests for pacframework.testing i18n validation utilities.",
       "category": "unit",
-      "hash": "sha256:eafe7fecea55a930bf204355a5d59670e1c39710637b06ddf8c004024cb620d9",
+      "hash": "sha256:c406ee97f3b0c80a558c3273ad2dfc22ac2626661226515e00d75af8f9147b3a",
       "compliance_rules": [],
       "test_cases": [
         "test_flatten_translation_dict",

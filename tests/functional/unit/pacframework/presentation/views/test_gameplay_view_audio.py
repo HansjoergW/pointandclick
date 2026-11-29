@@ -178,6 +178,7 @@ def test_ink_play_jingle_event_with_ducking(
     assert pytest.approx(audio_driver.active_handles[h]["volume"], abs=0.05) == 0.32
 
 
+@pytest.mark.constraint("F-FW-AUDIO-003-C-004", hash="be791")
 def test_scene_emitters_lifecycle_in_gameplay_view(
     shared_window: arcade.Window,
     audio_game_config: PACGameConfig,

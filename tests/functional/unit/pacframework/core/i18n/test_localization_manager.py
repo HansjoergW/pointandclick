@@ -2,10 +2,15 @@
 
 from pathlib import Path
 
+import pytest
+
 from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.i18n.models import I18nManifest, LanguageInfo
 
 
+@pytest.mark.feature("F-FW-I18N-001", hash="41f42")
+@pytest.mark.constraint("F-FW-I18N-001-C-001", hash="9b3f8")
+@pytest.mark.constraint("F-FW-I18N-001-C-004", hash="8f43c")
 def test_i18n_manifest_model() -> None:
     """Test serialization and defaults of I18nManifest model."""
     manifest = I18nManifest(
@@ -20,6 +25,8 @@ def test_i18n_manifest_model() -> None:
     assert manifest.languages[1].name == "Deutsch"
 
 
+@pytest.mark.constraint("F-FW-I18N-001-C-002", hash="98b8b")
+@pytest.mark.constraint("F-FW-I18N-001-C-003", hash="9339a")
 def test_localization_manager_loads_manifest_and_resolves_keys(tmp_path: Path) -> None:
     """Test that LocalizationManager loads manifest and resolves strings."""
     i18n_dir = tmp_path / "i18n"
@@ -87,6 +94,9 @@ def test_localization_manager_loads_manifest_and_resolves_keys(tmp_path: Path) -
     assert loc.t(key="ui.inventory.title") == "持ち物"
 
 
+@pytest.mark.feature("F-FW-I18N-002", hash="841cf")
+@pytest.mark.constraint("F-FW-I18N-002-C-001", hash="a8ac4")
+@pytest.mark.constraint("F-FW-I18N-002-C-002", hash="e5ebb")
 def test_localization_manager_fallback(tmp_path: Path) -> None:
     """Test that missing keys fall back to default language or explicit default."""
     i18n_dir = tmp_path / "i18n"
@@ -111,6 +121,10 @@ def test_localization_manager_fallback(tmp_path: Path) -> None:
     assert loc.t(key="") == ""
 
 
+@pytest.mark.feature("F-FW-I18N-003", hash="2c2a2")
+@pytest.mark.constraint("F-FW-I18N-003-C-001", hash="37394")
+@pytest.mark.constraint("F-FW-I18N-003-C-002", hash="37cdb")
+@pytest.mark.constraint("F-FW-I18N-003-C-003", hash="8c6bf")
 def test_localization_manager_listener_callback(tmp_path: Path) -> None:
     """Test callback notification on language change."""
     i18n_dir = tmp_path / "i18n"

@@ -12,6 +12,7 @@ from pacframework.core.audio.models import AudioBus, AudioChannelStateModel
 class TestAudioModels:
     """Test suite for audio models and channel state calculations."""
 
+    @pytest.mark.constraint("F-FW-AUDIO-001-C-002", hash="287b9")
     def test_channel_state_effective_volume(self) -> None:
         """Verify effective volume handles volume and mute correctly."""
         state = AudioChannelStateModel(bus=AudioBus.MUSIC, volume=0.8, muted=False)
@@ -46,6 +47,8 @@ class TestAudioManager:
             voice_volume=1.0,
         )
 
+    @pytest.mark.feature("F-FW-AUDIO-001", hash="ddcd2")
+    @pytest.mark.constraint("F-FW-AUDIO-001-C-001", hash="a7f15")
     def test_calculate_bus_volume(self, manager: AudioManager) -> None:
         """Verify master * channel effective volume calculation."""
         # master=1.0, music=0.8
@@ -76,6 +79,7 @@ class TestAudioManager:
         # ui bus = 0.7 * 1.0 = 0.7
         assert pytest.approx(record_ui["volume"]) == 0.7
 
+    @pytest.mark.constraint("F-FW-AUDIO-002-C-004", hash="df9a6")
     def test_play_music_and_crossfade(self, manager: AudioManager, driver: HeadlessAudioDriver) -> None:
         """Verify playing music and crossfading between two tracks."""
         manager.play_music(file_path="music1.ogg", loop=True, volume=1.0, fade_in_sec=0.0)
@@ -151,6 +155,8 @@ class TestAudioManager:
         assert manager.current_ambience is None
         assert h not in driver.active_handles
 
+    @pytest.mark.feature("F-FW-AUDIO-004", hash="1b95a")
+    @pytest.mark.constraint("F-FW-AUDIO-004-C-001", hash="acbf7")
     def test_audio_ducking_with_voice(self, manager: AudioManager, driver: HeadlessAudioDriver) -> None:
         """Verify BGM ducks down during voice playback and restores afterwards."""
         manager.play_music(file_path="bgm.ogg", volume=1.0)

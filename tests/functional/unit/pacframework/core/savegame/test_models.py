@@ -2,9 +2,13 @@
 
 from datetime import UTC, datetime
 
+import pytest
+
 from pacframework.core.savegame.models import SaveGameDataModel, SaveMetadataModel
 
 
+@pytest.mark.feature("F-FW-SAVEGAME-001", hash="92244")
+@pytest.mark.constraint("F-FW-SAVEGAME-001-C-001", hash="2ab3b")
 def test_save_metadata_creation_and_defaults() -> None:
     """Test creating SaveMetadataModel and verify default values."""
     meta = SaveMetadataModel(slot_id="slot_01", scene_id="room_street")
@@ -16,6 +20,7 @@ def test_save_metadata_creation_and_defaults() -> None:
     assert isinstance(meta.timestamp, datetime)
 
 
+@pytest.mark.constraint("F-FW-SAVEGAME-001-C-002", hash="93546")
 def test_save_game_data_serialization_roundtrip() -> None:
     """Test SaveGameDataModel model dumping and validation roundtrip."""
     now = datetime(2026, 9, 4, 15, 30, 0, tzinfo=UTC)

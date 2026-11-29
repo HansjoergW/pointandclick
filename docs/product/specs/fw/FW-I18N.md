@@ -32,8 +32,8 @@ related_specs:
 ## Features
 
 ### F-FW-I18N-001: Localization Manifest & Domain-Partitioned Catalogs
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `41f42`
 
 `LocalizationManager` loads supported language metadata from an `i18n_manifest` file and recursively merges domain-partitioned YAML and JSON translation catalogs per language.
@@ -41,16 +41,16 @@ related_specs:
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-I18N-001-C-001` | Loads `I18nManifest` (`default_language` and `languages: list[LanguageInfo]` with `code`, `name`, `english_name`) from `i18n_manifest.yaml`, `i18n_manifest.yml`, or `i18n_manifest.json` under `i18n_dir`, falling back to the constructor `default_language` (`"en"`) if no manifest exists. | `DEFINED` | `false` | `9b3f8` |
-| `F-FW-I18N-001-C-002` | Recursively loads all `.yaml`, `.yml`, and `.json` files under `<i18n_dir>/<lang_code>/` in deterministic sorted path order. | `DEFINED` | `false` | `98b8b` |
-| `F-FW-I18N-001-C-003` | Nested translation dictionaries are flattened into dot-separated keys (e.g., `ui.inventory.title`), and leaf objects containing a string `"text"` field resolve directly to that `"text"` value. | `DEFINED` | `false` | `9339a` |
-| `F-FW-I18N-001-C-004` | `get_available_languages()` returns a copy of all supported `LanguageInfo` entries declared in the loaded manifest. | `DEFINED` | `false` | `8f43c` |
+| `F-FW-I18N-001-C-001` | Loads `I18nManifest` (`default_language` and `languages: list[LanguageInfo]` with `code`, `name`, `english_name`) from `i18n_manifest.yaml`, `i18n_manifest.yml`, or `i18n_manifest.json` under `i18n_dir`, falling back to the constructor `default_language` (`"en"`) if no manifest exists. | `IMPLEMENTED` | `true` | `9b3f8` |
+| `F-FW-I18N-001-C-002` | Recursively loads all `.yaml`, `.yml`, and `.json` files under `<i18n_dir>/<lang_code>/` in deterministic sorted path order. | `IMPLEMENTED` | `true` | `98b8b` |
+| `F-FW-I18N-001-C-003` | Nested translation dictionaries are flattened into dot-separated keys (e.g., `ui.inventory.title`), and leaf objects containing a string `"text"` field resolve directly to that `"text"` value. | `IMPLEMENTED` | `true` | `9339a` |
+| `F-FW-I18N-001-C-004` | `get_available_languages()` returns a copy of all supported `LanguageInfo` entries declared in the loaded manifest. | `IMPLEMENTED` | `true` | `8f43c` |
 
 ---
 
 ### F-FW-I18N-002: Translation Key Resolution & Hierarchical Fallbacks
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `841cf`
 
 Translation lookups resolve strings deterministically through a multi-tier fallback chain so missing translations never crash gameplay.
@@ -58,14 +58,14 @@ Translation lookups resolve strings deterministically through a multi-tier fallb
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-I18N-002-C-001` | `LocalizationManager.t(key=..., default=...)` resolves keys in strict precedence: (1) active language catalog, (2) default language catalog, (3) explicit `default` parameter if provided, and (4) the original `key` string itself. | `DEFINED` | `false` | `a8ac4` |
-| `F-FW-I18N-002-C-002` | Calling `t(key="")` returns `""` directly without failing or triggering fallback lookup. | `DEFINED` | `false` | `e5ebb` |
+| `F-FW-I18N-002-C-001` | `LocalizationManager.t(key=..., default=...)` resolves keys in strict precedence: (1) active language catalog, (2) default language catalog, (3) explicit `default` parameter if provided, and (4) the original `key` string itself. | `IMPLEMENTED` | `true` | `a8ac4` |
+| `F-FW-I18N-002-C-002` | Calling `t(key="")` returns `""` directly without failing or triggering fallback lookup. | `IMPLEMENTED` | `true` | `e5ebb` |
 
 ---
 
 ### F-FW-I18N-003: Runtime Language Switching & Change Listeners
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `2c2a2`
 
 Active languages can be switched dynamically at runtime with observer notifications so HUD, dialogs, and scene labels refresh immediately.
@@ -73,15 +73,15 @@ Active languages can be switched dynamically at runtime with observer notificati
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-I18N-003-C-001` | `set_language(lang_code=..., notify=True)` updates `current_language`, loads the target language catalog (reusing cached default strings when `lang_code == default_language`), and invokes registered listeners when `notify=True`. | `DEFINED` | `false` | `37394` |
-| `F-FW-I18N-003-C-002` | `add_language_changed_listener(listener=...)` registers deduplicated callbacks taking the new language code, and `remove_language_changed_listener(listener=...)` unregisters them. | `DEFINED` | `false` | `37cdb` |
-| `F-FW-I18N-003-C-003` | Exceptions raised inside an individual language change listener are logged and isolated so remaining listeners still receive the notification. | `DEFINED` | `false` | `8c6bf` |
+| `F-FW-I18N-003-C-001` | `set_language(lang_code=..., notify=True)` updates `current_language`, loads the target language catalog (reusing cached default strings when `lang_code == default_language`), and invokes registered listeners when `notify=True`. | `IMPLEMENTED` | `true` | `37394` |
+| `F-FW-I18N-003-C-002` | `add_language_changed_listener(listener=...)` registers deduplicated callbacks taking the new language code, and `remove_language_changed_listener(listener=...)` unregisters them. | `IMPLEMENTED` | `true` | `37cdb` |
+| `F-FW-I18N-003-C-003` | Exceptions raised inside an individual language change listener are logged and isolated so remaining listeners still receive the notification. | `IMPLEMENTED` | `true` | `8c6bf` |
 
 ---
 
 ### F-FW-I18N-004: Automated Translation Completeness & Parity Validation
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `5e578`
 
 Framework testing utilities verify that all target language catalogs maintain 100% key parity with the default language catalog.
@@ -89,9 +89,9 @@ Framework testing utilities verify that all target language catalogs maintain 10
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-I18N-004-C-001` | `validate_i18n_parity(i18n_dir=..., default_language=...)` resolves target languages from `i18n_manifest.{yaml,yml,json}` when present, or by scanning non-hidden subdirectories of `i18n_dir`. | `DEFINED` | `false` | `9babf` |
-| `F-FW-I18N-004-C-002` | Validation raises `FileNotFoundError` when `i18n_dir`, the default language directory, or a target language directory is missing, and raises `ValueError` if the default language catalog is empty. | `DEFINED` | `false` | `b2849` |
-| `F-FW-I18N-004-C-003` | Any missing or extra translation keys in a target language relative to the default language raise `AssertionError` reporting the exact sorted key names. | `DEFINED` | `false` | `b9bbc` |
+| `F-FW-I18N-004-C-001` | `validate_i18n_parity(i18n_dir=..., default_language=...)` resolves target languages from `i18n_manifest.{yaml,yml,json}` when present, or by scanning non-hidden subdirectories of `i18n_dir`. | `IMPLEMENTED` | `true` | `9babf` |
+| `F-FW-I18N-004-C-002` | Validation raises `FileNotFoundError` when `i18n_dir`, the default language directory, or a target language directory is missing, and raises `ValueError` if the default language catalog is empty. | `IMPLEMENTED` | `true` | `b2849` |
+| `F-FW-I18N-004-C-003` | Any missing or extra translation keys in a target language relative to the default language raise `AssertionError` reporting the exact sorted key names. | `IMPLEMENTED` | `true` | `b9bbc` |
 
 ---
 

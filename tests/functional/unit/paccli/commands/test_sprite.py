@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import pytest
 import yaml
 from click.testing import CliRunner
 
@@ -16,6 +17,7 @@ def test_sprite_group_help() -> None:
     assert "build" in result.output
 
 
+@pytest.mark.constraint("F-FW-CLI-004-C-003", hash="a6298")
 def test_generate_lpc_manifest_dict() -> None:
     """Verify standard LPC manifest dictionary structure and animation keys."""
     data = generate_lpc_manifest_dict(character_id="hero", image_filename="hero_sheet.png")
@@ -42,6 +44,9 @@ def test_generate_lpc_manifest_dict() -> None:
     assert len(anims["walk_south"]["frames"]) == 9
 
 
+@pytest.mark.feature("F-FW-CLI-004", hash="65178")
+@pytest.mark.constraint("F-FW-CLI-004-C-001", hash="c356f")
+@pytest.mark.constraint("F-FW-CLI-004-C-002", hash="78f58")
 def test_sprite_build_command(tmp_path: Path) -> None:
     """Verify 'pac sprite build' generates manifest from config without lpcg-build installed."""
     config_file = tmp_path / "char_def.yaml"

@@ -35,6 +35,9 @@ def create_sample_state(slot_id: str = "slot_01", scene_id: str = "street") -> S
     )
 
 
+@pytest.mark.feature("F-FW-SAVEGAME-002", hash="85189")
+@pytest.mark.constraint("F-FW-SAVEGAME-002-C-001", hash="99174")
+@pytest.mark.constraint("F-FW-SAVEGAME-002-C-002", hash="0e3c5")
 def test_save_and_load_slot_yaml(temp_save_manager: SaveGameManager) -> None:
     """Test saving and loading a slot in YAML format."""
     state = create_sample_state(slot_id="slot_01")
@@ -59,6 +62,7 @@ def test_save_and_load_slot_yaml(temp_save_manager: SaveGameManager) -> None:
     assert loaded.metadata.thumbnail_file == "slot_01.png"
 
 
+@pytest.mark.constraint("F-FW-SAVEGAME-002-C-003", hash="17428")
 def test_save_and_load_slot_json(temp_save_manager: SaveGameManager) -> None:
     """Test saving and loading a slot in JSON format."""
     state = create_sample_state(slot_id="slot_02")
@@ -70,6 +74,7 @@ def test_save_and_load_slot_json(temp_save_manager: SaveGameManager) -> None:
     assert loaded.metadata.slot_id == "slot_02"
 
 
+@pytest.mark.constraint("F-FW-SAVEGAME-002-C-004", hash="45b83")
 def test_slot_exists_and_list_slots(temp_save_manager: SaveGameManager) -> None:
     """Test slot_exists detection and listing of slots sorted by date."""
     assert not temp_save_manager.slot_exists(slot_id="slot_01")
@@ -97,6 +102,7 @@ def test_load_non_existent_slot_raises_error(temp_save_manager: SaveGameManager)
         temp_save_manager.load_slot(slot_id="non_existent")
 
 
+@pytest.mark.constraint("F-FW-SAVEGAME-001-C-003", hash="f5e1f")
 def test_load_corrupted_file_raises_error(temp_save_manager: SaveGameManager) -> None:
     """Test loading corrupted/invalid data raises SaveGameCorruptedError."""
     corrupt_file = temp_save_manager.save_dir / "slot_corrupt.yaml"

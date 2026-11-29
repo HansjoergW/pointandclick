@@ -144,6 +144,7 @@ def test_evaluate_condition_variable(default_config: PACGameConfig):
     assert view.context.evaluate_condition_variable(var_name="has_non_existent_item") is False
 
 
+@pytest.mark.constraint("F-FW-SAVEGAME-003-C-003", hash="edc15")
 def test_pac_gameplay_view_save_and_load_roundtrip(default_config: PACGameConfig, tmp_path: Path):
     """Verify PACGameplayView save_game, load_game, and modal dialog integration."""
     from pacframework.core.savegame import SaveGameManager

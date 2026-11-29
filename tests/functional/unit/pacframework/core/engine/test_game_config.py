@@ -271,6 +271,7 @@ def test_i18n_config_defaults_and_path_resolution(tmp_path: Path) -> None:
     assert custom.i18n_dir == (tmp_path / "locale").resolve()
 
 
+@pytest.mark.constraint("F-FW-AUDIO-001-C-003", hash="aa865")
 def test_audio_config_defaults_bounds_and_validation() -> None:
     """Verifies audio bus volume levels, bounds checking, and validation."""
     cfg = AudioConfig()

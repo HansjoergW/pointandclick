@@ -3,12 +3,15 @@
 from pathlib import Path
 from unittest.mock import MagicMock
 
+import pytest
+
 from pacframework.core.audio.driver import ArcadeAudioDriver, HeadlessAudioDriver
 
 
 class TestHeadlessAudioDriver:
     """Test suite for HeadlessAudioDriver synthetic tracking."""
 
+    @pytest.mark.constraint("F-FW-AUDIO-004-C-002", hash="96b40")
     def test_play_and_stop_and_volume(self) -> None:
         """Verify playback handle allocation, volume adjustment, and stopping."""
         driver = HeadlessAudioDriver()

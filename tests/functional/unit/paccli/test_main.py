@@ -18,6 +18,9 @@ def test_cli_version() -> None:
 
 
 @pytest.mark.parametrize("help_flag", ["-h", "--help"])
+@pytest.mark.feature("F-FW-CLI-001", hash="0db1e")
+@pytest.mark.constraint("F-FW-CLI-001-C-001", hash="67ba9")
+@pytest.mark.constraint("F-FW-CLI-001-C-002", hash="e2834")
 def test_cli_help(help_flag: str) -> None:
     """Test that pac -h and pac --help list description and available subcommands."""
     runner = CliRunner()
