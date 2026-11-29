@@ -133,15 +133,23 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **WP1: Generic Test Isolation & Hygiene Rules**
   - [NEW] `tools/ase_compliance/builtin_rules/tests/test_isolation.py` (`TestResourceIsolationRule` / `CDE-TST-007`)
   - [NEW] `tools/ase_compliance/builtin_rules/tests/test_hygiene.py` (`UnitTestTargetImportRule` / `CDE-TST-004`, `IntegrationTestDocstringRule` / `CDE-TST-006`, `ScriptTestSeparationRule` / `CDE-TST-012`)
+- [x] **WP2: Generic Code & YAML Built-in Rules**
+  - [NEW] `tools/ase_compliance/builtin_rules/code/signature_rules.py` (`AbstractInputCollectionsRule` / `CDE-PYT-013`)
+  - [NEW] `tools/ase_compliance/builtin_rules/code/ui_complexity.py` (`UiMethodDecompositionRule` / `CDE-PYT-021`)
+  - [NEW] `tools/ase_compliance/builtin_rules/code/naming_rules.py` (`SemanticClassSuffixRule` / `ARC-LAY-007`)
+  - [NEW] `tools/ase_compliance/builtin_rules/docs/yaml_rules.py` (`YamlFlowCoordinateRule` / `DOC-AST-003`)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
   - [NEW] `tests/tools/ase_compliance/test_test_isolation_rule.py`
   - [NEW] `tests/tools/ase_compliance/test_test_hygiene_rules.py`
   - [MOVE] `tests/functional/unit/tools/task_efficiency/dashboard/test_spec_stats.py` -> `tests/tools/task_efficiency/test_dashboard_spec_stats.py` (`CDE-TST-012`)
+  - [NEW] `tests/tools/ase_compliance/test_signature_and_naming_rules.py`
+  - [NEW] `tests/tools/ase_compliance/test_yaml_flow_rule.py`
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented generic test isolation & hygiene built-in rules (`CDE-TST-007`, `CDE-TST-004`, `CDE-TST-006`, `CDE-TST-012`); 5/5 targeted unit tests and `ase_compliance` check passed with 0 violations.
+- **WP2:** Implemented generic code & YAML built-in rules (`CDE-PYT-013` as advisory warning in `pyproject.toml`, `CDE-PYT-021`, `ARC-LAY-007`, `DOC-AST-003`); 4/4 targeted unit tests passed.
 
 ---
 

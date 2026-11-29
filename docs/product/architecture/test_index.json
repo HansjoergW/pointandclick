@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-29T05:31:58.823354+00:00",
+  "generated_at": "2026-11-29T05:33:27.372065+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3710,6 +3710,17 @@
         "test_shims_rule_detects_untyped_context"
       ]
     },
+    "tests/tools/ase_compliance/test_signature_and_naming_rules.py": {
+      "summary": "Unit tests for CDE-PYT-013, CDE-PYT-021, and ARC-LAY-007 built-in code rules.",
+      "category": "tools",
+      "hash": "sha256:2c334ee9455846e14e1cb29b6cdf3a6614880329a5915244b89ca8a881ddeed6",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_abstract_input_collections_rule",
+        "test_semantic_class_suffix_rule",
+        "test_ui_method_decomposition_rule"
+      ]
+    },
     "tests/tools/ase_compliance/test_stages.py": {
       "summary": "Unit tests for stage-aware rule filtering, context propagation, and CLI --stage flags.",
       "category": "tools",
@@ -3794,6 +3805,15 @@
       "test_cases": [
         "test_resource_isolation_allows_synthetic_sandbox_paths",
         "test_resource_isolation_flags_demo_game_and_localtools"
+      ]
+    },
+    "tests/tools/ase_compliance/test_yaml_flow_rule.py": {
+      "summary": "Unit tests for DOC-AST-003 YamlFlowCoordinateRule.",
+      "category": "tools",
+      "hash": "sha256:a048a589f82162d5b203b2729e99595a4a0ef9ea81400f997298eb32218b41de",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_yaml_flow_coordinate_rule"
       ]
     },
     "tests/tools/compliance_rules/test_arch_rules.py": {

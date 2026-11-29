@@ -281,6 +281,7 @@ categories = [
 
 [tool.ase-compliance.rules]
 "CDE-PYT-018" = { enabled = true, severity = "error", max_lines = 800, advisory_lines = 500 }
+"CDE-PYT-013" = { enabled = true, severity = "warning" }
 "CDE-TST-011" = { enabled = true, severity = "error", max_lines = 800, advisory_lines = 500 }
 "DES-ARC-001" = { enabled = true, severity = "error" }
 "ARC-LAY-005" = { enabled = true, severity = "error" }

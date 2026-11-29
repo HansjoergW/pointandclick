@@ -235,6 +235,28 @@ dataclasses.replace(event, timestamp=now())
 
 ---
 
+## CDE-PYT-013 Abstract Input Collections in Signatures
+**Description:** Public function and method input parameters should accept Sequence/Mapping/AbstractSet rather than list/dict/set.
+
+**Rationale:** Accepting Sequence or Mapping prevents accidental caller mutation and widens API compatibility.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-013-C-01 | Public API input parameters prefer abstract collection protocols over concrete mutable types. | Static | AbstractInputCollectionsRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+def process(*, items: list[str]) -> None: ...
+```
+✅ **Correct:**
+```python
+def process(*, items: Sequence[str]) -> None: ...
+```
+
+---
+
 ## CDE-PYT-015 Prohibit Dynamic Import Bypass
 **Description:** Production code must use static module imports and avoid dynamic importlib bypasses.
 
@@ -344,6 +366,28 @@ pyproject.toml with missing PLR rules or relaxed complexity limits
 ✅ **Correct:**
 ```python
 pyproject.toml with strictly enforced McCabe and Ruff metrics rules
+```
+
+---
+
+## CDE-PYT-021 UI Method Decomposition by Concern
+**Description:** UI and view methods must stay decomposed by concern and within statement/branch complexity bounds.
+
+**Rationale:** Monolithic UI redraw or event handlers degrade readability and trigger Ruff PLR0912/PLR0915.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-021-C-01 | UI methods do not exceed configured statement or branch complexity limits. | Static | UiMethodDecompositionRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+def on_draw(self): # 75 statements handling background, entities, and HUD inline
+```
+✅ **Correct:**
+```python
+def on_draw(self): self._draw_background(); self._draw_entities(); self._draw_hud()
 ```
 
 ---

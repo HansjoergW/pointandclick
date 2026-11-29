@@ -74,6 +74,28 @@ from pacframework.core.scene import SceneManager  # in presentation/views
 
 ---
 
+## ARC-LAY-007 Semantic Class Naming Suffixes
+**Description:** Classes inheriting from key architectural base types must follow consistent semantic suffixes.
+
+**Rationale:** Consistent suffixes communicate architectural role at a glance without inspecting implementations.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-007-C-01 | Subclasses of configured base classes use matching semantic suffixes (e.g. *Error, *Rule). | Static | SemanticClassSuffixRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+class InvalidScene(EngineError): pass
+```
+✅ **Correct:**
+```python
+class InvalidSceneError(EngineError): pass
+```
+
+---
+
 ## ARC-LAY-009 Event-Driven Architecture and Decoupling
 **Description:** Verify core contexts do not expose presentation logic and handlers publish events.
 
