@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-28T12:36:08.601799+00:00",
+  "generated_at": "2026-11-29T05:37:57.271609+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -421,7 +421,7 @@
     "tests/functional/unit/paccli/commands/test_sprite.py": {
       "summary": "Unit tests for 'pac sprite' CLI command group.",
       "category": "unit",
-      "hash": "sha256:ebfbe7037878d7105285a7617b001a4d55f211765bce83ede7f098dd9cddc138",
+      "hash": "sha256:07702652e750ac6bd11ff32a33e95ee770a484080ac75a0d9449cea2384b5f99",
       "compliance_rules": [],
       "test_cases": [
         "test_generate_lpc_manifest_dict",
@@ -545,7 +545,7 @@
     "tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py": {
       "summary": "Unit tests for WorkspaceCoordinator.",
       "category": "unit",
-      "hash": "sha256:4ee364d364c572a01a92605ece4599775749e216ee3bba9947846369e855f1a7",
+      "hash": "sha256:ae80fb47d27ddc995d8f77541602388ccdc6c07d34b1d7afd676cd4c27510f79",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_spritesheets_dir_persistence",
@@ -3267,16 +3267,6 @@
         "test_validate_scene_visible_if_variables_success_and_failure"
       ]
     },
-    "tests/functional/unit/tools/task_efficiency/dashboard/test_spec_stats.py": {
-      "summary": "Unit tests for Spec Document statistics in the Task Efficiency Dashboard.",
-      "category": "unit",
-      "hash": "sha256:d8ef1d3dd01381164d5c57f41b0767cbe49f68aabffa8e4e8b34f6b75678be9a",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_compute_spec_stats_aggregates_features_and_constraints",
-        "test_render_dashboard_html_includes_spec_kpi_elements"
-      ]
-    },
     "tests/scripts/test_loop_detector.py": {
       "summary": "Multi-tier unit tests for loop_detector.py hook and real-world log replay.",
       "category": "scripts",
@@ -3567,6 +3557,16 @@
         "test_get_parameter_encapsulation_config_loads_populated_config"
       ]
     },
+    "tests/tools/ase_compliance/test_designer_e2e_and_qt_rules.py": {
+      "summary": "Unit tests for WP3 Designer E2E and PySide6 compliance rules.",
+      "category": "tools",
+      "hash": "sha256:02f5609c125be7af18330a8ecc790612146f59549363b5c37f930e788eb06f0a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_e2e_headed_quantization_and_synthetic_rules",
+        "test_pyside6_designer_rules"
+      ]
+    },
     "tests/tools/ase_compliance/test_docstring_and_doc_rules.py": {
       "summary": "Unit tests for markdown/task builtin rules.",
       "category": "tools",
@@ -3666,6 +3666,16 @@
         "test_update_all_spec_overviews_is_idempotent"
       ]
     },
+    "tests/tools/ase_compliance/test_project_architecture_and_game_rules.py": {
+      "summary": "Unit tests for WP4 project architecture, game, narrative, and asset rules.",
+      "category": "tools",
+      "hash": "sha256:4594b1078cead883f602d41f1d72394bd8546222c7d6889656c2cc65333f399e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_architecture_layer_boundary_rules",
+        "test_game_narrative_and_asset_rules"
+      ]
+    },
     "tests/tools/ase_compliance/test_qa_preflight_compliance.py": {
       "summary": "Unit tests for QA preflight integration with ase-compliance and CheckSpec lanes.",
       "category": "tools",
@@ -3718,6 +3728,17 @@
       "test_cases": [
         "test_shims_rule_detects_alias_and_hasattr",
         "test_shims_rule_detects_untyped_context"
+      ]
+    },
+    "tests/tools/ase_compliance/test_signature_and_naming_rules.py": {
+      "summary": "Unit tests for CDE-PYT-013, CDE-PYT-021, and ARC-LAY-007 built-in code rules.",
+      "category": "tools",
+      "hash": "sha256:2c334ee9455846e14e1cb29b6cdf3a6614880329a5915244b89ca8a881ddeed6",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_abstract_input_collections_rule",
+        "test_semantic_class_suffix_rule",
+        "test_ui_method_decomposition_rule"
       ]
     },
     "tests/tools/ase_compliance/test_stages.py": {
@@ -3783,6 +3804,36 @@
         "test_placeholder_module_size_fails_ready",
         "test_refactoring_requires_invariants",
         "test_valid_general_draft_passes"
+      ]
+    },
+    "tests/tools/ase_compliance/test_test_hygiene_rules.py": {
+      "summary": "Unit tests for CDE-TST-004, CDE-TST-006, and CDE-TST-012 test hygiene rules.",
+      "category": "tools",
+      "hash": "sha256:766b449d4ad8db41f1d29770493678aee791879459cef686337f1a90cc946c3c",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_integration_test_docstring_rule",
+        "test_script_test_separation_rule",
+        "test_unit_test_target_import_rule"
+      ]
+    },
+    "tests/tools/ase_compliance/test_test_isolation_rule.py": {
+      "summary": "Unit tests for CDE-TST-007 TestResourceIsolationRule.",
+      "category": "tools",
+      "hash": "sha256:77d2f5a4bb5d1ae2c68ad7c981d3840d3525f83bf16d3e62e47ffc0566c293c7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_resource_isolation_allows_synthetic_sandbox_paths",
+        "test_resource_isolation_flags_demo_game_and_localtools"
+      ]
+    },
+    "tests/tools/ase_compliance/test_yaml_flow_rule.py": {
+      "summary": "Unit tests for DOC-AST-003 YamlFlowCoordinateRule.",
+      "category": "tools",
+      "hash": "sha256:a048a589f82162d5b203b2729e99595a4a0ef9ea81400f997298eb32218b41de",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_yaml_flow_coordinate_rule"
       ]
     },
     "tests/tools/compliance_rules/test_arch_rules.py": {
@@ -4062,6 +4113,16 @@
         "test_code_churn_and_precision_metrics",
         "test_escaped_newlines_churn",
         "test_zero_churn_and_failed_edits_safety"
+      ]
+    },
+    "tests/tools/task_efficiency/test_dashboard_spec_stats.py": {
+      "summary": "Unit tests for Spec Document statistics in the Task Efficiency Dashboard.",
+      "category": "tools",
+      "hash": "sha256:d8ef1d3dd01381164d5c57f41b0767cbe49f68aabffa8e4e8b34f6b75678be9a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_compute_spec_stats_aggregates_features_and_constraints",
+        "test_render_dashboard_html_includes_spec_kpi_elements"
       ]
     },
     "tests/tools/task_efficiency/test_db.py": {

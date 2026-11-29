@@ -7,6 +7,31 @@ description: Automatically generated compliance guidelines for category docs.
 tags: [guidelines, compliance, docs]
 ---
 
+## DOC-AST-003 YAML Flow Coordinate Formatting
+**Description:** Coordinate lists in declarative YAML files must use compact flow style [x, y] instead of multi-line sequences.
+
+**Rationale:** Compact flow coordinates keep declarative data files concise and diff-friendly.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| DOC-AST-003-C-01 | Coordinate sequence items in configured YAML directories use compact flow style [x, y]. | Static | YamlFlowCoordinateRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+waypoints:
+  - 100
+  - 200
+```
+✅ **Correct:**
+```python
+waypoints:
+  - [100, 200]
+```
+
+---
+
 ## DOC-GDL-001 Generated Guidelines Freshness
 **Description:** Generated markdown files in docs/engineering/guidelines/ must stay synchronized with ase_compliance docs output.
 

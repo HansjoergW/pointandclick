@@ -52,6 +52,50 @@ from demo_game.src.game import main
 
 ---
 
+## ARC-LAY-003 Generic Resource Loading
+**Description:** Framework code in src/pacframework/ must not hardcode game-specific scene or asset filenames.
+
+**Rationale:** The engine framework must load all scenes and assets declaratively from GameConfig.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-003-C-01 | src/pacframework/ contains no hardcoded demo_game asset or room_*.yaml paths. | Static | GenericResourceLoadingRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+load_scene("assets/data/scenes/room_street.yaml")
+```
+✅ **Correct:**
+```python
+load_scene(config.starting_scene)
+```
+
+---
+
+## ARC-LAY-004 Separation of Model, Entity, Drawable, and Renderer
+**Description:** Core scene models and entities under src/pacframework/core/scene/ must not import Arcade or rendering.
+
+**Rationale:** Headless data models and entities must remain decoupled from OpenGL/Arcade rendering.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-004-C-01 | src/pacframework/core/scene/ does not import arcade or pacframework.rendering. | Static | ModelEntityRendererSeparationRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+import arcade  # inside src/pacframework/core/scene/models.py
+```
+✅ **Correct:**
+```python
+from pacframework.core.navigation.geometry import Point
+```
+
+---
+
 ## ARC-LAY-005 Strict Layer Dependency Flow
 **Description:** Core layer cannot import Presentation or CLI; core must not import rendering.
 
@@ -70,6 +114,50 @@ from pacframework.presentation.views import GameplayView  # in core/scene
 ✅ **Correct:**
 ```python
 from pacframework.core.scene import SceneManager  # in presentation/views
+```
+
+---
+
+## ARC-LAY-007 Semantic Class Naming Suffixes
+**Description:** Classes inheriting from key architectural base types must follow consistent semantic suffixes.
+
+**Rationale:** Consistent suffixes communicate architectural role at a glance without inspecting implementations.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-007-C-01 | Subclasses of configured base classes use matching semantic suffixes (e.g. *Error, *Rule). | Static | SemanticClassSuffixRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+class InvalidScene(EngineError): pass
+```
+✅ **Correct:**
+```python
+class InvalidSceneError(EngineError): pass
+```
+
+---
+
+## ARC-LAY-008 CLI Layer Decoupling
+**Description:** Core and presentation layers must never import click, paccli, or pacframework.cli.
+
+**Rationale:** Runtime engine execution must not depend on developer CLI tooling.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-008-C-01 | src/pacframework/core/ and presentation/ do not import click or CLI packages. | Static | CliLayerDecouplingRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+import click  # inside src/pacframework/core/
+```
+✅ **Correct:**
+```python
+Keep all CLI commands inside src/paccli/ or src/pacframework/cli/.
 ```
 
 ---
@@ -93,6 +181,28 @@ class GameContext:
 ✅ **Correct:**
 ```python
 Dispatch domain events to event bus for presentation layer to handle.
+```
+
+---
+
+## ARC-LAY-010 Localization of Framework Events in Core
+**Description:** All framework Event dataclasses/subclasses must reside under src/pacframework/core/events/.
+
+**Rationale:** Centralizing Event definitions in core/events/ prevents circular imports between subsystems.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-010-C-01 | Event subclasses in src/pacframework/ are defined strictly inside core/events/. | Static | CoreEventLocalizationRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+class CustomRequestedEvent(BaseEvent): ...  # inside presentation/
+```
+✅ **Correct:**
+```python
+Define events in src/pacframework/core/events/ and subscribe via EventBus.
 ```
 
 ---
@@ -161,4 +271,26 @@ from pacframework.core.scene._private import secret
 ✅ **Correct:**
 ```python
 Import only from public package surface.
+```
+
+---
+
+## ARC-LAY-014 Bidirectional Dependency Isolation
+**Description:** src/pacframework/core/ must never import presentation, rendering, or builder layers.
+
+**Rationale:** Downward-only dependency flow eliminates bidirectional coupling and circular imports.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-014-C-01 | src/pacframework/core/ has zero imports from presentation, rendering, or builder. | Static | BidirectionalIsolationRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+from pacframework.presentation.views import PACGameplayView  # inside core/
+```
+✅ **Correct:**
+```python
+Publish a domain event from core/ and handle it in presentation/coordinators/.
 ```

@@ -153,3 +153,175 @@ class PySide6E2ETestingRule(ASTFileRule):
 
         return violations
 
+
+class E2EHeadedCompatibilityRule(ASTFileRule):
+    """Enforces headed and slow-motion compatibility in E2E tests (CDE-E2E-004)."""
+
+    metadata = RuleMetadata(
+        id="CDE-E2E-004",
+        title="Headed and Slow-Motion Compatibility",
+        description="E2E tests must not hardcode QT_QPA_PLATFORM or raw time.sleep() calls.",
+        category="designer",
+        default_severity=Severity.ERROR,
+        checks=[
+            CheckItem(
+                id="CDE-E2E-004-C-01",
+                description="E2E tests do not hardcode QT_QPA_PLATFORM or call time.sleep() directly.",
+                check_type="Static",
+                reference="E2EHeadedCompatibilityRule",
+            ),
+        ],
+        rationale="Headed (--designer-headed) and pacing (--slowmo) are controlled centrally by conftest.py and driver.step().",
+        bad_example='os.environ["QT_QPA_PLATFORM"] = "offscreen"\ntime.sleep(0.5)',
+        good_example='driver.step("Wait for layout settle")',
+    )
+
+    def applies_to(self, *, file_path: Path) -> bool:
+        """Applies to E2E test_*.py files under tests/functional/e2e/."""
+        path_str = file_path.as_posix()
+        return (
+            file_path.suffix == ".py"
+            and file_path.name.startswith("test_")
+            and ("tests/functional/e2e/" in path_str or path_str.startswith("tests/functional/e2e/"))
+        )
+
+    def check_ast(self, *, context: ASTContext) -> list[Violation]:
+        """Flag hardcoded QT_QPA_PLATFORM mutations and time.sleep() calls."""
+        violations: list[Violation] = []
+        for node in ast.walk(context.tree):
+            if isinstance(node, ast.Constant) and node.value == "QT_QPA_PLATFORM":
+                violations.append(
+                    Violation(
+                        rule_id=self.metadata.id,
+                        file_path=context.file_path,
+                        line=node.lineno,
+                        column=node.col_offset + 1,
+                        message="[CDE-E2E-004-C-01] Do not hardcode QT_QPA_PLATFORM inside E2E test modules.",
+                        suggestion="Rely on conftest.py --designer-headed fixture configuration.",
+                    )
+                )
+            elif (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "sleep"
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id == "time"
+            ):
+                violations.append(
+                    Violation(
+                        rule_id=self.metadata.id,
+                        file_path=context.file_path,
+                        line=node.lineno,
+                        column=node.col_offset + 1,
+                        message="[CDE-E2E-004-C-01] Avoid raw time.sleep() in E2E tests.",
+                        suggestion="Use driver.step() or qtbot.waitUntil() instead of raw sleeps.",
+                    )
+                )
+        return violations
+
+
+class E2EQuantizationToleranceRule(ASTFileRule):
+    """Recommends tolerance assertions for floating-point drag/geometry checks in E2E tests (CDE-E2E-005)."""
+
+    metadata = RuleMetadata(
+        id="CDE-E2E-005",
+        title="Sub-Pixel Quantization Tolerance in UI Drag Assertions",
+        description="E2E drag coordinate assertions should tolerate sub-pixel Qt viewport quantization.",
+        category="designer",
+        default_severity=Severity.WARNING,
+        checks=[
+            CheckItem(
+                id="CDE-E2E-005-C-01",
+                description="E2E float coordinate comparisons in drag tests use tolerance or pytest.approx.",
+                check_type="Static",
+                reference="E2EQuantizationToleranceRule",
+            ),
+        ],
+        rationale="Qt viewport transforms quantize mouse drag deltas; exact float equality causes flaky tests.",
+        bad_example="assert point.x == 123.456",
+        good_example="assert abs(point.x - 123.456) <= 2.0",
+    )
+
+    def applies_to(self, *, file_path: Path) -> bool:
+        """Applies to E2E test_*.py files under tests/functional/e2e/."""
+        path_str = file_path.as_posix()
+        return (
+            file_path.suffix == ".py"
+            and file_path.name.startswith("test_")
+            and ("tests/functional/e2e/" in path_str or path_str.startswith("tests/functional/e2e/"))
+        )
+
+    def check_ast(self, *, context: ASTContext) -> list[Violation]:
+        """Warn on exact equality comparisons against non-integer float literals in asserts."""
+        violations: list[Violation] = []
+        for node in ast.walk(context.tree):
+            if not isinstance(node, ast.Assert) or not isinstance(node.test, ast.Compare):
+                continue
+            if not any(isinstance(op, ast.Eq) for op in node.test.ops):
+                continue
+            for comp in node.test.comparators:
+                if isinstance(comp, ast.Constant) and isinstance(comp.value, float) and not comp.value.is_integer():
+                    violations.append(
+                        Violation(
+                            rule_id=self.metadata.id,
+                            file_path=context.file_path,
+                            line=node.lineno,
+                            column=node.col_offset + 1,
+                            severity=Severity.WARNING,
+                            message=f"[CDE-E2E-005-C-01] Exact float equality against '{comp.value}' may be flaky.",
+                            suggestion="Use pytest.approx(...) or abs(a - b) <= tolerance.",
+                        )
+                    )
+        return violations
+
+
+class E2ESyntheticAssetIntegrityRule(ASTFileRule):
+    """Enforces synthetic sandbox asset usage in pacdesigner E2E tests (CDE-E2E-006)."""
+
+    metadata = RuleMetadata(
+        id="CDE-E2E-006",
+        title="Synthetic Texture & Asset Integrity",
+        description="E2E tests must use synthetic assets in designer_sandbox/tmp_path and never load demo_game/localtools assets.",
+        category="designer",
+        default_severity=Severity.ERROR,
+        checks=[
+            CheckItem(
+                id="CDE-E2E-006-C-01",
+                description="E2E tests do not reference demo_game or localtools asset paths.",
+                check_type="Static",
+                reference="E2ESyntheticAssetIntegrityRule",
+            ),
+        ],
+        rationale="E2E suites must remain hermetic and independent of demo_game or localtools downloads.",
+        bad_example='context.load_scene(path="demo_game/assets/data/scenes/room_street.yaml")',
+        good_example='context.load_scene(path=str(designer_sandbox / "assets/data/scenes/room_test.yaml"))',
+    )
+
+    def applies_to(self, *, file_path: Path) -> bool:
+        """Applies to E2E test_*.py files under tests/functional/e2e/."""
+        path_str = file_path.as_posix()
+        return (
+            file_path.suffix == ".py"
+            and file_path.name.startswith("test_")
+            and ("tests/functional/e2e/" in path_str or path_str.startswith("tests/functional/e2e/"))
+        )
+
+    def check_ast(self, *, context: ASTContext) -> list[Violation]:
+        """Flag any string literal referencing demo_game or localtools."""
+        violations: list[Violation] = []
+        for node in ast.walk(context.tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                norm = node.value.replace("\\", "/")
+                if "demo_game" in norm or "localtools" in norm:
+                    violations.append(
+                        Violation(
+                            rule_id=self.metadata.id,
+                            file_path=context.file_path,
+                            line=node.lineno,
+                            column=node.col_offset + 1,
+                            message=f"[CDE-E2E-006-C-01] External asset reference '{node.value}' forbidden in E2E tests.",
+                            suggestion="Use synthetic assets from designer_sandbox or tmp_path.",
+                        )
+                    )
+        return violations
+

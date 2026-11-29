@@ -33,6 +33,74 @@ tests/functional/unit/pacframework/test_module.py mirroring src/pacframework/mod
 
 ---
 
+## CDE-TST-004 Target Module Import and Direct Invocation in Unit Tests
+**Description:** Unit test files must import at least one symbol from the target source package.
+
+**Rationale:** Unit tests must exercise real target modules directly rather than testing only local mocks.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-004-C-01 | Unit test modules under tests/functional/unit/ import from target source packages. | Static | UnitTestTargetImportRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+def test_math(): assert 1 + 1 == 2
+```
+✅ **Correct:**
+```python
+from pacframework.core.navigation.geometry import Point
+```
+
+---
+
+## CDE-TST-006 Mandatory Scenario Documentation for Integration Tests
+**Description:** Every integration test function must include a docstring describing the tested scenario.
+
+**Rationale:** Integration tests span multiple subsystems; scenario docstrings clarify the expected contract.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-006-C-01 | Integration test functions under tests/functional/integration/ have non-empty docstrings. | Static | IntegrationTestDocstringRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+def test_scene_flow(): ...
+```
+✅ **Correct:**
+```python
+def test_scene_flow():
+    """Verify scene transition updates inventory and camera."""
+```
+
+---
+
+## CDE-TST-007 Test Resource Isolation
+**Description:** Functional, unit, integration, and E2E tests must define or generate their own isolated resources under tests/functional/ or tmp_path and must not reference application or tool directories.
+
+**Rationale:** Tests coupled to demo_game or external asset directories break when game content evolves.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-007-C-01 | Tests under tests/functional/ do not import from forbidden external packages (e.g. demo_game). | Static | TestResourceIsolationRule |
+| CDE-TST-007-C-02 | Tests under tests/functional/ do not reference external resource paths (e.g. demo_game/, localtools/). | Static | TestResourceIsolationRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+scene_path = REPO_ROOT / "demo_game/assets/data/scenes/room_street.yaml"
+```
+✅ **Correct:**
+```python
+scene_path = tmp_path / "assets/data/scenes/room_test.yaml"
+```
+
+---
+
 ## CDE-TST-008 Atomic Pytest Assertions and Plugin Hygiene
 **Description:** Enforces atomic assertions (no composite 'and' in asserts) and root conftest exclusivity for pytest_plugins.
 
@@ -75,6 +143,28 @@ assert condition_b
 ✅ **Correct:**
 ```python
 # Decomposed into separate test scenarios or helper fixtures (< 500 lines)
+```
+
+---
+
+## CDE-TST-012 Separation of Repository Script Tests
+**Description:** Tests for repository scripts and developer tools must reside under tests/scripts/ or tests/tools/.
+
+**Rationale:** Keeps engine functional test suites decoupled from developer tooling and governance scripts.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-012-C-01 | Tests under tests/functional/ do not import scripts or tools packages. | Static | ScriptTestSeparationRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+from tools.task_efficiency import builder  # inside tests/functional/
+```
+✅ **Correct:**
+```python
+from tools.task_efficiency import builder  # inside tests/tools/
 ```
 
 ---

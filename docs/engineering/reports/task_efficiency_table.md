@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **251** (Chronologically sorted by completion date)
+Total Tasks Tracked: **252** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-28 | `TASK-282` | Migrate Remaining Compliance Rules wi... | 356 (12/109) | 212 (70/142) | 20 | +1403 | -375 | +1028 | 2.2:1 | 8 | 265 (36688) | 262 (28567) | `10c2dd1` |
 | 2026-11-28 | `TASK-281` | Complete Scene Designer E2E Test Cove... | 1067 (13/345) | 570 (54/516) | 12 | +3714 | -1197 | +2517 | 1.8:1 | 21 | 265 (36688) | 263 (28637) | `63183be` |
 | 2026-11-28 | `TASK-280` | Enforce LF Line Endings in File Write... | 456 (20/128) | 270 (81/189) | 28 | +1289 | -523 | +766 | 1.2:1 | 8 | 265 (36676) | 246 (26133) | `1020406` |
 | 2026-11-28 | `TASK-278` | Credit ast-inspector MCP Calls in Eff... | 171 (7/43) | 108 (45/63) | 16 | +532 | -312 | +220 | 1.6:1 | 2 | 265 (36676) | 246 (26133) | `3f42aec` |
