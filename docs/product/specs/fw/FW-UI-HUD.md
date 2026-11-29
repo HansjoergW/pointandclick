@@ -1,0 +1,123 @@
+---
+id: SPEC-FW-UI-HUD
+context_id: FW-UI-HUD
+title: "Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks"
+type: specification
+status: ACTIVE
+description: "Defines PriorityUIManager Z-ordering and input routing, modal focus stack with automatic gameplay pause, edge-hover HUD visibility control, built-in inventory/menu/dialogue/pause/save-load UI sections, and dual canvas plus arcade.gui extension hooks."
+last_updated: 2026-11-29
+tags: [specification, framework, ui, hud, modals, arcade-gui, protocols]
+related_specs:
+  - SPEC-FW-ENGINE-BOOTSTRAP
+  - SPEC-FW-VIEWPORT-CAMERA
+  - SPEC-FW-INTERACTION-INVENTORY
+  - SPEC-FW-NARRATIVE-CUTSCENES
+---
+
+# SPEC-FW-UI-HUD: Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks
+
+## Context
+
+### Scope & Boundaries
+- **In Scope:** `PriorityUIManager` Z-order layering and event routing, modal focus stack (`push_modal`, `pop_modal`, `has_active_modal`) and gameplay pause integration, `HUDVisibilityController` edge-hover trigger/hysteresis zones and dialogue suppression, built-in HUD and modal overlays (`DefaultInventoryUI`, `InventoryLayout`, `DefaultMenuUI`, `DefaultDialogUI`, `PauseModalUI`, `SaveLoadModalUI`, `SaveSlotCard`), scene debug overlay rendering (`SceneDebugRenderer`), and custom UI extensibility via `UIElementProtocol`, specialized `*UIProtocol` contracts, `UIContainer`, and `ArcadeGUIElement`.
+- **Out of Scope:** Inventory data persistence and item-on-hotspot action rules (`SPEC-FW-INTERACTION-INVENTORY`), Ink knot evaluation and cutscene state machines (`SPEC-FW-NARRATIVE-CUTSCENES`), screen-to-GUI and screen-to-world coordinate projection math (`SPEC-FW-VIEWPORT-CAMERA`), and savegame file serialization format (covered by platform services specifications).
+
+### Narrative Story
+> **As a** game developer shipping a polished point-and-click adventure UI,
+> **I want to** get ready-to-use HUD bars, dialogue boxes, and pause/save-load modals out of the box while retaining clean protocol hooks to replace any panel with custom canvas art or `arcade.gui` widgets,
+> **So that** UI input never leaks into the game world and custom aesthetics require zero changes to `PACGameplayView`.
+
+### Related Specifications
+- [SPEC-FW-ENGINE-BOOTSTRAP](./FW-ENGINE-BOOTSTRAP.md) — Assembles and registers default or custom UI components via `GameUIBuilder` and `GameEnvironmentBuilder`.
+- [SPEC-FW-VIEWPORT-CAMERA](./FW-VIEWPORT-CAMERA.md) — Supplies GUI-space coordinates (`screen_to_virtual`) for UI hit-testing independently of world camera pan and zoom.
+- [SPEC-FW-INTERACTION-INVENTORY](./FW-INTERACTION-INVENTORY.md) — Supplies `InventoryManager` state, receives `ItemSelectedEvent`, publishes `ClearSelectedItemRequestedEvent`, and executes `GameCommand` actions triggered by menu and modal buttons.
+- [SPEC-FW-NARRATIVE-CUTSCENES](./FW-NARRATIVE-CUTSCENES.md) — Drives `DefaultDialogUI` via `DialogUIProtocol.show_dialog` and `on_advance` callbacks.
+
+---
+
+## Features
+
+### F-FW-UI-HUD-001: Priority UI Layering & Event Consumption
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `c4c4e`
+
+`PriorityUIManager` orchestrates all registered UI overlays by explicit integer priority, rendering bottom-to-top and dispatching mouse and keyboard input top-to-bottom with short-circuit consumption.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-UI-HUD-001-C-001` | UI overlays register with `PriorityUIManager` conforming to `UIElementProtocol` (`priority`, `is_visible`, `is_modal`, `update`, `on_draw`, mouse and key event handlers). | `DEFINED` | `false` | `f577d` |
+| `F-FW-UI-HUD-001-C-002` | `PriorityUIManager.draw` renders visible elements in ascending priority order (lowest to highest), while `dispatch_mouse_press`, `dispatch_mouse_release`, `dispatch_mouse_motion`, and `dispatch_key_press` iterate in descending priority order. | `DEFINED` | `false` | `f4344` |
+| `F-FW-UI-HUD-001-C-003` | When a visible UI element returns `True` from an input handler, `PriorityUIManager` stops propagation immediately so clicks do not leak through to lower UI layers or `SceneSection`. | `DEFINED` | `false` | `64370` |
+
+---
+
+### F-FW-UI-HUD-002: Modal Focus Stack & Built-In System Modals
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `b13bc`
+
+Modal overlays capture input exclusively via a managed focus stack and automatically pause background gameplay simulation while open, with built-in Pause and 10-slot Save/Load dialogs.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-UI-HUD-002-C-001` | `PriorityUIManager` manages modal overlays via `push_modal`, `pop_modal`, and `has_active_modal`; when a modal is active, input dispatches exclusively to the topmost modal element. | `DEFINED` | `false` | `14580` |
+| `F-FW-UI-HUD-002-C-002` | While `has_active_modal()` returns `True`, `PACGameplayView` pauses background gameplay updates (scene, player movement, cutscenes) while continuing to update and render the active modal UI. | `DEFINED` | `false` | `b4327` |
+| `F-FW-UI-HUD-002-C-003` | Built-in `PauseModalUI` renders a modal pause overlay and dispatches gameplay control commands, while `SaveLoadModalUI` renders a 10-slot save/load grid (`SaveSlotCard`) supporting both save and load modes via `CommandDispatcher`. | `DEFINED` | `false` | `da3ef` |
+
+---
+
+### F-FW-UI-HUD-003: Edge-Hover HUD Visibility & Dialogue Suppression
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `55752`
+
+`HUDVisibilityController` reveals and hides the top menu bar and bottom inventory bar based on pointer edge-hover trigger zones with hysteresis, automatically suppressing them during active dialogue.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-UI-HUD-003-C-001` | Moving the pointer into the top trigger zone (`>= top_trigger_y`) reveals `DefaultMenuUI` and retreating below `top_hide_y` hides it; moving into the bottom trigger zone (`<= bot_trigger_y`) reveals `DefaultInventoryUI` and retreating above `bot_hide_y` hides it. | `DEFINED` | `false` | `3411a` |
+| `F-FW-UI-HUD-003-C-002` | While a dialogue overlay is active (`dialog_ui.active`), `HUDVisibilityController` suppresses the hover-triggered HUD bars to prevent interaction overlap. | `DEFINED` | `false` | `58eac` |
+
+---
+
+### F-FW-UI-HUD-004: Built-In Inventory Bar, Menu Bar & Dialogue Overlays
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `f1dc8`
+
+The framework ships ready-to-use default HUD components for inventory slots, top menu actions, and narrative dialogue boxes that communicate reactively via `EventBus` and `CommandDispatcher`.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-UI-HUD-004-C-001` | `DefaultInventoryUI` computes slot bounds and hit-testing via `InventoryLayout`, renders collected item icons and hover tooltips, publishes `ItemSelectedEvent` on slot click, and clears active selection on `ClearSelectedItemRequestedEvent`. | `DEFINED` | `false` | `f3a4f` |
+| `F-FW-UI-HUD-004-C-002` | `DefaultMenuUI` renders configurable top-bar menu actions and dispatches decoupled `GameCommand` objects through `CommandDispatcher` without referencing `PACGameplayView`. | `DEFINED` | `false` | `1fb97` |
+| `F-FW-UI-HUD-004-C-003` | `DefaultDialogUI` renders speaker names and dialogue text overlays above the scene and invokes registered `on_advance` callbacks when the player advances or dismisses dialogue. | `DEFINED` | `false` | `70245` |
+
+---
+
+### F-FW-UI-HUD-005: Dual Canvas & `arcade.gui` Extension Hooks
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `1d369`
+
+Game developers can combine custom canvas-drawn overlays with `arcade.gui` widget trees and substitute any default UI section through protocol contracts and `GameUIBuilder`.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-UI-HUD-005-C-001` | `ArcadeGUIElement` adapts an `arcade.gui.UIManager` widget tree to `UIElementProtocol`, forwarding draw, update, mouse, and keyboard events within `PriorityUIManager` priority tiers. | `DEFINED` | `false` | `bc1b3` |
+| `F-FW-UI-HUD-005-C-002` | Game projects can replace default UI panels with custom implementations conforming to `InventoryUIProtocol`, `MenuUIProtocol`, or `DialogUIProtocol` via `UIContainer` and `GameUIBuilder` without modifying `PACGameplayView`. | `DEFINED` | `false` | `9a9ad` |
+
+---
+
+## References
+
+### Ref: Subsystem Architecture & Implementation
+- [Presentation GUI & Priority UI Manager](../../architecture/subsystems/gui.md)
+- [UI & Inventory Subsystem](../../architecture/subsystems/ui_and_inventory.md)
+- Implementation: `src/pacframework/presentation/ui/manager.py`, `src/pacframework/presentation/ui/protocols.py`, `src/pacframework/presentation/ui/arcade_gui_element.py`, `src/pacframework/presentation/ui/hud_visibility_controller.py`, `src/pacframework/presentation/ui/inventory_ui.py`, `src/pacframework/presentation/ui/inventory_layout.py`, `src/pacframework/presentation/ui/menu_ui.py`, `src/pacframework/presentation/ui/dialog_ui.py`, `src/pacframework/presentation/ui/pause_dialog.py`, `src/pacframework/presentation/ui/save_load_dialog.py`
