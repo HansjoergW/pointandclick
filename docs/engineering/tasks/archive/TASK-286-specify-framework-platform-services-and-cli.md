@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-286: Specify Framework Platform Services and CLI
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** GENERAL
 - **References:** 
   - Specification Catalog: [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md), [FW-LPC-CLI.md](../../../product/specs/fw/FW-LPC-CLI.md)
@@ -57,7 +57,7 @@ Reverse-engineer and document the third batch of user-facing Framework (`fw/`) c
 - **`FW-CLI`**: General `pac` developer CLI commands (`info`, `preview`, `schema`, `sprite`), cleanly linked/aligned with existing [FW-LPC-CLI.md](../../../product/specs/fw/FW-LPC-CLI.md).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [x] **4 Context Specifications Created:** `docs/product/specs/fw/FW-AUDIO.md`, `FW-SAVEGAME.md`, `FW-I18N.md`, and `FW-CLI.md` are scaffolded from `.agents/skills/create-spec-doc/resources/spec_template.md` with uppercase Context IDs, `status: ACTIVE` (or `DRAFT` if unreviewed), Scope & Boundaries, Narrative Story, and `related_specs` cross-links (including links to Batch 1/2 `FW-*` specs).
+- [x] **4 Context Specifications Created:** `docs/product/specs/fw/FW-AUDIO.md`, `FW-SAVEGAME.md`, `FW-I18N.md`, and `FW-CLI.md` are scaffolded from `.agents/skills/create-spec-doc/resources/spec_template.md` with uppercase Context IDs, `status: COMPLETED` (or `DRAFT` if unreviewed), Scope & Boundaries, Narrative Story, and `related_specs` cross-links (including links to Batch 1/2 `FW-*` specs).
 - [x] **Alignment with `FW-LPC-CLI.md`:** Existing `docs/product/specs/fw/FW-LPC-CLI.md` is cross-linked from `FW-CLI.md` (and updated with a reciprocal `related_specs: SPEC-FW-CLI` entry if needed, without altering its existing feature hashes).
 - [x] **User-Facing Reverse-Engineering Accuracy:** Every Feature (`F-FW-<CONTEXT>-XXX`) and Constraint (`F-FW-<CONTEXT>-XXX-C-YYY`) describes observable capabilities from a **Game Developer** or **Player** perspective, verified against `src/pacframework/`, `src/paccli/`, and subsystem docs (no hallucinated or unimplemented capabilities presented as existing).
 - [x] **Deterministic Status & Hash Compliance (`DOC-SPC-002`):** All newly authored Features and Constraints are recorded with `Status: DEFINED`, `Tested: false`, and exact 5-character SHA-256 hashes computed via `scripts.spec_hash.compute_spec_hash()`. No existing test files under `tests/` are modified in this task.
@@ -154,7 +154,7 @@ Executed after implementation is complete to demonstrate compliance with quality
 
 ### 1. Automated Verification
 - [x] **Compliance Check (`DOC-SPC-002`):** `python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `[PASS] 0 violations found`
-- [x] **Static Code Analysis & Full QA Suite:** `run_qa.py` + `pyright --venvpath C:\ieu\projects\pointAndClick` (Framework & Demo Game) -> All 14 checks passed.
+- [x] **Static Code Analysis & Full QA Suite:** `poetry run python run_qa.py` (Framework & Demo Game) -> All 14/14 checks passed (`87.92s`).
 
 ### 2. Compliance Check
 - [x] Layer boundaries are respected (documentation-only task; 0 violations in ASE Static Compliance Check).
@@ -203,6 +203,7 @@ Captures quantitative efficiency metrics, detected hotspots/loops, and actionabl
 <!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - In Windows git worktrees with long paths, `poetry install` fails on `pyside6-essentials` due to Windows MAX_PATH; linking the main repository `.venv` via a directory junction (`mklink /J .venv C:\ieu\projects\pointAndClick\.venv`) keeps git clean and allows `run_qa.py` and Pyright to pass natively.
 - Deterministic specification hash synchronization is built into `tools.ase_compliance.governance.spec.drift._sync_single_spec_file` (avoiding manual PowerShell backtick escaping pitfalls).
+- In fresh git worktrees, `TableManager` opens an empty untracked SQLite efficiency DB (`DEFAULT_DB_PATH`) and triggers a full historical `sync_all()` git backfill (~10+ min); copying the DB from the main worktree unblocks finalization, and `TableManager`/`EfficiencyDatabase` should be updated to resolve the shared DB via `git rev-parse --git-common-dir`.
 
 ---
 
