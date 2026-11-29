@@ -9,6 +9,7 @@ last_updated: 2026-11-13
 tags: [specification, framework, cli, lpc, asset-setup]
 related_specs:
   - SPEC-DSN-LPC-SPRITE-CREATOR
+  - SPEC-FW-CLI
 ---
 
 # SPEC-FW-LPC-CLI: LPC Sprite Creator CLI & Asset Setup
@@ -26,6 +27,7 @@ related_specs:
 
 ### Related Specifications
 - [SPEC-DSN-LPC-SPRITE-CREATOR](../dsn/DSN-LPC-SPRITE-CREATOR.md) — Defines the LPC Sprite Creator UI launched by the CLI.
+- [SPEC-FW-CLI](./FW-CLI.md) — Defines the root `pac` CLI entrypoint and general developer commands (`info`, `schema`, `preview`, `sprite`).
 
 ---
 
