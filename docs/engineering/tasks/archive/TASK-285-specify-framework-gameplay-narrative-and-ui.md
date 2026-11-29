@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-285: Specify Framework Gameplay Narrative and UI
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** GENERAL
 - **References:** 
   - Specification Catalog: [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md)
@@ -56,7 +56,7 @@ Reverse-engineer and document the second batch of user-facing Framework (`fw/`) 
 - **`FW-UI-HUD`**: Built-in UI sections (Title/Main Menu, Pause/Settings Menu, Inventory Bar, Dialog/Subtitle overlay, Verb Coin UI, tooltips), UI input routing, and custom UI extension hooks.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [x] **3 Context Specifications Created:** `docs/product/specs/fw/FW-INTERACTION-INVENTORY.md`, `FW-NARRATIVE-CUTSCENES.md`, and `FW-UI-HUD.md` are scaffolded from `.agents/skills/create-spec-doc/resources/spec_template.md` with uppercase Context IDs, `status: ACTIVE` (or `DRAFT` if unreviewed), Scope & Boundaries, Narrative Story, and `related_specs` cross-links (including links to Batch 1 `FW-*` specs).
+- [x] **3 Context Specifications Created:** `docs/product/specs/fw/FW-INTERACTION-INVENTORY.md`, `FW-NARRATIVE-CUTSCENES.md`, and `FW-UI-HUD.md` are scaffolded from `.agents/skills/create-spec-doc/resources/spec_template.md` with uppercase Context IDs, `status: COMPLETED` (or `DRAFT` if unreviewed), Scope & Boundaries, Narrative Story, and `related_specs` cross-links (including links to Batch 1 `FW-*` specs).
 - [x] **User-Facing Reverse-Engineering Accuracy:** Every Feature (`F-FW-<CONTEXT>-XXX`) and Constraint (`F-FW-<CONTEXT>-XXX-C-YYY`) describes observable capabilities from a **Game Developer** or **Player** perspective, verified against the actual `src/pacframework/` implementation and subsystem docs (no hallucinated or unimplemented capabilities presented as existing).
 - [x] **Deterministic Status & Hash Compliance (`DOC-SPC-002`):** All authored Features and Constraints are recorded with `Status: DEFINED`, `Tested: false`, and exact 5-character SHA-256 hashes computed via `scripts.spec_hash.compute_spec_hash()`. No existing test files under `tests/` are modified in this task.
 - [x] **Ubiquitous Language Adherence:** All terminology strictly follows `docs/domain/glossary.md` (e.g., `Hotspot`, `Verb Coin`, `Inventory Item`, `Inventory State`, `ActionList / Cutscene Queue`, `Scene`).
@@ -170,29 +170,27 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 35 agent steps
+- **Phases (Tools & Turns):** Prep: 17 tools (3 user turns) | Impl: 68 tools (1 user turns)
+- **Orientation Overhead:** Impl Orient: 68 calls (before first code edit) | Prep Orient: 17 calls
+- **Total Tool Invocations:** 85
+- **Top Tools:** `call_mcp_tool`: 32 (37.6%), `read_file`: 15 (17.6%), `run_command`: 13 (15.3%), `update_focus`: 9 (10.6%), `update_steps`: 6 (7.1%)
+- **Code Churn:** +146 / -76 lines (Net: +70, Total: 222 across 4 files)
+- **Read-to-Write Ratio:** 3.70 | **AST-to-View Ratio:** 2.13 | **Targeted Inspection Ratio:** 2.20
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (68 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Inspecting actual coordinator and registry implementations via `ast-inspector` MCP (`InteractionCoordinator`, `InkEventRegistry`, `CutsceneStepRegistry`, `PriorityUIManager`) prevented reverse-engineering drift from aspirational subsystem docs (e.g., confirming direct-click verb priority and item-on-hotspot fallback rather than an unimplemented Verb Coin overlay).
+- Clean execution across all 4 WPs with 0 QA retries and 0 `DOC-SPC-002` compliance violations (`lessons_learned.md` audited for `TASK-285`).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
