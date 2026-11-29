@@ -15,11 +15,17 @@ tags: [specification, game, overview]
 
 ```mermaid
 graph TD
-    EMPTY[No specifications found]
+    subgraph GAME["Demo Game Story & Gameplay (`game`)"]
+        GAME-PLAYFLOW-SHOWCASE["<b>GAME-PLAYFLOW-SHOWCASE</b><br>Demo Game Interactions, Inventory, Narrative, Cutscenes, UI & i18n Showcase"]
+        GAME-WORLD-SHOWCASE["<b>GAME-WORLD-SHOWCASE</b><br>Demo Game World, Rendering, Navigation & Spatial Audio Showcase"]
+    end
+    GAME-PLAYFLOW-SHOWCASE --> GAME-WORLD-SHOWCASE
+    GAME-WORLD-SHOWCASE --> GAME-PLAYFLOW-SHOWCASE
 ```
 
 ## Specifications
 
 | Context ID | Title | Status | Features | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| — | *(No specifications defined yet)* | — | — | — |
+| `[GAME-PLAYFLOW-SHOWCASE](./GAME-PLAYFLOW-SHOWCASE.md)` | Demo Game Interactions, Inventory, Narrative, Cutscenes, UI & i18n Showcase | `ACTIVE` | 5 | Documents how demo_game showcases pacframework hotspots, inventory puzzles, Ink narrative progression, declarative Cutscene ActionLists, built-in HUD/modals, savegames, multilingual i18n, and compliance testing, alongside a summary of unshowcased FW-* capabilities. |
+| `[GAME-WORLD-SHOWCASE](./GAME-WORLD-SHOWCASE.md)` | Demo Game World, Rendering, Navigation & Spatial Audio Showcase | `ACTIVE` | 6 | Documents how demo_game showcases pacframework bootstrap, virtual viewport, multi-scene world graph, parallax layers, walkbox pathfinding, autonomous movement controllers, sprite manifests, and multi-bus spatial audio across its 4 reference rooms. |

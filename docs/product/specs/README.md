@@ -40,6 +40,10 @@ graph TD
         FW-UI-HUD["<b>FW-UI-HUD</b><br>Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks"]
         FW-VIEWPORT-CAMERA["<b>FW-VIEWPORT-CAMERA</b><br>Framework Virtual Viewport, Letterboxing & 2D Camera System"]
     end
+    subgraph GAME["Demo Game Story & Gameplay (`game`)"]
+        GAME-PLAYFLOW-SHOWCASE["<b>GAME-PLAYFLOW-SHOWCASE</b><br>Demo Game Interactions, Inventory, Narrative, Cutscenes, UI & i18n Showcase"]
+        GAME-WORLD-SHOWCASE["<b>GAME-WORLD-SHOWCASE</b><br>Demo Game World, Rendering, Navigation & Spatial Audio Showcase"]
+    end
     DSN-CANVAS --> DSN-COMMAND-UNDO
     DSN-CANVAS --> DSN-HIERARCHY
     DSN-CANVAS --> DSN-INSPECTOR
@@ -95,6 +99,16 @@ graph TD
     FW-VIEWPORT-CAMERA --> FW-ENGINE-BOOTSTRAP
     FW-VIEWPORT-CAMERA --> FW-SCENE-RENDERING
     FW-VIEWPORT-CAMERA --> FW-NAVIGATION-MOVEMENT
+    GAME-PLAYFLOW-SHOWCASE --> FW-INTERACTION-INVENTORY
+    GAME-PLAYFLOW-SHOWCASE --> FW-NARRATIVE-CUTSCENES
+    GAME-PLAYFLOW-SHOWCASE --> FW-UI-HUD
+    GAME-PLAYFLOW-SHOWCASE --> FW-VIEWPORT-CAMERA
+    GAME-PLAYFLOW-SHOWCASE --> GAME-WORLD-SHOWCASE
+    GAME-WORLD-SHOWCASE --> FW-ENGINE-BOOTSTRAP
+    GAME-WORLD-SHOWCASE --> FW-SCENE-RENDERING
+    GAME-WORLD-SHOWCASE --> FW-VIEWPORT-CAMERA
+    GAME-WORLD-SHOWCASE --> FW-NAVIGATION-MOVEMENT
+    GAME-WORLD-SHOWCASE --> GAME-PLAYFLOW-SHOWCASE
 ```
 
 ## Master Specification Index
@@ -117,3 +131,5 @@ graph TD
 | `fw` | `[FW-SCENE-RENDERING](./fw/FW-SCENE-RENDERING.md)` | Framework Scene Structure, Layered Rendering & Sprite Animation | `ACTIVE` | 6 | [FW-SCENE-RENDERING.md](./fw/FW-SCENE-RENDERING.md) |
 | `fw` | `[FW-UI-HUD](./fw/FW-UI-HUD.md)` | Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks | `ACTIVE` | 5 | [FW-UI-HUD.md](./fw/FW-UI-HUD.md) |
 | `fw` | `[FW-VIEWPORT-CAMERA](./fw/FW-VIEWPORT-CAMERA.md)` | Framework Virtual Viewport, Letterboxing & 2D Camera System | `ACTIVE` | 4 | [FW-VIEWPORT-CAMERA.md](./fw/FW-VIEWPORT-CAMERA.md) |
+| `game` | `[GAME-PLAYFLOW-SHOWCASE](./game/GAME-PLAYFLOW-SHOWCASE.md)` | Demo Game Interactions, Inventory, Narrative, Cutscenes, UI & i18n Showcase | `ACTIVE` | 5 | [GAME-PLAYFLOW-SHOWCASE.md](./game/GAME-PLAYFLOW-SHOWCASE.md) |
+| `game` | `[GAME-WORLD-SHOWCASE](./game/GAME-WORLD-SHOWCASE.md)` | Demo Game World, Rendering, Navigation & Spatial Audio Showcase | `ACTIVE` | 6 | [GAME-WORLD-SHOWCASE.md](./game/GAME-WORLD-SHOWCASE.md) |
