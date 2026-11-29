@@ -160,8 +160,10 @@ def test_shutdown_lifecycle(mock_window: MainWindow) -> None:
 
 def test_lpc_spritesheets_dir_persistence(mock_window: MainWindow, tmp_path: Path) -> None:
     """Test default and persisted LPC spritesheets directory in WorkspaceCoordinator."""
+    from pacdesigner.state.workspace_models import WorkspaceConfigModel
+
     coord = mock_window.workspace_coordinator
-    assert coord.get_lpc_spritesheets_dir() == Path("localtools/lpc-spritesheets/")
+    assert coord.get_lpc_spritesheets_dir() == Path(WorkspaceConfigModel().lpc_spritesheets_dir)
 
     custom_dir = tmp_path / "custom_lpc"
     coord.set_lpc_spritesheets_dir(path=custom_dir)

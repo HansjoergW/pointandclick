@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-282: Migrate Remaining Compliance Rules with Generic Built-ins and Project Rules
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Migration Report: [compliance_migration_final_report.md](../../reports/compliance_migration_final_report.md)
@@ -19,7 +19,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`tests.md`, `designer.md`, `architecture.md`, `code.md`, `game.md`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `b2eaa8a8-e0ba-46bd-8490-2e04d085e32e`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `b2eaa8a8-e0ba-46bd-8490-2e04d085e32e`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-282-thoughts.md](../../../scratch/TASK-282-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -130,17 +130,18 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1: Generic Test Isolation & Hygiene Rules**
+  - [NEW] `tools/ase_compliance/builtin_rules/tests/test_isolation.py` (`TestResourceIsolationRule` / `CDE-TST-007`)
+  - [NEW] `tools/ase_compliance/builtin_rules/tests/test_hygiene.py` (`UnitTestTargetImportRule` / `CDE-TST-004`, `IntegrationTestDocstringRule` / `CDE-TST-006`, `ScriptTestSeparationRule` / `CDE-TST-012`)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] `tests/tools/ase_compliance/test_test_isolation_rule.py`
+  - [NEW] `tests/tools/ase_compliance/test_test_hygiene_rules.py`
+  - [MOVE] `tests/functional/unit/tools/task_efficiency/dashboard/test_spec_stats.py` -> `tests/tools/task_efficiency/test_dashboard_spec_stats.py` (`CDE-TST-012`)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented generic test isolation & hygiene built-in rules (`CDE-TST-007`, `CDE-TST-004`, `CDE-TST-006`, `CDE-TST-012`); 5/5 targeted unit tests and `ase_compliance` check passed with 0 violations.
 
 ---
 
