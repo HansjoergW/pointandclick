@@ -82,7 +82,7 @@ Reverse-engineer and document the first batch of user-facing Framework (`fw/`) c
     - Target Spec: `docs/product/specs/fw/FW-SCENE-RENDERING.md`
     - Codebase & Docs Inspected (via `ast-inspector` MCP): `src/pacframework/core/scene/`, `src/pacframework/rendering/` (`animation/`, `drawables/`), `docs/product/architecture/subsystems/scene_and_scenery.md`, `docs/product/architecture/subsystems/drawables_and_rendering.md`, `docs/product/architecture/subsystems/sprites_and_animations.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP3: Author `FW-VIEWPORT-CAMERA.md`**
+  - [x] **WP3: Author `FW-VIEWPORT-CAMERA.md`**
     - Target Spec: `docs/product/specs/fw/FW-VIEWPORT-CAMERA.md`
     - Codebase & Docs Inspected (via `ast-inspector` MCP): `src/pacframework/presentation/` (`viewport_manager.py`, `camera_controller.py`, `coordinators/viewport_coordinator.py`), `docs/product/architecture/subsystems/viewport_and_cameras.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
@@ -123,10 +123,13 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [FW-ENGINE-BOOTSTRAP.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md) (6 Features, 18 Constraints; hashes synced via `tools.ase_compliance.governance.spec.drift --sync-hashes`)
 - [x] **WP2: Framework Scene & Rendering Specification**
   - [NEW] [FW-SCENE-RENDERING.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-SCENE-RENDERING.md) (6 Features, 18 Constraints; hashes synced)
+- [x] **WP3: Framework Viewport & Camera Specification**
+  - [NEW] [FW-VIEWPORT-CAMERA.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-VIEWPORT-CAMERA.md) (4 Features, 12 Constraints; hashes synced)
 
 ### 3. Execution Log / Notes
 - **WP1:** Authored `FW-ENGINE-BOOTSTRAP.md` covering `PACGameConfig`, `AssetConfig` & catalog, `load_data_file`/`SceneLoader`/polymorphic registry deserialization, fluent builders (`GameEnvironmentBuilder`, `GameContextBuilder`, `GameUIBuilder`), `ComponentRegistry`, and `EventBus`. Verified `DOC-SPC-002` (0 violations).
 - **WP2:** Authored `FW-SCENE-RENDERING.md` covering `SceneModel` & entrances, multi-layer parallax & `visible_if`, Y-depth sorting & `PerspectiveScalingModel`, built-in drawables (`static_image`, `animated_sprite`, `moving_image`, player), `SpriteManifestModel`/`ManifestSpriteSheet` lifecycles, and canonical layout/shadow calculations. Verified `DOC-SPC-002` (0 violations).
+- **WP3:** Authored `FW-VIEWPORT-CAMERA.md` covering `ViewportManager` letterboxing, three-tier coordinate projection (`screen_to_virtual`, `virtual_to_screen`, `GameplayViewportCoordinator`), `CameraController` smooth follow/deadzone/clamping/pixel-snap, and dynamic zoom via `CameraZoomRequestedEvent`/`CameraResetRequestedEvent`. Verified `DOC-SPC-002` (0 violations).
 
 ---
 
