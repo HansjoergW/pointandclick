@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-29T05:33:27.372065+00:00",
+  "generated_at": "2026-11-29T05:36:20.584300+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3555,6 +3555,16 @@
       "test_cases": [
         "test_get_keyword_only_config_loads_populated_config",
         "test_get_parameter_encapsulation_config_loads_populated_config"
+      ]
+    },
+    "tests/tools/ase_compliance/test_designer_e2e_and_qt_rules.py": {
+      "summary": "Unit tests for WP3 Designer E2E and PySide6 compliance rules.",
+      "category": "tools",
+      "hash": "sha256:02f5609c125be7af18330a8ecc790612146f59549363b5c37f930e788eb06f0a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_e2e_headed_quantization_and_synthetic_rules",
+        "test_pyside6_designer_rules"
       ]
     },
     "tests/tools/ase_compliance/test_docstring_and_doc_rules.py": {
