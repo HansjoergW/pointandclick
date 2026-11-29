@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-282: Migrate Remaining Compliance Rules with Generic Built-ins and Project Rules
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Migration Report: [compliance_migration_final_report.md](../../reports/compliance_migration_final_report.md)
@@ -162,6 +162,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP2:** Implemented generic code & YAML built-in rules (`CDE-PYT-013` as advisory warning in `pyproject.toml`, `CDE-PYT-021`, `ARC-LAY-007`, `DOC-AST-003`); 4/4 targeted unit tests passed.
 - **WP3:** Implemented Designer E2E & PySide6 rules (`CDE-E2E-004..006`, `DES-ARC-004`, `CDE-QT6-002/003/006/009/010`); 2/2 targeted unit tests and `--preflight` passed.
 - **WP4:** Implemented project architecture, game, narrative & asset rules (`ARC-LAY-003/004/008/010/014`, `ARC-GAM-002..004`, `CDE-INK-002/003`, `DOC-AST-002`); 2/2 targeted unit tests and `--preflight` passed.
+- **Audit & WP5:** Independent `research` subagent (`4f4d570f-13cc-46e4-8017-2f99a97bea5c`) identified 3 code defects (`CDE-QT6-010` base class, Section I.3 config-key alignment in `CDE-TST-007`/`ARC-LAY-007`/`DOC-AST-003` + `pyproject.toml`, and `ast.Import` handling in `ARC-GAM-003`/`004`); all defects fixed and `compliance_migration_final_report.md` synced (`ARC-LAY-006` -> `CDE-PYT-018`).
 
 ---
 
@@ -171,18 +172,36 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests (Compliance Rules):** `poetry run pytest tests/tools/ase_compliance/ -q` -> **104 passed** (3.11s)
+- [x] **Static Code Analysis & Compliance:** Ruff, Pyright, and `ASE Static Compliance Check` (all 74 rules) -> **PASS**
+- [ ] **Full QA Gate (`poetry run python run_qa.py`):** 13/14 checks passed; `Pytest Functional (Framework)` blocked by headless Windows OpenGL driver (`pyglet.gl.lib.MissingFunctionException: wglChoosePixelFormatARB is not exported by the available OpenGL driver`).
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+$ poetry run pytest tests/tools/ase_compliance/ -q
+104 passed, 116 warnings in 3.11s
+
+$ poetry run python run_qa.py
+  [PASS]  Ruff Format Check (Framework) (0.30s)
+  [PASS]  Ruff Lint Check (Framework) (0.29s)
+  [PASS]  Pyright Type Check (Framework) (36.70s)
+  [PASS]  ASE Static Compliance Check (32.42s)
+  [FAIL]  Pytest Functional (Framework) (48.87s)  # MissingFunctionException: wglChoosePixelFormatARB (headless OpenGL driver)
+  [PASS]  Pytest E2E (Scene Designer) (9.68s)
+  [PASS]  Pytest Tools (30.14s)
+  [PASS]  Pytest Repository Scripts (14.19s)
+  [PASS]  Pytest Agent Skills (68.79s)
+  [PASS]  Ruff Format Check (Demo Game) (0.24s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.24s)
+  [PASS]  Pyright Type Check (Demo Game) (6.91s)
+  [PASS]  Pytest Functional (Demo Game) (11.21s)
+  [PASS]  Pytest Compliance (Demo Game) (10.60s)
 ```
 
 ---

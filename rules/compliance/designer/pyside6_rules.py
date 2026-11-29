@@ -3,12 +3,13 @@
 import ast
 from pathlib import Path
 
-from tools.ase_compliance.core.context import ASTContext
+from tools.ase_compliance.core.context import ASTContext, FileContext
 from tools.ase_compliance.core.rule import (
     ASTFileRule,
     CheckItem,
     RuleMetadata,
     Severity,
+    TextFileRule,
     Violation,
 )
 
@@ -431,7 +432,7 @@ class QtCanvasTestCoordinateRule(ASTFileRule):
         return violations
 
 
-class QtWhitelistHygieneRule(ASTFileRule):
+class QtWhitelistHygieneRule(TextFileRule):
     """Verifies pyproject.toml pyside6_qt keyword-only whitelist hygiene (CDE-QT6-010)."""
 
     metadata = RuleMetadata(
@@ -457,19 +458,10 @@ class QtWhitelistHygieneRule(ASTFileRule):
         """Applies only to pyproject.toml."""
         return file_path.name == "pyproject.toml"
 
-    def check_ast(self, *, context: ASTContext) -> list[Violation]:
-        """Unused AST hook; inspection is handled in check_text."""
-        del context
-        return []
-
-    def check_text(self, *, context: object) -> list[Violation]:
+    def check_text(self, *, context: FileContext) -> list[Violation]:
         """Check pyside6_qt list in pyproject.toml for duplicate entries."""
         import tomllib
 
-        from tools.ase_compliance.core.context import FileContext
-
-        if not isinstance(context, FileContext):
-            return []
         try:
             data = tomllib.loads(context.content)
         except tomllib.TOMLDecodeError:

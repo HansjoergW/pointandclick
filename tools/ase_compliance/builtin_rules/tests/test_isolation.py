@@ -16,11 +16,19 @@ from tools.ase_compliance.core.rule import (
 
 DEFAULT_TEST_ROOTS: tuple[str, ...] = ("tests/functional",)
 DEFAULT_FORBIDDEN_PREFIXES: tuple[str, ...] = ("demo_game", "localtools")
+DEFAULT_ALLOWED_RESOURCE_ROOTS: tuple[str, ...] = ("tests/functional", "tests/support")
 
 
-def _contains_forbidden_path(*, value: str, forbidden_prefixes: tuple[str, ...]) -> str | None:
+def _contains_forbidden_path(
+    *,
+    value: str,
+    forbidden_prefixes: tuple[str, ...],
+    allowed_roots: tuple[str, ...],
+) -> str | None:
     """Return matching forbidden prefix if value references an external resource path."""
     normalized = value.replace("\\", "/").lstrip("./")
+    if any(normalized == root or normalized.startswith(f"{root}/") for root in allowed_roots):
+        return None
     for prefix in forbidden_prefixes:
         if normalized == prefix or normalized.startswith(f"{prefix}/") or f"/{prefix}/" in normalized:
             return prefix
@@ -72,6 +80,12 @@ class TestResourceIsolationRule(ASTFileRule):
             return tuple(x.strip("/") for x in raw)
         return DEFAULT_FORBIDDEN_PREFIXES
 
+    def _get_allowed_resource_roots(self) -> tuple[str, ...]:
+        raw = self.config.get("allowed_resource_roots")
+        if isinstance(raw, list) and all(isinstance(x, str) for x in raw):
+            return tuple(x.strip("/") for x in raw)
+        return DEFAULT_ALLOWED_RESOURCE_ROOTS
+
     def applies_to(self, *, file_path: Path) -> bool:
         """Applies to Python files under configured functional test roots."""
         norm = file_path.as_posix()
@@ -83,6 +97,7 @@ class TestResourceIsolationRule(ASTFileRule):
         """Inspect imports and string literals for references to forbidden external resource roots."""
         violations: list[Violation] = []
         forbidden = self._get_forbidden_prefixes()
+        allowed_roots = self._get_allowed_resource_roots()
 
         for node in ast.walk(context.tree):
             if isinstance(node, ast.Import):
@@ -115,7 +130,11 @@ class TestResourceIsolationRule(ASTFileRule):
                         )
                     )
             elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-                matched = _contains_forbidden_path(value=node.value, forbidden_prefixes=forbidden)
+                matched = _contains_forbidden_path(
+                    value=node.value,
+                    forbidden_prefixes=forbidden,
+                    allowed_roots=allowed_roots,
+                )
                 if matched is not None:
                     violations.append(
                         Violation(

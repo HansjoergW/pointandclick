@@ -14,7 +14,7 @@ from tools.ase_compliance.core.rule import (
     Violation,
 )
 
-DEFAULT_YAML_FRAGMENTS: tuple[str, ...] = ("assets/data/", "data/scenes/")
+DEFAULT_YAML_GLOBS: tuple[str, ...] = ("*assets/data/*", "*data/scenes/*")
 DEFAULT_COORDINATE_KEYS: tuple[str, ...] = ("waypoints", "walkbox", "polygon", "points", "vertices")
 _KEY_LINE_RE = re.compile(r"^(\s*)([A-Za-z0-9_]+)\s*:\s*$")
 
@@ -42,13 +42,15 @@ class YamlFlowCoordinateRule(TextFileRule):
     )
 
     def applies_to(self, *, file_path: Path) -> bool:
-        """Applies to YAML files under configured data directories."""
+        """Applies to YAML files under configured data globs."""
+        import fnmatch
+
         norm = file_path.as_posix()
         if not norm.endswith((".yaml", ".yml")):
             return False
-        raw = self.config.get("yaml_fragments")
-        fragments = tuple(x for x in raw if isinstance(x, str)) if isinstance(raw, list) else DEFAULT_YAML_FRAGMENTS
-        return any(frag in norm for frag in fragments)
+        raw = self.config.get("yaml_globs")
+        globs = tuple(x for x in raw if isinstance(x, str)) if isinstance(raw, list) else DEFAULT_YAML_GLOBS
+        return any(fnmatch.fnmatch(norm, pat) for pat in globs)
 
     def check_text(self, *, context: FileContext) -> list[Violation]:
         """Flag block-style scalar coordinate items under configured coordinate keys."""

@@ -63,7 +63,7 @@ class SemanticClassSuffixRule(ASTFileRule):
     def check_ast(self, *, context: ASTContext) -> list[Violation]:
         """Verify class names match configured base-class suffix conventions."""
         suffix_map = dict(DEFAULT_SUFFIX_MAP)
-        raw = self.config.get("suffix_map")
+        raw = self.config.get("suffix_mappings")
         if isinstance(raw, dict):
             for k, v in raw.items():
                 if isinstance(k, str) and isinstance(v, list) and all(isinstance(s, str) for s in v):

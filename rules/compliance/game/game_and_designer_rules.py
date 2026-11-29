@@ -225,7 +225,20 @@ class ViewSectionModularityRule(ASTFileRule):
         """Flag direct arcade.gui UIManager imports in presentation views."""
         violations: list[Violation] = []
         for node in ast.walk(context.tree):
-            if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("arcade.gui"):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name == "arcade.gui" or alias.name.startswith("arcade.gui."):
+                        violations.append(
+                            Violation(
+                                rule_id=self.metadata.id,
+                                file_path=context.file_path,
+                                line=node.lineno,
+                                column=node.col_offset + 1,
+                                message=f"[ARC-GAM-003-C-01] Presentation view must not import '{alias.name}' directly.",
+                                suggestion="Delegate UI widget management to presentation/ui/ sections.",
+                            )
+                        )
+            elif isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("arcade.gui"):
                 if any(alias.name == "UIManager" for alias in node.names):
                     violations.append(
                         Violation(
@@ -271,7 +284,20 @@ class ComponentRegistryPatternRule(ASTFileRule):
         """Flag demo_game or presentation imports inside core/registries/."""
         violations: list[Violation] = []
         for node in ast.walk(context.tree):
-            if isinstance(node, ast.ImportFrom) and node.module:
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name.startswith(("demo_game", "pacframework.presentation")):
+                        violations.append(
+                            Violation(
+                                rule_id=self.metadata.id,
+                                file_path=context.file_path,
+                                line=node.lineno,
+                                column=node.col_offset + 1,
+                                message=f"[ARC-GAM-004-C-01] Registry must not import '{alias.name}'.",
+                                suggestion="Keep ComponentRegistry generic and register game components at bootstrap.",
+                            )
+                        )
+            elif isinstance(node, ast.ImportFrom) and node.module:
                 if node.module.startswith(("demo_game", "pacframework.presentation")):
                     violations.append(
                         Violation(
