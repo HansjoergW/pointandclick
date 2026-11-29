@@ -7,6 +7,7 @@ import pytest
 from pacframework.core.navigation.direction import Direction
 
 
+@pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-001-C-003", hash="5661e")
 def test_direction_from_angle_and_radians():
     # 0 deg -> EAST
     assert Direction.from_angle(angle_deg=0.0) == Direction.EAST

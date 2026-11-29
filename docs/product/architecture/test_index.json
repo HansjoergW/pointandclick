@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-29T10:30:39.134828+00:00",
+  "generated_at": "2026-11-29T12:42:52.570158+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -300,7 +300,7 @@
     "tests/functional/integration/pacframework/core/navigation/test_navigation_walkbox_arrival_flow.py": {
       "summary": "Integration tests for Walkbox Pathfinding navigation and Arrival callbacks.",
       "category": "integration",
-      "hash": "sha256:9622fa590fdf00ccb0dcc078be2e38857933eb4400a2c87c30c8890326bbb621",
+      "hash": "sha256:cfad0ed1834a7f61178635da8a383c3d285b876626e8c25fda5021d737729818",
       "compliance_rules": [],
       "test_cases": [
         "test_navigation_walkbox_arrival_flow"
@@ -318,7 +318,7 @@
     "tests/functional/integration/pacframework/core/scene/test_scene_transition_flow.py": {
       "summary": "",
       "category": "integration",
-      "hash": "sha256:7d2830ee9d609545981dc4782f3b6bddeae52aaa3897b5b98c978f25eccc2ca2",
+      "hash": "sha256:ab51d0c3c68787c79a4d957ed2934922438bde3076e5f8ce21ce27e37cb860d9",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_transition_flow"
@@ -1515,7 +1515,7 @@
     "tests/functional/unit/pacframework/builder/test_context_builder.py": {
       "summary": "Unit tests for GameContextBuilder.",
       "category": "unit",
-      "hash": "sha256:bdf371bc60899dce5b8242274ab327e3a8bacecede03e3fb17968b3d416ece73",
+      "hash": "sha256:12167c0da254dd68839348d577e14b826fd6be7d0dcf38934c71435d54c2e8ce",
       "compliance_rules": [],
       "test_cases": [
         "test_config",
@@ -1525,7 +1525,7 @@
     "tests/functional/unit/pacframework/builder/test_environment_builder.py": {
       "summary": "Unit tests for GameEnvironmentBuilder.",
       "category": "unit",
-      "hash": "sha256:d4ee6c07994f8fec1fc200c27195acb6e642ec24d981ca04650fb342d58cde00",
+      "hash": "sha256:0bdd281fae119323560d2a3695e281743215723eea84f786b4e7385bdc1ed17d",
       "compliance_rules": [],
       "test_cases": [
         "test_build_context_defaults",
@@ -1538,7 +1538,7 @@
     "tests/functional/unit/pacframework/builder/test_ui_builder.py": {
       "summary": "Unit tests for GameUIBuilder.",
       "category": "unit",
-      "hash": "sha256:aa3266d35779c244524186932efbd24d5c751a0bc29edf87869521ae4b9e0b94",
+      "hash": "sha256:66be1df69775f0d8db2c419a9f0f21a8ba8172d216c4670cd075ac3dcff2fb79",
       "compliance_rules": [],
       "test_cases": [
         "test_config",
@@ -1550,7 +1550,7 @@
     "tests/functional/unit/pacframework/core/assets/test_models.py": {
       "summary": "Unit tests for core.assets.models AssetCatalogModel and AssetItemModel.",
       "category": "unit",
-      "hash": "sha256:0424afdc9edd87941a909e15314c2803cf925fc8d2b38b62a4ce6ff0fd256796",
+      "hash": "sha256:044c08187b933c4c990420ed4c3b32e5dc1d5f2795a5b3a31f75f461b3f2b66c",
       "compliance_rules": [],
       "test_cases": [
         "test_asset_catalog_model_validation",
@@ -1689,7 +1689,7 @@
     "tests/functional/unit/pacframework/core/engine/test_asset_config.py": {
       "summary": "Unit tests for AssetConfig path resolution, defaults, and overrides.",
       "category": "unit",
-      "hash": "sha256:a5e496b9e27971595a2983fdfb4ad066c667f87e30e7d5d5c0c3fe30a9d87d44",
+      "hash": "sha256:cad76cc0bc1c4ed373f873c580ffe44de6a4d2fcfc480e5d45f770ce91324eee",
       "compliance_rules": [],
       "test_cases": [
         "test_asset_config_defaults",
@@ -1700,7 +1700,7 @@
     "tests/functional/unit/pacframework/core/engine/test_game_config.py": {
       "summary": "Unit tests for top-level PACGameConfig parsing, file loading, and sub-config extraction.",
       "category": "unit",
-      "hash": "sha256:b0a40bc85c29fcf72a8c62ef1c389c47a637bd9da41e366d42ddd9650debc2e6",
+      "hash": "sha256:5d0eb81cd846dba2c94bd841d7037e5488e94763eededc8be49421061cf095a2",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_config_defaults_bounds_and_validation",
@@ -1721,7 +1721,7 @@
     "tests/functional/unit/pacframework/core/events/test_bus.py": {
       "summary": "Unit tests for EventBus publish/subscribe registry.",
       "category": "unit",
-      "hash": "sha256:04ff8418b152562ba811abafd9f0296f3b848f0018be59888ddf2c73c4aa6343",
+      "hash": "sha256:cfc2035cc7942d7c44373c6cd25506201a460718f3984cde225f1427e6157258",
       "compliance_rules": [],
       "test_cases": [
         "test_event_bus_handler_exception_isolation",
@@ -1869,7 +1869,7 @@
     "tests/functional/unit/pacframework/core/json/test_loader.py": {
       "summary": "Unit tests for universal data loading and SceneLoader (JSON and YAML).",
       "category": "unit",
-      "hash": "sha256:fbbcfc0e7a1782a666c5b4952800510d0f4e637c0b52a0a1a62e0a96362d87a0",
+      "hash": "sha256:bc21798a1c7d004252f42a9cd6ffe251f880a7edd3a22615421dd86698ede00b",
       "compliance_rules": [],
       "test_cases": [
         "test_load_data_file_errors",
@@ -1882,7 +1882,7 @@
     "tests/functional/unit/pacframework/core/json/test_registry_deserializer.py": {
       "summary": "Unit tests for registry_deserializer dynamic validator creation.",
       "category": "unit",
-      "hash": "sha256:370c4b5a13e7bd2684be6dc328925d40c8c6628876c319fc839376bb3767635e",
+      "hash": "sha256:afead6529b9e0d50d6d1ed8c681d37bec87a65e1a89334ccea13336a4efac57f",
       "compliance_rules": [],
       "test_cases": [
         "test_registry_deserializer_passthrough_when_unknown_or_model",
@@ -1954,7 +1954,7 @@
     "tests/functional/unit/pacframework/core/navigation/controllers/test_base.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:251df9ccf6ca911f3159520ae6b1e84377223d64df093ae7d00f5c6f71eab092",
+      "hash": "sha256:d8a1c11faa19ad9aba7304c78656784900e373fddc6f24b2c1a99c404c632a90",
       "compliance_rules": [],
       "test_cases": [
         "test_base_movement_config_polymorphic_spawn",
@@ -1964,7 +1964,7 @@
     "tests/functional/unit/pacframework/core/navigation/controllers/test_destination.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:503b9ea973797997e5509bb8a433c5beca6933a5254051157f3a2d97ea0de395",
+      "hash": "sha256:802a1d46710bc70cbaee2e18e205f94b8147621d5409f33ba227c7bbbfe5432f",
       "compliance_rules": [],
       "test_cases": [
         "test_destination_movement_controller",
@@ -1974,7 +1974,7 @@
     "tests/functional/unit/pacframework/core/navigation/controllers/test_ellipse.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:b22af2ea9370fba6b7390a52dedfa0c6d7a47620f9c196103f8fca68d509b13b",
+      "hash": "sha256:cbe962b9f824bf5091617b22029f10ca4c8f91b1e48672d2f13cfdd2b1ddf366",
       "compliance_rules": [],
       "test_cases": [
         "test_ellipse_movement_controller_math",
@@ -1985,7 +1985,7 @@
     "tests/functional/unit/pacframework/core/navigation/controllers/test_patrol.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:4669f65f3a62b40442be27fe8ee8030bc1bec7f27fb4cd2b1f7993d8d84b87d5",
+      "hash": "sha256:6af3869fd1c45439c88d295a4c8c5225c0786baa53606c4e33b0f31dd9289074",
       "compliance_rules": [],
       "test_cases": [
         "test_moving_entity_patrol_loop",
@@ -1996,7 +1996,7 @@
     "tests/functional/unit/pacframework/core/navigation/controllers/test_stationary.py": {
       "summary": "Functional unit tests for stationary movement controller and animated scenery rendering.",
       "category": "unit",
-      "hash": "sha256:bb490810706d3238a611296b66682f0366f03b06d0eac0ad8df3e06628501089",
+      "hash": "sha256:2cf2646012168d805e747179152a973439609b2981cc0526fa8b71edca53c109",
       "compliance_rules": [],
       "test_cases": [
         "test_animated_sprite_drawable_with_stationary_movement",
@@ -2020,7 +2020,7 @@
     "tests/functional/unit/pacframework/core/navigation/test_direction.py": {
       "summary": "Unit tests for Direction enum and angle calculations in pacframework.core.navigation.direction.",
       "category": "unit",
-      "hash": "sha256:169f3781dbd3d3cf466b5c1708b81efa6c221aaf2b7d52440ee054926adabead",
+      "hash": "sha256:2e64620aec86709edf348a9eb00495e9abd5143ec0cc97827a4fa6e1534e0920",
       "compliance_rules": [],
       "test_cases": [
         "test_direction_from_angle_and_radians",
@@ -2043,7 +2043,7 @@
     "tests/functional/unit/pacframework/core/navigation/test_pathfinding.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:89d5e3c1ca5f6620e23afd11b62e7f622778e3f65436117682c179e949f65010",
+      "hash": "sha256:791c8c9378c6e0530e5ccfaaa01bd2048b8e090b9a25a2fb0c58547a7ff030d8",
       "compliance_rules": [],
       "test_cases": [
         "TestPathfinding",
@@ -2081,7 +2081,7 @@
     "tests/functional/unit/pacframework/core/navigation/test_pixel_geometry.py": {
       "summary": "Unit tests for discrete virtual-pixel geometry Value Objects (DR-007).",
       "category": "unit",
-      "hash": "sha256:596f05734d8547fe3484aacca2b79506b5963a93b5b718e6bb982ac5c4eef5ad",
+      "hash": "sha256:41288ae0556a1950ad32a14335e798c9f65e0ad86511e798ddedc92dca38afa6",
       "compliance_rules": [],
       "test_cases": [
         "TestPixelBoundingBox",
@@ -2115,7 +2115,7 @@
     "tests/functional/unit/pacframework/core/navigation/test_visibility_graph.py": {
       "summary": "Unit tests for visibility graph construction, line-of-sight checks, and path smoothing.",
       "category": "unit",
-      "hash": "sha256:4dcf77f262762745edac351405259f1f4b6c90be50618bb71d444614cd7e21e6",
+      "hash": "sha256:40fedd32f5f029496d3e2e13553c8b9c89358525bfc259e3f1531e2ac9e61a60",
       "compliance_rules": [],
       "test_cases": [
         "test_closest_point_on_segment",
@@ -2250,7 +2250,7 @@
     "tests/functional/unit/pacframework/core/registries/test_registry.py": {
       "summary": "Tests verifying the extensible ComponentRegistry and custom plug-in capabilities.",
       "category": "unit",
-      "hash": "sha256:e87e9e060f2e7070edef4330a87cfd62627eadc30e60a960e4bfddec65b36c2d",
+      "hash": "sha256:f6434156714623f088ca0ce185f3407024ee595262ef9d468dfe4542710a8c76",
       "compliance_rules": [],
       "test_cases": [
         "test_component_registry_generic",
@@ -2285,7 +2285,7 @@
     "tests/functional/unit/pacframework/core/scene/test_drawings.py": {
       "summary": "Unit tests for DrawingBaseModel and embedded hotspot configurations.",
       "category": "unit",
-      "hash": "sha256:0278d9b6f224338678c01d033b2f8cc936952f5152a85d38126a336104601b4a",
+      "hash": "sha256:22b4e6b56a1e723ed64e81e3bb301c7968d85dca79b25abd2e1e73ee022ddb19",
       "compliance_rules": [],
       "test_cases": [
         "test_drawing_base_model_default_hotspot_is_none",
@@ -2296,7 +2296,7 @@
     "tests/functional/unit/pacframework/core/scene/test_drawings_perspective_scaling.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:97e0033f2631234b851d4b2c8306817955e452e79ddf63bf420979f6fe118161",
+      "hash": "sha256:3194dde59c9a4fe1d27ef0b430ddd8eaf10dded9657910baad800f484279910b",
       "compliance_rules": [],
       "test_cases": [
         "test_parsing_perspective_scaling_config",
@@ -2307,7 +2307,7 @@
     "tests/functional/unit/pacframework/core/scene/test_entities.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:57aa3a4423373e9b20488d47ad588062125285f0afcf78e8753a45f527def6df",
+      "hash": "sha256:e768f360100a42580962258392205cddda7d1a91cac3f44f7890dec69160f12a",
       "compliance_rules": [],
       "test_cases": [
         "TestMovingEntity",
@@ -2344,7 +2344,7 @@
     "tests/functional/unit/pacframework/core/scene/test_entities_perspective_scaling.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:008dd6a5ba2d473b2140dc2a37e04fa26e8ce4c8db3b20b22da0249615ff163d",
+      "hash": "sha256:654a08140e900012c58fc8a9a672f3a8e3d8e540e35711b8a40cad973e9187e4",
       "compliance_rules": [],
       "test_cases": [
         "test_player_no_perspective_scaling_uses_base_scale",
@@ -2368,7 +2368,7 @@
     "tests/functional/unit/pacframework/core/scene/test_models.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:f89c7f4f8dd35c8eadc45bc94d6fb1520c55a84f1051b681a047b87bdd8c35c3",
+      "hash": "sha256:5d6a1d83a14a9c048a009fbbaa314502e9cbecfab86cc2e674ce0d46fc8d848b",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_audio_config_parsing",
@@ -2379,7 +2379,7 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:d01d6093b5ff391af57ec2dc10f425259952f14d4ddfa1766b30ddfc623f0075",
+      "hash": "sha256:c1a949f04aaae98e14bfbd9245a92a198c4023b1875ff61523ba2fbd4088cf7c",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneManager",
@@ -2396,7 +2396,7 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager_conditions.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:9627ee404bfe09d345c92aac863fb4fa95eeed934552edfcc730ede0ab0871c1",
+      "hash": "sha256:ea7313d1e13d5ee719be5004086baf12583b38985feb45f8d8f8e6666a0d330e",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_logic",
@@ -2537,7 +2537,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_viewport_coordinator.py": {
       "summary": "Unit tests for GameplayViewportCoordinator.",
       "category": "unit",
-      "hash": "sha256:6096a11271aa7a42c11ca556f56a44e9fdd7739a289bb5811b83335813daa795",
+      "hash": "sha256:a74ff1f7c324b19868cf077be1b3dc424d3e22395a365a45d2552f7a5dcc0972",
       "compliance_rules": [],
       "test_cases": [
         "test_viewport_coordinator_init",
@@ -2597,7 +2597,7 @@
     "tests/functional/unit/pacframework/presentation/test_camera_controller.py": {
       "summary": "Unit tests for CameraController presentation layer tracking and viewport clamping.",
       "category": "unit",
-      "hash": "sha256:af12257284966e439679f1cddf241c9889c0d7912a698f1ea3a07bf999afab4a",
+      "hash": "sha256:98c21ea5a97af646c5d04e787a555becc22dc6689f3777545185564189d7d357",
       "compliance_rules": [],
       "test_cases": [
         "test_camera_controller_initialization_and_clamp",
@@ -2610,7 +2610,7 @@
     "tests/functional/unit/pacframework/presentation/test_camera_controller_boundaries.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:729b7d9afe6ba73467fd2632b88f4814fe926f4c1b278d75a3ee6604bbe6d5a6",
+      "hash": "sha256:2ef74be86f60ddc32bbda45411927305a8ae9a95384903fd8a1975a37bc2ffa1",
       "compliance_rules": [],
       "test_cases": [
         "test_camera_controller_clamping_left_and_right",
@@ -2629,7 +2629,7 @@
     "tests/functional/unit/pacframework/presentation/test_camera_controller_zoom.py": {
       "summary": "Functional tests for camera zoom effects, cutscene steps, and narrative events.",
       "category": "unit",
-      "hash": "sha256:a4ef42a0c270c07df322a5b79ca98fa865defa4165d9febe716719c0cbd740b9",
+      "hash": "sha256:0efc42ce3a005eebe545ca0e2e8c1320a929bafa8ab0314a43df24d29b91a450",
       "compliance_rules": [],
       "test_cases": [
         "TestCameraZoomEffects",
@@ -2680,7 +2680,7 @@
     "tests/functional/unit/pacframework/presentation/test_viewport_scaling.py": {
       "summary": "Tests for ViewportManager and letterbox coordinate transformations.",
       "category": "unit",
-      "hash": "sha256:4116b49c40e8c5a11c2450d7ee8d69bb5e51f79b69a82b886f86fef3b02edfd7",
+      "hash": "sha256:80408bbd46993774d41bfd5cc313e19d4607446e5a02c514357f497ea6fb6f90",
       "compliance_rules": [],
       "test_cases": [
         "TestViewportManager",
@@ -2944,7 +2944,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:ea93ba9da0b860d0dc530266be4a678a12510dc640ed465ce9c0c18c8d8bbf27",
+      "hash": "sha256:881ea1ff61eb4d92ae884fbd615f4c7a0d206703359db6c5f21f096ac5543a9c",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneSection",
@@ -2977,7 +2977,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section_parallax.py": {
       "summary": "Unit and integration tests for parallax layering in pacframework.",
       "category": "unit",
-      "hash": "sha256:e7ed2312ead1c6c59a18d98d0b566a2f3d1e9dd0f42f58a18f8e11e5d735f938",
+      "hash": "sha256:1fe282582d5841b646bb2406fe5ce73328164be2a15c2174862faccec9b68e52",
       "compliance_rules": [],
       "test_cases": [
         "TestParallaxLayering",
@@ -3041,7 +3041,7 @@
     "tests/functional/unit/pacframework/rendering/animation/test_manifest.py": {
       "summary": "Headless tests for the ManifestSpriteSheet loader and parser.",
       "category": "unit",
-      "hash": "sha256:a9f9de53ade4bb68b525360e0b7db0cb6042a4c73bd2c07ad3bf9c4aa741e51b",
+      "hash": "sha256:7c93c5c15ef5ea0e90bc52dddca9b67f8ca12f405d320095f52c1f4e67912556",
       "compliance_rules": [],
       "test_cases": [
         "test_manifest_spritesheet_invalid_action",
@@ -3052,7 +3052,7 @@
     "tests/functional/unit/pacframework/rendering/animation/test_models.py": {
       "summary": "Unit tests for rendering.animation.models sprite manifest structures.",
       "category": "unit",
-      "hash": "sha256:87601a5999454685ab5481b8daffba003e2c758579d2a46f0d519150a628590c",
+      "hash": "sha256:66886d88353e42da320d41f7f48aac35c4c438c16e3e7ec00780c22a1eb51cb4",
       "compliance_rules": [],
       "test_cases": [
         "test_animation_config_model_fields",
@@ -3111,7 +3111,7 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_static_image.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:d2d9ad7edad8083581798895e3b1e3c938bccd9e6671b50fe13290747874af2a",
+      "hash": "sha256:8307b1e27234b438ae4d55ede00dacace4d7baf367a81830ef074e0f8569aa6e",
       "compliance_rules": [],
       "test_cases": [
         "test_static_image_drawable"
@@ -3120,7 +3120,7 @@
     "tests/functional/unit/pacframework/rendering/test_entity_sprite_renderer.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:d19aad3708f18809a1f4fbde9d134416c5e6683f73eaee3d1ff92e9c8148969a",
+      "hash": "sha256:c039b970fe14950d4ab0e496e696e91d463267fc5d830a3af9e1e5383733430e",
       "compliance_rules": [],
       "test_cases": [
         "test_draw_entity_vector_fallback",
@@ -3131,7 +3131,7 @@
     "tests/functional/unit/pacframework/rendering/test_layout.py": {
       "summary": "Unit tests for canonical layout geometry calculations (pacframework.rendering.layout).",
       "category": "unit",
-      "hash": "sha256:b9d35f5836357e2e54c721832c7629d8d1ad3e2c501f65a1bbc5d05f464be826",
+      "hash": "sha256:8f606b562cd02c1c4a86ddcaed75ca03c32ea379061a10f2a1c5ca117b261b92",
       "compliance_rules": [],
       "test_cases": [
         "TestCalculateDrawboxRect",

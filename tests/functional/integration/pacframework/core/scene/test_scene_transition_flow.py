@@ -1,3 +1,4 @@
+import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.events.bus import EventBus
@@ -11,6 +12,7 @@ SCENES_PATH = SUPPORT_RESOURCES_DIR / "data" / "scenes"
 ASSETS_PATH = SUPPORT_RESOURCES_DIR
 
 
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-001-C-002", hash="08a31")
 def test_scene_transition_flow():
     """Scenario: Transitioning between scenes via entrance definitions and entity lifecycle cleanup.
 

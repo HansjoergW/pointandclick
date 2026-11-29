@@ -1,5 +1,7 @@
 import math
 
+import pytest
+
 from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon, create_ground_obstacle
 from pacframework.core.navigation.pathfinding import (
     clamp_point_outside_obstacles,
@@ -18,6 +20,7 @@ class TestPathfinding:
         assert clamped.x == pt.x
         assert clamped.y == pt.y
 
+    @pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-001-C-002", hash="e95eb")
     def test_clamp_point_outside(self):
         box = Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=200), Point(x=0, y=200)])
         pt = Point(x=250, y=100)
@@ -41,6 +44,8 @@ class TestPathfinding:
         assert path[1].x == 200
         assert path[1].y == 50
 
+    @pytest.mark.feature("F-FW-NAVIGATION-MOVEMENT-002", hash="dcc87")
+    @pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-002-C-001", hash="d7c10")
     def test_find_path_around_l_shape_walkbox(self):
         """L-shaped walkbox:
         (0, 100) ------- (50, 100)
@@ -69,6 +74,7 @@ class TestPathfinding:
         for p in path:
             assert l_walkbox.inside(target_point=p)
 
+    @pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-002-C-002", hash="e6883")
     def test_find_path_around_obstacle(self):
         """Convex room (0,0)-(200,200) with a blocking lamp obstacle in the center (100, 100).
 

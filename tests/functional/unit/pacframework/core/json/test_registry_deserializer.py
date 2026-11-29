@@ -2,6 +2,7 @@
 
 from typing import Annotated
 
+import pytest
 from pydantic import BaseModel
 
 from pacframework.core.json.registry_deserializer import create_registry_validator
@@ -30,6 +31,7 @@ class InventoryPayload(BaseModel):
     item: PolymorphicItem
 
 
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-003-C-003", hash="813b7")
 def test_registry_deserializer_validation() -> None:
     """Verifies that create_registry_validator parses polymorphic registered models."""
     validator = create_registry_validator(registry=test_registry)

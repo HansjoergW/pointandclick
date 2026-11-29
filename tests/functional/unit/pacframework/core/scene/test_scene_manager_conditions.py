@@ -1,3 +1,4 @@
+import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.events.bus import EventBus
@@ -72,6 +73,7 @@ def test_scene_manager_conditional_hotspot():
     assert sm.get_hotspot_at(position=Point(x=400, y=55)) is None
 
 
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-002-C-003", hash="ad3ba")
 def test_scene_section_conditional_drawables_filter():
     """Test that SceneSection ignores drawables whose visible_if condition is False."""
     flags = {"has_item_collectible": False}

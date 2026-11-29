@@ -47,6 +47,8 @@ class TestCalculateEntitySpriteRect:
         assert draw_x == pytest.approx(200.0 - 24.0)
         assert draw_y == pytest.approx(120.0)
 
+    @pytest.mark.feature("F-FW-SCENE-RENDERING-006", hash="bb574")
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-006-C-001", hash="6a186")
     def test_ground_offset_and_render_y_offset_elevation(self) -> None:
         """Verify ground_offset lowers anchor and unscaled render_y_offset elevates sprite."""
         draw_x, draw_y, draw_w, draw_h = calculate_entity_sprite_rect(
@@ -68,6 +70,7 @@ class TestCalculateEntitySpriteRect:
 class TestCalculateEntityShadowRect:
     """Test suite for calculate_entity_shadow_rect."""
 
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-006-C-002", hash="317f1")
     def test_shadow_rect_dimensions_and_centering(self) -> None:
         """Verify drop shadow dimensions scale with radius and are centered at ground pivot."""
         shadow_x, shadow_y, shadow_w, shadow_h = calculate_entity_shadow_rect(
@@ -102,6 +105,7 @@ class TestCalculateEntityShadowRect:
 class TestCalculateDrawboxRect:
     """Test suite for calculate_drawbox_rect."""
 
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-006-C-003", hash="5d991")
     def test_drawbox_bounds_and_ground_pivot(self) -> None:
         """Verify drawbox rectangle and bottom-center ground pivot."""
         draw_x, draw_y, width, height, pivot_x, pivot_y = calculate_drawbox_rect(

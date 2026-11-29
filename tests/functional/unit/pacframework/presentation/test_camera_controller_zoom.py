@@ -152,6 +152,7 @@ class TestCameraZoomEffects:
         assert cam.get_zoom() == pytest.approx(1.0)
         assert cam._target == view.player
 
+    @pytest.mark.constraint("F-FW-VIEWPORT-CAMERA-004-C-002", hash="08d64")
     def test_camera_events_via_event_bus(self):
         from pacframework.core.events import (
             CameraResetRequestedEvent,

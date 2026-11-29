@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-289: Link Spec Traceability Markers and Sync Status for TASK-284 to TASK-287 Specs
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:** 
   - Related Archived Tasks: [TASK-284](../archive/TASK-284-specify-framework-core-runtime-rendering-and-navigation.md), [TASK-285](../archive/TASK-285-specify-framework-gameplay-narrative-and-ui.md), [TASK-286](../archive/TASK-286-specify-framework-platform-services-and-cli.md), [TASK-287](../archive/TASK-287-specify-demo-game-framework-feature-showcase.md)
@@ -75,7 +75,7 @@ Link all 13 Framework (`fw/`) and Demo Game (`game/`) context specifications aut
   - Overview tables and Mermaid dependency graphs are regenerated deterministically via `poetry run python -m tools.ase_compliance.governance.spec.overview`.
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Batch 1 — Core Runtime, Rendering & Navigation (`TASK-284` Specs)**
+  - [x] **WP1: Batch 1 — Core Runtime, Rendering & Navigation (`TASK-284` Specs)**
     - Specs: `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`, `FW-SCENE-RENDERING.md`, `FW-VIEWPORT-CAMERA.md`, `FW-NAVIGATION-MOVEMENT.md`
     - Tests: Existing tests under `tests/functional/` (plus mirrored gap tests if needed)
     - Gate: Targeted `pytest` + `DOC-SPC-002` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -128,7 +128,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Linked 81 markers (20 Features, 61 Constraints) across `FW-ENGINE-BOOTSTRAP`, `FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, and `FW-NAVIGATION-MOVEMENT` in 40 test files; synced all 4 specs to `IMPLEMENTED` / `Tested: true`. Targeted pytest (213 passed), `DOC-SPC-002` (0 drift), and `run_qa.py --preflight` passed.
 
 ---
 

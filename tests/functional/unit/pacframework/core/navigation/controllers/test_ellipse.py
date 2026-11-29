@@ -1,5 +1,7 @@
 import math
 
+import pytest
+
 from pacframework.core.navigation.controllers.ellipse import (
     EllipseMovementController,
 )
@@ -10,6 +12,7 @@ from pacframework.rendering.drawables.animated_sprite import (
 )
 
 
+@pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-004-C-002", hash="faf5d")
 def test_ellipse_movement_controller_math():
     center = Point(x=100, y=100)
     controller = EllipseMovementController(center=center, radius_x=50.0, radius_y=30.0)

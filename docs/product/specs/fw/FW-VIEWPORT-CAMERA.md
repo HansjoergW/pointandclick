@@ -36,8 +36,8 @@ related_specs:
 ## Features
 
 ### F-FW-VIEWPORT-CAMERA-001: Virtual Canvas Resolution & Responsive Letterboxing
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `e5526`
 
 The engine renders all gameplay and UI onto a fixed logical virtual canvas and scales it uniformly inside any physical window aspect ratio using centered letterboxing or pillarboxing.
@@ -45,15 +45,15 @@ The engine renders all gameplay and UI onto a fixed logical virtual canvas and s
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-VIEWPORT-CAMERA-001-C-001` | `ViewportManager.compute_letterbox_viewport` computes a centered `ViewportRect` (`x`, `y`, `width`, `height`, `scale`) using uniform scale `min(window_width / virtual_width, window_height / virtual_height)` to preserve aspect ratio without stretching. | `DEFINED` | `false` | `59707` |
-| `F-FW-VIEWPORT-CAMERA-001-C-002` | Window resize events and fullscreen toggles recalculate the active `ViewportRect` dynamically so UI and gameplay remain properly centered and scaled. | `DEFINED` | `false` | `6caa2` |
-| `F-FW-VIEWPORT-CAMERA-001-C-003` | Non-positive window or virtual dimensions are handled defensively without division-by-zero errors, returning a safe fallback `ViewportRect`. | `DEFINED` | `false` | `f5c6a` |
+| `F-FW-VIEWPORT-CAMERA-001-C-001` | `ViewportManager.compute_letterbox_viewport` computes a centered `ViewportRect` (`x`, `y`, `width`, `height`, `scale`) using uniform scale `min(window_width / virtual_width, window_height / virtual_height)` to preserve aspect ratio without stretching. | `IMPLEMENTED` | `true` | `59707` |
+| `F-FW-VIEWPORT-CAMERA-001-C-002` | Window resize events and fullscreen toggles recalculate the active `ViewportRect` dynamically so UI and gameplay remain properly centered and scaled. | `IMPLEMENTED` | `true` | `6caa2` |
+| `F-FW-VIEWPORT-CAMERA-001-C-003` | Non-positive window or virtual dimensions are handled defensively without division-by-zero errors, returning a safe fallback `ViewportRect`. | `IMPLEMENTED` | `true` | `f5c6a` |
 
 ---
 
 ### F-FW-VIEWPORT-CAMERA-002: Three-Tier Coordinate Projection Pipeline
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `90961`
 
 Pointer input and visual overlays transform deterministically across Physical Window Space, Virtual Screen Space (GUI), and Scene World Space.
@@ -61,15 +61,15 @@ Pointer input and visual overlays transform deterministically across Physical Wi
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-VIEWPORT-CAMERA-002-C-001` | `ViewportManager.screen_to_virtual` transforms physical window coordinates into virtual canvas coordinates relative to the active `ViewportRect`, with optional clamping to `[0, virtual_width]` and `[0, virtual_height]`. | `DEFINED` | `false` | `2b825` |
-| `F-FW-VIEWPORT-CAMERA-002-C-002` | `ViewportManager.virtual_to_screen` maps virtual canvas coordinates back to physical window pixel positions consistently with `screen_to_virtual`. | `DEFINED` | `false` | `bc29d` |
-| `F-FW-VIEWPORT-CAMERA-002-C-003` | `GameplayViewportCoordinator` separates a screen-locked GUI camera from a scrollable/zoomable world camera and unprojects virtual screen clicks into scene world coordinates accounting for camera center and zoom. | `DEFINED` | `false` | `f421f` |
+| `F-FW-VIEWPORT-CAMERA-002-C-001` | `ViewportManager.screen_to_virtual` transforms physical window coordinates into virtual canvas coordinates relative to the active `ViewportRect`, with optional clamping to `[0, virtual_width]` and `[0, virtual_height]`. | `IMPLEMENTED` | `true` | `2b825` |
+| `F-FW-VIEWPORT-CAMERA-002-C-002` | `ViewportManager.virtual_to_screen` maps virtual canvas coordinates back to physical window pixel positions consistently with `screen_to_virtual`. | `IMPLEMENTED` | `true` | `bc29d` |
+| `F-FW-VIEWPORT-CAMERA-002-C-003` | `GameplayViewportCoordinator` separates a screen-locked GUI camera from a scrollable/zoomable world camera and unprojects virtual screen clicks into scene world coordinates accounting for camera center and zoom. | `IMPLEMENTED` | `true` | `f421f` |
 
 ---
 
 ### F-FW-VIEWPORT-CAMERA-003: Smooth Camera Tracking, Deadzone & World-Bounds Clamping
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `43633`
 
 `CameraController` smoothly tracks target entities in scrolling scenes while respecting deadzones, world boundaries, and optional integer pixel snapping.
@@ -77,15 +77,15 @@ Pointer input and visual overlays transform deterministically across Physical Wi
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-VIEWPORT-CAMERA-003-C-001` | `CameraController` smoothly interpolates camera center toward the tracked `PositionalTarget` according to `lerp_speed`, remaining stationary while the target stays inside the configured `deadzone` (`Dimension`). | `DEFINED` | `false` | `7eafc` |
-| `F-FW-VIEWPORT-CAMERA-003-C-002` | Camera center coordinates are strictly clamped within scene `world_size` boundaries (accounting for active viewport size and zoom) so black voids beyond scene bounds are never exposed. | `DEFINED` | `false` | `2b984` |
-| `F-FW-VIEWPORT-CAMERA-003-C-003` | When `pixel_snap` is enabled, returned camera coordinates snap to whole integers to prevent subpixel shimmering on pixel-art textures. | `DEFINED` | `false` | `c33c2` |
+| `F-FW-VIEWPORT-CAMERA-003-C-001` | `CameraController` smoothly interpolates camera center toward the tracked `PositionalTarget` according to `lerp_speed`, remaining stationary while the target stays inside the configured `deadzone` (`Dimension`). | `IMPLEMENTED` | `true` | `7eafc` |
+| `F-FW-VIEWPORT-CAMERA-003-C-002` | Camera center coordinates are strictly clamped within scene `world_size` boundaries (accounting for active viewport size and zoom) so black voids beyond scene bounds are never exposed. | `IMPLEMENTED` | `true` | `2b984` |
+| `F-FW-VIEWPORT-CAMERA-003-C-003` | When `pixel_snap` is enabled, returned camera coordinates snap to whole integers to prevent subpixel shimmering on pixel-art textures. | `IMPLEMENTED` | `true` | `c33c2` |
 
 ---
 
 ### F-FW-VIEWPORT-CAMERA-004: Dynamic Camera Zoom & Narrative Camera Control
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `21bfb`
 
 The camera supports smooth dynamic zooming toward targets or world coordinates and resetting back to default framing via runtime APIs and EventBus requests.
@@ -93,9 +93,9 @@ The camera supports smooth dynamic zooming toward targets or world coordinates a
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-VIEWPORT-CAMERA-004-C-001` | `CameraController` interpolates zoom levels over a requested duration and automatically recalculates world-bounds clamping limits for the zoomed viewport extent. | `DEFINED` | `false` | `ee1b1` |
-| `F-FW-VIEWPORT-CAMERA-004-C-002` | `CameraZoomRequestedEvent` and `CameraResetRequestedEvent` published on the `EventBus` (for example by Ink narrative tags or cutscenes) trigger smooth zoom-in and zoom-reset transitions on the active world camera. | `DEFINED` | `false` | `08d64` |
-| `F-FW-VIEWPORT-CAMERA-004-C-003` | Coordinate unprojection from virtual screen space to world space remains accurate across all active zoom levels. | `DEFINED` | `false` | `b36e1` |
+| `F-FW-VIEWPORT-CAMERA-004-C-001` | `CameraController` interpolates zoom levels over a requested duration and automatically recalculates world-bounds clamping limits for the zoomed viewport extent. | `IMPLEMENTED` | `true` | `ee1b1` |
+| `F-FW-VIEWPORT-CAMERA-004-C-002` | `CameraZoomRequestedEvent` and `CameraResetRequestedEvent` published on the `EventBus` (for example by Ink narrative tags or cutscenes) trigger smooth zoom-in and zoom-reset transitions on the active world camera. | `IMPLEMENTED` | `true` | `08d64` |
+| `F-FW-VIEWPORT-CAMERA-004-C-003` | Coordinate unprojection from virtual screen space to world space remains accurate across all active zoom levels. | `IMPLEMENTED` | `true` | `b36e1` |
 
 ---
 

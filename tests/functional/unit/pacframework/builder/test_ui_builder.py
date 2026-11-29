@@ -31,6 +31,7 @@ def test_config() -> PACGameConfig:
     )
 
 
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-004-C-003", hash="01d50")
 def test_game_ui_builder(test_config: PACGameConfig) -> None:
     """Verify GameUIBuilder builds modals and UIContainer."""
     ctx = GameContextBuilder.build_context(config=test_config)

@@ -8,6 +8,8 @@ from pacframework.presentation.viewport import ViewportManager, ViewportRect
 class TestViewportManager:
     """Test suite for ViewportManager pure mathematical calculations and transformations."""
 
+    @pytest.mark.feature("F-FW-VIEWPORT-CAMERA-001", hash="e5526")
+    @pytest.mark.constraint("F-FW-VIEWPORT-CAMERA-001-C-001", hash="59707")
     def test_compute_letterbox_exact_match(self) -> None:
         """Window matching virtual resolution (1280x720) exactly."""
         vp = ViewportManager.compute_letterbox_viewport(
@@ -36,6 +38,7 @@ class TestViewportManager:
         assert vp.height == 2160
         assert vp.scale == pytest.approx(3.0)
 
+    @pytest.mark.constraint("F-FW-VIEWPORT-CAMERA-001-C-002", hash="6caa2")
     def test_compute_pillarbox_ultrawide_21_9(self) -> None:
         """Window in 21:9 aspect ratio (2560x1080) producing pillarboxes on left/right."""
         vp = ViewportManager.compute_letterbox_viewport(
@@ -66,6 +69,7 @@ class TestViewportManager:
         assert vp.x == 0
         assert vp.y == (768 - 576) // 2  # 96px top/bottom margin
 
+    @pytest.mark.constraint("F-FW-VIEWPORT-CAMERA-001-C-003", hash="f5c6a")
     def test_compute_letterbox_invalid_zero_dimensions(self) -> None:
         """Safe fallback on zero or negative dimensions."""
         vp = ViewportManager.compute_letterbox_viewport(
@@ -75,6 +79,8 @@ class TestViewportManager:
         assert vp.height == 0
         assert vp.scale == 1.0
 
+    @pytest.mark.feature("F-FW-VIEWPORT-CAMERA-002", hash="90961")
+    @pytest.mark.constraint("F-FW-VIEWPORT-CAMERA-002-C-001", hash="2b825")
     def test_screen_to_virtual_unprojection_exact(self) -> None:
         """Screen coordinate unprojection with 1:1 scale."""
         vp = ViewportRect(x=0, y=0, width=1280, height=720, scale=1.0)
@@ -108,6 +114,7 @@ class TestViewportManager:
         )
         assert vx_unclamped == pytest.approx((100.0 - 320.0) / 1.5)
 
+    @pytest.mark.constraint("F-FW-VIEWPORT-CAMERA-002-C-002", hash="bc29d")
     def test_virtual_to_screen_projection(self) -> None:
         """Virtual coordinate to screen projection."""
         vp = ViewportRect(x=320, y=0, width=1920, height=1080, scale=1.5)

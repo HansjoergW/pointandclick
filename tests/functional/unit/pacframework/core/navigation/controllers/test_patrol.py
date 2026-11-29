@@ -1,3 +1,5 @@
+import pytest
+
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig, PatrolMovementController
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.navigation.pixel_geometry import PixelPoint
@@ -33,6 +35,8 @@ def test_patrol_path_parsing():
     assert drawing_no_shadow.draw_shadow is False
 
 
+@pytest.mark.feature("F-FW-NAVIGATION-MOVEMENT-004", hash="4738d")
+@pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-004-C-001", hash="3f563")
 def test_moving_entity_patrol_pingpong():
     patrol_path = [Point(x=100, y=50), Point(x=200, y=50)]
     controller = PatrolMovementController(patrol_path=patrol_path, patrol_mode="pingpong")

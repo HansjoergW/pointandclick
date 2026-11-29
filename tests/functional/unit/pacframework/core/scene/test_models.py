@@ -1,3 +1,5 @@
+import pytest
+
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.models import (
@@ -8,6 +10,8 @@ from pacframework.core.scene.models import (
 )
 
 
+@pytest.mark.feature("F-FW-SCENE-RENDERING-001", hash="fe920")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-001-C-001", hash="a133a")
 def test_scene_model_instantiation():
     scene = SceneModel(
         id="test_room",

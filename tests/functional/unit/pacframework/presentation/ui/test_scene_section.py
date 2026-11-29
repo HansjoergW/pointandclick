@@ -1,3 +1,4 @@
+import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.events import HotspotClickedEvent
@@ -40,6 +41,8 @@ def _make_scene_section(
 class TestSceneSection:
     """Unit tests for SceneSection."""
 
+    @pytest.mark.feature("F-FW-SCENE-RENDERING-003", hash="b4519")
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-003-C-001", hash="94757")
     def test_z_order_sorting(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(position=Point(x=100, y=100))  # ground_pivot = 100 - 10 = 90

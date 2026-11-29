@@ -2,6 +2,7 @@
 
 from typing import Literal
 
+import pytest
 from pydantic import BaseModel, Field
 
 from pacframework.core.navigation.controllers.base import MovementController
@@ -89,6 +90,7 @@ class CustomParticleRenderer(Drawable):
 # --- 3. Tests ---
 
 
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-005-C-002", hash="77884")
 def test_movement_registry_dynamic_registration():
     """Verify custom movement type can be registered and parsed dynamically."""
     assert "custom_bounce" in movement_registry.list_types()
@@ -120,6 +122,9 @@ def test_drawable_registry_dynamic_registration():
     assert renderer.drawn is True
 
 
+@pytest.mark.feature("F-FW-ENGINE-BOOTSTRAP-005", hash="362a7")
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-005-C-001", hash="e332e")
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-005-C-003", hash="a8eb6")
 def test_component_registry_generic():
     """Verify ComponentRegistry generic instantiation and registration."""
     reg: ComponentRegistry[BaseModel, object] = ComponentRegistry(name="test_registry")

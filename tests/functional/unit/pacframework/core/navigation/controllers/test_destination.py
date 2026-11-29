@@ -1,9 +1,13 @@
+import pytest
+
 from pacframework.core.navigation.controllers.base import StaticMovementController
 from pacframework.core.navigation.controllers.destination import DestinationMovementController
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
 
 
+@pytest.mark.feature("F-FW-NAVIGATION-MOVEMENT-003", hash="96e3d")
+@pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-003-C-001", hash="faca4")
 def test_destination_movement_controller():
     player = PlayerCharacterEntity(position=Point(x=10.0, y=10.0), speed=100.0)
     assert isinstance(player.movement_controller, DestinationMovementController)
@@ -31,6 +35,7 @@ def test_destination_movement_controller():
     assert not player.is_moving
 
 
+@pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-003-C-003", hash="0e17b")
 def test_swapping_controllers():
     player = PlayerCharacterEntity(position=Point(x=10.0, y=10.0), speed=100.0)
     assert isinstance(player.movement_controller, DestinationMovementController)

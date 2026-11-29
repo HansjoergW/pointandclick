@@ -46,6 +46,8 @@ class TestParallaxLayering:
         assert layer.offset_x == 0.0
         assert layer.offset_y == 0.0
 
+    @pytest.mark.feature("F-FW-SCENE-RENDERING-002", hash="f55b4")
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-002-C-001", hash="0f272")
     def test_scenery_model_with_layers(self):
         """Test SceneryModel supports both background_image and layers list."""
         scenery = SceneryModel(
@@ -60,6 +62,7 @@ class TestParallaxLayering:
         assert scenery.layers[1].z_index == 15
         assert scenery.background_image is None
 
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-002-C-002", hash="7976b")
     def test_scene_section_draw_layers_offset_calculation(self):
         """Test mathematical parallax offset formula evaluation under camera movement."""
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)

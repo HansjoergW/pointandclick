@@ -1,5 +1,7 @@
 """Unit tests for CameraController presentation layer tracking and viewport clamping."""
 
+import pytest
+
 from pacframework.core.navigation.geometry import Dimension, Point
 from pacframework.presentation.camera_controller import CameraController
 
@@ -75,6 +77,7 @@ def test_camera_controller_zoom_controls() -> None:
     assert round(camera.get_zoom(), 1) == 1.0
 
 
+@pytest.mark.constraint("F-FW-VIEWPORT-CAMERA-003-C-003", hash="c33c2")
 def test_camera_controller_view_offset() -> None:
     """Verifies view offset calculation from center to bottom-left."""
     camera = CameraController(

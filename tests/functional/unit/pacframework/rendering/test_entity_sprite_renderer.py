@@ -1,5 +1,7 @@
 import math
 
+import pytest
+
 from pacframework.core.navigation.geometry import Direction, Point
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.rendering.entity_sprite_renderer import EntitySpriteRenderer
@@ -32,6 +34,7 @@ def test_draw_entity_vector_fallback():
     EntitySpriteRenderer.draw_entity(entity=entity)
 
 
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-003", hash="23281")
 def test_draw_entity_with_animator():
     from unittest.mock import MagicMock, patch
 

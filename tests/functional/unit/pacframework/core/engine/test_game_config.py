@@ -65,6 +65,8 @@ def test_pac_game_config_from_dict_structured(tmp_path: Path) -> None:
     assert config.fallback_use_item_payload == "ink:fallback"
 
 
+@pytest.mark.feature("F-FW-ENGINE-BOOTSTRAP-001", hash="f4f20")
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-001-C-001", hash="16f75")
 def test_pac_game_config_from_file_json(tmp_path: Path) -> None:
     """Test loading configuration from a JSON file."""
     config_file = tmp_path / "game_config.json"
@@ -91,6 +93,7 @@ def test_pac_game_config_from_file_json(tmp_path: Path) -> None:
     assert config.starting_scene == "lobby"
 
 
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-001-C-003", hash="48750")
 def test_pac_game_config_from_file_missing_file() -> None:
     """Test FileNotFoundError when config file does not exist."""
     with pytest.raises(FileNotFoundError):
@@ -120,6 +123,7 @@ def test_pac_game_config_missing_assets_dir() -> None:
         PACGameConfig.model_validate({"assets": {}})
 
 
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-001-C-002", hash="3cb44")
 def test_pac_game_config_get_sub_configs(tmp_path: Path) -> None:
     """Test get_window_config and get_resolution_config extractors."""
     config = PACGameConfig(

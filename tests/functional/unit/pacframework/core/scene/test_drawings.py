@@ -1,5 +1,7 @@
 """Unit tests for DrawingBaseModel and embedded hotspot configurations."""
 
+import pytest
+
 from pacframework.core.interactions.models import EmbeddedHotspotModel
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.core.scene.drawings import DrawingBaseModel
@@ -13,6 +15,7 @@ def test_drawing_base_model_default_hotspot_is_none():
     assert drawing.blocks_movement is False
 
 
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-002", hash="4fe1e")
 def test_drawing_base_model_with_embedded_hotspot():
     """Verify embedded hotspot instantiation with minimal parameters."""
     hotspot = EmbeddedHotspotModel(

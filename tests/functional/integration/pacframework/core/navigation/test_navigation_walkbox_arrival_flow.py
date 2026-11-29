@@ -1,10 +1,13 @@
 """Integration tests for Walkbox Pathfinding navigation and Arrival callbacks."""
 
+import pytest
+
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.navigation.pathfinding import find_path
 from pacframework.core.scene.entities import PlayerCharacterEntity
 
 
+@pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-003-C-002", hash="0ba3c")
 def test_navigation_walkbox_arrival_flow():
     """Scenario: Pathfinding across concave walkbox generates waypoints and triggers arrival callback.
 

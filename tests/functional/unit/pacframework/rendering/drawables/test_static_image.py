@@ -1,3 +1,5 @@
+import pytest
+
 from pacframework.core.navigation.geometry import Drawable
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.core.scene.entities import StaticSceneryEntity
@@ -7,6 +9,8 @@ from pacframework.rendering.drawables.static_image import (
 )
 
 
+@pytest.mark.feature("F-FW-SCENE-RENDERING-004", hash="20843")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-001", hash="eeb74")
 def test_static_image_drawable():
     model = StaticImageDrawingModel(
         type="static_img_object",

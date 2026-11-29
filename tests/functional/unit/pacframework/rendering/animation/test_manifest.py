@@ -15,6 +15,7 @@ from pacframework.rendering.animation.manifest import ManifestSpriteSheet
 MANIFEST_PATH = SUPPORT_RESOURCES_DIR / "sprites" / "animated" / "patrol_sprite.json"
 
 
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-005-C-002", hash="2e53a")
 def test_manifest_spritesheet_parsing() -> None:
     """Verifies that ManifestSpriteSheet correctly parses custom JSON-defined sprite sheets."""
     # We need a headless arcade window context to load textures

@@ -1,5 +1,6 @@
 import math
 
+import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.navigation.controllers.destination import DestinationMovementController
@@ -34,6 +35,7 @@ class TestPlayerCharacterEntity:
         assert player.x == 50.0
         assert arrived is True
 
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-005-C-003", hash="0625e")
     def test_get_current_direction(self):
         player = PlayerCharacterEntity()
 

@@ -36,8 +36,8 @@ related_specs:
 ## Features
 
 ### F-FW-SCENE-RENDERING-001: Declarative Scene Definition & Entrances
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `fe920`
 
 Each Room / Scene is defined declaratively via `SceneModel` with a unique ID, scenery graphics, optional explicit world bounds, player spawn configuration, and named entrance mappings.
@@ -45,15 +45,15 @@ Each Room / Scene is defined declaratively via `SceneModel` with a unique ID, sc
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-SCENE-RENDERING-001-C-001` | A `SceneModel` declares `id`, `player` (`PlayerSceneModel`), `scenery` (`SceneryModel`), and `hotspots`, with optional `world_bounds` (`width > 0`, `height > 0`) defining the scene extent in virtual pixels. | `DEFINED` | `false` | `a133a` |
-| `F-FW-SCENE-RENDERING-001-C-002` | `PlayerSceneModel` supports a default `start_point` (`PixelPoint`), `initial_action`, and named `entrances` mapping source scenes or entrance IDs to spawn coordinates and facing state. | `DEFINED` | `false` | `08a31` |
-| `F-FW-SCENE-RENDERING-001-C-003` | `SceneManager` manages scene transitions by unloading previous scene drawables, initializing the target scene's scenery and entities, and placing the player at the resolved entrance or default `start_point`. | `DEFINED` | `false` | `fdfaf` |
+| `F-FW-SCENE-RENDERING-001-C-001` | A `SceneModel` declares `id`, `player` (`PlayerSceneModel`), `scenery` (`SceneryModel`), and `hotspots`, with optional `world_bounds` (`width > 0`, `height > 0`) defining the scene extent in virtual pixels. | `IMPLEMENTED` | `true` | `a133a` |
+| `F-FW-SCENE-RENDERING-001-C-002` | `PlayerSceneModel` supports a default `start_point` (`PixelPoint`), `initial_action`, and named `entrances` mapping source scenes or entrance IDs to spawn coordinates and facing state. | `IMPLEMENTED` | `true` | `08a31` |
+| `F-FW-SCENE-RENDERING-001-C-003` | `SceneManager` manages scene transitions by unloading previous scene drawables, initializing the target scene's scenery and entities, and placing the player at the resolved entrance or default `start_point`. | `IMPLEMENTED` | `true` | `fdfaf` |
 
 ---
 
 ### F-FW-SCENE-RENDERING-002: Layered Scenery, Parallax & Conditional Visibility
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `f55b4`
 
 Scenes render in an ordered multi-layer pipeline supporting static background/foreground images, parallax scrolling layers, tiling, and narrative-driven conditional visibility.
@@ -61,15 +61,15 @@ Scenes render in an ordered multi-layer pipeline supporting static background/fo
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-SCENE-RENDERING-002-C-001` | `SceneryModel` supports `background_image`, optional `foreground_image`, and an ordered list of `SceneryLayerModel` entries with `z_index` (`< 0` behind gameplay, `> 0` in front of gameplay). | `DEFINED` | `false` | `0f272` |
-| `F-FW-SCENE-RENDERING-002-C-002` | Each `SceneryLayerModel` configures `scroll_factor_x`, `scroll_factor_y`, optional tiling (`repeat_x`, `repeat_y`), and base virtual-pixel offsets (`offset_x`, `offset_y`) for parallax depth effects. | `DEFINED` | `false` | `7976b` |
-| `F-FW-SCENE-RENDERING-002-C-003` | Scenery layers and scene drawings support an optional `visible_if` Ink variable condition (including negation such as `!flag`) to dynamically show or hide visual elements at runtime. | `DEFINED` | `false` | `ad3ba` |
+| `F-FW-SCENE-RENDERING-002-C-001` | `SceneryModel` supports `background_image`, optional `foreground_image`, and an ordered list of `SceneryLayerModel` entries with `z_index` (`< 0` behind gameplay, `> 0` in front of gameplay). | `IMPLEMENTED` | `true` | `0f272` |
+| `F-FW-SCENE-RENDERING-002-C-002` | Each `SceneryLayerModel` configures `scroll_factor_x`, `scroll_factor_y`, optional tiling (`repeat_x`, `repeat_y`), and base virtual-pixel offsets (`offset_x`, `offset_y`) for parallax depth effects. | `IMPLEMENTED` | `true` | `7976b` |
+| `F-FW-SCENE-RENDERING-002-C-003` | Scenery layers and scene drawings support an optional `visible_if` Ink variable condition (including negation such as `!flag`) to dynamically show or hide visual elements at runtime. | `IMPLEMENTED` | `true` | `ad3ba` |
 
 ---
 
 ### F-FW-SCENE-RENDERING-003: Y-Depth Sorting & Perspective Scaling
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `b4519`
 
 Entities and scenery drawables on the gameplay layer sort dynamically by vertical ground pivot, and characters scale smoothly according to optical depth between near and far planes.
@@ -77,15 +77,15 @@ Entities and scenery drawables on the gameplay layer sort dynamically by vertica
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-SCENE-RENDERING-003-C-001` | On the main gameplay layer, drawables are depth-sorted by their ground pivot Y coordinate (`get_ground_pivot()`, incorporating `ground_offset`) so lower Y values (closer to the camera) render in front of higher Y values. | `DEFINED` | `false` | `94757` |
-| `F-FW-SCENE-RENDERING-003-C-002` | `PerspectiveScalingModel` defines `y_near`, `scale_near`, `y_far`, and `scale_far` to linearly interpolate an entity's scale factor from its vertical ground position. | `DEFINED` | `false` | `753ec` |
-| `F-FW-SCENE-RENDERING-003-C-003` | Perspective scale values remain bounded to the configured near/far scale range as characters traverse the walkable area. | `DEFINED` | `false` | `30196` |
+| `F-FW-SCENE-RENDERING-003-C-001` | On the main gameplay layer, drawables are depth-sorted by their ground pivot Y coordinate (`get_ground_pivot()`, incorporating `ground_offset`) so lower Y values (closer to the camera) render in front of higher Y values. | `IMPLEMENTED` | `true` | `94757` |
+| `F-FW-SCENE-RENDERING-003-C-002` | `PerspectiveScalingModel` defines `y_near`, `scale_near`, `y_far`, and `scale_far` to linearly interpolate an entity's scale factor from its vertical ground position. | `IMPLEMENTED` | `true` | `753ec` |
+| `F-FW-SCENE-RENDERING-003-C-003` | Perspective scale values remain bounded to the configured near/far scale range as characters traverse the walkable area. | `IMPLEMENTED` | `true` | `30196` |
 
 ---
 
 ### F-FW-SCENE-RENDERING-004: Extensible Scene Drawables
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `20843`
 
 Scenes host polymorphic static, moving, and animated drawables registered through the drawable registry, each exposing a canonical ground pivot and optional embedded hotspot or obstacle footprint.
@@ -93,15 +93,15 @@ Scenes host polymorphic static, moving, and animated drawables registered throug
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-SCENE-RENDERING-004-C-001` | Built-in drawable types include `static_image` (`StaticImageDrawable`), `animated_sprite` (`AnimatedSpriteDrawable`), and `moving_image` (`MovingImageDrawable`), alongside the player character drawable (`PlayerDrawable`). | `DEFINED` | `false` | `eeb74` |
-| `F-FW-SCENE-RENDERING-004-C-002` | All drawables inherit `DrawingBaseModel` / `BaseDrawable`, supporting optional `id`, `drawbox` (`PixelBoundingBox`), `ground_offset`, `visible_if`, obstacle flags (`blocks_movement`), and an optional embedded `hotspot`. | `DEFINED` | `false` | `4fe1e` |
-| `F-FW-SCENE-RENDERING-004-C-003` | Drawables delegate GPU draw execution to stateless renderers (`StaticImageRenderer`, `EntitySpriteRenderer`) rather than embedding ad-hoc drawing math. | `DEFINED` | `false` | `23281` |
+| `F-FW-SCENE-RENDERING-004-C-001` | Built-in drawable types include `static_image` (`StaticImageDrawable`), `animated_sprite` (`AnimatedSpriteDrawable`), and `moving_image` (`MovingImageDrawable`), alongside the player character drawable (`PlayerDrawable`). | `IMPLEMENTED` | `true` | `eeb74` |
+| `F-FW-SCENE-RENDERING-004-C-002` | All drawables inherit `DrawingBaseModel` / `BaseDrawable`, supporting optional `id`, `drawbox` (`PixelBoundingBox`), `ground_offset`, `visible_if`, obstacle flags (`blocks_movement`), and an optional embedded `hotspot`. | `IMPLEMENTED` | `true` | `4fe1e` |
+| `F-FW-SCENE-RENDERING-004-C-003` | Drawables delegate GPU draw execution to stateless renderers (`StaticImageRenderer`, `EntitySpriteRenderer`) rather than embedding ad-hoc drawing math. | `IMPLEMENTED` | `true` | `23281` |
 
 ---
 
 ### F-FW-SCENE-RENDERING-005: Declarative Sprite-Sheet Manifests & Animation Lifecycles
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `e1b0e`
 
 All animated characters and scenery objects load frame sequences exclusively from declarative `Sprite-Sheet Manifest` files (`SpriteManifestModel`) without raw PNG sniffing or hardcoded grid heuristics.
@@ -109,15 +109,15 @@ All animated characters and scenery objects load frame sequences exclusively fro
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-SCENE-RENDERING-005-C-001` | `SpriteManifestModel` declares `sprite_id`, `image`, `frame_size` (`width`, `height`), and named `animations` with `frames` (expressed as `[col, row]` coordinates or linear indices), `fps`, and `loop` flag. | `DEFINED` | `false` | `01796` |
-| `F-FW-SCENE-RENDERING-005-C-002` | `ManifestSpriteSheet` parses and caches textures per animation key, supporting standardized directional locomotion (`walk_<dir>`, optional `run_<dir>`), single-frame `idle_<dir>` keyframes, multi-frame `wait_<dir>` sequences, and continuous/turntable `loop` animations. | `DEFINED` | `false` | `2e53a` |
-| `F-FW-SCENE-RENDERING-005-C-003` | When a character rests in a direction, animation resolution plays `wait_<direction>` if defined, falling back to `idle_<direction>`, and then to frame 0 of `walk_<direction>`. | `DEFINED` | `false` | `0625e` |
+| `F-FW-SCENE-RENDERING-005-C-001` | `SpriteManifestModel` declares `sprite_id`, `image`, `frame_size` (`width`, `height`), and named `animations` with `frames` (expressed as `[col, row]` coordinates or linear indices), `fps`, and `loop` flag. | `IMPLEMENTED` | `true` | `01796` |
+| `F-FW-SCENE-RENDERING-005-C-002` | `ManifestSpriteSheet` parses and caches textures per animation key, supporting standardized directional locomotion (`walk_<dir>`, optional `run_<dir>`), single-frame `idle_<dir>` keyframes, multi-frame `wait_<dir>` sequences, and continuous/turntable `loop` animations. | `IMPLEMENTED` | `true` | `2e53a` |
+| `F-FW-SCENE-RENDERING-005-C-003` | When a character rests in a direction, animation resolution plays `wait_<direction>` if defined, falling back to `idle_<direction>`, and then to frame 0 of `walk_<direction>`. | `IMPLEMENTED` | `true` | `0625e` |
 
 ---
 
 ### F-FW-SCENE-RENDERING-006: Canonical Sprite, Drawbox & Drop-Shadow Layout Geometry
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `bb574`
 
 Pure, platform-agnostic layout functions compute sprite bounds, drop-shadow ellipses, static drawbox bounds, and coordinate projections identically for both runtime rendering and editor tooling.
@@ -125,9 +125,9 @@ Pure, platform-agnostic layout functions compute sprite bounds, drop-shadow elli
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-SCENE-RENDERING-006-C-001` | `calculate_entity_sprite_rect` computes bottom-left game-space sprite bounds from entity position, frame dimensions, scale, `ground_offset`, and elevation offset (`render_y_offset`). | `DEFINED` | `false` | `6a186` |
-| `F-FW-SCENE-RENDERING-006-C-002` | `calculate_entity_shadow_rect` computes scaled ground drop-shadow ellipse bounds anchored at the entity's ground position. | `DEFINED` | `false` | `317f1` |
-| `F-FW-SCENE-RENDERING-006-C-003` | `calculate_drawbox_rect` and `project_bottom_left_to_top_left` provide deterministic drawbox bounds, ground pivots, and top-left canvas coordinate projections shared with authoring tools. | `DEFINED` | `false` | `5d991` |
+| `F-FW-SCENE-RENDERING-006-C-001` | `calculate_entity_sprite_rect` computes bottom-left game-space sprite bounds from entity position, frame dimensions, scale, `ground_offset`, and elevation offset (`render_y_offset`). | `IMPLEMENTED` | `true` | `6a186` |
+| `F-FW-SCENE-RENDERING-006-C-002` | `calculate_entity_shadow_rect` computes scaled ground drop-shadow ellipse bounds anchored at the entity's ground position. | `IMPLEMENTED` | `true` | `317f1` |
+| `F-FW-SCENE-RENDERING-006-C-003` | `calculate_drawbox_rect` and `project_bottom_left_to_top_left` provide deterministic drawbox bounds, ground pivots, and top-left canvas coordinate projections shared with authoring tools. | `IMPLEMENTED` | `true` | `5d991` |
 
 ---
 

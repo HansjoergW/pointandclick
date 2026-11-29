@@ -1,5 +1,7 @@
 """Unit tests for visibility graph construction, line-of-sight checks, and path smoothing."""
 
+import pytest
+
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.navigation.visibility_graph import (
     build_visibility_graph,
@@ -125,6 +127,7 @@ def test_generate_nav_nodes_and_build_visibility_graph() -> None:
     assert 1 not in node_0_neighbors
 
 
+@pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-002-C-003", hash="aa733")
 def test_smooth_path() -> None:
     """Verifies ray-casting path smoothing simplifications."""
     walkbox = Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=200), Point(x=0, y=200)])

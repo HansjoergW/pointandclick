@@ -1,5 +1,7 @@
 """Functional unit tests for stationary movement controller and animated scenery rendering."""
 
+import pytest
+
 from pacframework.core.navigation.controllers.stationary import (
     StationaryMovementConfig,
     StationaryMovementController,
@@ -44,6 +46,7 @@ def test_stationary_movement_config_model_parsing():
     assert drawing_model.movement.movement_type == "stationary"
 
 
+@pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-004-C-003", hash="c345e")
 def test_stationary_movement_controller_behavior():
     """Verify StationaryMovementController maintains position and sets action."""
     controller = StationaryMovementController(
