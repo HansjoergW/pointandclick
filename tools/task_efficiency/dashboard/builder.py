@@ -8,9 +8,13 @@ from pathlib import Path
 from typing import Any
 
 from tools.ase_compliance.governance.spec.drift import audit_spec_drift, scan_specification_items
+from tools.ase_compliance.governance.spec.e2e_coverage import SpecCoverageSummary, compute_e2e_coverage
 from tools.ase_compliance.governance.spec.parser import ALLOWED_DOMAINS, SPECS_ROOT
 from tools.task_efficiency.dashboard.templates import render_dashboard_html
 from tools.task_efficiency.db import DEFAULT_DB_PATH, EfficiencyDatabase
+
+USECASES_ROOT = Path("docs/product/usecases")
+E2E_TESTS_ROOT = Path("tests/functional/e2e")
 
 
 def classify_task_category(*, task_type: str | None = None) -> str:
@@ -20,8 +24,38 @@ def classify_task_category(*, task_type: str | None = None) -> str:
     return "framework"
 
 
-def _compute_spec_stats(*, specs_root: Path = SPECS_ROOT) -> dict[str, Any]:
-    """Compute specification document, feature, and constraint statistics."""
+def _collect_e2e_summaries(
+    *,
+    specs_root: Path,
+    usecases_root: Path,
+    e2e_tests_root: Path,
+) -> dict[tuple[str, str], SpecCoverageSummary]:
+    """Collect Spec-to-E2E coverage summaries for all contexts that define an e2e_coverage.yaml manifest."""
+    summaries: dict[tuple[str, str], SpecCoverageSummary] = {}
+    if not usecases_root.exists():
+        return summaries
+    for domain in ALLOWED_DOMAINS:
+        manifest_path = usecases_root / domain / "e2e_coverage.yaml"
+        if not manifest_path.is_file():
+            continue
+        report = compute_e2e_coverage(
+            specs_dir=specs_root,
+            usecases_dir=usecases_root,
+            e2e_tests_dir=e2e_tests_root,
+            context=domain,
+        )
+        for summary in report.summary_by_spec:
+            summaries[domain, summary.spec_doc] = summary
+    return summaries
+
+
+def _compute_spec_stats(
+    *,
+    specs_root: Path = SPECS_ROOT,
+    usecases_root: Path = USECASES_ROOT,
+    e2e_tests_root: Path = E2E_TESTS_ROOT,
+) -> dict[str, Any]:
+    """Compute specification document, feature, constraint, and E2E coverage statistics."""
     spec_files = (
         sorted(
             p
@@ -35,9 +69,15 @@ def _compute_spec_stats(*, specs_root: Path = SPECS_ROOT) -> dict[str, Any]:
     )
     draft_statuses = {"DRAFT", "PLANNED", "DEFINED"}
 
-    features = {"total": 0, "draft_planned": 0, "implemented": 0, "tested": 0}
-    constraints = {"total": 0, "draft_planned": 0, "implemented": 0, "tested": 0}
+    features = {"total": 0, "draft_planned": 0, "implemented": 0, "tested": 0, "e2e_covered": 0, "e2e_implicit": 0}
+    constraints = {"total": 0, "draft_planned": 0, "implemented": 0, "tested": 0, "e2e_covered": 0, "e2e_implicit": 0}
     documents: list[dict[str, Any]] = []
+
+    e2e_summaries = _collect_e2e_summaries(
+        specs_root=specs_root,
+        usecases_root=usecases_root,
+        e2e_tests_root=e2e_tests_root,
+    )
 
     drift_by_doc: dict[tuple[Path, str], set[str]] = {}
     if specs_root.exists():
@@ -109,7 +149,39 @@ def _compute_spec_stats(*, specs_root: Path = SPECS_ROOT) -> dict[str, Any]:
 
         doc_f["drift"] = len(f_drift_ids)
         doc_c["drift"] = len(c_drift_ids)
-        documents.append({"name": spec_path.name, "features": doc_f, "constraints": doc_c})
+
+        summary = e2e_summaries.get((spec_path.parent.name, spec_path.stem))
+        e2e_f: dict[str, int] | None = None
+        e2e_c: dict[str, int] | None = None
+        if summary is not None:
+            features["e2e_covered"] += summary.covered_features
+            features["e2e_implicit"] += summary.implicit_features
+            constraints["e2e_covered"] += summary.covered_constraints
+            constraints["e2e_implicit"] += summary.implicit_constraints
+            e2e_f = {
+                "total": summary.total_features,
+                "covered": summary.covered_features,
+                "implicit": summary.implicit_features,
+                "skipped": summary.skipped_features,
+                "partial_uncovered": summary.partial_features + summary.uncovered_features,
+            }
+            e2e_c = {
+                "total": summary.total_constraints,
+                "covered": summary.covered_constraints,
+                "implicit": summary.implicit_constraints,
+                "skipped": summary.skipped_constraints,
+                "partial_uncovered": summary.uncovered_constraints,
+            }
+
+        documents.append(
+            {
+                "name": spec_path.name,
+                "features": doc_f,
+                "constraints": doc_c,
+                "e2e_features": e2e_f,
+                "e2e_constraints": e2e_c,
+            }
+        )
 
     return {
         "spec_docs": len(spec_files),

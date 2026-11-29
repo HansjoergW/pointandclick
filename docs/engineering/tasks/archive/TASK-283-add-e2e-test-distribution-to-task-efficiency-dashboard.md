@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-283: Add E2E Test Distribution to Task Efficiency Dashboard
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - E2E Coverage Engine: [tools/ase_compliance/governance/spec/e2e_coverage.py](../../../../tools/ase_compliance/governance/spec/e2e_coverage.py)
@@ -19,7 +19,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`spec.md`, `code.md`, `tests.md`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `edfc8047-d38f-4463-b445-3cf5bfee36aa`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `edfc8047-d38f-4463-b445-3cf5bfee36aa`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-283-thoughts.md](../../../scratch/TASK-283-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -52,11 +52,11 @@ No modifications allowed during implementation without moving the task back to U
 Extend the Task Efficiency Dashboard's "SpecDocs Status & Drift Breakdown" table to display E2E Test Distribution (`E2E Distribution F` and `E2E Distribution C`) alongside the existing Status Distribution bars. Aggregate per-document direct (`covered`) and indirect (`implicit`) E2E coverage—as well as `partial`, `skipped`, and `uncovered` counts—dynamically across all specification contexts (`dsn`, `fw`, `game`) that define a `docs/product/usecases/<context>/e2e_coverage.yaml` manifest via `compute_e2e_coverage()`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Multi-Context E2E Coverage Aggregation:** `_compute_spec_stats()` in `tools/task_efficiency/dashboard/builder.py` automatically discovers every context in `ALLOWED_DOMAINS` (`dsn`, `fw`, `game`) that has a `docs/product/usecases/<context>/e2e_coverage.yaml` manifest, runs `compute_e2e_coverage()`, and attaches per-document E2E coverage counts (`covered`, `implicit`, `partial`, `skipped`, `uncovered`) for both Features (`F`) and Constraints (`C`).
-- [ ] **E2E Distribution Columns in Breakdown Table:** The "SpecDocs Status & Drift Breakdown" table in `tools/task_efficiency/dashboard/templates.py` renders `E2E Distribution F` alongside `Status Distribution F` and `E2E Distribution C` alongside `Status Distribution C`, displaying 4 distinct stacked segments: `Covered` (Green), `Implicit` (Blue/Teal), `Skipped` (Muted Gray), and `Partial/Uncovered` (Amber/Yellow), with a clear legend in the card header.
-- [ ] **Graceful Placeholder for Contexts Without Manifest:** Spec documents in contexts without an `e2e_coverage.yaml` (e.g., `fw`, `game` initially) render a muted `"No E2E manifest"` placeholder instead of misleading `0%` / `Uncovered` bars.
-- [ ] **KPI Subtext Summary:** The top `Spec Features` and `Spec Constraints` KPI cards include E2E `Covered` and `Implicit` totals in their subtext.
-- [ ] **Headless Unit Verification & Regenerated Dashboard:** Unit tests in `tests/tools/task_efficiency/test_dashboard_spec_stats.py` verify multi-context E2E stats aggregation, missing-manifest fallback, and HTML rendering, and `docs/engineering/reports/task_efficiency_dashboard.html` is regenerated cleanly.
+- [x] **Multi-Context E2E Coverage Aggregation:** `_compute_spec_stats()` in `tools/task_efficiency/dashboard/builder.py` automatically discovers every context in `ALLOWED_DOMAINS` (`dsn`, `fw`, `game`) that has a `docs/product/usecases/<context>/e2e_coverage.yaml` manifest, runs `compute_e2e_coverage()`, and attaches per-document E2E coverage counts (`covered`, `implicit`, `partial`, `skipped`, `uncovered`) for both Features (`F`) and Constraints (`C`).
+- [x] **E2E Distribution Columns in Breakdown Table:** The "SpecDocs Status & Drift Breakdown" table in `tools/task_efficiency/dashboard/templates.py` renders `E2E Distribution F` alongside `Status Distribution F` and `E2E Distribution C` alongside `Status Distribution C`, displaying 4 distinct stacked segments: `Covered` (Green), `Implicit` (Blue/Teal), `Skipped` (Muted Gray), and `Partial/Uncovered` (Amber/Yellow), with a clear legend in the card header.
+- [x] **Graceful Placeholder for Contexts Without Manifest:** Spec documents in contexts without an `e2e_coverage.yaml` (e.g., `fw`, `game` initially) render a muted `"No E2E manifest"` placeholder instead of misleading `0%` / `Uncovered` bars.
+- [x] **KPI Subtext Summary:** The top `Spec Features` and `Spec Constraints` KPI cards include E2E `Covered` and `Implicit` totals in their subtext.
+- [x] **Headless Unit Verification & Regenerated Dashboard:** Unit tests in `tests/tools/task_efficiency/test_dashboard_spec_stats.py` verify multi-context E2E stats aggregation, missing-manifest fallback, and HTML rendering, and `docs/engineering/reports/task_efficiency_dashboard.html` is regenerated cleanly.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 #### Target Friction / Governance Scope
@@ -74,11 +74,11 @@ Extend the Task Efficiency Dashboard's "SpecDocs Status & Drift Breakdown" table
   - Pure CSS stacked bar segments (`renderE2EBar(e2e)`) mirroring `renderSpecBar(item)` in `templates.py`, with dedicated CSS classes for `e2e-covered` (green), `e2e-implicit` (blue/teal), `e2e-skipped` (muted gray), and `e2e-uncovered` (amber/yellow), plus `.e2e-none` muted badge for `"No E2E manifest"`.
 - **Declarative Overrides & Behavior Suppression:** Not applicable (read-only reporting pipeline).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Dashboard E2E Stats Aggregation & HTML Template Rendering**
+  - [x] **WP1: Dashboard E2E Stats Aggregation & HTML Template Rendering**
     - Source: `tools/task_efficiency/dashboard/builder.py`, `tools/task_efficiency/dashboard/templates.py`
     - Tests: `tests/tools/task_efficiency/test_dashboard_spec_stats.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/test_dashboard_spec_stats.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Regenerate Dashboard Report & Full QA Gate**
+  - [x] **WP2: Regenerate Dashboard Report & Full QA Gate**
     - Artifact: `docs/engineering/reports/task_efficiency_dashboard.html` (via `poetry run python -m tools.task_efficiency.dashboard`)
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -97,24 +97,24 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Task Efficiency Dashboard**
+  - [MODIFY] [builder.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/builder.py)
+  - [MODIFY] [templates.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/templates.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_dashboard_spec_stats.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_dashboard_spec_stats.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `_collect_e2e_summaries()` and `usecases_root`/`e2e_tests_root` parameters in `_compute_spec_stats()`, added `E2E Distribution F`/`C` columns and `renderE2EBar()` in `templates.py`, and verified with 3/3 passing tests in `test_dashboard_spec_stats.py` + passing `run_qa.py --preflight`.
+- **WP2:** Regenerated `docs/engineering/reports/task_efficiency_dashboard.html` via `poetry run python -m tools.task_efficiency.dashboard`.
+- **Independent Subagent Audit (`research` / `ca9f7186-6622-4613-b5c8-d08483a2cbb0`):** `AUDIT VERDICT: PASS` — verified multi-context E2E aggregation, missing-manifest placeholder, 4-segment bars, KPI subtexts, keyword-only signatures, Pyright (0 errors), and targeted pytest (3/3 passed).
 
 ---
 
@@ -124,46 +124,67 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/tools/task_efficiency/test_dashboard_spec_stats.py -v` -> 3 passed
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` -> All 14 checks passed
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (78.58s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.35s)
+  [PASS]  Ruff Lint Check (Framework) (0.38s)
+  [PASS]  Pyright Type Check (Framework) (45.45s)
+  [PASS]  ASE Static Compliance Check (39.73s)
+  [PASS]  Pytest Functional (Framework) (65.92s)
+  [PASS]  Pytest E2E (Scene Designer) (9.95s)
+  [PASS]  Pytest Tools (38.59s)
+  [PASS]  Pytest Repository Scripts (21.40s)
+  [PASS]  Pytest Agent Skills (54.23s)
+  [PASS]  Ruff Format Check (Demo Game) (0.28s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.30s)
+  [PASS]  Pyright Type Check (Demo Game) (9.03s)
+  [PASS]  Pytest Functional (Demo Game) (20.42s)
+  [PASS]  Pytest Compliance (Demo Game) (15.75s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 7 user turns / 70 agent steps
+- **Phases (Tools & Turns):** Prep: 44 tools (6 user turns) | Impl: 68 tools (1 user turns)
+- **Orientation Overhead:** Impl Orient: 22 calls (before first code edit) | Prep Orient: 44 calls
+- **Total Tool Invocations:** 112
+- **Top Tools:** `read_file`: 31 (27.7%), `edit_file`: 31 (27.7%), `run_command`: 26 (23.2%), `update_focus`: 13 (11.6%), `update_steps`: 6 (5.4%)
+- **Code Churn:** +395 / -218 lines (Net: +177, Total: 613 across 5 files)
+- **Read-to-Write Ratio:** 3.70 | **AST-to-View Ratio:** 0.03 | **Targeted Inspection Ratio:** 0.06
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `templates.py` (5 views): `c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/templates.py`
+  - `e2e_coverage.py` (4 views): `c:/ieu/projects/pointAndClick/tools/ase_compliance/governance/spec/e2e_coverage.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (5x on 'templates.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'e2e_coverage.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (22 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Verify exact dataclass attribute names (e.g., `E2ECoverageReport.summary_by_spec`) and synthetic spec fixture requirements (`| Hash |` column) before writing integration glue or tests; audited `lessons_learned.md` with no new recurring friction patterns.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

@@ -169,6 +169,11 @@ def render_dashboard_html(*, json_payload: str) -> str:
         .seg-draft {{ background: #eab308; color: #0f172a; }}
         .seg-impl-untested {{ background: #3b82f6; color: #ffffff; }}
         .seg-impl-tested {{ background: #22c55e; color: #0f172a; }}
+        .seg-e2e-covered {{ background: #22c55e; color: #0f172a; }}
+        .seg-e2e-implicit {{ background: #0ea5e9; color: #ffffff; }}
+        .seg-e2e-skipped {{ background: #64748b; color: #f8fafc; }}
+        .seg-e2e-uncovered {{ background: #f59e0b; color: #0f172a; }}
+        .e2e-none {{ color: var(--text-muted); font-size: 11px; font-style: italic; }}
         .spec-doc-divider td {{ border-top: 1px solid rgba(148, 163, 184, 0.25); }}
         .drift-alert {{
             display: inline-block;
@@ -227,7 +232,7 @@ def render_dashboard_html(*, json_payload: str) -> str:
     </div>
 
     <div class="card" id="spec-docs-breakdown" style="margin-bottom: 16px;">
-        <h3 style="margin-top: 0; margin-bottom: 12px;">SpecDocs Status &amp; Drift Breakdown <span style="font-size: 12px; font-weight: normal; color: var(--text-muted); margin-left: 8px;">(Yellow: Draft/Defined · Blue: Impl. Untested · Green: Impl. Tested)</span></h3>
+        <h3 style="margin-top: 0; margin-bottom: 12px;">SpecDocs Status &amp; Drift Breakdown <span style="font-size: 12px; font-weight: normal; color: var(--text-muted); margin-left: 8px;">(Status: Yellow = Draft/Defined · Blue = Impl. Untested · Green = Impl. Tested | E2E: Green = Covered · Blue = Implicit · Gray = Skipped · Amber = Partial/Uncovered)</span></h3>
         <div style="overflow-x: auto;">
             <table>
                 <thead>
@@ -235,10 +240,12 @@ def render_dashboard_html(*, json_payload: str) -> str:
                         <th>Spec Document</th>
                         <th>Total F</th>
                         <th>Drift F</th>
-                        <th style="width: 28%;">Status Distribution F</th>
+                        <th style="width: 18%;">Status Distribution F</th>
+                        <th style="width: 18%;">E2E Distribution F</th>
                         <th>Total C</th>
                         <th>Drift C</th>
-                        <th style="width: 28%;">Status Distribution C</th>
+                        <th style="width: 18%;">Status Distribution C</th>
+                        <th style="width: 18%;">E2E Distribution C</th>
                     </tr>
                 </thead>
                 <tbody id="spec-docs-tbody"></tbody>
@@ -473,21 +480,35 @@ def render_dashboard_html(*, json_payload: str) -> str:
             chartRatio.update();
         }}
 
-        function renderSpecBar(item) {{
-            const total = item.total || 0;
+        function renderSegmentedBar(total, segs) {{
             if (total === 0) {{
                 return `<div class="spec-bar"><div class="spec-bar-seg" style="width:100%;color:#94a3b8;">0</div></div>`;
             }}
-            const segs = [
-                {{ count: item.draft_defined || 0, cls: "seg-draft", label: "Draft/Defined" }},
-                {{ count: item.implemented_untested || 0, cls: "seg-impl-untested", label: "Implemented (untested)" }},
-                {{ count: item.implemented_tested || 0, cls: "seg-impl-tested", label: "Implemented (tested)" }}
-            ];
             const inner = segs
                 .filter(s => s.count > 0)
                 .map(s => `<div class="spec-bar-seg ${{s.cls}}" style="width:${{(s.count / total) * 100}}%;" title="${{s.label}}: ${{s.count}}">${{s.count}}</div>`)
                 .join("");
             return `<div class="spec-bar">${{inner}}</div>`;
+        }}
+
+        function renderSpecBar(item) {{
+            return renderSegmentedBar(item.total || 0, [
+                {{ count: item.draft_defined || 0, cls: "seg-draft", label: "Draft/Defined" }},
+                {{ count: item.implemented_untested || 0, cls: "seg-impl-untested", label: "Implemented (untested)" }},
+                {{ count: item.implemented_tested || 0, cls: "seg-impl-tested", label: "Implemented (tested)" }}
+            ]);
+        }}
+
+        function renderE2EBar(e2e) {{
+            if (!e2e) {{
+                return `<span class="e2e-none">No E2E manifest</span>`;
+            }}
+            return renderSegmentedBar(e2e.total || 0, [
+                {{ count: e2e.covered || 0, cls: "seg-e2e-covered", label: "E2E Covered" }},
+                {{ count: e2e.implicit || 0, cls: "seg-e2e-implicit", label: "E2E Implicit" }},
+                {{ count: e2e.skipped || 0, cls: "seg-e2e-skipped", label: "E2E Skipped" }},
+                {{ count: e2e.partial_uncovered || 0, cls: "seg-e2e-uncovered", label: "E2E Partial/Uncovered" }}
+            ]);
         }}
 
         function renderDriftCell(drift) {{
@@ -506,23 +527,25 @@ def render_dashboard_html(*, json_payload: str) -> str:
                         <td>${{f.total}}</td>
                         <td>${{renderDriftCell(f.drift)}}</td>
                         <td>${{renderSpecBar(f)}}</td>
+                        <td>${{renderE2EBar(doc.e2e_features)}}</td>
                         <td>${{c.total}}</td>
                         <td>${{renderDriftCell(c.drift)}}</td>
                         <td>${{renderSpecBar(c)}}</td>
+                        <td>${{renderE2EBar(doc.e2e_constraints)}}</td>
                     </tr>
                 `;
             }}).join("");
         }}
 
         function render() {{
-            const specStats = RAW_DATA.spec_stats || {{ spec_docs: 0, features: {{ total: 0, draft_planned: 0, implemented: 0, tested: 0 }}, constraints: {{ total: 0, draft_planned: 0, implemented: 0, tested: 0 }}, documents: [] }};
+            const specStats = RAW_DATA.spec_stats || {{ spec_docs: 0, features: {{ total: 0, draft_planned: 0, implemented: 0, tested: 0, e2e_covered: 0, e2e_implicit: 0 }}, constraints: {{ total: 0, draft_planned: 0, implemented: 0, tested: 0, e2e_covered: 0, e2e_implicit: 0 }}, documents: [] }};
             document.getElementById("kpi-spec-docs").textContent = specStats.spec_docs;
             document.getElementById("kpi-spec-features").textContent = specStats.features.total;
             document.getElementById("kpi-spec-features-sub").textContent =
-                `Draft/Planned: ${{specStats.features.draft_planned}} · Implemented: ${{specStats.features.implemented}} · Tested: ${{specStats.features.tested}}`;
+                `Draft/Planned: ${{specStats.features.draft_planned}} · Implemented: ${{specStats.features.implemented}} · Tested: ${{specStats.features.tested}} · E2E: ${{specStats.features.e2e_covered || 0}} covered / ${{specStats.features.e2e_implicit || 0}} implicit`;
             document.getElementById("kpi-spec-constraints").textContent = specStats.constraints.total;
             document.getElementById("kpi-spec-constraints-sub").textContent =
-                `Draft/Planned: ${{specStats.constraints.draft_planned}} · Implemented: ${{specStats.constraints.implemented}} · Tested: ${{specStats.constraints.tested}}`;
+                `Draft/Planned: ${{specStats.constraints.draft_planned}} · Implemented: ${{specStats.constraints.implemented}} · Tested: ${{specStats.constraints.tested}} · E2E: ${{specStats.constraints.e2e_covered || 0}} covered / ${{specStats.constraints.e2e_implicit || 0}} implicit`;
             renderSpecDocsTable(specStats.documents || []);
 
             const data = getFilteredData();

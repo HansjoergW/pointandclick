@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-29T05:37:57.271609+00:00",
+  "generated_at": "2026-11-29T10:30:39.134828+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4118,10 +4118,11 @@
     "tests/tools/task_efficiency/test_dashboard_spec_stats.py": {
       "summary": "Unit tests for Spec Document statistics in the Task Efficiency Dashboard.",
       "category": "tools",
-      "hash": "sha256:d8ef1d3dd01381164d5c57f41b0767cbe49f68aabffa8e4e8b34f6b75678be9a",
+      "hash": "sha256:1fd39efcd05aca67a3318136cae44ee609b90385bb3c7d95b7057e23582308a7",
       "compliance_rules": [],
       "test_cases": [
         "test_compute_spec_stats_aggregates_features_and_constraints",
+        "test_compute_spec_stats_includes_e2e_distribution",
         "test_render_dashboard_html_includes_spec_kpi_elements"
       ]
     },
