@@ -11,14 +11,14 @@ tags: [task, general]
 # TASK-289: Link Spec Traceability Markers and Sync Status for TASK-284 to TASK-287 Specs
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** GENERAL
 - **References:** 
   - Related Archived Tasks: [TASK-284](../archive/TASK-284-specify-framework-core-runtime-rendering-and-navigation.md), [TASK-285](../archive/TASK-285-specify-framework-gameplay-narrative-and-ui.md), [TASK-286](../archive/TASK-286-specify-framework-platform-services-and-cli.md), [TASK-287](../archive/TASK-287-specify-demo-game-framework-feature-showcase.md)
   - Specification Catalogs: [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md), [docs/product/specs/game/README.md](../../../product/specs/game/README.md)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`spec.md`, `tests.md`, `code.md`)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `48c44076-3f83-4a4b-a808-0eabce5079ba`
+  - **Preparation Conversation ID:** `2765381f-a32e-4521-a35b-f60494fad14b`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-289-thoughts.md](../../../scratch/TASK-289-thoughts.md) (Optional)
@@ -59,45 +59,49 @@ Link all 13 Framework (`fw/`) and Demo Game (`game/`) context specifications aut
 3. **Sync Spec Statuses & Overviews:** Transition verified Features and Constraints from `Status: DEFINED` / `Tested: false` to `Status: IMPLEMENTED` / `Tested: true`, regenerate `docs/product/specs/**/README.md` via `overview.py`, and verify `DOC-SPC-002` reports `0` drift alongside a full passing `run_qa.py`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Criterion 1 (e.g., "The CLI command `payment refund <id>` exists")
-- [ ] Criterion 2 (e.g., "Invalid input raises a PaymentValidationError")
-*Note: Focus purely on observable behavior and requirements, not on implementation details.*
+- [ ] Every Feature (`F-*`) and Constraint (`F-*-C-*`) across the 11 `FW-*` specs (`FW-ENGINE-BOOTSTRAP`, `FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, `FW-NAVIGATION-MOVEMENT`, `FW-INTERACTION-INVENTORY`, `FW-NARRATIVE-CUTSCENES`, `FW-UI-HUD`, `FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, `FW-CLI`) and 2 `GAME-*` specs (`GAME-WORLD-SHOWCASE`, `GAME-PLAYFLOW-SHOWCASE`) is audited against its implementation and automated test suite.
+- [ ] All verified Features (up to 63) and Constraints (up to 190) are linked via `@pytest.mark.feature("F-...", hash="...")` and `@pytest.mark.constraint("F-...-C-...", hash="...")` in `tests/` and `demo_game/tests/` using each item's exact 5-character SHA-256 hash.
+- [ ] Genuine test coverage gaps for implemented behaviors are closed with focused regression tests (following `CDE-TST-001` mirrored paths and `CDE-TST-011` size limits); any genuinely unimplemented/untested item is explicitly documented in Section II.3 and kept at `Status: DEFINED` / `Tested: false`.
+- [ ] All verified Features and Constraints are transitioned to `Status: IMPLEMENTED` and `Tested: true`.
+- [ ] `docs/product/specs/README.md`, `docs/product/specs/fw/README.md`, and `docs/product/specs/game/README.md` are regenerated via `tools/ase_compliance/governance/spec/overview.py`.
+- [ ] `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` reports `0` drift and `poetry run python run_qa.py` passes completely.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-<!-- 
-Architecture and design decisions must be clarified during the review phase. 
-This prevents the agent or developer from making ad-hoc structural decisions during implementation.
-If a decision affects the global architecture, write an ADR first or update the global Guidelines.
--->
-- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
-- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
+- **Data Model Changes:** None (specification metadata & pytest marker annotations only; no production `src/` schema or model changes).
+- **Interface & API Changes:** None.
+- **Design Decisions & Patterns:**
+  - Traceability markers (`@pytest.mark.feature`, `@pytest.mark.constraint`) are applied directly to existing verifying tests under `tests/` and `demo_game/tests/` (and new mirrored unit/integration tests only where genuine coverage gaps exist).
+  - Specification status sync (`DEFINED` -> `IMPLEMENTED`, `Tested: false` -> `true`) is performed strictly after verifying both implementation and passing test coverage for each item.
+  - Overview tables and Mermaid dependency graphs are regenerated deterministically via `poetry run python -m tools.ase_compliance.governance.spec.overview`.
+- **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
-      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
-      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/...`
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+  - [ ] **WP1: Batch 1 — Core Runtime, Rendering & Navigation (`TASK-284` Specs)**
+    - Specs: `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`, `FW-SCENE-RENDERING.md`, `FW-VIEWPORT-CAMERA.md`, `FW-NAVIGATION-MOVEMENT.md`
+    - Tests: Existing tests under `tests/functional/` (plus mirrored gap tests if needed)
+    - Gate: Targeted `pytest` + `DOC-SPC-002` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP2: Batch 2 — Gameplay, Narrative & UI (`TASK-285` Specs)**
+    - Specs: `docs/product/specs/fw/FW-INTERACTION-INVENTORY.md`, `FW-NARRATIVE-CUTSCENES.md`, `FW-UI-HUD.md`
+    - Tests: Existing tests under `tests/functional/` (plus mirrored gap tests if needed)
+    - Gate: Targeted `pytest` + `DOC-SPC-002` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Batch 3 — Platform Services & CLI (`TASK-286` Specs)**
+    - Specs: `docs/product/specs/fw/FW-AUDIO.md`, `FW-SAVEGAME.md`, `FW-I18N.md`, `FW-CLI.md`
+    - Tests: Existing tests under `tests/functional/` (plus mirrored gap tests if needed)
+    - Gate: Targeted `pytest` + `DOC-SPC-002` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP4: Batch 4 — Demo Game Showcase (`TASK-287` Specs)**
+    - Specs: `docs/product/specs/game/GAME-WORLD-SHOWCASE.md`, `GAME-PLAYFLOW-SHOWCASE.md`
+    - Tests: `demo_game/tests/compliance/`, `demo_game/tests/integration/views/`, `demo_game/tests/test_main.py` (plus focused gap tests if needed)
+    - Gate: Targeted `pytest` + `DOC-SPC-002` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP5: Overview Regeneration & Full Quality Gate**
+    - Docs: `docs/product/specs/README.md`, `docs/product/specs/fw/README.md`, `docs/product/specs/game/README.md` via `poetry run python -m tools.ase_compliance.governance.spec.overview`
+    - Verification: `DOC-SPC-002` (0 drift) + `poetry run python run_qa.py` -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | `docs/product/specs/fw/FW-*.md` (11 files) | Spec | <250 each | Status/Tested edits | Keep |
+  | `docs/product/specs/game/GAME-*.md` (2 files) | Spec | <250 each | Status/Tested edits | Keep |
+  | `tests/functional/**/*.py` (existing targets) | Test | Audited per WP | Decorator markers (+gap tests) | Keep (split to `test_*_scenarios.py` if >500 LOC) |
+  | `demo_game/tests/**/*.py` (existing targets) | Test | Audited in WP4 | Decorator markers (+gap tests) | Keep (split if >500 LOC) |
+- **ADR Reference:** None required (no architectural changes).
 
 ---
 
