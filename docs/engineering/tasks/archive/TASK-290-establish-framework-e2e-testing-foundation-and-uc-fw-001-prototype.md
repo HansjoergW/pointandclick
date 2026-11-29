@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-290: Establish Framework E2E Testing Foundation and UC-FW-001 Prototype
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Framework Specifications: [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md)
@@ -202,29 +202,29 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 10 user turns / 85 agent steps
+- **Phases (Tools & Turns):** Prep: 81 tools (8 user turns) | Impl: 121 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 14 calls (before first code edit) | Prep Orient: 81 calls
+- **Total Tool Invocations:** 202
+- **Top Tools:** `run_command`: 60 (29.7%), `read_file`: 44 (21.8%), `edit_file`: 35 (17.3%), `call_mcp_tool`: 23 (11.4%), `update_focus`: 18 (8.9%)
+- **Code Churn:** +952 / -275 lines (Net: +677, Total: 1227 across 20 files)
+- **Read-to-Write Ratio:** 2.70 | **AST-to-View Ratio:** 0.52 | **Targeted Inspection Ratio:** 0.55
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (14 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Project-specific compliance rules belong under `rules/compliance/<domain>/` (never `tools/ase_compliance/builtin_rules/`), and context-specific E2E rules must scope `applies_to()` to their context directory (`tests/functional/e2e/pacdesigner/` vs `tests/functional/e2e/pacframework/`) to avoid cross-context diagnostic leakage.
+- Shared pytest CLI options (`--slowmo`) used by multiple E2E subtrees must live in `tests/functional/e2e/conftest.py` so `pytest tests/functional/e2e/` never hits option-registration collisions.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
