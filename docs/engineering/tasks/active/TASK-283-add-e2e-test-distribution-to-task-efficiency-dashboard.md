@@ -52,11 +52,11 @@ No modifications allowed during implementation without moving the task back to U
 Extend the Task Efficiency Dashboard's "SpecDocs Status & Drift Breakdown" table to display E2E Test Distribution (`E2E Distribution F` and `E2E Distribution C`) alongside the existing Status Distribution bars. Aggregate per-document direct (`covered`) and indirect (`implicit`) E2E coverage—as well as `partial`, `skipped`, and `uncovered` counts—dynamically across all specification contexts (`dsn`, `fw`, `game`) that define a `docs/product/usecases/<context>/e2e_coverage.yaml` manifest via `compute_e2e_coverage()`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Multi-Context E2E Coverage Aggregation:** `_compute_spec_stats()` in `tools/task_efficiency/dashboard/builder.py` automatically discovers every context in `ALLOWED_DOMAINS` (`dsn`, `fw`, `game`) that has a `docs/product/usecases/<context>/e2e_coverage.yaml` manifest, runs `compute_e2e_coverage()`, and attaches per-document E2E coverage counts (`covered`, `implicit`, `partial`, `skipped`, `uncovered`) for both Features (`F`) and Constraints (`C`).
-- [ ] **E2E Distribution Columns in Breakdown Table:** The "SpecDocs Status & Drift Breakdown" table in `tools/task_efficiency/dashboard/templates.py` renders `E2E Distribution F` alongside `Status Distribution F` and `E2E Distribution C` alongside `Status Distribution C`, displaying 4 distinct stacked segments: `Covered` (Green), `Implicit` (Blue/Teal), `Skipped` (Muted Gray), and `Partial/Uncovered` (Amber/Yellow), with a clear legend in the card header.
-- [ ] **Graceful Placeholder for Contexts Without Manifest:** Spec documents in contexts without an `e2e_coverage.yaml` (e.g., `fw`, `game` initially) render a muted `"No E2E manifest"` placeholder instead of misleading `0%` / `Uncovered` bars.
-- [ ] **KPI Subtext Summary:** The top `Spec Features` and `Spec Constraints` KPI cards include E2E `Covered` and `Implicit` totals in their subtext.
-- [ ] **Headless Unit Verification & Regenerated Dashboard:** Unit tests in `tests/tools/task_efficiency/test_dashboard_spec_stats.py` verify multi-context E2E stats aggregation, missing-manifest fallback, and HTML rendering, and `docs/engineering/reports/task_efficiency_dashboard.html` is regenerated cleanly.
+- [x] **Multi-Context E2E Coverage Aggregation:** `_compute_spec_stats()` in `tools/task_efficiency/dashboard/builder.py` automatically discovers every context in `ALLOWED_DOMAINS` (`dsn`, `fw`, `game`) that has a `docs/product/usecases/<context>/e2e_coverage.yaml` manifest, runs `compute_e2e_coverage()`, and attaches per-document E2E coverage counts (`covered`, `implicit`, `partial`, `skipped`, `uncovered`) for both Features (`F`) and Constraints (`C`).
+- [x] **E2E Distribution Columns in Breakdown Table:** The "SpecDocs Status & Drift Breakdown" table in `tools/task_efficiency/dashboard/templates.py` renders `E2E Distribution F` alongside `Status Distribution F` and `E2E Distribution C` alongside `Status Distribution C`, displaying 4 distinct stacked segments: `Covered` (Green), `Implicit` (Blue/Teal), `Skipped` (Muted Gray), and `Partial/Uncovered` (Amber/Yellow), with a clear legend in the card header.
+- [x] **Graceful Placeholder for Contexts Without Manifest:** Spec documents in contexts without an `e2e_coverage.yaml` (e.g., `fw`, `game` initially) render a muted `"No E2E manifest"` placeholder instead of misleading `0%` / `Uncovered` bars.
+- [x] **KPI Subtext Summary:** The top `Spec Features` and `Spec Constraints` KPI cards include E2E `Covered` and `Implicit` totals in their subtext.
+- [x] **Headless Unit Verification & Regenerated Dashboard:** Unit tests in `tests/tools/task_efficiency/test_dashboard_spec_stats.py` verify multi-context E2E stats aggregation, missing-manifest fallback, and HTML rendering, and `docs/engineering/reports/task_efficiency_dashboard.html` is regenerated cleanly.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 #### Target Friction / Governance Scope
@@ -78,7 +78,7 @@ Extend the Task Efficiency Dashboard's "SpecDocs Status & Drift Breakdown" table
     - Source: `tools/task_efficiency/dashboard/builder.py`, `tools/task_efficiency/dashboard/templates.py`
     - Tests: `tests/tools/task_efficiency/test_dashboard_spec_stats.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/test_dashboard_spec_stats.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Regenerate Dashboard Report & Full QA Gate**
+  - [x] **WP2: Regenerate Dashboard Report & Full QA Gate**
     - Artifact: `docs/engineering/reports/task_efficiency_dashboard.html` (via `poetry run python -m tools.task_efficiency.dashboard`)
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -113,6 +113,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `_collect_e2e_summaries()` and `usecases_root`/`e2e_tests_root` parameters in `_compute_spec_stats()`, added `E2E Distribution F`/`C` columns and `renderE2EBar()` in `templates.py`, and verified with 3/3 passing tests in `test_dashboard_spec_stats.py` + passing `run_qa.py --preflight`.
+- **WP2:** Regenerated `docs/engineering/reports/task_efficiency_dashboard.html` via `poetry run python -m tools.task_efficiency.dashboard`.
 
 ---
 
