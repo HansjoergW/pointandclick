@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-287: Specify Demo Game Framework Feature Showcase
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** GENERAL
 - **References:** 
   - Specification Catalogs: [docs/product/specs/game/README.md](../../../product/specs/game/README.md), [docs/product/specs/fw/README.md](../../../product/specs/fw/README.md)
@@ -109,13 +109,14 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [GAME-WORLD-SHOWCASE.md](../../../product/specs/game/GAME-WORLD-SHOWCASE.md) — 6 Features, 18 Constraints (`Status: DEFINED`, `Tested: false`, synced SHA-256 hashes).
 - [x] **WP2: Playflow, Narrative, Inventory, UI & i18n Showcase**
   - [NEW] [GAME-PLAYFLOW-SHOWCASE.md](../../../product/specs/game/GAME-PLAYFLOW-SHOWCASE.md) — 5 Features, 14 Constraints (`Status: DEFINED`, `Tested: false`, synced SHA-256 hashes) + Framework Showcase Gap Summary.
-- [ ] **WP3: Specification Overview Regeneration**
-  - [MODIFY] `docs/product/specs/README.md`
-  - [MODIFY] `docs/product/specs/game/README.md`
+- [x] **WP3: Specification Overview Regeneration**
+  - [MODIFY] [docs/product/specs/README.md](../../../product/specs/README.md)
+  - [MODIFY] [docs/product/specs/game/README.md](../../../product/specs/game/README.md)
 
 ### 3. Execution Log / Notes
 - **WP1:** Inspected `demo_game/src/game/main.py`, `game_config.yaml`, `assets.yaml`, all 4 scenes (`room_street`, `room_wide_street`, `room_alley`, `room_inside`), sprite manifests, and audio assets. Authored `GAME-WORLD-SHOWCASE.md` (6 Features, 18 Constraints) mapping world/rendering/camera/navigation/audio capabilities to `F-FW-*` IDs and `SPEC-FW-AUDIO`. Synced 24 hashes via `tools.ase_compliance.governance.spec.drift --sync-hashes` and passed `DOC-SPC-002` (0 violations). Committed as `6951b261`. Note: `TASK-286` (`SPEC-FW-AUDIO`, `SPEC-FW-SAVEGAME`, `SPEC-FW-I18N`) is being implemented concurrently in another worktree; reciprocal `related_specs` entries are pre-wired and resolve automatically upon merge.
-- **WP2:** Inspected `main_story.ink`, `items.yaml`, `i18n_manifest.yaml`, `en/ui.yaml`, `demo_game/saves/`, and `demo_game/tests/compliance/test_game_compliance.py`. Authored `GAME-PLAYFLOW-SHOWCASE.md` (5 Features, 14 Constraints) plus explicit Framework Showcase Gap Summary for unshowcased `FW-*` capabilities. Synced 19 hashes via `tools.ase_compliance.governance.spec.drift --sync-hashes` and passed `DOC-SPC-002` (0 violations).
+- **WP2:** Inspected `main_story.ink`, `items.yaml`, `i18n_manifest.yaml`, `en/ui.yaml`, `demo_game/saves/`, and `demo_game/tests/compliance/test_game_compliance.py`. Authored `GAME-PLAYFLOW-SHOWCASE.md` (5 Features, 14 Constraints) plus explicit Framework Showcase Gap Summary for unshowcased `FW-*` capabilities. Synced 19 hashes via `tools.ase_compliance.governance.spec.drift --sync-hashes` and passed `DOC-SPC-002` (0 violations). Committed as `0bccfe47`.
+- **WP3:** Regenerated specification overview catalogs (`poetry run python -m tools.ase_compliance.governance.spec.overview`) and passed full QA gate (`poetry run python run_qa.py`, 14/14 checks passed in 95.38s).
 
 ---
 
@@ -125,16 +126,35 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Specification Compliance (`DOC-SPC-002`):** `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> 0 violations
+- [x] **Full QA Suite (Ruff, Pyright, Compliance, Pytest):** `poetry run python run_qa.py` -> All 14 checks passed (95.38s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected (documentation-only task; zero `src/`, `demo_game/src/`, or `tests/` modifications).
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (95.38s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.45s)
+  [PASS]  Ruff Lint Check (Framework) (0.53s)
+  [PASS]  Pyright Type Check (Framework) (53.07s)
+  [PASS]  ASE Static Compliance Check (49.01s)
+  [PASS]  Pytest Functional (Framework) (78.89s)
+  [PASS]  Pytest E2E (Scene Designer) (12.71s)
+  [PASS]  Pytest Tools (47.58s)
+  [PASS]  Pytest Repository Scripts (21.92s)
+  [PASS]  Pytest Agent Skills (68.95s)
+  [PASS]  Ruff Format Check (Demo Game) (0.37s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.38s)
+  [PASS]  Pyright Type Check (Demo Game) (10.87s)
+  [PASS]  Pytest Functional (Demo Game) (23.87s)
+  [PASS]  Pytest Compliance (Demo Game) (17.55s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
