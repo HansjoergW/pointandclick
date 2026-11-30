@@ -1,0 +1,54 @@
+---
+id: UC-FW-007
+title: Hotspot Priority, Inventory Pickup, Item-On-Hotspot & Built-In Commands
+type: usecase
+status: draft
+description: "Player picks up a conditional collectible item, uses both an incorrect and a matching inventory item on a locked door hotspot (verifying selection reset), and dispatches built-in presentation commands."
+subsystem: pacframework
+category: INTERACTION_AND_INVENTORY
+actor: Player
+tags: [usecase, pacframework, e2e, player, hotspot, inventory, commands]
+traceability:
+  test_file: tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py
+  test_marker: UC-FW-007
+---
+
+# UC-FW-007: Hotspot Priority, Inventory Pickup, Item-On-Hotspot & Built-In Commands
+
+## Metadata
+- **Category:** `INTERACTION_AND_INVENTORY`
+- **Subsystem:** `pacframework`
+- **Actor:** `Player`
+- **Status:** `DRAFT`
+- **Spec Coverage SSOT:** Mapped with verified 5-char Spec hashes in `docs/product/usecases/fw/e2e_coverage.yaml`.
+
+---
+
+## 1. Context & Preconditions
+- **Initial State / Fixture:** Isolated synthetic sandbox loaded at `scene_primary` with `initial_items=["key_secondary"]`, `pickup_hotspot` (`visible_if: "!has_item_collectible"`), and `door_primary` (`use_item_key_primary`).
+- **Active Runtime Mode:** Headless `arcade.Window(visible=False)` with `HeadlessAudioDriver`.
+
+---
+
+## 2. Declarative Workflow Steps (Action-State DSL)
+
+### Scenario A: Wrong Item vs. Matching Item on Hotspot & Selection Reset
+
+| Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
+| :--- | :--- | :--- | :--- |
+| 1 | `select_inventory_item` | `item_id=key_secondary` | `DefaultInventoryUI` marks `key_secondary` as selected. |
+| 2 | `click_hotspot` | `hotspot_id=door_primary` | Player walks to `door_primary`, refusal dialogue activates, and active item selection clears automatically (`ClearSelectedItemRequestedEvent`). |
+| 3 | `dismiss_dialog` | — | Modal dialogue closes and gameplay input resumes. |
+| 4 | `click_hotspot` | `hotspot_id=pickup_hotspot` | Player collects item, inventory updates, and `pickup_hotspot` becomes invisible (`visible_if` flips to `False`). |
+
+### Scenario B: Built-In Command Dispatch
+
+| Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
+| :--- | :--- | :--- | :--- |
+| 1 | `dispatch_command` | `TogglePauseCommand` | Gameplay pause state toggles cleanly without mutating scene state. |
+
+---
+
+## 3. Boundary & Error Scenarios
+- Attempting to add a duplicate or unknown item ID to inventory returns `False` without corrupting inventory state.
+- Disabled hotspots (`enabled: false`) or hidden hotspots (`visible_if` false) are skipped during hit-testing even when overlapping active hotspots.

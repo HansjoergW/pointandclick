@@ -1,0 +1,53 @@
+---
+id: UC-FW-009
+title: Built-In HUD, Modal Input Blocking & Custom UI Hooks
+type: usecase
+status: draft
+description: "Player opens built-in modal HUD overlays (dialog, pause menu) verifying priority input blocking, and Game Developer registers a custom UI element through GameUIBuilder."
+subsystem: pacframework
+category: UI_AND_HUD
+actor: Player
+tags: [usecase, pacframework, e2e, player, sdk, ui, hud, modals]
+traceability:
+  test_file: tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py
+  test_marker: UC-FW-009
+---
+
+# UC-FW-009: Built-In HUD, Modal Input Blocking & Custom UI Hooks
+
+## Metadata
+- **Category:** `UI_AND_HUD`
+- **Subsystem:** `pacframework`
+- **Actor:** `Player` *(plus `Game Developer` custom UI hook scenario)*
+- **Status:** `DRAFT`
+- **Spec Coverage SSOT:** Mapped with verified 5-char Spec hashes in `docs/product/usecases/fw/e2e_coverage.yaml`.
+
+---
+
+## 1. Context & Preconditions
+- **Initial State / Fixture:** Isolated synthetic sandbox loaded into `PACGameplayView` with built-in `DefaultDialogUI`, `DefaultInventoryUI`, and `DefaultMenuUI` registered in `PriorityUIManager`.
+- **Active Runtime Mode:** Headless `arcade.Window(visible=False)` with `HeadlessAudioDriver`.
+
+---
+
+## 2. Declarative Workflow Steps (Action-State DSL)
+
+### Scenario A: Priority Modal Input Blocking (`DefaultMenuUI` & `DefaultDialogUI`)
+
+| Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
+| :--- | :--- | :--- | :--- |
+| 1 | `press_key` | `ESCAPE` | `DefaultMenuUI` opens as a gameplay-pausing modal overlay (`is_menu_open == True`). |
+| 2 | `click_world` | `x=300, y=55` | Scene click is blocked by modal overlay; `is_player_moving` remains `False`. |
+| 3 | `press_key` | `ESCAPE` | `DefaultMenuUI` closes; subsequent `click_world(300, 55)` moves the player normally. |
+
+### Scenario B: Custom UI Element Registration (`Game Developer`)
+
+| Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
+| :--- | :--- | :--- | :--- |
+| 1 | `register_custom_ui` | Custom `ArcadeGUIElement` via `GameUIBuilder` | Custom element receives priority input/update lifecycle alongside built-in HUD components. |
+
+---
+
+## 3. Boundary & Error Scenarios
+- Opening and closing modals repeatedly never leaves `PriorityUIManager` stuck in a gameplay-paused state.
+- High-priority UI overlays consume mouse clicks before lower-priority HUD bars or scene hotspots.
