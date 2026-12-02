@@ -2,7 +2,7 @@
 id: TASK-293
 title: Implement Framework E2E Use Cases for Platform Services and CLI (UC-FW-010 to UC-FW-012)
 type: task
-status: planned
+status: active
 task_type: GENERAL
 description: "Task TASK-293: Implement Framework E2E Use Cases for Platform Services and CLI (UC-FW-010 to UC-FW-012)."
 tags: [task, general]
@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-293: Implement Framework E2E Use Cases for Platform Services and CLI (UC-FW-010 to UC-FW-012)
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** GENERAL
 - **References:** 
   - Prerequisite Tasks: [TASK-290](../archive/TASK-290-establish-framework-e2e-testing-foundation-and-uc-fw-001-prototype.md), [TASK-291](./TASK-291-implement-framework-e2e-use-cases-for-core-rendering-camera-and-navigation-uc-fw-003-to-uc-fw-006.md), [TASK-292](./TASK-292-implement-framework-e2e-use-cases-for-gameplay-narrative-and-ui-uc-fw-007-to-uc-fw-009.md)
@@ -20,7 +20,7 @@ tags: [task, general]
   - Active Guidelines: [tests.md](../../guidelines/tests.md) (`CDE-FW-E2E-001`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `1adc00c4-711e-426e-b4cd-4cac3474aab4`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `c79c0415-d494-4142-9404-8b45c583e6d6`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-293-thoughts.md](../../../scratch/TASK-293-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -53,10 +53,10 @@ No modifications allowed during implementation without moving the task back to U
 Implement the pre-authored `DRAFT` Use Cases `UC-FW-010` through `UC-FW-012` (introducing composable `PlatformAppDriver` and `CliAppDriver` facades + sandbox audio/i18n overlays, flipping UC status `draft` → `approved`, and completing `e2e_coverage.yaml`) across Cluster 3: `FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, and `FW-CLI`. `F-FW-LPC-CLI-*` is explicitly out of scope (deferred to `TASK-249`, recorded as `skipped` in `e2e_coverage.yaml`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **UC-FW-010 (`Player`):** Implement [UC-FW-010](../../../product/usecases/fw/UC-FW-010-audio-mixing-crossfades-and-emitters.md) in `tests/functional/e2e/pacframework/test_e2e_fw_audio.py` (using sandbox audio overlay + `HeadlessAudioDriver` telemetry) and flip its status to `approved`.
-- [ ] **UC-FW-011 (`Player`):** Implement [UC-FW-011](../../../product/usecases/fw/UC-FW-011-savegame-and-i18n-switching.md) in `tests/functional/e2e/pacframework/test_e2e_fw_savegame_and_i18n.py` (using sandbox `tmp_path` save dir + `add_i18n_to_sandbox`) and flip its status to `approved`.
-- [ ] **UC-FW-012 (`CLI User`):** Implement `CliAppDriver` (`tests/functional/e2e/pacframework/support/cli_driver.py`) + [UC-FW-012](../../../product/usecases/fw/UC-FW-012-developer-cli-workflows.md) in `tests/functional/e2e/pacframework/test_e2e_fw_cli.py` covering `FW-CLI` (`pac info`, `pac schema export`, `pac preview`, `pac sprite build`), and flip its status to `approved`. `F-FW-LPC-CLI-*` is explicitly out of scope.
-- [ ] **100% `fw` Coverage SSOT & Compliance:** All remaining constraints in `FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, `FW-CLI` (and `skipped` dispositions for out-of-scope `FW-LPC-CLI`) are registered in `docs/product/usecases/fw/e2e_coverage.yaml` with exact 5-char SHA hashes, `poetry run python -m tools.ase_compliance e2e-coverage --context fw` reports 0 errors and 0 uncovered items, and `poetry run python run_qa.py` passes.
+- [x] **UC-FW-010 (`Player`):** Implement [UC-FW-010](../../../product/usecases/fw/UC-FW-010-audio-mixing-crossfades-and-emitters.md) in `tests/functional/e2e/pacframework/test_e2e_fw_audio.py` (using sandbox audio overlay + `HeadlessAudioDriver` telemetry) and flip its status to `approved`.
+- [x] **UC-FW-011 (`Player`):** Implement [UC-FW-011](../../../product/usecases/fw/UC-FW-011-savegame-and-i18n-switching.md) in `tests/functional/e2e/pacframework/test_e2e_fw_savegame_and_i18n.py` (using sandbox `tmp_path` save dir + `add_i18n_to_sandbox`) and flip its status to `approved`.
+- [x] **UC-FW-012 (`CLI User`):** Implement `CliAppDriver` (`tests/functional/e2e/pacframework/support/cli_driver.py`) + [UC-FW-012](../../../product/usecases/fw/UC-FW-012-developer-cli-workflows.md) in `tests/functional/e2e/pacframework/test_e2e_fw_cli.py` covering `FW-CLI` (`pac info`, `pac schema export`, `pac preview`, `pac sprite build`), and flip its status to `approved`. `F-FW-LPC-CLI-*` is explicitly out of scope.
+- [x] **100% `fw` Coverage SSOT & Compliance:** All remaining constraints in `FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, `FW-CLI` (and `skipped` dispositions for out-of-scope `FW-LPC-CLI`) are registered in `docs/product/usecases/fw/e2e_coverage.yaml` with exact 5-char SHA hashes, `poetry run python -m tools.ase_compliance e2e-coverage --context fw` reports 0 errors and 0 uncovered items, and `poetry run python run_qa.py` passes.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None (`docs/` and `tests/` only).
@@ -69,15 +69,15 @@ Implement the pre-authored `DRAFT` Use Cases `UC-FW-010` through `UC-FW-012` (in
   - **Explicit Scope Boundary:** `F-FW-LPC-CLI-*` is out of scope until `TASK-249` implements `pac lpc setup`.
   - Strict adherence to `CDE-FW-E2E-001` (`FrameworkE2ETestingRule`) and `HeadlessAudioDriver` telemetry.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: `PlatformAppDriver` + Sandbox Overlays + `UC-FW-010` (`FW-AUDIO`) & `UC-FW-011` (`FW-SAVEGAME`, `FW-I18N`)**
+  - [x] **WP1: `PlatformAppDriver` + Sandbox Overlays + `UC-FW-010` (`FW-AUDIO`) & `UC-FW-011` (`FW-SAVEGAME`, `FW-I18N`)**
     - Use Cases (status `draft` → `approved`): `docs/product/usecases/fw/UC-FW-010-audio-mixing-crossfades-and-emitters.md`, `docs/product/usecases/fw/UC-FW-011-savegame-and-i18n-switching.md`
     - Support & Tests: `tests/functional/e2e/pacframework/support/platform_driver.py`, `tests/functional/e2e/pacframework/support/gameplay_driver.py`, `tests/functional/e2e/pacframework/support/synthetic_game_fixture.py`, `tests/functional/e2e/pacframework/test_e2e_fw_audio.py`, `tests/functional/e2e/pacframework/test_e2e_fw_savegame_and_i18n.py`
     - Gate: `poetry run pytest tests/functional/e2e/pacframework/ -v` + `poetry run python run_qa.py --preflight`
-  - [ ] **WP2: `CliAppDriver` + `UC-FW-012` (`FW-CLI`) + Complete `e2e_coverage.yaml`**
+  - [x] **WP2: `CliAppDriver` + `UC-FW-012` (`FW-CLI`) + Complete `e2e_coverage.yaml`**
     - Use Case (status `draft` → `approved`) & Coverage: `docs/product/usecases/fw/UC-FW-012-developer-cli-workflows.md`, `docs/product/usecases/fw/e2e_coverage.yaml`
     - Support & Tests: `tests/functional/e2e/pacframework/conftest.py`, `tests/functional/e2e/pacframework/support/cli_driver.py`, `tests/functional/e2e/pacframework/test_e2e_fw_cli.py`
     - Gate: `poetry run pytest tests/functional/e2e/pacframework/ -v` + `poetry run python -m tools.ase_compliance e2e-coverage --context fw`
-  - [ ] **WP3: Full Quality Gate**
+  - [x] **WP3: Full Quality Gate**
     - Verification: `poetry run python run_qa.py`
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -98,24 +98,31 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/tests.md).
 
 ### 2. Implementation Checklist & Files Changed
 
-#### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
-
-#### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+#### Support & Test Changes
+- [x] **WP1: `PlatformAppDriver`, Sandbox Overlays, `UC-FW-010` & `UC-FW-011`**
+  - [NEW] [platform_driver.py](../../../../tests/functional/e2e/pacframework/support/platform_driver.py)
+  - [MODIFY] [gameplay_driver.py](../../../../tests/functional/e2e/pacframework/support/gameplay_driver.py)
+  - [MODIFY] [synthetic_game_fixture.py](../../../../tests/functional/e2e/pacframework/support/synthetic_game_fixture.py)
+  - [NEW] [test_e2e_fw_audio.py](../../../../tests/functional/e2e/pacframework/test_e2e_fw_audio.py)
+  - [NEW] [test_e2e_fw_savegame_and_i18n.py](../../../../tests/functional/e2e/pacframework/test_e2e_fw_savegame_and_i18n.py)
+  - [MODIFY] [UC-FW-010-audio-mixing-crossfades-and-emitters.md](../../../product/usecases/fw/UC-FW-010-audio-mixing-crossfades-and-emitters.md) (`draft` → `approved`)
+  - [MODIFY] [UC-FW-011-savegame-and-i18n-switching.md](../../../product/usecases/fw/UC-FW-011-savegame-and-i18n-switching.md) (`draft` → `approved`)
+- [x] **WP2: `CliAppDriver`, `UC-FW-012` & Complete `e2e_coverage.yaml`**
+  - [NEW] [cli_driver.py](../../../../tests/functional/e2e/pacframework/support/cli_driver.py)
+  - [MODIFY] [conftest.py](../../../../tests/functional/e2e/pacframework/conftest.py)
+  - [NEW] [test_e2e_fw_cli.py](../../../../tests/functional/e2e/pacframework/test_e2e_fw_cli.py)
+  - [MODIFY] [UC-FW-012-developer-cli-workflows.md](../../../product/usecases/fw/UC-FW-012-developer-cli-workflows.md) (`draft` → `approved`)
+  - [MODIFY] [e2e_coverage.yaml](../../../product/usecases/fw/e2e_coverage.yaml) (100% `fw` spec coverage across all 12 `FW-*` docs; 0 uncovered)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented composable `PlatformAppDriver` (`gameplay_driver.platform`) with savegame slot persistence, Ink variable access, runtime i18n language switching/fallback, and `HeadlessAudioDriver` telemetry (bus mixing, mute, crossfades, positional emitter attenuation/pan, and voice ducking). Added `add_audio_to_sandbox` and `add_i18n_to_sandbox` overlays plus isolated sandbox `save_directory` in `synthetic_game_fixture.py`. Implemented `UC-FW-010` (`test_e2e_fw_audio.py`) and `UC-FW-011` (`test_e2e_fw_savegame_and_i18n.py`) and approved both UC docs. Passed all framework E2E tests (14/14) and `run_qa.py --preflight` (8/8 checks, 21.58s). Committed as `78b160e5`.
+- **WP2:** Implemented `CliAppDriver` wrapping `click.testing.CliRunner` and `paccli.main.cli`, registered `cli_driver` fixture in `conftest.py`, implemented `UC-FW-012` (`test_e2e_fw_cli.py`) covering `pac info`, `pac schema export` (JSON/YAML), `pac preview`, and `pac sprite build` plus boundary error cases, and approved `UC-FW-012`. Registered all remaining constraints for `FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, `FW-CLI`, and `skipped` dispositions for `FW-LPC-CLI` (deferred to `TASK-249`) in `docs/product/usecases/fw/e2e_coverage.yaml`. Verified `e2e-coverage --context fw` (0 errors, 0 uncovered across all 12 `FW-*` specs) and `run_qa.py --preflight` (8/8 checks, 20.25s). Committed as `d55df1d3`.
+- **WP3:** Ran full project QA suite (`poetry run python run_qa.py`): 15/15 checks passed in 96.89s.
 
 ---
 
@@ -125,44 +132,66 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Framework E2E Suite:** `poetry run pytest tests/functional/e2e/pacframework/ -v` -> All 16 tests passed
+- [x] **Framework E2E Coverage SSOT:** `poetry run python -m tools.ase_compliance e2e-coverage --context fw` -> 0 errors, 0 uncovered across all 12 `FW-*` specs
+- [x] **Full QA Suite (Ruff, Pyright, Compliance, Pytest):** `poetry run python run_qa.py` -> All 15 checks passed (96.89s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected (`docs/` and `tests/` only; `CDE-FW-E2E-001` passes with 0 violations).
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (96.89s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.33s)
+  [PASS]  Ruff Lint Check (Framework) (0.28s)
+  [PASS]  Pyright Type Check (Framework) (34.28s)
+  [PASS]  ASE Static Compliance Check (30.65s)
+  [PASS]  Pytest Functional (Framework) (53.27s)
+  [PASS]  Pytest E2E (Scene Designer) (8.52s)
+  [PASS]  Pytest E2E (Framework) (32.88s)
+  [PASS]  Pytest Tools (32.33s)
+  [PASS]  Pytest Repository Scripts (15.16s)
+  [PASS]  Pytest Agent Skills (61.56s)
+  [PASS]  Ruff Format Check (Demo Game) (0.26s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.26s)
+  [PASS]  Pyright Type Check (Demo Game) (6.86s)
+  [PASS]  Pytest Functional (Demo Game) (16.33s)
+  [PASS]  Pytest Compliance (Demo Game) (11.50s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 8 user turns / 78 agent steps
+- **Phases (Tools & Turns):** Prep: 17 tools (3 user turns) | Impl: 182 tools (5 user turns)
+- **Orientation Overhead:** Impl Orient: 109 calls (before first code edit) | Prep Orient: 17 calls
+- **Total Tool Invocations:** 199
+- **Top Tools:** `read_file`: 67 (33.7%), `edit_file`: 36 (18.1%), `call_mcp_tool`: 30 (15.1%), `update_focus`: 26 (13.1%), `run_command`: 23 (11.6%)
+- **Code Churn:** +922 / -325 lines (Net: +597, Total: 1247 across 16 files)
+- **Read-to-Write Ratio:** 3.20 | **AST-to-View Ratio:** 0.45 | **Targeted Inspection Ratio:** 0.48
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `e2e_coverage.yaml` (4 views): `c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (4x on 'e2e_coverage.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (109 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-02T07:13:21.854503+00:00",
+  "generated_at": "2026-12-02T08:00:42.964863+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -282,7 +282,7 @@
     "tests/functional/e2e/pacframework/conftest.py": {
       "summary": "Pytest fixtures and configuration for pacframework End-to-End (E2E) tests.",
       "category": "e2e",
-      "hash": "sha256:46d9855ae9094f1b12784a7d409a82ab5af448aee8c5539b4f4a5792880c772c",
+      "hash": "sha256:5b1d45def924c8fc43dae263f3a77e4790366ca9ad09a68735137821c9928472",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -300,17 +300,31 @@
       "compliance_rules": [],
       "test_cases": []
     },
+    "tests/functional/e2e/pacframework/support/cli_driver.py": {
+      "summary": "CLI-User-perspective Page Object Driver facade wrapping click.testing.CliRunner.",
+      "category": "e2e",
+      "hash": "sha256:edaeef89b21e8eb70bfcf946ef6e3a25b15e24bd02a048df2767d3f98c4836b9",
+      "compliance_rules": [],
+      "test_cases": []
+    },
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:59e3364f3b7664204a312e7316f0647cf5405bb47c8f7187ad6dc861803e3113",
+      "hash": "sha256:479c2fde43d3debbe7f6a57fc6463f3fb9857326f30787c4b8a8b20b84f0db43",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacframework/support/platform_driver.py": {
+      "summary": "Platform services sub-driver facade (audio, savegame, i18n) for pacframework E2E tests.",
+      "category": "e2e",
+      "hash": "sha256:53249cdfffaf97c0df805aabff41313ff951c1463cfa5cdadc196262eb4a0f20",
       "compliance_rules": [],
       "test_cases": []
     },
     "tests/functional/e2e/pacframework/support/synthetic_game_fixture.py": {
       "summary": "Synthetic game sandbox fixture cloning tests/functional/support/resources into tmp_path.",
       "category": "e2e",
-      "hash": "sha256:39cc175663a0ecfb1c35d5ef0a00736212492af61290cdd507ff255cdd75915b",
+      "hash": "sha256:f13cef8edac48b6a378cc321cdc6ec61991e624b5b5eb3692c2d9e854dae9f9b",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -321,6 +335,16 @@
       "compliance_rules": [],
       "test_cases": []
     },
+    "tests/functional/e2e/pacframework/test_e2e_fw_audio.py": {
+      "summary": "End-to-End tests for UC-FW-010: Multi-Bus Audio Mixing, Crossfades, Emitters & Ducking.",
+      "category": "e2e",
+      "hash": "sha256:1fd624fc2cda00a7a406bc7d0066d103d26ac8e182ef30329169b7334e7809e9",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_audio_bus_mixing_mute_and_scene_crossfade",
+        "test_positional_emitter_attenuation_and_dialogue_ducking"
+      ]
+    },
     "tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py": {
       "summary": "End-to-End test for UC-FW-003: Declarative Config, Asset Conventions & Custom Component Registry.",
       "category": "e2e",
@@ -328,6 +352,16 @@
       "compliance_rules": [],
       "test_cases": [
         "test_declarative_config_conventions_and_registry"
+      ]
+    },
+    "tests/functional/e2e/pacframework/test_e2e_fw_cli.py": {
+      "summary": "End-to-End tests for UC-FW-012: Developer CLI Workflows (info, schema, preview, sprite).",
+      "category": "e2e",
+      "hash": "sha256:adb475e5a2f79bd8745cff79aeac5ec4008c4dc3b6a2f815e271230a9bfdbe3f",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cli_info_and_schema_export",
+        "test_cli_preview_validation_and_sprite_build"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py": {
@@ -355,6 +389,16 @@
       "compliance_rules": [],
       "test_cases": [
         "test_walkbox_clamping_pathfinding_and_movement"
+      ]
+    },
+    "tests/functional/e2e/pacframework/test_e2e_fw_savegame_and_i18n.py": {
+      "summary": "End-to-End tests for UC-FW-011: Savegame Persistence, State Restoration & Runtime i18n.",
+      "category": "e2e",
+      "hash": "sha256:1e3a28f7efbd09ed25e1b14b6068db9887c7ac0922e825a5a54be08ef6d67f88",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_runtime_i18n_language_switching_and_fallback",
+        "test_savegame_roundtrip_and_full_state_restoration"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py": {

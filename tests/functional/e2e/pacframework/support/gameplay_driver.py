@@ -6,6 +6,7 @@ import time
 from collections.abc import Callable
 
 import arcade
+from tests.functional.e2e.pacframework.support.platform_driver import PlatformAppDriver
 from tests.functional.e2e.pacframework.support.ui_driver import UiAppDriver
 
 from pacframework.builder.context_builder import GameContextBuilder
@@ -51,13 +52,28 @@ class GameplayAppDriver:
             title="PACFramework E2E",
             visible=headed,
         )
-        headless_audio = AudioManager(driver=HeadlessAudioDriver())
+        headless_driver = HeadlessAudioDriver()
+        headless_audio = AudioManager(
+            driver=headless_driver,
+            master_volume=config.audio.master_volume,
+            music_volume=config.audio.music_volume,
+            ambience_volume=config.audio.ambience_volume,
+            sfx_volume=config.audio.sfx_volume,
+            ui_volume=config.audio.ui_volume,
+            voice_volume=config.audio.voice_volume,
+            muted=config.audio.mute,
+        )
         context = GameContextBuilder.build_context(config=config, audio=headless_audio)
         self._view: PACGameplayView = GameEnvironmentBuilder.build_default(config=config, context=context)
         self._window.show_view(new_view=self._view)
         self._view.setup(starting_scene=config.gameplay.starting_scene)
         self._view.on_resize(width=config.window.width, height=config.window.height)
         self.ui = UiAppDriver(view=self._view, render_callback=self._render_if_headed)
+        self.platform = PlatformAppDriver(
+            view=self._view,
+            audio_driver=headless_driver,
+            render_callback=self._render_if_headed,
+        )
         self._render_if_headed()
 
     def close(self) -> None:

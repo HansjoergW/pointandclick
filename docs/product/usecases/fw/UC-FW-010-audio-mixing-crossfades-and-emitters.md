@@ -2,7 +2,7 @@
 id: UC-FW-010
 title: Multi-Bus Audio Mixing, Scene Crossfades, Positional Emitters & Ducking
 type: usecase
-status: draft
+status: approved
 description: "Player adjusts audio bus volumes/mute, transitions between scenes with music/ambience crossfades, walks past a positional audio emitter to observe distance attenuation, and triggers dialogue ducking."
 subsystem: pacframework
 category: AUDIO_AND_MIXING
@@ -19,7 +19,7 @@ traceability:
 - **Category:** `AUDIO_AND_MIXING`
 - **Subsystem:** `pacframework`
 - **Actor:** `Player`
-- **Status:** `DRAFT`
+- **Status:** `APPROVED`
 - **Spec Coverage SSOT:** Mapped with verified 5-char Spec hashes in `docs/product/usecases/fw/e2e_coverage.yaml`.
 
 ---

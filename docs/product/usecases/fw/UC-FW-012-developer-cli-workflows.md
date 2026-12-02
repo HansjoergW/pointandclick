@@ -2,7 +2,7 @@
 id: UC-FW-012
 title: Developer CLI Workflows (pac info, schema export, preview, sprite build)
 type: usecase
-status: draft
+status: approved
 description: "CLI User invokes implemented pac developer CLI commands against a sandboxed project directory via CliAppDriver and verifies exit codes, structured output, and generated schema/sprite artifacts."
 subsystem: pacframework
 category: DEVELOPER_CLI
@@ -19,7 +19,7 @@ traceability:
 - **Category:** `DEVELOPER_CLI`
 - **Subsystem:** `pacframework`
 - **Actor:** `CLI User`
-- **Status:** `DRAFT`
+- **Status:** `APPROVED`
 - **Spec Coverage SSOT:** Mapped with verified 5-char Spec hashes in `docs/product/usecases/fw/e2e_coverage.yaml`. *(Note: `FW-LPC-CLI` is out of scope until `TASK-249` implements `pac lpc setup`.)*
 
 ---

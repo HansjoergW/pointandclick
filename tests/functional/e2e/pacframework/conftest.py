@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 from tests.functional.e2e.pacframework.support.bootstrap_driver import BootstrapAppDriver
+from tests.functional.e2e.pacframework.support.cli_driver import CliAppDriver
 from tests.functional.e2e.pacframework.support.gameplay_driver import GameplayAppDriver
 from tests.functional.e2e.pacframework.support.synthetic_game_fixture import (
     build_synthetic_game_config,
@@ -116,3 +117,11 @@ def bootstrap_driver(request: pytest.FixtureRequest, tmp_path: Path) -> Generato
         yield driver
     finally:
         driver.close()
+
+
+@pytest.fixture
+def cli_driver(request: pytest.FixtureRequest, tmp_path: Path) -> CliAppDriver:
+    """Return a CLI-User-perspective CliAppDriver backed by an isolated tmp_path sandbox."""
+    raw_slowmo = request.config.getoption("--slowmo", default=0)
+    slowmo_ms = int(raw_slowmo) if raw_slowmo is not None else 0
+    return CliAppDriver(tmp_path=tmp_path, slowmo_ms=slowmo_ms)
