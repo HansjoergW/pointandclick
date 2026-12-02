@@ -6,6 +6,7 @@ import time
 from collections.abc import Callable
 
 import arcade
+from tests.functional.e2e.pacframework.support.ui_driver import UiAppDriver
 
 from pacframework.builder.context_builder import GameContextBuilder
 from pacframework.builder.environment_builder import GameEnvironmentBuilder
@@ -56,6 +57,7 @@ class GameplayAppDriver:
         self._window.show_view(new_view=self._view)
         self._view.setup(starting_scene=config.gameplay.starting_scene)
         self._view.on_resize(width=config.window.width, height=config.window.height)
+        self.ui = UiAppDriver(view=self._view, render_callback=self._render_if_headed)
         self._render_if_headed()
 
     def close(self) -> None:
@@ -115,14 +117,16 @@ class GameplayAppDriver:
         hotspot = next((hs for hs in scene.hotspots if hs.id == hotspot_id), None)
         assert hotspot is not None, f"Hotspot '{hotspot_id}' not found in scene '{scene.id}'"
 
-        entity = self._view.scene_manager.get_entity(entity_id=hotspot_id)
+        entity_lookup_id = hotspot.target_entity_id if hotspot.target_entity_id is not None else hotspot_id
+        entity = self._view.scene_manager.get_entity(entity_id=entity_lookup_id)
         if hotspot.polygon is not None and hotspot.polygon.vertices:
             verts = hotspot.polygon.vertices
             cx = sum(p.x for p in verts) / len(verts) + (entity.x if entity is not None else 0.0)
             cy = sum(p.y for p in verts) / len(verts) + (entity.y if entity is not None else 0.0)
         elif entity is not None:
-            cx = entity.x
-            cy = entity.y + entity.radius * 2.0
+            min_x, min_y, max_x, max_y = entity.get_relative_bounding_box()
+            cx = entity.x + (min_x + max_x) / 2.0
+            cy = entity.y + (min_y + max_y) / 2.0
         else:
             msg = f"Hotspot '{hotspot_id}' has neither polygon vertices nor a bound entity"
             raise AssertionError(msg)

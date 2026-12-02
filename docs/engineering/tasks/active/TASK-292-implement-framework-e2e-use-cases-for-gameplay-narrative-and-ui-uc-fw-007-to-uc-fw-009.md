@@ -2,7 +2,7 @@
 id: TASK-292
 title: Implement Framework E2E Use Cases for Gameplay Narrative and UI (UC-FW-007 to UC-FW-009)
 type: task
-status: planned
+status: in_progress
 task_type: GENERAL
 description: "Task TASK-292: Implement Framework E2E Use Cases for Gameplay Narrative and UI (UC-FW-007 to UC-FW-009)."
 tags: [task, general]
@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-292: Implement Framework E2E Use Cases for Gameplay Narrative and UI (UC-FW-007 to UC-FW-009)
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:** 
   - Prerequisite Tasks: [TASK-290](../archive/TASK-290-establish-framework-e2e-testing-foundation-and-uc-fw-001-prototype.md), [TASK-291](./TASK-291-implement-framework-e2e-use-cases-for-core-rendering-camera-and-navigation-uc-fw-003-to-uc-fw-006.md)
@@ -102,17 +102,20 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Presentation Layer (`PACGameplayView`):**
+  - [MODIFY] [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py) — Block scene mouse clicks when `cutscene_runner.is_active()` is True.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Framework E2E Support & Tests (WP1):**
+  - [NEW] [ui_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/ui_driver.py)
+  - [MODIFY] [gameplay_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/gameplay_driver.py)
+  - [MODIFY] [synthetic_game_fixture.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/synthetic_game_fixture.py)
+  - [MODIFY] [conftest.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/conftest.py)
+  - [NEW] [test_e2e_fw_interaction_and_inventory.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py)
+  - [NEW] [test_e2e_fw_narrative_and_cutscenes.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Implemented `UiAppDriver`, `write_ink_story_in_sandbox`, `UC-FW-007`, and `UC-FW-008`. Fixed `PACGameplayView.on_mouse_press` to block stray walkbox clicks during active `CutsceneRunner` ActionLists, and fixed `GameplayAppDriver.click_hotspot` to resolve `target_entity_id` bounding-box centers.
 
 ---
 

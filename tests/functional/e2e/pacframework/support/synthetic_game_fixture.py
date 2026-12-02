@@ -85,3 +85,25 @@ def patch_scene_in_sandbox(
     data: dict[str, Any] = json.loads(scene_path.read_text(encoding="utf-8"))
     patcher(data)
     scene_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def write_ink_story_in_sandbox(
+    *,
+    assets_dir: Path,
+    story_payload: dict[str, Any],
+    filename: str = "main_story.json",
+) -> Path:
+    """Write or overwrite a compiled Ink story JSON file in the isolated sandbox.
+
+    Args:
+        assets_dir: Root directory of the isolated synthetic assets sandbox.
+        story_payload: Compiled Ink JSON dictionary payload.
+        filename: Target story filename under ``story/`` (default ``main_story.json``).
+
+    Returns:
+        Path to the written Ink story JSON file.
+    """
+    story_path = assets_dir / "story" / filename
+    story_path.parent.mkdir(parents=True, exist_ok=True)
+    story_path.write_text(json.dumps(story_payload), encoding="utf-8", newline="\n")
+    return story_path

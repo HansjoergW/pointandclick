@@ -2,7 +2,7 @@
 id: UC-FW-007
 title: Hotspot Priority, Inventory Pickup, Item-On-Hotspot & Built-In Commands
 type: usecase
-status: draft
+status: approved
 description: "Player picks up a conditional collectible item, uses both an incorrect and a matching inventory item on a locked door hotspot (verifying selection reset), and dispatches built-in presentation commands."
 subsystem: pacframework
 category: INTERACTION_AND_INVENTORY
@@ -19,7 +19,7 @@ traceability:
 - **Category:** `INTERACTION_AND_INVENTORY`
 - **Subsystem:** `pacframework`
 - **Actor:** `Player`
-- **Status:** `DRAFT`
+- **Status:** `APPROVED`
 - **Spec Coverage SSOT:** Mapped with verified 5-char Spec hashes in `docs/product/usecases/fw/e2e_coverage.yaml`.
 
 ---

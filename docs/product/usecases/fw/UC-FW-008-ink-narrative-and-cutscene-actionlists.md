@@ -2,7 +2,7 @@
 id: UC-FW-008
 title: Ink Narrative Branching, Choices, Tag Events & Cutscene ActionLists
 type: usecase
-status: draft
+status: approved
 description: "Player triggers an Ink story knot with branching choices and tag events, selects a choice to mutate story state, and plays a declarative Cutscene ActionList while gameplay input is locked."
 subsystem: pacframework
 category: NARRATIVE_AND_CUTSCENES
@@ -19,7 +19,7 @@ traceability:
 - **Category:** `NARRATIVE_AND_CUTSCENES`
 - **Subsystem:** `pacframework`
 - **Actor:** `Player`
-- **Status:** `DRAFT`
+- **Status:** `APPROVED`
 - **Spec Coverage SSOT:** Mapped with verified 5-char Spec hashes in `docs/product/usecases/fw/e2e_coverage.yaml`.
 
 ---
