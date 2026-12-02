@@ -222,6 +222,105 @@ covered:
     hash: "bc1b3"
     by: [UC-FW-009]
 
+  # --- UC-FW-010 (FW-AUDIO) ---
+  F-FW-AUDIO-001-C-001:
+    hash: "a7f15"
+    by: [UC-FW-010]
+  F-FW-AUDIO-001-C-002:
+    hash: "287b9"
+    by: [UC-FW-010]
+  F-FW-AUDIO-002-C-001:
+    hash: "d7d20"
+    by: [UC-FW-010]
+  F-FW-AUDIO-002-C-002:
+    hash: "ba8ad"
+    by: [UC-FW-010]
+  F-FW-AUDIO-003-C-001:
+    hash: "88731"
+    by: [UC-FW-010]
+  F-FW-AUDIO-003-C-002:
+    hash: "240e8"
+    by: [UC-FW-010]
+  F-FW-AUDIO-003-C-003:
+    hash: "5d790"
+    by: [UC-FW-010]
+  F-FW-AUDIO-003-C-004:
+    hash: "be791"
+    by: [UC-FW-010]
+  F-FW-AUDIO-004-C-001:
+    hash: "acbf7"
+    by: [UC-FW-010]
+  F-FW-AUDIO-004-C-002:
+    hash: "96b40"
+    by: [UC-FW-010]
+
+  # --- UC-FW-011 (FW-SAVEGAME & FW-I18N) ---
+  F-FW-SAVEGAME-001-C-001:
+    hash: "2ab3b"
+    by: [UC-FW-011]
+  F-FW-SAVEGAME-001-C-002:
+    hash: "93546"
+    by: [UC-FW-011]
+  F-FW-SAVEGAME-002-C-001:
+    hash: "99174"
+    by: [UC-FW-011]
+  F-FW-SAVEGAME-002-C-002:
+    hash: "0e3c5"
+    by: [UC-FW-011]
+  F-FW-SAVEGAME-003-C-001:
+    hash: "abad9"
+    by: [UC-FW-011]
+  F-FW-SAVEGAME-003-C-002:
+    hash: "60f43"
+    by: [UC-FW-011]
+  F-FW-SAVEGAME-003-C-003:
+    hash: "edc15"
+    by: [UC-FW-011]
+  F-FW-I18N-001-C-001:
+    hash: "9b3f8"
+    by: [UC-FW-011]
+  F-FW-I18N-001-C-002:
+    hash: "98b8b"
+    by: [UC-FW-011]
+  F-FW-I18N-002-C-001:
+    hash: "a8ac4"
+    by: [UC-FW-011]
+  F-FW-I18N-003-C-001:
+    hash: "37394"
+    by: [UC-FW-011]
+  F-FW-I18N-003-C-002:
+    hash: "37cdb"
+    by: [UC-FW-011]
+
+  # --- UC-FW-012 (FW-CLI) ---
+  F-FW-CLI-001-C-001:
+    hash: "67ba9"
+    by: [UC-FW-012]
+  F-FW-CLI-001-C-002:
+    hash: "e2834"
+    by: [UC-FW-012]
+  F-FW-CLI-001-C-003:
+    hash: "12bf2"
+    by: [UC-FW-012]
+  F-FW-CLI-002-C-001:
+    hash: "608fb"
+    by: [UC-FW-012]
+  F-FW-CLI-002-C-002:
+    hash: "6d742"
+    by: [UC-FW-012]
+  F-FW-CLI-002-C-003:
+    hash: "7479f"
+    by: [UC-FW-012]
+  F-FW-CLI-003-C-001:
+    hash: "00f7d"
+    by: [UC-FW-012]
+  F-FW-CLI-003-C-002:
+    hash: "513da"
+    by: [UC-FW-012]
+  F-FW-CLI-004-C-001:
+    hash: "c356f"
+    by: [UC-FW-012]
+
 implicit:
   F-FW-ENGINE-BOOTSTRAP-003-C-003:
     hash: "813b7"
@@ -299,6 +398,26 @@ implicit:
     hash: "1fb97"
     by: [UC-FW-009]
     reason: "DefaultMenuUI is assembled and registered via GameUIBuilder alongside PauseModalUI."
+  F-FW-AUDIO-001-C-003:
+    hash: "aa865"
+    by: [UC-FW-010]
+    reason: "AudioConfig startup bus volumes and mute state are applied during GameplayAppDriver boot."
+  F-FW-AUDIO-002-C-004:
+    hash: "df9a6"
+    by: [UC-FW-010]
+    reason: "AudioManager playback controls (play_music, stop_music, play_ambience, stop_ambience) are exercised via coordinator."
+  F-FW-SAVEGAME-002-C-003:
+    hash: "17428"
+    by: [UC-FW-011]
+    reason: "Atomic temporary-file write and rename executes on every SaveGameManager.save_slot call."
+  F-FW-SAVEGAME-004-C-003:
+    hash: "f6cd0"
+    by: [UC-FW-011]
+    reason: "Headless thumbnail capture degrades gracefully to None without aborting slot saves."
+  F-FW-I18N-001-C-003:
+    hash: "9339a"
+    by: [UC-FW-011]
+    reason: "Dot-notation key flattening executes during YAML catalog loading in LocalizationManager."
 
 skipped:
   F-FW-ENGINE-BOOTSTRAP-002-C-003:
@@ -361,3 +480,67 @@ skipped:
   F-FW-UI-HUD-005-C-002:
     hash: "9a9ad"
     reason: "Custom *UIProtocol replacement via GameUIBuilder is verified by unit tests."
+  F-FW-AUDIO-001-C-004:
+    hash: "98d70"
+    reason: "PauseStateChangedEvent master bus auto-mute is a DEFINED contract verified by unit tests."
+  F-FW-AUDIO-002-C-003:
+    hash: "12ebe"
+    reason: "GameplayAudioCoordinator.preload_audio sound caching is verified by unit tests."
+  F-FW-SAVEGAME-001-C-003:
+    hash: "f5e1f"
+    reason: "Malformed savegame payload Pydantic validation error is verified by unit tests."
+  F-FW-SAVEGAME-002-C-004:
+    hash: "45b83"
+    reason: "SaveGameManager.list_slots sorting and delete_slot cleanup are verified by unit tests."
+  F-FW-SAVEGAME-004-C-001:
+    hash: "71e87"
+    reason: "SaveLoadModalUI open/allow_menu guard is verified by unit tests and UC-FW-009."
+  F-FW-SAVEGAME-004-C-002:
+    hash: "509f0"
+    reason: "OpenGL framebuffer 320x180 PNG thumbnail downscale is verified by unit tests."
+  F-FW-I18N-001-C-004:
+    hash: "8f43c"
+    reason: "LocalizationManager.get_available_languages copy contract is verified by unit tests."
+  F-FW-I18N-002-C-002:
+    hash: "e5ebb"
+    reason: "Empty-key t(key='') fast path is verified by unit tests."
+  F-FW-I18N-003-C-003:
+    hash: "8c6bf"
+    reason: "Language-change listener exception isolation is verified by unit tests."
+  F-FW-I18N-004-C-001:
+    hash: "9babf"
+    reason: "validate_i18n_parity test helper manifest/dir discovery is verified by unit tests."
+  F-FW-I18N-004-C-002:
+    hash: "b2849"
+    reason: "validate_i18n_parity missing directory and empty catalog errors are verified by unit tests."
+  F-FW-I18N-004-C-003:
+    hash: "b9bbc"
+    reason: "validate_i18n_parity key parity AssertionError reporting is verified by unit tests."
+  F-FW-CLI-003-C-003:
+    hash: "c1e70"
+    reason: "launch_preview_window interactive GUI startup delegation is verified by mocked CLI unit tests."
+  F-FW-CLI-004-C-002:
+    hash: "78f58"
+    reason: "External lpcg-build subprocess invocation and PATH fallback are verified by mocked CLI unit tests."
+  F-FW-CLI-004-C-003:
+    hash: "a6298"
+    reason: "Companion SpriteManifestModel YAML generation after lpcg-build is verified by unit tests."
+  # --- FW-LPC-CLI (explicitly out of scope until TASK-249) ---
+  F-FW-LPC-CLI-001-C-001:
+    hash: "552c6"
+    reason: "Deferred to TASK-249 (pac lpc setup not yet implemented)."
+  F-FW-LPC-CLI-001-C-002:
+    hash: "a5e40"
+    reason: "Deferred to TASK-249 (pac lpc setup not yet implemented)."
+  F-FW-LPC-CLI-001-C-003:
+    hash: "6f9e9"
+    reason: "Deferred to TASK-249 (pac lpc setup not yet implemented)."
+  F-FW-LPC-CLI-001-C-004:
+    hash: "532e1"
+    reason: "Deferred to TASK-249 (pac lpc setup not yet implemented)."
+  F-FW-LPC-CLI-002-C-001:
+    hash: "e9d96"
+    reason: "Deferred to TASK-249 (standalone LPC Sprite Creator CLI E2E out of scope)."
+  F-FW-LPC-CLI-002-C-002:
+    hash: "82c7e"
+    reason: "Deferred to TASK-249 (localtools/lpc-spritesheets check out of scope)."

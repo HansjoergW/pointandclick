@@ -112,15 +112,16 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [test_e2e_fw_savegame_and_i18n.py](../../../../tests/functional/e2e/pacframework/test_e2e_fw_savegame_and_i18n.py)
   - [MODIFY] [UC-FW-010-audio-mixing-crossfades-and-emitters.md](../../../product/usecases/fw/UC-FW-010-audio-mixing-crossfades-and-emitters.md) (`draft` → `approved`)
   - [MODIFY] [UC-FW-011-savegame-and-i18n-switching.md](../../../product/usecases/fw/UC-FW-011-savegame-and-i18n-switching.md) (`draft` → `approved`)
-- [ ] **WP2: `CliAppDriver`, `UC-FW-012` & Complete `e2e_coverage.yaml`**
-  - [NEW] `tests/functional/e2e/pacframework/support/cli_driver.py`
-  - [MODIFY] `tests/functional/e2e/pacframework/conftest.py`
-  - [NEW] `tests/functional/e2e/pacframework/test_e2e_fw_cli.py`
-  - [MODIFY] `docs/product/usecases/fw/UC-FW-012-developer-cli-workflows.md`
-  - [MODIFY] `docs/product/usecases/fw/e2e_coverage.yaml`
+- [x] **WP2: `CliAppDriver`, `UC-FW-012` & Complete `e2e_coverage.yaml`**
+  - [NEW] [cli_driver.py](../../../../tests/functional/e2e/pacframework/support/cli_driver.py)
+  - [MODIFY] [conftest.py](../../../../tests/functional/e2e/pacframework/conftest.py)
+  - [NEW] [test_e2e_fw_cli.py](../../../../tests/functional/e2e/pacframework/test_e2e_fw_cli.py)
+  - [MODIFY] [UC-FW-012-developer-cli-workflows.md](../../../product/usecases/fw/UC-FW-012-developer-cli-workflows.md) (`draft` → `approved`)
+  - [MODIFY] [e2e_coverage.yaml](../../../product/usecases/fw/e2e_coverage.yaml) (100% `fw` spec coverage across all 12 `FW-*` docs; 0 uncovered)
 
 ### 3. Execution Log / Notes
-- **WP1:** Implemented composable `PlatformAppDriver` (`gameplay_driver.platform`) with savegame slot persistence, Ink variable access, runtime i18n language switching/fallback, and `HeadlessAudioDriver` telemetry (bus mixing, mute, crossfades, positional emitter attenuation/pan, and voice ducking). Added `add_audio_to_sandbox` and `add_i18n_to_sandbox` overlays plus isolated sandbox `save_directory` in `synthetic_game_fixture.py`. Implemented `UC-FW-010` (`test_e2e_fw_audio.py`) and `UC-FW-011` (`test_e2e_fw_savegame_and_i18n.py`) and approved both UC docs. Passed all framework E2E tests (14/14) and `run_qa.py --preflight` (8/8 checks, 21.58s).
+- **WP1:** Implemented composable `PlatformAppDriver` (`gameplay_driver.platform`) with savegame slot persistence, Ink variable access, runtime i18n language switching/fallback, and `HeadlessAudioDriver` telemetry (bus mixing, mute, crossfades, positional emitter attenuation/pan, and voice ducking). Added `add_audio_to_sandbox` and `add_i18n_to_sandbox` overlays plus isolated sandbox `save_directory` in `synthetic_game_fixture.py`. Implemented `UC-FW-010` (`test_e2e_fw_audio.py`) and `UC-FW-011` (`test_e2e_fw_savegame_and_i18n.py`) and approved both UC docs. Passed all framework E2E tests (14/14) and `run_qa.py --preflight` (8/8 checks, 21.58s). Committed as `78b160e5`.
+- **WP2:** Implemented `CliAppDriver` wrapping `click.testing.CliRunner` and `paccli.main.cli`, registered `cli_driver` fixture in `conftest.py`, implemented `UC-FW-012` (`test_e2e_fw_cli.py`) covering `pac info`, `pac schema export` (JSON/YAML), `pac preview`, and `pac sprite build` plus boundary error cases, and approved `UC-FW-012`. Registered all remaining constraints for `FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, `FW-CLI`, and `skipped` dispositions for `FW-LPC-CLI` (deferred to `TASK-249`) in `docs/product/usecases/fw/e2e_coverage.yaml`. Verified `e2e-coverage --context fw` (0 errors, 0 uncovered across all 12 `FW-*` specs) and `run_qa.py --preflight` (8/8 checks, 20.25s).
 
 ---
 
