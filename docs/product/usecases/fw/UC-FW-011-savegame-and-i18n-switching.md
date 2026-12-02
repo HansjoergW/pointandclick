@@ -2,7 +2,7 @@
 id: UC-FW-011
 title: Savegame Slot Persistence, State Restoration & Runtime i18n Switching
 type: usecase
-status: draft
+status: approved
 description: "Player modifies game state (position, scene, inventory, Ink flags), saves to a slot, mutates state further, reloads the slot to verify full restoration, and switches runtime i18n languages with fallback resolution."
 subsystem: pacframework
 category: SAVEGAME_AND_I18N
@@ -19,7 +19,7 @@ traceability:
 - **Category:** `SAVEGAME_AND_I18N`
 - **Subsystem:** `pacframework`
 - **Actor:** `Player`
-- **Status:** `DRAFT`
+- **Status:** `APPROVED`
 - **Spec Coverage SSOT:** Mapped with verified 5-char Spec hashes in `docs/product/usecases/fw/e2e_coverage.yaml`.
 
 ---

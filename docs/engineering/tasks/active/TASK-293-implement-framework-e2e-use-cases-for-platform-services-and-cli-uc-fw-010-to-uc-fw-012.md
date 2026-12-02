@@ -2,7 +2,7 @@
 id: TASK-293
 title: Implement Framework E2E Use Cases for Platform Services and CLI (UC-FW-010 to UC-FW-012)
 type: task
-status: planned
+status: active
 task_type: GENERAL
 description: "Task TASK-293: Implement Framework E2E Use Cases for Platform Services and CLI (UC-FW-010 to UC-FW-012)."
 tags: [task, general]
@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-293: Implement Framework E2E Use Cases for Platform Services and CLI (UC-FW-010 to UC-FW-012)
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:** 
   - Prerequisite Tasks: [TASK-290](../archive/TASK-290-establish-framework-e2e-testing-foundation-and-uc-fw-001-prototype.md), [TASK-291](./TASK-291-implement-framework-e2e-use-cases-for-core-rendering-camera-and-navigation-uc-fw-003-to-uc-fw-006.md), [TASK-292](./TASK-292-implement-framework-e2e-use-cases-for-gameplay-narrative-and-ui-uc-fw-007-to-uc-fw-009.md)
@@ -20,7 +20,7 @@ tags: [task, general]
   - Active Guidelines: [tests.md](../../guidelines/tests.md) (`CDE-FW-E2E-001`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `1adc00c4-711e-426e-b4cd-4cac3474aab4`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `c79c0415-d494-4142-9404-8b45c583e6d6`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-293-thoughts.md](../../../scratch/TASK-293-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -98,24 +98,29 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/tests.md).
 
 ### 2. Implementation Checklist & Files Changed
 
-#### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
-
-#### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+#### Support & Test Changes
+- [x] **WP1: `PlatformAppDriver`, Sandbox Overlays, `UC-FW-010` & `UC-FW-011`**
+  - [NEW] [platform_driver.py](../../../../tests/functional/e2e/pacframework/support/platform_driver.py)
+  - [MODIFY] [gameplay_driver.py](../../../../tests/functional/e2e/pacframework/support/gameplay_driver.py)
+  - [MODIFY] [synthetic_game_fixture.py](../../../../tests/functional/e2e/pacframework/support/synthetic_game_fixture.py)
+  - [NEW] [test_e2e_fw_audio.py](../../../../tests/functional/e2e/pacframework/test_e2e_fw_audio.py)
+  - [NEW] [test_e2e_fw_savegame_and_i18n.py](../../../../tests/functional/e2e/pacframework/test_e2e_fw_savegame_and_i18n.py)
+  - [MODIFY] [UC-FW-010-audio-mixing-crossfades-and-emitters.md](../../../product/usecases/fw/UC-FW-010-audio-mixing-crossfades-and-emitters.md) (`draft` → `approved`)
+  - [MODIFY] [UC-FW-011-savegame-and-i18n-switching.md](../../../product/usecases/fw/UC-FW-011-savegame-and-i18n-switching.md) (`draft` → `approved`)
+- [ ] **WP2: `CliAppDriver`, `UC-FW-012` & Complete `e2e_coverage.yaml`**
+  - [NEW] `tests/functional/e2e/pacframework/support/cli_driver.py`
+  - [MODIFY] `tests/functional/e2e/pacframework/conftest.py`
+  - [NEW] `tests/functional/e2e/pacframework/test_e2e_fw_cli.py`
+  - [MODIFY] `docs/product/usecases/fw/UC-FW-012-developer-cli-workflows.md`
+  - [MODIFY] `docs/product/usecases/fw/e2e_coverage.yaml`
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented composable `PlatformAppDriver` (`gameplay_driver.platform`) with savegame slot persistence, Ink variable access, runtime i18n language switching/fallback, and `HeadlessAudioDriver` telemetry (bus mixing, mute, crossfades, positional emitter attenuation/pan, and voice ducking). Added `add_audio_to_sandbox` and `add_i18n_to_sandbox` overlays plus isolated sandbox `save_directory` in `synthetic_game_fixture.py`. Implemented `UC-FW-010` (`test_e2e_fw_audio.py`) and `UC-FW-011` (`test_e2e_fw_savegame_and_i18n.py`) and approved both UC docs. Passed all framework E2E tests (14/14) and `run_qa.py --preflight` (8/8 checks, 21.58s).
 
 ---
 
