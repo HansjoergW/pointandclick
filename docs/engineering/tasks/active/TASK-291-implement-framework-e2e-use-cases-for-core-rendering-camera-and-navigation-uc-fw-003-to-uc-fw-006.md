@@ -11,7 +11,7 @@ tags: [task, general, e2e, pacframework]
 # TASK-291: Implement Framework E2E Use Cases for Core, Rendering, Camera, and Navigation (UC-FW-003 to UC-FW-006)
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** GENERAL
 - **References:** 
   - Prerequisite Task: [TASK-290](../archive/TASK-290-establish-framework-e2e-testing-foundation-and-uc-fw-001-prototype.md)
@@ -79,7 +79,7 @@ Implement the pre-authored `DRAFT` Use Cases `UC-FW-003` through `UC-FW-006` (dr
     - Use Cases (status `draft` → `approved`) & Coverage: `docs/product/usecases/fw/UC-FW-005-viewport-letterboxing-and-camera.md`, `docs/product/usecases/fw/UC-FW-006-walkbox-clamping-pathfinding-and-movement.md`, `docs/product/usecases/fw/e2e_coverage.yaml`
     - Tests: `tests/functional/e2e/pacframework/test_e2e_fw_viewport_and_camera.py`, `tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py`
     - Gate: `poetry run pytest tests/functional/e2e/pacframework/ -v` + `poetry run python -m tools.ase_compliance e2e-coverage --context fw`
-  - [ ] **WP3: Full Quality Gate**
+  - [x] **WP3: Full Quality Gate**
     - Verification: `poetry run python run_qa.py`
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -101,21 +101,28 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/tests.md).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- None (`docs/` and `tests/` only).
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **E2E Support & Fixtures**
+  - [MODIFY] [synthetic_game_fixture.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/synthetic_game_fixture.py) (`patch_scene_in_sandbox`)
+  - [MODIFY] [conftest.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/conftest.py) (`gameplay_driver_factory`)
+  - [MODIFY] [bootstrap_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/bootstrap_driver.py) (`write_config_file`, `load_config_from_file`, `register_custom_component`, `dispatch_hotspot_action`)
+  - [MODIFY] [gameplay_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/gameplay_driver.py) (`resize_window`, `get_viewport_rect`, `get_camera_position`, `get_camera_zoom`, `request_camera_zoom`, `request_camera_reset`, `get_entity_position`, `get_player_scale`, `get_player_action`)
+- [x] **Framework E2E Tests**
+  - [NEW] [test_e2e_fw_bootstrap_and_registry.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py) (`UC-FW-003`)
+  - [NEW] [test_e2e_fw_scene_rendering.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py) (`UC-FW-004`)
+  - [NEW] [test_e2e_fw_viewport_and_camera.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_viewport_and_camera.py) (`UC-FW-005`)
+  - [NEW] [test_e2e_fw_navigation_and_movement.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py) (`UC-FW-006`)
+- [x] **Use Cases & Coverage SSOT**
+  - [MODIFY] [UC-FW-003](../../../product/usecases/fw/UC-FW-003-declarative-config-conventions-and-registry.md), [UC-FW-004](../../../product/usecases/fw/UC-FW-004-scene-rendering-parallax-and-sprites.md), [UC-FW-005](../../../product/usecases/fw/UC-FW-005-viewport-letterboxing-and-camera.md), [UC-FW-006](../../../product/usecases/fw/UC-FW-006-walkbox-clamping-pathfinding-and-movement.md) (`draft` -> `approved`)
+  - [MODIFY] [e2e_coverage.yaml](../../../product/usecases/fw/e2e_coverage.yaml)
 
 ### 3. Execution Log / Notes
 - **WP1:** Extended `synthetic_game_fixture.py` (`patch_scene_in_sandbox`), `conftest.py` (`gameplay_driver_factory`), `bootstrap_driver.py` (`write_config_file`, `load_config_from_file`, `register_custom_component`, `dispatch_hotspot_action`), and `gameplay_driver.py` (`resize_window`, `get_viewport_rect`, `get_camera_position`, `get_camera_zoom`, `request_camera_zoom`, `request_camera_reset`, `get_entity_position`, `get_player_scale`, `get_player_action`). Implemented `UC-FW-003` and `UC-FW-004` E2E tests and approved both use cases.
@@ -129,16 +136,36 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Framework E2E & Coverage SSOT:** `poetry run pytest tests/functional/e2e/pacframework/ -v` (6 passed) & `poetry run python -m tools.ase_compliance e2e-coverage --context fw` (0 integrity errors)
+- [x] **Static Code Analysis & Full QA Gate:** `poetry run python run_qa.py` (all 15 checks passed)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected (`CDE-FW-E2E-001` verified).
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (76.67s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.27s)
+  [PASS]  Ruff Lint Check (Framework) (0.27s)
+  [PASS]  Pyright Type Check (Framework) (33.54s)
+  [PASS]  ASE Static Compliance Check (27.99s)
+  [PASS]  Pytest Functional (Framework) (52.04s)
+  [PASS]  Pytest E2E (Scene Designer) (8.55s)
+  [PASS]  Pytest E2E (Framework) (14.01s)
+  [PASS]  Pytest Tools (30.74s)
+  [PASS]  Pytest Repository Scripts (15.23s)
+  [PASS]  Pytest Agent Skills (62.41s)
+  [PASS]  Ruff Format Check (Demo Game) (0.22s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.20s)
+  [PASS]  Pyright Type Check (Demo Game) (6.87s)
+  [PASS]  Pytest Functional (Demo Game) (15.36s)
+  [PASS]  Pytest Compliance (Demo Game) (11.14s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
