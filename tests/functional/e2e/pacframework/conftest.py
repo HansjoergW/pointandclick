@@ -84,8 +84,16 @@ def gameplay_driver_factory(
     assets_dir = create_synthetic_game_sandbox(tmp_path=tmp_path)
     created_drivers: list[GameplayAppDriver] = []
 
-    def _create_driver(*, starting_scene: str = "scene_primary") -> GameplayAppDriver:
-        config = build_synthetic_game_config(assets_dir=assets_dir, starting_scene=starting_scene)
+    def _create_driver(
+        *,
+        starting_scene: str = "scene_primary",
+        initial_items: list[str] | None = None,
+    ) -> GameplayAppDriver:
+        config = build_synthetic_game_config(
+            assets_dir=assets_dir,
+            starting_scene=starting_scene,
+            initial_items=initial_items,
+        )
         driver = GameplayAppDriver(config=config, headed=headed, slowmo_ms=slowmo_ms)
         created_drivers.append(driver)
         return driver

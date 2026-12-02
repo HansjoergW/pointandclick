@@ -338,6 +338,10 @@ class PACGameplayView(arcade.View):
         if self.ui_manager.has_gameplay_pausing_modal():
             return
 
+        # 2b. If a cutscene ActionList is active, block scene clicks completely
+        if self.cutscene_runner.is_active():
+            return
+
         # 3. Dispatch to Scene Section
         self.scene_section.on_mouse_press(world_x, world_y, button, modifiers)
 
