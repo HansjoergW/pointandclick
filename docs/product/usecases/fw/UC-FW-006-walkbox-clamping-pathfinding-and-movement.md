@@ -2,7 +2,7 @@
 id: UC-FW-006
 title: Walkbox Clamping, Obstacle Detour Pathfinding & Autonomous Movement
 type: usecase
-status: draft
+status: approved
 description: "Player clicks outside the walkbox and across blocking obstacles to verify clamping and A* detours, triggers a walk-to scene transition to an EntranceModel, and observes autonomous patrol and ellipse NPC movement."
 subsystem: pacframework
 category: NAVIGATION_AND_MOVEMENT
@@ -19,7 +19,7 @@ traceability:
 - **Category:** `NAVIGATION_AND_MOVEMENT`
 - **Subsystem:** `pacframework`
 - **Actor:** `Player`
-- **Status:** `DRAFT`
+- **Status:** `APPROVED`
 - **Spec Coverage SSOT:** Mapped with verified 5-char Spec hashes in `docs/product/usecases/fw/e2e_coverage.yaml`.
 
 ---

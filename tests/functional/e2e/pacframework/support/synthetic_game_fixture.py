@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import shutil
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
@@ -63,3 +66,22 @@ def build_synthetic_game_config(
             initial_items=list(initial_items) if initial_items is not None else [],
         ),
     )
+
+
+def patch_scene_in_sandbox(
+    *,
+    assets_dir: Path,
+    scene_id: str,
+    patcher: Callable[[dict[str, Any]], None],
+) -> None:
+    """Mutate a sandboxed scene JSON in-place via a patcher callback without touching shared resources.
+
+    Args:
+        assets_dir: Root directory of the isolated synthetic assets sandbox.
+        scene_id: Scene identifier matching ``<scene_id>.json``.
+        patcher: Callback receiving the parsed scene dictionary to mutate in-place.
+    """
+    scene_path = assets_dir / "data" / "scenes" / f"{scene_id}.json"
+    data: dict[str, Any] = json.loads(scene_path.read_text(encoding="utf-8"))
+    patcher(data)
+    scene_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")

@@ -2,7 +2,7 @@
 id: UC-FW-004
 title: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites
 type: usecase
-status: draft
+status: approved
 description: "Player traverses a scene with background, foreground, parallax layers, perspective scaling, and animated sprite manifests, verifying depth sorting, scale interpolation, and animation state transitions."
 subsystem: pacframework
 category: SCENE_RENDERING_AND_CAMERA
@@ -19,7 +19,7 @@ traceability:
 - **Category:** `SCENE_RENDERING_AND_CAMERA`
 - **Subsystem:** `pacframework`
 - **Actor:** `Player`
-- **Status:** `DRAFT`
+- **Status:** `APPROVED`
 - **Spec Coverage SSOT:** Mapped with verified 5-char Spec hashes in `docs/product/usecases/fw/e2e_coverage.yaml`.
 
 ---

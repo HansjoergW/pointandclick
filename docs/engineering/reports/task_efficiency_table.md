@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **259** (Chronologically sorted by completion date)
+Total Tasks Tracked: **260** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-02 | `TASK-291` | Implement Framework E2E Use Cases for... | 231 (4/68) | 153 (18/135) | 53 | +576 | -137 | +439 | 5.5:1 | 5 | 265 (36688) | 274 (29995) | `6bab92b` |
 | 2026-11-29 | `TASK-290` | Establish Framework E2E Testing Found... | 303 (10/85) | 202 (81/121) | 14 | +952 | -275 | +677 | 2.7:1 | 6 | 265 (36688) | 270 (29489) | `80d7b93` |
 | 2026-11-29 | `TASK-289` | Link Spec Traceability Markers and Sy... | 271 (6/103) | 147 (31/116) | 17 | +303 | -108 | +195 | 2.1:1 | 3 | 265 (36688) | 262 (28910) | `f688c44` |
 | 2026-11-29 | `TASK-286` | Specify Framework Platform Services a... | 286 (15/101) | 160 (15/145) | 145 | +270 | -108 | +162 | 4.8:1 | 1 | 265 (36688) | 262 (28567) | `7826dc0` |

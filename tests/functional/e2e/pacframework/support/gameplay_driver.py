@@ -12,9 +12,10 @@ from pacframework.builder.environment_builder import GameEnvironmentBuilder
 from pacframework.core.audio.audio_manager import AudioManager
 from pacframework.core.audio.driver import HeadlessAudioDriver
 from pacframework.core.engine.game_config import PACGameConfig
+from pacframework.core.events import CameraResetRequestedEvent, CameraZoomRequestedEvent
 from pacframework.core.navigation.geometry import Point
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
-from pacframework.presentation.viewport import ViewportManager
+from pacframework.presentation.viewport import ViewportManager, ViewportRect
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 
@@ -198,6 +199,77 @@ class GameplayAppDriver:
     def inventory_items(self) -> list[str]:
         """Return the list of item IDs currently held in the player's inventory."""
         return list(self._view.context.inventory.items)
+
+    def resize_window(self, *, width: int, height: int) -> None:
+        """Resize the Arcade window and trigger PACGameplayView viewport recalculation.
+
+        Args:
+            width: New physical window width in pixels.
+            height: New physical window height in pixels.
+        """
+        if self._window is not None:
+            self._window.set_size(width, height)
+        self._view.on_resize(width=width, height=height)
+        self._render_if_headed()
+
+    def get_viewport_rect(self) -> ViewportRect:
+        """Return the active letterboxed/pillarboxed ViewportRect."""
+        return self._view.viewport_coordinator.viewport_rect
+
+    def get_camera_position(self) -> Point:
+        """Return the current 2D camera center in world coordinates."""
+        return self._view.viewport_coordinator.camera_controller.get_position()
+
+    def get_camera_zoom(self) -> float:
+        """Return the current 2D camera zoom factor."""
+        return float(self._view.viewport_coordinator.camera_controller.get_zoom())
+
+    def request_camera_zoom(self, *, zoom: float, duration: float = 0.0) -> None:
+        """Publish CameraZoomRequestedEvent to zoom the camera smoothly or immediately.
+
+        Args:
+            zoom: Target camera zoom factor.
+            duration: Transition duration in seconds (default 0.0 for immediate snap).
+        """
+        self._view.context.event_bus.publish(
+            event=CameraZoomRequestedEvent(target_zoom=zoom, duration=duration),
+        )
+        self.advance_frames(count=1)
+
+    def request_camera_reset(self, *, duration: float = 0.0) -> None:
+        """Publish CameraResetRequestedEvent to restore default camera zoom and tracking.
+
+        Args:
+            duration: Transition duration in seconds (default 0.0 for immediate snap).
+        """
+        self._view.context.event_bus.publish(
+            event=CameraResetRequestedEvent(duration=duration),
+        )
+        self.advance_frames(count=1)
+
+    def get_entity_position(self, *, entity_id: str) -> Point:
+        """Return the current world-space position of a named entity in the active scene.
+
+        Args:
+            entity_id: Unique entity identifier.
+
+        Returns:
+            Entity position as ``Point(x, y)``.
+        """
+        entity = self._view.scene_manager.get_entity(entity_id=entity_id)
+        assert entity is not None, f"Entity '{entity_id}' not found in active scene"
+        return Point(x=entity.x, y=entity.y)
+
+    def get_player_scale(self) -> float:
+        """Return the player entity's current perspective-interpolated scale."""
+        return float(self._view.player.current_scale)
+
+    def get_player_action(self) -> str:
+        """Return the player entity's effective animation action name (e.g. ``walk``, ``wait``, ``idle``)."""
+        player = self._view.player
+        if player.current_action is not None:
+            return player.current_action
+        return "walk" if player.is_moving else "wait"
 
     def _render_if_headed(self) -> None:
         if self._headed and self._window is not None:
