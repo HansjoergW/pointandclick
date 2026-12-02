@@ -2,27 +2,51 @@
 # Validated by: poetry run python -m tools.ase_compliance e2e-coverage --context fw
 
 covered:
+  # --- UC-FW-001 ---
   F-FW-NAVIGATION-MOVEMENT-002-C-001:
     hash: "d7c10"
-    by: [UC-FW-001]
+    by: [UC-FW-001, UC-FW-006]
   F-FW-NAVIGATION-MOVEMENT-003-C-001:
     hash: "faca4"
-    by: [UC-FW-001]
+    by: [UC-FW-001, UC-FW-006]
   F-FW-INTERACTION-INVENTORY-002-C-001:
     hash: "b9a48"
     by: [UC-FW-001]
   F-FW-INTERACTION-INVENTORY-003-C-001:
     hash: "f2f4e"
     by: [UC-FW-001]
+
+  # --- UC-FW-002 / UC-FW-003 (FW-ENGINE-BOOTSTRAP) ---
+  F-FW-ENGINE-BOOTSTRAP-001-C-001:
+    hash: "16f75"
+    by: [UC-FW-003]
   F-FW-ENGINE-BOOTSTRAP-001-C-002:
     hash: "3cb44"
-    by: [UC-FW-002]
+    by: [UC-FW-002, UC-FW-003]
+  F-FW-ENGINE-BOOTSTRAP-001-C-003:
+    hash: "48750"
+    by: [UC-FW-003]
+  F-FW-ENGINE-BOOTSTRAP-002-C-001:
+    hash: "27108"
+    by: [UC-FW-003]
+  F-FW-ENGINE-BOOTSTRAP-002-C-002:
+    hash: "6278e"
+    by: [UC-FW-003]
+  F-FW-ENGINE-BOOTSTRAP-003-C-001:
+    hash: "3cc7e"
+    by: [UC-FW-003]
+  F-FW-ENGINE-BOOTSTRAP-003-C-002:
+    hash: "1e91a"
+    by: [UC-FW-003]
   F-FW-ENGINE-BOOTSTRAP-004-C-001:
     hash: "13e65"
-    by: [UC-FW-002]
+    by: [UC-FW-002, UC-FW-003]
   F-FW-ENGINE-BOOTSTRAP-004-C-002:
     hash: "68678"
     by: [UC-FW-002]
+  F-FW-ENGINE-BOOTSTRAP-005-C-002:
+    hash: "77884"
+    by: [UC-FW-003]
   F-FW-ENGINE-BOOTSTRAP-006-C-001:
     hash: "f2265"
     by: [UC-FW-002]
@@ -30,6 +54,163 @@ covered:
     hash: "6f7bf"
     by: [UC-FW-002]
 
-implicit: {}
+  # --- UC-FW-004 (FW-SCENE-RENDERING) ---
+  F-FW-SCENE-RENDERING-001-C-001:
+    hash: "a133a"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-001-C-002:
+    hash: "08a31"
+    by: [UC-FW-004, UC-FW-006]
+  F-FW-SCENE-RENDERING-001-C-003:
+    hash: "fdfaf"
+    by: [UC-FW-006]
+  F-FW-SCENE-RENDERING-002-C-001:
+    hash: "0f272"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-002-C-002:
+    hash: "7976b"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-002-C-003:
+    hash: "ad3ba"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-003-C-002:
+    hash: "753ec"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-003-C-003:
+    hash: "30196"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-004-C-001:
+    hash: "eeb74"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-005-C-001:
+    hash: "01796"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-005-C-002:
+    hash: "2e53a"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-005-C-003:
+    hash: "0625e"
+    by: [UC-FW-004]
 
-skipped: {}
+  # --- UC-FW-005 (FW-VIEWPORT-CAMERA) ---
+  F-FW-VIEWPORT-CAMERA-001-C-001:
+    hash: "59707"
+    by: [UC-FW-005]
+  F-FW-VIEWPORT-CAMERA-001-C-002:
+    hash: "6caa2"
+    by: [UC-FW-005]
+  F-FW-VIEWPORT-CAMERA-002-C-001:
+    hash: "2b825"
+    by: [UC-FW-005]
+  F-FW-VIEWPORT-CAMERA-002-C-002:
+    hash: "bc29d"
+    by: [UC-FW-005]
+  F-FW-VIEWPORT-CAMERA-002-C-003:
+    hash: "f421f"
+    by: [UC-FW-005]
+  F-FW-VIEWPORT-CAMERA-003-C-002:
+    hash: "2b984"
+    by: [UC-FW-005]
+  F-FW-VIEWPORT-CAMERA-004-C-001:
+    hash: "ee1b1"
+    by: [UC-FW-005]
+  F-FW-VIEWPORT-CAMERA-004-C-002:
+    hash: "08d64"
+    by: [UC-FW-005]
+  F-FW-VIEWPORT-CAMERA-004-C-003:
+    hash: "b36e1"
+    by: [UC-FW-005]
+
+  # --- UC-FW-006 (FW-NAVIGATION-MOVEMENT) ---
+  F-FW-NAVIGATION-MOVEMENT-001-C-002:
+    hash: "e95eb"
+    by: [UC-FW-006]
+  F-FW-NAVIGATION-MOVEMENT-001-C-003:
+    hash: "5661e"
+    by: [UC-FW-004, UC-FW-006]
+  F-FW-NAVIGATION-MOVEMENT-002-C-002:
+    hash: "e6883"
+    by: [UC-FW-006]
+  F-FW-NAVIGATION-MOVEMENT-003-C-002:
+    hash: "0ba3c"
+    by: [UC-FW-006]
+  F-FW-NAVIGATION-MOVEMENT-004-C-001:
+    hash: "3f563"
+    by: [UC-FW-006]
+  F-FW-NAVIGATION-MOVEMENT-004-C-002:
+    hash: "faf5d"
+    by: [UC-FW-006]
+  F-FW-NAVIGATION-MOVEMENT-004-C-003:
+    hash: "c345e"
+    by: [UC-FW-004]
+
+implicit:
+  F-FW-ENGINE-BOOTSTRAP-003-C-003:
+    hash: "813b7"
+    by: [UC-FW-003, UC-FW-004]
+    reason: "SceneLoader exercises polymorphic ComponentRegistry validation implicitly on every scene load."
+  F-FW-ENGINE-BOOTSTRAP-005-C-001:
+    hash: "e332e"
+    by: [UC-FW-003]
+    reason: "ComponentRegistry model-factory pairing is exercised implicitly during scene drawable/movement deserialization."
+  F-FW-SCENE-RENDERING-003-C-001:
+    hash: "94757"
+    by: [UC-FW-004]
+    reason: "Ground-pivot Y depth sorting runs implicitly during scene rendering in UC-FW-004."
+  F-FW-SCENE-RENDERING-004-C-002:
+    hash: "4fe1e"
+    by: [UC-FW-004, UC-FW-006]
+    reason: "DrawingBaseModel fields (id, drawbox, ground_offset, visible_if, blocks_movement) are exercised during scene loading."
+  F-FW-SCENE-RENDERING-004-C-003:
+    hash: "23281"
+    by: [UC-FW-004]
+    reason: "Stateless renderer delegation (StaticImageRenderer, EntitySpriteRenderer) runs implicitly on scene setup/draw."
+  F-FW-VIEWPORT-CAMERA-003-C-001:
+    hash: "7eafc"
+    by: [UC-FW-005]
+    reason: "CameraController lerp_speed and deadzone tracking run on every frame update."
+  F-FW-NAVIGATION-MOVEMENT-001-C-001:
+    hash: "dad1f"
+    by: [UC-FW-006]
+    reason: "Continuous Point/Dimension vs discrete PixelPoint/PixelPolygon conversion occurs on scene load and movement."
+  F-FW-NAVIGATION-MOVEMENT-002-C-003:
+    hash: "aa733"
+    by: [UC-FW-006]
+    reason: "Visibility-graph line-of-sight smoothing runs implicitly inside find_path."
+  F-FW-NAVIGATION-MOVEMENT-003-C-003:
+    hash: "0e17b"
+    by: [UC-FW-006]
+    reason: "Issuing successive walk clicks replaces the active destination path in UC-FW-006."
+  F-FW-NAVIGATION-MOVEMENT-004-C-004:
+    hash: "ea013"
+    by: [UC-FW-003, UC-FW-006]
+    reason: "Polymorphic MovementController registration is exercised during scene loading."
+
+skipped:
+  F-FW-ENGINE-BOOTSTRAP-002-C-003:
+    hash: "856b0"
+    reason: "Pure Pydantic AssetCatalogModel/AssetItemModel schema invariant verified by unit tests."
+  F-FW-ENGINE-BOOTSTRAP-004-C-003:
+    hash: "01d50"
+    reason: "Custom UI component substitution in GameUIBuilder is deferred to UC-FW-009 / unit tests."
+  F-FW-ENGINE-BOOTSTRAP-005-C-003:
+    hash: "a8eb6"
+    reason: "Unregistered ComponentRegistry lookup error is a pure unit-level contract."
+  F-FW-ENGINE-BOOTSTRAP-006-C-003:
+    hash: "b67ae"
+    reason: "Custom game-specific event dataclass authoring is verified by unit tests."
+  F-FW-SCENE-RENDERING-006-C-001:
+    hash: "6a186"
+    reason: "Pure pixel-rect geometry calculation (calculate_entity_sprite_rect) is verified by unit tests."
+  F-FW-SCENE-RENDERING-006-C-002:
+    hash: "317f1"
+    reason: "Pure shadow ellipse rect calculation (calculate_entity_shadow_rect) is verified by unit tests."
+  F-FW-SCENE-RENDERING-006-C-003:
+    hash: "5d991"
+    reason: "Pure drawbox and top-left projection math is verified by unit tests."
+  F-FW-VIEWPORT-CAMERA-001-C-003:
+    hash: "f5c6a"
+    reason: "Non-positive window/virtual dimension division-by-zero guard is verified by unit tests."
+  F-FW-VIEWPORT-CAMERA-003-C-003:
+    hash: "c33c2"
+    reason: "Pixel-snap integer rounding toggle on CameraController is verified by unit tests."

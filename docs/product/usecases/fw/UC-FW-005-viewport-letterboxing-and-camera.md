@@ -2,7 +2,7 @@
 id: UC-FW-005
 title: Virtual Viewport Letterboxing, Window Resize & 2D Camera Controls
 type: usecase
-status: draft
+status: approved
 description: "Player resizes the window to non-16:9 aspect ratios, clicks through letterboxed/pillarboxed coordinates, and observes 2D camera follow, zoom, and scene-boundary clamping."
 subsystem: pacframework
 category: SCENE_RENDERING_AND_CAMERA
@@ -19,7 +19,7 @@ traceability:
 - **Category:** `SCENE_RENDERING_AND_CAMERA`
 - **Subsystem:** `pacframework`
 - **Actor:** `Player`
-- **Status:** `DRAFT`
+- **Status:** `APPROVED`
 - **Spec Coverage SSOT:** Mapped with verified 5-char Spec hashes in `docs/product/usecases/fw/e2e_coverage.yaml`.
 
 ---

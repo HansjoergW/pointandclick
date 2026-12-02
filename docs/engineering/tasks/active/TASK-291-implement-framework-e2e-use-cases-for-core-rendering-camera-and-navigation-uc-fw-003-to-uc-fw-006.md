@@ -54,11 +54,11 @@ No modifications allowed during implementation without moving the task back to U
 Implement the pre-authored `DRAFT` Use Cases `UC-FW-003` through `UC-FW-006` (driver extensions, sandbox overlay helpers, automated E2E tests, flipping UC status `draft` → `approved`, and hash-verified `e2e_coverage.yaml` dispositions) to achieve full E2E coverage/disposition accounting across Cluster 1: `FW-ENGINE-BOOTSTRAP`, `FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, and `FW-NAVIGATION-MOVEMENT`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **UC-FW-003 (`Game Developer`):** Implement [UC-FW-003](../../../product/usecases/fw/UC-FW-003-declarative-config-conventions-and-registry.md) in `tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py` and flip its status to `approved`.
-- [ ] **UC-FW-004 (`Player`):** Implement [UC-FW-004](../../../product/usecases/fw/UC-FW-004-scene-rendering-parallax-and-sprites.md) in `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py` (using sandbox overlay to inject a parallax layer without mutating `tests/functional/support/resources/`) and flip its status to `approved`.
-- [ ] **UC-FW-005 (`Player`):** Implement [UC-FW-005](../../../product/usecases/fw/UC-FW-005-viewport-letterboxing-and-camera.md) in `tests/functional/e2e/pacframework/test_e2e_fw_viewport_and_camera.py` and flip its status to `approved`.
-- [ ] **UC-FW-006 (`Player`):** Implement [UC-FW-006](../../../product/usecases/fw/UC-FW-006-walkbox-clamping-pathfinding-and-movement.md) in `tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py` (using sandbox overlay to inject a `blocks_movement: true` obstacle) and flip its status to `approved`.
-- [ ] **Coverage SSOT & Compliance:** All constraints in `FW-ENGINE-BOOTSTRAP`, `FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, and `FW-NAVIGATION-MOVEMENT` are registered in `docs/product/usecases/fw/e2e_coverage.yaml` (`covered`, `implicit`, or `skipped` with exact 5-char SHA hashes), `poetry run python -m tools.ase_compliance e2e-coverage --context fw` passes with 0 integrity errors, and `poetry run python run_qa.py` passes.
+- [x] **UC-FW-003 (`Game Developer`):** Implement [UC-FW-003](../../../product/usecases/fw/UC-FW-003-declarative-config-conventions-and-registry.md) in `tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py` and flip its status to `approved`.
+- [x] **UC-FW-004 (`Player`):** Implement [UC-FW-004](../../../product/usecases/fw/UC-FW-004-scene-rendering-parallax-and-sprites.md) in `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py` (using sandbox overlay to inject a parallax layer without mutating `tests/functional/support/resources/`) and flip its status to `approved`.
+- [x] **UC-FW-005 (`Player`):** Implement [UC-FW-005](../../../product/usecases/fw/UC-FW-005-viewport-letterboxing-and-camera.md) in `tests/functional/e2e/pacframework/test_e2e_fw_viewport_and_camera.py` and flip its status to `approved`.
+- [x] **UC-FW-006 (`Player`):** Implement [UC-FW-006](../../../product/usecases/fw/UC-FW-006-walkbox-clamping-pathfinding-and-movement.md) in `tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py` (using sandbox overlay to inject a `blocks_movement: true` obstacle) and flip its status to `approved`.
+- [x] **Coverage SSOT & Compliance:** All constraints in `FW-ENGINE-BOOTSTRAP`, `FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, and `FW-NAVIGATION-MOVEMENT` are registered in `docs/product/usecases/fw/e2e_coverage.yaml` (`covered`, `implicit`, or `skipped` with exact 5-char SHA hashes), `poetry run python -m tools.ase_compliance e2e-coverage --context fw` passes with 0 integrity errors, and `poetry run python run_qa.py` passes.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None (`docs/` and `tests/` only).
@@ -75,7 +75,7 @@ Implement the pre-authored `DRAFT` Use Cases `UC-FW-003` through `UC-FW-006` (dr
     - Use Cases (status `draft` → `approved`): `docs/product/usecases/fw/UC-FW-003-declarative-config-conventions-and-registry.md`, `docs/product/usecases/fw/UC-FW-004-scene-rendering-parallax-and-sprites.md`
     - Support & Tests: `tests/functional/e2e/pacframework/support/synthetic_game_fixture.py`, `tests/functional/e2e/pacframework/support/bootstrap_driver.py`, `tests/functional/e2e/pacframework/support/gameplay_driver.py`, `tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py`, `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py`
     - Gate: `poetry run pytest tests/functional/e2e/pacframework/ -v` + `poetry run python run_qa.py --preflight`
-  - [ ] **WP2: `UC-FW-005` (`FW-VIEWPORT-CAMERA`) & `UC-FW-006` (`FW-NAVIGATION-MOVEMENT`) + `e2e_coverage.yaml`**
+  - [x] **WP2: `UC-FW-005` (`FW-VIEWPORT-CAMERA`) & `UC-FW-006` (`FW-NAVIGATION-MOVEMENT`) + `e2e_coverage.yaml`**
     - Use Cases (status `draft` → `approved`) & Coverage: `docs/product/usecases/fw/UC-FW-005-viewport-letterboxing-and-camera.md`, `docs/product/usecases/fw/UC-FW-006-walkbox-clamping-pathfinding-and-movement.md`, `docs/product/usecases/fw/e2e_coverage.yaml`
     - Tests: `tests/functional/e2e/pacframework/test_e2e_fw_viewport_and_camera.py`, `tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py`
     - Gate: `poetry run pytest tests/functional/e2e/pacframework/ -v` + `poetry run python -m tools.ase_compliance e2e-coverage --context fw`
@@ -119,6 +119,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1:** Extended `synthetic_game_fixture.py` (`patch_scene_in_sandbox`), `conftest.py` (`gameplay_driver_factory`), `bootstrap_driver.py` (`write_config_file`, `load_config_from_file`, `register_custom_component`, `dispatch_hotspot_action`), and `gameplay_driver.py` (`resize_window`, `get_viewport_rect`, `get_camera_position`, `get_camera_zoom`, `request_camera_zoom`, `request_camera_reset`, `get_entity_position`, `get_player_scale`, `get_player_action`). Implemented `UC-FW-003` and `UC-FW-004` E2E tests and approved both use cases.
+- **WP2:** Implemented `UC-FW-005` and `UC-FW-006` E2E tests, approved both use cases, and registered all Cluster 1 spec constraints (`FW-ENGINE-BOOTSTRAP`, `FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, `FW-NAVIGATION-MOVEMENT`) in `docs/product/usecases/fw/e2e_coverage.yaml` with 0 uncovered items.
 
 ---
 
