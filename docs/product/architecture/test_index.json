@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-02T05:42:30.527553+00:00",
+  "generated_at": "2026-12-02T07:13:21.854503+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -282,7 +282,7 @@
     "tests/functional/e2e/pacframework/conftest.py": {
       "summary": "Pytest fixtures and configuration for pacframework End-to-End (E2E) tests.",
       "category": "e2e",
-      "hash": "sha256:747938201b8ed885826e4cfc42c0a8d00c821995aecad609d2aa7c944b7fdff2",
+      "hash": "sha256:46d9855ae9094f1b12784a7d409a82ab5af448aee8c5539b4f4a5792880c772c",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -296,21 +296,28 @@
     "tests/functional/e2e/pacframework/support/bootstrap_driver.py": {
       "summary": "Game-Developer-perspective Driver facade for pacframework SDK E2E tests.",
       "category": "e2e",
-      "hash": "sha256:2919533b288d4f4a0efb376e03a0a2e3059d4345134a841aee2ec1c0aac63c6e",
+      "hash": "sha256:78dcdb3d382c14d699347b2b778047f2c14819568f7f027d34599b66f0f20c1a",
       "compliance_rules": [],
       "test_cases": []
     },
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:2ca9109495ddec8e74fd0ae9e55ed0ab205b8c3a06ee14def1d9eccd6f3d13f9",
+      "hash": "sha256:59e3364f3b7664204a312e7316f0647cf5405bb47c8f7187ad6dc861803e3113",
       "compliance_rules": [],
       "test_cases": []
     },
     "tests/functional/e2e/pacframework/support/synthetic_game_fixture.py": {
       "summary": "Synthetic game sandbox fixture cloning tests/functional/support/resources into tmp_path.",
       "category": "e2e",
-      "hash": "sha256:5838feba06ef92221e81fd8eebe139c9bfad55b5bdf8e29020dddcd59dd8cfa2",
+      "hash": "sha256:39cc175663a0ecfb1c35d5ef0a00736212492af61290cdd507ff255cdd75915b",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacframework/support/ui_driver.py": {
+      "summary": "UI and Narrative sub-driver facade for pacframework E2E tests.",
+      "category": "e2e",
+      "hash": "sha256:c1c8e9ca5c6c27ecbfc8b5124cc24840ccf7bf9471217e9a97126f7c6af2fdbd",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -321,6 +328,24 @@
       "compliance_rules": [],
       "test_cases": [
         "test_declarative_config_conventions_and_registry"
+      ]
+    },
+    "tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py": {
+      "summary": "End-to-End tests for UC-FW-007: Hotspot priority, inventory pickup, item-on-hotspot, and commands.",
+      "category": "e2e",
+      "hash": "sha256:272485d7d225a28139d21b0bf889da19915af64399f9f9298366fcba90abceb1",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_hotspot_inventory_and_command_dispatch"
+      ]
+    },
+    "tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py": {
+      "summary": "End-to-End tests for UC-FW-008: Ink narrative branching, choices, tag events, and cutscenes.",
+      "category": "e2e",
+      "hash": "sha256:193e4d8a890966e320a02314f37c06b4271d7e24cbfd97297d7315c8c318caa9",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cutscene_actionlist_and_ink_branching"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py": {
@@ -348,6 +373,16 @@
       "compliance_rules": [],
       "test_cases": [
         "test_sdk_bootstrap_and_event_bus_hook"
+      ]
+    },
+    "tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py": {
+      "summary": "End-to-End tests for UC-FW-009: Built-in HUD, modal input blocking, and custom UI hooks.",
+      "category": "e2e",
+      "hash": "sha256:af760d7fb06afc50650ca4ea40e9f34870d3317c94fdcd3c62cc3a88c6352405",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_custom_arcade_gui_element_registration",
+        "test_modal_input_blocking_and_hud_overlays"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_viewport_and_camera.py": {
