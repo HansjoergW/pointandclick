@@ -53,10 +53,10 @@ No modifications allowed during implementation without moving the task back to U
 Implement the pre-authored `DRAFT` Use Cases `UC-FW-007` through `UC-FW-009` (composable `UiAppDriver` sub-driver, synthetic Ink branching overlay, automated E2E tests, flipping UC status `draft` → `approved`, and hash-verified `e2e_coverage.yaml` dispositions) to achieve full E2E coverage/disposition accounting across Cluster 2: `FW-INTERACTION-INVENTORY`, `FW-NARRATIVE-CUTSCENES`, and `FW-UI-HUD`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **UC-FW-007 (`Player`):** Implement [UC-FW-007](../../../product/usecases/fw/UC-FW-007-hotspots-inventory-and-commands.md) in `tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py` and flip its status to `approved`.
-- [ ] **UC-FW-008 (`Player`):** Implement [UC-FW-008](../../../product/usecases/fw/UC-FW-008-ink-narrative-and-cutscene-actionlists.md) in `tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py` (injecting a minimal synthetic Ink JSON story with branching choices + `#` tag event into `tmp_path` if `main_story.json` lacks them) and flip its status to `approved`.
-- [ ] **UC-FW-009 (`Player` & `Game Developer`):** Implement [UC-FW-009](../../../product/usecases/fw/UC-FW-009-ui-hud-modals-and-custom-hooks.md) in `tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py` and flip its status to `approved`.
-- [ ] **Coverage SSOT & Compliance:** All constraints in `FW-INTERACTION-INVENTORY`, `FW-NARRATIVE-CUTSCENES`, and `FW-UI-HUD` are registered in `docs/product/usecases/fw/e2e_coverage.yaml` (`covered`, `implicit`, or `skipped` with exact 5-char SHA hashes), `poetry run python -m tools.ase_compliance e2e-coverage --context fw` passes with 0 integrity errors, and `poetry run python run_qa.py` passes.
+- [x] **UC-FW-007 (`Player`):** Implement [UC-FW-007](../../../product/usecases/fw/UC-FW-007-hotspots-inventory-and-commands.md) in `tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py` and flip its status to `approved`.
+- [x] **UC-FW-008 (`Player`):** Implement [UC-FW-008](../../../product/usecases/fw/UC-FW-008-ink-narrative-and-cutscene-actionlists.md) in `tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py` (injecting a minimal synthetic Ink JSON story with branching choices + `#` tag event into `tmp_path` if `main_story.json` lacks them) and flip its status to `approved`.
+- [x] **UC-FW-009 (`Player` & `Game Developer`):** Implement [UC-FW-009](../../../product/usecases/fw/UC-FW-009-ui-hud-modals-and-custom-hooks.md) in `tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py` and flip its status to `approved`.
+- [x] **Coverage SSOT & Compliance:** All constraints in `FW-INTERACTION-INVENTORY`, `FW-NARRATIVE-CUTSCENES`, and `FW-UI-HUD` are registered in `docs/product/usecases/fw/e2e_coverage.yaml` (`covered`, `implicit`, or `skipped` with exact 5-char SHA hashes), `poetry run python -m tools.ase_compliance e2e-coverage --context fw` passes with 0 integrity errors, and `poetry run python run_qa.py` passes.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None (`docs/` and `tests/` only).
@@ -130,16 +130,36 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit & E2E Tests:** `poetry run pytest tests/functional/e2e/pacframework/ -v` (10 passed) + `poetry run python -m tools.ase_compliance e2e-coverage --context fw` (0 errors)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (All 15 checks passed in 85.64s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (85.64s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.29s)
+  [PASS]  Ruff Lint Check (Framework) (0.28s)
+  [PASS]  Pyright Type Check (Framework) (32.80s)
+  [PASS]  ASE Static Compliance Check (28.82s)
+  [PASS]  Pytest Functional (Framework) (52.63s)
+  [PASS]  Pytest E2E (Scene Designer) (8.17s)
+  [PASS]  Pytest E2E (Framework) (22.78s)
+  [PASS]  Pytest Tools (28.32s)
+  [PASS]  Pytest Repository Scripts (15.12s)
+  [PASS]  Pytest Agent Skills (40.96s)
+  [PASS]  Ruff Format Check (Demo Game) (0.23s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.21s)
+  [PASS]  Pyright Type Check (Demo Game) (6.50s)
+  [PASS]  Pytest Functional (Demo Game) (14.59s)
+  [PASS]  Pytest Compliance (Demo Game) (10.84s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
