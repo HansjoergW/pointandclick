@@ -11,7 +11,7 @@ tags: [task, general, e2e, pacframework]
 # TASK-291: Implement Framework E2E Use Cases for Core, Rendering, Camera, and Navigation (UC-FW-003 to UC-FW-006)
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** GENERAL
 - **References:** 
   - Prerequisite Task: [TASK-290](../archive/TASK-290-establish-framework-e2e-testing-foundation-and-uc-fw-001-prototype.md)
@@ -21,7 +21,7 @@ tags: [task, general, e2e, pacframework]
   - Active Guidelines: [tests.md](../../guidelines/tests.md) (`CDE-FW-E2E-001`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `1adc00c4-711e-426e-b4cd-4cac3474aab4`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `b0b8fee2-7193-41a7-b323-010446d41e6c`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-291-thoughts.md](../../../scratch/TASK-291-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -171,29 +171,28 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 68 agent steps
+- **Phases (Tools & Turns):** Prep: 18 tools (2 user turns) | Impl: 135 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 53 calls (before first code edit) | Prep Orient: 18 calls
+- **Total Tool Invocations:** 153
+- **Top Tools:** `call_mcp_tool`: 41 (26.8%), `edit_file`: 35 (22.9%), `read_file`: 34 (22.2%), `run_command`: 26 (17.0%), `update_focus`: 8 (5.2%)
+- **Code Churn:** +576 / -137 lines (Net: +439, Total: 713 across 14 files)
+- **Read-to-Write Ratio:** 5.50 | **AST-to-View Ratio:** 1.21 | **Targeted Inspection Ratio:** 1.24
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (53 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (9 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited against `docs/engineering/lessons_learned.md`: `MovingEntity.current_scale` (vs static `.scale`) and `CameraZoomRequestedEvent` smooth interpolation must be verified via `advance_until` in E2E drivers; no new recurring friction pattern requiring a new guideline entry.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
