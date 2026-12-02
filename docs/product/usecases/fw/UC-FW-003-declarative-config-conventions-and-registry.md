@@ -2,7 +2,7 @@
 id: UC-FW-003
 title: Declarative Config, Asset Conventions & Custom Component Registry
 type: usecase
-status: draft
+status: approved
 description: "Game Developer loads PACGameConfig from YAML/JSON, verifies convention-over-configuration AssetConfig resolution and explicit overrides, and registers a custom ComponentRegistry extension."
 subsystem: pacframework
 category: ENGINE_BOOTSTRAP_AND_SDK
@@ -19,7 +19,7 @@ traceability:
 - **Category:** `ENGINE_BOOTSTRAP_AND_SDK`
 - **Subsystem:** `pacframework`
 - **Actor:** `Game Developer`
-- **Status:** `DRAFT`
+- **Status:** `APPROVED`
 - **Spec Coverage SSOT:** Mapped with verified 5-char Spec hashes in `docs/product/usecases/fw/e2e_coverage.yaml`.
 
 ---

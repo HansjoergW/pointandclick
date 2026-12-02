@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import TypeVar
+from typing import Any, TypeVar
 
 import arcade
+import yaml
 from tests.functional.e2e.pacframework.support.synthetic_game_fixture import (
     build_synthetic_game_config,
     create_synthetic_game_sandbox,
@@ -19,6 +21,7 @@ from pacframework.core.audio.audio_manager import AudioManager
 from pacframework.core.audio.driver import HeadlessAudioDriver
 from pacframework.core.engine.game_config import PACGameConfig
 from pacframework.core.events.bus import EventBus
+from pacframework.core.registries.hotspot_action import HotspotActionHandler, hotspot_action_registry
 from pacframework.presentation.commands import ChangeSceneCommand
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
@@ -42,9 +45,16 @@ class BootstrapAppDriver:
         self._event_bus: EventBus | None = None
         self._window: arcade.Window | None = None
         self._view: PACGameplayView | None = None
+        self._registered_hotspot_prefixes: list[tuple[str, HotspotActionHandler | None]] = []
 
     def close(self) -> None:
-        """Close any Arcade window created during bootstrap."""
+        """Close any Arcade window created during bootstrap and restore modified registries."""
+        for prefix, previous_handler in reversed(self._registered_hotspot_prefixes):
+            if previous_handler is None:
+                hotspot_action_registry._handlers.pop(prefix, None)  # pyright: ignore[reportPrivateUsage]
+            else:
+                hotspot_action_registry._handlers[prefix] = previous_handler  # pyright: ignore[reportPrivateUsage]
+        self._registered_hotspot_prefixes.clear()
         if self._window is not None:
             self._window.close()
             self._window = None
@@ -131,3 +141,109 @@ class BootstrapAppDriver:
         """Return item IDs currently in the booted GameContext inventory."""
         assert self._view is not None, "Runtime not booted"
         return list(self._view.context.inventory.items)
+
+    def write_config_file(
+        self,
+        *,
+        filename: str = "game_config.yaml",
+        fmt: str = "yaml",
+        assets_dir: Path | None = None,
+        starting_scene: str = "scene_primary",
+        overrides: dict[str, Any] | None = None,
+        raw_content: str | None = None,
+    ) -> Path:
+        """Write a declarative PACGameConfig YAML or JSON file into the tmp_path sandbox.
+
+        Args:
+            filename: Target config filename under ``tmp_path``.
+            fmt: Serialization format (``"yaml"`` or ``"json"``).
+            assets_dir: Optional pre-created sandbox assets path; creates one if omitted.
+            starting_scene: Starting scene ID to write into ``gameplay.starting_scene``.
+            overrides: Optional top-level dictionary overrides merged into the config payload.
+            raw_content: Optional raw text to write verbatim (for malformed config boundary tests).
+
+        Returns:
+            Path to the written configuration file.
+        """
+        config_path = self._tmp_path / filename
+        if raw_content is not None:
+            config_path.write_text(raw_content, encoding="utf-8", newline="\n")
+            return config_path
+
+        if assets_dir is None:
+            if self._assets_dir is None:
+                self._assets_dir = create_synthetic_game_sandbox(tmp_path=self._tmp_path)
+            assets_dir = self._assets_dir
+
+        payload: dict[str, Any] = {
+            "assets": {
+                "assets_dir": str(assets_dir),
+            },
+            "window": {"width": 640, "height": 360},
+            "resolution": {"virtual_width": 640, "virtual_height": 360},
+            "gameplay": {"starting_scene": starting_scene},
+        }
+        if overrides:
+            for key, value in overrides.items():
+                if isinstance(value, dict) and isinstance(payload.get(key), dict):
+                    payload[key].update(value)
+                else:
+                    payload[key] = value
+
+        if fmt.lower() == "json":
+            config_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
+        else:
+            config_path.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8", newline="\n")
+        return config_path
+
+    def load_config_from_file(self, *, path: Path | str, base_dir: Path | None = None) -> PACGameConfig:
+        """Load PACGameConfig from a YAML or JSON file and store it on the driver.
+
+        Args:
+            path: Path to the configuration file.
+            base_dir: Optional base directory for relative path resolution.
+
+        Returns:
+            The loaded PACGameConfig instance.
+        """
+        self._config = PACGameConfig.from_file(path=path, base_dir=base_dir)
+        return self._config
+
+    def register_custom_component(
+        self,
+        *,
+        registry: str,
+        prefix: str,
+        handler: HotspotActionHandler,
+    ) -> None:
+        """Register a custom extension handler in a framework registry with automatic teardown cleanup.
+
+        Args:
+            registry: Target registry name (currently ``"hotspot_action"``).
+            prefix: Action prefix string (e.g. ``"custom:"``).
+            handler: Callable handler to register.
+        """
+        if registry != "hotspot_action":
+            msg = f"Unsupported component registry '{registry}' in BootstrapAppDriver"
+            raise ValueError(msg)
+        norm_prefix = prefix.strip()
+        previous = hotspot_action_registry.get(prefix=norm_prefix)
+        self._registered_hotspot_prefixes.append((norm_prefix, previous))
+        hotspot_action_registry.register(prefix=norm_prefix, handler=handler)
+
+    def dispatch_hotspot_action(self, *, action_payload: str, speaker_name: str | None = None) -> bool:
+        """Dispatch a hotspot action payload against the booted PACGameplayView context.
+
+        Args:
+            action_payload: Raw hotspot action payload string (e.g. ``"custom:ping"``).
+            speaker_name: Optional speaker name override.
+
+        Returns:
+            True if a matching handler executed.
+        """
+        assert self._view is not None, "Call boot_runtime() before dispatch_hotspot_action()"
+        return hotspot_action_registry.dispatch(
+            action_payload=action_payload,
+            context=self._view,
+            speaker_name=speaker_name,
+        )

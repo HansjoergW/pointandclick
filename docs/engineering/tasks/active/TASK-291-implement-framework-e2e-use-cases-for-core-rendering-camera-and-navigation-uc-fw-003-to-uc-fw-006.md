@@ -11,7 +11,7 @@ tags: [task, general, e2e, pacframework]
 # TASK-291: Implement Framework E2E Use Cases for Core, Rendering, Camera, and Navigation (UC-FW-003 to UC-FW-006)
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:** 
   - Prerequisite Task: [TASK-290](../archive/TASK-290-establish-framework-e2e-testing-foundation-and-uc-fw-001-prototype.md)
@@ -71,7 +71,7 @@ Implement the pre-authored `DRAFT` Use Cases `UC-FW-003` through `UC-FW-006` (dr
   - Strict adherence to `CDE-FW-E2E-001` (`FrameworkE2ETestingRule`): zero direct `arcade` imports, zero `view.on_update` / `time.sleep()`, mandatory `driver.step(...)` and `@pytest.mark.e2e` / `@pytest.mark.usecase("UC-FW-XXX")`, synthetic sandbox only.
   - Pure schema/serialization invariants better verified by unit tests are documented in `e2e_coverage.yaml` under `skipped` with rationale.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Sandbox Overlays + `UC-FW-003` (`FW-ENGINE-BOOTSTRAP`) & `UC-FW-004` (`FW-SCENE-RENDERING`)**
+  - [x] **WP1: Sandbox Overlays + `UC-FW-003` (`FW-ENGINE-BOOTSTRAP`) & `UC-FW-004` (`FW-SCENE-RENDERING`)**
     - Use Cases (status `draft` → `approved`): `docs/product/usecases/fw/UC-FW-003-declarative-config-conventions-and-registry.md`, `docs/product/usecases/fw/UC-FW-004-scene-rendering-parallax-and-sprites.md`
     - Support & Tests: `tests/functional/e2e/pacframework/support/synthetic_game_fixture.py`, `tests/functional/e2e/pacframework/support/bootstrap_driver.py`, `tests/functional/e2e/pacframework/support/gameplay_driver.py`, `tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py`, `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py`
     - Gate: `poetry run pytest tests/functional/e2e/pacframework/ -v` + `poetry run python run_qa.py --preflight`
@@ -118,7 +118,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Extended `synthetic_game_fixture.py` (`patch_scene_in_sandbox`), `conftest.py` (`gameplay_driver_factory`), `bootstrap_driver.py` (`write_config_file`, `load_config_from_file`, `register_custom_component`, `dispatch_hotspot_action`), and `gameplay_driver.py` (`resize_window`, `get_viewport_rect`, `get_camera_position`, `get_camera_zoom`, `request_camera_zoom`, `request_camera_reset`, `get_entity_position`, `get_player_scale`, `get_player_action`). Implemented `UC-FW-003` and `UC-FW-004` E2E tests and approved both use cases.
 
 ---
 
