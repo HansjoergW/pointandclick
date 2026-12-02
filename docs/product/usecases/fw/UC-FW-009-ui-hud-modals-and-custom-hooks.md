@@ -2,7 +2,7 @@
 id: UC-FW-009
 title: Built-In HUD, Modal Input Blocking & Custom UI Hooks
 type: usecase
-status: draft
+status: approved
 description: "Player opens built-in modal HUD overlays (dialog, pause menu) verifying priority input blocking, and Game Developer registers a custom UI element through GameUIBuilder."
 subsystem: pacframework
 category: UI_AND_HUD
@@ -19,7 +19,7 @@ traceability:
 - **Category:** `UI_AND_HUD`
 - **Subsystem:** `pacframework`
 - **Actor:** `Player` *(plus `Game Developer` custom UI hook scenario)*
-- **Status:** `DRAFT`
+- **Status:** `APPROVED`
 - **Spec Coverage SSOT:** Mapped with verified 5-char Spec hashes in `docs/product/usecases/fw/e2e_coverage.yaml`.
 
 ---

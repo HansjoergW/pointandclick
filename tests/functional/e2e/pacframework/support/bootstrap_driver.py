@@ -23,9 +23,31 @@ from pacframework.core.engine.game_config import PACGameConfig
 from pacframework.core.events.bus import EventBus
 from pacframework.core.registries.hotspot_action import HotspotActionHandler, hotspot_action_registry
 from pacframework.presentation.commands import ChangeSceneCommand
+from pacframework.presentation.ui.arcade_gui_element import ArcadeGUIElement
+from pacframework.presentation.ui.protocols import UIElementProtocol
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 TEvent = TypeVar("TEvent")
+
+
+class RecordingCustomGUIElement(ArcadeGUIElement):
+    """Custom ArcadeGUIElement recording update and mouse press lifecycle calls."""
+
+    def __init__(self, *, priority: int = 250) -> None:
+        super().__init__(priority=priority, is_visible=True, is_modal=False)
+        self.update_calls: int = 0
+        self.mouse_press_calls: int = 0
+
+    def update(self, *, delta_time: float) -> None:
+        """Record update ticks and delegate to ArcadeGUIElement."""
+        self.update_calls += 1
+        super().update(delta_time=delta_time)
+
+    def on_mouse_press(self, *, x: float, y: float, button: int, modifiers: int) -> bool:
+        """Record mouse press and consume the click at high priority."""
+        self.mouse_press_calls += 1
+        super().on_mouse_press(x=x, y=y, button=button, modifiers=modifiers)
+        return True
 
 
 class BootstrapAppDriver:
@@ -247,3 +269,30 @@ class BootstrapAppDriver:
             context=self._view,
             speaker_name=speaker_name,
         )
+
+    def register_custom_ui(self, *, element: UIElementProtocol | None = None, priority: int = 250) -> UIElementProtocol:
+        """Register a custom UIElementProtocol / ArcadeGUIElement on the booted PriorityUIManager.
+
+        Args:
+            element: Optional custom UI element; defaults to a new ArcadeGUIElement.
+            priority: Priority tier if creating a default ArcadeGUIElement.
+
+        Returns:
+            The registered UI element instance.
+        """
+        assert self._view is not None, "Call boot_runtime() before register_custom_ui()"
+        target = element if element is not None else ArcadeGUIElement(priority=priority, is_visible=True)
+        self._view.ui_manager.register_element(element=target)
+        return target
+
+    def advance_frames(self, *, count: int = 1, dt: float = 1.0 / 60.0) -> None:
+        """Step the booted PACGameplayView simulation forward."""
+        assert self._view is not None, "Call boot_runtime() before advance_frames()"
+        for _ in range(count):
+            self._view.on_update(delta_time=dt)
+
+    def click_screen(self, *, x: float, y: float) -> None:
+        """Send a physical screen-space mouse press/release to the booted PACGameplayView."""
+        assert self._view is not None, "Call boot_runtime() before click_screen()"
+        self._view.on_mouse_press(x, y, arcade.MOUSE_BUTTON_LEFT, 0)
+        self._view.on_mouse_release(x, y, arcade.MOUSE_BUTTON_LEFT, 0)

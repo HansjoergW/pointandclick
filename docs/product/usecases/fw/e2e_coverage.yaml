@@ -144,6 +144,84 @@ covered:
     hash: "c345e"
     by: [UC-FW-004]
 
+  # --- UC-FW-007 (FW-INTERACTION-INVENTORY) ---
+  F-FW-INTERACTION-INVENTORY-001-C-002:
+    hash: "06a9f"
+    by: [UC-FW-007]
+  F-FW-INTERACTION-INVENTORY-001-C-003:
+    hash: "2ecb1"
+    by: [UC-FW-007]
+  F-FW-INTERACTION-INVENTORY-002-C-003:
+    hash: "c78d2"
+    by: [UC-FW-006, UC-FW-007]
+  F-FW-INTERACTION-INVENTORY-003-C-002:
+    hash: "b4594"
+    by: [UC-FW-007, UC-FW-008]
+  F-FW-INTERACTION-INVENTORY-003-C-003:
+    hash: "d0632"
+    by: [UC-FW-003]
+  F-FW-INTERACTION-INVENTORY-005-C-001:
+    hash: "eb24a"
+    by: [UC-FW-007]
+  F-FW-INTERACTION-INVENTORY-005-C-002:
+    hash: "18d40"
+    by: [UC-FW-007]
+  F-FW-INTERACTION-INVENTORY-005-C-003:
+    hash: "3852e"
+    by: [UC-FW-007]
+  F-FW-INTERACTION-INVENTORY-006-C-001:
+    hash: "de400"
+    by: [UC-FW-007]
+  F-FW-INTERACTION-INVENTORY-006-C-002:
+    hash: "04539"
+    by: [UC-FW-007]
+  F-FW-UI-HUD-004-C-001:
+    hash: "f3a4f"
+    by: [UC-FW-007]
+
+  # --- UC-FW-008 (FW-NARRATIVE-CUTSCENES) ---
+  F-FW-NARRATIVE-CUTSCENES-001-C-002:
+    hash: "8b63f"
+    by: [UC-FW-008]
+  F-FW-NARRATIVE-CUTSCENES-003-C-001:
+    hash: "cc392"
+    by: [UC-FW-008]
+  F-FW-NARRATIVE-CUTSCENES-004-C-001:
+    hash: "8a11c"
+    by: [UC-FW-008]
+  F-FW-NARRATIVE-CUTSCENES-005-C-001:
+    hash: "87a21"
+    by: [UC-FW-008]
+  F-FW-NARRATIVE-CUTSCENES-005-C-002:
+    hash: "26275"
+    by: [UC-FW-008]
+  F-FW-UI-HUD-004-C-003:
+    hash: "70245"
+    by: [UC-FW-007, UC-FW-008]
+
+  # --- UC-FW-009 (FW-UI-HUD) ---
+  F-FW-UI-HUD-001-C-001:
+    hash: "f577d"
+    by: [UC-FW-009]
+  F-FW-UI-HUD-001-C-002:
+    hash: "f4344"
+    by: [UC-FW-009]
+  F-FW-UI-HUD-001-C-003:
+    hash: "64370"
+    by: [UC-FW-009]
+  F-FW-UI-HUD-002-C-001:
+    hash: "14580"
+    by: [UC-FW-009]
+  F-FW-UI-HUD-002-C-002:
+    hash: "b4327"
+    by: [UC-FW-009]
+  F-FW-UI-HUD-002-C-003:
+    hash: "da3ef"
+    by: [UC-FW-009]
+  F-FW-UI-HUD-005-C-001:
+    hash: "bc1b3"
+    by: [UC-FW-009]
+
 implicit:
   F-FW-ENGINE-BOOTSTRAP-003-C-003:
     hash: "813b7"
@@ -185,6 +263,42 @@ implicit:
     hash: "ea013"
     by: [UC-FW-003, UC-FW-006]
     reason: "Polymorphic MovementController registration is exercised during scene loading."
+  F-FW-INTERACTION-INVENTORY-001-C-001:
+    hash: "5f134"
+    by: [UC-FW-007]
+    reason: "HotspotModel fields (id, polygon, target_entity_id, walk_to, actions, visible_if, enabled) are exercised on scene load."
+  F-FW-INTERACTION-INVENTORY-002-C-002:
+    hash: "2b2f6"
+    by: [UC-FW-007]
+    reason: "Hotspots without walk_to trigger HotspotClickedEvent immediately in UC-FW-007."
+  F-FW-INTERACTION-INVENTORY-004-C-001:
+    hash: "ddf73"
+    by: [UC-FW-007]
+    reason: "InventoryDatabaseModel and ItemModel catalogs are loaded at startup."
+  F-FW-INTERACTION-INVENTORY-004-C-004:
+    hash: "da5f3"
+    by: [UC-FW-007]
+    reason: "item_id_to_var_name synchronizes has_item_collectible for visible_if evaluation."
+  F-FW-NARRATIVE-CUTSCENES-001-C-001:
+    hash: "7acda"
+    by: [UC-FW-008]
+    reason: "InkRunner.load_story loads the compiled Ink story JSON during view setup."
+  F-FW-NARRATIVE-CUTSCENES-002-C-001:
+    hash: "bad92"
+    by: [UC-FW-008]
+    reason: "Ink story variables are read and mutated during knot evaluation."
+  F-FW-NARRATIVE-CUTSCENES-004-C-002:
+    hash: "ef440"
+    by: [UC-FW-008]
+    reason: "NarrativeCoordinator resolves speaker and dialogue text localization with raw fallback."
+  F-FW-NARRATIVE-CUTSCENES-004-C-003:
+    hash: "d5681"
+    by: [UC-FW-008]
+    reason: "Non-transition Ink events execute immediately while CHANGE_SCENE defers until advance."
+  F-FW-UI-HUD-004-C-002:
+    hash: "1fb97"
+    by: [UC-FW-009]
+    reason: "DefaultMenuUI is assembled and registered via GameUIBuilder alongside PauseModalUI."
 
 skipped:
   F-FW-ENGINE-BOOTSTRAP-002-C-003:
@@ -214,3 +328,36 @@ skipped:
   F-FW-VIEWPORT-CAMERA-003-C-003:
     hash: "c33c2"
     reason: "Pixel-snap integer rounding toggle on CameraController is verified by unit tests."
+  F-FW-INTERACTION-INVENTORY-004-C-002:
+    hash: "df5f1"
+    reason: "Duplicate/unknown item add_item/remove_item/set_items contract is verified by unit tests."
+  F-FW-INTERACTION-INVENTORY-004-C-003:
+    hash: "35b45"
+    reason: "Localized get_item_info fallback lookup is verified by unit tests."
+  F-FW-NARRATIVE-CUTSCENES-001-C-003:
+    hash: "7bb83"
+    reason: "Unloaded story InkEvaluationError guard is verified by unit tests."
+  F-FW-NARRATIVE-CUTSCENES-002-C-002:
+    hash: "6e20b"
+    reason: "InkRunner export_state/import_state serialization is verified by unit tests / UC-FW-010."
+  F-FW-NARRATIVE-CUTSCENES-002-C-003:
+    hash: "afcbf"
+    reason: "GameLoadedEvent Ink state restoration is verified by unit tests / UC-FW-010."
+  F-FW-NARRATIVE-CUTSCENES-003-C-002:
+    hash: "f05ab"
+    reason: "Custom register_ink_event SDK hook is verified by unit tests."
+  F-FW-NARRATIVE-CUTSCENES-005-C-003:
+    hash: "0194e"
+    reason: "Composite parallel/sequential cutscene blocks are verified by unit tests."
+  F-FW-NARRATIVE-CUTSCENES-005-C-004:
+    hash: "daf9a"
+    reason: "Custom CutsceneStepRegistry handler registration is verified by unit tests."
+  F-FW-UI-HUD-003-C-001:
+    hash: "3411a"
+    reason: "HUDVisibilityController edge-hover trigger/hysteresis zones are verified by unit tests."
+  F-FW-UI-HUD-003-C-002:
+    hash: "58eac"
+    reason: "HUDVisibilityController dialogue suppression is verified by unit tests."
+  F-FW-UI-HUD-005-C-002:
+    hash: "9a9ad"
+    reason: "Custom *UIProtocol replacement via GameUIBuilder is verified by unit tests."

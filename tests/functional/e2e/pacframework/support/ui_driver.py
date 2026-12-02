@@ -19,6 +19,7 @@ _KEY_MAP: dict[str, int] = {
     "ENTER": arcade.key.ENTER,
     "RETURN": arcade.key.RETURN,
     "TAB": arcade.key.TAB,
+    "P": arcade.key.P,
 }
 
 

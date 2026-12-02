@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-292: Implement Framework E2E Use Cases for Gameplay Narrative and UI (UC-FW-007 to UC-FW-009)
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** GENERAL
 - **References:** 
   - Prerequisite Tasks: [TASK-290](../archive/TASK-290-establish-framework-e2e-testing-foundation-and-uc-fw-001-prototype.md), [TASK-291](./TASK-291-implement-framework-e2e-use-cases-for-core-rendering-camera-and-navigation-uc-fw-003-to-uc-fw-006.md)
@@ -113,9 +113,14 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [conftest.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/conftest.py)
   - [NEW] [test_e2e_fw_interaction_and_inventory.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py)
   - [NEW] [test_e2e_fw_narrative_and_cutscenes.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py)
+- [x] **Framework E2E Support, Tests & Coverage (WP2):**
+  - [MODIFY] [bootstrap_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/bootstrap_driver.py)
+  - [NEW] [test_e2e_fw_ui_and_hud.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml)
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `UiAppDriver`, `write_ink_story_in_sandbox`, `UC-FW-007`, and `UC-FW-008`. Fixed `PACGameplayView.on_mouse_press` to block stray walkbox clicks during active `CutsceneRunner` ActionLists, and fixed `GameplayAppDriver.click_hotspot` to resolve `target_entity_id` bounding-box centers.
+- **WP2 Completed:** Implemented `UC-FW-009` (`test_e2e_fw_ui_and_hud.py`), added `RecordingCustomGUIElement` & `register_custom_ui` to `BootstrapAppDriver`, updated `UC-FW-007`..`UC-FW-009` statuses to `approved`, and registered all Cluster 2 constraints in `docs/product/usecases/fw/e2e_coverage.yaml` (`e2e-coverage --context fw` and `--preflight` passed).
 
 ---
 
