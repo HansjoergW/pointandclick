@@ -18,6 +18,7 @@ graph TD
     subgraph DSN["Scene Designer & Visual Tooling (`dsn`)"]
         DSN-CANVAS["<b>DSN-CANVAS</b><br>Scene Designer Canvas Viewport, Visual Tools, and Interactive Guides"]
         DSN-COMMAND-UNDO["<b>DSN-COMMAND-UNDO</b><br>Scene Designer Command History, Atomic Undo/Redo, and Dirty Tracking"]
+        DSN-CUTSCENE-EDITOR["<b>DSN-CUTSCENE-EDITOR</b><br>Scene Designer Cutscene Sequencer, Choreography Visualization & In-Editor Preview"]
         DSN-HIERARCHY["<b>DSN-HIERARCHY</b><br>Scene Designer Hierarchy Tree View and Entity Organization"]
         DSN-INSPECTOR["<b>DSN-INSPECTOR</b><br>Scene Designer Property Inspectors and Contextual Panels"]
         DSN-LPC-SPRITE-CREATOR["<b>DSN-LPC-SPRITE-CREATOR</b><br>LPC Sprite Creator UI & PacDesigner Integration"]
@@ -33,6 +34,13 @@ graph TD
     DSN-COMMAND-UNDO --> DSN-INSPECTOR
     DSN-COMMAND-UNDO --> DSN-PROJECT-IO
     DSN-COMMAND-UNDO --> DSN-SHELL
+    DSN-CUTSCENE-EDITOR --> DSN-HIERARCHY
+    DSN-CUTSCENE-EDITOR --> DSN-INSPECTOR
+    DSN-CUTSCENE-EDITOR --> DSN-CANVAS
+    DSN-CUTSCENE-EDITOR --> DSN-COMMAND-UNDO
+    DSN-CUTSCENE-EDITOR --> DSN-PROJECT-IO
+    DSN-CUTSCENE-EDITOR --> DSN-PREVIEW-RUNNER
+    DSN-CUTSCENE-EDITOR --> DSN-SHELL
     DSN-HIERARCHY --> DSN-CANVAS
     DSN-HIERARCHY --> DSN-COMMAND-UNDO
     DSN-HIERARCHY --> DSN-INSPECTOR
@@ -60,6 +68,7 @@ graph TD
 | :--- | :--- | :--- | :--- | :--- |
 | `[DSN-CANVAS](./DSN-CANVAS.md)` | Scene Designer Canvas Viewport, Visual Tools, and Interactive Guides | `ACTIVE` | 16 | Interactive canvas viewport, layered scene rendering, coordinate transformation, pan and zoom navigation, and direct manipulation tools. |
 | `[DSN-COMMAND-UNDO](./DSN-COMMAND-UNDO.md)` | Scene Designer Command History, Atomic Undo/Redo, and Dirty Tracking | `ACTIVE` | 4 | Command history lifecycle via QUndoStack, batching atomic actions such as vertex drags and transformations with dirty state tracking. |
+| `[DSN-CUTSCENE-EDITOR](./DSN-CUTSCENE-EDITOR.md)` | Scene Designer Cutscene Sequencer, Choreography Visualization & In-Editor Preview | `DRAFT` | 6 | Defines scene-scoped cutscene authoring in pacdesigner, including Hierarchy integration, nested parallel/sequential ActionList editing, contextual step parameter forms, canvas choreography gizmos, and in-editor preview. |
 | `[DSN-HIERARCHY](./DSN-HIERARCHY.md)` | Scene Designer Hierarchy Tree View and Entity Organization | `ACTIVE` | 5 | Interactive tree view reflecting entity layers, walkboxes, and hotspots with bidirectional canvas selection synchronization. |
 | `[DSN-INSPECTOR](./DSN-INSPECTOR.md)` | Scene Designer Property Inspectors and Contextual Panels | `ACTIVE` | 13 | Context-sensitive property inspectors for modifying selected scene entities, hotspots, walkboxes, and movement trajectories. |
 | `[DSN-LPC-SPRITE-CREATOR](./DSN-LPC-SPRITE-CREATOR.md)` | LPC Sprite Creator UI & PacDesigner Integration | `ACTIVE` | 5 | Defines the 4-column LPC Sprite Creator UI, Z-order layer/sub-layer stack, body-type and animation-mode filtering, live preview, PacDesigner integration, and artifact export. |

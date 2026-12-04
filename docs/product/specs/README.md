@@ -23,6 +23,7 @@ graph TD
     subgraph DSN["Scene Designer & Visual Tooling (`dsn`)"]
         DSN-CANVAS["<b>DSN-CANVAS</b><br>Scene Designer Canvas Viewport, Visual Tools, and Interactive Guides"]
         DSN-COMMAND-UNDO["<b>DSN-COMMAND-UNDO</b><br>Scene Designer Command History, Atomic Undo/Redo, and Dirty Tracking"]
+        DSN-CUTSCENE-EDITOR["<b>DSN-CUTSCENE-EDITOR</b><br>Scene Designer Cutscene Sequencer, Choreography Visualization & In-Editor Preview"]
         DSN-HIERARCHY["<b>DSN-HIERARCHY</b><br>Scene Designer Hierarchy Tree View and Entity Organization"]
         DSN-INSPECTOR["<b>DSN-INSPECTOR</b><br>Scene Designer Property Inspectors and Contextual Panels"]
         DSN-LPC-SPRITE-CREATOR["<b>DSN-LPC-SPRITE-CREATOR</b><br>LPC Sprite Creator UI & PacDesigner Integration"]
@@ -56,6 +57,14 @@ graph TD
     DSN-COMMAND-UNDO --> DSN-INSPECTOR
     DSN-COMMAND-UNDO --> DSN-PROJECT-IO
     DSN-COMMAND-UNDO --> DSN-SHELL
+    DSN-CUTSCENE-EDITOR --> DSN-HIERARCHY
+    DSN-CUTSCENE-EDITOR --> DSN-INSPECTOR
+    DSN-CUTSCENE-EDITOR --> DSN-CANVAS
+    DSN-CUTSCENE-EDITOR --> DSN-COMMAND-UNDO
+    DSN-CUTSCENE-EDITOR --> DSN-PROJECT-IO
+    DSN-CUTSCENE-EDITOR --> DSN-PREVIEW-RUNNER
+    DSN-CUTSCENE-EDITOR --> DSN-SHELL
+    DSN-CUTSCENE-EDITOR --> FW-NARRATIVE-CUTSCENES
     DSN-HIERARCHY --> DSN-CANVAS
     DSN-HIERARCHY --> DSN-COMMAND-UNDO
     DSN-HIERARCHY --> DSN-INSPECTOR
@@ -137,6 +146,7 @@ graph TD
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `dsn` | `[DSN-CANVAS](./dsn/DSN-CANVAS.md)` | Scene Designer Canvas Viewport, Visual Tools, and Interactive Guides | `ACTIVE` | 16 | [DSN-CANVAS.md](./dsn/DSN-CANVAS.md) |
 | `dsn` | `[DSN-COMMAND-UNDO](./dsn/DSN-COMMAND-UNDO.md)` | Scene Designer Command History, Atomic Undo/Redo, and Dirty Tracking | `ACTIVE` | 4 | [DSN-COMMAND-UNDO.md](./dsn/DSN-COMMAND-UNDO.md) |
+| `dsn` | `[DSN-CUTSCENE-EDITOR](./dsn/DSN-CUTSCENE-EDITOR.md)` | Scene Designer Cutscene Sequencer, Choreography Visualization & In-Editor Preview | `DRAFT` | 6 | [DSN-CUTSCENE-EDITOR.md](./dsn/DSN-CUTSCENE-EDITOR.md) |
 | `dsn` | `[DSN-HIERARCHY](./dsn/DSN-HIERARCHY.md)` | Scene Designer Hierarchy Tree View and Entity Organization | `ACTIVE` | 5 | [DSN-HIERARCHY.md](./dsn/DSN-HIERARCHY.md) |
 | `dsn` | `[DSN-INSPECTOR](./dsn/DSN-INSPECTOR.md)` | Scene Designer Property Inspectors and Contextual Panels | `ACTIVE` | 13 | [DSN-INSPECTOR.md](./dsn/DSN-INSPECTOR.md) |
 | `dsn` | `[DSN-LPC-SPRITE-CREATOR](./dsn/DSN-LPC-SPRITE-CREATOR.md)` | LPC Sprite Creator UI & PacDesigner Integration | `ACTIVE` | 5 | [DSN-LPC-SPRITE-CREATOR.md](./dsn/DSN-LPC-SPRITE-CREATOR.md) |

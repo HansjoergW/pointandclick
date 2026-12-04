@@ -116,6 +116,8 @@ Narrative events embedded in Ink scripts dispatch through `InkEventRegistry` to 
 | `F-FW-NARRATIVE-CUTSCENES-005-C-002` | Built-in cutscene step handlers support entity choreography (`walk_to`, `return_to_origin`, `face_entity`, `pause_entity`, `resume_entity`), camera framing (`camera_zoom`, `camera_reset`), and inline dialogue (`start_dialog`). | `IMPLEMENTED` | `true` | `26275` |
 | `F-FW-NARRATIVE-CUTSCENES-005-C-003` | Composite step handlers support concurrent execution via `parallel` (completing only when all child steps finish) and ordered nesting via `sequential`. | `IMPLEMENTED` | `true` | `0194e` |
 | `F-FW-NARRATIVE-CUTSCENES-005-C-004` | Game developers can register custom cutscene step types in `CutsceneStepRegistry` receiving a `CutsceneContext` without modifying framework internals. | `IMPLEMENTED` | `true` | `daf9a` |
+| `F-FW-NARRATIVE-CUTSCENES-005-C-005` | Built-in cutscene step `play_animation` plays a named animation sequence (`animation`) on `entity_id` from its Sprite-Sheet Manifest (`loop: bool = False`, `wait: bool = True`, rejecting `loop=True` with `wait=True`). | `DEFINED` | `false` | `601e2` |
+| `F-FW-NARRATIVE-CUTSCENES-005-C-006` | Built-in cutscene step `wait` pauses cutscene progression for `duration: float >= 0` seconds before advancing. | `DEFINED` | `false` | `1de63` |
 
 ---
 
