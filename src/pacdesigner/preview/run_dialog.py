@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
     QHeaderView,
+    QLabel,
     QListWidget,
     QListWidgetItem,
     QPushButton,
@@ -131,6 +132,20 @@ class RunConfigurationDialog(QDialog):
         self._disable_menu_check.setChecked(default_disable_menu)
         opt_layout.addWidget(self._isolate_check)
         opt_layout.addWidget(self._disable_menu_check)
+
+        cutscene_row = QHBoxLayout()
+        cutscene_row.addWidget(QLabel("Trigger Cutscene:", options_group))
+        self._cutscene_combo = QComboBox(options_group)
+        self._cutscene_combo.addItem("(Scene Default)", None)
+        for cid in sorted(self._context.scene.cutscenes.keys()):
+            self._cutscene_combo.addItem(cid, cid)
+        if self._initial_config and self._initial_config.initial_cutscene_override:
+            idx = self._cutscene_combo.findData(self._initial_config.initial_cutscene_override)
+            if idx >= 0:
+                self._cutscene_combo.setCurrentIndex(idx)
+        cutscene_row.addWidget(self._cutscene_combo)
+        opt_layout.addLayout(cutscene_row)
+
         layout.addWidget(options_group)
 
     def _get_story_file(self) -> Path | None:
@@ -279,6 +294,7 @@ class RunConfigurationDialog(QDialog):
         table_vars = self._collect_table_variables()
         narrative_variables = {**item_vars, **table_vars}
 
+        selected_cutscene = self._cutscene_combo.currentData()
         return PreviewConfigModel(
             scene_id=self._context.scene.id,
             scene_file_path=str(self._context.file_path.resolve()) if self._context.file_path else None,
@@ -289,4 +305,5 @@ class RunConfigurationDialog(QDialog):
             narrative_variables=narrative_variables,
             isolate_scene=self._isolate_check.isChecked(),
             disable_menu=self._disable_menu_check.isChecked(),
+            initial_cutscene_override=str(selected_cutscene) if selected_cutscene else None,
         )

@@ -41,3 +41,7 @@ class PreviewConfigModel(BaseModel):
         default=True,
         description="Whether to disable in-game menu chrome and modals during preview.",
     )
+    initial_cutscene_override: str | None = Field(
+        default=None,
+        description="Optional cutscene ID to trigger immediately upon preview launch.",
+    )

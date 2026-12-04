@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-04T13:29:26.874651+00:00",
+  "generated_at": "2026-12-04T13:34:49.906640+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1031,7 +1031,7 @@
     "src/pacframework/presentation/preview_bootstrap.py": {
       "summary": "Preview bootstrap helper configuring and launching Arcade window for preview mode.",
       "layer": "presentation",
-      "hash": "sha256:68e73b29bd677da007c803a2320cb3a7478d9f1f117c6f2e08b7bfeb74ea9d16",
+      "hash": "sha256:710e58bcec1c952aa8a1bf3bff217bdaa8f58bec80fa44c4460cf534391b0115",
       "symbols": [
         "create_preview_environment",
         "launch_preview_window"
@@ -1447,7 +1447,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:368253c20551df26b2a85fd69449f4442a35947c9298590f360005459bc18810",
+      "hash": "sha256:b323b54d100bb3492cfefbc9ffd227e3fe619622e5ac2810237b62ffb6648af4",
       "symbols": [
         "MainWindow"
       ]
@@ -1501,7 +1501,7 @@
     "src/pacdesigner/canvaspane/cutscene_gizmo.py": {
       "summary": "Interactive EditorPane gizmo for dragging and click-to-picking cutscene walk_to targets.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:e2e40842b952406a24eb741c2eb988341cc7e70079be05a714ade7cc8b372486",
+      "hash": "sha256:a6787d93dac08b36edb3e2178f3af931e3a1bd66978007c84c3710615b898f2d",
       "symbols": [
         "CutsceneGizmoElement"
       ]
@@ -1954,15 +1954,28 @@
     "src/pacdesigner/cutscene/__init__.py": {
       "summary": "Cutscene authoring and choreography preview subsystem for pacdesigner.",
       "layer": "designer.cutscene",
-      "hash": "sha256:5faccce2e4ba8e2c6ae56faf9be4acdc3a0ab5b439dcf8af9304de00c40e50c7",
+      "hash": "sha256:001b48e7b05d1b184db9e1731a24a81bf6f6312e5748f67ad06c58719435eff7",
       "symbols": [
+        "CutscenePreviewPlayer",
         "CutsceneSequencerModel",
         "CutsceneSequencerPanel",
+        "DialogCallout",
+        "EntityPreviewState",
         "STEP_CATEGORIES",
         "SequencerNode",
         "StepValidationIssue",
         "create_default_step",
         "validate_cutscene_steps"
+      ]
+    },
+    "src/pacdesigner/cutscene/preview_player.py": {
+      "summary": "Lightweight non-mutating in-editor choreography preview player for pacdesigner.",
+      "layer": "designer.cutscene",
+      "hash": "sha256:a71ac7c1d6927ad7630adac296235a1959a3d90cf8547da16d947b85ca042461",
+      "symbols": [
+        "CutscenePreviewPlayer",
+        "DialogCallout",
+        "EntityPreviewState"
       ]
     },
     "src/pacdesigner/cutscene/sequencer_model.py": {
@@ -2331,7 +2344,7 @@
     "src/pacdesigner/preview/models.py": {
       "summary": "Data models for scene designer preview configuration.",
       "layer": "designer.preview",
-      "hash": "sha256:dc42f2c8fbc4b83e6cd449e816a47d865dc9dd60d79bee26630a05eb1b43800f",
+      "hash": "sha256:a2d671cf88ad8428a64fc9d56d857d1cfeacca523b92cfd49e6c8f5f05822bcd",
       "symbols": [
         "PreviewConfigModel"
       ]
@@ -2339,7 +2352,7 @@
     "src/pacdesigner/preview/run_dialog.py": {
       "summary": "Dialog allowing authors to configure preview launch parameters and simulation state.",
       "layer": "designer.preview",
-      "hash": "sha256:61e6acf517058e70ef8394f542b029bc9d01e2e0fa83a14bff7e55963dbd8053",
+      "hash": "sha256:8c2c966e141b485e69841aa4861f20a3633e042bb80e0b1be87626d85bf531e6",
       "symbols": [
         "RunConfigurationDialog"
       ]
@@ -2347,7 +2360,7 @@
     "src/pacdesigner/preview/state_builder.py": {
       "summary": "Builder transforming PreviewConfigModel into SaveGameDataModel payload.",
       "layer": "designer.preview",
-      "hash": "sha256:fe5b67fbd7d0d2173564aae9147c142ad36a77923a416f822697b3336e0518bd",
+      "hash": "sha256:c83cb9625f36370b210a24ae562503d63757cca16b7b6f26a182b225783a4263",
       "symbols": [
         "PreviewStateBuilder"
       ]

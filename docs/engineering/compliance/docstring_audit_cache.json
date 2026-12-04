@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-04T13:27:48.783881+00:00",
-  "total_symbols": 1033,
+  "last_updated": "2026-12-04T13:33:32.550322+00:00",
+  "total_symbols": 1039,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -324,6 +324,12 @@
     "pacdesigner.commands.vertex_commands.MoveWalkboxVertexCommand.undo": "2e4ab276c6a71a1c3c8bcac20b4b060b6ba40d25fe493cb66204bf3f62539395",
     "pacdesigner.commands.vertex_commands.ReorderVertexCommand.redo": "d27ef75547f9c88faa61705482ccd9da3e83ca67b734193dde39599d58efcf6b",
     "pacdesigner.commands.vertex_commands.ReorderVertexCommand.undo": "8dbe88a236800c4d7366e661dad4ac30c9b5c879c83babae0ae386cd411135d5",
+    "pacdesigner.cutscene.preview_player.CutscenePreviewPlayer.pause": "c54c2d8c89ec53e69ce5409b6ff8fb0cd720f92d87a30877ccd3b73c34399900",
+    "pacdesigner.cutscene.preview_player.CutscenePreviewPlayer.play": "e872701fd081085bf493654d64ed28a2fc4b313dfcb2f24fa39f43e24849370f",
+    "pacdesigner.cutscene.preview_player.CutscenePreviewPlayer.reset": "5a5467d68bbce0579a1c6953ee3de47f4066bbaaf043a94c449bb2fa3d8030ae",
+    "pacdesigner.cutscene.preview_player.CutscenePreviewPlayer.step_forward": "d79caadc83199b18e389cffe7e06c66de6b06dfcf3001f5fc42855f9f111d8fd",
+    "pacdesigner.cutscene.preview_player.CutscenePreviewPlayer.stop": "5da78db964ae850d40b6f8b01d2fa9ace817f09e9f33a872895b55df9e21909b",
+    "pacdesigner.cutscene.preview_player.CutscenePreviewPlayer.tick": "1dbfe9ee94a81c15b55f93ae000bde6d82c91afb798359753076c10f5dcf6562",
     "pacdesigner.cutscene.sequencer_model.CutsceneSequencerModel.build_nodes": "6ea92ca6d069d3b66517f37161b31dd1f59498eb86ae8ed9f17a4bb7d37f1c1d",
     "pacdesigner.cutscene.sequencer_model.CutsceneSequencerModel.format_step_label": "8f583aa12cd6ce8f2c3a862bdf9ad0f826ff1e715e1edfdd81e285de3a86510e",
     "pacdesigner.cutscene.sequencer_model.create_default_step": "a690343b4a33d29ccd42c4ed57857bb037aff3fb618ee3e55cb767a6c2fd90e5",

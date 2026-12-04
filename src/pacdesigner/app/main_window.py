@@ -127,8 +127,19 @@ class MainWindow(QMainWindow):
             self._workspace_coordinator.restore_workspace_state()
 
     def _setup_cutscene_dock(self) -> None:
-        """Create and wire the dockable Cutscene Sequencer panel."""
+        """Create and wire the dockable Cutscene Sequencer panel and preview player."""
+        from pacdesigner.cutscene.preview_player import CutscenePreviewPlayer
+
         self._cutscene_sequencer = CutsceneSequencerPanel(context=self._context, parent=self)
+        self._cutscene_preview_player = CutscenePreviewPlayer(context=self._context, parent=self)
+        self._cutscene_sequencer.play_requested.connect(lambda cid: self._cutscene_preview_player.play(cutscene_id=cid))
+        self._cutscene_sequencer.pause_requested.connect(self._cutscene_preview_player.pause)
+        self._cutscene_sequencer.stop_requested.connect(self._cutscene_preview_player.stop)
+        self._cutscene_sequencer.step_forward_requested.connect(self._cutscene_preview_player.step_forward)
+        self._cutscene_sequencer.reset_requested.connect(self._cutscene_preview_player.reset)
+        self._cutscene_preview_player.active_steps_changed.connect(
+            lambda paths: self._cutscene_sequencer.set_active_preview_paths(paths=paths)
+        )
         self._cutscene_dock = LayoutManager.create_cutscene_dock(
             sequencer_panel=self._cutscene_sequencer,
             parent=self,

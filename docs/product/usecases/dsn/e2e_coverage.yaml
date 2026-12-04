@@ -800,6 +800,77 @@ covered:
     hash: "d6ace"
     by: [UC-DSN-007]
 
+  # UC-DSN-015: Cutscene Authoring, Sequencer, Gizmos & In-Editor Preview
+  F-DSN-CUTSCENE-EDITOR-001:
+    hash: "3a134"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-001-C-001:
+    hash: "c0160"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-001-C-002:
+    hash: "654c3"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-001-C-003:
+    hash: "bc08c"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-001-C-004:
+    hash: "07abd"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-002:
+    hash: "152ed"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-002-C-001:
+    hash: "4273e"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-002-C-002:
+    hash: "1f310"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-002-C-003:
+    hash: "584a0"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-002-C-004:
+    hash: "bfaa8"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-003:
+    hash: "d4f60"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-003-C-001:
+    hash: "5d48b"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-003-C-002:
+    hash: "05a5d"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-003-C-003:
+    hash: "2c147"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-003-C-004:
+    hash: "f5a6b"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-004:
+    hash: "c3477"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-004-C-001:
+    hash: "2f839"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-004-C-002:
+    hash: "957ce"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-005:
+    hash: "aa9d0"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-005-C-001:
+    hash: "9fb9c"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-005-C-002:
+    hash: "0ffe5"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-005-C-003:
+    hash: "1d416"
+    by: [UC-DSN-015]
+  F-DSN-CUTSCENE-EDITOR-005-C-004:
+    hash: "3c88d"
+    by: [UC-DSN-015]
+
 implicit: {}
 
 skipped:

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-04T13:29:27.753348+00:00",
+  "generated_at": "2026-12-04T13:33:37.367666+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -139,6 +139,15 @@
         "test_command_undo_forwarding_from_focused_inspector_editor",
         "test_command_undo_reversible_hotspot_lifecycle",
         "test_command_undo_walkbox_vertex_delete_and_min_guard"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py": {
+      "summary": "End-to-End tests for DSN-CUTSCENE-EDITOR: Cutscene authoring, sequencer, gizmos, and preview.",
+      "category": "e2e",
+      "hash": "sha256:07640586f312365b48b4f5e6f969facbd798dae07b2cfcfb2740b8f497d1122c",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_e2e_cutscene_authoring_sequencer_inspector_gizmo_and_preview"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py": {
@@ -987,7 +996,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_cutscene_gizmo.py": {
       "summary": "Unit tests for CutsceneGizmoElement handle drag, click-to-pick, and bidirectional selection.",
       "category": "unit",
-      "hash": "sha256:5fc5ca0746f8e6805d814718ac9797d44249f56c0ac6e5496ab11d050b9a0df5",
+      "hash": "sha256:62925dc5f516081f9c82b76ebccb5c3e45aa904d6a64d9f61ee187a125a33d66",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_gizmo_drag_select_and_click_to_pick_with_undo",
@@ -1200,6 +1209,16 @@
         "test_move_polygon_command_walkbox_and_hotspot",
         "test_move_walkbox_vertex_command_redo_and_undo",
         "test_reorder_vertex_command"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/cutscene/test_preview_player.py": {
+      "summary": "Unit tests for CutscenePreviewPlayer and runtime preview cutscene override.",
+      "category": "unit",
+      "hash": "sha256:c5335694f2ced9e04161cef4c79f698572d0977dc9745df6baac561d715e16b1",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_preview_player_walk_dialog_callout_parallel_and_clean_restore",
+        "test_runtime_preview_initial_cutscene_override_end_to_end"
       ]
     },
     "tests/functional/unit/pacdesigner/cutscene/test_sequencer_model.py": {

@@ -3,7 +3,7 @@ id: SPEC-DSN-CUTSCENE-EDITOR
 context_id: DSN-CUTSCENE-EDITOR
 title: "Scene Designer Cutscene Sequencer, Choreography Visualization & In-Editor Preview"
 type: specification
-status: DRAFT
+status: ACTIVE
 description: "Defines scene-scoped cutscene authoring in pacdesigner, including Hierarchy integration, nested parallel/sequential ActionList editing, contextual step parameter forms, canvas choreography gizmos, and in-editor preview."
 last_updated: 2026-12-04
 tags: [specification, designer, cutscenes, sequencer, preview]
@@ -46,8 +46,8 @@ related_specs:
 ## Features
 
 ### F-DSN-CUTSCENE-EDITOR-001: Scene Cutscene Discovery, Hierarchy Integration & Initial Cutscene
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `3a134`
 
 Scene cutscenes are organized under a `Cutscenes` category node in `DSN-HIERARCHY` and persisted in `SceneModel.cutscenes`, with `SceneModel.initial_cutscene` and hotspot `cutscene:<id>` triggers selectable from defined scene cutscene IDs.
@@ -55,16 +55,16 @@ Scene cutscenes are organized under a `Cutscenes` category node in `DSN-HIERARCH
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CUTSCENE-EDITOR-001-C-001` | `DSN-HIERARCHY` displays a `Cutscenes` node listing all keys in `SceneModel.cutscenes`, supporting create, rename, duplicate, and delete operations with unique identifier validation. | `DEFINED` | `false` | `c0160` |
-| `F-DSN-CUTSCENE-EDITOR-001-C-002` | Scene/Player Inspector exposes an `initial_cutscene` dropdown populated from `SceneModel.cutscenes` keys (plus a None option). | `DEFINED` | `false` | `654c3` |
-| `F-DSN-CUTSCENE-EDITOR-001-C-003` | Hotspot action editors offer autocomplete or picker suggestions for `cutscene:<id>` referencing defined scene cutscene IDs. | `DEFINED` | `false` | `bc08c` |
-| `F-DSN-CUTSCENE-EDITOR-001-C-004` | Renaming a cutscene atomically updates `SceneModel.initial_cutscene` and any matching hotspot `cutscene:<id>` references within the same `QUndoCommand` and round-trips cleanly through `DSN-PROJECT-IO`. | `DEFINED` | `false` | `07abd` |
+| `F-DSN-CUTSCENE-EDITOR-001-C-001` | `DSN-HIERARCHY` displays a `Cutscenes` node listing all keys in `SceneModel.cutscenes`, supporting create, rename, duplicate, and delete operations with unique identifier validation. | `IMPLEMENTED` | `true` | `c0160` |
+| `F-DSN-CUTSCENE-EDITOR-001-C-002` | Scene/Player Inspector exposes an `initial_cutscene` dropdown populated from `SceneModel.cutscenes` keys (plus a None option). | `IMPLEMENTED` | `true` | `654c3` |
+| `F-DSN-CUTSCENE-EDITOR-001-C-003` | Hotspot action editors offer autocomplete or picker suggestions for `cutscene:<id>` referencing defined scene cutscene IDs. | `IMPLEMENTED` | `true` | `bc08c` |
+| `F-DSN-CUTSCENE-EDITOR-001-C-004` | Renaming a cutscene atomically updates `SceneModel.initial_cutscene` and any matching hotspot `cutscene:<id>` references within the same `QUndoCommand` and round-trips cleanly through `DSN-PROJECT-IO`. | `IMPLEMENTED` | `true` | `07abd` |
 
 ---
 
 ### F-DSN-CUTSCENE-EDITOR-002: Cutscene Sequencer Dock & Arbitrary Nested ActionList Editing
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `152ed`
 
 Selecting a cutscene opens the dockable Cutscene Sequencer panel, displaying an expandable nested tree of `parallel` and `sequential` composite blocks and leaf steps with full reordering and undo/redo.
@@ -72,16 +72,16 @@ Selecting a cutscene opens the dockable Cutscene Sequencer panel, displaying an 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CUTSCENE-EDITOR-002-C-001` | Cutscene Sequencer renders arbitrary nesting depth of `parallel` and `sequential` blocks alongside leaf steps in an interactive tree/outline, showing an empty-state prompt when no cutscene is selected. | `DEFINED` | `false` | `4273e` |
-| `F-DSN-CUTSCENE-EDITOR-002-C-002` | Authors can insert steps via a categorized action picker (Entity Choreography, Camera, Narrative, Timing, Composite), reorder steps within or across composite blocks, duplicate, and delete steps. | `DEFINED` | `false` | `1f310` |
-| `F-DSN-CUTSCENE-EDITOR-002-C-003` | All structural mutations in the Cutscene Sequencer push atomic `QUndoCommand`s to the document undo stack. | `DEFINED` | `false` | `584a0` |
-| `F-DSN-CUTSCENE-EDITOR-002-C-004` | Sequencer items display inline validation badges for broken entity references, `walk_to` targets outside the scene `Walkbox`, or invalid `play_animation` (`loop=true` with `wait=true`) configurations. | `DEFINED` | `false` | `bfaa8` |
+| `F-DSN-CUTSCENE-EDITOR-002-C-001` | Cutscene Sequencer renders arbitrary nesting depth of `parallel` and `sequential` blocks alongside leaf steps in an interactive tree/outline, showing an empty-state prompt when no cutscene is selected. | `IMPLEMENTED` | `true` | `4273e` |
+| `F-DSN-CUTSCENE-EDITOR-002-C-002` | Authors can insert steps via a categorized action picker (Entity Choreography, Camera, Narrative, Timing, Composite), reorder steps within or across composite blocks, duplicate, and delete steps. | `IMPLEMENTED` | `true` | `1f310` |
+| `F-DSN-CUTSCENE-EDITOR-002-C-003` | All structural mutations in the Cutscene Sequencer push atomic `QUndoCommand`s to the document undo stack. | `IMPLEMENTED` | `true` | `584a0` |
+| `F-DSN-CUTSCENE-EDITOR-002-C-004` | Sequencer items display inline validation badges for broken entity references, `walk_to` targets outside the scene `Walkbox`, or invalid `play_animation` (`loop=true` with `wait=true`) configurations. | `IMPLEMENTED` | `true` | `bfaa8` |
 
 ---
 
 ### F-DSN-CUTSCENE-EDITOR-003: Contextual Step Parameter Inspector & Dynamic Scene Pickers
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `d4f60`
 
 Selecting any step in the Cutscene Sequencer populates `DSN-INSPECTOR` with a schema-driven parameter form featuring dynamic dropdowns for scene entities, animation keys, and step-specific options.
@@ -89,16 +89,16 @@ Selecting any step in the Cutscene Sequencer populates `DSN-INSPECTOR` with a sc
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CUTSCENE-EDITOR-003-C-001` | Entity selectors (`entity_id`, `target_entity_id`) dynamically list `player` and all named scene entities/drawings. | `DEFINED` | `false` | `5d48b` |
-| `F-DSN-CUTSCENE-EDITOR-003-C-002` | `walk_to` switches parameter fields between `absolute` (`position: PixelPoint`) and `relative_entity` (`target_entity_id`, `offset: PixelPoint`), and exposes the `store_origin` toggle. | `DEFINED` | `false` | `05a5d` |
-| `F-DSN-CUTSCENE-EDITOR-003-C-003` | `play_animation` provides an animation key selector populated from the target entity's Sprite-Sheet Manifest (`loop`, `wait`), and `wait` exposes `duration: float >= 0`. | `DEFINED` | `false` | `2c147` |
-| `F-DSN-CUTSCENE-EDITOR-003-C-004` | `start_dialog` supports `ink:<knot>` or literal/i18n dialogue payloads and optional `speaker`; `camera_zoom` exposes `zoom`, `duration`, `target_entity_id`, and `wait`, while `camera_reset` exposes `duration` and `wait`. | `DEFINED` | `false` | `f5a6b` |
+| `F-DSN-CUTSCENE-EDITOR-003-C-001` | Entity selectors (`entity_id`, `target_entity_id`) dynamically list `player` and all named scene entities/drawings. | `IMPLEMENTED` | `true` | `5d48b` |
+| `F-DSN-CUTSCENE-EDITOR-003-C-002` | `walk_to` switches parameter fields between `absolute` (`position: PixelPoint`) and `relative_entity` (`target_entity_id`, `offset: PixelPoint`), and exposes the `store_origin` toggle. | `IMPLEMENTED` | `true` | `05a5d` |
+| `F-DSN-CUTSCENE-EDITOR-003-C-003` | `play_animation` provides an animation key selector populated from the target entity's Sprite-Sheet Manifest (`loop`, `wait`), and `wait` exposes `duration: float >= 0`. | `IMPLEMENTED` | `true` | `2c147` |
+| `F-DSN-CUTSCENE-EDITOR-003-C-004` | `start_dialog` supports `ink:<knot>` or literal/i18n dialogue payloads and optional `speaker`; `camera_zoom` exposes `zoom`, `duration`, `target_entity_id`, and `wait`, while `camera_reset` exposes `duration` and `wait`. | `IMPLEMENTED` | `true` | `f5a6b` |
 
 ---
 
 ### F-DSN-CUTSCENE-EDITOR-004: Canvas Visualization, Spatial Picking & Interactive Gizmos
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `c3477`
 
 The Designer canvas visualizes active cutscene choreography on `GuidePane` and provides interactive spatial handles on `EditorPane` for picking and dragging movement targets and camera framing.
@@ -106,14 +106,14 @@ The Designer canvas visualizes active cutscene choreography on `GuidePane` and p
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CUTSCENE-EDITOR-004-C-001` | `GuidePane` renders chained, numbered `walk_to` trajectory paths/arrows (accumulating prior `walk_to` endpoints per entity) and ghosted target markers for the selected cutscene, highlighting the selected step. | `DEFINED` | `false` | `2f839` |
-| `F-DSN-CUTSCENE-EDITOR-004-C-002` | `EditorPane` provides draggable spatial handles and canvas click-to-pick mode for `walk_to` target `position`/`offset` (`QUndoCommand` backed), and clicking a handle selects the corresponding step in the Cutscene Sequencer. | `DEFINED` | `false` | `957ce` |
+| `F-DSN-CUTSCENE-EDITOR-004-C-001` | `GuidePane` renders chained, numbered `walk_to` trajectory paths/arrows (accumulating prior `walk_to` endpoints per entity) and ghosted target markers for the selected cutscene, highlighting the selected step. | `IMPLEMENTED` | `true` | `2f839` |
+| `F-DSN-CUTSCENE-EDITOR-004-C-002` | `EditorPane` provides draggable spatial handles and canvas click-to-pick mode for `walk_to` target `position`/`offset` (`QUndoCommand` backed), and clicking a handle selects the corresponding step in the Cutscene Sequencer. | `IMPLEMENTED` | `true` | `957ce` |
 
 ---
 
 ### F-DSN-CUTSCENE-EDITOR-005: In-Editor Choreography Preview & Runtime Preview Integration
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `aa9d0`
 
 The Cutscene Sequencer includes transport controls for lightweight in-editor choreography preview on `GamePane`/`GuidePane`, while full runtime playback with Ink and audio uses `DSN-PREVIEW-RUNNER`.
@@ -121,10 +121,10 @@ The Cutscene Sequencer includes transport controls for lightweight in-editor cho
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CUTSCENE-EDITOR-005-C-001` | Sequencer transport controls (`Play`, `Pause`, `Stop`, `Step`, `Reset`) animate `walk_to` (using `Walkbox` A* pathfinding), `face_entity`, `play_animation`, `wait`, `camera_zoom`/`camera_reset`, and `parallel`/`sequential` timing directly on the Designer canvas while highlighting active steps in the Sequencer. | `DEFINED` | `false` | `9fb9c` |
-| `F-DSN-CUTSCENE-EDITOR-005-C-002` | In-editor preview renders `start_dialog` steps as non-blocking canvas callouts/badges that auto-advance after a short preview delay (or immediately on `Step`) without invoking Ink or audio runtime. | `DEFINED` | `false` | `0ffe5` |
-| `F-DSN-CUTSCENE-EDITOR-005-C-003` | Stopping or resetting in-editor preview restores all entity positions, orientations, animations, and camera state without mutating `SceneModel` or marking the document dirty. | `DEFINED` | `false` | `1d416` |
-| `F-DSN-CUTSCENE-EDITOR-005-C-004` | `DSN-PREVIEW-RUNNER` supports launching a full runtime preview configured to trigger a selected cutscene directly. | `DEFINED` | `false` | `3c88d` |
+| `F-DSN-CUTSCENE-EDITOR-005-C-001` | Sequencer transport controls (`Play`, `Pause`, `Stop`, `Step`, `Reset`) animate `walk_to` (using `Walkbox` A* pathfinding), `face_entity`, `play_animation`, `wait`, `camera_zoom`/`camera_reset`, and `parallel`/`sequential` timing directly on the Designer canvas while highlighting active steps in the Sequencer. | `IMPLEMENTED` | `true` | `9fb9c` |
+| `F-DSN-CUTSCENE-EDITOR-005-C-002` | In-editor preview renders `start_dialog` steps as non-blocking canvas callouts/badges that auto-advance after a short preview delay (or immediately on `Step`) without invoking Ink or audio runtime. | `IMPLEMENTED` | `true` | `0ffe5` |
+| `F-DSN-CUTSCENE-EDITOR-005-C-003` | Stopping or resetting in-editor preview restores all entity positions, orientations, animations, and camera state without mutating `SceneModel` or marking the document dirty. | `IMPLEMENTED` | `true` | `1d416` |
+| `F-DSN-CUTSCENE-EDITOR-005-C-004` | `DSN-PREVIEW-RUNNER` supports launching a full runtime preview configured to trigger a selected cutscene directly. | `IMPLEMENTED` | `true` | `3c88d` |
 
 ---
 

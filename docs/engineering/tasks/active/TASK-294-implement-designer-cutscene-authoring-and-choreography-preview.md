@@ -57,20 +57,20 @@ Implement framework cutscene step extensions (`play_animation` and `wait` in `FW
 - [x] **Cutscene Sequencer Dock (`F-DSN-CUTSCENE-EDITOR-002`):** Selecting a cutscene opens the dockable Cutscene Sequencer with arbitrary `parallel`/`sequential` nesting, categorized action insertion, reordering, duplication, deletion, empty-state prompt, and inline validation badges (missing entity, `walk_to` outside `Walkbox`, `play_animation` `loop=True & wait=True`).
 - [x] **Contextual Step Inspector (`F-DSN-CUTSCENE-EDITOR-003`):** Selecting a step populates `DSN-INSPECTOR` with dynamic entity/animation dropdowns, `walk_to` `absolute`/`relative_entity` + `store_origin` switching, `start_dialog`, `camera_zoom`/`camera_reset` (`zoom`, `duration`, `target_entity_id`, `wait`), and `wait` (`duration`).
 - [x] **Canvas Choreography & Spatial Picking (`F-DSN-CUTSCENE-EDITOR-004`):** `GuidePane` renders chained, numbered `walk_to` paths and target ghosts for the selected cutscene; `EditorPane` provides draggable handles and click-to-pick for `walk_to` targets (`QUndoCommand` backed) and bidirectional step selection.
-- [ ] **In-Editor & Runtime Preview (`F-DSN-CUTSCENE-EDITOR-005`):** Sequencer transport controls (`Play`, `Pause`, `Stop`, `Step`, `Reset`) animate choreography on the Designer canvas using `Walkbox` A* pathfinding, highlight active steps, show auto-advancing `start_dialog` callouts, and restore clean scene state without dirtying `DocumentContext`; `DSN-PREVIEW-RUNNER` can launch a full runtime preview at a selected cutscene.
+- [x] **In-Editor & Runtime Preview (`F-DSN-CUTSCENE-EDITOR-005`):** Sequencer transport controls (`Play`, `Pause`, `Stop`, `Step`, `Reset`) animate choreography on the Designer canvas using `Walkbox` A* pathfinding, highlight active steps, show auto-advancing `start_dialog` callouts, and restore clean scene state without dirtying `DocumentContext`; `DSN-PREVIEW-RUNNER` can launch a full runtime preview at a selected cutscene.
 - [ ] **QA & Spec Sync:** `poetry run python run_qa.py` passes with >90% coverage and `F-FW-NARRATIVE-CUTSCENES-005-C-005`/`C-006` + `F-DSN-CUTSCENE-EDITOR-001`..`005` are synced to `IMPLEMENTED` / `tested: true` upon completion.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-NARRATIVE-CUTSCENES-005-C-005` | Constraint | Built-in `play_animation` step model & handler (`entity_id`, `animation`, `loop`, `wait`) | [x] | [x] | [ ] |
-| `F-FW-NARRATIVE-CUTSCENES-005-C-006` | Constraint | Built-in `wait` step model & handler (`duration: float >= 0`) | [x] | [x] | [ ] |
-| `F-DSN-CUTSCENE-EDITOR-001` | Feature | Scene Cutscene Discovery, Hierarchy Integration & Initial Cutscene (`C-001`..`C-004`) | [x] | [x] | [ ] |
-| `F-DSN-CUTSCENE-EDITOR-002` | Feature | Cutscene Sequencer Dock & Arbitrary Nested ActionList Editing (`C-001`..`C-004`) | [x] | [x] | [ ] |
-| `F-DSN-CUTSCENE-EDITOR-003` | Feature | Contextual Step Parameter Inspector & Dynamic Scene Pickers (`C-001`..`C-004`) | [x] | [x] | [ ] |
-| `F-DSN-CUTSCENE-EDITOR-004` | Feature | Canvas Visualization, Spatial Picking & Interactive Gizmos (`C-001`..`C-002`) | [x] | [x] | [ ] |
-| `F-DSN-CUTSCENE-EDITOR-005` | Feature | In-Editor Choreography Preview & Runtime Preview Integration (`C-001`..`C-004`) | [ ] | [ ] | [ ] |
+| `F-FW-NARRATIVE-CUTSCENES-005-C-005` | Constraint | Built-in `play_animation` step model & handler (`entity_id`, `animation`, `loop`, `wait`) | [x] | [x] | [x] |
+| `F-FW-NARRATIVE-CUTSCENES-005-C-006` | Constraint | Built-in `wait` step model & handler (`duration: float >= 0`) | [x] | [x] | [x] |
+| `F-DSN-CUTSCENE-EDITOR-001` | Feature | Scene Cutscene Discovery, Hierarchy Integration & Initial Cutscene (`C-001`..`C-004`) | [x] | [x] | [x] |
+| `F-DSN-CUTSCENE-EDITOR-002` | Feature | Cutscene Sequencer Dock & Arbitrary Nested ActionList Editing (`C-001`..`C-004`) | [x] | [x] | [x] |
+| `F-DSN-CUTSCENE-EDITOR-003` | Feature | Contextual Step Parameter Inspector & Dynamic Scene Pickers (`C-001`..`C-004`) | [x] | [x] | [x] |
+| `F-DSN-CUTSCENE-EDITOR-004` | Feature | Canvas Visualization, Spatial Picking & Interactive Gizmos (`C-001`..`C-002`) | [x] | [x] | [x] |
+| `F-DSN-CUTSCENE-EDITOR-005` | Feature | In-Editor Choreography Preview & Runtime Preview Integration (`C-001`..`C-004`) | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - `src/pacframework/core/narrative/cutscenes/models.py`: Add `CutsceneStepPlayAnimation` (`action: Literal["play_animation"]`, `entity_id: str`, `animation: str`, `loop: bool = False`, `should_wait: bool = Field(default=True, alias="wait")`, `@model_validator` rejecting `loop=True and should_wait=True`) and `CutsceneStepWait` (`action: Literal["wait"]`, `duration: float = Field(ge=0.0)`); extend `CutsceneStepModel` union.
@@ -109,7 +109,7 @@ Implement framework cutscene step extensions (`play_animation` and `wait` in `FW
     - Source: `src/pacdesigner/canvaspane/cutscene_overlay.py`, `src/pacdesigner/canvaspane/cutscene_gizmo.py`, `src/pacdesigner/canvaspane/projection_builder.py`
     - Tests: `tests/functional/unit/pacdesigner/canvaspane/test_cutscene_overlay.py`, `tests/functional/unit/pacdesigner/canvaspane/test_cutscene_gizmo.py`, `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP6: In-Editor Choreography Preview, Runtime Preview Runner & E2E**
+  - [x] **WP6: In-Editor Choreography Preview, Runtime Preview Runner & E2E**
     - Source: `src/pacdesigner/cutscene/preview_player.py`, `src/pacdesigner/preview/models.py`, `src/pacdesigner/preview/run_dialog.py`, `src/pacdesigner/preview/state_builder.py`, `src/pacframework/presentation/preview_bootstrap.py`
     - Docs / E2E SSOT: `docs/product/usecases/dsn/UC-DSN-015-cutscene-authoring-and-choreography-preview.md`, `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Tests: `tests/functional/unit/pacdesigner/cutscene/test_preview_player.py`, `tests/functional/unit/pacdesigner/preview/test_run_dialog.py`, `tests/functional/unit/pacdesigner/preview/test_state_builder.py`, `tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py`
