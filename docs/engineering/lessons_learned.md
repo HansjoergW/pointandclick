@@ -28,6 +28,17 @@ last_audited_task: TASK-294
 
 ## 3. Implementation & Verification
 
+### LL-IMP-028: UI-Wiring Completeness & E2E Driver Verification
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-294
+- **Tasks:** TASK-294
+- **Summary:** In multi-WP `pacdesigner` features, isolated unit tests can pass while new `QUndoCommand`s, canvas pick modes, `QTimer` playback loops, or bidirectional selection signals remain unwired in `SceneTreeView`, `InspectorPanel`, `CutsceneSequencerPanel`, or `MainWindow`. E2E tests that push commands directly or instantiate standalone controllers mask these UI-wiring gaps.
+- **Actionable Rule:** Before closing each UI work package, verify that every new `BaseCommand` subclass and interaction signal has at least one live UI caller in `src/pacdesigner/`, and write E2E tests that drive real UI triggers (context menus, buttons, gizmo events, transport controls) rather than invoking backend commands directly.
+- **Examples:**
+  - ❌ Bad: Creating `CreateCutsceneCommand` with 0 callers in `src/pacdesigner/` and testing E2E via `ctx.push_command(CreateCutsceneCommand(...))`.
+  - ✅ Good: Wiring context menu / helper actions in `SceneTreeView` and driving `tree_view.create_cutscene(...)`, `inspector._pick_target_btn.click()`, and `sequencer._play_btn.click()` in E2E tests.
+
+
 ### LL-IMP-027: Headless Qt Widget Visibility & Ephemeral Rebuild State
 
 - **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-281
@@ -258,8 +269,8 @@ last_audited_task: TASK-294
 
 ### LL-IMP-016: Defensive Companion Manifest Resolution in Asset Loaders
 
-- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-219
-- **Tasks:** TASK-208, TASK-212, TASK-219
+- **Status:** [ESCALATE] | **Occurrences:** 4 | **Last Seen:** TASK-294
+- **Tasks:** TASK-208, TASK-212, TASK-219, TASK-294
 - **Summary:** When migrating or supporting sprite and animation manifests (`.yaml`/`.json`), scene files or legacy configurations may still reference raw image paths (`.png`). Attempting to load binary image files directly with text parsers (`load_data_file`) causes sudden `UnicodeDecodeError` crashes at runtime.
 - **Actionable Rule:** In asset loaders and drawing adapters expecting manifests, defensively probe for a companion `.yaml`, `.yml`, or `.json` file sharing the stem before opening files as text. If no manifest is found and a binary image was passed, raise a descriptive domain error (e.g. `InvalidAssetManifestError`) instead of allowing raw text decoders to crash.
 
