@@ -71,7 +71,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`cutscene`](file:///src/pacdesigner/cutscene) | Cutscene authoring and choreography preview subsystem for pacdesigner. | `CutsceneSequencerModel`, `CutsceneSequencerPanel`, `STEP_CATEGORIES`, `SequencerNode` |
 | [`dialogs`](file:///src/pacdesigner/dialogs) | Package exports for scoped asset picker dialogs. | `AudioPreviewPicker`, `ScopedAssetPicker`, `ThumbnailCache` |
 | [`hierarchy`](file:///src/pacdesigner/hierarchy) | Hierarchy tree components for pacdesigner. | `AddDrawingDialog`, `SceneTreeModel`, `SceneTreeView`, `TreeBuilder` |
-| [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `CoordinateListAdapterProtocol`, `CoordinateListWidget`, `DrawingAudioSection`, `DrawingInspector` |
+| [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `CoordinateListAdapterProtocol`, `CoordinateListWidget`, `CutsceneStepInspector`, `DrawingAudioSection` |
 | [`environment`](file:///src/pacdesigner/inspector/environment) | Package exports for environment property inspectors. | `AudioInspector`, `EnvironmentInspector` |
 | [`movement`](file:///src/pacdesigner/inspector/movement) | Movement inspector subsystem for pacdesigner. | `EllipseMovementSection`, `MovementInspectorRegistry`, `PatrolMovementSection`, `default_movement_inspector_registry` |
 | [`player`](file:///src/pacdesigner/inspector/player) | Package exports for player and entrances property inspectors. | `EntrancesInspector`, `PlayerInspector` |

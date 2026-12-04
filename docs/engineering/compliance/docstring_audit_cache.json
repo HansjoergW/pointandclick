@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-04T13:17:52.431848+00:00",
-  "total_symbols": 1017,
+  "last_updated": "2026-12-04T13:21:53.841365+00:00",
+  "total_symbols": 1020,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -370,6 +370,9 @@
     "pacdesigner.inspector.coordinate_list_widget.CoordinateListAdapterProtocol.update_coordinate": "cffe53ff4dec3e81dedfff636d6f74cb83b710b89d8b9da4631f4140e18a41a3",
     "pacdesigner.inspector.coordinate_list_widget.CoordinateListWidget.refresh": "bfe10c10f03ddef0a189e6e70cf78a8dde5fd132fb96e4a358e31556565c5b3d",
     "pacdesigner.inspector.coordinate_list_widget.CoordinateListWidget.set_selected_vertex": "51a3f81d0035446b5a4668b73a0262f9b9f80979120b934d7404d982e14d58da",
+    "pacdesigner.inspector.cutscene_step_inspector.CutsceneStepInspector.available_entities": "624204c29e12dfe1a634ccc813ec9ca7787f9ecc2940b425bf53e889308d809f",
+    "pacdesigner.inspector.cutscene_step_inspector.CutsceneStepInspector.refresh": "015d05bef68edd1c65c97d3b7cdcd32df17ef27a651a76fdb2db963f784c39f6",
+    "pacdesigner.inspector.cutscene_step_inspector.CutsceneStepInspector.resolve_entity_animations": "94e12abd17c996c32a40f34f2abd9bf73b03d0e899a047c80b88fcc990c14772",
     "pacdesigner.inspector.drawing_audio_section.DrawingAudioSection.refresh": "eb4a857fb662d623e1f8ff485064af505029cfa2210739eef3563376bdcea0e1",
     "pacdesigner.inspector.drawing_inspector.DrawingInspector.focus_section": "88d00d9bf1c3e1b6581bc5aafaac9ecd6a0dbc3ae81b03596619b9ca0ddc585a",
     "pacdesigner.inspector.drawing_inspector.DrawingInspector.refresh": "f192173756a20e3394689b13105798181c58e84de7ad2a50139fc47c3c550109",

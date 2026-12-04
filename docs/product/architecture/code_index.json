@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-04T13:19:33.819019+00:00",
+  "generated_at": "2026-12-04T13:24:03.296768+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1949,7 +1949,7 @@
     "src/pacdesigner/cutscene/sequencer_model.py": {
       "summary": "Sequencer tree projection, step factories, and inline validation for pacdesigner cutscenes.",
       "layer": "designer.cutscene",
-      "hash": "sha256:1e02fda7bb7beb38da62bca388c5beb862da7c16b1d22be0682a77106ecc3cca",
+      "hash": "sha256:7dc290359b28e76d948c51c678b80006b39848858f2b52f27bed7aa48c6db4f3",
       "symbols": [
         "CutsceneSequencerModel",
         "SequencerNode",
@@ -2095,6 +2095,14 @@
         "CoordinateListWidget"
       ]
     },
+    "src/pacdesigner/inspector/cutscene_step_inspector.py": {
+      "summary": "Contextual property inspector for editing individual cutscene steps in pacdesigner.",
+      "layer": "designer.inspector",
+      "hash": "sha256:3df361e2b3b61c9f2f8c7785f562f37d531385237af7fdbd80c668896c38c802",
+      "symbols": [
+        "CutsceneStepInspector"
+      ]
+    },
     "src/pacdesigner/inspector/drawing_audio_section.py": {
       "summary": "DrawingAudioSection providing collapsible positional audio emitter controls for drawing models.",
       "layer": "designer.inspector",
@@ -2171,7 +2179,7 @@
     "src/pacdesigner/inspector/inspector_panel.py": {
       "summary": "InspectorPanel hosting dynamic property forms based on active selection.",
       "layer": "designer.inspector",
-      "hash": "sha256:3d252c3e83f84bd136b0fa4fde89a84b6578e3a42ae4852bc07cff94f63f8d71",
+      "hash": "sha256:2d47906f64feeb54423b1702122f4483a79a9182516e7ccad35b45933801dd6c",
       "symbols": [
         "InspectorPanel",
         "InspectorWidgetProtocol"

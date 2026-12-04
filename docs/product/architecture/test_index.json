@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-04T13:19:34.699397+00:00",
+  "generated_at": "2026-12-04T13:23:30.504998+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1430,6 +1430,17 @@
         "test_coordinate_list_widget_spinbox_dispatch_and_commit",
         "test_hotspot_polygon_adapter_full_operations",
         "test_walkbox_polygon_adapter_full_operations"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/test_cutscene_step_inspector.py": {
+      "summary": "Unit tests for CutsceneStepInspector dynamic pickers and schema-driven forms.",
+      "category": "unit",
+      "hash": "sha256:f98fb00ac6211958d9a8b901120cd4d6f62c52e2f36de86440d25c27cc4afcbb",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_dialog_and_camera_step_inspectors_and_panel_mounting",
+        "test_play_animation_manifest_keys_and_wait_duration",
+        "test_walk_to_mode_switching_and_entity_dropdown"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_drawing_audio_section.py": {
