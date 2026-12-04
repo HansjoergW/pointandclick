@@ -62,6 +62,11 @@ class _CutsceneContextImpl:
         """Stored origin positions for entities prior to cutscene disruption."""
         return self._entity_origins
 
+    @property
+    def elapsed_time(self) -> float:
+        """Total simulated cutscene playback time elapsed in seconds."""
+        return self._runner.elapsed_time
+
     def trigger_dialog(self, *, dialog_payload: str, speaker_name: str | None = None) -> None:
         """Trigger narrative dialogue or Ink knot.
 
@@ -121,6 +126,7 @@ class CutsceneRunner:
         self.steps: list[CutsceneStepModel] = []
         self.current_step_index: int = -1
         self.state: CutsceneState = CutsceneState.IDLE
+        self.elapsed_time: float = 0.0
         self._current_step_result: StepExecutionResultModel | None = None
         self._context: _CutsceneContextImpl = _CutsceneContextImpl(
             runner=self,
@@ -182,6 +188,7 @@ class CutsceneRunner:
         self.steps = steps
         self.current_step_index = 0
         self.state = CutsceneState.RUNNING_STEPS
+        self.elapsed_time = 0.0
         self._current_step_result = None
         self._context = _CutsceneContextImpl(
             runner=self,
@@ -200,6 +207,7 @@ class CutsceneRunner:
         self.steps = []
         self.current_step_index = -1
         self.state = CutsceneState.IDLE
+        self.elapsed_time = 0.0
         self._current_step_result = None
 
     def skip_cutscene(self) -> None:
@@ -254,6 +262,9 @@ class CutsceneRunner:
         """
         if not self.is_active():
             return
+
+        if delta_time > 0.0:
+            self.elapsed_time += delta_time
 
         if (
             self.state == CutsceneState.WAITING_FOR_ASYNC

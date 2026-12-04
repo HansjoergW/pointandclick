@@ -101,6 +101,11 @@ class CutsceneContext(Protocol):
         """Stored origin positions for entities prior to cutscene disruption."""
         ...
 
+    @property
+    def elapsed_time(self) -> float:
+        """Total simulated cutscene playback time elapsed in seconds."""
+        ...
+
     def trigger_dialog(self, *, dialog_payload: str, speaker_name: str | None = None) -> None:
         """Trigger narrative dialogue or Ink knot.
 

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-02T08:00:42.964863+00:00",
+  "generated_at": "2026-12-04T13:08:22.177262+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2067,20 +2067,23 @@
     "tests/functional/unit/pacframework/core/narrative/cutscenes/test_models.py": {
       "summary": "Unit tests for narrative cutscene step models and polymorphic validation.",
       "category": "unit",
-      "hash": "sha256:14f4a57e2c8d8dd1882baa3319c61c7f8f1573a4d9c164f54d9585ba89cf9d5e",
+      "hash": "sha256:da05a971906d4847fa8109e980cad11a27dcedc3c7f6b23f50f2cca7211761ac",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_composite_steps",
         "test_cutscene_step_atomic_models",
-        "test_cutscene_step_polymorphic_parsing"
+        "test_cutscene_step_play_animation_validation",
+        "test_cutscene_step_polymorphic_parsing",
+        "test_cutscene_step_wait_validation"
       ]
     },
     "tests/functional/unit/pacframework/core/narrative/test_cutscene_runner.py": {
       "summary": "Unit tests for CutsceneRunner and declarative action sequences.",
       "category": "unit",
-      "hash": "sha256:c81796f4354efbb08d5ae8b61defd310162a0c39929b119c5eaed562f1275250",
+      "hash": "sha256:e5999bb7abc2e6c4b6468c698885bc27cf9ef5bf0c5e846b6b0b9bb1e2ecc0d9",
       "compliance_rules": [],
       "test_cases": [
+        "test_cutscene_runner_play_animation_and_wait",
         "test_cutscene_runner_step_execution",
         "test_cutscene_runner_subscribes_to_cutscene_start_requested_event"
       ]
@@ -2304,7 +2307,7 @@
     "tests/functional/unit/pacframework/core/registries/test_cutscene.py": {
       "summary": "Unit tests for CutsceneStepRegistry, built-in handlers, and Cutscenes 2.0 execution.",
       "category": "unit",
-      "hash": "sha256:a0e3d99ce970e1cb18d8fade7461992516cc82981ead1efd70fe2e0cabe5efab",
+      "hash": "sha256:46fc5d5703fe691b4154b9b144587a46cc76d20052af660afd8e2e531e4e51f7",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_context_protocol_conformance",
@@ -2316,7 +2319,7 @@
     "tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py": {
       "summary": "Unit tests for built-in cutscene step handlers.",
       "category": "unit",
-      "hash": "sha256:ed69dc243bdc18f4b3564bb53acaaee7e405bffa0d9d188cc66ebd382383447a",
+      "hash": "sha256:5e8ad71cdfbb9a6ecd2b5c2968de963852c4150ea53c8aa50a57a2cac71660c7",
       "compliance_rules": [],
       "test_cases": [
         "test_handle_camera_zoom_and_reset",
@@ -2324,6 +2327,8 @@
         "test_handle_face_entity",
         "test_handle_parallel_and_sequential_empty",
         "test_handle_pause_and_resume_entity",
+        "test_handle_play_animation",
+        "test_handle_wait",
         "test_handle_walk_to_and_return_to_origin"
       ]
     },

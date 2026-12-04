@@ -10,10 +10,12 @@ from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepFaceEntity,
     CutsceneStepParallel,
     CutsceneStepPauseEntity,
+    CutsceneStepPlayAnimation,
     CutsceneStepResumeEntity,
     CutsceneStepReturnToOrigin,
     CutsceneStepSequential,
     CutsceneStepStartDialog,
+    CutsceneStepWait,
     CutsceneStepWalkTo,
 )
 from pacframework.core.navigation.geometry import Direction, Point
@@ -28,10 +30,12 @@ from pacframework.core.registries.cutscene_handlers import (
     handle_face_entity,
     handle_parallel,
     handle_pause_entity,
+    handle_play_animation,
     handle_resume_entity,
     handle_return_to_origin,
     handle_sequential,
     handle_start_dialog,
+    handle_wait,
     handle_walk_to,
 )
 from pacframework.core.scene.entities import MovingEntity
@@ -48,6 +52,7 @@ class DummyContext:
         self.dialogs: list[tuple[str, str | None]] = []
         self._is_dialog_active: bool = False
         self._entity_origins: dict[str, Point] = {}
+        self.elapsed_time: float = 0.0
 
     @property
     def entity_resolver(self) -> EntityResolver:
@@ -171,3 +176,57 @@ def test_handle_parallel_and_sequential_empty() -> None:
 
     res_seq = handle_sequential(step=CutsceneStepSequential(action="sequential", steps=[]), context=context)
     assert res_seq.is_complete is True
+
+
+@pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-005-C-005", hash="601e2")
+def test_handle_play_animation() -> None:
+    """Verifies play_animation waits for non-looping completion and returns immediately when wait=False."""
+    animator = MagicMock()
+    animator.get_animation_textures.return_value = ["f1", "f2", "f3", "f4", "f5"]
+    entity = MovingEntity(position=Point(x=10.0, y=10.0), animator=animator)
+    entity.walk_fps = 10.0
+    resolver = MagicMock(spec=EntityResolver)
+    resolver.get_entity.return_value = entity
+    context = DummyContext(entity_resolver=resolver)
+
+    res_wait = handle_play_animation(
+        step=CutsceneStepPlayAnimation(
+            action="play_animation", entity_id="npc", animation="wave", loop=False, wait=True
+        ),
+        context=context,
+    )
+    assert entity.current_action == "wave"
+    assert res_wait.check_finished() is False
+    entity.update(delta_time=0.5)
+    assert res_wait.check_finished() is True
+
+    res_nowait = handle_play_animation(
+        step=CutsceneStepPlayAnimation(
+            action="play_animation", entity_id="npc", animation="idle", loop=True, wait=False
+        ),
+        context=context,
+    )
+    assert res_nowait.is_complete is True
+    assert entity.current_action == "idle"
+
+    resolver.get_entity.return_value = None
+    res_missing = handle_play_animation(
+        step=CutsceneStepPlayAnimation(action="play_animation", entity_id="missing", animation="wave"),
+        context=context,
+    )
+    assert res_missing.is_complete is True
+
+
+@pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-005-C-006", hash="1de63")
+def test_handle_wait() -> None:
+    """Verifies wait handler completes once simulated context elapsed_time reaches duration."""
+    context = DummyContext()
+    res_zero = handle_wait(step=CutsceneStepWait(action="wait", duration=0.0), context=context)
+    assert res_zero.is_complete is True
+
+    res = handle_wait(step=CutsceneStepWait(action="wait", duration=1.5), context=context)
+    assert res.check_finished() is False
+    context.elapsed_time = 1.0
+    assert res.check_finished() is False
+    context.elapsed_time = 1.5
+    assert res.check_finished() is True

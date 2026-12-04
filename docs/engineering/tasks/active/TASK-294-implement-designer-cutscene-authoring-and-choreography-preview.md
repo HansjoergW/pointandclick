@@ -2,7 +2,7 @@
 id: TASK-294
 title: Implement Designer Cutscene Authoring and Choreography Preview
 type: task
-status: planned
+status: active
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-294: Implement Designer Cutscene Authoring and Choreography Preview."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-294: Implement Designer Cutscene Authoring and Choreography Preview
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Target Specifications: [DSN-CUTSCENE-EDITOR.md](../../../product/specs/dsn/DSN-CUTSCENE-EDITOR.md) (`F-DSN-CUTSCENE-EDITOR-001` through `005`; **`F-DSN-CUTSCENE-EDITOR-006` explicitly out of scope**), [FW-NARRATIVE-CUTSCENES.md](../../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md) (`F-FW-NARRATIVE-CUTSCENES-005-C-005`, `F-FW-NARRATIVE-CUTSCENES-005-C-006`)
@@ -19,7 +19,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [designer.md](../../guidelines/designer.md), [python_pyside6_guideline.md](../../guidelines/code/python_pyside6_guideline.md), [tests.md](../../guidelines/tests.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `9671dea9-b241-4fba-8c8b-48e0cfa43dcd`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `e36c96d7-4023-45c7-ba60-811b9a3a617c`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-294-thoughts.md](../../../scratch/TASK-294-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -52,7 +52,7 @@ No modifications allowed during implementation without moving the task back to U
 Implement framework cutscene step extensions (`play_animation` and `wait` in `FW-NARRATIVE-CUTSCENES`) and full scene-scoped cutscene authoring in `pacdesigner` (`DSN-CUTSCENE-EDITOR` features `001`–`005`): `Cutscenes` Hierarchy integration, dockable Cutscene Sequencer with arbitrary `parallel`/`sequential` nesting, contextual step parameter Inspector with dynamic pickers, `GuidePane`/`EditorPane` choreography visualization and spatial picking, and lightweight in-editor choreography preview + `DSN-PREVIEW-RUNNER` launch support. Generic key-value/YAML fallback editing for unrecognized custom steps (`F-DSN-CUTSCENE-EDITOR-006`) is explicitly deferred out of scope.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Framework `play_animation` & `wait` (`F-FW-NARRATIVE-CUTSCENES-005-C-005`, `C-006`):** `CutsceneRunner` executes `play_animation` (`entity_id`, `animation`, `loop=False`, `wait=True`; rejects `loop=True` with `wait=True`) and `wait` (`duration >= 0`) headlessly.
+- [x] **Framework `play_animation` & `wait` (`F-FW-NARRATIVE-CUTSCENES-005-C-005`, `C-006`):** `CutsceneRunner` executes `play_animation` (`entity_id`, `animation`, `loop=False`, `wait=True`; rejects `loop=True` with `wait=True`) and `wait` (`duration >= 0`) headlessly.
 - [ ] **Hierarchy & Scene Cutscene Management (`F-DSN-CUTSCENE-EDITOR-001`):** `DSN-HIERARCHY` displays a `Cutscenes` node supporting create, rename (atomically updating `initial_cutscene` and hotspot `cutscene:<id>` references), duplicate, and delete via `QUndoCommand`s; `PlayerInspector` exposes `initial_cutscene` dropdown; `HotspotInspector` suggests `cutscene:<id>` actions.
 - [ ] **Cutscene Sequencer Dock (`F-DSN-CUTSCENE-EDITOR-002`):** Selecting a cutscene opens the dockable Cutscene Sequencer with arbitrary `parallel`/`sequential` nesting, categorized action insertion, reordering, duplication, deletion, empty-state prompt, and inline validation badges (missing entity, `walk_to` outside `Walkbox`, `play_animation` `loop=True & wait=True`).
 - [ ] **Contextual Step Inspector (`F-DSN-CUTSCENE-EDITOR-003`):** Selecting a step populates `DSN-INSPECTOR` with dynamic entity/animation dropdowns, `walk_to` `absolute`/`relative_entity` + `store_origin` switching, `start_dialog`, `camera_zoom`/`camera_reset` (`zoom`, `duration`, `target_entity_id`, `wait`), and `wait` (`duration`).
@@ -64,8 +64,8 @@ Implement framework cutscene step extensions (`play_animation` and `wait` in `FW
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-NARRATIVE-CUTSCENES-005-C-005` | Constraint | Built-in `play_animation` step model & handler (`entity_id`, `animation`, `loop`, `wait`) | [ ] | [ ] | [ ] |
-| `F-FW-NARRATIVE-CUTSCENES-005-C-006` | Constraint | Built-in `wait` step model & handler (`duration: float >= 0`) | [ ] | [ ] | [ ] |
+| `F-FW-NARRATIVE-CUTSCENES-005-C-005` | Constraint | Built-in `play_animation` step model & handler (`entity_id`, `animation`, `loop`, `wait`) | [x] | [x] | [ ] |
+| `F-FW-NARRATIVE-CUTSCENES-005-C-006` | Constraint | Built-in `wait` step model & handler (`duration: float >= 0`) | [x] | [x] | [ ] |
 | `F-DSN-CUTSCENE-EDITOR-001` | Feature | Scene Cutscene Discovery, Hierarchy Integration & Initial Cutscene (`C-001`..`C-004`) | [ ] | [ ] | [ ] |
 | `F-DSN-CUTSCENE-EDITOR-002` | Feature | Cutscene Sequencer Dock & Arbitrary Nested ActionList Editing (`C-001`..`C-004`) | [ ] | [ ] | [ ] |
 | `F-DSN-CUTSCENE-EDITOR-003` | Feature | Contextual Step Parameter Inspector & Dynamic Scene Pickers (`C-001`..`C-004`) | [ ] | [ ] | [ ] |
@@ -89,7 +89,7 @@ Implement framework cutscene step extensions (`play_animation` and `wait` in `FW
   - **Non-Mutating Preview Snapshot:** `CutscenePreviewPlayer` snapshots entity positions, facing directions, animations, and camera zoom before playback and restores them on `Stop`/`Reset` without touching `DocumentContext` dirty state.
   - **PySide6 Handle Stability (`CDE-QT6-002`, `CDE-QT6-003`):** `CutsceneGizmo` keeps `pos()` at `(0, 0)` and updates target handle positions in-place during drag.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Framework `play_animation` & `wait` Cutscene Steps**
+  - [x] **WP1: Framework `play_animation` & `wait` Cutscene Steps**
     - Source: `src/pacframework/core/narrative/cutscenes/models.py`, `src/pacframework/core/registries/cutscene.py`, `src/pacframework/core/narrative/cutscene_runner.py`, `src/pacframework/core/scene/entities.py`, `src/pacframework/core/registries/cutscene_handlers.py`
     - Tests: `tests/functional/unit/pacframework/core/narrative/cutscenes/test_models.py`, `tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py`, `tests/functional/unit/pacframework/core/narrative/test_cutscene_runner.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`

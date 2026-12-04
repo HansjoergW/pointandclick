@@ -1,5 +1,7 @@
 """Unit tests for CutsceneRunner and declarative action sequences."""
 
+from unittest.mock import MagicMock
+
 import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
@@ -9,8 +11,10 @@ from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepFaceEntity,
     CutsceneStepModel,
     CutsceneStepPauseEntity,
+    CutsceneStepPlayAnimation,
     CutsceneStepResumeEntity,
     CutsceneStepStartDialog,
+    CutsceneStepWait,
     CutsceneStepWalkTo,
 )
 from pacframework.core.navigation.controllers.patrol import PatrolMovementController
@@ -133,3 +137,35 @@ def test_cutscene_runner_subscribes_to_cutscene_start_requested_event() -> None:
 
     assert runner.is_active() is True
     assert runner.current_cutscene_id == "event_seq"
+
+
+@pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-005-C-005", hash="601e2")
+@pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-005-C-006", hash="1de63")
+def test_cutscene_runner_play_animation_and_wait() -> None:
+    """Verifies CutsceneRunner executes wait and play_animation steps deterministically."""
+    scenes_path = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+    scene_manager = SceneManager(scenes_path=scenes_path, assets_path=SUPPORT_RESOURCES_DIR)
+    scene_manager.load_scene(scene_id="scene_primary")
+
+    animator = MagicMock()
+    animator.get_animation_textures.return_value = ["f1", "f2", "f3", "f4"]
+    player = PlayerCharacterEntity(position=Point(x=100.0, y=80.0), speed=100.0, animator=animator)
+    player.walk_fps = 8.0
+    scene_manager.register_entity(entity_id="player", entity=player)
+
+    runner = CutsceneRunner(entity_resolver=scene_manager, event_bus=EventBus())
+    steps: list[CutsceneStepModel] = [
+        CutsceneStepPlayAnimation(action="play_animation", entity_id="player", animation="wave", loop=False, wait=True),
+        CutsceneStepWait(action="wait", duration=0.5),
+        CutsceneStepFaceEntity(action="face_entity", entity_id="player", direction="left"),
+    ]
+    runner.start_cutscene(cutscene_id="anim_wait", steps=steps)
+
+    assert runner.is_active() is True
+    assert player.current_action == "wave"
+    player.update(delta_time=0.5)
+    runner.update(delta_time=0.25)
+    assert runner.is_active() is True
+    runner.update(delta_time=0.25)
+    assert runner.is_active() is False
+    assert player.current_direction == Direction.WEST

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-02T07:09:21.327323+00:00",
+  "generated_at": "2026-12-04T13:08:21.389340+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -410,7 +410,7 @@
     "src/pacframework/core/narrative/cutscene_runner.py": {
       "summary": "Cutscene Runner — State machine and interpreter for declarative cutscene sequences.",
       "layer": "core",
-      "hash": "sha256:41793d164c230edfa6980a9d28944259b9659d911492dc9de875fe7affecee56",
+      "hash": "sha256:81679efc9cd9f402194a358b651315c42c5ba1995617a0341ec32c0c8b96d37d",
       "symbols": [
         "CameraResolver",
         "CutsceneContext",
@@ -422,7 +422,7 @@
     "src/pacframework/core/narrative/cutscenes/models.py": {
       "summary": "Data models for narrative cutscene steps and sequences.",
       "layer": "core",
-      "hash": "sha256:ea62e7b8fbc9ff341cc0d914f821c945c96e0512835e6467c9586cdb327cc67f",
+      "hash": "sha256:7ba164782a8bd18e31d3342c3f3ad96e9f49b90d7bb0dc67667a209c05760791",
       "symbols": [
         "CutsceneStepCameraReset",
         "CutsceneStepCameraZoom",
@@ -430,10 +430,12 @@
         "CutsceneStepModel",
         "CutsceneStepParallel",
         "CutsceneStepPauseEntity",
+        "CutsceneStepPlayAnimation",
         "CutsceneStepResumeEntity",
         "CutsceneStepReturnToOrigin",
         "CutsceneStepSequential",
         "CutsceneStepStartDialog",
+        "CutsceneStepWait",
         "CutsceneStepWalkTo"
       ]
     },
@@ -639,7 +641,7 @@
     "src/pacframework/core/registries/cutscene.py": {
       "summary": "Cutscene Step Registry, Protocols, and Handlers.",
       "layer": "core",
-      "hash": "sha256:d50cf13143f4b7b3bf7e6be18ae87b244afd4fdce3f06a4852b47f29a4efed20",
+      "hash": "sha256:20872b1b69615c2854a85fe5871d67a2534ea64df4fa33a0227a6cc170d25d2a",
       "symbols": [
         "CameraResolver",
         "CutsceneContext",
@@ -656,17 +658,19 @@
     "src/pacframework/core/registries/cutscene_handlers.py": {
       "summary": "Built-in cutscene step handlers registered with CutsceneStepRegistry.",
       "layer": "core",
-      "hash": "sha256:a8b4b404771ea5c9ae413e9b9539b46d83a2908b72b2342cf1e6eb0bacbe46e7",
+      "hash": "sha256:28498f24b4bcaee57c5735e3151c41f9f94f5dabd2b3d817c36fdcc013d4acfb",
       "symbols": [
         "handle_camera_reset",
         "handle_camera_zoom",
         "handle_face_entity",
         "handle_parallel",
         "handle_pause_entity",
+        "handle_play_animation",
         "handle_resume_entity",
         "handle_return_to_origin",
         "handle_sequential",
         "handle_start_dialog",
+        "handle_wait",
         "handle_walk_to",
         "register_default_cutscene_handlers"
       ]
@@ -793,7 +797,7 @@
     "src/pacframework/core/scene/entities.py": {
       "summary": "Character classes — Manages positioning, movement, animations, and rendering.",
       "layer": "core",
-      "hash": "sha256:82b08f86576f075c8606c885e905e0f796321e03916e5f42e3d7a28eb75edce5",
+      "hash": "sha256:cc0c00b12a077fb04d2f35919cc88986663f1254393a1d07b512f66cef4a1826",
       "symbols": [
         "Entity",
         "MovingEntity",

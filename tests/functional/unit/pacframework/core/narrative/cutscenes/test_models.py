@@ -1,6 +1,7 @@
 """Unit tests for narrative cutscene step models and polymorphic validation."""
 
-from pydantic import TypeAdapter
+import pytest
+from pydantic import TypeAdapter, ValidationError
 
 from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepCameraReset,
@@ -9,10 +10,12 @@ from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepModel,
     CutsceneStepParallel,
     CutsceneStepPauseEntity,
+    CutsceneStepPlayAnimation,
     CutsceneStepResumeEntity,
     CutsceneStepReturnToOrigin,
     CutsceneStepSequential,
     CutsceneStepStartDialog,
+    CutsceneStepWait,
     CutsceneStepWalkTo,
 )
 from pacframework.core.navigation.pixel_geometry import PixelPoint
@@ -72,3 +75,41 @@ def test_cutscene_composite_steps() -> None:
         steps=[seq, CutsceneStepCameraReset(action="camera_reset")],
     )
     assert len(par.steps) == 2
+
+
+@pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-005-C-005", hash="601e2")
+def test_cutscene_step_play_animation_validation() -> None:
+    """Verifies play_animation defaults, alias handling, and loop+wait rejection."""
+    adapter = TypeAdapter(CutsceneStepModel)
+    step = adapter.validate_python(
+        {"action": "play_animation", "entity_id": "npc", "animation": "wave", "loop": False, "wait": True}
+    )
+    assert isinstance(step, CutsceneStepPlayAnimation)
+    assert step.entity_id == "npc"
+    assert step.animation == "wave"
+    assert step.loop is False
+    assert step.should_wait is True
+
+    loop_step = CutsceneStepPlayAnimation(
+        action="play_animation", entity_id="npc", animation="idle", loop=True, wait=False
+    )
+    assert loop_step.loop is True
+    assert loop_step.should_wait is False
+
+    with pytest.raises(ValidationError, match="loop=True and wait=True"):
+        CutsceneStepPlayAnimation(action="play_animation", entity_id="npc", animation="wave", loop=True, wait=True)
+
+
+@pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-005-C-006", hash="1de63")
+def test_cutscene_step_wait_validation() -> None:
+    """Verifies wait step parsing and non-negative duration validation."""
+    adapter = TypeAdapter(CutsceneStepModel)
+    step = adapter.validate_python({"action": "wait", "duration": 1.25})
+    assert isinstance(step, CutsceneStepWait)
+    assert step.duration == 1.25
+
+    zero_step = CutsceneStepWait(action="wait", duration=0.0)
+    assert zero_step.duration == 0.0
+
+    with pytest.raises(ValidationError):
+        CutsceneStepWait(action="wait", duration=-0.1)
