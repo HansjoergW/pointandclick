@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-294: Implement Designer Cutscene Authoring and Choreography Preview
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Target Specifications: [DSN-CUTSCENE-EDITOR.md](../../../product/specs/dsn/DSN-CUTSCENE-EDITOR.md) (`F-DSN-CUTSCENE-EDITOR-001` through `005`; **`F-DSN-CUTSCENE-EDITOR-006` explicitly out of scope**), [FW-NARRATIVE-CUTSCENES.md](../../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md) (`F-FW-NARRATIVE-CUTSCENES-005-C-005`, `F-FW-NARRATIVE-CUTSCENES-005-C-006`)
@@ -225,31 +225,30 @@ Note: Arcade OpenGL-windowed tests (Pytest E2E Framework + 16 Arcade window unit
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 7 user turns / 147 agent steps
+- **Phases (Tools & Turns):** Prep: 0 tools (0 user turns) | Impl: 414 tools (7 user turns)
+- **Orientation Overhead:** Impl Orient: 65 calls (before first code edit) | Prep Orient: 0 calls
+- **Total Tool Invocations:** 414
+- **Top Tools:** `edit_file`: 162 (39.1%), `call_mcp_tool`: 64 (15.5%), `run_command`: 60 (14.5%), `read_file`: 58 (14.0%), `update_focus`: 30 (7.2%)
+- **Code Churn:** +3144 / -1185 lines (Net: +1959, Total: 4329 across 49 files)
+- **Read-to-Write Ratio:** 1.00 | **AST-to-View Ratio:** 1.10 | **Targeted Inspection Ratio:** 1.12
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (65 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (9 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (23 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - **Pre-Implementation Design-Freeze Verification:** Auditing target contracts before WP1 caught 3 concrete design-freeze gaps (`StepExecutionResultModel` handler signature, `CutsceneRunner` deterministic `elapsed_time`, and `preview_bootstrap.py` `initial_cutscene_override` consumer), avoiding mid-implementation rework.
 - **Independent Read-Only Audit Value for UI Wiring:** The read-only `research` subagent caught 5 UI-wiring gaps (`SceneTreeView` cutscene context menus, cross-block step reparenting, Pick-on-Canvas/handle-to-Sequencer sync, `QTimer` + canvas callout rendering, and E2E UI-driving coverage) that isolated unit tests masked.
 - **Strict Pre-Write Symbol/Field Verification:** Always verify Pydantic field names and method keyword parameters via `ast-inspector` MCP (`ast_get_body`/`ast_get_signature`) before writing tests or callers (`PixelPolygon.vertices`, `CutsceneStepWalkTo.is_origin_stored`, `CanvasMouseEvent.scene_pos: Point`).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
