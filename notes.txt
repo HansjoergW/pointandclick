@@ -5,11 +5,14 @@ next steps:
 
 - Featureübersicht
 
-nächste Schritte:
-  - anschliessend e2e tests für neu defniierte feature docs -> macht das für fw sinn, wie sieht das aus
-
 designer
-- cutscenes
+
+- audio emitters werden nicht direkt an ein drawable gehängt, sondern sind separat.
+  und es gibt auch Emitter, die sind fix an einen Position definiert.
+  im Designer werden aber nur Emitter angezeigt, die auch an einem drawable hängen/verlinkt sind. 
+  blosse Positions Emitter sind nicht vorhanden.
+  -> Frage: wie soll das im Konfig aussehen? soll Emitter eigenständig bleiben? soll das dann im Designer nicht entsprechend angezeigt werden?
+
 
 
 benötigen wir noch so eine art projekt-konfigurations editor?
