@@ -245,7 +245,9 @@ Captures quantitative efficiency metrics, detected hotspots/loops, and actionabl
 
 ### 4. Actionable Lessons Learned for Repository
 <!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Pre-Implementation Design-Freeze Verification:** Auditing target contracts before WP1 caught 3 concrete design-freeze gaps (`StepExecutionResultModel` handler signature, `CutsceneRunner` deterministic `elapsed_time`, and `preview_bootstrap.py` `initial_cutscene_override` consumer), avoiding mid-implementation rework.
+- **Independent Read-Only Audit Value for UI Wiring:** The read-only `research` subagent caught 5 UI-wiring gaps (`SceneTreeView` cutscene context menus, cross-block step reparenting, Pick-on-Canvas/handle-to-Sequencer sync, `QTimer` + canvas callout rendering, and E2E UI-driving coverage) that isolated unit tests masked.
+- **Strict Pre-Write Symbol/Field Verification:** Always verify Pydantic field names and method keyword parameters via `ast-inspector` MCP (`ast_get_body`/`ast_get_signature`) before writing tests or callers (`PixelPolygon.vertices`, `CutsceneStepWalkTo.is_origin_stored`, `CanvasMouseEvent.scene_pos: Point`).
 
 ---
 
