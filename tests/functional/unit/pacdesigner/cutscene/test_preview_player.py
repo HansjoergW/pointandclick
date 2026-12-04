@@ -119,3 +119,39 @@ def test_runtime_preview_initial_cutscene_override_end_to_end(qtbot: QtBot) -> N
     cutscene_events = [ev for ev in published_events if isinstance(ev, CutsceneStartRequestedEvent)]
     assert len(cutscene_events) == 1
     assert cutscene_events[0].cutscene_id == "boss_intro"
+
+
+def test_step_forward_from_idle_starts_first_action_and_pauses(qtbot: QtBot) -> None:
+    """Verifies pressing Step while idle executes the first action and pauses playback."""
+    scene = SceneIO.create_empty_scene(scene_id="step_idle_room")
+    scene.player.start_point = PixelPoint(x=20, y=20)
+    scene.player.walkbox = PixelPolygon(
+        vertices=[
+            PixelPoint(x=0, y=0),
+            PixelPoint(x=400, y=0),
+            PixelPoint(x=400, y=300),
+            PixelPoint(x=0, y=300),
+        ]
+    )
+    scene.cutscenes["seq"] = [
+        CutsceneStepWalkTo(action="walk_to", entity_id="player", position=PixelPoint(x=150, y=60)),
+        CutsceneStepFaceEntity(action="face_entity", entity_id="player", direction="left"),
+    ]
+    ctx = DocumentContext(scene=scene)
+    ctx.set_selection(item_id="cutscene:seq")
+
+    player = CutscenePreviewPlayer(context=ctx)
+    assert player.is_playing is False
+    assert player.is_paused is False
+
+    player.step_forward()
+    assert player.is_paused is True
+    assert player.is_playing is False
+    assert player.entity_states["player"].position.x == pytest.approx(150.0, abs=2.0)
+    assert player.entity_states["player"].direction == "down"
+
+    # Second Step advances to face_entity and completes the cutscene
+    player.step_forward()
+    assert player.entity_states["player"].direction == "left"
+    assert player.is_paused is False
+    assert ctx.is_dirty is False

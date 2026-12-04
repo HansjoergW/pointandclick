@@ -199,10 +199,27 @@ class CutscenePreviewPlayer(QObject):
         """Reset playback back to the clean pre-preview snapshot."""
         self.stop()
 
-    def step_forward(self) -> None:
-        """Immediately complete active step(s) and advance to the next choreography step."""
+    def step_forward(self, *, cutscene_id: str | None = None) -> None:
+        """Start the first action and pause if idle, or advance one step while paused.
+
+        Args:
+            cutscene_id: Optional cutscene identifier to start if preview is idle.
+        """
         if self._root_branch is None:
-            return
+            target_id = cutscene_id or self._cutscene_id or self._context.selected_cutscene_id
+            if target_id is None:
+                return
+            steps = self._context.scene.cutscenes.get(target_id)
+            if not steps:
+                return
+            self._cutscene_id = target_id
+            self._capture_snapshot()
+            self._root_branch = _ActiveBranch(steps=list(steps), prefix=())
+            self._playing = True
+            self._paused = True
+        elif not self._paused:
+            self.pause()
+
         self._advance_branch(branch=self._root_branch, delta_time=0.0, force_complete=True)
         self._finalize_if_done()
 

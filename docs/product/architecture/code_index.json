@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-04T13:44:03.145427+00:00",
+  "generated_at": "2026-12-04T14:14:23.062197+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1447,7 +1447,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:267ff56807b2fba9cd9d247bc68d1b5215e1fcae7399974aed4f647ab1458950",
+      "hash": "sha256:b6d0aeda684525402146be04c2402e8820baacda2a4b088f064bcfe56a259500",
       "symbols": [
         "MainWindow"
       ]
@@ -1971,7 +1971,7 @@
     "src/pacdesigner/cutscene/preview_player.py": {
       "summary": "Lightweight non-mutating in-editor choreography preview player for pacdesigner.",
       "layer": "designer.cutscene",
-      "hash": "sha256:d3b3e94408dbf59bb76fac678b2a190e31d1a646ca325606c191adba6246f5c0",
+      "hash": "sha256:e8081467e1c3926eaf3ee6274115b1082b2d612581eb206aed218ba45fbe4a1e",
       "symbols": [
         "CutscenePreviewPlayer",
         "DialogCallout",

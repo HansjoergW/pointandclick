@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "last_updated": "2026-12-04T13:41:30.706821+00:00",
+  "last_updated": "2026-12-04T14:14:19.821495+00:00",
   "total_symbols": 1048,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
@@ -329,7 +329,7 @@
     "pacdesigner.cutscene.preview_player.CutscenePreviewPlayer.pause": "c54c2d8c89ec53e69ce5409b6ff8fb0cd720f92d87a30877ccd3b73c34399900",
     "pacdesigner.cutscene.preview_player.CutscenePreviewPlayer.play": "e872701fd081085bf493654d64ed28a2fc4b313dfcb2f24fa39f43e24849370f",
     "pacdesigner.cutscene.preview_player.CutscenePreviewPlayer.reset": "5a5467d68bbce0579a1c6953ee3de47f4066bbaaf043a94c449bb2fa3d8030ae",
-    "pacdesigner.cutscene.preview_player.CutscenePreviewPlayer.step_forward": "d79caadc83199b18e389cffe7e06c66de6b06dfcf3001f5fc42855f9f111d8fd",
+    "pacdesigner.cutscene.preview_player.CutscenePreviewPlayer.step_forward": "cc6e3da93567f15dfaac1b016f9023476f75ae01ec2f0c577e96515f6483f90d",
     "pacdesigner.cutscene.preview_player.CutscenePreviewPlayer.stop": "5da78db964ae850d40b6f8b01d2fa9ace817f09e9f33a872895b55df9e21909b",
     "pacdesigner.cutscene.preview_player.CutscenePreviewPlayer.tick": "1dbfe9ee94a81c15b55f93ae000bde6d82c91afb798359753076c10f5dcf6562",
     "pacdesigner.cutscene.sequencer_model.CutsceneSequencerModel.build_nodes": "6ea92ca6d069d3b66517f37161b31dd1f59498eb86ae8ed9f17a4bb7d37f1c1d",

@@ -135,7 +135,9 @@ class MainWindow(QMainWindow):
         self._cutscene_sequencer.play_requested.connect(lambda cid: self._cutscene_preview_player.play(cutscene_id=cid))
         self._cutscene_sequencer.pause_requested.connect(self._cutscene_preview_player.pause)
         self._cutscene_sequencer.stop_requested.connect(self._cutscene_preview_player.stop)
-        self._cutscene_sequencer.step_forward_requested.connect(self._cutscene_preview_player.step_forward)
+        self._cutscene_sequencer.step_forward_requested.connect(
+            lambda: self._cutscene_preview_player.step_forward(cutscene_id=self._cutscene_sequencer.current_cutscene_id)
+        )
         self._cutscene_sequencer.reset_requested.connect(self._cutscene_preview_player.reset)
         self._cutscene_preview_player.active_steps_changed.connect(
             lambda paths: self._cutscene_sequencer.set_active_preview_paths(paths=paths)
