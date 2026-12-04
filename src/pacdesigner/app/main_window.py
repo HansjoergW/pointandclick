@@ -140,6 +140,9 @@ class MainWindow(QMainWindow):
         self._cutscene_preview_player.active_steps_changed.connect(
             lambda paths: self._cutscene_sequencer.set_active_preview_paths(paths=paths)
         )
+        self._cutscene_preview_player.state_updated.connect(self._canvas_view.update)
+        self._cutscene_preview_player.callout_changed.connect(lambda _: self._canvas_view.update())
+        self._projection_builder.set_cutscene_preview_player(player=self._cutscene_preview_player)
         self._cutscene_dock = LayoutManager.create_cutscene_dock(
             sequencer_panel=self._cutscene_sequencer,
             parent=self,

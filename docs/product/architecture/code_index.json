@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-04T13:34:49.906640+00:00",
+  "generated_at": "2026-12-04T13:44:03.145427+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -797,7 +797,7 @@
     "src/pacframework/core/scene/entities.py": {
       "summary": "Character classes — Manages positioning, movement, animations, and rendering.",
       "layer": "core",
-      "hash": "sha256:cc0c00b12a077fb04d2f35919cc88986663f1254393a1d07b512f66cef4a1826",
+      "hash": "sha256:c58b4909fb86b813d80ba61339ab71c703c0d3af2080f2bf469528a42379d5cb",
       "symbols": [
         "Entity",
         "MovingEntity",
@@ -1447,7 +1447,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:b323b54d100bb3492cfefbc9ffd227e3fe619622e5ac2810237b62ffb6648af4",
+      "hash": "sha256:267ff56807b2fba9cd9d247bc68d1b5215e1fcae7399974aed4f647ab1458950",
       "symbols": [
         "MainWindow"
       ]
@@ -1501,7 +1501,7 @@
     "src/pacdesigner/canvaspane/cutscene_gizmo.py": {
       "summary": "Interactive EditorPane gizmo for dragging and click-to-picking cutscene walk_to targets.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:a6787d93dac08b36edb3e2178f3af931e3a1bd66978007c84c3710615b898f2d",
+      "hash": "sha256:844852e8328a3e0becb87c4dc3569ac77e418c5592c74295be737a9f621b36ec",
       "symbols": [
         "CutsceneGizmoElement"
       ]
@@ -1740,7 +1740,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:8f3f29b19201b3516df5a22c27e007ba6d59ad6c06590a616bec822f63af8851",
+      "hash": "sha256:de8a4fab139a03c26963f4a7b4e9a2e470cf7bc62f3d981f158606b88d2478fc",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1971,7 +1971,7 @@
     "src/pacdesigner/cutscene/preview_player.py": {
       "summary": "Lightweight non-mutating in-editor choreography preview player for pacdesigner.",
       "layer": "designer.cutscene",
-      "hash": "sha256:a71ac7c1d6927ad7630adac296235a1959a3d90cf8547da16d947b85ca042461",
+      "hash": "sha256:d3b3e94408dbf59bb76fac678b2a190e31d1a646ca325606c191adba6246f5c0",
       "symbols": [
         "CutscenePreviewPlayer",
         "DialogCallout",
@@ -1993,7 +1993,7 @@
     "src/pacdesigner/cutscene/sequencer_panel.py": {
       "summary": "Dockable Cutscene Sequencer widget for editing nested parallel/sequential ActionLists.",
       "layer": "designer.cutscene",
-      "hash": "sha256:7b613b4410ee350305d219529b3e3a537f475251fd5b3be386b6c787ad7b1ce8",
+      "hash": "sha256:5c88ad27e9e43e029e9acf0381f8633862812dc7a8ece365b8699a8033c6c70b",
       "symbols": [
         "CutsceneSequencerPanel"
       ]
@@ -2083,7 +2083,7 @@
     "src/pacdesigner/hierarchy/scene_tree_view.py": {
       "summary": "Tree view displaying scene component hierarchy with dual-column visibility toggles and selection sync.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:ab09e272ca617a30eeb1b62936fd5f39b6856556c1d16c09e7da04087defe40e",
+      "hash": "sha256:04b2aea6dd58af1a38aa54d415b0abc9f537314e17bf27ff4e42003e741c00b2",
       "symbols": [
         "SceneTreeView"
       ]
@@ -2130,7 +2130,7 @@
     "src/pacdesigner/inspector/cutscene_step_inspector.py": {
       "summary": "Contextual property inspector for editing individual cutscene steps in pacdesigner.",
       "layer": "designer.inspector",
-      "hash": "sha256:dd5c9349e74507b2eaf76720c8f38cfd76d9ecbcd42388c2ec59f2d95415c782",
+      "hash": "sha256:9f1252a42df5d01a1d4cfb67852eb68c69c0776ba9da876a24282daf323b6cda",
       "symbols": [
         "CutsceneStepInspector"
       ]
@@ -2468,7 +2468,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:9a03a83a808684e5c3e602480b24d368c3bb3b870e8f12a9948ac462d2130f9d",
+      "hash": "sha256:ce20dc501cc8d6b11cf818dc94dd525db57e0be91c515e4a58388757b9b3b1bf",
       "symbols": [
         "DocumentContext"
       ]

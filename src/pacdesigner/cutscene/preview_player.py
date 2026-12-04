@@ -3,7 +3,7 @@
 import math
 from dataclasses import dataclass, field
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, QTimer, Signal
 
 from pacdesigner.canvaspane.cutscene_overlay import resolve_initial_entity_positions
 from pacdesigner.state.cutscene_mutator import StepPath
@@ -96,6 +96,9 @@ class CutscenePreviewPlayer(QObject):
         self._camera_target_entity_id: str | None = None
         self._active_callout: DialogCallout | None = None
         self._root_branch: _ActiveBranch | None = None
+        self._timer: QTimer = QTimer(self)
+        self._timer.setInterval(33)
+        self._timer.timeout.connect(lambda: self.tick(delta_time=0.033))
 
     @property
     def is_playing(self) -> bool:
@@ -161,6 +164,7 @@ class CutscenePreviewPlayer(QObject):
         if self._paused and self._cutscene_id == cutscene_id and self._root_branch is not None:
             self._paused = False
             self._playing = True
+            self._timer.start()
             return
 
         steps = self._context.scene.cutscenes.get(cutscene_id)
@@ -171,6 +175,7 @@ class CutscenePreviewPlayer(QObject):
         self._root_branch = _ActiveBranch(steps=list(steps), prefix=())
         self._playing = True
         self._paused = False
+        self._timer.start()
         self._emit_active_paths()
         self.state_updated.emit()
 
@@ -178,9 +183,11 @@ class CutscenePreviewPlayer(QObject):
         """Pause active preview playback while retaining current preview state."""
         if self._playing:
             self._paused = True
+            self._timer.stop()
 
     def stop(self) -> None:
         """Stop playback and restore clean scene snapshot without dirtying DocumentContext."""
+        self._timer.stop()
         self._playing = False
         self._paused = False
         self._root_branch = None
@@ -215,6 +222,7 @@ class CutscenePreviewPlayer(QObject):
         self._emit_active_paths()
         self.state_updated.emit()
         if self._root_branch is not None and self._root_branch.index >= len(self._root_branch.steps):
+            self._timer.stop()
             self._playing = False
             self._paused = False
             self._set_callout(callout=None)

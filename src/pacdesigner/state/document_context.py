@@ -40,6 +40,7 @@ class DocumentContext(QObject):
     entrances_changed = Signal()
     scene_structure_changed = Signal()
     cutscene_changed = Signal(str)  # payload: cutscene_id
+    pick_walk_target_requested = Signal(str, object)  # payload: (cutscene_id, step_path)
     cutscene_step_selected = Signal(
         object, object
     )  # payload: (cutscene_id: str | None, step_path: tuple[int, ...] | None)
@@ -214,6 +215,15 @@ class DocumentContext(QObject):
         self._selected_cutscene_id = cutscene_id
         self._selected_step_path = step_path
         self.cutscene_step_selected.emit(cutscene_id, step_path)
+
+    def request_walk_target_pick(self, *, cutscene_id: str, step_path: tuple[int, ...]) -> None:
+        """Request canvas click-to-pick mode for a cutscene walk_to step.
+
+        Args:
+            cutscene_id: Active cutscene identifier.
+            step_path: Target walk_to step index path.
+        """
+        self.pick_walk_target_requested.emit(cutscene_id, step_path)
 
     def load_scene(self, *, path: Path | str) -> None:
         """Load a scene from file path and reset dirty state.

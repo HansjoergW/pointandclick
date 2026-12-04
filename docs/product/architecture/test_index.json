@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-04T13:33:37.367666+00:00",
+  "generated_at": "2026-12-04T13:44:04.029012+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -144,10 +144,11 @@
     "tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py": {
       "summary": "End-to-End tests for DSN-CUTSCENE-EDITOR: Cutscene authoring, sequencer, gizmos, and preview.",
       "category": "e2e",
-      "hash": "sha256:07640586f312365b48b4f5e6f969facbd798dae07b2cfcfb2740b8f497d1122c",
+      "hash": "sha256:52cc97b39cf64d276ed2db1498f5fda4f5cedad34e47fc28a6f9efde4bb88607",
       "compliance_rules": [],
       "test_cases": [
-        "test_e2e_cutscene_authoring_sequencer_inspector_gizmo_and_preview"
+        "test_e2e_cutscene_hierarchy_and_sequencer_nesting",
+        "test_e2e_cutscene_inspector_gizmo_and_preview"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py": {

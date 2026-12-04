@@ -412,9 +412,6 @@ class MovingEntity(Entity):
         Args:
             delta_time: Time elapsed in seconds since the last frame.
         """
-        if self.paused:
-            return
-
         if self._active_animation_duration is not None and not self._active_animation_loop:
             self.anim_time += delta_time
             if self.anim_time >= self._active_animation_duration:
@@ -423,6 +420,9 @@ class MovingEntity(Entity):
                 self._active_animation_on_complete = None
                 if callback is not None:
                     callback()
+
+        if self.paused:
+            return
 
         self.movement_controller.update(delta_time=delta_time, entity=self)
 

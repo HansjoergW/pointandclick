@@ -137,6 +137,17 @@ class SceneTreeView(QTreeView):
             hs_id = item_id.removeprefix("hotspot:")
             del_hs_act = menu.addAction(f"Delete Hotspot '{hs_id}'")
             del_hs_act.triggered.connect(lambda: self._delete_hotspot(hotspot_id=hs_id))
+        elif item_id == "cutscenes":
+            add_cs_act = menu.addAction("Create Cutscene...")
+            add_cs_act.triggered.connect(self._prompt_create_cutscene)
+        elif item_id and item_id.startswith("cutscene:"):
+            cid = item_id.removeprefix("cutscene:")
+            ren_act = menu.addAction(f"Rename Cutscene '{cid}'...")
+            ren_act.triggered.connect(lambda: self._prompt_rename_cutscene(cutscene_id=cid))
+            dup_act = menu.addAction(f"Duplicate Cutscene '{cid}'")
+            dup_act.triggered.connect(lambda: self.duplicate_cutscene(cutscene_id=cid))
+            del_cs_act = menu.addAction(f"Delete Cutscene '{cid}'")
+            del_cs_act.triggered.connect(lambda: self.delete_cutscene(cutscene_id=cid))
         elif item_id and self._context.get_drawing(drawing_id=item_id):
             del_act = menu.addAction(f"Delete Drawing '{item_id}'")
             del_act.triggered.connect(lambda: self._delete_drawing(drawing_id=item_id))
@@ -147,6 +158,78 @@ class SceneTreeView(QTreeView):
     def _exec_menu(self, *, menu: QMenu, pos: QPoint) -> None:
         """Display popup context menu at global coordinate."""
         menu.exec(pos)
+
+    def _prompt_create_cutscene(self) -> None:
+        """Prompt user for a unique cutscene identifier and create it."""
+        from PySide6.QtWidgets import QInputDialog
+
+        text, ok = QInputDialog.getText(self, "Create Cutscene", "Cutscene ID:")
+        if ok and text.strip():
+            self.create_cutscene(cutscene_id=text.strip())
+
+    def _prompt_rename_cutscene(self, *, cutscene_id: str) -> None:
+        """Prompt user for a new cutscene identifier and rename it atomically."""
+        from PySide6.QtWidgets import QInputDialog
+
+        text, ok = QInputDialog.getText(self, "Rename Cutscene", "New Cutscene ID:", text=cutscene_id)
+        if ok and text.strip() and text.strip() != cutscene_id:
+            self.rename_cutscene(old_id=cutscene_id, new_id=text.strip())
+
+    def create_cutscene(self, *, cutscene_id: str) -> None:
+        """Create a new cutscene via QUndoCommand and select it in the hierarchy.
+
+        Args:
+            cutscene_id: Unique cutscene identifier.
+        """
+        from pacdesigner.commands.cutscene_commands import CreateCutsceneCommand
+
+        self._context.push_command(command=CreateCutsceneCommand(context=self._context, cutscene_id=cutscene_id))
+        self._context.set_selection(item_id=f"cutscene:{cutscene_id}")
+
+    def rename_cutscene(self, *, old_id: str, new_id: str) -> None:
+        """Rename a cutscene via atomic QUndoCommand updating references.
+
+        Args:
+            old_id: Existing cutscene identifier.
+            new_id: New unique cutscene identifier.
+        """
+        from pacdesigner.commands.cutscene_commands import RenameCutsceneCommand
+
+        self._context.push_command(command=RenameCutsceneCommand(context=self._context, old_id=old_id, new_id=new_id))
+        self._context.set_selection(item_id=f"cutscene:{new_id}")
+
+    def duplicate_cutscene(self, *, cutscene_id: str) -> str:
+        """Duplicate an existing cutscene under a unique generated suffix via QUndoCommand.
+
+        Args:
+            cutscene_id: Existing cutscene identifier to duplicate.
+
+        Returns:
+            Newly created unique cutscene identifier.
+        """
+        from pacdesigner.commands.cutscene_commands import DuplicateCutsceneCommand
+
+        idx = 1
+        while f"{cutscene_id}_copy_{idx}" in self._context.scene.cutscenes:
+            idx += 1
+        new_id = f"{cutscene_id}_copy_{idx}"
+        self._context.push_command(
+            command=DuplicateCutsceneCommand(context=self._context, source_id=cutscene_id, new_id=new_id)
+        )
+        self._context.set_selection(item_id=f"cutscene:{new_id}")
+        return new_id
+
+    def delete_cutscene(self, *, cutscene_id: str) -> None:
+        """Delete a cutscene via QUndoCommand and clear selection if active.
+
+        Args:
+            cutscene_id: Cutscene identifier to delete.
+        """
+        from pacdesigner.commands.cutscene_commands import DeleteCutsceneCommand
+
+        self._context.push_command(command=DeleteCutsceneCommand(context=self._context, cutscene_id=cutscene_id))
+        if self._context.selected_item_id == f"cutscene:{cutscene_id}":
+            self._context.set_selection(item_id=None)
 
     def _create_scenery_hotspot(self) -> None:
         """Create new scenery hotspot centered in viewport and select it."""

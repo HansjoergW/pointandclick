@@ -1,9 +1,13 @@
 """Interactive EditorPane gizmo for dragging and click-to-picking cutscene walk_to targets."""
 
 import math
+from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QPointF, Qt
+from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
+
+if TYPE_CHECKING:
+    from pacdesigner.cutscene.preview_player import CutscenePreviewPlayer
 
 from pacdesigner.canvaspane.cutscene_overlay import (
     CutsceneOverlayRenderer,
@@ -47,6 +51,15 @@ class CutsceneGizmoElement:
         self._dragging_path: StepPath | None = None
         self._drag_preview_game: PixelPoint | None = None
         self._pick_mode_path: StepPath | None = None
+        self._preview_player: CutscenePreviewPlayer | None = None
+
+    def set_preview_player(self, *, player: "CutscenePreviewPlayer | None") -> None:
+        """Attach an in-editor CutscenePreviewPlayer to render live choreography and callouts.
+
+        Args:
+            player: Active CutscenePreviewPlayer instance or None.
+        """
+        self._preview_player = player
 
     @property
     def id(self) -> str:
@@ -136,13 +149,38 @@ class CutsceneGizmoElement:
         _ = painter
 
     def draw_guide_pane(self, *, painter: QPainter) -> None:
-        """Render chained numbered walk_to trajectories and target ghosts on GuidePane."""
+        """Render chained numbered walk_to trajectories, target ghosts, and live preview overlays."""
         CutsceneOverlayRenderer.draw_trajectories(
             painter=painter,
             segments=self._current_segments(),
             scene_height=self._scene_height,
             selected_step_path=self._context.selected_step_path,
         )
+        self._draw_preview_overlay(painter=painter)
+
+    def _draw_preview_overlay(self, *, painter: QPainter) -> None:
+        """Render live ephemeral entity markers and start_dialog callouts during preview."""
+        if self._preview_player is None:
+            return
+        if not self._preview_player.is_playing and not self._preview_player.is_paused:
+            return
+        painter.save()
+        for eid, st in self._preview_player.entity_states.items():
+            center = QPointF(st.position.x, self._scene_height - st.position.y)
+            painter.setBrush(QBrush(QColor(80, 220, 120, 180)))
+            painter.setPen(QPen(QColor(20, 80, 40, 255), 2.0))
+            painter.drawEllipse(center, 10.0, 10.0)
+            painter.drawText(QPointF(center.x() + 12.0, center.y()), f"{eid} [{st.direction}/{st.animation}]")
+
+        callout = self._preview_player.active_callout
+        if callout is not None:
+            box = QRectF(40.0, 40.0, 360.0, 56.0)
+            painter.setBrush(QBrush(QColor(25, 25, 35, 225)))
+            painter.setPen(QPen(QColor(255, 210, 80, 255), 2.0))
+            painter.drawRect(box)
+            prefix = f"{callout.speaker}: " if callout.speaker else ""
+            painter.drawText(box.adjusted(10.0, 8.0, -10.0, -8.0), Qt.TextFlag.TextWordWrap, f"{prefix}{callout.text}")
+        painter.restore()
 
     def draw_edit_pane(self, *, painter: QPainter) -> None:
         """Render interactive draggable handles for walk_to endpoints on EditorPane."""

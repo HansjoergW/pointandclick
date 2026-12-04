@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QLabel,
     QLineEdit,
+    QPushButton,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -168,6 +169,15 @@ class CutsceneStepInspector(QWidget):
             self._store_origin_check = QCheckBox("Store Pre-Cutscene Origin", self)
             self._store_origin_check.toggled.connect(lambda _: self._commit_changes())
             self._form.addRow(self._store_origin_check)
+
+            self._pick_target_btn = QPushButton("Pick on Canvas", self)
+            self._pick_target_btn.clicked.connect(
+                lambda: self._context.request_walk_target_pick(
+                    cutscene_id=self._cutscene_id,
+                    step_path=self._step_path,
+                )
+            )
+            self._form.addRow(self._pick_target_btn)
 
     def _build_animation_section(self) -> None:
         """Build play_animation entity, dynamic manifest animation selector, loop, and wait controls."""

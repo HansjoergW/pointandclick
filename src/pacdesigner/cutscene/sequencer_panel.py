@@ -80,6 +80,9 @@ class CutsceneSequencerPanel(QWidget):
 
         self._context.selection_changed.connect(lambda item_id: self._on_context_selection_changed(item_id=item_id))
         self._context.cutscene_changed.connect(lambda cid: self._on_cutscene_changed(cutscene_id=cid))
+        self._context.cutscene_step_selected.connect(
+            lambda cid, path: self._on_context_step_selected(cutscene_id=cid, step_path=path)
+        )
         self._context.scene_loaded.connect(self._on_scene_loaded)
         self._stack.setCurrentWidget(self._empty_label)
 
@@ -102,6 +105,14 @@ class CutsceneSequencerPanel(QWidget):
         self._move_down_btn = QPushButton("Down", self._editor_container)
         self._move_down_btn.clicked.connect(lambda: self.move_selected_step(delta=1))
         bar.addWidget(self._move_down_btn)
+
+        self._indent_btn = QPushButton("Into Block", self._editor_container)
+        self._indent_btn.clicked.connect(self.indent_selected_step)
+        bar.addWidget(self._indent_btn)
+
+        self._outdent_btn = QPushButton("Out of Block", self._editor_container)
+        self._outdent_btn.clicked.connect(self.outdent_selected_step)
+        bar.addWidget(self._outdent_btn)
 
         self._dup_btn = QPushButton("Duplicate", self._editor_container)
         self._dup_btn.clicked.connect(self.duplicate_selected_step)
@@ -322,6 +333,54 @@ class CutsceneSequencerPanel(QWidget):
         )
         self._context.push_command(command=cmd)
 
+    def indent_selected_step(self) -> None:
+        """Move the selected step inside the immediately preceding composite block."""
+        cid = self._current_cutscene_id
+        sel_path = self.selected_step_path()
+        if cid is None or sel_path is None or sel_path[-1] == 0 or cid not in self._context.scene.cutscenes:
+            return
+        steps = self._context.scene.cutscenes[cid]
+        prev_path = (*sel_path[:-1], sel_path[-1] - 1)
+        prev_step = CutsceneMutator.get_step(steps=steps, path=prev_path)
+        if not isinstance(prev_step, (CutsceneStepParallel, CutsceneStepSequential)):
+            return
+        updated = CutsceneMutator.move_step(
+            steps=steps,
+            source_path=sel_path,
+            target_parent_path=prev_path,
+            target_index=len(prev_step.steps),
+        )
+        cmd = UpdateCutsceneStepsCommand(
+            context=self._context,
+            cutscene_id=cid,
+            new_steps=updated,
+            text="Move Step Into Composite Block",
+        )
+        self._context.push_command(command=cmd)
+
+    def outdent_selected_step(self) -> None:
+        """Move a nested step out of its composite block into the parent container."""
+        cid = self._current_cutscene_id
+        sel_path = self.selected_step_path()
+        if cid is None or sel_path is None or len(sel_path) < 2 or cid not in self._context.scene.cutscenes:
+            return
+        parent_block_path = sel_path[:-1]
+        grandparent_path = parent_block_path[:-1]
+        target_index = parent_block_path[-1] + 1
+        updated = CutsceneMutator.move_step(
+            steps=self._context.scene.cutscenes[cid],
+            source_path=sel_path,
+            target_parent_path=grandparent_path,
+            target_index=target_index,
+        )
+        cmd = UpdateCutsceneStepsCommand(
+            context=self._context,
+            cutscene_id=cid,
+            new_steps=updated,
+            text="Move Step Out of Composite Block",
+        )
+        self._context.push_command(command=cmd)
+
     def duplicate_selected_step(self) -> None:
         """Duplicate the currently selected cutscene step via QUndoCommand."""
         cid = self._current_cutscene_id
@@ -373,6 +432,17 @@ class CutsceneSequencerPanel(QWidget):
         """Refresh sequencer tree when the displayed cutscene changes."""
         if self._current_cutscene_id == cutscene_id:
             self.refresh()
+
+    def _on_context_step_selected(self, *, cutscene_id: object, step_path: object) -> None:
+        """Synchronize tree selection when a step is picked from canvas handles."""
+        if not isinstance(cutscene_id, str) or cutscene_id != self._current_cutscene_id:
+            return
+        target_path = step_path if isinstance(step_path, tuple) else None
+        if self.selected_step_path() == target_path:
+            return
+        self._tree.blockSignals(True)
+        self.select_step(path=target_path)
+        self._tree.blockSignals(False)
 
     def _on_scene_loaded(self) -> None:
         """Reset sequencer to empty state when a new scene is loaded."""
