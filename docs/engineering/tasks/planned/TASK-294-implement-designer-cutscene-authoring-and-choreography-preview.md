@@ -76,7 +76,10 @@ Implement framework cutscene step extensions (`play_animation` and `wait` in `FW
   - `src/pacframework/core/narrative/cutscenes/models.py`: Add `CutsceneStepPlayAnimation` (`action: Literal["play_animation"]`, `entity_id: str`, `animation: str`, `loop: bool = False`, `should_wait: bool = Field(default=True, alias="wait")`, `@model_validator` rejecting `loop=True and should_wait=True`) and `CutsceneStepWait` (`action: Literal["wait"]`, `duration: float = Field(ge=0.0)`); extend `CutsceneStepModel` union.
   - `src/pacdesigner/preview/models.py`: Add `initial_cutscene_override: str | None = None` to `PreviewConfigModel`.
 - **Interface & API Changes:**
-  - `src/pacframework/core/registries/cutscene_handlers.py`: Add `handle_play_animation(*, step: CutsceneStepPlayAnimation, context: CutsceneContext, on_complete: Callable[[], None]) -> None` and `handle_wait(*, step: CutsceneStepWait, context: CutsceneContext, on_complete: Callable[[], None]) -> None`; register in `register_default_cutscene_handlers`.
+  - `src/pacframework/core/registries/cutscene.py` & `src/pacframework/core/narrative/cutscene_runner.py`: Extend `CutsceneContext` with `elapsed_time: float` (updated deterministically by `CutsceneRunner.update(delta_time=...)`) so `handle_wait` advances purely on simulated `delta_time` without wall-clock flakiness.
+  - `src/pacframework/core/scene/entities.py`: Add `play_animation(*, animation: str, loop: bool = False, on_complete: Callable[[], None] | None = None) -> None` to `Entity` / `MovingEntity` (updating active animation sequence and invoking `on_complete` when a non-looping animation finishes).
+  - `src/pacframework/core/registries/cutscene_handlers.py`: Add `handle_play_animation(*, step: CutsceneStepPlayAnimation, context: CutsceneContext) -> StepExecutionResultModel` and `handle_wait(*, step: CutsceneStepWait, context: CutsceneContext) -> StepExecutionResultModel`; register both in `register_default_cutscene_handlers`.
+  - `src/pacframework/presentation/preview_bootstrap.py`: Extend `_inject_preview_state` to read `state_payload.custom_data.get("initial_cutscene_override")` and publish `CutsceneStartRequestedEvent` when the target cutscene exists in the loaded scene.
   - `src/pacdesigner/state/cutscene_mutator.py`: Pure functions/class `CutsceneMutator` operating on `SceneModel` + step index paths (`StepPath = tuple[int, ...]`) for `create_cutscene`, `rename_cutscene` (with `initial_cutscene` & hotspot `cutscene:<id>` sync), `duplicate_cutscene`, `delete_cutscene`, `insert_step`, `remove_step`, `move_step`, `update_step`.
   - `src/pacdesigner/cutscene/sequencer_panel.py`: `CutsceneSequencerPanel(QWidget)` exposing `step_selected(str, tuple[int, ...])`, `play_requested(str)`, `pause_requested()`, `stop_requested()`, `step_forward_requested()`, `reset_requested()`.
   - `src/pacdesigner/inspector/cutscene_step_inspector.py`: `CutsceneStepInspector(QWidget)` with decomposed private helpers (`_build_movement_section`, `_build_animation_section`, `_build_camera_section`, `_build_dialog_section`, `_build_timing_section`) and `blockSignals(True)` in-place updates (`CDE-QT6-001`).
@@ -87,8 +90,8 @@ Implement framework cutscene step extensions (`play_animation` and `wait` in `FW
   - **PySide6 Handle Stability (`CDE-QT6-002`, `CDE-QT6-003`):** `CutsceneGizmo` keeps `pos()` at `(0, 0)` and updates target handle positions in-place during drag.
 - **Target Files & Work Packages:**
   - [ ] **WP1: Framework `play_animation` & `wait` Cutscene Steps**
-    - Source: `src/pacframework/core/narrative/cutscenes/models.py`, `src/pacframework/core/registries/cutscene_handlers.py`
-    - Tests: `tests/functional/unit/pacframework/core/narrative/cutscenes/test_models.py`, `tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py`
+    - Source: `src/pacframework/core/narrative/cutscenes/models.py`, `src/pacframework/core/registries/cutscene.py`, `src/pacframework/core/narrative/cutscene_runner.py`, `src/pacframework/core/scene/entities.py`, `src/pacframework/core/registries/cutscene_handlers.py`
+    - Tests: `tests/functional/unit/pacframework/core/narrative/cutscenes/test_models.py`, `tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py`, `tests/functional/unit/pacframework/core/narrative/test_cutscene_runner.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP2: Designer Cutscene Mutator, Undo Commands & Hierarchy Integration**
     - Source: `src/pacdesigner/state/cutscene_mutator.py`, `src/pacdesigner/commands/cutscene_commands.py`, `src/pacdesigner/hierarchy/tree_builder.py`, `src/pacdesigner/hierarchy/scene_tree_model.py`, `src/pacdesigner/inspector/player/player_inspector.py`, `src/pacdesigner/inspector/hotspot_inspector.py`
@@ -107,7 +110,8 @@ Implement framework cutscene step extensions (`play_animation` and `wait` in `FW
     - Tests: `tests/functional/unit/pacdesigner/canvaspane/test_cutscene_overlay.py`, `tests/functional/unit/pacdesigner/canvaspane/test_cutscene_gizmo.py`, `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP6: In-Editor Choreography Preview, Runtime Preview Runner & E2E**
-    - Source: `src/pacdesigner/cutscene/preview_player.py`, `src/pacdesigner/preview/models.py`, `src/pacdesigner/preview/run_dialog.py`, `src/pacdesigner/preview/state_builder.py`
+    - Source: `src/pacdesigner/cutscene/preview_player.py`, `src/pacdesigner/preview/models.py`, `src/pacdesigner/preview/run_dialog.py`, `src/pacdesigner/preview/state_builder.py`, `src/pacframework/presentation/preview_bootstrap.py`
+    - Docs / E2E SSOT: `docs/product/usecases/dsn/UC-DSN-015-cutscene-authoring-and-choreography-preview.md`, `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Tests: `tests/functional/unit/pacdesigner/cutscene/test_preview_player.py`, `tests/functional/unit/pacdesigner/preview/test_run_dialog.py`, `tests/functional/unit/pacdesigner/preview/test_state_builder.py`, `tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py`
     - Gate: `poetry run python run_qa.py` -> `git commit`
 
@@ -115,7 +119,11 @@ Implement framework cutscene step extensions (`play_animation` and `wait` in `FW
 | File Path | Current LOC | Est. Added LOC | Projected LOC | Status |
 | :--- | :---: | :---: | :---: | :--- |
 | `src/pacframework/core/narrative/cutscenes/models.py` | 128 | +25 | 153 | Normal (<=500) |
+| `src/pacframework/core/registries/cutscene.py` | 282 | +15 | 297 | Normal (<=500) |
+| `src/pacframework/core/narrative/cutscene_runner.py` | 274 | +20 | 294 | Normal (<=500) |
+| `src/pacframework/core/scene/entities.py` | 399 | +35 | 434 | Normal (<=500) |
 | `src/pacframework/core/registries/cutscene_handlers.py` | 316 | +55 | 371 | Normal (<=500) |
+| `src/pacframework/presentation/preview_bootstrap.py` | 152 | +18 | 170 | Normal (<=500) |
 | `src/pacdesigner/state/cutscene_mutator.py` | 0 (New) | +140 | 140 | Normal (<=500) |
 | `src/pacdesigner/commands/cutscene_commands.py` | 0 (New) | +180 | 180 | Normal (<=500) |
 | `src/pacdesigner/hierarchy/tree_builder.py` | 329 | +35 | 364 | Normal (<=500) |
@@ -135,8 +143,8 @@ Implement framework cutscene step extensions (`play_animation` and `wait` in `FW
 | `src/pacdesigner/preview/models.py` | 43 | +12 | 55 | Normal (<=500) |
 | `src/pacdesigner/preview/run_dialog.py` | 292 | +25 | 317 | Normal (<=500) |
 | `src/pacdesigner/preview/state_builder.py` | 85 | +15 | 100 | Normal (<=500) |
-| `tests/functional/unit/pacframework/core/narrative/cutscenes/test_models.py` | 0 (New) | +80 | 80 | Normal (<=500) |
-| `tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py` | 0 (New) | +100 | 100 | Normal (<=500) |
+| `tests/functional/unit/pacframework/core/narrative/cutscenes/test_models.py` | 74 | +80 | 154 | Normal (<=500) |
+| `tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py` | 173 | +100 | 273 | Normal (<=500) |
 | `tests/functional/unit/pacdesigner/state/test_cutscene_mutator.py` | 0 (New) | +160 | 160 | Normal (<=500) |
 | `tests/functional/unit/pacdesigner/commands/test_cutscene_commands.py` | 0 (New) | +180 | 180 | Normal (<=500) |
 | `tests/functional/unit/pacdesigner/cutscene/test_sequencer_model.py` | 0 (New) | +160 | 160 | Normal (<=500) |
@@ -146,20 +154,8 @@ Implement framework cutscene step extensions (`play_animation` and `wait` in `FW
 | `tests/functional/unit/pacdesigner/canvaspane/test_cutscene_gizmo.py` | 0 (New) | +160 | 160 | Normal (<=500) |
 | `tests/functional/unit/pacdesigner/cutscene/test_preview_player.py` | 0 (New) | +220 | 220 | Normal (<=500) |
 | `tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py` | 0 (New) | +180 | 180 | Normal (<=500) |
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
-- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
-  | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
-  | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+
+- **ADR Reference:** None (uses existing `CutsceneStepRegistry`, `QUndoCommand`, 3-pane `CanvasPane`, and `PreviewStateBuilder` architectures).
 
 ---
 
