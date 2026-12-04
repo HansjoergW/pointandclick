@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-04T13:14:47.649101+00:00",
+  "generated_at": "2026-12-04T13:19:33.819019+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1439,7 +1439,7 @@
     "src/pacdesigner/app/layout_manager.py": {
       "summary": "LayoutManager responsible for structuring panels into QSplitter layouts.",
       "layer": "designer.app",
-      "hash": "sha256:c2b219eba03d25a55e1c10191fcc2696e2c14db03a4f33c46fffb5e104c76e1f",
+      "hash": "sha256:82467b7ff567bc203d4df5679125b86cdc08e011d120a085ae8239c3a141ffaa",
       "symbols": [
         "LayoutManager"
       ]
@@ -1447,7 +1447,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:2ea9848f879d942d6bb6308501d33ac0ae1991b3269f9c34033708ac464915b2",
+      "hash": "sha256:368253c20551df26b2a85fd69449f4442a35947c9298590f360005459bc18810",
       "symbols": [
         "MainWindow"
       ]
@@ -1930,6 +1930,40 @@
         "MovePolygonCommand",
         "MoveWalkboxVertexCommand",
         "ReorderVertexCommand"
+      ]
+    },
+    "src/pacdesigner/cutscene/__init__.py": {
+      "summary": "Cutscene authoring and choreography preview subsystem for pacdesigner.",
+      "layer": "designer.cutscene",
+      "hash": "sha256:5faccce2e4ba8e2c6ae56faf9be4acdc3a0ab5b439dcf8af9304de00c40e50c7",
+      "symbols": [
+        "CutsceneSequencerModel",
+        "CutsceneSequencerPanel",
+        "STEP_CATEGORIES",
+        "SequencerNode",
+        "StepValidationIssue",
+        "create_default_step",
+        "validate_cutscene_steps"
+      ]
+    },
+    "src/pacdesigner/cutscene/sequencer_model.py": {
+      "summary": "Sequencer tree projection, step factories, and inline validation for pacdesigner cutscenes.",
+      "layer": "designer.cutscene",
+      "hash": "sha256:1e02fda7bb7beb38da62bca388c5beb862da7c16b1d22be0682a77106ecc3cca",
+      "symbols": [
+        "CutsceneSequencerModel",
+        "SequencerNode",
+        "StepValidationIssue",
+        "create_default_step",
+        "validate_cutscene_steps"
+      ]
+    },
+    "src/pacdesigner/cutscene/sequencer_panel.py": {
+      "summary": "Dockable Cutscene Sequencer widget for editing nested parallel/sequential ActionLists.",
+      "layer": "designer.cutscene",
+      "hash": "sha256:7b613b4410ee350305d219529b3e3a537f475251fd5b3be386b6c787ad7b1ce8",
+      "symbols": [
+        "CutsceneSequencerPanel"
       ]
     },
     "src/pacdesigner/dialogs/__init__.py": {

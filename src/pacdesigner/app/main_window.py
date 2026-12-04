@@ -28,6 +28,7 @@ from pacdesigner.canvaspane.panes.game_pane import GamePane
 from pacdesigner.canvaspane.panes.guide_pane import GuidePane
 from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
+from pacdesigner.cutscene.sequencer_panel import CutsceneSequencerPanel
 from pacdesigner.hierarchy.scene_tree_view import SceneTreeView
 from pacdesigner.inspector.inspector_panel import InspectorPanel
 from pacdesigner.state.document_context import DocumentContext
@@ -82,6 +83,7 @@ class MainWindow(QMainWindow):
             inspector_panel=self._inspector_panel,
         )
         self.setCentralWidget(central_widget)
+        self._setup_cutscene_dock()
 
         self._status_label = QLabel(self)
         self.statusBar().addWidget(self._status_label)
@@ -123,6 +125,20 @@ class MainWindow(QMainWindow):
         # Restore workspace geometry and panes if project root already active
         if self._context.project_root:
             self._workspace_coordinator.restore_workspace_state()
+
+    def _setup_cutscene_dock(self) -> None:
+        """Create and wire the dockable Cutscene Sequencer panel."""
+        self._cutscene_sequencer = CutsceneSequencerPanel(context=self._context, parent=self)
+        self._cutscene_dock = LayoutManager.create_cutscene_dock(
+            sequencer_panel=self._cutscene_sequencer,
+            parent=self,
+        )
+        self._context.selection_changed.connect(lambda item_id: self._on_cutscene_dock_selection(item_id=item_id))
+
+    def _on_cutscene_dock_selection(self, *, item_id: object) -> None:
+        """Reveal the Cutscene Sequencer dock when a cutscene is selected."""
+        if isinstance(item_id, str) and item_id.startswith("cutscene:"):
+            self._cutscene_dock.show()
 
     def _sync_game_pane_viewport(self) -> None:
         """Synchronize GamePane clipping viewport with project virtual resolution."""

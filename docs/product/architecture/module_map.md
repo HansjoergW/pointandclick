@@ -68,6 +68,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`projection`](file:///src/pacdesigner/canvaspane/projection) | Projection submodules for converting scene data models into canvas elements. | `create_drawable_element`, `create_player_element`, `project_geometry_elements` |
 | [`registries`](file:///src/pacdesigner/canvaspane/registries) | Canvas projection strategies and registries package. | `DrawingProjectorCallable`, `MovementTrajectoryProjectorCallable`, `create_projected_drawing`, `create_projected_movement_gizmo` |
 | [`commands`](file:///src/pacdesigner/commands) | Base command wrapper inheriting from PySide6 QUndoCommand. | `AddHotspotCommand`, `BaseCommand`, `DeleteVertexCommand`, `InsertVertexCommand` |
+| [`cutscene`](file:///src/pacdesigner/cutscene) | Cutscene authoring and choreography preview subsystem for pacdesigner. | `CutsceneSequencerModel`, `CutsceneSequencerPanel`, `STEP_CATEGORIES`, `SequencerNode` |
 | [`dialogs`](file:///src/pacdesigner/dialogs) | Package exports for scoped asset picker dialogs. | `AudioPreviewPicker`, `ScopedAssetPicker`, `ThumbnailCache` |
 | [`hierarchy`](file:///src/pacdesigner/hierarchy) | Hierarchy tree components for pacdesigner. | `AddDrawingDialog`, `SceneTreeModel`, `SceneTreeView`, `TreeBuilder` |
 | [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `CoordinateListAdapterProtocol`, `CoordinateListWidget`, `DrawingAudioSection`, `DrawingInspector` |

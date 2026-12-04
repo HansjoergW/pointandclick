@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-04T13:14:15.790466+00:00",
+  "generated_at": "2026-12-04T13:19:34.699397+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1181,6 +1181,26 @@
         "test_move_polygon_command_walkbox_and_hotspot",
         "test_move_walkbox_vertex_command_redo_and_undo",
         "test_reorder_vertex_command"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/cutscene/test_sequencer_model.py": {
+      "summary": "Unit tests for CutsceneSequencerModel tree projection, step factories, and validation.",
+      "category": "unit",
+      "hash": "sha256:1a55d6b2a10ab093b41071b2498e8eea4d7f453a27da6afeddc0bd0be0fe285a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_sequencer_model_nested_projection_and_step_factories",
+        "test_validate_cutscene_steps_flags_broken_entities_and_out_of_walkbox"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/cutscene/test_sequencer_panel.py": {
+      "summary": "Unit tests for CutsceneSequencerPanel nested ActionList UI and undo integration.",
+      "category": "unit",
+      "hash": "sha256:bca892710bba810953c29a61e1da512f6f90830bd0ea7fd5be8c3e06118e3089",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_sequencer_panel_empty_state_insert_nested_reorder_duplicate_delete_undo",
+        "test_sequencer_panel_validation_badges_and_transport_signals"
       ]
     },
     "tests/functional/unit/pacdesigner/dialogs/test_animation_preview_widget.py": {
