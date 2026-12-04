@@ -78,8 +78,8 @@ def test_scene_tree_model_structure(qapp: object) -> None:
     root_idx = model.index(0, 0)
     assert model.data(root_idx, Qt.ItemDataRole.DisplayRole) == f"Scene [{ctx.scene.id}]"
 
-    # Scene container has 3 pillar children: Environment, Player & Navigation, Drawings
-    assert model.rowCount(root_idx) == 3
+    # Scene container has 4 pillar children: Environment, Player & Navigation, Drawings, Cutscenes
+    assert model.rowCount(root_idx) == 4
 
     env_idx = model.index(0, 0, root_idx)
     assert model.data(env_idx, Qt.ItemDataRole.DisplayRole) == "Environment"

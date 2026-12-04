@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-04T13:08:21.389340+00:00",
+  "generated_at": "2026-12-04T13:14:47.649101+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1831,6 +1831,20 @@
         "BaseCommand"
       ]
     },
+    "src/pacdesigner/commands/cutscene_commands.py": {
+      "summary": "Reversible QUndoCommands for scene cutscene authoring and reference synchronization.",
+      "layer": "designer.commands",
+      "hash": "sha256:796119ed377329d923db6fc203b1ce32e8722e515eaa251f736de2a2ce45f007",
+      "symbols": [
+        "CreateCutsceneCommand",
+        "DeleteCutsceneCommand",
+        "DuplicateCutsceneCommand",
+        "RenameCutsceneCommand",
+        "UpdateCutsceneStepsCommand",
+        "UpdateHotspotActionCommand",
+        "UpdateInitialCutsceneCommand"
+      ]
+    },
     "src/pacdesigner/commands/drawing_audio_commands.py": {
       "summary": "Reversible commands for updating a drawing's positional audio emitter.",
       "layer": "designer.commands",
@@ -1995,7 +2009,7 @@
     "src/pacdesigner/hierarchy/scene_tree_model.py": {
       "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:64bbddd9eba1a1a412946ce8d03ec6b44609bba7f58001ad2735caa76f4f485c",
+      "hash": "sha256:80f52ec19d20e7948a4ca9972d333cde9ae93c009ba52b07bdcdf37eab484f1e",
       "symbols": [
         "SceneTreeModel"
       ]
@@ -2011,7 +2025,7 @@
     "src/pacdesigner/hierarchy/tree_builder.py": {
       "summary": "Builder service for constructing SceneTreeModel hierarchy according to 3-pillar taxonomy.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:deb06a6901e355865b4cf4d22bfe09563b46b20fc73af286cc235b8b9edf418f",
+      "hash": "sha256:10432a5c00eec38816f94325da6ca4d925ff15b9c6a7ab4b32932178ede929b4",
       "symbols": [
         "TreeBuilder"
       ]
@@ -2019,7 +2033,7 @@
     "src/pacdesigner/hierarchy/tree_node.py": {
       "summary": "Typed node data structure for SceneTreeModel hierarchy in pacdesigner.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:c93ec7505db9ee67cf681c774e7ac8b46a842a12019addb36ec4f3c6c708563b",
+      "hash": "sha256:7250f5499dd7bfc03ace0ad776cffe02d433732ce00070ecda51ca96213a0fec",
       "symbols": [
         "TreeNode"
       ]
@@ -2115,7 +2129,7 @@
     "src/pacdesigner/inspector/hotspot_inspector.py": {
       "summary": "HotspotInspector providing field and polygon editors for hotspot attributes.",
       "layer": "designer.inspector",
-      "hash": "sha256:e5109ce5b91a50993f6c594b6bc0e7da31e6107cc9f66d07875c919643e63c8a",
+      "hash": "sha256:0e844bf1a07f9ed1a9d4e068541df496b82cced4839ae6b426646e2d0c682582",
       "symbols": [
         "HotspotInspector"
       ]
@@ -2217,7 +2231,7 @@
     "src/pacdesigner/inspector/player/player_inspector.py": {
       "summary": "PlayerInspector configuring player start position, state, and perspective scaling.",
       "layer": "designer.inspector",
-      "hash": "sha256:5e50b086b70bf4727ef01f367582df8112b2e1935d7cd4841601db37d2994945",
+      "hash": "sha256:2c8ed616b26dcf5704c1c1507fe35a98dd58333da5c33c4b894fd77f722fd31e",
       "symbols": [
         "PlayerInspector"
       ]
@@ -2361,6 +2375,14 @@
       "hash": "sha256:090b7442d3728479f0f3ea1b10b81aa5372abcbb1c7ca7a7002352ff6a97ec59",
       "symbols": []
     },
+    "src/pacdesigner/state/cutscene_mutator.py": {
+      "summary": "Pure scene cutscene and nested ActionList mutation utilities.",
+      "layer": "designer.state",
+      "hash": "sha256:d4c867a19acef4ae9c66f7390d2b1cbd9f234bbe1f1f9585b61eecd03a240032",
+      "symbols": [
+        "CutsceneMutator"
+      ]
+    },
     "src/pacdesigner/state/disk_watcher.py": {
       "summary": "File system watcher for detecting external disk modifications to scene files.",
       "layer": "designer.state",
@@ -2372,7 +2394,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:8958dfbb839ac6372b8bba1756f76d1b16c3d5ceb2bc5d7a85de59f554497cb8",
+      "hash": "sha256:9a03a83a808684e5c3e602480b24d368c3bb3b870e8f12a9948ac462d2130f9d",
       "symbols": [
         "DocumentContext"
       ]

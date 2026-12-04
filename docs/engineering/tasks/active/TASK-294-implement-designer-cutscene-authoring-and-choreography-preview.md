@@ -53,7 +53,7 @@ Implement framework cutscene step extensions (`play_animation` and `wait` in `FW
 
 ### 2. Functional & Technical Acceptance Criteria
 - [x] **Framework `play_animation` & `wait` (`F-FW-NARRATIVE-CUTSCENES-005-C-005`, `C-006`):** `CutsceneRunner` executes `play_animation` (`entity_id`, `animation`, `loop=False`, `wait=True`; rejects `loop=True` with `wait=True`) and `wait` (`duration >= 0`) headlessly.
-- [ ] **Hierarchy & Scene Cutscene Management (`F-DSN-CUTSCENE-EDITOR-001`):** `DSN-HIERARCHY` displays a `Cutscenes` node supporting create, rename (atomically updating `initial_cutscene` and hotspot `cutscene:<id>` references), duplicate, and delete via `QUndoCommand`s; `PlayerInspector` exposes `initial_cutscene` dropdown; `HotspotInspector` suggests `cutscene:<id>` actions.
+- [x] **Hierarchy & Scene Cutscene Management (`F-DSN-CUTSCENE-EDITOR-001`):** `DSN-HIERARCHY` displays a `Cutscenes` node supporting create, rename (atomically updating `initial_cutscene` and hotspot `cutscene:<id>` references), duplicate, and delete via `QUndoCommand`s; `PlayerInspector` exposes `initial_cutscene` dropdown; `HotspotInspector` suggests `cutscene:<id>` actions.
 - [ ] **Cutscene Sequencer Dock (`F-DSN-CUTSCENE-EDITOR-002`):** Selecting a cutscene opens the dockable Cutscene Sequencer with arbitrary `parallel`/`sequential` nesting, categorized action insertion, reordering, duplication, deletion, empty-state prompt, and inline validation badges (missing entity, `walk_to` outside `Walkbox`, `play_animation` `loop=True & wait=True`).
 - [ ] **Contextual Step Inspector (`F-DSN-CUTSCENE-EDITOR-003`):** Selecting a step populates `DSN-INSPECTOR` with dynamic entity/animation dropdowns, `walk_to` `absolute`/`relative_entity` + `store_origin` switching, `start_dialog`, `camera_zoom`/`camera_reset` (`zoom`, `duration`, `target_entity_id`, `wait`), and `wait` (`duration`).
 - [ ] **Canvas Choreography & Spatial Picking (`F-DSN-CUTSCENE-EDITOR-004`):** `GuidePane` renders chained, numbered `walk_to` paths and target ghosts for the selected cutscene; `EditorPane` provides draggable handles and click-to-pick for `walk_to` targets (`QUndoCommand` backed) and bidirectional step selection.
@@ -66,7 +66,7 @@ Implement framework cutscene step extensions (`play_animation` and `wait` in `FW
 | :--- | :--- | :--- | :---: | :---: | :---: |
 | `F-FW-NARRATIVE-CUTSCENES-005-C-005` | Constraint | Built-in `play_animation` step model & handler (`entity_id`, `animation`, `loop`, `wait`) | [x] | [x] | [ ] |
 | `F-FW-NARRATIVE-CUTSCENES-005-C-006` | Constraint | Built-in `wait` step model & handler (`duration: float >= 0`) | [x] | [x] | [ ] |
-| `F-DSN-CUTSCENE-EDITOR-001` | Feature | Scene Cutscene Discovery, Hierarchy Integration & Initial Cutscene (`C-001`..`C-004`) | [ ] | [ ] | [ ] |
+| `F-DSN-CUTSCENE-EDITOR-001` | Feature | Scene Cutscene Discovery, Hierarchy Integration & Initial Cutscene (`C-001`..`C-004`) | [x] | [x] | [ ] |
 | `F-DSN-CUTSCENE-EDITOR-002` | Feature | Cutscene Sequencer Dock & Arbitrary Nested ActionList Editing (`C-001`..`C-004`) | [ ] | [ ] | [ ] |
 | `F-DSN-CUTSCENE-EDITOR-003` | Feature | Contextual Step Parameter Inspector & Dynamic Scene Pickers (`C-001`..`C-004`) | [ ] | [ ] | [ ] |
 | `F-DSN-CUTSCENE-EDITOR-004` | Feature | Canvas Visualization, Spatial Picking & Interactive Gizmos (`C-001`..`C-002`) | [ ] | [ ] | [ ] |
@@ -93,7 +93,7 @@ Implement framework cutscene step extensions (`play_animation` and `wait` in `FW
     - Source: `src/pacframework/core/narrative/cutscenes/models.py`, `src/pacframework/core/registries/cutscene.py`, `src/pacframework/core/narrative/cutscene_runner.py`, `src/pacframework/core/scene/entities.py`, `src/pacframework/core/registries/cutscene_handlers.py`
     - Tests: `tests/functional/unit/pacframework/core/narrative/cutscenes/test_models.py`, `tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py`, `tests/functional/unit/pacframework/core/narrative/test_cutscene_runner.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Designer Cutscene Mutator, Undo Commands & Hierarchy Integration**
+  - [x] **WP2: Designer Cutscene Mutator, Undo Commands & Hierarchy Integration**
     - Source: `src/pacdesigner/state/cutscene_mutator.py`, `src/pacdesigner/commands/cutscene_commands.py`, `src/pacdesigner/hierarchy/tree_builder.py`, `src/pacdesigner/hierarchy/scene_tree_model.py`, `src/pacdesigner/inspector/player/player_inspector.py`, `src/pacdesigner/inspector/hotspot_inspector.py`
     - Tests: `tests/functional/unit/pacdesigner/state/test_cutscene_mutator.py`, `tests/functional/unit/pacdesigner/commands/test_cutscene_commands.py`, `tests/functional/unit/pacdesigner/hierarchy/test_tree_builder.py`, `tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py`, `tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`

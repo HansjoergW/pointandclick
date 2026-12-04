@@ -39,6 +39,10 @@ class DocumentContext(QObject):
     player_changed = Signal()
     entrances_changed = Signal()
     scene_structure_changed = Signal()
+    cutscene_changed = Signal(str)  # payload: cutscene_id
+    cutscene_step_selected = Signal(
+        object, object
+    )  # payload: (cutscene_id: str | None, step_path: tuple[int, ...] | None)
 
     def __init__(self, *, scene: SceneModel | None = None, file_path: Path | str | None = None) -> None:
         """Initialize DocumentContext with an optional SceneModel and path.
@@ -55,6 +59,8 @@ class DocumentContext(QObject):
         self._undo_stack: QUndoStack = QUndoStack(self)
         self._undo_stack.cleanChanged.connect(lambda is_clean: self._on_undo_clean_changed(is_clean=is_clean))
         self._selected_item_id: str | None = None
+        self._selected_cutscene_id: str | None = None
+        self._selected_step_path: tuple[int, ...] | None = None
         self._target_dimensions: tuple[int, int] = (1280, 720)
 
         # Delegate visibility management
@@ -176,7 +182,38 @@ class DocumentContext(QObject):
         if self._selected_item_id == item_id:
             return
         self._selected_item_id = item_id
+        if item_id is not None and item_id.startswith("cutscene:"):
+            self._selected_cutscene_id = item_id.removeprefix("cutscene:")
+            self._selected_step_path = None
         self.selection_changed.emit(item_id)
+
+    @property
+    def selected_cutscene_id(self) -> str | None:
+        """Return currently selected cutscene identifier, if any."""
+        return self._selected_cutscene_id
+
+    @property
+    def selected_step_path(self) -> tuple[int, ...] | None:
+        """Return currently selected cutscene step path, if any."""
+        return self._selected_step_path
+
+    def set_cutscene_step_selection(
+        self,
+        *,
+        cutscene_id: str | None,
+        step_path: tuple[int, ...] | None,
+    ) -> None:
+        """Update active cutscene step selection and emit cutscene_step_selected.
+
+        Args:
+            cutscene_id: Active cutscene identifier or None.
+            step_path: Selected step index path tuple or None.
+        """
+        if self._selected_cutscene_id == cutscene_id and self._selected_step_path == step_path:
+            return
+        self._selected_cutscene_id = cutscene_id
+        self._selected_step_path = step_path
+        self.cutscene_step_selected.emit(cutscene_id, step_path)
 
     def load_scene(self, *, path: Path | str) -> None:
         """Load a scene from file path and reset dirty state.

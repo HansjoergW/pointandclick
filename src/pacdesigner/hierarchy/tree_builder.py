@@ -58,6 +58,12 @@ class TreeBuilder:
             entity_hotspots=entity_hotspots,
         )
 
+        # 4. Cutscenes Pillar
+        TreeBuilder._build_cutscenes_pillar(
+            scene=scene,
+            parent=scene_node,
+        )
+
     @staticmethod
     def _build_environment_pillar(
         *,
@@ -230,6 +236,26 @@ class TreeBuilder:
                 has_audio=d_id in audio_target_ids,
             )
             drawings_node.add_child(child=entity_node)
+
+    @staticmethod
+    def _build_cutscenes_pillar(*, scene: SceneModel, parent: TreeNode) -> None:
+        """Construct Cutscenes category node listing all cutscenes defined in SceneModel.cutscenes."""
+        cutscenes_node = TreeNode(
+            title="Cutscenes",
+            item_id="cutscenes",
+            category="cutscenes",
+        )
+        parent.add_child(child=cutscenes_node)
+
+        for cutscene_id in scene.cutscenes:
+            title = f"{cutscene_id} (initial)" if scene.initial_cutscene == cutscene_id else cutscene_id
+            cutscenes_node.add_child(
+                child=TreeNode(
+                    title=title,
+                    item_id=f"cutscene:{cutscene_id}",
+                    category="cutscenes",
+                )
+            )
 
     @staticmethod
     def _populate_drawing_components(

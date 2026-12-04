@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-04T13:08:22.177262+00:00",
+  "generated_at": "2026-12-04T13:14:15.790466+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1089,6 +1089,16 @@
         "test_canvas_scene_model_lifecycle"
       ]
     },
+    "tests/functional/unit/pacdesigner/commands/test_cutscene_commands.py": {
+      "summary": "Unit tests for cutscene QUndoCommands, Hierarchy Cutscenes node, and Inspector integration.",
+      "category": "unit",
+      "hash": "sha256:64b5480cc59253198b6e3ac14061dd3f904f953bda7a1da2b53aa4f8cd7620d3",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cutscene_commands_undo_redo_and_reference_sync",
+        "test_player_initial_cutscene_and_hotspot_cutscene_suggestions"
+      ]
+    },
     "tests/functional/unit/pacdesigner/commands/test_drawing_audio_commands.py": {
       "summary": "Unit tests for UpdateDrawingAudioCommand.",
       "category": "unit",
@@ -1240,7 +1250,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:fc9550a9a7eecf9edcbda6d79d55638f352bdd1f095b2b175c4f91dbd261d50a",
+      "hash": "sha256:5b29db8ea91f39453008f68766d1587417c22479943397a65ffa0b1a5f10a4b3",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings_composite_nodes",
@@ -1605,6 +1615,17 @@
         "TestLpcPreviewWidget.test_toggle_playback_updates_button_text",
         "test_defaults_to_loop_and_composites_layers",
         "test_toggle_playback_updates_button_text"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/state/test_cutscene_mutator.py": {
+      "summary": "Unit tests for CutsceneMutator scene cutscene and nested ActionList mutations.",
+      "category": "unit",
+      "hash": "sha256:7d858d0af844bb283ba7151f6e18d9644f594b8dcab6e36e026fdfb1c7fec839",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cutscene_create_duplicate_delete_and_validation",
+        "test_nested_step_tree_insert_update_duplicate_move_remove",
+        "test_rename_cutscene_synchronizes_initial_and_hotspot_references"
       ]
     },
     "tests/functional/unit/pacdesigner/state/test_disk_watcher.py": {
