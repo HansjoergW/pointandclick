@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-04T13:23:30.504998+00:00",
+  "generated_at": "2026-12-04T13:29:27.753348+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -984,6 +984,25 @@
         "test_unpinned_game_pane_preserves_pan_offset_on_scroll"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvaspane/test_cutscene_gizmo.py": {
+      "summary": "Unit tests for CutsceneGizmoElement handle drag, click-to-pick, and bidirectional selection.",
+      "category": "unit",
+      "hash": "sha256:5fc5ca0746f8e6805d814718ac9797d44249f56c0ac6e5496ab11d050b9a0df5",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cutscene_gizmo_drag_select_and_click_to_pick_with_undo",
+        "test_projection_builder_projects_cutscene_gizmo_on_selection"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/test_cutscene_overlay.py": {
+      "summary": "Unit tests for CutsceneOverlayRenderer and chained walk_to trajectory extraction.",
+      "category": "unit",
+      "hash": "sha256:445374b902b6bd46e2897739f88ef6bc727bcfde4b5d672c702b93982ce60b9b",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_extract_chained_walk_trajectories_and_render_overlay"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvaspane/test_ellipse_movement_gizmo.py": {
       "summary": "Unit tests for EllipseMovementGizmo.",
       "category": "unit",
@@ -1435,7 +1454,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_cutscene_step_inspector.py": {
       "summary": "Unit tests for CutsceneStepInspector dynamic pickers and schema-driven forms.",
       "category": "unit",
-      "hash": "sha256:f98fb00ac6211958d9a8b901120cd4d6f62c52e2f36de86440d25c27cc4afcbb",
+      "hash": "sha256:3fe84c5a62c4bb4c4df17938bef281d3a9ac69ace505e38e0687fd5d1712e091",
       "compliance_rules": [],
       "test_cases": [
         "test_dialog_and_camera_step_inspectors_and_panel_mounting",

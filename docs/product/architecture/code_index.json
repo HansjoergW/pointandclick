@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-04T13:24:03.296768+00:00",
+  "generated_at": "2026-12-04T13:29:26.874651+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1498,6 +1498,25 @@
         "CanvasPaneWidget"
       ]
     },
+    "src/pacdesigner/canvaspane/cutscene_gizmo.py": {
+      "summary": "Interactive EditorPane gizmo for dragging and click-to-picking cutscene walk_to targets.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:e2e40842b952406a24eb741c2eb988341cc7e70079be05a714ade7cc8b372486",
+      "symbols": [
+        "CutsceneGizmoElement"
+      ]
+    },
+    "src/pacdesigner/canvaspane/cutscene_overlay.py": {
+      "summary": "Cutscene choreography trajectory extraction and GuidePane overlay rendering.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:6dcf66ea2ed9fb09d7413acf11519a010164295c56aee0709319e05f4f158342",
+      "symbols": [
+        "CutsceneOverlayRenderer",
+        "WalkTrajectorySegment",
+        "extract_walk_trajectories",
+        "resolve_initial_entity_positions"
+      ]
+    },
     "src/pacdesigner/canvaspane/drawing/__init__.py": {
       "summary": "Concrete visual drawing strategies for the scene designer canvas.",
       "layer": "designer.canvaspane",
@@ -1721,7 +1740,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:dcf7fde89a288fbc7b1e7d360951d7b0a2f30bd4019b52a1742d3b67d5540875",
+      "hash": "sha256:8f3f29b19201b3516df5a22c27e007ba6d59ad6c06590a616bec822f63af8851",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -2098,7 +2117,7 @@
     "src/pacdesigner/inspector/cutscene_step_inspector.py": {
       "summary": "Contextual property inspector for editing individual cutscene steps in pacdesigner.",
       "layer": "designer.inspector",
-      "hash": "sha256:3df361e2b3b61c9f2f8c7785f562f37d531385237af7fdbd80c668896c38c802",
+      "hash": "sha256:dd5c9349e74507b2eaf76720c8f38cfd76d9ecbcd42388c2ec59f2d95415c782",
       "symbols": [
         "CutsceneStepInspector"
       ]

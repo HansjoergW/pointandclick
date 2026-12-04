@@ -65,6 +65,8 @@ class SceneProjectionBuilder(QObject):
         self._context.walkbox_changed.connect(self._rebuild_geometry)
         self._context.hotspot_changed.connect(lambda _: self._rebuild_geometry())
         self._context.selection_changed.connect(lambda sel_id: self._on_selection_changed(item_id=sel_id))
+        self._context.cutscene_changed.connect(lambda _: self._sync_cutscene_overlay())
+        self._context.cutscene_step_selected.connect(lambda _cid, _path: self._sync_cutscene_overlay())
 
         # Initial projection build
         self._rebuild_all()
@@ -97,6 +99,28 @@ class SceneProjectionBuilder(QObject):
             new_elem.set_edit_mode(mode=mode)
 
         self._sync_player_preview_for_selection(item_id=item_id)
+        self._sync_cutscene_overlay()
+
+    def _sync_cutscene_overlay(self) -> None:
+        """Ensure CutsceneGizmoElement is projected for the active cutscene selection."""
+        from pacdesigner.canvaspane.cutscene_gizmo import CutsceneGizmoElement
+
+        for elem in list(self._scene_model.elements):
+            if isinstance(elem, CutsceneGizmoElement):
+                self._scene_model.remove_element(entity_id=elem.id)
+
+        cid = self._context.selected_cutscene_id
+        if cid is None or cid not in self._context.scene.cutscenes:
+            return
+        _, target_h = self._context.target_dimensions
+        gizmo = CutsceneGizmoElement(
+            context=self._context,
+            cutscene_id=cid,
+            scene_height=float(target_h),
+        )
+        self._scene_model.add_element(element=gizmo)
+        if self._context.selected_item_id == gizmo.id:
+            self._scene_model.set_selection(entity_id=gizmo.id)
 
     def _sync_player_preview_for_selection(self, *, item_id: str | None) -> None:
         """Reposition player preview to selected entrance or restore to start_point."""

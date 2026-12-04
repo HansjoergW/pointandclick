@@ -67,7 +67,8 @@ def test_play_animation_manifest_keys_and_wait_duration(qtbot: QtBot, tmp_path: 
     manifest_file = manifest_dir / "guard.yaml"
     manifest_file.write_text(
         "sprite_id: guard\nimage: guard.png\nframe_size:\n  width: 64\n  height: 64\n"
-        "animations:\n  salute:\n    frames: [0, 1, 2, 3]\n    fps: 8.0\n  idle_south:\n    frames: [0]\n    fps: 8.0\n",
+        "animations:\n  salute:\n    frames: [0, 1, 2, 3]\n    fps: 8.0\n"
+        "  idle_south:\n    frames: [0]\n    fps: 8.0\n",
         encoding="utf-8",
     )
     scene = SceneIO.create_empty_scene(scene_id="anim_room")
