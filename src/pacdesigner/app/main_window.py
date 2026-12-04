@@ -28,6 +28,7 @@ from pacdesigner.canvaspane.panes.game_pane import GamePane
 from pacdesigner.canvaspane.panes.guide_pane import GuidePane
 from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
+from pacdesigner.cutscene.sequencer_panel import CutsceneSequencerPanel
 from pacdesigner.hierarchy.scene_tree_view import SceneTreeView
 from pacdesigner.inspector.inspector_panel import InspectorPanel
 from pacdesigner.state.document_context import DocumentContext
@@ -82,6 +83,7 @@ class MainWindow(QMainWindow):
             inspector_panel=self._inspector_panel,
         )
         self.setCentralWidget(central_widget)
+        self._setup_cutscene_dock()
 
         self._status_label = QLabel(self)
         self.statusBar().addWidget(self._status_label)
@@ -123,6 +125,36 @@ class MainWindow(QMainWindow):
         # Restore workspace geometry and panes if project root already active
         if self._context.project_root:
             self._workspace_coordinator.restore_workspace_state()
+
+    def _setup_cutscene_dock(self) -> None:
+        """Create and wire the dockable Cutscene Sequencer panel and preview player."""
+        from pacdesigner.cutscene.preview_player import CutscenePreviewPlayer
+
+        self._cutscene_sequencer = CutsceneSequencerPanel(context=self._context, parent=self)
+        self._cutscene_preview_player = CutscenePreviewPlayer(context=self._context, parent=self)
+        self._cutscene_sequencer.play_requested.connect(lambda cid: self._cutscene_preview_player.play(cutscene_id=cid))
+        self._cutscene_sequencer.pause_requested.connect(self._cutscene_preview_player.pause)
+        self._cutscene_sequencer.stop_requested.connect(self._cutscene_preview_player.stop)
+        self._cutscene_sequencer.step_forward_requested.connect(
+            lambda: self._cutscene_preview_player.step_forward(cutscene_id=self._cutscene_sequencer.current_cutscene_id)
+        )
+        self._cutscene_sequencer.reset_requested.connect(self._cutscene_preview_player.reset)
+        self._cutscene_preview_player.active_steps_changed.connect(
+            lambda paths: self._cutscene_sequencer.set_active_preview_paths(paths=paths)
+        )
+        self._cutscene_preview_player.state_updated.connect(self._canvas_view.update)
+        self._cutscene_preview_player.callout_changed.connect(lambda _: self._canvas_view.update())
+        self._projection_builder.set_cutscene_preview_player(player=self._cutscene_preview_player)
+        self._cutscene_dock = LayoutManager.create_cutscene_dock(
+            sequencer_panel=self._cutscene_sequencer,
+            parent=self,
+        )
+        self._context.selection_changed.connect(lambda item_id: self._on_cutscene_dock_selection(item_id=item_id))
+
+    def _on_cutscene_dock_selection(self, *, item_id: object) -> None:
+        """Reveal the Cutscene Sequencer dock when a cutscene is selected."""
+        if isinstance(item_id, str) and item_id.startswith("cutscene:"):
+            self._cutscene_dock.show()
 
     def _sync_game_pane_viewport(self) -> None:
         """Synchronize GamePane clipping viewport with project virtual resolution."""

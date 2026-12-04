@@ -4,6 +4,7 @@ from typing import Protocol, runtime_checkable
 
 from PySide6.QtWidgets import QLabel, QScrollArea, QVBoxLayout, QWidget
 
+from pacdesigner.inspector.cutscene_step_inspector import CutsceneStepInspector
 from pacdesigner.inspector.drawing_inspector import DrawingInspector
 from pacdesigner.inspector.environment.audio_inspector import AudioInspector
 from pacdesigner.inspector.environment.environment_inspector import EnvironmentInspector
@@ -54,6 +55,10 @@ class InspectorPanel(QWidget):
         self._context.walkbox_changed.connect(self._refresh_current_inspector)
         self._context.hotspot_changed.connect(lambda _: self._refresh_current_inspector())
         self._context.drawing_changed.connect(lambda _: self._refresh_current_inspector())
+        self._context.cutscene_changed.connect(lambda _: self._refresh_current_inspector())
+        self._context.cutscene_step_selected.connect(
+            lambda cid, path: self._on_cutscene_step_selected(cutscene_id=cid, step_path=path)
+        )
 
         self._show_empty()
 
@@ -118,3 +123,14 @@ class InspectorPanel(QWidget):
         """Refresh active inspector widget if it implements InspectorWidgetProtocol."""
         if isinstance(self._current_widget, InspectorWidgetProtocol):
             self._current_widget.refresh()
+
+    def _on_cutscene_step_selected(self, *, cutscene_id: object, step_path: object) -> None:
+        """Mount CutsceneStepInspector when a step is selected in the Cutscene Sequencer."""
+        if isinstance(cutscene_id, str) and isinstance(step_path, tuple) and step_path:
+            self._set_editor_widget(
+                widget=CutsceneStepInspector(
+                    context=self._context,
+                    cutscene_id=cutscene_id,
+                    step_path=step_path,
+                )
+            )

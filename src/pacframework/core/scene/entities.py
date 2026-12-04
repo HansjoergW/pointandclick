@@ -128,6 +128,23 @@ class Entity:
         """
         pass
 
+    def play_animation(
+        self,
+        *,
+        animation: str,
+        loop: bool = False,
+        on_complete: Callable[[], None] | None = None,
+    ) -> None:
+        """Play a named animation sequence if supported (default immediate no-op).
+
+        Args:
+            animation: Named animation sequence key from the entity's Sprite-Sheet Manifest.
+            loop: Whether the animation repeats indefinitely.
+            on_complete: Optional callback invoked when a non-looping animation finishes.
+        """
+        if not loop and on_complete is not None:
+            on_complete()
+
 
 class StaticSceneryEntity(Entity):
     """Represents an unmoving static scenery object anchored in scene coordinates."""
@@ -182,6 +199,9 @@ class MovingEntity(Entity):
         self.frame_height: int = 64
         self.paused: bool = False
         self.current_action: str | None = None
+        self._active_animation_loop: bool = True
+        self._active_animation_duration: float | None = None
+        self._active_animation_on_complete: Callable[[], None] | None = None
 
     @property
     def current_scale(self) -> float:
@@ -352,12 +372,55 @@ class MovingEntity(Entity):
                 type(self.movement_controller).__name__,
             )
 
+    def play_animation(
+        self,
+        *,
+        animation: str,
+        loop: bool = False,
+        on_complete: Callable[[], None] | None = None,
+    ) -> None:
+        """Play a named animation sequence from the entity's Sprite-Sheet Manifest.
+
+        Args:
+            animation: Named animation sequence key.
+            loop: Whether the animation repeats indefinitely.
+            on_complete: Optional callback invoked when a non-looping animation completes.
+        """
+        self.current_action = animation
+        self.anim_time = 0.0
+        self._active_animation_loop = loop
+        self._active_animation_on_complete = on_complete
+        if loop:
+            self._active_animation_duration = None
+            return
+
+        frames: list[Any] = []
+        if self.animator is not None:
+            frames = self.animator.get_animation_textures(action=animation, direction=self.current_direction)
+        if frames and self.walk_fps > 0.0:
+            self._active_animation_duration = len(frames) / self.walk_fps
+        else:
+            self._active_animation_duration = None
+            callback = self._active_animation_on_complete
+            self._active_animation_on_complete = None
+            if callback is not None:
+                callback()
+
     def update(self, *, delta_time: float) -> None:
         """Advance entity movement and animation via its active movement controller.
 
         Args:
             delta_time: Time elapsed in seconds since the last frame.
         """
+        if self._active_animation_duration is not None and not self._active_animation_loop:
+            self.anim_time += delta_time
+            if self.anim_time >= self._active_animation_duration:
+                self._active_animation_duration = None
+                callback = self._active_animation_on_complete
+                self._active_animation_on_complete = None
+                if callback is not None:
+                    callback()
+
         if self.paused:
             return
 

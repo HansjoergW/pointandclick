@@ -39,6 +39,11 @@ class DummyCutsceneContext:
         self.dialogs: list[tuple[str, str | None]] = []
         self._is_dialog_active: bool = False
         self._entity_origins: dict[str, Point] = {}
+        self._elapsed_time: float = 0.0
+
+    @property
+    def elapsed_time(self) -> float:
+        return self._elapsed_time
 
     @property
     def entity_resolver(self) -> EntityResolver:

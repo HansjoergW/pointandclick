@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from pacdesigner.commands.cutscene_commands import UpdateInitialCutsceneCommand
 from pacdesigner.commands.scene_property_commands import UpdatePlayerPropertyCommand
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.pixel_geometry import PixelPoint
@@ -60,7 +61,19 @@ class PlayerInspector(QWidget):
         self._action_combo.currentTextChanged.connect(self._on_values_committed)
         self._form.addRow("Initial Action:", self._action_combo)
 
+        # Initial cutscene
+        self._initial_cutscene_combo = QComboBox(self)
+        self._initial_cutscene_combo.currentIndexChanged.connect(self._on_initial_cutscene_changed)
+        self._form.addRow("Initial Cutscene:", self._initial_cutscene_combo)
+
         # Perspective scaling box
+        self._build_scaling_section()
+        self._layout.addStretch()
+
+        self.refresh()
+
+    def _build_scaling_section(self) -> None:
+        """Construct the scene perspective scaling QGroupBox."""
         self._scaling_box = QGroupBox("Scene Perspective Scaling", self)
         self._scaling_box.setCheckable(True)
         self._scaling_box.toggled.connect(lambda checked: self._on_scaling_toggled(checked=checked))
@@ -89,9 +102,6 @@ class PlayerInspector(QWidget):
         scale_form.addRow("Scale Far:", self._scale_far_spin)
 
         self._layout.addWidget(self._scaling_box)
-        self._layout.addStretch()
-
-        self.refresh()
 
     def refresh(self) -> None:
         """Update fields from player scene model."""
@@ -114,6 +124,16 @@ class PlayerInspector(QWidget):
             self._action_combo.addItem(current_action)
         self._action_combo.setCurrentText(current_action)
         self._action_combo.blockSignals(False)
+
+        self._initial_cutscene_combo.blockSignals(True)
+        self._initial_cutscene_combo.clear()
+        self._initial_cutscene_combo.addItem("(None)", None)
+        for cutscene_id in sorted(self._context.scene.cutscenes.keys()):
+            self._initial_cutscene_combo.addItem(cutscene_id, cutscene_id)
+        current_cutscene = self._context.scene.initial_cutscene
+        target_idx = self._initial_cutscene_combo.findData(current_cutscene)
+        self._initial_cutscene_combo.setCurrentIndex(target_idx if target_idx >= 0 else 0)
+        self._initial_cutscene_combo.blockSignals(False)
 
         scaling = player.perspective_scaling
         self._scaling_box.blockSignals(True)
@@ -174,5 +194,15 @@ class PlayerInspector(QWidget):
             perspective_scaling=new_scaling,
             clear_perspective_scaling=not self._scaling_box.isChecked(),
         )
+        self._context.push_command(command=cmd)
+        self.refresh()
+
+    def _on_initial_cutscene_changed(self) -> None:
+        """Commit SceneModel.initial_cutscene changes via QUndoCommand."""
+        selected = self._initial_cutscene_combo.currentData()
+        new_id = str(selected) if selected is not None else None
+        if self._context.scene.initial_cutscene == new_id:
+            return
+        cmd = UpdateInitialCutsceneCommand(context=self._context, cutscene_id=new_id)
         self._context.push_command(command=cmd)
         self.refresh()

@@ -1,7 +1,7 @@
 """Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements."""
 
 import logging
-from typing import Literal
+from typing import Any, Literal
 
 from PySide6.QtCore import QObject
 from PySide6.QtGui import QPixmap
@@ -65,6 +65,12 @@ class SceneProjectionBuilder(QObject):
         self._context.walkbox_changed.connect(self._rebuild_geometry)
         self._context.hotspot_changed.connect(lambda _: self._rebuild_geometry())
         self._context.selection_changed.connect(lambda sel_id: self._on_selection_changed(item_id=sel_id))
+        self._context.cutscene_changed.connect(lambda _: self._sync_cutscene_overlay())
+        self._context.cutscene_step_selected.connect(lambda _cid, _path: self._sync_cutscene_overlay())
+        self._context.pick_walk_target_requested.connect(
+            lambda cid, path: self._on_pick_walk_target_requested(cutscene_id=cid, step_path=path)
+        )
+        self._preview_player: Any = None
 
         # Initial projection build
         self._rebuild_all()
@@ -97,6 +103,53 @@ class SceneProjectionBuilder(QObject):
             new_elem.set_edit_mode(mode=mode)
 
         self._sync_player_preview_for_selection(item_id=item_id)
+        self._sync_cutscene_overlay()
+
+    def _sync_cutscene_overlay(self) -> None:
+        """Ensure CutsceneGizmoElement is projected for the active cutscene selection."""
+        from pacdesigner.canvaspane.cutscene_gizmo import CutsceneGizmoElement
+
+        for elem in list(self._scene_model.elements):
+            if isinstance(elem, CutsceneGizmoElement):
+                self._scene_model.remove_element(entity_id=elem.id)
+
+        cid = self._context.selected_cutscene_id
+        if cid is None or cid not in self._context.scene.cutscenes:
+            return
+        _, target_h = self._context.target_dimensions
+        gizmo = CutsceneGizmoElement(
+            context=self._context,
+            cutscene_id=cid,
+            scene_height=float(target_h),
+        )
+        gizmo.set_preview_player(player=self._preview_player)
+        self._scene_model.add_element(element=gizmo)
+        if self._context.selected_item_id == gizmo.id:
+            self._scene_model.set_selection(entity_id=gizmo.id)
+
+    def set_cutscene_preview_player(self, *, player: Any) -> None:
+        """Attach CutscenePreviewPlayer so projected cutscene gizmos render live preview state.
+
+        Args:
+            player: CutscenePreviewPlayer instance or None.
+        """
+        from pacdesigner.canvaspane.cutscene_gizmo import CutsceneGizmoElement
+
+        self._preview_player = player
+        for elem in self._scene_model.elements:
+            if isinstance(elem, CutsceneGizmoElement):
+                elem.set_preview_player(player=player)
+
+    def _on_pick_walk_target_requested(self, *, cutscene_id: str, step_path: object) -> None:
+        """Activate click-to-pick mode on the active CutsceneGizmoElement."""
+        from pacdesigner.canvaspane.cutscene_gizmo import CutsceneGizmoElement
+
+        if not isinstance(step_path, tuple):
+            return
+        elem = self._scene_model.get_element(entity_id=f"cutscene:{cutscene_id}")
+        if isinstance(elem, CutsceneGizmoElement):
+            elem.set_pick_mode(step_path=step_path)
+            self._scene_model.set_selection(entity_id=elem.id)
 
     def _sync_player_preview_for_selection(self, *, item_id: str | None) -> None:
         """Reposition player preview to selected entrance or restore to start_point."""

@@ -48,6 +48,7 @@ class SceneTreeModel(QAbstractItemModel):
         self._context.player_changed.connect(self.rebuild_model)
         self._context.entrances_changed.connect(self.rebuild_model)
         self._context.scene_structure_changed.connect(self.rebuild_model)
+        self._context.cutscene_changed.connect(lambda cid: self._on_cutscene_changed(cutscene_id=cid))
         self._context.hotspot_changed.connect(lambda hid: self._on_hotspot_changed(hotspot_id=hid))
         self._context.drawing_changed.connect(lambda did: self._on_drawing_changed(drawing_id=did))
         self._context.layer_visibility_changed.connect(
@@ -109,6 +110,18 @@ class SceneTreeModel(QAbstractItemModel):
                 node.title = d.id or "Drawing"
                 right_idx = self.index(idx.row(), self.COLUMN_COUNT - 1, idx.parent())
                 self.dataChanged.emit(idx, right_idx, [Qt.ItemDataRole.DisplayRole])
+
+    def _on_cutscene_changed(self, *, cutscene_id: str) -> None:
+        """Handle granular cutscene update by emitting dataChanged for matching node."""
+        idx = self.find_index_by_id(item_id=f"cutscene:{cutscene_id}")
+        if idx.isValid():
+            node: TreeNode = idx.internalPointer()  # type: ignore[reportAssignmentType]
+            scene = self._context.scene
+            node.title = f"{cutscene_id} (initial)" if scene.initial_cutscene == cutscene_id else cutscene_id
+            right_idx = self.index(idx.row(), self.COLUMN_COUNT - 1, idx.parent())
+            self.dataChanged.emit(idx, right_idx, [Qt.ItemDataRole.DisplayRole])
+        else:
+            self.rebuild_model()
 
     def _on_layer_visibility_changed(self, *, layer: str) -> None:
         """Update node checkbox when layer visibility changes."""

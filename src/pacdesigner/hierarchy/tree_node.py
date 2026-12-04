@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-TreeCategory = Literal["environment", "player_navigation", "drawings"]
+TreeCategory = Literal["environment", "player_navigation", "drawings", "cutscenes"]
 ComponentType = Literal["visual", "movement", "hotspot", "obstacle", "perspective", "audio"]
 
 

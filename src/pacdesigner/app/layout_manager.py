@@ -1,7 +1,7 @@
 """LayoutManager responsible for structuring panels into QSplitter layouts."""
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QSplitter, QWidget
+from PySide6.QtWidgets import QDockWidget, QMainWindow, QSplitter, QWidget
 
 from pacdesigner.hierarchy.scene_tree_view import SceneTreeView
 from pacdesigner.inspector.inspector_panel import InspectorPanel
@@ -39,3 +39,22 @@ class LayoutManager:
         splitter.setCollapsible(2, False)
 
         return splitter
+
+    @staticmethod
+    def create_cutscene_dock(*, sequencer_panel: QWidget, parent: QMainWindow) -> QDockWidget:
+        """Create and dock the Cutscene Sequencer panel at the bottom of the main window.
+
+        Args:
+            sequencer_panel: CutsceneSequencerPanel widget instance.
+            parent: Owning QMainWindow.
+
+        Returns:
+            Configured QDockWidget attached to BottomDockWidgetArea.
+        """
+        dock = QDockWidget("Cutscene Sequencer", parent)
+        dock.setObjectName("CutsceneSequencerDock")
+        dock.setWidget(sequencer_panel)
+        dock.setAllowedAreas(Qt.DockWidgetArea.BottomDockWidgetArea | Qt.DockWidgetArea.TopDockWidgetArea)
+        parent.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
+        dock.hide()
+        return dock

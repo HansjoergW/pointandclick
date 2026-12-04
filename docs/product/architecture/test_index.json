@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-02T08:00:42.964863+00:00",
+  "generated_at": "2026-12-04T14:14:23.909322+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -139,6 +139,16 @@
         "test_command_undo_forwarding_from_focused_inspector_editor",
         "test_command_undo_reversible_hotspot_lifecycle",
         "test_command_undo_walkbox_vertex_delete_and_min_guard"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py": {
+      "summary": "End-to-End tests for DSN-CUTSCENE-EDITOR: Cutscene authoring, sequencer, gizmos, and preview.",
+      "category": "e2e",
+      "hash": "sha256:52cc97b39cf64d276ed2db1498f5fda4f5cedad34e47fc28a6f9efde4bb88607",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_e2e_cutscene_hierarchy_and_sequencer_nesting",
+        "test_e2e_cutscene_inspector_gizmo_and_preview"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py": {
@@ -984,6 +994,25 @@
         "test_unpinned_game_pane_preserves_pan_offset_on_scroll"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvaspane/test_cutscene_gizmo.py": {
+      "summary": "Unit tests for CutsceneGizmoElement handle drag, click-to-pick, and bidirectional selection.",
+      "category": "unit",
+      "hash": "sha256:62925dc5f516081f9c82b76ebccb5c3e45aa904d6a64d9f61ee187a125a33d66",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cutscene_gizmo_drag_select_and_click_to_pick_with_undo",
+        "test_projection_builder_projects_cutscene_gizmo_on_selection"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/test_cutscene_overlay.py": {
+      "summary": "Unit tests for CutsceneOverlayRenderer and chained walk_to trajectory extraction.",
+      "category": "unit",
+      "hash": "sha256:445374b902b6bd46e2897739f88ef6bc727bcfde4b5d672c702b93982ce60b9b",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_extract_chained_walk_trajectories_and_render_overlay"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvaspane/test_ellipse_movement_gizmo.py": {
       "summary": "Unit tests for EllipseMovementGizmo.",
       "category": "unit",
@@ -1089,6 +1118,16 @@
         "test_canvas_scene_model_lifecycle"
       ]
     },
+    "tests/functional/unit/pacdesigner/commands/test_cutscene_commands.py": {
+      "summary": "Unit tests for cutscene QUndoCommands, Hierarchy Cutscenes node, and Inspector integration.",
+      "category": "unit",
+      "hash": "sha256:64b5480cc59253198b6e3ac14061dd3f904f953bda7a1da2b53aa4f8cd7620d3",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cutscene_commands_undo_redo_and_reference_sync",
+        "test_player_initial_cutscene_and_hotspot_cutscene_suggestions"
+      ]
+    },
     "tests/functional/unit/pacdesigner/commands/test_drawing_audio_commands.py": {
       "summary": "Unit tests for UpdateDrawingAudioCommand.",
       "category": "unit",
@@ -1173,6 +1212,37 @@
         "test_reorder_vertex_command"
       ]
     },
+    "tests/functional/unit/pacdesigner/cutscene/test_preview_player.py": {
+      "summary": "Unit tests for CutscenePreviewPlayer and runtime preview cutscene override.",
+      "category": "unit",
+      "hash": "sha256:6e8d3ecdffec30c5a56fe35cc74fa75e11b73287d709995b22dd5d3ab3980165",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_preview_player_walk_dialog_callout_parallel_and_clean_restore",
+        "test_runtime_preview_initial_cutscene_override_end_to_end",
+        "test_step_forward_from_idle_starts_first_action_and_pauses"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/cutscene/test_sequencer_model.py": {
+      "summary": "Unit tests for CutsceneSequencerModel tree projection, step factories, and validation.",
+      "category": "unit",
+      "hash": "sha256:1a55d6b2a10ab093b41071b2498e8eea4d7f453a27da6afeddc0bd0be0fe285a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_sequencer_model_nested_projection_and_step_factories",
+        "test_validate_cutscene_steps_flags_broken_entities_and_out_of_walkbox"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/cutscene/test_sequencer_panel.py": {
+      "summary": "Unit tests for CutsceneSequencerPanel nested ActionList UI and undo integration.",
+      "category": "unit",
+      "hash": "sha256:bca892710bba810953c29a61e1da512f6f90830bd0ea7fd5be8c3e06118e3089",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_sequencer_panel_empty_state_insert_nested_reorder_duplicate_delete_undo",
+        "test_sequencer_panel_validation_badges_and_transport_signals"
+      ]
+    },
     "tests/functional/unit/pacdesigner/dialogs/test_animation_preview_widget.py": {
       "summary": "Unit tests for animation preview widget.",
       "category": "unit",
@@ -1240,7 +1310,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:fc9550a9a7eecf9edcbda6d79d55638f352bdd1f095b2b175c4f91dbd261d50a",
+      "hash": "sha256:5b29db8ea91f39453008f68766d1587417c22479943397a65ffa0b1a5f10a4b3",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings_composite_nodes",
@@ -1400,6 +1470,17 @@
         "test_coordinate_list_widget_spinbox_dispatch_and_commit",
         "test_hotspot_polygon_adapter_full_operations",
         "test_walkbox_polygon_adapter_full_operations"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/test_cutscene_step_inspector.py": {
+      "summary": "Unit tests for CutsceneStepInspector dynamic pickers and schema-driven forms.",
+      "category": "unit",
+      "hash": "sha256:3fe84c5a62c4bb4c4df17938bef281d3a9ac69ace505e38e0687fd5d1712e091",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_dialog_and_camera_step_inspectors_and_panel_mounting",
+        "test_play_animation_manifest_keys_and_wait_duration",
+        "test_walk_to_mode_switching_and_entity_dropdown"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_drawing_audio_section.py": {
@@ -1605,6 +1686,17 @@
         "TestLpcPreviewWidget.test_toggle_playback_updates_button_text",
         "test_defaults_to_loop_and_composites_layers",
         "test_toggle_playback_updates_button_text"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/state/test_cutscene_mutator.py": {
+      "summary": "Unit tests for CutsceneMutator scene cutscene and nested ActionList mutations.",
+      "category": "unit",
+      "hash": "sha256:7d858d0af844bb283ba7151f6e18d9644f594b8dcab6e36e026fdfb1c7fec839",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cutscene_create_duplicate_delete_and_validation",
+        "test_nested_step_tree_insert_update_duplicate_move_remove",
+        "test_rename_cutscene_synchronizes_initial_and_hotspot_references"
       ]
     },
     "tests/functional/unit/pacdesigner/state/test_disk_watcher.py": {
@@ -2067,20 +2159,23 @@
     "tests/functional/unit/pacframework/core/narrative/cutscenes/test_models.py": {
       "summary": "Unit tests for narrative cutscene step models and polymorphic validation.",
       "category": "unit",
-      "hash": "sha256:14f4a57e2c8d8dd1882baa3319c61c7f8f1573a4d9c164f54d9585ba89cf9d5e",
+      "hash": "sha256:da05a971906d4847fa8109e980cad11a27dcedc3c7f6b23f50f2cca7211761ac",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_composite_steps",
         "test_cutscene_step_atomic_models",
-        "test_cutscene_step_polymorphic_parsing"
+        "test_cutscene_step_play_animation_validation",
+        "test_cutscene_step_polymorphic_parsing",
+        "test_cutscene_step_wait_validation"
       ]
     },
     "tests/functional/unit/pacframework/core/narrative/test_cutscene_runner.py": {
       "summary": "Unit tests for CutsceneRunner and declarative action sequences.",
       "category": "unit",
-      "hash": "sha256:c81796f4354efbb08d5ae8b61defd310162a0c39929b119c5eaed562f1275250",
+      "hash": "sha256:e5999bb7abc2e6c4b6468c698885bc27cf9ef5bf0c5e846b6b0b9bb1e2ecc0d9",
       "compliance_rules": [],
       "test_cases": [
+        "test_cutscene_runner_play_animation_and_wait",
         "test_cutscene_runner_step_execution",
         "test_cutscene_runner_subscribes_to_cutscene_start_requested_event"
       ]
@@ -2304,7 +2399,7 @@
     "tests/functional/unit/pacframework/core/registries/test_cutscene.py": {
       "summary": "Unit tests for CutsceneStepRegistry, built-in handlers, and Cutscenes 2.0 execution.",
       "category": "unit",
-      "hash": "sha256:a0e3d99ce970e1cb18d8fade7461992516cc82981ead1efd70fe2e0cabe5efab",
+      "hash": "sha256:46fc5d5703fe691b4154b9b144587a46cc76d20052af660afd8e2e531e4e51f7",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_context_protocol_conformance",
@@ -2316,7 +2411,7 @@
     "tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py": {
       "summary": "Unit tests for built-in cutscene step handlers.",
       "category": "unit",
-      "hash": "sha256:ed69dc243bdc18f4b3564bb53acaaee7e405bffa0d9d188cc66ebd382383447a",
+      "hash": "sha256:5e8ad71cdfbb9a6ecd2b5c2968de963852c4150ea53c8aa50a57a2cac71660c7",
       "compliance_rules": [],
       "test_cases": [
         "test_handle_camera_zoom_and_reset",
@@ -2324,6 +2419,8 @@
         "test_handle_face_entity",
         "test_handle_parallel_and_sequential_empty",
         "test_handle_pause_and_resume_entity",
+        "test_handle_play_animation",
+        "test_handle_wait",
         "test_handle_walk_to_and_return_to_origin"
       ]
     },

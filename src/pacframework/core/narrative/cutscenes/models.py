@@ -1,8 +1,8 @@
 """Data models for narrative cutscene steps and sequences."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from pacframework.core.navigation.pixel_geometry import PixelPoint
 
@@ -81,6 +81,35 @@ class CutsceneStepCameraReset(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class CutsceneStepPlayAnimation(BaseModel):
+    """Cutscene step to play a named animation sequence on an entity."""
+
+    action: Literal["play_animation"]
+    entity_id: str = Field(description="ID of the entity to animate.")
+    animation: str = Field(description="Named animation sequence key from the entity's Sprite-Sheet Manifest.")
+    loop: bool = Field(default=False, description="Whether the animation loops indefinitely.")
+    should_wait: bool = Field(
+        default=True,
+        alias="wait",
+        description="Whether cutscene execution waits until the animation completes.",
+    )
+    model_config = {"populate_by_name": True}
+
+    @model_validator(mode="after")
+    def _validate_loop_and_wait(self) -> Self:
+        """Reject infinite-wait configurations where loop=True and wait=True."""
+        if self.loop and self.should_wait:
+            raise ValueError("play_animation cannot set both loop=True and wait=True")
+        return self
+
+
+class CutsceneStepWait(BaseModel):
+    """Cutscene step to pause progression for a fixed duration in seconds."""
+
+    action: Literal["wait"]
+    duration: float = Field(ge=0.0, description="Duration to wait in seconds (>= 0).")
+
+
 class CutsceneStepParallel(BaseModel):
     """Cutscene step executing multiple child steps simultaneously."""
 
@@ -104,6 +133,8 @@ CutsceneStepModel = Annotated[
     | CutsceneStepStartDialog
     | CutsceneStepCameraZoom
     | CutsceneStepCameraReset
+    | CutsceneStepPlayAnimation
+    | CutsceneStepWait
     | CutsceneStepParallel
     | CutsceneStepSequential,
     Field(discriminator="action"),
@@ -120,9 +151,11 @@ __all__ = [
     "CutsceneStepModel",
     "CutsceneStepParallel",
     "CutsceneStepPauseEntity",
+    "CutsceneStepPlayAnimation",
     "CutsceneStepResumeEntity",
     "CutsceneStepReturnToOrigin",
     "CutsceneStepSequential",
     "CutsceneStepStartDialog",
+    "CutsceneStepWait",
     "CutsceneStepWalkTo",
 ]

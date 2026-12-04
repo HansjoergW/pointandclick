@@ -9,10 +9,12 @@ from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepFaceEntity,
     CutsceneStepParallel,
     CutsceneStepPauseEntity,
+    CutsceneStepPlayAnimation,
     CutsceneStepResumeEntity,
     CutsceneStepReturnToOrigin,
     CutsceneStepSequential,
     CutsceneStepStartDialog,
+    CutsceneStepWait,
     CutsceneStepWalkTo,
 )
 from pacframework.core.navigation.geometry import Point
@@ -298,6 +300,68 @@ def handle_sequential(*, step: CutsceneStepSequential, context: "CutsceneContext
     return StepExecutionResultModel(is_complete=False, wait_condition=step_sequence_finished)
 
 
+def handle_play_animation(
+    *,
+    step: CutsceneStepPlayAnimation,
+    context: "CutsceneContext",
+) -> "StepExecutionResultModel":
+    """Play a named animation sequence on a target entity.
+
+    Args:
+        step: The play_animation cutscene step model.
+        context: Cutscene execution context.
+
+    Returns:
+        StepExecutionResultModel tracking animation completion when wait=True.
+    """
+    from pacframework.core.registries.cutscene import StepExecutionResultModel
+
+    entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
+    if entity is None:
+        logger.warning("play_animation entity not found: %s", step.entity_id)
+        return StepExecutionResultModel(is_complete=True)
+
+    if not step.should_wait:
+        entity.play_animation(animation=step.animation, loop=step.loop)
+        return StepExecutionResultModel(is_complete=True)
+
+    completed = False
+
+    def _on_animation_complete() -> None:
+        nonlocal completed
+        completed = True
+        context.notify_step_finished()
+
+    entity.play_animation(
+        animation=step.animation,
+        loop=step.loop,
+        on_complete=_on_animation_complete,
+    )
+    return StepExecutionResultModel(is_complete=completed, wait_condition=lambda: completed)
+
+
+def handle_wait(*, step: CutsceneStepWait, context: "CutsceneContext") -> "StepExecutionResultModel":
+    """Pause cutscene progression for a fixed simulated duration.
+
+    Args:
+        step: The wait cutscene step model.
+        context: Cutscene execution context.
+
+    Returns:
+        StepExecutionResultModel completing once simulated elapsed time reaches target.
+    """
+    from pacframework.core.registries.cutscene import StepExecutionResultModel
+
+    if step.duration <= 0.0:
+        return StepExecutionResultModel(is_complete=True)
+
+    target_time = context.elapsed_time + step.duration
+    return StepExecutionResultModel(
+        is_complete=False,
+        wait_condition=lambda: context.elapsed_time >= target_time,
+    )
+
+
 def register_default_cutscene_handlers(*, registry: "CutsceneStepRegistry") -> None:
     """Register all built-in cutscene step handlers on the provided registry instance.
 
@@ -312,5 +376,7 @@ def register_default_cutscene_handlers(*, registry: "CutsceneStepRegistry") -> N
     registry.register(action="start_dialog", handler=handle_start_dialog)
     registry.register(action="camera_zoom", handler=handle_camera_zoom)
     registry.register(action="camera_reset", handler=handle_camera_reset)
+    registry.register(action="play_animation", handler=handle_play_animation)
+    registry.register(action="wait", handler=handle_wait)
     registry.register(action="parallel", handler=handle_parallel)
     registry.register(action="sequential", handler=handle_sequential)

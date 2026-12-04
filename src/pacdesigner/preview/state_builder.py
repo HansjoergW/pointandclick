@@ -50,6 +50,8 @@ class PreviewStateBuilder:
             custom_data["entrance_id"] = config.entrance_id
         if config.scene_file_path:
             custom_data["scene_file_path"] = config.scene_file_path
+        if config.initial_cutscene_override:
+            custom_data["initial_cutscene_override"] = config.initial_cutscene_override
 
         return SaveGameDataModel(
             metadata=metadata,

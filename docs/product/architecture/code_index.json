@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-02T07:09:21.327323+00:00",
+  "generated_at": "2026-12-04T14:14:23.062197+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -410,7 +410,7 @@
     "src/pacframework/core/narrative/cutscene_runner.py": {
       "summary": "Cutscene Runner — State machine and interpreter for declarative cutscene sequences.",
       "layer": "core",
-      "hash": "sha256:41793d164c230edfa6980a9d28944259b9659d911492dc9de875fe7affecee56",
+      "hash": "sha256:81679efc9cd9f402194a358b651315c42c5ba1995617a0341ec32c0c8b96d37d",
       "symbols": [
         "CameraResolver",
         "CutsceneContext",
@@ -422,7 +422,7 @@
     "src/pacframework/core/narrative/cutscenes/models.py": {
       "summary": "Data models for narrative cutscene steps and sequences.",
       "layer": "core",
-      "hash": "sha256:ea62e7b8fbc9ff341cc0d914f821c945c96e0512835e6467c9586cdb327cc67f",
+      "hash": "sha256:7ba164782a8bd18e31d3342c3f3ad96e9f49b90d7bb0dc67667a209c05760791",
       "symbols": [
         "CutsceneStepCameraReset",
         "CutsceneStepCameraZoom",
@@ -430,10 +430,12 @@
         "CutsceneStepModel",
         "CutsceneStepParallel",
         "CutsceneStepPauseEntity",
+        "CutsceneStepPlayAnimation",
         "CutsceneStepResumeEntity",
         "CutsceneStepReturnToOrigin",
         "CutsceneStepSequential",
         "CutsceneStepStartDialog",
+        "CutsceneStepWait",
         "CutsceneStepWalkTo"
       ]
     },
@@ -639,7 +641,7 @@
     "src/pacframework/core/registries/cutscene.py": {
       "summary": "Cutscene Step Registry, Protocols, and Handlers.",
       "layer": "core",
-      "hash": "sha256:d50cf13143f4b7b3bf7e6be18ae87b244afd4fdce3f06a4852b47f29a4efed20",
+      "hash": "sha256:20872b1b69615c2854a85fe5871d67a2534ea64df4fa33a0227a6cc170d25d2a",
       "symbols": [
         "CameraResolver",
         "CutsceneContext",
@@ -656,17 +658,19 @@
     "src/pacframework/core/registries/cutscene_handlers.py": {
       "summary": "Built-in cutscene step handlers registered with CutsceneStepRegistry.",
       "layer": "core",
-      "hash": "sha256:a8b4b404771ea5c9ae413e9b9539b46d83a2908b72b2342cf1e6eb0bacbe46e7",
+      "hash": "sha256:28498f24b4bcaee57c5735e3151c41f9f94f5dabd2b3d817c36fdcc013d4acfb",
       "symbols": [
         "handle_camera_reset",
         "handle_camera_zoom",
         "handle_face_entity",
         "handle_parallel",
         "handle_pause_entity",
+        "handle_play_animation",
         "handle_resume_entity",
         "handle_return_to_origin",
         "handle_sequential",
         "handle_start_dialog",
+        "handle_wait",
         "handle_walk_to",
         "register_default_cutscene_handlers"
       ]
@@ -793,7 +797,7 @@
     "src/pacframework/core/scene/entities.py": {
       "summary": "Character classes — Manages positioning, movement, animations, and rendering.",
       "layer": "core",
-      "hash": "sha256:82b08f86576f075c8606c885e905e0f796321e03916e5f42e3d7a28eb75edce5",
+      "hash": "sha256:c58b4909fb86b813d80ba61339ab71c703c0d3af2080f2bf469528a42379d5cb",
       "symbols": [
         "Entity",
         "MovingEntity",
@@ -1027,7 +1031,7 @@
     "src/pacframework/presentation/preview_bootstrap.py": {
       "summary": "Preview bootstrap helper configuring and launching Arcade window for preview mode.",
       "layer": "presentation",
-      "hash": "sha256:68e73b29bd677da007c803a2320cb3a7478d9f1f117c6f2e08b7bfeb74ea9d16",
+      "hash": "sha256:710e58bcec1c952aa8a1bf3bff217bdaa8f58bec80fa44c4460cf534391b0115",
       "symbols": [
         "create_preview_environment",
         "launch_preview_window"
@@ -1435,7 +1439,7 @@
     "src/pacdesigner/app/layout_manager.py": {
       "summary": "LayoutManager responsible for structuring panels into QSplitter layouts.",
       "layer": "designer.app",
-      "hash": "sha256:c2b219eba03d25a55e1c10191fcc2696e2c14db03a4f33c46fffb5e104c76e1f",
+      "hash": "sha256:82467b7ff567bc203d4df5679125b86cdc08e011d120a085ae8239c3a141ffaa",
       "symbols": [
         "LayoutManager"
       ]
@@ -1443,7 +1447,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:2ea9848f879d942d6bb6308501d33ac0ae1991b3269f9c34033708ac464915b2",
+      "hash": "sha256:b6d0aeda684525402146be04c2402e8820baacda2a4b088f064bcfe56a259500",
       "symbols": [
         "MainWindow"
       ]
@@ -1492,6 +1496,25 @@
       "hash": "sha256:e6fad66fdbe409cbf63bce0e64f0170643299aa7fdcef4f7189395d1815ccaa9",
       "symbols": [
         "CanvasPaneWidget"
+      ]
+    },
+    "src/pacdesigner/canvaspane/cutscene_gizmo.py": {
+      "summary": "Interactive EditorPane gizmo for dragging and click-to-picking cutscene walk_to targets.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:844852e8328a3e0becb87c4dc3569ac77e418c5592c74295be737a9f621b36ec",
+      "symbols": [
+        "CutsceneGizmoElement"
+      ]
+    },
+    "src/pacdesigner/canvaspane/cutscene_overlay.py": {
+      "summary": "Cutscene choreography trajectory extraction and GuidePane overlay rendering.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:6dcf66ea2ed9fb09d7413acf11519a010164295c56aee0709319e05f4f158342",
+      "symbols": [
+        "CutsceneOverlayRenderer",
+        "WalkTrajectorySegment",
+        "extract_walk_trajectories",
+        "resolve_initial_entity_positions"
       ]
     },
     "src/pacdesigner/canvaspane/drawing/__init__.py": {
@@ -1717,7 +1740,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:dcf7fde89a288fbc7b1e7d360951d7b0a2f30bd4019b52a1742d3b67d5540875",
+      "hash": "sha256:de8a4fab139a03c26963f4a7b4e9a2e470cf7bc62f3d981f158606b88d2478fc",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1827,6 +1850,20 @@
         "BaseCommand"
       ]
     },
+    "src/pacdesigner/commands/cutscene_commands.py": {
+      "summary": "Reversible QUndoCommands for scene cutscene authoring and reference synchronization.",
+      "layer": "designer.commands",
+      "hash": "sha256:796119ed377329d923db6fc203b1ce32e8722e515eaa251f736de2a2ce45f007",
+      "symbols": [
+        "CreateCutsceneCommand",
+        "DeleteCutsceneCommand",
+        "DuplicateCutsceneCommand",
+        "RenameCutsceneCommand",
+        "UpdateCutsceneStepsCommand",
+        "UpdateHotspotActionCommand",
+        "UpdateInitialCutsceneCommand"
+      ]
+    },
     "src/pacdesigner/commands/drawing_audio_commands.py": {
       "summary": "Reversible commands for updating a drawing's positional audio emitter.",
       "layer": "designer.commands",
@@ -1914,6 +1951,53 @@
         "ReorderVertexCommand"
       ]
     },
+    "src/pacdesigner/cutscene/__init__.py": {
+      "summary": "Cutscene authoring and choreography preview subsystem for pacdesigner.",
+      "layer": "designer.cutscene",
+      "hash": "sha256:001b48e7b05d1b184db9e1731a24a81bf6f6312e5748f67ad06c58719435eff7",
+      "symbols": [
+        "CutscenePreviewPlayer",
+        "CutsceneSequencerModel",
+        "CutsceneSequencerPanel",
+        "DialogCallout",
+        "EntityPreviewState",
+        "STEP_CATEGORIES",
+        "SequencerNode",
+        "StepValidationIssue",
+        "create_default_step",
+        "validate_cutscene_steps"
+      ]
+    },
+    "src/pacdesigner/cutscene/preview_player.py": {
+      "summary": "Lightweight non-mutating in-editor choreography preview player for pacdesigner.",
+      "layer": "designer.cutscene",
+      "hash": "sha256:e8081467e1c3926eaf3ee6274115b1082b2d612581eb206aed218ba45fbe4a1e",
+      "symbols": [
+        "CutscenePreviewPlayer",
+        "DialogCallout",
+        "EntityPreviewState"
+      ]
+    },
+    "src/pacdesigner/cutscene/sequencer_model.py": {
+      "summary": "Sequencer tree projection, step factories, and inline validation for pacdesigner cutscenes.",
+      "layer": "designer.cutscene",
+      "hash": "sha256:7dc290359b28e76d948c51c678b80006b39848858f2b52f27bed7aa48c6db4f3",
+      "symbols": [
+        "CutsceneSequencerModel",
+        "SequencerNode",
+        "StepValidationIssue",
+        "create_default_step",
+        "validate_cutscene_steps"
+      ]
+    },
+    "src/pacdesigner/cutscene/sequencer_panel.py": {
+      "summary": "Dockable Cutscene Sequencer widget for editing nested parallel/sequential ActionLists.",
+      "layer": "designer.cutscene",
+      "hash": "sha256:5c88ad27e9e43e029e9acf0381f8633862812dc7a8ece365b8699a8033c6c70b",
+      "symbols": [
+        "CutsceneSequencerPanel"
+      ]
+    },
     "src/pacdesigner/dialogs/__init__.py": {
       "summary": "Package exports for scoped asset picker dialogs.",
       "layer": "designer.dialogs",
@@ -1991,7 +2075,7 @@
     "src/pacdesigner/hierarchy/scene_tree_model.py": {
       "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:64bbddd9eba1a1a412946ce8d03ec6b44609bba7f58001ad2735caa76f4f485c",
+      "hash": "sha256:80f52ec19d20e7948a4ca9972d333cde9ae93c009ba52b07bdcdf37eab484f1e",
       "symbols": [
         "SceneTreeModel"
       ]
@@ -1999,7 +2083,7 @@
     "src/pacdesigner/hierarchy/scene_tree_view.py": {
       "summary": "Tree view displaying scene component hierarchy with dual-column visibility toggles and selection sync.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:ab09e272ca617a30eeb1b62936fd5f39b6856556c1d16c09e7da04087defe40e",
+      "hash": "sha256:04b2aea6dd58af1a38aa54d415b0abc9f537314e17bf27ff4e42003e741c00b2",
       "symbols": [
         "SceneTreeView"
       ]
@@ -2007,7 +2091,7 @@
     "src/pacdesigner/hierarchy/tree_builder.py": {
       "summary": "Builder service for constructing SceneTreeModel hierarchy according to 3-pillar taxonomy.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:deb06a6901e355865b4cf4d22bfe09563b46b20fc73af286cc235b8b9edf418f",
+      "hash": "sha256:10432a5c00eec38816f94325da6ca4d925ff15b9c6a7ab4b32932178ede929b4",
       "symbols": [
         "TreeBuilder"
       ]
@@ -2015,7 +2099,7 @@
     "src/pacdesigner/hierarchy/tree_node.py": {
       "summary": "Typed node data structure for SceneTreeModel hierarchy in pacdesigner.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:c93ec7505db9ee67cf681c774e7ac8b46a842a12019addb36ec4f3c6c708563b",
+      "hash": "sha256:7250f5499dd7bfc03ace0ad776cffe02d433732ce00070ecda51ca96213a0fec",
       "symbols": [
         "TreeNode"
       ]
@@ -2041,6 +2125,14 @@
       "symbols": [
         "CoordinateListAdapterProtocol",
         "CoordinateListWidget"
+      ]
+    },
+    "src/pacdesigner/inspector/cutscene_step_inspector.py": {
+      "summary": "Contextual property inspector for editing individual cutscene steps in pacdesigner.",
+      "layer": "designer.inspector",
+      "hash": "sha256:9f1252a42df5d01a1d4cfb67852eb68c69c0776ba9da876a24282daf323b6cda",
+      "symbols": [
+        "CutsceneStepInspector"
       ]
     },
     "src/pacdesigner/inspector/drawing_audio_section.py": {
@@ -2111,7 +2203,7 @@
     "src/pacdesigner/inspector/hotspot_inspector.py": {
       "summary": "HotspotInspector providing field and polygon editors for hotspot attributes.",
       "layer": "designer.inspector",
-      "hash": "sha256:e5109ce5b91a50993f6c594b6bc0e7da31e6107cc9f66d07875c919643e63c8a",
+      "hash": "sha256:0e844bf1a07f9ed1a9d4e068541df496b82cced4839ae6b426646e2d0c682582",
       "symbols": [
         "HotspotInspector"
       ]
@@ -2119,7 +2211,7 @@
     "src/pacdesigner/inspector/inspector_panel.py": {
       "summary": "InspectorPanel hosting dynamic property forms based on active selection.",
       "layer": "designer.inspector",
-      "hash": "sha256:3d252c3e83f84bd136b0fa4fde89a84b6578e3a42ae4852bc07cff94f63f8d71",
+      "hash": "sha256:2d47906f64feeb54423b1702122f4483a79a9182516e7ccad35b45933801dd6c",
       "symbols": [
         "InspectorPanel",
         "InspectorWidgetProtocol"
@@ -2213,7 +2305,7 @@
     "src/pacdesigner/inspector/player/player_inspector.py": {
       "summary": "PlayerInspector configuring player start position, state, and perspective scaling.",
       "layer": "designer.inspector",
-      "hash": "sha256:5e50b086b70bf4727ef01f367582df8112b2e1935d7cd4841601db37d2994945",
+      "hash": "sha256:2c8ed616b26dcf5704c1c1507fe35a98dd58333da5c33c4b894fd77f722fd31e",
       "symbols": [
         "PlayerInspector"
       ]
@@ -2252,7 +2344,7 @@
     "src/pacdesigner/preview/models.py": {
       "summary": "Data models for scene designer preview configuration.",
       "layer": "designer.preview",
-      "hash": "sha256:dc42f2c8fbc4b83e6cd449e816a47d865dc9dd60d79bee26630a05eb1b43800f",
+      "hash": "sha256:a2d671cf88ad8428a64fc9d56d857d1cfeacca523b92cfd49e6c8f5f05822bcd",
       "symbols": [
         "PreviewConfigModel"
       ]
@@ -2260,7 +2352,7 @@
     "src/pacdesigner/preview/run_dialog.py": {
       "summary": "Dialog allowing authors to configure preview launch parameters and simulation state.",
       "layer": "designer.preview",
-      "hash": "sha256:61e6acf517058e70ef8394f542b029bc9d01e2e0fa83a14bff7e55963dbd8053",
+      "hash": "sha256:8c2c966e141b485e69841aa4861f20a3633e042bb80e0b1be87626d85bf531e6",
       "symbols": [
         "RunConfigurationDialog"
       ]
@@ -2268,7 +2360,7 @@
     "src/pacdesigner/preview/state_builder.py": {
       "summary": "Builder transforming PreviewConfigModel into SaveGameDataModel payload.",
       "layer": "designer.preview",
-      "hash": "sha256:fe5b67fbd7d0d2173564aae9147c142ad36a77923a416f822697b3336e0518bd",
+      "hash": "sha256:c83cb9625f36370b210a24ae562503d63757cca16b7b6f26a182b225783a4263",
       "symbols": [
         "PreviewStateBuilder"
       ]
@@ -2357,6 +2449,14 @@
       "hash": "sha256:090b7442d3728479f0f3ea1b10b81aa5372abcbb1c7ca7a7002352ff6a97ec59",
       "symbols": []
     },
+    "src/pacdesigner/state/cutscene_mutator.py": {
+      "summary": "Pure scene cutscene and nested ActionList mutation utilities.",
+      "layer": "designer.state",
+      "hash": "sha256:d4c867a19acef4ae9c66f7390d2b1cbd9f234bbe1f1f9585b61eecd03a240032",
+      "symbols": [
+        "CutsceneMutator"
+      ]
+    },
     "src/pacdesigner/state/disk_watcher.py": {
       "summary": "File system watcher for detecting external disk modifications to scene files.",
       "layer": "designer.state",
@@ -2368,7 +2468,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:8958dfbb839ac6372b8bba1756f76d1b16c3d5ceb2bc5d7a85de59f554497cb8",
+      "hash": "sha256:ce20dc501cc8d6b11cf818dc94dd525db57e0be91c515e4a58388757b9b3b1bf",
       "symbols": [
         "DocumentContext"
       ]
