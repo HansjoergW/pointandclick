@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **263** (Chronologically sorted by completion date)
+Total Tasks Tracked: **264** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-06 | `TASK-295` | Redesign Project Health and Task Effi... | 270 (18/104) | 134 (46/88) | 14 | +645 | -85 | +560 | 1.5:1 | 8 | 274 (40092) | 292 (32404) | `17e7113` |
 | 2026-12-04 | `TASK-294` | Implement Designer Cutscene Authoring... | 591 (7/147) | 414 (0/414) | 65 | +3144 | -1185 | +1959 | 1.0:1 | 23 | 274 (40092) | 292 (32404) | `ee86a6b` |
 | 2026-12-02 | `TASK-293` | Implement Framework E2E Use Cases for... | 295 (8/78) | 199 (17/182) | 109 | +922 | -325 | +597 | 3.2:1 | 4 | 265 (36692) | 283 (31328) | `e5a8f06` |
 | 2026-12-02 | `TASK-292` | Implement Framework E2E Use Cases for... | 251 (4/73) | 170 (12/158) | 54 | +807 | -344 | +463 | 1.3:1 | 6 | 265 (36692) | 278 (30515) | `2268ca8` |

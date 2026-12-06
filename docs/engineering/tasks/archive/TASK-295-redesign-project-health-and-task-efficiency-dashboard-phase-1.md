@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-295: Redesign Project Health and Task Efficiency Dashboard (Phase 1)
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Local Tool Specification: [DASHBOARD_SPEC.md](../../../../tools/task_efficiency/DASHBOARD_SPEC.md) (Phase 1: `F-TOOL-DASH-001` through `F-TOOL-DASH-005`; Phase 2 `F-TOOL-DASH-006` explicitly out of scope)
@@ -220,30 +220,28 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 18 user turns / 104 agent steps
+- **Phases (Tools & Turns):** Prep: 46 tools (10 user turns) | Impl: 88 tools (8 user turns)
+- **Orientation Overhead:** Impl Orient: 14 calls (before first code edit) | Prep Orient: 46 calls
+- **Total Tool Invocations:** 134
+- **Top Tools:** `edit_file`: 38 (28.4%), `run_command`: 37 (27.6%), `read_file`: 22 (16.4%), `update_focus`: 13 (9.7%), `write_file`: 9 (6.7%)
+- **Code Churn:** +645 / -85 lines (Net: +560, Total: 730 across 14 files)
+- **Read-to-Write Ratio:** 1.50 | **AST-to-View Ratio:** 0.32 | **Targeted Inspection Ratio:** 0.36
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (14 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - When embedding Python-computed JSON payloads into static JS templates (`builder.py` -> `scripts.py`), always add a schema-contract unit test asserting that exact keys emitted by the Python builder match the keys consumed by JS, and always escape `</` in embedded JSON to prevent `</script>` breakout.
 - Independent read-only subagent audit (`HRN-TSK-001`) proved high-value by catching a silent JS/Python key mismatch (`specStats.docs` vs `specStats.documents`) before finalization.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
