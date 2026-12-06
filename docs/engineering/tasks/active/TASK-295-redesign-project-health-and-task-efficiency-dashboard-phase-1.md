@@ -103,7 +103,7 @@ Overhaul the standalone Project Health & Task Efficiency HTML dashboard (`docs/e
       - `[NEW]` `tests/tools/task_efficiency/test_dashboard_project_stats.py`
       - `[MODIFY]` `tests/tools/task_efficiency/test_db.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Modular Dashboard UI (Tabs, KPIs, Charts, Complete Task List)**
+  - [x] **WP2: Modular Dashboard UI (Tabs, KPIs, Charts, Complete Task List)**
     - Source:
       - `[NEW]` `tools/task_efficiency/dashboard/styles.py`
       - `[NEW]` `tools/task_efficiency/dashboard/sections.py`
@@ -151,14 +151,23 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [project_stats.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/project_stats.py)
   - [MODIFY] [builder.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/builder.py)
   - [MODIFY] [db.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/db.py)
+- [x] **WP2: Modular Dashboard UI & Templates**
+  - [NEW] [styles.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/styles.py)
+  - [NEW] [sections.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/sections.py)
+  - [NEW] [scripts.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/scripts.py)
+  - [MODIFY] [templates.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/templates.py)
+  - [MODIFY] [task_efficiency_dashboard.html](file:///c:/ieu/projects/pointAndClick/docs/engineering/reports/task_efficiency_dashboard.html) (regenerated)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1: Unit Tests**
   - [NEW] [test_dashboard_project_stats.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_dashboard_project_stats.py)
   - [MODIFY] [test_db.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_db.py)
+- [x] **WP2: Unit Tests**
+  - [NEW] [test_dashboard_rendering.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_dashboard_rendering.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `collect_project_stats` (live codebase/tests/tools/docs LOC breakdown excluding `docs/engineering/reports/` & `__pycache__`, `test_index.json` category counts, active/planned/archived task backlog, and `[ESCALATE]` lessons learned counts) and exposed `failed_edits` and `ast_to_view_ratio` in `EfficiencyDatabase.get_dashboard_dataset()` and `builder.py`. Verified with 39/39 passing tests and `--preflight` PASS.
+- **WP2:** Decomposed `templates.py` (565 LOC -> 47 LOC) into `styles.py`, `sections.py`, `scripts.py`, and `templates.py` (all <= 500 LOC). Implemented 4-tab layout with URL hash sync, 4 executive KPI clusters with last-10 vs. overall delta, SpecDocs context/drift/E2E filters & sorting, all 5 chart refinements (Module Density, negative Deleted churn, per-100-churn Guardrails, dual Y-axis Chart 5, date X-axis + hover tooltips), and complete searchable/sortable/paginated task list incl. Active/Planned rows. Regenerated `docs/engineering/reports/task_efficiency_dashboard.html` and verified 45/45 passing tests + `--preflight` PASS.
 
 ---
 

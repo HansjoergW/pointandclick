@@ -1,0 +1,127 @@
+"""Unit tests for the modular tabbed dashboard renderer and Phase 1 constraints."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from tools.task_efficiency.dashboard.builder import generate_dashboard_html
+from tools.task_efficiency.dashboard.templates import render_dashboard_html
+
+
+def test_render_dashboard_html_contains_tabs_hash_router_and_header_pills() -> None:
+    """Verify F-TOOL-DASH-001: 4-tab navigation, URL hash routing, and persistent header pills."""
+    html = render_dashboard_html(json_payload='{"tasks": [], "milestones": [], "spec_stats": {}, "project_stats": {}}')
+    for tab_id in ("tab-overview", "tab-specs", "tab-history", "tab-tasks"):
+        assert tab_id in html
+    for pill_id in ("pill-drift", "pill-active-task", "pill-escalations", "header-timestamp"):
+        assert pill_id in html
+    assert "window.location.hash" in html
+    assert "hashchange" in html
+
+
+def test_render_dashboard_html_contains_overview_clusters_and_spec_filters() -> None:
+    """Verify F-TOOL-DASH-002 and F-TOOL-DASH-003: 4 KPI clusters, context bars, and SpecDocs filters."""
+    html = render_dashboard_html(json_payload='{"tasks": [], "milestones": [], "spec_stats": {}, "project_stats": {}}')
+    for kpi_id in (
+        "kpi-src-loc",
+        "kpi-fw-dsn",
+        "kpi-tests-breakdown",
+        "kpi-tools-docs",
+        "kpi-spec-docs",
+        "kpi-spec-features",
+        "kpi-spec-constraints",
+        "kpi-spec-drift",
+        "kpi-total-tasks",
+        "kpi-backlog-active",
+        "kpi-backlog-planned",
+        "kpi-lessons-escalate",
+        "kpi-avg-tools",
+        "kpi-avg-rw",
+        "kpi-avg-ast",
+        "overview-context-bars",
+        "overview-recent-tbody",
+    ):
+        assert kpi_id in html
+
+    for spec_ctrl in ("spec-context-pills", "spec-only-drift", "spec-only-uncovered", "data-spec-sort"):
+        assert spec_ctrl in html
+
+
+def test_render_dashboard_html_enforces_chart_refinements() -> None:
+    """Verify F-TOOL-DASH-004: density, negative churn, normalized guardrails, dual Y-axis, date X-axis."""
+    html = render_dashboard_html(json_payload='{"tasks": [], "milestones": [], "spec_stats": {}, "project_stats": {}}')
+    # Chart 1: Module Density on secondary Y-axis
+    assert "Src Density (LOC/mod)" in html
+    assert "d.src_avg_loc" in html
+    assert 'yAxisID: "y1"' in html
+    # Chart 3: Lines Deleted plotted downward as negative
+    assert "-Math.abs(d.lines_deleted || 0)" in html
+    # Chart 4: Guardrails normalized per 100 gross churned lines with min denominator 50
+    assert "Math.max((d.lines_added || 0) + (d.lines_deleted || 0), 50)" in html
+    assert "Failed Edits / 100 Churn" in html
+    # Chart 5: Independent dual Y-axes
+    assert 'text: "Read:Write Ratio"' in html
+    assert 'text: "Orientation Calls"' in html
+    # Shared X-axis: sparse date ticks + task/title hover tooltip
+    assert "autoSkip: true" in html
+    assert "maxTicksLimit: 12" in html
+
+
+def test_render_dashboard_html_enforces_complete_paginated_task_list() -> None:
+    """Verify F-TOOL-DASH-005: No 50-task truncation cap, full search/filter/sort/pagination controls."""
+    html = render_dashboard_html(json_payload='{"tasks": [], "milestones": [], "spec_stats": {}, "project_stats": {}}')
+    assert "data.slice(-50)" not in html
+    for ctrl in (
+        "tasks-search",
+        "tasks-status",
+        "tasks-category",
+        "tasks-type",
+        "tasks-page-size",
+        "tasks-tbody",
+        "tasks-prev-btn",
+        "tasks-next-btn",
+        "getAllMergedTasks",
+    ):
+        assert ctrl in html
+
+
+def test_dashboard_submodules_respect_500_loc_ceiling() -> None:
+    """Verify F-TOOL-DASH-001-C-004: All dashboard generator submodules remain <= 500 LOC."""
+    dashboard_dir = Path("tools/task_efficiency/dashboard")
+    py_files = sorted(dashboard_dir.glob("*.py"))
+    assert len(py_files) >= 5
+    for path in py_files:
+        loc = len(path.read_text(encoding="utf-8").splitlines())
+        assert loc <= 500, f"{path} exceeds 500 LOC ({loc} lines)"
+
+
+def test_generate_dashboard_html_end_to_end_from_index(tmp_path: Path) -> None:
+    """Verify generate_dashboard_html writes standalone HTML with embedded project_stats and generated_at."""
+    index_path = tmp_path / "index.json"
+    out_html = tmp_path / "dashboard.html"
+    index_data = {
+        "TASK-001": {
+            "task_title": "Sample Task",
+            "task_type": "FEATURE_IMPLEMENTATION",
+            "commit_timestamp": "2026-12-01T10:00:00Z",
+            "lines_added": 120,
+            "lines_deleted": 30,
+            "net_lines_changed": 90,
+            "total_tool_calls": 25,
+            "re_edited_files_count": 1,
+            "failed_commands_count": 0,
+            "failed_edits_count": 1,
+            "ast_to_view_ratio": 0.75,
+            "codebase_size": {"src_lines": 1000, "test_lines": 800, "src_avg_lines_per_module": 125.0},
+        }
+    }
+    index_path.write_text(json.dumps(index_data), encoding="utf-8", newline="\n")
+
+    generate_dashboard_html(db_path=tmp_path / "missing.db", index_path=index_path, out_html=out_html)
+    assert out_html.exists()
+    content = out_html.read_text(encoding="utf-8")
+    assert "<!DOCTYPE html>" in content
+    assert '"generated_at":' in content
+    assert '"project_stats":' in content
+    assert '"TASK-001"' in content
