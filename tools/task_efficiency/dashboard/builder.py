@@ -11,6 +11,7 @@ from typing import Any
 from tools.ase_compliance.governance.spec.drift import audit_spec_drift, scan_specification_items
 from tools.ase_compliance.governance.spec.e2e_coverage import SpecCoverageSummary, compute_e2e_coverage
 from tools.ase_compliance.governance.spec.parser import ALLOWED_DOMAINS, SPECS_ROOT
+from tools.runqa.history import load_qa_run_records
 from tools.task_efficiency.dashboard.project_stats import collect_project_stats
 from tools.task_efficiency.dashboard.templates import render_dashboard_html
 from tools.task_efficiency.db import DEFAULT_DB_PATH, EfficiencyDatabase
@@ -257,6 +258,19 @@ def generate_dashboard_html(
                     ),
                     "has_separate_prep_log": bool(row.get("has_separate_prep_log", False)),
                     "commit_hash": str(row.get("commit_hash") or "-")[:7],
+                    "docs_lines": cs.get("docs_lines"),
+                    "tools_lines": cs.get("tools_lines"),
+                    "prep_active_duration_s": row.get("prep_active_duration_s"),
+                    "impl_active_duration_s": row.get("impl_active_duration_s"),
+                    "prep_input_tokens": row.get("prep_input_tokens"),
+                    "prep_output_tokens": row.get("prep_output_tokens"),
+                    "prep_cache_read_tokens": row.get("prep_cache_read_tokens"),
+                    "impl_input_tokens": row.get("impl_input_tokens"),
+                    "impl_output_tokens": row.get("impl_output_tokens"),
+                    "impl_cache_read_tokens": row.get("impl_cache_read_tokens"),
+                    "impl_tokens_per_100_churn": row.get("impl_tokens_per_100_churn"),
+                    "total_tokens_per_100_churn": row.get("total_tokens_per_100_churn"),
+                    "shared_session_overlap_steps": int(row.get("shared_session_overlap_steps") or 0),
                 }
             )
     else:
@@ -277,6 +291,7 @@ def generate_dashboard_html(
             "milestones": milestones,
             "spec_stats": _compute_spec_stats(),
             "project_stats": collect_project_stats(),
+            "qa_runs": load_qa_run_records(),
         }
     ).replace("</", "<\\/")
 

@@ -163,3 +163,42 @@ def test_spec_stats_schema_contract_and_script_escaping(tmp_path: Path) -> None:
     rendered = out_html.read_text(encoding="utf-8")
     assert "Break <\\/script> tag" in rendered
     assert "Break </script> tag" not in rendered
+
+
+def test_phase2_extended_telemetry_elements_and_payload(tmp_path: Path) -> None:
+    """Verify Phase 2 KPIs, charts, table columns, and qa_runs payload are rendered."""
+    index_path = tmp_path / "index.json"
+    out_html = tmp_path / "phase2.html"
+    index_path.write_text(
+        json.dumps(
+            {
+                "TASK-296": {
+                    "task_title": "Phase 2 Telemetry",
+                    "task_type": "HARNESS_OPTIMIZATION",
+                    "commit_timestamp": "2026-12-06T14:00:00Z",
+                    "prep_active_duration_s": 90.0,
+                    "impl_active_duration_s": 240.0,
+                    "impl_tokens_per_100_churn": 1850.5,
+                    "codebase_size": {"src_lines": 1000, "test_lines": 800, "docs_lines": 5000, "tools_lines": 3000},
+                }
+            }
+        ),
+        encoding="utf-8",
+        newline="\n",
+    )
+    generate_dashboard_html(db_path=tmp_path / "missing.db", index_path=index_path, out_html=out_html)
+    rendered = out_html.read_text(encoding="utf-8")
+    for token in (
+        'id="kpi-latest-qa"',
+        'id="kpi-avg-duration"',
+        'id="kpi-avg-tokens"',
+        'id="chart-telemetry"',
+        'id="chart-qa-runs"',
+        '"Docs LOC"',
+        '"Tools LOC"',
+        'data-task-sort="total_active_duration_s"',
+        'data-task-sort="impl_tokens_per_100_churn"',
+        '"qa_runs":',
+        '"impl_tokens_per_100_churn": 1850.5',
+    ):
+        assert token in rendered

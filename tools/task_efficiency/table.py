@@ -229,14 +229,26 @@ class TableManager:
                 continue
 
             c_hash, c_time = self._resolve_archive_commit_info(task_id=task_id)
-            if c_hash:
+            existing_cb = existing_record.get("codebase_size") if existing_record else None
+            if (
+                existing_cb
+                and existing_cb.get("src_lines", 0) > 0
+                and existing_record is not None
+                and existing_record.get("commit_hash") == c_hash
+            ):
+                cb_dict = dict(existing_cb)
+            elif c_hash:
                 cm = measure_git_commit_codebase(repo_root=self.repo_root, commit_hash=c_hash)
-                docs_loc, tools_loc = compute_git_docs_tools_loc(commit_ref=c_hash, repo_root=self.repo_root)
+                cb_dict = asdict(cm)
             else:
                 cm = measure_working_tree_codebase(repo_root=self.repo_root)
+                cb_dict = asdict(cm)
+
+            if c_hash:
+                docs_loc, tools_loc = compute_git_docs_tools_loc(commit_ref=c_hash, repo_root=self.repo_root)
+            else:
                 docs_loc, tools_loc = compute_working_tree_docs_tools_loc(repo_root=self.repo_root)
 
-            cb_dict = asdict(cm)
             cb_dict["docs_lines"] = docs_loc
             cb_dict["tools_lines"] = tools_loc
 

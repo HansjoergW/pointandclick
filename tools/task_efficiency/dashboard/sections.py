@@ -49,6 +49,7 @@ def render_overview_tab() -> str:
                     <div class="metric-row"><span>FW / DSN / Tests LOC</span><strong id="kpi-fw-dsn">-</strong></div>
                     <div class="metric-row"><span>Tests (Unit / Compl. / E2E)</span><strong id="kpi-tests-breakdown">-</strong></div>
                     <div class="metric-row"><span>Tools / Docs Snapshot<span class="info-tip" data-tip="Live LOC of tools/*.py (excl. __pycache__) and docs/*.md (excl. generated reports &amp; zips).">?</span></span><strong id="kpi-tools-docs">-</strong></div>
+                    <div class="metric-row"><span>Latest Full QA<span class="info-tip" data-tip="Most recent Full QA run duration and status from docs/engineering/reports/qa_runs.jsonl.">?</span></span><strong id="kpi-latest-qa">N/A</strong></div>
                 </div>
             </div>
 
@@ -82,6 +83,8 @@ def render_overview_tab() -> str:
                 <div class="metric-list">
                     <div class="metric-row"><span>Avg Read:Write Ratio<span class="info-tip" data-tip="Lines read/inspected divided by gross lines churned. Lower means less exploratory reading per code change.">?</span></span><strong id="kpi-avg-rw">-</strong></div>
                     <div class="metric-row"><span>AST / MCP Ratio<span class="info-tip" data-tip="AST/MCP inspection calls divided by raw file reads (ast_calls / view_calls). Higher indicates stronger targeted AST navigation.">?</span></span><strong id="kpi-avg-ast">-</strong></div>
+                    <div class="metric-row"><span>Avg Active Duration<span class="info-tip" data-tip="Active execution time per task with 5-min idle-gap cap and shared-session deduplication.">?</span></span><strong id="kpi-avg-duration">N/A</strong></div>
+                    <div class="metric-row"><span>Non-Cached Tok / 100 L<span class="info-tip" data-tip="Exact (input + output) tokens per 100 churned lines (floor 50) for tasks with native token telemetry.">?</span></span><strong id="kpi-avg-tokens">N/A</strong></div>
                     <div class="metric-row"><span>Total Net Churn</span><strong id="kpi-total-churn">-</strong></div>
                 </div>
             </div>
@@ -202,7 +205,7 @@ def render_history_tab() -> str:
         <div class="charts-grid">
             <div class="chart-card">
                 <div class="chart-title">Chart 1: Codebase Growth &amp; Module Density<span class="info-tip" data-tip="Tracks total source &amp; test LOC (left) alongside average LOC per Python module (right) to spot monolithic bloat.">?</span></div>
-                <div class="chart-caption">Left axis: Total LOC (Source &amp; Tests) · Right axis: Module Density (Avg LOC / module)</div>
+                <div class="chart-caption">Left axis: Total LOC (Source, Tests, Docs, Tools) · Right axis: Module Density (Avg LOC / module)</div>
                 <div class="chart-wrapper"><canvas id="chart-growth"></canvas></div>
             </div>
             <div class="chart-card">
@@ -237,6 +240,20 @@ def render_history_tab() -> str:
                 <div class="chart-title">Chart 5b: Orientation Overhead<span class="info-tip" data-tip="Number of tool calls executed before the very first source/test edit in a task.">?</span></div>
                 <div class="chart-caption">Tool calls executed before the first code edit</div>
                 <div class="chart-wrapper"><canvas id="chart-orientation"></canvas></div>
+            </div>
+        </div>
+
+        <div class="charts-section-title">Extended Telemetry: Active Duration, Tokens &amp; Full QA</div>
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-title">Chart 6: Active Duration &amp; Token Efficiency<span class="info-tip" data-tip="Stacked Prep + Impl active minutes (300s idle cap, shared-session deduped) vs. non-cached tokens per 100 churned lines.">?</span></div>
+                <div class="chart-caption">Left axis: Active Minutes (Prep + Impl) · Right axis: Non-Cached Tokens / 100 Churn</div>
+                <div class="chart-wrapper"><canvas id="chart-telemetry"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">Chart 7: Full QA Run Duration Trend<span class="info-tip" data-tip="Wall-clock duration of Full QA runs recorded in docs/engineering/reports/qa_runs.jsonl (green = pass, red = fail).">?</span></div>
+                <div class="chart-caption">Full QA wall-clock seconds over time (pass/fail color-coded)</div>
+                <div class="chart-wrapper"><canvas id="chart-qa-runs"></canvas></div>
             </div>
         </div>
     </section>
@@ -302,6 +319,8 @@ def render_tasks_tab() -> str:
                             <th class="sortable" data-task-sort="title">Title</th>
                             <th class="sortable" data-task-sort="task_type">Type</th>
                             <th class="sortable num" data-task-sort="total_tools">Tools</th>
+                            <th class="sortable num" data-task-sort="total_active_duration_s">Duration</th>
+                            <th class="sortable num" data-task-sort="impl_tokens_per_100_churn">Tok/100L</th>
                             <th class="sortable num" data-task-sort="read_write_ratio">R:W</th>
                             <th class="sortable num" data-task-sort="lines_added">+Add</th>
                             <th class="sortable num" data-task-sort="lines_deleted">-Del</th>
@@ -359,6 +378,9 @@ def render_guide_tab() -> str:
                         <tr><td><strong>Guardrails / 100 Churn (4)</strong></td><td><code>incidents / max(added + deleted, 50) * 100</code> for Re-Edits and Failed Commands. Normalizes quality friction across small and large tasks.</td></tr>
                         <tr><td><strong>Task Effort (2)</strong></td><td>Stacked <strong>Prep Tools</strong> + <strong>Impl Tools</strong> per task. Sum equals total tool calls invoked across preparation and implementation logs.</td></tr>
                         <tr><td><strong>Code Churn (3)</strong></td><td>Added lines plotted upward (+), deleted lines downward (-), with net change overlay.</td></tr>
+                        <tr><td><strong>Active Duration (6)</strong></td><td>Sum of inter-step timestamp deltas capped at <code>300s</code> (5 min), split into Prep and Impl with shared-session prefix deduplication.</td></tr>
+                        <tr><td><strong>Non-Cached Tok / 100 L (6)</strong></td><td>Exact <code>(input_tokens + output_tokens) / max(added + deleted, 50) * 100</code> where native token fields exist (<code>N/A</code> for legacy V1 logs).</td></tr>
+                        <tr><td><strong>Full QA Timing (7)</strong></td><td>Append-only wall-clock duration logged by <code>run_qa.py</code> (Full QA only) to <code>docs/engineering/reports/qa_runs.jsonl</code>.</td></tr>
                     </tbody>
                 </table>
             </div>
