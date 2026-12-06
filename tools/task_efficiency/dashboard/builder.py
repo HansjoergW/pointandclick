@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from tools.ase_compliance.governance.spec.drift import audit_spec_drift, scan_specification_items
 from tools.ase_compliance.governance.spec.e2e_coverage import SpecCoverageSummary, compute_e2e_coverage
 from tools.ase_compliance.governance.spec.parser import ALLOWED_DOMAINS, SPECS_ROOT
+from tools.task_efficiency.dashboard.project_stats import collect_project_stats
 from tools.task_efficiency.dashboard.templates import render_dashboard_html
 from tools.task_efficiency.db import DEFAULT_DB_PATH, EfficiencyDatabase
 
@@ -176,6 +178,7 @@ def _compute_spec_stats(
         documents.append(
             {
                 "name": spec_path.name,
+                "domain": spec_path.parent.name.upper(),
                 "features": doc_f,
                 "constraints": doc_c,
                 "e2e_features": e2e_f,
@@ -245,6 +248,8 @@ def generate_dashboard_html(
                     "read_write_ratio": round(row.get("read_to_write_ratio", 0.0), 1),
                     "re_edits": row.get("re_edited_files_count", 0),
                     "failed_cmds": row.get("failed_commands_count", 0),
+                    "failed_edits": row.get("failed_edits_count", 0),
+                    "ast_to_view_ratio": round(float(row.get("ast_to_view_ratio", 0.0)), 2),
                     "orientation_calls": row.get("orientation_tool_calls_before_first_edit", 0),
                     "prep_orient": row.get("prep_orientation_calls", 0),
                     "impl_orient": row.get(
@@ -267,11 +272,13 @@ def generate_dashboard_html(
 
     json_payload = json.dumps(
         {
+            "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
             "tasks": tasks_records,
             "milestones": milestones,
             "spec_stats": _compute_spec_stats(),
+            "project_stats": collect_project_stats(),
         }
-    )
+    ).replace("</", "<\\/")
 
     html_content = render_dashboard_html(json_payload=json_payload)
     out_html.parent.mkdir(parents=True, exist_ok=True)

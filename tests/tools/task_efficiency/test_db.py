@@ -149,3 +149,7 @@ def test_get_dashboard_dataset(tmp_path: Path) -> None:
     assert item["category"] == "harness"
     assert item["total_churn"] == 50
     assert item["label"] == "TASK-401 (2026-10-10)"
+    assert "failed_edits" in item
+    assert "ast_to_view_ratio" in item
+    assert isinstance(item["failed_edits"], int)
+    assert isinstance(item["ast_to_view_ratio"], float)

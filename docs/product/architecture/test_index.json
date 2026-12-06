@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-04T14:14:23.909322+00:00",
+  "generated_at": "2026-12-06T13:04:33.175252+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4400,6 +4400,32 @@
         "test_zero_churn_and_failed_edits_safety"
       ]
     },
+    "tests/tools/task_efficiency/test_dashboard_project_stats.py": {
+      "summary": "Unit tests for live project snapshot collectors in tools.task_efficiency.dashboard.project_stats.",
+      "category": "tools",
+      "hash": "sha256:e14e2c4f12b28a9d8384bab982d1f5dfc688d7ebebea51b56d0b554c0ba58968",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_collect_project_stats_counts_codebase_and_excludes_reports_and_pycache",
+        "test_collect_project_stats_handles_missing_directories",
+        "test_collect_project_stats_parses_test_index_backlog_and_lessons"
+      ]
+    },
+    "tests/tools/task_efficiency/test_dashboard_rendering.py": {
+      "summary": "Unit tests for the modular tabbed dashboard renderer and Phase 1 constraints.",
+      "category": "tools",
+      "hash": "sha256:ce2c4e9198750830f7fe371f63b1f2a3fdc329ff0256922df2c8841a53f10aae",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_dashboard_submodules_respect_500_loc_ceiling",
+        "test_generate_dashboard_html_end_to_end_from_index",
+        "test_render_dashboard_html_contains_overview_clusters_and_spec_filters",
+        "test_render_dashboard_html_contains_tabs_hash_router_and_header_pills",
+        "test_render_dashboard_html_enforces_chart_refinements",
+        "test_render_dashboard_html_enforces_complete_paginated_task_list",
+        "test_spec_stats_schema_contract_and_script_escaping"
+      ]
+    },
     "tests/tools/task_efficiency/test_dashboard_spec_stats.py": {
       "summary": "Unit tests for Spec Document statistics in the Task Efficiency Dashboard.",
       "category": "tools",
@@ -4414,7 +4440,7 @@
     "tests/tools/task_efficiency/test_db.py": {
       "summary": "Unit tests for EfficiencyDatabase SQLite backend.",
       "category": "tools",
-      "hash": "sha256:4f0f735489a7fdf6f6b08ab73754e525a14f50e6e96e1bce0cbf82f2858b7db0",
+      "hash": "sha256:1e2ce294ed54a3448cf0a61bf3f0df5fdf6e920e5dda70ea06da0f5a073210f6",
       "compliance_rules": [],
       "test_cases": [
         "test_analytical_queries",
