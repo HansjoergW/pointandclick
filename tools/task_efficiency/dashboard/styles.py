@@ -219,8 +219,11 @@ def get_dashboard_styles() -> str:
         }
         .charts-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(520px, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 16px;
+        }
+        @media (max-width: 1024px) {
+            .charts-grid { grid-template-columns: 1fr; }
         }
         .chart-card {
             background: var(--bg-card);
@@ -265,6 +268,9 @@ def get_dashboard_styles() -> str:
             border: 1px solid var(--border);
         }
         .spec-bar-seg { height: 100%; }
+        .bar-wrap { display: flex; align-items: center; gap: 6px; }
+        .bar-wrap .spec-bar { flex: 1; }
+        .bar-pct { font-size: 11px; color: var(--text-muted); min-width: 32px; text-align: right; font-variant-numeric: tabular-nums; }
         .pagination-bar {
             display: flex;
             flex-wrap: wrap;
@@ -285,4 +291,47 @@ def get_dashboard_styles() -> str:
             font-size: 12px;
         }
         .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .info-tip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 15px;
+            height: 15px;
+            margin-left: 5px;
+            border-radius: 50%;
+            background: rgba(148, 163, 184, 0.2);
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 700;
+            cursor: help;
+            position: relative;
+            vertical-align: middle;
+        }
+        .info-tip:hover { background: rgba(56, 189, 248, 0.25); color: var(--accent); }
+        .info-tip:hover::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: calc(100% + 6px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 240px;
+            padding: 7px 9px;
+            border-radius: 6px;
+            background: #020617;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-size: 11.5px;
+            font-weight: 400;
+            line-height: 1.35;
+            text-align: left;
+            white-space: normal;
+            z-index: 50;
+            pointer-events: none;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        }
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 16px;
+        }
     """

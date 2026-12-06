@@ -12,8 +12,10 @@ from tools.task_efficiency.dashboard.templates import render_dashboard_html
 def test_render_dashboard_html_contains_tabs_hash_router_and_header_pills() -> None:
     """Verify F-TOOL-DASH-001: 4-tab navigation, URL hash routing, and persistent header pills."""
     html = render_dashboard_html(json_payload='{"tasks": [], "milestones": [], "spec_stats": {}, "project_stats": {}}')
-    for tab_id in ("tab-overview", "tab-specs", "tab-history", "tab-tasks"):
+    for tab_id in ("tab-overview", "tab-specs", "tab-history", "tab-tasks", "tab-guide"):
         assert tab_id in html
+    assert "info-tip" in html
+    assert "data-tip=" in html
     for pill_id in ("pill-drift", "pill-active-task", "pill-escalations", "header-timestamp"):
         assert pill_id in html
     assert "window.location.hash" in html
@@ -60,10 +62,13 @@ def test_render_dashboard_html_enforces_chart_refinements() -> None:
     assert "-Math.abs(d.lines_deleted || 0)" in html
     # Chart 4: Guardrails normalized per 100 gross churned lines with min denominator 50
     assert "Math.max((d.lines_added || 0) + (d.lines_deleted || 0), 50)" in html
-    assert "Failed Edits / 100 Churn" in html
-    # Chart 5: Independent dual Y-axes
-    assert 'text: "Read:Write Ratio"' in html
-    assert 'text: "Orientation Calls"' in html
+    assert "Re-Edits / 100 Churn" in html
+    assert "Failed Cmds / 100 Churn" in html
+    assert "bar-pct" in html
+    # Chart 5a & 5b: Separate Read-to-Write Ratio and Orientation Overhead charts
+    assert "chart-rw-ratio" in html
+    assert "chart-orientation" in html
+    assert "repeat(2, minmax(0, 1fr))" in html
     # Shared X-axis: sparse date ticks + task/title hover tooltip
     assert "autoSkip: true" in html
     assert "maxTicksLimit: 12" in html

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from tools.task_efficiency.dashboard.chart_scripts import get_chart_scripts
+
 
 def get_dashboard_scripts(*, json_payload: str) -> str:
     """Return the embedded JavaScript powering tabs, KPIs, SpecDocs, charts, and task table.
@@ -15,7 +17,7 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
     return (
         f"const RAW_DATA = {json_payload};\n"
         + """
-        const VALID_TABS = ["overview", "specs", "history", "tasks"];
+        const VALID_TABS = ["overview", "specs", "history", "tasks", "guide"];
         const charts = {};
         const specState = { ctx: "ALL", onlyDrift: false, onlyUncovered: false, sortKey: "name", sortAsc: true };
         const taskState = { search: "", status: "ALL", category: "all", type: "ALL", pageSize: "50", page: 1, sortKey: "task_id", sortAsc: false };
@@ -32,11 +34,11 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
             const draft = ((dist.draft_defined || 0) / total) * 100;
             const untested = ((dist.implemented_untested || 0) / total) * 100;
             const tested = ((dist.implemented_tested || 0) / total) * 100;
-            return `<div class="spec-bar" title="Tested: ${dist.implemented_tested || 0}, Untested: ${dist.implemented_untested || 0}, Draft/Defined: ${dist.draft_defined || 0}">
+            return `<div class="bar-wrap"><div class="spec-bar" title="Tested: ${dist.implemented_tested || 0}, Untested: ${dist.implemented_untested || 0}, Draft/Defined: ${dist.draft_defined || 0}">
                 <div class="spec-bar-seg" style="width:${tested}%;background:#10b981"></div>
                 <div class="spec-bar-seg" style="width:${untested}%;background:#3b82f6"></div>
                 <div class="spec-bar-seg" style="width:${draft}%;background:#f59e0b"></div>
-            </div>`;
+            </div><span class="bar-pct">${Math.round(tested)}%</span></div>`;
         }
 
         function renderE2EBar(e2eDist) {
@@ -46,12 +48,12 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
             const imp = ((e2eDist.implicit || 0) / total) * 100;
             const skip = ((e2eDist.skipped || 0) / total) * 100;
             const uncov = ((e2eDist.partial_uncovered || 0) / total) * 100;
-            return `<div class="spec-bar" title="Covered: ${e2eDist.covered || 0}, Implicit: ${e2eDist.implicit || 0}, Skipped: ${e2eDist.skipped || 0}, Uncovered/Partial: ${e2eDist.partial_uncovered || 0}">
+            return `<div class="bar-wrap"><div class="spec-bar" title="Covered: ${e2eDist.covered || 0}, Implicit: ${e2eDist.implicit || 0}, Skipped: ${e2eDist.skipped || 0}, Uncovered/Partial: ${e2eDist.partial_uncovered || 0}">
                 <div class="spec-bar-seg" style="width:${cov}%;background:#10b981"></div>
                 <div class="spec-bar-seg" style="width:${imp}%;background:#3b82f6"></div>
                 <div class="spec-bar-seg" style="width:${skip}%;background:#64748b"></div>
                 <div class="spec-bar-seg" style="width:${uncov}%;background:#f59e0b"></div>
-            </div>`;
+            </div><span class="bar-pct">${Math.round(cov + imp)}%</span></div>`;
         }
 
         function setActiveTab(tabName) {
@@ -160,7 +162,7 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
 
             const avgAstAll = avg(tasks, t => t.ast_to_view_ratio || 0);
             const avgAstRec = avg(recent10, t => t.ast_to_view_ratio || 0);
-            document.getElementById("kpi-avg-ast").textContent = avgAstAll !== null ? `${fmtDec(avgAstAll * 100, 0)}% (L10: ${avgAstRec !== null ? fmtDec(avgAstRec * 100, 0) + "%" : "N/A"})` : "-";
+            document.getElementById("kpi-avg-ast").textContent = avgAstAll !== null ? `${fmtDec(avgAstAll, 2)}x (L10: ${avgAstRec !== null ? fmtDec(avgAstRec, 2) + "x" : "N/A"})` : "-";
 
             const totalNet = tasks.reduce((s, t) => s + (t.net_lines || 0), 0);
             document.getElementById("kpi-total-churn").textContent = `${totalNet >= 0 ? "+" : ""}${fmtInt(totalNet)} lines`;
@@ -244,134 +246,9 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
                 <td>${renderE2EBar(d.ec)}</td>
             </tr>`).join("");
         }
-
-        function getFilteredHistoryTasks() {
-            const cat = document.getElementById("history-category").value;
-            const win = document.getElementById("history-window").value;
-            let data = (RAW_DATA.tasks || []).filter(t => cat === "all" || t.category === cat);
-            if (win !== "all") data = data.slice(-Number(win));
-            return data;
-        }
-
-        function baseChartOptions(data, extraScales = {}) {
-            return {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: { mode: "index", intersect: false },
-                plugins: {
-                    legend: { labels: { color: "#cbd5e1", boxWidth: 12, font: { size: 11 } } },
-                    tooltip: {
-                        callbacks: {
-                            title: items => {
-                                if (!items || !items.length) return "";
-                                const idx = items[0].dataIndex;
-                                const d = data[idx];
-                                return d ? `${d.task_id} · ${d.date}\n${d.title}` : "";
-                            },
-                        },
-                    },
-                },
-                scales: {
-                    x: {
-                        ticks: { color: "#94a3b8", autoSkip: true, maxTicksLimit: 12, maxRotation: 0, font: { size: 11 } },
-                        grid: { color: "rgba(51, 65, 85, 0.4)" },
-                    },
-                    y: {
-                        ticks: { color: "#94a3b8", font: { size: 11 } },
-                        grid: { color: "rgba(51, 65, 85, 0.4)" },
-                    },
-                    ...extraScales,
-                },
-            };
-        }
-
-        function renderHistoryCharts() {
-            const data = getFilteredHistoryTasks();
-            const labels = data.map(d => (d.date && d.date !== "-") ? d.date : d.task_id);
-            document.getElementById("history-range-summary").textContent = `Showing ${data.length} tasks`;
-            if (typeof Chart === "undefined") return;
-            Object.keys(charts).forEach(k => { if (charts[k]) { charts[k].destroy(); charts[k] = null; } });
-
-            // Chart 1: Codebase Growth & Module Density (dual Y-axis)
-            charts.growth = new Chart(document.getElementById("chart-growth"), {
-                type: "line",
-                data: {
-                    labels,
-                    datasets: [
-                        { label: "Source LOC", data: data.map(d => d.src_lines || null), borderColor: "#38bdf8", backgroundColor: "rgba(56,189,248,0.12)", fill: true, yAxisID: "y", pointRadius: 1.5, spanGaps: true },
-                        { label: "Test LOC", data: data.map(d => d.test_lines || null), borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.08)", fill: true, yAxisID: "y", pointRadius: 1.5, spanGaps: true },
-                        { label: "Src Density (LOC/mod)", data: data.map(d => (d.src_avg_loc && d.src_avg_loc > 0) ? d.src_avg_loc : null), borderColor: "#f59e0b", borderDash: [5, 3], yAxisID: "y1", pointRadius: 1.5, spanGaps: true },
-                        { label: "Test Density (LOC/mod)", data: data.map(d => (d.test_avg_loc && d.test_avg_loc > 0) ? d.test_avg_loc : null), borderColor: "#a78bfa", borderDash: [3, 3], yAxisID: "y1", pointRadius: 1.5, spanGaps: true },
-                    ],
-                },
-                options: baseChartOptions(data, {
-                    y1: { position: "right", ticks: { color: "#f59e0b", font: { size: 11 } }, grid: { drawOnChartArea: false }, title: { display: true, text: "Avg LOC / Module", color: "#f59e0b" } },
-                }),
-            });
-
-            // Chart 2: Task Effort & Tool Calls
-            charts.effort = new Chart(document.getElementById("chart-effort"), {
-                type: "bar",
-                data: {
-                    labels,
-                    datasets: [
-                        { label: "Total Tools", data: data.map(d => d.total_tools || 0), backgroundColor: "rgba(56, 189, 248, 0.75)" },
-                        { label: "Prep Tools", data: data.map(d => d.prep_tools || 0), backgroundColor: "rgba(139, 92, 246, 0.75)" },
-                        { label: "Impl Tools", data: data.map(d => d.impl_tools || 0), backgroundColor: "rgba(16, 185, 129, 0.75)" },
-                    ],
-                },
-                options: baseChartOptions(data),
-            });
-
-            // Chart 3: Code Churn & Precision (Deleted downward as negative)
-            charts.churn = new Chart(document.getElementById("chart-churn"), {
-                type: "bar",
-                data: {
-                    labels,
-                    datasets: [
-                        { label: "Lines Added (+)", data: data.map(d => Math.abs(d.lines_added || 0)), backgroundColor: "rgba(16, 185, 129, 0.8)" },
-                        { label: "Lines Deleted (-)", data: data.map(d => -Math.abs(d.lines_deleted || 0)), backgroundColor: "rgba(239, 68, 68, 0.8)" },
-                        { label: "Net Lines", type: "line", data: data.map(d => d.net_lines || 0), borderColor: "#f8fafc", pointRadius: 1.5, borderWidth: 1.5 },
-                    ],
-                },
-                options: baseChartOptions(data, { x: { stacked: true, ticks: { color: "#94a3b8", autoSkip: true, maxTicksLimit: 12, maxRotation: 0 }, grid: { color: "rgba(51,65,85,0.4)" } } }),
-            });
-
-            // Chart 4: Guardrails normalized per 100 gross churned lines
-            const norm100 = (val, d) => {
-                const denom = Math.max((d.lines_added || 0) + (d.lines_deleted || 0), 50);
-                return Number((((val || 0) / denom) * 100).toFixed(2));
-            };
-            charts.guardrails = new Chart(document.getElementById("chart-guardrails"), {
-                type: "line",
-                data: {
-                    labels,
-                    datasets: [
-                        { label: "Re-Edits / 100 Churn", data: data.map(d => norm100(d.re_edits, d)), borderColor: "#f59e0b", pointRadius: 1.5 },
-                        { label: "Failed Cmds / 100 Churn", data: data.map(d => norm100(d.failed_cmds, d)), borderColor: "#ef4444", pointRadius: 1.5 },
-                        { label: "Failed Edits / 100 Churn", data: data.map(d => norm100(d.failed_edits, d)), borderColor: "#a78bfa", pointRadius: 1.5 },
-                    ],
-                },
-                options: baseChartOptions(data),
-            });
-
-            // Chart 5: Read-to-Write Ratio & Orientation Overhead (independent dual Y-axes)
-            charts.ratio = new Chart(document.getElementById("chart-ratio"), {
-                type: "line",
-                data: {
-                    labels,
-                    datasets: [
-                        { label: "Read:Write Ratio", data: data.map(d => d.read_write_ratio || 0), borderColor: "#38bdf8", yAxisID: "y", pointRadius: 1.5 },
-                        { label: "Orientation Calls", data: data.map(d => d.orientation_calls || 0), borderColor: "#f59e0b", yAxisID: "y1", pointRadius: 1.5 },
-                    ],
-                },
-                options: baseChartOptions(data, {
-                    y: { ticks: { color: "#38bdf8", font: { size: 11 } }, grid: { color: "rgba(51,65,85,0.4)" }, title: { display: true, text: "Read:Write Ratio", color: "#38bdf8" } },
-                    y1: { position: "right", ticks: { color: "#f59e0b", font: { size: 11 } }, grid: { drawOnChartArea: false }, title: { display: true, text: "Orientation Calls", color: "#f59e0b" } },
-                }),
-            });
-        }
-
+    """
+        + get_chart_scripts()
+        + """
         function getAllMergedTasks() {
             const completed = (RAW_DATA.tasks || []).map(t => ({ ...t, status: "COMPLETED" }));
             const backlog = (RAW_DATA.project_stats || {}).backlog || {};
@@ -432,7 +309,6 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
                 <td class="num">${fmtInt(r.net_lines)}</td>
                 <td class="num">${fmtInt(r.re_edits)}</td>
                 <td class="num">${fmtInt(r.failed_cmds)}</td>
-                <td class="num">${fmtInt(r.failed_edits)}</td>
             </tr>`).join("");
         }
 

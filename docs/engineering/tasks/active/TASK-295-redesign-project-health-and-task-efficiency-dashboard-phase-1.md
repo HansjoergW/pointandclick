@@ -155,6 +155,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [styles.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/styles.py)
   - [NEW] [sections.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/sections.py)
   - [NEW] [scripts.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/scripts.py)
+  - [NEW] [chart_scripts.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/chart_scripts.py)
   - [MODIFY] [templates.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/templates.py)
   - [MODIFY] [task_efficiency_dashboard.html](file:///c:/ieu/projects/pointAndClick/docs/engineering/reports/task_efficiency_dashboard.html) (regenerated)
 
@@ -170,6 +171,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP2:** Decomposed `templates.py` (565 LOC -> 47 LOC) into `styles.py`, `sections.py`, `scripts.py`, and `templates.py` (all <= 500 LOC). Implemented 4-tab layout with URL hash sync, 4 executive KPI clusters with last-10 vs. overall delta, SpecDocs context/drift/E2E filters & sorting, all 5 chart refinements (Module Density, negative Deleted churn, per-100-churn Guardrails, dual Y-axis Chart 5, date X-axis + hover tooltips), and complete searchable/sortable/paginated task list incl. Active/Planned rows. Regenerated `docs/engineering/reports/task_efficiency_dashboard.html` and verified 45/45 passing tests + `--preflight` PASS.
 - **Independent Subagent Audit (`8d451740-af7c-451e-bc77-f0d642df3a27`):** Caught 5 defects — D1 (`spec_stats` schema mismatch between `builder._compute_spec_stats()` and `scripts.py`), D2 (missing `% E2E Covered` & drift highlight in KPI Cluster 2), D3 (missing `Tests LOC` in KPI Cluster 1), D4 (missing Chart CDN / tooltip null guards & `</` JSON escaping), and D5 (missing schema-contract test). All 5 defects were fixed across `builder.py`, `sections.py`, `scripts.py`, and `test_dashboard_rendering.py`, dashboard HTML regenerated, and verified with 46/46 passing tests + Ruff PASS.
 - **WP3:** Synced Phase 1 (`F-TOOL-DASH-001`–`005`) to `IMPLEMENTED` / `Tested: true` in `tools/task_efficiency/DASHBOARD_SPEC.md`; executing full `run_qa.py` gate.
+- **Post-Review Polish:** Dropped all-zero `failed_edits` column/series, formatted `AST / MCP Ratio` as `x` ratio, switched Chart 2 to stacked Prep + Impl bars, upgraded History to a strict 3×2 grid with Chart 5 split into 5a (Read:Write Ratio) & 5b (Orientation Overhead) in extracted `chart_scripts.py`, and added inline `?` hover tooltips plus a 5th `Metrics Guide` tab (`#guide`).
 
 ---
 
@@ -238,7 +240,8 @@ Captures quantitative efficiency metrics, detected hotspots/loops, and actionabl
 
 ### 4. Actionable Lessons Learned for Repository
 <!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- When embedding Python-computed JSON payloads into static JS templates (`builder.py` -> `scripts.py`), always add a schema-contract unit test asserting that exact keys emitted by the Python builder match the keys consumed by JS, and always escape `</` in embedded JSON to prevent `</script>` breakout.
+- Independent read-only subagent audit (`HRN-TSK-001`) proved high-value by catching a silent JS/Python key mismatch (`specStats.docs` vs `specStats.documents`) before finalization.
 
 ---
 

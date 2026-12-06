@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from tools.task_efficiency.dashboard.scripts import get_dashboard_scripts
 from tools.task_efficiency.dashboard.sections import (
+    render_guide_tab,
     render_header_and_tabs,
     render_history_tab,
     render_overview_tab,
@@ -28,6 +29,7 @@ def render_dashboard_html(*, json_payload: str) -> str:
     specs = render_specs_tab()
     history = render_history_tab()
     tasks = render_tasks_tab()
+    guide = render_guide_tab()
     scripts = get_dashboard_scripts(json_payload=json_payload)
 
     return f"""<!DOCTYPE html>
@@ -46,6 +48,7 @@ def render_dashboard_html(*, json_payload: str) -> str:
         {specs}
         {history}
         {tasks}
+        {guide}
     </main>
     <script>{scripts}</script>
 </body>

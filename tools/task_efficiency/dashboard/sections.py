@@ -27,6 +27,7 @@ def render_header_and_tabs() -> str:
         <button class="tab-btn" data-tab="specs" role="tab" aria-selected="false">SpecDocs &amp; E2E</button>
         <button class="tab-btn" data-tab="history" role="tab" aria-selected="false">Code &amp; Efficiency History</button>
         <button class="tab-btn" data-tab="tasks" role="tab" aria-selected="false">All Tasks</button>
+        <button class="tab-btn" data-tab="guide" role="tab" aria-selected="false">Metrics Guide</button>
     </nav>
     """
 
@@ -47,7 +48,7 @@ def render_overview_tab() -> str:
                 <div class="metric-list">
                     <div class="metric-row"><span>FW / DSN / Tests LOC</span><strong id="kpi-fw-dsn">-</strong></div>
                     <div class="metric-row"><span>Tests (Unit / Compl. / E2E)</span><strong id="kpi-tests-breakdown">-</strong></div>
-                    <div class="metric-row"><span>Tools / Docs Snapshot</span><strong id="kpi-tools-docs">-</strong></div>
+                    <div class="metric-row"><span>Tools / Docs Snapshot<span class="info-tip" data-tip="Live LOC of tools/*.py (excl. __pycache__) and docs/*.md (excl. generated reports &amp; zips).">?</span></span><strong id="kpi-tools-docs">-</strong></div>
                 </div>
             </div>
 
@@ -59,7 +60,7 @@ def render_overview_tab() -> str:
                     <div class="metric-row"><span>Features Tested</span><strong id="kpi-spec-features">-</strong></div>
                     <div class="metric-row"><span>Constraints Tested</span><strong id="kpi-spec-constraints">-</strong></div>
                     <div class="metric-row"><span>E2E Covered (F)</span><strong id="kpi-spec-e2e">-</strong></div>
-                    <div class="metric-row"><span>Spec Drift (F / C)</span><strong id="kpi-spec-drift">-</strong></div>
+                    <div class="metric-row"><span>Spec Drift (F / C)<span class="info-tip" data-tip="Features/Constraints whose text hash changed without updating linked test markers. Should be 0.">?</span></span><strong id="kpi-spec-drift">-</strong></div>
                 </div>
             </div>
 
@@ -79,8 +80,8 @@ def render_overview_tab() -> str:
                 <div id="kpi-avg-tools" class="kpi-primary">-</div>
                 <div id="kpi-avg-tools-delta" class="kpi-subtext">Avg tool calls / task</div>
                 <div class="metric-list">
-                    <div class="metric-row"><span>Avg Read:Write Ratio</span><strong id="kpi-avg-rw">-</strong></div>
-                    <div class="metric-row"><span>AST / MCP Ratio</span><strong id="kpi-avg-ast">-</strong></div>
+                    <div class="metric-row"><span>Avg Read:Write Ratio<span class="info-tip" data-tip="Lines read/inspected divided by gross lines churned. Lower means less exploratory reading per code change.">?</span></span><strong id="kpi-avg-rw">-</strong></div>
+                    <div class="metric-row"><span>AST / MCP Ratio<span class="info-tip" data-tip="AST/MCP inspection calls divided by raw file reads (ast_calls / view_calls). Higher indicates stronger targeted AST navigation.">?</span></span><strong id="kpi-avg-ast">-</strong></div>
                     <div class="metric-row"><span>Total Net Churn</span><strong id="kpi-total-churn">-</strong></div>
                 </div>
             </div>
@@ -200,33 +201,42 @@ def render_history_tab() -> str:
         <div class="charts-section-title">Codebase &amp; Delivery Evolution</div>
         <div class="charts-grid">
             <div class="chart-card">
-                <div class="chart-title">Chart 1: Codebase Growth &amp; Module Density</div>
+                <div class="chart-title">Chart 1: Codebase Growth &amp; Module Density<span class="info-tip" data-tip="Tracks total source &amp; test LOC (left) alongside average LOC per Python module (right) to spot monolithic bloat.">?</span></div>
                 <div class="chart-caption">Left axis: Total LOC (Source &amp; Tests) · Right axis: Module Density (Avg LOC / module)</div>
                 <div class="chart-wrapper"><canvas id="chart-growth"></canvas></div>
             </div>
             <div class="chart-card">
-                <div class="chart-title">Chart 3: Code Churn &amp; Precision</div>
+                <div class="chart-title">Chart 3: Code Churn &amp; Precision<span class="info-tip" data-tip="Lines added (+) upward, lines deleted (-) downward, and net delta overlay per task.">?</span></div>
                 <div class="chart-caption">Added lines upward (+), Deleted lines downward (-), Net lines overlay</div>
                 <div class="chart-wrapper"><canvas id="chart-churn"></canvas></div>
             </div>
         </div>
 
-        <div class="charts-section-title">Agent Efficiency &amp; Quality Guardrails</div>
+        <div class="charts-section-title">Agent Effort &amp; Quality Guardrails</div>
         <div class="charts-grid">
             <div class="chart-card">
-                <div class="chart-title">Chart 2: Task Effort &amp; Tool Calls</div>
-                <div class="chart-caption">Total, Preparation, and Implementation tool calls per task</div>
+                <div class="chart-title">Chart 2: Task Effort &amp; Tool Calls<span class="info-tip" data-tip="Stacked Preparation + Implementation tool calls per task. Sum equals total tool effort.">?</span></div>
+                <div class="chart-caption">Stacked Preparation + Implementation tool calls per task</div>
                 <div class="chart-wrapper"><canvas id="chart-effort"></canvas></div>
             </div>
             <div class="chart-card">
-                <div class="chart-title">Chart 4: Quality &amp; Efficiency Guardrails (per 100 Churned Lines)</div>
+                <div class="chart-title">Chart 4: Quality &amp; Efficiency Guardrails (per 100 Churned Lines)<span class="info-tip" data-tip="Re-edited files and failed commands normalized per 100 gross churned lines (min denominator 50) for fair size comparison.">?</span></div>
                 <div class="chart-caption">Normalized via incidents / max(added + deleted, 50) * 100</div>
                 <div class="chart-wrapper"><canvas id="chart-guardrails"></canvas></div>
             </div>
+        </div>
+
+        <div class="charts-section-title">Inspection &amp; Orientation Efficiency</div>
+        <div class="charts-grid">
             <div class="chart-card">
-                <div class="chart-title">Chart 5: Read-to-Write Ratio &amp; Orientation Overhead</div>
-                <div class="chart-caption">Independent dual Y-axes: Left = Read:Write Ratio · Right = Orientation Calls</div>
-                <div class="chart-wrapper"><canvas id="chart-ratio"></canvas></div>
+                <div class="chart-title">Chart 5a: Read-to-Write Ratio<span class="info-tip" data-tip="Inspected lines divided by gross churned lines per task. Lower indicates tighter context targeting.">?</span></div>
+                <div class="chart-caption">Lines inspected vs. lines churned per task (lower = less read overhead)</div>
+                <div class="chart-wrapper"><canvas id="chart-rw-ratio"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">Chart 5b: Orientation Overhead<span class="info-tip" data-tip="Number of tool calls executed before the very first source/test edit in a task.">?</span></div>
+                <div class="chart-caption">Tool calls executed before the first code edit</div>
+                <div class="chart-wrapper"><canvas id="chart-orientation"></canvas></div>
             </div>
         </div>
     </section>
@@ -298,7 +308,6 @@ def render_tasks_tab() -> str:
                             <th class="sortable num" data-task-sort="net_lines">Net</th>
                             <th class="sortable num" data-task-sort="re_edits">Re-Edits</th>
                             <th class="sortable num" data-task-sort="failed_cmds">Fail Cmd</th>
-                            <th class="sortable num" data-task-sort="failed_edits">Fail Edit</th>
                         </tr>
                     </thead>
                     <tbody id="tasks-tbody"></tbody>
@@ -310,6 +319,48 @@ def render_tasks_tab() -> str:
                     <button id="tasks-prev-btn" class="page-btn">&larr; Prev</button>
                     <button id="tasks-next-btn" class="page-btn">Next &rarr;</button>
                 </div>
+            </div>
+        </div>
+    </section>
+    """
+
+
+def render_guide_tab() -> str:
+    """Render the Metrics Guide tab documenting all KPIs, formulas, and chart interpretations.
+
+    Returns:
+        HTML markup string for the Metrics Guide tab panel.
+    """
+    return """
+    <section id="tab-guide" class="tab-panel">
+        <div class="guide-grid">
+            <div class="card">
+                <h3 class="card-title" style="margin-bottom: 10px;">Overview KPIs &amp; Codebase Metrics</h3>
+                <table>
+                    <thead><tr><th>Metric</th><th>Definition &amp; Interpretation</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>FW / DSN / Tests LOC</strong></td><td>Live Python line counts in <code>src/pacframework/</code>, <code>src/pacdesigner/</code>, and <code>tests/</code>.</td></tr>
+                        <tr><td><strong>Tools / Docs Snapshot</strong></td><td>Live LOC of <code>tools/*.py</code> (excl. <code>__pycache__</code>) and <code>docs/*.md</code> (excl. generated <code>docs/engineering/reports/</code> &amp; <code>*.zip</code>).</td></tr>
+                        <tr><td><strong>Module Density</strong></td><td><code>total_loc / module_count</code> (Avg LOC per Python file). Rising values signal modules approaching the 500 LOC decomposition guideline.</td></tr>
+                        <tr><td><strong>Spec Drift (F / C)</strong></td><td>Count of Features/Constraints whose specification hash no longer matches linked test markers. Target: <strong>0</strong>.</td></tr>
+                        <tr><td><strong>Lessons [ESCALATE]</strong></td><td>Active friction patterns in <code>docs/engineering/lessons_learned.md</code> that occurred &ge; 3 times and are candidates for permanent guidelines.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title" style="margin-bottom: 10px;">Agent Efficiency &amp; Chart Formulas</h3>
+                <table>
+                    <thead><tr><th>Metric / Chart</th><th>Formula &amp; Interpretation</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>AST / MCP Ratio</strong></td><td><code>ast_inspection_count / raw_view_calls</code>. Higher (e.g. &ge; 1.0x) means agents rely on targeted AST/MCP queries instead of dumping full files.</td></tr>
+                        <tr><td><strong>Read:Write Ratio (5a)</strong></td><td><code>inspected_lines / (lines_added + lines_deleted)</code>. Lower values indicate less exploratory reading per line of code changed.</td></tr>
+                        <tr><td><strong>Orientation Overhead (5b)</strong></td><td>Number of tool calls executed before the first source/test edit. Tracks how fast an agent locates its target.</td></tr>
+                        <tr><td><strong>Guardrails / 100 Churn (4)</strong></td><td><code>incidents / max(added + deleted, 50) * 100</code> for Re-Edits and Failed Commands. Normalizes quality friction across small and large tasks.</td></tr>
+                        <tr><td><strong>Task Effort (2)</strong></td><td>Stacked <strong>Prep Tools</strong> + <strong>Impl Tools</strong> per task. Sum equals total tool calls invoked across preparation and implementation logs.</td></tr>
+                        <tr><td><strong>Code Churn (3)</strong></td><td>Added lines plotted upward (+), deleted lines downward (-), with net change overlay.</td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </section>
