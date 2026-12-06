@@ -183,8 +183,8 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
             const avgAstRec = avg(recent10, t => t.ast_to_view_ratio || 0);
             document.getElementById("kpi-avg-ast").textContent = avgAstAll !== null ? `${fmtDec(avgAstAll, 2)}x (L10: ${avgAstRec !== null ? fmtDec(avgAstRec, 2) + "x" : "N/A"})` : "-";
 
-            const durVals = tasks.map(t => (t.prep_active_duration_s !== null || t.impl_active_duration_s !== null) ? ((t.prep_active_duration_s || 0) + (t.impl_active_duration_s || 0)) : null).filter(v => v !== null);
-            const durRecVals = recent10.map(t => (t.prep_active_duration_s !== null || t.impl_active_duration_s !== null) ? ((t.prep_active_duration_s || 0) + (t.impl_active_duration_s || 0)) : null).filter(v => v !== null);
+            const durVals = tasks.map(t => (t.prep_active_duration_s != null || t.impl_active_duration_s != null) ? ((t.prep_active_duration_s || 0) + (t.impl_active_duration_s || 0)) : null).filter(v => v !== null);
+            const durRecVals = recent10.map(t => (t.prep_active_duration_s != null || t.impl_active_duration_s != null) ? ((t.prep_active_duration_s || 0) + (t.impl_active_duration_s || 0)) : null).filter(v => v !== null);
             const avgDurAll = avg(durVals, v => v);
             const avgDurRec = avg(durRecVals, v => v);
             document.getElementById("kpi-avg-duration").textContent = avgDurAll !== null ? `${fmtDur(avgDurAll)} (L10: ${avgDurRec !== null ? fmtDur(avgDurRec) : "N/A"})` : "N/A";
