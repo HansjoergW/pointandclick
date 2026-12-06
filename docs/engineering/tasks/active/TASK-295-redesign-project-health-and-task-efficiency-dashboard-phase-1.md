@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-295: Redesign Project Health and Task Efficiency Dashboard (Phase 1)
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Local Tool Specification: [DASHBOARD_SPEC.md](../../../../tools/task_efficiency/DASHBOARD_SPEC.md) (Phase 1: `F-TOOL-DASH-001` through `F-TOOL-DASH-005`; Phase 2 `F-TOOL-DASH-006` explicitly out of scope)
@@ -51,25 +51,25 @@ No modifications allowed during implementation without moving the task back to U
 Overhaul the standalone Project Health & Task Efficiency HTML dashboard (`docs/engineering/reports/task_efficiency_dashboard.html`) into a clean, tabbed layout (`Overview`, `SpecDocs`, `History`, `Tasks`) with expanded executive project KPIs, improved chart scaling/normalization/X-axis readability, and a complete searchable/sortable/paginated task list covering all recorded tasks. Simultaneously decompose the monolithic `tools/task_efficiency/dashboard/templates.py` (currently 565 LOC) into focused submodules (<= 500 LOC each) as defined in Phase 1 (`F-TOOL-DASH-001` through `F-TOOL-DASH-005`) of [DASHBOARD_SPEC.md](../../../../tools/task_efficiency/DASHBOARD_SPEC.md).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Tabbed Navigation (`F-TOOL-DASH-001`):** Dashboard renders a compact persistent top header (title, timestamp, `Drift` badge green/red, `Active` task pill or `Active: None`) and 4 top-level tabs (`Overview`, `SpecDocs`, `History`, `Tasks`) synchronized with URL hashes (`#overview`, `#specs`, `#history`, `#tasks`).
-- [ ] **Modular Generator (`F-TOOL-DASH-001-C-004`):** `tools/task_efficiency/dashboard/templates.py` is decomposed into focused submodules (`templates.py`, `styles.py`, `sections.py`, `scripts.py`, plus `project_stats.py`), each strictly `<= 500 LOC`, while continuing to emit a single self-contained HTML file (`docs/engineering/reports/task_efficiency_dashboard.html`).
-- [ ] **Executive Overview KPIs (`F-TOOL-DASH-002`):** `Overview` tab displays 4 KPI clusters:
+- [x] **Tabbed Navigation (`F-TOOL-DASH-001`):** Dashboard renders a compact persistent top header (title, timestamp, `Drift` badge green/red, `Active` task pill or `Active: None`) and 4 top-level tabs (`Overview`, `SpecDocs`, `History`, `Tasks`) synchronized with URL hashes (`#overview`, `#specs`, `#history`, `#tasks`).
+- [x] **Modular Generator (`F-TOOL-DASH-001-C-004`):** `tools/task_efficiency/dashboard/templates.py` is decomposed into focused submodules (`templates.py`, `styles.py`, `sections.py`, `scripts.py`, plus `project_stats.py`), each strictly `<= 500 LOC`, while continuing to emit a single self-contained HTML file (`docs/engineering/reports/task_efficiency_dashboard.html`).
+- [x] **Executive Overview KPIs (`F-TOOL-DASH-002`):** `Overview` tab displays 4 KPI clusters:
   1. *Codebase & Tests:* LOC breakdown (`Framework`, `Designer`, `Tests`, `Tools` `.py` excl. `__pycache__`, `Docs` `.md` excl. `docs/engineering/reports/` & `*.zip`), module count, and test counts (`Unit`, `Compliance`, `E2E`).
   2. *Specs & E2E Readiness:* Total SpecDocs, % Features `IMPLEMENTED_TESTED`, % E2E Covered, and highlighted Drift alert count.
   3. *Delivery & Backlog:* Completed task count, Active task ID/count, Planned task count, and `[ESCALATE]` Lessons Learned count.
   4. *Agent Efficiency:* Avg Tool Calls/Task, Avg Read:Write Ratio, and AST/MCP adoption rate with a **last-10-tasks vs. overall** delta (`N/A` if `< 2` tasks).
   Plus side-by-side Spec Readiness progress bars per context (`DSN`, `FW`, `GAME`) and a recent-tasks strip (latest 5–10 tasks) linking to `#tasks`.
-- [ ] **SpecDocs Tab (`F-TOOL-DASH-003`):** Provides context filter pills (`All`, `DSN`, `FW`, `GAME`), quick toggles (`Only Drift`, `Uncovered E2E`), and client-side column sorting, completely decoupled from task-history filters.
-- [ ] **History Charts Tab (`F-TOOL-DASH-004`):** Scopes category/window filters to History/Tasks and fixes all 5 charts:
+- [x] **SpecDocs Tab (`F-TOOL-DASH-003`):** Provides context filter pills (`All`, `DSN`, `FW`, `GAME`), quick toggles (`Only Drift`, `Uncovered E2E`), and client-side column sorting, completely decoupled from task-history filters.
+- [x] **History Charts Tab (`F-TOOL-DASH-004`):** Scopes category/window filters to History/Tasks and fixes all 5 charts:
   - Chart 1: Codebase LOC (left Y-axis) + **Module Density** (`src_avg_loc` / `test_avg_loc`, right Y-axis, `null` gaps on missing snapshots).
   - Chart 2: Task Effort & Tool Calls.
   - Chart 3: Code Churn with `Lines Deleted` plotted **downward as negative values** below zero.
   - Chart 4: Guardrails normalized per 100 gross churned lines via `(incidents / max(lines_added + lines_deleted, 50)) * 100` (Re-Edits, Failed Commands, Failed Edits).
   - Chart 5: Read-to-Write Ratio (left Y-axis) & Orientation Overhead (right Y-axis) on **independent dual Y-axes**.
   - All charts: task-ordered category X-axis with sparse `YYYY-MM-DD` tick labels (`autoSkip: true`, `maxTicksLimit: 12`, fallback `TASK-XXX`) and rich hover tooltips (`TASK-XXX`, title, date, exact metrics).
-- [ ] **Complete Interactive Task List (`F-TOOL-DASH-005`):** Removes the legacy `data.slice(-50)` cap; renders all recorded tasks plus Active & Planned tasks (`—` in numeric columns, sorted to bottom on numeric sorts), with search (Task ID / title), filters (`Category`, `task_type`, `Status`: `All`/`Completed`/`Active`/`Planned`), column sorting, and pagination (`25`/`50`/`100`/`All`).
-- [ ] **Verification & Regenerated Output:** All unit tests pass, `docs/engineering/reports/task_efficiency_dashboard.html` is regenerated cleanly, and `poetry run python run_qa.py` passes with zero regressions.
-- [ ] **Local Spec Sync:** Phase 1 features (`F-TOOL-DASH-001`–`005`) in [DASHBOARD_SPEC.md](../../../../tools/task_efficiency/DASHBOARD_SPEC.md) are updated to `IMPLEMENTED` / `Tested: true`.
+- [x] **Complete Interactive Task List (`F-TOOL-DASH-005`):** Removes the legacy `data.slice(-50)` cap; renders all recorded tasks plus Active & Planned tasks (`—` in numeric columns, sorted to bottom on numeric sorts), with search (Task ID / title), filters (`Category`, `task_type`, `Status`: `All`/`Completed`/`Active`/`Planned`), column sorting, and pagination (`25`/`50`/`100`/`All`).
+- [x] **Verification & Regenerated Output:** All unit tests pass, `docs/engineering/reports/task_efficiency_dashboard.html` is regenerated cleanly, and `poetry run python run_qa.py` passes with zero regressions.
+- [x] **Local Spec Sync:** Phase 1 features (`F-TOOL-DASH-001`–`005`) in [DASHBOARD_SPEC.md](../../../../tools/task_efficiency/DASHBOARD_SPEC.md) are updated to `IMPLEMENTED` / `Tested: true`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 #### Target Friction / Governance Scope
@@ -113,7 +113,7 @@ Overhaul the standalone Project Health & Task Efficiency HTML dashboard (`docs/e
       - `[NEW]` `tests/tools/task_efficiency/test_dashboard_rendering.py`
       - `[VERIFY]` `tests/tools/task_efficiency/test_dashboard_spec_stats.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/` + `poetry run python -m tools.task_efficiency.dashboard` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Local Spec Sync, Independent Audit & Full Quality Gate**
+  - [x] **WP3: Local Spec Sync, Independent Audit & Full Quality Gate**
     - Docs: `[MODIFY]` `tools/task_efficiency/DASHBOARD_SPEC.md` (mark Phase 1 `F-TOOL-DASH-001`–`005` as `IMPLEMENTED`, `Tested: true`)
     - Verification: `poetry run python run_qa.py` + independent read-only subagent audit -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -140,8 +140,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_guideline.md).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -168,6 +168,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `collect_project_stats` (live codebase/tests/tools/docs LOC breakdown excluding `docs/engineering/reports/` & `__pycache__`, `test_index.json` category counts, active/planned/archived task backlog, and `[ESCALATE]` lessons learned counts) and exposed `failed_edits` and `ast_to_view_ratio` in `EfficiencyDatabase.get_dashboard_dataset()` and `builder.py`. Verified with 39/39 passing tests and `--preflight` PASS.
 - **WP2:** Decomposed `templates.py` (565 LOC -> 47 LOC) into `styles.py`, `sections.py`, `scripts.py`, and `templates.py` (all <= 500 LOC). Implemented 4-tab layout with URL hash sync, 4 executive KPI clusters with last-10 vs. overall delta, SpecDocs context/drift/E2E filters & sorting, all 5 chart refinements (Module Density, negative Deleted churn, per-100-churn Guardrails, dual Y-axis Chart 5, date X-axis + hover tooltips), and complete searchable/sortable/paginated task list incl. Active/Planned rows. Regenerated `docs/engineering/reports/task_efficiency_dashboard.html` and verified 45/45 passing tests + `--preflight` PASS.
+- **Independent Subagent Audit (`8d451740-af7c-451e-bc77-f0d642df3a27`):** Caught 5 defects — D1 (`spec_stats` schema mismatch between `builder._compute_spec_stats()` and `scripts.py`), D2 (missing `% E2E Covered` & drift highlight in KPI Cluster 2), D3 (missing `Tests LOC` in KPI Cluster 1), D4 (missing Chart CDN / tooltip null guards & `</` JSON escaping), and D5 (missing schema-contract test). All 5 defects were fixed across `builder.py`, `sections.py`, `scripts.py`, and `test_dashboard_rendering.py`, dashboard HTML regenerated, and verified with 46/46 passing tests + Ruff PASS.
+- **WP3:** Synced Phase 1 (`F-TOOL-DASH-001`–`005`) to `IMPLEMENTED` / `Tested: true` in `tools/task_efficiency/DASHBOARD_SPEC.md`; executing full `run_qa.py` gate.
 
 ---
 
@@ -177,18 +179,40 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/tools/task_efficiency/ -v` -> 46 passed
+- [x] **Static Code Analysis & Full Suite:** `poetry run python run_qa.py` -> All 15 checks passed (99.88s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (99.88s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.29s)
+  [PASS]  Ruff Lint Check (Framework) (0.29s)
+  [PASS]  Pyright Type Check (Framework) (34.32s)
+  [PASS]  ASE Static Compliance Check (30.55s)
+  [PASS]  Pytest Functional (Framework) (54.76s)
+  [PASS]  Pytest E2E (Scene Designer) (9.31s)
+  [PASS]  Pytest E2E (Framework) (33.56s)
+  [PASS]  Pytest Tools (35.16s)
+  [PASS]  Pytest Repository Scripts (15.15s)
+  [PASS]  Pytest Agent Skills (61.66s)
+  [PASS]  Ruff Format Check (Demo Game) (0.24s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.22s)
+  [PASS]  Pyright Type Check (Demo Game) (6.75s)
+  [PASS]  Pytest Functional (Demo Game) (15.93s)
+  [PASS]  Pytest Compliance (Demo Game) (10.99s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

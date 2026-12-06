@@ -45,7 +45,7 @@ def render_overview_tab() -> str:
                 <div id="kpi-src-loc" class="kpi-primary">-</div>
                 <div id="kpi-codebase-sub" class="kpi-subtext">Framework + Designer LOC</div>
                 <div class="metric-list">
-                    <div class="metric-row"><span>Framework / Designer</span><strong id="kpi-fw-dsn">-</strong></div>
+                    <div class="metric-row"><span>FW / DSN / Tests LOC</span><strong id="kpi-fw-dsn">-</strong></div>
                     <div class="metric-row"><span>Tests (Unit / Compl. / E2E)</span><strong id="kpi-tests-breakdown">-</strong></div>
                     <div class="metric-row"><span>Tools / Docs Snapshot</span><strong id="kpi-tools-docs">-</strong></div>
                 </div>
@@ -58,6 +58,7 @@ def render_overview_tab() -> str:
                 <div class="metric-list">
                     <div class="metric-row"><span>Features Tested</span><strong id="kpi-spec-features">-</strong></div>
                     <div class="metric-row"><span>Constraints Tested</span><strong id="kpi-spec-constraints">-</strong></div>
+                    <div class="metric-row"><span>E2E Covered (F)</span><strong id="kpi-spec-e2e">-</strong></div>
                     <div class="metric-row"><span>Spec Drift (F / C)</span><strong id="kpi-spec-drift">-</strong></div>
                 </div>
             </div>

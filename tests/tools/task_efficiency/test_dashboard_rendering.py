@@ -31,6 +31,7 @@ def test_render_dashboard_html_contains_overview_clusters_and_spec_filters() -> 
         "kpi-spec-docs",
         "kpi-spec-features",
         "kpi-spec-constraints",
+        "kpi-spec-e2e",
         "kpi-spec-drift",
         "kpi-total-tasks",
         "kpi-backlog-active",
@@ -125,3 +126,35 @@ def test_generate_dashboard_html_end_to_end_from_index(tmp_path: Path) -> None:
     assert '"generated_at":' in content
     assert '"project_stats":' in content
     assert '"TASK-001"' in content
+
+
+def test_spec_stats_schema_contract_and_script_escaping(tmp_path: Path) -> None:
+    """Verify JS consumes canonical _compute_spec_stats() keys, guards Chart CDN, and escapes </script>."""
+    html = render_dashboard_html(json_payload='{"tasks": [], "milestones": [], "spec_stats": {}, "project_stats": {}}')
+    # Canonical spec_stats keys emitted by builder._compute_spec_stats()
+    for canonical_key in (
+        "specStats.documents",
+        "specStats.spec_docs",
+        "dist.draft_defined",
+        "dist.implemented_untested",
+        "dist.implemented_tested",
+        "e2eDist.covered",
+        "e2eDist.implicit",
+        "e2eDist.skipped",
+        "e2eDist.partial_uncovered",
+        'typeof Chart === "undefined"',
+    ):
+        assert canonical_key in html
+
+    # Verify </script> in task title is escaped in generated HTML
+    index_path = tmp_path / "index.json"
+    out_html = tmp_path / "escaped.html"
+    index_path.write_text(
+        json.dumps({"TASK-999": {"task_title": "Break </script> tag", "task_type": "GENERAL"}}),
+        encoding="utf-8",
+        newline="\n",
+    )
+    generate_dashboard_html(db_path=tmp_path / "missing.db", index_path=index_path, out_html=out_html)
+    rendered = out_html.read_text(encoding="utf-8")
+    assert "Break <\\/script> tag" in rendered
+    assert "Break </script> tag" not in rendered

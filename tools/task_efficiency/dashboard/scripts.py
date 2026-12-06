@@ -26,25 +26,27 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
             return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
         }
 
-        function renderSpecBar(dist, total) {
+        function renderSpecBar(dist) {
+            const total = (dist && dist.total) || 0;
             if (!total) return '<div class="spec-bar"></div>';
-            const draft = ((dist.DRAFT || 0) + (dist.DEFINED || 0)) / total * 100;
-            const untested = (dist.IMPLEMENTED_UNTESTED || 0) / total * 100;
-            const tested = (dist.IMPLEMENTED_TESTED || 0) / total * 100;
-            return `<div class="spec-bar" title="Tested: ${dist.IMPLEMENTED_TESTED || 0}, Untested: ${dist.IMPLEMENTED_UNTESTED || 0}, Draft/Defined: ${(dist.DRAFT || 0) + (dist.DEFINED || 0)}">
+            const draft = ((dist.draft_defined || 0) / total) * 100;
+            const untested = ((dist.implemented_untested || 0) / total) * 100;
+            const tested = ((dist.implemented_tested || 0) / total) * 100;
+            return `<div class="spec-bar" title="Tested: ${dist.implemented_tested || 0}, Untested: ${dist.implemented_untested || 0}, Draft/Defined: ${dist.draft_defined || 0}">
                 <div class="spec-bar-seg" style="width:${tested}%;background:#10b981"></div>
                 <div class="spec-bar-seg" style="width:${untested}%;background:#3b82f6"></div>
                 <div class="spec-bar-seg" style="width:${draft}%;background:#f59e0b"></div>
             </div>`;
         }
 
-        function renderE2EBar(e2eDist, total) {
-            if (!e2eDist || !total) return '<span class="kpi-subtext">No E2E manifest</span>';
-            const cov = (e2eDist.COVERED || 0) / total * 100;
-            const imp = (e2eDist.IMPLICIT || 0) / total * 100;
-            const skip = (e2eDist.SKIPPED || 0) / total * 100;
-            const uncov = ((e2eDist.PARTIAL || 0) + (e2eDist.UNCOVERED || 0)) / total * 100;
-            return `<div class="spec-bar" title="Covered: ${e2eDist.COVERED || 0}, Implicit: ${e2eDist.IMPLICIT || 0}, Skipped: ${e2eDist.SKIPPED || 0}, Uncovered/Partial: ${(e2eDist.PARTIAL || 0) + (e2eDist.UNCOVERED || 0)}">
+        function renderE2EBar(e2eDist) {
+            if (!e2eDist || !e2eDist.total) return '<span class="kpi-subtext">No E2E manifest</span>';
+            const total = e2eDist.total;
+            const cov = ((e2eDist.covered || 0) / total) * 100;
+            const imp = ((e2eDist.implicit || 0) / total) * 100;
+            const skip = ((e2eDist.skipped || 0) / total) * 100;
+            const uncov = ((e2eDist.partial_uncovered || 0) / total) * 100;
+            return `<div class="spec-bar" title="Covered: ${e2eDist.covered || 0}, Implicit: ${e2eDist.implicit || 0}, Skipped: ${e2eDist.skipped || 0}, Uncovered/Partial: ${e2eDist.partial_uncovered || 0}">
                 <div class="spec-bar-seg" style="width:${cov}%;background:#10b981"></div>
                 <div class="spec-bar-seg" style="width:${imp}%;background:#3b82f6"></div>
                 <div class="spec-bar-seg" style="width:${skip}%;background:#64748b"></div>
@@ -88,8 +90,12 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
             const backlog = proj.backlog || {};
             const ll = proj.lessons_learned || {};
 
+            const docs = specStats.documents || [];
+            const totalDriftF = docs.reduce((s, d) => s + ((d.features || {}).drift || 0), 0);
+            const totalDriftC = docs.reduce((s, d) => s + ((d.constraints || {}).drift || 0), 0);
+            const totalDrift = totalDriftF + totalDriftC;
+
             document.getElementById("header-timestamp").textContent = RAW_DATA.generated_at || "-";
-            const totalDrift = (specStats.drift_features || 0) + (specStats.drift_constraints || 0);
             const driftPill = document.getElementById("pill-drift");
             driftPill.textContent = `Drift: ${totalDrift}`;
             driftPill.className = `pill ${totalDrift > 0 ? "pill-red" : "pill-green"}`;
@@ -112,20 +118,26 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
             // Cluster 1: Codebase & Tests
             document.getElementById("kpi-src-loc").textContent = `${fmtInt(cb.src_total_loc || 0)} LOC`;
             document.getElementById("kpi-codebase-sub").textContent = `${fmtInt(cb.module_count || 0)} source modules`;
-            document.getElementById("kpi-fw-dsn").textContent = `${fmtInt(cb.framework_loc || 0)} / ${fmtInt(cb.designer_loc || 0)}`;
+            document.getElementById("kpi-fw-dsn").textContent = `${fmtInt(cb.framework_loc || 0)} / ${fmtInt(cb.designer_loc || 0)} / ${fmtInt(cb.tests_loc || 0)}`;
             document.getElementById("kpi-tests-breakdown").textContent = `${fmtInt(tests.total || 0)} (${tests.unit || 0}U / ${tests.compliance || 0}C / ${tests.e2e || 0}E)`;
             document.getElementById("kpi-tools-docs").textContent = `${fmtInt(cb.tools_loc || 0)} LOC / ${fmtInt(cb.docs_files || 0)} md (${fmtInt(cb.docs_loc || 0)} L)`;
 
             // Cluster 2: Specs & E2E
-            const totalF = specStats.total_features || 0;
-            const testedF = (specStats.feature_status || {}).IMPLEMENTED_TESTED || 0;
-            const totalC = specStats.total_constraints || 0;
-            const testedC = (specStats.constraint_status || {}).IMPLEMENTED_TESTED || 0;
-            document.getElementById("kpi-spec-docs").textContent = `${specStats.total_docs || 0} Docs`;
+            const specF = specStats.features || {};
+            const specC = specStats.constraints || {};
+            const totalF = specF.total || 0;
+            const testedF = specF.tested || 0;
+            const totalC = specC.total || 0;
+            const testedC = specC.tested || 0;
+            const e2eCovF = (specF.e2e_covered || 0) + (specF.e2e_implicit || 0);
+            document.getElementById("kpi-spec-docs").textContent = `${specStats.spec_docs || docs.length || 0} Docs`;
             document.getElementById("kpi-spec-docs-sub").textContent = `${totalF} Features · ${totalC} Constraints`;
             document.getElementById("kpi-spec-features").textContent = totalF ? `${testedF}/${totalF} (${Math.round(testedF / totalF * 100)}%)` : "0/0";
             document.getElementById("kpi-spec-constraints").textContent = totalC ? `${testedC}/${totalC} (${Math.round(testedC / totalC * 100)}%)` : "0/0";
-            document.getElementById("kpi-spec-drift").textContent = `${specStats.drift_features || 0} F / ${specStats.drift_constraints || 0} C`;
+            document.getElementById("kpi-spec-e2e").textContent = totalF ? `${e2eCovF}/${totalF} (${Math.round(e2eCovF / totalF * 100)}%)` : "0/0";
+            const driftEl = document.getElementById("kpi-spec-drift");
+            driftEl.textContent = `${totalDriftF} F / ${totalDriftC} C`;
+            driftEl.style.color = totalDrift > 0 ? "#fca5a5" : "#6ee7b7";
 
             // Cluster 3: Delivery & Backlog
             document.getElementById("kpi-total-tasks").textContent = fmtInt(tasks.length);
@@ -155,21 +167,24 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
 
             // Spec Readiness by Context bars
             const ctxRoot = document.getElementById("overview-context-bars");
-            const docs = specStats.docs || [];
             const byCtx = {};
             docs.forEach(d => {
-                const ctx = (d.domain || d.name.split("-")[0] || "OTHER").toUpperCase();
-                if (!byCtx[ctx]) byCtx[ctx] = { docs: 0, totalF: 0, distF: { DRAFT: 0, DEFINED: 0, IMPLEMENTED_UNTESTED: 0, IMPLEMENTED_TESTED: 0 }, drift: 0 };
+                const ctx = (d.domain || (d.name || "").split("-")[0] || "OTHER").toUpperCase();
+                const df = d.features || {};
+                const dc = d.constraints || {};
+                if (!byCtx[ctx]) byCtx[ctx] = { docs: 0, distF: { total: 0, draft_defined: 0, implemented_untested: 0, implemented_tested: 0 }, drift: 0 };
                 byCtx[ctx].docs += 1;
-                byCtx[ctx].totalF += d.total_features || 0;
-                byCtx[ctx].drift += (d.drift_features || 0) + (d.drift_constraints || 0);
-                Object.keys(byCtx[ctx].distF).forEach(k => { byCtx[ctx].distF[k] += (d.feature_status || {})[k] || 0; });
+                byCtx[ctx].distF.total += df.total || 0;
+                byCtx[ctx].distF.draft_defined += df.draft_defined || 0;
+                byCtx[ctx].distF.implemented_untested += df.implemented_untested || 0;
+                byCtx[ctx].distF.implemented_tested += df.implemented_tested || 0;
+                byCtx[ctx].drift += (df.drift || 0) + (dc.drift || 0);
             });
             ctxRoot.innerHTML = Object.entries(byCtx).map(([ctx, info]) => {
-                const pct = info.totalF ? Math.round((info.distF.IMPLEMENTED_TESTED / info.totalF) * 100) : 0;
+                const pct = info.distF.total ? Math.round((info.distF.implemented_tested / info.distF.total) * 100) : 0;
                 return `<div class="context-box">
                     <div class="context-box-head"><span>${escHtml(ctx)} (${info.docs} docs)</span><span>${pct}% tested · Drift ${info.drift}</span></div>
-                    ${renderSpecBar(info.distF, info.totalF)}
+                    ${renderSpecBar(info.distF)}
                 </div>`;
             }).join("") || '<span class="kpi-subtext">No specification documents found.</span>';
 
@@ -187,25 +202,29 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
         }
 
         function renderSpecDocsTable() {
-            const docs = ((RAW_DATA.spec_stats || {}).docs || []).map(d => {
-                const domain = (d.domain || d.name.split("-")[0] || "").toUpperCase();
-                const pctF = d.total_features ? ((d.feature_status || {}).IMPLEMENTED_TESTED || 0) / d.total_features : 0;
-                const pctC = d.total_constraints ? ((d.constraint_status || {}).IMPLEMENTED_TESTED || 0) / d.total_constraints : 0;
-                const e2eF = d.e2e_feature_status ? (((d.e2e_feature_status.COVERED || 0) + (d.e2e_feature_status.IMPLICIT || 0)) / Math.max(d.total_features || 1, 1)) : -1;
-                const e2eC = d.e2e_constraint_status ? (((d.e2e_constraint_status.COVERED || 0) + (d.e2e_constraint_status.IMPLICIT || 0)) / Math.max(d.total_constraints || 1, 1)) : -1;
-                const uncovF = d.e2e_feature_status ? ((d.e2e_feature_status.UNCOVERED || 0) + (d.e2e_feature_status.PARTIAL || 0)) : 0;
-                const uncovC = d.e2e_constraint_status ? ((d.e2e_constraint_status.UNCOVERED || 0) + (d.e2e_constraint_status.PARTIAL || 0)) : 0;
-                return { ...d, domain, pctF, pctC, e2eF, e2eC, hasUncov: (uncovF + uncovC) > 0 };
+            const docs = ((RAW_DATA.spec_stats || {}).documents || []).map(d => {
+                const domain = (d.domain || (d.name || "").split("-")[0] || "").toUpperCase();
+                const df = d.features || {};
+                const dc = d.constraints || {};
+                const ef = d.e2e_features || null;
+                const ec = d.e2e_constraints || null;
+                const pctF = df.total ? (df.implemented_tested || 0) / df.total : 0;
+                const pctC = dc.total ? (dc.implemented_tested || 0) / dc.total : 0;
+                const e2eF = ef && ef.total ? (((ef.covered || 0) + (ef.implicit || 0)) / ef.total) : -1;
+                const e2eC = ec && ec.total ? (((ec.covered || 0) + (ec.implicit || 0)) / ec.total) : -1;
+                const uncovF = ef ? (ef.partial_uncovered || 0) : 0;
+                const uncovC = ec ? (ec.partial_uncovered || 0) : 0;
+                return { ...d, domain, df, dc, ef, ec, pctF, pctC, e2eF, e2eC, hasUncov: (uncovF + uncovC) > 0 };
             });
 
             const filtered = docs.filter(d => {
                 if (specState.ctx !== "ALL" && d.domain !== specState.ctx) return false;
-                if (specState.onlyDrift && ((d.drift_features || 0) + (d.drift_constraints || 0)) === 0) return false;
+                if (specState.onlyDrift && ((d.df.drift || 0) + (d.dc.drift || 0)) === 0) return false;
                 if (specState.onlyUncovered && !d.hasUncov) return false;
                 return true;
             });
 
-            const keyMap = { name: d => d.name, total_f: d => d.total_features || 0, drift_f: d => d.drift_features || 0, pct_f: d => d.pctF, e2e_f: d => d.e2eF, total_c: d => d.total_constraints || 0, drift_c: d => d.drift_constraints || 0, pct_c: d => d.pctC, e2e_c: d => d.e2eC };
+            const keyMap = { name: d => d.name, total_f: d => d.df.total || 0, drift_f: d => d.df.drift || 0, pct_f: d => d.pctF, e2e_f: d => d.e2eF, total_c: d => d.dc.total || 0, drift_c: d => d.dc.drift || 0, pct_c: d => d.pctC, e2e_c: d => d.e2eC };
             const getter = keyMap[specState.sortKey] || keyMap.name;
             filtered.sort((a, b) => {
                 const va = getter(a), vb = getter(b);
@@ -215,14 +234,14 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
 
             document.getElementById("spec-docs-tbody").innerHTML = filtered.map(d => `<tr>
                 <td><strong>${escHtml(d.name)}</strong></td>
-                <td class="num">${d.total_features || 0}</td>
-                <td class="num" style="color:${(d.drift_features || 0) > 0 ? "#fca5a5" : "inherit"}">${d.drift_features || 0}</td>
-                <td>${renderSpecBar(d.feature_status || {}, d.total_features || 0)}</td>
-                <td>${renderE2EBar(d.e2e_feature_status, d.total_features || 0)}</td>
-                <td class="num">${d.total_constraints || 0}</td>
-                <td class="num" style="color:${(d.drift_constraints || 0) > 0 ? "#fca5a5" : "inherit"}">${d.drift_constraints || 0}</td>
-                <td>${renderSpecBar(d.constraint_status || {}, d.total_constraints || 0)}</td>
-                <td>${renderE2EBar(d.e2e_constraint_status, d.total_constraints || 0)}</td>
+                <td class="num">${d.df.total || 0}</td>
+                <td class="num" style="color:${(d.df.drift || 0) > 0 ? "#fca5a5" : "inherit"}">${d.df.drift || 0}</td>
+                <td>${renderSpecBar(d.df)}</td>
+                <td>${renderE2EBar(d.ef)}</td>
+                <td class="num">${d.dc.total || 0}</td>
+                <td class="num" style="color:${(d.dc.drift || 0) > 0 ? "#fca5a5" : "inherit"}">${d.dc.drift || 0}</td>
+                <td>${renderSpecBar(d.dc)}</td>
+                <td>${renderE2EBar(d.ec)}</td>
             </tr>`).join("");
         }
 
@@ -244,6 +263,7 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
                     tooltip: {
                         callbacks: {
                             title: items => {
+                                if (!items || !items.length) return "";
                                 const idx = items[0].dataIndex;
                                 const d = data[idx];
                                 return d ? `${d.task_id} · ${d.date}\n${d.title}` : "";
@@ -269,6 +289,7 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
             const data = getFilteredHistoryTasks();
             const labels = data.map(d => (d.date && d.date !== "-") ? d.date : d.task_id);
             document.getElementById("history-range-summary").textContent = `Showing ${data.length} tasks`;
+            if (typeof Chart === "undefined") return;
             Object.keys(charts).forEach(k => { if (charts[k]) { charts[k].destroy(); charts[k] = null; } });
 
             // Chart 1: Codebase Growth & Module Density (dual Y-axis)

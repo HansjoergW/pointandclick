@@ -178,6 +178,7 @@ def _compute_spec_stats(
         documents.append(
             {
                 "name": spec_path.name,
+                "domain": spec_path.parent.name.upper(),
                 "features": doc_f,
                 "constraints": doc_c,
                 "e2e_features": e2e_f,
@@ -277,7 +278,7 @@ def generate_dashboard_html(
             "spec_stats": _compute_spec_stats(),
             "project_stats": collect_project_stats(),
         }
-    )
+    ).replace("</", "<\\/")
 
     html_content = render_dashboard_html(json_payload=json_payload)
     out_html.parent.mkdir(parents=True, exist_ok=True)
