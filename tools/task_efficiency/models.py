@@ -64,3 +64,16 @@ class TaskEfficiencyReport:
 
     # Codebase Size Metrics
     codebase_size: dict[str, Any] = field(default_factory=dict)
+
+    # Phase-Aware Active Duration & Native Token Telemetry (Phase 2: F-TOOL-DASH-006)
+    prep_active_duration_s: float | None = None
+    impl_active_duration_s: float | None = None
+    prep_input_tokens: int | None = None
+    prep_output_tokens: int | None = None
+    prep_cache_read_tokens: int | None = None
+    impl_input_tokens: int | None = None
+    impl_output_tokens: int | None = None
+    impl_cache_read_tokens: int | None = None
+    impl_tokens_per_100_churn: float | None = None
+    total_tokens_per_100_churn: float | None = None
+    shared_session_overlap_steps: int = 0

@@ -2,7 +2,7 @@
 id: TASK-296
 title: Implement Extended Project and Task Telemetry for Efficiency Dashboard (Phase 2)
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-296: Implement Extended Project and Task Telemetry for Efficiency Dashboard (Phase 2)."
 tags: [task, harness_optimization]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-296: Implement Extended Project and Task Telemetry for Efficiency Dashboard (Phase 2)
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Local Tool Specification: [DASHBOARD_SPEC.md](../../../../tools/task_efficiency/DASHBOARD_SPEC.md) (Phase 2: `F-TOOL-DASH-006`, constraints `C-001`–`C-004`; **`F-TOOL-DASH-006-C-005` explicitly dropped / out of scope**)
@@ -19,7 +19,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [python_guideline.md](../../guidelines/code/python_guideline.md), [tests.md](../../guidelines/tests.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `f63b6bcd-e4e1-4224-b2c5-52179179c551`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `f63b6bcd-e4e1-4224-b2c5-52179179c551`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-296-thoughts.md](../../../scratch/TASK-296-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -102,7 +102,7 @@ Implement Phase 2 (`F-TOOL-DASH-006`, `C-001`–`C-004`) of the Project Health &
   - **Fail-Safe QA Logging:** `append_qa_run_record` catches `OSError` / subprocess errors and logs a warning so telemetry I/O never causes a false QA failure.
 - **Declarative Overrides & Behavior Suppression:** N/A (tooling only; no `src/pacframework/` runtime overrides).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Phase-Aware Transcript Telemetry Parser (`C-002`, `C-003`)**
+  - [x] **WP1: Phase-Aware Transcript Telemetry Parser (`C-002`, `C-003`)**
     - Source: `tools/task_efficiency/parsers/telemetry.py` (NEW), `tools/task_efficiency/models.py`, `tools/task_efficiency/parsers/transcript.py` (minimal wiring only)
     - Tests: `tests/tools/task_efficiency/test_telemetry.py` (NEW), `tests/tools/task_efficiency/test_phases.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/test_telemetry.py tests/tools/task_efficiency/test_phases.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -162,17 +162,17 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1 — Phase-Aware Transcript Telemetry Parser**
+  - [NEW] [telemetry.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/telemetry.py)
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/models.py)
+  - [MODIFY] [transcript.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/transcript.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 — Telemetry Unit Tests**
+  - [NEW] [test_telemetry.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_telemetry.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `tools/task_efficiency/parsers/telemetry.py` with 300s idle-gap cap, exact native token extraction (`None` for legacy transcripts), churn-floor normalization (`max(churn, 50)`), and deterministic shared-session prefix deduplication on `(step_index, created_at, type)`. Verified 18/18 tests + `run_qa.py --preflight` PASS.
 
 ---
 
