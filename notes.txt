@@ -13,7 +13,7 @@ designer
   blosse Positions Emitter sind nicht vorhanden.
   -> Frage: wie soll das im Konfig aussehen? soll Emitter eigenständig bleiben? soll das dann im Designer nicht entsprechend angezeigt werden?
 
-
+CuteScene-Editor: E2E Test vervollständigen
 
 benötigen wir noch so eine art projekt-konfigurations editor?
 oder würden wir dasganz trivial via yaml editor mit schema prüfung machen?
