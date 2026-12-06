@@ -481,6 +481,8 @@ class EfficiencyDatabase:
                         "read_write_ratio": round(float(row["read_to_write_ratio"]), 1),
                         "re_edits": int(row["re_edited_files_count"]),
                         "failed_cmds": int(row["failed_commands_count"]),
+                        "failed_edits": int(row["failed_edits_count"]),
+                        "ast_to_view_ratio": round(float(row["ast_to_view_ratio"]), 2),
                         "orientation_calls": int(row["orientation_tool_calls_before_first_edit"]),
                         "prep_orient": int(row["prep_orientation_calls"]),
                         "impl_orient": int(row["impl_orientation_calls"]),

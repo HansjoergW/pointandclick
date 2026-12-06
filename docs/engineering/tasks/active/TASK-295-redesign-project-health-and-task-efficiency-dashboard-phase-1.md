@@ -2,7 +2,7 @@
 id: TASK-295
 title: Redesign Project Health and Task Efficiency Dashboard (Phase 1)
 type: task
-status: planned
+status: active
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-295: Redesign Project Health and Task Efficiency Dashboard (Phase 1)."
 tags: [task, harness_optimization]
@@ -11,14 +11,14 @@ tags: [task, harness_optimization]
 # TASK-295: Redesign Project Health and Task Efficiency Dashboard (Phase 1)
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Local Tool Specification: [DASHBOARD_SPEC.md](../../../../tools/task_efficiency/DASHBOARD_SPEC.md) (Phase 1: `F-TOOL-DASH-001` through `F-TOOL-DASH-005`; Phase 2 `F-TOOL-DASH-006` explicitly out of scope)
   - Active Guidelines: [python_guideline.md](../../guidelines/code/python_guideline.md), [tests.md](../../guidelines/tests.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `a59d7d3a-1a17-459a-a433-56994651bf04`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `a59d7d3a-1a17-459a-a433-56994651bf04`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-295-thoughts.md](../../../scratch/TASK-295-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -94,7 +94,7 @@ Overhaul the standalone Project Health & Task Efficiency HTML dashboard (`docs/e
   - **Non-Polluting Backlog Rows:** Active & Planned tasks are merged into the client-side `Tasks` tab view with `status: "ACTIVE" | "PLANNED"` and `null` numeric fields (rendered as `—` and sorted to bottom), while KPI averages and charts operate strictly on `COMPLETED` efficiency records.
 - **Declarative Overrides & Behavior Suppression:** N/A (standalone developer tooling, no game engine runtime overrides).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Project Snapshot Collectors & Dataset Enrichment**
+  - [x] **WP1: Project Snapshot Collectors & Dataset Enrichment**
     - Source:
       - `[NEW]` `tools/task_efficiency/dashboard/project_stats.py`
       - `[MODIFY]` `tools/task_efficiency/dashboard/builder.py`
@@ -147,17 +147,18 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1: Project Snapshot Collectors & DB Dataset Enrichment**
+  - [NEW] [project_stats.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/project_stats.py)
+  - [MODIFY] [builder.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/builder.py)
+  - [MODIFY] [db.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/db.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1: Unit Tests**
+  - [NEW] [test_dashboard_project_stats.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_dashboard_project_stats.py)
+  - [MODIFY] [test_db.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_db.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `collect_project_stats` (live codebase/tests/tools/docs LOC breakdown excluding `docs/engineering/reports/` & `__pycache__`, `test_index.json` category counts, active/planned/archived task backlog, and `[ESCALATE]` lessons learned counts) and exposed `failed_edits` and `ast_to_view_ratio` in `EfficiencyDatabase.get_dashboard_dataset()` and `builder.py`. Verified with 39/39 passing tests and `--preflight` PASS.
 
 ---
 
