@@ -269,7 +269,9 @@ Captures quantitative efficiency metrics, detected hotspots/loops, and actionabl
 
 ### 4. Actionable Lessons Learned for Repository
 <!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited against `docs/engineering/lessons_learned.md` (`manage_lessons.py audit TASK-296`).
+- Always verify dataclass field names (`tools/runqa/models.py`) before authoring unit tests for `tools/` modules not indexed in `code_index.json`.
+- Any side-effecting QA telemetry file write (`qa_runs.jsonl`) in `tools/runqa/cli.py` must execute **before** `write_qa_stamp()` so `build/qa_last_run.json` tree-hash validation stays fresh for `--stage archive`.
 
 ---
 

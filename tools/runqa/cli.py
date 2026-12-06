@@ -146,13 +146,13 @@ def main(args: list[str] | None = None) -> None:
 
     elapsed = time.time() - start_time
     all_passed = all(res.passed for res in results)
-    write_qa_stamp(mode="preflight" if is_preflight else "full", passed=all_passed)
     if not is_preflight and "--check-only" not in argv:
         append_qa_run_record(
             duration_s=elapsed,
             passed=all_passed,
             test_count=extract_total_test_count(results=results),
         )
+    write_qa_stamp(mode="preflight" if is_preflight else "full", passed=all_passed)
 
     if is_json:
         payload = format_json_report(
