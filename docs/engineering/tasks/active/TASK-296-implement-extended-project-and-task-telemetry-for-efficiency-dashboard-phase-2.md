@@ -106,7 +106,7 @@ Implement Phase 2 (`F-TOOL-DASH-006`, `C-001`–`C-004`) of the Project Health &
     - Source: `tools/task_efficiency/parsers/telemetry.py` (NEW), `tools/task_efficiency/models.py`, `tools/task_efficiency/parsers/transcript.py` (minimal wiring only)
     - Tests: `tests/tools/task_efficiency/test_telemetry.py` (NEW), `tests/tools/task_efficiency/test_phases.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/test_telemetry.py tests/tools/task_efficiency/test_phases.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: DB Schema Migration & Historical `docs/`/`tools/` Git Backfill (`C-001`, `C-002`, `C-003`)**
+  - [x] **WP2: DB Schema Migration & Historical `docs/`/`tools/` Git Backfill (`C-001`, `C-002`, `C-003`)**
     - Source: `tools/task_efficiency/db_schema.py` (NEW), `tools/task_efficiency/db.py`, `tools/task_efficiency/git_footprint.py` (NEW), `tools/task_efficiency/cli.py`
     - Tests: `tests/tools/task_efficiency/test_git_footprint.py` (NEW), `tests/tools/task_efficiency/test_db.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/test_git_footprint.py tests/tools/task_efficiency/test_db.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -166,13 +166,22 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [telemetry.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/telemetry.py)
   - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/models.py)
   - [MODIFY] [transcript.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/transcript.py)
+- [x] **WP2 — DB Schema Migration & Git Footprint**
+  - [NEW] [db_schema.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/db_schema.py)
+  - [NEW] [git_footprint.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/git_footprint.py)
+  - [MODIFY] [db.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/db.py)
+  - [MODIFY] [table.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/table.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 — Telemetry Unit Tests**
   - [NEW] [test_telemetry.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_telemetry.py)
+- [x] **WP2 — DB & Git Footprint Unit Tests**
+  - [NEW] [test_git_footprint.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_git_footprint.py)
+  - [MODIFY] [test_db.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_db.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `tools/task_efficiency/parsers/telemetry.py` with 300s idle-gap cap, exact native token extraction (`None` for legacy transcripts), churn-floor normalization (`max(churn, 50)`), and deterministic shared-session prefix deduplication on `(step_index, created_at, type)`. Verified 18/18 tests + `run_qa.py --preflight` PASS.
+- **WP2:** Extracted `db_schema.py` (reducing `db.py` to ~679 LOC), added idempotent Phase 2 column migrations + `docs_lines`/`tools_lines` persistence, and implemented `git_footprint.py` wired into `table.py`. Verified 10/10 tests + `run_qa.py --preflight` PASS.
 
 ---
 

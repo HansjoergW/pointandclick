@@ -9,6 +9,10 @@ from typing import Any
 
 from tools.task_efficiency.dashboard import generate_dashboard_html
 from tools.task_efficiency.db import DEFAULT_DB_PATH, EfficiencyDatabase
+from tools.task_efficiency.git_footprint import (
+    compute_git_docs_tools_loc,
+    compute_working_tree_docs_tools_loc,
+)
 from tools.task_efficiency.metrics import measure_git_commit_codebase, measure_working_tree_codebase
 from tools.task_efficiency.models import TaskEfficiencyReport
 from tools.task_efficiency.parsers import TranscriptAnalyzer
@@ -158,12 +162,17 @@ class TableManager:
         if not self.db.get_all_tasks():
             self.sync_all(force=False)
 
-        cb_dict = codebase_override
+        cb_dict = dict(codebase_override) if codebase_override is not None else None
         if cb_dict is None and not report.codebase_size:
             cm = measure_working_tree_codebase(repo_root=self.repo_root)
             cb_dict = asdict(cm)
         elif cb_dict is None:
-            cb_dict = report.codebase_size
+            cb_dict = dict(report.codebase_size)
+
+        if "docs_lines" not in cb_dict or "tools_lines" not in cb_dict:
+            docs_loc, tools_loc = compute_working_tree_docs_tools_loc(repo_root=self.repo_root)
+            cb_dict.setdefault("docs_lines", docs_loc)
+            cb_dict.setdefault("tools_lines", tools_loc)
 
         f_title, f_type = self._resolve_task_frontmatter_metadata(task_id=report.task_id)
         actual_title = task_title if task_title else f_title
@@ -222,14 +231,20 @@ class TableManager:
             c_hash, c_time = self._resolve_archive_commit_info(task_id=task_id)
             if c_hash:
                 cm = measure_git_commit_codebase(repo_root=self.repo_root, commit_hash=c_hash)
+                docs_loc, tools_loc = compute_git_docs_tools_loc(commit_ref=c_hash, repo_root=self.repo_root)
             else:
                 cm = measure_working_tree_codebase(repo_root=self.repo_root)
+                docs_loc, tools_loc = compute_working_tree_docs_tools_loc(repo_root=self.repo_root)
+
+            cb_dict = asdict(cm)
+            cb_dict["docs_lines"] = docs_loc
+            cb_dict["tools_lines"] = tools_loc
 
             f_title, f_type = self._resolve_task_frontmatter_metadata(task_id=task_id)
 
             self.db.upsert_task_report(
                 report=rep,
-                codebase_size=asdict(cm),
+                codebase_size=cb_dict,
                 commit_hash=c_hash,
                 commit_timestamp=c_time,
                 task_title=f_title,
