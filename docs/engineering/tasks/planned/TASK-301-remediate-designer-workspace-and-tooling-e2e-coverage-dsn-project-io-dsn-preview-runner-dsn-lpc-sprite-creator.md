@@ -14,6 +14,7 @@ tags: [task, general]
 - **Status:** READY_TO_IMPLEMENT
 - **Task Type:** GENERAL
 - **References:** 
+  - Audit Report: [e2e_fidelity_audit_report.md](../../reports/e2e_fidelity_audit_report.md)
   - Prerequisite Task: [TASK-299](./TASK-299-enforce-e2e-fidelity-compliance-harden-shared-drivers-and-remediate-dsn-command-undo-and-dsn-shell.md)
   - Target Specifications: [DSN-PROJECT-IO.md](../../../product/specs/dsn/DSN-PROJECT-IO.md), [DSN-PREVIEW-RUNNER.md](../../../product/specs/dsn/DSN-PREVIEW-RUNNER.md), [DSN-LPC-SPRITE-CREATOR.md](../../../product/specs/dsn/DSN-LPC-SPRITE-CREATOR.md)
   - Coverage SSOT: [dsn/e2e_coverage.yaml](../../../product/usecases/dsn/e2e_coverage.yaml)

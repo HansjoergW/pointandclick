@@ -14,6 +14,7 @@ tags: [task, general]
 - **Status:** READY_TO_IMPLEMENT
 - **Task Type:** GENERAL
 - **References:** 
+  - Audit Report: [e2e_fidelity_audit_report.md](../../reports/e2e_fidelity_audit_report.md)
   - Prerequisite Tasks: [TASK-299](./TASK-299-enforce-e2e-fidelity-compliance-harden-shared-drivers-and-remediate-dsn-command-undo-and-dsn-shell.md), [TASK-300](./TASK-300-remediate-designer-core-authoring-e2e-coverage-dsn-hierarchy-dsn-inspector-dsn-canvas.md), [TASK-301](./TASK-301-remediate-designer-workspace-and-tooling-e2e-coverage-dsn-project-io-dsn-preview-runner-dsn-lpc-sprite-creator.md)
   - Target Specifications: `docs/product/specs/fw/` (all 11 active `FW-*` specs, excluding unimplemented `FW-LPC-CLI`)
   - Coverage SSOT: [fw/e2e_coverage.yaml](../../../product/usecases/fw/e2e_coverage.yaml)

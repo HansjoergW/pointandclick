@@ -14,6 +14,7 @@ tags: [task, harness_optimization]
 - **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
+  - Audit Report: [e2e_fidelity_audit_report.md](../../reports/e2e_fidelity_audit_report.md)
   - Prerequisite Task: [TASK-298](./TASK-298-enforce-p-prefix-namespace-for-project-compliance-rules-and-split-built-in-vs-project-guidelines.md) (`P-` prefix namespace for project compliance rules)
   - Target Specifications: [DSN-COMMAND-UNDO.md](../../../product/specs/dsn/DSN-COMMAND-UNDO.md), [DSN-SHELL.md](../../../product/specs/dsn/DSN-SHELL.md)
   - Coverage SSOT: [dsn/e2e_coverage.yaml](../../../product/usecases/dsn/e2e_coverage.yaml), [fw/e2e_coverage.yaml](../../../product/usecases/fw/e2e_coverage.yaml)
