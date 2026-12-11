@@ -79,9 +79,7 @@ class InvalidRuleIdNamespaceError(ValueError):
             requirement = f"built-in rules must not start with '{PROJECT_RULE_PREFIX}'"
         else:
             requirement = f"project-specific rules must start with '{PROJECT_RULE_PREFIX}'"
-        super().__init__(
-            f"Invalid compliance rule namespace for {target_label} in {rule_class}{loc}: {requirement}."
-        )
+        super().__init__(f"Invalid compliance rule namespace for {target_label} in {rule_class}{loc}: {requirement}.")
 
 
 def _validate_rule_namespace(

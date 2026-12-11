@@ -96,7 +96,7 @@ flowchart TD
 
 ## 3. The Hook-Based Rule Lifecycle (Multi-Faceted Checks)
 
-Engineering guidelines rarely test only a single dimension. A single guideline (e.g. `DES-ARC-003` Scene Persistence) may require verifying:
+Engineering guidelines rarely test only a single dimension. A single guideline (e.g. `P-DES-ARC-003` Scene Persistence) may require verifying:
 1. Text formatting (YAML compact flow sequence `[x, y]`).
 2. Schema consistency (YAML validates against `scene.schema.json`).
 3. Cross-file / Project integrity (every sprite asset path referenced in the YAML exists in `assets/`).
@@ -174,7 +174,7 @@ class Severity(str, Enum):
 class CheckItem:
     """Represents an atomic verification checklist entry from a guideline."""
 
-    id: str  # e.g. "DES-ARC-003-C-01"
+    id: str  # e.g. "P-DES-ARC-003-C-01"
     description: str  # e.g. "Coordinate lists in YAML use compact flow sequence style."
     check_type: str = "Static"  # "Static", "Test", "Agent", "Tool"
     reference: str = ""  # Rule class or compliance test reference
@@ -184,7 +184,7 @@ class CheckItem:
 class RuleMetadata:
     """Canonical specification and metadata for a compliance rule."""
 
-    id: str  # e.g. "DES-ARC-003"
+    id: str  # e.g. "P-DES-ARC-003"
     title: str  # e.g. "Flow Coordinates Persistence"
     description: str
     category: str  # "architecture", "code", "docs", "designer", etc.
@@ -378,7 +378,7 @@ In mature linter ecosystems, developers occasionally require targeted local exce
 - **Syntax**: Comment-based directive with mandatory rule ID:
   ```python
   # ase-compliance: disable=CDE-PYT-018
-  # ase-compliance: disable=DES-ARC-001 reason="Temporary bridge during refactoring"
+  # ase-compliance: disable=P-DES-ARC-001 reason="Temporary bridge during refactoring"
   ```
 - **Context Filtering**: During the Phase 1 file pass, the `FileContext` scans line comments for suppression directives and builds a per-line suppression map. Any violation emitted for a suppressed line/rule is filtered out before reporting.
 - **Agent Safety Policy (Anti-Circumvention)**:
@@ -411,6 +411,6 @@ Similar to `ruff check --fix`, deterministic rule violations can be safely resol
 - **Application Engine**:
   When invoked with `--fix`, the engine sorts replacements in reverse file-offset order and applies edits atomically, re-verifying file syntax before writing changes to disk.
 - **Ideal Candidate Rules for Autofix**:
-  - `DES-ARC-003`: Automatically converting block-sequence YAML coordinates into flow sequence `[x, y]`.
+  - `P-DES-ARC-003`: Automatically converting block-sequence YAML coordinates into flow sequence `[x, y]`.
   - `DOC-TSK-001`: Auto-populating missing frontmatter metadata keys in planned tasks.
   - `CDE-PYT-005`: Rewriting `os.path.join` calls to Pathlib `/` operators.

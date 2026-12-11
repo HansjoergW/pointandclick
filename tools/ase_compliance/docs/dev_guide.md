@@ -50,14 +50,14 @@ To prevent ID collisions when `tools/ase_compliance/` is upgraded or extracted i
 
 ---
 
-## 3. Why Tests Live in `tests/tools/` and `tests/rules/` (Not `tests/functional/unit/`)
+## 3. Why Tests Live in `tests/tools/ase_compliance/` and `tests/tools/compliance_rules/` (Not `tests/functional/unit/`)
 
 In this project, guideline `CDE-TST-001` strictly mandates:
 > **Bi-Directional Unit Test Path Mirroring:** Every unit test file under `tests/functional/unit/` must strictly mirror a module or package inside `src/`.
 
 Placing tests for `tools/ase_compliance/` or `rules/compliance/` inside `tests/functional/unit/` would fail `CDE-TST-001`. Therefore:
-- Engine tests follow the repository convention for tooling: **`tests/tools/ase_compliance/`** (matching `tests/tools/runqa/` and `tests/tools/task_efficiency/`).
-- Custom project rules tests live in: **`tests/rules/`**.
+- Engine and built-in rule tests live in: **`tests/tools/ase_compliance/`** (matching `tests/tools/runqa/` and `tests/tools/task_efficiency/`).
+- Custom project rule (`P-*`) tests live in: **`tests/tools/compliance_rules/`**.
 
 ---
 
@@ -86,11 +86,11 @@ In contrast to legacy compliance testing in Pytest (where the test *was* the rul
        bad_file.parent.mkdir(parents=True)
        bad_file.write_text(bad_code, encoding="utf-8")
 
-       context = ASTContext.from_file(bad_file)
-       violations = rule.check_ast(context)
+       context = ASTContext.from_file(file_path=bad_file)
+       violations = rule.check_ast(context=context)
 
        assert len(violations) == 1
-       assert violations[0].rule_id == "DES-ARC-001"
+       assert violations[0].rule_id == "P-DES-ARC-001"
        assert violations[0].line == 1
 
        # 2. Test clean code (negative case / false-positive check)
@@ -98,8 +98,8 @@ In contrast to legacy compliance testing in Pytest (where the test *was* the rul
        good_file = tmp_path / "src" / "pacframework" / "core" / "good.py"
        good_file.write_text(good_code, encoding="utf-8")
 
-       good_context = ASTContext.from_file(good_file)
-       assert rule.check_ast(good_context) == []
+       good_context = ASTContext.from_file(file_path=good_file)
+       assert rule.check_ast(context=good_context) == []
 ```
 
 3. **Testing Pattern Example (Multi-Faceted / Project Rule)**:

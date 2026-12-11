@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-298: Enforce P-Prefix Namespace for Project Compliance Rules and Split Built-in vs Project Guidelines
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Framework Architecture & Dev Guide: [architecture.md](../../../../tools/ase_compliance/docs/architecture.md), [dev_guide.md](../../../../tools/ase_compliance/docs/dev_guide.md)
@@ -54,24 +54,24 @@ Eliminate ID namespace collisions and origin ambiguity between project-agnostic 
 3. **Split Built-in vs. Project Sections in Generated Guidelines & Update Authoring Skills:** Update `DiagnosticReporter.render_category_guidelines()` (and `DOC-GDL-001` freshness verification) to render distinct `Built-in Framework Rules` and `Project-Specific Rules` subsections inside each `docs/engineering/guidelines/<category>.md`, and update compliance authoring skills (`create-guideline-rule`, `create-compliance-test`) to document built-in vs. project rule placement and `P-` prefix rules.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Mechanical Prefix Enforcement (`RuleRegistry`):**
+- [x] **Mechanical Prefix Enforcement (`RuleRegistry`):**
   - `RuleRegistry.register_rule_class()` raises a dedicated `InvalidRuleIdNamespaceError(ValueError)` when:
     - a project-specific rule (`is_builtin=False`) has `metadata.id` or any `CheckItem.id` that does **not** start with `"P-"`, or
     - a built-in rule (`is_builtin=True`) has `metadata.id` or any `CheckItem.id` that starts with `"P-"`.
   - Global uniqueness (`DuplicateRuleIdError`) remains enforced across all registered rules.
-- [ ] **Complete Project Rule Migration (`rules/compliance/`):**
+- [x] **Complete Project Rule Migration (`rules/compliance/`):**
   - Every rule class under `rules/compliance/` (across `architecture/`, `code/`, `designer/`, `framework/`, `game/`, `spec/`) uses a `P-`-prefixed `RuleMetadata.id`, `CheckItem.id`, and emitted `Violation.rule_id` (including multi-ID emitters such as `CDE-QT6-*` -> `P-CDE-QT6-*` and `CDE-FW-E2E-*` -> `P-CDE-FW-E2E-*`).
   - `[tool.ase-compliance.rules]` in `pyproject.toml` updates project rule keys (`"DES-ARC-001"`, `"ARC-LAY-005"`, `"DES-ARC-003"`) to `"P-DES-ARC-001"`, `"P-ARC-LAY-005"`, `"P-DES-ARC-003"`, while built-in rule keys remain unprefixed.
   - All unit/compliance tests under `tests/tools/ase_compliance/` (and any `@pytest.mark.compliance(...)` references in `tests/`) match the migrated `P-*` IDs.
   - `docs/engineering/tasks/archive/` is left unmodified.
-- [ ] **Built-in vs. Project Split in Generated Guidelines (`docs/engineering/guidelines/*.md`):**
+- [x] **Built-in vs. Project Split in Generated Guidelines (`docs/engineering/guidelines/*.md`):**
   - `DiagnosticReporter.render_category_guidelines(*, rules: list[BaseRule])` partitions each category into `## Built-in Framework Rules` and `## Project-Specific Rules` subsections using `PROJECT_RULE_PREFIX` (omitting empty subsections when a category contains only one origin, e.g. `game.md` or `designer.md`) and nests individual rules cleanly at heading level `### {meta.id} {meta.title}` (with `#### Checklist` / `#### Examples`).
   - `tools/ase_compliance/cli.py` (`docs --split-categories`) and `tools/ase_compliance/builtin_rules/docs/guideline_freshness.py` (`DOC-GDL-001`) automatically remain 100% deterministic and synchronized with zero `ProjectContext` signature drift.
   - Regenerated `docs/engineering/guidelines/*.md` files pass `DOC-GDL-001` with zero drift.
-- [ ] **Authoring Skills & Framework Docs Updated:**
+- [x] **Authoring Skills & Framework Docs Updated:**
   - `.agents/skills/create-guideline-rule/SKILL.md` and `.agents/skills/create-compliance-test/SKILL.md` explicitly distinguish built-in (`tools/ase_compliance/builtin_rules/`, no `P-` prefix) vs. project-specific (`rules/compliance/`, mandatory `P-` prefix) rule creation and testing workflows.
   - Active rule ID references in `.agents/skills/{create-spec-doc,create-task,implement-e2e-test,pyside6-guide,review-task}/SKILL.md` and `tools/ase_compliance/docs/{architecture.md,dev_guide.md}` are updated to `P-*` where referencing migrated project rules.
-- [ ] **Quality Gate & Independent Audit:**
+- [x] **Quality Gate & Independent Audit:**
   - `poetry run python -m tools.ase_compliance list-rules` lists all 75 rules with clean separation (`[built-in]` without `P-`, `[rules\compliance\...]` with `P-`).
   - Full `poetry run python run_qa.py` passes (Ruff, Pyright, Pytest ≥90% coverage, all compliance rules including `DOC-GDL-001`).
 
@@ -124,7 +124,7 @@ Eliminate ID namespace collisions and origin ambiguity between project-agnostic 
       - Update `.agents/skills/{create-guideline-rule,create-compliance-test,create-spec-doc,create-task,implement-e2e-test,pyside6-guide,review-task}/SKILL.md`
     - Tests: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GDL-001`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP4: Compliance, Independent Audit & Full Quality Gate**
     - Verification: Independent read-only subagent audit against `TASK-298` acceptance criteria + `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -154,8 +154,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -188,6 +188,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP1 Completed:** Implemented `PROJECT_RULE_PREFIX = "P-"`, `InvalidRuleIdNamespaceError`, strict `RuleRegistry` namespace validation (rule ID + all `CheckItem.id`s), and split `## Built-in Framework Rules` / `## Project-Specific Rules` rendering in `DiagnosticReporter.render_category_guidelines()`. Verified 22/22 unit tests pass (workspace discovery test intentionally awaits WP2 migration), Ruff & Pyright clean.
 - **WP2 Completed:** Migrated all 19 project rule modules under `rules/compliance/`, 3 project rule keys in `pyproject.toml`, and 14 test suites across `tests/tools/ase_compliance/` and `tests/tools/compliance_rules/` to `P-*`. Caught and migrated `CDE-TST-012-C-01` -> `P-CDE-TST-012-C-01` in `rules/compliance/architecture/index_sync.py` via our new `InvalidRuleIdNamespaceError`. Verified `ase_compliance list-rules` (75 rules, 0 collisions/namespace errors) and `poetry run pytest tests/tools/` (285 passed).
 - **WP3 Completed:** Regenerated all 7 split category guideline files under `docs/engineering/guidelines/`, updated `tools/ase_compliance/docs/{architecture.md,dev_guide.md}`, `tools/ase_compliance/core/config_loader.py`, and `.agents/skills/` (`create-guideline-rule`, `create-compliance-test`, and 5 active skills referencing migrated project rule IDs). Verified `DOC-GDL-001` pass and `run_qa.py --preflight` green.
+- **WP4 Independent Read-Only Subagent Audit:** Audited by fresh read-only `research` subagent (`90e896b6-65f5-4045-a394-54a4ff576e70`). Engine enforcement, split guidelines, all 19 project rules, `pyproject.toml`, authoring skills, and archive immutability passed; 3 documentation/docstring defects were reported and resolved immediately:
+  1. `tools/ase_compliance/core/config_loader.py`: corrected `KeywordOnlyConfig` docstring to `(CDE-PYT-001)` and `ParameterEncapsulationConfig` docstring to `(P-CDE-PYT-007)`.
+  2. `tools/ase_compliance/docs/dev_guide.md`: updated legacy `tests/rules/` references to `tests/tools/compliance_rules/` and example assertion `"DES-ARC-001"` -> `"P-DES-ARC-001"` (with keyword-only args).
+  3. `tools/ase_compliance/docs/architecture.md`: updated remaining unprefixed `DES-ARC-001` / `DES-ARC-003` example IDs to `P-DES-ARC-001` / `P-DES-ARC-003`.
 
 ---
 
@@ -197,18 +201,38 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** All compliance & tool suites (`poetry run pytest tests/tools/` -> 285 passed) and full test suites via `run_qa.py` -> PASS
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` -> PASS (15/15 checks)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (103.51s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.36s)
+  [PASS]  Ruff Lint Check (Framework) (0.29s)
+  [PASS]  Pyright Type Check (Framework) (38.32s)
+  [PASS]  ASE Static Compliance Check (33.53s)
+  [PASS]  Pytest Functional (Framework) (58.58s)
+  [PASS]  Pytest E2E (Scene Designer) (10.01s)
+  [PASS]  Pytest E2E (Framework) (32.46s)
+  [PASS]  Pytest Tools (40.82s)
+  [PASS]  Pytest Repository Scripts (14.42s)
+  [PASS]  Pytest Agent Skills (46.90s)
+  [PASS]  Ruff Format Check (Demo Game) (0.27s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.22s)
+  [PASS]  Pyright Type Check (Demo Game) (6.69s)
+  [PASS]  Pytest Functional (Demo Game) (15.96s)
+  [PASS]  Pytest Compliance (Demo Game) (11.05s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
