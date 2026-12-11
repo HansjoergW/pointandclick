@@ -209,7 +209,7 @@ def get_chart_scripts() -> str:
                     },
                     scales: {
                         x: { ticks: { color: "#94a3b8", autoSkip: true, maxTicksLimit: 12, maxRotation: 0, font: { size: 11 } }, grid: { color: "rgba(51,65,85,0.4)" } },
-                        y: { ticks: { color: "#94a3b8", font: { size: 11 } }, grid: { color: "rgba(51,65,85,0.4)" }, title: { display: true, text: "Seconds", color: "#94a3b8" } },
+                        y: { beginAtZero: true, ticks: { color: "#94a3b8", font: { size: 11 } }, grid: { color: "rgba(51,65,85,0.4)" }, title: { display: true, text: "Seconds", color: "#94a3b8" } },
                     },
                 },
             });
