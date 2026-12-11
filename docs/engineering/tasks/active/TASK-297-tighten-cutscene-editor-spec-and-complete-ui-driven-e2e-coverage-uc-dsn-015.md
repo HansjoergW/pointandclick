@@ -55,28 +55,28 @@ Close the fidelity gap between the claimed E2E coverage of `DSN-CUTSCENE-EDITOR`
 2. **Complete UI-Driven E2E Coverage (`UC-DSN-015`):** Expand `UC-DSN-015` and `test_e2e_cutscene_editor.py` so every claimed constraint (`F-DSN-CUTSCENE-EDITOR-001`–`005`) and every interactive UI button, dropdown, form widget, canvas handle drag/pick, inline validation badge, Undo/Redo stack transition, YAML round-trip, and `DSN-PREVIEW-RUNNER` cutscene launch is genuinely exercised through live PySide6 UI triggers rather than bypassed via backend calls.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Spec Completeness (`DSN-CUTSCENE-EDITOR.md`):**
+- [x] **Spec Completeness (`DSN-CUTSCENE-EDITOR.md`):**
   - `F-DSN-CUTSCENE-EDITOR-001-C-001` explicitly documents Hierarchy `Cutscenes` context-menu actions (`Create`, `Rename`, `Duplicate`, `Delete`).
   - `F-DSN-CUTSCENE-EDITOR-002-C-002` explicitly enumerates all Cutscene Sequencer toolbar controls (`+ Add Step` categorized menu, `Up`, `Down`, `Into Block`, `Out of Block`, `Duplicate`, `Delete`).
   - `F-DSN-CUTSCENE-EDITOR-003` explicitly covers all implemented entity choreography step forms (`face_entity` with `direction`, `return_to_origin`, `pause_entity`, `resume_entity`) in addition to `walk_to`, `play_animation`, `wait`, `start_dialog`, `camera_zoom`, and `camera_reset`.
   - All updated spec constraint hashes are synchronized across `DSN-CUTSCENE-EDITOR.md`, `docs/product/usecases/dsn/e2e_coverage.yaml`, `UC-DSN-015`, and all `@pytest.mark.spec(...)` markers (`DOC-SPC-002` and `DOC-SPC-006` pass with zero drift).
-- [ ] **UI-Driven Hierarchy, Inspector References & Persistence E2E (`F-DSN-CUTSCENE-EDITOR-001`):**
+- [x] **UI-Driven Hierarchy, Inspector References & Persistence E2E (`F-DSN-CUTSCENE-EDITOR-001`):**
   - `PlayerInspector._initial_cutscene_combo` is driven via UI selection (no `ctx.push_command` bypass) to set `initial_cutscene`.
   - `HotspotInspector` `cutscene:<id>` autocomplete suggestions and assignment are verified in E2E.
   - Renaming a cutscene atomically updates both `SceneModel.initial_cutscene` and matching hotspot `cutscene:<id>` references, and the updated scene round-trips cleanly through `DSN-PROJECT-IO` YAML save/reload.
-- [ ] **UI-Driven Sequencer Toolbar, Nesting, Undo/Redo & Validation E2E (`F-DSN-CUTSCENE-EDITOR-002`):**
+- [x] **UI-Driven Sequencer Toolbar, Nesting, Undo/Redo & Validation E2E (`F-DSN-CUTSCENE-EDITOR-002`):**
   - Empty-state prompt is verified when no cutscene is selected.
   - All 7 structural Sequencer toolbar controls (`+ Add Step` categorized `QMenu` actions, `Up`, `Down`, `Into Block`, `Out of Block`, `Duplicate`, `Delete`) are triggered via live Qt button/menu clicks across nested `parallel` and `sequential` blocks.
   - Undo/Redo of Sequencer structural mutations is verified via `QUndoStack` (`driver.undo()` / `driver.redo()`).
   - Inline validation badges in the Sequencer status column are verified for broken entity references, out-of-`Walkbox` `walk_to` targets, and invalid `play_animation` (`loop=true` + `wait=true`) configurations.
-- [ ] **UI-Driven Step Parameter Inspector E2E (`F-DSN-CUTSCENE-EDITOR-003`):**
+- [x] **UI-Driven Step Parameter Inspector E2E (`F-DSN-CUTSCENE-EDITOR-003`):**
   - `CutsceneStepInspector` forms are exercised via live Qt widget interactions for `walk_to` (`entity_combo`, `target_mode_combo` `absolute` ↔ `relative_entity`, `target_entity_combo`, `pos_x_spin`/`pos_y_spin`, `store_origin_check`), `face_entity` (`direction_combo`), `return_to_origin`/`pause_entity`/`resume_entity`, `play_animation` (manifest animation keys, `loop_check`, `wait_check`), `wait` (`duration_spin`), `start_dialog` (`dialog_edit`, `speaker_edit`), `camera_zoom` (`zoom_spin`, `target_entity_combo`, `duration_spin`, `wait_check`), and `camera_reset` (`duration_spin`, `wait_check`).
-- [ ] **UI-Driven Canvas Gizmo Drag, Pick-on-Canvas & Selection Sync E2E (`F-DSN-CUTSCENE-EDITOR-004`):**
+- [x] **UI-Driven Canvas Gizmo Drag, Pick-on-Canvas & Selection Sync E2E (`F-DSN-CUTSCENE-EDITOR-004`):**
   - `GuidePane` chained trajectory rendering, `Pick on Canvas` (`_pick_target_btn`), `EditorPane` handle drag (`on_edit_mouse_press`/`move`/`release` with atomic `QUndoCommand` + Undo), and clicking a canvas handle to select the corresponding step in the Sequencer are all verified in E2E.
-- [ ] **UI-Driven Preview Transport & Runtime Preview Runner E2E (`F-DSN-CUTSCENE-EDITOR-005`):**
+- [x] **UI-Driven Preview Transport & Runtime Preview Runner E2E (`F-DSN-CUTSCENE-EDITOR-005`):**
   - All 5 Sequencer transport buttons (`Play`, `Pause`, `Step`, `Stop`, `Reset`) are clicked in E2E, verifying live animation/callout progression, `Step` advance on `start_dialog`, and clean state restoration (`ctx.is_dirty is False`).
   - `RunConfigurationDialog` (`_cutscene_combo`) is exercised in E2E to configure `PreviewConfigModel.initial_cutscene_override` and verify runtime preview launch staging for the selected cutscene.
-- [ ] **Quality Gate:** Full `poetry run python run_qa.py` passes (Ruff, Pyright, Pytest ≥90% coverage, compliance checks).
+- [x] **Quality Gate:** Full `poetry run python run_qa.py` passes (Ruff, Pyright, Pytest ≥90% coverage, compliance checks).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None (all runtime and editor models already exist from `TASK-294`).
@@ -119,8 +119,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/tests.md).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -146,6 +146,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP1 Completed:** Tightened `DSN-CUTSCENE-EDITOR.md` (`001-C-001` -> `a39cc`, `002-C-002` -> `8755a`, `003-C-002` -> `4b398`), expanded `UC-DSN-015` to Scenarios A–D, synchronized `e2e_coverage.yaml` and 5 unit test `@pytest.mark.constraint` hashes. Verified `e2e-coverage --context dsn` (0 integrity issues) and `DOC-SPC-002` (`[PASS] 0 violations found`).
 - **WP2 Completed:** Implemented UI-driven Scenarios A & B in `test_e2e_cutscene_editor.py` driving `PlayerInspector._initial_cutscene_combo`, `HotspotInspector` autocomplete + action edit, atomic rename sync + `SceneIO` YAML round-trip, empty-state check, all 7 structural Sequencer toolbar controls (`+ Add Step` QMenu, `Up`, `Down`, `Into Block`, `Out of Block`, `Duplicate`, `Delete`), Undo/Redo, and inline validation badges. Verified targeted pytest (`3 passed`) and `run_qa.py --preflight` (all checks `[PASS]`).
 - **WP3 Completed:** Split Scenarios C & D cleanly into `test_e2e_cutscene_inspector_and_preview.py` (keeping both E2E files well under 300 LOC) covering all 10 `CutsceneStepInspector` forms (`walk_to`, `face_entity`, `return_to_origin`, `pause_entity`, `resume_entity`, `play_animation` + `loop`/`wait` guard, `wait`, `start_dialog`, `camera_zoom`, `camera_reset`), `GuidePane` trajectory rendering, `Pick on Canvas`, `EditorPane` handle drag + Undo, handle-click->Sequencer sync, all 5 transport buttons (`Play`, `Pause`, `Step`, `Stop`, `Reset`) with clean restore, and `RunConfigurationDialog` (`_cutscene_combo`) runtime preview staging. Verified targeted pytest (`5 passed`) and `run_qa.py --preflight` (all checks `[PASS]`).
+- **WP4 Completed:** Executed full `poetry run python run_qa.py` (15/15 checks `[PASS]` in 105.42s).
 
 ---
 
@@ -155,16 +156,36 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **E2E & Functional Tests:** `poetry run pytest tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py tests/functional/e2e/pacdesigner/test_e2e_cutscene_inspector_and_preview.py -v` (`5 passed`) + full suite via `run_qa.py`.
+- [x] **Static Code Analysis (Linting/Formatting/Compliance):** `poetry run python run_qa.py` (15/15 checks `[PASS]`).
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  SUMMARY (105.42s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.35s)
+  [PASS]  Pyright Type Check (Framework) (39.83s)
+  [PASS]  ASE Static Compliance Check (35.74s)
+  [PASS]  Pytest Functional (Framework) (59.02s)
+  [PASS]  Pytest E2E (Scene Designer) (10.51s)
+  [PASS]  Pytest E2E (Framework) (33.07s)
+  [PASS]  Pytest Tools (42.41s)
+  [PASS]  Pytest Repository Scripts (16.04s)
+  [PASS]  Pytest Agent Skills (46.43s)
+  [PASS]  Ruff Format Check (Demo Game) (0.27s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.24s)
+  [PASS]  Pyright Type Check (Demo Game) (7.75s)
+  [PASS]  Pytest Functional (Demo Game) (18.32s)
+  [PASS]  Pytest Compliance (Demo Game) (12.26s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
