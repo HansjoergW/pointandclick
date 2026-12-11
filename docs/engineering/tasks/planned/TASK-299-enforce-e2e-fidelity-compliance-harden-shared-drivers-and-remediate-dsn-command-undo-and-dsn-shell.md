@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-299: Enforce E2E Fidelity Compliance, Harden Shared Drivers, and Remediate DSN-COMMAND-UNDO and DSN-SHELL
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Prerequisite Task: [TASK-298](./TASK-298-enforce-p-prefix-namespace-for-project-compliance-rules-and-split-built-in-vs-project-guidelines.md) (`P-` prefix namespace for project compliance rules)

@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-300: Remediate Designer Core Authoring E2E Coverage (DSN-HIERARCHY, DSN-INSPECTOR, DSN-CANVAS)
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** GENERAL
 - **References:** 
   - Prerequisite Task: [TASK-299](./TASK-299-enforce-e2e-fidelity-compliance-harden-shared-drivers-and-remediate-dsn-command-undo-and-dsn-shell.md)

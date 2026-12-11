@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-301: Remediate Designer Workspace and Tooling E2E Coverage (DSN-PROJECT-IO, DSN-PREVIEW-RUNNER, DSN-LPC-SPRITE-CREATOR)
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** GENERAL
 - **References:** 
   - Prerequisite Task: [TASK-299](./TASK-299-enforce-e2e-fidelity-compliance-harden-shared-drivers-and-remediate-dsn-command-undo-and-dsn-shell.md)

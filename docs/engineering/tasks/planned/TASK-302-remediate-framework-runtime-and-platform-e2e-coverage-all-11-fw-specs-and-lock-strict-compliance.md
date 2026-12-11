@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-302: Remediate Framework Runtime and Platform E2E Coverage (All 11 FW Specs) and Lock Strict Compliance
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** GENERAL
 - **References:** 
   - Prerequisite Tasks: [TASK-299](./TASK-299-enforce-e2e-fidelity-compliance-harden-shared-drivers-and-remediate-dsn-command-undo-and-dsn-shell.md), [TASK-300](./TASK-300-remediate-designer-core-authoring-e2e-coverage-dsn-hierarchy-dsn-inspector-dsn-canvas.md), [TASK-301](./TASK-301-remediate-designer-workspace-and-tooling-e2e-coverage-dsn-project-io-dsn-preview-runner-dsn-lpc-sprite-creator.md)
