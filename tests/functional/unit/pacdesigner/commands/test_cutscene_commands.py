@@ -23,7 +23,7 @@ from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 
 
 @pytest.mark.feature("F-DSN-CUTSCENE-EDITOR-001", hash="3a134")
-@pytest.mark.constraint("F-DSN-CUTSCENE-EDITOR-001-C-001", hash="c0160")
+@pytest.mark.constraint("F-DSN-CUTSCENE-EDITOR-001-C-001", hash="a39cc")
 @pytest.mark.constraint("F-DSN-CUTSCENE-EDITOR-001-C-004", hash="07abd")
 def test_cutscene_commands_undo_redo_and_reference_sync(qtbot: QtBot) -> None:
     """Verifies create, rename, duplicate, step update, and delete commands with full undo/redo."""

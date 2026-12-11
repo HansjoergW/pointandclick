@@ -55,7 +55,7 @@ Scene cutscenes are organized under a `Cutscenes` category node in `DSN-HIERARCH
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CUTSCENE-EDITOR-001-C-001` | `DSN-HIERARCHY` displays a `Cutscenes` node listing all keys in `SceneModel.cutscenes`, supporting create, rename, duplicate, and delete operations with unique identifier validation. | `IMPLEMENTED` | `true` | `c0160` |
+| `F-DSN-CUTSCENE-EDITOR-001-C-001` | `DSN-HIERARCHY` displays a `Cutscenes` node listing all keys in `SceneModel.cutscenes`, exposing context-menu actions (`Create`, `Rename`, `Duplicate`, `Delete`) with unique identifier validation. | `IMPLEMENTED` | `true` | `a39cc` |
 | `F-DSN-CUTSCENE-EDITOR-001-C-002` | Scene/Player Inspector exposes an `initial_cutscene` dropdown populated from `SceneModel.cutscenes` keys (plus a None option). | `IMPLEMENTED` | `true` | `654c3` |
 | `F-DSN-CUTSCENE-EDITOR-001-C-003` | Hotspot action editors offer autocomplete or picker suggestions for `cutscene:<id>` referencing defined scene cutscene IDs. | `IMPLEMENTED` | `true` | `bc08c` |
 | `F-DSN-CUTSCENE-EDITOR-001-C-004` | Renaming a cutscene atomically updates `SceneModel.initial_cutscene` and any matching hotspot `cutscene:<id>` references within the same `QUndoCommand` and round-trips cleanly through `DSN-PROJECT-IO`. | `IMPLEMENTED` | `true` | `07abd` |
@@ -73,7 +73,7 @@ Selecting a cutscene opens the dockable Cutscene Sequencer panel, displaying an 
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-CUTSCENE-EDITOR-002-C-001` | Cutscene Sequencer renders arbitrary nesting depth of `parallel` and `sequential` blocks alongside leaf steps in an interactive tree/outline, showing an empty-state prompt when no cutscene is selected. | `IMPLEMENTED` | `true` | `4273e` |
-| `F-DSN-CUTSCENE-EDITOR-002-C-002` | Authors can insert steps via a categorized action picker (Entity Choreography, Camera, Narrative, Timing, Composite), reorder steps within or across composite blocks, duplicate, and delete steps. | `IMPLEMENTED` | `true` | `1f310` |
+| `F-DSN-CUTSCENE-EDITOR-002-C-002` | Sequencer toolbar exposes `+ Add Step` (categorized menu: Entity Choreography, Camera, Narrative, Timing, Composite), `Up`, `Down`, `Into Block`, `Out of Block`, `Duplicate`, and `Delete` controls to insert, reorder within/across composite blocks, duplicate, and remove steps. | `IMPLEMENTED` | `true` | `8755a` |
 | `F-DSN-CUTSCENE-EDITOR-002-C-003` | All structural mutations in the Cutscene Sequencer push atomic `QUndoCommand`s to the document undo stack. | `IMPLEMENTED` | `true` | `584a0` |
 | `F-DSN-CUTSCENE-EDITOR-002-C-004` | Sequencer items display inline validation badges for broken entity references, `walk_to` targets outside the scene `Walkbox`, or invalid `play_animation` (`loop=true` with `wait=true`) configurations. | `IMPLEMENTED` | `true` | `bfaa8` |
 
@@ -90,7 +90,7 @@ Selecting any step in the Cutscene Sequencer populates `DSN-INSPECTOR` with a sc
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-CUTSCENE-EDITOR-003-C-001` | Entity selectors (`entity_id`, `target_entity_id`) dynamically list `player` and all named scene entities/drawings. | `IMPLEMENTED` | `true` | `5d48b` |
-| `F-DSN-CUTSCENE-EDITOR-003-C-002` | `walk_to` switches parameter fields between `absolute` (`position: PixelPoint`) and `relative_entity` (`target_entity_id`, `offset: PixelPoint`), and exposes the `store_origin` toggle. | `IMPLEMENTED` | `true` | `05a5d` |
+| `F-DSN-CUTSCENE-EDITOR-003-C-002` | Entity choreography forms support `walk_to` (`absolute` `position: PixelPoint` vs. `relative_entity` `target_entity_id` + `offset: PixelPoint`, plus `store_origin` toggle), `face_entity` (`direction` selector), and `return_to_origin` / `pause_entity` / `resume_entity` entity selectors. | `IMPLEMENTED` | `true` | `4b398` |
 | `F-DSN-CUTSCENE-EDITOR-003-C-003` | `play_animation` provides an animation key selector populated from the target entity's Sprite-Sheet Manifest (`loop`, `wait`), and `wait` exposes `duration: float >= 0`. | `IMPLEMENTED` | `true` | `2c147` |
 | `F-DSN-CUTSCENE-EDITOR-003-C-004` | `start_dialog` supports `ink:<knot>` or literal/i18n dialogue payloads and optional `speaker`; `camera_zoom` exposes `zoom`, `duration`, `target_entity_id`, and `wait`, while `camera_reset` exposes `duration` and `wait`. | `IMPLEMENTED` | `true` | `f5a6b` |
 

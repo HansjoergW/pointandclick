@@ -22,7 +22,7 @@ from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 
 @pytest.mark.feature("F-DSN-CUTSCENE-EDITOR-002", hash="152ed")
 @pytest.mark.constraint("F-DSN-CUTSCENE-EDITOR-002-C-001", hash="4273e")
-@pytest.mark.constraint("F-DSN-CUTSCENE-EDITOR-002-C-002", hash="1f310")
+@pytest.mark.constraint("F-DSN-CUTSCENE-EDITOR-002-C-002", hash="8755a")
 def test_sequencer_model_nested_projection_and_step_factories() -> None:
     """Verifies arbitrary parallel/sequential tree projection and all categorized step factories."""
     scene = SceneIO.create_empty_scene(scene_id="seq_room")
