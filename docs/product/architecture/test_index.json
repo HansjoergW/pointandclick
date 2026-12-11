@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-11T14:51:03.034810+00:00",
+  "generated_at": "2026-12-11T15:14:11.661738+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4152,6 +4152,20 @@
       "compliance_rules": [],
       "test_cases": [
         "test_designer_layer_isolation_catches_illegal_import"
+      ]
+    },
+    "tests/tools/compliance_rules/test_e2e_fidelity_rules.py": {
+      "summary": "Unit tests for the P-CDE-E2E-007 E2E fidelity compliance rule.",
+      "category": "tools",
+      "hash": "sha256:8936189897b729385017d1c941e52970ef78d7cb5dc3710078c68ade03bb4ee7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_e2e_fidelity_allows_clean_ui_driven_e2e_and_cutscene_editor_suite",
+        "test_e2e_fidelity_detects_backend_command_and_undo_bypasses",
+        "test_e2e_fidelity_detects_framework_runtime_bypasses",
+        "test_e2e_fidelity_detects_private_handler_and_state_mutations",
+        "test_e2e_fidelity_respects_allowlist_and_ignores_non_e2e_paths",
+        "test_e2e_fidelity_rule_metadata_and_namespace_registration"
       ]
     },
     "tests/tools/compliance_rules/test_exception_hierarchy_rule.py": {

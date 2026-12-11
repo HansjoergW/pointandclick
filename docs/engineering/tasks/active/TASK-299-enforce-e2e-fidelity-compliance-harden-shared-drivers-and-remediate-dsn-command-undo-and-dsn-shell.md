@@ -2,7 +2,7 @@
 id: TASK-299
 title: Enforce E2E Fidelity Compliance, Harden Shared Drivers, and Remediate DSN-COMMAND-UNDO and DSN-SHELL
 type: task
-status: planned
+status: active
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-299: Enforce E2E Fidelity Compliance, Harden Shared Drivers, and Remediate DSN-COMMAND-UNDO and DSN-SHELL."
 tags: [task, harness_optimization]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-299: Enforce E2E Fidelity Compliance, Harden Shared Drivers, and Remediate DSN-COMMAND-UNDO and DSN-SHELL
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Audit Report: [e2e_fidelity_audit_report.md](../../reports/e2e_fidelity_audit_report.md)
@@ -22,7 +22,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [tests.md](../../guidelines/tests.md), [python_pyside6_guideline.md](../../guidelines/code/python_pyside6_guideline.md), [designer.md](../../guidelines/designer.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `080bd158-bef1-40b9-9542-89e8b7b4a868`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `4295bd31-0a5d-447b-b97c-ef451b9bbbb2`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-299-thoughts.md](../../../scratch/TASK-299-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -104,7 +104,7 @@ Eliminate systemic E2E test bypasses uncovered by the cross-project E2E fidelity
   - **Headless Qt Event Delivery (`LL-IMP-003`, `LL-IMP-027`):** Use `QMenu.actions()` discovery + `.trigger()` and `QApplication.sendEvent` rather than modal `exec()` blocking loops.
 - **Declarative Overrides & Behavior Suppression:** N/A (compliance rule & test drivers only; no production runtime behavior suppressed).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Implement `P-CDE-E2E-001` AST Compliance Rule, Unit Tests, Allowlist & Docs**
+  - [x] **WP1: Implement `P-CDE-E2E-001` AST Compliance Rule, Unit Tests, Allowlist & Docs**
     - Source: `rules/compliance/code/e2e_fidelity_rules.py`, `pyproject.toml`, `docs/engineering/guidelines/tests.md`, `.agents/skills/implement-e2e-test/SKILL.md`
     - Tests: `tests/tools/compliance_rules/test_e2e_fidelity_rules.py`
     - Gate: `poetry run pytest tests/tools/compliance_rules/test_e2e_fidelity_rules.py` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-CDE-E2E-001` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -141,24 +141,25 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/tests.md).
+*(Deviation Note: Rule ID assigned as `P-CDE-E2E-007` (`C-001`/`C-002`/`C-003`) instead of `P-CDE-E2E-001`, because `TASK-298` already migrated `PySide6E2ETestingRule` in `rules/compliance/designer/e2e_rules.py` to `P-CDE-E2E-001`..`006`.)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: E2E Fidelity Compliance Rule (`P-CDE-E2E-007`)**
+  - [NEW] [e2e_fidelity_rules.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/code/e2e_fidelity_rules.py)
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml)
+  - [MODIFY] [tests.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/tests.md)
+  - [MODIFY] [SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/implement-e2e-test/SKILL.md)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [test_e2e_fidelity_rules.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_e2e_fidelity_rules.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Implemented `E2EFidelityRule` (`P-CDE-E2E-007`) with `C-001`/`C-002`/`C-003` checks and `allowlist` support, verified 6/6 unit tests + `P-CDE-E2E-007` check + `DOC-GDL-001` + `run_qa.py --preflight` green.
 
 ---
 
