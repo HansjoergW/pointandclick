@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-297: Tighten Cutscene Editor Spec and Complete UI-Driven E2E Coverage (UC-DSN-015)
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** GENERAL
 - **References:** 
   - Target Specification: [DSN-CUTSCENE-EDITOR.md](../../../product/specs/dsn/DSN-CUTSCENE-EDITOR.md) (`F-DSN-CUTSCENE-EDITOR-001` through `005`)
@@ -196,30 +196,29 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 11 user turns / 102 agent steps
+- **Phases (Tools & Turns):** Prep: 72 tools (6 user turns) | Impl: 126 tools (5 user turns)
+- **Orientation Overhead:** Impl Orient: 22 calls (before first code edit) | Prep Orient: 72 calls
+- **Total Tool Invocations:** 198
+- **Top Tools:** `run_command`: 40 (20.2%), `edit_file`: 38 (19.2%), `read_file`: 34 (17.2%), `update_focus`: 31 (15.7%), `mcp_ast-inspector_ast_get_body`: 16 (8.1%)
+- **Code Churn:** +145 / -89 lines (Net: +56, Total: 234 across 12 files)
+- **Read-to-Write Ratio:** 6.70 | **AST-to-View Ratio:** 0.00 | **Targeted Inspection Ratio:** 0.03
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (22 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - **`LL-IMP-028` (Incremented):** `e2e_coverage.yaml` (`DOC-SPC-006`) only proves structural traceability, not widget-level assertion depth. Performing an explicit constraint-by-constraint post-implementation UI proof audit caught 6 micro-gaps (duplicate ID rejection, `None` dropdown reset, on-disk Sprite-Sheet Manifest loading, `camera_zoom.target_entity_id`, Sequencer active-step highlighting, and `PreviewActionsCoordinator` launch handoff) that were then closed in WP5.
 - **Pre-Write Field Verification:** Always verify exact Pydantic model field names (`is_origin_stored`, `should_wait`, `AnimatedSpriteDrawingModel.image`/`movement`) and `MainWindow` coordinator attribute names (`_preview_coordinator`) via `ast-inspector` MCP before writing E2E test assertions to avoid avoidable test-fix cycles.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

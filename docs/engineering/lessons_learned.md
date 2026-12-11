@@ -30,7 +30,7 @@ last_audited_task: TASK-297
 
 ### LL-IMP-028: UI-Wiring Completeness & E2E Driver Verification
 
-- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-297
+- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-297
 - **Tasks:** TASK-294, TASK-297
 - **Summary:** In multi-WP `pacdesigner` features, isolated unit tests can pass while new `QUndoCommand`s, canvas pick modes, `QTimer` playback loops, or bidirectional selection signals remain unwired in `SceneTreeView`, `InspectorPanel`, `CutsceneSequencerPanel`, or `MainWindow`. E2E tests that push commands directly or instantiate standalone controllers mask these UI-wiring gaps.
 - **Actionable Rule:** Before closing each UI work package, verify that every new `BaseCommand` subclass and interaction signal has at least one live UI caller in `src/pacdesigner/`, and write E2E tests that drive real UI triggers (context menus, buttons, gizmo events, transport controls) rather than invoking backend commands directly.
@@ -41,8 +41,8 @@ last_audited_task: TASK-297
 
 ### LL-IMP-027: Headless Qt Widget Visibility & Ephemeral Rebuild State
 
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-281
-- **Tasks:** TASK-281
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-297
+- **Tasks:** TASK-281, TASK-297
 - **Summary:** In headless PySide6 E2E tests where `MainWindow` is not explicitly `show()`n, `widget.isVisible()` returns `False` even after `setVisible(True)` is called. Furthermore, `SceneProjectionBuilder._rebuild_all` replaces `CanvasElement` instances on model/undo signals, invalidating stale element references held across commands (related to `LL-IMP-021`).
 - **Actionable Rule:** Assert `not widget.isHidden()` (or explicit widget state) instead of `widget.isVisible()` in headless Qt tests when the parent window is not shown, and re-query `CanvasSceneModel.get_element(...)` after any command or `undo()` that triggers scene projection rebuilds.
 - **Examples:**
@@ -140,8 +140,8 @@ last_audited_task: TASK-297
 
 ### LL-IMP-003: Headless Modals and Native Dialogs in PySide6 Tests
 
-- **Status:** [ESCALATE] | **Occurrences:** 9 | **Last Seen:** TASK-281
-- **Tasks:** TASK-160, TASK-162, TASK-219, TASK-225, TASK-226, TASK-246, TASK-248, TASK-277, TASK-281
+- **Status:** [ESCALATE] | **Occurrences:** 10 | **Last Seen:** TASK-297
+- **Tasks:** TASK-160, TASK-162, TASK-219, TASK-225, TASK-226, TASK-246, TASK-248, TASK-277, TASK-281, TASK-297
 - **Summary:** Native file/folder dialogs (`QFileDialog.getExistingDirectory`, `QFileDialog.getOpenFileName`) can stall test suites if triggered without mocking in headless CI environments.
 - **Actionable Rule:** Always patch dialog methods via `monkeypatch.setattr(QFileDialog, "...", ...)` in unit tests. Ensure synthetic scenes created in tests define complete dimensions (`WorldBoundsModel(width=..., height=...)`).
 - **Examples:**
