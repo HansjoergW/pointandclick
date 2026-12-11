@@ -400,10 +400,10 @@ graph TD
     pacdesigner_canvaspane_panes_game_pane --> pacframework_core_navigation_geometry
     pacdesigner_canvaspane_panes_guide_pane --> pacdesigner_canvaspane_events
     pacdesigner_canvaspane_panes_guide_pane --> pacdesigner_canvaspane_scene_model
-    pacdesigner_canvaspane_projection_drawable_projection --> pacdesigner_canvaspane_drawing_animated_drawing
+    pacdesigner_canvaspane_projection_drawable_projection --> pacdesigner_canvaspane_drawing_static_drawing
     pacdesigner_canvaspane_projection_drawable_projection --> pacdesigner_canvaspane_elements_drawable_element
     pacdesigner_canvaspane_projection_drawable_projection --> pacdesigner_canvaspane_elements_player_element
-    pacdesigner_canvaspane_projection_drawable_projection --> pacdesigner_canvaspane_registries_registries
+    pacdesigner_canvaspane_projection_drawable_projection --> pacdesigner_canvaspane_registries_drawing_strategies
     pacdesigner_canvaspane_projection_drawable_projection --> pacdesigner_state_document_context
     pacdesigner_canvaspane_projection_drawable_projection --> pacframework_core_scene_drawings
     pacdesigner_canvaspane_projection_geometry_projection --> pacdesigner_canvaspane_elements_drawable_element
@@ -423,12 +423,12 @@ graph TD
     pacdesigner_canvaspane_projection_builder --> pacdesigner_canvaspane_projection_drawable_projection
     pacdesigner_canvaspane_projection_builder --> pacdesigner_canvaspane_projection_geometry_projection
     pacdesigner_canvaspane_projection_builder --> pacdesigner_canvaspane_protocols
-    pacdesigner_canvaspane_projection_builder --> pacdesigner_canvaspane_registries_registries
+    pacdesigner_canvaspane_projection_builder --> pacdesigner_canvaspane_registries_drawing_strategies
     pacdesigner_canvaspane_projection_builder --> pacdesigner_canvaspane_scene_model
     pacdesigner_canvaspane_projection_builder --> pacdesigner_state_document_context
     pacdesigner_canvaspane_protocols --> pacdesigner_canvaspane_events
     pacdesigner_canvaspane_protocols --> pacframework_core_navigation_geometry
-    pacdesigner_canvaspane_registries_drawing_strategies --> pacdesigner_canvaspane_drawing_animated_drawing
+    pacdesigner_canvaspane_registries_drawing_strategies --> pacdesigner_canvaspane_drawing_static_drawing
     pacdesigner_canvaspane_registries_drawing_strategies --> pacdesigner_canvaspane_elements_drawable_element
     pacdesigner_canvaspane_registries_drawing_strategies --> pacdesigner_canvaspane_registries_registries
     pacdesigner_canvaspane_registries_drawing_strategies --> pacdesigner_state_document_context
@@ -720,38 +720,38 @@ graph TD
     pacdesigner_state_staging_manager --> pacdesigner_state_scene_io
     pacdesigner_state_staging_manager --> pacframework_core_scene_models
     pacdesigner_state_workspace_manager --> pacdesigner_state_workspace_models
-    pacframework_builder_context_builder --> pacframework_core_audio_emitter_manager
+    pacframework_builder_context_builder --> pacframework_core_audio_fade_controller
     pacframework_builder_context_builder --> pacframework_core_context
-    pacframework_builder_context_builder --> pacframework_core_engine_game_config
+    pacframework_builder_context_builder --> pacframework_core_engine_asset_config
     pacframework_builder_context_builder --> pacframework_core_events_bus
     pacframework_builder_context_builder --> pacframework_core_i18n_localization_manager
-    pacframework_builder_context_builder --> pacframework_core_inventory_inventory_manager
+    pacframework_builder_context_builder --> pacframework_core_inventory_naming
     pacframework_builder_context_builder --> pacframework_core_narrative_cutscene_runner
     pacframework_builder_context_builder --> pacframework_core_narrative_ink_runner
     pacframework_builder_context_builder --> pacframework_core_navigation_geometry
     pacframework_builder_context_builder --> pacframework_core_registries_hotspot_action
     pacframework_builder_context_builder --> pacframework_core_registries_ink_event
     pacframework_builder_context_builder --> pacframework_core_registries_input
-    pacframework_builder_context_builder --> pacframework_core_savegame_models
+    pacframework_builder_context_builder --> pacframework_core_savegame_save_manager
     pacframework_builder_context_builder --> pacframework_core_scene_entities
     pacframework_builder_context_builder --> pacframework_core_scene_scene_manager
     pacframework_builder_context_builder --> pacframework_rendering_animation_manifest
     pacframework_builder_environment_builder --> pacframework_builder_context_builder
     pacframework_builder_environment_builder --> pacframework_builder_ui_builder
-    pacframework_builder_environment_builder --> pacframework_core_audio_emitter_manager
+    pacframework_builder_environment_builder --> pacframework_core_audio_fade_controller
     pacframework_builder_environment_builder --> pacframework_core_context
-    pacframework_builder_environment_builder --> pacframework_core_engine_game_config
+    pacframework_builder_environment_builder --> pacframework_core_engine_asset_config
     pacframework_builder_environment_builder --> pacframework_core_events_bus
     pacframework_builder_environment_builder --> pacframework_core_events_scene
     pacframework_builder_environment_builder --> pacframework_core_i18n_localization_manager
-    pacframework_builder_environment_builder --> pacframework_core_inventory_inventory_manager
+    pacframework_builder_environment_builder --> pacframework_core_inventory_naming
     pacframework_builder_environment_builder --> pacframework_core_narrative_cutscene_runner
     pacframework_builder_environment_builder --> pacframework_core_narrative_ink_runner
     pacframework_builder_environment_builder --> pacframework_core_navigation_geometry
     pacframework_builder_environment_builder --> pacframework_core_registries_hotspot_action
     pacframework_builder_environment_builder --> pacframework_core_registries_ink_event
     pacframework_builder_environment_builder --> pacframework_core_registries_input
-    pacframework_builder_environment_builder --> pacframework_core_savegame_models
+    pacframework_builder_environment_builder --> pacframework_core_savegame_save_manager
     pacframework_builder_environment_builder --> pacframework_core_scene_entities
     pacframework_builder_environment_builder --> pacframework_core_scene_scene_manager
     pacframework_builder_environment_builder --> pacframework_presentation_camera_controller
@@ -762,7 +762,7 @@ graph TD
     pacframework_builder_environment_builder --> pacframework_presentation_ui_protocols
     pacframework_builder_environment_builder --> pacframework_presentation_views_gameplay_view
     pacframework_builder_ui_builder --> pacframework_core_context
-    pacframework_builder_ui_builder --> pacframework_core_engine_game_config
+    pacframework_builder_ui_builder --> pacframework_core_engine_asset_config
     pacframework_builder_ui_builder --> pacframework_core_events_scene
     pacframework_builder_ui_builder --> pacframework_presentation_ui_container
     pacframework_builder_ui_builder --> pacframework_presentation_ui_dialog_ui
@@ -789,17 +789,17 @@ graph TD
     pacframework_core_audio_fade_controller --> pacframework_core_audio_models
     pacframework_core_audio_models --> pacframework_core_navigation_geometry
     pacframework_core_audio_models --> pacframework_core_navigation_pixel_geometry
-    pacframework_core_context --> pacframework_core_audio_emitter_manager
+    pacframework_core_context --> pacframework_core_audio_fade_controller
     pacframework_core_context --> pacframework_core_engine_game_config
     pacframework_core_context --> pacframework_core_events_bus
     pacframework_core_context --> pacframework_core_i18n_localization_manager
-    pacframework_core_context --> pacframework_core_inventory_inventory_manager
+    pacframework_core_context --> pacframework_core_inventory_naming
     pacframework_core_context --> pacframework_core_narrative_cutscene_runner
     pacframework_core_context --> pacframework_core_narrative_ink_runner
     pacframework_core_context --> pacframework_core_registries_hotspot_action
     pacframework_core_context --> pacframework_core_registries_ink_event
     pacframework_core_context --> pacframework_core_registries_input
-    pacframework_core_context --> pacframework_core_savegame_models
+    pacframework_core_context --> pacframework_core_savegame_save_manager
     pacframework_core_context --> pacframework_core_scene_entities
     pacframework_core_context --> pacframework_core_scene_scene_manager
     pacframework_core_engine_game_config --> pacframework_core_engine_asset_config
@@ -862,25 +862,24 @@ graph TD
     pacframework_core_registries_cutscene_handlers --> pacframework_core_registries_cutscene
     pacframework_core_registries_drawable --> pacframework_core_navigation_geometry
     pacframework_core_registries_drawable --> pacframework_core_registries_registry
-    pacframework_core_registries_hotspot_action --> pacframework_core_audio_emitter_manager
+    pacframework_core_registries_hotspot_action --> pacframework_core_audio_fade_controller
     pacframework_core_registries_hotspot_action --> pacframework_core_engine_game_config
     pacframework_core_registries_hotspot_action --> pacframework_core_events_bus
     pacframework_core_registries_hotspot_action --> pacframework_core_events_scene
     pacframework_core_registries_hotspot_action --> pacframework_core_scene_scene_manager
-    pacframework_core_registries_ink_event --> pacframework_core_audio_emitter_manager
+    pacframework_core_registries_ink_event --> pacframework_core_audio_fade_controller
     pacframework_core_registries_ink_event --> pacframework_core_engine_game_config
     pacframework_core_registries_ink_event --> pacframework_core_events_bus
     pacframework_core_registries_ink_event --> pacframework_core_events_scene
-    pacframework_core_registries_ink_event --> pacframework_core_inventory_inventory_manager
     pacframework_core_registries_ink_event --> pacframework_core_inventory_naming
     pacframework_core_registries_ink_event --> pacframework_core_narrative_ink_runner
     pacframework_core_registries_ink_event --> pacframework_core_scene_entities
     pacframework_core_registries_ink_event --> pacframework_core_scene_scene_manager
-    pacframework_core_registries_input --> pacframework_core_audio_emitter_manager
+    pacframework_core_registries_input --> pacframework_core_audio_fade_controller
     pacframework_core_registries_input --> pacframework_core_engine_game_config
     pacframework_core_registries_input --> pacframework_core_events_bus
     pacframework_core_registries_input --> pacframework_core_events_scene
-    pacframework_core_registries_input --> pacframework_core_inventory_inventory_manager
+    pacframework_core_registries_input --> pacframework_core_inventory_naming
     pacframework_core_registries_input --> pacframework_core_registries_key_mapping
     pacframework_core_registries_input --> pacframework_core_scene_scene_manager
     pacframework_core_registries_movement --> pacframework_core_navigation_controllers_base
@@ -1025,7 +1024,7 @@ graph TD
     pacframework_presentation_ui_scene_section --> pacframework_presentation_ui_scene_debug_renderer
     pacframework_presentation_ui_scene_section --> pacframework_rendering_drawables_player
     pacframework_presentation_views_gameplay_view --> pacframework_core_context
-    pacframework_presentation_views_gameplay_view --> pacframework_core_engine_game_config
+    pacframework_presentation_views_gameplay_view --> pacframework_core_engine_asset_config
     pacframework_presentation_views_gameplay_view --> pacframework_core_events_scene
     pacframework_presentation_views_gameplay_view --> pacframework_core_inventory_naming
     pacframework_presentation_views_gameplay_view --> pacframework_presentation_commands_base

@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-300: Remediate Designer Core Authoring E2E Coverage (DSN-HIERARCHY, DSN-INSPECTOR, DSN-CANVAS)
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** GENERAL
 - **References:** 
   - Audit Report: [e2e_fidelity_audit_report.md](../../reports/e2e_fidelity_audit_report.md)
@@ -202,29 +202,32 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 112 agent steps
+- **Phases (Tools & Turns):** Prep: 13 tools (2 user turns) | Impl: 168 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 25 calls (before first code edit) | Prep Orient: 13 calls
+- **Total Tool Invocations:** 181
+- **Top Tools:** `read_file`: 39 (21.5%), `edit_file`: 39 (21.5%), `run_command`: 29 (16.0%), `mcp_ast-inspector_ast_get_body`: 26 (14.4%), `update_focus`: 17 (9.4%)
+- **Code Churn:** +741 / -208 lines (Net: +533, Total: 949 across 19 files)
+- **Read-to-Write Ratio:** 2.70 | **AST-to-View Ratio:** 0.00 | **Targeted Inspection Ratio:** 0.00
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (25 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (6 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (10 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (39 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **`LL-IMP-028` (UI-Wiring Completeness & E2E Driver Verification):** Removing the `_selected = True` mutation bypass in `test_e2e_canvas_pins_and_gizmos.py` exposed a genuine UI-wiring defect in `PlayerCharacterElement.on_edit_mouse_release` (pushing a 0-delta `UpdatePlayerPropertyCommand` on plain clicks rebuilt the element and cleared `_selected`, breaking click-select + keyboard nudge). Driving real UI events consistently catches latent interaction bugs.
+- **`LL-IMP-003` (Headless Modals in PySide6 Tests):** Switching scenes via the toolbar selector on a dirty scene blocks headless tests with an unsaved-changes `QMessageBox`, and `patch.object(QDialogSubclass, "exec", autospec=True)` does not bind `self` on C++ Shiboken methods — use `patch.object(DialogCls, "exec", new=_drive_dialog)` or `context.load_scene(path=...)` when loading fixture scenes.
+- **`LL-IMP-027` (Headless Qt Widget Visibility & Ephemeral Rebuild State):** Rendering `EditorPane` offscreen into a fixed `800x600` `QImage` clipped elements positioned near the bottom of `1280x720` scenes; `render_pane_to_image` now defaults to `max(800, bg_w)` × `max(600, bg_h)` from `context.target_dimensions`, and tests re-select ephemeral handles after command-driven rebuilds.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
