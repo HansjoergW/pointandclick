@@ -13,7 +13,7 @@ designer
   blosse Positions Emitter sind nicht vorhanden.
   -> Frage: wie soll das im Konfig aussehen? soll Emitter eigenständig bleiben? soll das dann im Designer nicht entsprechend angezeigt werden?
 
-CuteScene-Editor: E2E Test vervollständigen
+
 
 wie werden built-in rules und project rules auseinander gehalten? -> bezülgich ID?
 
