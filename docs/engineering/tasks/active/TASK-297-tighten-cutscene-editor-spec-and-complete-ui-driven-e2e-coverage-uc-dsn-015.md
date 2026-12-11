@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-297: Tighten Cutscene Editor Spec and Complete UI-Driven E2E Coverage (UC-DSN-015)
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** GENERAL
 - **References:** 
   - Target Specification: [DSN-CUTSCENE-EDITOR.md](../../../product/specs/dsn/DSN-CUTSCENE-EDITOR.md) (`F-DSN-CUTSCENE-EDITOR-001` through `005`)
@@ -96,7 +96,7 @@ Close the fidelity gap between the claimed E2E coverage of `DSN-CUTSCENE-EDITOR`
     - Source: None (unless live UI wiring defect is uncovered)
     - Tests: `tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py`
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: UI-Driven E2E Scenarios C & D — Step Inspector Forms, Canvas Gizmo Drag/Pick/Sync, Full Transport & Runtime Preview Runner (`003`, `004`, `005`)**
+  - [x] **WP3: UI-Driven E2E Scenarios C & D — Step Inspector Forms, Canvas Gizmo Drag/Pick/Sync, Full Transport & Runtime Preview Runner (`003`, `004`, `005`)**
     - Source: None (unless live UI wiring defect is uncovered)
     - Tests: `tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py` (or split second E2E file if >480 LOC)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -138,12 +138,14 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_sequencer_panel.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/cutscene/test_sequencer_panel.py)
   - [MODIFY] [test_cutscene_step_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_cutscene_step_inspector.py)
   - [MODIFY] [test_cutscene_mutator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/state/test_cutscene_mutator.py)
-- [ ] **E2E Tests (WP2 & WP3)**
+- [x] **E2E Tests (WP2 & WP3)**
   - [MODIFY] [test_e2e_cutscene_editor.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py)
+  - [NEW] [test_e2e_cutscene_inspector_and_preview.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_cutscene_inspector_and_preview.py)
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Tightened `DSN-CUTSCENE-EDITOR.md` (`001-C-001` -> `a39cc`, `002-C-002` -> `8755a`, `003-C-002` -> `4b398`), expanded `UC-DSN-015` to Scenarios A–D, synchronized `e2e_coverage.yaml` and 5 unit test `@pytest.mark.constraint` hashes. Verified `e2e-coverage --context dsn` (0 integrity issues) and `DOC-SPC-002` (`[PASS] 0 violations found`).
 - **WP2 Completed:** Implemented UI-driven Scenarios A & B in `test_e2e_cutscene_editor.py` driving `PlayerInspector._initial_cutscene_combo`, `HotspotInspector` autocomplete + action edit, atomic rename sync + `SceneIO` YAML round-trip, empty-state check, all 7 structural Sequencer toolbar controls (`+ Add Step` QMenu, `Up`, `Down`, `Into Block`, `Out of Block`, `Duplicate`, `Delete`), Undo/Redo, and inline validation badges. Verified targeted pytest (`3 passed`) and `run_qa.py --preflight` (all checks `[PASS]`).
+- **WP3 Completed:** Split Scenarios C & D cleanly into `test_e2e_cutscene_inspector_and_preview.py` (keeping both E2E files well under 300 LOC) covering all 10 `CutsceneStepInspector` forms (`walk_to`, `face_entity`, `return_to_origin`, `pause_entity`, `resume_entity`, `play_animation` + `loop`/`wait` guard, `wait`, `start_dialog`, `camera_zoom`, `camera_reset`), `GuidePane` trajectory rendering, `Pick on Canvas`, `EditorPane` handle drag + Undo, handle-click->Sequencer sync, all 5 transport buttons (`Play`, `Pause`, `Step`, `Stop`, `Reset`) with clean restore, and `RunConfigurationDialog` (`_cutscene_combo`) runtime preview staging. Verified targeted pytest (`5 passed`) and `run_qa.py --preflight` (all checks `[PASS]`).
 
 ---
 

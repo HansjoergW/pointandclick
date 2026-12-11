@@ -3,14 +3,9 @@
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QImage, QPainter
 from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerAppDriver
 
-from pacdesigner.canvaspane.cutscene_gizmo import CutsceneGizmoElement
-from pacdesigner.canvaspane.protocols import CanvasMouseEvent
 from pacdesigner.cutscene.sequencer_panel import CutsceneSequencerPanel
-from pacdesigner.inspector.cutscene_step_inspector import CutsceneStepInspector
 from pacdesigner.inspector.hotspot_inspector import HotspotInspector
 from pacdesigner.inspector.player.player_inspector import PlayerInspector
 from pacdesigner.state.scene_io import SceneIO
@@ -21,7 +16,6 @@ from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepSequential,
     CutsceneStepWalkTo,
 )
-from pacframework.core.navigation.geometry import Point
 from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 
 
@@ -210,53 +204,3 @@ def test_e2e_cutscene_sequencer_toolbar_nesting_undo_and_validation(
     ]
     ctx.set_selection(item_id="cutscene:validation_case")
     _assert_sequencer_validation_badges(sequencer=sequencer)
-
-
-@pytest.mark.e2e
-@pytest.mark.usecase("UC-DSN-015")
-def test_e2e_cutscene_inspector_gizmo_and_preview(
-    designer_driver: DesignerAppDriver,
-) -> None:
-    """UC-DSN-015 Scenario B: Step Inspector Pick-on-Canvas, Gizmo sync, and in-editor preview."""
-    driver = designer_driver
-    ctx = driver.context
-    driver.window._tree_view.create_cutscene(cutscene_id="opening")
-    ctx.set_selection(item_id="cutscene:opening")
-    sequencer = driver.window._cutscene_sequencer
-    sequencer.insert_step_by_action(action="walk_to")
-    sequencer.insert_step_by_action(action="start_dialog")
-
-    driver.step("Step 1: Select walk_to step, click Pick on Canvas, and verify handle->Sequencer sync")
-    ctx.set_cutscene_step_selection(cutscene_id="opening", step_path=(0,))
-    inspector = driver.window._inspector_panel._current_widget
-    assert isinstance(inspector, CutsceneStepInspector)
-    assert sequencer.selected_step_path() == (0,)
-
-    inspector._pick_target_btn.click()
-    gizmo = driver.window._canvas_scene_model.get_element(entity_id="cutscene:opening")
-    assert isinstance(gizmo, CutsceneGizmoElement)
-    _, target_h = ctx.target_dimensions
-    pick_evt = CanvasMouseEvent(scene_pos=Point(x=240.0, y=float(target_h) - 120.0), button=Qt.MouseButton.LeftButton)
-    assert gizmo.on_edit_mouse_press(event=pick_evt) is True
-    step0 = ctx.scene.cutscenes["opening"][0]
-    assert isinstance(step0, CutsceneStepWalkTo)
-    assert step0.position == PixelPoint(x=240, y=120)
-
-    driver.step("Step 2: Drive MainWindow sequencer Play/Stop and verify live canvas preview + clean restore")
-    ctx.undo_stack.setClean()
-    assert ctx.is_dirty is False
-    sequencer._play_btn.click()
-    preview_player = driver.window._cutscene_preview_player
-    assert preview_player.is_playing is True
-    preview_player.tick(delta_time=1.0)
-    preview_player.tick(delta_time=0.1)
-    assert preview_player.active_callout is not None
-
-    img = QImage(400, 300, QImage.Format.Format_ARGB32)
-    painter = QPainter(img)
-    gizmo.draw_guide_pane(painter=painter)
-    painter.end()
-
-    sequencer._stop_btn.click()
-    assert preview_player.is_playing is False
-    assert ctx.is_dirty is False

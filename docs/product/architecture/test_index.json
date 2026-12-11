@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-11T14:23:09.140077+00:00",
+  "generated_at": "2026-12-11T14:27:16.780278+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -144,12 +144,22 @@
     "tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py": {
       "summary": "End-to-End tests for DSN-CUTSCENE-EDITOR: Cutscene authoring, sequencer, gizmos, and preview.",
       "category": "e2e",
-      "hash": "sha256:3f1f06d2f63e972211c80698011a7ae3402fd29ecd48c071cdda78056e9bea78",
+      "hash": "sha256:2459c0a0ea2c8f5b1c52e3b09d4f156ae71ca6c48edb0bd0b38ea3a90428c215",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_cutscene_hierarchy_references_and_yaml_roundtrip",
-        "test_e2e_cutscene_inspector_gizmo_and_preview",
         "test_e2e_cutscene_sequencer_toolbar_nesting_undo_and_validation"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_cutscene_inspector_and_preview.py": {
+      "summary": "End-to-End tests for DSN-CUTSCENE-EDITOR: Step Inspector forms, Canvas Gizmos & Preview Transport.",
+      "category": "e2e",
+      "hash": "sha256:14bfc1b6d60afff89ae866fe4657942e6720d410c77f36d7f7bc78373e37c26d",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_e2e_cutscene_canvas_gizmo_pick_drag_and_selection_sync",
+        "test_e2e_cutscene_preview_transport_and_runtime_runner",
+        "test_e2e_cutscene_step_inspector_all_forms"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py": {
