@@ -14,9 +14,6 @@ designer
   -> Frage: wie soll das im Konfig aussehen? soll Emitter eigenständig bleiben? soll das dann im Designer nicht entsprechend angezeigt werden?
 
 
-
-wie werden built-in rules und project rules auseinander gehalten? -> bezülgich ID?
-
 benötigen wir noch so eine art projekt-konfigurations editor?
 oder würden wir dasganz trivial via yaml editor mit schema prüfung machen?
 wäre vielleicht auch interessant, wenn wir szenen so auch editieren könnten.
