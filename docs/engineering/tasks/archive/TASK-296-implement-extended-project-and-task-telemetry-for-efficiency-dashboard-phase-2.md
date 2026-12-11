@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-296: Implement Extended Project and Task Telemetry for Efficiency Dashboard (Phase 2)
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Local Tool Specification: [DASHBOARD_SPEC.md](../../../../tools/task_efficiency/DASHBOARD_SPEC.md) (Phase 2: `F-TOOL-DASH-006`, constraints `C-001`–`C-004`; **`F-TOOL-DASH-006-C-005` explicitly dropped / out of scope**)
@@ -249,31 +249,32 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 9 user turns / 103 agent steps
+- **Phases (Tools & Turns):** Prep: 11 tools (2 user turns) | Impl: 143 tools (7 user turns)
+- **Orientation Overhead:** Impl Orient: 49 calls (before first code edit) | Prep Orient: 11 calls
+- **Total Tool Invocations:** 154
+- **Top Tools:** `run_command`: 39 (25.3%), `read_file`: 37 (24.0%), `edit_file`: 32 (20.8%), `update_focus`: 16 (10.4%), `call_mcp_tool`: 7 (4.5%)
+- **Code Churn:** +594 / -71 lines (Net: +523, Total: 665 across 21 files)
+- **Read-to-Write Ratio:** 4.60 | **AST-to-View Ratio:** 0.19 | **Targeted Inspection Ratio:** 0.22
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `db.py` (4 views): `c:/ieu/projects/pointAndClick/tools/task_efficiency/db.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (4x on 'db.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (49 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - Audited against `docs/engineering/lessons_learned.md` (`manage_lessons.py audit TASK-296`).
 - Always verify dataclass field names (`tools/runqa/models.py`) before authoring unit tests for `tools/` modules not indexed in `code_index.json`.
 - Any side-effecting QA telemetry file write (`qa_runs.jsonl`) in `tools/runqa/cli.py` must execute **before** `write_qa_stamp()` so `build/qa_last_run.json` tree-hash validation stays fresh for `--stage archive`.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **264** (Chronologically sorted by completion date)
+Total Tasks Tracked: **265** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-11 | `TASK-296` | Implement Extended Project and Task T... | 286 (9/103) | 154 (11/143) | 49 | +594 | -71 | +523 | 4.6:1 | 5 | 274 (40092) | 292 (32404) | `50d4d1b` |
 | 2026-12-06 | `TASK-295` | Redesign Project Health and Task Effi... | 373 (28/147) | 180 (46/134) | 60 | +685 | -89 | +596 | 2.6:1 | 10 | 274 (40092) | 292 (32404) | `71e8412` |
 | 2026-12-04 | `TASK-294` | Implement Designer Cutscene Authoring... | 815 (24/220) | 544 (37/507) | 65 | +3380 | -1273 | +2107 | 1.4:1 | 27 | 274 (40092) | 292 (32404) | `cac47be` |
 | 2026-12-02 | `TASK-293` | Implement Framework E2E Use Cases for... | 699 (27/196) | 454 (81/373) | 126 | +2438 | -748 | +1690 | 2.4:1 | 13 | 265 (36692) | 283 (31328) | `34c392c` |
@@ -75,7 +76,7 @@ Total Tasks Tracked: **264** (Chronologically sorted by completion date)
 | 2026-11-06 | `TASK-235` | fix-editorpane-movement-selection-ver... | 1392 (22/695) | 648 (150/498) | 158 | +1636 | -812 | +824 | 2.1:1 | 13 | 258 (32852) | 231 (22846) | `4ae09e6` |
 | 2026-11-05 | `TASK-234` | fix-scene-designer-editorpane-interac... | 1092 (32/544) | 501 (7/494) | 85 | +2015 | -322 | +1693 | 0.5:1 | 12 | 258 (32727) | 229 (22572) | `1e6786c` |
 | 2026-11-04 | `TASK-233` | scene-designer-editorpane-direct-mani... | 2907 (26/1425) | 1362 (140/1222) | 80 | +4911 | -2917 | +1994 | 1.1:1 | 41 | 258 (32660) | 226 (22326) | `a078ed6` |
-| 2026-11-03 | `TASK-232` | animated-drawing-spritesheet-picker-a... | 742 (29/363) | 334 (93/241) | 98 | +1053 | -295 | +758 | 1.2:1 | 8 | 279 (34966) | 237 (23693) | `9bee84c` |
+| 2026-11-03 | `TASK-232` | animated-drawing-spritesheet-picker-a... | 721 (27/353) | 326 (93/233) | 98 | +1053 | -295 | +758 | 1.2:1 | 8 | 279 (34966) | 237 (23693) | `9bee84c` |
 | 2026-11-02 | `TASK-231` | fix-scene-designer-inspector-inputs-a... | 849 (16/422) | 405 (117/288) | 133 | +751 | -376 | +375 | 1.8:1 | 9 | 276 (34367) | 234 (23397) | `c71b946` |
 | 2026-11-02 | `TASK-230` | enforce-bugfix-reproduction-test-work... | 356 (13/174) | 149 (22/127) | 47 | +325 | -158 | +167 | 3.2:1 | 4 | 276 (34296) | 234 (23320) | `a830d41` |
 | 2026-11-02 | `TASK-229` | enforce-anti-over-exploration-hooks-a... | 365 (16/182) | 159 (25/134) | 49 | +542 | -294 | +248 | 2.9:1 | 6 | 276 (34296) | 234 (23320) | `6d56dbe` |
