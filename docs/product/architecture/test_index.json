@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-06T14:05:43.864697+00:00",
+  "generated_at": "2026-12-11T14:23:09.140077+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -144,11 +144,12 @@
     "tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py": {
       "summary": "End-to-End tests for DSN-CUTSCENE-EDITOR: Cutscene authoring, sequencer, gizmos, and preview.",
       "category": "e2e",
-      "hash": "sha256:52cc97b39cf64d276ed2db1498f5fda4f5cedad34e47fc28a6f9efde4bb88607",
+      "hash": "sha256:3f1f06d2f63e972211c80698011a7ae3402fd29ecd48c071cdda78056e9bea78",
       "compliance_rules": [],
       "test_cases": [
-        "test_e2e_cutscene_hierarchy_and_sequencer_nesting",
-        "test_e2e_cutscene_inspector_gizmo_and_preview"
+        "test_e2e_cutscene_hierarchy_references_and_yaml_roundtrip",
+        "test_e2e_cutscene_inspector_gizmo_and_preview",
+        "test_e2e_cutscene_sequencer_toolbar_nesting_undo_and_validation"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py": {
@@ -1121,7 +1122,7 @@
     "tests/functional/unit/pacdesigner/commands/test_cutscene_commands.py": {
       "summary": "Unit tests for cutscene QUndoCommands, Hierarchy Cutscenes node, and Inspector integration.",
       "category": "unit",
-      "hash": "sha256:64b5480cc59253198b6e3ac14061dd3f904f953bda7a1da2b53aa4f8cd7620d3",
+      "hash": "sha256:f7e2fd29b03734a74abacdaae196ad9e08d03e4c7139b46b1c768b4a4dcb4713",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_commands_undo_redo_and_reference_sync",
@@ -1226,7 +1227,7 @@
     "tests/functional/unit/pacdesigner/cutscene/test_sequencer_model.py": {
       "summary": "Unit tests for CutsceneSequencerModel tree projection, step factories, and validation.",
       "category": "unit",
-      "hash": "sha256:1a55d6b2a10ab093b41071b2498e8eea4d7f453a27da6afeddc0bd0be0fe285a",
+      "hash": "sha256:297fcf1e1047775e9d872dc0f3076d9a7943ad9e270167e3acd27f6cfa66eadb",
       "compliance_rules": [],
       "test_cases": [
         "test_sequencer_model_nested_projection_and_step_factories",
@@ -1236,7 +1237,7 @@
     "tests/functional/unit/pacdesigner/cutscene/test_sequencer_panel.py": {
       "summary": "Unit tests for CutsceneSequencerPanel nested ActionList UI and undo integration.",
       "category": "unit",
-      "hash": "sha256:bca892710bba810953c29a61e1da512f6f90830bd0ea7fd5be8c3e06118e3089",
+      "hash": "sha256:8246a2198c98314a75dad4e24ad959db3745ba9834e18a87d233ba7509472cdc",
       "compliance_rules": [],
       "test_cases": [
         "test_sequencer_panel_empty_state_insert_nested_reorder_duplicate_delete_undo",
@@ -1475,7 +1476,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_cutscene_step_inspector.py": {
       "summary": "Unit tests for CutsceneStepInspector dynamic pickers and schema-driven forms.",
       "category": "unit",
-      "hash": "sha256:3fe84c5a62c4bb4c4df17938bef281d3a9ac69ace505e38e0687fd5d1712e091",
+      "hash": "sha256:0be9e613ff84f3360c9c732be962d9d2deaa74b71660b0c3fdb633937e4a6dc8",
       "compliance_rules": [],
       "test_cases": [
         "test_dialog_and_camera_step_inspectors_and_panel_mounting",
@@ -1691,7 +1692,7 @@
     "tests/functional/unit/pacdesigner/state/test_cutscene_mutator.py": {
       "summary": "Unit tests for CutsceneMutator scene cutscene and nested ActionList mutations.",
       "category": "unit",
-      "hash": "sha256:7d858d0af844bb283ba7151f6e18d9644f594b8dcab6e36e026fdfb1c7fec839",
+      "hash": "sha256:83f0d82c13febe4db0345447b83987da46fa65fadfce00560a545641ae9fcd23",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_create_duplicate_delete_and_validation",

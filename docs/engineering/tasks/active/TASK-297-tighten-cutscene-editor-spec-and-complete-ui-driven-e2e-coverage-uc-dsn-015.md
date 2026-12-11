@@ -92,7 +92,7 @@ Close the fidelity gap between the claimed E2E coverage of `DSN-CUTSCENE-EDITOR`
     - Docs: `docs/product/specs/dsn/DSN-CUTSCENE-EDITOR.md`, `docs/product/usecases/dsn/UC-DSN-015-cutscene-authoring-and-choreography-preview.md`, `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Tests (hash sync only if modified): `tests/functional/unit/pacdesigner/...`, `tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py`
     - Gate: `poetry run python -m tools.ase_compliance spec-sync` + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` + `poetry run python -m tools.ase_compliance e2e-coverage --context dsn` -> `git commit`
-  - [ ] **WP2: UI-Driven E2E Scenarios A & B — Hierarchy, References, YAML Round-Trip, Sequencer Toolbar & Validation (`001` & `002`)**
+  - [x] **WP2: UI-Driven E2E Scenarios A & B — Hierarchy, References, YAML Round-Trip, Sequencer Toolbar & Validation (`001` & `002`)**
     - Source: None (unless live UI wiring defect is uncovered)
     - Tests: `tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py`
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -143,6 +143,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Tightened `DSN-CUTSCENE-EDITOR.md` (`001-C-001` -> `a39cc`, `002-C-002` -> `8755a`, `003-C-002` -> `4b398`), expanded `UC-DSN-015` to Scenarios A–D, synchronized `e2e_coverage.yaml` and 5 unit test `@pytest.mark.constraint` hashes. Verified `e2e-coverage --context dsn` (0 integrity issues) and `DOC-SPC-002` (`[PASS] 0 violations found`).
+- **WP2 Completed:** Implemented UI-driven Scenarios A & B in `test_e2e_cutscene_editor.py` driving `PlayerInspector._initial_cutscene_combo`, `HotspotInspector` autocomplete + action edit, atomic rename sync + `SceneIO` YAML round-trip, empty-state check, all 7 structural Sequencer toolbar controls (`+ Add Step` QMenu, `Up`, `Down`, `Into Block`, `Out of Block`, `Duplicate`, `Delete`), Undo/Redo, and inline validation badges. Verified targeted pytest (`3 passed`) and `run_qa.py --preflight` (all checks `[PASS]`).
 
 ---
 
