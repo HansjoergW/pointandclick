@@ -67,7 +67,7 @@ Close the E2E fidelity gap across the three core Scene Designer authoring specif
   - `004-C-007`, `013-C-001`, `009-C-002`, `006-C-004`, `011-C-002`: Drive `+ Add Component` / Remove controls (including `movement` and `obstacle`), `EntrancesInspector` add/edit/delete + Undo/Redo, and real EditorPane vertex click -> Inspector coordinate-list selection & scroll-into-view.
   - `004-C-005`, `013-C-003`: Assert scroll position / section expansion / focus when selecting `:obstacle` or `:audio` child nodes.
   - `001-C-003`, `002-C-002`, `006-C-003`, `008-C-002`, `012-C-002`, `013-C-002`: Cover external modification focus retention, walkbox edit undo, min-vertex guard, ambience + `fade_in`, all parallax layer fields (`image`, `scroll_factor_y`, `offset_x/y`, `repeat_x/y`), and audio `file`/`bus`/`volume` + undo.
-- [ ] **`DSN-CANVAS` (100/100 Constraints Verified via Live UI & Real Assertions):**
+- [x] **`DSN-CANVAS` (100/100 Constraints Verified via Live UI & Real Assertions):**
   - `005-C-002`, `006-C-001..003`, `008-C-003..013`, `009-C-003..015`, `015-C-002`, `016-C-003`: Replace `assert not img.isNull()` rubber-stamps with real projected element state, geometry, non-transparent pixel/bounding checks, instantiated Patrol/Ellipse/Fallback gizmos, `GamePane` depth sort (`008-C-001`) and foreground toggle (`008-C-002`).
   - `004-C-001/002`: Exercise real mouse drags on hotspot body (asserting vertices + `walk_to` move synchronously) and hotspot bounding resize handles (asserting Inspector updates).
   - `010-C-009/010/013`, `011-C-006..010`, `012-C-001..009`, `013-C-001/003..007`, `014-C-002`: Exercise exact delta assertions on ellipse `radius_x`/`radius_y`/altitude/ground anchor handles + Inspector sync; walk-to pin Shift+multi-select + drag + Shift+5px nudge + Inspector edit; patrol waypoint Shift multi-select & drag; click-select player pin without mutating `player_elem._selected = True`.
@@ -89,7 +89,7 @@ Close the E2E fidelity gap across the three core Scene Designer authoring specif
   - [x] **WP2: Remediate `DSN-INSPECTOR` E2E Coverage**
     - Tests: `tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_pickers.py` (New)
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Remediate `DSN-CANVAS` E2E Coverage**
+  - [x] **WP3: Remediate `DSN-CANVAS` E2E Coverage**
     - Tests: `tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py`, `tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py`, `tests/functional/e2e/pacdesigner/test_e2e_canvas_rendering_and_hotspots.py` (New), `tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py`, `tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py`
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP4: Allowlist Burn-Down & Full Quality Gate**
@@ -125,8 +125,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: `pacdesigner.canvaspane.elements` (`LL-IMP-028` UI-wiring bug fix)**
+  - [MODIFY] [player_element.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/player_element.py) — Skip pushing no-op `UpdatePlayerPropertyCommand` in `on_edit_mouse_release` when `_spawn_point == _initial_spawn`, so click-selecting the player spawn pin preserves `_selected = True` for subsequent keyboard nudging without polluting the Undo stack.
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 (`DSN-HIERARCHY` E2E & Shared Drivers)**
@@ -143,10 +143,18 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_e2e_inspector_geometry_and_scene.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py)
   - [MODIFY] [test_e2e_inspector_drawables_and_components.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py)
   - [NEW] [test_e2e_inspector_pickers.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_pickers.py)
+- [x] **WP3 (`DSN-CANVAS` E2E, Rendering/Hotspots Split & Shared Drivers)**
+  - [MODIFY] [canvas_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/canvas_driver.py)
+  - [MODIFY] [test_e2e_canvas_viewport_and_guides.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py)
+  - [NEW] [test_e2e_canvas_rendering_and_hotspots.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_canvas_rendering_and_hotspots.py)
+  - [MODIFY] [test_e2e_canvas_pins_and_gizmos.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py)
+  - [MODIFY] [test_e2e_editor_pane_manipulation.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py)
+  - [MODIFY] [test_e2e_movement_editing.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py)
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Remediated `DSN-HIERARCHY` E2E tests (`test_e2e_hierarchy_lifecycle_and_parallax.py`, `test_e2e_pane_and_hierarchy_visibility.py`). Upgraded `HierarchyDriverMixin.add_drawing_via_tree_context_menu` to drive live `AddDrawingDialog` widgets for both static and animated drawings, added `world_to_viewport`/`click_canvas_world`/`drag_canvas_world`/`count_non_transparent_pixels` to `CanvasDriverMixin`, and `edit_player_in_inspector` to `InspectorDriverMixin`. Verified 4/4 WP1 E2E tests + `run_qa.py --preflight` green.
 - **WP2 Completed:** Remediated `DSN-INSPECTOR` E2E tests (`test_inspector_lifecycle_e2e.py`, `test_e2e_inspector_geometry_and_scene.py`, `test_e2e_inspector_drawables_and_components.py`) and split out `test_e2e_inspector_pickers.py`. Replaced all `_on_add_component`, `undo_stack.undo()`, `vertex_selected.emit()`, and standalone picker instantiations with live Qt widget interactions (Drawbox spinners + aspect-ratio lock, Patrol/Ellipse movement sections, Audio BGM + Ambience, all Parallax Layer fields, live Browse-button ScopedAsset/Audio/SpriteSheet pickers, and `LpcSpriteCreatorDialog` `sprite_exported` auto-assignment). Added minimal valid WAV fixtures to `sandbox_fixture.py`. Verified 7/7 WP2 E2E tests + `run_qa.py --preflight` green.
+- **WP3 Completed:** Remediated `DSN-CANVAS` E2E tests (`test_e2e_canvas_viewport_and_guides.py`, `test_e2e_canvas_pins_and_gizmos.py`, `test_e2e_editor_pane_manipulation.py`, `test_e2e_movement_editing.py`) and split out `test_e2e_canvas_rendering_and_hotspots.py`. Replaced `assert not img.isNull()` with `count_non_transparent_pixels` over scene-sized QImages, replaced all direct model/selection mutations (`_selected = True`, `layers.append`, `drawings.append`, `entrances = ...`, `editor_pane.nudge_selected`) with live Qt UI interactions. Removing `player_elem_after._selected = True` exposed a genuine UI-wiring bug in `PlayerCharacterElement.on_edit_mouse_release` (pushing a 0-delta command on plain click cleared `_selected`), which was fixed in scope per `LL-IMP-028`. Verified 10/10 WP3 E2E tests + 5/5 `test_player_element` unit tests + `run_qa.py --preflight` green.
 
 ---
 

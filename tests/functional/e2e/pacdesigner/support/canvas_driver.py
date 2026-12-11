@@ -266,9 +266,18 @@ class CanvasDriverMixin:
         canvas._v_scrollbar.setValue(y)
         self._pace(f"Scrubbed parallax scrollbars to ({x}, {y})")
 
-    def render_pane_to_image(self, *, pane_name: str | None = None, width: int = 800, height: int = 600) -> QImage:
+    def render_pane_to_image(
+        self,
+        *,
+        pane_name: str | None = None,
+        width: int | None = None,
+        height: int | None = None,
+    ) -> QImage:
         """Render either a single named pane or the full CanvasPaneManager into an offscreen QImage."""
-        img = QImage(width, height, QImage.Format.Format_ARGB32)
+        bg_w, bg_h = self._context.target_dimensions
+        img_w = width if width is not None else max(800, int(bg_w))
+        img_h = height if height is not None else max(600, int(bg_h))
+        img = QImage(img_w, img_h, QImage.Format.Format_ARGB32)
         img.fill(0)
         painter = QPainter(img)
         try:

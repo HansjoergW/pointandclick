@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-11T15:56:16.747828+00:00",
+  "generated_at": "2026-12-11T16:01:53.825322+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -54,7 +54,7 @@
     "tests/functional/e2e/pacdesigner/support/canvas_driver.py": {
       "summary": "3-Pane Canvas viewport, selection, and direct manipulation driver mixin.",
       "category": "e2e",
-      "hash": "sha256:81ddcd47d6d74caa09025a5c46346cabf9a4c886f6ed5f85a4c2df5d2ea11fc1",
+      "hash": "sha256:a23fd5d1f47094fa9a681d7c1c3fe243612e6da17f87e146753deab780b0f912",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -110,7 +110,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py": {
       "summary": "End-to-End tests for DSN-CANVAS Part B: direct manipulation gizmos and pins in EditorPane.",
       "category": "e2e",
-      "hash": "sha256:61ab23383102a97fe25ce51f288bf05337b2467c48075e56dba4784778e4d503",
+      "hash": "sha256:6e4c3adf329bf7a2b4484a2059e09903277608bdc07b2256f6311724370c9c3c",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_drawable_anchor_patrol_and_ellipse_gizmos",
@@ -118,14 +118,23 @@
         "test_canvas_walkbox_and_hotspot_handle_manipulation"
       ]
     },
-    "tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py": {
-      "summary": "End-to-End tests for DSN-CANVAS Part A: viewport, 3-pane rendering, guides, clipping & parallax.",
+    "tests/functional/e2e/pacdesigner/test_e2e_canvas_rendering_and_hotspots.py": {
+      "summary": "End-to-End tests for DSN-CANVAS rendering, GamePane/GuidePane projection, and hotspot manipulation.",
       "category": "e2e",
-      "hash": "sha256:26e3f56b4fd1395d3e6fafaf9212d764192c01a479f26b6309e093529b36936f",
+      "hash": "sha256:33af4ccb05fe37c64288fecdbbb6bbb1adb748b844cb06c2c2d7ad4561af5b54",
       "compliance_rules": [],
       "test_cases": [
-        "test_canvas_game_pane_presentation_and_zero_interception",
-        "test_canvas_guide_pane_trajectories_obstacles_and_editor_decoupling",
+        "test_canvas_game_pane_presentation_depth_sort_and_foreground_toggle",
+        "test_canvas_guide_pane_overlays_gizmos_and_editor_decoupling",
+        "test_canvas_hotspot_vertex_drag_and_inspector_sync"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py": {
+      "summary": "End-to-End tests for DSN-CANVAS Part A: viewport, 3-pane autonomy, Y-parity, clipping & parallax.",
+      "category": "e2e",
+      "hash": "sha256:6dc2595be4f7ab93bb44a712451163e7d6b3ed1fbcbd410bd78737becad03647",
+      "compliance_rules": [],
+      "test_cases": [
         "test_canvas_viewport_clipping_parallax_scrollbars_and_pin_mode",
         "test_canvas_viewport_navigation_panes_and_y_parity"
       ]
@@ -165,7 +174,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py": {
       "summary": "End-to-End test for direct manipulation of walkbox and hotspots in EditorPane (UC-DSN-004).",
       "category": "e2e",
-      "hash": "sha256:0abf09a3433b8810e24996027cc291b4651261e30573e5c1db2fd9f12b94d010",
+      "hash": "sha256:9db7090468c15a4c04b928c722aafb7512937dca77edcecfc76d7366ccf3ac09",
       "compliance_rules": [],
       "test_cases": [
         "test_editor_pane_direct_manipulation_e2e"
@@ -225,7 +234,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py": {
       "summary": "End-to-End tests for movement trajectory manipulation and wireframes in EditorPane (UC-DSN-005).",
       "category": "e2e",
-      "hash": "sha256:c072c611990125dfabdd1c2e819ca07ab3e5bc7adeeff7e11dc24ed040660148",
+      "hash": "sha256:c934474b9e7ab85260199f622bbf19232bb45184eb4ac66fbf7fe98967ba240c",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_movement_editing_workflow"

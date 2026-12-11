@@ -245,6 +245,9 @@ class PlayerCharacterElement:
 
         self._is_dragging = False
 
+        if self._spawn_point == self._initial_spawn:
+            return True
+
         if self._context is not None:
             from pacdesigner.commands.scene_property_commands import UpdatePlayerPropertyCommand
             from pacframework.core.navigation.pixel_geometry import PixelPoint
