@@ -2,7 +2,7 @@
 id: TASK-297
 title: Tighten Cutscene Editor Spec and Complete UI-Driven E2E Coverage (UC-DSN-015)
 type: task
-status: planned
+status: active
 task_type: GENERAL
 description: "Task TASK-297: Tighten Cutscene Editor Spec and Complete UI-Driven E2E Coverage (UC-DSN-015)."
 tags: [task, general]
@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-297: Tighten Cutscene Editor Spec and Complete UI-Driven E2E Coverage (UC-DSN-015)
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:** 
   - Target Specification: [DSN-CUTSCENE-EDITOR.md](../../../product/specs/dsn/DSN-CUTSCENE-EDITOR.md) (`F-DSN-CUTSCENE-EDITOR-001` through `005`)
@@ -20,7 +20,7 @@ tags: [task, general]
   - Active Guidelines: [tests.md](../../guidelines/tests.md), [python_pyside6_guideline.md](../../guidelines/code/python_pyside6_guideline.md), [designer.md](../../guidelines/designer.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `a3c4090d-5eff-42ba-b3e6-fd2a0ad8c87a`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `a3c4090d-5eff-42ba-b3e6-fd2a0ad8c87a`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-297-thoughts.md](../../../scratch/TASK-297-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -88,7 +88,7 @@ Close the fidelity gap between the claimed E2E coverage of `DSN-CUTSCENE-EDITOR`
   - **Scenario Decomposition:** Split `test_e2e_cutscene_editor.py` into 4 focused E2E scenario test functions matching `UC-DSN-015` Scenarios A–D (Hierarchy & Persistence, Sequencer Toolbar & Validation, Step Inspector & Gizmo Manipulation, Transport Preview & Runtime Runner) to keep each test readable and the file well under the 500 LOC green-zone ceiling (split into a second file `test_e2e_cutscene_preview_and_inspector.py` if total LOC approaches ~480).
 - **Declarative Overrides & Behavior Suppression:** N/A (tests only; headless preview runner subprocess launch mocked via `monkeypatch`).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Tighten `DSN-CUTSCENE-EDITOR.md`, `UC-DSN-015`, and Synchronize Spec Hashes**
+  - [x] **WP1: Tighten `DSN-CUTSCENE-EDITOR.md`, `UC-DSN-015`, and Synchronize Spec Hashes**
     - Docs: `docs/product/specs/dsn/DSN-CUTSCENE-EDITOR.md`, `docs/product/usecases/dsn/UC-DSN-015-cutscene-authoring-and-choreography-preview.md`, `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Tests (hash sync only if modified): `tests/functional/unit/pacdesigner/...`, `tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py`
     - Gate: `poetry run python -m tools.ase_compliance spec-sync` + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` + `poetry run python -m tools.ase_compliance e2e-coverage --context dsn` -> `git commit`
@@ -126,17 +126,23 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Specification & Use Case Documentation (WP1)**
+  - [MODIFY] [DSN-CUTSCENE-EDITOR.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CUTSCENE-EDITOR.md)
+  - [MODIFY] [UC-DSN-015-cutscene-authoring-and-choreography-preview.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-015-cutscene-authoring-and-choreography-preview.md)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests (Spec Hash Sync — WP1)**
+  - [MODIFY] [test_cutscene_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_cutscene_commands.py)
+  - [MODIFY] [test_sequencer_model.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/cutscene/test_sequencer_model.py)
+  - [MODIFY] [test_sequencer_panel.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/cutscene/test_sequencer_panel.py)
+  - [MODIFY] [test_cutscene_step_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_cutscene_step_inspector.py)
+  - [MODIFY] [test_cutscene_mutator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/state/test_cutscene_mutator.py)
+- [ ] **E2E Tests (WP2 & WP3)**
+  - [MODIFY] [test_e2e_cutscene_editor.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Tightened `DSN-CUTSCENE-EDITOR.md` (`001-C-001` -> `a39cc`, `002-C-002` -> `8755a`, `003-C-002` -> `4b398`), expanded `UC-DSN-015` to Scenarios A–D, synchronized `e2e_coverage.yaml` and 5 unit test `@pytest.mark.constraint` hashes. Verified `e2e-coverage --context dsn` (0 integrity issues) and `DOC-SPC-002` (`[PASS] 0 violations found`).
 
 ---
 

@@ -23,7 +23,7 @@ from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawi
 
 @pytest.mark.feature("F-DSN-CUTSCENE-EDITOR-003", hash="d4f60")
 @pytest.mark.constraint("F-DSN-CUTSCENE-EDITOR-003-C-001", hash="5d48b")
-@pytest.mark.constraint("F-DSN-CUTSCENE-EDITOR-003-C-002", hash="05a5d")
+@pytest.mark.constraint("F-DSN-CUTSCENE-EDITOR-003-C-002", hash="4b398")
 def test_walk_to_mode_switching_and_entity_dropdown(qtbot: QtBot) -> None:
     """Verifies dynamic entity selector and walk_to absolute/relative_entity + store_origin switching."""
     scene = SceneIO.create_empty_scene(scene_id="step_room")

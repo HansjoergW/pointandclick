@@ -16,7 +16,7 @@ from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 @pytest.mark.feature("F-DSN-CUTSCENE-EDITOR-002", hash="152ed")
 @pytest.mark.constraint("F-DSN-CUTSCENE-EDITOR-002-C-001", hash="4273e")
-@pytest.mark.constraint("F-DSN-CUTSCENE-EDITOR-002-C-002", hash="1f310")
+@pytest.mark.constraint("F-DSN-CUTSCENE-EDITOR-002-C-002", hash="8755a")
 @pytest.mark.constraint("F-DSN-CUTSCENE-EDITOR-002-C-003", hash="584a0")
 def test_sequencer_panel_empty_state_insert_nested_reorder_duplicate_delete_undo(qtbot: QtBot) -> None:
     """Verifies empty state, nested step insertion, reordering, duplication, deletion, and undo/redo."""

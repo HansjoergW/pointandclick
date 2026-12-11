@@ -17,7 +17,7 @@ from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 
 
 @pytest.mark.feature("F-DSN-CUTSCENE-EDITOR-001", hash="3a134")
-@pytest.mark.constraint("F-DSN-CUTSCENE-EDITOR-001-C-001", hash="c0160")
+@pytest.mark.constraint("F-DSN-CUTSCENE-EDITOR-001-C-001", hash="a39cc")
 def test_cutscene_create_duplicate_delete_and_validation() -> None:
     """Verifies unique ID validation, creation, duplication, and deletion."""
     scene = SceneIO.create_empty_scene(scene_id="test_room")
