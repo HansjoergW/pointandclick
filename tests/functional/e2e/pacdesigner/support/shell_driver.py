@@ -198,6 +198,20 @@ class ShellDriverMixin:
         self._context.set_project_root(project_root=str(project_root))
         self._pace("Reloaded project root")
 
+    def select_scene_in_toolbar(self, *, name_contains: str) -> None:
+        """Select a discovered scene by substring in MainWindow's toolbar scene selector."""
+        from PySide6.QtWidgets import QApplication
+
+        combo = self._window._scene_selector
+        for i in range(combo.count()):
+            if name_contains in combo.itemText(i) or name_contains in str(combo.itemData(i)):
+                combo.setCurrentIndex(i)
+                QApplication.processEvents()
+                self._pace(f"Selected scene '{combo.itemText(i)}' from toolbar")
+                return
+        available = [combo.itemText(i) for i in range(combo.count())]
+        raise AssertionError(f"Scene containing '{name_contains}' not found in toolbar. Available: {available}")
+
     def save_scene(self) -> None:
         """Trigger File -> Save Scene action."""
         self._window.action_save_scene()

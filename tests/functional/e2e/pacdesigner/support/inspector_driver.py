@@ -129,8 +129,16 @@ class InspectorDriverMixin:
         w._wb_height_spin.editingFinished.emit()
         self._pace(f"Edited world bounds in inspector to {width}x{height}")
 
-    def edit_audio_in_inspector(self, *, music_volume: float, music_loop: bool, fade_in: float) -> None:
-        """Edit music volume, loop, and fade-in in AudioInspector."""
+    def edit_audio_in_inspector(
+        self,
+        *,
+        music_volume: float,
+        music_loop: bool,
+        fade_in: float,
+        ambience_volume: float | None = None,
+        ambience_fade: float | None = None,
+    ) -> None:
+        """Edit music and optional ambience volume, loop, and fade-in in AudioInspector."""
         from pacdesigner.inspector.environment.audio_inspector import AudioInspector
 
         w = self._window.inspector_panel._current_widget
@@ -140,6 +148,12 @@ class InspectorDriverMixin:
         w._music_loop.setChecked(music_loop)
         w._music_fade.setValue(fade_in)
         w._music_fade.editingFinished.emit()
+        if ambience_volume is not None:
+            w._ambience_spin.setValue(ambience_volume)
+            w._ambience_spin.editingFinished.emit()
+        if ambience_fade is not None:
+            w._ambience_fade.setValue(ambience_fade)
+            w._ambience_fade.editingFinished.emit()
         self._pace(f"Edited audio in inspector: vol={music_volume}, loop={music_loop}, fade={fade_in}")
 
     def delete_walkbox_vertex_in_inspector(self, *, index: int) -> bool:
@@ -228,15 +242,73 @@ class InspectorDriverMixin:
         assert label is not None
         return label.text()
 
-    def edit_layer_in_inspector(self, *, z_index: int, scroll_x: float) -> None:
-        """Edit z_index and scroll_factor_x in LayerInspector."""
+    def edit_layer_in_inspector(
+        self,
+        *,
+        z_index: int,
+        scroll_x: float,
+        scroll_y: float | None = None,
+        offset_x: int | None = None,
+        offset_y: int | None = None,
+        repeat_x: bool | None = None,
+        repeat_y: bool | None = None,
+    ) -> None:
+        """Edit parallax layer properties in LayerInspector."""
         from pacdesigner.inspector.layer_inspector import LayerInspector
 
         w = self._window.inspector_panel._current_widget
         assert isinstance(w, LayerInspector)
         w._z_index_spin.setValue(z_index)
         w._scroll_x_spin.setValue(scroll_x)
+        if scroll_y is not None:
+            w._scroll_y_spin.setValue(scroll_y)
+        if offset_x is not None:
+            w._offset_x_spin.setValue(offset_x)
+        if offset_y is not None:
+            w._offset_y_spin.setValue(offset_y)
+        if repeat_x is not None:
+            w._repeat_x_chk.setChecked(repeat_x)
+        if repeat_y is not None:
+            w._repeat_y_chk.setChecked(repeat_y)
         self._pace(f"Edited LayerInspector: z={z_index}, scroll_x={scroll_x}")
+
+    def edit_player_in_inspector(
+        self,
+        *,
+        start_x: int | None = None,
+        start_y: int | None = None,
+        perspective_enabled: bool | None = None,
+        y_near: int | None = None,
+        scale_near: float | None = None,
+        y_far: int | None = None,
+        scale_far: float | None = None,
+    ) -> None:
+        """Edit start coordinates and perspective scaling in PlayerInspector."""
+        from pacdesigner.inspector.player.player_inspector import PlayerInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, PlayerInspector), f"Expected PlayerInspector, got {type(w).__name__}"
+        if start_x is not None:
+            w._x_spin.setValue(start_x)
+            w._x_spin.editingFinished.emit()
+        if start_y is not None:
+            w._y_spin.setValue(start_y)
+            w._y_spin.editingFinished.emit()
+        if perspective_enabled is not None:
+            w._scaling_box.setChecked(perspective_enabled)
+        if y_near is not None:
+            w._y_near_spin.setValue(y_near)
+            w._y_near_spin.editingFinished.emit()
+        if scale_near is not None:
+            w._scale_near_spin.setValue(scale_near)
+            w._scale_near_spin.editingFinished.emit()
+        if y_far is not None:
+            w._y_far_spin.setValue(y_far)
+            w._y_far_spin.editingFinished.emit()
+        if scale_far is not None:
+            w._scale_far_spin.setValue(scale_far)
+            w._scale_far_spin.editingFinished.emit()
+        self._pace("Edited PlayerInspector")
 
     def edit_drawing_visual_and_obstacle(
         self,
@@ -344,40 +416,164 @@ class InspectorDriverMixin:
         QApplication.processEvents()
         self._pace("Detached audio emitter from DrawingInspector via Remove button")
 
-    def inspect_scoped_pickers(self) -> dict[str, object]:
-        """Instantiate and inspect ScopedAssetPicker, AudioPreviewPicker, and SpriteSheetPicker."""
+    def edit_drawbox_in_inspector(
+        self,
+        *,
+        x1: int | None = None,
+        y1: int | None = None,
+        x2: int | None = None,
+        y2: int | None = None,
+        lock_aspect: bool | None = None,
+    ) -> None:
+        """Edit drawbox coordinate spinners and aspect-lock checkbox in DrawingInspector."""
+        from pacdesigner.inspector.drawing_inspector import DrawingInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, DrawingInspector)
+        if lock_aspect is not None:
+            w._aspect_lock_chk.setChecked(lock_aspect)
+        if x1 is not None:
+            w._x1_spin.setValue(x1)
+        if y1 is not None:
+            w._y1_spin.setValue(y1)
+        if x2 is not None:
+            w._x2_spin.setValue(x2)
+        if y2 is not None:
+            w._y2_spin.setValue(y2)
+        self._pace("Edited DrawingInspector drawbox coordinates")
+
+    def edit_patrol_movement_in_inspector(self, *, mode: str | None = None, add_waypoint: bool = False) -> None:
+        """Edit PatrolMovementSection traversal mode and waypoints via live Qt widgets."""
+        from pacdesigner.inspector.movement.patrol_section import PatrolMovementSection
+
+        w = self._window.inspector_panel._current_widget
+        assert w is not None
+        sec = w.findChild(PatrolMovementSection)
+        assert sec is not None, "PatrolMovementSection not mounted in DrawingInspector."
+        if mode is not None:
+            sec._mode_combo.setCurrentText(mode)
+        if add_waypoint:
+            sec._coordinate_list._add_btn.click()
+        self._pace(f"Edited PatrolMovementSection (mode={mode}, add_waypoint={add_waypoint})")
+
+    def edit_ellipse_movement_in_inspector(
+        self,
+        *,
+        center_x: int,
+        center_y: int,
+        radius_x: int,
+        radius_y: int,
+        altitude: int,
+        drift: int,
+    ) -> None:
+        """Edit EllipseMovementSection parameters via live Qt spinners."""
+        from pacdesigner.inspector.movement.ellipse_section import EllipseMovementSection
+
+        w = self._window.inspector_panel._current_widget
+        assert w is not None
+        sec = w.findChild(EllipseMovementSection)
+        assert sec is not None, "EllipseMovementSection not mounted in DrawingInspector."
+        sec._center_x_spin.setValue(center_x)
+        sec._center_y_spin.setValue(center_y)
+        sec._radius_x_spin.setValue(radius_x)
+        sec._radius_y_spin.setValue(radius_y)
+        sec._altitude_spin.setValue(altitude)
+        sec._drift_spin.setValue(drift)
+        self._pace("Edited EllipseMovementSection")
+
+    def browse_scoped_asset_from_inspector(self, *, select_contains: str) -> dict[str, object]:
+        """Click Browse Asset button in active inspector, inspect ScopedAssetPicker, and select item."""
+        from PySide6.QtWidgets import QListWidget
+
+        from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
+
+        captured: dict[str, object] = {}
+
+        def _drive_picker(dlg: ScopedAssetPicker) -> int:
+            lst = dlg.findChild(QListWidget)
+            assert lst is not None
+            items = [lst.item(i).text() for i in range(lst.count())]
+            captured["items"] = items
+            captured["has_icons"] = any(not lst.item(i).icon().isNull() for i in range(lst.count()))
+            for i in range(lst.count()):
+                if select_contains in lst.item(i).text():
+                    lst.setCurrentRow(i)
+                    break
+            dlg.accept()
+            return int(ScopedAssetPicker.DialogCode.Accepted)
+
+        with patch.object(ScopedAssetPicker, "exec", new=_drive_picker):
+            self.click_inspector_button(text_contains="Browse")
+        return captured
+
+    def browse_audio_from_inspector(self, *, channel: str = "music") -> dict[str, object]:
+        """Click Browse button in AudioInspector, audition via Play button, and accept AudioPreviewPicker."""
         from PySide6.QtWidgets import QListWidget, QPushButton
 
-        from pacdesigner.dialogs.animation_preview_widget import AnimationPreviewWidget
         from pacdesigner.dialogs.audio_preview_picker import AudioPreviewPicker
-        from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
+        from pacdesigner.inspector.environment.audio_inspector import AudioInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, AudioInspector)
+        group = w._music_group if channel == "music" else w._ambience_group
+        browse_btn = next(btn for btn in group.findChildren(QPushButton) if "browse" in btn.text().lower())
+        captured: dict[str, object] = {}
+
+        def _drive_audio(dlg: AudioPreviewPicker) -> int:
+            lst = dlg.findChild(QListWidget)
+            assert lst is not None
+            captured["items"] = [lst.item(i).text() for i in range(lst.count())]
+            if lst.count() > 0:
+                lst.setCurrentRow(0)
+            play_btn = next(
+                (
+                    b
+                    for b in dlg.findChildren(QPushButton)
+                    if "play" in b.text().lower() or "audition" in b.text().lower()
+                ),
+                None,
+            )
+            captured["has_play_btn"] = play_btn is not None
+            if play_btn is not None:
+                play_btn.click()
+            dlg.accept()
+            return int(AudioPreviewPicker.DialogCode.Accepted)
+
+        with patch.object(AudioPreviewPicker, "exec", new=_drive_audio):
+            browse_btn.click()
+        return captured
+
+    def browse_spritesheet_from_inspector(self, *, select_contains: str) -> dict[str, object]:
+        """Click Browse in DrawingInspector, exercise SpriteSheetPicker + AnimationPreviewWidget, and accept."""
+        from PySide6.QtWidgets import QComboBox, QListWidget, QPushButton
+
+        from pacdesigner.dialogs.animation_preview_widget import AnimationPreviewWidget
         from pacdesigner.dialogs.spritesheet_picker import SpriteSheetPicker
 
-        ctx = self._window._context
-        img_picker = ScopedAssetPicker(context=ctx, scope_dir="assets/backgrounds", parent=self._window)
-        img_list = img_picker.findChild(QListWidget)
-        assert img_list is not None
-        bg_items = [img_list.item(i).text() for i in range(img_list.count())]
-        img_picker.close()
+        captured: dict[str, object] = {}
 
-        audio_picker = AudioPreviewPicker(context=ctx, parent=self._window)
-        has_play_btn = any(
-            "play" in btn.text().lower() or "audition" in btn.text().lower()
-            for btn in audio_picker.findChildren(QPushButton)
-        )
-        audio_picker.close()
+        def _drive_sprite(dlg: SpriteSheetPicker) -> int:
+            lst = dlg.findChild(QListWidget)
+            assert lst is not None
+            captured["items"] = [lst.item(i).text() for i in range(lst.count())]
+            for i in range(lst.count()):
+                if select_contains in lst.item(i).text():
+                    lst.setCurrentRow(i)
+                    break
+            preview = dlg.findChild(AnimationPreviewWidget)
+            captured["has_preview"] = preview is not None
+            if preview is not None:
+                combo = preview.findChild(QComboBox)
+                captured["clips"] = [combo.itemText(i) for i in range(combo.count())] if combo is not None else []
+                if combo is not None and combo.count() > 1:
+                    combo.setCurrentIndex(1)
+                play_btn = preview.findChild(QPushButton)
+                if play_btn is not None:
+                    play_btn.click()
+                    play_btn.click()
+            dlg.accept()
+            return int(SpriteSheetPicker.DialogCode.Accepted)
 
-        sprite_picker = SpriteSheetPicker(context=ctx, parent=self._window)
-        sprite_list = sprite_picker.findChild(QListWidget)
-        assert sprite_list is not None
-        sprite_items = [sprite_list.item(i).text() for i in range(sprite_list.count())]
-        has_preview = sprite_picker.findChild(AnimationPreviewWidget) is not None
-        sprite_picker.close()
-
-        self._pace("Inspected ScopedAssetPicker, AudioPreviewPicker, and SpriteSheetPicker")
-        return {
-            "bg_items": bg_items,
-            "has_audio_play": has_play_btn,
-            "sprite_items": sprite_items,
-            "has_sprite_preview": has_preview,
-        }
+        with patch.object(SpriteSheetPicker, "exec", new=_drive_sprite):
+            self.click_inspector_button(text_contains="Browse")
+        return captured

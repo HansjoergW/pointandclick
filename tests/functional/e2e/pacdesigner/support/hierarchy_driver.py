@@ -167,23 +167,28 @@ class HierarchyDriverMixin:
         self._trigger_tree_context_menu_action(item_id="scenery_hotspots", action_text_contains="Create Hotspot")
         self._pace("Created hotspot via SceneTreeView context menu")
 
-    def add_drawing_via_tree_context_menu(self, *, drawing_id: str, image_path: str) -> None:
-        """Invoke AddDrawingDialog via tree context menu and accept a static drawing."""
+    def add_drawing_via_tree_context_menu(
+        self,
+        *,
+        drawing_id: str,
+        image_path: str,
+        drawing_type: Literal["static_img_object", "animated_sprite"] = "static_img_object",
+    ) -> None:
+        """Invoke AddDrawingDialog via tree context menu and drive its real widgets to accept."""
         from pacdesigner.hierarchy.add_drawing_dialog import AddDrawingDialog
-        from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
-        from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
-        created = StaticImageDrawingModel(
-            id=drawing_id,
-            image=image_path,
-            drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
-        )
-        with (
-            patch.object(AddDrawingDialog, "exec", return_value=AddDrawingDialog.DialogCode.Accepted),
-            patch.object(AddDrawingDialog, "get_created_drawing", return_value=created),
-        ):
+        def _drive_dialog(dlg: AddDrawingDialog) -> int:
+            dlg._id_edit.setText(drawing_id)
+            type_idx = dlg._type_combo.findData(drawing_type)
+            assert type_idx >= 0, f"Drawing type '{drawing_type}' not found in AddDrawingDialog."
+            dlg._type_combo.setCurrentIndex(type_idx)
+            dlg._asset_edit.setText(image_path)
+            dlg._button_box.accepted.emit()
+            return int(AddDrawingDialog.DialogCode.Accepted)
+
+        with patch.object(AddDrawingDialog, "exec", new=_drive_dialog):
             self._trigger_tree_context_menu_action(item_id="drawings", action_text_contains="Add Drawing")
-        self._pace(f"Added drawing '{drawing_id}' via tree context menu")
+        self._pace(f"Added drawing '{drawing_id}' ({drawing_type}) via AddDrawingDialog")
 
     def delete_drawing_via_tree_context_menu(self, *, drawing_id: str) -> None:
         """Invoke Delete Drawing action from SceneTreeView."""
@@ -208,6 +213,16 @@ class HierarchyDriverMixin:
         """Return True if item_id exists in SceneTreeModel."""
         idx: QModelIndex = self._window.tree_view._model.find_index_by_id(item_id=item_id, column=0)
         return idx.isValid()
+
+    def get_tree_root_group_labels(self) -> list[str]:
+        """Return display labels of the top-level taxonomy groups under the scene root node."""
+        model = self._window.tree_view._model
+        root_idx = model.index(0, 0)
+        assert root_idx.isValid(), "Scene root node not found in SceneTreeModel."
+        return [
+            str(model.data(model.index(row, 0, root_idx), Qt.ItemDataRole.DisplayRole))
+            for row in range(model.rowCount(root_idx))
+        ]
 
     def get_tree_context_menu_actions(self, *, item_id: str) -> list[str]:
         """Open context menu logic for item_id (mocking popup exec) and return action labels."""

@@ -266,9 +266,18 @@ class CanvasDriverMixin:
         canvas._v_scrollbar.setValue(y)
         self._pace(f"Scrubbed parallax scrollbars to ({x}, {y})")
 
-    def render_pane_to_image(self, *, pane_name: str | None = None, width: int = 800, height: int = 600) -> QImage:
+    def render_pane_to_image(
+        self,
+        *,
+        pane_name: str | None = None,
+        width: int | None = None,
+        height: int | None = None,
+    ) -> QImage:
         """Render either a single named pane or the full CanvasPaneManager into an offscreen QImage."""
-        img = QImage(width, height, QImage.Format.Format_ARGB32)
+        bg_w, bg_h = self._context.target_dimensions
+        img_w = width if width is not None else max(800, int(bg_w))
+        img_h = height if height is not None else max(600, int(bg_h))
+        img = QImage(img_w, img_h, QImage.Format.Format_ARGB32)
         img.fill(0)
         painter = QPainter(img)
         try:
@@ -282,3 +291,95 @@ class CanvasDriverMixin:
         finally:
             painter.end()
         return img
+
+    def world_to_viewport(self, *, world_x: float, world_y: float) -> QPointF:
+        """Convert game-world (Y-up) coordinates to CanvasPaneWidget viewport coordinates."""
+        canvas = self._window.canvas_view
+        _, bg_h = self._context.target_dimensions
+        qt_x = float(world_x)
+        qt_y = float(bg_h) - float(world_y)
+        return QPointF(
+            qt_x * canvas.current_zoom + canvas.pan_offset.x(),
+            qt_y * canvas.current_zoom + canvas.pan_offset.y(),
+        )
+
+    def click_canvas_world(
+        self,
+        *,
+        world_x: float,
+        world_y: float,
+        modifiers: Qt.KeyboardModifier = Qt.KeyboardModifier.NoModifier,
+    ) -> None:
+        """Dispatch a real left-button mouse press and release at game-world coordinates."""
+        canvas = self._window.canvas_view
+        vp_pos = self.world_to_viewport(world_x=world_x, world_y=world_y)
+        press = QMouseEvent(
+            QEvent.Type.MouseButtonPress,
+            vp_pos,
+            vp_pos,
+            Qt.MouseButton.LeftButton,
+            Qt.MouseButton.LeftButton,
+            modifiers,
+        )
+        release = QMouseEvent(
+            QEvent.Type.MouseButtonRelease,
+            vp_pos,
+            vp_pos,
+            Qt.MouseButton.LeftButton,
+            Qt.MouseButton.NoButton,
+            modifiers,
+        )
+        canvas.mousePressEvent(press)
+        canvas.mouseReleaseEvent(release)
+        self._pace(f"Clicked canvas at world ({world_x:.1f}, {world_y:.1f})")
+
+    def drag_canvas_world(
+        self,
+        *,
+        start_x: float,
+        start_y: float,
+        end_x: float,
+        end_y: float,
+        modifiers: Qt.KeyboardModifier = Qt.KeyboardModifier.NoModifier,
+    ) -> None:
+        """Dispatch a real press -> move -> release drag between two game-world coordinates."""
+        canvas = self._window.canvas_view
+        start_vp = self.world_to_viewport(world_x=start_x, world_y=start_y)
+        end_vp = self.world_to_viewport(world_x=end_x, world_y=end_y)
+        press = QMouseEvent(
+            QEvent.Type.MouseButtonPress,
+            start_vp,
+            start_vp,
+            Qt.MouseButton.LeftButton,
+            Qt.MouseButton.LeftButton,
+            modifiers,
+        )
+        move = QMouseEvent(
+            QEvent.Type.MouseMove,
+            end_vp,
+            end_vp,
+            Qt.MouseButton.LeftButton,
+            Qt.MouseButton.LeftButton,
+            modifiers,
+        )
+        release = QMouseEvent(
+            QEvent.Type.MouseButtonRelease,
+            end_vp,
+            end_vp,
+            Qt.MouseButton.LeftButton,
+            Qt.MouseButton.NoButton,
+            modifiers,
+        )
+        canvas.mousePressEvent(press)
+        canvas.mouseMoveEvent(move)
+        canvas.mouseReleaseEvent(release)
+        self._pace(f"Dragged canvas from ({start_x:.1f}, {start_y:.1f}) to ({end_x:.1f}, {end_y:.1f})")
+
+    def count_non_transparent_pixels(self, *, image: QImage, step: int = 4) -> int:
+        """Count sampled pixels with alpha > 0 in a rendered QImage."""
+        count = 0
+        for y in range(0, image.height(), step):
+            for x in range(0, image.width(), step):
+                if image.pixelColor(x, y).alpha() > 0:
+                    count += 1
+        return count

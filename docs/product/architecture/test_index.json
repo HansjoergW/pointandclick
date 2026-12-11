@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-11T15:29:30.012485+00:00",
+  "generated_at": "2026-12-11T16:01:53.825322+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -54,7 +54,7 @@
     "tests/functional/e2e/pacdesigner/support/canvas_driver.py": {
       "summary": "3-Pane Canvas viewport, selection, and direct manipulation driver mixin.",
       "category": "e2e",
-      "hash": "sha256:9500d5ec8d33d9e72ff2213321e5559ddfff8960608cc1731fe8eed32a2a2d6a",
+      "hash": "sha256:a23fd5d1f47094fa9a681d7c1c3fe243612e6da17f87e146753deab780b0f912",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -68,14 +68,14 @@
     "tests/functional/e2e/pacdesigner/support/hierarchy_driver.py": {
       "summary": "Scene Hierarchy tree driver mixin.",
       "category": "e2e",
-      "hash": "sha256:ff2352b021f35cd1afc79649241493c6597df2c6463ca50182baec0a40a4d3cb",
+      "hash": "sha256:00b5bb9ca8f98bb2a7f7ba8a8976f89f19c384ea12ab9a34952e0741c165154a",
       "compliance_rules": [],
       "test_cases": []
     },
     "tests/functional/e2e/pacdesigner/support/inspector_driver.py": {
       "summary": "Property Inspector driver mixin.",
       "category": "e2e",
-      "hash": "sha256:b9dd53b33f659799ac365d01bd922362871d92a7804858caa0a4376ed4802828",
+      "hash": "sha256:f319f0a56e5b1f377adc19061043f66efbeee073b38488668d69dfd33e27198f",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -96,21 +96,21 @@
     "tests/functional/e2e/pacdesigner/support/sandbox_fixture.py": {
       "summary": "Synthetic project builder and fixtures for pacdesigner E2E testing.",
       "category": "e2e",
-      "hash": "sha256:0b5a530cf6acd9438a4d8c14f4d0b4bc60ef01cdd27d10c3d668b6f01f2635cb",
+      "hash": "sha256:179397abff7e5df2a8610bc4c682b3da0f5c9965e5163031357cbc8ffb7d0f47",
       "compliance_rules": [],
       "test_cases": []
     },
     "tests/functional/e2e/pacdesigner/support/shell_driver.py": {
       "summary": "Shell, menu bar, toolbar, undo/redo, and project I/O driver mixin.",
       "category": "e2e",
-      "hash": "sha256:c25d75428df8b38b08ba36417d46ff97a8749539b96a8ad093632356a6ccb31d",
+      "hash": "sha256:225ae761068a1c9c77f03f70dc9c421f507fa06c8374d218c7467c1d0654f613",
       "compliance_rules": [],
       "test_cases": []
     },
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py": {
       "summary": "End-to-End tests for DSN-CANVAS Part B: direct manipulation gizmos and pins in EditorPane.",
       "category": "e2e",
-      "hash": "sha256:61ab23383102a97fe25ce51f288bf05337b2467c48075e56dba4784778e4d503",
+      "hash": "sha256:6e4c3adf329bf7a2b4484a2059e09903277608bdc07b2256f6311724370c9c3c",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_drawable_anchor_patrol_and_ellipse_gizmos",
@@ -118,14 +118,23 @@
         "test_canvas_walkbox_and_hotspot_handle_manipulation"
       ]
     },
-    "tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py": {
-      "summary": "End-to-End tests for DSN-CANVAS Part A: viewport, 3-pane rendering, guides, clipping & parallax.",
+    "tests/functional/e2e/pacdesigner/test_e2e_canvas_rendering_and_hotspots.py": {
+      "summary": "End-to-End tests for DSN-CANVAS rendering, GamePane/GuidePane projection, and hotspot manipulation.",
       "category": "e2e",
-      "hash": "sha256:26e3f56b4fd1395d3e6fafaf9212d764192c01a479f26b6309e093529b36936f",
+      "hash": "sha256:33af4ccb05fe37c64288fecdbbb6bbb1adb748b844cb06c2c2d7ad4561af5b54",
       "compliance_rules": [],
       "test_cases": [
-        "test_canvas_game_pane_presentation_and_zero_interception",
-        "test_canvas_guide_pane_trajectories_obstacles_and_editor_decoupling",
+        "test_canvas_game_pane_presentation_depth_sort_and_foreground_toggle",
+        "test_canvas_guide_pane_overlays_gizmos_and_editor_decoupling",
+        "test_canvas_hotspot_vertex_drag_and_inspector_sync"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py": {
+      "summary": "End-to-End tests for DSN-CANVAS Part A: viewport, 3-pane autonomy, Y-parity, clipping & parallax.",
+      "category": "e2e",
+      "hash": "sha256:6dc2595be4f7ab93bb44a712451163e7d6b3ed1fbcbd410bd78737becad03647",
+      "compliance_rules": [],
+      "test_cases": [
         "test_canvas_viewport_clipping_parallax_scrollbars_and_pin_mode",
         "test_canvas_viewport_navigation_panes_and_y_parity"
       ]
@@ -165,7 +174,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py": {
       "summary": "End-to-End test for direct manipulation of walkbox and hotspots in EditorPane (UC-DSN-004).",
       "category": "e2e",
-      "hash": "sha256:0abf09a3433b8810e24996027cc291b4651261e30573e5c1db2fd9f12b94d010",
+      "hash": "sha256:9db7090468c15a4c04b928c722aafb7512937dca77edcecfc76d7366ccf3ac09",
       "compliance_rules": [],
       "test_cases": [
         "test_editor_pane_direct_manipulation_e2e"
@@ -174,7 +183,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py": {
       "summary": "End-to-End tests for DSN-HIERARCHY: navigation, visibility columns, entity lifecycle, and parallax.",
       "category": "e2e",
-      "hash": "sha256:2489f3fec3d589f841900fbed4154d21bfad4e726753c372804d0fc94d1859ec",
+      "hash": "sha256:71467d22c7605921762df624ec23b97d3489d5edd57443f6b9a2dad5184042b0",
       "compliance_rules": [],
       "test_cases": [
         "test_hierarchy_entity_creation_deletion_and_parallax_layers",
@@ -183,25 +192,33 @@
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py": {
-      "summary": "End-to-End tests for DSN-INSPECTOR Part B: drawables, components, audio emitter, perspective, and pickers.",
+      "summary": "End-to-End tests for DSN-INSPECTOR Part B: drawables, drawbox, components, movement sections, and audio.",
       "category": "e2e",
-      "hash": "sha256:c6b086e69cb667067acc14d5d68fb338bc57dc514e3a9dd14428d0b01d6edf60",
+      "hash": "sha256:2d9bf379e5360c4c5c73df6c06369a990386c70d177a946ca316eee7bf810449",
       "compliance_rules": [],
       "test_cases": [
-        "test_inspector_drawing_audio_emitter_and_movement_registry",
-        "test_inspector_drawing_visual_obstacle_hotspot_and_perspective",
-        "test_inspector_scoped_asset_audio_and_spritesheet_pickers"
+        "test_inspector_drawing_audio_emitter_and_movement_sections",
+        "test_inspector_drawing_visual_drawbox_obstacle_hotspot_and_perspective"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part A: context switching, polygon table, environment, entrances, and layers.",
       "category": "e2e",
-      "hash": "sha256:d6f31c622882a5164931daa8e2a99a5d0094c57613572a9c53ab67300e2f8afc",
+      "hash": "sha256:315fd6d12e8b4277b13c7ec3af4c5dfe15a81120b0dbb1e9c91c1dba82c42ce0",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_context_switching_walkbox_and_polygon_detail",
         "test_inspector_entrances_and_parallax_layer_editing",
         "test_inspector_hotspot_environment_world_bounds_and_audio"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_inspector_pickers.py": {
+      "summary": "End-to-End tests for DSN-INSPECTOR pickers: ScopedAssetPicker, AudioPreviewPicker, SpriteSheetPicker, LPC.",
+      "category": "e2e",
+      "hash": "sha256:0aca10923633f9f358292712ed0e28667edf34cb388de936401f8fdc3738153e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_inspector_live_scoped_asset_audio_and_spritesheet_pickers"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_lpc_sprite_creator_ui.py": {
@@ -217,7 +234,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py": {
       "summary": "End-to-End tests for movement trajectory manipulation and wireframes in EditorPane (UC-DSN-005).",
       "category": "e2e",
-      "hash": "sha256:c072c611990125dfabdd1c2e819ca07ab3e5bc7adeeff7e11dc24ed040660148",
+      "hash": "sha256:c934474b9e7ab85260199f622bbf19232bb45184eb4ac66fbf7fe98967ba240c",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_movement_editing_workflow"
@@ -226,7 +243,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py": {
       "summary": "End-to-End test for independent 3-pane toggles and selective guide/game hierarchy visibility.",
       "category": "e2e",
-      "hash": "sha256:0048d83f247668e092e0104c88365869a0815a9d9da6bc98ebd2b2bbf1e2a4af",
+      "hash": "sha256:a23ece6b5aca1df1d62050708b1c40af4c85ee533662f664bc07dca032e9b12c",
       "compliance_rules": [],
       "test_cases": [
         "test_pane_and_hierarchy_visibility_toggles"
@@ -274,9 +291,9 @@
       ]
     },
     "tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py": {
-      "summary": "End-to-End test for property inspector editing, scoped asset pickers, and component lifecycle (UC-DSN-003).",
+      "summary": "End-to-End tests for DSN-INSPECTOR lifecycle: environment, player, entrances, components, and focus.",
       "category": "e2e",
-      "hash": "sha256:3538f500134a90207c2457bca7d33954ef12a0de7970372e8c12ad515fcbdb87",
+      "hash": "sha256:f525a2bc70cac8e4df04a4ba41aef6ae63952c6a1440acb65788b765b45b804c",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_inspector_lifecycle_and_editing"

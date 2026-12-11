@@ -1,12 +1,12 @@
-"""End-to-End test for property inspector editing, scoped asset pickers, and component lifecycle (UC-DSN-003)."""
+"""End-to-End tests for DSN-INSPECTOR lifecycle: environment, player, entrances, components, and focus."""
 
 import pytest
-from PySide6.QtWidgets import QApplication
 from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerAppDriver
 
 from pacdesigner.inspector.drawing_inspector import DrawingInspector
 from pacdesigner.inspector.environment.audio_inspector import AudioInspector
 from pacdesigner.inspector.environment.environment_inspector import EnvironmentInspector
+from pacdesigner.inspector.movement.registry import default_movement_inspector_registry
 from pacdesigner.inspector.player.entrances_inspector import EntrancesInspector
 from pacdesigner.inspector.player.player_inspector import PlayerInspector
 
@@ -19,61 +19,91 @@ from pacdesigner.inspector.player.player_inspector import PlayerInspector
 @pytest.mark.constraint("F-DSN-INSPECTOR-004-C-007", hash="b7d1a")
 @pytest.mark.feature("F-DSN-INSPECTOR-008", hash="b391b")
 @pytest.mark.feature("F-DSN-INSPECTOR-009", hash="47946")
-def test_e2e_inspector_lifecycle_and_editing(
-    qapp: QApplication,
-    designer_driver: DesignerAppDriver,
-) -> None:
-    """Verify UC-DSN-003: Property Inspector Editing, Component Lifecycle, and Scoped Asset Selection."""
-    # Step 1: Environment Selection & Background Inspector
-    designer_driver.step(description="Select Environment -> Background and verify inspector")
-    designer_driver.context.set_selection(item_id="background")
-    qapp.processEvents()
+def test_e2e_inspector_lifecycle_and_editing(designer_driver: DesignerAppDriver) -> None:
+    """Verify UC-DSN-003: Live UI Inspector switching, Player/Entrances editing, and Component Undo/Redo."""
+    driver = designer_driver
 
-    inspector_panel = designer_driver.window._inspector_panel
-    assert isinstance(inspector_panel._current_widget, EnvironmentInspector)
-    assert inspector_panel._current_widget._target_layer == "background"
+    driver.step("Step 1: Verify MovementInspectorRegistry and Environment background/foreground")
+    assert "patrol" in default_movement_inspector_registry._factories
+    assert "ellipse" in default_movement_inspector_registry._factories
 
-    # Step 2: Audio Inspector & Audition Controls
-    designer_driver.step(description="Select Environment -> Audio and verify AudioInspector")
-    designer_driver.context.set_selection(item_id="audio")
-    qapp.processEvents()
+    driver.select_tree_item(item_id="background")
+    env_w = driver.get_active_inspector_widget()
+    assert isinstance(env_w, EnvironmentInspector)
+    assert env_w._target_layer == "background"
+    assert env_w._dims_label.text() != "N/A"
 
-    assert isinstance(inspector_panel._current_widget, AudioInspector)
-    assert inspector_panel._current_widget._music_group is not None
+    driver.select_tree_item(item_id="foreground")
+    fg_w = driver.get_active_inspector_widget()
+    assert isinstance(fg_w, EnvironmentInspector)
+    assert fg_w._target_layer == "foreground"
 
-    # Step 3: Player Start & Entrances
-    designer_driver.step(description="Select Player and Entrances inspectors")
-    designer_driver.context.set_selection(item_id="player")
-    qapp.processEvents()
-    assert isinstance(inspector_panel._current_widget, PlayerInspector)
+    driver.step("Step 2: Verify AudioInspector, PlayerInspector edits, and EntrancesInspector add/delete")
+    driver.select_tree_item(item_id="audio")
+    audio_w = driver.get_active_inspector_widget()
+    assert isinstance(audio_w, AudioInspector)
+    assert audio_w._music_group is not None
+    assert audio_w._ambience_group is not None
 
-    designer_driver.context.set_selection(item_id="entrances")
-    qapp.processEvents()
-    assert isinstance(inspector_panel._current_widget, EntrancesInspector)
+    driver.select_tree_item(item_id="player")
+    player_w = driver.get_active_inspector_widget()
+    assert isinstance(player_w, PlayerInspector)
+    driver.edit_player_in_inspector(
+        start_x=180,
+        start_y=120,
+        perspective_enabled=True,
+        y_near=60,
+        scale_near=1.15,
+        y_far=380,
+        scale_far=0.55,
+    )
+    assert driver.context.scene.player is not None
+    assert driver.context.scene.player.start_point is not None
+    assert driver.context.scene.player.start_point.x == 180
+    assert driver.context.scene.player.start_point.y == 120
+    assert driver.context.scene.player.perspective_scaling is not None
 
-    # Step 4: Drawing Navigation & Focus Anchor
-    designer_driver.step(description="Select Drawing entity and verify unified DrawingInspector")
-    drawings = designer_driver.context.scene.scenery.drawings
-    if drawings:
-        first_d_id = drawings[0].id
-        designer_driver.context.set_selection(item_id=first_d_id)
-        qapp.processEvents()
+    driver.select_tree_item(item_id="entrances")
+    ent_w = driver.get_active_inspector_widget()
+    assert isinstance(ent_w, EntrancesInspector)
+    driver.add_entrance_in_inspector(entrance_id="east_arch")
+    assert driver.context.scene.player.entrances is not None
+    assert "east_arch" in driver.context.scene.player.entrances
+    driver.undo()
+    assert "east_arch" not in (driver.context.scene.player.entrances or {})
+    driver.redo()
+    assert "east_arch" in (driver.context.scene.player.entrances or {})
 
-        assert isinstance(inspector_panel._current_widget, DrawingInspector)
-        assert inspector_panel._current_widget._drawing_id == first_d_id
+    driver.step("Step 3: DrawingInspector :obstacle focus anchor and '+ Add Component' + Undo/Redo")
+    _verify_drawing_component_lifecycle(driver=driver)
 
-        # Focus anchor test
-        designer_driver.context.set_selection(item_id=f"{first_d_id}:obstacle")
-        qapp.processEvents()
-        assert isinstance(inspector_panel._current_widget, DrawingInspector)
 
-        # Dynamic component addition & atomic undo
-        designer_driver.step(description="Add component and verify atomic undo")
-        initial_hotspot = drawings[0].hotspot
-        inspector_panel._current_widget._on_add_component(component_type="hotspot")
-        qapp.processEvents()
-        assert drawings[0].hotspot is not None
+def _verify_drawing_component_lifecycle(*, driver: DesignerAppDriver) -> None:
+    """Add fresh drawing, attach Obstacle/Hotspot via '+ Add Component', focus :obstacle, and verify Undo/Redo."""
+    driver.add_drawing_via_tree_context_menu(
+        drawing_id="crate_fresh",
+        image_path="assets/backgrounds/room_test.png",
+        drawing_type="static_img_object",
+    )
+    drawing = driver.context.get_drawing(drawing_id="crate_fresh")
+    assert drawing is not None
+    driver.select_tree_item(item_id="crate_fresh")
+    draw_w = driver.get_active_inspector_widget()
+    assert isinstance(draw_w, DrawingInspector)
+    assert draw_w._drawing_id == "crate_fresh"
 
-        designer_driver.context.undo_stack.undo()
-        qapp.processEvents()
-        assert drawings[0].hotspot == initial_hotspot
+    driver.trigger_add_component_action(action_text_contains="Obstacle")
+    assert drawing.blocks_movement is True
+    driver.select_tree_item(item_id="crate_fresh:obstacle")
+    obs_w = driver.get_active_inspector_widget()
+    assert isinstance(obs_w, DrawingInspector)
+    assert not obs_w._obstacle_box.isHidden()
+
+    initial_hotspot = drawing.hotspot
+    assert initial_hotspot is None
+    driver.trigger_add_component_action(action_text_contains="Hotspot")
+    assert drawing.hotspot is not None
+    driver.undo()
+    assert drawing.hotspot == initial_hotspot
+    driver.redo()
+    assert drawing.hotspot is not None
