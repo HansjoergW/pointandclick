@@ -13,6 +13,10 @@ E2E tests must strictly follow `GDL-PYTHON-PYSIDE6-E2E` (`docs/engineering/guide
 - **Page Object Facade Exclusivity (`P-CDE-E2E-001`):** Tests interact with the application *only* through `designer_driver` (`DesignerAppDriver`). Never import or call `PySide6.QtTest.QTest` directly inside test files.
 - **Mandatory Step Announcements (`P-CDE-E2E-002`):** Every scenario step must begin with `driver.step("Step X: <action & expected intent>")`. In `--slowmo` mode, this streams live progress to the console.
 - **Traceability Markers (`P-CDE-E2E-003`):** Every test function must be decorated with `@pytest.mark.e2e` and `@pytest.mark.usecase("UC-DSN-XXX")`.
+- **E2E Fidelity & Anti-Bypass Discipline (`P-CDE-E2E-007`):** Both E2E tests and shared drivers under `tests/functional/e2e/` must drive real UI actions, shortcuts, and input events:
+  - Never call `*.push_command(...)` or `*.undo_stack.undo()/redo()` directly (`C-001`) — trigger `MainWindow._undo_action` / `_redo_action` or dispatch real `Ctrl+Z` / `Ctrl+Y` `QKeyEvent`s.
+  - Never invoke private production handlers (`._on_*()`, `._create_*()`, `._delete_*()`, `._add_*()`, `._prompt_*()`, `._set_dirty()`, `._undo_filter.eventFilter()`) or mutate `._manipulator.*` / `._preview_config` directly (`C-002`) — click real widgets, trigger `QMenu` actions, or dispatch canvas mouse/key events.
+  - Never bypass Framework UI/event dispatch via `*.choose_choice_index()`, `*.ink_event_registry.dispatch()`, `*.hotspot_action_registry.dispatch()`, `*.inventory_ui.select_item()`, or `*.trigger_dialog_or_knot()` (`C-003`).
 - **Coordinate Space Handling:**
   - Game coordinates: Origin `(0, 0)` is at bottom-left, Y points **UP**.
   - Qt scene coordinates: Origin `(0, 0)` is at top-left, Y points **DOWN** ($y_{\text{qt}} = H - y_{\text{game}}$).

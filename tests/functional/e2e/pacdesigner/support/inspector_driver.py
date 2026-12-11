@@ -142,14 +142,76 @@ class InspectorDriverMixin:
         w._music_fade.editingFinished.emit()
         self._pace(f"Edited audio in inspector: vol={music_volume}, loop={music_loop}, fade={fade_in}")
 
+    def delete_walkbox_vertex_in_inspector(self, *, index: int) -> bool:
+        """Click the inline delete button for walkbox vertex `index` in WalkboxInspector.
+
+        Returns:
+            True if the delete button was enabled and clicked; False if disabled by min-vertex guard.
+        """
+        from PySide6.QtWidgets import QApplication
+
+        from pacdesigner.inspector.coordinate_list_widget import CoordinateListWidget
+
+        w = self._window.inspector_panel._current_widget
+        assert w is not None, "No active widget in InspectorPanel."
+        coord_list = w.findChild(CoordinateListWidget)
+        assert coord_list is not None, "CoordinateListWidget not found in active inspector."
+        assert 0 <= index < len(coord_list._del_buttons), f"Vertex index {index} out of range."
+        del_btn = coord_list._del_buttons[index]
+        if not del_btn.isEnabled():
+            self._pace(f"Delete button for vertex {index} is disabled (min-vertex guard)")
+            return False
+        del_btn.click()
+        QApplication.processEvents()
+        self._pace(f"Deleted walkbox vertex {index} via CoordinateListWidget delete button")
+        return True
+
+    def click_inspector_button(self, *, text_contains: str) -> None:
+        """Find a QPushButton in the active inspector widget by label substring and click it."""
+        from PySide6.QtWidgets import QApplication, QPushButton
+
+        w = self._window.inspector_panel._current_widget
+        assert w is not None, "No active widget in InspectorPanel."
+        for btn in w.findChildren(QPushButton):
+            if text_contains.lower() in btn.text().lower():
+                assert btn.isEnabled(), f"Inspector button '{btn.text()}' is disabled."
+                btn.click()
+                QApplication.processEvents()
+                self._pace(f"Clicked inspector button '{btn.text()}'")
+                return
+        available = [btn.text() for btn in w.findChildren(QPushButton)]
+        raise AssertionError(f"Inspector button containing '{text_contains}' not found. Available: {available}")
+
+    def trigger_add_component_action(self, *, action_text_contains: str) -> None:
+        """Trigger a component QAction from DrawingInspector's '+ Add Component' menu."""
+        from PySide6.QtWidgets import QApplication
+
+        from pacdesigner.inspector.drawing_inspector import DrawingInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, DrawingInspector), "Active inspector is not DrawingInspector."
+        menu = w._add_btn.menu()
+        assert menu is not None, "DrawingInspector '+ Add Component' button has no QMenu."
+        for act in menu.actions():
+            if action_text_contains.lower() in act.text().lower():
+                assert act.isEnabled(), f"Add Component action '{act.text()}' is disabled."
+                act.trigger()
+                QApplication.processEvents()
+                self._pace(f"Triggered '+ Add Component' action '{act.text()}'")
+                return
+        available = [act.text() for act in menu.actions()]
+        raise AssertionError(
+            f"Add Component action containing '{action_text_contains}' not found. Available: {available}"
+        )
+
     def add_entrance_in_inspector(self, *, entrance_id: str) -> None:
-        """Add an entrance via EntrancesInspector (mocking QInputDialog)."""
+        """Add an entrance via EntrancesInspector's Add Entrance button (mocking QInputDialog)."""
         from pacdesigner.inspector.player.entrances_inspector import EntrancesInspector
 
         w = self._window.inspector_panel._current_widget
         assert isinstance(w, EntrancesInspector)
         with patch.object(QInputDialog, "getText", return_value=(entrance_id, True)):
-            w._on_add_entrance()
+            self.click_inspector_button(text_contains="Add Entrance")
         self._pace(f"Added entrance '{entrance_id}' in EntrancesInspector")
 
     def edit_entrance_detail_in_inspector(self, *, x: int, y: int, direction: str) -> str:
@@ -245,12 +307,12 @@ class InspectorDriverMixin:
         loop: bool,
         panning: bool,
     ) -> None:
-        """Attach audio emitter via DrawingInspector + Add Component and edit all fields."""
+        """Attach audio emitter via DrawingInspector '+ Add Component' menu and edit all fields."""
         from pacdesigner.inspector.drawing_inspector import DrawingInspector
 
         w = self._window.inspector_panel._current_widget
         assert isinstance(w, DrawingInspector)
-        w._on_add_component(component_type="audio")
+        self.trigger_add_component_action(action_text_contains="Audio Emitter")
         sec = w._audio_section
         sec._id_edit.setText(emitter_id)
         sec._id_edit.editingFinished.emit()
@@ -266,13 +328,21 @@ class InspectorDriverMixin:
         self._pace(f"Attached and configured DrawingAudioSection '{emitter_id}'")
 
     def detach_drawing_audio_emitter(self) -> None:
-        """Detach audio emitter from active DrawingInspector."""
+        """Detach audio emitter from active DrawingInspector by clicking its Remove button."""
+        from PySide6.QtWidgets import QApplication, QPushButton
+
         from pacdesigner.inspector.drawing_inspector import DrawingInspector
 
         w = self._window.inspector_panel._current_widget
         assert isinstance(w, DrawingInspector)
-        w._on_remove_component(component_type="audio")
-        self._pace("Detached audio emitter from DrawingInspector")
+        remove_btn = next(
+            (btn for btn in w._audio_section.findChildren(QPushButton) if "remove" in btn.text().lower()),
+            None,
+        )
+        assert remove_btn is not None, "Remove button not found in DrawingAudioSection."
+        remove_btn.click()
+        QApplication.processEvents()
+        self._pace("Detached audio emitter from DrawingInspector via Remove button")
 
     def inspect_scoped_pickers(self) -> dict[str, object]:
         """Instantiate and inspect ScopedAssetPicker, AudioPreviewPicker, and SpriteSheetPicker."""

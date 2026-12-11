@@ -195,6 +195,36 @@ from tests.support.paths import REPO_ROOT
 
 ## Project-Specific Rules
 
+### P-CDE-E2E-007 E2E Fidelity & Anti-Bypass Enforcement
+**Description:** E2E tests and shared E2E drivers under tests/functional/e2e/ must exercise live UI actions, input events, and runtime pipelines instead of invoking private handlers, backend commands, or internal registries directly.
+
+**Rationale:** Prevents E2E tests and shared drivers from silently bypassing Qt/Arcade event wiring, command forwarding, and UI interaction paths.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-CDE-E2E-007-C-001 | No direct backend command/undo bypasses (*.push_command, *.undo_stack.undo/redo). | Static | E2EFidelityRule |
+| P-CDE-E2E-007-C-002 | No private handler/state mutations on production objects (._on_*, ._create_*, ._delete_*, ._add_*, ._prompt_*, ._manipulator.*, ._undo_filter.eventFilter, ._set_dirty, ._preview_config = ...). | Static | E2EFidelityRule |
+| P-CDE-E2E-007-C-003 | No direct Framework runtime bypasses (*.story.choose_choice_index, *.ink_event_registry.dispatch, *.hotspot_action_registry.dispatch, *.inventory_ui.select_item, *.trigger_dialog_or_knot). | Static | E2EFidelityRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+ctx.undo_stack.undo()
+ctx.push_command(cmd)
+inspector._on_add_component()
+view.context.story.choose_choice_index(0)
+```
+✅ **Correct:**
+```python
+window._undo_action.trigger()
+driver.trigger_undo_shortcut_in_inspector(target_widget=spin)
+driver.click_inspector_button(text='+ Add Component')
+driver.choose_dialog_option(index=0)
+```
+
+---
+
 ### P-CDE-FW-E2E-001 Framework End-to-End Testing Guidelines
 **Description:** Framework E2E tests under tests/functional/e2e/pacframework/ must interact exclusively via three-actor driver facades (GameplayAppDriver, BootstrapAppDriver, CliAppDriver), use deterministic frame stepping (no time.sleep() or view.on_update), announce steps via driver.step(...), carry @pytest.mark.e2e and @pytest.mark.usecase markers, and isolate synthetic fixtures (no demo_game/ or localtools/ paths; headless by default with optional --game-headed --slowmo).
 

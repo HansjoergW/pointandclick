@@ -254,21 +254,23 @@ class BootstrapAppDriver:
         hotspot_action_registry.register(prefix=norm_prefix, handler=handler)
 
     def dispatch_hotspot_action(self, *, action_payload: str, speaker_name: str | None = None) -> bool:
-        """Dispatch a hotspot action payload against the booted PACGameplayView context.
+        """Dispatch a hotspot action payload through InteractionCoordinator on the booted view.
 
         Args:
             action_payload: Raw hotspot action payload string (e.g. ``"custom:ping"``).
             speaker_name: Optional speaker name override.
 
         Returns:
-            True if a matching handler executed.
+            True if a matching handler was registered for the payload prefix.
         """
         assert self._view is not None, "Call boot_runtime() before dispatch_hotspot_action()"
-        return hotspot_action_registry.dispatch(
+        prefix = f"{action_payload.split(':', 1)[0]}:" if ":" in action_payload else action_payload
+        has_handler = self._view.context.hotspot_action_registry.get(prefix=prefix) is not None
+        self._view.interaction_coordinator.execute_hotspot_action(
             action_payload=action_payload,
-            context=self._view,
             speaker_name=speaker_name,
         )
+        return has_handler
 
     def register_custom_ui(self, *, element: UIElementProtocol | None = None, priority: int = 250) -> UIElementProtocol:
         """Register a custom UIElementProtocol / ArcadeGUIElement on the booted PriorityUIManager.

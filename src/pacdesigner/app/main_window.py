@@ -537,6 +537,13 @@ class MainWindow(QMainWindow):
                 self._scene_selector.setCurrentIndex(0)
         self._scene_selector.blockSignals(False)
 
+        has_workspace = self._context.file_path is not None or self._context.project_root is not None
+        self._save_action.setEnabled(has_workspace)
+        self._save_as_action.setEnabled(has_workspace)
+        self._zoom_fit_action.setEnabled(has_workspace)
+        if not self._preview_coordinator.runner.is_running:
+            self._preview_coordinator._run_action.setEnabled(has_workspace)
+
     def _on_scene_selected_from_combobox(self, *, index: int) -> None:
         """Handle scene choice from toolbar dropdown."""
         data = self._scene_selector.itemData(index)

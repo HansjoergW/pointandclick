@@ -137,6 +137,45 @@ class InkRunner:
         except Exception as e:
             raise InkEvaluationError(knot_name=knot_name, message=str(e)) from e
 
+    def choose_choice(self, *, index: int) -> tuple[str, list[tuple[str, str]]]:
+        """Select a pending Ink choice by index, drain continuation text, and parse events.
+
+        Args:
+            index: Zero-based index of the choice to select.
+
+        Returns:
+            Tuple of (text_output, list_of_parsed_events).
+
+        Raises:
+            InkEvaluationError: If no story is loaded or evaluation fails.
+            IndexError: If ``index`` is out of range for the available choices.
+        """
+        if not self.story:
+            raise InkEvaluationError(knot_name="CHOICE", message="No story loaded")
+
+        choices = self.story.get_current_choices()
+        if index < 0 or index >= len(choices):
+            msg = f"Invalid choice index {index}; available choices: {len(choices)}"
+            raise IndexError(msg)
+
+        try:
+            self.story.choose_choice_index(index)
+            output_lines: list[str] = []
+            events: list[tuple[str, str]] = []
+            while self.story.can_continue():
+                output_lines.append(self.story.cont())
+                tags = self.story.get_current_tags()
+                if tags:
+                    for tag in tags:
+                        events.extend(parse_ink_events(ink_output=tag))
+
+            full_text = "".join(output_lines)
+            events.extend(parse_ink_events(ink_output=full_text))
+            logger.debug("Selected Ink choice %d: %d chars, %d events", index, len(full_text), len(events))
+            return full_text, events
+        except Exception as e:
+            raise InkEvaluationError(knot_name=f"CHOICE[{index}]", message=str(e)) from e
+
     def get_variable(self, *, var_name: str) -> Any:
         """Get an Ink variable value.
 

@@ -114,6 +114,39 @@ class NarrativeCoordinator:
         except Exception:
             logger.exception("Failed to evaluate knot '%s'", knot_name)
 
+    def choose_dialog_choice(self, *, index: int, speaker_name: str | None = None) -> None:
+        """Select a pending Ink choice, dispatch emitted events, and display continuation text.
+
+        Args:
+            index: Zero-based choice index.
+            speaker_name: Optional speaker label for continuation dialogue.
+        """
+        text_output, events = self.context.ink_runner.choose_choice(index=index)
+        immediate_events: list[tuple[str, str]] = []
+        deferred_events: list[tuple[str, str]] = []
+
+        for event_name, event_arg in events:
+            if event_name == "CHANGE_SCENE":
+                deferred_events.append((event_name, event_arg))
+            else:
+                immediate_events.append((event_name, event_arg))
+
+        for event_name, event_arg in immediate_events:
+            self.handle_ink_event(event_name=event_name, event_arg=event_arg)
+
+        if text_output and text_output.strip():
+            raw_text = text_output.strip()
+            resolved_text = self.context.loc.t(key=raw_text, default=raw_text) if self.context.loc else raw_text
+
+            def _on_dialog_advance() -> None:
+                for d_event_name, d_event_arg in deferred_events:
+                    self.handle_ink_event(event_name=d_event_name, event_arg=d_event_arg)
+
+            self.dialog_ui.show_dialog(text=resolved_text, speaker=speaker_name, on_advance=_on_dialog_advance)
+        else:
+            for d_event_name, d_event_arg in deferred_events:
+                self.handle_ink_event(event_name=d_event_name, event_arg=d_event_arg)
+
     def trigger_dialog_or_knot(self, *, dialog_payload: str, speaker_name: str | None = None) -> None:
         """Trigger dialogue box or Ink knot evaluation with speaker and text localization.
 

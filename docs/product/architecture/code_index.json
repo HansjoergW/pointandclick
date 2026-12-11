@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-04T14:14:23.062197+00:00",
+  "generated_at": "2026-12-11T15:27:34.140239+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -442,7 +442,7 @@
     "src/pacframework/core/narrative/ink_runner.py": {
       "summary": "Ink Runner — Bridge between the Arcade engine and bink Ink runtime.",
       "layer": "core",
-      "hash": "sha256:0564e96b99ed2839371ad8914509c16b5f1cb8ea5c67f7b0e242059a49127f41",
+      "hash": "sha256:5b5a7f247242fde903d969ca71e3c49caaebf7866c6cdf7b798ce8131a09d296",
       "symbols": [
         "InkRunner",
         "parse_ink_events"
@@ -983,7 +983,7 @@
     "src/pacframework/presentation/coordinators/narrative_coordinator.py": {
       "summary": "Coordinator for narrative dialogue execution, Ink evaluation, and story event orchestration.",
       "layer": "presentation",
-      "hash": "sha256:c7378f979538e49b9227dc7f031dcef6e716b93fe4c2e5738824d5441738ea69",
+      "hash": "sha256:f9850fa88600875eed110a18c2a69756e29df89d16fe37ff1035838c07045747",
       "symbols": [
         "NarrativeCoordinator"
       ]
@@ -1447,7 +1447,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:b6d0aeda684525402146be04c2402e8820baacda2a4b088f064bcfe56a259500",
+      "hash": "sha256:0420ae44efc7d45768b6f7eecb9a127afcd5ebaf4956692110c9d89e42afa039",
       "symbols": [
         "MainWindow"
       ]
@@ -2083,7 +2083,7 @@
     "src/pacdesigner/hierarchy/scene_tree_view.py": {
       "summary": "Tree view displaying scene component hierarchy with dual-column visibility toggles and selection sync.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:04b2aea6dd58af1a38aa54d415b0abc9f537314e17bf27ff4e42003e741c00b2",
+      "hash": "sha256:09f362bb796b7ab7dd4c4063a4395871752c46d3413dc58d0bca8cbac72e0a5e",
       "symbols": [
         "SceneTreeView"
       ]

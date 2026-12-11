@@ -3,6 +3,8 @@
 import pytest
 from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerAppDriver
 
+from pacframework.core.navigation.geometry import Point
+
 
 @pytest.mark.e2e
 @pytest.mark.usecase("UC-DSN-004")
@@ -55,10 +57,14 @@ def test_editor_pane_direct_manipulation_e2e(designer_driver: DesignerAppDriver)
 
     # Step 5: Re-select hotspot and test undo/redo
     driver.step("Step 5: Re-select hotspot, move vertex, and verify undo restores selection")
-    driver.context.set_selection(item_id=chosen_hotspot_id)
+    driver.select_tree_item(item_id=chosen_hotspot_id)
     hs_elem = driver.scene_model.get_element(entity_id=chosen_hotspot_id)
     assert hs_elem is not None
-    editor_pane.nudge_selected(dx=10.0, dy=-5.0)
+    hs_pt = hs_elem.polygon.at(0)
+    driver.drag_canvas_scene(
+        start=Point(x=float(hs_pt.x()), y=float(hs_pt.y())),
+        end=Point(x=float(hs_pt.x()) + 10.0, y=float(hs_pt.y()) - 5.0),
+    )
 
     # Undo
     driver.undo()
