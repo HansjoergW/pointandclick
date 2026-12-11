@@ -216,7 +216,8 @@ Captures quantitative efficiency metrics, detected hotspots/loops, and actionabl
 
 ### 4. Actionable Lessons Learned for Repository
 <!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **`LL-IMP-028` (Incremented):** `e2e_coverage.yaml` (`DOC-SPC-006`) only proves structural traceability, not widget-level assertion depth. Performing an explicit constraint-by-constraint post-implementation UI proof audit caught 6 micro-gaps (duplicate ID rejection, `None` dropdown reset, on-disk Sprite-Sheet Manifest loading, `camera_zoom.target_entity_id`, Sequencer active-step highlighting, and `PreviewActionsCoordinator` launch handoff) that were then closed in WP5.
+- **Pre-Write Field Verification:** Always verify exact Pydantic model field names (`is_origin_stored`, `should_wait`, `AnimatedSpriteDrawingModel.image`/`movement`) and `MainWindow` coordinator attribute names (`_preview_coordinator`) via `ast-inspector` MCP before writing E2E test assertions to avoid avoidable test-fix cycles.
 
 ---
 

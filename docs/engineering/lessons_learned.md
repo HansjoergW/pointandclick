@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-296
+last_audited_task: TASK-297
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -30,8 +30,8 @@ last_audited_task: TASK-296
 
 ### LL-IMP-028: UI-Wiring Completeness & E2E Driver Verification
 
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-294
-- **Tasks:** TASK-294
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-297
+- **Tasks:** TASK-294, TASK-297
 - **Summary:** In multi-WP `pacdesigner` features, isolated unit tests can pass while new `QUndoCommand`s, canvas pick modes, `QTimer` playback loops, or bidirectional selection signals remain unwired in `SceneTreeView`, `InspectorPanel`, `CutsceneSequencerPanel`, or `MainWindow`. E2E tests that push commands directly or instantiate standalone controllers mask these UI-wiring gaps.
 - **Actionable Rule:** Before closing each UI work package, verify that every new `BaseCommand` subclass and interaction signal has at least one live UI caller in `src/pacdesigner/`, and write E2E tests that drive real UI triggers (context menus, buttons, gizmo events, transport controls) rather than invoking backend commands directly.
 - **Examples:**
