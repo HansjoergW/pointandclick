@@ -60,7 +60,7 @@ Close the E2E fidelity gap across the three core Scene Designer authoring specif
   - `002-C-001/002`: Rename/edit properties via Inspector UI (no `context.update_hotspot_properties()` bypass) and assert tree titles & entity counts after both `undo()` and `redo()`.
   - `001-C-011/012`, `005-C-001/002`, `006-C-001/002`: Trigger live `QMenu` context actions (no private `_create_scenery_hotspot`, `_prompt_add_drawing`, `_delete_drawing`, `_add_layer`, no direct `scenery.layers.append`); verify `AddDrawingDialog` type selection, unique IDs across multiple creations, viewport centering, layer `COL_GAME` visibility toggle, and `Del` + Undo/Redo.
   - `003-C-003/005/010`: Verify non-Visual drawing sub-node columns, non-Walkbox wireframe nodes, and per-element `entity_visibility` isolation (not master pane flag).
-- [ ] **`DSN-INSPECTOR` (43/43 Constraints Verified via Live UI):**
+- [x] **`DSN-INSPECTOR` (43/43 Constraints Verified via Live UI):**
   - `004-C-006`, `003-C-003`, `008-C-001`, `009-C-001`, `010-C-001`: Exercise Drawbox coordinate spinners + auto aspect ratio, `HotspotInspector` polygon detail widget, `EnvironmentInspector` foreground/dimensions/picker, `PlayerInspector` start coordinates & perspective scaling, and component provider registry priority ordering.
   - `005-C-002/003`: Edit `PatrolMovementSection` (waypoints, traversal mode) and `EllipseMovementSection` (center, radii, render offset, drift limits) via live Qt widgets without mutating `drawing.movement` directly.
   - `007-C-001..007`: Open Scoped Asset, Audio, and Spritesheet Pickers via live Inspector Browse buttons; assert thumbnails/dimensions, click Audio Play button, exercise `AnimationPreviewWidget` clip dropdown/play-pause/metadata/default priority, and verify `LpcSpriteCreatorDialog` export `<id>.yaml` auto-assignment.
@@ -86,7 +86,7 @@ Close the E2E fidelity gap across the three core Scene Designer authoring specif
   - [x] **WP1: Remediate `DSN-HIERARCHY` E2E Coverage**
     - Tests: `tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py`, `tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py`
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Remediate `DSN-INSPECTOR` E2E Coverage**
+  - [x] **WP2: Remediate `DSN-INSPECTOR` E2E Coverage**
     - Tests: `tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_pickers.py` (New)
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP3: Remediate `DSN-CANVAS` E2E Coverage**
@@ -135,9 +135,18 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [inspector_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_driver.py)
   - [MODIFY] [test_e2e_hierarchy_lifecycle_and_parallax.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py)
   - [MODIFY] [test_e2e_pane_and_hierarchy_visibility.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py)
+- [x] **WP2 (`DSN-INSPECTOR` E2E, Pickers Split & Shared Drivers)**
+  - [MODIFY] [inspector_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_driver.py)
+  - [MODIFY] [shell_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/shell_driver.py)
+  - [MODIFY] [sandbox_fixture.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/sandbox_fixture.py)
+  - [MODIFY] [test_inspector_lifecycle_e2e.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py)
+  - [MODIFY] [test_e2e_inspector_geometry_and_scene.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py)
+  - [MODIFY] [test_e2e_inspector_drawables_and_components.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py)
+  - [NEW] [test_e2e_inspector_pickers.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_pickers.py)
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Remediated `DSN-HIERARCHY` E2E tests (`test_e2e_hierarchy_lifecycle_and_parallax.py`, `test_e2e_pane_and_hierarchy_visibility.py`). Upgraded `HierarchyDriverMixin.add_drawing_via_tree_context_menu` to drive live `AddDrawingDialog` widgets for both static and animated drawings, added `world_to_viewport`/`click_canvas_world`/`drag_canvas_world`/`count_non_transparent_pixels` to `CanvasDriverMixin`, and `edit_player_in_inspector` to `InspectorDriverMixin`. Verified 4/4 WP1 E2E tests + `run_qa.py --preflight` green.
+- **WP2 Completed:** Remediated `DSN-INSPECTOR` E2E tests (`test_inspector_lifecycle_e2e.py`, `test_e2e_inspector_geometry_and_scene.py`, `test_e2e_inspector_drawables_and_components.py`) and split out `test_e2e_inspector_pickers.py`. Replaced all `_on_add_component`, `undo_stack.undo()`, `vertex_selected.emit()`, and standalone picker instantiations with live Qt widget interactions (Drawbox spinners + aspect-ratio lock, Patrol/Ellipse movement sections, Audio BGM + Ambience, all Parallax Layer fields, live Browse-button ScopedAsset/Audio/SpriteSheet pickers, and `LpcSpriteCreatorDialog` `sprite_exported` auto-assignment). Added minimal valid WAV fixtures to `sandbox_fixture.py`. Verified 7/7 WP2 E2E tests + `run_qa.py --preflight` green.
 
 ---
 
