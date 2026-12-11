@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-299: Enforce E2E Fidelity Compliance, Harden Shared Drivers, and Remediate DSN-COMMAND-UNDO and DSN-SHELL
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Audit Report: [e2e_fidelity_audit_report.md](../../reports/e2e_fidelity_audit_report.md)
@@ -234,29 +234,32 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 90 agent steps
+- **Phases (Tools & Turns):** Prep: 13 tools (2 user turns) | Impl: 185 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 20 calls (before first code edit) | Prep Orient: 13 calls
+- **Total Tool Invocations:** 198
+- **Top Tools:** `read_file`: 51 (25.8%), `edit_file`: 44 (22.2%), `mcp_ast-inspector_ast_get_body`: 34 (17.2%), `run_command`: 28 (14.1%), `mcp_ast-inspector_ast_get_outline`: 11 (5.6%)
+- **Code Churn:** +574 / -139 lines (Net: +435, Total: 713 across 23 files)
+- **Read-to-Write Ratio:** 5.40 | **AST-to-View Ratio:** 0.00 | **Targeted Inspection Ratio:** 0.00
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (20 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (12 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (11 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (51 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Rule ID Verification Against Live Registry:** Always run `poetry run python -m tools.ase_compliance list-rules` before allocating a new project rule ID (`P-CDE-E2E-007` vs planned `P-CDE-E2E-001` after `TASK-298` namespace migration).
+- **Hardened Drivers Catch Real UI-Wiring Defects (`LL-IMP-028`):** Replacing `_context.set_selection()` in `HierarchyDriverMixin.select_tree_item()` immediately exposed a real production bug where `"entrances"` was blocked in `SceneTreeView.selectionChanged`, making `EntrancesInspector` unreachable via UI clicks.
+- **PySide6 C++ Method Patching (`LL-IMP-003`):** When patching `QDialog.exec` in headless E2E tests, pass a plain function (`patch.object(DialogClass, "exec", _fake_exec)`) rather than `autospec=True, side_effect=...` so `self` (`dialog`) is bound cleanly.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
