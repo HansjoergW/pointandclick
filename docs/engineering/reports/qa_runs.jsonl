@@ -1,3 +1,2 @@
 {"timestamp": "2026-12-06T14:10:20Z", "duration_s": 107.75, "passed": true, "test_count": 1327, "git_branch": "feat/task-296-dashboard-phase-2-telemetry", "git_sha": "e655d227"}
-{"timestamp": "2026-12-11T13:56:04Z", "duration_s": 251.2, "passed": true, "test_count": 1327, "git_branch": "feat/task-296-dashboard-phase-2-telemetry", "git_sha": "3fd2b1f1"}
-{"timestamp": "2026-12-11T13:56:37Z", "duration_s": 258.63, "passed": true, "test_count": 1327, "git_branch": "feat/task-296-dashboard-phase-2-telemetry", "git_sha": "3fd2b1f1"}
+{"timestamp": "2026-12-11T14:02:18Z", "duration_s": 107.45, "passed": true, "test_count": 1327, "git_branch": "main", "git_sha": "11c931f1"}
