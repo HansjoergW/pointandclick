@@ -142,6 +142,30 @@ class InspectorDriverMixin:
         w._music_fade.editingFinished.emit()
         self._pace(f"Edited audio in inspector: vol={music_volume}, loop={music_loop}, fade={fade_in}")
 
+    def delete_walkbox_vertex_in_inspector(self, *, index: int) -> bool:
+        """Click the inline delete button for walkbox vertex `index` in WalkboxInspector.
+
+        Returns:
+            True if the delete button was enabled and clicked; False if disabled by min-vertex guard.
+        """
+        from PySide6.QtWidgets import QApplication
+
+        from pacdesigner.inspector.coordinate_list_widget import CoordinateListWidget
+
+        w = self._window.inspector_panel._current_widget
+        assert w is not None, "No active widget in InspectorPanel."
+        coord_list = w.findChild(CoordinateListWidget)
+        assert coord_list is not None, "CoordinateListWidget not found in active inspector."
+        assert 0 <= index < len(coord_list._del_buttons), f"Vertex index {index} out of range."
+        del_btn = coord_list._del_buttons[index]
+        if not del_btn.isEnabled():
+            self._pace(f"Delete button for vertex {index} is disabled (min-vertex guard)")
+            return False
+        del_btn.click()
+        QApplication.processEvents()
+        self._pace(f"Deleted walkbox vertex {index} via CoordinateListWidget delete button")
+        return True
+
     def click_inspector_button(self, *, text_contains: str) -> None:
         """Find a QPushButton in the active inspector widget by label substring and click it."""
         from PySide6.QtWidgets import QApplication, QPushButton

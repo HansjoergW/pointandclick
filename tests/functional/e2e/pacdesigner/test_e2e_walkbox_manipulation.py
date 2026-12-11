@@ -21,21 +21,25 @@ def test_walkbox_multi_vertex_drag_and_undo(designer_driver: DesignerAppDriver) 
 
     # Step 1: Select walkbox
     driver.step("Step 1: Select walkbox entity and inspect initial coordinates")
-    driver.select_walkbox()
+    driver.select_tree_item(item_id="walkbox")
     initial_coords = driver.get_walkbox_coordinates()
     assert len(initial_coords) == 4, f"Expected 4 initial vertices, got {len(initial_coords)}"
     assert not driver.is_dirty(), "Document should be clean initially."
+    assert driver.context.undo_stack.count() == 0
 
-    # Step 2: Select multiple vertices (0 and 1)
+    # Step 2: Select multiple vertices (0 and 1) via real Shift+click
     driver.step("Step 2: Select multiple vertices (indices 0 and 1)")
     driver.select_vertices(indices=[0, 1])
 
-    # Step 3: Drag selection by delta (dx=20, dy=-15 in scene coords)
+    # Step 3: Drag selection by delta (dx=20, dy=-15 in scene coords) via real mouse drag
     driver.step("Step 3: Drag selection by delta (dx=+20, dy=-15)")
     driver.drag_selection(primary_index=0, delta_dx=20.0, delta_dy=-15.0)
 
-    # Step 4: Verify coordinates moved
-    driver.step("Step 4: Verify coordinates displaced and document is marked dirty")
+    # Step 4: Verify coordinates moved and exactly one atomic command was committed
+    driver.step("Step 4: Verify coordinates displaced, single atomic command committed, and document dirty")
+    assert driver.context.undo_stack.count() == 1, (
+        f"Multi-vertex drag must commit exactly 1 atomic undo command, got {driver.context.undo_stack.count()}"
+    )
     moved_coords = driver.get_walkbox_coordinates()
     assert moved_coords != initial_coords, "Coordinates should change after drag."
     assert driver.is_dirty(), "Document should become dirty after vertex displacement."

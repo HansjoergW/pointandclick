@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-11T15:23:49.106788+00:00",
+  "generated_at": "2026-12-11T15:28:38.959833+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -75,7 +75,7 @@
     "tests/functional/e2e/pacdesigner/support/inspector_driver.py": {
       "summary": "Property Inspector driver mixin.",
       "category": "e2e",
-      "hash": "sha256:d7fda08e7b246af8d03e5bdf30723a51e6a3712a9191a2a26fa006d774a325c4",
+      "hash": "sha256:b9dd53b33f659799ac365d01bd922362871d92a7804858caa0a4376ed4802828",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -103,7 +103,7 @@
     "tests/functional/e2e/pacdesigner/support/shell_driver.py": {
       "summary": "Shell, menu bar, toolbar, undo/redo, and project I/O driver mixin.",
       "category": "e2e",
-      "hash": "sha256:ebae88d1868e4054e80efb31c9b5c84fe1990603cc7267696b793436637bc277",
+      "hash": "sha256:c25d75428df8b38b08ba36417d46ff97a8749539b96a8ad093632356a6ccb31d",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -131,9 +131,9 @@
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_command_undo_and_forwarding.py": {
-      "summary": "End-to-End tests for DSN-COMMAND-UNDO: hotspot commands, vertex delete/undo, and shortcut forwarding.",
+      "summary": "End-to-End tests for DSN-COMMAND-UNDO: hotspot lifecycle, vertex delete/undo, and shortcut forwarding.",
       "category": "e2e",
-      "hash": "sha256:f348a0fc224ab672a7d53ff5dd2d3bc36d2763ad4c8c99480f834dd0b88e00d3",
+      "hash": "sha256:8158489aa98136c4fe63f76e7fa968cce95eb08987b6b038862b7bcef2259dad",
       "compliance_rules": [],
       "test_cases": [
         "test_command_undo_forwarding_from_focused_inspector_editor",
@@ -254,9 +254,9 @@
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_shell_menus_and_toolbar.py": {
-      "summary": "End-to-End tests for DSN-SHELL: menu hierarchy, toolbar zones, scene combobox, and status bar.",
+      "summary": "End-to-End tests for DSN-SHELL: menu hierarchy, toolbar zones, scene combobox, pane sync, and status bar.",
       "category": "e2e",
-      "hash": "sha256:ffcd0fb5f9a939174cbea958bfac51be6c729ddfc3ac0cea13db4148ff056a17",
+      "hash": "sha256:e853ace1603d2facbf9a6ceff6af4c1d7fe242cab0299b0afc29916b9adc335d",
       "compliance_rules": [],
       "test_cases": [
         "test_shell_empty_state_menu_hierarchy_and_shortcuts",
@@ -267,7 +267,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py": {
       "summary": "End-to-End test for walkbox multi-vertex manipulation and undo/redo.",
       "category": "e2e",
-      "hash": "sha256:8ff4e9b270b08f05a9c4215174494d474b4d923e45fd46b3048d19dcc621e48c",
+      "hash": "sha256:f263a91d93150ed08d098e3a12f7e522dbe406bb2730eb1fc1aa1302cebd3738",
       "compliance_rules": [],
       "test_cases": [
         "test_walkbox_multi_vertex_drag_and_undo"

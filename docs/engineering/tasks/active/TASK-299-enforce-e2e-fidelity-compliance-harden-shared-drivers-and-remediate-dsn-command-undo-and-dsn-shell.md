@@ -111,7 +111,7 @@ Eliminate systemic E2E test bypasses uncovered by the cross-project E2E fidelity
   - [x] **WP2: Harden Shared Designer & Framework E2E Drivers**
     - Tests: `tests/functional/e2e/pacdesigner/support/{shell_driver,hierarchy_driver,canvas_driver,inspector_driver}.py`, `tests/functional/e2e/pacframework/support/{ui_driver,gameplay_driver,platform_driver}.py`
     - Gate: Targeted E2E pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Remediate `DSN-COMMAND-UNDO` & `DSN-SHELL` UI-Driven E2E Suites**
+  - [x] **WP3: Remediate `DSN-COMMAND-UNDO` & `DSN-SHELL` UI-Driven E2E Suites**
     - Tests: `tests/functional/e2e/pacdesigner/test_e2e_command_undo_and_forwarding.py`, `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py`, `tests/functional/e2e/pacdesigner/test_e2e_shell_menus_and_toolbar.py`
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP4: Compliance & Full Quality Gate**
@@ -153,10 +153,11 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml)
   - [MODIFY] [tests.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/tests.md)
   - [MODIFY] [SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/implement-e2e-test/SKILL.md)
-- [x] **Component: Framework Narrative & Designer Hierarchy UI-Wiring Fixes (uncovered by hardened drivers)**
+- [x] **Component: Framework Narrative & Designer Hierarchy/Shell UI-Wiring Fixes (uncovered by hardened drivers)**
   - [MODIFY] [ink_runner.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/ink_runner.py) (`InkRunner.choose_choice`)
   - [MODIFY] [narrative_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/narrative_coordinator.py) (`NarrativeCoordinator.choose_dialog_choice`)
   - [MODIFY] [scene_tree_view.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_view.py) (allow `"entrances"` selection in `selectionChanged`)
+  - [MODIFY] [main_window.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py) (empty-state disabling of Save / Save As / Zoom / Run Preview in `_refresh_scene_selector`)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -173,10 +174,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [bootstrap_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/bootstrap_driver.py)
   - [MODIFY] [test_e2e_editor_pane_manipulation.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py)
   - [MODIFY] [test_e2e_hierarchy_lifecycle_and_parallax.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py)
+- [x] **Remediated Proof-of-Concept Suites (WP3 — `DSN-COMMAND-UNDO` 8/8, `DSN-SHELL` 12/12)**
+  - [MODIFY] [test_e2e_command_undo_and_forwarding.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_command_undo_and_forwarding.py)
+  - [MODIFY] [test_e2e_walkbox_manipulation.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py)
+  - [MODIFY] [test_e2e_shell_menus_and_toolbar.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_shell_menus_and_toolbar.py)
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `E2EFidelityRule` (`P-CDE-E2E-007`) with `C-001`/`C-002`/`C-003` checks and `allowlist` support, verified 6/6 unit tests + `P-CDE-E2E-007` check + `DOC-GDL-001` + `run_qa.py --preflight` green.
 - **WP2 Completed:** Hardened all 5 Designer drivers and all 4 Framework drivers and removed all 7 `support/` modules from the `P-CDE-E2E-007` allowlist. Hardening uncovered a real UI-wiring bug in `SceneTreeView.selectionChanged` where `"entrances"` was blocked from selection (making `EntrancesInspector` unreachable via UI clicks), plus missing `InkRunner.choose_choice` / `NarrativeCoordinator.choose_dialog_choice` production methods. Verified 54/54 E2E tests (excluding WP3's `test_e2e_command_undo_and_forwarding.py`) and `run_qa.py --preflight` green.
+- **WP3 Completed:** Remediated `test_e2e_command_undo_and_forwarding.py`, `test_e2e_walkbox_manipulation.py`, and `test_e2e_shell_menus_and_toolbar.py` to 100% UI-driven verification of all 8 `DSN-COMMAND-UNDO` and all 12 `DSN-SHELL` constraints, added empty-state action disabling in `MainWindow._refresh_scene_selector`, and verified 7/7 tests + `P-CDE-E2E-007` + Pyright/Ruff/ASE compliance green.
 
 ---
 

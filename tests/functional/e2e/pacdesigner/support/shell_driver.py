@@ -54,6 +54,23 @@ class ShellDriverMixin:
                 return items
         raise AssertionError(f"Menu '{menu_title}' not found in menuBar.")
 
+    def get_submenu_structure(self, *, menu_title: str, submenu_title: str) -> list[str]:
+        """Return action labels (and '---' for separators) inside a nested submenu."""
+        for act in self._window.menuBar().actions():
+            if act.text().replace("&", "") == menu_title and act.menu() is not None:
+                for sub_act in act.menu().actions():
+                    if sub_act.text().replace("&", "") == submenu_title and sub_act.menu() is not None:
+                        return [
+                            "---" if nested.isSeparator() else nested.text().replace("&", "")
+                            for nested in sub_act.menu().actions()
+                        ]
+        raise AssertionError(f"Submenu '{menu_title} -> {submenu_title}' not found in menuBar.")
+
+    def is_action_enabled(self, *, action_attr: str) -> bool:
+        """Return True if a named MainWindow QAction attribute is currently enabled."""
+        action = getattr(self._window, action_attr)
+        return bool(action.isEnabled())
+
     def get_action_shortcut(self, *, action_attr: str) -> str:
         """Return portable shortcut text for a MainWindow QAction attribute."""
         action = getattr(self._window, action_attr)
