@@ -337,3 +337,32 @@ def test_token_efficiency_script_location_agnostic(tmp_path: Path) -> None:
     assert report.ast_inspection_count == 1
     # 4 total views (.agents/skills counts as view_file too)
     assert report.ast_to_view_ratio == round(1 / 4, 2)
+
+
+def test_transcript_analyzer_detects_prefixed_mcp_ast_inspector_tools(tmp_path: Path) -> None:
+    """Verify direct mcp_ast-inspector_ast_* tool calls populate MCP counters, AST ratio, and module_map."""
+    transcript = [
+        {"step_index": 0, "type": "USER_INPUT", "source": "USER", "content": "Inspect architecture"},
+        {
+            "step_index": 1,
+            "type": "PLANNER_RESPONSE",
+            "source": "MODEL",
+            "tool_calls": [
+                {"name": "mcp_ast-inspector_ast_get_map", "args": {}},
+                {"name": "mcp_ast-inspector_ast_get_body", "args": {"path": "src/a.py", "symbol": "Foo"}},
+                {"name": "mcp_ast-inspector_ast_get_outline", "args": {"path": "src/b.py"}},
+                {"name": "read_file", "args": {"Path": "src/a.py"}},
+            ],
+        },
+    ]
+
+    zip_path = tmp_path / "TASK-889-logs.zip"
+    with zipfile.ZipFile(zip_path, mode="w") as zf:
+        zf.writestr("transcript.jsonl", "\n".join(json.dumps(s) for s in transcript))
+
+    report = TranscriptAnalyzer(archive_path=zip_path).analyze()
+    assert report is not None
+    assert report.mcp_tool_calls == {"ast_get_map": 1, "ast_get_body": 1, "ast_get_outline": 1}
+    assert report.ast_inspection_count == 3
+    assert report.module_map_inspections == 1
+    assert report.ast_to_view_ratio == 3.0

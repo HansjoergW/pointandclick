@@ -94,3 +94,19 @@ def test_record_task_audit(tmp_path: Path) -> None:
     content = f.read_text(encoding="utf-8")
     assert "last_audited_task: TASK-180" in content
     assert "last_audited_conversation_id: conv-12345" in content
+
+
+def test_increment_lesson_is_idempotent_per_task(tmp_path: Path) -> None:
+    """Verify repeated increments for the same (entry_id, task_id) do not double-count."""
+    f = tmp_path / "lessons.md"
+    f.write_text(SAMPLE_MD, encoding="utf-8")
+
+    first = increment_lesson_occurrence(file_path=f, entry_id="LL-IMP-001", task_id="TASK-168")
+    second = increment_lesson_occurrence(file_path=f, entry_id="LL-IMP-001", task_id="TASK-168")
+    assert first is True
+    assert second is False
+
+    entries = parse_lessons_file(file_path=f)
+    e1 = next(e for e in entries if e.entry_id == "LL-IMP-001")
+    assert e1.occurrences == 3
+    assert e1.tasks.count("TASK-168") == 1

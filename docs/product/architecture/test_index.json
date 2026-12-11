@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-11T16:01:53.825322+00:00",
+  "generated_at": "2026-12-11T16:11:22.768035+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3590,11 +3590,12 @@
     "tests/scripts/test_manage_lessons.py": {
       "summary": "Unit tests for manage_lessons.py script.",
       "category": "scripts",
-      "hash": "sha256:0da594a561785b1622e324ba6f49fb4e3ea20e66d4370b2dd908bc011ab251f0",
+      "hash": "sha256:2adf14d64268c565844cff539c7cea7f2ba923a2956097d65f6848c16bfc6a5f",
       "compliance_rules": [],
       "test_cases": [
         "test_graduate_lesson",
         "test_increment_and_escalate_lesson",
+        "test_increment_lesson_is_idempotent_per_task",
         "test_parse_lessons_file",
         "test_record_task_audit"
       ]
@@ -4546,7 +4547,7 @@
     "tests/tools/task_efficiency/test_parsers.py": {
       "summary": "Unit tests for analyze-task-efficiency skill and log parsing functionality.",
       "category": "tools",
-      "hash": "sha256:0398926491bcf7d3b7f0e7348c4be866a9c6bb9e32482069c03a569e4419acf4",
+      "hash": "sha256:9716ebb36c5149812532b0df99c16e2fb66789729386df42bf11e262910f2b3d",
       "compliance_rules": [],
       "test_cases": [
         "test_clean_arg_value",
@@ -4555,6 +4556,7 @@
         "test_main_cli_execution",
         "test_token_efficiency_script_location_agnostic",
         "test_transcript_analyzer_computes_accurate_metrics",
+        "test_transcript_analyzer_detects_prefixed_mcp_ast_inspector_tools",
         "test_transcript_analyzer_handles_missing_and_corrupt_files"
       ]
     },

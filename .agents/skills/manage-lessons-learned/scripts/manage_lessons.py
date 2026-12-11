@@ -149,6 +149,17 @@ def increment_lesson_occurrence(
         return False
 
     current_status = meta_m.group(1)
+    last_seen = meta_m.group(3)
+    tasks_regex = re.compile(r"-\s+\*\*Tasks:\*\*\s+(.+)")
+    tasks_m = tasks_regex.search(block)
+    existing_tasks = [t.strip() for t in tasks_m.group(1).split(",") if t.strip()] if tasks_m else []
+
+    if task_id in existing_tasks or last_seen == task_id:
+        new_content = update_lessons_metadata(content=content, task_id=task_id)
+        if new_content != content:
+            file_path.write_text(new_content, encoding="utf-8", newline="\n")
+        return False
+
     new_count = int(meta_m.group(2)) + 1
     new_status = current_status
     if current_status == "ACTIVE" and new_count >= ESCALATION_THRESHOLD:
@@ -157,15 +168,10 @@ def increment_lesson_occurrence(
     new_meta = f"- **Status:** [{new_status}] | **Occurrences:** {new_count} | **Last Seen:** {task_id}"
     block = meta_regex.sub(new_meta, block, count=1)
 
-    # Update tasks list if not already in it
-    tasks_regex = re.compile(r"-\s+\*\*Tasks:\*\*\s+(.+)")
-    tasks_m = tasks_regex.search(block)
     if tasks_m:
-        existing_tasks = [t.strip() for t in tasks_m.group(1).split(",") if t.strip()]
-        if task_id not in existing_tasks:
-            existing_tasks.append(task_id)
-            new_tasks_line = f"- **Tasks:** {', '.join(existing_tasks)}"
-            block = tasks_regex.sub(new_tasks_line, block, count=1)
+        existing_tasks.append(task_id)
+        new_tasks_line = f"- **Tasks:** {', '.join(existing_tasks)}"
+        block = tasks_regex.sub(new_tasks_line, block, count=1)
 
     new_content = content[:start_pos] + block + content[block_end:]
     # Automatically update last_audited metadata on increment

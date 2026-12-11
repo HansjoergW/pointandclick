@@ -94,6 +94,10 @@ class TranscriptAnalyzer:
             "ast_get_subclasses",
             "ast_get_impact",
             "ast_find_tests",
+            "ast_get_map",
+            "ast_get_modules",
+            "ast_get_imports",
+            "ast_get_test_func",
         }
     )
 
@@ -334,6 +338,10 @@ class TranscriptAnalyzer:
                     mcp_counter[tool_name] += 1
             elif call_name in self.AST_MCP_TOOLS:
                 mcp_counter[call_name] += 1
+            elif call_name.startswith("mcp_ast-inspector_"):
+                stripped_name = call_name.removeprefix("mcp_ast-inspector_")
+                if stripped_name in self.AST_MCP_TOOLS:
+                    mcp_counter[stripped_name] += 1
 
         return first_impl_edit_encountered, added_prep, added_impl, added_impl_ori
 
@@ -756,7 +764,9 @@ class TranscriptAnalyzer:
 
         code_index_inspections = sum(cnt for path, cnt in file_view_counter.items() if path.endswith("code_index.json"))
         test_index_inspections = sum(cnt for path, cnt in file_view_counter.items() if path.endswith("test_index.json"))
-        module_map_inspections = sum(cnt for path, cnt in file_view_counter.items() if path.endswith("module_map.md"))
+        module_map_inspections = sum(
+            cnt for path, cnt in file_view_counter.items() if path.endswith("module_map.md")
+        ) + mcp_counter.get("ast_get_map", 0)
 
         total_view_calls = sum(tool_counter.get(v, 0) for v in self.VIEW_TOOLS)
         cli_ast_inspections = script_counter.get("inspect_ast.py", 0)
