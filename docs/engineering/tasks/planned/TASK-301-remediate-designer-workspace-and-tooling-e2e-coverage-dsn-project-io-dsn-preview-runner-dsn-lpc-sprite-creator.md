@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-301: Remediate Designer Workspace and Tooling E2E Coverage (DSN-PROJECT-IO, DSN-PREVIEW-RUNNER, DSN-LPC-SPRITE-CREATOR)
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** UNDER_REVIEW
 - **Task Type:** GENERAL
 - **References:** 
   - Prerequisite Task: [TASK-299](./TASK-299-enforce-e2e-fidelity-compliance-harden-shared-drivers-and-remediate-dsn-command-undo-and-dsn-shell.md)
@@ -53,44 +53,51 @@ No modifications allowed during implementation without moving the task back to U
 Close the E2E fidelity gap across the Designer workspace, persistence, preview runner, and sprite creator specifications — `DSN-PROJECT-IO` (currently ~6/22 genuinely verified), `DSN-PREVIEW-RUNNER` (~2/11), and `DSN-LPC-SPRITE-CREATOR` (~5/14) — eliminating manual backend staging/config bypasses, detached dialog tests, and over-mocked subprocess claims.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **`DSN-PROJECT-IO` (22/22):** Real UI Save triggers staging cleanup and `scene.schema.json` + compact `[x, y]` YAML validation; real disk modification triggers `QFileSystemWatcher` reload/retain flows; dirty scene switch is driven via toolbar combobox / File menu; reopened window verifies actual restored zoom, pan, and guide visibility.
-- [ ] **`DSN-PREVIEW-RUNNER` (11/11):** `RunConfigurationDialog` is opened and persisted via live menu/toolbar UI (including custom coordinates, story variables, and UI restore on reopen); runtime preview constraints (`002-C-001`, `003-C-001/002`, `004-C-002`) are either genuinely verified in headless engine preview execution or honestly reclassified as `skipped` in `e2e_coverage.yaml` if subprocess GUI execution is out of headless scope.
-- [ ] **`DSN-LPC-SPRITE-CREATOR` (14/14):** Launched via real `Tools -> LPC Sprite Creator...`, toolbar action, and Inspector `Create Sprite` button (no detached widget/manual signal wiring); exercises `skeleton` body filtering, Extended mode filtering of non-extended assets, and canonical LPC frame coordinates in exported `<id>.yaml`.
-- [ ] All affected E2E test files are removed from the `TASK-299` E2E fidelity compliance allowlist, and `poetry run python run_qa.py` passes.
+- [ ] **`DSN-PROJECT-IO` (22/22 Constraints Verified via Live UI):**
+  - `001-C-001`, `002-C-001`, `002-C-003`: Verify CLI/CWD project root discovery, validate every saved 2D coordinate pair uses compact `[x, y]` YAML flow sequences (not merely `"[" in saved_text`), and validate saved YAML against `data/schemas/scene.schema.json`.
+  - `005-C-002`, `005-C-004`, `005-C-005`: Zoom/pan/toggle guides via UI across 2 scenes, close window cleanly (no direct `coord.shutdown()`), reopen `MainWindow`, and assert restored zoom, pan, selective guide visibility, and non-blocking warning + discard of nonexistent entity references.
+  - `006-C-002/003/004/005/006/007/008`: Make real UI edits (no `_set_dirty(True)`), trigger real UI Save (`File -> Save Scene`) to verify staging cleanup (`clean_staged_scene` called by real save path, not manually), test `File -> New Scene` via `MainWindow` (no bare `DocumentContext()`), edit YAML on disk to trigger real `QFileSystemWatcher` reload/retain dialog, switch dirty scene via toolbar combobox testing Save/Discard/Cancel branches, and verify staged YAML path is passed to preview runner.
+- [ ] **`DSN-PREVIEW-RUNNER` (11/11 Constraints — Honest Verification or Reclassification):**
+  - `005-C-001/002/003`: Open `RunConfigurationDialog` via live `Run -> Preview Settings...` menu/toolbar button (no manual `coord._preview_config` assignment), exercise custom coordinate overrides + inventory + story variable overrides, close and reopen dialog across sessions to verify UI widget restoration.
+  - `004-C-001`: Assert generated state JSON contains player position, inventory, AND story variable overrides.
+  - `001-C-001..003`, `002-C-001`, `003-C-001/002`, `004-C-002`: Trigger preview via live Run/Stop toolbar actions; feed the generated `--isolate-scene`, `--disable-menu`, and `--state-file` payload into headless `PACGameplayView` / `GameEnvironmentBuilder` runtime verification (or explicitly reclassify subprocess-GUI-only constraints as `skipped` with rationale in `docs/product/usecases/dsn/e2e_coverage.yaml` per review decision).
+- [ ] **`DSN-LPC-SPRITE-CREATOR` (14/14 Constraints Verified via Live UI):**
+  - `001-C-001/002/003`: Launch `LpcSpriteCreatorDialog` via real `Tools -> LPC Sprite Creator...`, toolbar action, and Inspector `Create Sprite` button (no detached widget instantiation or manual `sprite_exported.connect(...)`); verify Load button populates UI list widgets and spritesheet directory persists across sessions with `localtools/lpc-spritesheets/` fallback.
+  - `002-C-002`, `003-C-002`, `003-C-003`: Verify sub-layer names / `<Not Selected>` display, actually select and assert `skeleton` body variant filtering, and include a non-extended synthetic asset to prove Extended mode filters it out of Column 3.
+  - `004-C-001`, `005-C-001/002`: Assert `2.0 FPS` turntable `loop` preview frame sequence, click real Export button via UI selection, and verify canonical LPC row/column frame coordinates in exported `<id>.yaml`.
+- [ ] **Compliance & Quality Gate:** All 5 target E2E files + `preview_driver.py` / `lpc_driver.py` are removed from the `P-CDE-E2E-001` allowlist in `pyproject.toml`, and `poetry run python run_qa.py` passes.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-<!-- 
-To be elaborated and frozen during task review (review-task), including exact Module Size Pre-Flight Check LOC counts and explicit decision on subprocess preview testability vs. `skipped` classification.
--->
-- **Data Model Changes:** None (tests & `e2e_coverage.yaml` only, unless genuine UI-wiring defects are uncovered per `LL-IMP-028`).
-- **Interface & API Changes:** None planned.
-- **Design Decisions & Patterns:** Follow `LL-IMP-003` (mock only native OS file dialogs, never internal dialog wiring or business logic); use hardened `DesignerAppDriver` helpers from `TASK-299`.
+- **Data Model Changes:** None (tests & `e2e_coverage.yaml` only; if live UI wiring defects are uncovered, fix strictly in scope per `LL-IMP-028`).
+- **Interface & API Changes:** Refactor `PreviewDriverMixin` (`preview_driver.py`) and `LpcDriverMixin` (`lpc_driver.py`) to trigger live menu/toolbar/dialog controls instead of private handlers.
+- **Design Decisions & Patterns:**
+  - **Runtime Preview Verification Strategy (`DSN-PREVIEW-RUNNER`):** Keep `QProcess.start` mocked only at the OS subprocess boundary (to avoid spawning a GUI OpenGL window in headless pytest), and pass the captured CLI args (`--isolate-scene`, `--disable-menu`, `--state-file`) directly into a headless `PACGameplayView` / `BootstrapAppDriver` verification helper to genuinely prove `002-C-001`, `003-C-001/002`, and `004-C-002` end-to-end (leaving only OS process orphan cleanup `001-C-003` explicitly scoped to `QProcess.terminate/kill` contract or `skipped`).
+  - **Headless Dialog Discipline (`LL-IMP-003`):** Mock only native OS `QFileDialog` / `QMessageBox` return values; never bypass internal Qt dialog signals or coordinator wiring.
 - **Declarative Overrides & Behavior Suppression:** N/A.
 - **Target Files & Work Packages:**
   - [ ] **WP1: Remediate `DSN-PROJECT-IO` E2E Coverage**
     - Tests: `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py`, `tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py`
-    - Gate: Targeted E2E pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Remediate `DSN-PREVIEW-RUNNER` E2E Coverage & Honest Coverage Classification**
-    - Docs: `docs/product/usecases/dsn/e2e_coverage.yaml` (if subprocess-only runtime constraints are reclassified)
-    - Tests: `tests/functional/e2e/pacdesigner/test_e2e_preview_runner.py`
-    - Gate: Targeted E2E pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Remediate `DSN-LPC-SPRITE-CREATOR` E2E Coverage**
-    - Tests: `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py`, `tests/functional/e2e/pacdesigner/test_e2e_lpc_sprite_creator_ui.py`
-    - Gate: Targeted E2E pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Compliance Allowlist Burn-Down & Full Quality Gate**
-    - Verification: `poetry run python run_qa.py` -> final atomic commit
+    - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP2: Remediate `DSN-PREVIEW-RUNNER` E2E Coverage & `PreviewDriverMixin`**
+    - Docs: `docs/product/usecases/dsn/e2e_coverage.yaml` (if any OS-subprocess constraint is reclassified)
+    - Tests: `tests/functional/e2e/pacdesigner/support/preview_driver.py`, `tests/functional/e2e/pacdesigner/test_e2e_preview_runner.py`
+    - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Remediate `DSN-LPC-SPRITE-CREATOR` E2E Coverage & `LpcDriverMixin`**
+    - Tests: `tests/functional/e2e/pacdesigner/support/lpc_driver.py`, `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py`, `tests/functional/e2e/pacdesigner/test_e2e_lpc_sprite_creator_ui.py`
+    - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP4: Allowlist Burn-Down & Full Quality Gate**
+    - Verification: Remove all 7 files from `P-CDE-E2E-001` allowlist in `pyproject.toml` + `poetry run python run_qa.py` -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
-  | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | :--- | :--- | :---: | :---: | :--- |
+  | `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py` | Test | 63 | +110 | Keep (~173 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py` | Test | 162 | +160 | Keep (~322 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/support/preview_driver.py` | Test Support | 104 | +60 | Keep (~164 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_preview_runner.py` | Test | 117 | +150 | Keep (~267 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/support/lpc_driver.py` | Test Support | 46 | +50 | Keep (~96 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py` | Test | 88 | +90 | Keep (~178 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_lpc_sprite_creator_ui.py` | Test | 134 | +110 | Keep (~244 LOC green zone) |
+- **ADR Reference:** None.
 
 ---
 

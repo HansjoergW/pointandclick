@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-300: Remediate Designer Core Authoring E2E Coverage (DSN-HIERARCHY, DSN-INSPECTOR, DSN-CANVAS)
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** UNDER_REVIEW
 - **Task Type:** GENERAL
 - **References:** 
   - Prerequisite Task: [TASK-299](./TASK-299-enforce-e2e-fidelity-compliance-harden-shared-drivers-and-remediate-dsn-command-undo-and-dsn-shell.md)
@@ -53,43 +53,61 @@ No modifications allowed during implementation without moving the task back to U
 Close the E2E fidelity gap across the three core Scene Designer authoring specifications — `DSN-HIERARCHY` (currently 5/28 genuinely verified), `DSN-INSPECTOR` (11/43), and `DSN-CANVAS` (18/100) — replacing private handler bypasses, standalone widget instantiations, and vacuous `assert not img.isNull()` assertions with genuine UI-driven PySide6 interactions and meaningful state/projection assertions.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **`DSN-HIERARCHY` (28/28):** All hierarchy creation, deletion, parallax layer, visibility column, selection isolation, and Undo/Redo constraints are driven via live `QMenu` actions, real tree clicks, and Inspector edits with concrete tree title/count/visibility assertions.
-- [ ] **`DSN-INSPECTOR` (43/43):** All component attach/detach (`+ Add Component` / Remove), Patrol/Ellipse movement forms, Drawbox spinners, Hotspot polygon detail, Environment/Player/Entrances editors, `:obstacle`/`:audio` scroll-focus, and Inspector Browse -> Scoped Picker flows are driven via live Qt controls.
-- [ ] **`DSN-CANVAS` (100/100):** Replace `assert not img.isNull()` rubber-stamps in `UC-DSN-013` with real projection/element/rendering assertions; add genuine mouse drags for hotspot body/resize handles, ellipse altitude/`radius_y`/anchor handles, walk-to pin Shift+multi-select/drag/nudge, and zoom-invariant handle hit-testing.
-- [ ] All affected E2E test files are removed from the `TASK-299` E2E fidelity compliance allowlist, and `poetry run python run_qa.py` passes.
+- [ ] **`DSN-HIERARCHY` (28/28 Constraints Verified via Live UI):**
+  - `001-C-001/006/007/008/009`: Assert 3 top-level taxonomy groups, optional Player Perspective Scaling child item (replacing vacuous `isinstance(list)`), and bare entrance labels.
+  - `001-C-003/005`: Dispatch real canvas clicks on passive items and empty canvas to prove tree selection is neither stolen nor cleared.
+  - `002-C-001/002`: Rename/edit properties via Inspector UI (no `context.update_hotspot_properties()` bypass) and assert tree titles & entity counts after both `undo()` and `redo()`.
+  - `001-C-011/012`, `005-C-001/002`, `006-C-001/002`: Trigger live `QMenu` context actions (no private `_create_scenery_hotspot`, `_prompt_add_drawing`, `_delete_drawing`, `_add_layer`, no direct `scenery.layers.append`); verify `AddDrawingDialog` type selection, unique IDs across multiple creations, viewport centering, layer `COL_GAME` visibility toggle, and `Del` + Undo/Redo.
+  - `003-C-003/005/010`: Verify non-Visual drawing sub-node columns, non-Walkbox wireframe nodes, and per-element `entity_visibility` isolation (not master pane flag).
+- [ ] **`DSN-INSPECTOR` (43/43 Constraints Verified via Live UI):**
+  - `004-C-006`, `003-C-003`, `008-C-001`, `009-C-001`, `010-C-001`: Exercise Drawbox coordinate spinners + auto aspect ratio, `HotspotInspector` polygon detail widget, `EnvironmentInspector` foreground/dimensions/picker, `PlayerInspector` start coordinates & perspective scaling, and component provider registry priority ordering.
+  - `005-C-002/003`: Edit `PatrolMovementSection` (waypoints, traversal mode) and `EllipseMovementSection` (center, radii, render offset, drift limits) via live Qt widgets without mutating `drawing.movement` directly.
+  - `007-C-001..007`: Open Scoped Asset, Audio, and Spritesheet Pickers via live Inspector Browse buttons; assert thumbnails/dimensions, click Audio Play button, exercise `AnimationPreviewWidget` clip dropdown/play-pause/metadata/default priority, and verify `LpcSpriteCreatorDialog` export `<id>.yaml` auto-assignment.
+  - `004-C-007`, `013-C-001`, `009-C-002`, `006-C-004`, `011-C-002`: Drive `+ Add Component` / Remove controls (including `movement` and `obstacle`), `EntrancesInspector` add/edit/delete + Undo/Redo, and real EditorPane vertex click -> Inspector coordinate-list selection & scroll-into-view.
+  - `004-C-005`, `013-C-003`: Assert scroll position / section expansion / focus when selecting `:obstacle` or `:audio` child nodes.
+  - `001-C-003`, `002-C-002`, `006-C-003`, `008-C-002`, `012-C-002`, `013-C-002`: Cover external modification focus retention, walkbox edit undo, min-vertex guard, ambience + `fade_in`, all parallax layer fields (`image`, `scroll_factor_y`, `offset_x/y`, `repeat_x/y`), and audio `file`/`bus`/`volume` + undo.
+- [ ] **`DSN-CANVAS` (100/100 Constraints Verified via Live UI & Real Assertions):**
+  - `005-C-002`, `006-C-001..003`, `008-C-003..013`, `009-C-003..015`, `015-C-002`, `016-C-003`: Replace `assert not img.isNull()` rubber-stamps with real projected element state, geometry, non-transparent pixel/bounding checks, instantiated Patrol/Ellipse/Fallback gizmos, `GamePane` depth sort (`008-C-001`) and foreground toggle (`008-C-002`).
+  - `004-C-001/002`: Exercise real mouse drags on hotspot body (asserting vertices + `walk_to` move synchronously) and hotspot bounding resize handles (asserting Inspector updates).
+  - `010-C-009/010/013`, `011-C-006..010`, `012-C-001..009`, `013-C-001/003..007`, `014-C-002`: Exercise exact delta assertions on ellipse `radius_x`/`radius_y`/altitude/ground anchor handles + Inspector sync; walk-to pin Shift+multi-select + drag + Shift+5px nudge + Inspector edit; patrol waypoint Shift multi-select & drag; click-select player pin without mutating `player_elem._selected = True`.
+  - `001-C-004`, `002-C-001`, `007-C-004`, `015-C-001`, `016-C-005`: Assert Y-axis parity, blocked canvas selection when clicking another entity, hierarchy checkbox preservation under master pane toggles, zoom-invariant handle hit tolerance across zoom levels, and pinned vs. unpinned zoom/pan parity.
+- [ ] **Compliance & Quality Gate:** All 9 target E2E files are removed from the `P-CDE-E2E-001` allowlist in `pyproject.toml`, and `poetry run python run_qa.py` passes (all files < 500 LOC green zone).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-<!-- 
-To be elaborated and frozen during task review (review-task), including exact Module Size Pre-Flight Check LOC counts and file splitting for large canvas/inspector suites.
--->
-- **Data Model Changes:** None (tests only, unless genuine UI-wiring defects are uncovered per `LL-IMP-028`).
-- **Interface & API Changes:** None planned.
-- **Design Decisions & Patterns:** Split large E2E suites where needed to stay within `CDE-TST-011` (<500 LOC green zone); use hardened `DesignerAppDriver` helpers from `TASK-299`.
+- **Data Model Changes:** None (tests only; if driving live Qt controls exposes a genuine UI-wiring bug in `src/pacdesigner/`, fix strictly in scope per `LL-IMP-028` and log in Section II).
+- **Interface & API Changes:** None planned (reuses hardened `DesignerAppDriver` mixins from `TASK-299`).
+- **Design Decisions & Patterns:**
+  - **Proactive Scenario File Decomposition (`CDE-TST-011`):** Because `DSN-CANVAS` covers 100 constraints and `DSN-INSPECTOR` covers 43 constraints, add two new cohesive E2E scenario files — `test_e2e_canvas_rendering_and_hotspots.py` and `test_e2e_inspector_pickers.py` — so every E2E test file stays cleanly below the 500 LOC green-zone ceiling.
+  - **Real Visual/Projection Verification:** Instead of vacuous `assert not img.isNull()`, verify `CanvasSceneModel` projected elements, exact world/screen transforms, `GamePane` Z-order list, `GuidePane` geometry/gizmo bounds, and non-blank pixel regions on rendered `QImage` targets.
+  - **Headless Qt Safety (`LL-IMP-003`, `LL-IMP-027`):** Assert `not widget.isHidden()`, re-query `CanvasSceneModel.get_element(...)` after commands/undo, and mock only native OS file dialogs.
 - **Declarative Overrides & Behavior Suppression:** N/A.
 - **Target Files & Work Packages:**
   - [ ] **WP1: Remediate `DSN-HIERARCHY` E2E Coverage**
     - Tests: `tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py`, `tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py`
-    - Gate: Targeted E2E pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+    - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP2: Remediate `DSN-INSPECTOR` E2E Coverage**
-    - Tests: `tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py`
-    - Gate: Targeted E2E pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+    - Tests: `tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_pickers.py` (New)
+    - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP3: Remediate `DSN-CANVAS` E2E Coverage**
-    - Tests: `tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py`, `tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py`, `tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py`, `tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py`
-    - Gate: Targeted E2E pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Compliance Allowlist Burn-Down & Full Quality Gate**
-    - Verification: `poetry run python run_qa.py` -> final atomic commit
+    - Tests: `tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py`, `tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py`, `tests/functional/e2e/pacdesigner/test_e2e_canvas_rendering_and_hotspots.py` (New), `tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py`, `tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py`
+    - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP4: Allowlist Burn-Down & Full Quality Gate**
+    - Verification: Remove all 9 files from `P-CDE-E2E-001` allowlist in `pyproject.toml` + `poetry run python run_qa.py` -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
-  | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | :--- | :--- | :---: | :---: | :--- |
+  | `tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py` | Test | 139 | +150 | Keep (~289 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py` | Test | 184 | +80 | Keep (~264 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py` | Test | 79 | +120 | Keep (~199 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py` | Test | 121 | +150 | Keep (~271 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py` | Test | 142 | +160 | Keep (~302 LOC green zone; pickers split out) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_inspector_pickers.py` | Test (New) | 0 | +180 | New split file (<500 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py` | Test | 189 | +170 | Keep (~359 LOC green zone; rendering/hotspots split out) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py` | Test | 186 | +180 | Keep (~366 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_canvas_rendering_and_hotspots.py` | Test (New) | 0 | +240 | New split file (<500 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py` | Test | 65 | +90 | Keep (~155 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py` | Test | 112 | +90 | Keep (~202 LOC green zone) |
+- **ADR Reference:** None.
 
 ---
 

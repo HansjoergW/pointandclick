@@ -11,12 +11,13 @@ tags: [task, harness_optimization]
 # TASK-299: Enforce E2E Fidelity Compliance, Harden Shared Drivers, and Remediate DSN-COMMAND-UNDO and DSN-SHELL
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** UNDER_REVIEW
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
+  - Prerequisite Task: [TASK-298](./TASK-298-enforce-p-prefix-namespace-for-project-compliance-rules-and-split-built-in-vs-project-guidelines.md) (`P-` prefix namespace for project compliance rules)
   - Target Specifications: [DSN-COMMAND-UNDO.md](../../../product/specs/dsn/DSN-COMMAND-UNDO.md), [DSN-SHELL.md](../../../product/specs/dsn/DSN-SHELL.md)
   - Coverage SSOT: [dsn/e2e_coverage.yaml](../../../product/usecases/dsn/e2e_coverage.yaml), [fw/e2e_coverage.yaml](../../../product/usecases/fw/e2e_coverage.yaml)
-  - Predecessor Reference: [TASK-297](../archive/TASK-297-tighten-cutscene-editor-spec-and-complete-ui-driven-e2e-coverage-uc-dsn-015.md)
+  - Predecessor Reference: [TASK-297](../archive/TASK-297-tighten-cutscene-editor-spec-and-complete-ui-driven-e2e-coverage-uc-dsn-015.md) (`LL-IMP-028`)
   - Active Guidelines: [tests.md](../../guidelines/tests.md), [python_pyside6_guideline.md](../../guidelines/code/python_pyside6_guideline.md), [designer.md](../../guidelines/designer.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `080bd158-bef1-40b9-9542-89e8b7b4a868`
@@ -53,49 +54,83 @@ No modifications allowed during implementation without moving the task back to U
 Eliminate systemic E2E test bypasses uncovered by the cross-project E2E fidelity audit (only ~28% of 337 claimed constraints are genuinely verified end-to-end) by establishing automated E2E fidelity compliance checks, hardening the shared Designer and Framework E2E test drivers, and remediating `DSN-COMMAND-UNDO` (0/8 verified) and `DSN-SHELL` (7/12 verified) as the proof-of-concept.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] E2E fidelity anti-bypass rules are codified in `docs/engineering/guidelines/tests.md` and `.agents/skills/implement-e2e-test/SKILL.md`.
-- [ ] Automated AST compliance checks in `tests/compliance/` detect forbidden bypasses in `tests/functional/e2e/` (`ctx.push_command`, `undo_stack.undo/redo`, private `._*` calls on production objects, direct `eventFilter()`, direct `story.choose_choice_index()`), backed by a temporary per-file allowlist burned down by `TASK-300`, `TASK-301`, and `TASK-302`.
-- [ ] Shared E2E drivers in `tests/functional/e2e/pacdesigner/support/` (`shell_driver.py`, `hierarchy_driver.py`, `canvas_driver.py`, `inspector_driver.py`, `preview_driver.py`) and `tests/functional/e2e/pacframework/support/` (`ui_driver.py`, `gameplay_driver.py`, `platform_driver.py`, `bootstrap_driver.py`) drive live Qt widgets/events and real runtime loops instead of bypassing them.
-- [ ] `DSN-COMMAND-UNDO` (8/8) and `DSN-SHELL` (12/12) pass full UI-driven E2E verification (live toolbar/menu `QAction`s, `qtbot.keyClick` / `QApplication.sendEvent` undo forwarding, real mouse drags, full menu/pane/toolbar zone assertions).
-- [ ] Full `poetry run python run_qa.py` passes with zero regressions.
+- [ ] **Automated E2E Fidelity Rule (`P-CDE-E2E-001`):**
+  - A new project-specific AST compliance rule `P-CDE-E2E-001` (`rules/compliance/code/e2e_fidelity_rules.py`, `category="tests"`) scans `tests/functional/e2e/**/*.py` and emits violations for:
+    - `P-CDE-E2E-001-C-001`: Direct backend command/undo bypasses (`*.push_command(...)`, `*.undo_stack.undo()`, `*.undo_stack.redo()`).
+    - `P-CDE-E2E-001-C-002`: Direct private handler/state mutations on production objects (`._on_*()`, `._create_*()`, `._delete_*()`, `._add_*()`, `._prompt_*()`, `._manipulator.*`, `._undo_filter.eventFilter()`, `._set_dirty()`, `._preview_config = ...`).
+    - `P-CDE-E2E-001-C-003`: Direct Framework runtime bypasses (`*.story.choose_choice_index()`, `*.ink_event_registry.dispatch()`, `*.hotspot_action_registry.dispatch()`, `*.inventory_ui.select_item()`, `*.trigger_dialog_or_knot()`).
+  - Supports a temporary per-file allowlist configured under `[tool.ase-compliance.rules."P-CDE-E2E-001"]` in `pyproject.toml` containing only legacy E2E files scheduled for burn-down in `TASK-300`, `TASK-301`, and `TASK-302`.
+  - Unit tests in `tests/tools/compliance_rules/test_e2e_fidelity_rules.py` verify positive detection, allowlist suppression, and zero false positives on UI-driven E2E tests (including `test_e2e_cutscene_editor.py`).
+  - `docs/engineering/guidelines/tests.md` is regenerated via `poetry run python -m tools.ase_compliance docs --split-categories` (`DOC-GDL-001` passes), and `.agents/skills/implement-e2e-test/SKILL.md` documents the anti-bypass rules.
+- [ ] **Hardened Shared Designer E2E Drivers (`tests/functional/e2e/pacdesigner/support/`):**
+  - `ShellDriverMixin.undo()` / `redo()` trigger `MainWindow._undo_action.trigger()` / `_redo_action.trigger()` (asserting action is enabled) instead of `undo_stack.undo()/redo()`.
+  - `ShellDriverMixin.trigger_undo_shortcut_in_inspector()` dispatches real Qt key events (`QApplication.sendEvent` / `qtbot.keyClick` with `Ctrl+Z` / `Ctrl+Y`) to the focused widget instead of calling `_undo_filter.eventFilter(...)`.
+  - `ShellDriverMixin` removes direct `ctx.push_command(...)` wrappers (`add_hotspot_via_command`, `delete_walkbox_vertex`) in favor of UI-driven helpers (tree `QMenu` actions, Inspector buttons, or `Del` key on selected vertex).
+  - `HierarchyDriverMixin.select_tree_item()` clicks/selects through `SceneTreeView`'s Qt selection model without forcing `_context.set_selection(...)` directly; context-menu helpers open/invoke real `QMenu` actions instead of private `_create_scenery_hotspot`, `_prompt_add_drawing`, `_delete_drawing`, `_add_layer`.
+  - `CanvasDriverMixin.select_vertices()` and `drag_selection()` dispatch real canvas mouse press/move/release events (including Shift+click for multi-select) instead of mutating `_manipulator._selected_indices` or calling `_manipulator.nudge()`.
+  - `InspectorDriverMixin` exposes real widget-driven helpers for `+ Add Component` / Remove / Add Entrance / Browse button clicks instead of calling `_on_add_component` / `_on_remove_component` / `_on_add_entrance` directly.
+- [ ] **Hardened Shared Framework E2E Drivers (`tests/functional/e2e/pacframework/support/`):**
+  - `UiAppDriver.choose_dialog_option(index)` drives real `DefaultDialogUI` choice selection/input so `NarrativeCoordinator` executes Ink continuation and event dispatch (removing the reimplemented Ink loop in the driver).
+  - `UiAppDriver.select_inventory_item(item_id)` computes the slot center from `InventoryLayout` and dispatches a real mouse click event on `PACGameplayView`.
+  - `GameplayAppDriver` provides a headless draw-verification helper (`render_frame()`) that invokes `PACGameplayView.on_draw()` (or records draw pipeline execution without requiring a physical display) so `FW-SCENE-RENDERING` tests actually execute the render path.
+  - `PlatformAppDriver.load_from_slot(slot)` publishes `LoadGameRequestedEvent` unconditionally without short-circuiting on `slot_exists()`.
+- [ ] **`DSN-COMMAND-UNDO` (8/8) & `DSN-SHELL` (12/12) Full UI-Driven Verification:**
+  - `test_e2e_command_undo_and_forwarding.py` and `test_e2e_walkbox_manipulation.py` verify all 8 `DSN-COMMAND-UNDO` constraints (`001-C-001/002`, `002-C-001/002`, `003-C-001/002`, `004-C-001/002`) via live Qt actions, real mouse drags, and live `Ctrl+Z` delivery to focused Inspector widgets.
+  - `test_e2e_shell_menus_and_toolbar.py` verifies all 12 `DSN-SHELL` constraints including internal items/separators for all 6 menus (`File`, `Edit`, `View`/`Panes`, `Tools`, `Run`, `Help`), empty-state disabling of `Save`/`Save As`/`Run Preview`/`Delete`/`Zoom`, all 3 pane toggles (`game`/`guide`/`edit`) synced with `View -> Panes` and canvas visibility, all toolbar zones (including Preview and Tools), and live toolbar Undo/Redo dispatch.
+  - None of the 3 remediated test files or driver support modules remain in the `P-CDE-E2E-001` allowlist.
+- [ ] **Quality Gate:** Full `poetry run python run_qa.py` passes (Ruff, Pyright, Pytest ≥90% coverage, `DOC-GDL-001`, `DOC-SPC-002`, `P-CDE-E2E-001`).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-<!-- 
-To be elaborated and frozen during task review (review-task).
--->
 #### Target Friction / Governance Scope
-- **Source / Trigger:** Cross-project E2E fidelity audit (`LL-IMP-028` systemic recurrence across 19 specs).
-- **Affected Skills / Scripts / Rules:** `docs/engineering/guidelines/tests.md`, `.agents/skills/implement-e2e-test/SKILL.md`, `tests/compliance/`, `tests/functional/e2e/pacdesigner/support/`, `tests/functional/e2e/pacframework/support/`.
+- **Source / Trigger:** Cross-project E2E fidelity audit (only ~28% of 337 claimed constraints genuinely verified; systemic `LL-IMP-028` recurrence across shared E2E drivers).
+- **Affected Skills / Scripts / Rules:**
+  - New Rule: `rules/compliance/code/e2e_fidelity_rules.py` (`P-CDE-E2E-001`) + unit tests `tests/tools/compliance_rules/test_e2e_fidelity_rules.py`
+  - Config & Generated Docs: `pyproject.toml`, `docs/engineering/guidelines/tests.md`, `.agents/skills/implement-e2e-test/SKILL.md`
+  - Shared Drivers: `tests/functional/e2e/pacdesigner/support/{shell_driver,hierarchy_driver,canvas_driver,inspector_driver,preview_driver}.py` and `tests/functional/e2e/pacframework/support/{ui_driver,gameplay_driver,platform_driver,bootstrap_driver}.py`
+  - Remediated Proof-of-Concept Suites: `test_e2e_command_undo_and_forwarding.py`, `test_e2e_walkbox_manipulation.py`, `test_e2e_shell_menus_and_toolbar.py`
 
 - **Data Model Changes:** None.
-- **Interface & API Changes:** Refactor E2E driver helper signatures/implementations to use UI/runtime triggers (details to be frozen during review).
-- **Design Decisions & Patterns:** Temporary compliance allowlist enables immediate strict enforcement on new/remediated E2E suites while `TASK-300`..`TASK-302` burn down legacy violations.
-- **Declarative Overrides & Behavior Suppression:** N/A (test harness & compliance only).
+- **Interface & API Changes:**
+  - `E2EFidelityRule(BaseRule)` in `rules/compliance/code/e2e_fidelity_rules.py` implementing `metadata` (`id="P-CDE-E2E-001"`, `category="tests"`, `stage="qa"`) and `check(*, context: ProjectContext) -> list[Violation]`.
+  - Driver method contract upgrades (all keyword-only `*`):
+    - `ShellDriverMixin.undo()` / `redo()` -> triggers `MainWindow._undo_action` / `_redo_action`.
+    - `ShellDriverMixin.trigger_undo_shortcut_in_inspector(*, target_widget: QWidget)` -> dispatches real `QKeyEvent` via `QApplication.sendEvent`.
+    - `CanvasDriverMixin.select_vertices(*, indices: list[int])` / `drag_selection(*, dx: int, dy: int)` -> dispatches real `CanvasMouseEvent` press/move/release sequences.
+    - `UiAppDriver.choose_dialog_option(*, index: int)` / `select_inventory_item(*, item_id: str)` -> drives real UI click/selection paths.
+    - `GameplayAppDriver.render_frame()` -> executes headless `on_draw()` pipeline safely.
+- **Design Decisions & Patterns:**
+  - **Phased Allowlist Burn-Down:** Configure `allowlist` in `pyproject.toml` under `[tool.ase-compliance.rules."P-CDE-E2E-001"]` so `TASK-299` enforces strict fidelity on all drivers, `UC-DSN-015`, `UC-DSN-001`, `UC-DSN-008`, and `UC-DSN-010` immediately while `TASK-300`..`TASK-302` burn down the remaining test files to an empty allowlist.
+  - **Headless Qt Event Delivery (`LL-IMP-003`, `LL-IMP-027`):** Use `QMenu.actions()` discovery + `.trigger()` and `QApplication.sendEvent` rather than modal `exec()` blocking loops.
+- **Declarative Overrides & Behavior Suppression:** N/A (compliance rule & test drivers only; no production runtime behavior suppressed).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: E2E Fidelity Guideline Rules & AST Compliance Check (with Allowlist)**
-    - Source: `docs/engineering/guidelines/tests.md`, `.agents/skills/implement-e2e-test/SKILL.md`
-    - Tests: `tests/compliance/` (new E2E fidelity AST compliance rule)
-    - Gate: Targeted compliance pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP1: Implement `P-CDE-E2E-001` AST Compliance Rule, Unit Tests, Allowlist & Docs**
+    - Source: `rules/compliance/code/e2e_fidelity_rules.py`, `pyproject.toml`, `docs/engineering/guidelines/tests.md`, `.agents/skills/implement-e2e-test/SKILL.md`
+    - Tests: `tests/tools/compliance_rules/test_e2e_fidelity_rules.py`
+    - Gate: `poetry run pytest tests/tools/compliance_rules/test_e2e_fidelity_rules.py` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-CDE-E2E-001` + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP2: Harden Shared Designer & Framework E2E Drivers**
-    - Tests: `tests/functional/e2e/pacdesigner/support/*.py`, `tests/functional/e2e/pacframework/support/*.py`
+    - Tests: `tests/functional/e2e/pacdesigner/support/{shell_driver,hierarchy_driver,canvas_driver,inspector_driver}.py`, `tests/functional/e2e/pacframework/support/{ui_driver,gameplay_driver,platform_driver}.py`
     - Gate: Targeted E2E pytest + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP3: Remediate `DSN-COMMAND-UNDO` & `DSN-SHELL` UI-Driven E2E Suites**
     - Tests: `tests/functional/e2e/pacdesigner/test_e2e_command_undo_and_forwarding.py`, `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py`, `tests/functional/e2e/pacdesigner/test_e2e_shell_menus_and_toolbar.py`
-    - Gate: Targeted E2E pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+    - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP4: Compliance & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
-  | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | :--- | :--- | :---: | :---: | :--- |
+  | `rules/compliance/code/e2e_fidelity_rules.py` | Source (New) | 0 | +220 | Keep (<500 LOC green zone) |
+  | `tests/tools/compliance_rules/test_e2e_fidelity_rules.py` | Test (New) | 0 | +160 | Keep (<500 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/support/shell_driver.py` | Test Support | 282 | +40 / -30 | Keep (~292 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/support/hierarchy_driver.py` | Test Support | 197 | +45 / -25 | Keep (~217 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/support/canvas_driver.py` | Test Support | 258 | +50 / -25 | Keep (~283 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/support/inspector_driver.py` | Test Support | 313 | +60 / -30 | Keep (~343 LOC green zone) |
+  | `tests/functional/e2e/pacframework/support/gameplay_driver.py` | Test Support | 298 | +35 | Keep (~333 LOC green zone) |
+  | `tests/functional/e2e/pacframework/support/ui_driver.py` | Test Support | 168 | +25 / -40 | Keep (~153 LOC green zone) |
+  | `tests/functional/e2e/pacframework/support/platform_driver.py` | Test Support | 200 | +10 / -5 | Keep (~205 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_command_undo_and_forwarding.py` | Test | 87 | +90 | Keep (~177 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py` | Test | 68 | +70 | Keep (~138 LOC green zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_shell_menus_and_toolbar.py` | Test | 138 | +110 | Keep (~248 LOC green zone) |
+- **ADR Reference:** None (extends existing `ase-compliance` project rule architecture established in `TASK-298`).
 
 ---
 
