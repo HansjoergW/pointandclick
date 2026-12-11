@@ -2,7 +2,7 @@
 
 import json
 
-from tools.ase_compliance.core.rule import BaseRule, Violation
+from tools.ase_compliance.core.rule import PROJECT_RULE_PREFIX, BaseRule, Violation
 
 
 class DiagnosticReporter:
@@ -33,18 +33,22 @@ class DiagnosticReporter:
         return json.dumps(data, indent=2)
 
     @staticmethod
-    def render_markdown_documentation(*, rules: list[BaseRule]) -> str:
+    def render_markdown_documentation(*, rules: list[BaseRule], heading_level: int = 2) -> str:
         """Generate combined Markdown documentation for a list of rules."""
         if not rules:
             return ""
 
         sorted_rules = sorted(rules, key=lambda r: r.metadata.id)
-        docs = [r.render_as_markdown() for r in sorted_rules]
+        docs = [r.render_as_markdown(heading_level=heading_level) for r in sorted_rules]
         return "\n\n---\n\n".join(docs)
 
     @staticmethod
     def render_category_guidelines(*, rules: list[BaseRule]) -> dict[str, str]:
         """Render split-by-category guideline Markdown files with YAML frontmatter.
+
+        Rules within each category are partitioned into Built-in Framework Rules
+        and Project-Specific Rules (based on ``PROJECT_RULE_PREFIX``), omitting
+        empty subsections.
 
         Returns:
             Mapping from category filename (e.g. ``docs.md``) to LF-normalized
@@ -67,7 +71,24 @@ class DiagnosticReporter:
                 f"tags: [guidelines, compliance, {cat}]\n"
                 f"---\n\n"
             )
-            md_content = DiagnosticReporter.render_markdown_documentation(rules=cat_rules)
+            builtin_rules = [r for r in cat_rules if not r.metadata.id.startswith(PROJECT_RULE_PREFIX)]
+            project_rules = [r for r in cat_rules if r.metadata.id.startswith(PROJECT_RULE_PREFIX)]
+
+            sections: list[str] = []
+            if builtin_rules:
+                builtin_md = DiagnosticReporter.render_markdown_documentation(
+                    rules=builtin_rules,
+                    heading_level=3,
+                )
+                sections.append(f"## Built-in Framework Rules\n\n{builtin_md}")
+            if project_rules:
+                project_md = DiagnosticReporter.render_markdown_documentation(
+                    rules=project_rules,
+                    heading_level=3,
+                )
+                sections.append(f"## Project-Specific Rules\n\n{project_md}")
+
+            md_content = "\n\n---\n\n".join(sections)
             rendered[f"{cat}.md"] = (frontmatter + md_content + "\n").replace("\r\n", "\n")
 
         return rendered

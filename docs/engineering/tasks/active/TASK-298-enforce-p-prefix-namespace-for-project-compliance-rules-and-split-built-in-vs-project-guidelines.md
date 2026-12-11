@@ -2,7 +2,7 @@
 id: TASK-298
 title: Enforce P-Prefix Namespace for Project Compliance Rules and Split Built-in vs Project Guidelines
 type: task
-status: planned
+status: active
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-298: Enforce P-Prefix Namespace for Project Compliance Rules and Split Built-in vs Project Guidelines."
 tags: [task, harness_optimization]
@@ -11,14 +11,14 @@ tags: [task, harness_optimization]
 # TASK-298: Enforce P-Prefix Namespace for Project Compliance Rules and Split Built-in vs Project Guidelines
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Framework Architecture & Dev Guide: [architecture.md](../../../../tools/ase_compliance/docs/architecture.md), [dev_guide.md](../../../../tools/ase_compliance/docs/dev_guide.md)
   - Active Guidelines: [code.md](../../guidelines/code.md), [docs.md](../../guidelines/docs.md), [tests.md](../../guidelines/tests.md), [architecture.md](../../guidelines/architecture.md), [spec.md](../../guidelines/spec.md), [designer.md](../../guidelines/designer.md), [game.md](../../guidelines/game.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `97d34c81-3983-44f9-9aec-84d5b0246b40`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `97d34c81-3983-44f9-9aec-84d5b0246b40`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-298-thoughts.md](../../../scratch/TASK-298-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -100,7 +100,7 @@ Eliminate ID namespace collisions and origin ambiguity between project-agnostic 
   - **Immutable Archive Policy:** Archived task markdown files under `docs/engineering/tasks/archive/` are never rewritten; only active rules, tests, configs, skills, scripts, and generated guidelines are migrated.
 - **Declarative Overrides & Behavior Suppression:** N/A (tooling/compliance engine task; no runtime game engine behavior altered).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Engine Namespace Enforcement & Split Guideline Renderer**
+  - [x] **WP1: Engine Namespace Enforcement & Split Guideline Renderer**
     - Source: `tools/ase_compliance/core/rule.py`, `tools/ase_compliance/core/registry.py`, `tools/ase_compliance/core/reporter.py`
     - Tests: `tests/tools/ase_compliance/test_registry_uniqueness.py`, `tests/tools/ase_compliance/test_guideline_freshness.py`
     - Gate: `poetry run pytest tests/tools/ase_compliance/test_registry_uniqueness.py tests/tools/ase_compliance/test_guideline_freshness.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -161,17 +161,20 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: `tools/ase_compliance/core/` (WP1)**
+  - [MODIFY] [rule.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/core/rule.py) (`PROJECT_RULE_PREFIX = "P-"`, `BaseRule.render_as_markdown(*, heading_level: int = 2)`)
+  - [MODIFY] [registry.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/core/registry.py) (`InvalidRuleIdNamespaceError`, `_validate_rule_namespace`, namespace enforcement in `register_rule_class` & propagation in `load_from_directory`)
+  - [MODIFY] [reporter.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/core/reporter.py) (`render_markdown_documentation(heading_level=...)`, `render_category_guidelines` Built-in vs. Project section split)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests (WP1)**
+  - [MODIFY] [test_registry_uniqueness.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_registry_uniqueness.py)
+  - [MODIFY] [test_guideline_freshness.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_guideline_freshness.py)
+  - [MODIFY] [test_engine.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_engine.py)
+  - [MODIFY] [test_stages.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_stages.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Implemented `PROJECT_RULE_PREFIX = "P-"`, `InvalidRuleIdNamespaceError`, strict `RuleRegistry` namespace validation (rule ID + all `CheckItem.id`s), and split `## Built-in Framework Rules` / `## Project-Specific Rules` rendering in `DiagnosticReporter.render_category_guidelines()`. Verified 22/22 unit tests pass (workspace discovery test intentionally awaits WP2 migration), Ruff & Pyright clean.
 
 ---
 

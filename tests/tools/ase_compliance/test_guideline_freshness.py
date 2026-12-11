@@ -34,6 +34,16 @@ class _SampleCodeRule(BaseRule):
     )
 
 
+class _SampleProjectCodeRule(BaseRule):
+    metadata = RuleMetadata(
+        id="P-CDE-SAMPLE-002",
+        title="Sample Project Code Rule",
+        description="Sample project-specific code rule.",
+        category="code",
+        default_severity=Severity.ERROR,
+    )
+
+
 def _write_synced_guidelines(*, workspace: Path, rules: list[BaseRule]) -> Path:
     guidelines_dir = workspace / "docs" / "engineering" / "guidelines"
     guidelines_dir.mkdir(parents=True, exist_ok=True)
@@ -107,9 +117,9 @@ def test_guideline_freshness_detects_orphaned_file_and_ignores_readme(tmp_path: 
 def test_engine_passes_all_registered_rules_even_when_single_rule_filtered(tmp_path: Path) -> None:
     """Running only GuidelineFreshnessRule via ComplianceEngine still sees all registered rules."""
     registry = RuleRegistry()
-    registry.register_rule_class(rule_cls=_SampleDocsRule)
-    registry.register_rule_class(rule_cls=_SampleCodeRule)
-    registry.register_rule_class(rule_cls=GuidelineFreshnessRule)
+    registry.register_rule_class(rule_cls=_SampleDocsRule, is_builtin=True)
+    registry.register_rule_class(rule_cls=_SampleCodeRule, is_builtin=True)
+    registry.register_rule_class(rule_cls=GuidelineFreshnessRule, is_builtin=True)
 
     _write_synced_guidelines(workspace=tmp_path, rules=list(registry.rules.values()))
 
@@ -121,3 +131,20 @@ def test_engine_passes_all_registered_rules_even_when_single_rule_filtered(tmp_p
     filtered = registry.filter_rules(rule_ids=["DOC-GDL-001"])
     violations = engine.run_checks(targets=[tmp_path], rules=filtered)
     assert violations == []
+
+
+def test_render_category_guidelines_splits_builtin_and_project_sections() -> None:
+    """Mixed categories render both Built-in and Project subsections; single-origin omits empty ones."""
+    rules: list[BaseRule] = [_SampleDocsRule(), _SampleCodeRule(), _SampleProjectCodeRule()]
+    rendered = DiagnosticReporter.render_category_guidelines(rules=rules)
+
+    code_md = rendered["code.md"]
+    assert "## Built-in Framework Rules" in code_md
+    assert "### CDE-SAMPLE-001 Sample Code Rule" in code_md
+    assert "## Project-Specific Rules" in code_md
+    assert "### P-CDE-SAMPLE-002 Sample Project Code Rule" in code_md
+    assert code_md.index("## Built-in Framework Rules") < code_md.index("## Project-Specific Rules")
+
+    docs_md = rendered["docs.md"]
+    assert "## Built-in Framework Rules" in docs_md
+    assert "## Project-Specific Rules" not in docs_md

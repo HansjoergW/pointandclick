@@ -7,6 +7,7 @@ from pathlib import Path
 
 from tools.ase_compliance.core.config import ComplianceConfig
 from tools.ase_compliance.core.rule import (
+    PROJECT_RULE_PREFIX,
     ASTFileRule,
     BaseRule,
     LifecycleStage,
@@ -54,6 +55,79 @@ class DuplicateRuleIdError(ValueError):
         )
 
 
+class InvalidRuleIdNamespaceError(ValueError):
+    """Raised when a compliance rule ID or check ID violates the built-in vs. project namespace."""
+
+    def __init__(
+        self,
+        *,
+        rule_id: str,
+        rule_class: str,
+        is_builtin: bool,
+        source_file: Path | None = None,
+        check_id: str | None = None,
+    ) -> None:
+        """Initialize error with offending ID, class, origin scope, and source location."""
+        self.rule_id = rule_id
+        self.rule_class = rule_class
+        self.is_builtin = is_builtin
+        self.source_file = source_file
+        self.check_id = check_id
+        loc = f" ({source_file})" if source_file is not None else ""
+        target_label = f"check ID '{check_id}' on rule '{rule_id}'" if check_id else f"rule ID '{rule_id}'"
+        if is_builtin:
+            requirement = f"built-in rules must not start with '{PROJECT_RULE_PREFIX}'"
+        else:
+            requirement = f"project-specific rules must start with '{PROJECT_RULE_PREFIX}'"
+        super().__init__(
+            f"Invalid compliance rule namespace for {target_label} in {rule_class}{loc}: {requirement}."
+        )
+
+
+def _validate_rule_namespace(
+    *,
+    rule_cls: type[BaseRule],
+    is_builtin: bool,
+    source_file: Path | None,
+) -> None:
+    """Enforce that project rules use PROJECT_RULE_PREFIX and built-in rules do not."""
+    rule_id = rule_cls.metadata.id
+    has_prefix = rule_id.startswith(PROJECT_RULE_PREFIX)
+    if is_builtin and has_prefix:
+        raise InvalidRuleIdNamespaceError(
+            rule_id=rule_id,
+            rule_class=rule_cls.__name__,
+            is_builtin=True,
+            source_file=source_file,
+        )
+    if not is_builtin and not has_prefix:
+        raise InvalidRuleIdNamespaceError(
+            rule_id=rule_id,
+            rule_class=rule_cls.__name__,
+            is_builtin=False,
+            source_file=source_file,
+        )
+
+    for check in rule_cls.metadata.checks:
+        check_has_prefix = check.id.startswith(PROJECT_RULE_PREFIX)
+        if is_builtin and check_has_prefix:
+            raise InvalidRuleIdNamespaceError(
+                rule_id=rule_id,
+                rule_class=rule_cls.__name__,
+                is_builtin=True,
+                source_file=source_file,
+                check_id=check.id,
+            )
+        if not is_builtin and not check_has_prefix:
+            raise InvalidRuleIdNamespaceError(
+                rule_id=rule_id,
+                rule_class=rule_cls.__name__,
+                is_builtin=False,
+                source_file=source_file,
+                check_id=check.id,
+            )
+
+
 class RuleRegistry:
     """Registry maintaining active rules, categories, and dynamic loaders."""
 
@@ -85,6 +159,12 @@ class RuleRegistry:
         """Register a concrete rule class and instantiate it with its configuration."""
         if not hasattr(rule_cls, "metadata") or not rule_cls.metadata.id:
             return
+
+        _validate_rule_namespace(
+            rule_cls=rule_cls,
+            is_builtin=is_builtin,
+            source_file=source_file,
+        )
 
         rule_id = rule_cls.metadata.id
         if rule_id in self._rule_classes:
@@ -144,7 +224,7 @@ class RuleRegistry:
                             source_file=py_file.resolve(),
                         )
                         registered_count += 1
-            except DuplicateRuleIdError:
+            except (DuplicateRuleIdError, InvalidRuleIdNamespaceError):
                 raise
             except Exception:
                 continue
