@@ -9,27 +9,25 @@ This document records the architectural decisions regarding where compliance cod
 pointAndClick/
 ├── tools/ase_compliance/             # Framework Engine (Project-agnostic, extractable)
 │   ├── core/                         # Rule protocols, contexts, engine, registry, reporter
-│   ├── builtin_rules/                # General built-in ASE rules (module size, docstrings, task format)
+│   ├── builtin_rules/                # General built-in ASE rules (NO `P-` prefix; e.g. CDE-PYT-018, DOC-TSK-001)
 │   ├── cli.py                        # CLI entrypoint (poetry run python -m tools.ase_compliance)
 │   └── docs/                         # Architecture, developer guide, user guide, target rules
 │
-├── rules/compliance/                 # Project-Specific Custom Rules (Point & Click Adventure Engine)
-│   ├── architecture/                 # Designer isolation (DES-ARC-001), layer dependencies (ARC-LAY-005)
-│   ├── game/                         # Scene schema & asset persistence (DES-ARC-003)
-│   └── code/                         # Engine exception hierarchy (CDE-PYT-004)
+├── rules/compliance/                 # Project-Specific Custom Rules (MANDATORY `P-` prefix)
+│   ├── architecture/                 # Designer isolation (P-DES-ARC-001), layer dependencies (P-ARC-LAY-005)
+│   ├── game/                         # Scene schema & asset persistence (P-DES-ARC-003)
+│   └── code/                         # Engine exception hierarchy (P-CDE-PYT-002), geometry params (P-CDE-PYT-007)
 │
 ├── tests/
-│   ├── tools/ase_compliance/         # Unit & functional tests for the Framework Engine
-│   │   ├── test_engine.py
-│   │   ├── test_registry.py
-│   │   ├── test_builtin_rules.py
-│   │   └── test_cli.py
-│   │
-│   └── rules/                        # Unit tests for project-specific custom rules
-│       ├── test_designer_isolation_rule.py
-│       ├── test_layer_dependencies_rule.py
-│       └── test_scene_persistence_rule.py
+│   ├── tools/ase_compliance/         # Unit & functional tests for the Framework Engine & built-in rules
+│   └── tools/compliance_rules/       # Unit tests for project-specific custom rules (`P-*`)
 ```
+
+### Rule ID Namespace Contract (`InvalidRuleIdNamespaceError`)
+To prevent ID collisions when `tools/ase_compliance/` is upgraded or extracted into other repositories, `RuleRegistry.register_rule_class()` mechanically enforces a strict namespace boundary via `PROJECT_RULE_PREFIX = "P-"`:
+- **Built-in Rules (`is_builtin=True`, under `tools/ase_compliance/builtin_rules/`):** `RuleMetadata.id` and every `CheckItem.id` **must NOT** start with `P-`.
+- **Project-Specific Rules (`is_builtin=False`, under `rules/compliance/`):** `RuleMetadata.id`, every `CheckItem.id`, and all emitted `Violation.rule_id` values **MUST** start with `P-` (e.g. `P-DES-ARC-001`, `P-DES-ARC-001-C-01`).
+- Violations raise `InvalidRuleIdNamespaceError` during discovery/registration. Generated category guidelines under `docs/engineering/guidelines/*.md` automatically partition rules into `## Built-in Framework Rules` and `## Project-Specific Rules` subsections.
 
 ---
 

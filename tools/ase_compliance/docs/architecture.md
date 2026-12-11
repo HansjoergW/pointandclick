@@ -70,7 +70,7 @@ flowchart TD
 
 2. **Rule Registry (`core/registry.py`)**:
    - Manages known categories (built-in baseline: `architecture`, `code`, `docs`, `tests`, `project`, plus user-defined categories).
-   - Registers rules by their unique `rule_id` (e.g., `CDE-PYT-018`, `DES-ARC-001`).
+   - Registers rules by their globally unique `rule_id` (e.g., built-in `CDE-PYT-018`, project-specific `P-DES-ARC-001`) and enforces the `PROJECT_RULE_PREFIX = "P-"` namespace contract (`InvalidRuleIdNamespaceError` if a project rule omits `P-` or a built-in rule uses `P-`, checked across both `RuleMetadata.id` and all `CheckItem.id`s).
    - Introspects implemented hooks on each registered rule (`check_text`, `check_ast`, `check_project`) to plan optimal dispatch.
    - Filters active rules according to CLI filters (`--category`, `--rule`, `--rules`, `--severity`).
 

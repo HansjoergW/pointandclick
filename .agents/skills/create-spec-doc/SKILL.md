@@ -5,7 +5,7 @@ description: Scaffolds a new context-bounded specification document under docs/p
 
 # Create Specification Document Skill
 
-This skill scaffolds a new specification document inside `docs/product/specs/` following the standardized structure (`DOC-SPC-001`, `DOC-SPC-002`, `DOC-SPC-003`).
+This skill scaffolds a new specification document inside `docs/product/specs/` following the standardized structure (`P-DOC-SPC-001`, `DOC-SPC-002`, `P-DOC-SPC-003`).
 
 > [!IMPORTANT]
 > **Strict Language Directive:** All agent interactions, thought processes, status reports, and specifications MUST be written strictly in **English**, regardless of whether the user prompts in German or English. Never mirror the prompt language to German.
@@ -48,4 +48,4 @@ When invoked:
    - Compute the 5-character SHA-256 hash of the normalized description text using `poetry run python -c "from scripts.spec_hash import compute_spec_hash; print(compute_spec_hash(text='<description>'))"` and record it as `- **Hash:** \`<hash>\``.
    - For every constraint in the Constraints table, compute its hash and populate the `Hash` column.
 5. **Verify Compliance:**
-   - Run `poetry run pytest -m spec_compliance` to ensure the new document conforms to `DOC-SPC-001`, `DOC-SPC-002`, and `DOC-SPC-003`.
+   - Run `poetry run pytest -m spec_compliance` to ensure the new document conforms to `P-DOC-SPC-001`, `DOC-SPC-002`, and `P-DOC-SPC-003`.

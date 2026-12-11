@@ -15,7 +15,7 @@ PYPROJECT_PATH = PROJECT_ROOT / "pyproject.toml"
 
 @dataclass(frozen=True, slots=True)
 class KeywordOnlyConfig:
-    """Configuration for keyword-only argument compliance checks (CDE-PYT-007)."""
+    """Configuration for keyword-only argument compliance checks (P-CDE-PYT-007)."""
 
     allowed_builtins: frozenset[str]
     allowed_namespaces: frozenset[str]

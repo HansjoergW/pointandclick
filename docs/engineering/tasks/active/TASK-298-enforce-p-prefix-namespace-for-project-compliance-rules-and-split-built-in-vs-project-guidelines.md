@@ -117,7 +117,7 @@ Eliminate ID namespace collisions and origin ambiguity between project-agnostic 
       - `tests/tools/ase_compliance/{test_project_architecture_and_game_rules,test_designer_e2e_and_qt_rules,test_registry_uniqueness}.py`
       - `tests/tools/compliance_rules/{test_architecture_rules,test_arch_rules,test_designer_isolation_rule,test_exception_hierarchy_rule,test_framework_e2e_rules,test_game_and_designer_rules,test_index_sync_rules,test_layer_dependencies_rule,test_parameter_encapsulation_rule,test_scene_persistence_rule,test_spec_rules}.py`
     - Gate: `poetry run pytest tests/tools/` + `poetry run python -m tools.ase_compliance list-rules` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Regenerate Split Guidelines, Update Framework Docs, Scripts & Authoring Skills**
+  - [x] **WP3: Regenerate Split Guidelines, Update Framework Docs, Scripts & Authoring Skills**
     - Source / Docs:
       - Regenerate `docs/engineering/guidelines/{architecture,code,designer,docs,game,spec,tests}.md` via `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories`
       - Update `tools/ase_compliance/docs/{architecture.md,dev_guide.md}`, `tools/ase_compliance/core/config_loader.py` (docstring ref), `scripts/{generate_compliance_report.py,generate_traceability_audit.py}`
@@ -170,6 +170,11 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] All 19 project rule modules under `rules/compliance/` (`architecture/`, `code/`, `designer/`, `framework/`, `game/`, `spec/`) migrated to `P-*` rule IDs, `CheckItem.id`s (including `P-CDE-TST-012-C-01` in `index_sync.py`), and emitted `Violation.rule_id`s
   - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) (`[tool.ase-compliance.rules]` project rule keys updated to `P-DES-ARC-001`, `P-ARC-LAY-005`, `P-DES-ARC-003`)
 
+- [x] **Component: Guidelines, Framework Docs & Skills (WP3)**
+  - [MODIFY] Regenerated all 7 category guidelines under `docs/engineering/guidelines/{architecture,code,designer,docs,game,spec,tests}.md` with `## Built-in Framework Rules` / `## Project-Specific Rules` split
+  - [MODIFY] [architecture.md](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/docs/architecture.md), [dev_guide.md](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/docs/dev_guide.md), [config_loader.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/core/config_loader.py)
+  - [MODIFY] Updated [create-guideline-rule/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/create-guideline-rule/SKILL.md), [create-compliance-test/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/create-compliance-test/SKILL.md), and migrated project rule ID references across 5 active skills (`create-spec-doc`, `create-task`, `implement-e2e-test`, `pyside6-guide`, `review-task`)
+
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests (WP1 & WP2)**
   - [MODIFY] [test_registry_uniqueness.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_registry_uniqueness.py)
@@ -182,6 +187,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `PROJECT_RULE_PREFIX = "P-"`, `InvalidRuleIdNamespaceError`, strict `RuleRegistry` namespace validation (rule ID + all `CheckItem.id`s), and split `## Built-in Framework Rules` / `## Project-Specific Rules` rendering in `DiagnosticReporter.render_category_guidelines()`. Verified 22/22 unit tests pass (workspace discovery test intentionally awaits WP2 migration), Ruff & Pyright clean.
 - **WP2 Completed:** Migrated all 19 project rule modules under `rules/compliance/`, 3 project rule keys in `pyproject.toml`, and 14 test suites across `tests/tools/ase_compliance/` and `tests/tools/compliance_rules/` to `P-*`. Caught and migrated `CDE-TST-012-C-01` -> `P-CDE-TST-012-C-01` in `rules/compliance/architecture/index_sync.py` via our new `InvalidRuleIdNamespaceError`. Verified `ase_compliance list-rules` (75 rules, 0 collisions/namespace errors) and `poetry run pytest tests/tools/` (285 passed).
+- **WP3 Completed:** Regenerated all 7 split category guideline files under `docs/engineering/guidelines/`, updated `tools/ase_compliance/docs/{architecture.md,dev_guide.md}`, `tools/ase_compliance/core/config_loader.py`, and `.agents/skills/` (`create-guideline-rule`, `create-compliance-test`, and 5 active skills referencing migrated project rule IDs). Verified `DOC-GDL-001` pass and `run_qa.py --preflight` green.
 
 ---
 
