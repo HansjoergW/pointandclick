@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-11T15:29:30.012485+00:00",
+  "generated_at": "2026-12-11T15:46:53.292170+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -54,7 +54,7 @@
     "tests/functional/e2e/pacdesigner/support/canvas_driver.py": {
       "summary": "3-Pane Canvas viewport, selection, and direct manipulation driver mixin.",
       "category": "e2e",
-      "hash": "sha256:9500d5ec8d33d9e72ff2213321e5559ddfff8960608cc1731fe8eed32a2a2d6a",
+      "hash": "sha256:81ddcd47d6d74caa09025a5c46346cabf9a4c886f6ed5f85a4c2df5d2ea11fc1",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -68,14 +68,14 @@
     "tests/functional/e2e/pacdesigner/support/hierarchy_driver.py": {
       "summary": "Scene Hierarchy tree driver mixin.",
       "category": "e2e",
-      "hash": "sha256:ff2352b021f35cd1afc79649241493c6597df2c6463ca50182baec0a40a4d3cb",
+      "hash": "sha256:00b5bb9ca8f98bb2a7f7ba8a8976f89f19c384ea12ab9a34952e0741c165154a",
       "compliance_rules": [],
       "test_cases": []
     },
     "tests/functional/e2e/pacdesigner/support/inspector_driver.py": {
       "summary": "Property Inspector driver mixin.",
       "category": "e2e",
-      "hash": "sha256:b9dd53b33f659799ac365d01bd922362871d92a7804858caa0a4376ed4802828",
+      "hash": "sha256:3f99ba56a0c4d6b0185c137af311b6704a27e2b5924784810f61803e6549bb65",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -174,7 +174,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py": {
       "summary": "End-to-End tests for DSN-HIERARCHY: navigation, visibility columns, entity lifecycle, and parallax.",
       "category": "e2e",
-      "hash": "sha256:2489f3fec3d589f841900fbed4154d21bfad4e726753c372804d0fc94d1859ec",
+      "hash": "sha256:71467d22c7605921762df624ec23b97d3489d5edd57443f6b9a2dad5184042b0",
       "compliance_rules": [],
       "test_cases": [
         "test_hierarchy_entity_creation_deletion_and_parallax_layers",
@@ -226,7 +226,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py": {
       "summary": "End-to-End test for independent 3-pane toggles and selective guide/game hierarchy visibility.",
       "category": "e2e",
-      "hash": "sha256:0048d83f247668e092e0104c88365869a0815a9d9da6bc98ebd2b2bbf1e2a4af",
+      "hash": "sha256:a23ece6b5aca1df1d62050708b1c40af4c85ee533662f664bc07dca032e9b12c",
       "compliance_rules": [],
       "test_cases": [
         "test_pane_and_hierarchy_visibility_toggles"

@@ -2,7 +2,7 @@
 id: TASK-300
 title: Remediate Designer Core Authoring E2E Coverage (DSN-HIERARCHY, DSN-INSPECTOR, DSN-CANVAS)
 type: task
-status: planned
+status: active
 task_type: GENERAL
 description: "Task TASK-300: Remediate Designer Core Authoring E2E Coverage (DSN-HIERARCHY, DSN-INSPECTOR, DSN-CANVAS)."
 tags: [task, general]
@@ -11,17 +11,17 @@ tags: [task, general]
 # TASK-300: Remediate Designer Core Authoring E2E Coverage (DSN-HIERARCHY, DSN-INSPECTOR, DSN-CANVAS)
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:** 
   - Audit Report: [e2e_fidelity_audit_report.md](../../reports/e2e_fidelity_audit_report.md)
-  - Prerequisite Task: [TASK-299](./TASK-299-enforce-e2e-fidelity-compliance-harden-shared-drivers-and-remediate-dsn-command-undo-and-dsn-shell.md)
+  - Prerequisite Task: [TASK-299](../archive/TASK-299-enforce-e2e-fidelity-compliance-harden-shared-drivers-and-remediate-dsn-command-undo-and-dsn-shell.md)
   - Target Specifications: [DSN-HIERARCHY.md](../../../product/specs/dsn/DSN-HIERARCHY.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md)
   - Coverage SSOT: [dsn/e2e_coverage.yaml](../../../product/usecases/dsn/e2e_coverage.yaml)
   - Active Guidelines: [tests.md](../../guidelines/tests.md), [python_pyside6_guideline.md](../../guidelines/code/python_pyside6_guideline.md), [designer.md](../../guidelines/designer.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `080bd158-bef1-40b9-9542-89e8b7b4a868`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `99a74ece-7916-4d61-ad02-c5e9541a0567`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-300-thoughts.md](../../../scratch/TASK-300-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -54,7 +54,7 @@ No modifications allowed during implementation without moving the task back to U
 Close the E2E fidelity gap across the three core Scene Designer authoring specifications — `DSN-HIERARCHY` (currently 5/28 genuinely verified), `DSN-INSPECTOR` (11/43), and `DSN-CANVAS` (18/100) — replacing private handler bypasses, standalone widget instantiations, and vacuous `assert not img.isNull()` assertions with genuine UI-driven PySide6 interactions and meaningful state/projection assertions.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **`DSN-HIERARCHY` (28/28 Constraints Verified via Live UI):**
+- [x] **`DSN-HIERARCHY` (28/28 Constraints Verified via Live UI):**
   - `001-C-001/006/007/008/009`: Assert 3 top-level taxonomy groups, optional Player Perspective Scaling child item (replacing vacuous `isinstance(list)`), and bare entrance labels.
   - `001-C-003/005`: Dispatch real canvas clicks on passive items and empty canvas to prove tree selection is neither stolen nor cleared.
   - `002-C-001/002`: Rename/edit properties via Inspector UI (no `context.update_hotspot_properties()` bypass) and assert tree titles & entity counts after both `undo()` and `redo()`.
@@ -83,7 +83,7 @@ Close the E2E fidelity gap across the three core Scene Designer authoring specif
   - **Headless Qt Safety (`LL-IMP-003`, `LL-IMP-027`):** Assert `not widget.isHidden()`, re-query `CanvasSceneModel.get_element(...)` after commands/undo, and mock only native OS file dialogs.
 - **Declarative Overrides & Behavior Suppression:** N/A.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Remediate `DSN-HIERARCHY` E2E Coverage**
+  - [x] **WP1: Remediate `DSN-HIERARCHY` E2E Coverage**
     - Tests: `tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py`, `tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py`
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP2: Remediate `DSN-INSPECTOR` E2E Coverage**
@@ -129,13 +129,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 (`DSN-HIERARCHY` E2E & Shared Drivers)**
+  - [MODIFY] [hierarchy_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/hierarchy_driver.py)
+  - [MODIFY] [canvas_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/canvas_driver.py)
+  - [MODIFY] [inspector_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_driver.py)
+  - [MODIFY] [test_e2e_hierarchy_lifecycle_and_parallax.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py)
+  - [MODIFY] [test_e2e_pane_and_hierarchy_visibility.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Remediated `DSN-HIERARCHY` E2E tests (`test_e2e_hierarchy_lifecycle_and_parallax.py`, `test_e2e_pane_and_hierarchy_visibility.py`). Upgraded `HierarchyDriverMixin.add_drawing_via_tree_context_menu` to drive live `AddDrawingDialog` widgets for both static and animated drawings, added `world_to_viewport`/`click_canvas_world`/`drag_canvas_world`/`count_non_transparent_pixels` to `CanvasDriverMixin`, and `edit_player_in_inspector` to `InspectorDriverMixin`. Verified 4/4 WP1 E2E tests + `run_qa.py --preflight` green.
 
 ---
 

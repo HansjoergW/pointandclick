@@ -88,6 +88,9 @@ def _verify_walkbox_visibility(*, driver: DesignerAppDriver, model: CanvasSceneM
         window._canvas_view.update = original_update
 
     assert context.get_item_visible(entity_id="walkbox", pane="guide") is False
+    assert context.get_item_visible(entity_id="walkbox", pane="game") is True
+    assert context.game_pane_visible is True
+    assert context.guide_pane_visible is True
     assert walkbox_element.is_visible_in_guide_pane is False
     assert barrel_element.is_visible_in_guide_pane is True
 

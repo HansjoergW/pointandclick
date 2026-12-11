@@ -235,8 +235,48 @@ class InspectorDriverMixin:
         w = self._window.inspector_panel._current_widget
         assert isinstance(w, LayerInspector)
         w._z_index_spin.setValue(z_index)
+        w._z_index_spin.editingFinished.emit()
         w._scroll_x_spin.setValue(scroll_x)
+        w._scroll_x_spin.editingFinished.emit()
         self._pace(f"Edited LayerInspector: z={z_index}, scroll_x={scroll_x}")
+
+    def edit_player_in_inspector(
+        self,
+        *,
+        start_x: int | None = None,
+        start_y: int | None = None,
+        perspective_enabled: bool | None = None,
+        y_near: int | None = None,
+        scale_near: float | None = None,
+        y_far: int | None = None,
+        scale_far: float | None = None,
+    ) -> None:
+        """Edit start coordinates and perspective scaling in PlayerInspector."""
+        from pacdesigner.inspector.player.player_inspector import PlayerInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, PlayerInspector), f"Expected PlayerInspector, got {type(w).__name__}"
+        if start_x is not None:
+            w._x_spin.setValue(start_x)
+            w._x_spin.editingFinished.emit()
+        if start_y is not None:
+            w._y_spin.setValue(start_y)
+            w._y_spin.editingFinished.emit()
+        if perspective_enabled is not None:
+            w._scaling_box.setChecked(perspective_enabled)
+        if y_near is not None:
+            w._y_near_spin.setValue(y_near)
+            w._y_near_spin.editingFinished.emit()
+        if scale_near is not None:
+            w._scale_near_spin.setValue(scale_near)
+            w._scale_near_spin.editingFinished.emit()
+        if y_far is not None:
+            w._y_far_spin.setValue(y_far)
+            w._y_far_spin.editingFinished.emit()
+        if scale_far is not None:
+            w._scale_far_spin.setValue(scale_far)
+            w._scale_far_spin.editingFinished.emit()
+        self._pace("Edited PlayerInspector")
 
     def edit_drawing_visual_and_obstacle(
         self,
