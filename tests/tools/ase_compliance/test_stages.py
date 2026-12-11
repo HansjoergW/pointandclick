@@ -119,7 +119,7 @@ class TestStageAwareCompliance:
     def test_config_stages_override_metadata_stages(self) -> None:
         config = ComplianceConfig(rules={"TST-STG-001": {"stages": ["ready", "archive", "invalid"]}})
         registry = RuleRegistry(config=config)
-        registry.register_rule_class(rule_cls=_DefaultQaRule)
+        registry.register_rule_class(rule_cls=_DefaultQaRule, is_builtin=True)
 
         rule = registry.rules["TST-STG-001"]
         assert rule.effective_stages == (LifecycleStage.READY, LifecycleStage.ARCHIVE)
@@ -129,8 +129,8 @@ class TestStageAwareCompliance:
 
     def test_registry_filter_rules_by_stage(self) -> None:
         registry = RuleRegistry()
-        registry.register_rule_class(rule_cls=_DefaultQaRule)
-        registry.register_rule_class(rule_cls=_MultiStageRule)
+        registry.register_rule_class(rule_cls=_DefaultQaRule, is_builtin=True)
+        registry.register_rule_class(rule_cls=_MultiStageRule, is_builtin=True)
 
         qa_ids = [r.metadata.id for r in registry.filter_rules(stage=LifecycleStage.QA)]
         ready_ids = [r.metadata.id for r in registry.filter_rules(stage=LifecycleStage.READY)]
@@ -147,10 +147,10 @@ class TestStageAwareCompliance:
         sample_py.write_text("x = 1\n", encoding="utf-8")
 
         registry = RuleRegistry()
-        registry.register_rule_class(rule_cls=_DefaultQaRule)
-        registry.register_rule_class(rule_cls=_MultiStageRule)
-        registry.register_rule_class(rule_cls=_AstStageRule)
-        registry.register_rule_class(rule_cls=_ProjectStageRule)
+        registry.register_rule_class(rule_cls=_DefaultQaRule, is_builtin=True)
+        registry.register_rule_class(rule_cls=_MultiStageRule, is_builtin=True)
+        registry.register_rule_class(rule_cls=_AstStageRule, is_builtin=True)
+        registry.register_rule_class(rule_cls=_ProjectStageRule, is_builtin=True)
 
         engine = ComplianceEngine(workspace_root=tmp_path, registry=registry, config=ComplianceConfig())
 

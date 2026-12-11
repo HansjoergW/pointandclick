@@ -63,10 +63,10 @@ def test_bad_e2e(view):
     violations = rule.check_ast(context=context)
     rule_ids = {v.rule_id for v in violations}
     messages = [v.message for v in violations]
-    assert "CDE-FW-E2E-001" in rule_ids
-    assert "CDE-FW-E2E-002" in rule_ids
-    assert "CDE-FW-E2E-003" in rule_ids
-    assert "CDE-FW-E2E-004" in rule_ids
+    assert "P-CDE-FW-E2E-001" in rule_ids
+    assert "P-CDE-FW-E2E-002" in rule_ids
+    assert "P-CDE-FW-E2E-003" in rule_ids
+    assert "P-CDE-FW-E2E-004" in rule_ids
     assert any("arcade" in m for m in messages)
     assert any("time.sleep" in m for m in messages)
     assert any("scene_section" in m for m in messages)

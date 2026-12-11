@@ -2,7 +2,7 @@
 id: TASK-298
 title: Enforce P-Prefix Namespace for Project Compliance Rules and Split Built-in vs Project Guidelines
 type: task
-status: planned
+status: active
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-298: Enforce P-Prefix Namespace for Project Compliance Rules and Split Built-in vs Project Guidelines."
 tags: [task, harness_optimization]
@@ -11,14 +11,14 @@ tags: [task, harness_optimization]
 # TASK-298: Enforce P-Prefix Namespace for Project Compliance Rules and Split Built-in vs Project Guidelines
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Framework Architecture & Dev Guide: [architecture.md](../../../../tools/ase_compliance/docs/architecture.md), [dev_guide.md](../../../../tools/ase_compliance/docs/dev_guide.md)
   - Active Guidelines: [code.md](../../guidelines/code.md), [docs.md](../../guidelines/docs.md), [tests.md](../../guidelines/tests.md), [architecture.md](../../guidelines/architecture.md), [spec.md](../../guidelines/spec.md), [designer.md](../../guidelines/designer.md), [game.md](../../guidelines/game.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `97d34c81-3983-44f9-9aec-84d5b0246b40`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `97d34c81-3983-44f9-9aec-84d5b0246b40`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-298-thoughts.md](../../../scratch/TASK-298-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -54,24 +54,24 @@ Eliminate ID namespace collisions and origin ambiguity between project-agnostic 
 3. **Split Built-in vs. Project Sections in Generated Guidelines & Update Authoring Skills:** Update `DiagnosticReporter.render_category_guidelines()` (and `DOC-GDL-001` freshness verification) to render distinct `Built-in Framework Rules` and `Project-Specific Rules` subsections inside each `docs/engineering/guidelines/<category>.md`, and update compliance authoring skills (`create-guideline-rule`, `create-compliance-test`) to document built-in vs. project rule placement and `P-` prefix rules.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Mechanical Prefix Enforcement (`RuleRegistry`):**
+- [x] **Mechanical Prefix Enforcement (`RuleRegistry`):**
   - `RuleRegistry.register_rule_class()` raises a dedicated `InvalidRuleIdNamespaceError(ValueError)` when:
     - a project-specific rule (`is_builtin=False`) has `metadata.id` or any `CheckItem.id` that does **not** start with `"P-"`, or
     - a built-in rule (`is_builtin=True`) has `metadata.id` or any `CheckItem.id` that starts with `"P-"`.
   - Global uniqueness (`DuplicateRuleIdError`) remains enforced across all registered rules.
-- [ ] **Complete Project Rule Migration (`rules/compliance/`):**
+- [x] **Complete Project Rule Migration (`rules/compliance/`):**
   - Every rule class under `rules/compliance/` (across `architecture/`, `code/`, `designer/`, `framework/`, `game/`, `spec/`) uses a `P-`-prefixed `RuleMetadata.id`, `CheckItem.id`, and emitted `Violation.rule_id` (including multi-ID emitters such as `CDE-QT6-*` -> `P-CDE-QT6-*` and `CDE-FW-E2E-*` -> `P-CDE-FW-E2E-*`).
   - `[tool.ase-compliance.rules]` in `pyproject.toml` updates project rule keys (`"DES-ARC-001"`, `"ARC-LAY-005"`, `"DES-ARC-003"`) to `"P-DES-ARC-001"`, `"P-ARC-LAY-005"`, `"P-DES-ARC-003"`, while built-in rule keys remain unprefixed.
   - All unit/compliance tests under `tests/tools/ase_compliance/` (and any `@pytest.mark.compliance(...)` references in `tests/`) match the migrated `P-*` IDs.
   - `docs/engineering/tasks/archive/` is left unmodified.
-- [ ] **Built-in vs. Project Split in Generated Guidelines (`docs/engineering/guidelines/*.md`):**
+- [x] **Built-in vs. Project Split in Generated Guidelines (`docs/engineering/guidelines/*.md`):**
   - `DiagnosticReporter.render_category_guidelines(*, rules: list[BaseRule])` partitions each category into `## Built-in Framework Rules` and `## Project-Specific Rules` subsections using `PROJECT_RULE_PREFIX` (omitting empty subsections when a category contains only one origin, e.g. `game.md` or `designer.md`) and nests individual rules cleanly at heading level `### {meta.id} {meta.title}` (with `#### Checklist` / `#### Examples`).
   - `tools/ase_compliance/cli.py` (`docs --split-categories`) and `tools/ase_compliance/builtin_rules/docs/guideline_freshness.py` (`DOC-GDL-001`) automatically remain 100% deterministic and synchronized with zero `ProjectContext` signature drift.
   - Regenerated `docs/engineering/guidelines/*.md` files pass `DOC-GDL-001` with zero drift.
-- [ ] **Authoring Skills & Framework Docs Updated:**
+- [x] **Authoring Skills & Framework Docs Updated:**
   - `.agents/skills/create-guideline-rule/SKILL.md` and `.agents/skills/create-compliance-test/SKILL.md` explicitly distinguish built-in (`tools/ase_compliance/builtin_rules/`, no `P-` prefix) vs. project-specific (`rules/compliance/`, mandatory `P-` prefix) rule creation and testing workflows.
   - Active rule ID references in `.agents/skills/{create-spec-doc,create-task,implement-e2e-test,pyside6-guide,review-task}/SKILL.md` and `tools/ase_compliance/docs/{architecture.md,dev_guide.md}` are updated to `P-*` where referencing migrated project rules.
-- [ ] **Quality Gate & Independent Audit:**
+- [x] **Quality Gate & Independent Audit:**
   - `poetry run python -m tools.ase_compliance list-rules` lists all 75 rules with clean separation (`[built-in]` without `P-`, `[rules\compliance\...]` with `P-`).
   - Full `poetry run python run_qa.py` passes (Ruff, Pyright, Pytest ≥90% coverage, all compliance rules including `DOC-GDL-001`).
 
@@ -100,11 +100,11 @@ Eliminate ID namespace collisions and origin ambiguity between project-agnostic 
   - **Immutable Archive Policy:** Archived task markdown files under `docs/engineering/tasks/archive/` are never rewritten; only active rules, tests, configs, skills, scripts, and generated guidelines are migrated.
 - **Declarative Overrides & Behavior Suppression:** N/A (tooling/compliance engine task; no runtime game engine behavior altered).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Engine Namespace Enforcement & Split Guideline Renderer**
+  - [x] **WP1: Engine Namespace Enforcement & Split Guideline Renderer**
     - Source: `tools/ase_compliance/core/rule.py`, `tools/ase_compliance/core/registry.py`, `tools/ase_compliance/core/reporter.py`
     - Tests: `tests/tools/ase_compliance/test_registry_uniqueness.py`, `tests/tools/ase_compliance/test_guideline_freshness.py`
     - Gate: `poetry run pytest tests/tools/ase_compliance/test_registry_uniqueness.py tests/tools/ase_compliance/test_guideline_freshness.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Migrate Project Compliance Rules (`rules/compliance/`), Config (`pyproject.toml`) & Tests to `P-*`**
+  - [x] **WP2: Migrate Project Compliance Rules (`rules/compliance/`), Config (`pyproject.toml`) & Tests to `P-*`**
     - Source:
       - `rules/compliance/architecture/{designer_isolation,event_driven,framework_cleanliness,game_isolation,index_sync,layer_boundaries,layer_dependencies,reactive_encapsulation,submodule_encapsulation}.py`
       - `rules/compliance/code/{exception_hierarchy,parameter_encapsulation}.py`
@@ -117,14 +117,14 @@ Eliminate ID namespace collisions and origin ambiguity between project-agnostic 
       - `tests/tools/ase_compliance/{test_project_architecture_and_game_rules,test_designer_e2e_and_qt_rules,test_registry_uniqueness}.py`
       - `tests/tools/compliance_rules/{test_architecture_rules,test_arch_rules,test_designer_isolation_rule,test_exception_hierarchy_rule,test_framework_e2e_rules,test_game_and_designer_rules,test_index_sync_rules,test_layer_dependencies_rule,test_parameter_encapsulation_rule,test_scene_persistence_rule,test_spec_rules}.py`
     - Gate: `poetry run pytest tests/tools/` + `poetry run python -m tools.ase_compliance list-rules` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Regenerate Split Guidelines, Update Framework Docs, Scripts & Authoring Skills**
+  - [x] **WP3: Regenerate Split Guidelines, Update Framework Docs, Scripts & Authoring Skills**
     - Source / Docs:
       - Regenerate `docs/engineering/guidelines/{architecture,code,designer,docs,game,spec,tests}.md` via `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories`
       - Update `tools/ase_compliance/docs/{architecture.md,dev_guide.md}`, `tools/ase_compliance/core/config_loader.py` (docstring ref), `scripts/{generate_compliance_report.py,generate_traceability_audit.py}`
       - Update `.agents/skills/{create-guideline-rule,create-compliance-test,create-spec-doc,create-task,implement-e2e-test,pyside6-guide,review-task}/SKILL.md`
     - Tests: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GDL-001`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP4: Compliance, Independent Audit & Full Quality Gate**
     - Verification: Independent read-only subagent audit against `TASK-298` acceptance criteria + `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -154,24 +154,44 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: `tools/ase_compliance/core/` (WP1)**
+  - [MODIFY] [rule.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/core/rule.py) (`PROJECT_RULE_PREFIX = "P-"`, `BaseRule.render_as_markdown(*, heading_level: int = 2)`)
+  - [MODIFY] [registry.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/core/registry.py) (`InvalidRuleIdNamespaceError`, `_validate_rule_namespace`, namespace enforcement in `register_rule_class` & propagation in `load_from_directory`)
+  - [MODIFY] [reporter.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/core/reporter.py) (`render_markdown_documentation(heading_level=...)`, `render_category_guidelines` Built-in vs. Project section split)
+
+- [x] **Component: `rules/compliance/` & `pyproject.toml` (WP2)**
+  - [MODIFY] All 19 project rule modules under `rules/compliance/` (`architecture/`, `code/`, `designer/`, `framework/`, `game/`, `spec/`) migrated to `P-*` rule IDs, `CheckItem.id`s (including `P-CDE-TST-012-C-01` in `index_sync.py`), and emitted `Violation.rule_id`s
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) (`[tool.ase-compliance.rules]` project rule keys updated to `P-DES-ARC-001`, `P-ARC-LAY-005`, `P-DES-ARC-003`)
+
+- [x] **Component: Guidelines, Framework Docs & Skills (WP3)**
+  - [MODIFY] Regenerated all 7 category guidelines under `docs/engineering/guidelines/{architecture,code,designer,docs,game,spec,tests}.md` with `## Built-in Framework Rules` / `## Project-Specific Rules` split
+  - [MODIFY] [architecture.md](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/docs/architecture.md), [dev_guide.md](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/docs/dev_guide.md), [config_loader.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/core/config_loader.py)
+  - [MODIFY] Updated [create-guideline-rule/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/create-guideline-rule/SKILL.md), [create-compliance-test/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/create-compliance-test/SKILL.md), and migrated project rule ID references across 5 active skills (`create-spec-doc`, `create-task`, `implement-e2e-test`, `pyside6-guide`, `review-task`)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests (WP1 & WP2)**
+  - [MODIFY] [test_registry_uniqueness.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_registry_uniqueness.py)
+  - [MODIFY] [test_guideline_freshness.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_guideline_freshness.py)
+  - [MODIFY] [test_engine.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_engine.py)
+  - [MODIFY] [test_stages.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_stages.py)
+  - [MODIFY] [test_project_architecture_and_game_rules.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_project_architecture_and_game_rules.py), [test_designer_e2e_and_qt_rules.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_designer_e2e_and_qt_rules.py)
+  - [MODIFY] 11 project rule unit test files under `tests/tools/compliance_rules/`
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Implemented `PROJECT_RULE_PREFIX = "P-"`, `InvalidRuleIdNamespaceError`, strict `RuleRegistry` namespace validation (rule ID + all `CheckItem.id`s), and split `## Built-in Framework Rules` / `## Project-Specific Rules` rendering in `DiagnosticReporter.render_category_guidelines()`. Verified 22/22 unit tests pass (workspace discovery test intentionally awaits WP2 migration), Ruff & Pyright clean.
+- **WP2 Completed:** Migrated all 19 project rule modules under `rules/compliance/`, 3 project rule keys in `pyproject.toml`, and 14 test suites across `tests/tools/ase_compliance/` and `tests/tools/compliance_rules/` to `P-*`. Caught and migrated `CDE-TST-012-C-01` -> `P-CDE-TST-012-C-01` in `rules/compliance/architecture/index_sync.py` via our new `InvalidRuleIdNamespaceError`. Verified `ase_compliance list-rules` (75 rules, 0 collisions/namespace errors) and `poetry run pytest tests/tools/` (285 passed).
+- **WP3 Completed:** Regenerated all 7 split category guideline files under `docs/engineering/guidelines/`, updated `tools/ase_compliance/docs/{architecture.md,dev_guide.md}`, `tools/ase_compliance/core/config_loader.py`, and `.agents/skills/` (`create-guideline-rule`, `create-compliance-test`, and 5 active skills referencing migrated project rule IDs). Verified `DOC-GDL-001` pass and `run_qa.py --preflight` green.
+- **WP4 Independent Read-Only Subagent Audit:** Audited by fresh read-only `research` subagent (`90e896b6-65f5-4045-a394-54a4ff576e70`). Engine enforcement, split guidelines, all 19 project rules, `pyproject.toml`, authoring skills, and archive immutability passed; 3 documentation/docstring defects were reported and resolved immediately:
+  1. `tools/ase_compliance/core/config_loader.py`: corrected `KeywordOnlyConfig` docstring to `(CDE-PYT-001)` and `ParameterEncapsulationConfig` docstring to `(P-CDE-PYT-007)`.
+  2. `tools/ase_compliance/docs/dev_guide.md`: updated legacy `tests/rules/` references to `tests/tools/compliance_rules/` and example assertion `"DES-ARC-001"` -> `"P-DES-ARC-001"` (with keyword-only args).
+  3. `tools/ase_compliance/docs/architecture.md`: updated remaining unprefixed `DES-ARC-001` / `DES-ARC-003` example IDs to `P-DES-ARC-001` / `P-DES-ARC-003`.
 
 ---
 
@@ -181,46 +201,65 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** All compliance & tool suites (`poetry run pytest tests/tools/` -> 285 passed) and full test suites via `run_qa.py` -> PASS
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` -> PASS (15/15 checks)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (103.51s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.36s)
+  [PASS]  Ruff Lint Check (Framework) (0.29s)
+  [PASS]  Pyright Type Check (Framework) (38.32s)
+  [PASS]  ASE Static Compliance Check (33.53s)
+  [PASS]  Pytest Functional (Framework) (58.58s)
+  [PASS]  Pytest E2E (Scene Designer) (10.01s)
+  [PASS]  Pytest E2E (Framework) (32.46s)
+  [PASS]  Pytest Tools (40.82s)
+  [PASS]  Pytest Repository Scripts (14.42s)
+  [PASS]  Pytest Agent Skills (46.90s)
+  [PASS]  Ruff Format Check (Demo Game) (0.27s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.22s)
+  [PASS]  Pyright Type Check (Demo Game) (6.69s)
+  [PASS]  Pytest Functional (Demo Game) (15.96s)
+  [PASS]  Pytest Compliance (Demo Game) (11.05s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 10 user turns / 89 agent steps
+- **Phases (Tools & Turns):** Prep: 59 tools (7 user turns) | Impl: 92 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 14 calls (before first code edit) | Prep Orient: 59 calls
+- **Total Tool Invocations:** 151
+- **Top Tools:** `read_file`: 42 (27.8%), `update_focus`: 34 (22.5%), `run_command`: 34 (22.5%), `edit_file`: 26 (17.2%), `manage_task`: 6 (4.0%)
+- **Code Churn:** +128 / -91 lines (Net: +37, Total: 219 across 15 files)
+- **Read-to-Write Ratio:** 16.10 | **AST-to-View Ratio:** 0.00 | **Targeted Inspection Ratio:** 0.02
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (14 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Independent read-only subagent audit (`HRN-TSK-001`) proved high-value on `HARNESS_OPTIMIZATION`: caught 3 stale docstring/doc rule-ID contradictions (`config_loader.py`, `dev_guide.md`, `architecture.md`) before the full QA gate, yielding a first-pass 15/15 `run_qa.py` green run.
+- Mechanical enforcement in `RuleRegistry._validate_rule_namespace` immediately caught an overlooked legacy check ID (`CDE-TST-012-C-01` in `rules/compliance/architecture/index_sync.py`) during WP2 discovery.
+- Audited in `docs/engineering/lessons_learned.md` (`TASK-298`); no new recurring friction pattern requiring escalation.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

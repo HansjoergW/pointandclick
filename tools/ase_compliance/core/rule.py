@@ -5,6 +5,8 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+PROJECT_RULE_PREFIX: str = "P-"
+
 
 class Severity(StrEnum):
     """Diagnostic severity levels."""
@@ -116,11 +118,13 @@ class BaseRule:
         """Hook 3: Inspect whole-project graph, index files, or cross-file references."""
         return []
 
-    def render_as_markdown(self) -> str:
+    def render_as_markdown(self, *, heading_level: int = 2) -> str:
         """Renders the rule into canonical Markdown for guidelines documentation."""
         meta = self.metadata
+        title_prefix = "#" * heading_level
+        sub_prefix = "#" * (heading_level + 1)
         md = [
-            f"## {meta.id} {meta.title}",
+            f"{title_prefix} {meta.id} {meta.title}",
             f"**Description:** {meta.description}",
         ]
         if meta.rationale:
@@ -130,7 +134,7 @@ class BaseRule:
             md.extend(
                 [
                     "",
-                    "### Checklist",
+                    f"{sub_prefix} Checklist",
                     "| ID | Description | Type | Reference |",
                     "| :--- | :--- | :--- | :--- |",
                 ]
@@ -139,7 +143,7 @@ class BaseRule:
                 md.append(f"| {c.id} | {c.description} | {c.check_type} | {c.reference} |")
 
         if meta.bad_example or meta.good_example:
-            md.extend(["", "### Examples"])
+            md.extend(["", f"{sub_prefix} Examples"])
             if meta.bad_example:
                 md.extend(["❌ **Incorrect:**", "```python", meta.bad_example.strip(), "```"])
             if meta.good_example:

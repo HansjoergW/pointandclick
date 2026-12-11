@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-11T14:37:30.375719+00:00",
+  "generated_at": "2026-12-11T14:51:03.034810+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3845,7 +3845,7 @@
     "tests/tools/ase_compliance/test_designer_e2e_and_qt_rules.py": {
       "summary": "Unit tests for WP3 Designer E2E and PySide6 compliance rules.",
       "category": "tools",
-      "hash": "sha256:02f5609c125be7af18330a8ecc790612146f59549363b5c37f930e788eb06f0a",
+      "hash": "sha256:1f0bdf287783a3009fbfc338cf210a8c46361e15b5afc555779e14de0a1c4347",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_headed_quantization_and_synthetic_rules",
@@ -3891,7 +3891,7 @@
     "tests/tools/ase_compliance/test_engine.py": {
       "summary": "Unit tests for ase-compliance core engine, registry, reporter, and CLI.",
       "category": "tools",
-      "hash": "sha256:c6bc85764d6a0efc29973ab9bd9425165ac946ab74a68320c41493a65175e65d",
+      "hash": "sha256:69cd9d37f575177023361054ee7e31e63a87a99c1ab9dbf8350fb7cbcd47cfff",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_execution_commands",
@@ -3905,14 +3905,15 @@
     "tests/tools/ase_compliance/test_guideline_freshness.py": {
       "summary": "Unit tests for GuidelineFreshnessRule (DOC-GDL-001) and render_category_guidelines.",
       "category": "tools",
-      "hash": "sha256:458500031be079e03ff968dcd7b6c3edda905c49af33dfb1c363fe4d4316097e",
+      "hash": "sha256:b618e5c1fbb8d3ba421e7a9fdd268e77e3dbe8c9d3aad394063652c7ec7fd028",
       "compliance_rules": [],
       "test_cases": [
         "test_engine_passes_all_registered_rules_even_when_single_rule_filtered",
         "test_guideline_freshness_detects_missing_file",
         "test_guideline_freshness_detects_orphaned_file_and_ignores_readme",
         "test_guideline_freshness_detects_stale_content",
-        "test_guideline_freshness_passes_when_synchronized"
+        "test_guideline_freshness_passes_when_synchronized",
+        "test_render_category_guidelines_splits_builtin_and_project_sections"
       ]
     },
     "tests/tools/ase_compliance/test_hasher.py": {
@@ -3954,7 +3955,7 @@
     "tests/tools/ase_compliance/test_project_architecture_and_game_rules.py": {
       "summary": "Unit tests for WP4 project architecture, game, narrative, and asset rules.",
       "category": "tools",
-      "hash": "sha256:4594b1078cead883f602d41f1d72394bd8546222c7d6889656c2cc65333f399e",
+      "hash": "sha256:ff62b32aff9e4f87002a06cf3a740e8cb0623d9f07c17bd0d7b5916d637a6997",
       "compliance_rules": [],
       "test_cases": [
         "test_architecture_layer_boundary_rules",
@@ -3996,10 +3997,12 @@
     "tests/tools/ase_compliance/test_registry_uniqueness.py": {
       "summary": "Unit tests for RuleRegistry duplicate rule ID guard and workspace rule uniqueness.",
       "category": "tools",
-      "hash": "sha256:57fa1a12fbdaa16e52521327ab56a10b2b1ed9f5bf0126abd5e6b55dca0613c1",
+      "hash": "sha256:cb7e3f9f1c8cc9e51ceb09a80ce38b91d8966e98e28ff034323f3f6bf3c6fec0",
       "compliance_rules": [],
       "test_cases": [
         "test_load_from_directory_propagates_duplicate_rule_id_error",
+        "test_load_from_directory_propagates_invalid_namespace_error",
+        "test_register_rule_class_enforces_p_prefix_for_project_and_builtin_rules",
         "test_register_rule_class_raises_even_when_first_rule_disabled",
         "test_register_rule_class_raises_on_duplicate_id",
         "test_workspace_builtin_and_custom_rules_have_zero_collisions"
@@ -4029,7 +4032,7 @@
     "tests/tools/ase_compliance/test_stages.py": {
       "summary": "Unit tests for stage-aware rule filtering, context propagation, and CLI --stage flags.",
       "category": "tools",
-      "hash": "sha256:acc9a0c8e6f97f5b564f9eb54a23e6b613b9695f3bcf6e71e84b68f116aefa8d",
+      "hash": "sha256:dd0bf841ec8f63509db77612a9eb0cd7d9e1fd57d9704d435dc6b59835c8e42c",
       "compliance_rules": [],
       "test_cases": [
         "TestStageAwareCompliance",
@@ -4122,9 +4125,9 @@
       ]
     },
     "tests/tools/compliance_rules/test_arch_rules.py": {
-      "summary": "Unit tests for migrated architecture rules (ARC-LAY-002, ARC-LAY-011).",
+      "summary": "Unit tests for migrated architecture rules (P-ARC-LAY-002, P-ARC-LAY-011).",
       "category": "tools",
-      "hash": "sha256:d03a36efea7066430114f0030d6af4f24dbb07c10476db9be2b97b3d934ac99b",
+      "hash": "sha256:6221c51fab2c8627085e2c5d8f6e988e4c6d972cff57faea082f52e11199077b",
       "compliance_rules": [],
       "test_cases": [
         "test_framework_game_isolation_rule",
@@ -4134,7 +4137,7 @@
     "tests/tools/compliance_rules/test_architecture_rules.py": {
       "summary": "Unit tests for WP4 architecture rules.",
       "category": "tools",
-      "hash": "sha256:197356f6ab1896a7dc9cd76643e423ee72511f1d04fdabb0efdb54d4a6ab203c",
+      "hash": "sha256:44dfcc36626509862a1cc3ae49149e55eba79be6fc43057c12e1f01052202bc1",
       "compliance_rules": [],
       "test_cases": [
         "test_event_driven_architecture_rule",
@@ -4143,18 +4146,18 @@
       ]
     },
     "tests/tools/compliance_rules/test_designer_isolation_rule.py": {
-      "summary": "Unit tests for DesignerLayerIsolationRule (DES-ARC-001).",
+      "summary": "Unit tests for DesignerLayerIsolationRule (P-DES-ARC-001).",
       "category": "tools",
-      "hash": "sha256:bfbc3388eaeb01847da909ce37812b3a91a25ded30459c524ed586ad46966b11",
+      "hash": "sha256:f729586f939b0470c3d570174c9a29bb582dbf9ad7cfd83cfb850bd6c07647b7",
       "compliance_rules": [],
       "test_cases": [
         "test_designer_layer_isolation_catches_illegal_import"
       ]
     },
     "tests/tools/compliance_rules/test_exception_hierarchy_rule.py": {
-      "summary": "Unit tests for PAC exception hierarchy rule (CDE-PYT-002).",
+      "summary": "Unit tests for PAC exception hierarchy rule (P-CDE-PYT-002).",
       "category": "tools",
-      "hash": "sha256:4c6d35bc9c99d4e50d20d2ce5a0aa098d64570c8c38639b56c9c8b5aec9156ca",
+      "hash": "sha256:1835f7ad8cf31a572a3712ce60ab52e2481c397774071b0ca2dc7837d1e7f7c7",
       "compliance_rules": [],
       "test_cases": [
         "test_pac_exception_hierarchy_rule"
@@ -4163,7 +4166,7 @@
     "tests/tools/compliance_rules/test_framework_e2e_rules.py": {
       "summary": "Unit tests for pacframework E2E compliance rules (CDE-FW-E2E).",
       "category": "tools",
-      "hash": "sha256:e73da580560627e65236a74a3eca2efe929e6e1f24af41cb6d82e17765e5414f",
+      "hash": "sha256:a3437d6795bb47d23a0bc8dea3ec27585cd46f7ce08977f91c672f492ff9892a",
       "compliance_rules": [],
       "test_cases": [
         "test_framework_e2e_rule_applies_only_to_pacframework_e2e_tests",
@@ -4174,16 +4177,16 @@
     "tests/tools/compliance_rules/test_game_and_designer_rules.py": {
       "summary": "Unit tests for WP5 game and designer rules.",
       "category": "tools",
-      "hash": "sha256:1f4e31d19b3bb104463b6ae121adb632a4b7f9a431b7744f69fd04bb556d36f8",
+      "hash": "sha256:4e105db8a8b318e75cb9fa2d835e08722eb069217eea210455f60fc5ef9d24df",
       "compliance_rules": [],
       "test_cases": [
         "test_game_architecture_detects_mutation_in_on_draw"
       ]
     },
     "tests/tools/compliance_rules/test_index_sync_rules.py": {
-      "summary": "Unit tests for ARC-LAY-012 IndexSynchronizationRule.",
+      "summary": "Unit tests for P-ARC-LAY-012 IndexSynchronizationRule.",
       "category": "tools",
-      "hash": "sha256:7772657d4d20c6e15d2257c7a1bd44deb3b73dafafcf22ed6d5b7f51e601c126",
+      "hash": "sha256:5cf5190f12ad69095b2a9b7d9ca7578ecfedd9096c5d3066a7d7488d2fef55d4",
       "compliance_rules": [],
       "test_cases": [
         "test_index_sync_rule_detects_drift_errors",
@@ -4193,18 +4196,18 @@
       ]
     },
     "tests/tools/compliance_rules/test_layer_dependencies_rule.py": {
-      "summary": "Unit tests for FrameworkLayerDependenciesRule (ARC-LAY-005).",
+      "summary": "Unit tests for FrameworkLayerDependenciesRule (P-ARC-LAY-005).",
       "category": "tools",
-      "hash": "sha256:b34d530c82451c47cfe373fc03ff342b6a0fdca8e65d3032e8d9a77e86f5bb7c",
+      "hash": "sha256:cba87fac740a0dbf9d79161230d73d73cba95f3073520770b546b199f65fc0b2",
       "compliance_rules": [],
       "test_cases": [
         "test_layer_dependencies_rule_catches_upward_import"
       ]
     },
     "tests/tools/compliance_rules/test_parameter_encapsulation_rule.py": {
-      "summary": "Unit tests for ParameterEncapsulationRule (CDE-PYT-007).",
+      "summary": "Unit tests for ParameterEncapsulationRule (P-CDE-PYT-007).",
       "category": "tools",
-      "hash": "sha256:85e153ee28cbf8dc96deff97bb2d8a6cc77e0b41eb86f80179eb1125de16d7ad",
+      "hash": "sha256:d467a75614929c07c412026f5b2a169a165085b446d36e178091047d5f48d51b",
       "compliance_rules": [],
       "test_cases": [
         "test_parameter_encapsulation_detects_loose_coordinates"
@@ -4224,9 +4227,9 @@
       ]
     },
     "tests/tools/compliance_rules/test_scene_persistence_rule.py": {
-      "summary": "Unit tests for ScenePersistenceRule (DES-ARC-003).",
+      "summary": "Unit tests for ScenePersistenceRule (P-DES-ARC-003).",
       "category": "tools",
-      "hash": "sha256:db68215b05da4fa2380733d684f737e45a67efd0e00d50751e4a3ba217a61d3e",
+      "hash": "sha256:adc0c79bd527aea0a1da5caae6d006d800c37eb0f05a1abf6abb97cca05f88b9",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_persistence_catches_missing_background_asset",
@@ -4234,9 +4237,9 @@
       ]
     },
     "tests/tools/compliance_rules/test_spec_rules.py": {
-      "summary": "Unit tests for DOC-SPC-001 SpecificationDocumentRule.",
+      "summary": "Unit tests for P-DOC-SPC-001 SpecificationDocumentRule.",
       "category": "tools",
-      "hash": "sha256:a3d68ac4618dff1903e81adb9cd7a383f260bacd9384b92a85fbb8c9605f4b5f",
+      "hash": "sha256:e43471426f2bfa6b1ee348d06ce15ab5191f44cf39aa2efad636a3dfd2a8ba3f",
       "compliance_rules": [],
       "test_cases": [
         "test_spec_feature_description_rule_flags_bullet_and_empty_description",

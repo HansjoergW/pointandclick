@@ -130,9 +130,9 @@ def test_registry_registration_and_filtering() -> None:
     config = ComplianceConfig(rules={"DISABLED-001": {"enabled": False}})
     registry = RuleRegistry(config=config)
 
-    registry.register_rule_class(rule_cls=DummyTextRule)
-    registry.register_rule_class(rule_cls=DummyASTRule)
-    registry.register_rule_class(rule_cls=DummyProjectRule)
+    registry.register_rule_class(rule_cls=DummyTextRule, is_builtin=True)
+    registry.register_rule_class(rule_cls=DummyASTRule, is_builtin=True)
+    registry.register_rule_class(rule_cls=DummyProjectRule, is_builtin=True)
 
     assert len(registry.rules) == 3
     assert "TEST-TXT-001" in registry.rules
@@ -155,7 +155,7 @@ def test_registry_dynamic_loading(tmp_path: Path) -> None:
 
         class DynRule(BaseRule):
             metadata = RuleMetadata(
-                id="DYN-001",
+                id="P-DYN-001",
                 title="Dynamic Rule",
                 description="Loaded dynamically.",
                 category="custom",
@@ -169,7 +169,7 @@ def test_registry_dynamic_loading(tmp_path: Path) -> None:
     loaded = registry.load_from_directory(directory=tmp_path)
 
     assert loaded == 1
-    assert "DYN-001" in registry.rules
+    assert "P-DYN-001" in registry.rules
 
 
 def test_compliance_engine_execution(tmp_path: Path) -> None:
@@ -182,9 +182,9 @@ def test_compliance_engine_execution(tmp_path: Path) -> None:
 
     config = ComplianceConfig()
     registry = RuleRegistry(config=config)
-    registry.register_rule_class(rule_cls=DummyTextRule)
-    registry.register_rule_class(rule_cls=DummyASTRule)
-    registry.register_rule_class(rule_cls=DummyProjectRule)
+    registry.register_rule_class(rule_cls=DummyTextRule, is_builtin=True)
+    registry.register_rule_class(rule_cls=DummyASTRule, is_builtin=True)
+    registry.register_rule_class(rule_cls=DummyProjectRule, is_builtin=True)
 
     engine = ComplianceEngine(
         workspace_root=tmp_path,

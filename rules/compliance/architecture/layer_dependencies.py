@@ -1,4 +1,4 @@
-"""Rule: ARC-LAY-005 Strict Layer Dependency Flow in pacframework."""
+"""Rule: P-ARC-LAY-005 Strict Layer Dependency Flow in pacframework."""
 
 import ast
 from pathlib import Path
@@ -21,14 +21,14 @@ class FrameworkLayerDependenciesRule(ASTFileRule):
     """
 
     metadata = RuleMetadata(
-        id="ARC-LAY-005",
+        id="P-ARC-LAY-005",
         title="Strict Layer Dependency Flow",
         description="Core layer cannot import Presentation or CLI; core must not import rendering.",
         category="architecture",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-LAY-005-C-01",
+                id="P-ARC-LAY-005-C-01",
                 description="Core layer modules import only exceptions or standard library.",
                 check_type="Static",
                 reference="FrameworkLayerDependenciesRule",
@@ -46,7 +46,7 @@ class FrameworkLayerDependenciesRule(ASTFileRule):
         return file_path.suffix == ".py" and is_framework
 
     def check_ast(self, *, context: ASTContext) -> list[Violation]:
-        """Inspect imports against ARC-LAY-005 architectural boundaries."""
+        """Inspect imports against P-ARC-LAY-005 architectural boundaries."""
         path_str = context.file_path.as_posix()
         is_core = "/pacframework/core/" in path_str or path_str.startswith("pacframework/core/")
         is_ink_runner = context.file_path.name == "ink_runner.py"

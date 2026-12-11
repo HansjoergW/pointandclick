@@ -1,4 +1,4 @@
-"""Rule: DES-ARC-001 Layer & Package Isolation for Standalone Scene Designer."""
+"""Rule: P-DES-ARC-001 Layer & Package Isolation for Standalone Scene Designer."""
 
 import ast
 from pathlib import Path
@@ -17,20 +17,20 @@ class DesignerLayerIsolationRule(ASTFileRule):
     """Enforces that pacframework and demo_game never import pacdesigner."""
 
     metadata = RuleMetadata(
-        id="DES-ARC-001",
+        id="P-DES-ARC-001",
         title="Standalone Scene Designer Layer & Package Isolation",
         description="The pacdesigner package must remain strictly isolated from pacframework and demo_game.",
         category="designer",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="DES-ARC-001-C-01",
+                id="P-DES-ARC-001-C-01",
                 description="No file in src/pacframework/ or demo_game/ imports pacdesigner.",
                 check_type="Static",
                 reference="DesignerLayerIsolationRule",
             ),
             CheckItem(
-                id="DES-ARC-001-C-02",
+                id="P-DES-ARC-001-C-02",
                 description="No file in src/pacframework/, src/pacdesigner/, or demo_game/ imports paccli.",
                 check_type="Static",
                 reference="DesignerLayerIsolationRule",

@@ -10,21 +10,21 @@ This skill guides the implementation of high-quality, maintainable, and complian
 ## 1. Architectural Principles & Guidelines
 
 E2E tests must strictly follow `GDL-PYTHON-PYSIDE6-E2E` (`docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md`):
-- **Page Object Facade Exclusivity (`CDE-E2E-001`):** Tests interact with the application *only* through `designer_driver` (`DesignerAppDriver`). Never import or call `PySide6.QtTest.QTest` directly inside test files.
-- **Mandatory Step Announcements (`CDE-E2E-002`):** Every scenario step must begin with `driver.step("Step X: <action & expected intent>")`. In `--slowmo` mode, this streams live progress to the console.
-- **Traceability Markers (`CDE-E2E-003`):** Every test function must be decorated with `@pytest.mark.e2e` and `@pytest.mark.usecase("UC-DSN-XXX")`.
+- **Page Object Facade Exclusivity (`P-CDE-E2E-001`):** Tests interact with the application *only* through `designer_driver` (`DesignerAppDriver`). Never import or call `PySide6.QtTest.QTest` directly inside test files.
+- **Mandatory Step Announcements (`P-CDE-E2E-002`):** Every scenario step must begin with `driver.step("Step X: <action & expected intent>")`. In `--slowmo` mode, this streams live progress to the console.
+- **Traceability Markers (`P-CDE-E2E-003`):** Every test function must be decorated with `@pytest.mark.e2e` and `@pytest.mark.usecase("UC-DSN-XXX")`.
 - **Coordinate Space Handling:**
   - Game coordinates: Origin `(0, 0)` is at bottom-left, Y points **UP**.
   - Qt scene coordinates: Origin `(0, 0)` is at top-left, Y points **DOWN** ($y_{\text{qt}} = H - y_{\text{game}}$).
   - High-level queries on `driver` (e.g. `driver.get_walkbox_coordinates()`) return game coordinates. Low-level driver displacement methods accept scene deltas ($dy < 0$ moves UP in Qt).
-- **Sub-Pixel Quantization Tolerance (`CDE-E2E-005`):**
+- **Sub-Pixel Quantization Tolerance (`P-CDE-E2E-005`):**
   - When asserting coordinates after interactive mouse drag gestures, always allow a realistic tolerance ($\le 1.0\text{ px}$) rather than exact `< 1e-3` checks. Under viewport zoom scaling, discrete integer screen moves map fractionally into scene coordinates.
   ```python
   assert abs(v0_moved[0] - (v0_init[0] + 20.0)) <= 1.0  # Correct (accounts for zoom quantization)
   ```
 - **Viewport Visibility & Auto-Fit:**
   - When loading scenes in tests, ensure `zoom_to_fit()` is invoked to guarantee graphics items and background pixmaps are scaled into view without white canvas borders.
-- **Synthetic Texture Integrity (`CDE-E2E-006`):**
+- **Synthetic Texture Integrity (`P-CDE-E2E-006`):**
   - Fixtures generating images/textures must produce valid binary files loadable into non-null `QImage`s. Corrupt or truncated base64 payloads trigger silent Qt `libpng` read errors.
 - **Root-Level pytest_plugins Exclusivity (`CDE-TST-015`):**
   - `pytest_plugins` must be declared exclusively in root `tests/conftest.py`. Never declare `pytest_plugins` in sub-directory test conftests.
@@ -97,13 +97,13 @@ def test_<scenario_name>(designer_driver: DesignerAppDriver) -> None:
 
 ## 3. Framework E2E Tests (`pacframework`, `UC-FW-XXX`)
 
-Framework E2E tests under `tests/functional/e2e/pacframework/` follow the same Action-State DSL, `e2e_coverage.yaml` SSOT, and Driver Facade discipline (`CDE-FW-E2E-001` in `docs/engineering/guidelines/tests.md`, enforced by `rules/compliance/framework/e2e_rules.py`):
+Framework E2E tests under `tests/functional/e2e/pacframework/` follow the same Action-State DSL, `e2e_coverage.yaml` SSOT, and Driver Facade discipline (`P-CDE-FW-E2E-001` in `docs/engineering/guidelines/tests.md`, enforced by `rules/compliance/framework/e2e_rules.py`):
 
 - **Three-Actor Driver Facades (`tests/functional/e2e/pacframework/support/`):**
   - **Player (`GameplayAppDriver`):** Boots `PACGameplayView` + `GameContext` + `HeadlessAudioDriver` inside an offscreen `arcade.Window(visible=False)` (closing `win.close()` in fixture teardown). Dispatches user input via `ViewportManager`/`CameraController` through `view.on_mouse_press`/`on_mouse_release`.
   - **Game Developer (`BootstrapAppDriver`):** Scaffolds a synthetic `PACGameConfig` in `tmp_path`, builds `PACGameplayView` via `GameEnvironmentBuilder`, and registers custom `EventBus` subscribers or commands.
   - **CLI User (`CliAppDriver`):** Wraps `click.testing.CliRunner` against a sandboxed `tmp_path` project for `FW-CLI` / `FW-LPC-CLI` scenarios.
-- **Strict Prohibitions (`CDE-FW-E2E-001` / `CDE-FW-E2E-002`):**
+- **Strict Prohibitions (`P-CDE-FW-E2E-001` / `P-CDE-FW-E2E-002`):**
   - Never import `arcade` directly inside `tests/functional/e2e/pacframework/test_*.py`.
   - Never bypass drivers to call `view.scene_section.on_mouse_press(...)` or `view.on_update(...)`; always use `driver.click_world(...)`, `driver.click_hotspot(...)`, `driver.advance_frames(...)`, and `driver.advance_until(...)`.
   - Never reference `demo_game/` or `localtools/` paths; clone `tests/functional/support/resources/` into `tmp_path` via `create_synthetic_game_sandbox`.

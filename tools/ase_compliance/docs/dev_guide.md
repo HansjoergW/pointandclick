@@ -9,27 +9,25 @@ This document records the architectural decisions regarding where compliance cod
 pointAndClick/
 ├── tools/ase_compliance/             # Framework Engine (Project-agnostic, extractable)
 │   ├── core/                         # Rule protocols, contexts, engine, registry, reporter
-│   ├── builtin_rules/                # General built-in ASE rules (module size, docstrings, task format)
+│   ├── builtin_rules/                # General built-in ASE rules (NO `P-` prefix; e.g. CDE-PYT-018, DOC-TSK-001)
 │   ├── cli.py                        # CLI entrypoint (poetry run python -m tools.ase_compliance)
 │   └── docs/                         # Architecture, developer guide, user guide, target rules
 │
-├── rules/compliance/                 # Project-Specific Custom Rules (Point & Click Adventure Engine)
-│   ├── architecture/                 # Designer isolation (DES-ARC-001), layer dependencies (ARC-LAY-005)
-│   ├── game/                         # Scene schema & asset persistence (DES-ARC-003)
-│   └── code/                         # Engine exception hierarchy (CDE-PYT-004)
+├── rules/compliance/                 # Project-Specific Custom Rules (MANDATORY `P-` prefix)
+│   ├── architecture/                 # Designer isolation (P-DES-ARC-001), layer dependencies (P-ARC-LAY-005)
+│   ├── game/                         # Scene schema & asset persistence (P-DES-ARC-003)
+│   └── code/                         # Engine exception hierarchy (P-CDE-PYT-002), geometry params (P-CDE-PYT-007)
 │
 ├── tests/
-│   ├── tools/ase_compliance/         # Unit & functional tests for the Framework Engine
-│   │   ├── test_engine.py
-│   │   ├── test_registry.py
-│   │   ├── test_builtin_rules.py
-│   │   └── test_cli.py
-│   │
-│   └── rules/                        # Unit tests for project-specific custom rules
-│       ├── test_designer_isolation_rule.py
-│       ├── test_layer_dependencies_rule.py
-│       └── test_scene_persistence_rule.py
+│   ├── tools/ase_compliance/         # Unit & functional tests for the Framework Engine & built-in rules
+│   └── tools/compliance_rules/       # Unit tests for project-specific custom rules (`P-*`)
 ```
+
+### Rule ID Namespace Contract (`InvalidRuleIdNamespaceError`)
+To prevent ID collisions when `tools/ase_compliance/` is upgraded or extracted into other repositories, `RuleRegistry.register_rule_class()` mechanically enforces a strict namespace boundary via `PROJECT_RULE_PREFIX = "P-"`:
+- **Built-in Rules (`is_builtin=True`, under `tools/ase_compliance/builtin_rules/`):** `RuleMetadata.id` and every `CheckItem.id` **must NOT** start with `P-`.
+- **Project-Specific Rules (`is_builtin=False`, under `rules/compliance/`):** `RuleMetadata.id`, every `CheckItem.id`, and all emitted `Violation.rule_id` values **MUST** start with `P-` (e.g. `P-DES-ARC-001`, `P-DES-ARC-001-C-01`).
+- Violations raise `InvalidRuleIdNamespaceError` during discovery/registration. Generated category guidelines under `docs/engineering/guidelines/*.md` automatically partition rules into `## Built-in Framework Rules` and `## Project-Specific Rules` subsections.
 
 ---
 
@@ -52,14 +50,14 @@ pointAndClick/
 
 ---
 
-## 3. Why Tests Live in `tests/tools/` and `tests/rules/` (Not `tests/functional/unit/`)
+## 3. Why Tests Live in `tests/tools/ase_compliance/` and `tests/tools/compliance_rules/` (Not `tests/functional/unit/`)
 
 In this project, guideline `CDE-TST-001` strictly mandates:
 > **Bi-Directional Unit Test Path Mirroring:** Every unit test file under `tests/functional/unit/` must strictly mirror a module or package inside `src/`.
 
 Placing tests for `tools/ase_compliance/` or `rules/compliance/` inside `tests/functional/unit/` would fail `CDE-TST-001`. Therefore:
-- Engine tests follow the repository convention for tooling: **`tests/tools/ase_compliance/`** (matching `tests/tools/runqa/` and `tests/tools/task_efficiency/`).
-- Custom project rules tests live in: **`tests/rules/`**.
+- Engine and built-in rule tests live in: **`tests/tools/ase_compliance/`** (matching `tests/tools/runqa/` and `tests/tools/task_efficiency/`).
+- Custom project rule (`P-*`) tests live in: **`tests/tools/compliance_rules/`**.
 
 ---
 
@@ -88,11 +86,11 @@ In contrast to legacy compliance testing in Pytest (where the test *was* the rul
        bad_file.parent.mkdir(parents=True)
        bad_file.write_text(bad_code, encoding="utf-8")
 
-       context = ASTContext.from_file(bad_file)
-       violations = rule.check_ast(context)
+       context = ASTContext.from_file(file_path=bad_file)
+       violations = rule.check_ast(context=context)
 
        assert len(violations) == 1
-       assert violations[0].rule_id == "DES-ARC-001"
+       assert violations[0].rule_id == "P-DES-ARC-001"
        assert violations[0].line == 1
 
        # 2. Test clean code (negative case / false-positive check)
@@ -100,8 +98,8 @@ In contrast to legacy compliance testing in Pytest (where the test *was* the rul
        good_file = tmp_path / "src" / "pacframework" / "core" / "good.py"
        good_file.write_text(good_code, encoding="utf-8")
 
-       good_context = ASTContext.from_file(good_file)
-       assert rule.check_ast(good_context) == []
+       good_context = ASTContext.from_file(file_path=good_file)
+       assert rule.check_ast(context=good_context) == []
 ```
 
 3. **Testing Pattern Example (Multi-Faceted / Project Rule)**:

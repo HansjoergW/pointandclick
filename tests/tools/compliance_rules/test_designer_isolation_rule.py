@@ -1,4 +1,4 @@
-"""Unit tests for DesignerLayerIsolationRule (DES-ARC-001)."""
+"""Unit tests for DesignerLayerIsolationRule (P-DES-ARC-001)."""
 
 from pathlib import Path
 
@@ -19,7 +19,7 @@ def test_designer_layer_isolation_catches_illegal_import(tmp_path: Path) -> None
     assert ctx is not None
     violations = rule.check_ast(context=ctx)
     assert len(violations) == 1
-    assert violations[0].rule_id == "DES-ARC-001"
+    assert violations[0].rule_id == "P-DES-ARC-001"
     assert violations[0].line == 1
 
     # Negative test: compliant import

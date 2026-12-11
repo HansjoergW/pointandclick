@@ -1,4 +1,4 @@
-"""Unit tests for FrameworkLayerDependenciesRule (ARC-LAY-005)."""
+"""Unit tests for FrameworkLayerDependenciesRule (P-ARC-LAY-005)."""
 
 from pathlib import Path
 
@@ -24,7 +24,7 @@ def test_layer_dependencies_rule_catches_upward_import(tmp_path: Path) -> None:
     assert ctx is not None
     violations = rule.check_ast(context=ctx)
     assert len(violations) == 1
-    assert violations[0].rule_id == "ARC-LAY-005"
+    assert violations[0].rule_id == "P-ARC-LAY-005"
     assert "pacframework.presentation" in violations[0].message
 
     # Negative test: presentation importing core (allowed)

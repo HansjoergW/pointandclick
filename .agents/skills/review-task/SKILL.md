@@ -59,13 +59,13 @@ This skill ensures that tasks are fully refined, designed, and frozen before the
   - If the task touches UI / Qt components in `pacdesigner` or framework presentation, verify that Section I.3 explicitly specifies decomposed helper methods per concern for canvas redraws or inspectors (e.g. `_load_background_layer()`, `_update_walkbox_item()`) to prevent late Ruff complexity violations (`PLR0912`, `PLR0915`). Reject any task proposing monolithic redraw routines.
 - **PySide6 Signal Lifecycle & Handle Stability Gate (CDE-QT6):**
   - If the task modifies `pacdesigner` inspectors, forms, or interactive graphics items, verify compliance with `docs/engineering/guidelines/code/python_pyside6_guideline.md`:
-    - Inspectors must update form widgets in-place with `blockSignals(True)` rather than deleting rows inside event handlers (`CDE-QT6-001`).
-    - Interactive canvas items must maintain `pos()` at scene origin `(0, 0)` or decouple drag offsets (`CDE-QT6-002`).
-    - Model refresh routines must update active vertex handles in-place when vertex count matches to prevent tearing down handles during mouse drag dispatch (`CDE-QT6-003`).
+    - Inspectors must update form widgets in-place with `blockSignals(True)` rather than deleting rows inside event handlers (`P-CDE-QT6-001`).
+    - Interactive canvas items must maintain `pos()` at scene origin `(0, 0)` or decouple drag offsets (`P-CDE-QT6-002`).
+    - Model refresh routines must update active vertex handles in-place when vertex count matches to prevent tearing down handles during mouse drag dispatch (`P-CDE-QT6-003`).
 - **Bi-Directional Unit Test Path Mirroring Gate (CDE-TST-001 & CDE-TST-002, LL-REV-003):**
   - Verify that every unit test path in Section I.3 and the Pre-Flight Check table strictly mirrors its target source module under `src/` (e.g. `src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py` $\leftrightarrow$ `tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_patrol_gizmo.py`).
   - **Reject or return** any task that lists flat or unmirrored test paths directly in `tests/functional/<package>/` (e.g. `tests/functional/pacdesigner/test_patrol_gizmo.py`).
-- **PySide6 C++ Binding Method Whitelisting Gate (CDE-PYT-007, LL-IMP-014):**
+- **PySide6 C++ Binding Method Whitelisting Gate (P-CDE-PYT-007, LL-IMP-014):**
   - If the task introduces new Qt visual/layout APIs (such as `QPainterPath`, `QGraphicsItemGroup`, `QBoxLayout`), verify whether newly called native C++ methods (e.g. `moveTo`, `lineTo`, `takeAt`, `removeWidget`, `removeFromGroup`, `drawText`) are already registered in `pyproject.toml` under `[tool.compliance.keyword_only_calls]` `pyside6_qt`.
   - Ensure the task design includes updating `pyproject.toml` upfront if new unwhitelisted C++ methods are required.
 

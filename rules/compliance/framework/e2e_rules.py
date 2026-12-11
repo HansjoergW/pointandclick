@@ -21,14 +21,14 @@ FORBIDDEN_INTERNAL_ATTRIBUTES = frozenset({"scene_section", "on_update", "on_mou
 class FrameworkE2ETestingRule(ASTFileRule):
     """Enforces pacframework E2E testing discipline under tests/functional/e2e/pacframework/:
 
-    - CDE-FW-E2E-001: Driver facade exclusivity (no direct arcade imports or low-level view dispatch).
-    - CDE-FW-E2E-002: Deterministic frame stepping (no direct view.on_update or raw time.sleep() calls).
-    - CDE-FW-E2E-003: Mandatory driver.step(...) announcements and @pytest.mark.e2e / @pytest.mark.usecase markers.
-    - CDE-FW-E2E-004: Synthetic fixture isolation (no demo_game/ or localtools/ paths; headless default, optional --game-headed --slowmo).
+    - P-CDE-FW-E2E-001: Driver facade exclusivity (no direct arcade imports or low-level view dispatch).
+    - P-CDE-FW-E2E-002: Deterministic frame stepping (no direct view.on_update or raw time.sleep() calls).
+    - P-CDE-FW-E2E-003: Mandatory driver.step(...) announcements and @pytest.mark.e2e / @pytest.mark.usecase markers.
+    - P-CDE-FW-E2E-004: Synthetic fixture isolation (no demo_game/ or localtools/ paths; headless default, optional --game-headed --slowmo).
     """
 
     metadata = RuleMetadata(
-        id="CDE-FW-E2E-001",
+        id="P-CDE-FW-E2E-001",
         title="Framework End-to-End Testing Guidelines",
         description=(
             "Framework E2E tests under tests/functional/e2e/pacframework/ must interact exclusively via "
@@ -42,25 +42,25 @@ class FrameworkE2ETestingRule(ASTFileRule):
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="CDE-FW-E2E-001-C-01",
+                id="P-CDE-FW-E2E-001-C-01",
                 description="Framework E2E tests do not directly import arcade or bypass drivers to scene_section/mouse handlers.",
                 check_type="Static",
                 reference="FrameworkE2ETestingRule",
             ),
             CheckItem(
-                id="CDE-FW-E2E-002-C-01",
+                id="P-CDE-FW-E2E-002-C-01",
                 description="Framework E2E tests step simulation via driver.advance_frames/advance_until (no view.on_update or time.sleep()).",
                 check_type="Static",
                 reference="FrameworkE2ETestingRule",
             ),
             CheckItem(
-                id="CDE-FW-E2E-003-C-01",
+                id="P-CDE-FW-E2E-003-C-01",
                 description="Framework E2E test functions announce driver.step(...) and carry @pytest.mark.e2e and @pytest.mark.usecase markers.",
                 check_type="Static",
                 reference="FrameworkE2ETestingRule",
             ),
             CheckItem(
-                id="CDE-FW-E2E-004-C-01",
+                id="P-CDE-FW-E2E-004-C-01",
                 description="Framework E2E tests do not reference demo_game/ or localtools/ paths (use synthetic sandbox; headless default, --game-headed --slowmo optional).",
                 check_type="Static",
                 reference="FrameworkE2ETestingRule",
@@ -109,11 +109,11 @@ class FrameworkE2ETestingRule(ASTFileRule):
                     if alias.name.split(".")[0] in FORBIDDEN_FRAMEWORK_E2E_IMPORTS:
                         violations.append(
                             Violation(
-                                rule_id="CDE-FW-E2E-001",
+                                rule_id="P-CDE-FW-E2E-001",
                                 file_path=context.file_path,
                                 line=node.lineno,
                                 column=node.col_offset,
-                                message=f"[CDE-FW-E2E-001-C-01] Direct import of '{alias.name}' is forbidden in framework E2E tests.",
+                                message=f"[P-CDE-FW-E2E-001-C-01] Direct import of '{alias.name}' is forbidden in framework E2E tests.",
                                 severity=Severity.ERROR,
                                 suggestion="Interact with the runtime exclusively via GameplayAppDriver or BootstrapAppDriver.",
                             )
@@ -122,11 +122,11 @@ class FrameworkE2ETestingRule(ASTFileRule):
                 if (node.module or "").split(".")[0] in FORBIDDEN_FRAMEWORK_E2E_IMPORTS:
                     violations.append(
                         Violation(
-                            rule_id="CDE-FW-E2E-001",
+                            rule_id="P-CDE-FW-E2E-001",
                             file_path=context.file_path,
                             line=node.lineno,
                             column=node.col_offset,
-                            message=f"[CDE-FW-E2E-001-C-01] Direct import from '{node.module}' is forbidden in framework E2E tests.",
+                            message=f"[P-CDE-FW-E2E-001-C-01] Direct import from '{node.module}' is forbidden in framework E2E tests.",
                             severity=Severity.ERROR,
                             suggestion="Interact with the runtime exclusively via GameplayAppDriver or BootstrapAppDriver.",
                         )
@@ -146,11 +146,11 @@ class FrameworkE2ETestingRule(ASTFileRule):
             ):
                 violations.append(
                     Violation(
-                        rule_id="CDE-FW-E2E-002",
+                        rule_id="P-CDE-FW-E2E-002",
                         file_path=context.file_path,
                         line=node.lineno,
                         column=node.col_offset,
-                        message="[CDE-FW-E2E-002-C-01] Raw time.sleep() is forbidden in framework E2E tests.",
+                        message="[P-CDE-FW-E2E-002-C-01] Raw time.sleep() is forbidden in framework E2E tests.",
                         severity=Severity.ERROR,
                         suggestion="Use driver.advance_frames(...), driver.advance_until(...), or --slowmo pacing.",
                     )
@@ -159,8 +159,8 @@ class FrameworkE2ETestingRule(ASTFileRule):
 
             if isinstance(node, ast.Attribute) and node.attr in FORBIDDEN_INTERNAL_ATTRIBUTES:
                 is_update = node.attr == "on_update"
-                rule_id = "CDE-FW-E2E-002" if is_update else "CDE-FW-E2E-001"
-                check_id = "CDE-FW-E2E-002-C-01" if is_update else "CDE-FW-E2E-001-C-01"
+                rule_id = "P-CDE-FW-E2E-002" if is_update else "P-CDE-FW-E2E-001"
+                check_id = "P-CDE-FW-E2E-002-C-01" if is_update else "P-CDE-FW-E2E-001-C-01"
                 suggestion = (
                     "Use driver.advance_frames(...) or driver.advance_until(...) for deterministic frame stepping."
                     if is_update
@@ -193,11 +193,11 @@ class FrameworkE2ETestingRule(ASTFileRule):
             if not has_step:
                 violations.append(
                     Violation(
-                        rule_id="CDE-FW-E2E-003",
+                        rule_id="P-CDE-FW-E2E-003",
                         file_path=context.file_path,
                         line=node.lineno,
                         column=node.col_offset,
-                        message=f"[CDE-FW-E2E-003-C-01] Framework E2E test '{node.name}' has no driver.step(...) announcements.",
+                        message=f"[P-CDE-FW-E2E-003-C-01] Framework E2E test '{node.name}' has no driver.step(...) announcements.",
                         severity=Severity.ERROR,
                         suggestion="Announce each scenario step via driver.step('Step X: ...').",
                     )
@@ -213,11 +213,11 @@ class FrameworkE2ETestingRule(ASTFileRule):
             if "e2e" not in decorator_names:
                 violations.append(
                     Violation(
-                        rule_id="CDE-FW-E2E-003",
+                        rule_id="P-CDE-FW-E2E-003",
                         file_path=context.file_path,
                         line=node.lineno,
                         column=node.col_offset,
-                        message=f"[CDE-FW-E2E-003-C-01] Framework E2E test '{node.name}' is missing @pytest.mark.e2e marker.",
+                        message=f"[P-CDE-FW-E2E-003-C-01] Framework E2E test '{node.name}' is missing @pytest.mark.e2e marker.",
                         severity=Severity.ERROR,
                         suggestion="Add @pytest.mark.e2e decorator.",
                     )
@@ -225,11 +225,11 @@ class FrameworkE2ETestingRule(ASTFileRule):
             if "usecase" not in decorator_names:
                 violations.append(
                     Violation(
-                        rule_id="CDE-FW-E2E-003",
+                        rule_id="P-CDE-FW-E2E-003",
                         file_path=context.file_path,
                         line=node.lineno,
                         column=node.col_offset,
-                        message=f"[CDE-FW-E2E-003-C-01] Framework E2E test '{node.name}' is missing @pytest.mark.usecase marker.",
+                        message=f"[P-CDE-FW-E2E-003-C-01] Framework E2E test '{node.name}' is missing @pytest.mark.usecase marker.",
                         severity=Severity.ERROR,
                         suggestion="Add @pytest.mark.usecase('UC-FW-XXX') decorator.",
                     )
@@ -245,11 +245,11 @@ class FrameworkE2ETestingRule(ASTFileRule):
                 if "demo_game" in norm or "localtools" in norm:
                     violations.append(
                         Violation(
-                            rule_id="CDE-FW-E2E-004",
+                            rule_id="P-CDE-FW-E2E-004",
                             file_path=context.file_path,
                             line=node.lineno,
                             column=node.col_offset,
-                            message=f"[CDE-FW-E2E-004-C-01] External asset reference '{node.value}' is forbidden in framework E2E tests.",
+                            message=f"[P-CDE-FW-E2E-004-C-01] External asset reference '{node.value}' is forbidden in framework E2E tests.",
                             severity=Severity.ERROR,
                             suggestion="Use synthetic assets cloned via create_synthetic_game_sandbox in tmp_path.",
                         )

@@ -1,4 +1,4 @@
-"""Rule ARC-LAY-013..014: Submodule private encapsulation and bidirectional dependency isolation."""
+"""Rule P-ARC-LAY-013..014: Submodule private encapsulation and bidirectional dependency isolation."""
 
 from pathlib import Path
 
@@ -16,14 +16,14 @@ class SubmoduleEncapsulationRule(TextFileRule):
     """Enforces submodule private encapsulation and bidirectional dependency isolation."""
 
     metadata = RuleMetadata(
-        id="ARC-LAY-013",
+        id="P-ARC-LAY-013",
         title="Submodule Encapsulation and Isolation",
         description="Verify submodules do not expose internal private symbols or introduce cyclic links.",
         category="architecture",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-LAY-013-C-01",
+                id="P-ARC-LAY-013-C-01",
                 description="Submodule private encapsulation.",
                 check_type="Static",
                 reference="SubmoduleEncapsulationRule",
@@ -48,7 +48,7 @@ class SubmoduleEncapsulationRule(TextFileRule):
                         file_path=context.file_path,
                         line=line_no,
                         column=1,
-                        message="[ARC-LAY-013-C-01] Import from private submodule detected.",
+                        message="[P-ARC-LAY-013-C-01] Import from private submodule detected.",
                         suggestion="Import public symbols via package root __init__.py.",
                     )
                 )

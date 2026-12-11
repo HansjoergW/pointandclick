@@ -1,4 +1,4 @@
-"""Rule ARC-LAY-001..003: Cleanliness of framework roots and demo game separation."""
+"""Rule P-ARC-LAY-001..003: Cleanliness of framework roots and demo game separation."""
 
 import ast
 from pathlib import Path
@@ -17,20 +17,20 @@ class FrameworkCleanlinessRule(ASTFileRule):
     """Enforces that framework source code does not import demo_game or contain hardcoded scene paths."""
 
     metadata = RuleMetadata(
-        id="ARC-LAY-001",
+        id="P-ARC-LAY-001",
         title="Framework Cleanliness and Isolation",
         description="Verify framework code does not import demo_game or contain hardcoded data paths.",
         category="architecture",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-LAY-001-C-01",
+                id="P-ARC-LAY-001-C-01",
                 description="Framework root cleanliness: no game imports in src/pacframework/.",
                 check_type="Static",
                 reference="FrameworkCleanlinessRule",
             ),
             CheckItem(
-                id="ARC-LAY-002-C-01",
+                id="P-ARC-LAY-002-C-01",
                 description="Zero hardcoded asset data paths in framework code.",
                 check_type="Static",
                 reference="FrameworkCleanlinessRule",
@@ -57,7 +57,7 @@ class FrameworkCleanlinessRule(ASTFileRule):
                                 file_path=context.file_path,
                                 line=node.lineno,
                                 column=node.col_offset + 1,
-                                message=f"[ARC-LAY-001-C-01] Forbidden import '{alias.name}' from demo_game in framework.",
+                                message=f"[P-ARC-LAY-001-C-01] Forbidden import '{alias.name}' from demo_game in framework.",
                                 suggestion="Remove game dependency from framework core.",
                             )
                         )
@@ -70,7 +70,7 @@ class FrameworkCleanlinessRule(ASTFileRule):
                             file_path=context.file_path,
                             line=node.lineno,
                             column=node.col_offset + 1,
-                            message=f"[ARC-LAY-001-C-01] Forbidden import '{mod}' from demo_game in framework.",
+                            message=f"[P-ARC-LAY-001-C-01] Forbidden import '{mod}' from demo_game in framework.",
                             suggestion="Remove game dependency from framework core.",
                         )
                     )

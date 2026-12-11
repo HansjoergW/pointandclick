@@ -1,4 +1,4 @@
-"""Project-specific narrative and Ink integration rules (CDE-INK-002, CDE-INK-003)."""
+"""Project-specific narrative and Ink integration rules (P-CDE-INK-002, P-CDE-INK-003)."""
 
 from __future__ import annotations
 
@@ -17,17 +17,17 @@ from tools.ase_compliance.core.rule import (
 
 
 class HotspotActionRoutingRule(ASTFileRule):
-    """Enforces that game code routes Ink narrative calls through NarrativeCoordinator/InkRunner (CDE-INK-002)."""
+    """Enforces that game code routes Ink narrative calls through NarrativeCoordinator/InkRunner (P-CDE-INK-002)."""
 
     metadata = RuleMetadata(
-        id="CDE-INK-002",
+        id="P-CDE-INK-002",
         title="Hotspot Action Routing",
         description="Game application code in demo_game/ must not import bink directly; route through pacframework.",
         category="game",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="CDE-INK-002-C-01",
+                id="P-CDE-INK-002-C-01",
                 description="demo_game/src/ does not import bink directly outside pacframework narrative runner.",
                 check_type="Static",
                 reference="HotspotActionRoutingRule",
@@ -56,7 +56,7 @@ class HotspotActionRoutingRule(ASTFileRule):
                                 file_path=context.file_path,
                                 line=node.lineno,
                                 column=node.col_offset + 1,
-                                message=f"[CDE-INK-002-C-01] Direct import of '{alias.name}' in demo_game is forbidden.",
+                                message=f"[P-CDE-INK-002-C-01] Direct import of '{alias.name}' in demo_game is forbidden.",
                                 suggestion="Route Ink actions through pacframework's NarrativeCoordinator / InkRunner.",
                             )
                         )
@@ -69,7 +69,7 @@ class HotspotActionRoutingRule(ASTFileRule):
                         file_path=context.file_path,
                         line=node.lineno,
                         column=node.col_offset + 1,
-                        message=f"[CDE-INK-002-C-01] Direct import from '{node.module}' in demo_game is forbidden.",
+                        message=f"[P-CDE-INK-002-C-01] Direct import from '{node.module}' in demo_game is forbidden.",
                         suggestion="Route Ink actions through pacframework's NarrativeCoordinator / InkRunner.",
                     )
                 )
@@ -77,17 +77,17 @@ class HotspotActionRoutingRule(ASTFileRule):
 
 
 class InkKnotValidationRule(ProjectRule):
-    """Validates that Ink story assets referenced by demo_game exist and are non-empty (CDE-INK-003)."""
+    """Validates that Ink story assets referenced by demo_game exist and are non-empty (P-CDE-INK-003)."""
 
     metadata = RuleMetadata(
-        id="CDE-INK-003",
+        id="P-CDE-INK-003",
         title="Ink Knot Validation",
         description="Compiled Ink story files under demo_game/assets/story/ must be valid non-empty JSON.",
         category="game",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="CDE-INK-003-C-01",
+                id="P-CDE-INK-003-C-01",
                 description="Compiled .json story files under demo_game/assets/story/ parse as valid JSON objects.",
                 check_type="Static",
                 reference="InkKnotValidationRule",
@@ -117,7 +117,7 @@ class InkKnotValidationRule(ProjectRule):
                             file_path=json_file,
                             line=1,
                             column=1,
-                            message=f"[CDE-INK-003-C-01] Ink story '{json_file.name}' is empty or not a JSON object.",
+                            message=f"[P-CDE-INK-003-C-01] Ink story '{json_file.name}' is empty or not a JSON object.",
                             suggestion="Recompile the .ink story using scripts/compile_ink.py.",
                         )
                     )
@@ -128,7 +128,7 @@ class InkKnotValidationRule(ProjectRule):
                         file_path=json_file,
                         line=1,
                         column=1,
-                        message=f"[CDE-INK-003-C-01] Invalid JSON in Ink story '{json_file.name}': {exc}",
+                        message=f"[P-CDE-INK-003-C-01] Invalid JSON in Ink story '{json_file.name}': {exc}",
                         suggestion="Recompile the .ink story using scripts/compile_ink.py.",
                     )
                 )

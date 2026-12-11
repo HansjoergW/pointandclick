@@ -1,4 +1,4 @@
-"""Unit tests for DOC-SPC-001 SpecificationDocumentRule."""
+"""Unit tests for P-DOC-SPC-001 SpecificationDocumentRule."""
 
 from pathlib import Path
 
@@ -113,9 +113,9 @@ def test_spec_feature_description_rule_flags_bullet_and_empty_description() -> N
     ctx = FileContext(file_path=Path("docs/product/specs/dsn/DSN-TEST.md"), content=content, lines=content.splitlines())
     violations = rule.check_text(context=ctx)
     assert len(violations) == 2
-    assert violations[0].rule_id == "DOC-SPC-004"
+    assert violations[0].rule_id == "P-DOC-SPC-004"
     assert "F-DSN-TEST-001" in violations[0].message
-    assert violations[1].rule_id == "DOC-SPC-004"
+    assert violations[1].rule_id == "P-DOC-SPC-004"
     assert "F-DSN-TEST-002" in violations[1].message
 
 
@@ -180,5 +180,5 @@ def test_spec_hash_integrity_rule_checks_constraint_rows() -> None:
     ctx = FileContext(file_path=Path("docs/product/specs/dsn/DSN-TEST.md"), content=content, lines=content.splitlines())
     violations = rule.check_text(context=ctx)
     assert len(violations) == 1
-    assert violations[0].rule_id == "DOC-SPC-003"
+    assert violations[0].rule_id == "P-DOC-SPC-003"
     assert "F-DSN-TEST-001-C-002" in violations[0].message

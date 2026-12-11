@@ -1,4 +1,4 @@
-"""Unit tests for ScenePersistenceRule (DES-ARC-003)."""
+"""Unit tests for ScenePersistenceRule (P-DES-ARC-003)."""
 
 from pathlib import Path
 
@@ -20,7 +20,7 @@ def test_scene_persistence_catches_multiline_coordinates(tmp_path: Path) -> None
     ctx = FileContext.from_file(path=bad_scene_file)
     violations = rule.check_text(context=ctx)
     assert len(violations) >= 1
-    assert violations[0].rule_id == "DES-ARC-003"
+    assert violations[0].rule_id == "P-DES-ARC-003"
 
 
 def test_scene_persistence_catches_missing_background_asset(tmp_path: Path) -> None:
@@ -37,5 +37,5 @@ def test_scene_persistence_catches_missing_background_asset(tmp_path: Path) -> N
     violations = rule.check_project(context=project_ctx)
 
     assert len(violations) == 1
-    assert violations[0].rule_id == "DES-ARC-003"
+    assert violations[0].rule_id == "P-DES-ARC-003"
     assert "non_existent.png" in violations[0].message

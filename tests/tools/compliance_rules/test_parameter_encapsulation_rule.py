@@ -1,4 +1,4 @@
-"""Unit tests for ParameterEncapsulationRule (CDE-PYT-007)."""
+"""Unit tests for ParameterEncapsulationRule (P-CDE-PYT-007)."""
 
 import ast
 from pathlib import Path
@@ -24,4 +24,4 @@ def test_parameter_encapsulation_detects_loose_coordinates():
     violations = rule.check_ast(context=ctx)
 
     assert len(violations) == 1
-    assert "[CDE-PYT-007-C-01]" in violations[0].message
+    assert "[P-CDE-PYT-007-C-01]" in violations[0].message

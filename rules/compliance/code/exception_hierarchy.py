@@ -1,4 +1,4 @@
-"""Project-specific compliance rule verifying Point & Click Exception Hierarchy (CDE-PYT-002)."""
+"""Project-specific compliance rule verifying Point & Click Exception Hierarchy (P-CDE-PYT-002)."""
 
 import ast
 from pathlib import Path
@@ -14,17 +14,17 @@ from tools.ase_compliance.core.rule import (
 
 
 class PacExceptionHierarchyRule(ASTFileRule):
-    """Enforces that all custom framework exceptions inherit from EngineError (CDE-PYT-002)."""
+    """Enforces that all custom framework exceptions inherit from EngineError (P-CDE-PYT-002)."""
 
     metadata = RuleMetadata(
-        id="CDE-PYT-002",
+        id="P-CDE-PYT-002",
         title="PAC Exception Hierarchy Enforcement",
         description="All custom exceptions defined in pacframework must inherit from EngineError.",
         category="code",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="CDE-PYT-002-C-01",
+                id="P-CDE-PYT-002-C-01",
                 description="Custom exceptions inherit from EngineError or a subclass thereof.",
                 check_type="Static",
                 reference="PacExceptionHierarchyRule",

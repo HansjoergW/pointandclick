@@ -17,4 +17,4 @@ def test_game_architecture_detects_mutation_in_on_draw():
     rule = GameArchitectureRule()
     violations = rule.check_ast(context=actx)
     assert len(violations) >= 1
-    assert "[ARC-GAM-001-C-01]" in violations[0].message
+    assert "[P-ARC-GAM-001-C-01]" in violations[0].message

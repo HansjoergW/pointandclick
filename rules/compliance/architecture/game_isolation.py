@@ -1,4 +1,4 @@
-"""Project-specific compliance rule verifying framework layer boundaries and game isolation (ARC-LAY-002)."""
+"""Project-specific compliance rule verifying framework layer boundaries and game isolation (P-ARC-LAY-002)."""
 
 import ast
 from pathlib import Path
@@ -14,17 +14,17 @@ from tools.ase_compliance.core.rule import (
 
 
 class FrameworkGameIsolationRule(ASTFileRule):
-    """Enforces that framework engine code does not import or reference demo_game (ARC-LAY-002)."""
+    """Enforces that framework engine code does not import or reference demo_game (P-ARC-LAY-002)."""
 
     metadata = RuleMetadata(
-        id="ARC-LAY-002",
+        id="P-ARC-LAY-002",
         title="Framework and Game Layer Isolation",
         description="Framework engine code under src/pacframework/ must never import from or reference demo_game.",
         category="architecture",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-LAY-002-C-01",
+                id="P-ARC-LAY-002-C-01",
                 description="Zero imports or literal references to 'demo_game' in src/pacframework/.",
                 check_type="Static",
                 reference="FrameworkGameIsolationRule",

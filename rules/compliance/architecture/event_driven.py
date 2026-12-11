@@ -1,4 +1,4 @@
-"""Rule ARC-LAY-009: Event-driven architecture enforcement."""
+"""Rule P-ARC-LAY-009: Event-driven architecture enforcement."""
 
 import ast
 from pathlib import Path
@@ -17,14 +17,14 @@ class EventDrivenArchitectureRule(ASTFileRule):
     """Enforces that core contexts do not hold presentation methods and registry handlers publish events."""
 
     metadata = RuleMetadata(
-        id="ARC-LAY-009",
+        id="P-ARC-LAY-009",
         title="Event-Driven Architecture and Decoupling",
         description="Verify core contexts do not expose presentation logic and handlers publish events.",
         category="architecture",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-LAY-009-C-01",
+                id="P-ARC-LAY-009-C-01",
                 description="No presentation methods on core contexts.",
                 check_type="Static",
                 reference="EventDrivenArchitectureRule",
@@ -49,7 +49,7 @@ class EventDrivenArchitectureRule(ASTFileRule):
                         file_path=context.file_path,
                         line=node.lineno,
                         column=node.col_offset + 1,
-                        message=f"[ARC-LAY-009-C-01] Presentation method '{node.name}' found on core entity.",
+                        message=f"[P-ARC-LAY-009-C-01] Presentation method '{node.name}' found on core entity.",
                         suggestion="Relocate presentation and drawing methods to presentation/ layer.",
                     )
                 )
