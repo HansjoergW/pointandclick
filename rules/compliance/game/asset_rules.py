@@ -1,4 +1,4 @@
-"""Project-specific asset directory organization rule (DOC-AST-002)."""
+"""Project-specific asset directory organization rule (P-DOC-AST-002)."""
 
 from __future__ import annotations
 
@@ -17,17 +17,17 @@ ALLOWED_ASSET_SUBDIRS: frozenset[str] = frozenset(
 
 
 class ResourceDirectoryOrganizationRule(ProjectRule):
-    """Enforces canonical subdirectory organization inside demo_game/assets/ (DOC-AST-002)."""
+    """Enforces canonical subdirectory organization inside demo_game/assets/ (P-DOC-AST-002)."""
 
     metadata = RuleMetadata(
-        id="DOC-AST-002",
+        id="P-DOC-AST-002",
         title="Resource Directory Organization",
         description="Runtime assets under demo_game/assets/ must reside in canonical asset subdirectories without Python code.",
         category="game",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="DOC-AST-002-C-01",
+                id="P-DOC-AST-002-C-01",
                 description="demo_game/assets/ contains only recognized resource directories and zero .py source files.",
                 check_type="Static",
                 reference="ResourceDirectoryOrganizationRule",
@@ -53,7 +53,7 @@ class ResourceDirectoryOrganizationRule(ProjectRule):
                         file_path=entry,
                         line=1,
                         column=1,
-                        message=f"[DOC-AST-002-C-01] Unrecognized asset directory 'demo_game/assets/{entry.name}'.",
+                        message=f"[P-DOC-AST-002-C-01] Unrecognized asset directory 'demo_game/assets/{entry.name}'.",
                         suggestion=f"Use canonical directories: {', '.join(sorted(ALLOWED_ASSET_SUBDIRS))}.",
                     )
                 )
@@ -65,7 +65,7 @@ class ResourceDirectoryOrganizationRule(ProjectRule):
                     line=1,
                     column=1,
                     severity=Severity.WARNING,
-                    message=f"[DOC-AST-002-C-01] Python source file '{py_file.name}' found inside demo_game/assets/.",
+                    message=f"[P-DOC-AST-002-C-01] Python source file '{py_file.name}' found inside demo_game/assets/.",
                     suggestion="Move Python code to demo_game/src/ or scripts/.",
                 )
             )

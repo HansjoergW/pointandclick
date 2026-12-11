@@ -104,7 +104,7 @@ Eliminate ID namespace collisions and origin ambiguity between project-agnostic 
     - Source: `tools/ase_compliance/core/rule.py`, `tools/ase_compliance/core/registry.py`, `tools/ase_compliance/core/reporter.py`
     - Tests: `tests/tools/ase_compliance/test_registry_uniqueness.py`, `tests/tools/ase_compliance/test_guideline_freshness.py`
     - Gate: `poetry run pytest tests/tools/ase_compliance/test_registry_uniqueness.py tests/tools/ase_compliance/test_guideline_freshness.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Migrate Project Compliance Rules (`rules/compliance/`), Config (`pyproject.toml`) & Tests to `P-*`**
+  - [x] **WP2: Migrate Project Compliance Rules (`rules/compliance/`), Config (`pyproject.toml`) & Tests to `P-*`**
     - Source:
       - `rules/compliance/architecture/{designer_isolation,event_driven,framework_cleanliness,game_isolation,index_sync,layer_boundaries,layer_dependencies,reactive_encapsulation,submodule_encapsulation}.py`
       - `rules/compliance/code/{exception_hierarchy,parameter_encapsulation}.py`
@@ -166,15 +166,22 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [registry.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/core/registry.py) (`InvalidRuleIdNamespaceError`, `_validate_rule_namespace`, namespace enforcement in `register_rule_class` & propagation in `load_from_directory`)
   - [MODIFY] [reporter.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/core/reporter.py) (`render_markdown_documentation(heading_level=...)`, `render_category_guidelines` Built-in vs. Project section split)
 
+- [x] **Component: `rules/compliance/` & `pyproject.toml` (WP2)**
+  - [MODIFY] All 19 project rule modules under `rules/compliance/` (`architecture/`, `code/`, `designer/`, `framework/`, `game/`, `spec/`) migrated to `P-*` rule IDs, `CheckItem.id`s (including `P-CDE-TST-012-C-01` in `index_sync.py`), and emitted `Violation.rule_id`s
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) (`[tool.ase-compliance.rules]` project rule keys updated to `P-DES-ARC-001`, `P-ARC-LAY-005`, `P-DES-ARC-003`)
+
 #### Test Code Changes (New & Modified Tests)
-- [x] **Unit Tests (WP1)**
+- [x] **Unit Tests (WP1 & WP2)**
   - [MODIFY] [test_registry_uniqueness.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_registry_uniqueness.py)
   - [MODIFY] [test_guideline_freshness.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_guideline_freshness.py)
   - [MODIFY] [test_engine.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_engine.py)
   - [MODIFY] [test_stages.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_stages.py)
+  - [MODIFY] [test_project_architecture_and_game_rules.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_project_architecture_and_game_rules.py), [test_designer_e2e_and_qt_rules.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_designer_e2e_and_qt_rules.py)
+  - [MODIFY] 11 project rule unit test files under `tests/tools/compliance_rules/`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `PROJECT_RULE_PREFIX = "P-"`, `InvalidRuleIdNamespaceError`, strict `RuleRegistry` namespace validation (rule ID + all `CheckItem.id`s), and split `## Built-in Framework Rules` / `## Project-Specific Rules` rendering in `DiagnosticReporter.render_category_guidelines()`. Verified 22/22 unit tests pass (workspace discovery test intentionally awaits WP2 migration), Ruff & Pyright clean.
+- **WP2 Completed:** Migrated all 19 project rule modules under `rules/compliance/`, 3 project rule keys in `pyproject.toml`, and 14 test suites across `tests/tools/ase_compliance/` and `tests/tools/compliance_rules/` to `P-*`. Caught and migrated `CDE-TST-012-C-01` -> `P-CDE-TST-012-C-01` in `rules/compliance/architecture/index_sync.py` via our new `InvalidRuleIdNamespaceError`. Verified `ase_compliance list-rules` (75 rules, 0 collisions/namespace errors) and `poetry run pytest tests/tools/` (285 passed).
 
 ---
 

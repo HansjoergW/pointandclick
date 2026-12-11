@@ -19,7 +19,7 @@ def test_framework_cleanliness_rule():
     rule = FrameworkCleanlinessRule()
     violations = rule.check_ast(context=actx)
     assert len(violations) >= 1
-    assert "[ARC-LAY-001-C-01]" in violations[0].message
+    assert "[P-ARC-LAY-001-C-01]" in violations[0].message
 
 
 def test_submodule_encapsulation_rule():
@@ -29,7 +29,7 @@ def test_submodule_encapsulation_rule():
     rule = SubmoduleEncapsulationRule()
     violations = rule.check_text(context=fctx)
     assert len(violations) >= 1
-    assert "[ARC-LAY-013-C-01]" in violations[0].message
+    assert "[P-ARC-LAY-013-C-01]" in violations[0].message
 
 
 def test_event_driven_architecture_rule():
@@ -41,4 +41,4 @@ def test_event_driven_architecture_rule():
     rule = EventDrivenArchitectureRule()
     violations = rule.check_ast(context=actx)
     assert len(violations) >= 1
-    assert "[ARC-LAY-009-C-01]" in violations[0].message
+    assert "[P-ARC-LAY-009-C-01]" in violations[0].message

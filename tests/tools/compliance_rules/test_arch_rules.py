@@ -1,4 +1,4 @@
-"""Unit tests for migrated architecture rules (ARC-LAY-002, ARC-LAY-011)."""
+"""Unit tests for migrated architecture rules (P-ARC-LAY-002, P-ARC-LAY-011)."""
 
 import ast
 from pathlib import Path
@@ -24,7 +24,7 @@ def test_reactive_encapsulation_rule() -> None:
     bad_ctx = _make_ast_context("ctx.scene_coordinator.change_scene('intro')")
     violations = rule.check_ast(context=bad_ctx)
     assert len(violations) == 1
-    assert violations[0].rule_id == "ARC-LAY-011"
+    assert violations[0].rule_id == "P-ARC-LAY-011"
 
     good_ctx = _make_ast_context("event_bus.publish(SceneChangeEvent(scene_id='intro'))")
     assert not rule.check_ast(context=good_ctx)

@@ -15,32 +15,32 @@ from tools.ase_compliance.core.rule import (
 
 class PySide6E2ETestingRule(ASTFileRule):
     """Enforces E2E testing discipline under tests/functional/e2e/:
-    - CDE-E2E-001: Prohibition of direct QTest imports (must use DesignerAppDriver).
-    - CDE-E2E-002: Mandatory step announcements via driver.step(...).
-    - CDE-E2E-003: Mandatory @pytest.mark.e2e and @pytest.mark.usecase markers.
+    - P-CDE-E2E-001: Prohibition of direct QTest imports (must use DesignerAppDriver).
+    - P-CDE-E2E-002: Mandatory step announcements via driver.step(...).
+    - P-CDE-E2E-003: Mandatory @pytest.mark.e2e and @pytest.mark.usecase markers.
     """
 
     metadata = RuleMetadata(
-        id="CDE-E2E-001",
+        id="P-CDE-E2E-001",
         title="PySide6 End-to-End Testing Guidelines",
         description="E2E test files must not directly import QTest, must announce steps, and must declare traceability markers.",
         category="designer",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="CDE-E2E-001-C-01",
+                id="P-CDE-E2E-001-C-01",
                 description="E2E tests do not import or call QTest directly.",
                 check_type="Static",
                 reference="PySide6E2ETestingRule",
             ),
             CheckItem(
-                id="CDE-E2E-002-C-01",
+                id="P-CDE-E2E-002-C-01",
                 description="E2E test functions announce scenario steps via driver.step(...).",
                 check_type="Static",
                 reference="PySide6E2ETestingRule",
             ),
             CheckItem(
-                id="CDE-E2E-003-C-01",
+                id="P-CDE-E2E-003-C-01",
                 description="E2E test functions carry @pytest.mark.e2e and @pytest.mark.usecase markers.",
                 check_type="Static",
                 reference="PySide6E2ETestingRule",
@@ -64,14 +64,14 @@ class PySide6E2ETestingRule(ASTFileRule):
         """Inspect E2E test files against CDE-E2E rules."""
         violations: list[Violation] = []
 
-        # 1. CDE-E2E-001: Prohibition of direct QTest import
+        # 1. P-CDE-E2E-001: Prohibition of direct QTest import
         for node in ast.walk(context.tree):
             if isinstance(node, ast.Import):
                 for alias in node.names:
                     if "QTest" in alias.name:
                         violations.append(
                             Violation(
-                                rule_id="CDE-E2E-001",
+                                rule_id="P-CDE-E2E-001",
                                 file_path=context.file_path,
                                 line=node.lineno,
                                 column=node.col_offset,
@@ -85,7 +85,7 @@ class PySide6E2ETestingRule(ASTFileRule):
                 if "QtTest" in module or any(alias.name == "QTest" for alias in node.names):
                     violations.append(
                         Violation(
-                            rule_id="CDE-E2E-001",
+                            rule_id="P-CDE-E2E-001",
                             file_path=context.file_path,
                             line=node.lineno,
                             column=node.col_offset,
@@ -108,7 +108,7 @@ class PySide6E2ETestingRule(ASTFileRule):
                 if not has_step:
                     violations.append(
                         Violation(
-                            rule_id="CDE-E2E-002",
+                            rule_id="P-CDE-E2E-002",
                             file_path=context.file_path,
                             line=node.lineno,
                             column=node.col_offset,
@@ -129,7 +129,7 @@ class PySide6E2ETestingRule(ASTFileRule):
                 if "e2e" not in decorator_names:
                     violations.append(
                         Violation(
-                            rule_id="CDE-E2E-003",
+                            rule_id="P-CDE-E2E-003",
                             file_path=context.file_path,
                             line=node.lineno,
                             column=node.col_offset,
@@ -141,7 +141,7 @@ class PySide6E2ETestingRule(ASTFileRule):
                 if "usecase" not in decorator_names:
                     violations.append(
                         Violation(
-                            rule_id="CDE-E2E-003",
+                            rule_id="P-CDE-E2E-003",
                             file_path=context.file_path,
                             line=node.lineno,
                             column=node.col_offset,
@@ -155,17 +155,17 @@ class PySide6E2ETestingRule(ASTFileRule):
 
 
 class E2EHeadedCompatibilityRule(ASTFileRule):
-    """Enforces headed and slow-motion compatibility in E2E tests (CDE-E2E-004)."""
+    """Enforces headed and slow-motion compatibility in E2E tests (P-CDE-E2E-004)."""
 
     metadata = RuleMetadata(
-        id="CDE-E2E-004",
+        id="P-CDE-E2E-004",
         title="Headed and Slow-Motion Compatibility",
         description="E2E tests must not hardcode QT_QPA_PLATFORM or raw time.sleep() calls.",
         category="designer",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="CDE-E2E-004-C-01",
+                id="P-CDE-E2E-004-C-01",
                 description="E2E tests do not hardcode QT_QPA_PLATFORM or call time.sleep() directly.",
                 check_type="Static",
                 reference="E2EHeadedCompatibilityRule",
@@ -196,7 +196,7 @@ class E2EHeadedCompatibilityRule(ASTFileRule):
                         file_path=context.file_path,
                         line=node.lineno,
                         column=node.col_offset + 1,
-                        message="[CDE-E2E-004-C-01] Do not hardcode QT_QPA_PLATFORM inside E2E test modules.",
+                        message="[P-CDE-E2E-004-C-01] Do not hardcode QT_QPA_PLATFORM inside E2E test modules.",
                         suggestion="Rely on conftest.py --designer-headed fixture configuration.",
                     )
                 )
@@ -213,7 +213,7 @@ class E2EHeadedCompatibilityRule(ASTFileRule):
                         file_path=context.file_path,
                         line=node.lineno,
                         column=node.col_offset + 1,
-                        message="[CDE-E2E-004-C-01] Avoid raw time.sleep() in E2E tests.",
+                        message="[P-CDE-E2E-004-C-01] Avoid raw time.sleep() in E2E tests.",
                         suggestion="Use driver.step() or qtbot.waitUntil() instead of raw sleeps.",
                     )
                 )
@@ -221,17 +221,17 @@ class E2EHeadedCompatibilityRule(ASTFileRule):
 
 
 class E2EQuantizationToleranceRule(ASTFileRule):
-    """Recommends tolerance assertions for floating-point drag/geometry checks in E2E tests (CDE-E2E-005)."""
+    """Recommends tolerance assertions for floating-point drag/geometry checks in E2E tests (P-CDE-E2E-005)."""
 
     metadata = RuleMetadata(
-        id="CDE-E2E-005",
+        id="P-CDE-E2E-005",
         title="Sub-Pixel Quantization Tolerance in UI Drag Assertions",
         description="E2E drag coordinate assertions should tolerate sub-pixel Qt viewport quantization.",
         category="designer",
         default_severity=Severity.WARNING,
         checks=[
             CheckItem(
-                id="CDE-E2E-005-C-01",
+                id="P-CDE-E2E-005-C-01",
                 description="E2E float coordinate comparisons in drag tests use tolerance or pytest.approx.",
                 check_type="Static",
                 reference="E2EQuantizationToleranceRule",
@@ -268,7 +268,7 @@ class E2EQuantizationToleranceRule(ASTFileRule):
                             line=node.lineno,
                             column=node.col_offset + 1,
                             severity=Severity.WARNING,
-                            message=f"[CDE-E2E-005-C-01] Exact float equality against '{comp.value}' may be flaky.",
+                            message=f"[P-CDE-E2E-005-C-01] Exact float equality against '{comp.value}' may be flaky.",
                             suggestion="Use pytest.approx(...) or abs(a - b) <= tolerance.",
                         )
                     )
@@ -276,17 +276,17 @@ class E2EQuantizationToleranceRule(ASTFileRule):
 
 
 class E2ESyntheticAssetIntegrityRule(ASTFileRule):
-    """Enforces synthetic sandbox asset usage in pacdesigner E2E tests (CDE-E2E-006)."""
+    """Enforces synthetic sandbox asset usage in pacdesigner E2E tests (P-CDE-E2E-006)."""
 
     metadata = RuleMetadata(
-        id="CDE-E2E-006",
+        id="P-CDE-E2E-006",
         title="Synthetic Texture & Asset Integrity",
         description="E2E tests must use synthetic assets in designer_sandbox/tmp_path and never load demo_game/localtools assets.",
         category="designer",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="CDE-E2E-006-C-01",
+                id="P-CDE-E2E-006-C-01",
                 description="E2E tests do not reference demo_game or localtools asset paths.",
                 check_type="Static",
                 reference="E2ESyntheticAssetIntegrityRule",
@@ -319,7 +319,7 @@ class E2ESyntheticAssetIntegrityRule(ASTFileRule):
                             file_path=context.file_path,
                             line=node.lineno,
                             column=node.col_offset + 1,
-                            message=f"[CDE-E2E-006-C-01] External asset reference '{node.value}' forbidden in E2E tests.",
+                            message=f"[P-CDE-E2E-006-C-01] External asset reference '{node.value}' forbidden in E2E tests.",
                             suggestion="Use synthetic assets from designer_sandbox or tmp_path.",
                         )
                     )

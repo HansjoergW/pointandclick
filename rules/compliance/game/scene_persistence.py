@@ -1,4 +1,4 @@
-"""Rule: DES-ARC-003 Flow Coordinates Persistence & Scene Asset Integrity."""
+"""Rule: P-DES-ARC-003 Flow Coordinates Persistence & Scene Asset Integrity."""
 
 import re
 from pathlib import Path
@@ -19,7 +19,7 @@ class ScenePersistenceRule(BaseRule):
     """Enforces compact flow sequence formatting and referenced asset existence in scene YAML files."""
 
     metadata = RuleMetadata(
-        id="DES-ARC-003",
+        id="P-DES-ARC-003",
         title="Flow Coordinates Persistence & Scene Asset Integrity",
         description=(
             "Scene YAML coordinate lists must use compact flow sequences, "
@@ -29,13 +29,13 @@ class ScenePersistenceRule(BaseRule):
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="DES-ARC-003-C-01",
+                id="P-DES-ARC-003-C-01",
                 description="Coordinate lists in YAML use compact flow sequence style [x, y].",
                 check_type="Static",
                 reference="ScenePersistenceRule.check_text",
             ),
             CheckItem(
-                id="DES-ARC-003-C-02",
+                id="P-DES-ARC-003-C-02",
                 description="Background images referenced in scene files exist in demo_game/assets/.",
                 check_type="Static",
                 reference="ScenePersistenceRule.check_project",

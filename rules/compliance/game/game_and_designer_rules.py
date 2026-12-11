@@ -1,4 +1,4 @@
-"""Rule ARC-GAM-001..004, CDE-INK-001..003, DES-ARC-002..004, DOC-AST-001..002."""
+"""Rule P-ARC-GAM-001..004, P-CDE-INK-001..003, P-DES-ARC-002..004, P-DOC-AST-001..002."""
 
 import ast
 from pathlib import Path
@@ -18,14 +18,14 @@ class GameArchitectureRule(ASTFileRule):
     """Enforces game architecture rules: no state mutation in on_draw, walk-to-point transitions, section inheritance."""
 
     metadata = RuleMetadata(
-        id="ARC-GAM-001",
+        id="P-ARC-GAM-001",
         title="Game Architecture & Draw Purity",
         description="Verify no state mutations in on_draw and proper section/view inheritance.",
         category="game",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-GAM-001-C-01",
+                id="P-ARC-GAM-001-C-01",
                 description="Zero state mutations in on_draw() routines.",
                 check_type="Static",
                 reference="GameArchitectureRule",
@@ -52,7 +52,7 @@ class GameArchitectureRule(ASTFileRule):
                                 file_path=context.file_path,
                                 line=child.lineno,
                                 column=child.col_offset + 1,
-                                message="[ARC-GAM-001-C-01] State mutation detected in on_draw().",
+                                message="[P-ARC-GAM-001-C-01] State mutation detected in on_draw().",
                                 suggestion="Move state update to on_update().",
                             )
                         )
@@ -60,17 +60,17 @@ class GameArchitectureRule(ASTFileRule):
 
 
 class NarrativeIntegrationRule(ASTFileRule):
-    """Enforces narrative integration and Ink story encapsulation (CDE-INK-001..003)."""
+    """Enforces narrative integration and Ink story encapsulation (P-CDE-INK-001..003)."""
 
     metadata = RuleMetadata(
-        id="CDE-INK-001",
+        id="P-CDE-INK-001",
         title="Narrative Integration & Story Encapsulation",
         description="Verify Ink story state encapsulation and declarative hotspot action resolution.",
         category="game",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="CDE-INK-001-C-01",
+                id="P-CDE-INK-001-C-01",
                 description="Ink runner encapsulates story state without external mutation.",
                 check_type="Static",
                 reference="NarrativeIntegrationRule",
@@ -90,17 +90,17 @@ class NarrativeIntegrationRule(ASTFileRule):
 
 
 class DesignerArchitectureRule(ASTFileRule):
-    """Enforces that Scene Designer UI never mutates scene models directly (DES-ARC-002)."""
+    """Enforces that Scene Designer UI never mutates scene models directly (P-DES-ARC-002)."""
 
     metadata = RuleMetadata(
-        id="DES-ARC-002",
+        id="P-DES-ARC-002",
         title="Scene Designer Model Immutability",
         description="Verify designer UI modifies scenes exclusively through commands and coordinators.",
         category="designer",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="DES-ARC-002-C-01",
+                id="P-DES-ARC-002-C-01",
                 description="Scene Designer UI never mutates scene models directly without undoable commands.",
                 check_type="Static",
                 reference="DesignerArchitectureRule",
@@ -120,17 +120,17 @@ class DesignerArchitectureRule(ASTFileRule):
 
 
 class AssetCatalogRule(TextFileRule):
-    """Enforces that runtime resources reside inside assets directories (DOC-AST-001)."""
+    """Enforces that runtime resources reside inside assets directories (P-DOC-AST-001)."""
 
     metadata = RuleMetadata(
-        id="DOC-AST-001",
+        id="P-DOC-AST-001",
         title="Asset Catalog & Path Hygiene",
         description="Verify runtime resources reside inside assets directories.",
         category="game",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="DOC-AST-001-C-01",
+                id="P-DOC-AST-001-C-01",
                 description="Runtime resources reside inside assets directories.",
                 check_type="Static",
                 reference="AssetCatalogRule",
@@ -150,17 +150,17 @@ class AssetCatalogRule(TextFileRule):
 
 
 class WalkToPointTransitionRule(ASTFileRule):
-    """Enforces scene transitions via SceneManager/ChangeSceneCommand rather than raw show_view() (ARC-GAM-002)."""
+    """Enforces scene transitions via SceneManager/ChangeSceneCommand rather than raw show_view() (P-ARC-GAM-002)."""
 
     metadata = RuleMetadata(
-        id="ARC-GAM-002",
+        id="P-ARC-GAM-002",
         title="Walk-To Point Scene Transitions",
         description="Game scene transitions must route through ChangeSceneCommand/SceneManager rather than raw show_view().",
         category="game",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-GAM-002-C-01",
+                id="P-ARC-GAM-002-C-01",
                 description="demo_game/ non-entrypoint modules do not bypass SceneManager with raw show_view() calls.",
                 check_type="Static",
                 reference="WalkToPointTransitionRule",
@@ -187,7 +187,7 @@ class WalkToPointTransitionRule(ASTFileRule):
                         file_path=context.file_path,
                         line=node.lineno,
                         column=node.col_offset + 1,
-                        message="[ARC-GAM-002-C-01] Direct show_view() bypasses ChangeSceneCommand / SceneManager.",
+                        message="[P-ARC-GAM-002-C-01] Direct show_view() bypasses ChangeSceneCommand / SceneManager.",
                         suggestion="Use ChangeSceneCommand or SceneManager for scene transitions.",
                     )
                 )
@@ -195,17 +195,17 @@ class WalkToPointTransitionRule(ASTFileRule):
 
 
 class ViewSectionModularityRule(ASTFileRule):
-    """Enforces modular Section/UIBuilder delegation in presentation views (ARC-GAM-003)."""
+    """Enforces modular Section/UIBuilder delegation in presentation views (P-ARC-GAM-003)."""
 
     metadata = RuleMetadata(
-        id="ARC-GAM-003",
+        id="P-ARC-GAM-003",
         title="View and Section Modular Architecture",
         description="Presentation views must delegate GUI widgets to dedicated UI sections/builders.",
         category="game",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-GAM-003-C-01",
+                id="P-ARC-GAM-003-C-01",
                 description="Views under src/pacframework/presentation/views/ do not import arcade.gui.UIManager directly.",
                 check_type="Static",
                 reference="ViewSectionModularityRule",
@@ -234,7 +234,7 @@ class ViewSectionModularityRule(ASTFileRule):
                                 file_path=context.file_path,
                                 line=node.lineno,
                                 column=node.col_offset + 1,
-                                message=f"[ARC-GAM-003-C-01] Presentation view must not import '{alias.name}' directly.",
+                                message=f"[P-ARC-GAM-003-C-01] Presentation view must not import '{alias.name}' directly.",
                                 suggestion="Delegate UI widget management to presentation/ui/ sections.",
                             )
                         )
@@ -246,7 +246,7 @@ class ViewSectionModularityRule(ASTFileRule):
                             file_path=context.file_path,
                             line=node.lineno,
                             column=node.col_offset + 1,
-                            message="[ARC-GAM-003-C-01] Presentation view must not import UIManager directly.",
+                            message="[P-ARC-GAM-003-C-01] Presentation view must not import UIManager directly.",
                             suggestion="Delegate UI widget management to presentation/ui/ sections.",
                         )
                     )
@@ -254,17 +254,17 @@ class ViewSectionModularityRule(ASTFileRule):
 
 
 class ComponentRegistryPatternRule(ASTFileRule):
-    """Enforces generic ComponentRegistry extensibility without game-specific imports (ARC-GAM-004)."""
+    """Enforces generic ComponentRegistry extensibility without game-specific imports (P-ARC-GAM-004)."""
 
     metadata = RuleMetadata(
-        id="ARC-GAM-004",
+        id="P-ARC-GAM-004",
         title="Component Registry Pattern for Extensibility",
         description="Framework registries under src/pacframework/core/registries/ must remain game-agnostic.",
         category="game",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-GAM-004-C-01",
+                id="P-ARC-GAM-004-C-01",
                 description="src/pacframework/core/registries/ contains zero imports from demo_game or presentation.",
                 check_type="Static",
                 reference="ComponentRegistryPatternRule",
@@ -293,7 +293,7 @@ class ComponentRegistryPatternRule(ASTFileRule):
                                 file_path=context.file_path,
                                 line=node.lineno,
                                 column=node.col_offset + 1,
-                                message=f"[ARC-GAM-004-C-01] Registry must not import '{alias.name}'.",
+                                message=f"[P-ARC-GAM-004-C-01] Registry must not import '{alias.name}'.",
                                 suggestion="Keep ComponentRegistry generic and register game components at bootstrap.",
                             )
                         )
@@ -305,7 +305,7 @@ class ComponentRegistryPatternRule(ASTFileRule):
                             file_path=context.file_path,
                             line=node.lineno,
                             column=node.col_offset + 1,
-                            message=f"[ARC-GAM-004-C-01] Registry must not import '{node.module}'.",
+                            message=f"[P-ARC-GAM-004-C-01] Registry must not import '{node.module}'.",
                             suggestion="Keep ComponentRegistry generic and register game components at bootstrap.",
                         )
                     )

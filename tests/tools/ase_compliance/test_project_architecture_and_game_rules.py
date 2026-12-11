@@ -31,7 +31,7 @@ def _ctx(*, code: str, file_path: str) -> ASTContext:
 
 
 def test_architecture_layer_boundary_rules() -> None:
-    """Verify ARC-LAY-003, 004, 008, 010, and 014."""
+    """Verify P-ARC-LAY-003, 004, 008, 010, and 014."""
     assert (
         len(
             GenericResourceLoadingRule().check_ast(
@@ -90,7 +90,7 @@ def test_architecture_layer_boundary_rules() -> None:
 
 
 def test_game_narrative_and_asset_rules(tmp_path: Path) -> None:
-    """Verify ARC-GAM-002..004, CDE-INK-002..003, and DOC-AST-002."""
+    """Verify P-ARC-GAM-002..004, P-CDE-INK-002..003, and P-DOC-AST-002."""
     assert (
         len(
             WalkToPointTransitionRule().check_ast(

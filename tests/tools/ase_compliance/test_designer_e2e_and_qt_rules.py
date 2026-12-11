@@ -30,7 +30,7 @@ def _ctx(*, code: str, file_path: str) -> ASTContext:
 
 
 def test_e2e_headed_quantization_and_synthetic_rules() -> None:
-    """Verify CDE-E2E-004, CDE-E2E-005, and CDE-E2E-006 detection."""
+    """Verify P-CDE-E2E-004, P-CDE-E2E-005, and P-CDE-E2E-006 detection."""
     headed_rule = E2EHeadedCompatibilityRule()
     assert (
         len(
@@ -72,7 +72,7 @@ def test_e2e_headed_quantization_and_synthetic_rules() -> None:
 
 
 def test_pyside6_designer_rules() -> None:
-    """Verify DES-ARC-004 and CDE-QT6-002/003/006/009/010 detection."""
+    """Verify P-DES-ARC-004 and P-CDE-QT6-002/003/006/009/010 detection."""
     assert (
         len(
             DesignerLayoutReuseRule().check_ast(

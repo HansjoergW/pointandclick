@@ -1,4 +1,4 @@
-"""Project-specific architecture layer boundary rules (ARC-LAY-003, 004, 008, 010, 014)."""
+"""Project-specific architecture layer boundary rules (P-ARC-LAY-003, 004, 008, 010, 014)."""
 
 from __future__ import annotations
 
@@ -28,17 +28,17 @@ def _iter_imported_modules(*, tree: ast.AST) -> list[tuple[int, int, str]]:
 
 
 class GenericResourceLoadingRule(ASTFileRule):
-    """Enforces generic resource loading without hardcoded game scene filenames in pacframework (ARC-LAY-003)."""
+    """Enforces generic resource loading without hardcoded game scene filenames in pacframework (P-ARC-LAY-003)."""
 
     metadata = RuleMetadata(
-        id="ARC-LAY-003",
+        id="P-ARC-LAY-003",
         title="Generic Resource Loading",
         description="Framework code in src/pacframework/ must not hardcode game-specific scene or asset filenames.",
         category="architecture",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-LAY-003-C-01",
+                id="P-ARC-LAY-003-C-01",
                 description="src/pacframework/ contains no hardcoded demo_game asset or room_*.yaml paths.",
                 check_type="Static",
                 reference="GenericResourceLoadingRule",
@@ -67,7 +67,7 @@ class GenericResourceLoadingRule(ASTFileRule):
                             file_path=context.file_path,
                             line=node.lineno,
                             column=node.col_offset + 1,
-                            message=f"[ARC-LAY-003-C-01] Hardcoded game resource path '{node.value}' in framework.",
+                            message=f"[P-ARC-LAY-003-C-01] Hardcoded game resource path '{node.value}' in framework.",
                             suggestion="Resolve resource paths dynamically via AssetConfig / GameConfig.",
                         )
                     )
@@ -75,17 +75,17 @@ class GenericResourceLoadingRule(ASTFileRule):
 
 
 class ModelEntityRendererSeparationRule(ASTFileRule):
-    """Enforces separation between core scene models/entities and Arcade/rendering layers (ARC-LAY-004)."""
+    """Enforces separation between core scene models/entities and Arcade/rendering layers (P-ARC-LAY-004)."""
 
     metadata = RuleMetadata(
-        id="ARC-LAY-004",
+        id="P-ARC-LAY-004",
         title="Separation of Model, Entity, Drawable, and Renderer",
         description="Core scene models and entities under src/pacframework/core/scene/ must not import Arcade or rendering.",
         category="architecture",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-LAY-004-C-01",
+                id="P-ARC-LAY-004-C-01",
                 description="src/pacframework/core/scene/ does not import arcade or pacframework.rendering.",
                 check_type="Static",
                 reference="ModelEntityRendererSeparationRule",
@@ -112,7 +112,7 @@ class ModelEntityRendererSeparationRule(ASTFileRule):
                         file_path=context.file_path,
                         line=line,
                         column=col,
-                        message=f"[ARC-LAY-004-C-01] Core scene module must not import '{mod}'.",
+                        message=f"[P-ARC-LAY-004-C-01] Core scene module must not import '{mod}'.",
                         suggestion="Keep rendering and Arcade dependencies in presentation/rendering layers.",
                     )
                 )
@@ -120,17 +120,17 @@ class ModelEntityRendererSeparationRule(ASTFileRule):
 
 
 class CliLayerDecouplingRule(ASTFileRule):
-    """Enforces that core and presentation layers never import CLI frameworks or paccli (ARC-LAY-008)."""
+    """Enforces that core and presentation layers never import CLI frameworks or paccli (P-ARC-LAY-008)."""
 
     metadata = RuleMetadata(
-        id="ARC-LAY-008",
+        id="P-ARC-LAY-008",
         title="CLI Layer Decoupling",
         description="Core and presentation layers must never import click, paccli, or pacframework.cli.",
         category="architecture",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-LAY-008-C-01",
+                id="P-ARC-LAY-008-C-01",
                 description="src/pacframework/core/ and presentation/ do not import click or CLI packages.",
                 check_type="Static",
                 reference="CliLayerDecouplingRule",
@@ -159,7 +159,7 @@ class CliLayerDecouplingRule(ASTFileRule):
                         file_path=context.file_path,
                         line=line,
                         column=col,
-                        message=f"[ARC-LAY-008-C-01] Engine runtime module must not import CLI package '{mod}'.",
+                        message=f"[P-ARC-LAY-008-C-01] Engine runtime module must not import CLI package '{mod}'.",
                         suggestion="Move CLI interactions to src/paccli/.",
                     )
                 )
@@ -167,17 +167,17 @@ class CliLayerDecouplingRule(ASTFileRule):
 
 
 class CoreEventLocalizationRule(ASTFileRule):
-    """Enforces that framework domain events are defined under core/events/ (ARC-LAY-010)."""
+    """Enforces that framework domain events are defined under core/events/ (P-ARC-LAY-010)."""
 
     metadata = RuleMetadata(
-        id="ARC-LAY-010",
+        id="P-ARC-LAY-010",
         title="Localization of Framework Events in Core",
         description="All framework Event dataclasses/subclasses must reside under src/pacframework/core/events/.",
         category="architecture",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-LAY-010-C-01",
+                id="P-ARC-LAY-010-C-01",
                 description="Event subclasses in src/pacframework/ are defined strictly inside core/events/.",
                 check_type="Static",
                 reference="CoreEventLocalizationRule",
@@ -215,7 +215,7 @@ class CoreEventLocalizationRule(ASTFileRule):
                         file_path=context.file_path,
                         line=node.lineno,
                         column=node.col_offset + 1,
-                        message=f"[ARC-LAY-010-C-01] Event '{node.name}' must be defined in src/pacframework/core/events/.",
+                        message=f"[P-ARC-LAY-010-C-01] Event '{node.name}' must be defined in src/pacframework/core/events/.",
                         suggestion="Move this event definition to src/pacframework/core/events/.",
                     )
                 )
@@ -223,17 +223,17 @@ class CoreEventLocalizationRule(ASTFileRule):
 
 
 class BidirectionalIsolationRule(ASTFileRule):
-    """Enforces downward-only dependency flow: core/ never imports presentation/ or builder/ (ARC-LAY-014)."""
+    """Enforces downward-only dependency flow: core/ never imports presentation/ or builder/ (P-ARC-LAY-014)."""
 
     metadata = RuleMetadata(
-        id="ARC-LAY-014",
+        id="P-ARC-LAY-014",
         title="Bidirectional Dependency Isolation",
         description="src/pacframework/core/ must never import presentation, rendering, or builder layers.",
         category="architecture",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-LAY-014-C-01",
+                id="P-ARC-LAY-014-C-01",
                 description="src/pacframework/core/ has zero imports from presentation, rendering, or builder.",
                 check_type="Static",
                 reference="BidirectionalIsolationRule",
@@ -261,7 +261,7 @@ class BidirectionalIsolationRule(ASTFileRule):
                         file_path=context.file_path,
                         line=line,
                         column=col,
-                        message=f"[ARC-LAY-014-C-01] Core module must not import upward package '{mod}'.",
+                        message=f"[P-ARC-LAY-014-C-01] Core module must not import upward package '{mod}'.",
                         suggestion="Invert dependency via protocols or EventBus events.",
                     )
                 )

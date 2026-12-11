@@ -1,4 +1,4 @@
-"""Unit tests for ARC-LAY-012 IndexSynchronizationRule."""
+"""Unit tests for P-ARC-LAY-012 IndexSynchronizationRule."""
 
 from pathlib import Path
 from unittest.mock import patch
@@ -10,7 +10,7 @@ from tools.ase_compliance.core.context import ProjectContext
 
 def test_index_sync_rule_metadata() -> None:
     rule = IndexSynchronizationRule()
-    assert rule.metadata.id == "ARC-LAY-012"
+    assert rule.metadata.id == "P-ARC-LAY-012"
     assert rule.metadata.category == "architecture"
     assert len(rule.metadata.checks) == 3
 

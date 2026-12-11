@@ -1,4 +1,4 @@
-"""Rule: ARC-LAY-012 Repository Architecture & Test Index Synchronization."""
+"""Rule: P-ARC-LAY-012 Repository Architecture & Test Index Synchronization."""
 
 from tools.ase_compliance.core.context import ProjectContext
 from tools.ase_compliance.core.rule import (
@@ -14,26 +14,26 @@ class IndexSynchronizationRule(ProjectRule):
     """Enforces that module_map.md, code_index.json, and test_index.json are completely synchronized with disk."""
 
     metadata = RuleMetadata(
-        id="ARC-LAY-012",
+        id="P-ARC-LAY-012",
         title="Codebase and Test Index Synchronization",
         description="Architectural module map, code index, and test index must match the disk state exactly.",
         category="architecture",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-LAY-012-C-01",
+                id="P-ARC-LAY-012-C-01",
                 description="code_index.json exists and is synchronized with src/pacframework/.",
                 check_type="Static",
                 reference="IndexSynchronizationRule",
             ),
             CheckItem(
-                id="ARC-LAY-012-C-02",
+                id="P-ARC-LAY-012-C-02",
                 description="module_map.md exists and is synchronized with src/.",
                 check_type="Static",
                 reference="IndexSynchronizationRule",
             ),
             CheckItem(
-                id="CDE-TST-012-C-01",
+                id="P-CDE-TST-012-C-01",
                 description="test_index.json exists and is synchronized with tests/.",
                 check_type="Static",
                 reference="IndexSynchronizationRule",

@@ -1,4 +1,4 @@
-"""Project-specific compliance rule verifying reactive encapsulation & EventBus boundaries (ARC-LAY-011)."""
+"""Project-specific compliance rule verifying reactive encapsulation & EventBus boundaries (P-ARC-LAY-011)."""
 
 import ast
 from pathlib import Path
@@ -26,17 +26,17 @@ COORDINATOR_ATTRIBUTE_NAMES: set[str] = {
 
 
 class ReactiveEncapsulationRule(ASTFileRule):
-    """Enforces reactive encapsulation: coordinators must not have mutation methods invoked directly (ARC-LAY-011)."""
+    """Enforces reactive encapsulation: coordinators must not have mutation methods invoked directly (P-ARC-LAY-011)."""
 
     metadata = RuleMetadata(
-        id="ARC-LAY-011",
+        id="P-ARC-LAY-011",
         title="Reactive Encapsulation and EventBus Boundary",
         description="State mutations on coordinators must strictly be triggered via EventBus events, never direct method calls.",
         category="architecture",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="ARC-LAY-011-C-01",
+                id="P-ARC-LAY-011-C-01",
                 description="Zero direct mutation calls on coordinator instances in src/pacframework/.",
                 check_type="Static",
                 reference="ReactiveEncapsulationRule",

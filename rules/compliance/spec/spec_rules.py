@@ -1,4 +1,4 @@
-"""Rules: Context Specification Document Governance (DOC-SPC-001)."""
+"""Rules: Context Specification Document Governance (P-DOC-SPC-001)."""
 
 import re
 from pathlib import Path
@@ -21,20 +21,20 @@ class SpecificationDocumentRule(TextFileRule):
     """Enforces placement, uppercase ContextID naming, and frontmatter on specification files."""
 
     metadata = RuleMetadata(
-        id="DOC-SPC-001",
+        id="P-DOC-SPC-001",
         title="Specification Document Location, Structure, and Domain Separation",
         description="Specifications must reside under docs/product/specs/<domain>/<CONTEXT_ID>.md and carry matching frontmatter.",
         category="docs",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="DOC-SPC-001-C-01",
+                id="P-DOC-SPC-001-C-01",
                 description="Specification files reside in flat allowed domain subfolders (dsn, fw, game) with uppercase stem.",
                 check_type="Static",
                 reference="SpecificationDocumentRule",
             ),
             CheckItem(
-                id="DOC-SPC-001-C-02",
+                id="P-DOC-SPC-001-C-02",
                 description="Specification frontmatter matches SPEC-<CONTEXT_ID> and context_id matches uppercase stem.",
                 check_type="Static",
                 reference="SpecificationDocumentRule",
@@ -146,20 +146,20 @@ class SpecHashIntegrityRule(TextFileRule):
     """Enforces that every Feature block in a spec document has a valid, up-to-date Hash."""
 
     metadata = RuleMetadata(
-        id="DOC-SPC-003",
+        id="P-DOC-SPC-003",
         title="Specification Feature Hash Presence and Integrity",
         description="Every Feature block in a specification document must have a non-pending Hash matching its text.",
         category="docs",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="DOC-SPC-003-C-01",
+                id="P-DOC-SPC-003-C-01",
                 description="Feature block defines a non-pending Hash field.",
                 check_type="Static",
                 reference="SpecHashIntegrityRule",
             ),
             CheckItem(
-                id="DOC-SPC-003-C-02",
+                id="P-DOC-SPC-003-C-02",
                 description="Recorded Feature Hash matches compute_spec_hash of the Feature description.",
                 check_type="Static",
                 reference="SpecHashIntegrityRule",
@@ -257,7 +257,7 @@ class SpecFeatureDescriptionRule(TextFileRule):
     """Enforces that every Feature block uses a non-empty plain prose description."""
 
     metadata = RuleMetadata(
-        id="DOC-SPC-004",
+        id="P-DOC-SPC-004",
         title="Specification Feature Plain Prose Description",
         description=(
             "Every Feature block must provide a non-empty plain prose description below its metadata bullets "
@@ -267,13 +267,13 @@ class SpecFeatureDescriptionRule(TextFileRule):
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
-                id="DOC-SPC-004-C-01",
+                id="P-DOC-SPC-004-C-01",
                 description="Feature block does not use a '- **Description:**' metadata bullet.",
                 check_type="Static",
                 reference="SpecFeatureDescriptionRule",
             ),
             CheckItem(
-                id="DOC-SPC-004-C-02",
+                id="P-DOC-SPC-004-C-02",
                 description="Feature block has a non-empty plain prose description.",
                 check_type="Static",
                 reference="SpecFeatureDescriptionRule",
