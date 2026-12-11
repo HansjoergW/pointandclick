@@ -82,6 +82,16 @@ class GameplayAppDriver:
             self._window.close()
             self._window = None
 
+    def render_frame(self) -> None:
+        """Execute a full PACGameplayView.on_draw() pass on the active Arcade window."""
+        if self._window is None:
+            raise RuntimeError("Cannot render frame after GameplayAppDriver.close().")
+        self._window.switch_to()
+        self._window.clear()
+        self._view.on_draw()
+        if self._headed:
+            self._window.flip()
+
     def step(self, description: str) -> None:
         """Announce an E2E scenario step and apply optional slowmo pacing."""
         if self._slowmo_ms > 0:

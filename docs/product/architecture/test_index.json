@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-11T15:14:11.661738+00:00",
+  "generated_at": "2026-12-11T15:23:49.106788+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -54,7 +54,7 @@
     "tests/functional/e2e/pacdesigner/support/canvas_driver.py": {
       "summary": "3-Pane Canvas viewport, selection, and direct manipulation driver mixin.",
       "category": "e2e",
-      "hash": "sha256:79f9ebbafea77862b493bcdffad360e8c68a9a759f4c879e5f49e526e6892cb0",
+      "hash": "sha256:9500d5ec8d33d9e72ff2213321e5559ddfff8960608cc1731fe8eed32a2a2d6a",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -68,14 +68,14 @@
     "tests/functional/e2e/pacdesigner/support/hierarchy_driver.py": {
       "summary": "Scene Hierarchy tree driver mixin.",
       "category": "e2e",
-      "hash": "sha256:f9a140279c679dc0173957dfe55484f4e160fea41985e75d7fa2766abe63f25b",
+      "hash": "sha256:ff2352b021f35cd1afc79649241493c6597df2c6463ca50182baec0a40a4d3cb",
       "compliance_rules": [],
       "test_cases": []
     },
     "tests/functional/e2e/pacdesigner/support/inspector_driver.py": {
       "summary": "Property Inspector driver mixin.",
       "category": "e2e",
-      "hash": "sha256:1b6cfab8fd6aaf3851678493f75349f60a47d4358337c77803d760bca9a0e91d",
+      "hash": "sha256:d7fda08e7b246af8d03e5bdf30723a51e6a3712a9191a2a26fa006d774a325c4",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -89,7 +89,7 @@
     "tests/functional/e2e/pacdesigner/support/preview_driver.py": {
       "summary": "Preview Runner and Run Configuration Dialog driver mixin.",
       "category": "e2e",
-      "hash": "sha256:786f5943d1086eb5d8ed668262542fc9d4407f8d97599357894cc0fc9dd3a320",
+      "hash": "sha256:225875cb0b89716d58acca090b95370e98fd8c6d5bb1a3a6139303f879093707",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -103,7 +103,7 @@
     "tests/functional/e2e/pacdesigner/support/shell_driver.py": {
       "summary": "Shell, menu bar, toolbar, undo/redo, and project I/O driver mixin.",
       "category": "e2e",
-      "hash": "sha256:c44db1096f5df973491f34e94b86752aaaa94c19858941b2e406a3e2c09240bd",
+      "hash": "sha256:ebae88d1868e4054e80efb31c9b5c84fe1990603cc7267696b793436637bc277",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -165,7 +165,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py": {
       "summary": "End-to-End test for direct manipulation of walkbox and hotspots in EditorPane (UC-DSN-004).",
       "category": "e2e",
-      "hash": "sha256:729c2a07662e91e8505261193758e15ac0fc1e59f623a77f1c62f2395609d478",
+      "hash": "sha256:0abf09a3433b8810e24996027cc291b4651261e30573e5c1db2fd9f12b94d010",
       "compliance_rules": [],
       "test_cases": [
         "test_editor_pane_direct_manipulation_e2e"
@@ -174,7 +174,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py": {
       "summary": "End-to-End tests for DSN-HIERARCHY: navigation, visibility columns, entity lifecycle, and parallax.",
       "category": "e2e",
-      "hash": "sha256:2c0df28eecb6588c2132a36eac052f35b3eb4262e3b1198881d722cec1a81e7d",
+      "hash": "sha256:2489f3fec3d589f841900fbed4154d21bfad4e726753c372804d0fc94d1859ec",
       "compliance_rules": [],
       "test_cases": [
         "test_hierarchy_entity_creation_deletion_and_parallax_layers",
@@ -317,7 +317,7 @@
     "tests/functional/e2e/pacframework/support/bootstrap_driver.py": {
       "summary": "Game-Developer-perspective Driver facade for pacframework SDK E2E tests.",
       "category": "e2e",
-      "hash": "sha256:78dcdb3d382c14d699347b2b778047f2c14819568f7f027d34599b66f0f20c1a",
+      "hash": "sha256:ad1b9d48d34ac60a6bccd333e839a36a0b54e5b6def6463e22e3758334ac4288",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -331,14 +331,14 @@
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:479c2fde43d3debbe7f6a57fc6463f3fb9857326f30787c4b8a8b20b84f0db43",
+      "hash": "sha256:9ed300b961e863a8b6032db4179cb0ab39580beb7ab77caa96b94ca23c19ea32",
       "compliance_rules": [],
       "test_cases": []
     },
     "tests/functional/e2e/pacframework/support/platform_driver.py": {
       "summary": "Platform services sub-driver facade (audio, savegame, i18n) for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:53249cdfffaf97c0df805aabff41313ff951c1463cfa5cdadc196262eb4a0f20",
+      "hash": "sha256:c96207ab3fcd982c758f8eb836ec0420c0ffc16a93f07292abb5c80745db030d",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -352,7 +352,7 @@
     "tests/functional/e2e/pacframework/support/ui_driver.py": {
       "summary": "UI and Narrative sub-driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:c1c8e9ca5c6c27ecbfc8b5124cc24840ccf7bf9471217e9a97126f7c6af2fdbd",
+      "hash": "sha256:36a8a3a938f4a5826b90bedce98bd4439342532508c087376451381bb28ae796",
       "compliance_rules": [],
       "test_cases": []
     },

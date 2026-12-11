@@ -227,7 +227,7 @@ arcade_and_framework = [
     "load_texture", "crop", "choose_path_string", "story_from_file", "get_variable", "set_variable",
     "draw_rect_filled", "draw_rect_outline", "draw_texture_rect", "draw_circle_filled", "draw_circle_outline",
     "draw_polygon_outline", "draw_line", "draw_text", "set_fullscreen", "add_section", "SectionManager",
-    "LBWH", "LRBT", "XYWH", "Story", "echo", "add_command", "option", "reversed", "Choice",
+    "LBWH", "LRBT", "XYWH", "Story", "echo", "add_command", "option", "reversed", "Choice", "choose_choice_index",
     "evaluator", "filter_fn", "listener", "handler", "on_hotspot_action", "dispatch_ui_event",
     "on_mouse_press", "on_mouse_release", "on_mouse_motion", "on_key_press", "on_resize", "event",
     "set_handler", "on_save_slot", "on_load_slot", "set_caption",
@@ -290,14 +290,6 @@ categories = [
 "ARC-LAY-007" = { enabled = true, severity = "error", suffix_mappings = { EngineError = ["Error"], BaseRule = ["Rule"], ASTFileRule = ["Rule"], TextFileRule = ["Rule"], ProjectRule = ["Rule"] } }
 "DOC-AST-003" = { enabled = true, severity = "error", yaml_globs = ["*assets/data/*", "*data/scenes/*"], coordinate_keys = ["waypoints", "walkbox", "polygon", "points", "vertices"] }
 "P-CDE-E2E-007" = { enabled = true, severity = "error", allowlist = [
-    # WP2 burn-down (TASK-299): shared drivers
-    "tests/functional/e2e/pacdesigner/support/canvas_driver.py",
-    "tests/functional/e2e/pacdesigner/support/hierarchy_driver.py",
-    "tests/functional/e2e/pacdesigner/support/inspector_driver.py",
-    "tests/functional/e2e/pacdesigner/support/preview_driver.py",
-    "tests/functional/e2e/pacdesigner/support/shell_driver.py",
-    "tests/functional/e2e/pacframework/support/bootstrap_driver.py",
-    "tests/functional/e2e/pacframework/support/ui_driver.py",
     # Legacy test suites scheduled for burn-down in TASK-300 / TASK-301
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py",
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py",

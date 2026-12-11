@@ -79,11 +79,13 @@ def test_hierarchy_visibility_columns_auto_reveal_and_granular_updates(
     assert driver.get_tree_checkbox_state(item_id=drawing_id, column="game")
 
     driver.step("Step 3: Granular dataChanged updates without modelReset on property edit & undo/redo")
+    hs_id = driver.context.scene.hotspots[0].id
+    driver.select_tree_item(item_id=f"hotspot:{hs_id}")
     resets: list[str] = []
     changes: list[str] = []
     model.modelReset.connect(lambda: resets.append("reset"))
     model.dataChanged.connect(lambda *_args: changes.append("changed"))
-    driver.context.update_hotspot_properties(hotspot_id=driver.context.scene.hotspots[0].id, name="Renamed Door")
+    driver.edit_hotspot_in_inspector(name="Renamed Door", walk_to_x=100, walk_to_y=100)
     assert len(resets) == 0
     assert len(changes) > 0
     driver.undo()

@@ -108,7 +108,7 @@ Eliminate systemic E2E test bypasses uncovered by the cross-project E2E fidelity
     - Source: `rules/compliance/code/e2e_fidelity_rules.py`, `pyproject.toml`, `docs/engineering/guidelines/tests.md`, `.agents/skills/implement-e2e-test/SKILL.md`
     - Tests: `tests/tools/compliance_rules/test_e2e_fidelity_rules.py`
     - Gate: `poetry run pytest tests/tools/compliance_rules/test_e2e_fidelity_rules.py` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-CDE-E2E-001` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Harden Shared Designer & Framework E2E Drivers**
+  - [x] **WP2: Harden Shared Designer & Framework E2E Drivers**
     - Tests: `tests/functional/e2e/pacdesigner/support/{shell_driver,hierarchy_driver,canvas_driver,inspector_driver}.py`, `tests/functional/e2e/pacframework/support/{ui_driver,gameplay_driver,platform_driver}.py`
     - Gate: Targeted E2E pytest + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP3: Remediate `DSN-COMMAND-UNDO` & `DSN-SHELL` UI-Driven E2E Suites**
@@ -153,13 +153,30 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml)
   - [MODIFY] [tests.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/tests.md)
   - [MODIFY] [SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/implement-e2e-test/SKILL.md)
+- [x] **Component: Framework Narrative & Designer Hierarchy UI-Wiring Fixes (uncovered by hardened drivers)**
+  - [MODIFY] [ink_runner.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/ink_runner.py) (`InkRunner.choose_choice`)
+  - [MODIFY] [narrative_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/narrative_coordinator.py) (`NarrativeCoordinator.choose_dialog_choice`)
+  - [MODIFY] [scene_tree_view.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_view.py) (allow `"entrances"` selection in `selectionChanged`)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
   - [NEW] [test_e2e_fidelity_rules.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_e2e_fidelity_rules.py)
+- [x] **Shared E2E Drivers (WP2 — zero support files in allowlist)**
+  - [MODIFY] [shell_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/shell_driver.py)
+  - [MODIFY] [hierarchy_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/hierarchy_driver.py)
+  - [MODIFY] [canvas_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/canvas_driver.py)
+  - [MODIFY] [inspector_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_driver.py)
+  - [MODIFY] [preview_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/preview_driver.py)
+  - [MODIFY] [ui_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/ui_driver.py)
+  - [MODIFY] [gameplay_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/gameplay_driver.py)
+  - [MODIFY] [platform_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/platform_driver.py)
+  - [MODIFY] [bootstrap_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/bootstrap_driver.py)
+  - [MODIFY] [test_e2e_editor_pane_manipulation.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py)
+  - [MODIFY] [test_e2e_hierarchy_lifecycle_and_parallax.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py)
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `E2EFidelityRule` (`P-CDE-E2E-007`) with `C-001`/`C-002`/`C-003` checks and `allowlist` support, verified 6/6 unit tests + `P-CDE-E2E-007` check + `DOC-GDL-001` + `run_qa.py --preflight` green.
+- **WP2 Completed:** Hardened all 5 Designer drivers and all 4 Framework drivers and removed all 7 `support/` modules from the `P-CDE-E2E-007` allowlist. Hardening uncovered a real UI-wiring bug in `SceneTreeView.selectionChanged` where `"entrances"` was blocked from selection (making `EntrancesInspector` unreachable via UI clicks), plus missing `InkRunner.choose_choice` / `NarrativeCoordinator.choose_dialog_choice` production methods. Verified 54/54 E2E tests (excluding WP3's `test_e2e_command_undo_and_forwarding.py`) and `run_qa.py --preflight` green.
 
 ---
 

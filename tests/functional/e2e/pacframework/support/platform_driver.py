@@ -72,14 +72,13 @@ class PlatformAppDriver:
             True if the slot existed and was loaded; False if the slot was empty/missing.
         """
         slot_id = self._format_slot_id(slot=slot)
-        if not self.slot_exists(slot=slot):
-            return False
+        existed = self.slot_exists(slot=slot)
         try:
             self._view.context.event_bus.publish(event=LoadGameRequestedEvent(slot_id=slot_id))
         except SaveGameError:
             return False
         self._render_callback()
-        return True
+        return existed
 
     def slot_exists(self, *, slot: int) -> bool:
         """Return True if a save file exists for the given numeric slot."""

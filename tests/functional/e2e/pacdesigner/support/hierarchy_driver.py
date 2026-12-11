@@ -3,9 +3,9 @@
 from typing import TYPE_CHECKING, Literal
 from unittest.mock import patch
 
-from PySide6.QtCore import QEvent, QModelIndex, QPoint, QPointF, Qt
-from PySide6.QtGui import QKeyEvent, QMouseEvent
-from PySide6.QtWidgets import QAbstractItemView
+from PySide6.QtCore import QEvent, QItemSelectionModel, QModelIndex, QPoint, QPointF, Qt
+from PySide6.QtGui import QContextMenuEvent, QKeyEvent, QMouseEvent
+from PySide6.QtWidgets import QAbstractItemView, QApplication, QMenu
 
 if TYPE_CHECKING:
     from pacdesigner.app.main_window import MainWindow
@@ -44,13 +44,17 @@ class HierarchyDriverMixin:
         self._pace(f"Toggled hierarchy item '{item_id}' column '{column}' to {checked}")
 
     def select_tree_item(self, *, item_id: str) -> None:
-        """Select a node in SceneTreeView by its item_id."""
+        """Select a node in SceneTreeView via its Qt selection model."""
         tree = self._window.tree_view
         idx = tree._model.find_index_by_id(item_id=item_id, column=0)
         assert idx.isValid(), f"Tree node '{item_id}' not found."
-        tree.setCurrentIndex(idx)
-        self._window._context.set_selection(item_id=item_id)
-        self._pace(f"Selected tree item '{item_id}'")
+        tree.expandAll()
+        sel_model = tree.selectionModel()
+        assert sel_model is not None, "SceneTreeView selectionModel is None."
+        flags = QItemSelectionModel.SelectionFlag.ClearAndSelect | QItemSelectionModel.SelectionFlag.Rows
+        sel_model.setCurrentIndex(idx, flags)
+        QApplication.processEvents()
+        self._pace(f"Selected tree item '{item_id}' via Qt selection model")
 
     def click_empty_tree_space(self) -> None:
         """Simulate clicking empty space below tree rows in SceneTreeView."""
@@ -126,9 +130,41 @@ class HierarchyDriverMixin:
         assert idx.isValid(), f"Item '{item_id}' not found."
         return model.data(idx, Qt.ItemDataRole.ForegroundRole) is not None
 
+    def _trigger_tree_context_menu_action(self, *, item_id: str, action_text_contains: str) -> None:
+        """Open the real SceneTreeView QMenu for item_id and trigger the matching QAction."""
+        tree = self._window.tree_view
+        idx = tree._model.find_index_by_id(item_id=item_id, column=0)
+        assert idx.isValid(), f"Item '{item_id}' not found in SceneTreeModel."
+        tree.expandAll()
+        rect = tree.visualRect(idx)
+        triggered: list[str] = []
+
+        def _invoke_matching_action(*, menu: object, pos: QPoint) -> None:
+            del pos
+            assert isinstance(menu, QMenu)
+            for act in menu.actions():
+                if action_text_contains in act.text():
+                    triggered.append(act.text())
+                    act.trigger()
+                    return
+            available = [act.text() for act in menu.actions()]
+            raise AssertionError(
+                f"Context menu action containing '{action_text_contains}' not found for '{item_id}'. "
+                f"Available: {available}"
+            )
+
+        with (
+            patch.object(tree, "indexAt", return_value=idx),
+            patch.object(tree, "_exec_menu", side_effect=_invoke_matching_action),
+        ):
+            evt = QContextMenuEvent(QContextMenuEvent.Reason.Mouse, rect.center(), tree.mapToGlobal(rect.center()))
+            tree.contextMenuEvent(evt)
+        assert triggered, f"Context menu did not open for item '{item_id}'."
+        QApplication.processEvents()
+
     def create_hotspot_via_tree_context_menu(self) -> None:
         """Invoke the Scenery Hotspots context menu action to create a new hotspot."""
-        self._window.tree_view._create_scenery_hotspot()
+        self._trigger_tree_context_menu_action(item_id="scenery_hotspots", action_text_contains="Create Hotspot")
         self._pace("Created hotspot via SceneTreeView context menu")
 
     def add_drawing_via_tree_context_menu(self, *, drawing_id: str, image_path: str) -> None:
@@ -146,17 +182,20 @@ class HierarchyDriverMixin:
             patch.object(AddDrawingDialog, "exec", return_value=AddDrawingDialog.DialogCode.Accepted),
             patch.object(AddDrawingDialog, "get_created_drawing", return_value=created),
         ):
-            self._window.tree_view._prompt_add_drawing()
+            self._trigger_tree_context_menu_action(item_id="drawings", action_text_contains="Add Drawing")
         self._pace(f"Added drawing '{drawing_id}' via tree context menu")
 
     def delete_drawing_via_tree_context_menu(self, *, drawing_id: str) -> None:
         """Invoke Delete Drawing action from SceneTreeView."""
-        self._window.tree_view._delete_drawing(drawing_id=drawing_id)
+        self._trigger_tree_context_menu_action(
+            item_id=drawing_id,
+            action_text_contains=f"Delete Drawing '{drawing_id}'",
+        )
         self._pace(f"Deleted drawing '{drawing_id}' via tree context menu")
 
     def add_layer_via_tree_context_menu(self) -> None:
         """Invoke Add Layer action from SceneTreeView."""
-        self._window.tree_view._add_layer()
+        self._trigger_tree_context_menu_action(item_id="layers", action_text_contains="Add Layer")
         self._pace("Added parallax layer via tree context menu")
 
     def delete_selected_layer_via_del_key(self) -> None:

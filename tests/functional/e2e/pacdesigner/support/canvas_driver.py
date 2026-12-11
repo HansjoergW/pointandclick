@@ -35,19 +35,42 @@ class CanvasDriverMixin:
         self._pace("Selected Walkbox entity")
 
     def select_vertices(self, *, indices: list[int]) -> None:
-        """Select specific vertex handles on the walkbox element.
+        """Select specific vertex handles on the walkbox via real canvas mouse clicks.
 
         Args:
             indices: List of vertex indices to select.
         """
-        if self._scene_model is None:
+        if self._scene_model is None or not indices:
             return
         walkbox_elem = self._scene_model.get_element(entity_id="walkbox_main")
-        if isinstance(walkbox_elem, WalkboxElement):
-            walkbox_elem._manipulator.clear_selection()
-            for idx in indices:
-                walkbox_elem._manipulator._selected_indices.add(idx)
-        self._pace(f"Selected vertex handles: {indices}")
+        assert isinstance(walkbox_elem, WalkboxElement), "WalkboxElement not found in CanvasSceneModel."
+        canvas = self._window.canvas_view
+        for i, idx in enumerate(indices):
+            pt = walkbox_elem.polygon.at(idx)
+            vp_pos = QPointF(
+                pt.x() * canvas.current_zoom + canvas.pan_offset.x(),
+                pt.y() * canvas.current_zoom + canvas.pan_offset.y(),
+            )
+            mods = Qt.KeyboardModifier.ShiftModifier if i > 0 else Qt.KeyboardModifier.NoModifier
+            press = QMouseEvent(
+                QEvent.Type.MouseButtonPress,
+                vp_pos,
+                vp_pos,
+                Qt.MouseButton.LeftButton,
+                Qt.MouseButton.LeftButton,
+                mods,
+            )
+            release = QMouseEvent(
+                QEvent.Type.MouseButtonRelease,
+                vp_pos,
+                vp_pos,
+                Qt.MouseButton.LeftButton,
+                Qt.MouseButton.NoButton,
+                mods,
+            )
+            canvas.mousePressEvent(press)
+            canvas.mouseReleaseEvent(release)
+        self._pace(f"Selected vertex handles via canvas clicks: {indices}")
 
     def drag_selection(
         self,
@@ -56,7 +79,7 @@ class CanvasDriverMixin:
         delta_dx: float,
         delta_dy: float,
     ) -> None:
-        """Drag selected vertices via direct manipulator delta.
+        """Drag selected vertices via real canvas mouse press/move/release events.
 
         Args:
             primary_index: The vertex handle on which mouse press initiates.
@@ -66,9 +89,12 @@ class CanvasDriverMixin:
         if self._scene_model is None:
             return
         walkbox_elem = self._scene_model.get_element(entity_id="walkbox_main")
-        if isinstance(walkbox_elem, WalkboxElement):
-            walkbox_elem._manipulator.nudge(dx=delta_dx, dy=delta_dy)
-        self._pace(f"Dragged selection by ({delta_dx}, {delta_dy})")
+        assert isinstance(walkbox_elem, WalkboxElement), "WalkboxElement not found in CanvasSceneModel."
+        pt = walkbox_elem.polygon.at(primary_index)
+        start = Point(x=float(pt.x()), y=float(pt.y()))
+        end = Point(x=float(pt.x()) + delta_dx, y=float(pt.y()) + delta_dy)
+        self.drag_canvas_scene(start=start, end=end)
+        self._pace(f"Dragged selection from vertex {primary_index} by ({delta_dx}, {delta_dy})")
 
     def get_walkbox_coordinates(self) -> list[tuple[float, float]]:
         """Get the current walkbox coordinates from DocumentContext in game coordinates."""

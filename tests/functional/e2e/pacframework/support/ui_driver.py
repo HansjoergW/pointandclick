@@ -7,7 +7,7 @@ from typing import Any
 
 import arcade
 
-from pacframework.core.narrative.ink_runner import parse_ink_events
+from pacframework.core.events import TriggerDialogRequestedEvent
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 from pacframework.presentation.ui.pause_dialog import PauseModalUI
@@ -42,13 +42,27 @@ class UiAppDriver:
         self._render_callback = render_callback
 
     def select_inventory_item(self, *, item_id: str) -> None:
-        """Select an inventory item through DefaultInventoryUI.
+        """Select an inventory item by clicking its slot in DefaultInventoryUI.
 
         Args:
             item_id: Canonical item ID to select.
         """
         inventory_ui = self._view.ui_manager.require_element_by_type(element_type=DefaultInventoryUI)
-        inventory_ui.select_item(item_id=item_id)
+        items = list(inventory_ui.inventory.items)
+        if item_id not in items:
+            msg = f"Inventory item '{item_id}' not found in active inventory: {items}"
+            raise ValueError(msg)
+        if inventory_ui.selected_item_id != item_id:
+            if not inventory_ui.enabled:
+                inventory_ui.enabled = True
+            slot_idx = items.index(item_id)
+            rect = inventory_ui.layout.get_slot_rect(index=slot_idx)
+            vp = self._view.viewport_coordinator
+            vp_rect = vp.viewport_rect
+            screen_x = vp_rect.x + (rect.center_x / vp.virtual_width) * vp_rect.width
+            screen_y = vp_rect.y + (rect.center_y / vp.virtual_height) * vp_rect.height
+            self._view.on_mouse_press(screen_x, screen_y, arcade.MOUSE_BUTTON_LEFT, 0)
+            self._view.on_mouse_release(screen_x, screen_y, arcade.MOUSE_BUTTON_LEFT, 0)
         self._render_callback()
 
     @property
@@ -70,15 +84,17 @@ class UiAppDriver:
             self.press_key(key_name="SPACE")
 
     def trigger_ink_knot(self, *, knot_name: str, speaker: str | None = None) -> None:
-        """Trigger an Ink knot through NarrativeCoordinator.
+        """Trigger an Ink knot through the EventBus TriggerDialogRequestedEvent pipeline.
 
         Args:
             knot_name: Target Ink knot name.
             speaker: Optional speaker label.
         """
-        self._view.narrative_coordinator.trigger_dialog_or_knot(
-            dialog_payload=f"ink:{knot_name}",
-            speaker_name=speaker,
+        self._view.context.event_bus.publish(
+            event=TriggerDialogRequestedEvent(
+                dialog_payload=f"ink:{knot_name}",
+                speaker_name=speaker,
+            )
         )
         self._render_callback()
 
@@ -91,7 +107,7 @@ class UiAppDriver:
         return [str(choice) for choice in story.get_current_choices()]
 
     def choose_dialog_option(self, *, index: int) -> None:
-        """Select a pending Ink choice by index, drain branch text, and dispatch tag events.
+        """Select a pending Ink choice through NarrativeCoordinator.
 
         Args:
             index: Zero-based choice index.
@@ -99,36 +115,7 @@ class UiAppDriver:
         Raises:
             IndexError: If ``index`` is outside the available choices.
         """
-        story = self._view.ink_runner.story
-        assert story is not None, "No Ink story loaded"
-        choices = story.get_current_choices()
-        if index < 0 or index >= len(choices):
-            msg = f"Invalid choice index {index}; available choices: {len(choices)}"
-            raise IndexError(msg)
-
-        story.choose_choice_index(index)
-        output_lines: list[str] = []
-        events: list[tuple[str, str]] = []
-        while story.can_continue():
-            output_lines.append(story.cont())
-            tags = story.get_current_tags()
-            if tags:
-                for tag in tags:
-                    events.extend(parse_ink_events(ink_output=tag))
-
-        full_text = "".join(output_lines)
-        events.extend(parse_ink_events(ink_output=full_text))
-
-        for event_name, event_arg in events:
-            self._view.ink_event_registry.dispatch(
-                event_name=event_name,
-                event_arg=event_arg,
-                context=self._view.context,
-            )
-
-        dialog_ui = self._view.ui_manager.get_element_by_type(element_type=DefaultDialogUI)
-        if dialog_ui is not None and full_text.strip():
-            dialog_ui.show_dialog(text=full_text.strip())
+        self._view.narrative_coordinator.choose_dialog_choice(index=index)
         self._render_callback()
 
     @property
