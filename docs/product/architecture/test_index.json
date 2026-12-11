@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-11T15:28:38.959833+00:00",
+  "generated_at": "2026-12-11T15:29:30.012485+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -256,7 +256,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_shell_menus_and_toolbar.py": {
       "summary": "End-to-End tests for DSN-SHELL: menu hierarchy, toolbar zones, scene combobox, pane sync, and status bar.",
       "category": "e2e",
-      "hash": "sha256:e853ace1603d2facbf9a6ceff6af4c1d7fe242cab0299b0afc29916b9adc335d",
+      "hash": "sha256:35ac3ff72221a96e7012b7307e676a9f2222a490c2c3cb4a1e6d231aecb2f305",
       "compliance_rules": [],
       "test_cases": [
         "test_shell_empty_state_menu_hierarchy_and_shortcuts",
