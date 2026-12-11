@@ -1,0 +1,190 @@
+---
+id: TASK-302
+title: Remediate Framework Runtime and Platform E2E Coverage (All 11 FW Specs) and Lock Strict Compliance
+type: task
+status: planned
+task_type: GENERAL
+description: "Task TASK-302: Remediate Framework Runtime and Platform E2E Coverage (All 11 FW Specs) and Lock Strict Compliance."
+tags: [task, general]
+---
+
+# TASK-302: Remediate Framework Runtime and Platform E2E Coverage (All 11 FW Specs) and Lock Strict Compliance
+
+## metadata
+- **Status:** READY_TO_IMPLEMENT
+- **Task Type:** GENERAL
+- **References:** 
+  - Prerequisite Tasks: [TASK-299](./TASK-299-enforce-e2e-fidelity-compliance-harden-shared-drivers-and-remediate-dsn-command-undo-and-dsn-shell.md), [TASK-300](./TASK-300-remediate-designer-core-authoring-e2e-coverage-dsn-hierarchy-dsn-inspector-dsn-canvas.md), [TASK-301](./TASK-301-remediate-designer-workspace-and-tooling-e2e-coverage-dsn-project-io-dsn-preview-runner-dsn-lpc-sprite-creator.md)
+  - Target Specifications: `docs/product/specs/fw/` (all 11 active `FW-*` specs, excluding unimplemented `FW-LPC-CLI`)
+  - Coverage SSOT: [fw/e2e_coverage.yaml](../../../product/usecases/fw/e2e_coverage.yaml)
+  - Active Guidelines: [tests.md](../../guidelines/tests.md) (`CDE-FW-E2E-001`)
+- **Traceability & History (For Analysis):**
+  - **Preparation Conversation ID:** `080bd158-bef1-40b9-9542-89e8b7b4a868`
+  - **Implementation Conversation ID:** `None`
+  - **Retrospective Conversation ID:** `None`
+  - **Design & Thought Log:** [TASK-302-thoughts.md](../../../scratch/TASK-302-thoughts.md) (Optional)
+  - **Execution Logs Archive:**
+    - Preparation Logs: [TASK-302-preparation-logs.zip](./TASK-302-preparation-logs.zip) (Optional)
+    - Implementation Logs: [TASK-302-logs.zip](./TASK-302-logs.zip) (Created during implementation archiving)
+    - Retrospective Logs: [TASK-302-retro-logs.zip](./TASK-302-retro-logs.zip) (Optional)
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **Strict 3-Stage Orientation Funnel (Module-Map -> AST MCP -> Targeted View):**
+  1. **Bird's Eye:** Consult `docs/product/architecture/module_map.md` or call `call_mcp_tool(ServerName="ast-inspector", ToolName="ast_get_map", Arguments={})` to identify subsystem responsibilities and package entrypoints before touching unfamiliar modules.
+  2. **AST Navigation (MCP Primary):** Explore package inventories, symbol signatures, methods, docstrings, dependencies, refactoring impact, class hierarchies, and test suites directly via `call_mcp_tool(ServerName="ast-inspector", ...)` (`ast_get_map`, `ast_get_modules`, `ast_find_symbol`, `ast_get_outline`, `ast_get_imports`, `ast_get_signature`, `ast_get_body`, `ast_get_callers`, `ast_get_subclasses`, `ast_get_impact`, `ast_find_tests`, `ast_get_test_func`). Fall back to `inspect_ast.py` CLI only if the MCP server is unavailable.
+  3. **Targeted View Only:** Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited. `view_file` is reserved exclusively for pinpointing exact line ranges immediately before applying edits with `replace_file_content`.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+<!--
+To be filled out during the task planning phase and frozen after review. 
+No modifications allowed during implementation without moving the task back to UNDER_REVIEW.
+-->
+
+### 1. Goal
+Close the E2E fidelity gap across all 11 active Framework specifications (currently ~41/99 claimed constraints genuinely verified), eliminate false `implicit` claims in `docs/product/usecases/fw/e2e_coverage.yaml`, register missing `FW-NARRATIVE-CUTSCENES-005-C-005/006` constraints, and remove the temporary `TASK-299` E2E fidelity compliance allowlist so strict AST enforcement holds repository-wide.
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] **Gameplay, Narrative & UI (`FW-NARRATIVE-CUTSCENES`, `FW-INTERACTION-INVENTORY`, `FW-UI-HUD`):**
+  - `FW-NARRATIVE-CUTSCENES`: `UC-FW-008` drives real `DefaultDialogUI` choice clicks through `NarrativeCoordinator` (no driver-reimplemented Ink loop); exercises `CHANGE_SCENE` deferral (`004-C-003`), `CAMERA_ZOOM`/`CAMERA_RESET`/audio Ink events (`003-C-001`), cutscene `camera_zoom`/`camera_reset`/`return_to_origin`/`pause_entity`/`resume_entity` (`005-C-002`), and registers `005-C-005` (`play_animation`) and `005-C-006` (`wait`) in `docs/product/usecases/fw/e2e_coverage.yaml`.
+  - `FW-INTERACTION-INVENTORY`: Real `InventoryLayout` slot clicks exercise matching item-on-hotspot resolution (`use_item_<id>`, `use_<id>`, `use_item_<clean_id>`, `use_<clean_id>`, `005-C-001`); real hotspot clicks verify `HotspotInteractedEvent` (`003-C-003`), overlapping hotspot reverse-definition priority (`001-C-002`), `target_entity_id`/embedded hotspots (`001-C-003`), `audio:` & longest-prefix precedence (`003-C-002`), and multiple built-in `GameCommand`s (`006-C-002`).
+  - `FW-UI-HUD`: Opens and interacts with `SaveLoadModalUI` (slot grid save/load) and clicks `PauseModalUI` buttons (`002-C-003`); asserts custom `ArcadeGUIElement` click consumption prevents leak to `SceneSection` (`001-C-003`); asserts background player/NPC/cutscene simulation freezes while `PauseModalUI` is open (`002-C-002`); verifies multi-element priority draw/dispatch order (`001-C-002`).
+- [ ] **Rendering, Camera & Navigation (`FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, `FW-NAVIGATION-MOVEMENT`):**
+  - `FW-SCENE-RENDERING`: Executes headless `render_frame()` (`on_draw()` pipeline) verifying background/foreground/parallax `z_index` & tiling (`002-C-001/002`), Y-depth sorting (`003-C-001`), `visible_if` conditional toggling (`002-C-003`), strict perspective scale clamping `[0.7, 1.5]` (`003-C-003`), `moving_image` drawable (`004-C-001`), and directional sprite keys + 3-tier animation fallback (`005-C-002/003`).
+  - `FW-VIEWPORT-CAMERA`: Performs real click unprojection while `zoom == 1.5` (`004-C-003`), asserts strict void-free camera clamping `[213.33, 426.67] x [120.0, 240.0]` (`003-C-002`), exercises timed zoom interpolation with `duration > 0` (`004-C-001`), and verifies GUI camera screen-lock separation (`002-C-003`).
+  - `FW-NAVIGATION-MOVEMENT`: Asserts 4-way cardinal `Direction` updates (`001-C-003`), clicks inside an obstacle to verify `clamp_point_outside_obstacles` and routes a path that actually detours around the obstacle (`002-C-001/002`), triggers mid-walk path replacement while `is_player_moving` (`003-C-003`), and verifies patrol `loop`/`pingpong` + ellipse + stationary animation playback (`004-C-001..003`).
+- [ ] **Platform Services & CLI (`FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, `FW-ENGINE-BOOTSTRAP`, `FW-CLI`):**
+  - `FW-AUDIO`: Verifies automatic dialogue ducking restoration on dialogue/voice completion (no manual `set_ducking(False)`), directional stereo pan sign/magnitude change (`003-C-003`), dynamic `target_entity_id` emitter + `smoothstep`/`exponential` + `# START_EMITTER`/`# STOP_EMITTER` (`003-C-001/004`), and shorthand/legacy `bgm` (`002-C-001`).
+  - `FW-SAVEGAME`: Reads and asserts `SaveMetadataModel` fields (`001-C-001`), removes/mutates inventory before reload to genuinely prove inventory restoration + asserts `player_facing` & `custom_data` (`001-C-002`), dispatches `LoadGameRequestedEvent` on empty slot 9 without driver short-circuit (`003-C-003`), and exercises both YAML & JSON + audio stop on load (`002-C-002`, `003-C-002`).
+  - `FW-I18N`: Verifies localized HUD/dialog/item UI updates on runtime language switch (`003-C-001`), listener deduplication & removal (`003-C-002`), explicit `default=...` fallback (`002-C-001`), and nested YAML dicts + `{"text": ...}` leaf extraction (`001-C-002/003`).
+  - `FW-ENGINE-BOOTSTRAP`: Uses a genuinely non-default custom scenes path and calls `boot_runtime()` (`002-C-002`), exercises multiple registries + fluent `GameEnvironmentBuilder(config=...).build()` (`004-C-001`, `005-C-002`), tests descending event priority & tie-breaking (`006-C-002`), and tests Pydantic `ValidationError` on invalid config fields (`001-C-003`).
+  - `FW-CLI`: Exercises `pac preview` with valid & malformed `--state-file`, `--scene-file`, and all 3 scene-ID precedence branches (`003-C-001/002`), plus valid `pac sprite build` YAML & JSON inputs (`004-C-001`).
+- [ ] **Strict Compliance Lock & Quality Gate:** Remove the temporary `P-CDE-E2E-001` allowlist completely from `pyproject.toml` (0 allowlisted files), verify `poetry run python -m tools.ase_compliance e2e-coverage --context fw` and `DOC-SPC-002` pass with zero drift, and verify full `poetry run python run_qa.py` passes.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Data Model Changes:** None (tests, synthetic fixtures, and `fw/e2e_coverage.yaml` only).
+- **Interface & API Changes:** None planned (builds on hardened `GameplayAppDriver` / `UiAppDriver` / `PlatformAppDriver` / `BootstrapAppDriver` from `TASK-299`).
+- **Design Decisions & Patterns:**
+  - **Headless & Parallel Isolation (`LL-IMP-025`, `LL-IMP-026`):** Keep all Framework E2E tests headless-safe and `pytest-xdist` worker-isolated with per-test synthetic sandboxes (`synthetic_game_fixture.py`).
+  - **False `implicit` Cleanup:** Audit and align every `implicit:` entry in `docs/product/usecases/fw/e2e_coverage.yaml` (`FW-NARRATIVE-CUTSCENES-004-C-003`, `FW-NAVIGATION-MOVEMENT-003-C-003`, `FW-I18N-001-C-003`, `FW-SCENE-RENDERING-003-C-001`, `FW-SCENE-RENDERING-004-C-003`) so every claim is backed by real execution.
+- **Declarative Overrides & Behavior Suppression:** N/A.
+- **Target Files & Work Packages:**
+  - [ ] **WP1: Remediate Gameplay, Narrative & UI E2E Coverage (`FW-NARRATIVE-CUTSCENES`, `FW-INTERACTION-INVENTORY`, `FW-UI-HUD`)**
+    - Docs: `docs/product/usecases/fw/e2e_coverage.yaml`
+    - Tests: `tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py`, `tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py`, `tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py`
+    - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP2: Remediate Rendering, Camera & Navigation E2E Coverage (`FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, `FW-NAVIGATION-MOVEMENT`)**
+    - Tests: `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py`, `tests/functional/e2e/pacframework/test_e2e_fw_viewport_and_camera.py`, `tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py`
+    - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Remediate Platform Services & CLI E2E Coverage (`FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, `FW-ENGINE-BOOTSTRAP`, `FW-CLI`)**
+    - Tests: `tests/functional/e2e/pacframework/support/synthetic_game_fixture.py`, `tests/functional/e2e/pacframework/test_e2e_fw_audio.py`, `tests/functional/e2e/pacframework/test_e2e_fw_savegame_and_i18n.py`, `tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py`, `tests/functional/e2e/pacframework/test_e2e_fw_sdk_bootstrap.py`, `tests/functional/e2e/pacframework/test_e2e_fw_cli.py`
+    - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP4: Remove Temporary Compliance Allowlist & Run Full Quality Gate**
+    - Verification: Delete temporary `allowlist` from `pyproject.toml` under `[tool.ase-compliance.rules."P-CDE-E2E-001"]` + `poetry run python run_qa.py` -> final atomic commit
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
+  | :--- | :--- | :---: | :---: | :--- |
+  | `tests/functional/e2e/pacframework/support/synthetic_game_fixture.py` | Test Support | 237 | +60 | Keep (~297 LOC green zone) |
+  | `tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py` | Test | 128 | +140 | Keep (~268 LOC green zone) |
+  | `tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py` | Test | 83 | +130 | Keep (~213 LOC green zone) |
+  | `tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py` | Test | 58 | +130 | Keep (~188 LOC green zone) |
+  | `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py` | Test | 69 | +140 | Keep (~209 LOC green zone) |
+  | `tests/functional/e2e/pacframework/test_e2e_fw_viewport_and_camera.py` | Test | 55 | +90 | Keep (~145 LOC green zone) |
+  | `tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py` | Test | 71 | +110 | Keep (~181 LOC green zone) |
+  | `tests/functional/e2e/pacframework/test_e2e_fw_audio.py` | Test | 137 | +110 | Keep (~247 LOC green zone) |
+  | `tests/functional/e2e/pacframework/test_e2e_fw_savegame_and_i18n.py` | Test | 114 | +130 | Keep (~244 LOC green zone) |
+  | `tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py` | Test | 75 | +90 | Keep (~165 LOC green zone) |
+  | `tests/functional/e2e/pacframework/test_e2e_fw_sdk_bootstrap.py` | Test | 49 | +60 | Keep (~109 LOC green zone) |
+  | `tests/functional/e2e/pacframework/test_e2e_fw_cli.py` | Test | 119 | +100 | Keep (~219 LOC green zone) |
+- **ADR Reference:** None.
+
+---
+
+## II. HOW (Implementation Log)
+<!--
+To be filled out continuously by the executing Agent / Developer during implementation.
+-->
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+*(If deviations were necessary, document them here explicitly with justification)*
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [ ] **Component: [Component Name]**
+  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+
+#### Test Code Changes (New & Modified Tests)
+- [ ] **Unit Tests**
+  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
+- [ ] **Integration & Smoke Tests**
+  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+
+### 3. Execution Log / Notes
+[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+
+---
+
+## III. QA (Validation & Quality Gate)
+<!--
+Executed after implementation is complete to demonstrate compliance with quality standards.
+-->
+
+### 1. Automated Verification
+- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
+- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected.
+- [ ] Test coverage meets the framework's threshold requirements (90%+).
+
+### 3. Test & Verification Output
+```bash
+# Copy and paste the terminal output of the successful test runs here
+```
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+<!--
+Automatically populated by finalize-task or filled out during task closing.
+Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
+-->
+
+### 1. Quantitative Metrics
+<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
+- **Turns & Steps:** [Turns / Tool Calls]
+- **Tool Distribution:** [Tool Percentages]
+- **Code Churn:** [Lines added/deleted/net]
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:** [Files inspected >= 4 times]
+- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+
+### 3. Detected Recurrences & Lessons Evaluated
+- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+
+### 4. Actionable Lessons Learned for Repository
+<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+<!--
+Steps to execute when closing the task.
+-->
+- [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-302-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+
