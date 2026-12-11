@@ -24,6 +24,16 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
 
         function fmtInt(n) { return (n === null || n === undefined) ? "—" : Number(n).toLocaleString(); }
         function fmtDec(n, d = 1) { return (n === null || n === undefined) ? "—" : Number(n).toFixed(d); }
+        function fmtDur(sec) {
+            if (sec === null || sec === undefined) return "—";
+            const s = Number(sec);
+            return s >= 60 ? `${(s / 60).toFixed(1)}m` : `${Math.round(s)}s`;
+        }
+        function fmtTok(n) {
+            if (n === null || n === undefined) return "—";
+            const v = Number(n);
+            return v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${Math.round(v)}`;
+        }
         function escHtml(s) {
             return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
         }
@@ -123,6 +133,15 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
             document.getElementById("kpi-fw-dsn").textContent = `${fmtInt(cb.framework_loc || 0)} / ${fmtInt(cb.designer_loc || 0)} / ${fmtInt(cb.tests_loc || 0)}`;
             document.getElementById("kpi-tests-breakdown").textContent = `${fmtInt(tests.total || 0)} (${tests.unit || 0}U / ${tests.compliance || 0}C / ${tests.e2e || 0}E)`;
             document.getElementById("kpi-tools-docs").textContent = `${fmtInt(cb.tools_loc || 0)} LOC / ${fmtInt(cb.docs_files || 0)} md (${fmtInt(cb.docs_loc || 0)} L)`;
+            const qaRuns = RAW_DATA.qa_runs || [];
+            const latestQaEl = document.getElementById("kpi-latest-qa");
+            if (qaRuns.length > 0) {
+                const lastQa = qaRuns[qaRuns.length - 1];
+                latestQaEl.textContent = `${fmtDec(lastQa.duration_s, 1)}s (${lastQa.passed ? "PASS" : "FAIL"})`;
+                latestQaEl.style.color = lastQa.passed ? "#6ee7b7" : "#fca5a5";
+            } else {
+                latestQaEl.textContent = "N/A";
+            }
 
             // Cluster 2: Specs & E2E
             const specF = specStats.features || {};
@@ -163,6 +182,18 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
             const avgAstAll = avg(tasks, t => t.ast_to_view_ratio || 0);
             const avgAstRec = avg(recent10, t => t.ast_to_view_ratio || 0);
             document.getElementById("kpi-avg-ast").textContent = avgAstAll !== null ? `${fmtDec(avgAstAll, 2)}x (L10: ${avgAstRec !== null ? fmtDec(avgAstRec, 2) + "x" : "N/A"})` : "-";
+
+            const durVals = tasks.map(t => (t.prep_active_duration_s != null || t.impl_active_duration_s != null) ? ((t.prep_active_duration_s || 0) + (t.impl_active_duration_s || 0)) : null).filter(v => v !== null);
+            const durRecVals = recent10.map(t => (t.prep_active_duration_s != null || t.impl_active_duration_s != null) ? ((t.prep_active_duration_s || 0) + (t.impl_active_duration_s || 0)) : null).filter(v => v !== null);
+            const avgDurAll = avg(durVals, v => v);
+            const avgDurRec = avg(durRecVals, v => v);
+            document.getElementById("kpi-avg-duration").textContent = avgDurAll !== null ? `${fmtDur(avgDurAll)} (L10: ${avgDurRec !== null ? fmtDur(avgDurRec) : "N/A"})` : "N/A";
+
+            const tokVals = tasks.map(t => t.impl_tokens_per_100_churn).filter(v => v !== null && v !== undefined);
+            const tokRecVals = recent10.map(t => t.impl_tokens_per_100_churn).filter(v => v !== null && v !== undefined);
+            const avgTokAll = avg(tokVals, v => v);
+            const avgTokRec = avg(tokRecVals, v => v);
+            document.getElementById("kpi-avg-tokens").textContent = avgTokAll !== null ? `${fmtTok(avgTokAll)} (L10: ${avgTokRec !== null ? fmtTok(avgTokRec) : "N/A"})` : "N/A";
 
             const totalNet = tasks.reduce((s, t) => s + (t.net_lines || 0), 0);
             document.getElementById("kpi-total-churn").textContent = `${totalNet >= 0 ? "+" : ""}${fmtInt(totalNet)} lines`;
@@ -250,12 +281,18 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
         + get_chart_scripts()
         + """
         function getAllMergedTasks() {
-            const completed = (RAW_DATA.tasks || []).map(t => ({ ...t, status: "COMPLETED" }));
+            const completed = (RAW_DATA.tasks || []).map(t => {
+                const hasDur = (t.prep_active_duration_s !== null && t.prep_active_duration_s !== undefined) || (t.impl_active_duration_s !== null && t.impl_active_duration_s !== undefined);
+                const totalDur = hasDur ? ((t.prep_active_duration_s || 0) + (t.impl_active_duration_s || 0)) : null;
+                return { ...t, status: "COMPLETED", total_active_duration_s: totalDur };
+            });
             const backlog = (RAW_DATA.project_stats || {}).backlog || {};
             const mkPending = (item) => ({
                 task_id: item.task_id, title: item.title, date: "—", task_type: item.task_type,
                 category: item.category, status: item.status,
-                total_tools: null, read_write_ratio: null, lines_added: null, lines_deleted: null,
+                total_tools: null, total_active_duration_s: null, impl_tokens_per_100_churn: null,
+                prep_active_duration_s: null, impl_active_duration_s: null,
+                read_write_ratio: null, lines_added: null, lines_deleted: null,
                 net_lines: null, re_edits: null, failed_cmds: null, failed_edits: null,
             });
             return [...(backlog.active_tasks || []).map(mkPending), ...(backlog.planned_tasks || []).map(mkPending), ...completed];
@@ -303,6 +340,8 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
                 <td>${escHtml(r.title)}</td>
                 <td>${escHtml(r.task_type)}</td>
                 <td class="num">${fmtInt(r.total_tools)}</td>
+                <td class="num" title="Prep: ${fmtDur(r.prep_active_duration_s)} / Impl: ${fmtDur(r.impl_active_duration_s)}">${fmtDur(r.total_active_duration_s)}</td>
+                <td class="num">${fmtTok(r.impl_tokens_per_100_churn)}</td>
                 <td class="num">${fmtDec(r.read_write_ratio, 1)}</td>
                 <td class="num">${fmtInt(r.lines_added)}</td>
                 <td class="num">${fmtInt(r.lines_deleted)}</td>

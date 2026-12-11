@@ -3,7 +3,7 @@ id: LOCAL-SPEC-DASHBOARD
 context_id: TOOL-DASH
 title: "Project Health & Task Efficiency Dashboard"
 type: local_spec
-status: DEFINED
+status: IMPLEMENTED
 description: "Local tool specification for the Project Health & Task Efficiency HTML dashboard under tools/task_efficiency/. Not an official product specification."
 last_updated: 2026-12-06
 tags: [local-spec, tooling, dashboard, task-efficiency]
@@ -30,7 +30,7 @@ tags: [local-spec, tooling, dashboard, task-efficiency]
 
 > **Phasing Legend:**
 > - **Phase 1 (`IMPLEMENTED`):** Dashboard Overhaul (`F-TOOL-DASH-001` – `F-TOOL-DASH-005`) — Implemented and verified in `TASK-295`.
-> - **Phase 2 (`DEFINED`):** Extended Telemetry (`F-TOOL-DASH-006`) — Scoped for `TASK-296` (parser, efficiency DB, `run_qa.py`, and dashboard extensions).
+> - **Phase 2 (`IMPLEMENTED`):** Extended Telemetry (`F-TOOL-DASH-006`) — Implemented and verified in `TASK-296`.
 
 ### F-TOOL-DASH-001: Tabbed Navigation, Inline Help & Modular Single-File Output
 - **Status:** IMPLEMENTED
@@ -122,20 +122,20 @@ The `Tasks` tab displays the complete history of all recorded tasks without arti
 
 ---
 
-### F-TOOL-DASH-006: Extended Project & Task Telemetry *(Phase 2 — Defined)*
-- **Status:** DEFINED
+### F-TOOL-DASH-006: Extended Project & Task Telemetry *(Phase 2 — Implemented)*
+- **Status:** IMPLEMENTED
 - **Phase:** Phase 2
-- **Tested:** false
+- **Tested:** true
 
 Telemetry extensions covering historical repository footprint (`docs/`, `tools/`), shared-session-aware phase duration and exact token efficiency, and persistent Full QA run execution timing.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested |
 | :--- | :--- | :--- | :--- |
-| `F-TOOL-DASH-006-C-001` | Historical `docs/` (`.md` excluding `docs/engineering/reports/` and `*.zip`) and `tools/` (`.py` excluding `__pycache__`) LOC trends MUST be backfilled via `git log` per archived task commit/date and plotted alongside codebase growth in History Chart 1 (rendering `null` gaps cleanly where unavailable). | `DEFINED` | `false` |
-| `F-TOOL-DASH-006-C-002` | Active duration MUST be derived from transcript `created_at` timestamps by capping inter-step gaps `> 300s` (5 min) at `300s`, split into Preparation (`prep_active_duration_s`, `null` if no prep archive) and Implementation (`impl_active_duration_s`). When `TASK-*-preparation-logs.zip` is a shared-session prefix of `TASK-*-logs.zip` (matched on leading `(step_index, created_at, type)` entries), `impl_active_duration_s` MUST be computed exclusively over the non-overlapping implementation tail. Surfaced in Overview KPI Cluster 4, History charts, and the Tasks table. | `DEFINED` | `false` |
-| `F-TOOL-DASH-006-C-003` | Exact native token counts (`input_tokens`, `output_tokens`, `cache_read_tokens`) MUST be extracted from `PLANNER_RESPONSE` transcript entries where present (storing `null` / displaying `N/A` for legacy transcripts lacking token fields — no character-based estimation). Metrics MUST split Preparation vs. Implementation using the same deterministic shared-session prefix deduplication as `C-002`, track non-cached tokens (`input_tokens + output_tokens`) as the primary metric normalized per 100 churned lines via `(non_cached_tokens / max(lines_added + lines_deleted, 50)) * 100` (both impl-only and total), and track `cache_read_tokens` separately. Surfaced in Overview KPI Cluster 4, History charts, and the Tasks table. | `DEFINED` | `false` |
-| `F-TOOL-DASH-006-C-004` | Full QA runs executed via `run_qa.py` (excluding `--preflight` and `--check-only`) MUST append one JSONL record `{timestamp, duration_s, passed, test_count, git_branch, git_sha}` to `docs/engineering/reports/qa_runs.jsonl` (fail-safe so I/O errors never fail QA) and surface latest Full QA timing in Overview KPI Cluster 1 plus a Full QA duration trend in the History tab. | `DEFINED` | `false` |
+| `F-TOOL-DASH-006-C-001` | Historical `docs/` (`.md` excluding `docs/engineering/reports/` and `*.zip`) and `tools/` (`.py` excluding `__pycache__`) LOC trends MUST be backfilled via `git log` per archived task commit/date and plotted alongside codebase growth in History Chart 1 (rendering `null` gaps cleanly where unavailable). | `IMPLEMENTED` | `true` |
+| `F-TOOL-DASH-006-C-002` | Active duration MUST be derived from transcript `created_at` timestamps by capping inter-step gaps `> 300s` (5 min) at `300s`, split into Preparation (`prep_active_duration_s`, `null` if no prep archive) and Implementation (`impl_active_duration_s`). When `TASK-*-preparation-logs.zip` is a shared-session prefix of `TASK-*-logs.zip` (matched on leading `(step_index, created_at, type)` entries), `impl_active_duration_s` MUST be computed exclusively over the non-overlapping implementation tail. Surfaced in Overview KPI Cluster 4, History charts, and the Tasks table. | `IMPLEMENTED` | `true` |
+| `F-TOOL-DASH-006-C-003` | Exact native token counts (`input_tokens`, `output_tokens`, `cache_read_tokens`) MUST be extracted from `PLANNER_RESPONSE` transcript entries where present (storing `null` / displaying `N/A` for legacy transcripts lacking token fields — no character-based estimation). Metrics MUST split Preparation vs. Implementation using the same deterministic shared-session prefix deduplication as `C-002`, track non-cached tokens (`input_tokens + output_tokens`) as the primary metric normalized per 100 churned lines via `(non_cached_tokens / max(lines_added + lines_deleted, 50)) * 100` (both impl-only and total), and track `cache_read_tokens` separately. Surfaced in Overview KPI Cluster 4, History charts, and the Tasks table. | `IMPLEMENTED` | `true` |
+| `F-TOOL-DASH-006-C-004` | Full QA runs executed via `run_qa.py` (excluding `--preflight` and `--check-only`) MUST append one JSONL record `{timestamp, duration_s, passed, test_count, git_branch, git_sha}` to `docs/engineering/reports/qa_runs.jsonl` (fail-safe so I/O errors never fail QA) and surface latest Full QA timing in Overview KPI Cluster 1 plus a Full QA duration trend in the History tab. | `IMPLEMENTED` | `true` |
 
 ---
 

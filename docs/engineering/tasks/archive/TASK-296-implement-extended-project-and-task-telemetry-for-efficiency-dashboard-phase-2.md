@@ -2,7 +2,7 @@
 id: TASK-296
 title: Implement Extended Project and Task Telemetry for Efficiency Dashboard (Phase 2)
 type: task
-status: ready_to_implement
+status: validating
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-296: Implement Extended Project and Task Telemetry for Efficiency Dashboard (Phase 2)."
 tags: [task, harness_optimization]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-296: Implement Extended Project and Task Telemetry for Efficiency Dashboard (Phase 2)
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Local Tool Specification: [DASHBOARD_SPEC.md](../../../../tools/task_efficiency/DASHBOARD_SPEC.md) (Phase 2: `F-TOOL-DASH-006`, constraints `C-001`–`C-004`; **`F-TOOL-DASH-006-C-005` explicitly dropped / out of scope**)
@@ -19,7 +19,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [python_guideline.md](../../guidelines/code/python_guideline.md), [tests.md](../../guidelines/tests.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `f63b6bcd-e4e1-4224-b2c5-52179179c551`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `f63b6bcd-e4e1-4224-b2c5-52179179c551`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-296-thoughts.md](../../../scratch/TASK-296-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -58,14 +58,14 @@ Implement Phase 2 (`F-TOOL-DASH-006`, `C-001`–`C-004`) of the Project Health &
 *(Note: `F-TOOL-DASH-006-C-005` — Workpackage count parsing — was dropped from the specification.)*
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (`F-TOOL-DASH-006-C-001`):** Historical `docs/` (`.md` excluding `docs/engineering/reports/` and `*.zip`) and `tools/` (`.py` excluding `__pycache__`) LOC are backfilled via `git log` per archived task commit/date and plotted alongside codebase growth in History Chart 1, rendering `null` gaps cleanly where unavailable.
-- [ ] **AC-2 (`F-TOOL-DASH-006-C-002`):** Active duration is computed from transcript `created_at` timestamps by capping inter-step gaps `> 300s` at `300s`, separated into `prep_active_duration_s` (`null` when no prep archive exists) and `impl_active_duration_s`.
-- [ ] **AC-3 (`F-TOOL-DASH-006-C-002` & `C-003` Shared-Session Deduplication):** When `TASK-*-preparation-logs.zip` is a prefix of `TASK-*-logs.zip` (matched on leading `(step_index, created_at, type)` entries, as in `TASK-295`), both `impl_active_duration_s` and implementation token counts are computed exclusively over the non-overlapping implementation tail without double-counting Preparation.
-- [ ] **AC-4 (`F-TOOL-DASH-006-C-003`):** Native `input_tokens`, `output_tokens`, and `cache_read_tokens` are extracted from `PLANNER_RESPONSE` transcript entries where present, while legacy transcripts lacking native token fields store `null` and render `N/A` / `—` (no character-based estimation). Primary efficiency metric `(input_tokens + output_tokens) / max(lines_added + lines_deleted, 50) * 100` (impl-only and total) is computed and `cache_read_tokens` is tracked separately.
-- [ ] **AC-5 (`F-TOOL-DASH-006-C-004`):** Executing a Full QA run (`poetry run python run_qa.py` without `--preflight` or `--check-only`) appends a single JSONL record `{timestamp, duration_s, passed, test_count, git_branch, git_sha}` to `docs/engineering/reports/qa_runs.jsonl` in a fail-safe manner (I/O errors never fail QA); `--preflight` and `--check-only` runs do not append records.
-- [ ] **AC-6 (Dashboard UI Integration):** Overview KPI Cluster 1 displays latest Full QA timing + pass/fail badge; Cluster 4 displays Avg Active Duration/Task and Avg Non-Cached Tokens/100 LOC (with last-10 vs. overall deltas); History displays `Docs LOC`/`Tools LOC` in Chart 1 plus dedicated Phase 2 charts for Active Duration / Token Efficiency and Full QA Duration Trend; Tasks table adds sortable `Duration` and `Tok/100 LOC` columns (sorting `—` to bottom).
-- [ ] **AC-7 (Submodule Size Compliance):** Every Python submodule under `tools/task_efficiency/dashboard/` remains `<= 500 LOC` (`F-TOOL-DASH-001-C-004`), and no new or modified file exceeds `CDE-PYT-018` / `CDE-TST-011` limits.
-- [ ] **AC-8 (Spec Sync & Full QA Gate):** `DASHBOARD_SPEC.md` `F-TOOL-DASH-006` (`C-001`–`C-004`) is updated to `IMPLEMENTED` / `Tested: true`, the efficiency DB is backfilled, `docs/engineering/reports/task_efficiency_dashboard.html` is regenerated, and `poetry run python run_qa.py` passes with 0 errors.
+- [x] **AC-1 (`F-TOOL-DASH-006-C-001`):** Historical `docs/` (`.md` excluding `docs/engineering/reports/` and `*.zip`) and `tools/` (`.py` excluding `__pycache__`) LOC are backfilled via `git log` per archived task commit/date and plotted alongside codebase growth in History Chart 1, rendering `null` gaps cleanly where unavailable.
+- [x] **AC-2 (`F-TOOL-DASH-006-C-002`):** Active duration is computed from transcript `created_at` timestamps by capping inter-step gaps `> 300s` at `300s`, separated into `prep_active_duration_s` (`null` when no prep archive exists) and `impl_active_duration_s`.
+- [x] **AC-3 (`F-TOOL-DASH-006-C-002` & `C-003` Shared-Session Deduplication):** When `TASK-*-preparation-logs.zip` is a prefix of `TASK-*-logs.zip` (matched on leading `(step_index, created_at, type)` entries, as in `TASK-295`), both `impl_active_duration_s` and implementation token counts are computed exclusively over the non-overlapping implementation tail without double-counting Preparation.
+- [x] **AC-4 (`F-TOOL-DASH-006-C-003`):** Native `input_tokens`, `output_tokens`, and `cache_read_tokens` are extracted from `PLANNER_RESPONSE` transcript entries where present, while legacy transcripts lacking native token fields store `null` and render `N/A` / `—` (no character-based estimation). Primary efficiency metric `(input_tokens + output_tokens) / max(lines_added + lines_deleted, 50) * 100` (impl-only and total) is computed and `cache_read_tokens` is tracked separately.
+- [x] **AC-5 (`F-TOOL-DASH-006-C-004`):** Executing a Full QA run (`poetry run python run_qa.py` without `--preflight` or `--check-only`) appends a single JSONL record `{timestamp, duration_s, passed, test_count, git_branch, git_sha}` to `docs/engineering/reports/qa_runs.jsonl` in a fail-safe manner (I/O errors never fail QA); `--preflight` and `--check-only` runs do not append records.
+- [x] **AC-6 (Dashboard UI Integration):** Overview KPI Cluster 1 displays latest Full QA timing + pass/fail badge; Cluster 4 displays Avg Active Duration/Task and Avg Non-Cached Tokens/100 LOC (with last-10 vs. overall deltas); History displays `Docs LOC`/`Tools LOC` in Chart 1 plus dedicated Phase 2 charts for Active Duration / Token Efficiency and Full QA Duration Trend; Tasks table adds sortable `Duration` and `Tok/100 LOC` columns (sorting `—` to bottom).
+- [x] **AC-7 (Submodule Size Compliance):** Every Python submodule under `tools/task_efficiency/dashboard/` remains `<= 500 LOC` (`F-TOOL-DASH-001-C-004`), and no new or modified file exceeds `CDE-PYT-018` / `CDE-TST-011` limits.
+- [x] **AC-8 (Spec Sync & Full QA Gate):** `DASHBOARD_SPEC.md` `F-TOOL-DASH-006` (`C-001`–`C-004`) is updated to `IMPLEMENTED` / `Tested: true`, the efficiency DB is backfilled, `docs/engineering/reports/task_efficiency_dashboard.html` is regenerated, and `poetry run python run_qa.py` passes with 0 errors.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -102,23 +102,23 @@ Implement Phase 2 (`F-TOOL-DASH-006`, `C-001`–`C-004`) of the Project Health &
   - **Fail-Safe QA Logging:** `append_qa_run_record` catches `OSError` / subprocess errors and logs a warning so telemetry I/O never causes a false QA failure.
 - **Declarative Overrides & Behavior Suppression:** N/A (tooling only; no `src/pacframework/` runtime overrides).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Phase-Aware Transcript Telemetry Parser (`C-002`, `C-003`)**
+  - [x] **WP1: Phase-Aware Transcript Telemetry Parser (`C-002`, `C-003`)**
     - Source: `tools/task_efficiency/parsers/telemetry.py` (NEW), `tools/task_efficiency/models.py`, `tools/task_efficiency/parsers/transcript.py` (minimal wiring only)
     - Tests: `tests/tools/task_efficiency/test_telemetry.py` (NEW), `tests/tools/task_efficiency/test_phases.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/test_telemetry.py tests/tools/task_efficiency/test_phases.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: DB Schema Migration & Historical `docs/`/`tools/` Git Backfill (`C-001`, `C-002`, `C-003`)**
+  - [x] **WP2: DB Schema Migration & Historical `docs/`/`tools/` Git Backfill (`C-001`, `C-002`, `C-003`)**
     - Source: `tools/task_efficiency/db_schema.py` (NEW), `tools/task_efficiency/db.py`, `tools/task_efficiency/git_footprint.py` (NEW), `tools/task_efficiency/cli.py`
     - Tests: `tests/tools/task_efficiency/test_git_footprint.py` (NEW), `tests/tools/task_efficiency/test_db.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/test_git_footprint.py tests/tools/task_efficiency/test_db.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Full QA Run Timing Logger (`C-004`)**
+  - [x] **WP3: Full QA Run Timing Logger (`C-004`)**
     - Source: `tools/runqa/history.py` (NEW), `tools/runqa/runner.py`
     - Tests: `tests/tools/runqa/test_history.py` (NEW), `tests/tools/runqa/test_runner.py`
     - Gate: `poetry run pytest tests/tools/runqa/` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Dashboard UI Integration, Backfill & Spec Sync (`C-001`–`C-004`)**
+  - [x] **WP4: Dashboard UI Integration, Backfill & Spec Sync (`C-001`–`C-004`)**
     - Source: `tools/task_efficiency/dashboard/builder.py`, `tools/task_efficiency/dashboard/project_stats.py`, `tools/task_efficiency/dashboard/sections.py`, `tools/task_efficiency/dashboard/chart_scripts.py`, `tools/task_efficiency/dashboard/scripts.py`, `tools/task_efficiency/DASHBOARD_SPEC.md`
     - Tests: `tests/tools/task_efficiency/test_dashboard_rendering.py`, `tests/tools/task_efficiency/test_dashboard_project_stats.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: Independent Audit & Full Quality Gate**
+  - [x] **WP5: Independent Audit & Full Quality Gate**
     - Verification: Independent read-only subagent audit + `poetry run python run_qa.py` -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -155,24 +155,50 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/code/python_guideline.md).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1 — Phase-Aware Transcript Telemetry Parser**
+  - [NEW] [telemetry.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/telemetry.py)
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/models.py)
+  - [MODIFY] [transcript.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/transcript.py)
+- [x] **WP2 — DB Schema Migration & Git Footprint**
+  - [NEW] [db_schema.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/db_schema.py)
+  - [NEW] [git_footprint.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/git_footprint.py)
+  - [MODIFY] [db.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/db.py)
+  - [MODIFY] [table.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/table.py)
+- [x] **WP3 — Full QA Run Timing Logger**
+  - [NEW] [history.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/history.py)
+  - [MODIFY] [cli.py](file:///c:/ieu/projects/pointAndClick/tools/runqa/cli.py)
+- [x] **WP4 — Dashboard UI Integration, Backfill & Spec Sync**
+  - [MODIFY] [builder.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/builder.py)
+  - [MODIFY] [sections.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/sections.py)
+  - [MODIFY] [chart_scripts.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/chart_scripts.py)
+  - [MODIFY] [scripts.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/scripts.py)
+  - [MODIFY] [DASHBOARD_SPEC.md](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/DASHBOARD_SPEC.md)
+  - [MODIFY] [task_efficiency_dashboard.html](file:///c:/ieu/projects/pointAndClick/docs/engineering/reports/task_efficiency_dashboard.html)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 — Telemetry Unit Tests**
+  - [NEW] [test_telemetry.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_telemetry.py)
+- [x] **WP2 — DB & Git Footprint Unit Tests**
+  - [NEW] [test_git_footprint.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_git_footprint.py)
+  - [MODIFY] [test_db.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_db.py)
+- [x] **WP3 — Full QA Timing Unit Tests**
+  - [NEW] [test_history.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_history.py)
+- [x] **WP4 — Dashboard Rendering Unit Tests**
+  - [MODIFY] [test_dashboard_rendering.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_dashboard_rendering.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `tools/task_efficiency/parsers/telemetry.py` with 300s idle-gap cap, exact native token extraction (`None` for legacy transcripts), churn-floor normalization (`max(churn, 50)`), and deterministic shared-session prefix deduplication on `(step_index, created_at, type)`. Verified 18/18 tests + `run_qa.py --preflight` PASS.
+- **WP2:** Extracted `db_schema.py` (reducing `db.py` to ~679 LOC), added idempotent Phase 2 column migrations + `docs_lines`/`tools_lines` persistence, and implemented `git_footprint.py` wired into `table.py`. Verified 10/10 tests + `run_qa.py --preflight` PASS.
+- **WP3:** Implemented fail-safe `tools/runqa/history.py` appending Full QA timing records to `docs/engineering/reports/qa_runs.jsonl` and wired into `tools/runqa/cli.py` (skipping `--preflight` and `--check-only`). Verified 35/35 tests + `run_qa.py --preflight` PASS.
+- **WP4:** Integrated Phase 2 KPIs, Charts 1/6/7, and Tasks table columns (`Duration`, `Tok/100L`), verified all dashboard submodules `<= 410 LOC`, backfilled 303 tasks into SQLite, regenerated `task_efficiency_dashboard.html`, and updated `DASHBOARD_SPEC.md` `F-TOOL-DASH-006` (`C-001`–`C-004`) to `IMPLEMENTED`. Verified 58/58 tests + `run_qa.py --preflight` PASS.
+- **WP5 (Independent Subagent Audit):** Completed 2-batch read-only `research` subagent audit (`8ceba10d` + `ceead404`) covering all changed source/test/spec files against `DASHBOARD_SPEC.md` `F-TOOL-DASH-006` (`C-001`–`C-004`) and `F-TOOL-DASH-001-C-004` (`<= 500 LOC`). Verdict: **PASS** (0 blocking defects; applied minor `!= null` defensive guard in `scripts.py` L186–187).
 
 ---
 
@@ -182,46 +208,73 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/tools/task_efficiency/ tests/tools/runqa/` (93 passed)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (All 15 checks passed in 107.75s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (107.75s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.30s)
+  [PASS]  Ruff Lint Check (Framework) (0.30s)
+  [PASS]  Pyright Type Check (Framework) (40.71s)
+  [PASS]  ASE Static Compliance Check (37.24s)
+  [PASS]  Pytest Functional (Framework) (61.88s)
+  [PASS]  Pytest E2E (Scene Designer) (9.91s)
+  [PASS]  Pytest E2E (Framework) (33.28s)
+  [PASS]  Pytest Tools (41.90s)
+  [PASS]  Pytest Repository Scripts (15.98s)
+  [PASS]  Pytest Agent Skills (48.16s)
+  [PASS]  Ruff Format Check (Demo Game) (0.25s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.26s)
+  [PASS]  Pyright Type Check (Demo Game) (7.47s)
+  [PASS]  Pytest Functional (Demo Game) (17.82s)
+  [PASS]  Pytest Compliance (Demo Game) (13.87s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 9 user turns / 103 agent steps
+- **Phases (Tools & Turns):** Prep: 11 tools (2 user turns) | Impl: 143 tools (7 user turns)
+- **Orientation Overhead:** Impl Orient: 49 calls (before first code edit) | Prep Orient: 11 calls
+- **Total Tool Invocations:** 154
+- **Top Tools:** `run_command`: 39 (25.3%), `read_file`: 37 (24.0%), `edit_file`: 32 (20.8%), `update_focus`: 16 (10.4%), `call_mcp_tool`: 7 (4.5%)
+- **Code Churn:** +594 / -71 lines (Net: +523, Total: 665 across 21 files)
+- **Read-to-Write Ratio:** 4.60 | **AST-to-View Ratio:** 0.19 | **Targeted Inspection Ratio:** 0.22
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `db.py` (4 views): `c:/ieu/projects/pointAndClick/tools/task_efficiency/db.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (4x on 'db.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (49 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited against `docs/engineering/lessons_learned.md` (`manage_lessons.py audit TASK-296`).
+- Always verify dataclass field names (`tools/runqa/models.py`) before authoring unit tests for `tools/` modules not indexed in `code_index.json`.
+- Any side-effecting QA telemetry file write (`qa_runs.jsonl`) in `tools/runqa/cli.py` must execute **before** `write_qa_stamp()` so `build/qa_last_run.json` tree-hash validation stays fresh for `--stage archive`.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

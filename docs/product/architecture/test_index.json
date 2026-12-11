@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-06T13:04:33.175252+00:00",
+  "generated_at": "2026-12-06T14:05:43.864697+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4335,6 +4335,19 @@
         "test_write_qa_stamp_creates_json"
       ]
     },
+    "tests/tools/runqa/test_history.py": {
+      "summary": "Unit tests for Full QA run timing history logger (F-TOOL-DASH-006-C-004).",
+      "category": "tools",
+      "hash": "sha256:3b43c39270939b5b34f96ab59b22f927c5400124747016f150b427a3f77fa574",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_append_and_load_qa_run_records",
+        "test_append_qa_run_record_is_fail_safe",
+        "test_cli_logs_full_qa_only_and_skips_preflight_and_check_only",
+        "test_extract_total_test_count_sums_pytest_checks_only",
+        "test_load_qa_run_records_ignores_malformed_lines"
+      ]
+    },
     "tests/tools/runqa/test_parallel_executor.py": {
       "summary": "Unit tests for two-lane parallel QA executor and buffered run_check behavior.",
       "category": "tools",
@@ -4414,11 +4427,12 @@
     "tests/tools/task_efficiency/test_dashboard_rendering.py": {
       "summary": "Unit tests for the modular tabbed dashboard renderer and Phase 1 constraints.",
       "category": "tools",
-      "hash": "sha256:ce2c4e9198750830f7fe371f63b1f2a3fdc329ff0256922df2c8841a53f10aae",
+      "hash": "sha256:515faa3aff2b3f46a89bcb7f3da1997c5b6032728b48367c1c2749b4426ceaba",
       "compliance_rules": [],
       "test_cases": [
         "test_dashboard_submodules_respect_500_loc_ceiling",
         "test_generate_dashboard_html_end_to_end_from_index",
+        "test_phase2_extended_telemetry_elements_and_payload",
         "test_render_dashboard_html_contains_overview_clusters_and_spec_filters",
         "test_render_dashboard_html_contains_tabs_hash_router_and_header_pills",
         "test_render_dashboard_html_enforces_chart_refinements",
@@ -4440,13 +4454,14 @@
     "tests/tools/task_efficiency/test_db.py": {
       "summary": "Unit tests for EfficiencyDatabase SQLite backend.",
       "category": "tools",
-      "hash": "sha256:1e2ce294ed54a3448cf0a61bf3f0df5fdf6e920e5dda70ea06da0f5a073210f6",
+      "hash": "sha256:df86735afa745ad5dcf2c52b6e3ff72a63b74bb8a317196a40670e1b5f023249",
       "compliance_rules": [],
       "test_cases": [
         "test_analytical_queries",
         "test_db_initialization_and_schema",
         "test_export_markdown_table",
         "test_get_dashboard_dataset",
+        "test_phase2_telemetry_and_footprint_persistence",
         "test_upsert_and_fetch_task_report"
       ]
     },
@@ -4459,6 +4474,16 @@
         "test_format_retrospective_section_includes_phase_metrics",
         "test_format_single_task_markdown_includes_phase_metrics",
         "test_table_manager_companion_archive_resolution"
+      ]
+    },
+    "tests/tools/task_efficiency/test_git_footprint.py": {
+      "summary": "Unit tests for historical git and working-tree docs/ and tools/ LOC footprint.",
+      "category": "tools",
+      "hash": "sha256:7c16852728c0fddf40e55be95ff1519625f884d16cbc8f70456887414e0847ed",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_git_docs_tools_loc_counts_blobs_at_specific_commit",
+        "test_working_tree_docs_tools_loc_excludes_reports_zips_and_pycache"
       ]
     },
     "tests/tools/task_efficiency/test_heuristics.py": {
@@ -4518,6 +4543,33 @@
       "test_cases": [
         "test_measure_working_tree_codebase",
         "test_table_manager_record_and_render"
+      ]
+    },
+    "tests/tools/task_efficiency/test_telemetry.py": {
+      "summary": "Unit tests for phase-aware transcript telemetry (active duration, native tokens, deduplication).",
+      "category": "tools",
+      "hash": "sha256:637a0a5535d87d440690c85d428f078a92c3d88e2b02d03ca3123c290518112c",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestActiveDuration",
+        "TestActiveDuration.test_caps_gaps_above_300s",
+        "TestActiveDuration.test_returns_none_with_fewer_than_two_timestamps",
+        "TestNativeTokenExtraction",
+        "TestNativeTokenExtraction.test_extracts_exact_native_tokens",
+        "TestNativeTokenExtraction.test_normalizes_tokens_per_100_churn_with_floor_50",
+        "TestNativeTokenExtraction.test_returns_none_for_legacy_transcript_without_tokens",
+        "TestSharedSessionDeduplication",
+        "TestSharedSessionDeduplication.test_distinct_sessions_have_zero_overlap",
+        "TestSharedSessionDeduplication.test_shared_session_deducts_prep_prefix_from_impl",
+        "TestSharedSessionDeduplication.test_transcript_analyzer_populates_telemetry_fields",
+        "test_caps_gaps_above_300s",
+        "test_distinct_sessions_have_zero_overlap",
+        "test_extracts_exact_native_tokens",
+        "test_normalizes_tokens_per_100_churn_with_floor_50",
+        "test_returns_none_for_legacy_transcript_without_tokens",
+        "test_returns_none_with_fewer_than_two_timestamps",
+        "test_shared_session_deducts_prep_prefix_from_impl",
+        "test_transcript_analyzer_populates_telemetry_fields"
       ]
     },
     "tests/tools/task_efficiency/test_v2_format.py": {

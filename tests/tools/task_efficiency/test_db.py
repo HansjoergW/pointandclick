@@ -153,3 +153,50 @@ def test_get_dashboard_dataset(tmp_path: Path) -> None:
     assert "ast_to_view_ratio" in item
     assert isinstance(item["failed_edits"], int)
     assert isinstance(item["ast_to_view_ratio"], float)
+
+
+def test_phase2_telemetry_and_footprint_persistence(tmp_path: Path) -> None:
+    """Verifies Phase 2 duration, token, and docs/tools LOC fields persist and migrate cleanly."""
+    db_file = tmp_path / "phase2.db"
+    db = EfficiencyDatabase(db_path=db_file)
+    report = _create_sample_report(task_id="TASK-402")
+    report.prep_active_duration_s = 120.5
+    report.impl_active_duration_s = 340.0
+    report.prep_input_tokens = 1000
+    report.prep_output_tokens = 250
+    report.prep_cache_read_tokens = 4000
+    report.impl_input_tokens = 2200
+    report.impl_output_tokens = 800
+    report.impl_cache_read_tokens = 9000
+    report.impl_tokens_per_100_churn = 6000.0
+    report.total_tokens_per_100_churn = 8500.0
+    report.shared_session_overlap_steps = 12
+
+    cb = dict(report.codebase_size)
+    cb["docs_lines"] = 4500
+    cb["tools_lines"] = 3200
+
+    db.upsert_task_report(
+        report=report,
+        codebase_size=cb,
+        commit_hash="1234567",
+        commit_timestamp="2026-12-06T12:00:00Z",
+        task_title="Phase 2 Persistence",
+    )
+
+    fetched = db.get_task(task_id="TASK-402")
+    assert fetched is not None
+    assert fetched["prep_active_duration_s"] == 120.5
+    assert fetched["impl_active_duration_s"] == 340.0
+    assert fetched["impl_input_tokens"] == 2200
+    assert fetched["impl_tokens_per_100_churn"] == 6000.0
+    assert fetched["shared_session_overlap_steps"] == 12
+    assert fetched["codebase_size"]["docs_lines"] == 4500
+    assert fetched["codebase_size"]["tools_lines"] == 3200
+
+    dataset = db.get_dashboard_dataset()
+    assert len(dataset) == 1
+    assert dataset[0]["docs_lines"] == 4500
+    assert dataset[0]["tools_lines"] == 3200
+    assert dataset[0]["impl_active_duration_s"] == 340.0
+    assert dataset[0]["impl_tokens_per_100_churn"] == 6000.0

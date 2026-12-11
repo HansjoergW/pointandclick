@@ -12,6 +12,7 @@ from typing import Any, ClassVar
 
 from tools.task_efficiency.models import FileInspectionStat, TaskEfficiencyReport
 from tools.task_efficiency.parsers.recommendations import generate_recommendations
+from tools.task_efficiency.parsers.telemetry import compute_phase_telemetry
 
 
 def clean_arg_value(*, value: Any) -> str:
@@ -795,6 +796,13 @@ class TranscriptAnalyzer:
             failed_edits_count=failed_edits_count,
         )
 
+        telemetry = compute_phase_telemetry(
+            main_content=main_content,
+            prep_content=prep_content,
+            lines_added=lines_added,
+            lines_deleted=lines_deleted,
+        )
+
         return TaskEfficiencyReport(
             task_id=self.task_id,
             total_steps=total_steps,
@@ -837,4 +845,15 @@ class TranscriptAnalyzer:
             effort_to_churn_ratio=effort_to_churn_ratio,
             re_edited_files_count=re_edited_files_count,
             failed_edits_count=failed_edits_count,
+            prep_active_duration_s=telemetry.prep_active_duration_s,
+            impl_active_duration_s=telemetry.impl_active_duration_s,
+            prep_input_tokens=telemetry.prep_input_tokens,
+            prep_output_tokens=telemetry.prep_output_tokens,
+            prep_cache_read_tokens=telemetry.prep_cache_read_tokens,
+            impl_input_tokens=telemetry.impl_input_tokens,
+            impl_output_tokens=telemetry.impl_output_tokens,
+            impl_cache_read_tokens=telemetry.impl_cache_read_tokens,
+            impl_tokens_per_100_churn=telemetry.impl_tokens_per_100_churn,
+            total_tokens_per_100_churn=telemetry.total_tokens_per_100_churn,
+            shared_session_overlap_steps=telemetry.shared_session_overlap_steps,
         )

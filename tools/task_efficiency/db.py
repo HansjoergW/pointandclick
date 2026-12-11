@@ -7,91 +7,10 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+from tools.task_efficiency.db_schema import SCHEMA_SQL, apply_schema_migrations
 from tools.task_efficiency.models import FileInspectionStat, TaskEfficiencyReport
 
 DEFAULT_DB_PATH = Path("build/task_efficiency.db")
-
-SCHEMA_SQL = """
-PRAGMA journal_mode = WAL;
-PRAGMA foreign_keys = ON;
-PRAGMA synchronous = NORMAL;
-
-CREATE TABLE IF NOT EXISTS tasks (
-    task_id TEXT PRIMARY KEY,
-    task_title TEXT NOT NULL,
-    task_type TEXT NOT NULL,
-    commit_hash TEXT NOT NULL,
-    commit_timestamp TEXT NOT NULL,
-    total_steps INTEGER NOT NULL,
-    user_turns INTEGER NOT NULL,
-    planner_turns INTEGER NOT NULL,
-    total_tool_calls INTEGER NOT NULL,
-    failed_commands_count INTEGER NOT NULL,
-    failed_edits_count INTEGER NOT NULL,
-    orientation_tool_calls_before_first_edit INTEGER NOT NULL,
-    prep_tool_calls INTEGER NOT NULL DEFAULT 0,
-    impl_tool_calls INTEGER NOT NULL DEFAULT 0,
-    prep_user_turns INTEGER NOT NULL DEFAULT 0,
-    impl_user_turns INTEGER NOT NULL DEFAULT 0,
-    prep_orientation_calls INTEGER NOT NULL DEFAULT 0,
-    impl_orientation_calls INTEGER NOT NULL DEFAULT 0,
-    prep_failed_commands_count INTEGER NOT NULL DEFAULT 0,
-    impl_failed_commands_count INTEGER NOT NULL DEFAULT 0,
-    prep_failed_edits_count INTEGER NOT NULL DEFAULT 0,
-    impl_failed_edits_count INTEGER NOT NULL DEFAULT 0,
-    has_separate_prep_log INTEGER NOT NULL DEFAULT 0,
-    lines_added INTEGER NOT NULL DEFAULT 0,
-    lines_deleted INTEGER NOT NULL DEFAULT 0,
-    net_lines_changed INTEGER NOT NULL DEFAULT 0,
-    modified_files_count INTEGER NOT NULL DEFAULT 0,
-    inspected_lines_count INTEGER NOT NULL DEFAULT 0,
-    read_to_write_ratio REAL NOT NULL DEFAULT 0.0,
-    effort_to_churn_ratio REAL NOT NULL DEFAULT 0.0,
-    re_edited_files_count INTEGER NOT NULL DEFAULT 0,
-    code_index_inspections INTEGER NOT NULL DEFAULT 0,
-    test_index_inspections INTEGER NOT NULL DEFAULT 0,
-    module_map_inspections INTEGER NOT NULL DEFAULT 0,
-    ast_inspection_count INTEGER NOT NULL DEFAULT 0,
-    ast_to_view_ratio REAL NOT NULL DEFAULT 0.0,
-    targeted_inspection_ratio REAL NOT NULL DEFAULT 0.0,
-    models_used_json TEXT NOT NULL DEFAULT '[]',
-    recommendations_json TEXT NOT NULL DEFAULT '[]',
-    inspection_loops_json TEXT NOT NULL DEFAULT '[]'
-);
-
-CREATE TABLE IF NOT EXISTS tool_usage (
-    task_id TEXT NOT NULL,
-    tool_name TEXT NOT NULL,
-    call_count INTEGER NOT NULL,
-    PRIMARY KEY (task_id, tool_name),
-    FOREIGN KEY (task_id) REFERENCES tasks(task_id) ON DELETE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS file_inspections (
-    task_id TEXT NOT NULL,
-    file_path TEXT NOT NULL,
-    inspection_count INTEGER NOT NULL,
-    PRIMARY KEY (task_id, file_path),
-    FOREIGN KEY (task_id) REFERENCES tasks(task_id) ON DELETE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS codebase_snapshots (
-    task_id TEXT PRIMARY KEY,
-    src_files INTEGER NOT NULL DEFAULT 0,
-    src_lines INTEGER NOT NULL DEFAULT 0,
-    src_avg_lines_per_module REAL NOT NULL DEFAULT 0.0,
-    test_files INTEGER NOT NULL DEFAULT 0,
-    test_lines INTEGER NOT NULL DEFAULT 0,
-    test_avg_lines_per_module REAL NOT NULL DEFAULT 0.0,
-    total_code_lines INTEGER NOT NULL DEFAULT 0,
-    test_to_code_ratio REAL NOT NULL DEFAULT 0.0,
-    FOREIGN KEY (task_id) REFERENCES tasks(task_id) ON DELETE CASCADE
-);
-
-CREATE INDEX IF NOT EXISTS idx_tasks_type ON tasks(task_type);
-CREATE INDEX IF NOT EXISTS idx_file_inspections_path ON file_inspections(file_path);
-CREATE INDEX IF NOT EXISTS idx_tool_usage_tool ON tool_usage(tool_name);
-"""
 
 
 class EfficiencyDatabase:
@@ -118,9 +37,10 @@ class EfficiencyDatabase:
         return conn
 
     def init_schema(self) -> None:
-        """Execute DDL statements to ensure all tables and indexes exist."""
+        """Execute DDL statements and idempotent migrations to ensure all tables and columns exist."""
         with self._get_connection() as conn:
             conn.executescript(SCHEMA_SQL)
+            apply_schema_migrations(conn=conn)
 
     def upsert_task_report(
         self,
@@ -165,7 +85,12 @@ class EfficiencyDatabase:
                     effort_to_churn_ratio, re_edited_files_count, code_index_inspections,
                     test_index_inspections, module_map_inspections, ast_inspection_count,
                     ast_to_view_ratio, targeted_inspection_ratio,
-                    models_used_json, recommendations_json, inspection_loops_json
+                    models_used_json, recommendations_json, inspection_loops_json,
+                    prep_active_duration_s, impl_active_duration_s,
+                    prep_input_tokens, prep_output_tokens, prep_cache_read_tokens,
+                    impl_input_tokens, impl_output_tokens, impl_cache_read_tokens,
+                    impl_tokens_per_100_churn, total_tokens_per_100_churn,
+                    shared_session_overlap_steps
                 ) VALUES (
                     :task_id, :task_title, :task_type, :commit_hash, :commit_timestamp,
                     :total_steps, :user_turns, :planner_turns, :total_tool_calls,
@@ -180,7 +105,12 @@ class EfficiencyDatabase:
                     :effort_to_churn_ratio, :re_edited_files_count, :code_index_inspections,
                     :test_index_inspections, :module_map_inspections, :ast_inspection_count,
                     :ast_to_view_ratio, :targeted_inspection_ratio,
-                    :models_used_json, :recommendations_json, :inspection_loops_json
+                    :models_used_json, :recommendations_json, :inspection_loops_json,
+                    :prep_active_duration_s, :impl_active_duration_s,
+                    :prep_input_tokens, :prep_output_tokens, :prep_cache_read_tokens,
+                    :impl_input_tokens, :impl_output_tokens, :impl_cache_read_tokens,
+                    :impl_tokens_per_100_churn, :total_tokens_per_100_churn,
+                    :shared_session_overlap_steps
                 ) ON CONFLICT(task_id) DO UPDATE SET
                     task_title = excluded.task_title,
                     task_type = excluded.task_type,
@@ -226,7 +156,18 @@ class EfficiencyDatabase:
                     targeted_inspection_ratio = excluded.targeted_inspection_ratio,
                     models_used_json = excluded.models_used_json,
                     recommendations_json = excluded.recommendations_json,
-                    inspection_loops_json = excluded.inspection_loops_json;
+                    inspection_loops_json = excluded.inspection_loops_json,
+                    prep_active_duration_s = excluded.prep_active_duration_s,
+                    impl_active_duration_s = excluded.impl_active_duration_s,
+                    prep_input_tokens = excluded.prep_input_tokens,
+                    prep_output_tokens = excluded.prep_output_tokens,
+                    prep_cache_read_tokens = excluded.prep_cache_read_tokens,
+                    impl_input_tokens = excluded.impl_input_tokens,
+                    impl_output_tokens = excluded.impl_output_tokens,
+                    impl_cache_read_tokens = excluded.impl_cache_read_tokens,
+                    impl_tokens_per_100_churn = excluded.impl_tokens_per_100_churn,
+                    total_tokens_per_100_churn = excluded.total_tokens_per_100_churn,
+                    shared_session_overlap_steps = excluded.shared_session_overlap_steps;
                 """,
                 {
                     "task_id": report.task_id,
@@ -275,6 +216,17 @@ class EfficiencyDatabase:
                     "models_used_json": json.dumps(report.models_used),
                     "recommendations_json": json.dumps(report.recommendations),
                     "inspection_loops_json": json.dumps(report.inspection_loops),
+                    "prep_active_duration_s": report.prep_active_duration_s,
+                    "impl_active_duration_s": report.impl_active_duration_s,
+                    "prep_input_tokens": report.prep_input_tokens,
+                    "prep_output_tokens": report.prep_output_tokens,
+                    "prep_cache_read_tokens": report.prep_cache_read_tokens,
+                    "impl_input_tokens": report.impl_input_tokens,
+                    "impl_output_tokens": report.impl_output_tokens,
+                    "impl_cache_read_tokens": report.impl_cache_read_tokens,
+                    "impl_tokens_per_100_churn": report.impl_tokens_per_100_churn,
+                    "total_tokens_per_100_churn": report.total_tokens_per_100_churn,
+                    "shared_session_overlap_steps": report.shared_session_overlap_steps,
                 },
             )
 
@@ -302,11 +254,11 @@ class EfficiencyDatabase:
                     INSERT INTO codebase_snapshots (
                         task_id, src_files, src_lines, src_avg_lines_per_module,
                         test_files, test_lines, test_avg_lines_per_module,
-                        total_code_lines, test_to_code_ratio
+                        total_code_lines, test_to_code_ratio, docs_lines, tools_lines
                     ) VALUES (
                         :task_id, :src_files, :src_lines, :src_avg_lines_per_module,
                         :test_files, :test_lines, :test_avg_lines_per_module,
-                        :total_code_lines, :test_to_code_ratio
+                        :total_code_lines, :test_to_code_ratio, :docs_lines, :tools_lines
                     ) ON CONFLICT(task_id) DO UPDATE SET
                         src_files = excluded.src_files,
                         src_lines = excluded.src_lines,
@@ -315,7 +267,9 @@ class EfficiencyDatabase:
                         test_lines = excluded.test_lines,
                         test_avg_lines_per_module = excluded.test_avg_lines_per_module,
                         total_code_lines = excluded.total_code_lines,
-                        test_to_code_ratio = excluded.test_to_code_ratio;
+                        test_to_code_ratio = excluded.test_to_code_ratio,
+                        docs_lines = excluded.docs_lines,
+                        tools_lines = excluded.tools_lines;
                     """,
                     {
                         "task_id": report.task_id,
@@ -327,6 +281,8 @@ class EfficiencyDatabase:
                         "test_avg_lines_per_module": cb.get("test_avg_lines_per_module", 0.0),
                         "total_code_lines": cb.get("total_code_lines", 0),
                         "test_to_code_ratio": cb.get("test_to_code_ratio", 0.0),
+                        "docs_lines": cb.get("docs_lines"),
+                        "tools_lines": cb.get("tools_lines"),
                     },
                 )
 
@@ -345,7 +301,8 @@ class EfficiencyDatabase:
                 SELECT t.*,
                        cs.src_files, cs.src_lines, cs.src_avg_lines_per_module,
                        cs.test_files, cs.test_lines, cs.test_avg_lines_per_module,
-                       cs.total_code_lines, cs.test_to_code_ratio
+                       cs.total_code_lines, cs.test_to_code_ratio,
+                       cs.docs_lines, cs.tools_lines
                 FROM tasks t
                 LEFT JOIN codebase_snapshots cs ON t.task_id = cs.task_id
                 WHERE t.task_id = ?;
@@ -392,6 +349,8 @@ class EfficiencyDatabase:
                 "test_avg_lines_per_module": result.pop("test_avg_lines_per_module", 0.0),
                 "total_code_lines": result.pop("total_code_lines", 0),
                 "test_to_code_ratio": result.pop("test_to_code_ratio", 0.0),
+                "docs_lines": result.pop("docs_lines", None),
+                "tools_lines": result.pop("tools_lines", None),
             }
             return result
 
@@ -407,7 +366,8 @@ class EfficiencyDatabase:
                 SELECT t.*,
                        cs.src_files, cs.src_lines, cs.src_avg_lines_per_module,
                        cs.test_files, cs.test_lines, cs.test_avg_lines_per_module,
-                       cs.total_code_lines, cs.test_to_code_ratio
+                       cs.total_code_lines, cs.test_to_code_ratio,
+                       cs.docs_lines, cs.tools_lines
                 FROM tasks t
                 LEFT JOIN codebase_snapshots cs ON t.task_id = cs.task_id
                 ORDER BY t.commit_timestamp DESC, t.task_id DESC;
@@ -428,6 +388,8 @@ class EfficiencyDatabase:
                     "test_avg_lines_per_module": d.pop("test_avg_lines_per_module", 0.0),
                     "total_code_lines": d.pop("total_code_lines", 0),
                     "test_to_code_ratio": d.pop("test_to_code_ratio", 0.0),
+                    "docs_lines": d.pop("docs_lines", None),
+                    "tools_lines": d.pop("tools_lines", None),
                 }
                 records.append(d)
             return records
@@ -442,7 +404,8 @@ class EfficiencyDatabase:
             cursor = conn.execute(
                 """
                 SELECT t.*,
-                       cs.src_lines, cs.test_lines, cs.src_avg_lines_per_module, cs.test_avg_lines_per_module
+                       cs.src_lines, cs.test_lines, cs.src_avg_lines_per_module, cs.test_avg_lines_per_module,
+                       cs.docs_lines, cs.tools_lines
                 FROM tasks t
                 LEFT JOIN codebase_snapshots cs ON t.task_id = cs.task_id
                 ORDER BY CASE WHEN t.commit_timestamp != '' THEN t.commit_timestamp ELSE '9999-' || t.task_id END ASC;
@@ -488,6 +451,19 @@ class EfficiencyDatabase:
                         "impl_orient": int(row["impl_orientation_calls"]),
                         "has_separate_prep_log": bool(row["has_separate_prep_log"]),
                         "commit_hash": str(row["commit_hash"] or "-")[:7],
+                        "docs_lines": row["docs_lines"],
+                        "tools_lines": row["tools_lines"],
+                        "prep_active_duration_s": row["prep_active_duration_s"],
+                        "impl_active_duration_s": row["impl_active_duration_s"],
+                        "prep_input_tokens": row["prep_input_tokens"],
+                        "prep_output_tokens": row["prep_output_tokens"],
+                        "prep_cache_read_tokens": row["prep_cache_read_tokens"],
+                        "impl_input_tokens": row["impl_input_tokens"],
+                        "impl_output_tokens": row["impl_output_tokens"],
+                        "impl_cache_read_tokens": row["impl_cache_read_tokens"],
+                        "impl_tokens_per_100_churn": row["impl_tokens_per_100_churn"],
+                        "total_tokens_per_100_churn": row["total_tokens_per_100_churn"],
+                        "shared_session_overlap_steps": int(row["shared_session_overlap_steps"] or 0),
                     }
                 )
             return dataset
