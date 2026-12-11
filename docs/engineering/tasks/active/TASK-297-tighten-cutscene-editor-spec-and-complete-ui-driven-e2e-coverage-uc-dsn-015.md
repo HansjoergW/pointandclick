@@ -100,8 +100,12 @@ Close the fidelity gap between the claimed E2E coverage of `DSN-CUTSCENE-EDITOR`
     - Source: None (unless live UI wiring defect is uncovered)
     - Tests: `tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py` (or split second E2E file if >480 LOC)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Compliance & Full Quality Gate**
+  - [x] **WP4: Compliance & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+  - [x] **WP5: Close Remaining 6 E2E Proof Micro-Gaps (Post-Review Audit)**
+    - Tests: `tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py`, `tests/functional/e2e/pacdesigner/test_e2e_cutscene_inspector_and_preview.py`
+    - Scope: Duplicate cutscene ID rejection (`001-C-001`), `PlayerInspector._initial_cutscene_combo` `None` option (`001-C-002`), real on-disk Sprite-Sheet Manifest animation keys in `_animation_combo` (`003-C-003`), `camera_zoom._target_entity_combo` (`003-C-004`), Sequencer active-step preview highlighting (`005-C-001`), and `MainWindow` / `PreviewActionsCoordinator` `_config_action` + `_run_action` handoff to `SubprocessPreviewRunner.launch` (`005-C-004`).
+    - Gate: Targeted pytest + `poetry run python run_qa.py` -> `git commit`
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
@@ -147,6 +151,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP2 Completed:** Implemented UI-driven Scenarios A & B in `test_e2e_cutscene_editor.py` driving `PlayerInspector._initial_cutscene_combo`, `HotspotInspector` autocomplete + action edit, atomic rename sync + `SceneIO` YAML round-trip, empty-state check, all 7 structural Sequencer toolbar controls (`+ Add Step` QMenu, `Up`, `Down`, `Into Block`, `Out of Block`, `Duplicate`, `Delete`), Undo/Redo, and inline validation badges. Verified targeted pytest (`3 passed`) and `run_qa.py --preflight` (all checks `[PASS]`).
 - **WP3 Completed:** Split Scenarios C & D cleanly into `test_e2e_cutscene_inspector_and_preview.py` (keeping both E2E files well under 300 LOC) covering all 10 `CutsceneStepInspector` forms (`walk_to`, `face_entity`, `return_to_origin`, `pause_entity`, `resume_entity`, `play_animation` + `loop`/`wait` guard, `wait`, `start_dialog`, `camera_zoom`, `camera_reset`), `GuidePane` trajectory rendering, `Pick on Canvas`, `EditorPane` handle drag + Undo, handle-click->Sequencer sync, all 5 transport buttons (`Play`, `Pause`, `Step`, `Stop`, `Reset`) with clean restore, and `RunConfigurationDialog` (`_cutscene_combo`) runtime preview staging. Verified targeted pytest (`5 passed`) and `run_qa.py --preflight` (all checks `[PASS]`).
 - **WP4 Completed:** Executed full `poetry run python run_qa.py` (15/15 checks `[PASS]` in 105.42s).
+- **WP5 Completed:** Closed all 6 post-review E2E proof micro-gaps: duplicate cutscene ID rejection (`001-C-001`), `PlayerInspector._initial_cutscene_combo` `None` option (`001-C-002`), on-disk Sprite-Sheet Manifest `guard.yaml` key `"salute"` in `_animation_combo` (`003-C-003`), `camera_zoom._target_entity_combo` (`003-C-004`), Sequencer active-step highlighting during playback (`005-C-001`), and `MainWindow` / `PreviewActionsCoordinator` `_config_action` + `_run_action` handoff to `SubprocessPreviewRunner.launch` (`005-C-004`). Re-ran full `poetry run python run_qa.py` (15/15 checks `[PASS]` in 99.66s).
 
 ---
 
@@ -166,23 +171,23 @@ Executed after implementation is complete to demonstrate compliance with quality
 ### 3. Test & Verification Output
 ```text
 ========================================================================
-  SUMMARY (105.42s elapsed)
+  SUMMARY (99.66s elapsed)
 ========================================================================
-  [PASS]  Ruff Format Check (Framework) (0.32s)
-  [PASS]  Ruff Lint Check (Framework) (0.35s)
-  [PASS]  Pyright Type Check (Framework) (39.83s)
-  [PASS]  ASE Static Compliance Check (35.74s)
-  [PASS]  Pytest Functional (Framework) (59.02s)
-  [PASS]  Pytest E2E (Scene Designer) (10.51s)
-  [PASS]  Pytest E2E (Framework) (33.07s)
-  [PASS]  Pytest Tools (42.41s)
-  [PASS]  Pytest Repository Scripts (16.04s)
-  [PASS]  Pytest Agent Skills (46.43s)
-  [PASS]  Ruff Format Check (Demo Game) (0.27s)
-  [PASS]  Ruff Lint Check (Demo Game) (0.24s)
-  [PASS]  Pyright Type Check (Demo Game) (7.75s)
-  [PASS]  Pytest Functional (Demo Game) (18.32s)
-  [PASS]  Pytest Compliance (Demo Game) (12.26s)
+  [PASS]  Ruff Format Check (Framework) (0.36s)
+  [PASS]  Ruff Lint Check (Framework) (0.33s)
+  [PASS]  Pyright Type Check (Framework) (36.75s)
+  [PASS]  ASE Static Compliance Check (31.02s)
+  [PASS]  Pytest Functional (Framework) (54.63s)
+  [PASS]  Pytest E2E (Scene Designer) (9.43s)
+  [PASS]  Pytest E2E (Framework) (32.98s)
+  [PASS]  Pytest Tools (38.66s)
+  [PASS]  Pytest Repository Scripts (12.94s)
+  [PASS]  Pytest Agent Skills (42.45s)
+  [PASS]  Ruff Format Check (Demo Game) (0.25s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.23s)
+  [PASS]  Pyright Type Check (Demo Game) (6.81s)
+  [PASS]  Pytest Functional (Demo Game) (16.00s)
+  [PASS]  Pytest Compliance (Demo Game) (10.81s)
 ========================================================================
   All checks passed!
 ========================================================================

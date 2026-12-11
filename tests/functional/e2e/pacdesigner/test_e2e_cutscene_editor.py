@@ -8,6 +8,7 @@ from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerApp
 from pacdesigner.cutscene.sequencer_panel import CutsceneSequencerPanel
 from pacdesigner.inspector.hotspot_inspector import HotspotInspector
 from pacdesigner.inspector.player.player_inspector import PlayerInspector
+from pacdesigner.state.document_context import DocumentContext
 from pacdesigner.state.scene_io import SceneIO
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.narrative.cutscenes.models import (
@@ -65,6 +66,16 @@ def _assert_sequencer_validation_badges(*, sequencer: CutsceneSequencerPanel) ->
         assert item.text(1) in {"ERROR", "WARN"}
 
 
+def _assert_yaml_roundtrip(*, ctx: DocumentContext, tmp_path: Path, verb: str) -> None:
+    """Save and reload the active scene via SceneIO and verify cutscene references persist."""
+    yaml_path = tmp_path / "room_cutscene_roundtrip.yaml"
+    SceneIO.save_scene(scene=ctx.scene, target_path=yaml_path)
+    reloaded = SceneIO.load_scene(path=yaml_path)
+    assert reloaded.initial_cutscene == "opening"
+    assert "opening" in reloaded.cutscenes
+    assert reloaded.hotspots[0].actions[verb] == "cutscene:opening"
+
+
 @pytest.mark.e2e
 @pytest.mark.usecase("UC-DSN-015")
 def test_e2e_cutscene_hierarchy_references_and_yaml_roundtrip(
@@ -76,16 +87,24 @@ def test_e2e_cutscene_hierarchy_references_and_yaml_roundtrip(
     ctx = driver.context
     tree_view = driver.window._tree_view
 
-    driver.step("Step 1: Create cutscene 'intro' via Hierarchy UI")
+    driver.step("Step 1: Create cutscene 'intro' via Hierarchy UI and verify duplicate ID rejection")
     tree_view.create_cutscene(cutscene_id="intro")
     assert "intro" in ctx.scene.cutscenes
+    with pytest.raises(ValueError, match="intro"):
+        tree_view.create_cutscene(cutscene_id="intro")
 
-    driver.step("Step 2: Set initial_cutscene via PlayerInspector dropdown")
+    driver.step("Step 2: Set and clear initial_cutscene via PlayerInspector dropdown")
     ctx.set_selection(item_id="player")
     player_insp = driver.window._inspector_panel._current_widget
     assert isinstance(player_insp, PlayerInspector)
     idx = player_insp._initial_cutscene_combo.findData("intro")
+    none_idx = player_insp._initial_cutscene_combo.findData(None)
     assert idx >= 0
+    assert none_idx >= 0
+    player_insp._initial_cutscene_combo.setCurrentIndex(idx)
+    assert ctx.scene.initial_cutscene == "intro"
+    player_insp._initial_cutscene_combo.setCurrentIndex(none_idx)
+    assert ctx.scene.initial_cutscene is None
     player_insp._initial_cutscene_combo.setCurrentIndex(idx)
     assert ctx.scene.initial_cutscene == "intro"
 
@@ -107,13 +126,7 @@ def test_e2e_cutscene_hierarchy_references_and_yaml_roundtrip(
     assert "intro" not in ctx.scene.cutscenes
     assert ctx.scene.initial_cutscene == "opening"
     assert hotspot.actions[verb] == "cutscene:opening"
-
-    yaml_path = tmp_path / "room_cutscene_roundtrip.yaml"
-    SceneIO.save_scene(scene=ctx.scene, target_path=yaml_path)
-    reloaded = SceneIO.load_scene(path=yaml_path)
-    assert reloaded.initial_cutscene == "opening"
-    assert "opening" in reloaded.cutscenes
-    assert reloaded.hotspots[0].actions[verb] == "cutscene:opening"
+    _assert_yaml_roundtrip(ctx=ctx, tmp_path=tmp_path, verb=verb)
 
     driver.step("Step 5: Duplicate and delete cutscene via Hierarchy UI with Undo verification")
     copy_id = tree_view.duplicate_cutscene(cutscene_id="opening")

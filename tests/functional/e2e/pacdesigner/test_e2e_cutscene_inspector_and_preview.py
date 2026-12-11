@@ -1,14 +1,16 @@
 """End-to-End tests for DSN-CUTSCENE-EDITOR: Step Inspector forms, Canvas Gizmos & Preview Transport."""
 
+from pathlib import Path
+
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage, QPainter
-from pytestqt.qtbot import QtBot
 from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerAppDriver
 
 from pacdesigner.canvaspane.cutscene_gizmo import CutsceneGizmoElement
 from pacdesigner.canvaspane.protocols import CanvasMouseEvent
 from pacdesigner.inspector.cutscene_step_inspector import CutsceneStepInspector
+from pacdesigner.preview.models import PreviewConfigModel
 from pacdesigner.preview.run_dialog import RunConfigurationDialog
 from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepCameraReset,
@@ -94,12 +96,14 @@ def _verify_media_and_camera_step_forms(*, driver: DesignerAppDriver, cutscene_i
 
     insp_anim = _select_step_inspector(driver=driver, cutscene_id=cutscene_id, index=5)
     _require(value=insp_anim._entity_combo).setCurrentText("guard")
-    _require(value=insp_anim._animation_combo).setCurrentText("wave")
+    anim_combo = _require(value=insp_anim._animation_combo)
+    assert anim_combo.findText("salute") >= 0
+    anim_combo.setCurrentText("salute")
     _require(value=insp_anim._wait_check).setChecked(True)
     _require(value=insp_anim._loop_check).setChecked(True)
     step5 = ctx.scene.cutscenes[cutscene_id][5]
     assert isinstance(step5, CutsceneStepPlayAnimation)
-    assert step5.animation == "wave"
+    assert step5.animation == "salute"
     assert step5.loop is True
     assert step5.should_wait is False
 
@@ -123,10 +127,19 @@ def _verify_media_and_camera_step_forms(*, driver: DesignerAppDriver, cutscene_i
     assert step7.dialog == "ink:intro_knot"
     assert step7.speaker == "guard"
 
+
+def _verify_camera_step_forms(*, driver: DesignerAppDriver, cutscene_id: str) -> None:
+    """Drive camera_zoom (with target_entity_id) and camera_reset inspector forms."""
+    ctx = driver.context
+
     insp_zoom = _select_step_inspector(driver=driver, cutscene_id=cutscene_id, index=8)
     zoom_spin = _require(value=insp_zoom._zoom_spin)
     zoom_spin.setValue(1.8)
     zoom_spin.editingFinished.emit()
+    zoom_target = _require(value=insp_zoom._target_entity_combo)
+    guard_idx = zoom_target.findData("guard")
+    assert guard_idx >= 0
+    zoom_target.setCurrentIndex(guard_idx)
     zoom_dur = _require(value=insp_zoom._duration_spin)
     zoom_dur.setValue(0.6)
     zoom_dur.editingFinished.emit()
@@ -134,6 +147,7 @@ def _verify_media_and_camera_step_forms(*, driver: DesignerAppDriver, cutscene_i
     step8 = ctx.scene.cutscenes[cutscene_id][8]
     assert isinstance(step8, CutsceneStepCameraZoom)
     assert step8.zoom == 1.8
+    assert step8.target_entity_id == "guard"
     assert step8.duration == 0.6
     assert step8.should_wait is False
 
@@ -150,10 +164,20 @@ def _verify_media_and_camera_step_forms(*, driver: DesignerAppDriver, cutscene_i
 @pytest.mark.usecase("UC-DSN-015")
 def test_e2e_cutscene_step_inspector_all_forms(
     designer_driver: DesignerAppDriver,
+    tmp_path: Path,
 ) -> None:
     """UC-DSN-015 Scenario C1: Drive all CutsceneStepInspector parameter forms and dynamic pickers."""
     driver = designer_driver
     ctx = driver.context
+    manifest_dir = tmp_path / "assets" / "sprites"
+    manifest_dir.mkdir(parents=True)
+    (manifest_dir / "guard.yaml").write_text(
+        "sprite_id: guard\nimage: guard.png\nframe_size:\n  width: 64\n  height: 64\n"
+        "animations:\n  salute:\n    frames: [0, 1, 2]\n    fps: 8.0\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    ctx.set_project_root(project_root=tmp_path)
     ctx.scene.scenery.drawings.append(
         AnimatedSpriteDrawingModel(
             id="guard",
@@ -186,6 +210,7 @@ def test_e2e_cutscene_step_inspector_all_forms(
 
     driver.step("Step 3: Drive animation, timing, narrative, and camera step forms via Qt widgets")
     _verify_media_and_camera_step_forms(driver=driver, cutscene_id="forms_demo")
+    _verify_camera_step_forms(driver=driver, cutscene_id="forms_demo")
 
 
 @pytest.mark.e2e
@@ -252,11 +277,13 @@ def test_e2e_cutscene_canvas_gizmo_pick_drag_and_selection_sync(
 @pytest.mark.usecase("UC-DSN-015")
 def test_e2e_cutscene_preview_transport_and_runtime_runner(
     designer_driver: DesignerAppDriver,
-    qtbot: QtBot,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
-    """UC-DSN-015 Scenario D: All 5 transport buttons (Play/Pause/Step/Stop/Reset) & RunConfigurationDialog."""
+    """UC-DSN-015 Scenario D: All 5 transport buttons (Play/Pause/Step/Stop/Reset) & MainWindow preview launch."""
     driver = designer_driver
     ctx = driver.context
+    ctx.set_project_root(project_root=tmp_path)
     driver.window._tree_view.create_cutscene(cutscene_id="preview_case")
     ctx.set_selection(item_id="cutscene:preview_case")
     sequencer = driver.window._cutscene_sequencer
@@ -266,10 +293,11 @@ def test_e2e_cutscene_preview_transport_and_runtime_runner(
     ctx.undo_stack.setClean()
     assert ctx.is_dirty is False
 
-    driver.step("Step 1: Click Play, Pause, Step, Stop, and Reset transport controls with clean restore")
+    driver.step("Step 1: Click Play, Pause, Step, Stop, and Reset transport controls with active highlight & restore")
     preview_player = driver.window._cutscene_preview_player
     sequencer._play_btn.click()
     assert preview_player.is_playing is True
+    assert bool(sequencer._active_preview_paths) is True
 
     sequencer._pause_btn.click()
     assert preview_player.is_playing is False
@@ -285,6 +313,7 @@ def test_e2e_cutscene_preview_transport_and_runtime_runner(
 
     sequencer._stop_btn.click()
     assert preview_player.is_playing is False
+    assert sequencer._active_preview_paths == set()
     assert ctx.is_dirty is False
 
     sequencer._reset_btn.click()
@@ -292,11 +321,23 @@ def test_e2e_cutscene_preview_transport_and_runtime_runner(
     assert preview_player.active_callout is None
     assert ctx.is_dirty is False
 
-    driver.step("Step 2: Configure RunConfigurationDialog to launch runtime preview with selected cutscene")
-    dialog = RunConfigurationDialog(context=ctx)
-    qtbot.addWidget(dialog)
-    idx = dialog._cutscene_combo.findData("preview_case")
-    assert idx >= 0
-    dialog._cutscene_combo.setCurrentIndex(idx)
-    config = dialog.get_preview_config()
-    assert config.initial_cutscene_override == "preview_case"
+    driver.step("Step 2: Configure RunConfigurationDialog via MainWindow PreviewActionsCoordinator & launch runner")
+    launched: list[PreviewConfigModel] = []
+
+    def _fake_exec(dialog_self: RunConfigurationDialog) -> int:
+        idx = dialog_self._cutscene_combo.findData("preview_case")
+        assert idx >= 0
+        dialog_self._cutscene_combo.setCurrentIndex(idx)
+        return 1
+
+    def _fake_launch(*, project_root: Path, config: PreviewConfigModel) -> None:
+        assert project_root == tmp_path
+        launched.append(config)
+
+    monkeypatch.setattr(RunConfigurationDialog, "exec", _fake_exec)
+    preview_actions = driver.window._preview_coordinator
+    monkeypatch.setattr(preview_actions._runner, "launch", _fake_launch)
+    preview_actions._config_action.trigger()
+    preview_actions._run_action.trigger()
+    assert len(launched) == 1
+    assert launched[0].initial_cutscene_override == "preview_case"
