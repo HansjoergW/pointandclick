@@ -189,11 +189,20 @@ covered:
   F-FW-NARRATIVE-CUTSCENES-004-C-001:
     hash: "8a11c"
     by: [UC-FW-008]
+  F-FW-NARRATIVE-CUTSCENES-004-C-003:
+    hash: "d5681"
+    by: [UC-FW-008]
   F-FW-NARRATIVE-CUTSCENES-005-C-001:
     hash: "87a21"
     by: [UC-FW-008]
   F-FW-NARRATIVE-CUTSCENES-005-C-002:
     hash: "26275"
+    by: [UC-FW-008]
+  F-FW-NARRATIVE-CUTSCENES-005-C-005:
+    hash: "601e2"
+    by: [UC-FW-008]
+  F-FW-NARRATIVE-CUTSCENES-005-C-006:
+    hash: "1de63"
     by: [UC-FW-008]
   F-FW-UI-HUD-004-C-003:
     hash: "70245"
@@ -390,10 +399,6 @@ implicit:
     hash: "ef440"
     by: [UC-FW-008]
     reason: "NarrativeCoordinator resolves speaker and dialogue text localization with raw fallback."
-  F-FW-NARRATIVE-CUTSCENES-004-C-003:
-    hash: "d5681"
-    by: [UC-FW-008]
-    reason: "Non-transition Ink events execute immediately while CHANGE_SCENE defers until advance."
   F-FW-UI-HUD-004-C-002:
     hash: "1fb97"
     by: [UC-FW-009]

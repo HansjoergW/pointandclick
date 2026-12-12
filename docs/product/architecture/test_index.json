@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T05:22:12.416721+00:00",
+  "generated_at": "2026-12-12T07:54:22.586182+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -334,7 +334,7 @@
     "tests/functional/e2e/pacframework/support/bootstrap_driver.py": {
       "summary": "Game-Developer-perspective Driver facade for pacframework SDK E2E tests.",
       "category": "e2e",
-      "hash": "sha256:ad1b9d48d34ac60a6bccd333e839a36a0b54e5b6def6463e22e3758334ac4288",
+      "hash": "sha256:940cbcae15af280bb32e134150dfc582014d3f0593f6b694fb3c70179660868a",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -355,7 +355,7 @@
     "tests/functional/e2e/pacframework/support/platform_driver.py": {
       "summary": "Platform services sub-driver facade (audio, savegame, i18n) for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:c96207ab3fcd982c758f8eb836ec0420c0ffc16a93f07292abb5c80745db030d",
+      "hash": "sha256:b33f3c1b618b0821e55a17523a02c4ca8b6e50ed1074450e996a2fb060d84fdc",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -369,7 +369,7 @@
     "tests/functional/e2e/pacframework/support/ui_driver.py": {
       "summary": "UI and Narrative sub-driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:36a8a3a938f4a5826b90bedce98bd4439342532508c087376451381bb28ae796",
+      "hash": "sha256:85724fc603b0d2e8445f9788aa4f2873ab2e05e973062dd862a071ed22193099",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -405,19 +405,21 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py": {
       "summary": "End-to-End tests for UC-FW-007: Hotspot priority, inventory pickup, item-on-hotspot, and commands.",
       "category": "e2e",
-      "hash": "sha256:272485d7d225a28139d21b0bf889da19915af64399f9f9298366fcba90abceb1",
+      "hash": "sha256:d388107a4ef4c099baec1189d677f3c542913d0ba83ebaa4ff72995183ba9f1c",
       "compliance_rules": [],
       "test_cases": [
-        "test_hotspot_inventory_and_command_dispatch"
+        "test_hotspot_priority_audio_prefix_and_pickup_visibility",
+        "test_item_on_hotspot_resolution_and_builtin_commands"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py": {
       "summary": "End-to-End tests for UC-FW-008: Ink narrative branching, choices, tag events, and cutscenes.",
       "category": "e2e",
-      "hash": "sha256:193e4d8a890966e320a02314f37c06b4271d7e24cbfd97297d7315c8c318caa9",
+      "hash": "sha256:46e5b9b8769cdb4c6af4bffeb25e13155296b6bd939e0686fe6d3390e342650e",
       "compliance_rules": [],
       "test_cases": [
-        "test_cutscene_actionlist_and_ink_branching"
+        "test_cutscene_actionlist_and_ink_branching",
+        "test_ink_branching_tag_events_and_deferred_transition"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py": {
@@ -458,9 +460,9 @@
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py": {
-      "summary": "End-to-End tests for UC-FW-009: Built-in HUD, modal input blocking, and custom UI hooks.",
+      "summary": "End-to-End tests for UC-FW-009: Built-in HUD, modal input blocking, Save/Load UI, and custom UI hooks.",
       "category": "e2e",
-      "hash": "sha256:af760d7fb06afc50650ca4ea40e9f34870d3317c94fdcd3c62cc3a88c6352405",
+      "hash": "sha256:42822d82d07e34ff94720f6872099f2b6e717f16c406a711ebb25b815b566270",
       "compliance_rules": [],
       "test_cases": [
         "test_custom_arcade_gui_element_registration",

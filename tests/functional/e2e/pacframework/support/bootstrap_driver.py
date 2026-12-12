@@ -31,11 +31,22 @@ TEvent = TypeVar("TEvent")
 
 
 class RecordingCustomGUIElement(ArcadeGUIElement):
-    """Custom ArcadeGUIElement recording update and mouse press lifecycle calls."""
+    """Custom ArcadeGUIElement recording update, draw, and mouse press lifecycle calls."""
 
-    def __init__(self, *, priority: int = 250) -> None:
+    def __init__(
+        self,
+        *,
+        priority: int = 250,
+        name: str = "custom",
+        consume_clicks: bool = True,
+        order_log: list[str] | None = None,
+    ) -> None:
         super().__init__(priority=priority, is_visible=True, is_modal=False)
+        self.name = name
+        self.consume_clicks = consume_clicks
+        self.order_log = order_log
         self.update_calls: int = 0
+        self.draw_calls: int = 0
         self.mouse_press_calls: int = 0
 
     def update(self, *, delta_time: float) -> None:
@@ -43,11 +54,20 @@ class RecordingCustomGUIElement(ArcadeGUIElement):
         self.update_calls += 1
         super().update(delta_time=delta_time)
 
+    def on_draw(self) -> None:
+        """Record draw order and delegate to ArcadeGUIElement."""
+        self.draw_calls += 1
+        if self.order_log is not None:
+            self.order_log.append(f"draw:{self.name}")
+        super().on_draw()
+
     def on_mouse_press(self, *, x: float, y: float, button: int, modifiers: int) -> bool:
-        """Record mouse press and consume the click at high priority."""
+        """Record mouse press and optionally consume the click at high priority."""
         self.mouse_press_calls += 1
+        if self.order_log is not None:
+            self.order_log.append(f"press:{self.name}")
         super().on_mouse_press(x=x, y=y, button=button, modifiers=modifiers)
-        return True
+        return self.consume_clicks
 
 
 class BootstrapAppDriver:
@@ -292,6 +312,17 @@ class BootstrapAppDriver:
         assert self._view is not None, "Call boot_runtime() before advance_frames()"
         for _ in range(count):
             self._view.on_update(delta_time=dt)
+
+    @property
+    def is_player_moving(self) -> bool:
+        """Return True while the player character in the booted view is traversing a path."""
+        assert self._view is not None, "Call boot_runtime() before checking is_player_moving"
+        return bool(self._view.player.is_moving)
+
+    def render_frame(self) -> None:
+        """Execute a full headless draw cycle on the booted PACGameplayView."""
+        assert self._view is not None, "Call boot_runtime() before render_frame()"
+        self._view.on_draw()
 
     def click_screen(self, *, x: float, y: float) -> None:
         """Send a physical screen-space mouse press/release to the booted PACGameplayView."""

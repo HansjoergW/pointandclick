@@ -197,3 +197,7 @@ class PlatformAppDriver:
             if filename_substring in str(track["file_path"]):
                 return track
         return None
+
+    def subscribe_event(self, *, event_type: type[Any], handler: Callable[..., None]) -> None:
+        """Subscribe a listener to the active view's EventBus."""
+        self._view.context.event_bus.subscribe(event_type=event_type, handler=handler)

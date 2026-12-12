@@ -11,6 +11,7 @@ from pacframework.core.events import TriggerDialogRequestedEvent
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 from pacframework.presentation.ui.pause_dialog import PauseModalUI
+from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 _KEY_MAP: dict[str, int] = {
@@ -144,6 +145,42 @@ class UiAppDriver:
         """Return True when PauseModalUI or another modal overlay is visible."""
         pause_ui = self._view.ui_manager.get_element_by_type(element_type=PauseModalUI)
         return pause_ui is not None and bool(pause_ui.is_visible)
+
+    @property
+    def is_save_load_open(self) -> bool:
+        """Return True when SaveLoadModalUI is currently visible."""
+        save_load_ui = self._view.ui_manager.get_element_by_type(element_type=SaveLoadModalUI)
+        return save_load_ui is not None and bool(save_load_ui.is_visible)
+
+    def _click_virtual_point(self, *, vx: float, vy: float) -> None:
+        """Click a virtual-canvas coordinate through PACGameplayView's screen-space input."""
+        vp = self._view.viewport_coordinator
+        vp_rect = vp.viewport_rect
+        screen_x = vp_rect.x + (vx / vp.virtual_width) * vp_rect.width
+        screen_y = vp_rect.y + (vy / vp.virtual_height) * vp_rect.height
+        self._view.on_mouse_press(screen_x, screen_y, arcade.MOUSE_BUTTON_LEFT, 0)
+        self._view.on_mouse_release(screen_x, screen_y, arcade.MOUSE_BUTTON_LEFT, 0)
+        self._render_callback()
+
+    def click_dialog(self) -> None:
+        """Click inside the active DefaultDialogUI overlay to advance dialogue."""
+        vp = self._view.viewport_coordinator
+        self._click_virtual_point(vx=vp.virtual_width * 0.5, vy=vp.virtual_height * 0.15)
+
+    def click_pause_modal(self) -> None:
+        """Click inside PauseModalUI to resume gameplay."""
+        vp = self._view.viewport_coordinator
+        self._click_virtual_point(vx=vp.virtual_width * 0.5, vy=vp.virtual_height * 0.5)
+
+    def click_save_load_slot(self, *, slot_index: int) -> None:
+        """Click a specific slot tile (0..9) on the visible SaveLoadModalUI grid.
+
+        Args:
+            slot_index: Zero-based slot index (0..9).
+        """
+        save_load_ui = self._view.ui_manager.require_element_by_type(element_type=SaveLoadModalUI)
+        rect = save_load_ui.card_renderer.get_tile_rect(index=slot_index)
+        self._click_virtual_point(vx=rect.center_x, vy=rect.center_y)
 
     def dispatch_command(self, *, command: Any) -> None:
         """Dispatch a GameCommand through PACGameplayView's CommandDispatcher.

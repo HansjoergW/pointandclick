@@ -2,7 +2,7 @@
 id: TASK-302
 title: Remediate Framework Runtime and Platform E2E Coverage (All 11 FW Specs) and Lock Strict Compliance
 type: task
-status: planned
+status: active
 task_type: GENERAL
 description: "Task TASK-302: Remediate Framework Runtime and Platform E2E Coverage (All 11 FW Specs) and Lock Strict Compliance."
 tags: [task, general]
@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-302: Remediate Framework Runtime and Platform E2E Coverage (All 11 FW Specs) and Lock Strict Compliance
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:** 
   - Audit Report: [e2e_fidelity_audit_report.md](../../reports/e2e_fidelity_audit_report.md)
@@ -21,7 +21,7 @@ tags: [task, general]
   - Active Guidelines: [tests.md](../../guidelines/tests.md) (`CDE-FW-E2E-001`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `080bd158-bef1-40b9-9542-89e8b7b4a868`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `5d69c4ec-16eb-40e1-932e-28a32e1bb809`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-302-thoughts.md](../../../scratch/TASK-302-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -78,7 +78,7 @@ Close the E2E fidelity gap across all 11 active Framework specifications (curren
   - **False `implicit` Cleanup:** Audit and align every `implicit:` entry in `docs/product/usecases/fw/e2e_coverage.yaml` (`FW-NARRATIVE-CUTSCENES-004-C-003`, `FW-NAVIGATION-MOVEMENT-003-C-003`, `FW-I18N-001-C-003`, `FW-SCENE-RENDERING-003-C-001`, `FW-SCENE-RENDERING-004-C-003`) so every claim is backed by real execution.
 - **Declarative Overrides & Behavior Suppression:** N/A.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Remediate Gameplay, Narrative & UI E2E Coverage (`FW-NARRATIVE-CUTSCENES`, `FW-INTERACTION-INVENTORY`, `FW-UI-HUD`)**
+  - [x] **WP1: Remediate Gameplay, Narrative & UI E2E Coverage (`FW-NARRATIVE-CUTSCENES`, `FW-INTERACTION-INVENTORY`, `FW-UI-HUD`)**
     - Docs: `docs/product/usecases/fw/e2e_coverage.yaml`
     - Tests: `tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py`, `tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py`, `tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py`
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -132,7 +132,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 completed:** Remediated `UC-FW-007`, `UC-FW-008`, and `UC-FW-009` E2E tests; registered `F-FW-NARRATIVE-CUTSCENES-005-C-005`/`006` and promoted `004-C-003` from `implicit` to `covered` in `docs/product/usecases/fw/e2e_coverage.yaml`; added real UI click helpers (`click_dialog`, `click_pause_modal`, `click_save_load_slot`) on `UiAppDriver`, `subscribe_event` on `PlatformAppDriver`, and `render_frame`/`is_player_moving` on `BootstrapAppDriver`. 6/6 targeted tests + `--preflight` passed.
 
 ---
 
