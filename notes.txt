@@ -31,15 +31,11 @@ Sonst:
   -> basierend auf den möglichen konfigurationen
   -> basierend auf dem, was registriert werden kann
   
-
-
 - Nebel in der Gasse -> leicht transparent, bewegend
 - Animation Türe öffnen
 - playergeschwindigkeit bei skalierung passt nicht.
 - Tooltips auf Objekten in der Szene
-- Übergänge von einer Szene zur anderen dauern noch etwas lang, bis diese geladen sind. man müsste aktuell mögliche nachbarszenen bereits bereit halten. das ganze muss flüssig über die bühne gehen.
 - ink editor testen: was genau macht dieser, wie funktioniert dieser
-- Szenen editor
 - jeder parameter mit random anteil
 - Showcase welt, die alle Feauters zeigt
 - Multiwalkboxen -> je nach walkbox andere Animationenmöglich -> gehen oder Leiter hoch steigen
