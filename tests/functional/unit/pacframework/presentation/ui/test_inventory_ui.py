@@ -88,27 +88,29 @@ class TestInventoryUI:
 
     def test_draw_with_active_tooltip_and_clamps(self):
         win = arcade.Window(width=640, height=360, visible=False)
-        inv = InventoryManager(items_file=ITEMS_FILE)
-        inv.add_item(item_id="key_primary")
-        inv_ui = DefaultInventoryUI(inventory=inv)
-        inv_ui.enabled = True
+        try:
+            inv = InventoryManager(items_file=ITEMS_FILE)
+            inv.add_item(item_id="key_primary")
+            inv_ui = DefaultInventoryUI(inventory=inv)
+            inv_ui.enabled = True
 
-        # Left edge clamp
-        inv_ui.hovered_item_id = "key_primary"
-        inv_ui.mouse_x = 10
-        inv_ui.mouse_y = 20
-        inv_ui.draw(screen_width=640, screen_height=360)
+            # Left edge clamp
+            inv_ui.hovered_item_id = "key_primary"
+            inv_ui.mouse_x = 10
+            inv_ui.mouse_y = 20
+            inv_ui.draw(screen_width=640, screen_height=360)
 
-        # Right edge clamp
-        inv_ui.hovered_item_id = "key_primary"
-        inv_ui.mouse_x = 635
-        inv_ui.mouse_y = 20
-        inv_ui.draw(screen_width=640, screen_height=360)
+            # Right edge clamp
+            inv_ui.hovered_item_id = "key_primary"
+            inv_ui.mouse_x = 635
+            inv_ui.mouse_y = 20
+            inv_ui.draw(screen_width=640, screen_height=360)
 
-        # on_draw delegate
-        inv_ui.on_draw()
+            # on_draw delegate
+            inv_ui.on_draw()
 
-        # Disabled draw
-        inv_ui.enabled = False
-        inv_ui.draw(screen_width=640, screen_height=360)
-        win.close()
+            # Disabled draw
+            inv_ui.enabled = False
+            inv_ui.draw(screen_width=640, screen_height=360)
+        finally:
+            win.close()

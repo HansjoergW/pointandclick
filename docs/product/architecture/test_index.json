@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T08:29:40.904024+00:00",
+  "generated_at": "2026-12-12T08:34:01.491951+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2883,7 +2883,7 @@
     "tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py": {
       "summary": "Unit tests for ParallaxSceneryRenderer.",
       "category": "unit",
-      "hash": "sha256:996699c49765e47de11003dc452e232d560dfacced205181aa8cf0ef9210bf55",
+      "hash": "sha256:0334667877968ea15000b5d3179315bb16de180bf3f4e10b7bffc64b2ed92ef1",
       "compliance_rules": [],
       "test_cases": [
         "TestParallaxSceneryRenderer",
@@ -3103,7 +3103,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:bb1e1e066a03273ef3456e4fd621f37f03f8556934025f72b3cd27dbe9ff363f",
+      "hash": "sha256:cf9ae2885985d672f4ecfc23bb7fd03db95e0a3363d10475a8b196bf8043c415",
       "compliance_rules": [],
       "test_cases": [
         "TestInventoryUI",
@@ -3251,7 +3251,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:ca68df522e7e062143abf2592c948970a7bc374113e08e6a655ff0f3d71d1b8c",
+      "hash": "sha256:076d8eb1a2effe70961e0e4adc5ee85e4100a8862b5973beff6d9bd2d8bbffe6",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneSection",
@@ -3284,7 +3284,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section_parallax.py": {
       "summary": "Unit and integration tests for parallax layering in pacframework.",
       "category": "unit",
-      "hash": "sha256:1fe282582d5841b646bb2406fe5ce73328164be2a15c2174862faccec9b68e52",
+      "hash": "sha256:b43fd85ae8ce998ee61a95f3e9f7a804f6498ab2fb26f70acb496e4344dac0c2",
       "compliance_rules": [],
       "test_cases": [
         "TestParallaxLayering",
@@ -3303,7 +3303,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:caca01a0d73239b62980259abbec7555afb75b1c03648d7a2617e2a9ddbcedf4",
+      "hash": "sha256:19fffaaff148849e4a4d5f72c7a623b6c225ea5c1b699eb731102841dd0b09a1",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
@@ -3336,7 +3336,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_camera.py": {
       "summary": "Unit tests for PACGameplayView camera and viewport lifecycle and transformations.",
       "category": "unit",
-      "hash": "sha256:0757fada70b4370cfee70ea59ad0726a2689876bba98033d1cf40b7486257c64",
+      "hash": "sha256:992b63c0f90c38b3103345c2c4c332ee7029cbf64f17df0e6e5814d9a4557b6a",
       "compliance_rules": [],
       "test_cases": [
         "test_pac_gameplay_view_camera_setup",
@@ -3348,7 +3348,7 @@
     "tests/functional/unit/pacframework/rendering/animation/test_manifest.py": {
       "summary": "Headless tests for the ManifestSpriteSheet loader and parser.",
       "category": "unit",
-      "hash": "sha256:c4f9791d6f0187b24b6a02173bf438a1697b9847b0bb14e4b468717511361d30",
+      "hash": "sha256:dae17202b539d28e5ac9b9627a8886eb0e5070b379b516eacc7c3a38aafd050a",
       "compliance_rules": [],
       "test_cases": [
         "test_manifest_spritesheet_invalid_action",
@@ -4147,6 +4147,16 @@
       "compliance_rules": [],
       "test_cases": [
         "test_yaml_flow_coordinate_rule"
+      ]
+    },
+    "tests/tools/compliance_rules/test_arcade_isolation_rule.py": {
+      "summary": "Isolated unit tests for ArcadeWindowIsolationRule (P-CDE-FW-001).",
+      "category": "tools",
+      "hash": "sha256:dfdeef0763905e158c75d331210a0d9d99a6c4c0d4864923a318e7946c2697b7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_arcade_isolation_rule_allows_try_finally_and_driver_teardown",
+        "test_arcade_isolation_rule_catches_missing_visible_and_cleanup"
       ]
     },
     "tests/tools/compliance_rules/test_arch_rules.py": {

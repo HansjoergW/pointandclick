@@ -110,7 +110,7 @@ Graduate all 8 currently escalated operational lessons learned (`LL-IMP-003`, `L
       - `tests/functional/unit/pacframework/rendering/animation/test_manifest.py` (test companion `.yaml` resolution when `.png` path exists)
       - `tests/tools/compliance_rules/test_manifest_loader_rule.py` [NEW]
     - Gate: `poetry run pytest tests/functional/unit/pacframework/core/json/test_loader.py tests/functional/unit/pacframework/rendering/animation/test_manifest.py tests/tools/compliance_rules/test_manifest_loader_rule.py -v` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-DOC-AST-004` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Headless Arcade Window Isolation & Rule (`LL-IMP-025` → `P-CDE-FW-001`)**
+  - [x] **WP2: Headless Arcade Window Isolation & Rule (`LL-IMP-025` → `P-CDE-FW-001`)**
     - Source:
       - `rules/compliance/framework/arcade_isolation_rule.py` [NEW] (`ArcadeWindowIsolationRule`)
     - Tests:
@@ -200,15 +200,22 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [manifest.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/animation/manifest.py) (companion manifest probe for binary image inputs)
   - [NEW] [manifest_loader_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/game/manifest_loader_rule.py) (`CompanionManifestResolutionRule`, `P-DOC-AST-004`)
   - [MODIFY] [game.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/game.md) (regenerated)
+- [x] **WP2: Headless Arcade Window Isolation & `P-CDE-FW-001`**
+  - [NEW] [arcade_isolation_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/framework/arcade_isolation_rule.py) (`ArcadeWindowIsolationRule`, `P-CDE-FW-001`)
+  - [MODIFY] [tests.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/tests.md) (regenerated)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Tests**
   - [MODIFY] [test_loader.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/json/test_loader.py)
   - [MODIFY] [test_manifest.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/animation/test_manifest.py)
   - [NEW] [test_manifest_loader_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_manifest_loader_rule.py)
+- [x] **WP2 Tests**
+  - [NEW] [test_arcade_isolation_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_arcade_isolation_rule.py)
+  - [MODIFY] 7 unit test files under `tests/functional/unit/pacframework/` (wrapped 17 `arcade.Window` sites in `try/finally: win.close()`)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `InvalidAssetManifestError`, binary-extension guard in `load_data_file`, companion manifest probe in `ManifestSpriteSheet.__init__`, and `P-DOC-AST-004` (`CompanionManifestResolutionRule`). Targeted tests (13/13), `P-DOC-AST-004` (0 violations), and `--preflight` passed.
+- **WP2:** Implemented `P-CDE-FW-001` (`ArcadeWindowIsolationRule`) and wrapped 17 unclosed `arcade.Window` test sites in `try/finally: win.close()`. Targeted tests (51/51), `P-CDE-FW-001` (0 violations), and `--preflight` passed.
 
 ---
 

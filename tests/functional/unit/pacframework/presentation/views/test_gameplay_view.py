@@ -46,79 +46,83 @@ def default_config() -> PACGameConfig:
 def test_mouse_motion_hover_bars(default_config: PACGameConfig):
     """Verify hover zones for menu bar and inventory bar dynamically computed."""
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build_default(config=default_config)
-    assert isinstance(view, PACGameplayView)
-    win.show_view(new_view=view)
-    view.setup(starting_scene="scene_primary")
+    try:
+        view = GameEnvironmentBuilder.build_default(config=default_config)
+        assert isinstance(view, PACGameplayView)
+        win.show_view(new_view=view)
+        view.setup(starting_scene="scene_primary")
 
-    menu_ui = view.ui_manager.get_element_by_type(element_type=DefaultMenuUI)
-    inventory_ui = view.ui_manager.get_element_by_type(element_type=DefaultInventoryUI)
-    assert menu_ui is not None
-    assert inventory_ui is not None
+        menu_ui = view.ui_manager.get_element_by_type(element_type=DefaultMenuUI)
+        inventory_ui = view.ui_manager.get_element_by_type(element_type=DefaultInventoryUI)
+        assert menu_ui is not None
+        assert inventory_ui is not None
 
-    # Hover top -> MenuUI shows
-    view.on_mouse_motion(320, 350, 0, 0)
-    assert menu_ui.enabled is True
+        # Hover top -> MenuUI shows
+        view.on_mouse_motion(320, 350, 0, 0)
+        assert menu_ui.enabled is True
 
-    # Move mouse down -> MenuUI hides
-    view.on_mouse_motion(320, 200, 0, 0)
-    assert menu_ui.enabled is False
+        # Move mouse down -> MenuUI hides
+        view.on_mouse_motion(320, 200, 0, 0)
+        assert menu_ui.enabled is False
 
-    # Hover bottom -> InventoryUI shows
-    view.on_mouse_motion(130, 10, 0, 0)
-    assert inventory_ui.enabled is True
-    assert inventory_ui.hovered_item_id == "key_secondary"
+        # Hover bottom -> InventoryUI shows
+        view.on_mouse_motion(130, 10, 0, 0)
+        assert inventory_ui.enabled is True
+        assert inventory_ui.hovered_item_id == "key_secondary"
 
-    # Move mouse up -> InventoryUI hides
-    view.on_mouse_motion(320, 100, 0, 0)
-    assert inventory_ui.enabled is False
-    win.close()
+        # Move mouse up -> InventoryUI hides
+        view.on_mouse_motion(320, 100, 0, 0)
+        assert inventory_ui.enabled is False
+    finally:
+        win.close()
 
 
 def test_gameplay_view_draw_and_clicks(default_config: PACGameConfig):
     """Verify draw calls, click routing and key events."""
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build_default(config=default_config)
-    win.show_view(new_view=view)
-    view.setup(starting_scene="scene_primary")
+    try:
+        view = GameEnvironmentBuilder.build_default(config=default_config)
+        win.show_view(new_view=view)
+        view.setup(starting_scene="scene_primary")
 
-    menu_ui = view.ui_manager.get_element_by_type(element_type=DefaultMenuUI)
-    inventory_ui = view.ui_manager.get_element_by_type(element_type=DefaultInventoryUI)
-    dialog_ui = view.ui_manager.get_element_by_type(element_type=DefaultDialogUI)
-    assert menu_ui is not None
-    assert inventory_ui is not None
-    assert dialog_ui is not None
+        menu_ui = view.ui_manager.get_element_by_type(element_type=DefaultMenuUI)
+        inventory_ui = view.ui_manager.get_element_by_type(element_type=DefaultInventoryUI)
+        dialog_ui = view.ui_manager.get_element_by_type(element_type=DefaultDialogUI)
+        assert menu_ui is not None
+        assert inventory_ui is not None
+        assert dialog_ui is not None
 
-    # 1. on_draw with different UI overlays active
-    inventory_ui.enabled = True
-    menu_ui.enabled = True
-    dialog_ui.show_dialog(text="Test dialog")
-    view.on_draw()
+        # 1. on_draw with different UI overlays active
+        inventory_ui.enabled = True
+        menu_ui.enabled = True
+        dialog_ui.show_dialog(text="Test dialog")
+        view.on_draw()
 
-    # 2. on_mouse_press during active dialog
-    view.on_mouse_press(320, 180, 1, 0)
+        # 2. on_mouse_press during active dialog
+        view.on_mouse_press(320, 180, 1, 0)
 
-    # 3. on_mouse_press with menu_ui enabled at top
-    dialog_ui.active = False
-    menu_ui.enabled = True
-    view.on_mouse_press(30, 350, 1, 0)
+        # 3. on_mouse_press with menu_ui enabled at top
+        dialog_ui.active = False
+        menu_ui.enabled = True
+        view.on_mouse_press(30, 350, 1, 0)
 
-    # 4. on_mouse_press with inventory_ui enabled at bottom
-    inventory_ui.enabled = True
-    view.on_mouse_press(30, 10, 1, 0)
+        # 4. on_mouse_press with inventory_ui enabled at bottom
+        inventory_ui.enabled = True
+        view.on_mouse_press(30, 10, 1, 0)
 
-    # 5. on_mouse_press in scene area
-    menu_ui.enabled = False
-    inventory_ui.enabled = False
-    view.on_mouse_press(320, 180, 1, 0)
+        # 5. on_mouse_press in scene area
+        menu_ui.enabled = False
+        inventory_ui.enabled = False
+        view.on_mouse_press(320, 180, 1, 0)
 
-    # 6. on_key_press delegation
-    dialog_ui.show_dialog(text="Test dialog")
-    view.on_key_press(arcade.key.SPACE, 0)
+        # 6. on_key_press delegation
+        dialog_ui.show_dialog(text="Test dialog")
+        view.on_key_press(arcade.key.SPACE, 0)
 
-    dialog_ui.active = False
-    view.on_key_press(arcade.key.F3, 0)
-    win.close()
+        dialog_ui.active = False
+        view.on_key_press(arcade.key.F3, 0)
+    finally:
+        win.close()
 
 
 def test_pac_gameplay_view_with_custom_ui_container(default_config: PACGameConfig):
@@ -151,41 +155,42 @@ def test_pac_gameplay_view_save_and_load_roundtrip(default_config: PACGameConfig
 
     save_mgr = SaveGameManager(save_dir=tmp_path / "view_saves")
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.create(config=default_config).with_save_manager(save_manager=save_mgr).build()
-    win.show_view(new_view=view)
-    view.setup(starting_scene="scene_primary")
+    try:
+        view = GameEnvironmentBuilder.create(config=default_config).with_save_manager(save_manager=save_mgr).build()
+        win.show_view(new_view=view)
+        view.setup(starting_scene="scene_primary")
 
-    # Modify state: move player, add item, update time
-    view.player.set_position(position=Point(x=350.0, y=120.0))
-    view.player.facing_direction = "up"
-    view.on_update(delta_time=15.0)
+        # Modify state: move player, add item, update time
+        view.player.set_position(position=Point(x=350.0, y=120.0))
+        view.player.facing_direction = "up"
+        view.on_update(delta_time=15.0)
 
-    # Save via F5 shortcut
-    view.on_key_press(arcade.key.F5, 0)
-    assert save_mgr.slot_exists(slot_id="quicksave")
+        # Save via F5 shortcut
+        view.on_key_press(arcade.key.F5, 0)
+        assert save_mgr.slot_exists(slot_id="quicksave")
 
-    # Change scene & player position via EventBus
-    view.event_bus.publish(
-        event=SceneChangeRequestedEvent(target_scene="scene_secondary", player_pos=Point(x=50.0, y=50.0))
-    )
-    assert view.scene_manager.current_scene_id == "scene_secondary"
+        # Change scene & player position via EventBus
+        view.event_bus.publish(
+            event=SceneChangeRequestedEvent(target_scene="scene_secondary", player_pos=Point(x=50.0, y=50.0))
+        )
+        assert view.scene_manager.current_scene_id == "scene_secondary"
 
-    # Restore via F9 shortcut
-    view.on_key_press(arcade.key.F9, 0)
-    assert view.scene_manager.current_scene_id == "scene_primary"
-    assert view.player.position.x == 350.0
-    assert view.player.position.y == 120.0
-    assert view.player.facing_direction == "up"
+        # Restore via F9 shortcut
+        view.on_key_press(arcade.key.F9, 0)
+        assert view.scene_manager.current_scene_id == "scene_primary"
+        assert view.player.position.x == 350.0
+        assert view.player.position.y == 120.0
+        assert view.player.facing_direction == "up"
 
-    # Modal dialog open/close via event bus
-    save_load_dialog = view.ui_manager.get_element_by_type(element_type=SaveLoadModalUI)
-    assert save_load_dialog is not None
-    view.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.SAVE))
-    assert save_load_dialog.enabled is True
-    view.on_key_press(arcade.key.ESCAPE, 0)
-    assert save_load_dialog.enabled is False
-
-    win.close()
+        # Modal dialog open/close via event bus
+        save_load_dialog = view.ui_manager.get_element_by_type(element_type=SaveLoadModalUI)
+        assert save_load_dialog is not None
+        view.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.SAVE))
+        assert save_load_dialog.enabled is True
+        view.on_key_press(arcade.key.ESCAPE, 0)
+        assert save_load_dialog.enabled is False
+    finally:
+        win.close()
 
 
 def test_pac_gameplay_view_audio_events_and_menu_sound(default_config: PACGameConfig):
@@ -279,26 +284,28 @@ def test_gameplay_view_cutscene_runner_receives_event(default_config: PACGameCon
     from pacframework.core.navigation.pixel_geometry import PixelPoint
 
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build_default(config=default_config)
-    win.show_view(new_view=view)
-    view.setup(starting_scene="scene_primary")
+    try:
+        view = GameEnvironmentBuilder.build_default(config=default_config)
+        win.show_view(new_view=view)
+        view.setup(starting_scene="scene_primary")
 
-    steps: list[CutsceneStepModel] = [
-        CutsceneStepWalkTo(
-            action="walk_to",
-            entity_id="player",
-            position=PixelPoint(x=100, y=100),
+        steps: list[CutsceneStepModel] = [
+            CutsceneStepWalkTo(
+                action="walk_to",
+                entity_id="player",
+                position=PixelPoint(x=100, y=100),
+            )
+        ]
+        view.event_bus.publish(
+            event=CutsceneStartRequestedEvent(
+                cutscene_id="intro_seq",
+                steps=steps,
+            )
         )
-    ]
-    view.event_bus.publish(
-        event=CutsceneStartRequestedEvent(
-            cutscene_id="intro_seq",
-            steps=steps,
-        )
-    )
-    assert view.cutscene_runner.is_active() is True
-    assert view.cutscene_runner.current_cutscene_id == "intro_seq"
-    win.close()
+        assert view.cutscene_runner.is_active() is True
+        assert view.cutscene_runner.current_cutscene_id == "intro_seq"
+    finally:
+        win.close()
 
 
 def test_gameplay_view_game_loaded_restores_state(default_config: PACGameConfig) -> None:
@@ -308,29 +315,31 @@ def test_gameplay_view_game_loaded_restores_state(default_config: PACGameConfig)
     from pacframework.rendering.animation import Direction
 
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build_default(config=default_config)
-    win.show_view(new_view=view)
-    view.setup(starting_scene="scene_primary")
+    try:
+        view = GameEnvironmentBuilder.build_default(config=default_config)
+        win.show_view(new_view=view)
+        view.setup(starting_scene="scene_primary")
 
-    state = SaveGameDataModel(
-        metadata=SaveMetadataModel(
-            slot_id="slot_load",
-            playtime_seconds=777.0,
-            scene_title="primary",
+        state = SaveGameDataModel(
+            metadata=SaveMetadataModel(
+                slot_id="slot_load",
+                playtime_seconds=777.0,
+                scene_title="primary",
+                scene_id="scene_primary",
+            ),
             scene_id="scene_primary",
-        ),
-        scene_id="scene_primary",
-        player_position=(100.0, 100.0),
-        player_facing="left",
-        inventory=["key_primary"],
-        ink_state="",
-    )
-    view.event_bus.publish(event=GameLoadedEvent(slot_id="slot_load", state=state))
+            player_position=(100.0, 100.0),
+            player_facing="left",
+            inventory=["key_primary"],
+            ink_state="",
+        )
+        view.event_bus.publish(event=GameLoadedEvent(slot_id="slot_load", state=state))
 
-    assert view.inventory.items == ["key_primary"]
-    assert view.player.current_direction == Direction.WEST
-    assert view.playtime_seconds == 777.0
-    win.close()
+        assert view.inventory.items == ["key_primary"]
+        assert view.player.current_direction == Direction.WEST
+        assert view.playtime_seconds == 777.0
+    finally:
+        win.close()
 
 
 def test_gameplay_view_on_draw_executes_all_passes() -> None:
