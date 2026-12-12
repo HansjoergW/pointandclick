@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T07:54:22.586182+00:00",
+  "generated_at": "2026-12-12T07:59:46.903295+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -348,7 +348,7 @@
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:9ed300b961e863a8b6032db4179cb0ab39580beb7ab77caa96b94ca23c19ea32",
+      "hash": "sha256:43d0dfeeb2a26e33f8886f2a473a8a4175be166511d79e9f4eb222e21cbfeb2f",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -423,12 +423,13 @@
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py": {
-      "summary": "End-to-End test for UC-FW-006: Walkbox Clamping, Obstacle Detour Pathfinding & Autonomous Movement.",
+      "summary": "End-to-End tests for UC-FW-006: Walkbox Clamping, Obstacle Detour Pathfinding & Autonomous Movement.",
       "category": "e2e",
-      "hash": "sha256:dd6f89aadb8264e40c2f6ffb109408dc68d18526f3ef2ed6e373f00117cdd870",
+      "hash": "sha256:2e2b992efc7494063cc058faf525e144eaaa4cc41cc97213b8c9df3b7642bb72",
       "compliance_rules": [],
       "test_cases": [
-        "test_walkbox_clamping_pathfinding_and_movement"
+        "test_autonomous_controllers_and_scene_entrance",
+        "test_walkbox_clamping_obstacle_detour_and_path_replacement"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_savegame_and_i18n.py": {
@@ -442,9 +443,9 @@
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py": {
-      "summary": "End-to-End test for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites.",
+      "summary": "End-to-End tests for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites.",
       "category": "e2e",
-      "hash": "sha256:f9e0c44a0c6239ec28d52d40034ef16c26c3d7c66941fa346014fbf5c6b458ec",
+      "hash": "sha256:c5feece0345e306d1abee42163f8dd0145e00814ac59e2e62a62e9e15c29ad5e",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_rendering_parallax_perspective_and_sprites"
@@ -472,7 +473,7 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_viewport_and_camera.py": {
       "summary": "End-to-End test for UC-FW-005: Virtual Viewport Letterboxing, Window Resize & 2D Camera Controls.",
       "category": "e2e",
-      "hash": "sha256:9259db5ec5deb56eeb4bf440ce4efdbdbbfca52605d4ae87e41cc7bd5528d7c4",
+      "hash": "sha256:13b5c11372114c8e4a5fa19c483d71491ddf8ec20a6a355376db9b0910c45249",
       "compliance_rules": [],
       "test_cases": [
         "test_viewport_letterboxing_and_camera"

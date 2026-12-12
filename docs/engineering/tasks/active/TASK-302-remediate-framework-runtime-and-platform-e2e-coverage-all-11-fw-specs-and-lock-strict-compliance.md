@@ -82,7 +82,7 @@ Close the E2E fidelity gap across all 11 active Framework specifications (curren
     - Docs: `docs/product/usecases/fw/e2e_coverage.yaml`
     - Tests: `tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py`, `tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py`, `tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py`
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Remediate Rendering, Camera & Navigation E2E Coverage (`FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, `FW-NAVIGATION-MOVEMENT`)**
+  - [x] **WP2: Remediate Rendering, Camera & Navigation E2E Coverage (`FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, `FW-NAVIGATION-MOVEMENT`)**
     - Tests: `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py`, `tests/functional/e2e/pacframework/test_e2e_fw_viewport_and_camera.py`, `tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py`
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP3: Remediate Platform Services & CLI E2E Coverage (`FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, `FW-ENGINE-BOOTSTRAP`, `FW-CLI`)**
@@ -133,6 +133,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1 completed:** Remediated `UC-FW-007`, `UC-FW-008`, and `UC-FW-009` E2E tests; registered `F-FW-NARRATIVE-CUTSCENES-005-C-005`/`006` and promoted `004-C-003` from `implicit` to `covered` in `docs/product/usecases/fw/e2e_coverage.yaml`; added real UI click helpers (`click_dialog`, `click_pause_modal`, `click_save_load_slot`) on `UiAppDriver`, `subscribe_event` on `PlatformAppDriver`, and `render_frame`/`is_player_moving` on `BootstrapAppDriver`. 6/6 targeted tests + `--preflight` passed.
+- **WP2 completed:** Remediated `UC-FW-004`, `UC-FW-005`, and `UC-FW-006` E2E tests (headless `render_frame()`, parallax tiling, Y-depth sort, `visible_if`, `[0.7, 1.5]` perspective scale clamping, `moving_image`, timed zoom interpolation, strict `[213.33, 426.67] x [120, 240]` camera clamping, GUI camera screen-lock, zoomed click unprojection, obstacle clamping + A* detour, mid-walk path replacement, 4-way cardinal facing, loop/pingpong/ellipse/stationary controllers); promoted `FW-SCENE-RENDERING-003-C-001`, `FW-SCENE-RENDERING-004-C-003`, and `FW-NAVIGATION-MOVEMENT-003-C-003` to `covered`. 4/4 targeted tests + `--preflight` passed.
 
 ---
 
