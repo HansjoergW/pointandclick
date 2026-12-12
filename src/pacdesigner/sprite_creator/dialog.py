@@ -184,6 +184,7 @@ class LpcSpriteCreatorDialog(QDialog):
             sub_layer=self._current_sub,
             body_type=self._body_type_combo.currentText(),
             search_text=self._search_edit.text(),
+            extended_only=(self._anim_mode_combo.currentIndex() == 1),
         )
         current_sel = self._model.get_selection(main_key=self._current_main.key, sub_layer=self._current_sub)
         selected_row = 0
@@ -220,8 +221,9 @@ class LpcSpriteCreatorDialog(QDialog):
         self._update_preview()
 
     def _on_anim_mode_changed(self, *, index: int) -> None:
-        """Toggle extended animations in the preview widget."""
+        """Toggle extended animations in the preview widget and refresh filtered assets."""
         self._preview.set_include_extended(include_extended=(index == 1))
+        self._refresh_assets()
 
     def _update_preview(self) -> None:
         """Resolve ordered layer PNG paths and update the live preview."""

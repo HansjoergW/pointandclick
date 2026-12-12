@@ -1,10 +1,8 @@
 """End-to-end tests for pacdesigner workspace lifecycle and preview staging."""
 
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
-from PySide6.QtWidgets import QApplication
 from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerAppDriver
 
 
@@ -15,49 +13,45 @@ from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerApp
 @pytest.mark.feature("F-DSN-PROJECT-IO-006", hash="288a6")
 @pytest.mark.spec("F-DSN-PROJECT-IO-006-C-002")
 def test_e2e_workspace_session_and_staging(
-    qapp: QApplication,
     designer_driver: DesignerAppDriver,
     designer_sandbox: Path,
 ) -> None:
-    """Verify workspace initialization, dirty preview staging, and clean shutdown lifecycle."""
+    """Verify workspace initialization, live dirty preview staging, real UI save cleanup, and window close."""
     driver = designer_driver
-    window = driver.window
     context = driver.context
 
     # Step 1: Verify project root and initial workspace creation
-    driver.step(description="Verify workspace initialization in project root")
-    qapp.processEvents()
-
-    coord = window.workspace_coordinator
+    driver.step(description="Step 1: Verify workspace initialization in project root")
+    coord = driver.window.workspace_coordinator
     assert coord.workspace_manager is not None
     assert coord.staging_manager is not None
     assert (designer_sandbox / ".pac" / "workspace.json").exists()
 
-    # Step 2: Mark scene dirty
-    driver.step(description="Mark scene dirty with in-memory edits")
-    context.set_layer_visible(layer="walkbox", visible=False)
-    context._set_dirty(is_dirty=True)
-    qapp.processEvents()
-    assert context.is_dirty is True
+    # Step 2: Make real UI edit on canvas and toggle guide layer in hierarchy
+    driver.step(description="Step 2: Make real UI edit via canvas vertex drag and toggle walkbox guide")
+    assert context.file_path is not None
+    disk_before = context.file_path.read_text(encoding="utf-8")
+    driver.toggle_hierarchy_visibility(item_id="walkbox", column="guide", checked=False)
+    driver.select_walkbox()
+    driver.select_vertices(indices=[0])
+    driver.drag_selection(primary_index=0, delta_dx=12.0, delta_dy=0.0)
+    assert driver.is_dirty()
+    assert context.file_path.read_text(encoding="utf-8") == disk_before
 
-    # Step 3: Trigger preview run and verify shadow file in staging
-    driver.step(description="Run preview and verify shadow staging file generation")
-    with patch.object(window._preview_coordinator.runner, "launch") as mock_launch:
-        window._preview_coordinator.action_run_preview()
-        mock_launch.assert_called_once()
-        staged_file = designer_sandbox / ".pac" / "staging" / f"{context.scene.id}.staged.yaml"
-        assert staged_file.exists()
+    # Step 3: Trigger live Run Preview toolbar action and verify staged YAML path is passed
+    driver.step(description="Step 3: Launch preview via live Run action and verify staged YAML handoff")
+    _program, args = driver.launch_preview_mocked()
+    staged_file = designer_sandbox / ".pac" / "staging" / f"{context.scene.id}.staged.yaml"
+    assert staged_file.exists()
+    assert str(staged_file) in args
 
-    # Step 4: Save scene explicitly and verify staging cleanup
-    driver.step(description="Save scene explicitly and verify staging cleanup")
-    with (
-        patch("PySide6.QtWidgets.QFileDialog.getSaveFileName", return_value=(str(context.file_path), "YAML")),
-        patch("pacdesigner.state.scene_io.SceneIO.save_scene"),
-    ):
-        coord.staging_manager.clean_staged_scene(scene_id=context.scene.id)
-        assert not staged_file.exists()
+    # Step 4: Trigger live File -> Save Scene action and verify automatic staging cleanup
+    driver.step(description="Step 4: Trigger live File -> Save Scene and verify automatic staging cleanup")
+    driver.save_scene()
+    assert not driver.is_dirty()
+    assert not staged_file.exists()
 
-    # Step 5: Orderly window shutdown
-    driver.step(description="Trigger coordinator shutdown and verify settings persisted")
-    coord.shutdown()
+    # Step 5: Close window cleanly via closeEvent and verify per-scene settings persisted
+    driver.step(description="Step 5: Close MainWindow cleanly and verify .pac/scenes/<id>.json persisted")
+    driver.close_window()
     assert (designer_sandbox / ".pac" / "scenes" / f"{context.scene.id}.json").exists()

@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
+    QSpinBox,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
@@ -75,11 +76,35 @@ class RunConfigurationDialog(QDialog):
         for ent_id, entrance in entrances.items():
             pos = entrance.position
             self._entrance_combo.addItem(f"Entrance: {ent_id} [{pos.x}, {pos.y}]", ent_id)
+        self._entrance_combo.addItem("(Custom Coordinates)", "__custom__")
+
+        self._custom_x_spin = QSpinBox(self)
+        self._custom_x_spin.setRange(0, 10000)
+        self._custom_y_spin = QSpinBox(self)
+        self._custom_y_spin.setRange(0, 10000)
+        if self._context.scene.player.start_point is not None:
+            self._custom_x_spin.setValue(int(self._context.scene.player.start_point.x))
+            self._custom_y_spin.setValue(int(self._context.scene.player.start_point.y))
 
         if self._initial_config and self._initial_config.entrance_id:
             idx = self._entrance_combo.findData(self._initial_config.entrance_id)
             if idx >= 0:
                 self._entrance_combo.setCurrentIndex(idx)
+        elif self._initial_config and self._initial_config.spawn_position is not None:
+            idx = self._entrance_combo.findData("__custom__")
+            if idx >= 0:
+                self._entrance_combo.setCurrentIndex(idx)
+            self._custom_x_spin.setValue(int(self._initial_config.spawn_position[0]))
+            self._custom_y_spin.setValue(int(self._initial_config.spawn_position[1]))
+
+        self._entrance_combo.currentIndexChanged.connect(lambda _idx: self._sync_custom_coords_enabled())
+        self._sync_custom_coords_enabled()
+
+        coords_row = QHBoxLayout()
+        coords_row.addWidget(QLabel("X:", self))
+        coords_row.addWidget(self._custom_x_spin)
+        coords_row.addWidget(QLabel("Y:", self))
+        coords_row.addWidget(self._custom_y_spin)
 
         self._facing_combo = QComboBox(self)
         self._facing_combo.addItems(["down", "up", "left", "right"])
@@ -89,8 +114,15 @@ class RunConfigurationDialog(QDialog):
                 self._facing_combo.setCurrentIndex(facing_idx)
 
         loc_form.addRow("Entrance:", self._entrance_combo)
+        loc_form.addRow("Custom Coords:", coords_row)
         loc_form.addRow("Facing:", self._facing_combo)
         layout.addWidget(location_group)
+
+    def _sync_custom_coords_enabled(self) -> None:
+        """Enable custom X/Y coordinate spinboxes only when Custom Coordinates is selected."""
+        is_custom = self._entrance_combo.currentData() == "__custom__"
+        self._custom_x_spin.setEnabled(is_custom)
+        self._custom_y_spin.setEnabled(is_custom)
 
     def _setup_inventory_section(self, *, layout: QVBoxLayout) -> None:
         inventory_group = QGroupBox("Initial Inventory", self)
@@ -274,7 +306,9 @@ class RunConfigurationDialog(QDialog):
         return variables
 
     def _resolve_spawn_position(self, *, selected_entrance: Any) -> tuple[float, float] | None:
-        """Resolve spawn position from selected entrance or scene player start_point."""
+        """Resolve spawn position from custom coordinates, selected entrance, or scene start_point."""
+        if selected_entrance == "__custom__":
+            return (float(self._custom_x_spin.value()), float(self._custom_y_spin.value()))
         entrances = self._context.scene.player.entrances or {}
         if selected_entrance and str(selected_entrance) in entrances:
             ent = entrances[str(selected_entrance)]
@@ -295,10 +329,11 @@ class RunConfigurationDialog(QDialog):
         narrative_variables = {**item_vars, **table_vars}
 
         selected_cutscene = self._cutscene_combo.currentData()
+        resolved_entrance = None if selected_entrance in (None, "__custom__") else str(selected_entrance)
         return PreviewConfigModel(
             scene_id=self._context.scene.id,
             scene_file_path=str(self._context.file_path.resolve()) if self._context.file_path else None,
-            entrance_id=str(selected_entrance) if selected_entrance else None,
+            entrance_id=resolved_entrance,
             spawn_position=spawn_pos,
             player_facing=facing,
             inventory=selected_items,

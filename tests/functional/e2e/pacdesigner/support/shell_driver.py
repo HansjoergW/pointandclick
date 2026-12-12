@@ -213,9 +213,9 @@ class ShellDriverMixin:
         raise AssertionError(f"Scene containing '{name_contains}' not found in toolbar. Available: {available}")
 
     def save_scene(self) -> None:
-        """Trigger File -> Save Scene action."""
-        self._window.action_save_scene()
-        self._pace("Saved active scene")
+        """Trigger File -> Save Scene QAction."""
+        self._window._save_action.trigger()
+        self._pace("Triggered File -> Save Scene action")
 
     def get_window_title(self) -> str:
         """Return MainWindow title string."""
@@ -241,6 +241,84 @@ class ShellDriverMixin:
             slowmo_ms=self._slowmo_ms,  # type: ignore[attr-defined]
             capsys=self._capsys,  # type: ignore[attr-defined]
         )
+
+    def zoom_canvas_via_wheel(self, *, steps: int) -> None:
+        """Dispatch real QWheelEvent(s) to CanvasPaneWidget to zoom in (>0) or out (<0)."""
+        from PySide6.QtCore import QPoint
+        from PySide6.QtGui import QWheelEvent
+        from PySide6.QtWidgets import QApplication
+
+        assert self._canvas_pane is not None, "CanvasPaneWidget is not initialized."
+        center = QPointF(self._canvas_pane.rect().center())
+        global_center = QPointF(self._canvas_pane.mapToGlobal(center.toPoint()))
+        delta_y = 120 if steps > 0 else -120
+        for _ in range(abs(steps)):
+            event = QWheelEvent(
+                center,
+                global_center,
+                QPoint(0, 0),
+                QPoint(0, delta_y),
+                Qt.MouseButton.NoButton,
+                Qt.KeyboardModifier.NoModifier,
+                Qt.ScrollPhase.NoScrollPhase,
+                False,
+            )
+            self._canvas_pane.wheelEvent(event)
+        QApplication.processEvents()
+        self._pace(f"Zoomed canvas via wheel ({steps} steps)")
+
+    def pan_canvas_via_drag(self, *, dx: float, dy: float) -> None:
+        """Dispatch real middle-button press/move/release QMouseEvents to pan CanvasPaneWidget."""
+        from PySide6.QtWidgets import QApplication
+
+        assert self._canvas_pane is not None, "CanvasPaneWidget is not initialized."
+        start = QPointF(self._canvas_pane.rect().center())
+        end = QPointF(start.x() + dx, start.y() + dy)
+
+        press = QMouseEvent(
+            QEvent.Type.MouseButtonPress,
+            start,
+            QPointF(self._canvas_pane.mapToGlobal(start.toPoint())),
+            Qt.MouseButton.MiddleButton,
+            Qt.MouseButton.MiddleButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
+        move = QMouseEvent(
+            QEvent.Type.MouseMove,
+            end,
+            QPointF(self._canvas_pane.mapToGlobal(end.toPoint())),
+            Qt.MouseButton.NoButton,
+            Qt.MouseButton.MiddleButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
+        release = QMouseEvent(
+            QEvent.Type.MouseButtonRelease,
+            end,
+            QPointF(self._canvas_pane.mapToGlobal(end.toPoint())),
+            Qt.MouseButton.MiddleButton,
+            Qt.MouseButton.NoButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
+        self._canvas_pane.mousePressEvent(press)
+        self._canvas_pane.mouseMoveEvent(move)
+        self._canvas_pane.mouseReleaseEvent(release)
+        QApplication.processEvents()
+        self._pace(f"Panned canvas via middle-button drag ({dx}, {dy})")
+
+    def get_canvas_zoom(self) -> float:
+        """Return current canvas viewport zoom factor."""
+        assert self._canvas_pane is not None, "CanvasPaneWidget is not initialized."
+        return float(self._canvas_pane.current_zoom)
+
+    def get_canvas_pan(self) -> tuple[float, float]:
+        """Return current canvas viewport pan offset (x, y)."""
+        assert self._canvas_pane is not None, "CanvasPaneWidget is not initialized."
+        offset = self._canvas_pane.pan_offset
+        return (float(offset.x()), float(offset.y()))
+
+    def wait_until(self, *, predicate: object, timeout_ms: int = 3000) -> None:
+        """Wait until predicate() returns True using the driver's QtBot."""
+        self._qtbot.waitUntil(predicate, timeout=timeout_ms)  # type: ignore[attr-defined]
 
     def shutdown_workspace(self) -> None:
         """Persist workspace and per-scene settings via WorkspaceCoordinator.shutdown()."""

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-11T16:11:22.768035+00:00",
+  "generated_at": "2026-12-12T05:22:12.416721+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -82,14 +82,14 @@
     "tests/functional/e2e/pacdesigner/support/lpc_driver.py": {
       "summary": "LPC Sprite Creator dialog driver mixin.",
       "category": "e2e",
-      "hash": "sha256:049c5a45cc5fddaab25c2108490c0a0e596237c394c7882a4c9fe7ddf2272dde",
+      "hash": "sha256:b81f1358f853c79b165f25aa521af13adcc7c3c05bd214631efee0f57520e06b",
       "compliance_rules": [],
       "test_cases": []
     },
     "tests/functional/e2e/pacdesigner/support/preview_driver.py": {
       "summary": "Preview Runner and Run Configuration Dialog driver mixin.",
       "category": "e2e",
-      "hash": "sha256:225875cb0b89716d58acca090b95370e98fd8c6d5bb1a3a6139303f879093707",
+      "hash": "sha256:01d89dd7da4c35bd35576dd0ba6138c9f15cb018a58b28fa960461b4fd1c6d44",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -103,7 +103,7 @@
     "tests/functional/e2e/pacdesigner/support/shell_driver.py": {
       "summary": "Shell, menu bar, toolbar, undo/redo, and project I/O driver mixin.",
       "category": "e2e",
-      "hash": "sha256:225ae761068a1c9c77f03f70dc9c421f507fa06c8374d218c7467c1d0654f613",
+      "hash": "sha256:2363a3ff767ee88aaf0bff7614ef86062ad6f5de69aee5b66c13206ddb4b46dc",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -224,7 +224,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_lpc_sprite_creator_ui.py": {
       "summary": "End-to-End tests for DSN-LPC-SPRITE-CREATOR 4-column UI, filtering, preview, and definition loading.",
       "category": "e2e",
-      "hash": "sha256:e0270f34e89c54bb20f015602919a1a5d9b33931c1ff4c6bda9b7cf7ec8f510f",
+      "hash": "sha256:abe46ff93b5ce8c3f179e8aca7aad1d180adcfa4a92f003024a23ed5f4b1b2de",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_4column_ui_filtering_and_live_preview",
@@ -250,23 +250,23 @@
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_preview_runner.py": {
-      "summary": "End-to-End tests for DSN-PREVIEW-RUNNER: RunConfigurationDialog, state injection, and runner lifecycle.",
+      "summary": "End-to-End tests for DSN-PREVIEW-RUNNER: RunConfigurationDialog, state injection, and runtime verification.",
       "category": "e2e",
-      "hash": "sha256:4ce30d49f5726ac6ae3213c3dfd4b780886f662c01239b5b6b2c0bf10be2b2ce",
+      "hash": "sha256:e9634b9eb9d4001b17f7ce65c7622e9cbfbde4cac3038d4a7dda8d848aadaf69",
       "compliance_rules": [],
       "test_cases": [
         "test_preview_run_configuration_dialog_and_persistence",
-        "test_preview_runner_state_injection_flags_and_lifecycle"
+        "test_preview_runner_state_injection_runtime_isolation_and_lifecycle"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py": {
-      "summary": "End-to-End tests for DSN-PROJECT-IO: YAML serialization, session restore, and staging.",
+      "summary": "End-to-End tests for DSN-PROJECT-IO: CLI discovery, YAML schema/flow, session restore, and staging.",
       "category": "e2e",
-      "hash": "sha256:8f80404a1feb97987ff13e59e3e595bad54216f8ab6242ea27394764fb6e0a00",
+      "hash": "sha256:e7b90e64713968593bba068c58396cd1e5f8e3dc728379acc6d2eea3a3bfdf6a",
       "compliance_rules": [],
       "test_cases": [
+        "test_project_io_cli_cwd_discovery_yaml_schema_and_transient_undo",
         "test_project_io_dirty_switch_external_change_and_preview_cleanup",
-        "test_project_io_save_yaml_schema_signals_and_transient_undo",
         "test_project_io_session_restore_and_per_scene_settings"
       ]
     },
@@ -300,9 +300,9 @@
       ]
     },
     "tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py": {
-      "summary": "E2E tests for LPC Sprite Creator integration in PacDesigner.",
+      "summary": "E2E tests for LPC Sprite Creator integration in PacDesigner via live Inspector & Toolbar.",
       "category": "e2e",
-      "hash": "sha256:409fd829563f82e018933a84982f53569617fcf618b8ddd519e26c801555d9e3",
+      "hash": "sha256:1f5a0f10e89a7a5ee4328d70da1d721d1a200196aaf623dacba187df6a8c7a30",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_sprite_creator_e2e_export_and_assign"
@@ -311,7 +311,7 @@
     "tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py": {
       "summary": "End-to-end tests for pacdesigner workspace lifecycle and preview staging.",
       "category": "e2e",
-      "hash": "sha256:c8d819e1643a25640ee41ab8f23357d9028bc80e24266719cbc20445313a1fb9",
+      "hash": "sha256:25b31ddacd41912da1022c70d201c3ada99fdf83fb7fa5f607246edcfa1cd1f9",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_workspace_session_and_staging"

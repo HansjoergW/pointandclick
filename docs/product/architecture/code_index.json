@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-11T16:00:55.256330+00:00",
+  "generated_at": "2026-12-12T05:20:45.078883+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1447,7 +1447,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:0420ae44efc7d45768b6f7eecb9a127afcd5ebaf4956692110c9d89e42afa039",
+      "hash": "sha256:1a6b872d8f01eb4675dcc23dcb819c004e7f9fd1c5764f356766cd9ddb686e05",
       "symbols": [
         "MainWindow"
       ]
@@ -1455,7 +1455,7 @@
     "src/pacdesigner/app/main_window_file_actions.py": {
       "summary": "File dialog and scene IO action handlers for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:60cc208055d3688b90f650992c9e211b32399f72b4411d20ac9230c9f12f38aa",
+      "hash": "sha256:4cf3e05877b09e7340c0c2a9225c9cdccbbf94e31a3661c927f78439bdcdf2f2",
       "symbols": [
         "MainWindowFileActions"
       ]
@@ -1463,7 +1463,7 @@
     "src/pacdesigner/app/preview_actions_coordinator.py": {
       "summary": "Coordinator managing preview actions, toolbar triggers, and runner lifecycle for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:be715c6d79d8bc6c95f85ef40e7bc584f01ebabe348685371e7f384204e7989f",
+      "hash": "sha256:2f3c56d65fa77b073e59a5c1bdced2099f168407b172d2cb2dcf287d01e4248e",
       "symbols": [
         "PreviewActionsCoordinator"
       ]
@@ -1479,7 +1479,7 @@
     "src/pacdesigner/app/workspace_coordinator.py": {
       "summary": "Coordinator managing workspace persistence, scene configuration, and preview lifecycle.",
       "layer": "designer.app",
-      "hash": "sha256:15fca382cf266642ea7d36cb0ea57f7528bcc1e141b9f3a7cf72a9d56d60e999",
+      "hash": "sha256:a834d7f01bff294d213e6c9cc76fbbf3b54242bbe889a35c4713070791e2aabc",
       "symbols": [
         "WorkspaceCoordinator"
       ]
@@ -2162,7 +2162,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:bbbfbad775897da12eca8dbcd50ec20857db7badc4a70ee9742d5891a5730996",
+      "hash": "sha256:303d92c85237a305f19e909e1f4d3ae86c931ffa7c840a957ad9cc7b0ee599cd",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2352,7 +2352,7 @@
     "src/pacdesigner/preview/run_dialog.py": {
       "summary": "Dialog allowing authors to configure preview launch parameters and simulation state.",
       "layer": "designer.preview",
-      "hash": "sha256:8c2c966e141b485e69841aa4861f20a3633e042bb80e0b1be87626d85bf531e6",
+      "hash": "sha256:07c663e6898f9a5671e12a973c87e5af0d970ff8821d43386b14ba4808cc655d",
       "symbols": [
         "RunConfigurationDialog"
       ]
@@ -2410,7 +2410,7 @@
     "src/pacdesigner/sprite_creator/dialog.py": {
       "summary": "4-column PySide6 dialog for assembling and exporting LPC character spritesheets.",
       "layer": "designer.sprite_creator",
-      "hash": "sha256:db8683c04d607ea3e0371fca0028a92699d2a3b68fea5f16546ebb606b3e7f23",
+      "hash": "sha256:efa56a41eec579ef82c5362211e340f369937c27b8c07a82d0c70f34323e06ac",
       "symbols": [
         "LpcSpriteCreatorDialog"
       ]
@@ -2460,7 +2460,7 @@
     "src/pacdesigner/state/disk_watcher.py": {
       "summary": "File system watcher for detecting external disk modifications to scene files.",
       "layer": "designer.state",
-      "hash": "sha256:c6f59a1c00dc94b48bdb8b0e14f7f8dff227b17d175961723458654db0319a2d",
+      "hash": "sha256:035f0c4277858f06cbe4178fac7907f25c7d451e903aa2428a69b5837e5366bd",
       "symbols": [
         "DiskChangeWatcher"
       ]
@@ -2542,7 +2542,7 @@
     "src/pacdesigner/state/workspace_models.py": {
       "summary": "Data models for pacdesigner workspace configuration and per-scene editor state.",
       "layer": "designer.state",
-      "hash": "sha256:5b03c64813f44e6902caccd1e79486b661a0397ac61e0567a5b1554e947ef1f4",
+      "hash": "sha256:358166c7df73cb44b3cab7e85936ef585b9396a4b4a6102b72582a270668afca",
       "symbols": [
         "CameraConfigModel",
         "GuidesConfigModel",

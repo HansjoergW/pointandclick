@@ -156,6 +156,7 @@ class SceneEditorConfigModel:
     camera: CameraConfigModel = field(default_factory=CameraConfigModel)
     guides: GuidesConfigModel = field(default_factory=GuidesConfigModel)
     preview_config: dict[str, Any] | None = None
+    hidden_game_entities: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize scene editor config to dictionary."""
@@ -167,6 +168,8 @@ class SceneEditorConfigModel:
         }
         if self.preview_config is not None:
             data["preview_config"] = self.preview_config
+        if self.hidden_game_entities:
+            data["hidden_game_entities"] = list(self.hidden_game_entities)
         return data
 
     @classmethod
@@ -175,10 +178,13 @@ class SceneEditorConfigModel:
         cam_data = data.get("camera", {})
         guides_data = data.get("guides", {})
         raw_preview = data.get("preview_config")
+        raw_hidden = data.get("hidden_game_entities")
+        hidden_ids = [str(item) for item in raw_hidden] if isinstance(raw_hidden, list) else []
         return cls(
             scene_id=scene_id,
             version=int(data.get("version", 1)),
             camera=CameraConfigModel.from_dict(data=cam_data if isinstance(cam_data, dict) else {}),
             guides=GuidesConfigModel.from_dict(data=guides_data if isinstance(guides_data, dict) else {}),
             preview_config=dict(raw_preview) if isinstance(raw_preview, dict) else None,
+            hidden_game_entities=hidden_ids,
         )
