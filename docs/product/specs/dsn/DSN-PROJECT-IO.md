@@ -65,7 +65,7 @@ Serializes and deserializes scene definitions using PyYAML with custom emitter r
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-PROJECT-IO-002-C-001` | Saved scene YAML files format all 2D coordinate pairs as compact flow sequences. | `IMPLEMENTED` | `true` | `80f04` |
 | `F-DSN-PROJECT-IO-002-C-002` | Saving a scene clears the dirty indicator in the window title and status bar. | `IMPLEMENTED` | `true` | `60a57` |
-| `F-DSN-PROJECT-IO-002-C-003` | Saved YAML strictly validates against engine JSON schema scene.schema.json without errors. | `IMPLEMENTED` | `true` | `98a9b` |
+| `F-DSN-PROJECT-IO-002-C-003` | Saved YAML strictly validates against the engine `SceneModel` schema without errors. | `IMPLEMENTED` | `true` | `aade4` |
 
 ### F-DSN-PROJECT-IO-003: Active Document Context State Container
 - **Status:** IMPLEMENTED
