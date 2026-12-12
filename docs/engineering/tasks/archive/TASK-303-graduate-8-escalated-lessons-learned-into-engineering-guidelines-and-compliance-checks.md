@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-303: Graduate 8 Escalated Lessons Learned into Engineering Guidelines and Compliance Checks
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Source Lessons Learned: [lessons_learned.md](../../lessons_learned.md) (`LL-IMP-003`, `LL-IMP-009`, `LL-IMP-016`, `LL-IMP-017`, `LL-IMP-019`, `LL-IMP-025`, `LL-IMP-027`, `LL-IMP-028`)
@@ -309,7 +309,9 @@ Captures quantitative efficiency metrics, detected hotspots/loops, and actionabl
 
 ### 4. Actionable Lessons Learned for Repository
 <!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- `manage_lessons.py graduate` regex (`\n-\s+\*\*Status:\*\*`) fails when a blank line separates `### LL-IMP-NNN:` from `- **Status:**`; update regex to `\n+-\s+\*\*Status:\*\*` and automatically prune graduated blocks into Section 5 in a future tooling polish.
+- Pre-verify `ASTContext.from_file(path=...)` and `ProjectContext(workspace_root=..., all_files=...)` signatures via `ast_get_signature` before authoring compliance rule unit tests to avoid first-run signature `TypeError`s.
+- All 8 previously escalated operational lessons (`LL-IMP-003`, `009`, `016`, `017`, `019`, `025`, `027`, `028`) are now enforced automatically at `Severity.ERROR` via `P-*` rules and pruned from the active buffer.
 
 ---
 
