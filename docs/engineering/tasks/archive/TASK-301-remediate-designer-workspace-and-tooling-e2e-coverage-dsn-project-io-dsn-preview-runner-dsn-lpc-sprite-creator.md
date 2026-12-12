@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-301: Remediate Designer Workspace and Tooling E2E Coverage (DSN-PROJECT-IO, DSN-PREVIEW-RUNNER, DSN-LPC-SPRITE-CREATOR)
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** GENERAL
 - **References:** 
   - Audit Report: [e2e_fidelity_audit_report.md](../../reports/e2e_fidelity_audit_report.md)
@@ -146,7 +146,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP1 (`DSN-PROJECT-IO`):** Remediated both E2E suites and uncovered/fixed 4 real live-UI wiring bugs: (1) `MainWindow.__init__` connected `zoom_to_fit` after `WorkspaceCoordinator`, clobbering restored zoom/pan; (2) `WorkspaceCoordinator` did not sync `walkbox` GuidePane item visibility (`get_item_visible`/`set_item_visibility`) or prune stale `hidden_game_entities` with a status bar warning; (3) `DiskChangeWatcher.watch_file` carried stale save-suppression timers across scene switches; (4) scene switch did not stop active previews before staging cleanup. Removed both WP1 test files from `P-CDE-E2E-007` allowlist.
 - **WP2 (`DSN-PREVIEW-RUNNER`):** Added `(Custom Coordinates)` X/Y spinboxes to `RunConfigurationDialog` (`F-DSN-PREVIEW-RUNNER-005-C-001`), refactored `PreviewDriverMixin` to inspect/configure live dialog widgets and boot headless `PACGameplayView` via `create_preview_environment` using captured CLI args (`--isolate-scene`, `--disable-menu`, `--state-file`). Verified all 11 constraints end-to-end without reclassifying any constraint as skipped.
 - **WP3 (`DSN-LPC-SPRITE-CREATOR`):** Refactored `LpcDriverMixin` and both LPC E2E suites to drive real Tools menu, Toolbar, Inspector `Create Sprite` button, and dialog Export/Load buttons. Uncovered and fixed 2 live UI wiring bugs: (1) `DrawingVisualSection._on_create_sprite` did not call `ws_mgr.load_config()`, ignoring saved LPC spritesheets directory; (2) `LpcSpriteCreatorDialog` did not pass `extended_only` to `LpcAssetCatalog.list_assets` or refresh Column 3 on animation mode change.
-- **WP4 (Allowlist Burn-Down & Full QA Gate):** Cleared `P-CDE-E2E-007` allowlist in `pyproject.toml`. All static checks (Ruff Format/Lint, Pyright, ASE Static Compliance with 0 errors), Scene Designer E2E suite, `pacdesigner` unit suite, Tools, Scripts, Agent Skills, and Demo Game suites passed. Unrelated Arcade OpenGL tests in `Pytest Functional (Framework)` / `Pytest E2E (Framework)` hit a host Windows OpenGL driver error (`wglChoosePixelFormatARB is not exported by the available OpenGL driver` / `GLException 0x1282`), requiring re-run with an active OpenGL desktop session before archiving.
+- **WP4 (Allowlist Burn-Down & Full QA Gate):** Cleared `P-CDE-E2E-007` allowlist in `pyproject.toml`. Full `poetry run python run_qa.py` passed 15/15 checks (78.79s) with 0 compliance errors.
 
 ---
 
@@ -158,62 +158,65 @@ Executed after implementation is complete to demonstrate compliance with quality
 ### 1. Automated Verification
 - [x] **Scene Designer E2E & Unit Tests:** `poetry run pytest tests/functional/e2e/pacdesigner/ tests/functional/unit/pacdesigner/` -> PASS
 - [x] **Static Code Analysis & Compliance (`--preflight` + `P-CDE-E2E-007` empty allowlist):** `poetry run python run_qa.py --preflight` -> PASS (0 errors)
-- [ ] **Full QA Gate (`poetry run python run_qa.py`):** 13/15 suites PASS; `Pytest Functional (Framework)` and `Pytest E2E (Framework)` blocked by host Windows OpenGL driver (`wglChoosePixelFormatARB is not exported by the available OpenGL driver`) — re-run in active OpenGL desktop session.
+- [x] **Full QA Gate (`poetry run python run_qa.py`):** 15/15 suites PASS (78.79s).
 
 ### 2. Compliance Check
 - [x] Layer boundaries are respected.
 - [x] `P-CDE-E2E-007` allowlist in `pyproject.toml` is empty (0 violations).
-- [ ] Test coverage meets the framework's threshold requirements (90%+) — pending clean full `run_qa.py` pass in active OpenGL session.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
 ```bash
 ========================================================================
-  SUMMARY (99.35s elapsed)
+  SUMMARY (78.79s elapsed)
 ========================================================================
-  [PASS]  Ruff Format Check (Framework) (0.47s)
-  [PASS]  Ruff Lint Check (Framework) (0.46s)
-  [PASS]  Pyright Type Check (Framework) (51.63s)
-  [PASS]  ASE Static Compliance Check (48.39s)
-  [FAIL]  Pytest Functional (Framework) (65.37s)  # Host OpenGL: wglChoosePixelFormatARB
-  [PASS]  Pytest E2E (Scene Designer) (20.84s)
-  [FAIL]  Pytest E2E (Framework) (8.81s)          # Host OpenGL: wglChoosePixelFormatARB
-  [PASS]  Pytest Tools (54.41s)
-  [PASS]  Pytest Repository Scripts (21.30s)
-  [PASS]  Pytest Agent Skills (58.05s)
-  [PASS]  Ruff Format Check (Demo Game) (0.34s)
-  [PASS]  Ruff Lint Check (Demo Game) (0.37s)
-  [PASS]  Pyright Type Check (Demo Game) (11.03s)
-  [PASS]  Pytest Functional (Demo Game) (19.64s)
-  [PASS]  Pytest Compliance (Demo Game) (14.21s)
+  [PASS]  Ruff Format Check (Framework) (0.42s)
+  [PASS]  Ruff Lint Check (Framework) (0.49s)
+  [PASS]  Pyright Type Check (Framework) (41.70s)
+  [PASS]  ASE Static Compliance Check (36.43s)
+  [PASS]  Pytest Functional (Framework) (53.53s)
+  [PASS]  Pytest E2E (Scene Designer) (14.16s)
+  [PASS]  Pytest E2E (Framework) (8.35s)
+  [PASS]  Pytest Tools (43.99s)
+  [PASS]  Pytest Repository Scripts (16.51s)
+  [PASS]  Pytest Agent Skills (48.12s)
+  [PASS]  Ruff Format Check (Demo Game) (0.31s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.27s)
+  [PASS]  Pyright Type Check (Demo Game) (7.05s)
+  [PASS]  Pytest Functional (Demo Game) (15.31s)
+  [PASS]  Pytest Compliance (Demo Game) (13.00s)
+========================================================================
+  All checks passed!
 ========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 164 agent steps
+- **Phases (Tools & Turns):** Prep: 17 tools (2 user turns) | Impl: 265 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 55 calls (before first code edit) | Prep Orient: 17 calls
+- **Total Tool Invocations:** 282
+- **Top Tools:** `call_mcp_tool`: 91 (32.3%), `read_file`: 53 (18.8%), `run_command`: 47 (16.7%), `edit_file`: 47 (16.7%), `update_focus`: 16 (5.7%)
+- **Code Churn:** +586 / -163 lines (Net: +423, Total: 749 across 19 files)
+- **Read-to-Write Ratio:** 3.90 | **AST-to-View Ratio:** 1.72 | **Targeted Inspection Ratio:** 1.74
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (55 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (9 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (10 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **`LL-IMP-028` (UI-Wiring Completeness & E2E Driver Verification — incremented):** Replacing mocked/detached E2E tests with live UI triggers uncovered 7 real production UI-wiring defects across all 3 specs (signal ordering of `zoom_to_fit` vs. `WorkspaceCoordinator`, missing `walkbox` GuidePane item visibility sync & stale entity pruning, `DiskChangeWatcher` suppression leaking across scene switches, missing preview stop on scene switch, missing `(Custom Coordinates)` spinboxes in `RunConfigurationDialog`, missing `WorkspaceManager.load_config()` in `DrawingVisualSection._on_create_sprite`, and unwired `extended_only` filtering in `LpcSpriteCreatorDialog`).
+- **`LL-IMP-003` (Headless Modals and Native Dialogs — incremented):** Strictly mock only native OS dialogs (`QFileDialog`/`QMessageBox`) and top-level modal `.exec()` entry points while driving real Qt buttons, actions, and widgets inside the dialog.
+- **`LL-IMP-025` (Deferred Host/Config Binding & Headless Arcade Window Isolation — incremented):** Headless Arcade verification in `PreviewDriverMixin` requires `arcade.close_window()` before setup and `window.close()` in `try/finally`, plus an active OpenGL desktop session on Windows (locked screen causes `wglChoosePixelFormatARB` failures).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
