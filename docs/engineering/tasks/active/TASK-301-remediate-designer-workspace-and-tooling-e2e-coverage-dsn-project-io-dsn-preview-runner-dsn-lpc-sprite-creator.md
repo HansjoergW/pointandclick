@@ -79,7 +79,7 @@ Close the E2E fidelity gap across the Designer workspace, persistence, preview r
   - [x] **WP1: Remediate `DSN-PROJECT-IO` E2E Coverage**
     - Tests: `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py`, `tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py`
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Remediate `DSN-PREVIEW-RUNNER` E2E Coverage & `PreviewDriverMixin`**
+  - [x] **WP2: Remediate `DSN-PREVIEW-RUNNER` E2E Coverage & `PreviewDriverMixin`**
     - Docs: `docs/product/usecases/dsn/e2e_coverage.yaml` (if any OS-subprocess constraint is reclassified)
     - Tests: `tests/functional/e2e/pacdesigner/support/preview_driver.py`, `tests/functional/e2e/pacdesigner/test_e2e_preview_runner.py`
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -122,6 +122,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [main_window_file_actions.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window_file_actions.py) (stop preview before loading new scene)
   - [MODIFY] [preview_actions_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/preview_actions_coordinator.py) (reset Run/Stop action state in `action_stop_preview` when runner is not running)
   - [MODIFY] [disk_watcher.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/disk_watcher.py) (reset suppression window when switching watched file)
+- [x] **Component: Preview Run Configuration Dialog (WP2)**
+  - [MODIFY] [run_dialog.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/preview/run_dialog.py) (added `(Custom Coordinates)` option and X/Y spinboxes for `F-DSN-PREVIEW-RUNNER-005-C-001`)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1: `DSN-PROJECT-IO` E2E Tests & Shell Driver**
@@ -129,9 +131,13 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_workspace_lifecycle_e2e.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py) (live UI edit, staged preview path check, live Save cleanup, clean window close)
   - [MODIFY] [test_e2e_project_io_persistence.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py) (CLI/CWD discovery, compact flow & schema validation, 2-scene UI zoom/pan/guides persistence, stale entity pruning, Cancel/Discard/Save dirty switch, real `QFileSystemWatcher` retain/reload)
   - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) (removed WP1 E2E files from `P-CDE-E2E-007` allowlist)
+- [x] **WP2: `DSN-PREVIEW-RUNNER` E2E Tests & `PreviewDriverMixin`**
+  - [MODIFY] [preview_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/preview_driver.py) (live `Run -> Run Configuration...` widget inspection/mutation for custom coords + story vars, `stop_preview()`, and headless `PACGameplayView` runtime verification via `create_preview_environment`)
+  - [MODIFY] [test_e2e_preview_runner.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_preview_runner.py) (reopen dialog to assert UI widget restoration, verify state JSON with story vars, verify headless Arcade spawn/inventory/menu-suppression/ESC/isolated-exit-suppression, and verify `QProcess.terminate` on window close)
 
 ### 3. Execution Log / Notes
 - **WP1 (`DSN-PROJECT-IO`):** Remediated both E2E suites and uncovered/fixed 4 real live-UI wiring bugs: (1) `MainWindow.__init__` connected `zoom_to_fit` after `WorkspaceCoordinator`, clobbering restored zoom/pan; (2) `WorkspaceCoordinator` did not sync `walkbox` GuidePane item visibility (`get_item_visible`/`set_item_visibility`) or prune stale `hidden_game_entities` with a status bar warning; (3) `DiskChangeWatcher.watch_file` carried stale save-suppression timers across scene switches; (4) scene switch did not stop active previews before staging cleanup. Removed both WP1 test files from `P-CDE-E2E-007` allowlist.
+- **WP2 (`DSN-PREVIEW-RUNNER`):** Added `(Custom Coordinates)` X/Y spinboxes to `RunConfigurationDialog` (`F-DSN-PREVIEW-RUNNER-005-C-001`), refactored `PreviewDriverMixin` to inspect/configure live dialog widgets and boot headless `PACGameplayView` via `create_preview_environment` using captured CLI args (`--isolate-scene`, `--disable-menu`, `--state-file`). Verified all 11 constraints end-to-end without reclassifying any constraint as skipped.
 
 ---
 

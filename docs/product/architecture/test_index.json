@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T05:10:28.881990+00:00",
+  "generated_at": "2026-12-12T05:17:38.692600+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -89,7 +89,7 @@
     "tests/functional/e2e/pacdesigner/support/preview_driver.py": {
       "summary": "Preview Runner and Run Configuration Dialog driver mixin.",
       "category": "e2e",
-      "hash": "sha256:225875cb0b89716d58acca090b95370e98fd8c6d5bb1a3a6139303f879093707",
+      "hash": "sha256:01d89dd7da4c35bd35576dd0ba6138c9f15cb018a58b28fa960461b4fd1c6d44",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -250,19 +250,19 @@
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_preview_runner.py": {
-      "summary": "End-to-End tests for DSN-PREVIEW-RUNNER: RunConfigurationDialog, state injection, and runner lifecycle.",
+      "summary": "End-to-End tests for DSN-PREVIEW-RUNNER: RunConfigurationDialog, state injection, and runtime verification.",
       "category": "e2e",
-      "hash": "sha256:4ce30d49f5726ac6ae3213c3dfd4b780886f662c01239b5b6b2c0bf10be2b2ce",
+      "hash": "sha256:e9634b9eb9d4001b17f7ce65c7622e9cbfbde4cac3038d4a7dda8d848aadaf69",
       "compliance_rules": [],
       "test_cases": [
         "test_preview_run_configuration_dialog_and_persistence",
-        "test_preview_runner_state_injection_flags_and_lifecycle"
+        "test_preview_runner_state_injection_runtime_isolation_and_lifecycle"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py": {
       "summary": "End-to-End tests for DSN-PROJECT-IO: CLI discovery, YAML schema/flow, session restore, and staging.",
       "category": "e2e",
-      "hash": "sha256:0ae9fd3995b4ff002082c4bab4372f30e25fbe759801e752fe6b19b149127275",
+      "hash": "sha256:e7b90e64713968593bba068c58396cd1e5f8e3dc728379acc6d2eea3a3bfdf6a",
       "compliance_rules": [],
       "test_cases": [
         "test_project_io_cli_cwd_discovery_yaml_schema_and_transient_undo",
