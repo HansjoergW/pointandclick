@@ -416,3 +416,25 @@ def draw_box(x: float, y: float, width: float, height: float): ...
 ```python
 def draw_box(position: Point, size: Dimension): ...
 ```
+
+---
+
+### P-CDE-PYT-017 Anti-Scratch Script Execution and Repository Hygiene
+**Description:** Standalone scratch reproduction scripts (scratch/*.py, repro_*.py, tmp_*.py) are strictly forbidden in the repository; apply targeted fixes directly and verify via existing pytest suites.
+
+**Rationale:** Ad-hoc scratch scripts derail debugging, introduce shell quoting issues, and duplicate existing pytest fixtures; runtime blocking is enforced by scripts/loop_detector.py.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-CDE-PYT-017-C-01 | No committed Python scratch scripts (scratch/*.py, repro_*.py, tmp_*.py) exist in the workspace (runtime execution is additionally blocked by scripts/loop_detector.py). | Static | AntiScratchRepositoryHygieneRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+poetry run python scratch/repro_scene_bug.py
+```
+✅ **Correct:**
+```python
+poetry run pytest tests/functional/unit/pacframework/core/json/test_loader.py -v
+```

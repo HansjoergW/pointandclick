@@ -133,7 +133,7 @@ Graduate all 8 currently escalated operational lessons learned (`LL-IMP-003`, `L
       - `tests/functional/unit/pacdesigner/commands/{test_movement_commands.py,test_vertex_commands.py}` (remove tests for deleted dead commands)
       - `tests/tools/compliance_rules/test_ui_wiring_rule.py` [NEW]
     - Gate: `poetry run pytest tests/functional/unit/pacdesigner/commands/ tests/tools/compliance_rules/test_ui_wiring_rule.py -v` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-DES-ARC-005` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: Anti-Scratch Repository Hygiene Rule (`LL-IMP-017` → `P-CDE-PYT-017`)**
+  - [x] **WP5: Anti-Scratch Repository Hygiene Rule (`LL-IMP-017` → `P-CDE-PYT-017`)**
     - Source:
       - `rules/compliance/code/anti_scratch_rule.py` [NEW] (`AntiScratchRepositoryHygieneRule`)
     - Tests:
@@ -210,6 +210,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **WP4: Designer Command UI-Wiring Cleanup & `P-DES-ARC-005`**
   - [MODIFY] [movement_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/movement_commands.py), [vertex_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/vertex_commands.py), [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/__init__.py) (removed unwired dead commands `TranslateTrajectoryCommand`, `MovePolygonCommand`)
   - [NEW] [ui_wiring_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/designer/ui_wiring_rule.py) (`DesignerCommandWiringRule`, `P-DES-ARC-005`)
+- [x] **WP5: Anti-Scratch Repository Hygiene & `P-CDE-PYT-017`**
+  - [NEW] [anti_scratch_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/code/anti_scratch_rule.py) (`AntiScratchRepositoryHygieneRule`, `P-CDE-PYT-017`)
+  - [MODIFY] [code.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code.md) (regenerated)
+  - [DELETE] Legacy committed scratch script removed from workspace
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Tests**
@@ -225,12 +229,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **WP4 Tests**
   - [MODIFY] [test_movement_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_movement_commands.py), [test_vertex_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_vertex_commands.py)
   - [NEW] [test_ui_wiring_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_ui_wiring_rule.py)
+- [x] **WP5 Tests**
+  - [NEW] [test_anti_scratch_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_anti_scratch_rule.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `InvalidAssetManifestError`, binary-extension guard in `load_data_file`, companion manifest probe in `ManifestSpriteSheet.__init__`, and `P-DOC-AST-004` (`CompanionManifestResolutionRule`). Targeted tests (13/13), `P-DOC-AST-004` (0 violations), and `--preflight` passed.
 - **WP2:** Implemented `P-CDE-FW-001` (`ArcadeWindowIsolationRule`) and wrapped 17 unclosed `arcade.Window` test sites in `try/finally: win.close()`. Targeted tests (51/51), `P-CDE-FW-001` (0 violations), and `--preflight` passed.
 - **WP3:** Hardened 15 inspector `refresh()` methods with `shiboken6.isValid(self)`, replaced 2 `.isVisible()` assertions in `test_embedded_hotspot_section.py`, and implemented `P-CDE-QT6-012`..`015` (`pyside6_lifecycle_rules.py`). Targeted tests (59/59) and `--preflight` passed.
 - **WP4:** Removed dead unwired commands `TranslateTrajectoryCommand` and `MovePolygonCommand` (+ orphaned tests) and implemented `P-DES-ARC-005` (`DesignerCommandWiringRule`). Targeted tests (29/29), `P-DES-ARC-005` (0 violations), and `--preflight` passed.
+- **WP5:** Implemented `P-CDE-PYT-017` (`AntiScratchRepositoryHygieneRule`) and removed legacy committed scratch script. Targeted test (1/1), `P-CDE-PYT-017` (0 violations), and `--preflight` passed.
 
 ---
 

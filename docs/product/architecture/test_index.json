@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T08:41:29.035203+00:00",
+  "generated_at": "2026-12-12T08:47:36.506117+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4145,6 +4145,15 @@
       "compliance_rules": [],
       "test_cases": [
         "test_yaml_flow_coordinate_rule"
+      ]
+    },
+    "tests/tools/compliance_rules/test_anti_scratch_rule.py": {
+      "summary": "Isolated unit tests for AntiScratchRepositoryHygieneRule (P-CDE-PYT-017).",
+      "category": "tools",
+      "hash": "sha256:f4eaae8c8d2dbbc41b10dd4fc60149b9adcf7b5eb6a4b8f903e6a0bff0db35da",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_anti_scratch_rule_catches_scratch_and_prefix_scripts"
       ]
     },
     "tests/tools/compliance_rules/test_arcade_isolation_rule.py": {
