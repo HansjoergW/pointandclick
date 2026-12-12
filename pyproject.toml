@@ -289,8 +289,4 @@ categories = [
 "CDE-TST-007" = { enabled = true, severity = "error", test_roots = ["tests/functional"], forbidden_prefixes = ["demo_game", "localtools"], allowed_resource_roots = ["tests/functional", "tests/support"] }
 "ARC-LAY-007" = { enabled = true, severity = "error", suffix_mappings = { EngineError = ["Error"], BaseRule = ["Rule"], ASTFileRule = ["Rule"], TextFileRule = ["Rule"], ProjectRule = ["Rule"] } }
 "DOC-AST-003" = { enabled = true, severity = "error", yaml_globs = ["*assets/data/*", "*data/scenes/*"], coordinate_keys = ["waypoints", "walkbox", "polygon", "points", "vertices"] }
-"P-CDE-E2E-007" = { enabled = true, severity = "error", allowlist = [
-    # Legacy test suites scheduled for burn-down in TASK-301
-    "tests/functional/e2e/pacdesigner/test_e2e_lpc_sprite_creator_ui.py",
-    "tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py",
-] }
+"P-CDE-E2E-007" = { enabled = true, severity = "error" }

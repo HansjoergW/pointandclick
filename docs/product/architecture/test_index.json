@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T05:20:46.337350+00:00",
+  "generated_at": "2026-12-12T05:22:12.416721+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -302,7 +302,7 @@
     "tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py": {
       "summary": "E2E tests for LPC Sprite Creator integration in PacDesigner via live Inspector & Toolbar.",
       "category": "e2e",
-      "hash": "sha256:949bb1bcd53fd6c182778ca1f195c9ac1f279a292c6cc2665dbcdd16a717e94e",
+      "hash": "sha256:1f5a0f10e89a7a5ee4328d70da1d721d1a200196aaf623dacba187df6a8c7a30",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_sprite_creator_e2e_export_and_assign"
