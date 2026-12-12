@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T05:17:38.692600+00:00",
+  "generated_at": "2026-12-12T05:20:46.337350+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -82,7 +82,7 @@
     "tests/functional/e2e/pacdesigner/support/lpc_driver.py": {
       "summary": "LPC Sprite Creator dialog driver mixin.",
       "category": "e2e",
-      "hash": "sha256:049c5a45cc5fddaab25c2108490c0a0e596237c394c7882a4c9fe7ddf2272dde",
+      "hash": "sha256:b81f1358f853c79b165f25aa521af13adcc7c3c05bd214631efee0f57520e06b",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -224,7 +224,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_lpc_sprite_creator_ui.py": {
       "summary": "End-to-End tests for DSN-LPC-SPRITE-CREATOR 4-column UI, filtering, preview, and definition loading.",
       "category": "e2e",
-      "hash": "sha256:e0270f34e89c54bb20f015602919a1a5d9b33931c1ff4c6bda9b7cf7ec8f510f",
+      "hash": "sha256:abe46ff93b5ce8c3f179e8aca7aad1d180adcfa4a92f003024a23ed5f4b1b2de",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_4column_ui_filtering_and_live_preview",
@@ -300,9 +300,9 @@
       ]
     },
     "tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py": {
-      "summary": "E2E tests for LPC Sprite Creator integration in PacDesigner.",
+      "summary": "E2E tests for LPC Sprite Creator integration in PacDesigner via live Inspector & Toolbar.",
       "category": "e2e",
-      "hash": "sha256:409fd829563f82e018933a84982f53569617fcf618b8ddd519e26c801555d9e3",
+      "hash": "sha256:949bb1bcd53fd6c182778ca1f195c9ac1f279a292c6cc2665dbcdd16a717e94e",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_sprite_creator_e2e_export_and_assign"

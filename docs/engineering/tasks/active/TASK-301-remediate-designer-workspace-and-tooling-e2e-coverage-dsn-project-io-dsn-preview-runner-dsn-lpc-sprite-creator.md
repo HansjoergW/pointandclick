@@ -83,7 +83,7 @@ Close the E2E fidelity gap across the Designer workspace, persistence, preview r
     - Docs: `docs/product/usecases/dsn/e2e_coverage.yaml` (if any OS-subprocess constraint is reclassified)
     - Tests: `tests/functional/e2e/pacdesigner/support/preview_driver.py`, `tests/functional/e2e/pacdesigner/test_e2e_preview_runner.py`
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Remediate `DSN-LPC-SPRITE-CREATOR` E2E Coverage & `LpcDriverMixin`**
+  - [x] **WP3: Remediate `DSN-LPC-SPRITE-CREATOR` E2E Coverage & `LpcDriverMixin`**
     - Tests: `tests/functional/e2e/pacdesigner/support/lpc_driver.py`, `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py`, `tests/functional/e2e/pacdesigner/test_e2e_lpc_sprite_creator_ui.py`
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP4: Allowlist Burn-Down & Full Quality Gate**
@@ -124,6 +124,9 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [disk_watcher.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/disk_watcher.py) (reset suppression window when switching watched file)
 - [x] **Component: Preview Run Configuration Dialog (WP2)**
   - [MODIFY] [run_dialog.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/preview/run_dialog.py) (added `(Custom Coordinates)` option and X/Y spinboxes for `F-DSN-PREVIEW-RUNNER-005-C-001`)
+- [x] **Component: LPC Sprite Creator & Inspector Wiring (WP3)**
+  - [MODIFY] [drawing_visual_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_visual_section.py) (call `ws_mgr.load_config()` in `_on_create_sprite` so configured LPC spritesheets dir is honored)
+  - [MODIFY] [dialog.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/sprite_creator/dialog.py) (pass `extended_only` to `LpcAssetCatalog.list_assets` and refresh assets when switching animation mode)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1: `DSN-PROJECT-IO` E2E Tests & Shell Driver**
@@ -134,10 +137,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **WP2: `DSN-PREVIEW-RUNNER` E2E Tests & `PreviewDriverMixin`**
   - [MODIFY] [preview_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/preview_driver.py) (live `Run -> Run Configuration...` widget inspection/mutation for custom coords + story vars, `stop_preview()`, and headless `PACGameplayView` runtime verification via `create_preview_environment`)
   - [MODIFY] [test_e2e_preview_runner.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_preview_runner.py) (reopen dialog to assert UI widget restoration, verify state JSON with story vars, verify headless Arcade spawn/inventory/menu-suppression/ESC/isolated-exit-suppression, and verify `QProcess.terminate` on window close)
+- [x] **WP3: `DSN-LPC-SPRITE-CREATOR` E2E Tests & `LpcDriverMixin`**
+  - [MODIFY] [lpc_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/lpc_driver.py) (live Tools menu, Toolbar, and Inspector `Create Sprite` button launch helpers + real dialog button click helper)
+  - [MODIFY] [test_lpc_sprite_creator_e2e.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py) (removed detached widgets/signal wiring; tests default fallback, live Tools config, live Inspector `Create Sprite` export & auto-assign, and Toolbar launch)
+  - [MODIFY] [test_e2e_lpc_sprite_creator_ui.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_lpc_sprite_creator_ui.py) (live Tools launch, Column 2 `<Not Selected>`, `skeleton` variant selection, Extended vs. standard-only filtering, `2.0 FPS` turntable `loop` sequence, real Export/Load buttons, canonical LPC row/col manifest assertions)
 
 ### 3. Execution Log / Notes
 - **WP1 (`DSN-PROJECT-IO`):** Remediated both E2E suites and uncovered/fixed 4 real live-UI wiring bugs: (1) `MainWindow.__init__` connected `zoom_to_fit` after `WorkspaceCoordinator`, clobbering restored zoom/pan; (2) `WorkspaceCoordinator` did not sync `walkbox` GuidePane item visibility (`get_item_visible`/`set_item_visibility`) or prune stale `hidden_game_entities` with a status bar warning; (3) `DiskChangeWatcher.watch_file` carried stale save-suppression timers across scene switches; (4) scene switch did not stop active previews before staging cleanup. Removed both WP1 test files from `P-CDE-E2E-007` allowlist.
 - **WP2 (`DSN-PREVIEW-RUNNER`):** Added `(Custom Coordinates)` X/Y spinboxes to `RunConfigurationDialog` (`F-DSN-PREVIEW-RUNNER-005-C-001`), refactored `PreviewDriverMixin` to inspect/configure live dialog widgets and boot headless `PACGameplayView` via `create_preview_environment` using captured CLI args (`--isolate-scene`, `--disable-menu`, `--state-file`). Verified all 11 constraints end-to-end without reclassifying any constraint as skipped.
+- **WP3 (`DSN-LPC-SPRITE-CREATOR`):** Refactored `LpcDriverMixin` and both LPC E2E suites to drive real Tools menu, Toolbar, Inspector `Create Sprite` button, and dialog Export/Load buttons. Uncovered and fixed 2 live UI wiring bugs: (1) `DrawingVisualSection._on_create_sprite` did not call `ws_mgr.load_config()`, ignoring saved LPC spritesheets directory; (2) `LpcSpriteCreatorDialog` did not pass `extended_only` to `LpcAssetCatalog.list_assets` or refresh Column 3 on animation mode change.
 
 ---
 

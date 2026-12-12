@@ -190,6 +190,7 @@ class DrawingVisualSection(QGroupBox):
         assets_dir = Path("localtools/lpc-spritesheets/")
         if self._context.project_root is not None:
             ws_mgr = WorkspaceManager(project_root=self._context.project_root)
+            ws_mgr.load_config()
             assets_dir = Path(ws_mgr.config.lpc_spritesheets_dir)
 
         dialog = LpcSpriteCreatorDialog(

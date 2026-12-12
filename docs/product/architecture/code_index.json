@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T05:17:37.589176+00:00",
+  "generated_at": "2026-12-12T05:20:45.078883+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2162,7 +2162,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:bbbfbad775897da12eca8dbcd50ec20857db7badc4a70ee9742d5891a5730996",
+      "hash": "sha256:303d92c85237a305f19e909e1f4d3ae86c931ffa7c840a957ad9cc7b0ee599cd",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2410,7 +2410,7 @@
     "src/pacdesigner/sprite_creator/dialog.py": {
       "summary": "4-column PySide6 dialog for assembling and exporting LPC character spritesheets.",
       "layer": "designer.sprite_creator",
-      "hash": "sha256:db8683c04d607ea3e0371fca0028a92699d2a3b68fea5f16546ebb606b3e7f23",
+      "hash": "sha256:efa56a41eec579ef82c5362211e340f369937c27b8c07a82d0c70f34323e06ac",
       "symbols": [
         "LpcSpriteCreatorDialog"
       ]
