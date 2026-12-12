@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-302: Remediate Framework Runtime and Platform E2E Coverage (All 11 FW Specs) and Lock Strict Compliance
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** GENERAL
 - **References:** 
   - Audit Report: [e2e_fidelity_audit_report.md](../../reports/e2e_fidelity_audit_report.md)
@@ -197,29 +197,28 @@ P-CDE-E2E-007: [PASS] 0 violations found
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 3 user turns / 101 agent steps
+- **Phases (Tools & Turns):** Prep: 12 tools (1 user turns) | Impl: 224 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 51 calls (before first code edit) | Prep Orient: 12 calls
+- **Total Tool Invocations:** 236
+- **Top Tools:** `call_mcp_tool`: 68 (28.8%), `read_file`: 49 (20.8%), `edit_file`: 49 (20.8%), `run_command`: 35 (14.8%), `update_focus`: 18 (7.6%)
+- **Code Churn:** +580 / -0 lines (Net: +580, Total: 580 across 18 files)
+- **Read-to-Write Ratio:** 4.50 | **AST-to-View Ratio:** 1.39 | **Targeted Inspection Ratio:** 1.41
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (51 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (11 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (12 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Always verify Pydantic payload field names (`SaveGameDataModel.player_position`, `ink_state`), builder fluent method signatures (`GameEnvironmentBuilder(config=...).build(context=...)`), and camera-relative spatial panning math via `ast-inspector` before authoring multi-scenario E2E tests to minimize test retry cycles.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
