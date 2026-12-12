@@ -67,18 +67,18 @@ def _normalize_path(raw_path: str) -> str:
 
 
 def _is_scratch_script_command(command_line: str) -> bool:
-    """Detect whether a command attempts to execute an auxiliary scratch script."""
-    cmd_clean = command_line.strip().replace("\\", "/").lower()
-    if "/scratch/" in cmd_clean or "scratch/" in cmd_clean or "/.gemini/" in cmd_clean:
-        return True
+    """Detect whether a command attempts to execute an auxiliary Python scratch script."""
     match = _SCRATCH_CMD_PATTERN.search(command_line)
     if not match:
         return False
-    arg = match.group(1).strip().replace("\\", "/").lower()
+    arg = match.group(1).strip().strip("\"'").replace("\\", "/").lower()
     filename = arg.split("/")[-1]
     return (
-        filename.startswith(("scratch_", "repro_", "tmp_")) and filename.endswith(".py")
-    ) or ("/scratch/" in arg or arg.startswith("scratch/"))
+        (filename.startswith(("scratch_", "repro_", "tmp_")) and filename.endswith(".py"))
+        or "/scratch/" in arg
+        or arg.startswith("scratch/")
+        or "/.gemini/" in arg
+    )
 
 
 def _extract_tool_signature(*, tool_name: str, args: dict[str, Any]) -> str:
@@ -103,7 +103,7 @@ def _extract_target_key(*, tool_name: str, args: dict[str, Any]) -> str:
         raw_path = str(args.get("AbsolutePath") or args.get("Path", ""))
         return f"{tool_name}:{_normalize_path(raw_path)}"
     if tool_name == "run_command":
-        return f"run_command:{str(args.get('CommandLine', '')).strip('\"\'')}"
+        return f"run_command:{str(args.get('CommandLine', '')).strip('"\'')}"
     return tool_name
 
 

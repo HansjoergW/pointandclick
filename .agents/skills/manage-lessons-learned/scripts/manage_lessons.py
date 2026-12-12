@@ -261,11 +261,31 @@ def graduate_lesson(
         return False
 
     content = file_path.read_text(encoding="utf-8")
-    pattern = re.compile(
-        rf"(###\s+{re.escape(entry_id)}:.*?\n-\s+\*\*Status:\*\*)\s+\[?[A-Z_]+(?:\s*->\s*[^\]]+)?\]?"
+    block_pattern = re.compile(
+        rf"(?ms)^###\s+{re.escape(entry_id)}:\s*(?P<title>[^\n]+)\n+-\s+\*\*Status:\*\*\s+\[?[A-Z_]+(?:\s*->\s*[^\]]+)?\]?(?P<body>.*?)(?=\n###\s+LL-|\n---\n|\n##\s+|\Z)"
     )
-    replacement = rf"\1 [GRADUATED -> {rule_id}]"
-    new_content, count = pattern.subn(replacement, content, count=1)
+    match = block_pattern.search(content)
+    if match is None:
+        return False
+
+    title = match.group("title").strip()
+    archive_header = "## 5. Graduated Lessons Learned (Archive)"
+    if archive_header in content:
+        # Remove the graduated block from the active buffer and append a compact row to Section 5
+        pruned = content[: match.start()] + content[match.end() :]
+        pruned = re.sub(r"\n{3,}", "\n\n", pruned).rstrip() + "\n"
+        rule_match = re.search(r"-\s+\*\*Actionable Rule:\*\*\s*(.+)", match.group("body"))
+        note = rule_match.group(1).strip() if rule_match else f"Enforced via `{rule_id}`."
+        archive_row = f"| `{entry_id}` | {title} | `{rule_id}` | {note} |\n"
+        if f"| `{entry_id}` |" not in pruned:
+            pruned = pruned + archive_row
+        file_path.write_text(pruned, encoding="utf-8", newline="\n")
+        return True
+
+    status_pattern = re.compile(
+        rf"(###\s+{re.escape(entry_id)}:.*?\n+-\s+\*\*Status:\*\*)\s+\[?[A-Z_]+(?:\s*->\s*[^\]]+)?\]?"
+    )
+    new_content, count = status_pattern.subn(lambda m: f"{m.group(1)} [GRADUATED -> {rule_id}]", content, count=1)
     if count > 0:
         file_path.write_text(new_content, encoding="utf-8", newline="\n")
         return True

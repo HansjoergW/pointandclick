@@ -77,6 +77,31 @@ def test_graduate_lesson(tmp_path: Path) -> None:
     assert "[GRADUATED -> CDE-TST-015]" in content
 
 
+def test_graduate_lesson_blank_line_prunes_into_archive_table(tmp_path: Path) -> None:
+    """Verify graduation handles blank-line status format and prunes entry into Section 5 archive table."""
+    md = (
+        "# Lessons Learned\n\n"
+        "## 3. Implementation & Verification\n\n"
+        "### LL-IMP-099: Sample Escalated Lesson\n\n"
+        "- **Status:** [ESCALATE] | **Occurrences:** 4 | **Last Seen:** TASK-303\n"
+        "- **Summary:** Recurring pitfall.\n"
+        "- **Actionable Rule:** Enforce via static check.\n\n"
+        "---\n\n"
+        "## 5. Graduated Lessons Learned (Archive)\n\n"
+        "| Lesson ID | Original Title | Graduated To | Note / Rule |\n"
+        "| :--- | :--- | :--- | :--- |\n"
+    )
+    f = tmp_path / "lessons_archive.md"
+    f.write_text(md, encoding="utf-8", newline="\n")
+
+    ok = graduate_lesson(file_path=f, entry_id="LL-IMP-099", rule_id="P-CDE-TST-099")
+    assert ok is True
+
+    content = f.read_text(encoding="utf-8")
+    assert "### LL-IMP-099:" not in content
+    assert "| `LL-IMP-099` | Sample Escalated Lesson | `P-CDE-TST-099` | Enforce via static check. |" in content
+
+
 def test_record_task_audit(tmp_path: Path) -> None:
     """Verify recording of task audit acknowledgment in frontmatter."""
     from manage_lessons import record_task_audit

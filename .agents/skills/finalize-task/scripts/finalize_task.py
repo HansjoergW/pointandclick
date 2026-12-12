@@ -77,12 +77,12 @@ def locate_task_file(task_id_str: str) -> tuple[Path, str]:
 def extract_conversation_id(task_content: str) -> str | None:
     """Extract conversation_id from frontmatter or task body, supporting multi-phase IDs."""
     # Check Implementation Conversation ID first
-    match = re.search(r'\*\*Implementation Conversation ID:\*\*\s*`([a-zA-Z0-9\-]+)`', task_content)
+    match = re.search(r"\*\*Implementation Conversation ID:\*\*\s*`([a-zA-Z0-9\-]+)`", task_content)
     if match and match.group(1).lower() != "none" and not match.group(1).startswith("insert"):
         return match.group(1)
 
     # Check Preparation Conversation ID next
-    match = re.search(r'\*\*Preparation Conversation ID:\*\*\s*`([a-zA-Z0-9\-]+)`', task_content)
+    match = re.search(r"\*\*Preparation Conversation ID:\*\*\s*`([a-zA-Z0-9\-]+)`", task_content)
     if match and match.group(1).lower() != "none" and not match.group(1).startswith("insert"):
         return match.group(1)
 
@@ -92,7 +92,7 @@ def extract_conversation_id(task_content: str) -> str | None:
         return match.group(1)
 
     # Fallback to single Conversation ID
-    match = re.search(r'\*\*Conversation ID:\*\*\s*`([a-zA-Z0-9\-]+)`', task_content)
+    match = re.search(r"\*\*Conversation ID:\*\*\s*`([a-zA-Z0-9\-]+)`", task_content)
     if match and match.group(1).lower() != "none" and not match.group(1).startswith("insert"):
         return match.group(1)
     return None
@@ -269,11 +269,7 @@ def finalize_task(
     uncommitted_lines = [
         line.strip()
         for line in worktree_status.stdout.splitlines()
-        if (
-            line.strip()
-            and not line.strip().endswith(task_file.name)
-            and not line.strip().endswith("notes.txt")
-        )
+        if (line.strip() and not line.strip().endswith(task_file.name) and not line.strip().endswith("notes.txt"))
     ]
 
     if uncommitted_lines:
@@ -346,7 +342,8 @@ def finalize_task(
                         r"## IV\. Retrospective & Efficiency Analysis.*?(?=\n## V\. Post-Implementation|\Z)",
                         re.DOTALL,
                     )
-                    content = sec_pattern.sub(retro_md.strip() + "\n\n", content, count=1)
+                    replacement_section = retro_md.strip() + "\n\n"
+                    content = sec_pattern.sub(lambda _match: replacement_section, content, count=1)
                 elif "## IV. Post-Implementation & Archiving" in content:
                     # Legacy template without section IV
                     content = content.replace(
@@ -392,11 +389,15 @@ def finalize_task(
             print("=" * 76)
             print("Before finalizing the task, you MUST perform a retrospective synthesis:")
             print("  1) If recurring friction occurred, increment its counter:")
-            print(f"     poetry run python .agents/skills/manage-lessons-learned/scripts/manage_lessons.py increment LL-XXX {task_id}")
+            print(
+                f"     poetry run python .agents/skills/manage-lessons-learned/scripts/manage_lessons.py increment LL-XXX {task_id}"
+            )
             print("  2) If a new operational pitfall or architectural pattern emerged, add it to:")
             print(f"     {lessons_file.relative_to(repo_root)}")
             print("  3) If zero friction occurred, acknowledge the audit via:")
-            print(f"     poetry run python .agents/skills/manage-lessons-learned/scripts/manage_lessons.py audit {task_id}")
+            print(
+                f"     poetry run python .agents/skills/manage-lessons-learned/scripts/manage_lessons.py audit {task_id}"
+            )
             print("=" * 76 + "\n")
             sys.exit(1)
 
@@ -410,7 +411,9 @@ def finalize_task(
         from tools.arch_graph.dependency_graph import update_dependency_graph
         from tools.arch_graph.interactive_graph import generate_interactive_html
 
-        update_dependency_graph(out_file=repo_root / "docs" / "product" / "architecture" / "module_dependencies_graph.md")
+        update_dependency_graph(
+            out_file=repo_root / "docs" / "product" / "architecture" / "module_dependencies_graph.md"
+        )
         generate_interactive_html(out_html=repo_root / "docs" / "product" / "architecture" / "dependency_graph.html")
     except Exception as exc:
         print(f"⚠️ Warning: Could not regenerate architecture graphs: {exc}")
@@ -422,7 +425,6 @@ def finalize_task(
         task_file.unlink()
     else:
         target_task_file.write_text(updated_content, encoding="utf-8", newline="\n")
-
 
     # Step 4: Git stage & commit archive
     print("📌 Staging task archive files in git...")

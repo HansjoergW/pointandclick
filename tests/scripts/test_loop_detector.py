@@ -332,3 +332,37 @@ def test_loop_detector_ast_cli_advisory_prefers_mcp(tmp_path: Path) -> None:
     res_other = evaluate_tool_call(payload=non_ast_call, history_file=hist_file, threshold=3)
     assert res_other["decision"] == "allow"
     assert "reason" not in res_other
+
+
+def test_loop_detector_blocks_python_scratch_execution_but_allows_git_cleanup(tmp_path: Path) -> None:
+    """Verify scratch blocking targets Python execution while allowing git inspection/cleanup."""
+    hist_file = tmp_path / "scratch_hist.json"
+
+    for idx, cmd in enumerate(
+        [
+            "poetry run python scratch/repro_bug.py",
+            "python repro_scene.py",
+            "python tmp_check.py",
+        ]
+    ):
+        res = evaluate_tool_call(
+            payload={
+                "conversationId": f"s_block_{idx}",
+                "toolCall": {"name": "run_command", "args": {"CommandLine": cmd}},
+            },
+            history_file=hist_file,
+            threshold=3,
+        )
+        assert res["decision"] == "deny"
+        assert "SCRATCH_EXECUTION_BLOCKED" in res["reason"]
+
+    for idx, cmd in enumerate(["git ls-files scratch/", "git rm scratch/process_images.py"]):
+        res = evaluate_tool_call(
+            payload={
+                "conversationId": f"s_allow_{idx}",
+                "toolCall": {"name": "run_command", "args": {"CommandLine": cmd}},
+            },
+            history_file=hist_file,
+            threshold=3,
+        )
+        assert res["decision"] == "allow"

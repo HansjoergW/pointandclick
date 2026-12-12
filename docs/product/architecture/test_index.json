@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T08:47:36.506117+00:00",
+  "generated_at": "2026-12-12T10:16:04.945999+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3577,10 +3577,11 @@
     "tests/scripts/test_loop_detector.py": {
       "summary": "Multi-tier unit tests for loop_detector.py hook and real-world log replay.",
       "category": "scripts",
-      "hash": "sha256:33c8cd33589635cc32b901c4bc4b4058fcec291b1bd57b7cb5004eb1c7e03df9",
+      "hash": "sha256:aafc72e2e1d79a3f139b84df7c53b9202923e8041c39d67fc78fe31d1dc16a84",
       "compliance_rules": [],
       "test_cases": [
         "test_loop_detector_ast_cli_advisory_prefers_mcp",
+        "test_loop_detector_blocks_python_scratch_execution_but_allows_git_cleanup",
         "test_loop_detector_broad_view_advisory",
         "test_loop_detector_early_multi_view_advisory",
         "test_loop_detector_live_cli_tier_if_available",
@@ -3595,10 +3596,11 @@
     "tests/scripts/test_manage_lessons.py": {
       "summary": "Unit tests for manage_lessons.py script.",
       "category": "scripts",
-      "hash": "sha256:2adf14d64268c565844cff539c7cea7f2ba923a2956097d65f6848c16bfc6a5f",
+      "hash": "sha256:17b87051583c8e28d55f6f5d8800bec1e4008f0fdb3952413962a7d94376a3e2",
       "compliance_rules": [],
       "test_cases": [
         "test_graduate_lesson",
+        "test_graduate_lesson_blank_line_prunes_into_archive_table",
         "test_increment_and_escalate_lesson",
         "test_increment_lesson_is_idempotent_per_task",
         "test_parse_lessons_file",
