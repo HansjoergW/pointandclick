@@ -10,14 +10,12 @@ from pacdesigner.commands.movement_commands import (
     ModifyPatrolModeCommand,
     ModifyPatrolWaypointsCommand,
     ModifyStationaryMovementCommand,
-    TranslateTrajectoryCommand,
 )
 from pacdesigner.commands.vertex_commands import (
     DeleteVertexCommand,
     InsertVertexCommand,
     MoveHotspotVertexCommand,
     MoveMultipleVerticesCommand,
-    MovePolygonCommand,
     MoveWalkboxVertexCommand,
     ReorderVertexCommand,
 )
@@ -33,11 +31,9 @@ __all__ = [
     "ModifyStationaryMovementCommand",
     "MoveHotspotVertexCommand",
     "MoveMultipleVerticesCommand",
-    "MovePolygonCommand",
     "MoveWalkboxVertexCommand",
     "RemoveHotspotCommand",
     "ReorderVertexCommand",
-    "TranslateTrajectoryCommand",
     "UpdateDrawingAudioCommand",
     "UpdateHotspotPropertyCommand",
 ]

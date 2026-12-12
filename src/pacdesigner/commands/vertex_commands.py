@@ -137,58 +137,6 @@ class MoveHotspotVertexCommand(MoveMultipleVerticesCommand):
         super().undo()
 
 
-class MovePolygonCommand(BaseCommand):
-    """Reversible translation of an entire walkbox or hotspot polygon."""
-
-    def __init__(
-        self,
-        *,
-        context: "DocumentContext",
-        target_type: str,  # 'walkbox' or 'hotspot'
-        target_id: str | None = None,
-        old_polygon: list[tuple[int, int]],
-        new_polygon: list[tuple[int, int]],
-        text: str = "Move Polygon",
-    ) -> None:
-        """Initialize MovePolygonCommand.
-
-        Args:
-            context: Reference to DocumentContext.
-            target_type: 'walkbox' or 'hotspot'.
-            target_id: Hotspot id if target_type is 'hotspot'.
-            old_polygon: Previous coordinates list.
-            new_polygon: New coordinates list.
-            text: Command description text.
-        """
-        super().__init__(context=context, text=text)
-        self._target_type: str = target_type
-        self._target_id: str | None = target_id
-        self._old_polygon: list[tuple[int, int]] = [(round(x), round(y)) for x, y in old_polygon]
-        self._new_polygon: list[tuple[int, int]] = [(round(x), round(y)) for x, y in new_polygon]
-
-    @override
-    def redo(self) -> None:
-        """Apply translated polygon coordinates."""
-        self._apply_polygon(coords=self._new_polygon)
-
-    @override
-    def undo(self) -> None:
-        """Revert translated polygon coordinates."""
-        self._apply_polygon(coords=self._old_polygon)
-
-    def _apply_polygon(self, *, coords: list[tuple[int, int]]) -> None:
-        """Set polygon coordinates and emit corresponding change signal."""
-        points = [PixelPoint(x=x, y=y) for x, y in coords]
-        if self._target_type == "walkbox":
-            self._context.scene.player.walkbox = PixelPolygon(vertices=points)
-            self._context.walkbox_changed.emit()
-        elif self._target_type == "hotspot" and self._target_id:
-            hs = self._context.get_hotspot(hotspot_id=self._target_id)
-            if hs:
-                hs.polygon = PixelPolygon(vertices=points)
-                self._context.hotspot_changed.emit(self._target_id)
-
-
 class InsertVertexCommand(BaseCommand):
     """Reversible command inserting a vertex into a walkbox or hotspot polygon."""
 

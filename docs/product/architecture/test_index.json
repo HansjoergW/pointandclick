@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T08:38:05.898721+00:00",
+  "generated_at": "2026-12-12T08:41:29.035203+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1209,13 +1209,12 @@
     "tests/functional/unit/pacdesigner/commands/test_movement_commands.py": {
       "summary": "Tests for pacdesigner movement trajectory commands.",
       "category": "unit",
-      "hash": "sha256:5f065c47a52ac198a4363ac6f76d959bd583951a589f5378a0db88091e11343f",
+      "hash": "sha256:6284e8e90b6812d6635247912b2a6f01db86c00895b5f1d59cbebed05da0b7a2",
       "compliance_rules": [],
       "test_cases": [
         "test_modify_ellipse_geometry_command_redo_and_undo",
         "test_modify_patrol_mode_command_redo_and_undo",
-        "test_modify_patrol_waypoints_command_redo_and_undo",
-        "test_translate_trajectory_command_redo_and_undo"
+        "test_modify_patrol_waypoints_command_redo_and_undo"
       ]
     },
     "tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py": {
@@ -1233,13 +1232,12 @@
     "tests/functional/unit/pacdesigner/commands/test_vertex_commands.py": {
       "summary": "Tests for pacdesigner vertex and polygon commands.",
       "category": "unit",
-      "hash": "sha256:8de72e5aacdfe282c1e7b54a9998a1a760fa00224a4a55e5aa6d88864c3e72fd",
+      "hash": "sha256:0fef68ef0a8952c41e9bf7673a81dd05dba32060a50e7618febc3db323bba905",
       "compliance_rules": [],
       "test_cases": [
         "test_insert_and_delete_vertex_commands",
         "test_move_hotspot_vertex_command_redo_and_undo",
         "test_move_multiple_vertices_command_walkbox_and_hotspot",
-        "test_move_polygon_command_walkbox_and_hotspot",
         "test_move_walkbox_vertex_command_redo_and_undo",
         "test_reorder_vertex_command"
       ]
@@ -4324,6 +4322,15 @@
         "test_spec_test_coverage_rule_clean_passes",
         "test_spec_test_coverage_rule_detects_untested_implemented_constraint_row",
         "test_spec_test_coverage_rule_detects_untested_implemented_feature"
+      ]
+    },
+    "tests/tools/compliance_rules/test_ui_wiring_rule.py": {
+      "summary": "Isolated unit tests for DesignerCommandWiringRule (P-DES-ARC-005).",
+      "category": "tools",
+      "hash": "sha256:a64cbae4354c97e890700394268219067829eccc8b505218735a5f2d1aebda38",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_designer_command_wiring_rule_detects_unwired_command"
       ]
     },
     "tests/tools/docstring_judge/__init__.py": {

@@ -125,7 +125,7 @@ Graduate all 8 currently escalated operational lessons learned (`LL-IMP-003`, `L
       - `tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py` (replace 2 `.isVisible()` assertions with `not ...isHidden()`)
       - `tests/tools/compliance_rules/test_pyside6_lifecycle_rules.py` [NEW]
     - Gate: `poetry run pytest tests/functional/unit/pacdesigner/inspector/ tests/tools/compliance_rules/test_pyside6_lifecycle_rules.py -v` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-CDE-QT6-012,P-CDE-QT6-013,P-CDE-QT6-014,P-CDE-QT6-015` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Designer Command UI-Wiring Cleanup & Rule (`LL-IMP-028` → `P-DES-ARC-005`)**
+  - [x] **WP4: Designer Command UI-Wiring Cleanup & Rule (`LL-IMP-028` → `P-DES-ARC-005`)**
     - Source:
       - `src/pacdesigner/commands/{movement_commands.py,vertex_commands.py,__init__.py}` (remove unwired dead commands `TranslateTrajectoryCommand` & `MovePolygonCommand`)
       - `rules/compliance/designer/ui_wiring_rule.py` [NEW] (`DesignerCommandWiringRule`)
@@ -207,6 +207,9 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] 15 inspector widgets under `src/pacdesigner/inspector/` (added `shiboken6.isValid(self)` guard in `refresh()`)
   - [NEW] [pyside6_lifecycle_rules.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/designer/pyside6_lifecycle_rules.py) (`P-CDE-QT6-012`..`015`)
   - [MODIFY] [designer.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/designer.md) (regenerated)
+- [x] **WP4: Designer Command UI-Wiring Cleanup & `P-DES-ARC-005`**
+  - [MODIFY] [movement_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/movement_commands.py), [vertex_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/vertex_commands.py), [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/__init__.py) (removed unwired dead commands `TranslateTrajectoryCommand`, `MovePolygonCommand`)
+  - [NEW] [ui_wiring_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/designer/ui_wiring_rule.py) (`DesignerCommandWiringRule`, `P-DES-ARC-005`)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Tests**
@@ -219,11 +222,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **WP3 Tests**
   - [MODIFY] [test_embedded_hotspot_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py) (replaced 2 `.isVisible()` assertions with `isHidden()`)
   - [NEW] [test_pyside6_lifecycle_rules.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_pyside6_lifecycle_rules.py)
+- [x] **WP4 Tests**
+  - [MODIFY] [test_movement_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_movement_commands.py), [test_vertex_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_vertex_commands.py)
+  - [NEW] [test_ui_wiring_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_ui_wiring_rule.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `InvalidAssetManifestError`, binary-extension guard in `load_data_file`, companion manifest probe in `ManifestSpriteSheet.__init__`, and `P-DOC-AST-004` (`CompanionManifestResolutionRule`). Targeted tests (13/13), `P-DOC-AST-004` (0 violations), and `--preflight` passed.
 - **WP2:** Implemented `P-CDE-FW-001` (`ArcadeWindowIsolationRule`) and wrapped 17 unclosed `arcade.Window` test sites in `try/finally: win.close()`. Targeted tests (51/51), `P-CDE-FW-001` (0 violations), and `--preflight` passed.
 - **WP3:** Hardened 15 inspector `refresh()` methods with `shiboken6.isValid(self)`, replaced 2 `.isVisible()` assertions in `test_embedded_hotspot_section.py`, and implemented `P-CDE-QT6-012`..`015` (`pyside6_lifecycle_rules.py`). Targeted tests (59/59) and `--preflight` passed.
+- **WP4:** Removed dead unwired commands `TranslateTrajectoryCommand` and `MovePolygonCommand` (+ orphaned tests) and implemented `P-DES-ARC-005` (`DesignerCommandWiringRule`). Targeted tests (29/29), `P-DES-ARC-005` (0 violations), and `--preflight` passed.
 
 ---
 

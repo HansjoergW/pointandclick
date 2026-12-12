@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T08:38:05.044415+00:00",
+  "generated_at": "2026-12-12T08:41:28.008943+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1823,7 +1823,7 @@
     "src/pacdesigner/commands/__init__.py": {
       "summary": "",
       "layer": "designer.commands",
-      "hash": "sha256:08b23a85468cfc94ce1843f9b8d9b7f3df1aa0e45a9cd9c094ecba69e4cf7935",
+      "hash": "sha256:850d06d925ea60c4418697e4fad5ec45ad9fbbcdb4adeaa6c6b8700ed02edc36",
       "symbols": [
         "AddHotspotCommand",
         "BaseCommand",
@@ -1835,11 +1835,9 @@
         "ModifyStationaryMovementCommand",
         "MoveHotspotVertexCommand",
         "MoveMultipleVerticesCommand",
-        "MovePolygonCommand",
         "MoveWalkboxVertexCommand",
         "RemoveHotspotCommand",
         "ReorderVertexCommand",
-        "TranslateTrajectoryCommand",
         "UpdateDrawingAudioCommand",
         "UpdateHotspotPropertyCommand"
       ]
@@ -1918,13 +1916,12 @@
     "src/pacdesigner/commands/movement_commands.py": {
       "summary": "Commands for modifying drawing entity movement trajectories.",
       "layer": "designer.commands",
-      "hash": "sha256:a9c2dd26581890619cb1cbbf53129be16e95c629f80543f65e613a80ebc197f0",
+      "hash": "sha256:750f5bb413ad74fb31ef89ba2b4bad87ef666c38fddf01d7ce41aa570fc66ad2",
       "symbols": [
         "ModifyEllipseGeometryCommand",
         "ModifyPatrolModeCommand",
         "ModifyPatrolWaypointsCommand",
-        "ModifyStationaryMovementCommand",
-        "TranslateTrajectoryCommand"
+        "ModifyStationaryMovementCommand"
       ]
     },
     "src/pacdesigner/commands/scene_property_commands.py": {
@@ -1942,13 +1939,12 @@
     "src/pacdesigner/commands/vertex_commands.py": {
       "summary": "Reversible commands for walkbox and hotspot vertex and polygon manipulations.",
       "layer": "designer.commands",
-      "hash": "sha256:d82a5c5984283308daf898cb83759b3abdb2b3ee16b8ae75fa87d85b7ea22064",
+      "hash": "sha256:d9c460c62ae4db2092a4030003d45547bdf97f7a75d04cf44232a65aa3b044b1",
       "symbols": [
         "DeleteVertexCommand",
         "InsertVertexCommand",
         "MoveHotspotVertexCommand",
         "MoveMultipleVerticesCommand",
-        "MovePolygonCommand",
         "MoveWalkboxVertexCommand",
         "ReorderVertexCommand"
       ]

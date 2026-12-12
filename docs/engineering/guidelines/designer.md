@@ -422,3 +422,25 @@ def calculate_drawbox_rect(...): ...
 ```python
 from pacframework.rendering import calculate_drawbox_rect
 ```
+
+---
+
+### P-DES-ARC-005 Designer Command Live UI-Wiring Completeness
+**Description:** Every concrete BaseCommand subclass under src/pacdesigner/commands/ must be referenced by at least one live UI module in src/pacdesigner/ outside commands/.
+
+**Rationale:** Prevents orphaned QUndoCommand classes that pass isolated unit tests while remaining unwired from context menus, inspectors, or canvas interactions.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-DES-ARC-005-C-01 | All concrete BaseCommand subclasses in src/pacdesigner/commands/ have live UI callers. | Static | DesignerCommandWiringRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+class CreateCutsceneCommand(BaseCommand): ...  # 0 callers in src/pacdesigner/
+```
+✅ **Correct:**
+```python
+tree_view.create_cutscene() -> context.push_command(CreateCutsceneCommand(...))
+```
