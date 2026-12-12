@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-300
+last_audited_task: TASK-301
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -30,8 +30,8 @@ last_audited_task: TASK-300
 
 ### LL-IMP-028: UI-Wiring Completeness & E2E Driver Verification
 
-- **Status:** [ESCALATE] | **Occurrences:** 5 | **Last Seen:** TASK-300
-- **Tasks:** TASK-294, TASK-297, TASK-299, TASK-300
+- **Status:** [ESCALATE] | **Occurrences:** 6 | **Last Seen:** TASK-301
+- **Tasks:** TASK-294, TASK-297, TASK-299, TASK-300, TASK-301
 - **Summary:** In multi-WP `pacdesigner` features, isolated unit tests can pass while new `QUndoCommand`s, canvas pick modes, `QTimer` playback loops, or bidirectional selection signals remain unwired in `SceneTreeView`, `InspectorPanel`, `CutsceneSequencerPanel`, or `MainWindow`. E2E tests that push commands directly or instantiate standalone controllers mask these UI-wiring gaps.
 - **Actionable Rule:** Before closing each UI work package, verify that every new `BaseCommand` subclass and interaction signal has at least one live UI caller in `src/pacdesigner/`, and write E2E tests that drive real UI triggers (context menus, buttons, gizmo events, transport controls) rather than invoking backend commands directly.
 - **Examples:**
@@ -63,8 +63,8 @@ last_audited_task: TASK-300
 
 ### LL-IMP-025: Deferred Host/Config Binding & Headless Arcade Window Isolation
 
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-270
-- **Tasks:** TASK-270
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-301
+- **Tasks:** TASK-270, TASK-301
 - **Summary:** Views and canvas panes constructed before their host `arcade.Window` or project `game_config.yaml` is attached (`PACGameplayView` in `launch_preview_window`, `GamePane` in `MainWindow`) retained uninitialized (`None`) or hardcoded (`1280x720`) camera/viewport state. Additionally, an unclosed hidden `arcade.Window` from an earlier pytest test masked the fresh-subprocess `world_camera is None` defect.
 - **Actionable Rule:** Explicitly synchronize camera/viewport state during view `setup()` and `project_root_changed` / `scene_loaded` handlers rather than relying solely on `__init__` defaults. In pytest suites testing fresh-process Arcade window initialization, isolate global window state via `arcade.close_window()` before setup and `try/finally: window.close()`.
 - **Examples:**
@@ -140,8 +140,8 @@ last_audited_task: TASK-300
 
 ### LL-IMP-003: Headless Modals and Native Dialogs in PySide6 Tests
 
-- **Status:** [ESCALATE] | **Occurrences:** 12 | **Last Seen:** TASK-300
-- **Tasks:** TASK-160, TASK-162, TASK-219, TASK-225, TASK-226, TASK-246, TASK-248, TASK-277, TASK-281, TASK-297, TASK-299, TASK-300
+- **Status:** [ESCALATE] | **Occurrences:** 13 | **Last Seen:** TASK-301
+- **Tasks:** TASK-160, TASK-162, TASK-219, TASK-225, TASK-226, TASK-246, TASK-248, TASK-277, TASK-281, TASK-297, TASK-299, TASK-300, TASK-301
 - **Summary:** Native file/folder dialogs (`QFileDialog.getExistingDirectory`, `QFileDialog.getOpenFileName`) can stall test suites if triggered without mocking in headless CI environments.
 - **Actionable Rule:** Always patch dialog methods via `monkeypatch.setattr(QFileDialog, "...", ...)` in unit tests. Ensure synthetic scenes created in tests define complete dimensions (`WorldBoundsModel(width=..., height=...)`).
 - **Examples:**
