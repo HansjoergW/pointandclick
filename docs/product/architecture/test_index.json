@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T08:06:20.004106+00:00",
+  "generated_at": "2026-12-12T08:47:36.506117+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1209,13 +1209,12 @@
     "tests/functional/unit/pacdesigner/commands/test_movement_commands.py": {
       "summary": "Tests for pacdesigner movement trajectory commands.",
       "category": "unit",
-      "hash": "sha256:5f065c47a52ac198a4363ac6f76d959bd583951a589f5378a0db88091e11343f",
+      "hash": "sha256:6284e8e90b6812d6635247912b2a6f01db86c00895b5f1d59cbebed05da0b7a2",
       "compliance_rules": [],
       "test_cases": [
         "test_modify_ellipse_geometry_command_redo_and_undo",
         "test_modify_patrol_mode_command_redo_and_undo",
-        "test_modify_patrol_waypoints_command_redo_and_undo",
-        "test_translate_trajectory_command_redo_and_undo"
+        "test_modify_patrol_waypoints_command_redo_and_undo"
       ]
     },
     "tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py": {
@@ -1233,13 +1232,12 @@
     "tests/functional/unit/pacdesigner/commands/test_vertex_commands.py": {
       "summary": "Tests for pacdesigner vertex and polygon commands.",
       "category": "unit",
-      "hash": "sha256:8de72e5aacdfe282c1e7b54a9998a1a760fa00224a4a55e5aa6d88864c3e72fd",
+      "hash": "sha256:0fef68ef0a8952c41e9bf7673a81dd05dba32060a50e7618febc3db323bba905",
       "compliance_rules": [],
       "test_cases": [
         "test_insert_and_delete_vertex_commands",
         "test_move_hotspot_vertex_command_redo_and_undo",
         "test_move_multiple_vertices_command_walkbox_and_hotspot",
-        "test_move_polygon_command_walkbox_and_hotspot",
         "test_move_walkbox_vertex_command_redo_and_undo",
         "test_reorder_vertex_command"
       ]
@@ -1410,7 +1408,7 @@
     "tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py": {
       "summary": "Unit tests for EmbeddedHotspotSection property inspector widget.",
       "category": "unit",
-      "hash": "sha256:6cdbfafd419af9b3dca2629a73fff51dde9efce116864663d521413afa874ae9",
+      "hash": "sha256:1ce3d403c40286fc1255a93a56616674642894b46ef65a5b35baf58b6db85e12",
       "compliance_rules": [],
       "test_cases": [
         "test_embedded_hotspot_section_commits",
@@ -2168,11 +2166,12 @@
     "tests/functional/unit/pacframework/core/json/test_loader.py": {
       "summary": "Unit tests for universal data loading and SceneLoader (JSON and YAML).",
       "category": "unit",
-      "hash": "sha256:bc21798a1c7d004252f42a9cd6ffe251f880a7edd3a22615421dd86698ede00b",
+      "hash": "sha256:cc2832a61dd3ce75889203a34106b48ca49bd4a044507d7644a4ee2832d760fc",
       "compliance_rules": [],
       "test_cases": [
         "test_load_data_file_errors",
         "test_load_data_file_json_and_yaml",
+        "test_load_data_file_rejects_binary_image_with_domain_error",
         "test_scene_loader_discovers_yaml_and_json",
         "test_scene_loader_not_found",
         "test_scene_loader_valid_scene"
@@ -2882,7 +2881,7 @@
     "tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py": {
       "summary": "Unit tests for ParallaxSceneryRenderer.",
       "category": "unit",
-      "hash": "sha256:996699c49765e47de11003dc452e232d560dfacced205181aa8cf0ef9210bf55",
+      "hash": "sha256:0334667877968ea15000b5d3179315bb16de180bf3f4e10b7bffc64b2ed92ef1",
       "compliance_rules": [],
       "test_cases": [
         "TestParallaxSceneryRenderer",
@@ -3102,7 +3101,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:bb1e1e066a03273ef3456e4fd621f37f03f8556934025f72b3cd27dbe9ff363f",
+      "hash": "sha256:cf9ae2885985d672f4ecfc23bb7fd03db95e0a3363d10475a8b196bf8043c415",
       "compliance_rules": [],
       "test_cases": [
         "TestInventoryUI",
@@ -3250,7 +3249,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:ca68df522e7e062143abf2592c948970a7bc374113e08e6a655ff0f3d71d1b8c",
+      "hash": "sha256:076d8eb1a2effe70961e0e4adc5ee85e4100a8862b5973beff6d9bd2d8bbffe6",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneSection",
@@ -3283,7 +3282,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section_parallax.py": {
       "summary": "Unit and integration tests for parallax layering in pacframework.",
       "category": "unit",
-      "hash": "sha256:1fe282582d5841b646bb2406fe5ce73328164be2a15c2174862faccec9b68e52",
+      "hash": "sha256:b43fd85ae8ce998ee61a95f3e9f7a804f6498ab2fb26f70acb496e4344dac0c2",
       "compliance_rules": [],
       "test_cases": [
         "TestParallaxLayering",
@@ -3302,7 +3301,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:caca01a0d73239b62980259abbec7555afb75b1c03648d7a2617e2a9ddbcedf4",
+      "hash": "sha256:19fffaaff148849e4a4d5f72c7a623b6c225ea5c1b699eb731102841dd0b09a1",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
@@ -3335,7 +3334,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_camera.py": {
       "summary": "Unit tests for PACGameplayView camera and viewport lifecycle and transformations.",
       "category": "unit",
-      "hash": "sha256:0757fada70b4370cfee70ea59ad0726a2689876bba98033d1cf40b7486257c64",
+      "hash": "sha256:992b63c0f90c38b3103345c2c4c332ee7029cbf64f17df0e6e5814d9a4557b6a",
       "compliance_rules": [],
       "test_cases": [
         "test_pac_gameplay_view_camera_setup",
@@ -3347,12 +3346,14 @@
     "tests/functional/unit/pacframework/rendering/animation/test_manifest.py": {
       "summary": "Headless tests for the ManifestSpriteSheet loader and parser.",
       "category": "unit",
-      "hash": "sha256:7c93c5c15ef5ea0e90bc52dddca9b67f8ca12f405d320095f52c1f4e67912556",
+      "hash": "sha256:dae17202b539d28e5ac9b9627a8886eb0e5070b379b516eacc7c3a38aafd050a",
       "compliance_rules": [],
       "test_cases": [
         "test_manifest_spritesheet_invalid_action",
         "test_manifest_spritesheet_not_found",
-        "test_manifest_spritesheet_parsing"
+        "test_manifest_spritesheet_parsing",
+        "test_manifest_spritesheet_raises_invalid_manifest_for_orphan_png",
+        "test_manifest_spritesheet_resolves_companion_manifest_for_png"
       ]
     },
     "tests/functional/unit/pacframework/rendering/animation/test_models.py": {
@@ -4146,6 +4147,25 @@
         "test_yaml_flow_coordinate_rule"
       ]
     },
+    "tests/tools/compliance_rules/test_anti_scratch_rule.py": {
+      "summary": "Isolated unit tests for AntiScratchRepositoryHygieneRule (P-CDE-PYT-017).",
+      "category": "tools",
+      "hash": "sha256:f4eaae8c8d2dbbc41b10dd4fc60149b9adcf7b5eb6a4b8f903e6a0bff0db35da",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_anti_scratch_rule_catches_scratch_and_prefix_scripts"
+      ]
+    },
+    "tests/tools/compliance_rules/test_arcade_isolation_rule.py": {
+      "summary": "Isolated unit tests for ArcadeWindowIsolationRule (P-CDE-FW-001).",
+      "category": "tools",
+      "hash": "sha256:dfdeef0763905e158c75d331210a0d9d99a6c4c0d4864923a318e7946c2697b7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_arcade_isolation_rule_allows_try_finally_and_driver_teardown",
+        "test_arcade_isolation_rule_catches_missing_visible_and_cleanup"
+      ]
+    },
     "tests/tools/compliance_rules/test_arch_rules.py": {
       "summary": "Unit tests for migrated architecture rules (P-ARC-LAY-002, P-ARC-LAY-011).",
       "category": "tools",
@@ -4240,6 +4260,16 @@
         "test_layer_dependencies_rule_catches_upward_import"
       ]
     },
+    "tests/tools/compliance_rules/test_manifest_loader_rule.py": {
+      "summary": "Isolated unit tests for CompanionManifestResolutionRule (P-DOC-AST-004).",
+      "category": "tools",
+      "hash": "sha256:28cdcd2c096e66c0b6fcd11eceb49716cda5e74e1a4142a2e090c27cd3088757",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_companion_manifest_rule_namespace_and_loader_check",
+        "test_companion_manifest_rule_spritesheet_check"
+      ]
+    },
     "tests/tools/compliance_rules/test_parameter_encapsulation_rule.py": {
       "summary": "Unit tests for ParameterEncapsulationRule (P-CDE-PYT-007).",
       "category": "tools",
@@ -4247,6 +4277,18 @@
       "compliance_rules": [],
       "test_cases": [
         "test_parameter_encapsulation_detects_loose_coordinates"
+      ]
+    },
+    "tests/tools/compliance_rules/test_pyside6_lifecycle_rules.py": {
+      "summary": "Isolated unit tests for PySide6 lifecycle & headless testing rules (P-CDE-QT6-012..015).",
+      "category": "tools",
+      "hash": "sha256:9f9731972ef9ee788bb1260c12c165eb67ae7d546cf8273bc696401a612340c4",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_qt_headless_modal_dialog_rule",
+        "test_qt_headless_visibility_rule",
+        "test_qt_shiboken_lifecycle_guard_rule",
+        "test_qt_spinner_two_tier_dispatch_rule"
       ]
     },
     "tests/tools/compliance_rules/test_pyside6_rules.py": {
@@ -4289,6 +4331,15 @@
         "test_spec_test_coverage_rule_clean_passes",
         "test_spec_test_coverage_rule_detects_untested_implemented_constraint_row",
         "test_spec_test_coverage_rule_detects_untested_implemented_feature"
+      ]
+    },
+    "tests/tools/compliance_rules/test_ui_wiring_rule.py": {
+      "summary": "Isolated unit tests for DesignerCommandWiringRule (P-DES-ARC-005).",
+      "category": "tools",
+      "hash": "sha256:a64cbae4354c97e890700394268219067829eccc8b505218735a5f2d1aebda38",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_designer_command_wiring_rule_detects_unwired_command"
       ]
     },
     "tests/tools/docstring_judge/__init__.py": {

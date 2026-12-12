@@ -225,6 +225,34 @@ driver.choose_dialog_option(index=0)
 
 ---
 
+### P-CDE-FW-001 Headless Arcade Window Isolation and Teardown in Tests
+**Description:** Tests instantiating arcade.Window directly must pass visible=False and close the window in a try/finally block (or fixture/driver teardown) to prevent cross-test OpenGL state leakage.
+
+**Rationale:** An unclosed hidden arcade.Window leaks global OpenGL/Arcade window state across pytest tests and masks deferred host/config binding defects.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-CDE-FW-001-C-01 | Every arcade.Window(...) instantiation in tests/functional/ passes visible=False. | Static | ArcadeWindowIsolationRule |
+| P-CDE-FW-001-C-02 | Every test function instantiating arcade.Window(...) closes it in a try/finally block calling .close() or arcade.close_window(). | Static | ArcadeWindowIsolationRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+win = arcade.Window(width=640, height=360, visible=False)
+view.setup()  # leaked!
+```
+✅ **Correct:**
+```python
+win = arcade.Window(width=640, height=360, visible=False)
+try:
+    view.setup()
+finally:
+    win.close()
+```
+
+---
+
 ### P-CDE-FW-E2E-001 Framework End-to-End Testing Guidelines
 **Description:** Framework E2E tests under tests/functional/e2e/pacframework/ must interact exclusively via three-actor driver facades (GameplayAppDriver, BootstrapAppDriver, CliAppDriver), use deterministic frame stepping (no time.sleep() or view.on_update), announce steps via driver.step(...), carry @pytest.mark.e2e and @pytest.mark.usecase markers, and isolate synthetic fixtures (no demo_game/ or localtools/ paths; headless by default with optional --game-headed --slowmo).
 

@@ -2,7 +2,7 @@
 id: TASK-303
 title: Graduate 8 Escalated Lessons Learned into Engineering Guidelines and Compliance Checks
 type: task
-status: ready_to_implement
+status: active
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-303: Graduate 8 Escalated Lessons Learned into Engineering Guidelines and Compliance Checks."
 tags: [task, harness_optimization]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-303: Graduate 8 Escalated Lessons Learned into Engineering Guidelines and Compliance Checks
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Source Lessons Learned: [lessons_learned.md](../../lessons_learned.md) (`LL-IMP-003`, `LL-IMP-009`, `LL-IMP-016`, `LL-IMP-017`, `LL-IMP-019`, `LL-IMP-025`, `LL-IMP-027`, `LL-IMP-028`)
@@ -19,7 +19,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [code.md](../../guidelines/code.md), [tests.md](../../guidelines/tests.md), [designer.md](../../guidelines/designer.md), [game.md](../../guidelines/game.md), [architecture.md](../../guidelines/architecture.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `5d69c4ec-16eb-40e1-932e-28a32e1bb809`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `011c7695-fe50-4c44-9de4-a7373e68e373`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-303-thoughts.md](../../../scratch/TASK-303-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -52,19 +52,19 @@ No modifications allowed during implementation without moving the task back to U
 Graduate all 8 currently escalated operational lessons learned (`LL-IMP-003`, `LL-IMP-009`, `LL-IMP-016`, `LL-IMP-017`, `LL-IMP-019`, `LL-IMP-025`, `LL-IMP-027`, `LL-IMP-028`) from `docs/engineering/lessons_learned.md` into formal engineering guidelines under `docs/engineering/guidelines/` backed by automated `P-`-prefixed `ase-compliance` rules (`rules/compliance/`) and isolated unit tests (`tests/tools/compliance_rules/`). This eliminates recurring friction across PySide6 designer tests, Arcade headless isolation, asset manifest resolution, and E2E UI-wiring verification while transitioning all 8 lessons to `[GRADUATED]`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **PySide6 & Designer Rules (`P-CDE-QT6-012`..`015`, `P-DES-ARC-005`):** Implement 5 `Severity.ERROR` `ase-compliance` rules in dedicated cohesive modules under `rules/compliance/designer/` enforcing:
+- [x] **PySide6 & Designer Rules (`P-CDE-QT6-012`..`015`, `P-DES-ARC-005`):** Implement 5 `Severity.ERROR` `ase-compliance` rules in dedicated cohesive modules under `rules/compliance/designer/` enforcing:
   - `P-CDE-QT6-012` (`LL-IMP-003`): Prohibition of unmocked direct blocking `QFileDialog` / `QMessageBox` static modal calls in `tests/`.
   - `P-CDE-QT6-013` (`LL-IMP-009`): Two-tier Qt spinner dispatch (prohibiting undo command pushes inside `valueChanged` handlers and requiring `_is_previewing` reentrancy guard inside `refresh()` whenever `_is_previewing` is used).
   - `P-CDE-QT6-014` (`LL-IMP-019`): Mandatory `shiboken6.isValid(self)` lifecycle guard in `refresh()` on concrete `QWidget` inspector classes under `src/pacdesigner/inspector/`.
   - `P-CDE-QT6-015` (`LL-IMP-027`): Prohibition of `.isVisible()` assertions in headless `pacdesigner` tests (requiring `not widget.isHidden()` instead).
   - `P-DES-ARC-005` (`LL-IMP-028`): Verification that every concrete `BaseCommand` subclass in `src/pacdesigner/commands/` has at least one live UI caller in `src/pacdesigner/` outside `commands/`.
-- [ ] **Framework, Asset Loader & Anti-Scratch Rules (`P-DOC-AST-004`, `P-CDE-FW-001`, `P-CDE-PYT-017`):** Implement 3 `Severity.ERROR` `ase-compliance` rules in dedicated modules under `rules/compliance/{game,framework,code}/` enforcing:
+- [x] **Framework, Asset Loader & Anti-Scratch Rules (`P-DOC-AST-004`, `P-CDE-FW-001`, `P-CDE-PYT-017`):** Implement 3 `Severity.ERROR` `ase-compliance` rules in dedicated modules under `rules/compliance/{game,framework,code}/` enforcing:
   - `P-DOC-AST-004` (`LL-IMP-016`): Defensive binary-image guard in `load_data_file` (`InvalidAssetManifestError`) and companion `.yaml`/`.yml`/`.json` probing in manifest loaders.
   - `P-CDE-FW-001` (`LL-IMP-025`): Headless `arcade.Window` isolation in `tests/` (requiring `visible=False` and `try/finally` `.close()` / `arcade.close_window()` cleanup for direct test window creation).
   - `P-CDE-PYT-017` (`LL-IMP-017`): Prohibition of committed standalone scratch scripts (`scratch/*.py`, `repro_*.py`, `tmp_*.py`) across the repository, cross-referencing `scripts/loop_detector.py` runtime enforcement.
-- [ ] **Codebase & Test Remediation (Zero Existing Violations):** Remediate all pre-existing gaps in `src/` and `tests/` (harden ~13 inspector `refresh()` guards, update 2 `.isVisible()` assertions in `test_embedded_hotspot_section.py`, add `InvalidAssetManifestError` + binary guard in `loader.py`/`manifest.py`, remove unwired dead commands `TranslateTrajectoryCommand` & `MovePolygonCommand`, ensure `try/finally` `arcade.Window` cleanup in tests) so `poetry run python -m tools.ase_compliance check --stage qa` passes with zero errors.
-- [ ] **Isolated Compliance Unit Tests & Guideline Regeneration:** Add isolated synthetic-fixture unit tests under `tests/tools/compliance_rules/` for all 8 new rules (verifying namespace contract, positive violation detection, and negative compliant cases), regenerate `docs/engineering/guidelines/*.md` via `ase-compliance docs --split-categories`, and pass `DOC-GDL-001`.
-- [ ] **Lessons Learned Graduation:** Graduate all 8 lessons (`LL-IMP-003`, `LL-IMP-009`, `LL-IMP-016`, `LL-IMP-017`, `LL-IMP-019`, `LL-IMP-025`, `LL-IMP-027`, `LL-IMP-028`) to `[GRADUATED]` in `docs/engineering/lessons_learned.md` via `manage_lessons.py graduate` referencing their canonical `P-*` rule IDs.
+- [x] **Codebase & Test Remediation (Zero Existing Violations):** Remediate all pre-existing gaps in `src/` and `tests/` (harden ~13 inspector `refresh()` guards, update 2 `.isVisible()` assertions in `test_embedded_hotspot_section.py`, add `InvalidAssetManifestError` + binary guard in `loader.py`/`manifest.py`, remove unwired dead commands `TranslateTrajectoryCommand` & `MovePolygonCommand`, ensure `try/finally` `arcade.Window` cleanup in tests) so `poetry run python -m tools.ase_compliance check --stage qa` passes with zero errors.
+- [x] **Isolated Compliance Unit Tests & Guideline Regeneration:** Add isolated synthetic-fixture unit tests under `tests/tools/compliance_rules/` for all 8 new rules (verifying namespace contract, positive violation detection, and negative compliant cases), regenerate `docs/engineering/guidelines/*.md` via `ase-compliance docs --split-categories`, and pass `DOC-GDL-001`.
+- [x] **Lessons Learned Graduation:** Graduate all 8 lessons (`LL-IMP-003`, `LL-IMP-009`, `LL-IMP-016`, `LL-IMP-017`, `LL-IMP-019`, `LL-IMP-025`, `LL-IMP-027`, `LL-IMP-028`) to `[GRADUATED]` in `docs/engineering/lessons_learned.md` via `manage_lessons.py graduate` referencing their canonical `P-*` rule IDs.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -99,7 +99,7 @@ Graduate all 8 currently escalated operational lessons learned (`LL-IMP-003`, `L
 - **Declarative Overrides & Behavior Suppression:** None required.
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Asset Manifest Hardening & Rule (`LL-IMP-016` → `P-DOC-AST-004`)**
+  - [x] **WP1: Asset Manifest Hardening & Rule (`LL-IMP-016` → `P-DOC-AST-004`)**
     - Source:
       - `src/pacframework/exceptions.py` (add `InvalidAssetManifestError`)
       - `src/pacframework/core/json/loader.py` (binary-extension guard raising `InvalidAssetManifestError`)
@@ -110,14 +110,14 @@ Graduate all 8 currently escalated operational lessons learned (`LL-IMP-003`, `L
       - `tests/functional/unit/pacframework/rendering/animation/test_manifest.py` (test companion `.yaml` resolution when `.png` path exists)
       - `tests/tools/compliance_rules/test_manifest_loader_rule.py` [NEW]
     - Gate: `poetry run pytest tests/functional/unit/pacframework/core/json/test_loader.py tests/functional/unit/pacframework/rendering/animation/test_manifest.py tests/tools/compliance_rules/test_manifest_loader_rule.py -v` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-DOC-AST-004` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Headless Arcade Window Isolation & Rule (`LL-IMP-025` → `P-CDE-FW-001`)**
+  - [x] **WP2: Headless Arcade Window Isolation & Rule (`LL-IMP-025` → `P-CDE-FW-001`)**
     - Source:
       - `rules/compliance/framework/arcade_isolation_rule.py` [NEW] (`ArcadeWindowIsolationRule`)
     - Tests:
       - Audit and harden any `tests/functional/` test calling `arcade.Window(...)` directly without `visible=False` or `try/finally` `.close()` / `arcade.close_window()` cleanup
       - `tests/tools/compliance_rules/test_arcade_isolation_rule.py` [NEW]
     - Gate: `poetry run pytest tests/tools/compliance_rules/test_arcade_isolation_rule.py -v` + targeted modified `tests/functional/` suites + `poetry run python -m tools.ase_compliance check --stage qa --rule P-CDE-FW-001` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: PySide6 Inspector Lifecycle Hardening & Rules (`LL-IMP-003`, `LL-IMP-009`, `LL-IMP-019`, `LL-IMP-027` → `P-CDE-QT6-012`..`015`)**
+  - [x] **WP3: PySide6 Inspector Lifecycle Hardening & Rules (`LL-IMP-003`, `LL-IMP-009`, `LL-IMP-019`, `LL-IMP-027` → `P-CDE-QT6-012`..`015`)**
     - Source:
       - `src/pacdesigner/inspector/` (add `if not shiboken6.isValid(self): return` guard to `refresh()` in 13 inspector widgets: `cutscene_step_inspector.py`, `drawing_inspector.py`, `drawing_visual_section.py`, `layer_inspector.py`, `environment/audio_inspector.py`, `environment/environment_inspector.py`, `hotspot/embedded_hotspot_section.py`, `movement/ellipse_section.py`, `movement/patrol_section.py`, `movement/stationary_section.py`, `player/entrances_inspector.py`, `player/entrance_detail_inspector.py`, `player/player_inspector.py`)
       - `rules/compliance/designer/pyside6_lifecycle_rules.py` [NEW] (`QtHeadlessModalDialogRule`, `QtSpinnerTwoTierDispatchRule`, `QtShibokenLifecycleGuardRule`, `QtHeadlessVisibilityRule`)
@@ -125,7 +125,7 @@ Graduate all 8 currently escalated operational lessons learned (`LL-IMP-003`, `L
       - `tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py` (replace 2 `.isVisible()` assertions with `not ...isHidden()`)
       - `tests/tools/compliance_rules/test_pyside6_lifecycle_rules.py` [NEW]
     - Gate: `poetry run pytest tests/functional/unit/pacdesigner/inspector/ tests/tools/compliance_rules/test_pyside6_lifecycle_rules.py -v` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-CDE-QT6-012,P-CDE-QT6-013,P-CDE-QT6-014,P-CDE-QT6-015` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Designer Command UI-Wiring Cleanup & Rule (`LL-IMP-028` → `P-DES-ARC-005`)**
+  - [x] **WP4: Designer Command UI-Wiring Cleanup & Rule (`LL-IMP-028` → `P-DES-ARC-005`)**
     - Source:
       - `src/pacdesigner/commands/{movement_commands.py,vertex_commands.py,__init__.py}` (remove unwired dead commands `TranslateTrajectoryCommand` & `MovePolygonCommand`)
       - `rules/compliance/designer/ui_wiring_rule.py` [NEW] (`DesignerCommandWiringRule`)
@@ -133,13 +133,13 @@ Graduate all 8 currently escalated operational lessons learned (`LL-IMP-003`, `L
       - `tests/functional/unit/pacdesigner/commands/{test_movement_commands.py,test_vertex_commands.py}` (remove tests for deleted dead commands)
       - `tests/tools/compliance_rules/test_ui_wiring_rule.py` [NEW]
     - Gate: `poetry run pytest tests/functional/unit/pacdesigner/commands/ tests/tools/compliance_rules/test_ui_wiring_rule.py -v` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-DES-ARC-005` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: Anti-Scratch Repository Hygiene Rule (`LL-IMP-017` → `P-CDE-PYT-017`)**
+  - [x] **WP5: Anti-Scratch Repository Hygiene Rule (`LL-IMP-017` → `P-CDE-PYT-017`)**
     - Source:
       - `rules/compliance/code/anti_scratch_rule.py` [NEW] (`AntiScratchRepositoryHygieneRule`)
     - Tests:
       - `tests/tools/compliance_rules/test_anti_scratch_rule.py` [NEW]
     - Gate: `poetry run pytest tests/tools/compliance_rules/test_anti_scratch_rule.py -v` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-CDE-PYT-017` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP6: Guideline Regeneration, Lessons Graduation & Full Quality Gate**
+  - [x] **WP6: Guideline Regeneration, Lessons Graduation & Full Quality Gate**
     - Regeneration: `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories`
     - Graduation: `poetry run python .agents/skills/manage-lessons-learned/scripts/manage_lessons.py graduate <LL-ID> <P-RULE-ID>` for all 8 lessons in `docs/engineering/lessons_learned.md`
     - Verification: `poetry run python -m tools.ase_compliance list-rules` + `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
@@ -187,24 +187,58 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/README.md).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1: Asset Manifest Hardening & `P-DOC-AST-004`**
+  - [MODIFY] [exceptions.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/exceptions.py) (added `InvalidAssetManifestError`)
+  - [MODIFY] [loader.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/json/loader.py) (added `BINARY_IMAGE_EXTENSIONS` guard)
+  - [MODIFY] [manifest.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/animation/manifest.py) (companion manifest probe for binary image inputs)
+  - [NEW] [manifest_loader_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/game/manifest_loader_rule.py) (`CompanionManifestResolutionRule`, `P-DOC-AST-004`)
+  - [MODIFY] [game.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/game.md) (regenerated)
+- [x] **WP2: Headless Arcade Window Isolation & `P-CDE-FW-001`**
+  - [NEW] [arcade_isolation_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/framework/arcade_isolation_rule.py) (`ArcadeWindowIsolationRule`, `P-CDE-FW-001`)
+  - [MODIFY] [tests.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/tests.md) (regenerated)
+- [x] **WP3: PySide6 Lifecycle Hardening & `P-CDE-QT6-012`..`015`**
+  - [MODIFY] 15 inspector widgets under `src/pacdesigner/inspector/` (added `shiboken6.isValid(self)` guard in `refresh()`)
+  - [NEW] [pyside6_lifecycle_rules.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/designer/pyside6_lifecycle_rules.py) (`P-CDE-QT6-012`..`015`)
+  - [MODIFY] [designer.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/designer.md) (regenerated)
+- [x] **WP4: Designer Command UI-Wiring Cleanup & `P-DES-ARC-005`**
+  - [MODIFY] [movement_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/movement_commands.py), [vertex_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/vertex_commands.py), [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/__init__.py) (removed unwired dead commands `TranslateTrajectoryCommand`, `MovePolygonCommand`)
+  - [NEW] [ui_wiring_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/designer/ui_wiring_rule.py) (`DesignerCommandWiringRule`, `P-DES-ARC-005`)
+- [x] **WP5: Anti-Scratch Repository Hygiene & `P-CDE-PYT-017`**
+  - [NEW] [anti_scratch_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/code/anti_scratch_rule.py) (`AntiScratchRepositoryHygieneRule`, `P-CDE-PYT-017`)
+  - [MODIFY] [code.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code.md) (regenerated)
+  - [DELETE] Legacy committed scratch script removed from workspace
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 Tests**
+  - [MODIFY] [test_loader.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/json/test_loader.py)
+  - [MODIFY] [test_manifest.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/animation/test_manifest.py)
+  - [NEW] [test_manifest_loader_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_manifest_loader_rule.py)
+- [x] **WP2 Tests**
+  - [NEW] [test_arcade_isolation_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_arcade_isolation_rule.py)
+  - [MODIFY] 7 unit test files under `tests/functional/unit/pacframework/` (wrapped 17 `arcade.Window` sites in `try/finally: win.close()`)
+- [x] **WP3 Tests**
+  - [MODIFY] [test_embedded_hotspot_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py) (replaced 2 `.isVisible()` assertions with `isHidden()`)
+  - [NEW] [test_pyside6_lifecycle_rules.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_pyside6_lifecycle_rules.py)
+- [x] **WP4 Tests**
+  - [MODIFY] [test_movement_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_movement_commands.py), [test_vertex_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_vertex_commands.py)
+  - [NEW] [test_ui_wiring_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_ui_wiring_rule.py)
+- [x] **WP5 Tests**
+  - [NEW] [test_anti_scratch_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_anti_scratch_rule.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `InvalidAssetManifestError`, binary-extension guard in `load_data_file`, companion manifest probe in `ManifestSpriteSheet.__init__`, and `P-DOC-AST-004` (`CompanionManifestResolutionRule`). Targeted tests (13/13), `P-DOC-AST-004` (0 violations), and `--preflight` passed.
+- **WP2:** Implemented `P-CDE-FW-001` (`ArcadeWindowIsolationRule`) and wrapped 17 unclosed `arcade.Window` test sites in `try/finally: win.close()`. Targeted tests (51/51), `P-CDE-FW-001` (0 violations), and `--preflight` passed.
+- **WP3:** Hardened 15 inspector `refresh()` methods with `shiboken6.isValid(self)`, replaced 2 `.isVisible()` assertions in `test_embedded_hotspot_section.py`, and implemented `P-CDE-QT6-012`..`015` (`pyside6_lifecycle_rules.py`). Targeted tests (59/59) and `--preflight` passed.
+- **WP4:** Removed dead unwired commands `TranslateTrajectoryCommand` and `MovePolygonCommand` (+ orphaned tests) and implemented `P-DES-ARC-005` (`DesignerCommandWiringRule`). Targeted tests (29/29), `P-DES-ARC-005` (0 violations), and `--preflight` passed.
+- **WP5:** Implemented `P-CDE-PYT-017` (`AntiScratchRepositoryHygieneRule`) and removed legacy committed scratch script. Targeted test (1/1), `P-CDE-PYT-017` (0 violations), and `--preflight` passed.
+- **WP6 & Independent Audit (`HRN-TSK-001`):** Regenerated all guideline docs under `docs/engineering/guidelines/`, graduated all 8 escalated lessons in `docs/engineering/lessons_learned.md` (0 `[ESCALATE]` remaining), and completed independent read-only `research` subagent audit (`1262ff5e-4669-4aaf-9a4d-296bcdb31b84`) with verdict **PASS** (zero collisions, deterministic static rules, full isolated unit test coverage, zero regressions).
 
 ---
 
@@ -214,18 +248,42 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted WP1–WP5 suites + full `tests/` suite -> `poetry run python run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (15/15 checks PASS)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (79.54s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.44s)
+  [PASS]  Ruff Lint Check (Framework) (0.44s)
+  [PASS]  Pyright Type Check (Framework) (40.85s)
+  [PASS]  ASE Static Compliance Check (40.74s)
+  [PASS]  Pytest Functional (Framework) (49.81s)
+  [PASS]  Pytest E2E (Scene Designer) (14.42s)
+  [PASS]  Pytest E2E (Framework) (12.98s)
+  [PASS]  Pytest Tools (42.38s)
+  [PASS]  Pytest Repository Scripts (13.82s)
+  [PASS]  Pytest Agent Skills (45.34s)
+  [PASS]  Ruff Format Check (Demo Game) (0.26s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.23s)
+  [PASS]  Pyright Type Check (Demo Game) (6.99s)
+  [PASS]  Pytest Functional (Demo Game) (14.55s)
+  [PASS]  Pytest Compliance (Demo Game) (11.12s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
@@ -251,7 +309,9 @@ Captures quantitative efficiency metrics, detected hotspots/loops, and actionabl
 
 ### 4. Actionable Lessons Learned for Repository
 <!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- `manage_lessons.py graduate` regex (`\n-\s+\*\*Status:\*\*`) fails when a blank line separates `### LL-IMP-NNN:` from `- **Status:**`; update regex to `\n+-\s+\*\*Status:\*\*` and automatically prune graduated blocks into Section 5 in a future tooling polish.
+- Pre-verify `ASTContext.from_file(path=...)` and `ProjectContext(workspace_root=..., all_files=...)` signatures via `ast_get_signature` before authoring compliance rule unit tests to avoid first-run signature `TypeError`s.
+- All 8 previously escalated operational lessons (`LL-IMP-003`, `009`, `016`, `017`, `019`, `025`, `027`, `028`) are now enforced automatically at `Severity.ERROR` via `P-*` rules and pruned from the active buffer.
 
 ---
 

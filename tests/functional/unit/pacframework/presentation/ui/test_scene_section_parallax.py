@@ -198,57 +198,59 @@ class TestParallaxLayering:
         import arcade
 
         win = arcade.Window(width=1280, height=720, visible=False)
-        sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-        cam = CameraController(
-            viewport_size=Dimension(width=1280, height=720), world_size=Dimension(width=3840, height=720)
-        )
-        player = PlayerCharacterEntity(position=Point(x=100, y=50))
+        try:
+            sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
+            cam = CameraController(
+                viewport_size=Dimension(width=1280, height=720), world_size=Dimension(width=3840, height=720)
+            )
+            player = PlayerCharacterEntity(position=Point(x=100, y=50))
 
-        section = SceneSection(
-            scene_manager=sm,
-            player=player,
-            width=1280,
-            height=720,
-            camera_controller=cam,
-            event_bus=EventBus(),
-        )
+            section = SceneSection(
+                scene_manager=sm,
+                player=player,
+                width=1280,
+                height=720,
+                camera_controller=cam,
+                event_bus=EventBus(),
+            )
 
-        layer_bg = SceneryLayerModel(
-            id="layer_bg",
-            image="assets/backgrounds/wide_mountains_bg.png",
-            z_index=-10,
-            scroll_factor_x=0.5,
-            repeat_x=True,
-        )
-        layer_fg = SceneryLayerModel(
-            id="layer_fg",
-            image="assets/backgrounds/wide_promenade_fg.png",
-            z_index=10,
-            scroll_factor_x=1.2,
-        )
+            layer_bg = SceneryLayerModel(
+                id="layer_bg",
+                image="assets/backgrounds/wide_mountains_bg.png",
+                z_index=-10,
+                scroll_factor_x=0.5,
+                repeat_x=True,
+            )
+            layer_fg = SceneryLayerModel(
+                id="layer_fg",
+                image="assets/backgrounds/wide_promenade_fg.png",
+                z_index=10,
+                scroll_factor_x=1.2,
+            )
 
-        scene = SceneModel(
-            id="room_ctx_test",
-            player=PlayerSceneModel(
-                start_point=PixelPoint(x=100, y=50),
-                walkbox=PixelPolygon(
-                    vertices=[
-                        PixelPoint(x=0, y=0),
-                        PixelPoint(x=3840, y=0),
-                        PixelPoint(x=3840, y=100),
-                        PixelPoint(x=0, y=100),
-                    ]
+            scene = SceneModel(
+                id="room_ctx_test",
+                player=PlayerSceneModel(
+                    start_point=PixelPoint(x=100, y=50),
+                    walkbox=PixelPolygon(
+                        vertices=[
+                            PixelPoint(x=0, y=0),
+                            PixelPoint(x=3840, y=0),
+                            PixelPoint(x=3840, y=100),
+                            PixelPoint(x=0, y=100),
+                        ]
+                    ),
                 ),
-            ),
-            scenery=SceneryModel(
-                world_bounds=WorldBoundsModel(width=3840, height=720),
-                layers=[layer_bg, layer_fg],
-                drawings=[],
-            ),
-            hotspots=[],
-        )
-        sm.current_scene = scene
+                scenery=SceneryModel(
+                    world_bounds=WorldBoundsModel(width=3840, height=720),
+                    layers=[layer_bg, layer_fg],
+                    drawings=[],
+                ),
+                hotspots=[],
+            )
+            sm.current_scene = scene
 
-        section._update_scene_assets()
-        section.on_draw()
-        win.close()
+            section._update_scene_assets()
+            section.on_draw()
+        finally:
+            win.close()

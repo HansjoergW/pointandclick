@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T05:20:45.078883+00:00",
+  "generated_at": "2026-12-12T08:41:28.008943+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -387,8 +387,9 @@
     "src/pacframework/core/json/loader.py": {
       "summary": "Universal data file loader (JSON & YAML) and SceneLoader.",
       "layer": "core",
-      "hash": "sha256:9b2a4e922217d15331bc5524e1211112a5fd3667f6a4a25eacad9f805903c40d",
+      "hash": "sha256:a99e6c9d1953ae0831c38493c4a84d0cb60b42c994488475673621ff499039a2",
       "symbols": [
+        "BINARY_IMAGE_EXTENSIONS",
         "SceneLoader",
         "load_data_file"
       ]
@@ -840,13 +841,14 @@
     "src/pacframework/exceptions.py": {
       "summary": "Engine exceptions — Custom exception hierarchy for the Point & Click engine.",
       "layer": "core",
-      "hash": "sha256:493e3c46b01a0d18e08bad7dbb97399489aec39aaff6076d7313b22878974c1c",
+      "hash": "sha256:2cfd5d311c25c3607a38eb33660dd6a8f23046ffdb8cdb0a73fdec0c188fdcea",
       "symbols": [
         "ActionNotAvailableError",
         "AssetNotFoundError",
         "EngineError",
         "HotspotError",
         "InkEvaluationError",
+        "InvalidAssetManifestError",
         "InventoryError",
         "SaveGameCorruptedError",
         "SaveGameError",
@@ -1236,7 +1238,7 @@
     "src/pacframework/rendering/animation/manifest.py": {
       "summary": "Manifest-based Sprite Sheet — Parser and texture supplier for custom JSON-defined layout spritesheets.",
       "layer": "rendering",
-      "hash": "sha256:19127a934fb3259ed94e6ca81ba8fefd81ae688f002e14e900bf5a2ff57deafe",
+      "hash": "sha256:16e8da90af56321426948f3dd3320bbb72496cdb8a55a584848571221c8a1f39",
       "symbols": [
         "ManifestSpriteSheet"
       ]
@@ -1821,7 +1823,7 @@
     "src/pacdesigner/commands/__init__.py": {
       "summary": "",
       "layer": "designer.commands",
-      "hash": "sha256:08b23a85468cfc94ce1843f9b8d9b7f3df1aa0e45a9cd9c094ecba69e4cf7935",
+      "hash": "sha256:850d06d925ea60c4418697e4fad5ec45ad9fbbcdb4adeaa6c6b8700ed02edc36",
       "symbols": [
         "AddHotspotCommand",
         "BaseCommand",
@@ -1833,11 +1835,9 @@
         "ModifyStationaryMovementCommand",
         "MoveHotspotVertexCommand",
         "MoveMultipleVerticesCommand",
-        "MovePolygonCommand",
         "MoveWalkboxVertexCommand",
         "RemoveHotspotCommand",
         "ReorderVertexCommand",
-        "TranslateTrajectoryCommand",
         "UpdateDrawingAudioCommand",
         "UpdateHotspotPropertyCommand"
       ]
@@ -1916,13 +1916,12 @@
     "src/pacdesigner/commands/movement_commands.py": {
       "summary": "Commands for modifying drawing entity movement trajectories.",
       "layer": "designer.commands",
-      "hash": "sha256:a9c2dd26581890619cb1cbbf53129be16e95c629f80543f65e613a80ebc197f0",
+      "hash": "sha256:750f5bb413ad74fb31ef89ba2b4bad87ef666c38fddf01d7ce41aa570fc66ad2",
       "symbols": [
         "ModifyEllipseGeometryCommand",
         "ModifyPatrolModeCommand",
         "ModifyPatrolWaypointsCommand",
-        "ModifyStationaryMovementCommand",
-        "TranslateTrajectoryCommand"
+        "ModifyStationaryMovementCommand"
       ]
     },
     "src/pacdesigner/commands/scene_property_commands.py": {
@@ -1940,13 +1939,12 @@
     "src/pacdesigner/commands/vertex_commands.py": {
       "summary": "Reversible commands for walkbox and hotspot vertex and polygon manipulations.",
       "layer": "designer.commands",
-      "hash": "sha256:d82a5c5984283308daf898cb83759b3abdb2b3ee16b8ae75fa87d85b7ea22064",
+      "hash": "sha256:d9c460c62ae4db2092a4030003d45547bdf97f7a75d04cf44232a65aa3b044b1",
       "symbols": [
         "DeleteVertexCommand",
         "InsertVertexCommand",
         "MoveHotspotVertexCommand",
         "MoveMultipleVerticesCommand",
-        "MovePolygonCommand",
         "MoveWalkboxVertexCommand",
         "ReorderVertexCommand"
       ]
@@ -2130,7 +2128,7 @@
     "src/pacdesigner/inspector/cutscene_step_inspector.py": {
       "summary": "Contextual property inspector for editing individual cutscene steps in pacdesigner.",
       "layer": "designer.inspector",
-      "hash": "sha256:9f1252a42df5d01a1d4cfb67852eb68c69c0776ba9da876a24282daf323b6cda",
+      "hash": "sha256:bb28d949b363aa9c418dea98f457e40ab230d206c0d9653f1f1807801dc8d483",
       "symbols": [
         "CutsceneStepInspector"
       ]
@@ -2146,7 +2144,7 @@
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "Composite drawing inspector hosting collapsible component cards with focus anchors.",
       "layer": "designer.inspector",
-      "hash": "sha256:bb617ddcaa1186542aad2dd386536b4235d64449b474e0dd0c817e93d83c7279",
+      "hash": "sha256:87180fd4bbd69e189634e4c9f1d0de7f349ecb31dfd9ebeb8613ac041fba792e",
       "symbols": [
         "DrawingInspector"
       ]
@@ -2162,7 +2160,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:303d92c85237a305f19e909e1f4d3ae86c931ffa7c840a957ad9cc7b0ee599cd",
+      "hash": "sha256:bcdd44cf48902afaf4938ca2110d2b6d1369ec3710c61624b909d9d58a875d03",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2179,7 +2177,7 @@
     "src/pacdesigner/inspector/environment/audio_inspector.py": {
       "summary": "AudioInspector configuring background music and ambience audio channels.",
       "layer": "designer.inspector",
-      "hash": "sha256:d09381a15d6bc1108c6f3eed04fa5dfd6a161f42186b251c741a78affd593222",
+      "hash": "sha256:64458018ff0edc91077dc2511739e58c297ec290d68bddcf92a1ee15f8d63c82",
       "symbols": [
         "AudioInspector"
       ]
@@ -2187,7 +2185,7 @@
     "src/pacdesigner/inspector/environment/environment_inspector.py": {
       "summary": "EnvironmentInspector editing background and foreground image layers.",
       "layer": "designer.inspector",
-      "hash": "sha256:dae0ce4ab13ab5b83d71b31d4166407a2cde072475dca44647238b5a354631c1",
+      "hash": "sha256:a77c2edaafb6ecf44545aaaecfb099d91cfcda0d3b79bb021ec8b05966450f87",
       "symbols": [
         "EnvironmentInspector"
       ]
@@ -2195,7 +2193,7 @@
     "src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py": {
       "summary": "EmbeddedHotspotSection widget for inspecting and editing drawing interaction attributes.",
       "layer": "designer.inspector",
-      "hash": "sha256:df0c4c89d6fde0162caa3b3fbcfe93710e90dea864f86db9bc99670f2d58698d",
+      "hash": "sha256:9a56ec8fed5722371ba64eaad3acc4eea7e6d601efc5fc531a82c98d1dec82e6",
       "symbols": [
         "EmbeddedHotspotSection"
       ]
@@ -2203,7 +2201,7 @@
     "src/pacdesigner/inspector/hotspot_inspector.py": {
       "summary": "HotspotInspector providing field and polygon editors for hotspot attributes.",
       "layer": "designer.inspector",
-      "hash": "sha256:0e844bf1a07f9ed1a9d4e068541df496b82cced4839ae6b426646e2d0c682582",
+      "hash": "sha256:5bab22d361a5222fff05691e7b82dd1bec6e72680bdc8d7a5c927b89a152d3be",
       "symbols": [
         "HotspotInspector"
       ]
@@ -2220,7 +2218,7 @@
     "src/pacdesigner/inspector/layer_inspector.py": {
       "summary": "LayerInspector for editing parallax SceneryLayerModel properties.",
       "layer": "designer.inspector",
-      "hash": "sha256:a7c31b1794e43d253b6d1f7758774f38d67df374f2149c9a3c1c2b8bf16db300",
+      "hash": "sha256:5b88b6518ead7a338cd43c08c77e52829cb8e8d1d84362bb87522e22bca6c0e0",
       "symbols": [
         "LayerInspector"
       ]
@@ -2239,7 +2237,7 @@
     "src/pacdesigner/inspector/movement/ellipse_section.py": {
       "summary": "Inspector section for editing Ellipse movement trajectory parameters.",
       "layer": "designer.inspector",
-      "hash": "sha256:c41f3100117207842aa8090c416f1b647620c83b989ac000ca8c9fb4e8f0f86a",
+      "hash": "sha256:112ff938ee484a9ff3744cefefbab4e38f9ae9cfaca99b2c01e0c649db7f4edd",
       "symbols": [
         "EllipseMovementSection"
       ]
@@ -2255,7 +2253,7 @@
     "src/pacdesigner/inspector/movement/patrol_section.py": {
       "summary": "Inspector section for editing Patrol movement trajectory.",
       "layer": "designer.inspector",
-      "hash": "sha256:3b50351733509c666be854c6cb35b46925acac21a09356ded2ddab4f73c8654f",
+      "hash": "sha256:ac1af0b3e1355d7c19675f909fa0d844837892b38a22f30a4e991d515d02008e",
       "symbols": [
         "PatrolMovementSection"
       ]
@@ -2272,7 +2270,7 @@
     "src/pacdesigner/inspector/movement/stationary_section.py": {
       "summary": "Inspector section for editing stationary movement attributes (position, action, fps).",
       "layer": "designer.inspector",
-      "hash": "sha256:41559d6c259516c8ca6530a4c73760e6c7a97ee101fa0321d013d5936ca35f8c",
+      "hash": "sha256:3be3ce6ad8f1e072358732859cd77ff089ef9389da0968cb2a7b60c46f6793f1",
       "symbols": [
         "StationaryMovementSection"
       ]
@@ -2289,7 +2287,7 @@
     "src/pacdesigner/inspector/player/entrance_detail_inspector.py": {
       "summary": "Individual entrance inspector for editing target entrance coordinates and properties.",
       "layer": "designer.inspector",
-      "hash": "sha256:870b6b59e5dfc4636e6f3990afd32c5e6b1ed5c1d97431f7b4c32f3bb2ee3f35",
+      "hash": "sha256:164e2d4c9bdcadf59a4beffe2e01e67f048fc4ad88f61375fa0cf49315e69797",
       "symbols": [
         "EntranceDetailInspector"
       ]
@@ -2297,7 +2295,7 @@
     "src/pacdesigner/inspector/player/entrances_inspector.py": {
       "summary": "EntrancesInspector table widget allowing adding, editing, and deleting scene transitions.",
       "layer": "designer.inspector",
-      "hash": "sha256:d60ff64b71044aab93831c238b30553ad022fd68dfee09754966829e67704e47",
+      "hash": "sha256:6a16b34a089f149948537ba09ff87cd5c8c724d3ad984582ac8916228213e42a",
       "symbols": [
         "EntrancesInspector"
       ]
@@ -2305,7 +2303,7 @@
     "src/pacdesigner/inspector/player/player_inspector.py": {
       "summary": "PlayerInspector configuring player start position, state, and perspective scaling.",
       "layer": "designer.inspector",
-      "hash": "sha256:2c8ed616b26dcf5704c1c1507fe35a98dd58333da5c33c4b894fd77f722fd31e",
+      "hash": "sha256:684316e798abbf28362fcc8f216a27314c0852924e94b7cb706bc131ae4acc1a",
       "symbols": [
         "PlayerInspector"
       ]
@@ -2322,7 +2320,7 @@
     "src/pacdesigner/inspector/walkbox_inspector.py": {
       "summary": "WalkboxInspector providing numeric coordinate editors for walkbox polygon.",
       "layer": "designer.inspector",
-      "hash": "sha256:efac3ac8aa1b5438b8394751d821c14aefd7cde5a38dfde49c204eebafc0e269",
+      "hash": "sha256:aab0608f179d253770773af8d3aba193f84b8c94d88343968da78bf6bd0fcf05",
       "symbols": [
         "WalkboxInspector"
       ]

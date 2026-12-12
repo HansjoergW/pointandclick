@@ -1,5 +1,6 @@
 """Individual entrance inspector for editing target entrance coordinates and properties."""
 
+import shiboken6
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox,
@@ -64,6 +65,8 @@ class EntranceDetailInspector(QWidget):
 
     def refresh(self) -> None:
         """Reload entrance fields from the active DocumentContext."""
+        if not shiboken6.isValid(self):
+            return
         self._load_data()
 
     def _load_data(self) -> None:

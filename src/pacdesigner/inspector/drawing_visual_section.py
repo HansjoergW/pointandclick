@@ -3,6 +3,7 @@
 import contextlib
 from pathlib import Path
 
+import shiboken6
 from PySide6.QtGui import QImageReader
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -137,6 +138,8 @@ class DrawingVisualSection(QGroupBox):
         draw_shadow: bool | None = None,
     ) -> None:
         """Update fields from drawing model."""
+        if not shiboken6.isValid(self):
+            return
         self._image_edit.setText(image_text)
         self._create_sprite_btn.setVisible(not is_static)
         self._drawbox_group.setVisible(is_static)

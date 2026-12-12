@@ -1,5 +1,6 @@
 """Inspector section for editing Patrol movement trajectory."""
 
+import shiboken6
 from PySide6.QtWidgets import (
     QComboBox,
     QFormLayout,
@@ -67,6 +68,8 @@ class PatrolMovementSection(QWidget):
 
     def refresh(self) -> None:
         """Synchronize form widgets with active drawing model."""
+        if not shiboken6.isValid(self):
+            return
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
             return

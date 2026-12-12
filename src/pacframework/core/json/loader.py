@@ -7,7 +7,9 @@ from typing import Any
 import yaml
 
 from pacframework.core.scene.models import SceneModel
-from pacframework.exceptions import SceneNotFoundError
+from pacframework.exceptions import InvalidAssetManifestError, SceneNotFoundError
+
+BINARY_IMAGE_EXTENSIONS: frozenset[str] = frozenset({".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".tga", ".ico"})
 
 
 def load_data_file(*, path: Path | str) -> dict[str, Any]:
@@ -21,6 +23,7 @@ def load_data_file(*, path: Path | str) -> dict[str, Any]:
 
     Raises:
         FileNotFoundError: If the target file does not exist.
+        InvalidAssetManifestError: If a binary image file is passed instead of a YAML/JSON manifest.
         ValueError: If file content is not a valid dictionary or has an unsupported format.
     """
     target = Path(path).resolve()
@@ -29,6 +32,14 @@ def load_data_file(*, path: Path | str) -> dict[str, Any]:
         raise FileNotFoundError(msg)
 
     suffix = target.suffix.lower()
+    if suffix in BINARY_IMAGE_EXTENSIONS:
+        raise InvalidAssetManifestError(
+            file_path=str(target),
+            message=(
+                f"Cannot parse binary image '{suffix}' as a text manifest; "
+                "provide a companion .yaml/.yml/.json manifest."
+            ),
+        )
     with target.open(encoding="utf-8") as f:
         if suffix in (".yaml", ".yml"):
             data = yaml.safe_load(f)
@@ -110,4 +121,4 @@ class SceneLoader:
         return SceneModel.model_validate(data)
 
 
-__all__ = ["SceneLoader", "load_data_file"]
+__all__ = ["BINARY_IMAGE_EXTENSIONS", "SceneLoader", "load_data_file"]

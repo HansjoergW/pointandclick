@@ -9,7 +9,6 @@ from pacdesigner.commands.vertex_commands import (
     InsertVertexCommand,
     MoveHotspotVertexCommand,
     MoveMultipleVerticesCommand,
-    MovePolygonCommand,
     MoveWalkboxVertexCommand,
     ReorderVertexCommand,
 )
@@ -80,47 +79,6 @@ def test_move_hotspot_vertex_command_redo_and_undo() -> None:
     assert hs.polygon.vertices[0].x == 10.0
     assert hs.polygon.vertices[0].y == 10.0
     context.hotspot_changed.emit.assert_called_once_with("hs_test")
-
-
-def test_move_polygon_command_walkbox_and_hotspot() -> None:
-    """Verify MovePolygonCommand applies and reverts full polygon translations."""
-    context = _create_mock_context()
-
-    old_wb = [(0, 0), (100, 0), (100, 100)]
-    new_wb = [(10, 10), (110, 10), (110, 110)]
-    cmd_wb = MovePolygonCommand(
-        context=context,
-        target_type="walkbox",
-        old_polygon=old_wb,
-        new_polygon=new_wb,
-    )
-
-    cmd_wb.redo()
-    assert context.scene.player.walkbox.vertices[0].x == 10
-    context.walkbox_changed.emit.assert_called_once()
-
-    cmd_wb.undo()
-    assert context.scene.player.walkbox.vertices[0].x == 0
-
-    # Hotspot polygon translation
-    old_hs = [(10, 10), (50, 10), (50, 50)]
-    new_hs = [(20, 20), (60, 20), (60, 60)]
-    cmd_hs = MovePolygonCommand(
-        context=context,
-        target_type="hotspot",
-        target_id="hs_test",
-        old_polygon=old_hs,
-        new_polygon=new_hs,
-    )
-
-    cmd_hs.redo()
-    hs = context.get_hotspot(hotspot_id="hs_test")
-    assert hs is not None
-    assert hs.polygon.vertices[0].x == 20
-    context.hotspot_changed.emit.assert_called_with("hs_test")
-
-    cmd_hs.undo()
-    assert hs.polygon.vertices[0].x == 10
 
 
 def test_move_multiple_vertices_command_walkbox_and_hotspot() -> None:

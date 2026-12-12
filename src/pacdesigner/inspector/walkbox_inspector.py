@@ -77,6 +77,8 @@ class WalkboxInspector(QWidget):
 
     def refresh(self) -> None:
         """Reload form data from current walkbox model."""
+        if not shiboken6.isValid(self):
+            return
         walkbox = self._context.scene.player.walkbox
         if walkbox is not None:
             count = len(walkbox.vertices) if walkbox.vertices else 0

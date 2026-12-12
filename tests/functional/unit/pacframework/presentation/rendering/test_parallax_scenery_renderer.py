@@ -94,52 +94,54 @@ class TestParallaxSceneryRenderer:
 
     def test_draw_layers_with_filter_and_mock_window(self) -> None:
         win = arcade.Window(width=800, height=600, visible=False)
-        cam = CameraController(
-            viewport_size=Dimension(width=800, height=600),
-            world_size=Dimension(width=1600, height=1200),
-        )
-        cam.snap_to(position=Point(x=400, y=300))
+        try:
+            cam = CameraController(
+                viewport_size=Dimension(width=800, height=600),
+                world_size=Dimension(width=1600, height=1200),
+            )
+            cam.snap_to(position=Point(x=400, y=300))
 
-        renderer = ParallaxSceneryRenderer(assets_path=ASSETS_PATH)
-        scene = _make_dummy_scene(
-            layers=[
-                SceneryLayerModel(
-                    id="layer_deep_bg",
-                    image="backgrounds/bg_scene_primary.png",
-                    z_index=-5,
-                    scroll_factor_x=0.2,
-                    scroll_factor_y=0.2,
-                    repeat_x=True,
-                ),
-                SceneryLayerModel(
-                    id="layer_fg_overlay",
-                    image="backgrounds/bg_scene_primary.png",
-                    z_index=10,
-                    scroll_factor_x=1.0,
-                    scroll_factor_y=1.0,
-                ),
-            ]
-        )
-        renderer.load_scene_textures(scene=scene)
+            renderer = ParallaxSceneryRenderer(assets_path=ASSETS_PATH)
+            scene = _make_dummy_scene(
+                layers=[
+                    SceneryLayerModel(
+                        id="layer_deep_bg",
+                        image="backgrounds/bg_scene_primary.png",
+                        z_index=-5,
+                        scroll_factor_x=0.2,
+                        scroll_factor_y=0.2,
+                        repeat_x=True,
+                    ),
+                    SceneryLayerModel(
+                        id="layer_fg_overlay",
+                        image="backgrounds/bg_scene_primary.png",
+                        z_index=10,
+                        scroll_factor_x=1.0,
+                        scroll_factor_y=1.0,
+                    ),
+                ]
+            )
+            renderer.load_scene_textures(scene=scene)
 
-        # Draw negative layers
-        renderer.draw_layers(
-            scene=scene,
-            camera_controller=cam,
-            filter_fn=lambda z: z < 0,
-            viewport_width=800,
-            viewport_height=600,
-        )
+            # Draw negative layers
+            renderer.draw_layers(
+                scene=scene,
+                camera_controller=cam,
+                filter_fn=lambda z: z < 0,
+                viewport_width=800,
+                viewport_height=600,
+            )
 
-        # Draw positive layers
-        renderer.draw_layers(
-            scene=scene,
-            camera_controller=cam,
-            filter_fn=lambda z: z > 0,
-            viewport_width=800,
-            viewport_height=600,
-        )
-        win.close()
+            # Draw positive layers
+            renderer.draw_layers(
+                scene=scene,
+                camera_controller=cam,
+                filter_fn=lambda z: z > 0,
+                viewport_width=800,
+                viewport_height=600,
+            )
+        finally:
+            win.close()
 
     def test_draw_layers_scales_non_repeating_layer_proportionally_to_world_bounds_height(self) -> None:
         """Non-repeating parallax layers scale proportionally to world_bounds.height."""

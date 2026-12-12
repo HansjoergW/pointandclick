@@ -238,6 +238,100 @@ pyside6_qt = ["show", "hide"]
 
 ---
 
+### P-CDE-QT6-012 Headless Qt Modal and Native Dialog Isolation in Tests
+**Description:** PySide6 tests must never invoke blocking native QFileDialog or QMessageBox static dialogs directly; always monkeypatch dialog methods in headless CI.
+
+**Rationale:** Native OS modal dialogs stall headless pytest/CI runs indefinitely when triggered unmocked.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-CDE-QT6-012-C-01 | No direct QFileDialog.get* or QMessageBox modal calls inside tests/functional/. | Static | QtHeadlessModalDialogRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+QFileDialog.getOpenFileName(window, 'Open')
+```
+✅ **Correct:**
+```python
+monkeypatch.setattr(QFileDialog, 'getOpenFileName', lambda *a, **kw: (str(p), ''))
+```
+
+---
+
+### P-CDE-QT6-013 Two-Tier Qt Spinner Dispatch and Preview Reentrancy Guard
+**Description:** Inspector widgets must not push QUndoCommands directly from valueChanged slots, and classes using _is_previewing must guard refresh() against overwriting committed snapshots.
+
+**Rationale:** Pushing undo commands on valueChanged floods QUndoStack; omitting _is_previewing in refresh() overwrites _committed_snapshot and silently drops Tier-2 undo commits.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-CDE-QT6-013-C-01 | Slots connected to valueChanged do not invoke push_command directly. | Static | QtSpinnerTwoTierDispatchRule |
+| P-CDE-QT6-013-C-02 | Inspector classes using _is_previewing check _is_previewing inside refresh(). | Static | QtSpinnerTwoTierDispatchRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+def refresh(self): self._committed = self._read()  # misses self._is_previewing guard
+```
+✅ **Correct:**
+```python
+def refresh(self):
+    if not shiboken6.isValid(self) or self._is_previewing:
+        return
+```
+
+---
+
+### P-CDE-QT6-014 PySide6 Shiboken Child Lifecycle Guarding in Inspectors
+**Description:** Concrete QWidget inspector classes under src/pacdesigner/inspector/ must guard refresh() with shiboken6.isValid(self) to prevent RuntimeError when C++ widgets are replaced dynamically.
+
+**Rationale:** Replacing inspector widgets inside QScrollArea deletes underlying C++ child widgets; deferred refresh() calls crash with libshiboken RuntimeError without shiboken6.isValid(self).
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-CDE-QT6-014-C-01 | Concrete inspector widget refresh() methods check shiboken6.isValid(self). | Static | QtShibokenLifecycleGuardRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+def refresh(self) -> None:
+    self._spin.setValue(0)  # crashes if C++ widget deleted
+```
+✅ **Correct:**
+```python
+def refresh(self) -> None:
+    if not shiboken6.isValid(self):
+        return
+```
+
+---
+
+### P-CDE-QT6-015 Headless Qt Widget Visibility Discipline in Tests
+**Description:** Headless pacdesigner tests must assert 'not widget.isHidden()' instead of 'widget.isVisible()', because unshown parent windows cause isVisible() to return False.
+
+**Rationale:** In headless PySide6 tests where MainWindow is not explicitly show()n, widget.isVisible() evaluates to False even after setVisible(True).
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-CDE-QT6-015-C-01 | No .isVisible() calls in pacdesigner test suites under tests/functional/. | Static | QtHeadlessVisibilityRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+assert section.isVisible() is True
+```
+✅ **Correct:**
+```python
+assert not section.isHidden()
+```
+
+---
+
 ### P-DES-ARC-001 Standalone Scene Designer Layer & Package Isolation
 **Description:** The pacdesigner package must remain strictly isolated from pacframework and demo_game.
 
@@ -327,4 +421,26 @@ def calculate_drawbox_rect(...): ...
 ✅ **Correct:**
 ```python
 from pacframework.rendering import calculate_drawbox_rect
+```
+
+---
+
+### P-DES-ARC-005 Designer Command Live UI-Wiring Completeness
+**Description:** Every concrete BaseCommand subclass under src/pacdesigner/commands/ must be referenced by at least one live UI module in src/pacdesigner/ outside commands/.
+
+**Rationale:** Prevents orphaned QUndoCommand classes that pass isolated unit tests while remaining unwired from context menus, inspectors, or canvas interactions.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-DES-ARC-005-C-01 | All concrete BaseCommand subclasses in src/pacdesigner/commands/ have live UI callers. | Static | DesignerCommandWiringRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+class CreateCutsceneCommand(BaseCommand): ...  # 0 callers in src/pacdesigner/
+```
+✅ **Correct:**
+```python
+tree_view.create_cutscene() -> context.push_command(CreateCutsceneCommand(...))
 ```

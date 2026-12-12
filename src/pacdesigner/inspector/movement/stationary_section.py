@@ -1,5 +1,6 @@
 """Inspector section for editing stationary movement attributes (position, action, fps)."""
 
+import shiboken6
 from PySide6.QtWidgets import (
     QDoubleSpinBox,
     QFormLayout,
@@ -72,6 +73,8 @@ class StationaryMovementSection(QWidget):
 
     def refresh(self) -> None:
         """Reload form fields from stationary movement model."""
+        if not shiboken6.isValid(self):
+            return
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
             return

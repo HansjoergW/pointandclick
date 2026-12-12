@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-302
+last_audited_task: TASK-303
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -28,28 +28,6 @@ last_audited_task: TASK-302
 
 ## 3. Implementation & Verification
 
-### LL-IMP-028: UI-Wiring Completeness & E2E Driver Verification
-
-- **Status:** [ESCALATE] | **Occurrences:** 6 | **Last Seen:** TASK-301
-- **Tasks:** TASK-294, TASK-297, TASK-299, TASK-300, TASK-301
-- **Summary:** In multi-WP `pacdesigner` features, isolated unit tests can pass while new `QUndoCommand`s, canvas pick modes, `QTimer` playback loops, or bidirectional selection signals remain unwired in `SceneTreeView`, `InspectorPanel`, `CutsceneSequencerPanel`, or `MainWindow`. E2E tests that push commands directly or instantiate standalone controllers mask these UI-wiring gaps.
-- **Actionable Rule:** Before closing each UI work package, verify that every new `BaseCommand` subclass and interaction signal has at least one live UI caller in `src/pacdesigner/`, and write E2E tests that drive real UI triggers (context menus, buttons, gizmo events, transport controls) rather than invoking backend commands directly.
-- **Examples:**
-  - ❌ Bad: Creating `CreateCutsceneCommand` with 0 callers in `src/pacdesigner/` and testing E2E via `ctx.push_command(CreateCutsceneCommand(...))`.
-  - ✅ Good: Wiring context menu / helper actions in `SceneTreeView` and driving `tree_view.create_cutscene(...)`, `inspector._pick_target_btn.click()`, and `sequencer._play_btn.click()` in E2E tests.
-
-
-### LL-IMP-027: Headless Qt Widget Visibility & Ephemeral Rebuild State
-
-- **Status:** [ESCALATE] | **Occurrences:** 4 | **Last Seen:** TASK-300
-- **Tasks:** TASK-281, TASK-297, TASK-299, TASK-300
-- **Summary:** In headless PySide6 E2E tests where `MainWindow` is not explicitly `show()`n, `widget.isVisible()` returns `False` even after `setVisible(True)` is called. Furthermore, `SceneProjectionBuilder._rebuild_all` replaces `CanvasElement` instances on model/undo signals, invalidating stale element references held across commands (related to `LL-IMP-021`).
-- **Actionable Rule:** Assert `not widget.isHidden()` (or explicit widget state) instead of `widget.isVisible()` in headless Qt tests when the parent window is not shown, and re-query `CanvasSceneModel.get_element(...)` after any command or `undo()` that triggers scene projection rebuilds.
-- **Examples:**
-  - ❌ Bad: `assert w._movement_box.isVisible()` on an unshown `MainWindow`, or reusing `elem = scene_model.get_element(...)` after `driver.undo()`.
-  - ✅ Good: `assert not w._movement_box.isHidden()`, and re-fetching `elem = scene_model.get_element(...)` after `driver.undo()`.
-
-
 ### LL-IMP-026: Self-Contained Registry Fixtures for `pytest-xdist` Worker Isolation
 
 - **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-302
@@ -59,28 +37,6 @@ last_audited_task: TASK-302
 - **Examples:**
   - ❌ Bad: Calling `create_drawable_element(...)` directly in a unit test module without ensuring `reset_canvas_projector_registries()` has run in the current worker process.
   - ✅ Good: Adding `@pytest.fixture(autouse=True) def _ensure_canvas_projectors_registered() -> None: reset_canvas_projector_registries()` at the top of the test module.
-
-
-### LL-IMP-025: Deferred Host/Config Binding & Headless Arcade Window Isolation
-
-- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-302
-- **Tasks:** TASK-270, TASK-301, TASK-302
-- **Summary:** Views and canvas panes constructed before their host `arcade.Window` or project `game_config.yaml` is attached (`PACGameplayView` in `launch_preview_window`, `GamePane` in `MainWindow`) retained uninitialized (`None`) or hardcoded (`1280x720`) camera/viewport state. Additionally, an unclosed hidden `arcade.Window` from an earlier pytest test masked the fresh-subprocess `world_camera is None` defect.
-- **Actionable Rule:** Explicitly synchronize camera/viewport state during view `setup()` and `project_root_changed` / `scene_loaded` handlers rather than relying solely on `__init__` defaults. In pytest suites testing fresh-process Arcade window initialization, isolate global window state via `arcade.close_window()` before setup and `try/finally: window.close()`.
-- **Examples:**
-  - ❌ Bad: Initializing `GameplayViewportCoordinator` only in `__init__` and assuming `self.window` is already attached during preview bootstrap.
-  - ✅ Good: Re-binding `viewport_coordinator.window` and calling `setup_cameras()` in `PACGameplayView.setup()` when `self.window` becomes available, and closing windows in `try/finally` in tests.
-
-
-### LL-IMP-024: Enforce LF Line Endings in File Generators on Windows
-
-- **Status:** [GRADUATED] | **Occurrences:** 6 | **Last Seen:** TASK-280
-- **Tasks:** TASK-269, TASK-274, TASK-279, TASK-278, TASK-280
-- **Summary:** Running `run_qa.py` or CLI documentation generators on Windows dirtied `docs/product/specs/**/README.md` with CRLF-only diffs because `Path.write_text(..., encoding="utf-8")` defaults to platform `os.linesep` (`\r\n`).
-- **Actionable Rule:** Every file-writing generator under `tools/`, `scripts/`, or `.agents/skills/` that writes text or Markdown files into the repository must explicitly pass `newline="\n"` to `Path.write_text()` or `open()` so generated files remain LF-clean on Windows.
-- **Examples:**
-  - ❌ Bad: `readme_path.write_text(content, encoding="utf-8")`
-  - ✅ Good: `readme_path.write_text(content, encoding="utf-8", newline="\n")`
 
 
 ### LL-IMP-023: Dynamic Documentation Generator Frontmatter Synchronization
@@ -127,35 +83,6 @@ last_audited_task: TASK-302
   - ✅ Good: Checking `_has_active_implementation_task()`, exempting safe inspection tools, and returning advisories via `{"decision": "allow", "reason": "..."}`.
 
 
-### LL-IMP-017: Anti-Scratch Execution and High-Confidence Action Bias
-
-- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-233
-- **Tasks:** TASK-227, TASK-229, TASK-233
-- **Summary:** When diagnosing known faults whose failure mechanism has been identified with high confidence, authoring ad-hoc scratch reproduction scripts (`scratch/*.py`) creates cognitive derailment, platform quoting hurdles on Windows PowerShell, and repetitive non-edit tool loops.
-- **Actionable Rule:** Never create standalone scratch scripts to reproduce an already identified fault. Apply the minimal targeted fix directly to the target production code, and verify immediately via existing targeted pytest suites (`poetry run pytest tests/path/to/test.py`) and fast static preflight (`poetry run python run_qa.py --preflight`).
-- **Examples:**
-  - ❌ Bad: Writing temporary Python scripts in scratch/ to simulate scene loading and debugging script import errors.
-  - ✅ Good: Editing the target function directly and executing existing pytest files that already configure fixtures, paths, and mocks.
-
-
-### LL-IMP-003: Headless Modals and Native Dialogs in PySide6 Tests
-
-- **Status:** [ESCALATE] | **Occurrences:** 13 | **Last Seen:** TASK-301
-- **Tasks:** TASK-160, TASK-162, TASK-219, TASK-225, TASK-226, TASK-246, TASK-248, TASK-277, TASK-281, TASK-297, TASK-299, TASK-300, TASK-301
-- **Summary:** Native file/folder dialogs (`QFileDialog.getExistingDirectory`, `QFileDialog.getOpenFileName`) can stall test suites if triggered without mocking in headless CI environments.
-- **Actionable Rule:** Always patch dialog methods via `monkeypatch.setattr(QFileDialog, "...", ...)` in unit tests. Ensure synthetic scenes created in tests define complete dimensions (`WorldBoundsModel(width=..., height=...)`).
-- **Examples:**
-  - ❌ Bad:
-    ```python
-    # Running UI method that directly pops up native QFileDialog
-    window.on_open_project_clicked()
-    ```
-  - ✅ Good:
-    ```python
-    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args, **kwargs: str(tmp_path))
-    window.on_open_project_clicked()
-    ```
-
 ### LL-IMP-006: Comprehensive Primitive Mocking for Headless Arcade Tests
 
 - **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-219
@@ -175,30 +102,6 @@ last_audited_task: TASK-302
         patch("arcade.draw_texture_rect") as mock_draw,
     ):
         EntitySpriteRenderer.draw_entity(entity=entity)
-    ```
-
-### LL-IMP-009: Two-Tier Dispatch for Responsive Qt Spinners with Atomic Undo
-
-- **Status:** [ESCALATE] | **Occurrences:** 10 | **Last Seen:** TASK-277
-- **Tasks:** TASK-185, TASK-186, TASK-219, TASK-228, TASK-231, TASK-272, TASK-276, TASK-277
-- **Summary:** Binding numeric property fields (`QDoubleSpinBox` / `QSpinBox`) solely to `editingFinished` guarantees atomic `QUndoCommand` entries, but produces sluggish UI feedback because clicking up/down arrow buttons or typing does not update the visual canvas until focus is lost. Conversely, binding `valueChanged` directly to commands floods the undo history. Furthermore, when Tier-1 preview emits `drawing_changed` (or equivalent) to update the canvas live, `InspectorPanel` triggers `refresh()` on the active inspector section; without a preview reentrancy guard, `refresh()` overwrites `_committed_snapshot` with the previewed value, causing Tier-2 `editingFinished` to silently skip pushing a `QUndoCommand`.
-- **Actionable Rule:** Implement a two-tier dispatch pattern for inspector spinners with a preview reentrancy guard:
-  1. **Visual Tier (`valueChanged`):** Mutates live preview state and emits canvas update signals wrapped in `self._is_previewing = True / finally: False` without pushing undo commands.
-  2. **Reentrancy Guard (`refresh()`):** Exit early (`if self._is_previewing: return`) so `InspectorPanel` refreshes triggered by Tier-1 preview never overwrite `_committed_snapshot`.
-  3. **Commit Tier (`editingFinished` / `sliderReleased`):** Compares `_committed_snapshot` vs. current values and pushes a single `QUndoCommand` onto `QUndoStack`.
-  4. **Hosted Unit Test:** Always verify Tier-1 preview + Tier-2 undo commit while the section is hosted inside `InspectorPanel` (not only standalone).
-- **Examples:**
-  - ❌ Bad:
-    ```python
-    # Only updates on blur; no real-time visual feedback while clicking arrows
-    spin.editingFinished.connect(self._commit_command)
-    ```
-  - ✅ Good:
-    ```python
-    # Tier 1: Real-time visual feedback
-    spin.valueChanged.connect(self._preview_change)
-    # Tier 2: Atomic command commit on blur / Enter
-    spin.editingFinished.connect(self._commit_command)
     ```
 
 ### LL-IMP-010: Reentrancy Guards on Bidirectional Canvas Handle Synchronization
@@ -267,40 +170,6 @@ last_audited_task: TASK-302
             self._coordinate_selected_sibling_drag()
     ```
 
-### LL-IMP-016: Defensive Companion Manifest Resolution in Asset Loaders
-
-- **Status:** [ESCALATE] | **Occurrences:** 4 | **Last Seen:** TASK-294
-- **Tasks:** TASK-208, TASK-212, TASK-219, TASK-294
-- **Summary:** When migrating or supporting sprite and animation manifests (`.yaml`/`.json`), scene files or legacy configurations may still reference raw image paths (`.png`). Attempting to load binary image files directly with text parsers (`load_data_file`) causes sudden `UnicodeDecodeError` crashes at runtime.
-- **Actionable Rule:** In asset loaders and drawing adapters expecting manifests, defensively probe for a companion `.yaml`, `.yml`, or `.json` file sharing the stem before opening files as text. If no manifest is found and a binary image was passed, raise a descriptive domain error (e.g. `InvalidAssetManifestError`) instead of allowing raw text decoders to crash.
-
-### LL-IMP-019: PySide6 / Shiboken Child Lifecycle Guarding in Replaced Inspector Widgets
-
-- **Status:** [ESCALATE] | **Occurrences:** 4 | **Last Seen:** TASK-277
-- **Tasks:** TASK-228, TASK-236, TASK-276, TASK-277
-- **Summary:** In PySide6 inspector panels, dynamically replacing active editor widgets inside container layouts or scroll areas (e.g. `QScrollArea.setWidget()`) causes C++ underlying child widgets (`QDoubleSpinBox`) to be deleted. Any pending event callbacks, signal handlers, or deferred `refresh()` routines accessing deleted child widgets raise `RuntimeError: libshiboken: Internal C++ object already deleted`.
-- **Actionable Rule:** In composite editor widgets that can be replaced or cleared dynamically, guard public refresh and synchronization loops by verifying object validity using `shiboken6.isValid(self)`. Additionally, verify `shiboken6.isValid(child)` before blocking signals or reading attributes on cached child references.
-- **Examples:**
-  - ❌ Bad:
-    ```python
-    def refresh(self) -> None:
-        self.blockSignals(True)  # Crashes with RuntimeError if C++ object deleted!
-        for spin in self._spinners:
-            spin.setValue(...)
-    ```
-  - ✅ Good:
-    ```python
-    import shiboken6
-
-    def refresh(self) -> None:
-        if not shiboken6.isValid(self):
-            return
-        for spin in self._spinners:
-            if not shiboken6.isValid(spin):
-                continue
-            spin.setValue(...)
-    ```
-
 ---
 
 ## 4. Tooling & Agent Execution
@@ -321,3 +190,12 @@ The following items have graduated into formal engineering guidelines or archite
 | `LL-IMP-014` | Upfront Whitelisting of C++ Qt Binding Methods for Keyword-Only Compliance | `CDE-QT6-010` (`CDE-QT6-010-C-01`) | Registered native C++ Qt methods in `pyproject.toml` whitelist. |
 | `LL-IMP-015` | Pure Layout Geometry Extraction for UI and Editor Parity | `DES-ARC-004` (`DES-ARC-004-C-01`) | Editor elements strictly consume layout math from `pacframework.rendering.layout`. |
 | `LL-IMP-018` | Disable stretchLastSection for Fixed Trailing Columns in TreeViews | `CDE-QT6-011` (`CDE-QT6-011-C-01`) | Explicitly call `setStretchLastSection(False)` before configuring fixed trailing columns. |
+| `LL-IMP-024` | Enforce LF Line Endings in File Generators on Windows | `CDE-PYT-022` (`CDE-PYT-022-C-01`) | File-writing generators under `tools/`, `scripts/`, and `.agents/skills/` explicitly pass `newline="\n"`. |
+| `LL-IMP-003` | Headless Modals and Native Dialogs in PySide6 Tests | `P-CDE-QT6-012` (`P-CDE-QT6-012-C-01`) | Forbids direct blocking `QFileDialog.get*` / `QMessageBox.*` calls in `tests/functional/`. |
+| `LL-IMP-009` | Two-Tier Dispatch for Responsive Qt Spinners with Atomic Undo | `P-CDE-QT6-013` (`P-CDE-QT6-013-C-01..02`) | Enforces no `push_command` in `valueChanged` slots and `_is_previewing` reentrancy guard in `refresh()`. |
+| `LL-IMP-016` | Defensive Companion Manifest Resolution in Asset Loaders | `P-DOC-AST-004` (`P-DOC-AST-004-C-01..02`) | Enforces `BINARY_IMAGE_EXTENSIONS` guard (`InvalidAssetManifestError`) and companion manifest probe. |
+| `LL-IMP-017` | Anti-Scratch Execution and High-Confidence Action Bias | `P-CDE-PYT-017` (`P-CDE-PYT-017-C-01`) | Forbids committed standalone scratch scripts (`scratch/*.py`, `repro_*.py`, `tmp_*.py`). |
+| `LL-IMP-019` | PySide6 / Shiboken Child Lifecycle Guarding in Replaced Inspector Widgets | `P-CDE-QT6-014` (`P-CDE-QT6-014-C-01`) | Enforces `shiboken6.isValid(self)` guard in `refresh()` on concrete inspector widgets. |
+| `LL-IMP-025` | Deferred Host/Config Binding & Headless Arcade Window Isolation | `P-CDE-FW-001` (`P-CDE-FW-001-C-01..02`) | Enforces `visible=False` and `try/finally` `.close()` teardown for `arcade.Window` in tests. |
+| `LL-IMP-027` | Headless Qt Widget Visibility & Ephemeral Rebuild State | `P-CDE-QT6-015` (`P-CDE-QT6-015-C-01`) | Forbids `.isVisible()` assertions in headless `pacdesigner` tests (use `not isHidden()`). |
+| `LL-IMP-028` | UI-Wiring Completeness & E2E Driver Verification | `P-DES-ARC-005` (`P-DES-ARC-005-C-01`) | Verifies all concrete `BaseCommand` subclasses have at least one live UI caller in `src/pacdesigner/`. |

@@ -2,6 +2,7 @@
 
 from typing import Literal, cast
 
+import shiboken6
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -302,6 +303,8 @@ class CutsceneStepInspector(QWidget):
 
     def refresh(self) -> None:
         """Reload all step parameter widgets in-place from DocumentContext."""
+        if not shiboken6.isValid(self):
+            return
         step = self._get_current_step()
         if step is None:
             return

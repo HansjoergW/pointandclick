@@ -6,7 +6,6 @@ from pacdesigner.commands.movement_commands import (
     ModifyEllipseGeometryCommand,
     ModifyPatrolModeCommand,
     ModifyPatrolWaypointsCommand,
-    TranslateTrajectoryCommand,
 )
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
@@ -125,59 +124,3 @@ def test_modify_ellipse_geometry_command_redo_and_undo() -> None:
     assert drawing.movement.center.x == 100
     assert drawing.movement.radius_x == 50
     assert drawing.movement.render_y_offset == 15
-
-
-def test_translate_trajectory_command_redo_and_undo() -> None:
-    """Verify TranslateTrajectoryCommand rigidly translates patrol and ellipse coordinates."""
-    context = DocumentContext()
-    patrol_drawing = MovingImageDrawingModel(
-        id="patrol_entity",
-        image="p.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=10, y=10)),
-        movement=PatrolMovementConfig(
-            waypoints=[PixelPoint(x=10, y=20), PixelPoint(x=30, y=40)],
-        ),
-    )
-    ellipse_drawing = MovingImageDrawingModel(
-        id="ellipse_entity",
-        image="e.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=10, y=10)),
-        movement=EllipseMovementConfig(
-            center=PixelPoint(x=50, y=60),
-            radius_x=20,
-            radius_y=10,
-        ),
-    )
-    context.scene.scenery.drawings = [patrol_drawing, ellipse_drawing]
-
-    # Test patrol translate
-    cmd_patrol = TranslateTrajectoryCommand(
-        context=context,
-        drawing_id="patrol_entity",
-        delta_x=15,
-        delta_y=25,
-    )
-    cmd_patrol.redo()
-    assert patrol_drawing.movement is not None
-    assert isinstance(patrol_drawing.movement, PatrolMovementConfig)
-    assert patrol_drawing.movement.waypoints[0].x == 25
-    assert patrol_drawing.movement.waypoints[0].y == 45
-    cmd_patrol.undo()
-    assert patrol_drawing.movement.waypoints[0].x == 10
-    assert patrol_drawing.movement.waypoints[0].y == 20
-
-    # Test ellipse translate
-    cmd_ellipse = TranslateTrajectoryCommand(
-        context=context,
-        drawing_id="ellipse_entity",
-        delta_x=10,
-        delta_y=-5,
-    )
-    cmd_ellipse.redo()
-    assert ellipse_drawing.movement is not None
-    assert isinstance(ellipse_drawing.movement, EllipseMovementConfig)
-    assert ellipse_drawing.movement.center.x == 60
-    assert ellipse_drawing.movement.center.y == 55
-    cmd_ellipse.undo()
-    assert ellipse_drawing.movement.center.x == 50
-    assert ellipse_drawing.movement.center.y == 60

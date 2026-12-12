@@ -52,6 +52,15 @@ class AssetNotFoundError(EngineError):
         super().__init__(f"Asset not found: '{asset_path}'")
 
 
+class InvalidAssetManifestError(EngineError):
+    """Raised when a binary image or unsupported asset is passed where a YAML/JSON manifest is required."""
+
+    def __init__(self, *, file_path: str, message: str = "") -> None:
+        self.file_path = file_path
+        detail = f": {message}" if message else ""
+        super().__init__(f"Invalid asset manifest '{file_path}'{detail}")
+
+
 class SchemaValidationError(EngineError):
     """Raised when a JSON file fails schema validation."""
 

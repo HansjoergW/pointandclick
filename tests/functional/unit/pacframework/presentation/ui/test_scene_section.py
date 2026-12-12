@@ -150,14 +150,16 @@ class TestSceneSection:
         import arcade
 
         win = arcade.Window(width=640, height=360, visible=False)
-        sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-        player = PlayerCharacterEntity(position=Point(x=100, y=100))
-        section = _make_scene_section(scene_manager=sm, player=player)
-        sm.load_scene(scene_id="scene_primary")
-        section.draw_debug()
-        section.debug_mode = True
-        section.draw_debug()
-        win.close()
+        try:
+            sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
+            player = PlayerCharacterEntity(position=Point(x=100, y=100))
+            section = _make_scene_section(scene_manager=sm, player=player)
+            sm.load_scene(scene_id="scene_primary")
+            section.draw_debug()
+            section.debug_mode = True
+            section.draw_debug()
+        finally:
+            win.close()
 
     @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-002-C-002", hash="2b2f6")
     def test_mouse_press_hotspot_and_walkable(self):
@@ -212,16 +214,18 @@ class TestSceneSection:
         import arcade
 
         win = arcade.Window(width=640, height=360, visible=False)
-        sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-        player = PlayerCharacterEntity(position=Point(x=100, y=50))
-        section = _make_scene_section(scene_manager=sm, player=player)
-        sm.load_scene(scene_id="scene_primary")
-        section.debug_mode = True
+        try:
+            sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
+            player = PlayerCharacterEntity(position=Point(x=100, y=50))
+            section = _make_scene_section(scene_manager=sm, player=player)
+            sm.load_scene(scene_id="scene_primary")
+            section.debug_mode = True
 
-        # Render debug with entities present (room_street has old_man and gem_ring hotspots attached to entities)
-        section._update_scene_assets()
-        section.draw_debug()
-        win.close()
+            # Render debug with entities present (room_street has old_man and gem_ring hotspots attached to entities)
+            section._update_scene_assets()
+            section.draw_debug()
+        finally:
+            win.close()
 
     def test_draw_background_and_foreground_with_world_bounds(self):
         import arcade
@@ -229,19 +233,21 @@ class TestSceneSection:
         from pacframework.core.scene.models import WorldBoundsModel
 
         win = arcade.Window(width=640, height=360, visible=False)
-        sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-        player = PlayerCharacterEntity(position=Point(x=100, y=50))
-        section = _make_scene_section(scene_manager=sm, player=player)
-        sm.load_scene(scene_id="scene_primary")
+        try:
+            sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
+            player = PlayerCharacterEntity(position=Point(x=100, y=50))
+            section = _make_scene_section(scene_manager=sm, player=player)
+            sm.load_scene(scene_id="scene_primary")
 
-        # Set explicit world bounds on scene
-        if sm.current_scene:
-            sm.current_scene.scenery.world_bounds = WorldBoundsModel(width=3840, height=720)
+            # Set explicit world bounds on scene
+            if sm.current_scene:
+                sm.current_scene.scenery.world_bounds = WorldBoundsModel(width=3840, height=720)
 
-        section._update_scene_assets()
-        section.draw_background(screen_width=640, screen_height=360)
-        section.draw_foreground(screen_width=640, screen_height=360)
-        win.close()
+            section._update_scene_assets()
+            section.draw_background(screen_width=640, screen_height=360)
+            section.draw_foreground(screen_width=640, screen_height=360)
+        finally:
+            win.close()
 
     def test_scene_section_reacts_to_scene_changed_event(self):
         from pacframework.core.events import SceneChangedEvent

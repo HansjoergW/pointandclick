@@ -2,6 +2,7 @@
 
 from typing import Literal, cast
 
+import shiboken6
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox,
@@ -67,6 +68,8 @@ class EntrancesInspector(QWidget):
 
     def refresh(self) -> None:
         """Populate entrances table from scene model."""
+        if not shiboken6.isValid(self):
+            return
         entrances = self._context.scene.player.entrances or {}
         self._table.blockSignals(True)
         self._table.setRowCount(len(entrances))

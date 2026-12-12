@@ -205,3 +205,26 @@ demo_game/assets/helper.py or demo_game/assets/misc_dump/
 ```python
 demo_game/assets/backgrounds/, demo_game/assets/data/scenes/, demo_game/assets/sprites/
 ```
+
+---
+
+### P-DOC-AST-004 Defensive Companion Manifest Resolution in Asset Loaders
+**Description:** Data and sprite manifest loaders must guard against binary image extensions and probe companion .yaml/.yml/.json manifests instead of crashing with UnicodeDecodeError.
+
+**Rationale:** Prevents UnicodeDecodeError crashes when legacy scenes or authoring paths reference raw .png files where YAML/JSON manifests are expected.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-DOC-AST-004-C-01 | load_data_file guards against BINARY_IMAGE_EXTENSIONS and raises InvalidAssetManifestError. | Static | CompanionManifestResolutionRule |
+| P-DOC-AST-004-C-02 | ManifestSpriteSheet.__init__ probes companion manifest extensions when given a binary image path. | Static | CompanionManifestResolutionRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+with Path(path).open(encoding='utf-8') as f: return yaml.safe_load(f)  # crashes on .png
+```
+✅ **Correct:**
+```python
+if suffix in BINARY_IMAGE_EXTENSIONS: raise InvalidAssetManifestError(file_path=str(target))
+```

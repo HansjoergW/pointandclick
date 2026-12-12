@@ -24,7 +24,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`events`](file:///src/pacframework/core/events) | Synchronous, strongly-typed publish/subscribe event bus. | `CameraResetRequestedEvent`, `CameraZoomRequestedEvent`, `ClearSelectedItemRequestedEvent`, `CloseDialogRequestedEvent` |
 | [`i18n`](file:///src/pacframework/core/i18n) | i18n and localization core package. | `I18nManifest`, `LanguageInfo`, `LocalizationManager` |
 | [`inventory`](file:///src/pacframework/core/inventory) | Inventory package. | `InventoryManager`, `InventoryStateModel`, `ItemModel` |
-| [`json`](file:///src/pacframework/core/json) | Universal data file loader (JSON & YAML) and SceneLoader. | `SceneLoader`, `create_registry_validator`, `load_data_file` |
+| [`json`](file:///src/pacframework/core/json) | Universal data file loader (JSON & YAML) and SceneLoader. | `BINARY_IMAGE_EXTENSIONS`, `SceneLoader`, `create_registry_validator`, `load_data_file` |
 | [`narrative`](file:///src/pacframework/core/narrative) | Cutscene Runner — State machine and interpreter for declarative cutscene sequences. | `CameraResolver`, `CutsceneContext`, `CutsceneRunner`, `CutsceneState` |
 | [`navigation`](file:///src/pacframework/core/navigation) | Navigation Framework package. | `BoundingBox`, `Dimension`, `Direction`, `PixelBoundingBox` |
 | [`controllers`](file:///src/pacframework/core/navigation/controllers) | Navigation movement controllers package. | `BaseMovementConfig`, `DestinationMovementConfig`, `DestinationMovementController`, `EllipseMovementConfig` |
