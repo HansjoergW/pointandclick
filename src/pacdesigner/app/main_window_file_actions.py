@@ -42,6 +42,7 @@ class MainWindowFileActions:
             "Scene Definitions (*.yaml *.json);;All Files (*)",
         )
         if file_path:
+            window._preview_coordinator.action_stop_preview()
             try:
                 window._context.load_scene(path=file_path)
             except Exception as exc:

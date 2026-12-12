@@ -129,6 +129,9 @@ class PreviewActionsCoordinator:
     def action_stop_preview(self) -> None:
         """Stop the running engine preview child process."""
         self._runner.stop()
+        if not self._runner.is_running:
+            self._run_action.setEnabled(True)
+            self._stop_action.setEnabled(False)
 
     def action_open_run_config(self) -> None:
         """Open the modal RunConfigurationDialog."""

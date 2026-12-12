@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-11T16:11:22.768035+00:00",
+  "generated_at": "2026-12-12T05:10:28.881990+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -103,7 +103,7 @@
     "tests/functional/e2e/pacdesigner/support/shell_driver.py": {
       "summary": "Shell, menu bar, toolbar, undo/redo, and project I/O driver mixin.",
       "category": "e2e",
-      "hash": "sha256:225ae761068a1c9c77f03f70dc9c421f507fa06c8374d218c7467c1d0654f613",
+      "hash": "sha256:2363a3ff767ee88aaf0bff7614ef86062ad6f5de69aee5b66c13206ddb4b46dc",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -260,13 +260,13 @@
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py": {
-      "summary": "End-to-End tests for DSN-PROJECT-IO: YAML serialization, session restore, and staging.",
+      "summary": "End-to-End tests for DSN-PROJECT-IO: CLI discovery, YAML schema/flow, session restore, and staging.",
       "category": "e2e",
-      "hash": "sha256:8f80404a1feb97987ff13e59e3e595bad54216f8ab6242ea27394764fb6e0a00",
+      "hash": "sha256:0ae9fd3995b4ff002082c4bab4372f30e25fbe759801e752fe6b19b149127275",
       "compliance_rules": [],
       "test_cases": [
+        "test_project_io_cli_cwd_discovery_yaml_schema_and_transient_undo",
         "test_project_io_dirty_switch_external_change_and_preview_cleanup",
-        "test_project_io_save_yaml_schema_signals_and_transient_undo",
         "test_project_io_session_restore_and_per_scene_settings"
       ]
     },
@@ -311,7 +311,7 @@
     "tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py": {
       "summary": "End-to-end tests for pacdesigner workspace lifecycle and preview staging.",
       "category": "e2e",
-      "hash": "sha256:c8d819e1643a25640ee41ab8f23357d9028bc80e24266719cbc20445313a1fb9",
+      "hash": "sha256:25b31ddacd41912da1022c70d201c3ada99fdf83fb7fa5f607246edcfa1cd1f9",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_workspace_session_and_staging"

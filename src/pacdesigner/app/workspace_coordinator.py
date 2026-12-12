@@ -164,10 +164,14 @@ class WorkspaceCoordinator(QObject):
             center_y=self._window.canvas_view.pan_offset.y(),
             zoom=self._window.canvas_view.current_zoom,
         )
+        walkbox_visible = self._context.get_layer_visible(layer="walkbox") and self._context.get_item_visible(
+            entity_id="walkbox",
+            pane="guide",
+        )
         guides = GuidesConfigModel(
             background_visible=self._context.get_layer_visible(layer="background"),
             foreground_visible=self._context.get_layer_visible(layer="foreground"),
-            walkbox_visible=self._context.get_layer_visible(layer="walkbox"),
+            walkbox_visible=walkbox_visible,
             hotspots_visible=self._context.get_layer_visible(layer="hotspots"),
             drawings_visible=self._context.get_layer_visible(layer="drawings"),
         )
@@ -177,13 +181,26 @@ class WorkspaceCoordinator(QObject):
             guides=guides,
         )
 
+    def _collect_valid_entity_ids(self) -> set[str]:
+        """Collect all valid entity identifiers defined in the active scene."""
+        scene = self._context.scene
+        valid_ids: set[str] = set()
+        valid_ids.update(hs.id for hs in scene.hotspots)
+        valid_ids.update(dr.id for dr in scene.scenery.drawings if dr.id is not None)
+        if scene.player.entrances:
+            valid_ids.update(scene.player.entrances.keys())
+        valid_ids.update(scene.cutscenes.keys())
+        return valid_ids
+
     def restore_current_scene_settings(self) -> None:
         """Restore camera viewport and guide settings from .pac/scenes/<scene_id>.json."""
         if self._scene_settings_manager is None or not self._context.scene.id:
             return
 
+        cfg_path = self._scene_settings_manager.get_scene_config_path(scene_id=self._context.scene.id)
+        has_saved_cfg = cfg_path.is_file()
         cfg = self._scene_settings_manager.load_scene_config(scene_id=self._context.scene.id)
-        if cfg.camera.zoom > 0:
+        if has_saved_cfg and cfg.camera.zoom > 0:
             self._window.canvas_view.set_viewport_state(
                 zoom=cfg.camera.zoom,
                 pan_offset=QPointF(cfg.camera.center_x, cfg.camera.center_y),
@@ -191,8 +208,21 @@ class WorkspaceCoordinator(QObject):
         self._context.set_layer_visible(layer="background", visible=cfg.guides.background_visible)
         self._context.set_layer_visible(layer="foreground", visible=cfg.guides.foreground_visible)
         self._context.set_layer_visible(layer="walkbox", visible=cfg.guides.walkbox_visible)
+        self._context.set_item_visibility(entity_id="walkbox", pane="guide", visible=cfg.guides.walkbox_visible)
         self._context.set_layer_visible(layer="hotspots", visible=cfg.guides.hotspots_visible)
         self._context.set_layer_visible(layer="drawings", visible=cfg.guides.drawings_visible)
+
+        if cfg.hidden_game_entities:
+            valid_ids = self._collect_valid_entity_ids()
+            invalid_ids = [eid for eid in cfg.hidden_game_entities if eid not in valid_ids]
+            if invalid_ids:
+                cfg.hidden_game_entities = [eid for eid in cfg.hidden_game_entities if eid in valid_ids]
+                self._scene_settings_manager.save_scene_config(config=cfg)
+                logger.warning("Discarded invalid scene entity references for %s: %s", cfg.scene_id, invalid_ids)
+                self._window.statusBar().showMessage(
+                    f"Warning: Discarded missing scene entity reference(s): {', '.join(invalid_ids)}",
+                    6000,
+                )
 
     def prepare_scene_switch(self) -> bool:
         """Check for unsaved changes before switching scene. Returns True if switch can proceed."""
@@ -227,8 +257,8 @@ class WorkspaceCoordinator(QObject):
                 self._workspace_manager.record_opened_scene(scene_path=str(self._context.file_path))
                 self._workspace_manager.save_config()
 
-        if self._staging_manager is not None and self._context.scene.id:
-            self._staging_manager.clean_staged_scene(scene_id=self._context.scene.id)
+        if self._staging_manager is not None:
+            self._staging_manager.clean_all()
         self.restore_current_scene_settings()
 
     def _on_scene_saved(self) -> None:

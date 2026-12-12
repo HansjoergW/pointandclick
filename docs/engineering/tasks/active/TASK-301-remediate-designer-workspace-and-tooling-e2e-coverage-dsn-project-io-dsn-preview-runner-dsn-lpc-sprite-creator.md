@@ -2,7 +2,7 @@
 id: TASK-301
 title: Remediate Designer Workspace and Tooling E2E Coverage (DSN-PROJECT-IO, DSN-PREVIEW-RUNNER, DSN-LPC-SPRITE-CREATOR)
 type: task
-status: planned
+status: active
 task_type: GENERAL
 description: "Task TASK-301: Remediate Designer Workspace and Tooling E2E Coverage (DSN-PROJECT-IO, DSN-PREVIEW-RUNNER, DSN-LPC-SPRITE-CREATOR)."
 tags: [task, general]
@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-301: Remediate Designer Workspace and Tooling E2E Coverage (DSN-PROJECT-IO, DSN-PREVIEW-RUNNER, DSN-LPC-SPRITE-CREATOR)
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:** 
   - Audit Report: [e2e_fidelity_audit_report.md](../../reports/e2e_fidelity_audit_report.md)
@@ -21,7 +21,7 @@ tags: [task, general]
   - Active Guidelines: [tests.md](../../guidelines/tests.md), [python_pyside6_guideline.md](../../guidelines/code/python_pyside6_guideline.md), [designer.md](../../guidelines/designer.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `080bd158-bef1-40b9-9542-89e8b7b4a868`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `858056d4-840e-4431-8a91-c884df1fcf56`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-301-thoughts.md](../../../scratch/TASK-301-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -76,7 +76,7 @@ Close the E2E fidelity gap across the Designer workspace, persistence, preview r
   - **Headless Dialog Discipline (`LL-IMP-003`):** Mock only native OS `QFileDialog` / `QMessageBox` return values; never bypass internal Qt dialog signals or coordinator wiring.
 - **Declarative Overrides & Behavior Suppression:** N/A.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Remediate `DSN-PROJECT-IO` E2E Coverage**
+  - [x] **WP1: Remediate `DSN-PROJECT-IO` E2E Coverage**
     - Tests: `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py`, `tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py`
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP2: Remediate `DSN-PREVIEW-RUNNER` E2E Coverage & `PreviewDriverMixin`**
@@ -115,17 +115,23 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Workspace & Scene Lifecycle Wiring (WP1)**
+  - [MODIFY] [workspace_models.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/workspace_models.py) (persist/load `hidden_game_entities` on `SceneEditorConfigModel`)
+  - [MODIFY] [workspace_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/workspace_coordinator.py) (prune invalid entity references with status bar warning, sync walkbox guide visibility, clean all staging on scene switch)
+  - [MODIFY] [main_window.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py) (connect `zoom_to_fit` before `WorkspaceCoordinator` so saved zoom/pan restores cleanly; stop preview on scene switch)
+  - [MODIFY] [main_window_file_actions.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window_file_actions.py) (stop preview before loading new scene)
+  - [MODIFY] [preview_actions_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/preview_actions_coordinator.py) (reset Run/Stop action state in `action_stop_preview` when runner is not running)
+  - [MODIFY] [disk_watcher.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/disk_watcher.py) (reset suppression window when switching watched file)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1: `DSN-PROJECT-IO` E2E Tests & Shell Driver**
+  - [MODIFY] [shell_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/shell_driver.py) (live `_save_action.trigger()`, wheel zoom, middle-drag pan, `wait_until`)
+  - [MODIFY] [test_workspace_lifecycle_e2e.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py) (live UI edit, staged preview path check, live Save cleanup, clean window close)
+  - [MODIFY] [test_e2e_project_io_persistence.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py) (CLI/CWD discovery, compact flow & schema validation, 2-scene UI zoom/pan/guides persistence, stale entity pruning, Cancel/Discard/Save dirty switch, real `QFileSystemWatcher` retain/reload)
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) (removed WP1 E2E files from `P-CDE-E2E-007` allowlist)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 (`DSN-PROJECT-IO`):** Remediated both E2E suites and uncovered/fixed 4 real live-UI wiring bugs: (1) `MainWindow.__init__` connected `zoom_to_fit` after `WorkspaceCoordinator`, clobbering restored zoom/pan; (2) `WorkspaceCoordinator` did not sync `walkbox` GuidePane item visibility (`get_item_visible`/`set_item_visibility`) or prune stale `hidden_game_entities` with a status bar warning; (3) `DiskChangeWatcher.watch_file` carried stale save-suppression timers across scene switches; (4) scene switch did not stop active previews before staging cleanup. Removed both WP1 test files from `P-CDE-E2E-007` allowlist.
 
 ---
 

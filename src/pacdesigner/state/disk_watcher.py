@@ -30,11 +30,16 @@ class DiskChangeWatcher(QObject):
 
     def watch_file(self, *, file_path: Path | None) -> None:
         """Set the file path to monitor, removing any previously monitored file."""
+        previous_path = self._watched_path
         if self._watched_path is not None:
             watched_str = str(self._watched_path)
             if watched_str in self._watcher.files():
                 self._watcher.removePath(watched_str)
             self._watched_path = None
+
+        if file_path != previous_path:
+            self._suppress_next = False
+            self._suppress_until = 0.0
 
         if file_path is not None and file_path.exists():
             self._watched_path = file_path

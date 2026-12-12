@@ -293,6 +293,4 @@ categories = [
     # Legacy test suites scheduled for burn-down in TASK-301
     "tests/functional/e2e/pacdesigner/test_e2e_lpc_sprite_creator_ui.py",
     "tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py",
-    "tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py",
-    "tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py",
 ] }

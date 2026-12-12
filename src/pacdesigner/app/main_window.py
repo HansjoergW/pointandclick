@@ -93,6 +93,7 @@ class MainWindow(QMainWindow):
         self._scene_selector = QComboBox(self)
         self._scene_selector.setMinimumWidth(200)
 
+        self._context.scene_loaded.connect(self._canvas_view.zoom_to_fit)
         self._preview_coordinator = PreviewActionsCoordinator(window=self, context=self._context)
         self._workspace_coordinator = WorkspaceCoordinator(window=self, context=self._context, parent=self)
 
@@ -104,7 +105,6 @@ class MainWindow(QMainWindow):
         self._context.scene_loaded.connect(self._update_status)
         self._context.scene_loaded.connect(self._refresh_scene_selector)
         self._context.scene_loaded.connect(self._sync_game_pane_viewport)
-        self._context.scene_loaded.connect(self._canvas_view.zoom_to_fit)
         self._context.scene_saved.connect(self._update_status)
         self._context.project_root_changed.connect(lambda _: self._refresh_scene_selector())
         self._context.project_root_changed.connect(lambda _: self._sync_game_pane_viewport())
@@ -553,6 +553,7 @@ class MainWindow(QMainWindow):
                 if not self._workspace_coordinator.prepare_scene_switch():
                     self._refresh_scene_selector()
                     return
+                self._preview_coordinator.action_stop_preview()
                 try:
                     self._context.load_scene(path=target_path)
                 except Exception as exc:
