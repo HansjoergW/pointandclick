@@ -7,7 +7,10 @@ from pathlib import Path
 
 import pytest
 from tests.functional.e2e.pacframework.support.gameplay_driver import GameplayAppDriver
-from tests.functional.e2e.pacframework.support.synthetic_game_fixture import add_i18n_to_sandbox
+from tests.functional.e2e.pacframework.support.synthetic_game_fixture import (
+    add_audio_to_sandbox,
+    add_i18n_to_sandbox,
+)
 
 
 @pytest.mark.e2e
@@ -15,57 +18,51 @@ from tests.functional.e2e.pacframework.support.synthetic_game_fixture import add
 def test_savegame_roundtrip_and_full_state_restoration(
     gameplay_driver_factory: tuple[Path, Callable[..., GameplayAppDriver]],
 ) -> None:
-    """UC-FW-011 Scenario A & Boundary: Save/load state restoration and missing-slot handling.
-
-    Steps:
-    1. Walk player to (300, 55) in scene_primary and mutate Ink variable state.
-    2. Save game to slot 1 and verify save file is written inside isolated sandbox.
-    3. Transition to scene_secondary and mutate Ink state further.
-    4. Load slot 1 and verify scene_primary, player position, inventory, and Ink state restore.
-    5. Attempt to load an empty slot (slot 9) and confirm graceful failure without state corruption.
-    """
+    """UC-FW-011 Scenario A & Boundary: SaveMetadataModel, inventory/facing/Ink restore, YAML & JSON, empty slot."""
     assets_dir, create_driver = gameplay_driver_factory
+    add_audio_to_sandbox(assets_dir=assets_dir)
     add_i18n_to_sandbox(assets_dir=assets_dir)
     driver = create_driver(starting_scene="scene_primary", initial_items=["key_secondary"])
 
-    # Step 1: Move player to (300, 55) and set Ink state flag
-    driver.step("Step 1: Walk player to (300, 55) and update Ink state")
+    driver.step("Step 1: Walk player west to (300, 55), set Ink flag, and save YAML slot 1")
     driver.click_world(x=300.0, y=55.0)
     driver.advance_until(predicate=lambda d: not d.is_player_moving, timeout_s=5.0)
     saved_pos = driver.player_position
-    assert abs(saved_pos.x - 300.0) <= 5.0
-    assert abs(saved_pos.y - 55.0) <= 5.0
+    saved_facing = driver.get_player_facing()
     driver.platform.set_ink_variable(name="knows_key_location", value=True)
-    assert driver.platform.get_ink_variable(name="knows_key_location") is True
 
-    # Step 2: Save to slot 1 inside isolated tmp_path save directory
-    driver.step("Step 2: Save game state to slot 1")
-    saved_path = driver.platform.save_to_slot(slot=1)
-    assert saved_path.is_file()
-    assert driver.platform.slot_exists(slot=1) is True
+    saved_yaml_path = driver.platform.save_to_slot(slot=1)
+    assert saved_yaml_path.suffix in {".yaml", ".yml"}
+    meta = driver.platform.get_slot_metadata(slot=1)
+    assert meta is not None
+    assert meta.slot_id == "slot_01"
+    assert meta.scene_id == "scene_primary"
+    assert meta.timestamp
 
-    # Step 3: Transition to scene_secondary and mutate Ink state
-    driver.step("Step 3: Transition to scene_secondary and mutate runtime state")
+    driver.step("Step 2: Save JSON slot 2 to verify dual format persistence")
+    saved_json_path = driver.platform.save_to_slot_json(slot=2)
+    assert saved_json_path.suffix == ".json"
+
+    driver.step("Step 3: Mutate scene, inventory (remove key_secondary, add key_primary), facing, and Ink flag")
     driver.platform.transition_to_scene(scene_id="scene_secondary")
     driver.advance_frames(count=5, dt=1.0 / 30.0)
-    assert driver.current_scene_id == "scene_secondary"
+    driver.platform.remove_inventory_item(item_id="key_secondary")
+    driver.platform.add_inventory_item(item_id="key_primary")
+    assert "key_secondary" not in driver.inventory_items
     driver.platform.set_ink_variable(name="knows_key_location", value=False)
-    assert driver.platform.get_ink_variable(name="knows_key_location") is False
 
-    # Step 4: Load slot 1 and verify full state restoration
-    driver.step("Step 4: Load slot 1 and verify scene, position, inventory, and Ink restoration")
-    loaded = driver.platform.load_from_slot(slot=1)
-    driver.advance_frames(count=5, dt=1.0 / 30.0)
-    assert loaded is True
+    driver.step("Step 4: Load YAML slot 1 and verify scene, position, facing, inventory, and Ink restoration")
+    assert driver.platform.load_from_slot(slot=1) is True
+    driver.advance_frames(count=10, dt=1.0 / 30.0)
     assert driver.current_scene_id == "scene_primary"
-    restored_pos = driver.player_position
-    assert abs(restored_pos.x - saved_pos.x) <= 2.0
-    assert abs(restored_pos.y - saved_pos.y) <= 2.0
-    assert "key_secondary" in driver.inventory_items
+    assert abs(driver.player_position.x - saved_pos.x) <= 2.0
+    assert abs(driver.player_position.y - saved_pos.y) <= 2.0
+    assert driver.get_player_facing() == saved_facing
+    assert driver.inventory_items == ["key_secondary"]
     assert driver.platform.get_ink_variable(name="knows_key_location") is True
+    assert driver.platform.find_active_track(filename_substring="music_secondary.wav") is None
 
-    # Step 5: Boundary — loading empty slot 9 fails gracefully without corrupting state
-    driver.step("Step 5: Attempt to load empty slot 9 and verify state remains intact")
+    driver.step("Step 5: Dispatch LoadGameRequestedEvent on empty slot 9 and verify graceful failure")
     assert driver.platform.slot_exists(slot=9) is False
     assert driver.platform.load_from_slot(slot=9) is False
     assert driver.current_scene_id == "scene_primary"
@@ -77,37 +74,34 @@ def test_savegame_roundtrip_and_full_state_restoration(
 def test_runtime_i18n_language_switching_and_fallback(
     gameplay_driver_factory: tuple[Path, Callable[..., GameplayAppDriver]],
 ) -> None:
-    """UC-FW-011 Scenario B & Boundary: Runtime i18n language switch, listeners, and fallback.
-
-    Steps:
-    1. Verify default language is 'en' and resolves English strings.
-    2. Register a language-change listener, switch to 'de', and verify German resolution + callback.
-    3. Resolve a key missing from 'de' ('ui.only_en') and verify fallback to 'en'.
-    4. Switch to an unsupported language ('zz') and verify clean fallback to default 'en' strings.
-    """
+    """UC-FW-011 Scenario B & Boundary: UI i18n update, listener dedup/removal, nested leaf, default fallback."""
     assets_dir, create_driver = gameplay_driver_factory
     add_i18n_to_sandbox(assets_dir=assets_dir)
     driver = create_driver(starting_scene="scene_primary")
 
-    # Step 1: Verify default language 'en'
-    driver.step("Step 1: Verify default language is 'en' and resolves English greeting")
+    driver.step("Step 1: Verify default language 'en', nested {'text': ...} leaf extraction, and explicit default")
     assert driver.platform.current_language == "en"
     assert driver.platform.resolve_translation(key="ui.greeting") == "Hello Adventurer"
+    assert driver.platform.resolve_translation(key="nested.panel.title") == "Nested Leaf EN"
+    assert driver.platform.resolve_translation(key="ui.missing.key", default="Explicit Fallback") == "Explicit Fallback"
 
-    # Step 2: Switch language to 'de' and verify listener notification
-    driver.step("Step 2: Switch language to 'de' and verify localized string and listener callback")
+    driver.step("Step 2: Register listener twice (deduplication), switch to 'de', and verify UI dialog localization")
     notified_languages: list[str] = []
+    driver.platform.register_language_listener(listener=notified_languages.append)
     driver.platform.register_language_listener(listener=notified_languages.append)
     driver.platform.switch_language(lang="de")
     assert driver.platform.current_language == "de"
     assert notified_languages == ["de"]
-    assert driver.platform.resolve_translation(key="ui.greeting") == "Hallo Abenteurer"
+    assert driver.platform.resolve_translation(key="nested.panel.title") == "Verschachteltes Blatt DE"
 
-    # Step 3: Verify fallback to default language 'en' for key absent in 'de'
-    driver.step("Step 3: Resolve key missing in 'de' and verify deterministic fallback to 'en'")
+    driver.platform.remove_language_listener(listener=notified_languages.append)
+    driver.platform.switch_language(lang="en")
+    assert notified_languages == ["de"]
+    driver.platform.switch_language(lang="de")
+
+    driver.step("Step 3: Verify fallback to default language 'en' for key absent in 'de'")
     assert driver.platform.resolve_translation(key="ui.only_en") == "English Fallback String"
 
-    # Step 4: Boundary — unsupported language code falls back cleanly to 'en' without crashing
     driver.step("Step 4: Switch to unsupported language 'zz' and confirm clean default fallback")
     driver.platform.switch_language(lang="zz")
     assert driver.platform.resolve_translation(key="ui.greeting") == "Hello Adventurer"

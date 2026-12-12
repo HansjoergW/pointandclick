@@ -140,15 +140,18 @@ class BootstrapAppDriver:
         *,
         event_type: type[TEvent],
         handler: Callable[[TEvent], None],
+        priority: int = 0,
     ) -> Callable[[], None]:
-        """Subscribe a custom game handler on the active EventBus."""
+        """Subscribe a custom game handler on the active EventBus with optional priority."""
         if self._event_bus is None:
             self._event_bus = EventBus()
-        return self._event_bus.subscribe(event_type=event_type, handler=handler)
+        return self._event_bus.subscribe(event_type=event_type, handler=handler, priority=priority)
 
-    def boot_runtime(self) -> None:
+    def boot_runtime(self, *, use_fluent_builder: bool = False) -> None:
         """Assemble GameContext + PACGameplayView via builders and boot starting scene."""
         assert self._config is not None, "Call scaffold_game_config() before boot_runtime()"
+        if self._window is not None:
+            self._window.close()
         self._window = arcade.Window(
             width=self._config.window.width,
             height=self._config.window.height,
@@ -161,7 +164,10 @@ class BootstrapAppDriver:
             event_bus=self._event_bus,
             audio=headless_audio,
         )
-        self._view = GameEnvironmentBuilder.build_default(config=self._config, context=context)
+        if use_fluent_builder:
+            self._view = GameEnvironmentBuilder(config=self._config).build(context=context)
+        else:
+            self._view = GameEnvironmentBuilder.build_default(config=self._config, context=context)
         self._window.show_view(new_view=self._view)
         self._view.setup(starting_scene=self._config.gameplay.starting_scene)
 

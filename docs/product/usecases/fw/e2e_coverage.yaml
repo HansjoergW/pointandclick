@@ -300,6 +300,9 @@ covered:
   F-FW-I18N-001-C-002:
     hash: "98b8b"
     by: [UC-FW-011]
+  F-FW-I18N-001-C-003:
+    hash: "9339a"
+    by: [UC-FW-011]
   F-FW-I18N-002-C-001:
     hash: "a8ac4"
     by: [UC-FW-011]
@@ -416,10 +419,6 @@ implicit:
     hash: "f6cd0"
     by: [UC-FW-011]
     reason: "Headless thumbnail capture degrades gracefully to None without aborting slot saves."
-  F-FW-I18N-001-C-003:
-    hash: "9339a"
-    by: [UC-FW-011]
-    reason: "Dot-notation key flattening executes during YAML catalog loading in LocalizationManager."
 
 skipped:
   F-FW-ENGINE-BOOTSTRAP-002-C-003:

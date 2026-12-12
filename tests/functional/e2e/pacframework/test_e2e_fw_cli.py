@@ -3,26 +3,22 @@
 from __future__ import annotations
 
 import json
+import subprocess
+from typing import Any
 
 import pytest
 from tests.functional.e2e.pacframework.support.cli_driver import CliAppDriver
+from tests.functional.e2e.pacframework.support.synthetic_game_fixture import create_synthetic_game_sandbox
+
+import pacframework.presentation.preview_bootstrap as preview_bootstrap
 
 
 @pytest.mark.e2e
 @pytest.mark.usecase("UC-FW-012")
 def test_cli_info_and_schema_export(cli_driver: CliAppDriver) -> None:
-    """UC-FW-012 Scenario A & Boundary: pac info, schema export (JSON/YAML), and error handling.
-
-    Steps:
-    1. Run `pac --help` and `pac --version` to verify root group registration and version output.
-    2. Run `pac info` and verify framework, Python, platform, and Arcade diagnostics.
-    3. Run `pac schema export --out-dir <tmp>` and verify all 6 Draft-07 JSON schemas are written.
-    4. Run `pac schema export --out-dir <tmp_yaml> --schema scene --format yaml` for single YAML export.
-    5. Run an unknown subcommand and verify non-zero exit code with Click usage guidance.
-    """
+    """UC-FW-012 Scenario A & Boundary: pac info, schema export (JSON/YAML), and error handling."""
     driver = cli_driver
 
-    # Step 1: Verify root CLI help and version
     driver.step("Step 1: Verify root pac CLI subcommands and --version flag")
     driver.run_pac(args=["--help"])
     driver.assert_exit_code(code=0)
@@ -33,7 +29,6 @@ def test_cli_info_and_schema_export(cli_driver: CliAppDriver) -> None:
     driver.assert_exit_code(code=0)
     assert "version" in driver.stdout.lower()
 
-    # Step 2: Run pac info
     driver.step("Step 2: Run pac info and verify runtime environment diagnostics")
     driver.run_pac(args=["info"])
     driver.assert_exit_code(code=0)
@@ -41,7 +36,6 @@ def test_cli_info_and_schema_export(cli_driver: CliAppDriver) -> None:
     assert "Python" in driver.stdout
     assert "Arcade" in driver.stdout
 
-    # Step 3: Export all 6 JSON schemas into isolated sandbox directory
     driver.step("Step 3: Export all 6 Draft-07 JSON schemas via pac schema export")
     out_dir = driver.schemas_dir
     driver.run_pac(args=["schema", "export", "--out-dir", str(out_dir)])
@@ -54,15 +48,12 @@ def test_cli_info_and_schema_export(cli_driver: CliAppDriver) -> None:
         assert "$id" in payload
         assert "title" in payload
 
-    # Step 4: Export a single schema in YAML format
     driver.step("Step 4: Export single 'scene' schema in YAML format")
     yaml_dir = driver.sandbox_root / "yaml_schemas"
     driver.run_pac(args=["schema", "export", "--out-dir", str(yaml_dir), "--schema", "scene", "--format", "yaml"])
     driver.assert_exit_code(code=0)
-    exported_yaml = list(yaml_dir.glob("*.yaml"))
-    assert len(exported_yaml) == 1
+    assert len(list(yaml_dir.glob("*.yaml"))) == 1
 
-    # Step 5: Boundary — unknown subcommand returns non-zero exit code
     driver.step("Step 5: Invoke unknown subcommand and verify non-zero exit code with usage guidance")
     driver.run_pac(args=["nonexistent-command"])
     assert driver.exit_code != 0
@@ -71,47 +62,113 @@ def test_cli_info_and_schema_export(cli_driver: CliAppDriver) -> None:
 
 @pytest.mark.e2e
 @pytest.mark.usecase("UC-FW-012")
-def test_cli_preview_validation_and_sprite_build(cli_driver: CliAppDriver) -> None:
-    """UC-FW-012 Scenario B & Boundary: pac preview validation, sprite build CLI, and invalid paths.
-
-    Steps:
-    1. Run `pac preview --help` and verify expected preview options are exposed.
-    2. Invoke `pac preview` without scene/state/scene-file and verify UsageError exit code.
-    3. Run `pac sprite build --help` and verify `--config` option is exposed.
-    4. Invoke `pac sprite build` with an incomplete config missing `output_path` and verify error exit.
-    5. Invoke `pac schema export --out-dir <file_path>` against an invalid file target and verify clean failure.
-    """
+def test_cli_preview_precedence_and_valid_sprite_build(
+    cli_driver: CliAppDriver,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """UC-FW-012 Scenario B: pac preview 3-tier scene precedence + malformed state, and valid YAML/JSON sprite build."""
     driver = cli_driver
+    assets_dir = create_synthetic_game_sandbox(tmp_path=driver.sandbox_root)
+    scene_file = assets_dir / "data" / "scenes" / "scene_primary.json"
+    launched_calls: list[dict[str, Any]] = []
 
-    # Step 1: Verify pac preview --help options
-    driver.step("Step 1: Verify pac preview --help exposes expected options")
-    driver.run_pac(args=["preview", "--help"])
+    def _fake_launch_preview_window(**kwargs: Any) -> None:
+        launched_calls.append(kwargs)
+
+    monkeypatch.setattr(preview_bootstrap, "launch_preview_window", _fake_launch_preview_window)
+
+    state_payload = {
+        "metadata": {
+            "slot_id": "preview",
+            "scene_id": "scene_secondary",
+            "timestamp": "2026-12-12T08:00:00",
+            "game_version": "0.1.0",
+        },
+        "scene_id": "scene_secondary",
+        "player_position": [100.0, 50.0],
+        "player_facing": "south",
+        "inventory": ["key_secondary"],
+        "ink_state": "",
+        "custom_data": {},
+    }
+    state_file = driver.sandbox_root / "preview_state.json"
+    state_file.write_text(json.dumps(state_payload), encoding="utf-8", newline="\n")
+
+    driver.step("Step 1: Verify pac preview 3-tier scene precedence (--scene > --state-file > --scene-file)")
+    driver.run_pac(
+        args=[
+            "preview",
+            "--project",
+            str(driver.sandbox_root),
+            "--scene",
+            "explicit_scene",
+            "--state-file",
+            str(state_file),
+            "--scene-file",
+            str(scene_file),
+        ]
+    )
     driver.assert_exit_code(code=0)
-    for flag in ("--project", "--scene", "--state-file", "--scene-file", "--isolate-scene", "--disable-menu"):
-        assert flag in driver.stdout
+    assert launched_calls[-1]["scene_id"] == "explicit_scene"
 
-    # Step 2: Dry validation — missing scene identifier raises UsageError
-    driver.step("Step 2: Run pac preview without scene/state/scene-file and verify actionable error")
+    driver.run_pac(
+        args=[
+            "preview",
+            "--project",
+            str(driver.sandbox_root),
+            "--state-file",
+            str(state_file),
+            "--scene-file",
+            str(scene_file),
+        ]
+    )
+    driver.assert_exit_code(code=0)
+    assert launched_calls[-1]["scene_id"] == "scene_secondary"
+
+    driver.run_pac(args=["preview", "--project", str(driver.sandbox_root), "--scene-file", str(scene_file)])
+    driver.assert_exit_code(code=0)
+    assert launched_calls[-1]["scene_id"] == "scene_primary"
+
+    driver.step("Step 2: Verify malformed --state-file and missing scene arguments fail cleanly")
+    bad_state = driver.sandbox_root / "bad_state.json"
+    bad_state.write_text("{not valid json", encoding="utf-8", newline="\n")
+    driver.run_pac(args=["preview", "--project", str(driver.sandbox_root), "--state-file", str(bad_state)])
+    assert driver.exit_code != 0
+
     driver.run_pac(args=["preview", "--project", str(driver.sandbox_root)])
     assert driver.exit_code != 0
 
-    # Step 3: Verify pac sprite build --help
-    driver.step("Step 3: Verify pac sprite build --help exposes --config option")
-    driver.run_pac(args=["sprite", "build", "--help"])
-    driver.assert_exit_code(code=0)
-    assert "--config" in driver.stdout
-
-    # Step 4: Invoke pac sprite build with missing output_path
-    driver.step("Step 4: Run pac sprite build with incomplete definition and verify controlled error")
-    invalid_cfg = driver.write_yaml_file(
-        relative_path="sprites/incomplete.yaml",
-        payload={"character_id": "hero_only"},
+    driver.step("Step 3: Verify pac sprite build succeeds for both valid YAML and JSON configs")
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda **kwargs: subprocess.CompletedProcess(args=kwargs.get("args", []), returncode=0, stdout="", stderr=""),
     )
+    out_yaml_png = driver.sandbox_root / "out_yaml" / "hero_yaml.png"
+    yaml_cfg = driver.write_yaml_file(
+        relative_path="sprites/hero.yaml",
+        payload={"character_id": "hero_yaml", "output_path": str(out_yaml_png), "layers": ["body/male.png"]},
+    )
+    driver.run_pac(args=["sprite", "build", "--config", str(yaml_cfg)])
+    driver.assert_exit_code(code=0)
+    assert (out_yaml_png.parent / "hero_yaml.yaml").is_file()
+
+    out_json_png = driver.sandbox_root / "out_json" / "hero_json.png"
+    json_cfg = driver.sandbox_root / "sprites" / "hero.json"
+    json_cfg.write_text(
+        json.dumps({"character_id": "hero_json", "output_path": str(out_json_png), "layers": ["body/male.png"]}),
+        encoding="utf-8",
+        newline="\n",
+    )
+    driver.run_pac(args=["sprite", "build", "--config", str(json_cfg)])
+    driver.assert_exit_code(code=0)
+    assert (out_json_png.parent / "hero_json.yaml").is_file()
+
+    driver.step("Step 4: Verify invalid sprite config and invalid schema out-dir fail cleanly")
+    invalid_cfg = driver.write_yaml_file(relative_path="sprites/incomplete.yaml", payload={"character_id": "hero_only"})
     driver.run_pac(args=["sprite", "build", "--config", str(invalid_cfg)])
     assert driver.exit_code != 0
 
-    # Step 5: Boundary — unwritable/invalid --out-dir (occupied by a regular file) fails cleanly
-    driver.step("Step 5: Run pac schema export against an invalid file target and verify clean failure")
     blocking_file = driver.sandbox_root / "not_a_directory"
     blocking_file.write_text("occupied", encoding="utf-8", newline="\n")
     driver.run_pac(args=["schema", "export", "--out-dir", str(blocking_file)])
