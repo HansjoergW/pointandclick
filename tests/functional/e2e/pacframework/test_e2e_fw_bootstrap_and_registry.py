@@ -1,12 +1,14 @@
-"""End-to-End test for UC-FW-003: Declarative Config, Asset Conventions & Custom Component Registry."""
+"""End-to-End tests for UC-FW-003: Declarative Config, Asset Conventions & Custom Component Registry."""
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 from typing import Any
 
 import pytest
 import yaml
+from pydantic import ValidationError
 from tests.functional.e2e.pacframework.support.bootstrap_driver import BootstrapAppDriver
 
 
@@ -16,15 +18,7 @@ def test_declarative_config_conventions_and_registry(
     bootstrap_driver: BootstrapAppDriver,
     tmp_path: Path,
 ) -> None:
-    """UC-FW-003: Game Developer loads YAML config via conventions, overrides paths, and registers a custom action.
-
-    Steps:
-    1. Write declarative game_config.yaml using convention defaults and load via PACGameConfig.from_file.
-    2. Boot runtime and verify scene_primary loads cleanly with convention-resolved asset paths.
-    3. Load a config with an explicit scenes_dir override and register a custom hotspot_action prefix.
-    4. Boot runtime and dispatch the custom action prefix, verifying execution.
-    5. Verify missing/malformed config files raise explicit configuration errors.
-    """
+    """UC-FW-003: Convention defaults, non-default custom scenes_dir boot, fluent builder, and validation errors."""
     driver = bootstrap_driver
 
     driver.step("Step 1: Write declarative game_config.yaml with convention defaults and load it")
@@ -43,8 +37,9 @@ def test_declarative_config_conventions_and_registry(
     driver.boot_runtime()
     assert driver.current_scene_id == "scene_primary"
 
-    driver.step("Step 3: Load config with explicit scenes_dir override and register custom hotspot_action")
-    custom_scenes_dir = tmp_path / "synthetic_assets" / "data" / "scenes"
+    driver.step("Step 3: Copy scenes to genuinely non-default custom_rooms/ dir, boot via fluent builder & registry")
+    custom_scenes_dir = tmp_path / "custom_rooms"
+    shutil.copytree(tmp_path / "synthetic_assets" / "data" / "scenes", custom_scenes_dir)
     override_path = driver.write_config_file(
         filename="override_config.json",
         fmt="json",
@@ -52,6 +47,8 @@ def test_declarative_config_conventions_and_registry(
     )
     overridden = driver.load_config_from_file(path=override_path)
     assert overridden.assets.scenes_dir == custom_scenes_dir
+    driver.boot_runtime(use_fluent_builder=True)
+    assert driver.current_scene_id == "scene_primary"
 
     dispatched_args: list[str] = []
 
@@ -63,7 +60,7 @@ def test_declarative_config_conventions_and_registry(
     assert driver.dispatch_hotspot_action(action_payload="custom:ping") is True
     assert dispatched_args == ["ping"]
 
-    driver.step("Step 4: Verify missing and malformed config files raise descriptive errors")
+    driver.step("Step 4: Verify missing, malformed, and schema-invalid config files raise descriptive errors")
     with pytest.raises(FileNotFoundError):
         driver.load_config_from_file(path=tmp_path / "nonexistent_config.yaml")
 
@@ -73,3 +70,10 @@ def test_declarative_config_conventions_and_registry(
     )
     with pytest.raises((yaml.YAMLError, ValueError)):
         driver.load_config_from_file(path=bad_yaml_path)
+
+    invalid_types_path = driver.write_config_file(
+        filename="invalid_types.yaml",
+        raw_content="window:\n  width: not_an_integer\n",
+    )
+    with pytest.raises(ValidationError):
+        driver.load_config_from_file(path=invalid_types_path)

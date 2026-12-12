@@ -73,6 +73,9 @@ covered:
   F-FW-SCENE-RENDERING-002-C-003:
     hash: "ad3ba"
     by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-003-C-001:
+    hash: "94757"
+    by: [UC-FW-004]
   F-FW-SCENE-RENDERING-003-C-002:
     hash: "753ec"
     by: [UC-FW-004]
@@ -81,6 +84,9 @@ covered:
     by: [UC-FW-004]
   F-FW-SCENE-RENDERING-004-C-001:
     hash: "eeb74"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-004-C-003:
+    hash: "23281"
     by: [UC-FW-004]
   F-FW-SCENE-RENDERING-005-C-001:
     hash: "01796"
@@ -133,6 +139,9 @@ covered:
     by: [UC-FW-006]
   F-FW-NAVIGATION-MOVEMENT-003-C-002:
     hash: "0ba3c"
+    by: [UC-FW-006]
+  F-FW-NAVIGATION-MOVEMENT-003-C-003:
+    hash: "0e17b"
     by: [UC-FW-006]
   F-FW-NAVIGATION-MOVEMENT-004-C-001:
     hash: "3f563"
@@ -189,11 +198,20 @@ covered:
   F-FW-NARRATIVE-CUTSCENES-004-C-001:
     hash: "8a11c"
     by: [UC-FW-008]
+  F-FW-NARRATIVE-CUTSCENES-004-C-003:
+    hash: "d5681"
+    by: [UC-FW-008]
   F-FW-NARRATIVE-CUTSCENES-005-C-001:
     hash: "87a21"
     by: [UC-FW-008]
   F-FW-NARRATIVE-CUTSCENES-005-C-002:
     hash: "26275"
+    by: [UC-FW-008]
+  F-FW-NARRATIVE-CUTSCENES-005-C-005:
+    hash: "601e2"
+    by: [UC-FW-008]
+  F-FW-NARRATIVE-CUTSCENES-005-C-006:
+    hash: "1de63"
     by: [UC-FW-008]
   F-FW-UI-HUD-004-C-003:
     hash: "70245"
@@ -282,6 +300,9 @@ covered:
   F-FW-I18N-001-C-002:
     hash: "98b8b"
     by: [UC-FW-011]
+  F-FW-I18N-001-C-003:
+    hash: "9339a"
+    by: [UC-FW-011]
   F-FW-I18N-002-C-001:
     hash: "a8ac4"
     by: [UC-FW-011]
@@ -330,18 +351,10 @@ implicit:
     hash: "e332e"
     by: [UC-FW-003]
     reason: "ComponentRegistry model-factory pairing is exercised implicitly during scene drawable/movement deserialization."
-  F-FW-SCENE-RENDERING-003-C-001:
-    hash: "94757"
-    by: [UC-FW-004]
-    reason: "Ground-pivot Y depth sorting runs implicitly during scene rendering in UC-FW-004."
   F-FW-SCENE-RENDERING-004-C-002:
     hash: "4fe1e"
     by: [UC-FW-004, UC-FW-006]
     reason: "DrawingBaseModel fields (id, drawbox, ground_offset, visible_if, blocks_movement) are exercised during scene loading."
-  F-FW-SCENE-RENDERING-004-C-003:
-    hash: "23281"
-    by: [UC-FW-004]
-    reason: "Stateless renderer delegation (StaticImageRenderer, EntitySpriteRenderer) runs implicitly on scene setup/draw."
   F-FW-VIEWPORT-CAMERA-003-C-001:
     hash: "7eafc"
     by: [UC-FW-005]
@@ -354,10 +367,6 @@ implicit:
     hash: "aa733"
     by: [UC-FW-006]
     reason: "Visibility-graph line-of-sight smoothing runs implicitly inside find_path."
-  F-FW-NAVIGATION-MOVEMENT-003-C-003:
-    hash: "0e17b"
-    by: [UC-FW-006]
-    reason: "Issuing successive walk clicks replaces the active destination path in UC-FW-006."
   F-FW-NAVIGATION-MOVEMENT-004-C-004:
     hash: "ea013"
     by: [UC-FW-003, UC-FW-006]
@@ -390,10 +399,6 @@ implicit:
     hash: "ef440"
     by: [UC-FW-008]
     reason: "NarrativeCoordinator resolves speaker and dialogue text localization with raw fallback."
-  F-FW-NARRATIVE-CUTSCENES-004-C-003:
-    hash: "d5681"
-    by: [UC-FW-008]
-    reason: "Non-transition Ink events execute immediately while CHANGE_SCENE defers until advance."
   F-FW-UI-HUD-004-C-002:
     hash: "1fb97"
     by: [UC-FW-009]
@@ -414,10 +419,6 @@ implicit:
     hash: "f6cd0"
     by: [UC-FW-011]
     reason: "Headless thumbnail capture degrades gracefully to None without aborting slot saves."
-  F-FW-I18N-001-C-003:
-    hash: "9339a"
-    by: [UC-FW-011]
-    reason: "Dot-notation key flattening executes during YAML catalog loading in LocalizationManager."
 
 skipped:
   F-FW-ENGINE-BOOTSTRAP-002-C-003:

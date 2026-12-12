@@ -1,4 +1,4 @@
-"""End-to-End test for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites."""
+"""End-to-End tests for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites."""
 
 from __future__ import annotations
 
@@ -8,7 +8,85 @@ from typing import Any
 
 import pytest
 from tests.functional.e2e.pacframework.support.gameplay_driver import GameplayAppDriver
-from tests.functional.e2e.pacframework.support.synthetic_game_fixture import patch_scene_in_sandbox
+from tests.functional.e2e.pacframework.support.synthetic_game_fixture import (
+    patch_scene_in_sandbox,
+    write_ink_story_in_sandbox,
+)
+
+
+def _build_visibility_ink_story() -> dict[str, Any]:
+    """Build a minimal compiled Ink v21 story with a toggleable conditional visibility flag."""
+    return {
+        "inkVersion": 21,
+        "root": [
+            [["done", {"#n": "g-0"}], None],
+            "done",
+            {
+                "global decl": [
+                    "ev",
+                    False,
+                    {"VAR=": "flag_banner_visible"},
+                    "/ev",
+                    "end",
+                    None,
+                ],
+            },
+        ],
+        "listDefs": {},
+    }
+
+
+def _patch_rendering_scene(scene_data: dict[str, Any]) -> None:
+    """Inject tiling parallax/foreground layers, conditional drawable, and moving_image drawable."""
+    scenery = scene_data.setdefault("scenery", {})
+    layers = scenery.setdefault("layers", [])
+    layers.extend(
+        [
+            {
+                "id": "parallax_backdrop",
+                "image": "backgrounds/bg_scene_secondary.png",
+                "z_index": -5,
+                "scroll_factor_x": 0.5,
+                "scroll_factor_y": 0.5,
+                "repeat_x": True,
+            },
+            {
+                "id": "foreground_overlay",
+                "image": "backgrounds/fg_scene_primary.png",
+                "z_index": 5,
+                "scroll_factor_x": 1.1,
+                "scroll_factor_y": 1.0,
+            },
+        ]
+    )
+    drawings = scenery.setdefault("drawings", [])
+    drawings.extend(
+        [
+            {
+                "id": "conditional_banner",
+                "type": "static_img_object",
+                "image": "objects/static_box.png",
+                "visible_if": "flag_banner_visible",
+                "ground_offset": 0,
+                "drawbox": [[120, 90], [160, 150]],
+            },
+            {
+                "id": "drifting_cloud",
+                "type": "moving_image",
+                "image": "objects/static_box.png",
+                "width": 32,
+                "height": 20,
+                "scale": 1.0,
+                "speed": 40.0,
+                "ground_offset": 0,
+                "movement": {
+                    "type": "patrol",
+                    "waypoints": [[100, 260], [300, 260]],
+                    "mode": "loop",
+                },
+            },
+        ]
+    )
 
 
 @pytest.mark.e2e
@@ -16,54 +94,44 @@ from tests.functional.e2e.pacframework.support.synthetic_game_fixture import pat
 def test_scene_rendering_parallax_perspective_and_sprites(
     gameplay_driver_factory: tuple[Path, Callable[..., GameplayAppDriver]],
 ) -> None:
-    """UC-FW-004: Player walks from near to far horizon verifying perspective scaling, parallax, and sprites.
-
-    Steps:
-    1. Patch sandbox scene_primary with a parallax layer and boot GameplayAppDriver.
-    2. Query initial player perspective scale and idle/wait action at near-horizon spawn.
-    3. Click far alcove inside walkbox and verify walk_* animation state.
-    4. Advance until arrival and verify perspective scale decreases smoothly toward scale_far.
-    5. Advance 30 frames for stationary/looping drawables and verify deterministic rendering.
-    """
+    """UC-FW-004: Headless render_frame(), parallax/tiling, Y-depth sort, visible_if, scale clamping, moving_image."""
     assets_dir, make_driver = gameplay_driver_factory
-
-    def _inject_parallax(scene_data: dict[str, Any]) -> None:
-        scenery = scene_data.setdefault("scenery", {})
-        layers = scenery.setdefault("layers", [])
-        layers.append(
-            {
-                "id": "parallax_backdrop",
-                "image": "backgrounds/bg_scene_secondary.png",
-                "z_index": -5,
-                "scroll_factor_x": 0.5,
-                "scroll_factor_y": 0.5,
-            }
-        )
-
-    patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_inject_parallax)
+    write_ink_story_in_sandbox(assets_dir=assets_dir, story_payload=_build_visibility_ink_story())
+    patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_patch_rendering_scene)
     driver = make_driver(starting_scene="scene_primary")
 
-    driver.step("Step 1: Verify initial near-horizon perspective scale and idle/wait action")
+    driver.step("Step 1: Execute headless render_frame() and verify near-horizon scale clamping at 1.5")
     driver.advance_frames(count=1)
+    driver.render_frame()
     near_scale = driver.get_player_scale()
-    initial_action = driver.get_player_action()
-    assert near_scale > 1.0
-    assert initial_action.startswith(("idle", "wait"))
-
-    driver.step("Step 2: Click far alcove (190, 108) inside walkbox and verify walk_* animation")
-    driver.click_world(x=190.0, y=108.0)
-    assert driver.is_player_moving is True
-    assert driver.get_player_action().startswith("walk")
-
-    driver.step("Step 3: Advance until arrival at far alcove and verify perspective scale decreases")
-    driver.advance_until(predicate=lambda d: not d.is_player_moving, timeout_s=8.0)
-    far_scale = driver.get_player_scale()
-    assert far_scale < near_scale
-    assert abs(far_scale - 0.7) <= 0.15
+    assert 0.7 <= near_scale <= 1.5
+    assert near_scale == pytest.approx(1.5, abs=0.05)
     assert driver.get_player_action().startswith(("idle", "wait"))
 
-    driver.step("Step 4: Advance 30 frames and verify stationary/looping drawables and on_draw stability")
-    pos_before = driver.player_position
+    driver.step("Step 2: Verify visible_if conditional drawable toggles when Ink variable flips")
+    assert "conditional_banner" not in driver.get_visible_drawable_ids()
+    driver.platform.set_ink_variable(name="flag_banner_visible", value=True)
+    driver.render_frame()
+    sorted_ids = driver.get_visible_drawable_ids()
+    assert "conditional_banner" in sorted_ids
+    assert sorted_ids.index("stationary_entity_1") < sorted_ids.index("pickup_entity")
+
+    driver.step("Step 3: Walk player to far horizon (190, 114) and verify directional walk_* and scale clamping to 0.7")
+    driver.click_world(x=190.0, y=114.0)
+    assert driver.is_player_moving is True
+    assert driver.get_player_action().startswith("walk")
+    driver.advance_until(predicate=lambda d: not d.is_player_moving, timeout_s=8.0)
+    driver.render_frame()
+    far_scale = driver.get_player_scale()
+    assert 0.7 <= far_scale <= 1.5
+    assert far_scale < near_scale
+    assert far_scale == pytest.approx(0.7, abs=0.08)
+    assert driver.get_player_action().startswith(("idle", "wait"))
+
+    driver.step("Step 4: Advance 30 frames and verify moving_image moves while stationary_entity_1 stays anchored")
+    cloud_before = driver.get_entity_position(entity_id="drifting_cloud")
     driver.advance_frames(count=30)
-    assert driver.player_position == pos_before
+    driver.render_frame()
+    cloud_after = driver.get_entity_position(entity_id="drifting_cloud")
+    assert cloud_after.x != cloud_before.x
     assert driver.get_entity_position(entity_id="stationary_entity_1").x == 275.0

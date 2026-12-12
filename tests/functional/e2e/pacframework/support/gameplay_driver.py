@@ -15,7 +15,9 @@ from pacframework.core.audio.audio_manager import AudioManager
 from pacframework.core.audio.driver import HeadlessAudioDriver
 from pacframework.core.engine.game_config import PACGameConfig
 from pacframework.core.events import CameraResetRequestedEvent, CameraZoomRequestedEvent
+from pacframework.core.navigation.direction import Direction
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.scene.scene_manager import evaluate_condition
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.viewport import ViewportManager, ViewportRect
 from pacframework.presentation.views.gameplay_view import PACGameplayView
@@ -300,6 +302,34 @@ class GameplayAppDriver:
         if player.current_action is not None:
             return player.current_action
         return "walk" if player.is_moving else "wait"
+
+    def get_player_facing(self) -> str:
+        """Return the player entity's current cardinal facing direction string (north/south/east/west)."""
+        return Direction.from_radians(angle_rad=self._view.player.facing_angle).value
+
+    def get_gui_camera_state(self) -> tuple[Point, float]:
+        """Return the GUI camera center position and zoom factor."""
+        gui_cam = self._view.viewport_coordinator.gui_camera
+        assert gui_cam is not None, "GUI camera is not initialized"
+        pos = gui_cam.position
+        return Point(x=float(pos[0]), y=float(pos[1])), float(gui_cam.zoom)
+
+    def get_visible_drawable_ids(self) -> list[str]:
+        """Return IDs of scene drawables currently visible after visible_if evaluation, sorted by Y-depth descending."""
+        scene = self._view.scene_manager.current_scene
+        assert scene is not None, "No active scene loaded"
+        visible_items: list[tuple[float, str]] = []
+        for model, renderer in self._view.scene_section._scenery_renderers:
+            if not evaluate_condition(
+                condition=model.visible_if,
+                evaluator=self._view.scene_manager.condition_evaluator,
+            ):
+                continue
+            drawable_id = model.id or ""
+            if drawable_id:
+                visible_items.append((float(renderer.get_ground_pivot()), drawable_id))
+        visible_items.sort(key=lambda pair: pair[0], reverse=True)
+        return [item_id for _, item_id in visible_items]
 
     def _render_if_headed(self) -> None:
         if self._headed and self._window is not None:

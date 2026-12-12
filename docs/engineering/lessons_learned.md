@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-301
+last_audited_task: TASK-302
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -52,8 +52,8 @@ last_audited_task: TASK-301
 
 ### LL-IMP-026: Self-Contained Registry Fixtures for `pytest-xdist` Worker Isolation
 
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-275
-- **Tasks:** TASK-275
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-302
+- **Tasks:** TASK-275, TASK-302
 - **Summary:** Enabling multi-process parallel execution (`pytest-xdist -n 4 --dist loadscope`) exposed a hidden test-order dependency in `test_drawable_projection.py`, which passed sequentially only because an earlier test module had called `register_default_canvas_projectors()` in the shared Python process.
 - **Actionable Rule:** Any unit test module invoking code backed by a global registry (e.g. canvas drawing/movement projectors, component registries) must declare a module-scoped or `autouse=True` fixture that explicitly initializes/resets that registry rather than relying on pytest collection order.
 - **Examples:**
@@ -63,8 +63,8 @@ last_audited_task: TASK-301
 
 ### LL-IMP-025: Deferred Host/Config Binding & Headless Arcade Window Isolation
 
-- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-301
-- **Tasks:** TASK-270, TASK-301
+- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-302
+- **Tasks:** TASK-270, TASK-301, TASK-302
 - **Summary:** Views and canvas panes constructed before their host `arcade.Window` or project `game_config.yaml` is attached (`PACGameplayView` in `launch_preview_window`, `GamePane` in `MainWindow`) retained uninitialized (`None`) or hardcoded (`1280x720`) camera/viewport state. Additionally, an unclosed hidden `arcade.Window` from an earlier pytest test masked the fresh-subprocess `world_camera is None` defect.
 - **Actionable Rule:** Explicitly synchronize camera/viewport state during view `setup()` and `project_root_changed` / `scene_loaded` handlers rather than relying solely on `__init__` defaults. In pytest suites testing fresh-process Arcade window initialization, isolate global window state via `arcade.close_window()` before setup and `try/finally: window.close()`.
 - **Examples:**

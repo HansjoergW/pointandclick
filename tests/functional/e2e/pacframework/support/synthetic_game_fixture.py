@@ -229,9 +229,22 @@ def add_i18n_to_sandbox(*, assets_dir: Path) -> Path:
     (i18n_dir / "i18n_manifest.yaml").write_text(manifest_yaml, encoding="utf-8", newline="\n")
 
     en_ui_yaml = (
-        'ui.greeting: "Hello Adventurer"\nui.only_en: "English Fallback String"\nui.pause.title: "GAME PAUSED"\n'
+        'ui.greeting: "Hello Adventurer"\n'
+        'ui.only_en: "English Fallback String"\n'
+        'ui.pause.title: "GAME PAUSED"\n'
+        "nested:\n"
+        "  panel:\n"
+        "    title:\n"
+        '      text: "Nested Leaf EN"\n'
     )
-    de_ui_yaml = 'ui.greeting: "Hallo Abenteurer"\nui.pause.title: "SPIEL PAUSIERT"\n'
+    de_ui_yaml = (
+        'ui.greeting: "Hallo Abenteurer"\n'
+        'ui.pause.title: "SPIEL PAUSIERT"\n'
+        "nested:\n"
+        "  panel:\n"
+        "    title:\n"
+        '      text: "Verschachteltes Blatt DE"\n'
+    )
     (i18n_dir / "en" / "ui.yaml").write_text(en_ui_yaml, encoding="utf-8", newline="\n")
     (i18n_dir / "de" / "ui.yaml").write_text(de_ui_yaml, encoding="utf-8", newline="\n")
     return i18n_dir

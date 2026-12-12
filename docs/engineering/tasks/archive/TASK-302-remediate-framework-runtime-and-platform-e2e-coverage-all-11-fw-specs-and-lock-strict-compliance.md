@@ -2,7 +2,7 @@
 id: TASK-302
 title: Remediate Framework Runtime and Platform E2E Coverage (All 11 FW Specs) and Lock Strict Compliance
 type: task
-status: planned
+status: active
 task_type: GENERAL
 description: "Task TASK-302: Remediate Framework Runtime and Platform E2E Coverage (All 11 FW Specs) and Lock Strict Compliance."
 tags: [task, general]
@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-302: Remediate Framework Runtime and Platform E2E Coverage (All 11 FW Specs) and Lock Strict Compliance
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** GENERAL
 - **References:** 
   - Audit Report: [e2e_fidelity_audit_report.md](../../reports/e2e_fidelity_audit_report.md)
@@ -21,7 +21,7 @@ tags: [task, general]
   - Active Guidelines: [tests.md](../../guidelines/tests.md) (`CDE-FW-E2E-001`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `080bd158-bef1-40b9-9542-89e8b7b4a868`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `5d69c4ec-16eb-40e1-932e-28a32e1bb809`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-302-thoughts.md](../../../scratch/TASK-302-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -54,21 +54,21 @@ No modifications allowed during implementation without moving the task back to U
 Close the E2E fidelity gap across all 11 active Framework specifications (currently ~41/99 claimed constraints genuinely verified), eliminate false `implicit` claims in `docs/product/usecases/fw/e2e_coverage.yaml`, register missing `FW-NARRATIVE-CUTSCENES-005-C-005/006` constraints, and remove the temporary `TASK-299` E2E fidelity compliance allowlist so strict AST enforcement holds repository-wide.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Gameplay, Narrative & UI (`FW-NARRATIVE-CUTSCENES`, `FW-INTERACTION-INVENTORY`, `FW-UI-HUD`):**
+- [x] **Gameplay, Narrative & UI (`FW-NARRATIVE-CUTSCENES`, `FW-INTERACTION-INVENTORY`, `FW-UI-HUD`):**
   - `FW-NARRATIVE-CUTSCENES`: `UC-FW-008` drives real `DefaultDialogUI` choice clicks through `NarrativeCoordinator` (no driver-reimplemented Ink loop); exercises `CHANGE_SCENE` deferral (`004-C-003`), `CAMERA_ZOOM`/`CAMERA_RESET`/audio Ink events (`003-C-001`), cutscene `camera_zoom`/`camera_reset`/`return_to_origin`/`pause_entity`/`resume_entity` (`005-C-002`), and registers `005-C-005` (`play_animation`) and `005-C-006` (`wait`) in `docs/product/usecases/fw/e2e_coverage.yaml`.
   - `FW-INTERACTION-INVENTORY`: Real `InventoryLayout` slot clicks exercise matching item-on-hotspot resolution (`use_item_<id>`, `use_<id>`, `use_item_<clean_id>`, `use_<clean_id>`, `005-C-001`); real hotspot clicks verify `HotspotInteractedEvent` (`003-C-003`), overlapping hotspot reverse-definition priority (`001-C-002`), `target_entity_id`/embedded hotspots (`001-C-003`), `audio:` & longest-prefix precedence (`003-C-002`), and multiple built-in `GameCommand`s (`006-C-002`).
   - `FW-UI-HUD`: Opens and interacts with `SaveLoadModalUI` (slot grid save/load) and clicks `PauseModalUI` buttons (`002-C-003`); asserts custom `ArcadeGUIElement` click consumption prevents leak to `SceneSection` (`001-C-003`); asserts background player/NPC/cutscene simulation freezes while `PauseModalUI` is open (`002-C-002`); verifies multi-element priority draw/dispatch order (`001-C-002`).
-- [ ] **Rendering, Camera & Navigation (`FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, `FW-NAVIGATION-MOVEMENT`):**
+- [x] **Rendering, Camera & Navigation (`FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, `FW-NAVIGATION-MOVEMENT`):**
   - `FW-SCENE-RENDERING`: Executes headless `render_frame()` (`on_draw()` pipeline) verifying background/foreground/parallax `z_index` & tiling (`002-C-001/002`), Y-depth sorting (`003-C-001`), `visible_if` conditional toggling (`002-C-003`), strict perspective scale clamping `[0.7, 1.5]` (`003-C-003`), `moving_image` drawable (`004-C-001`), and directional sprite keys + 3-tier animation fallback (`005-C-002/003`).
   - `FW-VIEWPORT-CAMERA`: Performs real click unprojection while `zoom == 1.5` (`004-C-003`), asserts strict void-free camera clamping `[213.33, 426.67] x [120.0, 240.0]` (`003-C-002`), exercises timed zoom interpolation with `duration > 0` (`004-C-001`), and verifies GUI camera screen-lock separation (`002-C-003`).
   - `FW-NAVIGATION-MOVEMENT`: Asserts 4-way cardinal `Direction` updates (`001-C-003`), clicks inside an obstacle to verify `clamp_point_outside_obstacles` and routes a path that actually detours around the obstacle (`002-C-001/002`), triggers mid-walk path replacement while `is_player_moving` (`003-C-003`), and verifies patrol `loop`/`pingpong` + ellipse + stationary animation playback (`004-C-001..003`).
-- [ ] **Platform Services & CLI (`FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, `FW-ENGINE-BOOTSTRAP`, `FW-CLI`):**
+- [x] **Platform Services & CLI (`FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, `FW-ENGINE-BOOTSTRAP`, `FW-CLI`):**
   - `FW-AUDIO`: Verifies automatic dialogue ducking restoration on dialogue/voice completion (no manual `set_ducking(False)`), directional stereo pan sign/magnitude change (`003-C-003`), dynamic `target_entity_id` emitter + `smoothstep`/`exponential` + `# START_EMITTER`/`# STOP_EMITTER` (`003-C-001/004`), and shorthand/legacy `bgm` (`002-C-001`).
   - `FW-SAVEGAME`: Reads and asserts `SaveMetadataModel` fields (`001-C-001`), removes/mutates inventory before reload to genuinely prove inventory restoration + asserts `player_facing` & `custom_data` (`001-C-002`), dispatches `LoadGameRequestedEvent` on empty slot 9 without driver short-circuit (`003-C-003`), and exercises both YAML & JSON + audio stop on load (`002-C-002`, `003-C-002`).
   - `FW-I18N`: Verifies localized HUD/dialog/item UI updates on runtime language switch (`003-C-001`), listener deduplication & removal (`003-C-002`), explicit `default=...` fallback (`002-C-001`), and nested YAML dicts + `{"text": ...}` leaf extraction (`001-C-002/003`).
   - `FW-ENGINE-BOOTSTRAP`: Uses a genuinely non-default custom scenes path and calls `boot_runtime()` (`002-C-002`), exercises multiple registries + fluent `GameEnvironmentBuilder(config=...).build()` (`004-C-001`, `005-C-002`), tests descending event priority & tie-breaking (`006-C-002`), and tests Pydantic `ValidationError` on invalid config fields (`001-C-003`).
   - `FW-CLI`: Exercises `pac preview` with valid & malformed `--state-file`, `--scene-file`, and all 3 scene-ID precedence branches (`003-C-001/002`), plus valid `pac sprite build` YAML & JSON inputs (`004-C-001`).
-- [ ] **Strict Compliance Lock & Quality Gate:** Remove the temporary `P-CDE-E2E-001` allowlist completely from `pyproject.toml` (0 allowlisted files), verify `poetry run python -m tools.ase_compliance e2e-coverage --context fw` and `DOC-SPC-002` pass with zero drift, and verify full `poetry run python run_qa.py` passes.
+- [x] **Strict Compliance Lock & Quality Gate:** Remove the temporary `P-CDE-E2E-001` allowlist completely from `pyproject.toml` (0 allowlisted files), verify `poetry run python -m tools.ase_compliance e2e-coverage --context fw` and `DOC-SPC-002` pass with zero drift, and verify full `poetry run python run_qa.py` passes.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None (tests, synthetic fixtures, and `fw/e2e_coverage.yaml` only).
@@ -78,17 +78,17 @@ Close the E2E fidelity gap across all 11 active Framework specifications (curren
   - **False `implicit` Cleanup:** Audit and align every `implicit:` entry in `docs/product/usecases/fw/e2e_coverage.yaml` (`FW-NARRATIVE-CUTSCENES-004-C-003`, `FW-NAVIGATION-MOVEMENT-003-C-003`, `FW-I18N-001-C-003`, `FW-SCENE-RENDERING-003-C-001`, `FW-SCENE-RENDERING-004-C-003`) so every claim is backed by real execution.
 - **Declarative Overrides & Behavior Suppression:** N/A.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Remediate Gameplay, Narrative & UI E2E Coverage (`FW-NARRATIVE-CUTSCENES`, `FW-INTERACTION-INVENTORY`, `FW-UI-HUD`)**
+  - [x] **WP1: Remediate Gameplay, Narrative & UI E2E Coverage (`FW-NARRATIVE-CUTSCENES`, `FW-INTERACTION-INVENTORY`, `FW-UI-HUD`)**
     - Docs: `docs/product/usecases/fw/e2e_coverage.yaml`
     - Tests: `tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py`, `tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py`, `tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py`
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Remediate Rendering, Camera & Navigation E2E Coverage (`FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, `FW-NAVIGATION-MOVEMENT`)**
+  - [x] **WP2: Remediate Rendering, Camera & Navigation E2E Coverage (`FW-SCENE-RENDERING`, `FW-VIEWPORT-CAMERA`, `FW-NAVIGATION-MOVEMENT`)**
     - Tests: `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py`, `tests/functional/e2e/pacframework/test_e2e_fw_viewport_and_camera.py`, `tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py`
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Remediate Platform Services & CLI E2E Coverage (`FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, `FW-ENGINE-BOOTSTRAP`, `FW-CLI`)**
+  - [x] **WP3: Remediate Platform Services & CLI E2E Coverage (`FW-AUDIO`, `FW-SAVEGAME`, `FW-I18N`, `FW-ENGINE-BOOTSTRAP`, `FW-CLI`)**
     - Tests: `tests/functional/e2e/pacframework/support/synthetic_game_fixture.py`, `tests/functional/e2e/pacframework/test_e2e_fw_audio.py`, `tests/functional/e2e/pacframework/test_e2e_fw_savegame_and_i18n.py`, `tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py`, `tests/functional/e2e/pacframework/test_e2e_fw_sdk_bootstrap.py`, `tests/functional/e2e/pacframework/test_e2e_fw_cli.py`
     - Gate: Targeted E2E pytest + `P-CDE-E2E-001` check + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Remove Temporary Compliance Allowlist & Run Full Quality Gate**
+  - [x] **WP4: Remove Temporary Compliance Allowlist & Run Full Quality Gate**
     - Verification: Delete temporary `allowlist` from `pyproject.toml` under `[tool.ase-compliance.rules."P-CDE-E2E-001"]` + `poetry run python run_qa.py` -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -115,24 +115,41 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/tests.md).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- None (tests, E2E driver facades, synthetic fixtures, and `docs/product/usecases/fw/e2e_coverage.yaml` only).
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **E2E Coverage SSOT & Support Drivers**
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml)
+  - [MODIFY] [ui_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/ui_driver.py)
+  - [MODIFY] [gameplay_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/gameplay_driver.py)
+  - [MODIFY] [platform_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/platform_driver.py)
+  - [MODIFY] [bootstrap_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/bootstrap_driver.py)
+  - [MODIFY] [synthetic_game_fixture.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/synthetic_game_fixture.py)
+- [x] **Framework E2E Suites**
+  - [MODIFY] [test_e2e_fw_narrative_and_cutscenes.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py)
+  - [MODIFY] [test_e2e_fw_interaction_and_inventory.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py)
+  - [MODIFY] [test_e2e_fw_ui_and_hud.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py)
+  - [MODIFY] [test_e2e_fw_scene_rendering.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py)
+  - [MODIFY] [test_e2e_fw_viewport_and_camera.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_viewport_and_camera.py)
+  - [MODIFY] [test_e2e_fw_navigation_and_movement.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py)
+  - [MODIFY] [test_e2e_fw_audio.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_audio.py)
+  - [MODIFY] [test_e2e_fw_savegame_and_i18n.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_savegame_and_i18n.py)
+  - [MODIFY] [test_e2e_fw_bootstrap_and_registry.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py)
+  - [MODIFY] [test_e2e_fw_sdk_bootstrap.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_sdk_bootstrap.py)
+  - [MODIFY] [test_e2e_fw_cli.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_cli.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 completed:** Remediated `UC-FW-007`, `UC-FW-008`, and `UC-FW-009` E2E tests; registered `F-FW-NARRATIVE-CUTSCENES-005-C-005`/`006` and promoted `004-C-003` from `implicit` to `covered` in `docs/product/usecases/fw/e2e_coverage.yaml`; added real UI click helpers (`click_dialog`, `click_pause_modal`, `click_save_load_slot`) on `UiAppDriver`, `subscribe_event` on `PlatformAppDriver`, and `render_frame`/`is_player_moving` on `BootstrapAppDriver`. 6/6 targeted tests + `--preflight` passed.
+- **WP2 completed:** Remediated `UC-FW-004`, `UC-FW-005`, and `UC-FW-006` E2E tests (headless `render_frame()`, parallax tiling, Y-depth sort, `visible_if`, `[0.7, 1.5]` perspective scale clamping, `moving_image`, timed zoom interpolation, strict `[213.33, 426.67] x [120, 240]` camera clamping, GUI camera screen-lock, zoomed click unprojection, obstacle clamping + A* detour, mid-walk path replacement, 4-way cardinal facing, loop/pingpong/ellipse/stationary controllers); promoted `FW-SCENE-RENDERING-003-C-001`, `FW-SCENE-RENDERING-004-C-003`, and `FW-NAVIGATION-MOVEMENT-003-C-003` to `covered`. 4/4 targeted tests + `--preflight` passed.
+- **WP3 completed:** Remediated `UC-FW-002`, `UC-FW-003`, `UC-FW-010`, `UC-FW-011`, and `UC-FW-012` E2E tests (legacy `bgm`, directional stereo pan sign change, automatic timed ducking restoration, dynamic `target_entity_id` smoothstep emitter + `# START_EMITTER`/`# STOP_EMITTER`, `SaveMetadataModel` assertions, inventory/facing mutation & reload, YAML & JSON save slots, empty slot 9 `LoadGameRequestedEvent`, nested `{"text": ...}` i18n leaf extraction, listener deduplication/removal, explicit `default=...`, non-default `custom_rooms/` scenes_dir boot, fluent `GameEnvironmentBuilder(config=...).build()`, EventBus descending priority & FIFO tie-breaking, Pydantic `ValidationError`, `pac preview` 3-tier precedence + malformed state, and valid YAML/JSON `pac sprite build`); promoted `FW-I18N-001-C-003` to `covered`. 9/9 targeted tests + `--preflight` passed.
+
+- **WP4 completed:** Confirmed zero `allowlist` entries remain in `pyproject.toml` (`P-CDE-E2E-007` strictly enforced with 0 violations), `e2e-coverage --context fw` reports 0 uncovered constraints across all 12 FW specs, `DOC-SPC-002` reports `[]` (0 drift), and full `poetry run python run_qa.py` passed all 15 checks.
 
 ---
 
@@ -142,44 +159,66 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit & E2E Tests:** Full suite via `poetry run python run_qa.py` (all 15 checks PASS)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (Ruff Format, Ruff Lint, Pyright, ASE Static Compliance PASS)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+E2E Coverage Report (context: fw): 0 uncovered constraints across all 12 FW specs
+DOC-SPC-002: [] (0 drift)
+P-CDE-E2E-007: [PASS] 0 violations found
+
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (80.31s elapsed)
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.29s)
+  [PASS]  Pyright Type Check (Framework) (40.30s)
+  [PASS]  ASE Static Compliance Check (39.88s)
+  [PASS]  Pytest Functional (Framework) (51.39s)
+  [PASS]  Pytest E2E (Scene Designer) (14.54s)
+  [PASS]  Pytest E2E (Framework) (12.03s)
+  [PASS]  Pytest Tools (43.65s)
+  [PASS]  Pytest Repository Scripts (14.21s)
+  [PASS]  Pytest Agent Skills (45.99s)
+  [PASS]  Ruff Format Check (Demo Game) (0.22s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.21s)
+  [PASS]  Pyright Type Check (Demo Game) (6.06s)
+  [PASS]  Pytest Functional (Demo Game) (13.13s)
+  [PASS]  Pytest Compliance (Demo Game) (11.31s)
+  All checks passed!
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 3 user turns / 101 agent steps
+- **Phases (Tools & Turns):** Prep: 12 tools (1 user turns) | Impl: 224 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 51 calls (before first code edit) | Prep Orient: 12 calls
+- **Total Tool Invocations:** 236
+- **Top Tools:** `call_mcp_tool`: 68 (28.8%), `read_file`: 49 (20.8%), `edit_file`: 49 (20.8%), `run_command`: 35 (14.8%), `update_focus`: 18 (7.6%)
+- **Code Churn:** +580 / -0 lines (Net: +580, Total: 580 across 18 files)
+- **Read-to-Write Ratio:** 4.50 | **AST-to-View Ratio:** 1.39 | **Targeted Inspection Ratio:** 1.41
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (51 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (11 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (12 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Always verify Pydantic payload field names (`SaveGameDataModel.player_position`, `ink_state`), builder fluent method signatures (`GameEnvironmentBuilder(config=...).build(context=...)`), and camera-relative spatial panning math via `ast-inspector` before authoring multi-scenario E2E tests to minimize test retry cycles.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

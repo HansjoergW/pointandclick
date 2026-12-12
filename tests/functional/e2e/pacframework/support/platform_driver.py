@@ -9,6 +9,7 @@ from typing import Any
 from pacframework.core.audio.driver import HeadlessAudioDriver
 from pacframework.core.audio.models import AudioBus
 from pacframework.core.events import LoadGameRequestedEvent, SaveGameRequestedEvent, SceneChangeRequestedEvent
+from pacframework.core.savegame.models import SaveMetadataModel
 from pacframework.exceptions import SaveGameError
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
@@ -85,6 +86,38 @@ class PlatformAppDriver:
         slot_id = self._format_slot_id(slot=slot)
         return self._view.context.save_manager.slot_exists(slot_id=slot_id)
 
+    def get_slot_metadata(self, *, slot: int) -> SaveMetadataModel | None:
+        """Return the SaveMetadataModel for a numeric slot if present."""
+        slot_id = self._format_slot_id(slot=slot)
+        for meta in self._view.context.save_manager.list_slots():
+            if meta.slot_id == slot_id:
+                return meta
+        return None
+
+    def save_to_slot_json(self, *, slot: int) -> Path:
+        """Persist current runtime state into a numeric slot in JSON format (use_yaml=False)."""
+        slot_id = self._format_slot_id(slot=slot)
+        yaml_path = self.save_to_slot(slot=slot)
+        state = self._view.context.save_manager.load_slot(slot_id=slot_id)
+        yaml_path.unlink(missing_ok=True)
+        return self._view.context.save_manager.save_slot(slot_id=slot_id, game_state=state, use_yaml=False)
+
+    def remove_inventory_item(self, *, item_id: str) -> None:
+        """Remove an item from the active inventory to test savegame restoration."""
+        self._view.context.inventory.remove_item(item_id=item_id)
+
+    def add_inventory_item(self, *, item_id: str) -> None:
+        """Add an item to the active inventory to test savegame restoration."""
+        self._view.context.inventory.add_item(item_id=item_id)
+
+    def set_custom_save_data(self, *, key: str, value: Any) -> None:
+        """Set a custom data key on the SaveLoadCoordinator or context for persistence."""
+        self._view.save_load_coordinator.custom_data[key] = value
+
+    def get_custom_save_data(self, *, key: str) -> Any:
+        """Return a custom data key from the SaveLoadCoordinator."""
+        return self._view.save_load_coordinator.custom_data.get(key)
+
     def transition_to_scene(self, *, scene_id: str) -> None:
         """Request an immediate scene transition through EventBus.
 
@@ -133,11 +166,19 @@ class PlatformAppDriver:
             raise RuntimeError("LocalizationManager is not configured in the active GameContext.")
         loc.add_language_changed_listener(listener=listener)
 
-    def resolve_translation(self, *, key: str) -> str:
-        """Resolve a translation key through LocalizationManager with default fallback.
+    def remove_language_listener(self, *, listener: Callable[[str], None]) -> None:
+        """Unregister a previously registered language-change listener."""
+        loc = self._view.context.loc
+        if loc is None:
+            raise RuntimeError("LocalizationManager is not configured in the active GameContext.")
+        loc.remove_language_changed_listener(listener=listener)
+
+    def resolve_translation(self, *, key: str, default: str | None = None) -> str:
+        """Resolve a translation key through LocalizationManager with optional explicit default fallback.
 
         Args:
             key: Dot-separated translation key.
+            default: Optional explicit fallback string when key is missing.
 
         Returns:
             Resolved localized string or fallback.
@@ -145,7 +186,7 @@ class PlatformAppDriver:
         loc = self._view.context.loc
         if loc is None:
             raise RuntimeError("LocalizationManager is not configured in the active GameContext.")
-        return loc.t(key=key)
+        return loc.t(key=key, default=default)
 
     # ------------------------------------------------------------------
     # Audio operations & telemetry
@@ -186,6 +227,10 @@ class PlatformAppDriver:
         """Toggle music/ambience ducking state on AudioManager."""
         self._view.context.audio.set_ducking(ducked=ducked)
 
+    def trigger_ducking(self, *, duration_sec: float, multiplier: float = 0.4) -> None:
+        """Trigger timed music/ambience ducking that automatically restores after ``duration_sec``."""
+        self._view.context.audio.trigger_ducking(multiplier=multiplier, duration_sec=duration_sec)
+
     @property
     def active_audio_tracks(self) -> list[dict[str, Any]]:
         """Return telemetry dictionaries for all currently active HeadlessAudioDriver handles."""
@@ -197,3 +242,7 @@ class PlatformAppDriver:
             if filename_substring in str(track["file_path"]):
                 return track
         return None
+
+    def subscribe_event(self, *, event_type: type[Any], handler: Callable[..., None]) -> None:
+        """Subscribe a listener to the active view's EventBus."""
+        self._view.context.event_bus.subscribe(event_type=event_type, handler=handler)

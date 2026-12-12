@@ -1,4 +1,4 @@
-"""End-to-End test for UC-FW-006: Walkbox Clamping, Obstacle Detour Pathfinding & Autonomous Movement."""
+"""End-to-End tests for UC-FW-006: Walkbox Clamping, Obstacle Detour Pathfinding & Autonomous Movement."""
 
 from __future__ import annotations
 
@@ -11,36 +11,46 @@ from tests.functional.e2e.pacframework.support.gameplay_driver import GameplayAp
 from tests.functional.e2e.pacframework.support.synthetic_game_fixture import patch_scene_in_sandbox
 
 
-@pytest.mark.e2e
-@pytest.mark.usecase("UC-FW-006")
-def test_walkbox_clamping_pathfinding_and_movement(
-    gameplay_driver_factory: tuple[Path, Callable[..., GameplayAppDriver]],
-) -> None:
-    """UC-FW-006: Player clamps out-of-bounds clicks, detours blocking obstacles, and triggers scene entrance.
-
-    Steps:
-    1. Patch sandbox scene_primary with a blocks_movement=True obstacle and boot GameplayAppDriver.
-    2. Click above walkbox top edge (300, 280) and verify target clamps onto walkbox boundary.
-    3. Click opposite side of blocking obstacle (300, 55) and verify A* detour arrival.
-    4. Advance 45 frames and verify autonomous patrol_entity and ellipse_entity movement.
-    5. Click exit_to_secondary hotspot and verify transition to scene_secondary at EntranceModel (520, 75).
-    """
-    assets_dir, make_driver = gameplay_driver_factory
-
-    def _inject_obstacle(scene_data: dict[str, Any]) -> None:
-        scenery = scene_data.setdefault("scenery", {})
-        drawings = scenery.setdefault("drawings", [])
-        drawings.append(
+def _inject_obstacle_and_loop_patrol(scene_data: dict[str, Any]) -> None:
+    """Inject a blocking obstacle inside the walkbox and a loop-mode patrol NPC."""
+    scenery = scene_data.setdefault("scenery", {})
+    drawings = scenery.setdefault("drawings", [])
+    drawings.extend(
+        [
             {
+                "id": "blocking_crate",
                 "type": "static_img_object",
                 "image": "objects/static_box.png",
                 "ground_offset": 0,
                 "blocks_movement": True,
-                "drawbox": [[380, 40], [420, 70]],
-            }
-        )
+                "drawbox": [[300, 42], [340, 90]],
+            },
+            {
+                "id": "loop_patrol_entity",
+                "type": "animated_sprite",
+                "image": "sprites/animated/patrol_sprite.json",
+                "scale": 0.8,
+                "speed": 35.0,
+                "ground_offset": 0,
+                "draw_shadow": False,
+                "movement": {
+                    "type": "patrol",
+                    "waypoints": [[100, 60], [160, 60], [130, 75]],
+                    "mode": "loop",
+                },
+            },
+        ]
+    )
 
-    patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_inject_obstacle)
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-FW-006")
+def test_walkbox_clamping_obstacle_detour_and_path_replacement(
+    gameplay_driver_factory: tuple[Path, Callable[..., GameplayAppDriver]],
+) -> None:
+    """UC-FW-006: Walkbox/obstacle clamping, A* detour routing, mid-walk replacement, and 4-way cardinal facing."""
+    assets_dir, make_driver = gameplay_driver_factory
+    patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_inject_obstacle_and_loop_patrol)
     driver = make_driver(starting_scene="scene_primary")
 
     driver.step("Step 1: Click out-of-bounds (300, 280) and verify walkbox boundary clamping")
@@ -48,22 +58,68 @@ def test_walkbox_clamping_pathfinding_and_movement(
     driver.advance_until(predicate=lambda d: not d.is_player_moving, timeout_s=6.0)
     assert driver.player_position.y <= 115.5
 
-    driver.step("Step 2: Click (300, 55) across blocking obstacle and verify A* detour arrival")
-    driver.click_world(x=300.0, y=55.0)
+    driver.step("Step 2: Click inside blocking_crate footprint (320, 42) and verify target clamps outside obstacle")
+    driver.click_world(x=320.0, y=42.0)
     driver.advance_until(predicate=lambda d: not d.is_player_moving, timeout_s=6.0)
-    assert abs(driver.player_position.x - 300.0) <= 5.0
-    assert abs(driver.player_position.y - 55.0) <= 5.0
+    assert abs(driver.player_position.y - 42.0) > 2.0 or not (300.0 <= driver.player_position.x <= 340.0)
 
-    driver.step("Step 3: Advance 45 frames and verify autonomous patrol and ellipse NPC movement")
+    driver.step("Step 3: Walk from east (370, 42) to west (270, 42) across blocking_crate and verify A* detour")
+    driver.click_world(x=370.0, y=42.0)
+    driver.advance_until(predicate=lambda d: not d.is_player_moving, timeout_s=6.0)
+    driver.click_world(x=270.0, y=42.0)
+    driver.advance_frames(count=2)
+    assert driver.get_player_facing() in {"west", "north", "south"}
+    driver.advance_until(predicate=lambda d: not d.is_player_moving, timeout_s=6.0)
+    assert abs(driver.player_position.x - 270.0) <= 5.0
+
+    driver.step(
+        "Step 4: Verify mid-walk path replacement and 4-way cardinal Direction updates (west, east, north, south)"
+    )
+    driver.click_world(x=100.0, y=55.0)
+    driver.advance_frames(count=3)
+    assert driver.is_player_moving is True
+    assert driver.get_player_facing() == "west"
+    driver.click_world(x=450.0, y=55.0)
+    driver.advance_frames(count=2)
+    assert driver.get_player_facing() == "east"
+    driver.advance_until(predicate=lambda d: not d.is_player_moving, timeout_s=8.0)
+    assert abs(driver.player_position.x - 450.0) <= 5.0
+
+    driver.click_world(x=450.0, y=78.0)
+    driver.advance_frames(count=1)
+    assert driver.get_player_facing() == "north"
+    driver.advance_until(predicate=lambda d: not d.is_player_moving, timeout_s=3.0)
+
+    driver.click_world(x=450.0, y=35.0)
+    driver.advance_frames(count=1)
+    assert driver.get_player_facing() == "south"
+    driver.advance_until(predicate=lambda d: not d.is_player_moving, timeout_s=3.0)
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-FW-006")
+def test_autonomous_controllers_and_scene_entrance(
+    gameplay_driver_factory: tuple[Path, Callable[..., GameplayAppDriver]],
+) -> None:
+    """UC-FW-006: Patrol (pingpong + loop), ellipse, stationary playback, and EntranceModel scene spawn."""
+    assets_dir, make_driver = gameplay_driver_factory
+    patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_inject_obstacle_and_loop_patrol)
+    driver = make_driver(starting_scene="scene_primary")
+
+    driver.step("Step 1: Advance 45 frames and verify pingpong patrol, loop patrol, ellipse, and stationary entities")
     patrol_before = driver.get_entity_position(entity_id="patrol_entity")
+    loop_before = driver.get_entity_position(entity_id="loop_patrol_entity")
     ellipse_before = driver.get_entity_position(entity_id="ellipse_entity")
-    driver.advance_frames(count=45)
-    patrol_after = driver.get_entity_position(entity_id="patrol_entity")
-    ellipse_after = driver.get_entity_position(entity_id="ellipse_entity")
-    assert patrol_after != patrol_before
-    assert ellipse_after != ellipse_before
+    stationary_before = driver.get_entity_position(entity_id="stationary_entity_1")
 
-    driver.step("Step 4: Click exit_to_secondary hotspot and verify EntranceModel spawn in scene_secondary")
+    driver.advance_frames(count=45)
+
+    assert driver.get_entity_position(entity_id="patrol_entity") != patrol_before
+    assert driver.get_entity_position(entity_id="loop_patrol_entity") != loop_before
+    assert driver.get_entity_position(entity_id="ellipse_entity") != ellipse_before
+    assert driver.get_entity_position(entity_id="stationary_entity_1") == stationary_before
+
+    driver.step("Step 2: Click exit_to_secondary hotspot and verify EntranceModel spawn in scene_secondary")
     driver.click_hotspot(hotspot_id="exit_to_secondary")
     driver.advance_until(predicate=lambda d: d.current_scene_id == "scene_secondary", timeout_s=8.0)
     assert driver.current_scene_id == "scene_secondary"

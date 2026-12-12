@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T05:22:12.416721+00:00",
+  "generated_at": "2026-12-12T08:06:20.004106+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -334,7 +334,7 @@
     "tests/functional/e2e/pacframework/support/bootstrap_driver.py": {
       "summary": "Game-Developer-perspective Driver facade for pacframework SDK E2E tests.",
       "category": "e2e",
-      "hash": "sha256:ad1b9d48d34ac60a6bccd333e839a36a0b54e5b6def6463e22e3758334ac4288",
+      "hash": "sha256:c49553b6520ed554c86822fcd6e0e1cada79881ace8d7332514997701929b99d",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -348,45 +348,46 @@
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:9ed300b961e863a8b6032db4179cb0ab39580beb7ab77caa96b94ca23c19ea32",
+      "hash": "sha256:43d0dfeeb2a26e33f8886f2a473a8a4175be166511d79e9f4eb222e21cbfeb2f",
       "compliance_rules": [],
       "test_cases": []
     },
     "tests/functional/e2e/pacframework/support/platform_driver.py": {
       "summary": "Platform services sub-driver facade (audio, savegame, i18n) for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:c96207ab3fcd982c758f8eb836ec0420c0ffc16a93f07292abb5c80745db030d",
+      "hash": "sha256:17e64f9e8dd307ac8d6444733eb3793ce0ee40e673219d8e2e7e0567714992a0",
       "compliance_rules": [],
       "test_cases": []
     },
     "tests/functional/e2e/pacframework/support/synthetic_game_fixture.py": {
       "summary": "Synthetic game sandbox fixture cloning tests/functional/support/resources into tmp_path.",
       "category": "e2e",
-      "hash": "sha256:f13cef8edac48b6a378cc321cdc6ec61991e624b5b5eb3692c2d9e854dae9f9b",
+      "hash": "sha256:c2097e03e101f34ac9d3384d8b72530b02717603dd964ea46c5f2c1d1e080fa3",
       "compliance_rules": [],
       "test_cases": []
     },
     "tests/functional/e2e/pacframework/support/ui_driver.py": {
       "summary": "UI and Narrative sub-driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:36a8a3a938f4a5826b90bedce98bd4439342532508c087376451381bb28ae796",
+      "hash": "sha256:85724fc603b0d2e8445f9788aa4f2873ab2e05e973062dd862a071ed22193099",
       "compliance_rules": [],
       "test_cases": []
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_audio.py": {
       "summary": "End-to-End tests for UC-FW-010: Multi-Bus Audio Mixing, Crossfades, Emitters & Ducking.",
       "category": "e2e",
-      "hash": "sha256:1fd624fc2cda00a7a406bc7d0066d103d26ac8e182ef30329169b7334e7809e9",
+      "hash": "sha256:143589d2cfd5a68c61bf889243249a85ef84e3e4b6f715f2876769087b123ace",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_bus_mixing_mute_and_scene_crossfade",
-        "test_positional_emitter_attenuation_and_dialogue_ducking"
+        "test_dynamic_entity_emitter_and_ink_emitter_controls",
+        "test_positional_emitter_attenuation_panning_and_auto_ducking"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py": {
-      "summary": "End-to-End test for UC-FW-003: Declarative Config, Asset Conventions & Custom Component Registry.",
+      "summary": "End-to-End tests for UC-FW-003: Declarative Config, Asset Conventions & Custom Component Registry.",
       "category": "e2e",
-      "hash": "sha256:c4593b57379d95fcc9b868c9e0d84c217187aaa210f90fe9fc50d32669b60522",
+      "hash": "sha256:0867cdbe152fbcb7474e972fac7fac2aec535a11a32ca84f33e705c276ac6e54",
       "compliance_rules": [],
       "test_cases": [
         "test_declarative_config_conventions_and_registry"
@@ -395,44 +396,47 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_cli.py": {
       "summary": "End-to-End tests for UC-FW-012: Developer CLI Workflows (info, schema, preview, sprite).",
       "category": "e2e",
-      "hash": "sha256:adb475e5a2f79bd8745cff79aeac5ec4008c4dc3b6a2f815e271230a9bfdbe3f",
+      "hash": "sha256:1519527b8886da1b4c51efc76fce20deaf8a40d4a733e08ad8e0c0999d7961c0",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_info_and_schema_export",
-        "test_cli_preview_validation_and_sprite_build"
+        "test_cli_preview_precedence_and_valid_sprite_build"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py": {
       "summary": "End-to-End tests for UC-FW-007: Hotspot priority, inventory pickup, item-on-hotspot, and commands.",
       "category": "e2e",
-      "hash": "sha256:272485d7d225a28139d21b0bf889da19915af64399f9f9298366fcba90abceb1",
+      "hash": "sha256:d388107a4ef4c099baec1189d677f3c542913d0ba83ebaa4ff72995183ba9f1c",
       "compliance_rules": [],
       "test_cases": [
-        "test_hotspot_inventory_and_command_dispatch"
+        "test_hotspot_priority_audio_prefix_and_pickup_visibility",
+        "test_item_on_hotspot_resolution_and_builtin_commands"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py": {
       "summary": "End-to-End tests for UC-FW-008: Ink narrative branching, choices, tag events, and cutscenes.",
       "category": "e2e",
-      "hash": "sha256:193e4d8a890966e320a02314f37c06b4271d7e24cbfd97297d7315c8c318caa9",
+      "hash": "sha256:46e5b9b8769cdb4c6af4bffeb25e13155296b6bd939e0686fe6d3390e342650e",
       "compliance_rules": [],
       "test_cases": [
-        "test_cutscene_actionlist_and_ink_branching"
+        "test_cutscene_actionlist_and_ink_branching",
+        "test_ink_branching_tag_events_and_deferred_transition"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py": {
-      "summary": "End-to-End test for UC-FW-006: Walkbox Clamping, Obstacle Detour Pathfinding & Autonomous Movement.",
+      "summary": "End-to-End tests for UC-FW-006: Walkbox Clamping, Obstacle Detour Pathfinding & Autonomous Movement.",
       "category": "e2e",
-      "hash": "sha256:dd6f89aadb8264e40c2f6ffb109408dc68d18526f3ef2ed6e373f00117cdd870",
+      "hash": "sha256:2e2b992efc7494063cc058faf525e144eaaa4cc41cc97213b8c9df3b7642bb72",
       "compliance_rules": [],
       "test_cases": [
-        "test_walkbox_clamping_pathfinding_and_movement"
+        "test_autonomous_controllers_and_scene_entrance",
+        "test_walkbox_clamping_obstacle_detour_and_path_replacement"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_savegame_and_i18n.py": {
       "summary": "End-to-End tests for UC-FW-011: Savegame Persistence, State Restoration & Runtime i18n.",
       "category": "e2e",
-      "hash": "sha256:1e3a28f7efbd09ed25e1b14b6068db9887c7ac0922e825a5a54be08ef6d67f88",
+      "hash": "sha256:a7ea5062eea8a13debe5b4feee1fc04fa2b0b098861b9e52000d74203f28d035",
       "compliance_rules": [],
       "test_cases": [
         "test_runtime_i18n_language_switching_and_fallback",
@@ -440,27 +444,27 @@
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py": {
-      "summary": "End-to-End test for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites.",
+      "summary": "End-to-End tests for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites.",
       "category": "e2e",
-      "hash": "sha256:f9e0c44a0c6239ec28d52d40034ef16c26c3d7c66941fa346014fbf5c6b458ec",
+      "hash": "sha256:c5feece0345e306d1abee42163f8dd0145e00814ac59e2e62a62e9e15c29ad5e",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_rendering_parallax_perspective_and_sprites"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_sdk_bootstrap.py": {
-      "summary": "End-to-End test for UC-FW-002: Game Developer SDK bootstrap and EventBus hook.",
+      "summary": "End-to-End test for UC-FW-002: Game Developer SDK bootstrap, fluent builder, and EventBus priority hooks.",
       "category": "e2e",
-      "hash": "sha256:a5197997d2dc86a14a3534c2a95d9934d6ef43a08ff42023428c3e26691424e9",
+      "hash": "sha256:7f594a881895be6eb0a90e4b3d46bfc6d0b35f7e7bf926b306778cd9a5dbc674",
       "compliance_rules": [],
       "test_cases": [
         "test_sdk_bootstrap_and_event_bus_hook"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py": {
-      "summary": "End-to-End tests for UC-FW-009: Built-in HUD, modal input blocking, and custom UI hooks.",
+      "summary": "End-to-End tests for UC-FW-009: Built-in HUD, modal input blocking, Save/Load UI, and custom UI hooks.",
       "category": "e2e",
-      "hash": "sha256:af760d7fb06afc50650ca4ea40e9f34870d3317c94fdcd3c62cc3a88c6352405",
+      "hash": "sha256:42822d82d07e34ff94720f6872099f2b6e717f16c406a711ebb25b815b566270",
       "compliance_rules": [],
       "test_cases": [
         "test_custom_arcade_gui_element_registration",
@@ -470,7 +474,7 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_viewport_and_camera.py": {
       "summary": "End-to-End test for UC-FW-005: Virtual Viewport Letterboxing, Window Resize & 2D Camera Controls.",
       "category": "e2e",
-      "hash": "sha256:9259db5ec5deb56eeb4bf440ce4efdbdbbfca52605d4ae87e41cc7bd5528d7c4",
+      "hash": "sha256:13b5c11372114c8e4a5fa19c483d71491ddf8ec20a6a355376db9b0910c45249",
       "compliance_rules": [],
       "test_cases": [
         "test_viewport_letterboxing_and_camera"
