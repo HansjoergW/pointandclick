@@ -1,11 +1,13 @@
 """Headless tests for the ManifestSpriteSheet loader and parser."""
 
+from pathlib import Path
+
 import arcade
 import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.navigation.geometry import Direction
-from pacframework.exceptions import ActionNotAvailableError
+from pacframework.exceptions import ActionNotAvailableError, InvalidAssetManifestError
 from pacframework.rendering.animation import (
     AnimationAction,
     SpriteSheetAnimationProvider,
@@ -64,4 +66,25 @@ def test_manifest_spritesheet_not_found() -> None:
     """Verifies that ManifestSpriteSheet raises FileNotFoundError if path is invalid."""
     sheet = ManifestSpriteSheet(manifest_path=SUPPORT_RESOURCES_DIR / "sprites" / "animated" / "non_existent.json")
     with pytest.raises(FileNotFoundError):
+        sheet.get_animation_textures(action=AnimationAction.WALK, direction=Direction.NORTH)
+
+
+def test_manifest_spritesheet_resolves_companion_manifest_for_png(tmp_path: Path) -> None:
+    """Verify ManifestSpriteSheet resolves companion .yaml when an existing .png path is passed."""
+    png_path = tmp_path / "hero.png"
+    png_path.write_bytes(b"\x89PNG\r\n\x1a\n")
+    yaml_path = tmp_path / "hero.yaml"
+    yaml_path.write_text("image: hero.png\n", encoding="utf-8", newline="\n")
+
+    sheet = ManifestSpriteSheet(manifest_path=png_path)
+    assert sheet.manifest_path == yaml_path
+
+
+def test_manifest_spritesheet_raises_invalid_manifest_for_orphan_png(tmp_path: Path) -> None:
+    """Verify orphan .png without companion manifest raises InvalidAssetManifestError instead of UnicodeDecodeError."""
+    png_path = tmp_path / "orphan.png"
+    png_path.write_bytes(b"\x89PNG\r\n\x1a\n")
+
+    sheet = ManifestSpriteSheet(manifest_path=png_path)
+    with pytest.raises(InvalidAssetManifestError):
         sheet.get_animation_textures(action=AnimationAction.WALK, direction=Direction.NORTH)

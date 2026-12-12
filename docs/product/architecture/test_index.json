@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T08:06:20.004106+00:00",
+  "generated_at": "2026-12-12T08:29:40.904024+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2168,11 +2168,12 @@
     "tests/functional/unit/pacframework/core/json/test_loader.py": {
       "summary": "Unit tests for universal data loading and SceneLoader (JSON and YAML).",
       "category": "unit",
-      "hash": "sha256:bc21798a1c7d004252f42a9cd6ffe251f880a7edd3a22615421dd86698ede00b",
+      "hash": "sha256:cc2832a61dd3ce75889203a34106b48ca49bd4a044507d7644a4ee2832d760fc",
       "compliance_rules": [],
       "test_cases": [
         "test_load_data_file_errors",
         "test_load_data_file_json_and_yaml",
+        "test_load_data_file_rejects_binary_image_with_domain_error",
         "test_scene_loader_discovers_yaml_and_json",
         "test_scene_loader_not_found",
         "test_scene_loader_valid_scene"
@@ -3347,12 +3348,14 @@
     "tests/functional/unit/pacframework/rendering/animation/test_manifest.py": {
       "summary": "Headless tests for the ManifestSpriteSheet loader and parser.",
       "category": "unit",
-      "hash": "sha256:7c93c5c15ef5ea0e90bc52dddca9b67f8ca12f405d320095f52c1f4e67912556",
+      "hash": "sha256:c4f9791d6f0187b24b6a02173bf438a1697b9847b0bb14e4b468717511361d30",
       "compliance_rules": [],
       "test_cases": [
         "test_manifest_spritesheet_invalid_action",
         "test_manifest_spritesheet_not_found",
-        "test_manifest_spritesheet_parsing"
+        "test_manifest_spritesheet_parsing",
+        "test_manifest_spritesheet_raises_invalid_manifest_for_orphan_png",
+        "test_manifest_spritesheet_resolves_companion_manifest_for_png"
       ]
     },
     "tests/functional/unit/pacframework/rendering/animation/test_models.py": {
@@ -4238,6 +4241,16 @@
       "compliance_rules": [],
       "test_cases": [
         "test_layer_dependencies_rule_catches_upward_import"
+      ]
+    },
+    "tests/tools/compliance_rules/test_manifest_loader_rule.py": {
+      "summary": "Isolated unit tests for CompanionManifestResolutionRule (P-DOC-AST-004).",
+      "category": "tools",
+      "hash": "sha256:28cdcd2c096e66c0b6fcd11eceb49716cda5e74e1a4142a2e090c27cd3088757",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_companion_manifest_rule_namespace_and_loader_check",
+        "test_companion_manifest_rule_spritesheet_check"
       ]
     },
     "tests/tools/compliance_rules/test_parameter_encapsulation_rule.py": {

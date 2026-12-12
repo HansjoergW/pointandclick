@@ -2,7 +2,7 @@
 id: TASK-303
 title: Graduate 8 Escalated Lessons Learned into Engineering Guidelines and Compliance Checks
 type: task
-status: ready_to_implement
+status: active
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-303: Graduate 8 Escalated Lessons Learned into Engineering Guidelines and Compliance Checks."
 tags: [task, harness_optimization]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-303: Graduate 8 Escalated Lessons Learned into Engineering Guidelines and Compliance Checks
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Source Lessons Learned: [lessons_learned.md](../../lessons_learned.md) (`LL-IMP-003`, `LL-IMP-009`, `LL-IMP-016`, `LL-IMP-017`, `LL-IMP-019`, `LL-IMP-025`, `LL-IMP-027`, `LL-IMP-028`)
@@ -19,7 +19,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [code.md](../../guidelines/code.md), [tests.md](../../guidelines/tests.md), [designer.md](../../guidelines/designer.md), [game.md](../../guidelines/game.md), [architecture.md](../../guidelines/architecture.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `5d69c4ec-16eb-40e1-932e-28a32e1bb809`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `011c7695-fe50-4c44-9de4-a7373e68e373`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-303-thoughts.md](../../../scratch/TASK-303-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -99,7 +99,7 @@ Graduate all 8 currently escalated operational lessons learned (`LL-IMP-003`, `L
 - **Declarative Overrides & Behavior Suppression:** None required.
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Asset Manifest Hardening & Rule (`LL-IMP-016` → `P-DOC-AST-004`)**
+  - [x] **WP1: Asset Manifest Hardening & Rule (`LL-IMP-016` → `P-DOC-AST-004`)**
     - Source:
       - `src/pacframework/exceptions.py` (add `InvalidAssetManifestError`)
       - `src/pacframework/core/json/loader.py` (binary-extension guard raising `InvalidAssetManifestError`)
@@ -194,17 +194,21 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1: Asset Manifest Hardening & `P-DOC-AST-004`**
+  - [MODIFY] [exceptions.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/exceptions.py) (added `InvalidAssetManifestError`)
+  - [MODIFY] [loader.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/json/loader.py) (added `BINARY_IMAGE_EXTENSIONS` guard)
+  - [MODIFY] [manifest.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/animation/manifest.py) (companion manifest probe for binary image inputs)
+  - [NEW] [manifest_loader_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/game/manifest_loader_rule.py) (`CompanionManifestResolutionRule`, `P-DOC-AST-004`)
+  - [MODIFY] [game.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/game.md) (regenerated)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 Tests**
+  - [MODIFY] [test_loader.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/json/test_loader.py)
+  - [MODIFY] [test_manifest.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/animation/test_manifest.py)
+  - [NEW] [test_manifest_loader_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_manifest_loader_rule.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `InvalidAssetManifestError`, binary-extension guard in `load_data_file`, companion manifest probe in `ManifestSpriteSheet.__init__`, and `P-DOC-AST-004` (`CompanionManifestResolutionRule`). Targeted tests (13/13), `P-DOC-AST-004` (0 violations), and `--preflight` passed.
 
 ---
 

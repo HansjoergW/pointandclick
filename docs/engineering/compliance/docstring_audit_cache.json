@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "last_updated": "2026-12-11T15:24:20.729699+00:00",
+  "last_updated": "2026-12-12T08:30:18.198016+00:00",
   "total_symbols": 1050,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
@@ -680,7 +680,7 @@
     "pacframework.core.json.loader.SceneLoader.find_scene_file": "c815e45baec7ce36ad5429d6b17bcf225f0db2e75078f23e4022af7aac0e1903",
     "pacframework.core.json.loader.SceneLoader.load_scene": "36e2b52befa7455c5cabfcfee210623046aa5e396a28292cd30fe01ac4eb037f",
     "pacframework.core.json.loader.SceneLoader.load_scene_from_file": "616c9acc6a0a43c93e208d3e2498ee0305eb25fdeed851bf3936ee264b9f81f9",
-    "pacframework.core.json.loader.load_data_file": "2074b8069f4a4b18539606f630db7c1798532488da9baeb05d869679bfa469ec",
+    "pacframework.core.json.loader.load_data_file": "4959cc4f3b392a5341ede9c4e1e60bb363708198ad0bcbb62a2bcecb1bbb322e",
     "pacframework.core.json.registry_deserializer.create_registry_validator": "ed44396af1bf54e735900370d61982ee57745b9853d55f60ce65ce43f8fbfab6",
     "pacframework.core.narrative.cutscene_runner.CutsceneRunner.is_active": "e1c01258d28e39315b13f6c05e851792e39c021bb6a9352e76dd96639d80956b",
     "pacframework.core.narrative.cutscene_runner.CutsceneRunner.is_dialog_active": "f8a9dee2dd525dd9c65506623112a28220be1cd05d2faab284fbe4c11c6b49bb",

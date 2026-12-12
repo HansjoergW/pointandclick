@@ -10,6 +10,7 @@ from typing import Any
 
 import arcade
 
+from pacframework.core.json.loader import BINARY_IMAGE_EXTENSIONS
 from pacframework.core.navigation.geometry import Direction
 from pacframework.exceptions import ActionNotAvailableError
 from pacframework.rendering.animation.provider import AnimationAction, SpriteSheetAnimationProvider
@@ -27,8 +28,8 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
             manifest_path: Path to the YAML or JSON manifest file.
         """
         path = Path(manifest_path)
-        if not path.is_file():
-            # Check for alternate extensions (.yaml, .yml, .json)
+        if not path.is_file() or path.suffix.lower() in BINARY_IMAGE_EXTENSIONS:
+            # Probe companion manifest extensions (.yaml, .yml, .json)
             for ext in (".yaml", ".yml", ".json"):
                 candidate = path.with_suffix(ext)
                 if candidate.is_file():

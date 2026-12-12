@@ -9,7 +9,7 @@ from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.json.loader import SceneLoader, load_data_file
 from pacframework.core.scene.models import SceneModel
-from pacframework.exceptions import SceneNotFoundError
+from pacframework.exceptions import InvalidAssetManifestError, SceneNotFoundError
 
 SCENES_PATH = SUPPORT_RESOURCES_DIR / "data" / "scenes"
 
@@ -61,6 +61,14 @@ def test_load_data_file_errors(tmp_path: Path) -> None:
     custom_ext_file = tmp_path / "config.custom"
     custom_ext_file.write_text(json.dumps({"custom": True}), encoding="utf-8")
     assert load_data_file(path=custom_ext_file) == {"custom": True}
+
+
+def test_load_data_file_rejects_binary_image_with_domain_error(tmp_path: Path) -> None:
+    """Verify load_data_file raises InvalidAssetManifestError instead of UnicodeDecodeError on binary images."""
+    png_file = tmp_path / "sprite.png"
+    png_file.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+    with pytest.raises(InvalidAssetManifestError, match="Cannot parse binary image"):
+        load_data_file(path=png_file)
 
 
 @pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-003-C-002", hash="1e91a")

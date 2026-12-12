@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T05:20:45.078883+00:00",
+  "generated_at": "2026-12-12T08:30:22.297456+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -387,8 +387,9 @@
     "src/pacframework/core/json/loader.py": {
       "summary": "Universal data file loader (JSON & YAML) and SceneLoader.",
       "layer": "core",
-      "hash": "sha256:9b2a4e922217d15331bc5524e1211112a5fd3667f6a4a25eacad9f805903c40d",
+      "hash": "sha256:a99e6c9d1953ae0831c38493c4a84d0cb60b42c994488475673621ff499039a2",
       "symbols": [
+        "BINARY_IMAGE_EXTENSIONS",
         "SceneLoader",
         "load_data_file"
       ]
@@ -840,13 +841,14 @@
     "src/pacframework/exceptions.py": {
       "summary": "Engine exceptions — Custom exception hierarchy for the Point & Click engine.",
       "layer": "core",
-      "hash": "sha256:493e3c46b01a0d18e08bad7dbb97399489aec39aaff6076d7313b22878974c1c",
+      "hash": "sha256:2cfd5d311c25c3607a38eb33660dd6a8f23046ffdb8cdb0a73fdec0c188fdcea",
       "symbols": [
         "ActionNotAvailableError",
         "AssetNotFoundError",
         "EngineError",
         "HotspotError",
         "InkEvaluationError",
+        "InvalidAssetManifestError",
         "InventoryError",
         "SaveGameCorruptedError",
         "SaveGameError",
@@ -1236,7 +1238,7 @@
     "src/pacframework/rendering/animation/manifest.py": {
       "summary": "Manifest-based Sprite Sheet — Parser and texture supplier for custom JSON-defined layout spritesheets.",
       "layer": "rendering",
-      "hash": "sha256:19127a934fb3259ed94e6ca81ba8fefd81ae688f002e14e900bf5a2ff57deafe",
+      "hash": "sha256:16e8da90af56321426948f3dd3320bbb72496cdb8a55a584848571221c8a1f39",
       "symbols": [
         "ManifestSpriteSheet"
       ]
