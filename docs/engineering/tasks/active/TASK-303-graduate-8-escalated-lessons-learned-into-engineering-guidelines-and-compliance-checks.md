@@ -117,7 +117,7 @@ Graduate all 8 currently escalated operational lessons learned (`LL-IMP-003`, `L
       - Audit and harden any `tests/functional/` test calling `arcade.Window(...)` directly without `visible=False` or `try/finally` `.close()` / `arcade.close_window()` cleanup
       - `tests/tools/compliance_rules/test_arcade_isolation_rule.py` [NEW]
     - Gate: `poetry run pytest tests/tools/compliance_rules/test_arcade_isolation_rule.py -v` + targeted modified `tests/functional/` suites + `poetry run python -m tools.ase_compliance check --stage qa --rule P-CDE-FW-001` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: PySide6 Inspector Lifecycle Hardening & Rules (`LL-IMP-003`, `LL-IMP-009`, `LL-IMP-019`, `LL-IMP-027` → `P-CDE-QT6-012`..`015`)**
+  - [x] **WP3: PySide6 Inspector Lifecycle Hardening & Rules (`LL-IMP-003`, `LL-IMP-009`, `LL-IMP-019`, `LL-IMP-027` → `P-CDE-QT6-012`..`015`)**
     - Source:
       - `src/pacdesigner/inspector/` (add `if not shiboken6.isValid(self): return` guard to `refresh()` in 13 inspector widgets: `cutscene_step_inspector.py`, `drawing_inspector.py`, `drawing_visual_section.py`, `layer_inspector.py`, `environment/audio_inspector.py`, `environment/environment_inspector.py`, `hotspot/embedded_hotspot_section.py`, `movement/ellipse_section.py`, `movement/patrol_section.py`, `movement/stationary_section.py`, `player/entrances_inspector.py`, `player/entrance_detail_inspector.py`, `player/player_inspector.py`)
       - `rules/compliance/designer/pyside6_lifecycle_rules.py` [NEW] (`QtHeadlessModalDialogRule`, `QtSpinnerTwoTierDispatchRule`, `QtShibokenLifecycleGuardRule`, `QtHeadlessVisibilityRule`)
@@ -203,6 +203,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **WP2: Headless Arcade Window Isolation & `P-CDE-FW-001`**
   - [NEW] [arcade_isolation_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/framework/arcade_isolation_rule.py) (`ArcadeWindowIsolationRule`, `P-CDE-FW-001`)
   - [MODIFY] [tests.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/tests.md) (regenerated)
+- [x] **WP3: PySide6 Lifecycle Hardening & `P-CDE-QT6-012`..`015`**
+  - [MODIFY] 15 inspector widgets under `src/pacdesigner/inspector/` (added `shiboken6.isValid(self)` guard in `refresh()`)
+  - [NEW] [pyside6_lifecycle_rules.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/designer/pyside6_lifecycle_rules.py) (`P-CDE-QT6-012`..`015`)
+  - [MODIFY] [designer.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/designer.md) (regenerated)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Tests**
@@ -212,10 +216,14 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **WP2 Tests**
   - [NEW] [test_arcade_isolation_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_arcade_isolation_rule.py)
   - [MODIFY] 7 unit test files under `tests/functional/unit/pacframework/` (wrapped 17 `arcade.Window` sites in `try/finally: win.close()`)
+- [x] **WP3 Tests**
+  - [MODIFY] [test_embedded_hotspot_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py) (replaced 2 `.isVisible()` assertions with `isHidden()`)
+  - [NEW] [test_pyside6_lifecycle_rules.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_pyside6_lifecycle_rules.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `InvalidAssetManifestError`, binary-extension guard in `load_data_file`, companion manifest probe in `ManifestSpriteSheet.__init__`, and `P-DOC-AST-004` (`CompanionManifestResolutionRule`). Targeted tests (13/13), `P-DOC-AST-004` (0 violations), and `--preflight` passed.
 - **WP2:** Implemented `P-CDE-FW-001` (`ArcadeWindowIsolationRule`) and wrapped 17 unclosed `arcade.Window` test sites in `try/finally: win.close()`. Targeted tests (51/51), `P-CDE-FW-001` (0 violations), and `--preflight` passed.
+- **WP3:** Hardened 15 inspector `refresh()` methods with `shiboken6.isValid(self)`, replaced 2 `.isVisible()` assertions in `test_embedded_hotspot_section.py`, and implemented `P-CDE-QT6-012`..`015` (`pyside6_lifecycle_rules.py`). Targeted tests (59/59) and `--preflight` passed.
 
 ---
 

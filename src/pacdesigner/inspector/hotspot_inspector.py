@@ -120,6 +120,8 @@ class HotspotInspector(QWidget):
 
     def refresh(self) -> None:
         """Reload form fields from active hotspot model."""
+        if not shiboken6.isValid(self):
+            return
         hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
         if not hs:
             return

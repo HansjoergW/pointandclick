@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T08:34:01.491951+00:00",
+  "generated_at": "2026-12-12T08:38:05.898721+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1410,7 +1410,7 @@
     "tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py": {
       "summary": "Unit tests for EmbeddedHotspotSection property inspector widget.",
       "category": "unit",
-      "hash": "sha256:6cdbfafd419af9b3dca2629a73fff51dde9efce116864663d521413afa874ae9",
+      "hash": "sha256:1ce3d403c40286fc1255a93a56616674642894b46ef65a5b35baf58b6db85e12",
       "compliance_rules": [],
       "test_cases": [
         "test_embedded_hotspot_section_commits",
@@ -4270,6 +4270,18 @@
       "compliance_rules": [],
       "test_cases": [
         "test_parameter_encapsulation_detects_loose_coordinates"
+      ]
+    },
+    "tests/tools/compliance_rules/test_pyside6_lifecycle_rules.py": {
+      "summary": "Isolated unit tests for PySide6 lifecycle & headless testing rules (P-CDE-QT6-012..015).",
+      "category": "tools",
+      "hash": "sha256:9f9731972ef9ee788bb1260c12c165eb67ae7d546cf8273bc696401a612340c4",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_qt_headless_modal_dialog_rule",
+        "test_qt_headless_visibility_rule",
+        "test_qt_shiboken_lifecycle_guard_rule",
+        "test_qt_spinner_two_tier_dispatch_rule"
       ]
     },
     "tests/tools/compliance_rules/test_pyside6_rules.py": {

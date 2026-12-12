@@ -1,5 +1,6 @@
 """EmbeddedHotspotSection widget for inspecting and editing drawing interaction attributes."""
 
+import shiboken6
 from PySide6.QtWidgets import (
     QFormLayout,
     QGroupBox,
@@ -65,6 +66,8 @@ class EmbeddedHotspotSection(QGroupBox):
 
     def refresh(self) -> None:
         """Reload form controls from the drawing's embedded hotspot model."""
+        if not shiboken6.isValid(self):
+            return
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not drawing or drawing.hotspot is None:
             self.setVisible(False)

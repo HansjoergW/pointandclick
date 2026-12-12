@@ -1,5 +1,6 @@
 """PlayerInspector configuring player start position, state, and perspective scaling."""
 
+import shiboken6
 from PySide6.QtWidgets import (
     QComboBox,
     QDoubleSpinBox,
@@ -105,6 +106,8 @@ class PlayerInspector(QWidget):
 
     def refresh(self) -> None:
         """Update fields from player scene model."""
+        if not shiboken6.isValid(self):
+            return
         player = self._context.scene.player
 
         self._x_spin.blockSignals(True)

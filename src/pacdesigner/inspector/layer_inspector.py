@@ -2,6 +2,7 @@
 
 from typing import Any
 
+import shiboken6
 from PySide6.QtWidgets import (
     QCheckBox,
     QDoubleSpinBox,
@@ -119,6 +120,8 @@ class LayerInspector(QWidget):
 
     def refresh(self) -> None:
         """Update form widgets in-place from DocumentContext."""
+        if not shiboken6.isValid(self):
+            return
         layer = self._get_layer()
         if layer is None:
             return

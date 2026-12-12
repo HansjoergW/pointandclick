@@ -1,5 +1,6 @@
 """Composite drawing inspector hosting collapsible component cards with focus anchors."""
 
+import shiboken6
 from pydantic import BaseModel
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -240,6 +241,8 @@ class DrawingInspector(QWidget):
 
     def refresh(self) -> None:
         """Update form controls from active drawing model."""
+        if not shiboken6.isValid(self):
+            return
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not drawing:
             return

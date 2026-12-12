@@ -1,5 +1,6 @@
 """Inspector section for editing Ellipse movement trajectory parameters."""
 
+import shiboken6
 from PySide6.QtWidgets import (
     QFormLayout,
     QHBoxLayout,
@@ -90,6 +91,8 @@ class EllipseMovementSection(QWidget):
 
     def refresh(self) -> None:
         """Synchronize inputs with current drawing model."""
+        if not shiboken6.isValid(self):
+            return
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
             return

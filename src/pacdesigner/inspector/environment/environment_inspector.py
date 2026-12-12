@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import shiboken6
 from PySide6.QtGui import QImageReader
 from PySide6.QtWidgets import (
     QFormLayout,
@@ -85,6 +86,8 @@ class EnvironmentInspector(QWidget):
 
     def refresh(self) -> None:
         """Update fields from active scene model."""
+        if not shiboken6.isValid(self):
+            return
         scenery = self._context.scene.scenery
         current_path = scenery.background_image if self._target_layer == "background" else scenery.foreground_image
         self._path_edit.setText(current_path or "(None)")

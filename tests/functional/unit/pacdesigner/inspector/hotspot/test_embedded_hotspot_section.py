@@ -64,7 +64,7 @@ def sample_context():
 def test_embedded_hotspot_section_visibility(app, sample_context):
     """Section should be visible when drawing has a hotspot, and hidden when hotspot is None."""
     section_with_hs = EmbeddedHotspotSection(drawing_id="old_man", context=sample_context)
-    assert section_with_hs.isVisible() is True
+    assert not section_with_hs.isHidden()
     assert section_with_hs._name_edit.text() == "Old Man"
     assert isinstance(section_with_hs._walk_x_spin, QSpinBox)
     assert isinstance(section_with_hs._walk_y_spin, QSpinBox)
@@ -72,7 +72,7 @@ def test_embedded_hotspot_section_visibility(app, sample_context):
     assert section_with_hs._walk_y_spin.value() == 50
 
     section_no_hs = EmbeddedHotspotSection(drawing_id="plain_tree", context=sample_context)
-    assert section_no_hs.isVisible() is False
+    assert section_no_hs.isHidden()
 
 
 def test_embedded_hotspot_section_commits(app, sample_context):

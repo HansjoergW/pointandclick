@@ -1,5 +1,6 @@
 """AudioInspector configuring background music and ambience audio channels."""
 
+import shiboken6
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -136,6 +137,8 @@ class AudioInspector(QWidget):
 
     def refresh(self) -> None:
         """Update fields from active scene audio model."""
+        if not shiboken6.isValid(self):
+            return
         audio = self._context.scene.audio
         self._refresh_channel(channel="music", track=audio.music if audio else None)
         self._refresh_channel(channel="ambience", track=audio.ambience if audio else None)
