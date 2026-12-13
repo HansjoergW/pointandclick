@@ -5,7 +5,7 @@ title: "Scene Designer Property Inspectors and Contextual Panels"
 type: specification
 status: ACTIVE
 description: "Context-sensitive property inspectors for modifying selected scene entities, hotspots, walkboxes, and movement trajectories."
-last_updated: 2026-11-27
+last_updated: 2026-12-13
 tags: [specification, designer, inspector, properties, panels]
 related_specs:
   - SPEC-DSN-CANVAS
@@ -243,6 +243,24 @@ Provides a collapsible Audio Emitter component card (`DrawingAudioSection`) with
 | `F-DSN-INSPECTOR-013-C-001` | `DrawingInspector` displays a collapsible Audio Emitter card when an `AudioEmitterModel` with `target_entity_id == drawing.id` exists in `scene.audio.emitters`, and supports attaching/detaching it via `+ Add Component` and Remove controls with atomic `QUndoCommand` undo/redo. | `IMPLEMENTED` | `true` | `0f19c` |
 | `F-DSN-INSPECTOR-013-C-002` | `DrawingAudioSection` exposes editable fields for `id`, `file` (via `AudioPreviewPicker` scoped to `assets/audio`), `bus`, `volume`, `min_distance`, `max_distance`, `attenuation_model`, `loop`, and `enable_panning` using two-tier spinner dispatch and atomic `QUndoCommand` commits. | `IMPLEMENTED` | `true` | `2467e` |
 | `F-DSN-INSPECTOR-013-C-003` | Selecting the `<drawing_id>:audio` child node in the Hierarchy Tree mounts `DrawingInspector` and automatically scrolls and focuses the Audio Emitter section. | `IMPLEMENTED` | `true` | `2ea0c` |
+
+---
+
+### F-DSN-INSPECTOR-014: Static Positional Audio Emitter Property Inspector
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `aa5a2`
+- **References:** [Ref: Inspector Architecture](#ref-inspector-architecture)
+
+Provides a dedicated inspector form when a static positional audio emitter child node under Environment -> Audio is selected, editing world position and all spatial audio parameters with atomic undo/redo.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-INSPECTOR-014-C-001` | Selecting a static <emitter_id> child node under Environment -> Audio mounts a dedicated static audio emitter inspector form bound to the corresponding AudioEmitterModel in scene.audio.emitters. | `DEFINED` | `false` | `3c294` |
+| `F-DSN-INSPECTOR-014-C-002` | Exposes integer QSpinBox controls for static position (x, y) alongside editable controls for id, file (via AudioPreviewPicker scoped to assets/audio), bus, volume, min_distance, max_distance, attenuation_model, loop, and enable_panning using two-tier spinner dispatch and atomic QUndoCommand commits. | `DEFINED` | `false` | `90053` |
+| `F-DSN-INSPECTOR-014-C-003` | Provides a Remove button that deletes the static audio emitter from scene.audio.emitters via an atomic QUndoCommand, clearing selection cleanly and restoring the emitter on undo. | `DEFINED` | `false` | `f934c` |
+| `F-DSN-INSPECTOR-014-C-004` | Rejects or reverts empty or duplicate emitter IDs across all entries in scene.audio.emitters, preserves active tree selection and GuidePane visibility state on valid rename, and clamps min_distance >= 0 and max_distance >= max(1, min_distance) on commit. | `DEFINED` | `false` | `5109c` |
 
 ---
 
