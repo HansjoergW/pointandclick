@@ -151,7 +151,7 @@ class SceneTreeModel(QAbstractItemModel):
         """Update node checkbox and parent drawing node when item visibility changes."""
         self._on_entity_visibility_changed(entity_id=entity_id)
         # If item is a drawing component, also refresh parent drawing node
-        if ":" in entity_id and not entity_id.startswith("hotspot:"):
+        if ":" in entity_id and not entity_id.startswith(("hotspot:", "audio_emitter:", "layer:")):
             parent_id = entity_id.split(":", 1)[0]
             self._on_entity_visibility_changed(entity_id=parent_id)
 

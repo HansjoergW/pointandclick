@@ -136,7 +136,7 @@ If a decision affects the global architecture, write an ADR first or update the 
       - `[MODIFY]` `tests/functional/unit/pacdesigner/state/test_document_context.py`
       - `[NEW]` `tests/functional/unit/pacdesigner/commands/test_static_audio_commands.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Hierarchy Tree Display, GuidePane Toggles & Add/Delete Lifecycle**
+  - [x] **WP2: Hierarchy Tree Display, GuidePane Toggles & Add/Delete Lifecycle**
     - Source:
       - `[MODIFY]` `src/pacdesigner/hierarchy/tree_builder.py`
       - `[MODIFY]` `src/pacdesigner/hierarchy/tree_visibility_helper.py`
@@ -226,15 +226,25 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [document_context.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py)
   - [NEW] [static_audio_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/static_audio_commands.py)
   - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/__init__.py)
+- [x] **WP2 — Hierarchy**
+  - [MODIFY] [tree_builder.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/tree_builder.py)
+  - [MODIFY] [tree_visibility_helper.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/tree_visibility_helper.py)
+  - [MODIFY] [scene_tree_model.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_model.py)
+  - [MODIFY] [scene_tree_view.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_view.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 — Unit Tests**
   - [NEW] [test_audio_emitter_mutator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/state/test_audio_emitter_mutator.py)
   - [MODIFY] [test_document_context.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/state/test_document_context.py)
   - [NEW] [test_static_audio_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_static_audio_commands.py)
+- [x] **WP2 — Unit Tests**
+  - [MODIFY] [test_tree_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/hierarchy/test_tree_builder.py)
+  - [MODIFY] [test_scene_tree_model.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py)
+  - [MODIFY] [test_scene_tree_view.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_view.py)
 
 ### 3. Execution Log / Notes
 - **WP1 completed:** Implemented pure static emitter CRUD/validation/clamping in `audio_emitter_mutator.py`, `VisibilityManager.rename_item`, thin `DocumentContext` facade, and `Add/Update/DeleteStaticAudioEmitterCommand`. Targeted unit tests (16/16), Ruff, and Pyright passed; `P-DES-ARC-005` interim errors expected until WP2–WP4 wire UI callers.
+- **WP2 completed:** Added static audio emitter children (`audio_emitter:<id>`) under `Environment -> Audio`, `COL_GUIDE`-only visibility toggles, `Add Audio Emitter` / `Delete Audio Emitter` context menu actions, and `Del` key deletion. Targeted tests (18/18), Ruff, and Pyright passed.
 
 ---
 

@@ -75,3 +75,47 @@ def test_tree_builder_drawing_audio_component_node() -> None:
     assert TreeVisibilityHelper.is_column_checkable(node=audio_node, column=TreeVisibilityHelper.COL_GUIDE)
 
     assert not any(c.component_type == "audio" for c in bench_node.children)
+
+
+def test_tree_builder_static_audio_emitters_under_environment_audio() -> None:
+    """TreeBuilder places static emitters under Environment -> Audio with COL_GUIDE toggle only."""
+    from pacdesigner.hierarchy.tree_visibility_helper import TreeVisibilityHelper
+    from pacframework.core.audio.models import AudioBus, AudioEmitterModel
+    from pacframework.core.navigation.pixel_geometry import PixelPoint
+    from pacframework.core.scene.models import SceneAudioConfig
+
+    ctx = DocumentContext()
+    ctx.scene.audio = SceneAudioConfig(
+        emitters=[
+            AudioEmitterModel(
+                id="fountain_hum",
+                file="assets/audio/ambience/water.wav",
+                bus=AudioBus.AMBIENCE,
+                position=PixelPoint(x=320, y=180),
+            ),
+            AudioEmitterModel(
+                id="bat_chirp",
+                file="assets/audio/sfx/bat.wav",
+                bus=AudioBus.SFX,
+                target_entity_id="bat_1",
+            ),
+        ]
+    )
+
+    root = TreeNode(title="Root", item_id="root", category=None)
+    TreeBuilder.build_scene_tree(scene=ctx.scene, root=root)
+
+    scene_node = root.children[0]
+    env_node = next(c for c in scene_node.children if c.item_id == "environment")
+    audio_node = next(c for c in env_node.children if c.item_id == "audio")
+
+    assert not TreeVisibilityHelper.is_column_checkable(node=audio_node, column=TreeVisibilityHelper.COL_GAME)
+    assert not TreeVisibilityHelper.is_column_checkable(node=audio_node, column=TreeVisibilityHelper.COL_GUIDE)
+
+    assert [c.title for c in audio_node.children] == ["fountain_hum"]
+    child = audio_node.children[0]
+    assert child.item_id == "audio_emitter:fountain_hum"
+    assert child.category == "environment"
+    assert child.component_type == "audio"
+    assert not TreeVisibilityHelper.is_column_checkable(node=child, column=TreeVisibilityHelper.COL_GAME)
+    assert TreeVisibilityHelper.is_column_checkable(node=child, column=TreeVisibilityHelper.COL_GUIDE)
