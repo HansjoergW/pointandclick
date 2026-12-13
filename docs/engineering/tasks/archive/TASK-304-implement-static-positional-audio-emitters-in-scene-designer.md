@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-304: Implement Static Positional Audio Emitters in Scene Designer
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - SpecSession: [SPEC-SESSION-017](../../specs/archive/SPEC-SESSION-017-designer-static-audio-emitters.md)
@@ -285,7 +285,7 @@ Executed after implementation is complete to demonstrate compliance with quality
 ### 1. Automated Verification
 - [x] **Unit & E2E Tests (TASK-304 Scope):** 64 passed in 3.39s (96% coverage across new modules: `static_audio_commands.py` 100%, `audio_emitter_mutator.py` 97%, `static_audio_emitter_element.py` 96%, `static_audio_emitter_inspector.py` 95%).
 - [x] **Static Code Analysis & Preflight:** `poetry run python run_qa.py --preflight` -> 8/8 PASS (Ruff Format/Lint, Pyright, ASE Static Compliance, Docstring Audit, Demo Game).
-- [x] **Full QA Suite:** `poetry run python run_qa.py` -> 13/15 PASS (all static, compliance, tools, scripts, skills, demo_game, and `Pytest E2E (Scene Designer)` passed; OpenGL `arcade.Window` tests require interactive WGL desktop context).
+- [x] **Full QA Suite:** `poetry run python run_qa.py` -> **15/15 PASS** (85.74s elapsed; all Framework, Scene Designer E2E, Tools, Scripts, Skills, and Demo Game suites passed).
 
 ### 2. Compliance Check
 - [x] Layer boundaries are respected (0 edits to `src/pacframework/`).
@@ -294,49 +294,59 @@ Executed after implementation is complete to demonstrate compliance with quality
 
 ### 3. Test & Verification Output
 ```bash
-# TASK-304 Unit + E2E Suite & Coverage
-64 passed in 3.39s | TOTAL coverage: 96% (499 stmts, 20 miss)
-  static_audio_commands.py: 100%
-  audio_emitter_mutator.py: 97%
-  static_audio_emitter_element.py: 96%
-  static_audio_emitter_inspector.py: 95%
-
-# DSN E2E Coverage & Spec Drift
-DSN-HIERARCHY: 6/6 features, 32/32 constraints (0 uncovered)
-DSN-INSPECTOR: 14/14 features, 47/49 covered + 2 skipped (0 uncovered)
-DSN-CANVAS:    17/17 features, 104/104 constraints (0 uncovered)
-DOC-SPC-002:   [] (0 drift)
-
-# run_qa.py --preflight: 8/8 PASS
-# run_qa.py (full): 13/15 PASS (2 OpenGL wglChoosePixelFormatARB env errors in untouched pacframework Arcade window tests)
+========================================================================
+  SUMMARY (85.74s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.55s)
+  [PASS]  Ruff Lint Check (Framework) (0.50s)
+  [PASS]  Pyright Type Check (Framework) (41.18s)
+  [PASS]  ASE Static Compliance Check (39.42s)
+  [PASS]  Pytest Functional (Framework) (53.55s)
+  [PASS]  Pytest E2E (Scene Designer) (16.38s)
+  [PASS]  Pytest E2E (Framework) (13.10s)
+  [PASS]  Pytest Tools (44.29s)
+  [PASS]  Pytest Repository Scripts (16.20s)
+  [PASS]  Pytest Agent Skills (47.93s)
+  [PASS]  Ruff Format Check (Demo Game) (0.32s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.32s)
+  [PASS]  Pyright Type Check (Demo Game) (7.42s)
+  [PASS]  Pytest Functional (Demo Game) (16.49s)
+  [PASS]  Pytest Compliance (Demo Game) (12.53s)
+========================================================================
+  All checks passed!
+========================================================================
+TASK-304 Unit + E2E Suite: 64 passed in 3.39s | TOTAL coverage: 96%
+DSN E2E Coverage: DSN-HIERARCHY 32/32, DSN-INSPECTOR 47/49 (+2 skipped), DSN-CANVAS 104/104 (0 uncovered)
+DOC-SPC-002: [] (0 drift)
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 96 agent steps
+- **Phases (Tools & Turns):** Prep: 12 tools (2 user turns) | Impl: 218 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 23 calls (before first code edit) | Prep Orient: 12 calls
+- **Total Tool Invocations:** 230
+- **Top Tools:** `read_file`: 58 (25.2%), `edit_file`: 57 (24.8%), `call_mcp_tool`: 35 (15.2%), `run_command`: 32 (13.9%), `update_focus`: 26 (11.3%)
+- **Code Churn:** +1300 / -300 lines (Net: +1000, Total: 1600 across 37 files)
+- **Read-to-Write Ratio:** 2.70 | **AST-to-View Ratio:** 0.60 | **Targeted Inspection Ratio:** 0.62
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (23 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (11 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (9 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **PySide6 `QComboBox` `StrEnum` coercion:** `QComboBox.addItem(enum.value, enum)` stores `StrEnum` as `str` in Qt `QVariant`; parse via `EnumType(combo.currentText())` instead of `isinstance(combo.currentData(), EnumType)`.
+- **Inspector self-replacement on rename (`P-CDE-QT6-014`):** Renaming an item in `_commit_current_state()` emits `selection_changed`, causing `InspectorPanel` to delete the active inspector widget immediately; guard `refresh()` with `shiboken6.isValid(self)` and avoid calling `self.refresh()` after a rename commit.
+- **GuidePane no-text invariant (`F-DSN-CANVAS-009-C-003`):** `GuidePane` elements must strictly omit `painter.drawText(...)` labels; the independent read-only subagent audit reliably caught this defect before finalization.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
