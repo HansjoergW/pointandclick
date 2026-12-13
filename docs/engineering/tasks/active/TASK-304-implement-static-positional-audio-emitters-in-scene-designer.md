@@ -156,7 +156,7 @@ If a decision affects the global architecture, write an ADR first or update the 
       - `[NEW]` `tests/functional/unit/pacdesigner/inspector/environment/test_static_audio_emitter_inspector.py`
       - `[MODIFY]` `tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Canvas Visualization (`GuidePane`) & Direct Manipulation (`EditorPane`)**
+  - [x] **WP4: Canvas Visualization (`GuidePane`) & Direct Manipulation (`EditorPane`)**
     - Source:
       - `[NEW]` `src/pacdesigner/canvaspane/elements/static_audio_emitter_element.py`
       - `[MODIFY]` `src/pacdesigner/canvaspane/elements/__init__.py`
@@ -235,6 +235,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [static_audio_emitter_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/environment/static_audio_emitter_inspector.py)
   - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/environment/__init__.py)
   - [MODIFY] [inspector_panel.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/inspector_panel.py)
+- [x] **WP4 — Canvas**
+  - [NEW] [static_audio_emitter_element.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/static_audio_emitter_element.py)
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/__init__.py)
+  - [MODIFY] [geometry_projection.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection/geometry_projection.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 — Unit Tests**
@@ -248,11 +252,16 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **WP3 — Unit Tests**
   - [NEW] [test_static_audio_emitter_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/environment/test_static_audio_emitter_inspector.py)
   - [MODIFY] [test_inspector_panel.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py)
+- [x] **WP4 — Unit Tests**
+  - [NEW] [test_static_audio_emitter_element.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/elements/test_static_audio_emitter_element.py)
+  - [MODIFY] [test_geometry_projection.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py)
+  - [MODIFY] [test_projection_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py)
 
 ### 3. Execution Log / Notes
 - **WP1 completed:** Implemented pure static emitter CRUD/validation/clamping in `audio_emitter_mutator.py`, `VisibilityManager.rename_item`, thin `DocumentContext` facade, and `Add/Update/DeleteStaticAudioEmitterCommand`. Targeted unit tests (16/16), Ruff, and Pyright passed; `P-DES-ARC-005` interim errors expected until WP2–WP4 wire UI callers.
 - **WP2 completed:** Added static audio emitter children (`audio_emitter:<id>`) under `Environment -> Audio`, `COL_GUIDE`-only visibility toggles, `Add Audio Emitter` / `Delete Audio Emitter` context menu actions, and `Del` key deletion. Targeted tests (18/18), Ruff, and Pyright passed.
 - **WP3 completed:** Implemented `StaticAudioEmitterInspector` (position, ID validation/rename, file picker, bus, volume, distance clamping, attenuation, loop, panning, remove) and routed `audio_emitter:` in `InspectorPanel`. Targeted tests (10/10), Ruff, and Pyright passed.
+- **WP4 completed:** Implemented `StaticAudioEmitterElement` (GuidePane attenuation rings + center anchor, EditorPane zoom-invariant drag handle + preview rings + arrow-key nudging with atomic `QUndoCommand`) and projected static emitters in `geometry_projection.py` with `position is None` guard. Targeted tests (17/17), Ruff, and Pyright passed.
 
 ---
 

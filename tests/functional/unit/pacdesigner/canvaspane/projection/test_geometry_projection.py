@@ -173,3 +173,50 @@ def test_project_geometry_elements_embedded_drawing_hotspot(qapp: object, tmp_pa
     assert hs.walk_to == QPointF(190.0, 720.0 - 150.0)
     assert not hs.polygon.isEmpty()
     assert hs.polygon.boundingRect() == QRectF(200.0, 150.0, 50.0, 70.0)
+
+
+def test_project_geometry_elements_static_audio_emitters_and_none_position_guard(qapp: object) -> None:
+    """Verify static audio emitters project to StaticAudioEmitterElement and skip position=None safely."""
+    from pacdesigner.canvaspane.elements.static_audio_emitter_element import StaticAudioEmitterElement
+    from pacframework.core.audio.models import AudioBus, AudioEmitterModel
+    from pacframework.core.scene.models import SceneAudioConfig
+
+    scene_model = CanvasSceneModel()
+    ctx = DocumentContext()
+    ctx.scene.audio = SceneAudioConfig(
+        emitters=[
+            AudioEmitterModel(
+                id="fountain_hum",
+                file="",
+                bus=AudioBus.AMBIENCE,
+                position=PixelPoint(x=240, y=120),
+                min_distance=75,
+                max_distance=350,
+            ),
+            AudioEmitterModel(
+                id="no_pos_emitter",
+                file="",
+                bus=AudioBus.AMBIENCE,
+                position=None,
+            ),
+            AudioEmitterModel(
+                id="bat_snd",
+                file="",
+                bus=AudioBus.SFX,
+                target_entity_id="bat_1",
+            ),
+        ]
+    )
+    ctx.set_item_visibility(entity_id="audio_emitter:fountain_hum", pane="guide", visible=False)
+
+    project_geometry_elements(context=ctx, scene_model=scene_model, scene_height=720.0)
+
+    elem = scene_model.get_element(entity_id="audio_emitter:fountain_hum")
+    assert isinstance(elem, StaticAudioEmitterElement)
+    assert elem.position == QPointF(240.0, 720.0 - 120.0)
+    assert elem.min_distance == 75.0
+    assert elem.max_distance == 350.0
+    assert elem.is_visible_in_guide_pane is False
+
+    assert scene_model.get_element(entity_id="audio_emitter:no_pos_emitter") is None
+    assert scene_model.get_element(entity_id="audio_emitter:bat_snd") is None

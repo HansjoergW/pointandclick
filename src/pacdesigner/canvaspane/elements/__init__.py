@@ -7,6 +7,7 @@ from pacdesigner.canvaspane.elements.hotspot_element import HotspotElement
 from pacdesigner.canvaspane.elements.navigation_element import NavigationPointElement
 from pacdesigner.canvaspane.elements.perspective_scaling import calculate_perspective_scale
 from pacdesigner.canvaspane.elements.player_element import PlayerCharacterElement
+from pacdesigner.canvaspane.elements.static_audio_emitter_element import StaticAudioEmitterElement
 from pacdesigner.canvaspane.elements.walkbox_element import WalkboxElement
 
 __all__ = [
@@ -16,6 +17,7 @@ __all__ = [
     "HotspotElement",
     "NavigationPointElement",
     "PlayerCharacterElement",
+    "StaticAudioEmitterElement",
     "WalkboxElement",
     "calculate_perspective_scale",
 ]
