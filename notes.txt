@@ -7,16 +7,15 @@ next steps:
 
 designer
 
-- audio emitters werden nicht direkt an ein drawable gehängt, sondern sind separat.
-  und es gibt auch Emitter, die sind fix an einen Position definiert.
-  im Designer werden aber nur Emitter angezeigt, die auch an einem drawable hängen/verlinkt sind. 
-  blosse Positions Emitter sind nicht vorhanden.
-  -> Frage: wie soll das im Konfig aussehen? soll Emitter eigenständig bleiben? soll das dann im Designer nicht entsprechend angezeigt werden?
-
 
 benötigen wir noch so eine art projekt-konfigurations editor?
 oder würden wir dasganz trivial via yaml editor mit schema prüfung machen?
 wäre vielleicht auch interessant, wenn wir szenen so auch editieren könnten.
+
+
+sollten review skills so etwas enthalten, wie prüfe mit einem subagent, ob alle relevanten informationen aus dem chatverlauf auch wirklich
+in referenzierten dokumenten vorhanden sind, so dass keine wichtige information und entscheidung verloren geht.
+
 
 
 Sonst:
