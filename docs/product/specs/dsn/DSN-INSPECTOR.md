@@ -247,8 +247,8 @@ Provides a collapsible Audio Emitter component card (`DrawingAudioSection`) with
 ---
 
 ### F-DSN-INSPECTOR-014: Static Positional Audio Emitter Property Inspector
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `aa5a2`
 - **References:** [Ref: Inspector Architecture](#ref-inspector-architecture)
 
@@ -257,10 +257,10 @@ Provides a dedicated inspector form when a static positional audio emitter child
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-INSPECTOR-014-C-001` | Selecting a static <emitter_id> child node under Environment -> Audio mounts a dedicated static audio emitter inspector form bound to the corresponding AudioEmitterModel in scene.audio.emitters. | `DEFINED` | `false` | `3c294` |
-| `F-DSN-INSPECTOR-014-C-002` | Exposes integer QSpinBox controls for static position (x, y) alongside editable controls for id, file (via AudioPreviewPicker scoped to assets/audio), bus, volume, min_distance, max_distance, attenuation_model, loop, and enable_panning using two-tier spinner dispatch and atomic QUndoCommand commits. | `DEFINED` | `false` | `90053` |
-| `F-DSN-INSPECTOR-014-C-003` | Provides a Remove button that deletes the static audio emitter from scene.audio.emitters via an atomic QUndoCommand, clearing selection cleanly and restoring the emitter on undo. | `DEFINED` | `false` | `f934c` |
-| `F-DSN-INSPECTOR-014-C-004` | Rejects or reverts empty or duplicate emitter IDs across all entries in scene.audio.emitters, preserves active tree selection and GuidePane visibility state on valid rename, and clamps min_distance >= 0 and max_distance >= max(1, min_distance) on commit. | `DEFINED` | `false` | `5109c` |
+| `F-DSN-INSPECTOR-014-C-001` | Selecting a static <emitter_id> child node under Environment -> Audio mounts a dedicated static audio emitter inspector form bound to the corresponding AudioEmitterModel in scene.audio.emitters. | `IMPLEMENTED` | `true` | `3c294` |
+| `F-DSN-INSPECTOR-014-C-002` | Exposes integer QSpinBox controls for static position (x, y) alongside editable controls for id, file (via AudioPreviewPicker scoped to assets/audio), bus, volume, min_distance, max_distance, attenuation_model, loop, and enable_panning using two-tier spinner dispatch and atomic QUndoCommand commits. | `IMPLEMENTED` | `true` | `90053` |
+| `F-DSN-INSPECTOR-014-C-003` | Provides a Remove button that deletes the static audio emitter from scene.audio.emitters via an atomic QUndoCommand, clearing selection cleanly and restoring the emitter on undo. | `IMPLEMENTED` | `true` | `f934c` |
+| `F-DSN-INSPECTOR-014-C-004` | Rejects or reverts empty or duplicate emitter IDs across all entries in scene.audio.emitters, preserves active tree selection and GuidePane visibility state on valid rename, and clamps min_distance >= 0 and max_distance >= max(1, min_distance) on commit. | `IMPLEMENTED` | `true` | `5109c` |
 
 ---
 

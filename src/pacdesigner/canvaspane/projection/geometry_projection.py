@@ -6,6 +6,7 @@ from PySide6.QtGui import QPolygonF
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.elements.hotspot_element import HotspotElement
 from pacdesigner.canvaspane.elements.navigation_element import NavigationPointElement
+from pacdesigner.canvaspane.elements.static_audio_emitter_element import StaticAudioEmitterElement
 from pacdesigner.canvaspane.elements.walkbox_element import WalkboxElement
 from pacdesigner.canvaspane.protocols import BoundedElement
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
@@ -178,13 +179,38 @@ def _project_navigation_points(
             scene_model.add_element(element=ent_elem)
 
 
+def _project_static_audio_emitters(
+    *,
+    context: DocumentContext,
+    scene_model: CanvasSceneModel,
+    scene_height: float,
+) -> None:
+    """Projects static positional audio emitters into CanvasSceneModel."""
+    for emitter in context.list_static_audio_emitters():
+        if emitter.position is None:
+            continue
+        element_key = f"audio_emitter:{emitter.id}"
+        guide_visible = context.get_item_visible(entity_id=element_key, pane="guide")
+        canvas_pos = QPointF(float(emitter.position.x), scene_height - float(emitter.position.y))
+        emitter_elem = StaticAudioEmitterElement(
+            emitter_id=emitter.id,
+            position=canvas_pos,
+            min_distance=float(emitter.min_distance),
+            max_distance=float(emitter.max_distance),
+            visible=guide_visible,
+            context=context,
+            scene_height=scene_height,
+        )
+        scene_model.add_element(element=emitter_elem)
+
+
 def project_geometry_elements(
     *,
     context: DocumentContext,
     scene_model: CanvasSceneModel,
     scene_height: float,
 ) -> None:
-    """Projects walkbox, hotspots, entrances, and spawn point into CanvasSceneModel.
+    """Projects walkbox, hotspots, entrances, spawn point, and static audio emitters into CanvasSceneModel.
 
     Args:
         context: Active DocumentContext containing scene data and visibility states.
@@ -194,3 +220,4 @@ def project_geometry_elements(
     _project_walkbox(context=context, scene_model=scene_model, scene_height=scene_height)
     _project_hotspots(context=context, scene_model=scene_model, scene_height=scene_height)
     _project_navigation_points(context=context, scene_model=scene_model, scene_height=scene_height)
+    _project_static_audio_emitters(context=context, scene_model=scene_model, scene_height=scene_height)

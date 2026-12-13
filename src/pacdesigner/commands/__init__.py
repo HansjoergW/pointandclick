@@ -11,6 +11,11 @@ from pacdesigner.commands.movement_commands import (
     ModifyPatrolWaypointsCommand,
     ModifyStationaryMovementCommand,
 )
+from pacdesigner.commands.static_audio_commands import (
+    AddStaticAudioEmitterCommand,
+    DeleteStaticAudioEmitterCommand,
+    UpdateStaticAudioEmitterCommand,
+)
 from pacdesigner.commands.vertex_commands import (
     DeleteVertexCommand,
     InsertVertexCommand,
@@ -22,7 +27,9 @@ from pacdesigner.commands.vertex_commands import (
 
 __all__ = [
     "AddHotspotCommand",
+    "AddStaticAudioEmitterCommand",
     "BaseCommand",
+    "DeleteStaticAudioEmitterCommand",
     "DeleteVertexCommand",
     "InsertVertexCommand",
     "ModifyEllipseGeometryCommand",
@@ -36,4 +43,5 @@ __all__ = [
     "ReorderVertexCommand",
     "UpdateDrawingAudioCommand",
     "UpdateHotspotPropertyCommand",
+    "UpdateStaticAudioEmitterCommand",
 ]

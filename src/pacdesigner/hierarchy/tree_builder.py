@@ -112,13 +112,23 @@ class TreeBuilder:
         env_node.add_child(child=layers_node)
 
         # Audio / Ambiance
-        env_node.add_child(
-            child=TreeNode(
-                title="Audio",
-                item_id="audio",
-                category="environment",
-            )
+        audio_node = TreeNode(
+            title="Audio",
+            item_id="audio",
+            category="environment",
         )
+        if scene.audio is not None:
+            for emitter in scene.audio.emitters:
+                if emitter.target_entity_id is None:
+                    audio_node.add_child(
+                        child=TreeNode(
+                            title=emitter.id,
+                            item_id=f"audio_emitter:{emitter.id}",
+                            category="environment",
+                            component_type="audio",
+                        )
+                    )
+        env_node.add_child(child=audio_node)
 
         # Scenery Hotspots
         hs_group = TreeNode(

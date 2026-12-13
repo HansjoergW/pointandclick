@@ -36,6 +36,9 @@ class TreeVisibilityHelper:
         if node.item_id.startswith("hotspot:") and node.category == "environment":
             return column == cls.COL_GUIDE
 
+        if node.item_id.startswith("audio_emitter:") and node.category == "environment":
+            return column == cls.COL_GUIDE
+
         if node.category == "player_navigation":
             return column == cls.COL_GUIDE
 
@@ -77,6 +80,10 @@ class TreeVisibilityHelper:
         if node.category == "environment" and node.item_id and node.item_id.startswith("hotspot:"):
             raw_hs_id = node.item_id.removeprefix("hotspot:")
             is_visible = context.get_item_visible(entity_id=raw_hs_id, pane="guide")
+            return Qt.CheckState.Checked if is_visible else Qt.CheckState.Unchecked
+
+        if node.category == "environment" and node.item_id and node.item_id.startswith("audio_emitter:"):
+            is_visible = context.get_item_visible(entity_id=node.item_id, pane="guide")
             return Qt.CheckState.Checked if is_visible else Qt.CheckState.Unchecked
 
         if node.category == "drawings":
@@ -122,7 +129,9 @@ class TreeVisibilityHelper:
         if node.category == "environment" and node.item_id and node.item_id.startswith("hotspot:"):
             raw_hs_id = node.item_id.removeprefix("hotspot:")
             context.set_item_visibility(entity_id=raw_hs_id, pane="guide", visible=visible)
-        elif node.category == "player_navigation" and node.item_id:
+        elif (node.category == "environment" and node.item_id and node.item_id.startswith("audio_emitter:")) or (
+            node.category == "player_navigation" and node.item_id
+        ):
             context.set_item_visibility(entity_id=node.item_id, pane="guide", visible=visible)
         elif node.category == "drawings":
             if node.component_type is not None:
@@ -146,5 +155,7 @@ class TreeVisibilityHelper:
             return context.get_layer_visible(layer=node.item_id)
         if node.item_id.startswith("layer:"):
             return context.get_item_visible(entity_id=node.item_id, pane="game")
+        if node.item_id.startswith("audio_emitter:"):
+            return context.get_item_visible(entity_id=node.item_id, pane="guide")
         raw_id = node.item_id.removeprefix("hotspot:")
         return context.get_entity_visible(entity_id=raw_id) and context.get_item_visible(entity_id=raw_id, pane="game")

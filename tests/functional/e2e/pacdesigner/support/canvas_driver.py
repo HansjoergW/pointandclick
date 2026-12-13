@@ -383,3 +383,22 @@ class CanvasDriverMixin:
                 if image.pixelColor(x, y).alpha() > 0:
                     count += 1
         return count
+
+    def get_static_audio_emitter_element_state(self, *, emitter_id: str) -> dict[str, float | bool] | None:
+        """Query projected StaticAudioEmitterElement geometry and visibility from CanvasSceneModel."""
+        from pacdesigner.canvaspane.elements.static_audio_emitter_element import StaticAudioEmitterElement
+
+        if self._scene_model is None:
+            return None
+        elem = self._scene_model.get_element(entity_id=f"audio_emitter:{emitter_id}")
+        if not isinstance(elem, StaticAudioEmitterElement):
+            return None
+        _, target_h = self._context.target_dimensions
+        return {
+            "x": float(elem.position.x()),
+            "y": float(target_h) - float(elem.position.y()),
+            "min_distance": elem.min_distance,
+            "max_distance": elem.max_distance,
+            "guide_visible": elem.is_visible_in_guide_pane,
+            "zoom": elem.zoom,
+        }

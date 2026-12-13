@@ -339,3 +339,36 @@ def test_scene_tree_model_on_drawing_changed_preserves_bare_id() -> None:
     idx = model.find_index_by_id(item_id="chest_box")
     assert idx.isValid()
     assert idx.data() == "chest_box"
+
+
+def test_scene_tree_model_static_audio_emitter_guide_toggle() -> None:
+    """Verify static audio emitter child toggles COL_GUIDE visibility independently."""
+    from pacframework.core.audio.models import AudioBus, AudioEmitterModel
+    from pacframework.core.scene.models import SceneAudioConfig
+
+    context = DocumentContext()
+    context.scene.audio = SceneAudioConfig(
+        emitters=[
+            AudioEmitterModel(
+                id="wind_emitter",
+                file="",
+                bus=AudioBus.AMBIENCE,
+                position=PixelPoint(x=200, y=150),
+            )
+        ]
+    )
+    model = SceneTreeModel(context=context)
+
+    guide_idx = model.find_index_by_id(item_id="audio_emitter:wind_emitter", column=SceneTreeModel.COL_GUIDE)
+    game_idx = model.find_index_by_id(item_id="audio_emitter:wind_emitter", column=SceneTreeModel.COL_GAME)
+    assert guide_idx.isValid()
+    assert game_idx.isValid()
+    assert model.data(guide_idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.Checked
+    assert model.data(game_idx, Qt.ItemDataRole.CheckStateRole) is None
+
+    assert model.setData(guide_idx, Qt.CheckState.Unchecked, Qt.ItemDataRole.CheckStateRole) is True
+    assert context.get_item_visible(entity_id="audio_emitter:wind_emitter", pane="guide") is False
+    assert model.data(guide_idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.Unchecked
+
+    assert model.setData(guide_idx, Qt.CheckState.Checked, Qt.ItemDataRole.CheckStateRole) is True
+    assert context.get_item_visible(entity_id="audio_emitter:wind_emitter", pane="guide") is True

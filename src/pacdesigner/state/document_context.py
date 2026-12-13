@@ -6,6 +6,7 @@ from typing import Literal
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QUndoCommand, QUndoStack
 
+from pacdesigner.state import audio_emitter_mutator
 from pacdesigner.state.drawing_mutator import DrawingMutator
 from pacdesigner.state.geometry_mutator import GeometryMutator
 from pacdesigner.state.project_resolver import ProjectResolver
@@ -474,6 +475,62 @@ class DocumentContext(QObject):
     def set_item_visibility(self, *, entity_id: str, pane: Literal["game", "guide"], visible: bool) -> None:
         """Set visibility state of an entity or component for a specific canvas pane."""
         self._visibility.set_item_visibility(entity_id=entity_id, pane=pane, visible=visible)
+
+    def list_static_audio_emitters(self) -> list[AudioEmitterModel]:
+        """Return all static positional audio emitters in the active scene."""
+        return audio_emitter_mutator.list_static_audio_emitters(scene=self._scene)
+
+    def get_static_audio_emitter(self, *, emitter_id: str) -> AudioEmitterModel | None:
+        """Look up a static positional audio emitter by ID."""
+        return audio_emitter_mutator.get_static_audio_emitter(scene=self._scene, emitter_id=emitter_id)
+
+    def is_audio_emitter_id_unique(self, *, candidate_id: str, exclude_id: str | None = None) -> bool:
+        """Check whether candidate_id is non-empty and unique across all scene audio emitters."""
+        return audio_emitter_mutator.is_audio_emitter_id_unique(
+            scene=self._scene, candidate_id=candidate_id, exclude_id=exclude_id
+        )
+
+    def generate_unique_audio_emitter_id(self, *, prefix: str = "emitter") -> str:
+        """Generate a unique sequential static audio emitter identifier."""
+        return audio_emitter_mutator.generate_unique_audio_emitter_id(scene=self._scene, prefix=prefix)
+
+    def add_static_audio_emitter(self, *, emitter: AudioEmitterModel, index: int | None = None) -> None:
+        """Add a static positional audio emitter and notify structure and environment listeners."""
+        audio_emitter_mutator.add_static_audio_emitter(scene=self._scene, emitter=emitter, index=index)
+        self._set_dirty(is_dirty=True)
+        self.scene_structure_changed.emit()
+        self.environment_changed.emit()
+
+    def update_static_audio_emitter(self, *, emitter_id: str, updated: AudioEmitterModel) -> bool:
+        """Update a static positional audio emitter, migrating visibility and selection on rename."""
+        if not audio_emitter_mutator.update_static_audio_emitter(
+            scene=self._scene, emitter_id=emitter_id, updated=updated
+        ):
+            return False
+        old_key = f"audio_emitter:{emitter_id}"
+        new_key = f"audio_emitter:{updated.id}"
+        renamed = emitter_id != updated.id
+        if renamed:
+            self._visibility.rename_item(old_entity_id=old_key, new_entity_id=new_key)
+        self._set_dirty(is_dirty=True)
+        if renamed:
+            self.scene_structure_changed.emit()
+            if self._selected_item_id == old_key:
+                self.set_selection(item_id=new_key)
+        self.environment_changed.emit()
+        return True
+
+    def remove_static_audio_emitter(self, *, emitter_id: str) -> tuple[int, AudioEmitterModel] | None:
+        """Remove a static positional audio emitter, clearing selection if active."""
+        removed = audio_emitter_mutator.remove_static_audio_emitter(scene=self._scene, emitter_id=emitter_id)
+        if removed is None:
+            return None
+        if self._selected_item_id == f"audio_emitter:{emitter_id}":
+            self.set_selection(item_id=None)
+        self._set_dirty(is_dirty=True)
+        self.scene_structure_changed.emit()
+        self.environment_changed.emit()
+        return removed
 
     def _set_dirty(self, *, is_dirty: bool) -> None:
         """Set dirty flag and emit dirty_changed if state changed."""

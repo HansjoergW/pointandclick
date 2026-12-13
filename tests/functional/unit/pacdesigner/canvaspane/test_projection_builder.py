@@ -438,3 +438,42 @@ def test_projection_builder_uses_decoupled_strategy_registries(qapp: object) -> 
     from pacdesigner.canvaspane.registries import register_default_canvas_projectors
 
     assert callable(register_default_canvas_projectors)
+
+
+def test_projection_builder_syncs_static_audio_emitter_visibility_and_updates(qapp: object) -> None:
+    """SceneProjectionBuilder reflects static audio emitter edits and GuidePane toggles immediately."""
+    from PySide6.QtCore import QPointF
+
+    from pacdesigner.canvaspane.elements.static_audio_emitter_element import StaticAudioEmitterElement
+    from pacframework.core.audio.models import AudioBus, AudioEmitterModel
+
+    ctx = DocumentContext()
+    canvas_model = CanvasSceneModel()
+    _builder = SceneProjectionBuilder(context=ctx, scene_model=canvas_model)
+
+    em = AudioEmitterModel(
+        id="wind",
+        file="",
+        bus=AudioBus.AMBIENCE,
+        position=PixelPoint(x=200, y=100),
+        min_distance=50,
+        max_distance=300,
+    )
+    ctx.add_static_audio_emitter(emitter=em)
+    ctx.set_selection(item_id="audio_emitter:wind")
+
+    elem = canvas_model.get_element(entity_id="audio_emitter:wind")
+    assert isinstance(elem, StaticAudioEmitterElement)
+    assert canvas_model.selected_id == "audio_emitter:wind"
+
+    ctx.set_item_visibility(entity_id="audio_emitter:wind", pane="guide", visible=False)
+    assert elem.is_visible_in_guide_pane is False
+
+    updated = em.model_copy(update={"position": PixelPoint(x=400, y=250), "max_distance": 500})
+    ctx.update_static_audio_emitter(emitter_id="wind", updated=updated)
+    refreshed = canvas_model.get_element(entity_id="audio_emitter:wind")
+    assert isinstance(refreshed, StaticAudioEmitterElement)
+    _, target_h = ctx.target_dimensions
+    assert refreshed.position == QPointF(400.0, float(target_h) - 250.0)
+    assert refreshed.max_distance == 500.0
+    assert canvas_model.selected_id == "audio_emitter:wind"

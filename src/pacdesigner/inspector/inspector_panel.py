@@ -8,6 +8,7 @@ from pacdesigner.inspector.cutscene_step_inspector import CutsceneStepInspector
 from pacdesigner.inspector.drawing_inspector import DrawingInspector
 from pacdesigner.inspector.environment.audio_inspector import AudioInspector
 from pacdesigner.inspector.environment.environment_inspector import EnvironmentInspector
+from pacdesigner.inspector.environment.static_audio_emitter_inspector import StaticAudioEmitterInspector
 from pacdesigner.inspector.hotspot_inspector import HotspotInspector
 from pacdesigner.inspector.layer_inspector import LayerInspector
 from pacdesigner.inspector.player.entrances_inspector import EntrancesInspector
@@ -105,6 +106,10 @@ class InspectorPanel(QWidget):
         if item_id.startswith("layer:"):
             layer_id = item_id.removeprefix("layer:")
             self._set_editor_widget(widget=LayerInspector(layer_id=layer_id, context=self._context))
+            return True
+        if item_id.startswith("audio_emitter:"):
+            emitter_id = item_id.removeprefix("audio_emitter:")
+            self._set_editor_widget(widget=StaticAudioEmitterInspector(emitter_id=emitter_id, context=self._context))
             return True
         return False
 

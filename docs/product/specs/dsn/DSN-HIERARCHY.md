@@ -135,8 +135,8 @@ Hierarchy Tree displays a `Layers` node alongside `Background` and `Foreground`,
 ---
 
 ### F-DSN-HIERARCHY-007: Static Positional Audio Emitters under Environment Audio
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `a21c1`
 - **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
 
@@ -145,10 +145,10 @@ Displays static positional audio emitters (target_entity_id is None) as child no
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-HIERARCHY-007-C-001` | Environment -> Audio lists all scene.audio.emitters entries with target_entity_id is None as bare <emitter_id> child nodes while keeping entity-attached emitters strictly under their target Drawing node. | `DEFINED` | `false` | `03ca0` |
-| `F-DSN-HIERARCHY-007-C-002` | Environment -> Audio retains empty [-] toggles in both visibility columns, while each static <emitter_id> child node displays a toggle strictly in the GuidePane column (COL_GUIDE). | `DEFINED` | `false` | `3c3de` |
-| `F-DSN-HIERARCHY-007-C-003` | Context menu on Environment -> Audio provides an Add Audio Emitter action dispatching an atomic QUndoCommand that creates a static emitter with a unique default ID (emitter_N), empty file (""), viewport-centered PixelPoint position, min_distance=100, max_distance=600, and bus=ambience, and immediately selects the new node. | `DEFINED` | `false` | `96baa` |
-| `F-DSN-HIERARCHY-007-C-004` | Static <emitter_id> child nodes support deletion via tree context menu and Del key, dispatching an atomic QUndoCommand with full undo/redo restoration. | `DEFINED` | `false` | `978fa` |
+| `F-DSN-HIERARCHY-007-C-001` | Environment -> Audio lists all scene.audio.emitters entries with target_entity_id is None as bare <emitter_id> child nodes while keeping entity-attached emitters strictly under their target Drawing node. | `IMPLEMENTED` | `true` | `03ca0` |
+| `F-DSN-HIERARCHY-007-C-002` | Environment -> Audio retains empty [-] toggles in both visibility columns, while each static <emitter_id> child node displays a toggle strictly in the GuidePane column (COL_GUIDE). | `IMPLEMENTED` | `true` | `3c3de` |
+| `F-DSN-HIERARCHY-007-C-003` | Context menu on Environment -> Audio provides an Add Audio Emitter action dispatching an atomic QUndoCommand that creates a static emitter with a unique default ID (emitter_N), empty file (""), viewport-centered PixelPoint position, min_distance=100, max_distance=600, and bus=ambience, and immediately selects the new node. | `IMPLEMENTED` | `true` | `96baa` |
+| `F-DSN-HIERARCHY-007-C-004` | Static <emitter_id> child nodes support deletion via tree context menu and Del key, dispatching an atomic QUndoCommand with full undo/redo restoration. | `IMPLEMENTED` | `true` | `978fa` |
 
 ---
 

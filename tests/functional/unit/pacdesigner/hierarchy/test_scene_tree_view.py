@@ -156,3 +156,48 @@ def test_scene_tree_view_selection_and_empty_click(qapp: QApplication) -> None:
     )
     view.mousePressEvent(empty_event)
     assert context.selected_item_id is None
+
+
+def test_scene_tree_view_static_audio_emitter_create_delete_and_key_del(qapp: QApplication) -> None:
+    """Verify Add Audio Emitter context menu creation, Delete key, and atomic undo/redo."""
+    from PySide6.QtGui import QKeyEvent
+    from PySide6.QtWidgets import QMenu
+
+    context = DocumentContext()
+    view = SceneTreeView(context=context)
+    model = SceneTreeModel(context=context)
+    view.setModel(model)
+
+    # Verify context menu on Environment -> Audio exposes Add Audio Emitter
+    audio_menu = QMenu(view)
+    view._populate_context_menu(menu=audio_menu, item_id="audio")
+    assert [act.text() for act in audio_menu.actions()] == ["Add Audio Emitter"]
+
+    # Create static audio emitter
+    view._create_static_audio_emitter()
+    emitters = context.list_static_audio_emitters()
+    assert len(emitters) == 1
+    created = emitters[0]
+    assert created.id == "emitter_1"
+    assert created.file == ""
+    assert created.min_distance == 100
+    assert created.max_distance == 600
+    w, h = context.target_dimensions
+    assert created.position is not None
+    assert (created.position.x, created.position.y) == (round(w / 2.0), round(h / 2.0))
+    assert context.selected_item_id == "audio_emitter:emitter_1"
+
+    # Verify context menu on child node exposes Delete Audio Emitter
+    child_menu = QMenu(view)
+    view._populate_context_menu(menu=child_menu, item_id="audio_emitter:emitter_1")
+    assert [act.text() for act in child_menu.actions()] == ["Delete Audio Emitter 'emitter_1'"]
+
+    # Delete via Del key
+    del_event = QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Delete, Qt.KeyboardModifier.NoModifier)
+    view.keyPressEvent(del_event)
+    assert context.list_static_audio_emitters() == []
+    assert context.selected_item_id is None
+
+    # Undo restores emitter
+    context.undo_stack.undo()
+    assert [e.id for e in context.list_static_audio_emitters()] == ["emitter_1"]

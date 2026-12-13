@@ -129,3 +129,25 @@ def test_inspector_panel_entrance_and_player_perspective_selection(qapp: object)
 
     ctx.set_selection(item_id="player:perspective")
     assert isinstance(panel._current_widget, PlayerInspector)
+
+
+def test_inspector_panel_static_audio_emitter_routing(qapp: object) -> None:
+    """Verify selecting audio_emitter:<id> mounts StaticAudioEmitterInspector."""
+    from pacdesigner.inspector.environment.static_audio_emitter_inspector import StaticAudioEmitterInspector
+    from pacframework.core.audio.models import AudioBus, AudioEmitterModel
+    from pacframework.core.scene.models import SceneAudioConfig
+
+    ctx = DocumentContext()
+    ctx.scene.audio = SceneAudioConfig(
+        emitters=[
+            AudioEmitterModel(
+                id="fountain_hum",
+                file="",
+                bus=AudioBus.AMBIENCE,
+                position=PixelPoint(x=320, y=180),
+            )
+        ]
+    )
+    panel = InspectorPanel(context=ctx)
+    ctx.set_selection(item_id="audio_emitter:fountain_hum")
+    assert isinstance(panel._current_widget, StaticAudioEmitterInspector)

@@ -13,9 +13,14 @@ from PySide6.QtWidgets import (
 from pacdesigner.commands.drawing_commands import AddDrawingCommand, DeleteDrawingCommand
 from pacdesigner.commands.hotspot_commands import AddHotspotCommand, RemoveHotspotCommand
 from pacdesigner.commands.layer_commands import AddLayerCommand, DeleteLayerCommand
+from pacdesigner.commands.static_audio_commands import (
+    AddStaticAudioEmitterCommand,
+    DeleteStaticAudioEmitterCommand,
+)
 from pacdesigner.hierarchy.add_drawing_dialog import AddDrawingDialog
 from pacdesigner.hierarchy.scene_tree_model import SceneTreeModel
 from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.audio.models import AudioBus, AudioEmitterModel
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 
@@ -119,7 +124,22 @@ class SceneTreeView(QTreeView):
 
         item_id: str | None = self._model.data(index, Qt.ItemDataRole.UserRole)
         menu = QMenu(self)
+        self._populate_context_menu(menu=menu, item_id=item_id)
 
+        if not menu.isEmpty():
+            self._exec_menu(menu=menu, pos=event.globalPos())
+
+    def _populate_context_menu(self, *, menu: QMenu, item_id: str | None) -> None:
+        """Populate context menu actions for the given hierarchy item ID."""
+        if item_id == "audio":
+            add_emitter_act = menu.addAction("Add Audio Emitter")
+            add_emitter_act.triggered.connect(self._create_static_audio_emitter)
+            return
+        if item_id and item_id.startswith("audio_emitter:"):
+            emitter_id = item_id.removeprefix("audio_emitter:")
+            del_emitter_act = menu.addAction(f"Delete Audio Emitter '{emitter_id}'")
+            del_emitter_act.triggered.connect(lambda: self._delete_static_audio_emitter(emitter_id=emitter_id))
+            return
         if item_id == "drawings":
             add_act = menu.addAction("Add Drawing...")
             add_act.triggered.connect(self._prompt_add_drawing)
@@ -151,9 +171,6 @@ class SceneTreeView(QTreeView):
         elif item_id and self._context.get_drawing(drawing_id=item_id):
             del_act = menu.addAction(f"Delete Drawing '{item_id}'")
             del_act.triggered.connect(lambda: self._delete_drawing(drawing_id=item_id))
-
-        if not menu.isEmpty():
-            self._exec_menu(menu=menu, pos=event.globalPos())
 
     def _exec_menu(self, *, menu: QMenu, pos: QPoint) -> None:
         """Display popup context menu at global coordinate."""
@@ -286,14 +303,40 @@ class SceneTreeView(QTreeView):
         self._context.push_command(command=cmd)
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
-        """Handle Del key to delete selected parallax layer."""
+        """Handle Del key to delete selected parallax layer or static audio emitter."""
         if event.key() == Qt.Key.Key_Delete:
             selected_id = self._context.selected_item_id
             if selected_id and selected_id.startswith("layer:"):
                 self._delete_layer(layer_id=selected_id.removeprefix("layer:"))
                 event.accept()
                 return
+            if selected_id and selected_id.startswith("audio_emitter:"):
+                self._delete_static_audio_emitter(emitter_id=selected_id.removeprefix("audio_emitter:"))
+                event.accept()
+                return
         super().keyPressEvent(event)
+
+    def _create_static_audio_emitter(self) -> None:
+        """Create a new static positional audio emitter at viewport center and select it."""
+        width, height = self._context.target_dimensions
+        center = PixelPoint(x=round(width / 2.0), y=round(height / 2.0))
+        new_id = self._context.generate_unique_audio_emitter_id()
+        emitter = AudioEmitterModel(
+            id=new_id,
+            file="",
+            bus=AudioBus.AMBIENCE,
+            position=center,
+            min_distance=100,
+            max_distance=600,
+        )
+        cmd = AddStaticAudioEmitterCommand(context=self._context, emitter=emitter)
+        self._context.push_command(command=cmd)
+        self._context.set_selection(item_id=f"audio_emitter:{new_id}")
+
+    def _delete_static_audio_emitter(self, *, emitter_id: str) -> None:
+        """Delete a static positional audio emitter via undo stack."""
+        cmd = DeleteStaticAudioEmitterCommand(context=self._context, emitter_id=emitter_id)
+        self._context.push_command(command=cmd)
 
     def _add_layer(self) -> None:
         """Create and append a default parallax layer via undo stack."""

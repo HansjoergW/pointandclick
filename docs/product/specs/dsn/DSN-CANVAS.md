@@ -344,8 +344,8 @@ GamePane clips rendering to the active camera viewport frame (from `game_config.
 ---
 
 ### F-DSN-CANVAS-017: Static Positional Audio Emitter Visualization & Direct Manipulation
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `a7df0`
 - **References:** [Ref: Canvas Architecture](#ref-canvas-architecture)
 
@@ -354,10 +354,10 @@ Renders passive spatial attenuation guides on GuidePane and a selection-exclusiv
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CANVAS-017-C-001` | When a static positional audio emitter has its GuidePane toggle enabled, GuidePane renders a non-interactive center anchor and concentric min_distance (inner) and max_distance (outer dashed) attenuation circles at emitter.position. | `DEFINED` | `false` | `affa7` |
-| `F-DSN-CANVAS-017-C-002` | When a static positional audio emitter is selected in the hierarchy tree, EditorPane renders a zoom-invariant draggable position handle and concentric min_distance/max_distance preview circles independent of GuidePane visibility, while radius adjustments remain strictly Inspector-driven. | `DEFINED` | `false` | `c89b9` |
-| `F-DSN-CANVAS-017-C-003` | Dragging the static emitter position handle or nudging it with arrow keys (1 pixel, or 5 pixels with Shift held) translates emitter.position in scene space, commits an atomic QUndoCommand, and immediately synchronizes GuidePane and the Inspector. | `DEFINED` | `false` | `c2ee7` |
-| `F-DSN-CANVAS-017-C-004` | Modifying position, min_distance, or max_distance in the Inspector immediately updates the static emitter handle and attenuation circles on EditorPane and GuidePane without requiring tree reselection. | `DEFINED` | `false` | `459f5` |
+| `F-DSN-CANVAS-017-C-001` | When a static positional audio emitter has its GuidePane toggle enabled, GuidePane renders a non-interactive center anchor and concentric min_distance (inner) and max_distance (outer dashed) attenuation circles at emitter.position. | `IMPLEMENTED` | `true` | `affa7` |
+| `F-DSN-CANVAS-017-C-002` | When a static positional audio emitter is selected in the hierarchy tree, EditorPane renders a zoom-invariant draggable position handle and concentric min_distance/max_distance preview circles independent of GuidePane visibility, while radius adjustments remain strictly Inspector-driven. | `IMPLEMENTED` | `true` | `c89b9` |
+| `F-DSN-CANVAS-017-C-003` | Dragging the static emitter position handle or nudging it with arrow keys (1 pixel, or 5 pixels with Shift held) translates emitter.position in scene space, commits an atomic QUndoCommand, and immediately synchronizes GuidePane and the Inspector. | `IMPLEMENTED` | `true` | `c2ee7` |
+| `F-DSN-CANVAS-017-C-004` | Modifying position, min_distance, or max_distance in the Inspector immediately updates the static emitter handle and attenuation circles on EditorPane and GuidePane without requiring tree reselection. | `IMPLEMENTED` | `true` | `459f5` |
 
 ---
 
