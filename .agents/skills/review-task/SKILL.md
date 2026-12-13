@@ -46,6 +46,7 @@ This skill ensures that tasks are fully refined, designed, and frozen before the
   - If the task touches multiple architectural layers (e.g. `core` + `presentation` + `cli`) or modifies/creates more than 2–3 modules, structure Section I.3 into sequential Work Packages (`WP1`, `WP2`, `WP3`, ...).
   - If the task scope is excessively broad or bundles unrelated features/refactorings, recommend splitting it into separate focused tasks.
 - **Target File & Symbol Specificity:** Ensure Section I.3 lists concrete target file paths, symbol names, and test suites rather than vague descriptions, consulting `docs/product/architecture/code_index.json`, `docs/product/architecture/test_index.json`, and using `inspect_ast.py` to eliminate exploratory search overhead during coding. Tasks with vague target files must NOT be approved.
+- **Standalone Final QA Work Package Gate:** Verify that every multi-WP task ends with a dedicated standalone final WP (`Compliance, Independent Audit & Full Quality Gate`: `poetry run python run_qa.py` + independent read-only subagent audit -> final atomic commit). Reject or split any WP that bundles the full QA gate together with source code, unit test, or E2E test authoring.
 
 ### 6. Module Sizing & Proactive Decomposition Review (CDE-PYT-018, CDE-TST-011, & CDE-PYT-021)
 - **Verify Line Counts & Table Presence:** Verify that the `Module Size Pre-Flight Check` table in Section I.3 is present and completely filled out for all target files—**explicitly including all test files** under `tests/` and `demo_game/tests/`.

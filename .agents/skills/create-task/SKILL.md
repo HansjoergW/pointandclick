@@ -55,6 +55,7 @@ When creating a new task from the template below, fill in the following fields i
 - **Scope Evaluation & Work Packages (Section I.3 WP Heuristic):**
   - Evaluate the breadth of the planned task: If touching multiple architectural layers (e.g. `core` + `presentation` + `cli`) or creating/modifying more than 2–3 modules, structure Section I.3 with sequential Work Packages (`WP1`, `WP2`, `WP3`, ...).
   - Explicitly enumerate concrete target file paths for both source files and test files under each WP (e.g. `WP1: ... - Source: ... - Tests: ...`), consulting `docs/product/architecture/code_index.json` and `test_index.json`.
+  - **Mandatory Standalone Final QA Work Package:** Every multi-WP task MUST end with a dedicated standalone final WP (`Compliance, Independent Audit & Full Quality Gate`) executing `poetry run python run_qa.py` and the independent read-only subagent audit -> final atomic commit. Never bundle the monolithic full QA gate into a code, unit-test, or E2E authoring WP (those use targeted pytest + `--preflight`).
 - **Mandatory Bug Reproduction & Regression Test Work Package for BUG_FIX Tasks (DOC-TSK-005):**
   - If `task_type` is `BUG_FIX`, **WP1 must always be dedicated to authoring or updating tests that reproduce the reported bug(s)** before any source implementation fixes are scheduled.
   - Follow the test hierarchy:
