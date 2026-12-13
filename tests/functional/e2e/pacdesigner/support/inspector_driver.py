@@ -577,3 +577,105 @@ class InspectorDriverMixin:
         with patch.object(SpriteSheetPicker, "exec", new=_drive_sprite):
             self.click_inspector_button(text_contains="Browse")
         return captured
+
+    def edit_static_audio_emitter_id_in_inspector(self, *, new_id: str) -> None:
+        """Edit the emitter ID field in StaticAudioEmitterInspector and commit."""
+        from pacdesigner.inspector.environment.static_audio_emitter_inspector import StaticAudioEmitterInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, StaticAudioEmitterInspector), (
+            f"Expected StaticAudioEmitterInspector, got {type(w).__name__}"
+        )
+        w._id_edit.setText(new_id)
+        w._id_edit.editingFinished.emit()
+        self._pace(f"Edited static audio emitter ID to '{new_id}'")
+
+    def edit_static_audio_emitter_position_and_distances(
+        self,
+        *,
+        x: int,
+        y: int,
+        min_distance: int,
+        max_distance: int,
+    ) -> None:
+        """Edit position and attenuation distance spinboxes in StaticAudioEmitterInspector."""
+        from pacdesigner.inspector.environment.static_audio_emitter_inspector import StaticAudioEmitterInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, StaticAudioEmitterInspector), (
+            f"Expected StaticAudioEmitterInspector, got {type(w).__name__}"
+        )
+        w._pos_x_spin.setValue(x)
+        w._pos_x_spin.editingFinished.emit()
+        w._pos_y_spin.setValue(y)
+        w._pos_y_spin.editingFinished.emit()
+        w._min_dist_spin.setValue(min_distance)
+        w._min_dist_spin.editingFinished.emit()
+        w._max_dist_spin.setValue(max_distance)
+        w._max_dist_spin.editingFinished.emit()
+        self._pace(f"Edited static emitter pos=({x}, {y}), dist=({min_distance}, {max_distance})")
+
+    def edit_static_audio_emitter_playback(
+        self,
+        *,
+        bus: str,
+        volume: float,
+        attenuation_model: str,
+        loop: bool,
+        enable_panning: bool,
+        audio_file: str | None = None,
+    ) -> None:
+        """Edit playback parameters and optional audio asset via AudioPreviewPicker in StaticAudioEmitterInspector."""
+        from pacdesigner.dialogs.audio_preview_picker import AudioPreviewPicker
+        from pacdesigner.inspector.environment.static_audio_emitter_inspector import StaticAudioEmitterInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, StaticAudioEmitterInspector), (
+            f"Expected StaticAudioEmitterInspector, got {type(w).__name__}"
+        )
+        if audio_file is not None:
+            with (
+                patch.object(AudioPreviewPicker, "exec", return_value=AudioPreviewPicker.DialogCode.Accepted),
+                patch.object(AudioPreviewPicker, "get_selected_asset", return_value=audio_file),
+            ):
+                w._browse_btn.click()
+        w._bus_combo.setCurrentText(bus)
+        w._volume_spin.setValue(volume)
+        w._volume_spin.editingFinished.emit()
+        w._attenuation_combo.setCurrentText(attenuation_model)
+        w._loop_check.setChecked(loop)
+        w._panning_check.setChecked(enable_panning)
+        self._pace(f"Edited static emitter playback bus={bus}, vol={volume}, att={attenuation_model}")
+
+    def click_remove_static_audio_emitter_in_inspector(self) -> None:
+        """Click the Remove button on StaticAudioEmitterInspector."""
+        from pacdesigner.inspector.environment.static_audio_emitter_inspector import StaticAudioEmitterInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, StaticAudioEmitterInspector), (
+            f"Expected StaticAudioEmitterInspector, got {type(w).__name__}"
+        )
+        w._remove_btn.click()
+        self._pace("Clicked Remove button in StaticAudioEmitterInspector")
+
+    def get_static_audio_emitter_inspector_values(self) -> dict[str, object]:
+        """Read current displayed widget values from StaticAudioEmitterInspector."""
+        from pacdesigner.inspector.environment.static_audio_emitter_inspector import StaticAudioEmitterInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, StaticAudioEmitterInspector), (
+            f"Expected StaticAudioEmitterInspector, got {type(w).__name__}"
+        )
+        return {
+            "id": w._id_edit.text(),
+            "x": w._pos_x_spin.value(),
+            "y": w._pos_y_spin.value(),
+            "file": w._file_edit.text(),
+            "bus": w._bus_combo.currentText(),
+            "volume": w._volume_spin.value(),
+            "min_distance": w._min_dist_spin.value(),
+            "max_distance": w._max_dist_spin.value(),
+            "attenuation_model": w._attenuation_combo.currentText(),
+            "loop": w._loop_check.isChecked(),
+            "enable_panning": w._panning_check.isChecked(),
+        }

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Literal, cast
 
+import shiboken6
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -190,7 +191,7 @@ class StaticAudioEmitterInspector(QWidget):
 
     def refresh(self) -> None:
         """Synchronize all controls in-place from DocumentContext without emitting signals."""
-        if self._is_previewing:
+        if not shiboken6.isValid(self) or self._is_previewing:
             return
         emitter = self._context.get_static_audio_emitter(emitter_id=self._emitter_id)
         if emitter is None:
@@ -338,14 +339,17 @@ class StaticAudioEmitterInspector(QWidget):
         if new_emitter == old_emitter:
             self._populate_controls(emitter=old_emitter)
             return
+        renamed = new_emitter.id != old_emitter.id
         cmd = UpdateStaticAudioEmitterCommand(
             context=self._context,
             old_emitter=old_emitter,
             new_emitter=new_emitter,
         )
         self._emitter_id = new_emitter.id
+        self._committed_snapshot = new_emitter.model_copy(deep=True)
         self._context.push_command(command=cmd)
-        self.refresh()
+        if not renamed:
+            self.refresh()
 
     def _on_browse_audio(self) -> None:
         """Open the scoped AudioPreviewPicker and commit the selected audio asset."""

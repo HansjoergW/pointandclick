@@ -871,6 +871,53 @@ covered:
     hash: "3c88d"
     by: [UC-DSN-015]
 
+  # UC-DSN-016: Static Positional Audio Emitters Authoring
+  F-DSN-HIERARCHY-007:
+    hash: "a21c1"
+    by: [UC-DSN-016]
+  F-DSN-HIERARCHY-007-C-001:
+    hash: "03ca0"
+    by: [UC-DSN-016]
+  F-DSN-HIERARCHY-007-C-002:
+    hash: "3c3de"
+    by: [UC-DSN-016]
+  F-DSN-HIERARCHY-007-C-003:
+    hash: "96baa"
+    by: [UC-DSN-016]
+  F-DSN-HIERARCHY-007-C-004:
+    hash: "978fa"
+    by: [UC-DSN-016]
+  F-DSN-INSPECTOR-014:
+    hash: "aa5a2"
+    by: [UC-DSN-016]
+  F-DSN-INSPECTOR-014-C-001:
+    hash: "3c294"
+    by: [UC-DSN-016]
+  F-DSN-INSPECTOR-014-C-002:
+    hash: "90053"
+    by: [UC-DSN-016]
+  F-DSN-INSPECTOR-014-C-003:
+    hash: "f934c"
+    by: [UC-DSN-016]
+  F-DSN-INSPECTOR-014-C-004:
+    hash: "5109c"
+    by: [UC-DSN-016]
+  F-DSN-CANVAS-017:
+    hash: "a7df0"
+    by: [UC-DSN-016]
+  F-DSN-CANVAS-017-C-001:
+    hash: "affa7"
+    by: [UC-DSN-016]
+  F-DSN-CANVAS-017-C-002:
+    hash: "c89b9"
+    by: [UC-DSN-016]
+  F-DSN-CANVAS-017-C-003:
+    hash: "c2ee7"
+    by: [UC-DSN-016]
+  F-DSN-CANVAS-017-C-004:
+    hash: "459f5"
+    by: [UC-DSN-016]
+
 implicit: {}
 
 skipped:

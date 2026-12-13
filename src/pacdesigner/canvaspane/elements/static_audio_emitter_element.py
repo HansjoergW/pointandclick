@@ -141,7 +141,7 @@ class StaticAudioEmitterElement:
         )
 
     def draw_game_pane(self, *, painter: QPainter) -> None:
-        """No-op on GamePane."""
+        """No-op renderer for GamePane because static audio emitters are guide and editor overlays only."""
         _ = painter
 
     def draw_guide_pane(self, *, painter: QPainter) -> None:

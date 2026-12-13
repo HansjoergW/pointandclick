@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-13T05:52:27.289921+00:00",
+  "generated_at": "2026-12-13T06:05:59.985705+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -68,14 +68,14 @@
     "tests/functional/e2e/pacdesigner/support/hierarchy_driver.py": {
       "summary": "Scene Hierarchy tree driver mixin.",
       "category": "e2e",
-      "hash": "sha256:00b5bb9ca8f98bb2a7f7ba8a8976f89f19c384ea12ab9a34952e0741c165154a",
+      "hash": "sha256:38a1ea51bcdc9dc809d082f2d1aa5243b18215eacd7decc616c9334a347bca9b",
       "compliance_rules": [],
       "test_cases": []
     },
     "tests/functional/e2e/pacdesigner/support/inspector_driver.py": {
       "summary": "Property Inspector driver mixin.",
       "category": "e2e",
-      "hash": "sha256:f319f0a56e5b1f377adc19061043f66efbeee073b38488668d69dfd33e27198f",
+      "hash": "sha256:3c495e8caef7d379ee016e2fbdab33431da8ec2889ec5732a9f88ae11bfafad4",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -279,6 +279,17 @@
         "test_shell_empty_state_menu_hierarchy_and_shortcuts",
         "test_shell_pane_shortcuts_and_status_coords",
         "test_shell_toolbar_zones_and_scene_combobox"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_static_audio_emitters.py": {
+      "summary": "End-to-End tests for UC-DSN-016: Static Positional Audio Emitters Authoring.",
+      "category": "e2e",
+      "hash": "sha256:9c6bbdc2b80b55a9fb20d2d3d15234abe838e7047b224618903dd57251d45531",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_e2e_static_audio_emitter_canvas_guides_drag_nudge_and_sync",
+        "test_e2e_static_audio_emitter_hierarchy_and_deletion_lifecycle",
+        "test_e2e_static_audio_emitter_inspector_validation_and_editing"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py": {
@@ -906,6 +917,23 @@
         "test_player_element_manipulation"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvaspane/elements/test_static_audio_emitter_element.py": {
+      "summary": "Unit tests for StaticAudioEmitterElement rendering, drag, zoom invariance, and nudging.",
+      "category": "unit",
+      "hash": "sha256:f413f3ae425c9bb0d8c5e4881aa4d95ec6bb438afb3f01c71efa33a3cf85ee9a",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestStaticAudioEmitterElement",
+        "TestStaticAudioEmitterElement.test_drag_translates_position_with_atomic_undo_command",
+        "TestStaticAudioEmitterElement.test_draw_guide_and_edit_panes_at_zoom",
+        "TestStaticAudioEmitterElement.test_nudge_commits_atomic_position_update",
+        "TestStaticAudioEmitterElement.test_protocols_and_pane_visibility",
+        "test_drag_translates_position_with_atomic_undo_command",
+        "test_draw_guide_and_edit_panes_at_zoom",
+        "test_nudge_commits_atomic_position_update",
+        "test_protocols_and_pane_visibility"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py": {
       "summary": "Unit tests for WalkboxElement.",
       "category": "unit",
@@ -989,11 +1017,12 @@
     "tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py": {
       "summary": "Tests for geometry projection functions.",
       "category": "unit",
-      "hash": "sha256:7b8694708c9e9dcd8a9119feee7692fd6e8c5c03d0fa9e9ec7c6bbd194afc2f2",
+      "hash": "sha256:92bc54dd11effd917e62a554b23fb3e25259d4b38e341311e45dda5733b889dc",
       "compliance_rules": [],
       "test_cases": [
         "test_project_geometry_elements",
         "test_project_geometry_elements_embedded_drawing_hotspot",
+        "test_project_geometry_elements_static_audio_emitters_and_none_position_guard",
         "test_project_geometry_elements_target_entity_hotspot"
       ]
     },
@@ -1119,9 +1148,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py": {
       "summary": "Tests for SceneProjectionBuilder.",
       "category": "unit",
-      "hash": "sha256:9b0dca49ac2adc444569208e6bb4feb8ed5d135ca2c5fb34d4d0d98ec5ddab1e",
+      "hash": "sha256:5f110f50651b7ba50a210e7b3b45352860ab377dc4c56f60ecc73a0e6196d03a",
       "compliance_rules": [],
       "test_cases": [
+        "test_projection_builder_syncs_static_audio_emitter_visibility_and_updates",
         "test_projection_builder_uses_decoupled_strategy_registries",
         "test_scene_projection_builder_animated_sprite_and_drawing_changed",
         "test_scene_projection_builder_animated_sprite_movement_spawn",
@@ -1232,7 +1262,7 @@
     "tests/functional/unit/pacdesigner/commands/test_static_audio_commands.py": {
       "summary": "Unit tests for reversible static positional audio emitter QUndoCommands.",
       "category": "unit",
-      "hash": "sha256:24984141499d51bb8fc5201997785259c67187ede73b4144f9969dc061361f0a",
+      "hash": "sha256:0414dd257bde22075613717767ad5d4d5f1d5d421283561a9c76123657ac731d",
       "compliance_rules": [],
       "test_cases": [
         "TestStaticAudioCommands",
@@ -1355,7 +1385,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:5b29db8ea91f39453008f68766d1587417c22479943397a65ffa0b1a5f10a4b3",
+      "hash": "sha256:a0f5ce0639cfbb80eabe46427f4d1649639a38e1118a84121392d49c91a756cc",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings_composite_nodes",
@@ -1363,6 +1393,7 @@
         "test_scene_tree_model_entity_bound_hotspot",
         "test_scene_tree_model_granular_updates",
         "test_scene_tree_model_on_drawing_changed_preserves_bare_id",
+        "test_scene_tree_model_static_audio_emitter_guide_toggle",
         "test_scene_tree_model_structure",
         "test_scene_tree_view_delete_action",
         "test_scene_tree_view_sync_and_deselection"
@@ -1371,24 +1402,26 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_view.py": {
       "summary": "Unit tests for SceneTreeView component and context actions.",
       "category": "unit",
-      "hash": "sha256:e4735a2fff14176e44ed657d3a667067da6ff8d23b01eef8cfaad05ee142367e",
+      "hash": "sha256:16322a4ad19dabff323dfe6fd5fff733b6720153e87b9365c9f73b389c3116e5",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_view_context_menu_actions",
         "test_scene_tree_view_create_hotspot_action",
         "test_scene_tree_view_delete_action",
         "test_scene_tree_view_prompt_add_drawing",
-        "test_scene_tree_view_selection_and_empty_click"
+        "test_scene_tree_view_selection_and_empty_click",
+        "test_scene_tree_view_static_audio_emitter_create_delete_and_key_del"
       ]
     },
     "tests/functional/unit/pacdesigner/hierarchy/test_tree_builder.py": {
       "summary": "Unit tests for TreeBuilder hierarchy construction.",
       "category": "unit",
-      "hash": "sha256:139dbaa3bbe1ac59d106a7ecd51b8aa34dc9d0fa1620eac2752113a3a3330bac",
+      "hash": "sha256:3b0d091cd1a6b0fc5e1b0bbe4139be9da27eef4f53be001d4fbf486b872752cc",
       "compliance_rules": [],
       "test_cases": [
         "test_tree_builder_drawing_audio_component_node",
-        "test_tree_builder_layers_node_sorted_by_z_index"
+        "test_tree_builder_layers_node_sorted_by_z_index",
+        "test_tree_builder_static_audio_emitters_under_environment_audio"
       ]
     },
     "tests/functional/unit/pacdesigner/hierarchy/test_tree_node_label_integrity.py": {
@@ -1418,6 +1451,23 @@
       "test_cases": [
         "test_environment_inspector_refresh",
         "test_environment_inspector_world_bounds_spinboxes"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/environment/test_static_audio_emitter_inspector.py": {
+      "summary": "Unit tests for StaticAudioEmitterInspector.",
+      "category": "unit",
+      "hash": "sha256:6bf81271f766f338cd6f7c7a52a9079bbd62593c83002cd2dbe47ac9f9fb1aa4",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestStaticAudioEmitterInspector",
+        "TestStaticAudioEmitterInspector.test_distance_clamping_playback_controls_and_browse_clear",
+        "TestStaticAudioEmitterInspector.test_id_validation_rejects_empty_and_duplicate_and_preserves_visibility_on_rename",
+        "TestStaticAudioEmitterInspector.test_initial_population_and_two_tier_spinner_commit",
+        "TestStaticAudioEmitterInspector.test_remove_button_deletes_and_undo_restores",
+        "test_distance_clamping_playback_controls_and_browse_clear",
+        "test_id_validation_rejects_empty_and_duplicate_and_preserves_visibility_on_rename",
+        "test_initial_population_and_two_tier_spinner_commit",
+        "test_remove_button_deletes_and_undo_restores"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py": {
@@ -1586,12 +1636,13 @@
     "tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py": {
       "summary": "Unit tests for InspectorPanel, WalkboxInspector, and HotspotInspector.",
       "category": "unit",
-      "hash": "sha256:7e68f8c6711b1b54d75c0a6b50f007eb8adca1b982aaeadd4dca83da4fb6270b",
+      "hash": "sha256:5bcfee2628db76963c4ad33c04eebaffdc9e891534c8d7ca849ea3bd60551ce2",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_inspector_fields",
         "test_hotspot_inspector_vertex_selected_slot",
         "test_inspector_panel_entrance_and_player_perspective_selection",
+        "test_inspector_panel_static_audio_emitter_routing",
         "test_inspector_panel_switching",
         "test_walkbox_inspector_spinners"
       ]
@@ -1736,7 +1787,7 @@
     "tests/functional/unit/pacdesigner/state/test_audio_emitter_mutator.py": {
       "summary": "Unit tests for static positional audio emitter CRUD, ID validation, and clamping.",
       "category": "unit",
-      "hash": "sha256:3cfb28a0568f25bf51200a92f66f009b4c123b60b62bae8f7a0e09cf42cc0e32",
+      "hash": "sha256:7879990b5f726b3ce1dd540717817acf1991ea5bc07c135217046bb6c7237f8c",
       "compliance_rules": [],
       "test_cases": [
         "TestAudioEmitterMutator",

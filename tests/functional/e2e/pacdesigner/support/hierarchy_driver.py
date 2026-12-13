@@ -209,6 +209,25 @@ class HierarchyDriverMixin:
         self._window.tree_view.keyPressEvent(event)
         self._pace("Pressed Del key in SceneTreeView to delete selected layer")
 
+    def add_static_audio_emitter_via_tree_context_menu(self) -> None:
+        """Invoke Add Audio Emitter context menu action on Environment -> Audio."""
+        self._trigger_tree_context_menu_action(item_id="audio", action_text_contains="Add Audio Emitter")
+        self._pace("Added static audio emitter via Environment -> Audio context menu")
+
+    def delete_static_audio_emitter_via_tree_context_menu(self, *, emitter_id: str) -> None:
+        """Invoke Delete Audio Emitter context menu action on a static emitter node."""
+        self._trigger_tree_context_menu_action(
+            item_id=f"audio_emitter:{emitter_id}",
+            action_text_contains=f"Delete Audio Emitter '{emitter_id}'",
+        )
+        self._pace(f"Deleted static audio emitter '{emitter_id}' via tree context menu")
+
+    def delete_selected_tree_item_via_del_key(self) -> None:
+        """Press Del key in SceneTreeView to delete the currently selected deletable item."""
+        event = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Delete, Qt.KeyboardModifier.NoModifier)
+        self._window.tree_view.keyPressEvent(event)
+        self._pace("Pressed Del key in SceneTreeView")
+
     def get_tree_item_index_valid(self, *, item_id: str) -> bool:
         """Return True if item_id exists in SceneTreeModel."""
         idx: QModelIndex = self._window.tree_view._model.find_index_by_id(item_id=item_id, column=0)

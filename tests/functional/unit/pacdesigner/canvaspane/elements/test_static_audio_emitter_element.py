@@ -11,6 +11,7 @@ from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.protocols import CanvasElement, ZoomAwareElement
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.audio.models import AudioBus, AudioEmitterModel
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.models import SceneAudioConfig
 
@@ -84,27 +85,27 @@ class TestStaticAudioEmitterElement:
 
         # Miss outside hit radius returns False
         miss = CanvasMouseEvent(
-            scene_pos=QPointF(10.0, 10.0),
+            scene_pos=Point(x=10.0, y=10.0),
             button=Qt.MouseButton.LeftButton,
         )
         assert elem.on_edit_mouse_press(event=miss) is False
 
         # Press on handle, move (+40, -30) in canvas coords -> (+40, +30) in game coords
         press = CanvasMouseEvent(
-            scene_pos=start_pos,
+            scene_pos=Point(x=start_pos.x(), y=start_pos.y()),
             button=Qt.MouseButton.LeftButton,
         )
         assert elem.on_edit_mouse_press(event=press) is True
 
         move = CanvasMouseEvent(
-            scene_pos=QPointF(start_pos.x() + 40.0, start_pos.y() - 30.0),
+            scene_pos=Point(x=start_pos.x() + 40.0, y=start_pos.y() - 30.0),
             button=Qt.MouseButton.NoButton,
         )
         assert elem.on_edit_mouse_move(event=move) is True
         assert ctx.undo_stack.count() == 0  # not yet committed during drag
 
         release = CanvasMouseEvent(
-            scene_pos=QPointF(start_pos.x() + 40.0, start_pos.y() - 30.0),
+            scene_pos=Point(x=start_pos.x() + 40.0, y=start_pos.y() - 30.0),
             button=Qt.MouseButton.LeftButton,
         )
         assert elem.on_edit_mouse_release(event=release) is True

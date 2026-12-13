@@ -56,14 +56,14 @@ No modifications allowed during implementation without moving the task back to U
 Expose and enable full authoring of **static positional audio emitters** (`AudioEmitterModel` entries in `scene.audio.emitters` with `position: PixelPoint` and `target_entity_id: None`) inside `pacdesigner`, matching the existing framework contract (`FW-AUDIO`, `F-FW-AUDIO-003`). Static emitters will appear as `<emitter_id>` child nodes directly under `Environment -> Audio` with individual `GuidePane` toggles and atomic Add/Delete commands (`F-DSN-HIERARCHY-007`), a dedicated property inspector (`F-DSN-INSPECTOR-014`), and passive `GuidePane` attenuation rings plus a zoom-invariant draggable position handle on `EditorPane` (`F-DSN-CANVAS-017`), together with E2E use case and coverage registration (`e2e_coverage.yaml`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Hierarchy Display & Isolation (`F-DSN-HIERARCHY-007-C-001`):** Static emitters (`target_entity_id is None`) in `scene.audio.emitters` appear as bare `<emitter_id>` children under `Environment -> Audio`, while entity-attached emitters remain exclusively under their target `Drawing` node.
-- [ ] **GuidePane Visibility Toggles (`F-DSN-HIERARCHY-007-C-002`):** `Environment -> Audio` retains empty `[-][-]` visibility columns; each static `<emitter_id>` child exposes a checkbox strictly in `COL_GUIDE` that toggles its canvas guide independently of `GamePane`.
-- [ ] **Emitter Creation Lifecycle (`F-DSN-HIERARCHY-007-C-003`):** Right-clicking `Environment -> Audio` offers `Add Audio Emitter`, which pushes an atomic `QUndoCommand` creating a static emitter (`emitter_N`, `file=""`, viewport-centered `PixelPoint`, `min_distance=100`, `max_distance=600`, `bus=ambience`) and immediately selects it.
-- [ ] **Emitter Deletion Lifecycle (`F-DSN-HIERARCHY-007-C-004`, `F-DSN-INSPECTOR-014-C-003`):** Deleting a static emitter via tree context menu, `Del` key, or Inspector `Remove` button pushes an atomic `QUndoCommand`, clears selection cleanly, and restores the exact emitter on undo.
-- [ ] **Dedicated Static Emitter Inspector (`F-DSN-INSPECTOR-014-C-001`, `C-002`):** Selecting `<emitter_id>` mounts `StaticAudioEmitterInspector` exposing integer `QSpinBox` controls for `position` (`x`, `y`) plus `id`, `file` (`AudioPreviewPicker` scoped to `assets/audio`), `bus`, `volume`, `min_distance`, `max_distance`, `attenuation_model`, `loop`, and `enable_panning` with two-tier spinner dispatch and atomic undo/redo.
-- [ ] **ID Uniqueness, Rename Continuity & Distance Clamping (`F-DSN-INSPECTOR-014-C-004`):** Empty or duplicate emitter IDs (across all entries in `scene.audio.emitters`) are rejected/reverted; valid renames update the hierarchy label while preserving active selection and `GuidePane` visibility; commits clamp `min_distance >= 0` and `max_distance >= max(1, min_distance)`.
-- [ ] **GuidePane Attenuation Rings (`F-DSN-CANVAS-017-C-001`):** Enabled static emitters render a non-interactive center anchor and concentric `min_distance` (inner) and `max_distance` (outer dashed) circles at `emitter.position` on `GuidePane` (safely skipping emitters with `position is None`).
-- [ ] **EditorPane Direct Manipulation (`F-DSN-CANVAS-017-C-002`, `C-003`, `C-004`):** Selecting a static emitter renders a zoom-invariant draggable position handle and concentric preview circles on `EditorPane` independent of `GuidePane` (radii strictly Inspector-driven); dragging or arrow-key nudging (1px / 5px `Shift`) translates `emitter.position` via atomic `QUndoCommand` and immediately synchronizes `GuidePane` and Inspector (and vice versa on Inspector edits).
+- [x] **Hierarchy Display & Isolation (`F-DSN-HIERARCHY-007-C-001`):** Static emitters (`target_entity_id is None`) in `scene.audio.emitters` appear as bare `<emitter_id>` children under `Environment -> Audio`, while entity-attached emitters remain exclusively under their target `Drawing` node.
+- [x] **GuidePane Visibility Toggles (`F-DSN-HIERARCHY-007-C-002`):** `Environment -> Audio` retains empty `[-][-]` visibility columns; each static `<emitter_id>` child exposes a checkbox strictly in `COL_GUIDE` that toggles its canvas guide independently of `GamePane`.
+- [x] **Emitter Creation Lifecycle (`F-DSN-HIERARCHY-007-C-003`):** Right-clicking `Environment -> Audio` offers `Add Audio Emitter`, which pushes an atomic `QUndoCommand` creating a static emitter (`emitter_N`, `file=""`, viewport-centered `PixelPoint`, `min_distance=100`, `max_distance=600`, `bus=ambience`) and immediately selects it.
+- [x] **Emitter Deletion Lifecycle (`F-DSN-HIERARCHY-007-C-004`, `F-DSN-INSPECTOR-014-C-003`):** Deleting a static emitter via tree context menu, `Del` key, or Inspector `Remove` button pushes an atomic `QUndoCommand`, clears selection cleanly, and restores the exact emitter on undo.
+- [x] **Dedicated Static Emitter Inspector (`F-DSN-INSPECTOR-014-C-001`, `C-002`):** Selecting `<emitter_id>` mounts `StaticAudioEmitterInspector` exposing integer `QSpinBox` controls for `position` (`x`, `y`) plus `id`, `file` (`AudioPreviewPicker` scoped to `assets/audio`), `bus`, `volume`, `min_distance`, `max_distance`, `attenuation_model`, `loop`, and `enable_panning` with two-tier spinner dispatch and atomic undo/redo.
+- [x] **ID Uniqueness, Rename Continuity & Distance Clamping (`F-DSN-INSPECTOR-014-C-004`):** Empty or duplicate emitter IDs (across all entries in `scene.audio.emitters`) are rejected/reverted; valid renames update the hierarchy label while preserving active selection and `GuidePane` visibility; commits clamp `min_distance >= 0` and `max_distance >= max(1, min_distance)`.
+- [x] **GuidePane Attenuation Rings (`F-DSN-CANVAS-017-C-001`):** Enabled static emitters render a non-interactive center anchor and concentric `min_distance` (inner) and `max_distance` (outer dashed) circles at `emitter.position` on `GuidePane` (safely skipping emitters with `position is None`).
+- [x] **EditorPane Direct Manipulation (`F-DSN-CANVAS-017-C-002`, `C-003`, `C-004`):** Selecting a static emitter renders a zoom-invariant draggable position handle and concentric preview circles on `EditorPane` independent of `GuidePane` (radii strictly Inspector-driven); dragging or arrow-key nudging (1px / 5px `Shift`) translates `emitter.position` via atomic `QUndoCommand` and immediately synchronizes `GuidePane` and Inspector (and vice versa on Inspector edits).
 - [ ] **E2E Coverage & Spec Sync:** Dedicated E2E tests verify all 12 constraints via `DesignerAppDriver`, `docs/product/usecases/dsn/e2e_coverage.yaml` registers all hashes, and all 3 specs (`DSN-HIERARCHY`, `DSN-INSPECTOR`, `DSN-CANVAS`) are updated to `IMPLEMENTED` / `Tested: true` with `poetry run python run_qa.py` passing 100%.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -75,21 +75,21 @@ If a decision affects the global architecture, write an ADR first or update the 
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-DSN-HIERARCHY-007` | Feature | Static positional audio emitters under `Environment -> Audio` | [ ] | [ ] | [ ] |
-| `F-DSN-HIERARCHY-007-C-001` | Constraint | List `target_entity_id is None` emitters as bare `<emitter_id>` children under `Environment -> Audio` | [ ] | [ ] | [ ] |
-| `F-DSN-HIERARCHY-007-C-002` | Constraint | `Environment -> Audio` keeps `[-][-]`; emitter children show `COL_GUIDE` toggle only | [ ] | [ ] | [ ] |
-| `F-DSN-HIERARCHY-007-C-003` | Constraint | `Add Audio Emitter` context menu creates default `emitter_N` (`file=""`) at viewport center with atomic `QUndoCommand` and auto-selects | [ ] | [ ] | [ ] |
-| `F-DSN-HIERARCHY-007-C-004` | Constraint | Delete emitter child via context menu or `Del` key with atomic `QUndoCommand` undo/redo | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-014` | Feature | Dedicated static positional audio emitter property inspector | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-014-C-001` | Constraint | Selecting static `<emitter_id>` mounts dedicated static emitter inspector form | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-014-C-002` | Constraint | Integer `QSpinBox` for `position` (`x`, `y`) plus `id`, `file`, `bus`, `volume`, `min_distance`, `max_distance`, `attenuation_model`, `loop`, `enable_panning` with atomic undo | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-014-C-003` | Constraint | `Remove` button deletes emitter via atomic `QUndoCommand`, clears selection, and restores on undo | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-014-C-004` | Constraint | Reject/revert empty or duplicate emitter IDs, preserve selection & GuidePane visibility on valid rename, and clamp `min_distance >= 0` / `max_distance >= max(1, min_distance)` | [ ] | [ ] | [ ] |
-| `F-DSN-CANVAS-017` | Feature | Static positional audio emitter visualization & direct manipulation | [ ] | [ ] | [ ] |
-| `F-DSN-CANVAS-017-C-001` | Constraint | `GuidePane` renders non-interactive center anchor + concentric `min_distance`/`max_distance` circles at `emitter.position` | [ ] | [ ] | [ ] |
-| `F-DSN-CANVAS-017-C-002` | Constraint | `EditorPane` renders zoom-invariant draggable position handle + concentric preview circles independent of `GuidePane`; radii Inspector-driven | [ ] | [ ] | [ ] |
-| `F-DSN-CANVAS-017-C-003` | Constraint | Dragging or arrow-key nudging (1px / 5px `Shift`) translates `emitter.position` with atomic `QUndoCommand` and immediate sync | [ ] | [ ] | [ ] |
-| `F-DSN-CANVAS-017-C-004` | Constraint | Inspector edits to `position`, `min_distance`, or `max_distance` immediately update `EditorPane` and `GuidePane` | [ ] | [ ] | [ ] |
+| `F-DSN-HIERARCHY-007` | Feature | Static positional audio emitters under `Environment -> Audio` | [x] | [x] | [x] |
+| `F-DSN-HIERARCHY-007-C-001` | Constraint | List `target_entity_id is None` emitters as bare `<emitter_id>` children under `Environment -> Audio` | [x] | [x] | [x] |
+| `F-DSN-HIERARCHY-007-C-002` | Constraint | `Environment -> Audio` keeps `[-][-]`; emitter children show `COL_GUIDE` toggle only | [x] | [x] | [x] |
+| `F-DSN-HIERARCHY-007-C-003` | Constraint | `Add Audio Emitter` context menu creates default `emitter_N` (`file=""`) at viewport center with atomic `QUndoCommand` and auto-selects | [x] | [x] | [x] |
+| `F-DSN-HIERARCHY-007-C-004` | Constraint | Delete emitter child via context menu or `Del` key with atomic `QUndoCommand` undo/redo | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-014` | Feature | Dedicated static positional audio emitter property inspector | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-014-C-001` | Constraint | Selecting static `<emitter_id>` mounts dedicated static emitter inspector form | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-014-C-002` | Constraint | Integer `QSpinBox` for `position` (`x`, `y`) plus `id`, `file`, `bus`, `volume`, `min_distance`, `max_distance`, `attenuation_model`, `loop`, `enable_panning` with atomic undo | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-014-C-003` | Constraint | `Remove` button deletes emitter via atomic `QUndoCommand`, clears selection, and restores on undo | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-014-C-004` | Constraint | Reject/revert empty or duplicate emitter IDs, preserve selection & GuidePane visibility on valid rename, and clamp `min_distance >= 0` / `max_distance >= max(1, min_distance)` | [x] | [x] | [x] |
+| `F-DSN-CANVAS-017` | Feature | Static positional audio emitter visualization & direct manipulation | [x] | [x] | [x] |
+| `F-DSN-CANVAS-017-C-001` | Constraint | `GuidePane` renders non-interactive center anchor + concentric `min_distance`/`max_distance` circles at `emitter.position` | [x] | [x] | [x] |
+| `F-DSN-CANVAS-017-C-002` | Constraint | `EditorPane` renders zoom-invariant draggable position handle + concentric preview circles independent of `GuidePane`; radii Inspector-driven | [x] | [x] | [x] |
+| `F-DSN-CANVAS-017-C-003` | Constraint | Dragging or arrow-key nudging (1px / 5px `Shift`) translates `emitter.position` with atomic `QUndoCommand` and immediate sync | [x] | [x] | [x] |
+| `F-DSN-CANVAS-017-C-004` | Constraint | Inspector edits to `position`, `min_distance`, or `max_distance` immediately update `EditorPane` and `GuidePane` | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - **None.** Reuses existing `AudioEmitterModel` (`src/pacframework/core/audio/models.py`) inside `SceneModel.audio.emitters` (`position: PixelPoint | None`, `target_entity_id: str | None`).
@@ -167,7 +167,7 @@ If a decision affects the global architecture, write an ADR first or update the 
       - `[MODIFY]` `tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py`
       - `[MODIFY]` `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: E2E Tests, Use Case & Coverage Registration, and Spec Status Sync**
+  - [x] **WP5: E2E Tests, Use Case & Coverage Registration, and Spec Status Sync**
     - Docs / E2E:
       - `[NEW]` `tests/functional/e2e/pacdesigner/test_e2e_static_audio_emitters.py`
       - `[NEW/MODIFY]` `docs/product/usecases/dsn/` & `docs/product/usecases/dsn/e2e_coverage.yaml`
@@ -256,12 +256,20 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [test_static_audio_emitter_element.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/elements/test_static_audio_emitter_element.py)
   - [MODIFY] [test_geometry_projection.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py)
   - [MODIFY] [test_projection_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py)
+- [x] **WP5 — E2E Tests, Use Case & Spec Sync**
+  - [NEW] [test_e2e_static_audio_emitters.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_static_audio_emitters.py)
+  - [MODIFY] [hierarchy_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/hierarchy_driver.py)
+  - [MODIFY] [inspector_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_driver.py)
+  - [NEW] [UC-DSN-016-static-positional-audio-emitters.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-016-static-positional-audio-emitters.md)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml)
+  - [MODIFY] [DSN-HIERARCHY.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-HIERARCHY.md), [DSN-INSPECTOR.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md), [DSN-CANVAS.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md)
 
 ### 3. Execution Log / Notes
 - **WP1 completed:** Implemented pure static emitter CRUD/validation/clamping in `audio_emitter_mutator.py`, `VisibilityManager.rename_item`, thin `DocumentContext` facade, and `Add/Update/DeleteStaticAudioEmitterCommand`. Targeted unit tests (16/16), Ruff, and Pyright passed; `P-DES-ARC-005` interim errors expected until WP2–WP4 wire UI callers.
 - **WP2 completed:** Added static audio emitter children (`audio_emitter:<id>`) under `Environment -> Audio`, `COL_GUIDE`-only visibility toggles, `Add Audio Emitter` / `Delete Audio Emitter` context menu actions, and `Del` key deletion. Targeted tests (18/18), Ruff, and Pyright passed.
 - **WP3 completed:** Implemented `StaticAudioEmitterInspector` (position, ID validation/rename, file picker, bus, volume, distance clamping, attenuation, loop, panning, remove) and routed `audio_emitter:` in `InspectorPanel`. Targeted tests (10/10), Ruff, and Pyright passed.
 - **WP4 completed:** Implemented `StaticAudioEmitterElement` (GuidePane attenuation rings + center anchor, EditorPane zoom-invariant drag handle + preview rings + arrow-key nudging with atomic `QUndoCommand`) and projected static emitters in `geometry_projection.py` with `position is None` guard. Targeted tests (17/17), Ruff, and Pyright passed.
+- **WP5 completed:** Added `UC-DSN-016` and `test_e2e_static_audio_emitters.py` (3 scenarios covering all 12 constraints), registered hashes in `e2e_coverage.yaml` (0 uncovered in `DSN-HIERARCHY`, `DSN-INSPECTOR`, `DSN-CANVAS`), synced all 3 specs to `IMPLEMENTED`/`true`, added `shiboken6.isValid(self)` guard (`P-CDE-QT6-014`) and rename-safe commit handling in `StaticAudioEmitterInspector`, updated docstring cache & indexes, and passed `run_qa.py --preflight` 100%.
 
 ---
 

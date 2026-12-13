@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-13T05:52:25.547148+00:00",
+  "generated_at": "2026-12-13T06:05:58.906045+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1555,7 +1555,7 @@
     "src/pacdesigner/canvaspane/elements/__init__.py": {
       "summary": "Concrete canvas elements for the scene designer canvas.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:2c6fa3d5e9a4533830beb8580967bd50917efad87261a418888afbbe54da9bd4",
+      "hash": "sha256:f41c2608c73e3cca141b9a964d1d8b2e1810177a5dfc11b8e3e6b6d50604f688",
       "symbols": [
         "BackgroundElement",
         "DrawableElement",
@@ -1563,6 +1563,7 @@
         "HotspotElement",
         "NavigationPointElement",
         "PlayerCharacterElement",
+        "StaticAudioEmitterElement",
         "WalkboxElement",
         "calculate_perspective_scale"
       ]
@@ -1629,6 +1630,14 @@
       "hash": "sha256:734e22d4ff515cfb11dd501e2e99fb81a9927cffb0289e279ba3a56597320cfb",
       "symbols": [
         "PlayerCharacterElement"
+      ]
+    },
+    "src/pacdesigner/canvaspane/elements/static_audio_emitter_element.py": {
+      "summary": "Canvas element for static positional audio emitters on GuidePane and EditorPane.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:0da21c3c157ad5cd2731c0f4dafee2674df130ea787eff6bedd8b82fc0e0605b",
+      "symbols": [
+        "StaticAudioEmitterElement"
       ]
     },
     "src/pacdesigner/canvaspane/elements/walkbox_element.py": {
@@ -1734,7 +1743,7 @@
     "src/pacdesigner/canvaspane/projection/geometry_projection.py": {
       "summary": "Geometry projection functions for walkboxes, hotspots, and navigation markers.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:783020f7362513838894bbc8add38bd36594e5ef56d9cd1d7b81b11dee965342",
+      "hash": "sha256:64ca02f0203f07c086ddbdaf14d751b5363e84143bf2825fb0e860c5fe9102d4",
       "symbols": [
         "project_geometry_elements"
       ]
@@ -2086,7 +2095,7 @@
     "src/pacdesigner/hierarchy/scene_tree_model.py": {
       "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:80f52ec19d20e7948a4ca9972d333cde9ae93c009ba52b07bdcdf37eab484f1e",
+      "hash": "sha256:0fecf305914ee63fc20f8de184c782b5e49e44fbe2a6ebf10cfa07b06abf6927",
       "symbols": [
         "SceneTreeModel"
       ]
@@ -2094,7 +2103,7 @@
     "src/pacdesigner/hierarchy/scene_tree_view.py": {
       "summary": "Tree view displaying scene component hierarchy with dual-column visibility toggles and selection sync.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:09f362bb796b7ab7dd4c4063a4395871752c46d3413dc58d0bca8cbac72e0a5e",
+      "hash": "sha256:ba0a82bd361f35a344ea56bdda1c680301e091292b8bfffd4690d9f71888a031",
       "symbols": [
         "SceneTreeView"
       ]
@@ -2102,7 +2111,7 @@
     "src/pacdesigner/hierarchy/tree_builder.py": {
       "summary": "Builder service for constructing SceneTreeModel hierarchy according to 3-pillar taxonomy.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:10432a5c00eec38816f94325da6ca4d925ff15b9c6a7ab4b32932178ede929b4",
+      "hash": "sha256:b4a35e7726d8e6274d8620112b81ff7b446362b7c1cabac5d7bcafb57f1a5e91",
       "symbols": [
         "TreeBuilder"
       ]
@@ -2118,7 +2127,7 @@
     "src/pacdesigner/hierarchy/tree_visibility_helper.py": {
       "summary": "Helper classes and logic for SceneTreeModel visibility toggles and state resolution.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:f8afa2702a89d9d6909a857f518c07e7e98e21399f5ae3dfc3c891888c3fef56",
+      "hash": "sha256:1d11b14654aa1402d7fad08cef399ce8f251137b42c9277f6b6756c168b07e6b",
       "symbols": [
         "TreeVisibilityHelper"
       ]
@@ -2181,10 +2190,11 @@
     "src/pacdesigner/inspector/environment/__init__.py": {
       "summary": "Package exports for environment property inspectors.",
       "layer": "designer.inspector",
-      "hash": "sha256:fea2389ffcbd748f5bd2a491fa7f66e325619bd9d0700fc596612f483cd672ae",
+      "hash": "sha256:706efeefca46a5863940dc2fa9ecb76989dc87ccd14794ad64a755058ac419ef",
       "symbols": [
         "AudioInspector",
-        "EnvironmentInspector"
+        "EnvironmentInspector",
+        "StaticAudioEmitterInspector"
       ]
     },
     "src/pacdesigner/inspector/environment/audio_inspector.py": {
@@ -2201,6 +2211,14 @@
       "hash": "sha256:a77c2edaafb6ecf44545aaaecfb099d91cfcda0d3b79bb021ec8b05966450f87",
       "symbols": [
         "EnvironmentInspector"
+      ]
+    },
+    "src/pacdesigner/inspector/environment/static_audio_emitter_inspector.py": {
+      "summary": "Property inspector for editing static positional audio emitters in Scene Designer.",
+      "layer": "designer.inspector",
+      "hash": "sha256:f9f3985db08ee3dbbebf30567252f16f50fc2ffb9485024f99ef1f36a2f68323",
+      "symbols": [
+        "StaticAudioEmitterInspector"
       ]
     },
     "src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py": {
@@ -2222,7 +2240,7 @@
     "src/pacdesigner/inspector/inspector_panel.py": {
       "summary": "InspectorPanel hosting dynamic property forms based on active selection.",
       "layer": "designer.inspector",
-      "hash": "sha256:2d47906f64feeb54423b1702122f4483a79a9182516e7ccad35b45933801dd6c",
+      "hash": "sha256:6034fb01c89acdcc648d2a9917fb5d74e3253e639b9654644068f47e47052329",
       "symbols": [
         "InspectorPanel",
         "InspectorWidgetProtocol"
