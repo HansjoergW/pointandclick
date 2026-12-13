@@ -278,3 +278,36 @@ def test_get_drawing_audio_emitter_and_mapping() -> None:
     assert ctx.get_drawing_audio_emitter(drawing_id="bat_patrol") == bat_em
     assert ctx.get_drawing_audio_emitter(drawing_id="unknown") is None
     assert ctx.get_drawing_audio_emitters() == {"bat_patrol": bat_em}
+
+
+def test_static_audio_emitter_facade_and_visibility_rename() -> None:
+    """Verify DocumentContext static audio emitter facade and VisibilityManager rename migration."""
+    from pacframework.core.audio.models import AudioBus, AudioEmitterModel
+
+    ctx = DocumentContext()
+    assert ctx.generate_unique_audio_emitter_id() == "emitter_1"
+    assert ctx.is_audio_emitter_id_unique(candidate_id="emitter_1") is True
+
+    em = AudioEmitterModel(
+        id="emitter_1",
+        file="",
+        bus=AudioBus.AMBIENCE,
+        position=PixelPoint(x=300, y=200),
+    )
+    ctx.add_static_audio_emitter(emitter=em)
+    ctx.set_selection(item_id="audio_emitter:emitter_1")
+    ctx.set_item_visibility(entity_id="audio_emitter:emitter_1", pane="guide", visible=False)
+    ctx.set_item_visibility(entity_id="audio_emitter:emitter_1", pane="game", visible=False)
+    ctx.set_entity_visible(entity_id="audio_emitter:emitter_1", visible=False)
+
+    renamed = em.model_copy(update={"id": "wind_loop"})
+    assert ctx.update_static_audio_emitter(emitter_id="emitter_1", updated=renamed) is True
+    assert ctx.update_static_audio_emitter(emitter_id="missing", updated=renamed) is False
+    assert ctx.selected_item_id == "audio_emitter:wind_loop"
+    assert ctx.get_item_visible(entity_id="audio_emitter:wind_loop", pane="guide") is False
+    assert ctx.get_item_visible(entity_id="audio_emitter:wind_loop", pane="game") is False
+
+    removed = ctx.remove_static_audio_emitter(emitter_id="wind_loop")
+    assert removed is not None
+    assert ctx.selected_item_id is None
+    assert ctx.remove_static_audio_emitter(emitter_id="wind_loop") is None

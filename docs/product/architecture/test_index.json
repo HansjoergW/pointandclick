@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-12T10:16:04.945999+00:00",
+  "generated_at": "2026-12-13T05:52:27.289921+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1229,6 +1229,21 @@
         "test_update_world_bounds_command"
       ]
     },
+    "tests/functional/unit/pacdesigner/commands/test_static_audio_commands.py": {
+      "summary": "Unit tests for reversible static positional audio emitter QUndoCommands.",
+      "category": "unit",
+      "hash": "sha256:24984141499d51bb8fc5201997785259c67187ede73b4144f9969dc061361f0a",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestStaticAudioCommands",
+        "TestStaticAudioCommands.test_add_command_redo_and_undo",
+        "TestStaticAudioCommands.test_delete_command_clears_selection_and_restores_index_on_undo",
+        "TestStaticAudioCommands.test_update_command_supports_rename_and_visibility_migration",
+        "test_add_command_redo_and_undo",
+        "test_delete_command_clears_selection_and_restores_index_on_undo",
+        "test_update_command_supports_rename_and_visibility_migration"
+      ]
+    },
     "tests/functional/unit/pacdesigner/commands/test_vertex_commands.py": {
       "summary": "Tests for pacdesigner vertex and polygon commands.",
       "category": "unit",
@@ -1718,6 +1733,23 @@
         "test_toggle_playback_updates_button_text"
       ]
     },
+    "tests/functional/unit/pacdesigner/state/test_audio_emitter_mutator.py": {
+      "summary": "Unit tests for static positional audio emitter CRUD, ID validation, and clamping.",
+      "category": "unit",
+      "hash": "sha256:3cfb28a0568f25bf51200a92f66f009b4c123b60b62bae8f7a0e09cf42cc0e32",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestAudioEmitterMutator",
+        "TestAudioEmitterMutator.test_add_update_and_remove_static_audio_emitter",
+        "TestAudioEmitterMutator.test_clamp_emitter_distances",
+        "TestAudioEmitterMutator.test_id_uniqueness_checks_all_emitters_and_rejects_empty",
+        "TestAudioEmitterMutator.test_list_and_get_filter_only_static_emitters",
+        "test_add_update_and_remove_static_audio_emitter",
+        "test_clamp_emitter_distances",
+        "test_id_uniqueness_checks_all_emitters_and_rejects_empty",
+        "test_list_and_get_filter_only_static_emitters"
+      ]
+    },
     "tests/functional/unit/pacdesigner/state/test_cutscene_mutator.py": {
       "summary": "Unit tests for CutsceneMutator scene cutscene and nested ActionList mutations.",
       "category": "unit",
@@ -1743,7 +1775,7 @@
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
       "summary": "Tests for DocumentContext state management and native Qt Signals.",
       "category": "unit",
-      "hash": "sha256:92cdc1095cfc4f9ac14ac5904644e086df6308176cf88c826cf888d74086865b",
+      "hash": "sha256:aaa5b42a030ec185f7cd82ec7ca2cae70718d86285a4f830af2e49bdd2a3b61b",
       "compliance_rules": [],
       "test_cases": [
         "test_document_context_initialization",
@@ -1753,6 +1785,7 @@
         "test_document_context_selection",
         "test_get_drawing_audio_emitter_and_mapping",
         "test_save_validates_against_scene_schema",
+        "test_static_audio_emitter_facade_and_visibility_rename",
         "test_viewport_dimensions_remains_virtual_resolution_with_world_bounds"
       ]
     },

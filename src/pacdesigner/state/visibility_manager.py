@@ -122,3 +122,21 @@ class VisibilityManager(QObject):
             hidden_set.discard(entity_id)
 
         self.item_visibility_changed.emit(entity_id, pane, visible)
+
+    def rename_item(self, *, old_entity_id: str, new_entity_id: str) -> None:
+        """Migrate visibility state keys atomically when an entity or emitter is renamed.
+
+        Args:
+            old_entity_id: Previous compound or entity identifier.
+            new_entity_id: New compound or entity identifier.
+        """
+        if old_entity_id == new_entity_id:
+            return
+        if old_entity_id in self._hidden_game_items:
+            self._hidden_game_items.discard(old_entity_id)
+            self._hidden_game_items.add(new_entity_id)
+        if old_entity_id in self._hidden_guide_items:
+            self._hidden_guide_items.discard(old_entity_id)
+            self._hidden_guide_items.add(new_entity_id)
+        if old_entity_id in self._entity_visibility:
+            self._entity_visibility[new_entity_id] = self._entity_visibility.pop(old_entity_id)

@@ -2,7 +2,7 @@
 id: TASK-304
 title: Implement Static Positional Audio Emitters in Scene Designer
 type: task
-status: ready_to_implement
+status: active
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-304: Implement Static Positional Audio Emitters in Scene Designer."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-304: Implement Static Positional Audio Emitters in Scene Designer
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - SpecSession: [SPEC-SESSION-017](../../specs/archive/SPEC-SESSION-017-designer-static-audio-emitters.md)
@@ -23,7 +23,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [code.md](../../guidelines/code.md), [tests.md](../../guidelines/tests.md), [designer.md](../../guidelines/designer.md), [python_pyside6_guideline.md](../../guidelines/code/python_pyside6_guideline.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `2fcb9077-8e89-4433-8aff-c84a9c5ed53f`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `80f5e6d6-1c29-4f22-be1b-af523b32c277`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-304-thoughts.md](../../../scratch/TASK-304-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -125,7 +125,7 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Declarative Overrides & Behavior Suppression:**
   - N/A — No engine runtime behaviors are suppressed or overridden.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Static Audio Emitter State Mutator, Visibility Rename & Reversible Undo Commands**
+  - [x] **WP1: Static Audio Emitter State Mutator, Visibility Rename & Reversible Undo Commands**
     - Source:
       - `[NEW]` `src/pacdesigner/state/audio_emitter_mutator.py`
       - `[MODIFY]` `src/pacdesigner/state/visibility_manager.py`
@@ -220,17 +220,21 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1 — State & Commands**
+  - [NEW] [audio_emitter_mutator.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/audio_emitter_mutator.py)
+  - [MODIFY] [visibility_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/visibility_manager.py)
+  - [MODIFY] [document_context.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py)
+  - [NEW] [static_audio_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/static_audio_commands.py)
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/__init__.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 — Unit Tests**
+  - [NEW] [test_audio_emitter_mutator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/state/test_audio_emitter_mutator.py)
+  - [MODIFY] [test_document_context.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/state/test_document_context.py)
+  - [NEW] [test_static_audio_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_static_audio_commands.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 completed:** Implemented pure static emitter CRUD/validation/clamping in `audio_emitter_mutator.py`, `VisibilityManager.rename_item`, thin `DocumentContext` facade, and `Add/Update/DeleteStaticAudioEmitterCommand`. Targeted unit tests (16/16), Ruff, and Pyright passed; `P-DES-ARC-005` interim errors expected until WP2–WP4 wire UI callers.
 
 ---
 
