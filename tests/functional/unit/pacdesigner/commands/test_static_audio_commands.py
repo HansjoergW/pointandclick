@@ -75,3 +75,6 @@ class TestStaticAudioCommands:
 
         ctx.undo_stack.undo()
         assert [e.id for e in ctx.list_static_audio_emitters()] == ["emitter_1", "emitter_2"]
+
+        ctx.undo_stack.redo()
+        assert [e.id for e in ctx.list_static_audio_emitters()] == ["emitter_2"]

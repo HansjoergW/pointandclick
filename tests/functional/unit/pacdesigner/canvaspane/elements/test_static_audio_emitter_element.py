@@ -67,17 +67,40 @@ class TestStaticAudioEmitterElement:
         elem.set_zoom(zoom=2.0)
         assert elem.zoom == 2.0
 
-        img = QImage(800, 800, QImage.Format.Format_ARGB32)
-        painter = QPainter(img)
-        try:
-            elem.draw_game_pane(painter=painter)
-            elem.draw_guide_pane(painter=painter)
-            elem.set_visible_in_guide_pane(visible=False)
-            elem.draw_guide_pane(painter=painter)
-            # EditorPane still renders even when GuidePane is disabled
-            elem.draw_edit_pane(painter=painter)
-        finally:
-            painter.end()
+        def _non_transparent_count(*, draw_fn: str) -> int:
+            img = QImage(800, 800, QImage.Format.Format_ARGB32)
+            img.fill(0)
+            painter = QPainter(img)
+            try:
+                if draw_fn == "game":
+                    elem.draw_game_pane(painter=painter)
+                elif draw_fn == "guide":
+                    elem.draw_guide_pane(painter=painter)
+                else:
+                    elem.draw_edit_pane(painter=painter)
+            finally:
+                painter.end()
+            return sum(
+                1
+                for y in range(0, img.height(), 4)
+                for x in range(0, img.width(), 4)
+                if img.pixelColor(x, y).alpha() > 0
+            )
+
+        assert _non_transparent_count(draw_fn="game") == 0
+        assert _non_transparent_count(draw_fn="guide") > 0
+
+        elem.set_visible_in_guide_pane(visible=False)
+        assert _non_transparent_count(draw_fn="guide") == 0
+        # EditorPane still renders even when GuidePane is disabled
+        assert _non_transparent_count(draw_fn="edit") > 0
+
+        # Zoom-invariant hit radius: at zoom=2.0, hit radius is 10/2 = 5px in scene space
+        cx, cy = elem.position.x(), elem.position.y()
+        miss_at_zoom = CanvasMouseEvent(scene_pos=Point(x=cx + 8.0, y=cy), button=Qt.MouseButton.LeftButton)
+        assert elem.on_edit_mouse_press(event=miss_at_zoom) is False
+        hit_at_zoom = CanvasMouseEvent(scene_pos=Point(x=cx + 4.0, y=cy), button=Qt.MouseButton.LeftButton)
+        assert elem.on_edit_mouse_press(event=hit_at_zoom) is True
 
     def test_drag_translates_position_with_atomic_undo_command(self, qapp: QApplication) -> None:
         ctx, elem = _make_context_and_element(scene_height=720.0)

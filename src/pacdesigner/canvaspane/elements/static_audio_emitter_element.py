@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen
+from PySide6.QtGui import QBrush, QColor, QPainter, QPen
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.manipulator import _get_coord
@@ -189,7 +189,7 @@ class StaticAudioEmitterElement:
         painter.drawEllipse(self._position, self._max_distance, self._max_distance)
 
     def _draw_guide_anchor(self, *, painter: QPainter) -> None:
-        """Draw passive center crosshair and emitter ID label on GuidePane."""
+        """Draw passive center crosshair on GuidePane (strictly omitting text labels)."""
         inv_zoom = 1.0 / self._zoom
         arm = 5.0 * inv_zoom
         pen = QPen(_GUIDE_INNER_COLOR, 1.5 * inv_zoom, Qt.PenStyle.SolidLine)
@@ -197,11 +197,6 @@ class StaticAudioEmitterElement:
         cx, cy = self._position.x(), self._position.y()
         painter.drawLine(QPointF(cx - arm, cy), QPointF(cx + arm, cy))
         painter.drawLine(QPointF(cx, cy - arm), QPointF(cx, cy + arm))
-
-        font = QFont()
-        font.setPointSizeF(max(6.0, 9.0 * inv_zoom))
-        painter.setFont(font)
-        painter.drawText(QPointF(cx + 8.0 * inv_zoom, cy - 6.0 * inv_zoom), self._emitter_id)
 
     def _draw_edit_handle(self, *, painter: QPainter) -> None:
         """Draw zoom-invariant draggable position handle at emitter center."""

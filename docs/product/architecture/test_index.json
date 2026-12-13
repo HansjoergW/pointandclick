@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-13T06:05:59.985705+00:00",
+  "generated_at": "2026-12-13T06:11:48.811057+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -54,7 +54,7 @@
     "tests/functional/e2e/pacdesigner/support/canvas_driver.py": {
       "summary": "3-Pane Canvas viewport, selection, and direct manipulation driver mixin.",
       "category": "e2e",
-      "hash": "sha256:a23fd5d1f47094fa9a681d7c1c3fe243612e6da17f87e146753deab780b0f912",
+      "hash": "sha256:aeccda88cf731bbd9f66e7241d7f14fb87e345419f9a3cae28e83fc6988146c5",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -284,7 +284,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_static_audio_emitters.py": {
       "summary": "End-to-End tests for UC-DSN-016: Static Positional Audio Emitters Authoring.",
       "category": "e2e",
-      "hash": "sha256:9c6bbdc2b80b55a9fb20d2d3d15234abe838e7047b224618903dd57251d45531",
+      "hash": "sha256:3e5952bca1c41524113d3c5d77d6defdf77c106f6bdb0231de8704252e4802f4",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_static_audio_emitter_canvas_guides_drag_nudge_and_sync",
@@ -920,7 +920,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_static_audio_emitter_element.py": {
       "summary": "Unit tests for StaticAudioEmitterElement rendering, drag, zoom invariance, and nudging.",
       "category": "unit",
-      "hash": "sha256:f413f3ae425c9bb0d8c5e4881aa4d95ec6bb438afb3f01c71efa33a3cf85ee9a",
+      "hash": "sha256:33fa452eb297b96102cec775a040a4003a19fffdaad7a3e66bd3d7825d412869",
       "compliance_rules": [],
       "test_cases": [
         "TestStaticAudioEmitterElement",
@@ -1262,7 +1262,7 @@
     "tests/functional/unit/pacdesigner/commands/test_static_audio_commands.py": {
       "summary": "Unit tests for reversible static positional audio emitter QUndoCommands.",
       "category": "unit",
-      "hash": "sha256:0414dd257bde22075613717767ad5d4d5f1d5d421283561a9c76123657ac731d",
+      "hash": "sha256:033f78fd93268427b57000e33b66727503a3696cf4da5f73cdfa7e204fbdb390",
       "compliance_rules": [],
       "test_cases": [
         "TestStaticAudioCommands",

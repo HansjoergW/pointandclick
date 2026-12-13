@@ -6,7 +6,6 @@ import pytest
 from PySide6.QtCore import Qt
 from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerAppDriver
 
-from pacdesigner.canvaspane.elements.static_audio_emitter_element import StaticAudioEmitterElement
 from pacframework.core.audio.models import AudioBus, AudioEmitterModel
 from pacframework.core.scene.models import SceneAudioConfig
 
@@ -66,6 +65,8 @@ def test_e2e_static_audio_emitter_hierarchy_and_deletion_lifecycle(designer_driv
     assert driver.context.list_static_audio_emitters() == []
     driver.undo()
     assert [e.id for e in driver.context.list_static_audio_emitters()] == ["emitter_1"]
+    driver.redo()
+    assert driver.context.list_static_audio_emitters() == []
 
 
 @pytest.mark.e2e
@@ -125,6 +126,15 @@ def test_e2e_static_audio_emitter_inspector_validation_and_editing(designer_driv
     assert edited.volume == pytest.approx(0.65, abs=1e-2)
     assert edited.file == "assets/audio/ambience/fountain.wav"
 
+    driver.undo()
+    reverted = driver.context.get_static_audio_emitter(emitter_id="fountain_loop")
+    assert reverted is not None
+    assert reverted.enable_panning is True
+    driver.redo()
+    redone = driver.context.get_static_audio_emitter(emitter_id="fountain_loop")
+    assert redone is not None
+    assert redone.enable_panning is False
+
 
 @pytest.mark.e2e
 @pytest.mark.usecase("UC-DSN-016")
@@ -139,8 +149,12 @@ def test_e2e_static_audio_emitter_canvas_guides_drag_nudge_and_sync(designer_dri
     guide_on_img = driver.render_pane_to_image(pane_name="guide_pane")
     assert driver.count_non_transparent_pixels(image=guide_on_img) > 0
 
-    driver.step("Step 2: Disable emitter GuidePane toggle and verify EditorPane still renders handle and preview rings")
+    driver.step("Step 2: Disable emitter GuidePane toggle and verify GuidePane hides it while EditorPane still renders")
     driver.toggle_hierarchy_visibility(item_id="audio_emitter:emitter_1", column="guide", checked=False)
+    guide_off_img = driver.render_pane_to_image(pane_name="guide_pane")
+    assert driver.count_non_transparent_pixels(image=guide_off_img) < driver.count_non_transparent_pixels(
+        image=guide_on_img
+    )
     edit_img = driver.render_pane_to_image(pane_name="editor_pane")
     assert driver.count_non_transparent_pixels(image=edit_img) > 0
 
@@ -161,21 +175,22 @@ def test_e2e_static_audio_emitter_canvas_guides_drag_nudge_and_sync(designer_dri
     assert undone.position is not None
     assert (undone.position.x, undone.position.y) == (320, 180)
 
-    driver.step("Step 4: Arrow-key nudge (1px and 5px Shift) and Inspector-to-Canvas immediate sync")
+    driver.step("Step 4: Arrow-key nudge (1px and 5px Shift) with Inspector sync, undo, and Inspector-to-Canvas sync")
     driver.nudge_canvas(key=Qt.Key.Key_Right, shift=False)
     driver.nudge_canvas(key=Qt.Key.Key_Up, shift=True)
     nudged = driver.context.get_static_audio_emitter(emitter_id="emitter_1")
     assert nudged is not None
     assert nudged.position is not None
     assert (nudged.position.x, nudged.position.y) == (321, 185)
+    nudged_vals = driver.get_static_audio_emitter_inspector_values()
+    assert (nudged_vals["x"], nudged_vals["y"]) == (321, 185)
+    driver.undo()
+    assert driver.get_static_audio_emitter_inspector_values()["y"] == 180
 
     driver.edit_static_audio_emitter_position_and_distances(x=500, y=260, min_distance=90, max_distance=300)
-    scene_model = driver._scene_model
-    assert scene_model is not None
-    elem = scene_model.get_element(entity_id="audio_emitter:emitter_1")
-    assert isinstance(elem, StaticAudioEmitterElement)
-    assert elem.min_distance == pytest.approx(90.0, abs=0.5)
-    assert elem.max_distance == pytest.approx(300.0, abs=0.5)
-    _, target_h = driver.context.target_dimensions
-    assert abs(elem.position.x() - 500.0) <= 1.0
-    assert abs(elem.position.y() - (float(target_h) - 260.0)) <= 1.0
+    elem_state = driver.get_static_audio_emitter_element_state(emitter_id="emitter_1")
+    assert elem_state is not None
+    assert elem_state["min_distance"] == pytest.approx(90.0, abs=0.5)
+    assert elem_state["max_distance"] == pytest.approx(300.0, abs=0.5)
+    assert abs(float(elem_state["x"]) - 500.0) <= 1.0
+    assert abs(float(elem_state["y"]) - 260.0) <= 1.0
