@@ -135,8 +135,17 @@ def test_pac_compliance_file_collection(tmp_path: Path) -> None:
     item_names = [it.name for it in items]
     assert "test_game_config_paths" in item_names
     assert "test_i18n_parity" in item_names
+    assert "test_i18n_no_duplicate_keys" in item_names
+    assert "test_i18n_values_and_placeholders" in item_names
+    assert "test_i18n_key_references" in item_names
     assert "test_item_narrative_compliance" in item_names
     assert "test_ink_knots" in item_names
+    assert "test_ink_story_freshness" in item_names
+    assert "test_advisory_content_file_sizes" in item_names
+    assert "test_advisory_orphan_i18n_keys" in item_names
+    assert "test_advisory_i18n_namespace_alignment" in item_names
+    assert "test_advisory_identical_translations" in item_names
+    assert "test_advisory_unreferenced_ink_knots" in item_names
 
     # Verify that runtest succeeds on generated items
     for it in items:

@@ -111,7 +111,7 @@ Subsequently, refactor `demo_game/` to adopt the modular authoring layout — sp
     - Source: `src/pacframework/testing/validators_advisories.py` (NEW), `src/pacframework/testing/__init__.py`
     - Tests: `tests/functional/unit/pacframework/testing/test_validators_advisories.py` (NEW)
     - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/test_validators_advisories.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Pytest Plugin Auto-Discovery Integration**
+  - [x] **WP3: Pytest Plugin Auto-Discovery Integration**
     - Source: `src/pacframework/testing/pytest_plugin.py`
     - Tests: `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
     - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/test_pytest_plugin.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -156,12 +156,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **Component: `pacframework.testing` Advisory Validators (WP2)**
   - [NEW] [validators_advisories.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_advisories.py) — Added `PACContentAdvisoryWarning` and 5 advisory check functions.
   - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/__init__.py) — Re-exported all new hard and advisory validators + `PACContentAdvisoryWarning`.
+- [x] **Component: `pacframework.testing` Pytest Plugin (WP3)**
+  - [MODIFY] [pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/pytest_plugin.py) — Decomposed `PACComplianceFile` collectors (`_collect_i18n_items`, `_collect_story_items`, `_collect_advisory_items`) and wired all 4 hard rules + 5 advisory checks.
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
   - [MODIFY] [test_validators_i18n.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_i18n.py)
   - [MODIFY] [test_validators_story.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_story.py)
   - [NEW] [test_validators_advisories.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_advisories.py)
+  - [MODIFY] [test_pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_pytest_plugin.py)
 
 ### 3. Execution Log / Notes
 [Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]

@@ -7,12 +7,22 @@ from typing import Any
 import pytest
 
 from pacframework.core.engine.game_config import PACGameConfig
+from pacframework.testing.validators_advisories import (
+    check_content_file_size_advisories,
+    check_i18n_key_namespace_alignment,
+    check_identical_to_default_translations,
+    check_orphan_i18n_keys,
+    check_unreferenced_ink_knots,
+)
 from pacframework.testing.validators_config import (
     validate_asset_catalog,
     validate_game_config_paths,
 )
 from pacframework.testing.validators_i18n import (
+    validate_i18n_key_references,
+    validate_i18n_no_duplicate_keys,
     validate_i18n_parity,
+    validate_i18n_values_and_placeholders,
 )
 from pacframework.testing.validators_items import (
     validate_item_narrative_duality,
@@ -22,6 +32,7 @@ from pacframework.testing.validators_scenes import (
 )
 from pacframework.testing.validators_story import (
     validate_ink_knots,
+    validate_ink_story_freshness,
     validate_scene_visible_if_variables,
 )
 
@@ -119,75 +130,189 @@ class PACComplianceItem(pytest.Item):
 class PACComplianceFile(pytest.File):
     """Pytest file collector yielding standard PAC compliance test items."""
 
+    def _make_item(self, *, name: str, compliance_id: str, validator_func: Callable[[], None]) -> PACComplianceItem:
+        """Create a PACComplianceItem attached to this collector."""
+        return PACComplianceItem.from_parent(
+            self,
+            name=name,
+            compliance_id=compliance_id,
+            validator_func=validator_func,
+        )
+
+    @staticmethod
+    def _resolve_story_ink_path(*, config: PACGameConfig) -> Path | None:
+        """Resolve the optional .ink source path paired with the configured compiled story JSON."""
+        if config.ink_story_file is None:
+            return None
+        candidate = config.ink_story_file.with_suffix(".ink")
+        return candidate if candidate.is_file() else None
+
+    def _collect_i18n_items(self, *, config: PACGameConfig, story_ink_path: Path | None) -> list[pytest.Item]:
+        """Collect hard i18n compliance checks."""
+        if config.i18n_dir is None or not config.i18n_dir.is_dir():
+            return []
+        i18n_dir = config.i18n_dir
+        default_lang = config.default_language
+        items_path = config.items_file if config.items_file.is_file() else None
+        scenes_dir = config.scenes_dir if config.scenes_dir.is_dir() else None
+        story_json = config.ink_story_file if config.ink_story_file and config.ink_story_file.is_file() else None
+
+        return [
+            self._make_item(
+                name="test_i18n_parity",
+                compliance_id="I18N-PAR-001",
+                validator_func=lambda: validate_i18n_parity(i18n_dir=i18n_dir, default_language=default_lang),
+            ),
+            self._make_item(
+                name="test_i18n_no_duplicate_keys",
+                compliance_id="I18N-DUP-001",
+                validator_func=lambda: validate_i18n_no_duplicate_keys(
+                    i18n_dir=i18n_dir, default_language=default_lang
+                ),
+            ),
+            self._make_item(
+                name="test_i18n_values_and_placeholders",
+                compliance_id="I18N-VAL-001",
+                validator_func=lambda: validate_i18n_values_and_placeholders(
+                    i18n_dir=i18n_dir, default_language=default_lang
+                ),
+            ),
+            self._make_item(
+                name="test_i18n_key_references",
+                compliance_id="I18N-REF-001",
+                validator_func=lambda: validate_i18n_key_references(
+                    i18n_dir=i18n_dir,
+                    default_language=default_lang,
+                    scenes_dir=scenes_dir,
+                    items_path=items_path,
+                    story_ink_path=story_ink_path,
+                    story_json_path=story_json,
+                ),
+            ),
+        ]
+
+    def _collect_story_items(self, *, config: PACGameConfig, story_ink_path: Path | None) -> list[pytest.Item]:
+        """Collect hard Ink narrative and item duality compliance checks."""
+        if config.ink_story_file is None or not config.ink_story_file.is_file():
+            return []
+        story_file = config.ink_story_file
+        return [
+            self._make_item(
+                name="test_item_narrative_compliance",
+                compliance_id="CDE-ITM-001-C-01",
+                validator_func=lambda: validate_item_narrative_duality(
+                    items_path=config.items_file, story_path=story_file
+                ),
+            ),
+            self._make_item(
+                name="test_ink_knots",
+                compliance_id="CDE-INK-003-C-01",
+                validator_func=lambda: validate_ink_knots(story_json_path=story_file, scenes_dir=config.scenes_dir),
+            ),
+            self._make_item(
+                name="test_scene_visible_if_variables",
+                compliance_id="CDE-INK-003-C-02",
+                validator_func=lambda: validate_scene_visible_if_variables(
+                    story_json_path=story_file, scenes_dir=config.scenes_dir
+                ),
+            ),
+            self._make_item(
+                name="test_ink_story_freshness",
+                compliance_id="CDE-INK-003-C-03",
+                validator_func=lambda: validate_ink_story_freshness(
+                    story_json_path=story_file, root_ink_path=story_ink_path
+                ),
+            ),
+        ]
+
+    def _collect_advisory_items(self, *, config: PACGameConfig, story_ink_path: Path | None) -> list[pytest.Item]:
+        """Collect non-blocking content hygiene advisory checks."""
+        items: list[pytest.Item] = []
+        i18n_dir = config.i18n_dir if config.i18n_dir is not None and config.i18n_dir.is_dir() else None
+        scenes_dir = config.scenes_dir if config.scenes_dir.is_dir() else None
+        items_path = config.items_file if config.items_file.is_file() else None
+        story_json = config.ink_story_file if config.ink_story_file and config.ink_story_file.is_file() else None
+
+        if i18n_dir is not None or story_ink_path is not None:
+            items.append(
+                self._make_item(
+                    name="test_advisory_content_file_sizes",
+                    compliance_id="ADV-SIZE-001",
+                    validator_func=lambda: (
+                        check_content_file_size_advisories(i18n_dir=i18n_dir, story_ink_path=story_ink_path),
+                        None,
+                    )[1],
+                )
+            )
+
+        if i18n_dir is not None:
+            default_lang = config.default_language
+            items.extend(
+                [
+                    self._make_item(
+                        name="test_advisory_orphan_i18n_keys",
+                        compliance_id="ADV-I18N-001",
+                        validator_func=lambda: (
+                            check_orphan_i18n_keys(
+                                i18n_dir=i18n_dir,
+                                default_language=default_lang,
+                                scenes_dir=scenes_dir,
+                                items_path=items_path,
+                                story_ink_path=story_ink_path,
+                                story_json_path=story_json,
+                            ),
+                            None,
+                        )[1],
+                    ),
+                    self._make_item(
+                        name="test_advisory_i18n_namespace_alignment",
+                        compliance_id="ADV-I18N-002",
+                        validator_func=lambda: (
+                            check_i18n_key_namespace_alignment(i18n_dir=i18n_dir, default_language=default_lang),
+                            None,
+                        )[1],
+                    ),
+                    self._make_item(
+                        name="test_advisory_identical_translations",
+                        compliance_id="ADV-I18N-003",
+                        validator_func=lambda: (
+                            check_identical_to_default_translations(i18n_dir=i18n_dir, default_language=default_lang),
+                            None,
+                        )[1],
+                    ),
+                ]
+            )
+
+        if story_json is not None:
+            fallback_payload = config.gameplay.fallback_use_item_payload
+            extra_knots: set[str] = set()
+            if fallback_payload.startswith(("ink:", "ink_knot:")):
+                extra_knots.add(fallback_payload.split(":", 1)[1].strip())
+            items.append(
+                self._make_item(
+                    name="test_advisory_unreferenced_ink_knots",
+                    compliance_id="ADV-INK-001",
+                    validator_func=lambda: (
+                        check_unreferenced_ink_knots(
+                            story_json_path=story_json,
+                            scenes_dir=scenes_dir,
+                            story_ink_path=story_ink_path,
+                            extra_referenced_knots=extra_knots,
+                        ),
+                        None,
+                    )[1],
+                )
+            )
+        return items
+
     def _collect_config_items(self, *, config: PACGameConfig) -> list[pytest.Item]:
         """Collect optional compliance checks dependent on game configuration."""
+        story_ink_path = self._resolve_story_ink_path(config=config)
         items: list[pytest.Item] = []
+        items.extend(self._collect_i18n_items(config=config, story_ink_path=story_ink_path))
+        items.extend(self._collect_story_items(config=config, story_ink_path=story_ink_path))
 
-        # 2. i18n parity check (I18N-PAR-001)
-        if config.i18n_dir is not None and config.i18n_dir.is_dir():
-
-            def check_i18n_parity() -> None:
-                assert config.i18n_dir is not None
-                validate_i18n_parity(i18n_dir=config.i18n_dir, default_language=config.default_language)
-
-            items.append(
-                PACComplianceItem.from_parent(
-                    self,
-                    name="test_i18n_parity",
-                    compliance_id="I18N-PAR-001",
-                    validator_func=check_i18n_parity,
-                )
-            )
-
-        # 3. Item narrative variable duality (CDE-ITM-001-C-01)
-        if config.ink_story_file is not None and config.ink_story_file.is_file():
-
-            def check_item_duality() -> None:
-                assert config.ink_story_file is not None
-                validate_item_narrative_duality(items_path=config.items_file, story_path=config.ink_story_file)
-
-            items.append(
-                PACComplianceItem.from_parent(
-                    self,
-                    name="test_item_narrative_compliance",
-                    compliance_id="CDE-ITM-001-C-01",
-                    validator_func=check_item_duality,
-                )
-            )
-
-        # 4. Ink knots existence (CDE-INK-003-C-01)
-        if config.ink_story_file is not None and config.ink_story_file.is_file():
-
-            def check_ink_knots() -> None:
-                assert config.ink_story_file is not None
-                validate_ink_knots(story_json_path=config.ink_story_file, scenes_dir=config.scenes_dir)
-
-            items.append(
-                PACComplianceItem.from_parent(
-                    self,
-                    name="test_ink_knots",
-                    compliance_id="CDE-INK-003-C-01",
-                    validator_func=check_ink_knots,
-                )
-            )
-
-            def check_visible_if_vars() -> None:
-                assert config.ink_story_file is not None
-                validate_scene_visible_if_variables(
-                    story_json_path=config.ink_story_file,
-                    scenes_dir=config.scenes_dir,
-                )
-
-            items.append(
-                PACComplianceItem.from_parent(
-                    self,
-                    name="test_scene_visible_if_variables",
-                    compliance_id="CDE-INK-003-C-02",
-                    validator_func=check_visible_if_vars,
-                )
-            )
-
-        # 5. Asset catalog schema validation (DOC-AST-001-C-01)
+        # Asset catalog schema validation (DOC-AST-001-C-01)
         assets_candidates = [
             config.assets_dir / "data" / "assets.yaml",
             config.assets_dir / "data" / "assets.yml",
@@ -195,36 +320,25 @@ class PACComplianceFile(pytest.File):
         ]
         asset_file = next((p for p in assets_candidates if p.is_file()), None)
         if asset_file is not None:
-
-            def check_asset_catalog() -> None:
-                assert asset_file is not None
-                validate_asset_catalog(assets_json_path=asset_file)
-
             items.append(
-                PACComplianceItem.from_parent(
-                    self,
+                self._make_item(
                     name="test_asset_catalog",
                     compliance_id="DOC-AST-001-C-01",
-                    validator_func=check_asset_catalog,
+                    validator_func=lambda: validate_asset_catalog(assets_json_path=asset_file),
                 )
             )
 
-        # 6. Scene drawing identifiers uniqueness (ARC-GAM-005-C-01)
+        # Scene drawing identifiers uniqueness (ARC-GAM-005-C-01)
         if config.scenes_dir is not None and config.scenes_dir.is_dir():
-
-            def check_scene_drawing_ids() -> None:
-                assert config.scenes_dir is not None
-                validate_scene_drawing_ids(scenes_dir=config.scenes_dir)
-
             items.append(
-                PACComplianceItem.from_parent(
-                    self,
+                self._make_item(
                     name="test_scene_drawing_ids",
                     compliance_id="ARC-GAM-005-C-01",
-                    validator_func=check_scene_drawing_ids,
+                    validator_func=lambda: validate_scene_drawing_ids(scenes_dir=config.scenes_dir),
                 )
             )
 
+        items.extend(self._collect_advisory_items(config=config, story_ink_path=story_ink_path))
         return items
 
     def collect(self) -> list[pytest.Item]:
