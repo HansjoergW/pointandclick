@@ -2,7 +2,7 @@
 id: TASK-306
 title: Audit Framework Public Surface and FW Spec Completeness
 type: task
-status: planned
+status: active
 task_type: GENERAL
 description: "Task TASK-306: Audit Framework Public Surface and FW Spec Completeness."
 tags: [task, general]
@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-306: Audit Framework Public Surface and FW Spec Completeness
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:** 
   - Specifications: [fw/README.md](../../../product/specs/fw/README.md) (all `docs/product/specs/fw/FW-*.md`)
@@ -20,7 +20,7 @@ tags: [task, general]
   - Active Guidelines: [docs.md](../../guidelines/docs.md), [architecture.md](../../guidelines/architecture.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `3c65ec37-1491-458f-93c9-3e96bf1522cd`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `3c65ec37-1491-458f-93c9-3e96bf1522cd`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-306-thoughts.md](../../../scratch/TASK-306-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -73,7 +73,7 @@ Deliver a structured gap report (`docs/engineering/reports/fw_spec_completeness_
   - **Report Structure Convention:** Align with `docs/engineering/reports/e2e_fidelity_audit_report.md` (YAML frontmatter `id: DOC-FW-SPEC-COMPLETENESS-AUDIT`, `type: general`, `status: approved`; Executive Summary Scorecard; Per-Subsystem Coverage Matrix; 4-Bucket Gap Catalog; Proposed `TASK-307` Ownership Map).
 - **Declarative Overrides & Behavior Suppression:** Not applicable (no runtime code or behavior modified).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Public Surface Inventory & Parallel Subsystem Audit**
+  - [x] **WP1: Public Surface Inventory & Parallel Subsystem Audit**
     - Read-Only Inputs: `src/pacframework/`, `src/paccli/`, `pyproject.toml`, `docs/product/specs/fw/*.md`, `docs/product/architecture/module_map.md`
     - Gate: 100% of packages under `src/pacframework/` and `src/paccli/` accounted for across all 4 axes.
   - [ ] **WP2: Author `fw_spec_completeness_audit.md` Report**
@@ -113,7 +113,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Audited 100% of all 27 packages (25 under `src/pacframework/` + 2 under `src/paccli/`) plus `src/pacframework/exceptions.py` and `pyproject.toml` entrypoints via 3 parallel read-only `research` subagents (`core/`, `presentation/` + `rendering/`, `builder/` + `paccli/` + `testing/`).
+  - **Key Finding 1 (`MISSING_SPEC_CONTEXT`):** `src/pacframework/testing/` (8 modules, ~1,797 LOC, 28 public exports including `pytest_plugin.py`, 11 hard validators, and 5 `PACContentAdvisoryWarning` advisories) has no owning `FW-*` spec (only `validate_i18n_parity` is covered in `FW-I18N-004`). Recommend creating **`SPEC-FW-TESTING`** (`docs/product/specs/fw/FW-TESTING.md`).
+  - **Key Finding 2 (`MISSING_FEATURE_IN_EXISTING_SPEC`):** Identified 13 concrete feature/contract gaps across existing `FW-*` specs (most notably `InputActionRegistry`/`KeyBinding` & default shortcuts `P`/`F3`/`F5`/`F9`/`F11`, `SceneDebugRenderer`, `EngineError` exception hierarchy, `PACGameConfig` discovery/sub-config fields, `EventBus` MRO/error-isolation, `InkRunner.choose_choice`, `SceneModel.initial_cutscene`/`cutscenes` & `CutsceneRunner.skip_cutscene`/`stop_cutscene`, `SceneTransitionCoordinator` transition isolation, `SpriteSheetAnimationProvider`/`AnimationAction`, `evaluate_condition` `not` + `has_<item>` fallback, `ItemModel.combinable_with`, `load_data_file` binary-image guard, and `FW-LPC-CLI` stale path/command drift).
+  - **Key Finding 3 (`COVERED`):** 14 of 27 packages are fully covered at the package level (`core/assets`, `core/audio`, `core/i18n`, `core/navigation`, `core/navigation/controllers`, `core/savegame`, `presentation`, `presentation/commands`, `presentation/views`, `rendering`, `rendering/drawables`, `builder`, `pacframework/__init__`, `paccli` + `paccli/commands` excluding `FW-LPC-CLI` draft drift).
 
 ---
 
