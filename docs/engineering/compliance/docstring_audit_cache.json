@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-18T15:00:45.705594+00:00",
-  "total_symbols": 1087,
+  "last_updated": "2026-12-18T15:03:02.910954+00:00",
+  "total_symbols": 1092,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -1074,6 +1074,11 @@
     "pacframework.testing.pytest_plugin.pytest_addoption": "6d2f73cf9ebe5ced0ebc969030c64bd44fcabae577c3cbce6c7115e235d9cfa3",
     "pacframework.testing.pytest_plugin.pytest_collect_file": "4a26d22bc3246d073206e1be8ce5e20f1ef48be71880b7f8df4412a2cc733b5a",
     "pacframework.testing.pytest_plugin.pytest_collection_modifyitems": "31e7367b37a4ff7c07a4dac35537c11b1c5e7bfae4d9aff0353929c4f09692dd",
+    "pacframework.testing.validators_advisories.check_content_file_size_advisories": "03b7b2efa2e65ae6c8d83ffb46296deeabce0a59000bedabc6b3902f23c32b9b",
+    "pacframework.testing.validators_advisories.check_i18n_key_namespace_alignment": "ffa7bdb817297eaa23cb941247df38cb9a2b97baf6c7f55818eaeebac1311943",
+    "pacframework.testing.validators_advisories.check_identical_to_default_translations": "389b3bff214136437ebd4e1fd08e53ffa51af7dfa32441abf13e85471f315fcf",
+    "pacframework.testing.validators_advisories.check_orphan_i18n_keys": "4c0e019e5e381e1182dc29f454e061bc431c6a42a47d59f2bf0c6d9b4bd7cf20",
+    "pacframework.testing.validators_advisories.check_unreferenced_ink_knots": "808893036989b220dfe188ad4f99b065fe0b792177e5980d075503aa360ce9d3",
     "pacframework.testing.validators_config.validate_asset_catalog": "bfb1477e2c8550a7944fae44b4c611d8718d8409be452b99742b88c66d892cec",
     "pacframework.testing.validators_config.validate_game_config_paths": "eb2103f81cee4b97c2d9cbe79428d4cd8c68d4205acbf492b28b9385915b41ff",
     "pacframework.testing.validators_i18n.collect_referenced_i18n_keys": "88c03d401ab300ad15c9bf435e5c3968bb40667380fa037f858a2aac94f0aa53",

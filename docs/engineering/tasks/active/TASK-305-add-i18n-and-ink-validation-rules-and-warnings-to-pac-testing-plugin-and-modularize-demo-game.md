@@ -107,7 +107,7 @@ Subsequently, refactor `demo_game/` to adopt the modular authoring layout — sp
     - Source: `src/pacframework/testing/validators_i18n.py`, `src/pacframework/testing/validators_story.py`
     - Tests: `tests/functional/unit/pacframework/testing/test_validators_i18n.py`, `tests/functional/unit/pacframework/testing/test_validators_story.py`
     - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/test_validators_i18n.py tests/functional/unit/pacframework/testing/test_validators_story.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Advisory Content Validators & Warning Type**
+  - [x] **WP2: Advisory Content Validators & Warning Type**
     - Source: `src/pacframework/testing/validators_advisories.py` (NEW), `src/pacframework/testing/__init__.py`
     - Tests: `tests/functional/unit/pacframework/testing/test_validators_advisories.py` (NEW)
     - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/test_validators_advisories.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -153,11 +153,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **Component: `pacframework.testing` Hard Validators (WP1)**
   - [MODIFY] [validators_i18n.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_i18n.py) — Added `validate_i18n_no_duplicate_keys`, `validate_i18n_values_and_placeholders`, `collect_referenced_i18n_keys`, `validate_i18n_key_references`.
   - [MODIFY] [validators_story.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_story.py) — Added `collect_ink_source_files`, `validate_ink_story_freshness`, `extract_ink_dialogue_keys`.
+- [x] **Component: `pacframework.testing` Advisory Validators (WP2)**
+  - [NEW] [validators_advisories.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_advisories.py) — Added `PACContentAdvisoryWarning` and 5 advisory check functions.
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/__init__.py) — Re-exported all new hard and advisory validators + `PACContentAdvisoryWarning`.
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
   - [MODIFY] [test_validators_i18n.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_i18n.py)
   - [MODIFY] [test_validators_story.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_story.py)
+  - [NEW] [test_validators_advisories.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_advisories.py)
 
 ### 3. Execution Log / Notes
 [Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
