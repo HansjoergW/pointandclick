@@ -14,11 +14,12 @@ from pacframework.testing.validators_i18n import (
     flatten_translation_dict,
     load_language_keys,
 )
-from pacframework.testing.validators_story import collect_ink_source_files
+from pacframework.testing.validators_story import _strip_ink_line_comment, collect_ink_source_files
 
 _INK_DIVERT_PATTERN = re.compile(r"->\s*([A-Za-z_][A-Za-z0-9_]*)")
 _INK_RESERVED_TARGETS = frozenset({"END", "DONE"})
 _INK_ROOT_META_KEYS = frozenset({"global decl", "#f"})
+_DEFAULT_IGNORED_COGNATES = frozenset({"OK", "Pause", "Audio", "Video", "Start", "Menu"})
 
 
 class PACContentAdvisoryWarning(UserWarning):
@@ -130,7 +131,7 @@ def _collect_cutscene_knots(*, steps: list[Any], refs: set[str]) -> None:
     for step in steps:
         if not isinstance(step, dict):
             continue
-        if step.get("action") == "parallel" and isinstance(step.get("steps"), list):
+        if step.get("action") in ("parallel", "sequential") and isinstance(step.get("steps"), list):
             _collect_cutscene_knots(steps=step["steps"], refs=refs)
         elif step.get("action") == "start_dialog":
             knot = _extract_knot_from_payload(payload=step.get("dialog"))
@@ -180,8 +181,9 @@ def _collect_ink_internal_diverts(*, story_ink_path: Path) -> set[str]:
     """Collect knot names targeted by internal '-> knot' diverts across .ink sources."""
     targets: set[str] = set()
     for ink_file in collect_ink_source_files(root_ink_path=story_ink_path):
-        for line in ink_file.read_text(encoding="utf-8").splitlines():
-            for target in _INK_DIVERT_PATTERN.findall(line):
+        for raw_line in ink_file.read_text(encoding="utf-8").splitlines():
+            clean_line = _strip_ink_line_comment(line=raw_line)
+            for target in _INK_DIVERT_PATTERN.findall(clean_line):
                 if target not in _INK_RESERVED_TARGETS:
                     targets.add(target)
     return targets
@@ -267,6 +269,7 @@ def check_identical_to_default_translations(
     i18n_dir: Path,
     default_language: str = "en",
     min_length: int = 4,
+    ignored_values: frozenset[str] = _DEFAULT_IGNORED_COGNATES,
 ) -> list[str]:
     """Check for target-language strings that are byte-identical to the default language.
 
@@ -274,6 +277,7 @@ def check_identical_to_default_translations(
         i18n_dir: Localization root directory.
         default_language: Default canonical language code.
         min_length: Minimum stripped string length to flag (avoids short tokens like 'OK').
+        ignored_values: Universal UI cognates excluded from identical-value advisories.
 
     Returns:
         List of advisory finding messages for potentially untranslated strings.
@@ -292,7 +296,13 @@ def check_identical_to_default_translations(
         lang_map = load_language_keys(lang_dir=lang_dir)
         for key, default_val in sorted(default_map.items()):
             target_val = lang_map.get(key)
-            if target_val is not None and target_val == default_val and len(default_val.strip()) >= min_length:
+            stripped = default_val.strip()
+            if (
+                target_val is not None
+                and target_val == default_val
+                and len(stripped) >= min_length
+                and stripped not in ignored_values
+            ):
                 findings.append(f"[{lang}] Key '{key}' is identical to default '{default_language}': {target_val!r}")
 
     return _emit_advisories(category="I18N-IDENTICAL", findings=findings)

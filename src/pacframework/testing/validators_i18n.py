@@ -286,7 +286,7 @@ def _collect_cutscene_dialog_refs(*, steps: list[Any], source: str, refs: dict[s
     for step in steps:
         if not isinstance(step, dict):
             continue
-        if step.get("action") == "parallel" and isinstance(step.get("steps"), list):
+        if step.get("action") in ("parallel", "sequential") and isinstance(step.get("steps"), list):
             _collect_cutscene_dialog_refs(steps=step["steps"], source=source, refs=refs)
         elif step.get("action") == "start_dialog":
             dialog = step.get("dialog")

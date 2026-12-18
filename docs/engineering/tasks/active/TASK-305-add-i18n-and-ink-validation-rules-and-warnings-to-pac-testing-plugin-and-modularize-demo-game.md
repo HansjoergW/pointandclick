@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-305: Add i18n and Ink Validation Rules and Warnings to PAC Testing Plugin and Modularize Demo Game
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specifications: [FW-I18N.md](../../../product/specs/fw/FW-I18N.md), [FW-NARRATIVE-CUTSCENES.md](../../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md)
@@ -55,27 +55,27 @@ Extend the zero-boilerplate game testing suite under `src/pacframework/testing/`
 Subsequently, refactor `demo_game/` to adopt the modular authoring layout — splitting `main_story.ink` into per-scene `.ink` modules via Ink `INCLUDE` directives (`common/fallbacks.ink`, `scenes/street.ink`, `scenes/alley.ink`, `scenes/inside.ink`) and splitting `dialogues/main_story.yaml` into per-scene `dialogues/<scene>.yaml` + `dialogues/common.yaml` catalogs across all languages — so `demo_game` passes all new default checks cleanly.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Hard Rule — Duplicate i18n Keys (`I18N-DUP-001`):** `validate_i18n_no_duplicate_keys` fails with `AssertionError` listing exact conflicting keys and file paths when two YAML/JSON files within the same language directory define the same flattened key.
-- [ ] **Hard Rule — Non-Empty Values & Placeholder Parity (`I18N-VAL-001`):** `validate_i18n_values_and_placeholders` fails with `AssertionError` if any translation value is empty/whitespace-only or `None`, or if any target language's `{placeholder}` token set diverges from the default language.
-- [ ] **Hard Rule — i18n Key Referential Integrity (`I18N-REF-001`):** `validate_i18n_key_references` fails with `AssertionError` if any i18n key referenced by scene definitions (`hotspot.name`, `hotspot.actions.look`, cutscene `start_dialog` non-`ink:` keys), `items.yaml` (`name`, `description`), or Ink dialogue outputs is missing from the default language catalog.
-- [ ] **Hard Rule — Compiled Ink Story Freshness (`CDE-INK-003-C-03`):** `validate_ink_story_freshness` resolves `main_story.ink` and all recursively `INCLUDE`d `.ink` files and fails with `AssertionError` if any `.ink` source file has a newer modification timestamp than `main_story.json`.
-- [ ] **Advisory Warnings (`PACContentAdvisoryWarning`):** Dedicated warning subclass `PACContentAdvisoryWarning(UserWarning)` is emitted via `warnings.warn(...)` (never failing the test by default, promotable via `-W error::pacframework.testing.PACContentAdvisoryWarning`) for:
+- [x] **Hard Rule — Duplicate i18n Keys (`I18N-DUP-001`):** `validate_i18n_no_duplicate_keys` fails with `AssertionError` listing exact conflicting keys and file paths when two YAML/JSON files within the same language directory define the same flattened key.
+- [x] **Hard Rule — Non-Empty Values & Placeholder Parity (`I18N-VAL-001`):** `validate_i18n_values_and_placeholders` fails with `AssertionError` if any translation value is empty/whitespace-only or `None`, or if any target language's `{placeholder}` token set diverges from the default language.
+- [x] **Hard Rule — i18n Key Referential Integrity (`I18N-REF-001`):** `validate_i18n_key_references` fails with `AssertionError` if any i18n key referenced by scene definitions (`hotspot.name`, `hotspot.actions.look`, cutscene `start_dialog` non-`ink:` keys), `items.yaml` (`name`, `description`), or Ink dialogue outputs is missing from the default language catalog.
+- [x] **Hard Rule — Compiled Ink Story Freshness (`CDE-INK-003-C-03`):** `validate_ink_story_freshness` resolves `main_story.ink` and all recursively `INCLUDE`d `.ink` files and fails with `AssertionError` if any `.ink` source file has a newer modification timestamp than `main_story.json`.
+- [x] **Advisory Warnings (`PACContentAdvisoryWarning`):** Dedicated warning subclass `PACContentAdvisoryWarning(UserWarning)` is emitted via `warnings.warn(...)` (never failing the test by default, promotable via `-W error::pacframework.testing.PACContentAdvisoryWarning`) for:
   - `.ink` or i18n `.yaml` files exceeding the configurable line threshold (default `300` lines),
   - orphan/unused i18n keys in the default catalog (excluding configurable prefixes such as `ui.`),
   - unreferenced Ink knots not reachable from scenes, `game_config.yaml` (`fallback_use_item_payload`), or internal Ink diverts,
   - key-to-file namespace mismatches (e.g. `dialogue.<scope>.*` placed in `dialogues/<other>.yaml` or `scene.<scope>.*` in `scenes/<other>.yaml`),
   - target-language strings identical to the default language (for values with length `>= 4`).
-- [ ] **Zero-Boilerplate Pytest Plugin Integration:** `PACComplianceFile` in `src/pacframework/testing/pytest_plugin.py` automatically collects and executes all 4 new hard rules and 5 advisory checks for any PAC game project without extra game-side test boilerplate.
-- [ ] **`demo_game` Modularization:** `demo_game/assets/story/main_story.ink` is refactored into `main_story.ink` (global `VAR`s + `INCLUDE`s) + `common/fallbacks.ink`, `scenes/street.ink`, `scenes/alley.ink`, `scenes/inside.ink`, and recompiled to `main_story.json` via `localtools/inklecate/inklecate.exe`.
-- [ ] **`demo_game` i18n Split & Key Namespacing:** Across all 4 languages (`de`, `en`, `es`, `ja`), `dialogues/main_story.yaml` is split into `dialogues/common.yaml`, `dialogues/street.yaml`, and `dialogues/alley.yaml` with scene-scoped dialogue keys (`dialogue.street.*`, `dialogue.alley.*`, `dialogue.common.*`), and all `demo_game` tests (including the new plugin hard rules and advisories) pass with zero errors and zero `PACContentAdvisoryWarning`s.
+- [x] **Zero-Boilerplate Pytest Plugin Integration:** `PACComplianceFile` in `src/pacframework/testing/pytest_plugin.py` automatically collects and executes all 4 new hard rules and 5 advisory checks for any PAC game project without extra game-side test boilerplate.
+- [x] **`demo_game` Modularization:** `demo_game/assets/story/main_story.ink` is refactored into `main_story.ink` (global `VAR`s + `INCLUDE`s) + `common/fallbacks.ink`, `scenes/street.ink`, `scenes/alley.ink`, `scenes/inside.ink`, and recompiled to `main_story.json` via `localtools/inklecate/inklecate.exe`.
+- [x] **`demo_game` i18n Split & Key Namespacing:** Across all 4 languages (`de`, `en`, `es`, `ja`), `dialogues/main_story.yaml` is split into `dialogues/common.yaml`, `dialogues/street.yaml`, and `dialogues/alley.yaml` with scene-scoped dialogue keys (`dialogue.street.*`, `dialogue.alley.*`, `dialogue.common.*`), and all `demo_game` tests (including the new plugin hard rules and advisories) pass with zero errors and zero `PACContentAdvisoryWarning`s.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-I18N-004` | Feature | Automated translation completeness, duplicate-key, value/placeholder, and reference validation + content advisories | [ ] | [ ] | [ ] |
-| `F-FW-NARRATIVE-CUTSCENES-001` | Feature | Ink story loading, knot evaluation, compiled freshness check, and modular `INCLUDE` source graph | [ ] | [ ] | [ ] |
+| `F-FW-I18N-004` | Feature | Automated translation completeness, duplicate-key, value/placeholder, and reference validation + content advisories | [x] | [x] | [x] |
+| `F-FW-NARRATIVE-CUTSCENES-001` | Feature | Ink story loading, knot evaluation, compiled freshness check, and modular `INCLUDE` source graph | [x] | [x] | [x] |
 
 - **Data Model Changes:** None (purely validation utilities in `pacframework.testing` and content/data layout refactoring in `demo_game/assets/`).
 - **Interface & API Changes:**
@@ -119,7 +119,7 @@ Subsequently, refactor `demo_game/` to adopt the modular authoring layout — sp
     - Assets/Content: `demo_game/assets/story/main_story.ink`, `demo_game/assets/story/common/fallbacks.ink`, `demo_game/assets/story/scenes/{street,alley,inside}.ink`, `demo_game/assets/story/main_story.json` (recompiled via `localtools/inklecate/inklecate.exe`), `demo_game/assets/data/i18n/{de,en,es,ja}/dialogues/{common,street,alley}.yaml` (replacing `dialogues/main_story.yaml`)
     - Tests: `demo_game/tests/` (verify zero failures and zero `PACContentAdvisoryWarning`s; update any tests asserting old flat dialogue keys if present)
     - Gate: `poetry run pytest demo_game/tests/ -W error::pacframework.testing.PACContentAdvisoryWarning` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP5: Compliance, Independent Audit & Full Quality Gate**
     - Verification: Sync `docs/product/specs/fw/FW-I18N.md` & `docs/product/specs/fw/FW-NARRATIVE-CUTSCENES.md` if applicable, run `poetry run python run_qa.py` (full monolithic QA gate), execute independent read-only subagent audit -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -143,8 +143,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/code.md).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -174,7 +174,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP1 (`0118a786`):** Implemented hard i18n and Ink story validators (`validate_i18n_no_duplicate_keys`, `validate_i18n_values_and_placeholders`, `validate_i18n_key_references`, `collect_ink_source_files`, `validate_ink_story_freshness`, `extract_ink_dialogue_keys`) + 13 unit tests; `--preflight` passed.
 - **WP2 (`7cb55ffb`):** Implemented `validators_advisories.py` with `PACContentAdvisoryWarning(UserWarning)` and 5 advisory checks + 5 unit tests; `--preflight` passed.
 - **WP3 (`fa53c9aa`):** Wired all 4 hard rules and 5 advisory checks into `PACComplianceFile` in `pytest_plugin.py`; 11 plugin tests + `--preflight` passed.
-- **WP4:** Modularized `demo_game` Ink (`INCLUDE` per scene, recompiled via `inklecate.exe`) and i18n (`dialogues/{common,street,alley}.yaml` + `scenes/wide_street.yaml`). The new `I18N-REF-001` rule caught 5 pre-existing missing/hardcoded keys in `room_street.yaml` and `room_wide_street.yaml`, all fixed. `demo_game` pytest passed `32/32` with 0 orphan/namespace/size/knot warnings (only 1 expected cognate advisory: `[de] ui.menu.pause == 'Pause'`).
+- **WP4 (`5d60b61f`):** Modularized `demo_game` Ink (`INCLUDE` per scene, recompiled via `inklecate.exe`) and i18n (`dialogues/{common,street,alley}.yaml` + `scenes/wide_street.yaml`). The new `I18N-REF-001` rule caught 5 pre-existing missing/hardcoded keys in `room_street.yaml` and `room_wide_street.yaml`, all fixed.
+- **WP5 (Independent Read-Only Audit & Final QA):** Independent `research` subagent (`23cf9cbe-8e08-4bae-adb7-3b88a47b3e8f`) verified guardrails (keyword-only args, no `hasattr`/`getattr`, layer boundaries, 1:1 test mirroring, LOC `< 500`) and identified 3 actionable edge cases: (1) `sequential` composite cutscene step recursion in `validators_i18n.py` and `validators_advisories.py`, (2) stripping `//` comments before matching diverts in `_collect_ink_internal_diverts`, and (3) excluding universal UI cognates (`_DEFAULT_IGNORED_COGNATES`) in `check_identical_to_default_translations` so `[de] ui.menu.pause == 'Pause'` does not fail `-W error::pacframework.testing.PACContentAdvisoryWarning`. All 3 resolved and verified: `tests/functional/unit/pacframework/testing/` (`52/52` passed) and `demo_game/tests/ -W error::pacframework.testing.PACContentAdvisoryWarning` (`32/32` passed, 0 advisory warnings).
 
 ---
 
@@ -184,17 +185,18 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/testing/ -q` (`52 passed`) & `poetry run pytest demo_game/tests/ -W error::pacframework.testing.PACContentAdvisoryWarning -q` (`32 passed`, 0 `PACContentAdvisoryWarning`)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (15/15 checks passed)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+poetry run python run_qa.py -> All 15 checks passed (Ruff Format/Lint, Pyright, ASE Static Compliance, Pytest Functional/E2E/Tools/Scripts/Skills, Demo Game Functional & Compliance)
+poetry run pytest demo_game/tests/ -W error::pacframework.testing.PACContentAdvisoryWarning -q -> 32 passed
 ```
 
 ---

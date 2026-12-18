@@ -86,13 +86,23 @@ def test_check_unreferenced_ink_knots(tmp_path: Path) -> None:
 
     root_ink = tmp_path / "main_story.ink"
     root_ink.write_text(
-        "=== used_in_scene ===\n-> used_via_divert\n=== used_via_divert ===\n-> END\n", encoding="utf-8"
+        "=== used_in_scene ===\n-> used_via_divert\n// -> dead_knot\n=== used_via_divert ===\n-> END\n",
+        encoding="utf-8",
     )
 
     scenes_dir = tmp_path / "scenes"
     scenes_dir.mkdir()
     (scenes_dir / "room.json").write_text(
-        json.dumps({"id": "room", "hotspots": [{"id": "h", "actions": {"use": "ink:used_in_scene"}}]}),
+        json.dumps(
+            {
+                "id": "room",
+                "cutscenes": {
+                    "intro": [
+                        {"action": "sequential", "steps": [{"action": "start_dialog", "dialog": "ink:used_in_scene"}]}
+                    ]
+                },
+            }
+        ),
         encoding="utf-8",
     )
 
@@ -139,9 +149,11 @@ def test_check_identical_to_default_translations(tmp_path: Path) -> None:
     de_dir.mkdir(parents=True)
 
     (en_dir / "ui.json").write_text(
-        json.dumps({"ok": "OK", "title": "Main Menu", "exit": "Quit Game"}), encoding="utf-8"
+        json.dumps({"ok": "OK", "pause": "Pause", "title": "Main Menu", "exit": "Quit Game"}), encoding="utf-8"
     )
-    (de_dir / "ui.json").write_text(json.dumps({"ok": "OK", "title": "Main Menu", "exit": "Beenden"}), encoding="utf-8")
+    (de_dir / "ui.json").write_text(
+        json.dumps({"ok": "OK", "pause": "Pause", "title": "Main Menu", "exit": "Beenden"}), encoding="utf-8"
+    )
 
     with pytest.warns(PACContentAdvisoryWarning, match="I18N-IDENTICAL"):
         findings = check_identical_to_default_translations(i18n_dir=i18n_dir, default_language="en", min_length=4)
