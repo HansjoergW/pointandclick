@@ -161,6 +161,28 @@ def test_validate_ink_story_freshness(tmp_path: Path) -> None:
         validate_ink_story_freshness(story_json_path=story_json)
 
 
+def test_validate_ink_story_freshness_tolerates_git_mtime_tie(tmp_path: Path) -> None:
+    """Test freshness check tolerates sub-second git checkout/merge mtime ties within grace window."""
+    root_ink = tmp_path / "main_story.ink"
+    story_json = tmp_path / "main_story.json"
+    root_ink.write_text("=== start ===\ndialogue.common.hi\n-> END\n", encoding="utf-8")
+    story_json.write_text("{}", encoding="utf-8")
+
+    # Within default 2.0s grace window -> passes
+    os.utime(story_json, (2000.0, 2000.0))
+    os.utime(root_ink, (2001.5, 2001.5))
+    validate_ink_story_freshness(story_json_path=story_json)
+
+    # Zero tolerance flags the same tie
+    with pytest.raises(AssertionError, match=r"main_story\.ink"):
+        validate_ink_story_freshness(story_json_path=story_json, mtime_tolerance_seconds=0.0)
+
+    # Beyond default 2.0s grace window -> fails
+    os.utime(root_ink, (2002.5, 2002.5))
+    with pytest.raises(AssertionError, match=r"main_story\.ink"):
+        validate_ink_story_freshness(story_json_path=story_json)
+
+
 def test_extract_ink_dialogue_keys_from_ink_and_json(tmp_path: Path) -> None:
     """Test extracting dialogue keys from both .ink source graph and compiled JSON fallback."""
     root_ink = tmp_path / "main_story.ink"

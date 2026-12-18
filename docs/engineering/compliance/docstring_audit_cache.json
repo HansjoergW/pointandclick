@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "last_updated": "2026-12-18T15:10:34.289815+00:00",
+  "last_updated": "2026-12-18T17:40:19.049063+00:00",
   "total_symbols": 1092,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
@@ -1093,7 +1093,7 @@
     "pacframework.testing.validators_story.collect_ink_source_files": "aba612456887292c975f3e9a055b8b053b1562ea0210d80a6570441109ace81b",
     "pacframework.testing.validators_story.extract_ink_dialogue_keys": "ba637570221e35d2617fb0a75d7b1f3798b3af8312d18ca3d3f081881ad05981",
     "pacframework.testing.validators_story.validate_ink_knots": "1bb91b409382520d6287e38344aa15531ac5e78f4496c8df6607f9a503248f34",
-    "pacframework.testing.validators_story.validate_ink_story_freshness": "540d015a6d9133e6eacc867b9447af33e2349bd5b50eb01f971d3c36a147cbec",
+    "pacframework.testing.validators_story.validate_ink_story_freshness": "d2bcb7c43441e4afc3b904b0141db3cd27dc34522dd182378142a9a0a4dae597",
     "pacframework.testing.validators_story.validate_scene_visible_if_variables": "b4f95e1c46452c4f9308ab87d186a1b6b99c1a4d18c67bab4ee11b1e7c89e114"
   }
 }

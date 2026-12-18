@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-18T15:11:20.257006+00:00",
+  "generated_at": "2026-12-18T17:39:45.540739+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1442,7 +1442,7 @@
     "src/pacframework/testing/validators_story.py": {
       "summary": "Validation helpers for Ink narrative story knots and visible_if variables referenced across scenes.",
       "layer": "testing",
-      "hash": "sha256:fb20d9c14ccbf21fbed73a8ad4d1e33f1efa0c31765b27498e0639d1dfe2f27d",
+      "hash": "sha256:b09f4d737319bfad243127fcc62def9510634254fe69b243141f109ba23e9472",
       "symbols": [
         "collect_ink_source_files",
         "extract_ink_dialogue_keys",

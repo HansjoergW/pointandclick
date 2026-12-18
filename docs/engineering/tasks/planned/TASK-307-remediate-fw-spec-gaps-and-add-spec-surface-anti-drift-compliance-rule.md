@@ -52,7 +52,7 @@ No modifications allowed during implementation without moving the task back to U
 ### 1. Goal
 Close all framework specification gaps identified by `TASK-306` — creating missing `FW-*` specification documents (such as `FW-TESTING` for `src/pacframework/testing/` and its pytest plugin) and adding missing `F-FW-*` feature entries to existing `FW-*` specs — so `docs/product/specs/fw/` forms a complete, 100%-coverage inventory of user-facing framework functionality.
 
-In addition, implement an automated anti-drift compliance rule (project-specific `P-*` rule under `tools/compliance_rules/` with mirrored unit tests and a lightweight `surface -> FW-*` ownership map / explicit `internal` exclusion list) so future public `pacframework` packages, CLI commands, or plugin entrypoints cannot be introduced without being mapped to a `FW-*` spec or explicitly marked internal.
+In addition, implement an automated anti-drift compliance rule (project-specific `P-*` rule under `tools/compliance_rules/` with mirrored unit tests and a lightweight `surface -> FW-*` ownership map / explicit `internal` exclusion list) so future public `pacframework` packages, CLI commands, or plugin entrypoints cannot be introduced without being mapped to a `FW-*` spec or explicitly marked internal. Also remove stale `data/schemas/` references from `README.md` and `.agents/AGENTS.md` (schemas are dynamically exported via `pac schema export`).
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] Criterion 1 (e.g., "The CLI command `payment refund <id>` exists")
@@ -67,7 +67,7 @@ If a decision affects the global architecture, write an ADR first or update the 
 -->
 #### Target Friction / Governance Scope
 - **Source / Trigger:** `TASK-306` FW Spec Completeness Audit (`docs/engineering/reports/fw_spec_completeness_audit.md`) — preventing user-facing framework features (e.g. `pacframework.testing`, CLI/pytest plugins, new public packages) from silently drifting outside `docs/product/specs/fw/`.
-- **Affected Skills / Scripts / Rules:** `docs/product/specs/fw/`, `tools/compliance_rules/` (new `P-*` anti-drift compliance rule), `tests/tools/compliance_rules/` (unit tests), and regenerated guidelines under `docs/engineering/guidelines/`.
+- **Affected Skills / Scripts / Rules:** `docs/product/specs/fw/`, `tools/compliance_rules/` (new `P-*` anti-drift compliance rule), `tests/tools/compliance_rules/` (unit tests), regenerated guidelines under `docs/engineering/guidelines/`, plus stale `data/schemas/` cleanup in `README.md` and `.agents/AGENTS.md`.
 
 - **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
 - **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]

@@ -61,16 +61,23 @@ def collect_ink_source_files(*, root_ink_path: Path) -> list[Path]:
     return collected
 
 
-def validate_ink_story_freshness(*, story_json_path: Path, root_ink_path: Path | None = None) -> None:
+def validate_ink_story_freshness(
+    *,
+    story_json_path: Path,
+    root_ink_path: Path | None = None,
+    mtime_tolerance_seconds: float = 2.0,
+) -> None:
     """Verify that the compiled Ink JSON story is not older than its .ink source files.
 
     Args:
         story_json_path: Path to compiled main_story.json.
         root_ink_path: Optional explicit path to root .ink file; defaults to story_json_path with .ink suffix.
+        mtime_tolerance_seconds: Grace window in seconds to tolerate sub-second git checkout/merge mtime ties
+            (default: 2.0).
 
     Raises:
         FileNotFoundError: If story_json_path (or an explicitly provided root_ink_path / INCLUDE) is missing.
-        AssertionError: If any .ink source file has a newer modification time than story_json_path.
+        AssertionError: If any .ink source file has a modification time newer than story_json_path plus tolerance.
     """
     if not story_json_path.is_file():
         msg = f"Compiled story JSON not found at {story_json_path}"
@@ -86,7 +93,7 @@ def validate_ink_story_freshness(*, story_json_path: Path, root_ink_path: Path |
 
     source_files = collect_ink_source_files(root_ink_path=ink_entry)
     json_mtime = story_json_path.stat().st_mtime
-    stale_sources = [src for src in source_files if src.stat().st_mtime > json_mtime]
+    stale_sources = [src for src in source_files if src.stat().st_mtime > json_mtime + mtime_tolerance_seconds]
 
     if stale_sources:
         stale_names = ", ".join(str(p.name) for p in stale_sources)

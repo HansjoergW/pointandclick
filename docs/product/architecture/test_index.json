@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-18T15:11:21.141525+00:00",
+  "generated_at": "2026-12-18T17:39:46.697900+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3666,7 +3666,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_story.py": {
       "summary": "Unit tests for pacframework.testing story and knot validation utilities.",
       "category": "unit",
-      "hash": "sha256:206f6c606037b434cd3fca97eb2469bc18bbfb5c2c893de88bb808f405a8fc28",
+      "hash": "sha256:bcffd6310ceaaa4efb4f3c2f5270af169cf221c5a1320ad5683b423d72133878",
       "compliance_rules": [],
       "test_cases": [
         "test_collect_ink_source_files_recursive_and_cycle_safe",
@@ -3674,6 +3674,7 @@
         "test_validate_ink_knots_missing_paths",
         "test_validate_ink_knots_success_and_failure",
         "test_validate_ink_story_freshness",
+        "test_validate_ink_story_freshness_tolerates_git_mtime_tie",
         "test_validate_scene_visible_if_variables_success_and_failure"
       ]
     },
