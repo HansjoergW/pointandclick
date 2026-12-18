@@ -1,0 +1,220 @@
+---
+id: TASK-305
+title: Add i18n and Ink Validation Rules and Warnings to PAC Testing Plugin and Modularize Demo Game
+type: task
+status: planned
+task_type: FEATURE_IMPLEMENTATION
+description: "Task TASK-305: Add i18n and Ink Validation Rules and Warnings to PAC Testing Plugin and Modularize Demo Game."
+tags: [task, feature_implementation]
+---
+
+# TASK-305: Add i18n and Ink Validation Rules and Warnings to PAC Testing Plugin and Modularize Demo Game
+
+## metadata
+- **Status:** READY_TO_IMPLEMENT
+- **Task Type:** FEATURE_IMPLEMENTATION
+- **References:** 
+  - Specifications: [FW-I18N.md](../../../product/specs/fw/FW-I18N.md), [FW-NARRATIVE-CUTSCENES.md](../../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md)
+  - Active Guidelines: [code.md](../../guidelines/code.md), [tests.md](../../guidelines/tests.md), [game.md](../../guidelines/game.md)
+- **Traceability & History (For Analysis):**
+  - **Preparation Conversation ID:** `7dad19a2-5d0c-4b92-82fb-187c21ae958c`
+  - **Implementation Conversation ID:** `None`
+  - **Retrospective Conversation ID:** `None`
+  - **Design & Thought Log:** [TASK-305-thoughts.md](../../../scratch/TASK-305-thoughts.md) (Optional)
+  - **Execution Logs Archive:**
+    - Preparation Logs: [TASK-305-preparation-logs.zip](./TASK-305-preparation-logs.zip) (Optional)
+    - Implementation Logs: [TASK-305-logs.zip](./TASK-305-logs.zip) (Created during implementation archiving)
+    - Retrospective Logs: [TASK-305-retro-logs.zip](./TASK-305-retro-logs.zip) (Optional)
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **Strict 3-Stage Orientation Funnel (Module-Map -> AST MCP -> Targeted View):**
+  1. **Bird's Eye:** Consult `docs/product/architecture/module_map.md` or call `call_mcp_tool(ServerName="ast-inspector", ToolName="ast_get_map", Arguments={})` to identify subsystem responsibilities and package entrypoints before touching unfamiliar modules.
+  2. **AST Navigation (MCP Primary):** Explore package inventories, symbol signatures, methods, docstrings, dependencies, refactoring impact, class hierarchies, and test suites directly via `call_mcp_tool(ServerName="ast-inspector", ...)` (`ast_get_map`, `ast_get_modules`, `ast_find_symbol`, `ast_get_outline`, `ast_get_imports`, `ast_get_signature`, `ast_get_body`, `ast_get_callers`, `ast_get_subclasses`, `ast_get_impact`, `ast_find_tests`, `ast_get_test_func`). Fall back to `inspect_ast.py` CLI only if the MCP server is unavailable.
+  3. **Targeted View Only:** Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited. `view_file` is reserved exclusively for pinpointing exact line ranges immediately before applying edits with `replace_file_content`.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+<!--
+To be filled out during the task planning phase and frozen after review. 
+No modifications allowed during implementation without moving the task back to UNDER_REVIEW.
+-->
+
+### 1. Goal
+Extend the zero-boilerplate game testing suite under `src/pacframework/testing/` (`validators_i18n.py`, `validators_story.py`, and `pytest_plugin.py`) with concrete default checks covering both **hard rules** (failing tests on broken i18n/Ink contracts) and **advisory warnings** (emitting structured pytest warnings for maintainability/hygiene smells without blocking builds):
+- **Hard Rules (Fail Test):** Duplicate i18n keys across YAML/JSON files within a language; referential integrity ensuring all i18n keys referenced in scenes, `items.yaml`, and `.ink` story outputs exist in the default catalog; compiled Ink story freshness (`main_story.json` up to date with `.ink` sources); non-empty translation values and `{placeholder}` parity across languages.
+- **Warnings (Advisory Only):** Modularity/file-size threshold advisories for `.ink` and i18n YAML files; orphan/unused i18n keys; unreferenced Ink knots; key-to-file namespace alignment; and identical-to-default translation advisories.
+
+Subsequently, refactor `demo_game/` to adopt the modular authoring layout — splitting `main_story.ink` into per-scene `.ink` modules via Ink `INCLUDE` directives (`common/fallbacks.ink`, `scenes/street.ink`, `scenes/alley.ink`, `scenes/inside.ink`) and splitting `dialogues/main_story.yaml` into per-scene `dialogues/<scene>.yaml` + `dialogues/common.yaml` catalogs across all languages — so `demo_game` passes all new default checks cleanly.
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] **Hard Rule — Duplicate i18n Keys (`I18N-DUP-001`):** `validate_i18n_no_duplicate_keys` fails with `AssertionError` listing exact conflicting keys and file paths when two YAML/JSON files within the same language directory define the same flattened key.
+- [ ] **Hard Rule — Non-Empty Values & Placeholder Parity (`I18N-VAL-001`):** `validate_i18n_values_and_placeholders` fails with `AssertionError` if any translation value is empty/whitespace-only or `None`, or if any target language's `{placeholder}` token set diverges from the default language.
+- [ ] **Hard Rule — i18n Key Referential Integrity (`I18N-REF-001`):** `validate_i18n_key_references` fails with `AssertionError` if any i18n key referenced by scene definitions (`hotspot.name`, `hotspot.actions.look`, cutscene `start_dialog` non-`ink:` keys), `items.yaml` (`name`, `description`), or Ink dialogue outputs is missing from the default language catalog.
+- [ ] **Hard Rule — Compiled Ink Story Freshness (`CDE-INK-003-C-03`):** `validate_ink_story_freshness` resolves `main_story.ink` and all recursively `INCLUDE`d `.ink` files and fails with `AssertionError` if any `.ink` source file has a newer modification timestamp than `main_story.json`.
+- [ ] **Advisory Warnings (`PACContentAdvisoryWarning`):** Dedicated warning subclass `PACContentAdvisoryWarning(UserWarning)` is emitted via `warnings.warn(...)` (never failing the test by default, promotable via `-W error::pacframework.testing.PACContentAdvisoryWarning`) for:
+  - `.ink` or i18n `.yaml` files exceeding the configurable line threshold (default `300` lines),
+  - orphan/unused i18n keys in the default catalog (excluding configurable prefixes such as `ui.`),
+  - unreferenced Ink knots not reachable from scenes, `game_config.yaml` (`fallback_use_item_payload`), or internal Ink diverts,
+  - key-to-file namespace mismatches (e.g. `dialogue.<scope>.*` placed in `dialogues/<other>.yaml` or `scene.<scope>.*` in `scenes/<other>.yaml`),
+  - target-language strings identical to the default language (for values with length `>= 4`).
+- [ ] **Zero-Boilerplate Pytest Plugin Integration:** `PACComplianceFile` in `src/pacframework/testing/pytest_plugin.py` automatically collects and executes all 4 new hard rules and 5 advisory checks for any PAC game project without extra game-side test boilerplate.
+- [ ] **`demo_game` Modularization:** `demo_game/assets/story/main_story.ink` is refactored into `main_story.ink` (global `VAR`s + `INCLUDE`s) + `common/fallbacks.ink`, `scenes/street.ink`, `scenes/alley.ink`, `scenes/inside.ink`, and recompiled to `main_story.json` via `localtools/inklecate/inklecate.exe`.
+- [ ] **`demo_game` i18n Split & Key Namespacing:** Across all 4 languages (`de`, `en`, `es`, `ja`), `dialogues/main_story.yaml` is split into `dialogues/common.yaml`, `dialogues/street.yaml`, and `dialogues/alley.yaml` with scene-scoped dialogue keys (`dialogue.street.*`, `dialogue.alley.*`, `dialogue.common.*`), and all `demo_game` tests (including the new plugin hard rules and advisories) pass with zero errors and zero `PACContentAdvisoryWarning`s.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+
+#### Spec Traceability Matrix
+| Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| `F-FW-I18N-004` | Feature | Automated translation completeness, duplicate-key, value/placeholder, and reference validation + content advisories | [ ] | [ ] | [ ] |
+| `F-FW-NARRATIVE-CUTSCENES-001` | Feature | Ink story loading, knot evaluation, compiled freshness check, and modular `INCLUDE` source graph | [ ] | [ ] | [ ] |
+
+- **Data Model Changes:** None (purely validation utilities in `pacframework.testing` and content/data layout refactoring in `demo_game/assets/`).
+- **Interface & API Changes:**
+  - `src/pacframework/testing/validators_i18n.py`:
+    - `validate_i18n_no_duplicate_keys(*, i18n_dir: Path, default_language: str = "en") -> None`
+    - `validate_i18n_values_and_placeholders(*, i18n_dir: Path, default_language: str = "en") -> None`
+    - `validate_i18n_key_references(*, i18n_dir: Path, default_language: str = "en", scenes_dir: Path | None = None, items_path: Path | None = None, story_ink_path: Path | None = None, story_json_path: Path | None = None) -> None`
+  - `src/pacframework/testing/validators_story.py`:
+    - `collect_ink_source_files(*, root_ink_path: Path) -> list[Path]`
+    - `validate_ink_story_freshness(*, story_json_path: Path, root_ink_path: Path | None = None) -> None`
+    - `extract_ink_dialogue_keys(*, story_ink_path: Path | None = None, story_json_path: Path | None = None) -> set[str]`
+  - `src/pacframework/testing/validators_advisories.py` *(NEW)*:
+    - `class PACContentAdvisoryWarning(UserWarning)`
+    - `check_content_file_size_advisories(*, i18n_dir: Path | None = None, story_ink_path: Path | None = None, max_lines: int = 300) -> list[str]`
+    - `check_orphan_i18n_keys(*, i18n_dir: Path, default_language: str = "en", scenes_dir: Path | None = None, items_path: Path | None = None, story_ink_path: Path | None = None, story_json_path: Path | None = None, ignored_prefixes: tuple[str, ...] = ("ui.",)) -> list[str]`
+    - `check_unreferenced_ink_knots(*, story_json_path: Path, scenes_dir: Path | None = None, story_ink_path: Path | None = None, extra_referenced_knots: set[str] | None = None) -> list[str]`
+    - `check_i18n_key_namespace_alignment(*, i18n_dir: Path, default_language: str = "en") -> list[str]`
+    - `check_identical_to_default_translations(*, i18n_dir: Path, default_language: str = "en", min_length: int = 4) -> list[str]`
+  - `src/pacframework/testing/__init__.py`: Re-export `PACContentAdvisoryWarning` and all new validator/advisory functions.
+  - `src/pacframework/testing/pytest_plugin.py`: Decompose `PACComplianceFile._collect_config_items(...)` into `_collect_i18n_items(...)`, `_collect_story_items(...)`, and `_collect_advisory_items(...)` to register all new hard-rule and advisory `PACComplianceItem` entries cleanly.
+- **Design Decisions & Patterns:**
+  - **Layer Compliance (`ARC-LAY`):** All validation helpers reside in `src/pacframework/testing/` (infrastructure/testing layer) with zero imports from `demo_game/` or `presentation/`.
+  - **Recursive `INCLUDE` Traversal:** `collect_ink_source_files` parses `INCLUDE <relative_path>` directives recursively with cycle protection (`visited: set[Path]`), enabling accurate freshness checks, dialogue-key extraction, and file-size advisories on modular Ink projects.
+  - **Warning Subclassing:** All advisory checks return `list[str]` findings (for easy unit testing) AND emit `warnings.warn(msg, PACContentAdvisoryWarning, stacklevel=2)` when findings are non-empty, allowing pytest to surface advisories cleanly without breaking builds.
+  - **Keyword-Only Policy:** Every new public function enforces keyword-only parameters (`*`).
+- **Declarative Overrides & Behavior Suppression:** Not applicable (no runtime gameplay behavior suppressed; pytest `-W` flags provide standard declarative warning control).
+- **Target Files & Work Packages:**
+  - [ ] **WP1: Hard i18n & Ink Story Validators**
+    - Source: `src/pacframework/testing/validators_i18n.py`, `src/pacframework/testing/validators_story.py`
+    - Tests: `tests/functional/unit/pacframework/testing/test_validators_i18n.py`, `tests/functional/unit/pacframework/testing/test_validators_story.py`
+    - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/test_validators_i18n.py tests/functional/unit/pacframework/testing/test_validators_story.py` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP2: Advisory Content Validators & Warning Type**
+    - Source: `src/pacframework/testing/validators_advisories.py` (NEW), `src/pacframework/testing/__init__.py`
+    - Tests: `tests/functional/unit/pacframework/testing/test_validators_advisories.py` (NEW)
+    - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/test_validators_advisories.py` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Pytest Plugin Auto-Discovery Integration**
+    - Source: `src/pacframework/testing/pytest_plugin.py`
+    - Tests: `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
+    - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/test_pytest_plugin.py` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP4: `demo_game` Ink & i18n Modularization & Verification**
+    - Assets/Content: `demo_game/assets/story/main_story.ink`, `demo_game/assets/story/common/fallbacks.ink`, `demo_game/assets/story/scenes/{street,alley,inside}.ink`, `demo_game/assets/story/main_story.json` (recompiled via `localtools/inklecate/inklecate.exe`), `demo_game/assets/data/i18n/{de,en,es,ja}/dialogues/{common,street,alley}.yaml` (replacing `dialogues/main_story.yaml`)
+    - Tests: `demo_game/tests/` (verify zero failures and zero `PACContentAdvisoryWarning`s; update any tests asserting old flat dialogue keys if present)
+    - Gate: `poetry run pytest demo_game/tests/ -W error::pacframework.testing.PACContentAdvisoryWarning` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP5: Compliance, Independent Audit & Full Quality Gate**
+    - Verification: Sync `docs/product/specs/fw/FW-I18N.md` & `docs/product/specs/fw/FW-NARRATIVE-CUTSCENES.md` if applicable, run `poetry run python run_qa.py` (full monolithic QA gate), execute independent read-only subagent audit -> final atomic commit
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
+  | :--- | :--- | :---: | :---: | :--- |
+  | `src/pacframework/testing/validators_i18n.py` | Source | 126 | +150 | Keep (~276 LOC, green zone) |
+  | `src/pacframework/testing/validators_story.py` | Source | 157 | +110 | Keep (~267 LOC, green zone) |
+  | `src/pacframework/testing/validators_advisories.py` | Source (NEW) | 0 | +230 | New cohesive module (~230 LOC, green zone) |
+  | `src/pacframework/testing/pytest_plugin.py` | Source | 359 | +110 | Keep (~469 LOC, green zone; decompose collector helpers) |
+  | `src/pacframework/testing/__init__.py` | Source | 47 | +25 | Keep (~72 LOC, green zone) |
+  | `tests/functional/unit/pacframework/testing/test_validators_i18n.py` | Test | 110 | +140 | Keep (~250 LOC, green zone) |
+  | `tests/functional/unit/pacframework/testing/test_validators_story.py` | Test | 109 | +110 | Keep (~219 LOC, green zone) |
+  | `tests/functional/unit/pacframework/testing/test_validators_advisories.py` | Test (NEW) | 0 | +220 | New mirrored test module (~220 LOC, green zone) |
+  | `tests/functional/unit/pacframework/testing/test_pytest_plugin.py` | Test | 385 | +95 | Keep (~480 LOC, green zone; split advisory plugin tests if >500 LOC) |
+- **ADR Reference:** None required (extends existing `pacframework.testing` plugin architecture and standard Ink `INCLUDE` / recursive i18n loading).
+
+---
+
+## II. HOW (Implementation Log)
+<!--
+To be filled out continuously by the executing Agent / Developer during implementation.
+-->
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+*(If deviations were necessary, document them here explicitly with justification)*
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [ ] **Component: [Component Name]**
+  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+
+#### Test Code Changes (New & Modified Tests)
+- [ ] **Unit Tests**
+  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
+- [ ] **Integration & Smoke Tests**
+  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+
+### 3. Execution Log / Notes
+[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+
+---
+
+## III. QA (Validation & Quality Gate)
+<!--
+Executed after implementation is complete to demonstrate compliance with quality standards.
+-->
+
+### 1. Automated Verification
+- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
+- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected.
+- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+
+### 3. Test & Verification Output
+```bash
+# Copy and paste the terminal output of the successful test runs here
+```
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+<!--
+Automatically populated by finalize-task or filled out during task closing.
+Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
+-->
+
+### 1. Quantitative Metrics
+<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
+- **Turns & Steps:** [Turns / Tool Calls]
+- **Tool Distribution:** [Tool Percentages]
+- **Code Churn:** [Lines added/deleted/net]
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:** [Files inspected >= 4 times]
+- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+
+### 3. Detected Recurrences & Lessons Evaluated
+- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+
+### 4. Actionable Lessons Learned for Repository
+<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+<!--
+Steps to execute when closing the task.
+-->
+- [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-305-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+
