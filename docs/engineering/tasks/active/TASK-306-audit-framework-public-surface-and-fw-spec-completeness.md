@@ -76,7 +76,7 @@ Deliver a structured gap report (`docs/engineering/reports/fw_spec_completeness_
   - [x] **WP1: Public Surface Inventory & Parallel Subsystem Audit**
     - Read-Only Inputs: `src/pacframework/`, `src/paccli/`, `pyproject.toml`, `docs/product/specs/fw/*.md`, `docs/product/architecture/module_map.md`
     - Gate: 100% of packages under `src/pacframework/` and `src/paccli/` accounted for across all 4 axes.
-  - [ ] **WP2: Author `fw_spec_completeness_audit.md` Report**
+  - [x] **WP2: Author `fw_spec_completeness_audit.md` Report**
     - Documentation (NEW): `docs/engineering/reports/fw_spec_completeness_audit.md`
     - Tests: None (documentation-only report; verified by docs compliance rules).
     - Gate: `poetry run python run_qa.py --preflight` -> `git commit`
@@ -96,27 +96,25 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/docs.md).
+*(Read-only audit task; zero modifications under `src/` or `tests/`.)*
 
 ### 2. Implementation Checklist & Files Changed
 
-#### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+#### Documentation Changes
+- [x] **Audit Report (WP2)**
+  - [NEW] [fw_spec_completeness_audit.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/reports/fw_spec_completeness_audit.md)
 
-#### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+#### Source & Test Code Changes
+- [x] None (read-only codebase guarantee verified).
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Audited 100% of all 27 packages (25 under `src/pacframework/` + 2 under `src/paccli/`) plus `src/pacframework/exceptions.py` and `pyproject.toml` entrypoints via 3 parallel read-only `research` subagents (`core/`, `presentation/` + `rendering/`, `builder/` + `paccli/` + `testing/`).
   - **Key Finding 1 (`MISSING_SPEC_CONTEXT`):** `src/pacframework/testing/` (8 modules, ~1,797 LOC, 28 public exports including `pytest_plugin.py`, 11 hard validators, and 5 `PACContentAdvisoryWarning` advisories) has no owning `FW-*` spec (only `validate_i18n_parity` is covered in `FW-I18N-004`). Recommend creating **`SPEC-FW-TESTING`** (`docs/product/specs/fw/FW-TESTING.md`).
   - **Key Finding 2 (`MISSING_FEATURE_IN_EXISTING_SPEC`):** Identified 13 concrete feature/contract gaps across existing `FW-*` specs (most notably `InputActionRegistry`/`KeyBinding` & default shortcuts `P`/`F3`/`F5`/`F9`/`F11`, `SceneDebugRenderer`, `EngineError` exception hierarchy, `PACGameConfig` discovery/sub-config fields, `EventBus` MRO/error-isolation, `InkRunner.choose_choice`, `SceneModel.initial_cutscene`/`cutscenes` & `CutsceneRunner.skip_cutscene`/`stop_cutscene`, `SceneTransitionCoordinator` transition isolation, `SpriteSheetAnimationProvider`/`AnimationAction`, `evaluate_condition` `not` + `has_<item>` fallback, `ItemModel.combinable_with`, `load_data_file` binary-image guard, and `FW-LPC-CLI` stale path/command drift).
   - **Key Finding 3 (`COVERED`):** 14 of 27 packages are fully covered at the package level (`core/assets`, `core/audio`, `core/i18n`, `core/navigation`, `core/navigation/controllers`, `core/savegame`, `presentation`, `presentation/commands`, `presentation/views`, `rendering`, `rendering/drawables`, `builder`, `pacframework/__init__`, `paccli` + `paccli/commands` excluding `FW-LPC-CLI` draft drift).
+- **WP2 Completed:** Authored `docs/engineering/reports/fw_spec_completeness_audit.md` (Executive Summary Scorecard, 27-package + entrypoint reverse-traceability matrix, 4-bucket gap catalog, `SPEC-FW-TESTING` breakdown, 13 existing-spec additions/drift fixes, initial YAML `surface_ownership.yaml` proposal for `TASK-307`, and persona-based user doc map for `TASK-308`). Verified via `poetry run python run_qa.py --preflight` (all 8 static checks PASSED in 24.33s).
 
 ---
 
