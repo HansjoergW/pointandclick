@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-305: Add i18n and Ink Validation Rules and Warnings to PAC Testing Plugin and Modularize Demo Game
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specifications: [FW-I18N.md](../../../product/specs/fw/FW-I18N.md), [FW-NARRATIVE-CUTSCENES.md](../../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md)
@@ -202,29 +202,28 @@ poetry run pytest demo_game/tests/ -W error::pacframework.testing.PACContentAdvi
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 9 user turns / 93 agent steps
+- **Phases (Tools & Turns):** Prep: 57 tools (7 user turns) | Impl: 114 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 10 calls (before first code edit) | Prep Orient: 57 calls
+- **Total Tool Invocations:** 171
+- **Top Tools:** `read_file`: 46 (26.9%), `run_command`: 34 (19.9%), `edit_file`: 31 (18.1%), `write_file`: 23 (13.5%), `call_mcp_tool`: 12 (7.0%)
+- **Code Churn:** +300 / -9 lines (Net: +291, Total: 309 across 37 files)
+- **Read-to-Write Ratio:** 7.90 | **AST-to-View Ratio:** 0.26 | **Targeted Inspection Ratio:** 0.28
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Independent read-only subagent audit (`23cf9cbe`) caught 3 concrete edge cases (`sequential` cutscene recursion, commented Ink diverts, universal UI cognates) before archiving, validating the mandatory WP5 audit gate.
+- Dogfooding the new `I18N-REF-001` validator against `demo_game` immediately surfaced 5 pre-existing missing/hardcoded scene i18n keys, confirming high ROI of zero-boilerplate pytest plugin checks.
+- Audited `docs/engineering/lessons_learned.md` for `TASK-305` (no recurring operational friction patterns triggered).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
