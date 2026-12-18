@@ -1,0 +1,4 @@
+dialogue.alley.search_alley.found: You search through the corner... Found it! A rusty key
+  lies in the dirt.
+dialogue.alley.search_alley.nothing: There is nothing interesting here except garbage.
+dialogue.alley.search_alley.already_found: You already found the key here.

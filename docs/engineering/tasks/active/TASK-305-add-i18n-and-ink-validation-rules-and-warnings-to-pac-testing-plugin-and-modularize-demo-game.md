@@ -115,7 +115,7 @@ Subsequently, refactor `demo_game/` to adopt the modular authoring layout — sp
     - Source: `src/pacframework/testing/pytest_plugin.py`
     - Tests: `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
     - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/test_pytest_plugin.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: `demo_game` Ink & i18n Modularization & Verification**
+  - [x] **WP4: `demo_game` Ink & i18n Modularization & Verification**
     - Assets/Content: `demo_game/assets/story/main_story.ink`, `demo_game/assets/story/common/fallbacks.ink`, `demo_game/assets/story/scenes/{street,alley,inside}.ink`, `demo_game/assets/story/main_story.json` (recompiled via `localtools/inklecate/inklecate.exe`), `demo_game/assets/data/i18n/{de,en,es,ja}/dialogues/{common,street,alley}.yaml` (replacing `dialogues/main_story.yaml`)
     - Tests: `demo_game/tests/` (verify zero failures and zero `PACContentAdvisoryWarning`s; update any tests asserting old flat dialogue keys if present)
     - Gate: `poetry run pytest demo_game/tests/ -W error::pacframework.testing.PACContentAdvisoryWarning` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -158,6 +158,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/__init__.py) — Re-exported all new hard and advisory validators + `PACContentAdvisoryWarning`.
 - [x] **Component: `pacframework.testing` Pytest Plugin (WP3)**
   - [MODIFY] [pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/pytest_plugin.py) — Decomposed `PACComplianceFile` collectors (`_collect_i18n_items`, `_collect_story_items`, `_collect_advisory_items`) and wired all 4 hard rules + 5 advisory checks.
+- [x] **Component: `demo_game` Modular Ink & i18n Assets (WP4)**
+  - [MODIFY] [main_story.ink](file:///c:/ieu/projects/pointAndClick/demo_game/assets/story/main_story.ink) + [NEW] `common/fallbacks.ink`, `scenes/{street,alley,inside}.ink` + recompiled [main_story.json](file:///c:/ieu/projects/pointAndClick/demo_game/assets/story/main_story.json).
+  - [NEW/DELETE] Split `dialogues/main_story.yaml` into `dialogues/{common,street,alley}.yaml` across `de`, `en`, `es`, `ja` with scene-scoped dialogue keys; removed unused orphan key `dialogue.npc.old_man`.
+  - [MODIFY/NEW] Localized missing `scene.street.hotspot.exit_wide_street.name` and `room_wide_street.yaml` hotspots (`scenes/wide_street.yaml` across `de`, `en`, `es`, `ja`).
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -167,7 +171,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_pytest_plugin.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 (`0118a786`):** Implemented hard i18n and Ink story validators (`validate_i18n_no_duplicate_keys`, `validate_i18n_values_and_placeholders`, `validate_i18n_key_references`, `collect_ink_source_files`, `validate_ink_story_freshness`, `extract_ink_dialogue_keys`) + 13 unit tests; `--preflight` passed.
+- **WP2 (`7cb55ffb`):** Implemented `validators_advisories.py` with `PACContentAdvisoryWarning(UserWarning)` and 5 advisory checks + 5 unit tests; `--preflight` passed.
+- **WP3 (`fa53c9aa`):** Wired all 4 hard rules and 5 advisory checks into `PACComplianceFile` in `pytest_plugin.py`; 11 plugin tests + `--preflight` passed.
+- **WP4:** Modularized `demo_game` Ink (`INCLUDE` per scene, recompiled via `inklecate.exe`) and i18n (`dialogues/{common,street,alley}.yaml` + `scenes/wide_street.yaml`). The new `I18N-REF-001` rule caught 5 pre-existing missing/hardcoded keys in `room_street.yaml` and `room_wide_street.yaml`, all fixed. `demo_game` pytest passed `32/32` with 0 orphan/namespace/size/knot warnings (only 1 expected cognate advisory: `[de] ui.menu.pause == 'Pause'`).
 
 ---
 

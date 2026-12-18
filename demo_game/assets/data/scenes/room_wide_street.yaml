@@ -119,7 +119,7 @@ hotspots:
   actions:
     walk: change_scene:room_street
 - id: signpost_middle
-  name: Wegweiser (Zentrum)
+  name: scene.wide_street.hotspot.signpost_middle.name
   polygon:
   - [900, 25]
   - [950, 25]
@@ -127,9 +127,9 @@ hotspots:
   - [900, 100]
   walk_to: [925, 35]
   actions:
-    look: Ein Wegweiser mitten auf dem langen Boulevard.
+    look: scene.wide_street.hotspot.signpost_middle.look
 - id: bench_east
-  name: Parkbank (Ostende)
+  name: scene.wide_street.hotspot.bench_east.name
   polygon:
   - [1700, 20]
   - [1775, 20]
@@ -137,4 +137,4 @@ hotspots:
   - [1700, 75]
   walk_to: [1738, 35]
   actions:
-    look: Eine Bank am östlichen Ende der Promenade.
+    look: scene.wide_street.hotspot.bench_east.look
