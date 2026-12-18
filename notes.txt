@@ -4,27 +4,17 @@ next steps:
   - aktionen werden automatisch ausgelöst, sollte man nicht mögliche actions wählen können? hoover menü über hotspot?
 
 - Featureübersicht
-
-designer
-
-
-benötigen wir noch so eine art projekt-konfigurations editor?
-oder würden wir dasganz trivial via yaml editor mit schema prüfung machen?
-wäre vielleicht auch interessant, wenn wir szenen so auch editieren könnten.
+- sollten wir sämtliche framework features als specdocs nachtragen?
 
 
 sollten review skills so etwas enthalten, wie prüfe mit einem subagent, ob alle relevanten informationen aus dem chatverlauf auch wirklich
 in referenzierten dokumenten vorhanden sind, so dass keine wichtige information und entscheidung verloren geht.
 
 
-
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.
   -> default implementierung sollte auf arcade.gui basieren. -Y Framework
-
-
-- l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files
 
 - doku aus UserSicht, z.B. Beispiele für die verschiedenen Registries oder UI Implementierung
   -> basierend auf den möglichen konfigurationen
