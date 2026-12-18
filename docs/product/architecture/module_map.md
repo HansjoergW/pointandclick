@@ -52,7 +52,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | Package / Subsystem | Primary Responsibility | Key Entrypoint Symbols |
 | :--- | :--- | :--- |
 | [`builder`](file:///src/pacframework/builder) | Builder package providing builders for context, UI components, and game environments. | `GameContextBuilder`, `GameEnvironmentBuilder`, `GameUIBuilder` |
-| [`testing`](file:///src/pacframework/testing) | Testing utilities and validation helpers for PACFramework and game implementations. | `PACComplianceFile`, `PACComplianceItem`, `flatten_translation_dict`, `load_language_keys` |
+| [`testing`](file:///src/pacframework/testing) | Testing utilities and validation helpers for PACFramework and game implementations. | `PACComplianceFile`, `PACComplianceItem`, `PACContentAdvisoryWarning`, `check_content_file_size_advisories` |
 
 ### 4. Scene Designer Tooling (`src/pacdesigner/`)
 *Standalone PySide6 visual editor for scenes, walkboxes, and interactive hotspots.*

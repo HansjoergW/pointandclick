@@ -12,3 +12,5 @@
 {"timestamp": "2026-12-12T08:51:48Z", "duration_s": 79.54, "passed": true, "test_count": 1357, "git_branch": "feat/task-303-graduate-lessons-learned", "git_sha": "c55ac04b"}
 {"timestamp": "2026-12-13T06:13:22Z", "duration_s": 90.63, "passed": false, "test_count": 1384, "git_branch": "feat/task-304-static-audio-emitters", "git_sha": "7ac24aef"}
 {"timestamp": "2026-12-13T08:16:34Z", "duration_s": 85.74, "passed": true, "test_count": 1384, "git_branch": "feat/task-304-static-audio-emitters", "git_sha": "71278dab"}
+{"timestamp": "2026-12-18T15:09:55Z", "duration_s": 92.63, "passed": true, "test_count": 1413, "git_branch": "feat/task-305-i18n-ink-validation-and-demo-modularization", "git_sha": "5d60b61f"}
+{"timestamp": "2026-12-18T15:12:41Z", "duration_s": 82.84, "passed": true, "test_count": 1413, "git_branch": "feat/task-305-i18n-ink-validation-and-demo-modularization", "git_sha": "5d60b61f"}
