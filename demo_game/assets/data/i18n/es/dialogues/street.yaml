@@ -1,0 +1,9 @@
+dialogue.street.pickup_ring.success: Recoges el brillante anillo de esmeralda. Brilla con
+  un verde intenso.
+dialogue.street.pickup_ring.already_taken: Ya no hay ningún anillo aquí.
+dialogue.street.npc_talk.hint: 'Anciano: "¿La llave? Vi cómo se perdió en el callejón junto
+  al cubo de basura."'
+dialogue.street.npc_talk.repeat: 'Anciano: "¿Tuviste suerte en el callejón?"'
+dialogue.street.unlock_door.success: La cerradura chasquea con fuerza. ¡La puerta está abierta!
+dialogue.street.enter_door.success: Entras en la taberna.
+dialogue.street.enter_door.locked: La puerta está bien cerrada. Necesitas la llave correspondiente.

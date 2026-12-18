@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-13T06:11:46.672883+00:00",
+  "generated_at": "2026-12-18T15:11:20.257006+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1341,10 +1341,19 @@
     "src/pacframework/testing/__init__.py": {
       "summary": "Testing utilities and validation helpers for PACFramework and game implementations.",
       "layer": "testing",
-      "hash": "sha256:e4529ac515a2a3f0ec19cfb9f89a9af011312866b36b61289b478bb0afd5f11e",
+      "hash": "sha256:ed7a0b273a93880d4f0fd1110b68a5d021fa441cefe81d326a57f72ed040884e",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
+        "PACContentAdvisoryWarning",
+        "check_content_file_size_advisories",
+        "check_i18n_key_namespace_alignment",
+        "check_identical_to_default_translations",
+        "check_orphan_i18n_keys",
+        "check_unreferenced_ink_knots",
+        "collect_ink_source_files",
+        "collect_referenced_i18n_keys",
+        "extract_ink_dialogue_keys",
         "flatten_translation_dict",
         "load_language_keys",
         "pac_game_config",
@@ -1353,8 +1362,12 @@
         "pytest_collect_file",
         "validate_asset_catalog",
         "validate_game_config_paths",
+        "validate_i18n_key_references",
+        "validate_i18n_no_duplicate_keys",
         "validate_i18n_parity",
+        "validate_i18n_values_and_placeholders",
         "validate_ink_knots",
+        "validate_ink_story_freshness",
         "validate_item_narrative_duality",
         "validate_scene_drawing_ids",
         "validate_scene_visible_if_variables"
@@ -1363,7 +1376,7 @@
     "src/pacframework/testing/pytest_plugin.py": {
       "summary": "Pytest plugin providing automated zero-boilerplate compliance checks for PAC games.",
       "layer": "testing",
-      "hash": "sha256:54104f3b040d4ffb6fc394862b6db2dd560fb8431dc404ac404b8f176eabc8ae",
+      "hash": "sha256:22d5e59d9a8eb6091e325b5849cac05c03877b304e5b2a0e13ee1219d93e8bc5",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
@@ -1372,6 +1385,19 @@
         "pytest_addoption",
         "pytest_collect_file",
         "pytest_collection_modifyitems"
+      ]
+    },
+    "src/pacframework/testing/validators_advisories.py": {
+      "summary": "Advisory content validation helpers emitting non-blocking PACContentAdvisoryWarning alerts.",
+      "layer": "testing",
+      "hash": "sha256:42eb80d2c0be64fbc1b1167f57cbdadc35f5efbc75afb98f9f325023ab8bb0d5",
+      "symbols": [
+        "PACContentAdvisoryWarning",
+        "check_content_file_size_advisories",
+        "check_i18n_key_namespace_alignment",
+        "check_identical_to_default_translations",
+        "check_orphan_i18n_keys",
+        "check_unreferenced_ink_knots"
       ]
     },
     "src/pacframework/testing/validators_config.py": {
@@ -1386,11 +1412,15 @@
     "src/pacframework/testing/validators_i18n.py": {
       "summary": "Validation helpers for internationalization (i18n) catalogs.",
       "layer": "testing",
-      "hash": "sha256:5567e4a872e760440956ce85f538375e91468cd3186ebbac1925ad79be497028",
+      "hash": "sha256:0c956124cb89cb084fa9287ca386199f616a2b304b220c9910d46f70fbb0fe00",
       "symbols": [
+        "collect_referenced_i18n_keys",
         "flatten_translation_dict",
         "load_language_keys",
-        "validate_i18n_parity"
+        "validate_i18n_key_references",
+        "validate_i18n_no_duplicate_keys",
+        "validate_i18n_parity",
+        "validate_i18n_values_and_placeholders"
       ]
     },
     "src/pacframework/testing/validators_items.py": {
@@ -1412,9 +1442,12 @@
     "src/pacframework/testing/validators_story.py": {
       "summary": "Validation helpers for Ink narrative story knots and visible_if variables referenced across scenes.",
       "layer": "testing",
-      "hash": "sha256:b74b73578f1022c217fdb0d49421c82647245f3fb230ce05ae1ff266275d4d2d",
+      "hash": "sha256:fb20d9c14ccbf21fbed73a8ad4d1e33f1efa0c31765b27498e0639d1dfe2f27d",
       "symbols": [
+        "collect_ink_source_files",
+        "extract_ink_dialogue_keys",
         "validate_ink_knots",
+        "validate_ink_story_freshness",
         "validate_scene_visible_if_variables"
       ]
     },

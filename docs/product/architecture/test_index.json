@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-13T06:11:48.811057+00:00",
+  "generated_at": "2026-12-18T15:11:21.141525+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3577,7 +3577,7 @@
     "tests/functional/unit/pacframework/testing/test_pytest_plugin.py": {
       "summary": "Unit tests for pacframework.testing pytest plugin.",
       "category": "unit",
-      "hash": "sha256:06c62531a47ac569ac1532cd0e5f922b5677b25508b2e3bf73cb76148bd146f1",
+      "hash": "sha256:04abd7aa35c2131b00bd2272901f8e0950704cdcc35145e379b1418395264703",
       "compliance_rules": [],
       "test_cases": [
         "test_find_pac_game_root",
@@ -3591,6 +3591,19 @@
         "test_pytest_collect_file_with_explicit_root",
         "test_pytest_collection_modifyitems",
         "test_resolve_game_config_file"
+      ]
+    },
+    "tests/functional/unit/pacframework/testing/test_validators_advisories.py": {
+      "summary": "Unit tests for pacframework.testing advisory content validation utilities.",
+      "category": "unit",
+      "hash": "sha256:b3ac2f71417e0ae1d8b9596e8cdca10693e410a232d56400669da7637892ca05",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_check_content_file_size_advisories",
+        "test_check_i18n_key_namespace_alignment",
+        "test_check_identical_to_default_translations",
+        "test_check_orphan_i18n_keys",
+        "test_check_unreferenced_ink_knots"
       ]
     },
     "tests/functional/unit/pacframework/testing/test_validators_config.py": {
@@ -3609,13 +3622,16 @@
     "tests/functional/unit/pacframework/testing/test_validators_i18n.py": {
       "summary": "Unit tests for pacframework.testing i18n validation utilities.",
       "category": "unit",
-      "hash": "sha256:c406ee97f3b0c80a558c3273ad2dfc22ac2626661226515e00d75af8f9147b3a",
+      "hash": "sha256:ffcdbd4fe08b4f3a6d3e5a0111e9b0d20dc78d78151cafba5cadde49abd43d2c",
       "compliance_rules": [],
       "test_cases": [
         "test_flatten_translation_dict",
         "test_load_language_keys",
+        "test_validate_i18n_key_references",
+        "test_validate_i18n_no_duplicate_keys",
         "test_validate_i18n_parity_errors",
-        "test_validate_i18n_parity_success"
+        "test_validate_i18n_parity_success",
+        "test_validate_i18n_values_and_placeholders"
       ]
     },
     "tests/functional/unit/pacframework/testing/test_validators_items.py": {
@@ -3650,11 +3666,14 @@
     "tests/functional/unit/pacframework/testing/test_validators_story.py": {
       "summary": "Unit tests for pacframework.testing story and knot validation utilities.",
       "category": "unit",
-      "hash": "sha256:b6ad2268af7e32665f66541ce0fe0b6619f89c99fcd6f1563a52817181c9177c",
+      "hash": "sha256:206f6c606037b434cd3fca97eb2469bc18bbfb5c2c893de88bb808f405a8fc28",
       "compliance_rules": [],
       "test_cases": [
+        "test_collect_ink_source_files_recursive_and_cycle_safe",
+        "test_extract_ink_dialogue_keys_from_ink_and_json",
         "test_validate_ink_knots_missing_paths",
         "test_validate_ink_knots_success_and_failure",
+        "test_validate_ink_story_freshness",
         "test_validate_scene_visible_if_variables_success_and_failure"
       ]
     },
