@@ -11,6 +11,141 @@ from pacframework.core.json.loader import load_data_file
 
 _CONDITION_IDENT_PATTERN = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\b")
 _CONDITION_KEYWORDS = frozenset({"and", "or", "not", "true", "false"})
+_INK_INCLUDE_PATTERN = re.compile(r"^\s*INCLUDE\s+(.+?)\s*$")
+_INK_DIALOGUE_KEY_PATTERN = re.compile(r"^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+$")
+
+
+def _strip_ink_line_comment(*, line: str) -> str:
+    """Remove trailing // comments from an Ink source line."""
+    idx = line.find("//")
+    return line[:idx] if idx != -1 else line
+
+
+def collect_ink_source_files(*, root_ink_path: Path) -> list[Path]:
+    """Recursively collect an Ink entry file and all INCLUDEd .ink source files.
+
+    Args:
+        root_ink_path: Path to the root .ink story file (e.g., main_story.ink).
+
+    Returns:
+        Deterministic list of resolved .ink file paths in DFS include order.
+
+    Raises:
+        FileNotFoundError: If root_ink_path or any INCLUDEd .ink file does not exist.
+    """
+    if not root_ink_path.is_file():
+        msg = f"Ink source file not found at {root_ink_path}"
+        raise FileNotFoundError(msg)
+
+    collected: list[Path] = []
+    visited: set[Path] = set()
+
+    def _walk(*, current: Path) -> None:
+        resolved = current.resolve()
+        if resolved in visited:
+            return
+        if not resolved.is_file():
+            msg = f"Included Ink source file not found at {current}"
+            raise FileNotFoundError(msg)
+        visited.add(resolved)
+        collected.append(resolved)
+
+        for raw_line in resolved.read_text(encoding="utf-8").splitlines():
+            clean_line = _strip_ink_line_comment(line=raw_line).strip()
+            match = _INK_INCLUDE_PATTERN.match(clean_line)
+            if match:
+                include_rel = match.group(1).strip().strip('"').strip("'")
+                _walk(current=resolved.parent / include_rel)
+
+    _walk(current=root_ink_path)
+    return collected
+
+
+def validate_ink_story_freshness(*, story_json_path: Path, root_ink_path: Path | None = None) -> None:
+    """Verify that the compiled Ink JSON story is not older than its .ink source files.
+
+    Args:
+        story_json_path: Path to compiled main_story.json.
+        root_ink_path: Optional explicit path to root .ink file; defaults to story_json_path with .ink suffix.
+
+    Raises:
+        FileNotFoundError: If story_json_path (or an explicitly provided root_ink_path / INCLUDE) is missing.
+        AssertionError: If any .ink source file has a newer modification time than story_json_path.
+    """
+    if not story_json_path.is_file():
+        msg = f"Compiled story JSON not found at {story_json_path}"
+        raise FileNotFoundError(msg)
+
+    if root_ink_path is None:
+        inferred = story_json_path.with_suffix(".ink")
+        if not inferred.is_file():
+            return
+        ink_entry = inferred
+    else:
+        ink_entry = root_ink_path
+
+    source_files = collect_ink_source_files(root_ink_path=ink_entry)
+    json_mtime = story_json_path.stat().st_mtime
+    stale_sources = [src for src in source_files if src.stat().st_mtime > json_mtime]
+
+    if stale_sources:
+        stale_names = ", ".join(str(p.name) for p in stale_sources)
+        msg = (
+            f"Compiled Ink story '{story_json_path.name}' is older than .ink source file(s): "
+            f"{stale_names}. Recompile with inklecate."
+        )
+        raise AssertionError(msg)
+
+
+def _walk_json_strings(*, node: Any, keys: set[str]) -> None:
+    """Recursively extract dotted dialogue keys from compiled Ink JSON string nodes."""
+    if isinstance(node, str):
+        if node.startswith("^"):
+            candidate = node[1:].strip()
+            if _INK_DIALOGUE_KEY_PATTERN.match(candidate):
+                keys.add(candidate)
+    elif isinstance(node, list):
+        for item in node:
+            _walk_json_strings(node=item, keys=keys)
+    elif isinstance(node, dict):
+        for val in node.values():
+            _walk_json_strings(node=val, keys=keys)
+
+
+def extract_ink_dialogue_keys(
+    *,
+    story_ink_path: Path | None = None,
+    story_json_path: Path | None = None,
+) -> set[str]:
+    """Extract dotted i18n dialogue keys emitted by an Ink story.
+
+    Prefers parsing the .ink source graph (including INCLUDEd files) when available,
+    falling back to compiled Ink JSON string nodes.
+
+    Args:
+        story_ink_path: Optional path to root .ink file.
+        story_json_path: Optional path to compiled main_story.json.
+
+    Returns:
+        Set of dotted i18n keys emitted by the Ink story.
+    """
+    keys: set[str] = set()
+    if story_ink_path is not None and story_ink_path.is_file():
+        for src in collect_ink_source_files(root_ink_path=story_ink_path):
+            for raw_line in src.read_text(encoding="utf-8").splitlines():
+                clean = _strip_ink_line_comment(line=raw_line).strip()
+                if not clean or clean[0] in ("=", "~", "#", "-", "{", "}", "/"):
+                    continue
+                if clean.startswith(("VAR ", "INCLUDE ", "->")):
+                    continue
+                if _INK_DIALOGUE_KEY_PATTERN.match(clean):
+                    keys.add(clean)
+        return keys
+
+    if story_json_path is not None and story_json_path.is_file():
+        story_data = json.loads(story_json_path.read_text(encoding="utf-8"))
+        _walk_json_strings(node=story_data, keys=keys)
+    return keys
 
 
 def _extract_knots_from_file(*, file_path: Path, referenced_knots: set[str]) -> None:

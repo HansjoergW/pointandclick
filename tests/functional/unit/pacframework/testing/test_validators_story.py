@@ -1,11 +1,18 @@
 """Unit tests for pacframework.testing story and knot validation utilities."""
 
 import json
+import os
 from pathlib import Path
 
 import pytest
 
-from pacframework.testing.validators_story import validate_ink_knots, validate_scene_visible_if_variables
+from pacframework.testing.validators_story import (
+    collect_ink_source_files,
+    extract_ink_dialogue_keys,
+    validate_ink_knots,
+    validate_ink_story_freshness,
+    validate_scene_visible_if_variables,
+)
 
 
 def test_validate_ink_knots_missing_paths(tmp_path: Path) -> None:
@@ -107,3 +114,66 @@ def test_validate_scene_visible_if_variables_success_and_failure(tmp_path: Path)
 
     with pytest.raises(AssertionError, match="has_gem_ring"):
         validate_scene_visible_if_variables(story_json_path=story_path, scenes_dir=scenes_dir)
+
+
+def test_collect_ink_source_files_recursive_and_cycle_safe(tmp_path: Path) -> None:
+    """Test recursive INCLUDE resolution and cycle protection."""
+    scenes_dir = tmp_path / "scenes"
+    scenes_dir.mkdir()
+    root_ink = tmp_path / "main_story.ink"
+    street_ink = scenes_dir / "street.ink"
+
+    root_ink.write_text("INCLUDE scenes/street.ink // comment\n", encoding="utf-8")
+    street_ink.write_text(
+        "INCLUDE ../main_story.ink\n=== street_knot ===\ndialogue.street.hi\n-> END\n", encoding="utf-8"
+    )
+
+    files = collect_ink_source_files(root_ink_path=root_ink)
+    assert files == [root_ink.resolve(), street_ink.resolve()]
+
+    # Missing include raises FileNotFoundError
+    root_ink.write_text("INCLUDE scenes/missing.ink\n", encoding="utf-8")
+    with pytest.raises(FileNotFoundError, match="Included Ink source file not found"):
+        collect_ink_source_files(root_ink_path=root_ink)
+
+
+def test_validate_ink_story_freshness(tmp_path: Path) -> None:
+    """Test freshness check detects when root or INCLUDEd .ink files are newer than main_story.json."""
+    scenes_dir = tmp_path / "scenes"
+    scenes_dir.mkdir()
+    root_ink = tmp_path / "main_story.ink"
+    sub_ink = scenes_dir / "alley.ink"
+    story_json = tmp_path / "main_story.json"
+
+    root_ink.write_text("INCLUDE scenes/alley.ink\n", encoding="utf-8")
+    sub_ink.write_text("=== alley_knot ===\ndialogue.alley.hi\n-> END\n", encoding="utf-8")
+    story_json.write_text("{}", encoding="utf-8")
+
+    # Set JSON mtime newer than all .ink files
+    os.utime(root_ink, (1000.0, 1000.0))
+    os.utime(sub_ink, (1000.0, 1000.0))
+    os.utime(story_json, (2000.0, 2000.0))
+    validate_ink_story_freshness(story_json_path=story_json)
+
+    # Make included .ink file newer than JSON
+    os.utime(sub_ink, (3000.0, 3000.0))
+    with pytest.raises(AssertionError, match=r"alley\.ink"):
+        validate_ink_story_freshness(story_json_path=story_json)
+
+
+def test_extract_ink_dialogue_keys_from_ink_and_json(tmp_path: Path) -> None:
+    """Test extracting dialogue keys from both .ink source graph and compiled JSON fallback."""
+    root_ink = tmp_path / "main_story.ink"
+    root_ink.write_text(
+        "// comment\nVAR x = false\n=== greet ===\n    dialogue.street.hello\n"
+        "    # EVENT: ADD_ITEM(item.key)\n-> END\n",
+        encoding="utf-8",
+    )
+    assert extract_ink_dialogue_keys(story_ink_path=root_ink) == {"dialogue.street.hello"}
+
+    story_json = tmp_path / "main_story.json"
+    story_json.write_text(
+        json.dumps({"root": [["^dialogue.alley.found", "\n", "^Not a dotted key", "done"]]}),
+        encoding="utf-8",
+    )
+    assert extract_ink_dialogue_keys(story_json_path=story_json) == {"dialogue.alley.found"}

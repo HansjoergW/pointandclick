@@ -2,7 +2,7 @@
 id: TASK-305
 title: Add i18n and Ink Validation Rules and Warnings to PAC Testing Plugin and Modularize Demo Game
 type: task
-status: planned
+status: active
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-305: Add i18n and Ink Validation Rules and Warnings to PAC Testing Plugin and Modularize Demo Game."
 tags: [task, feature_implementation]
@@ -11,14 +11,14 @@ tags: [task, feature_implementation]
 # TASK-305: Add i18n and Ink Validation Rules and Warnings to PAC Testing Plugin and Modularize Demo Game
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specifications: [FW-I18N.md](../../../product/specs/fw/FW-I18N.md), [FW-NARRATIVE-CUTSCENES.md](../../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md)
   - Active Guidelines: [code.md](../../guidelines/code.md), [tests.md](../../guidelines/tests.md), [game.md](../../guidelines/game.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `7dad19a2-5d0c-4b92-82fb-187c21ae958c`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `7dad19a2-5d0c-4b92-82fb-187c21ae958c`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-305-thoughts.md](../../../scratch/TASK-305-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -103,7 +103,7 @@ Subsequently, refactor `demo_game/` to adopt the modular authoring layout — sp
   - **Keyword-Only Policy:** Every new public function enforces keyword-only parameters (`*`).
 - **Declarative Overrides & Behavior Suppression:** Not applicable (no runtime gameplay behavior suppressed; pytest `-W` flags provide standard declarative warning control).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Hard i18n & Ink Story Validators**
+  - [x] **WP1: Hard i18n & Ink Story Validators**
     - Source: `src/pacframework/testing/validators_i18n.py`, `src/pacframework/testing/validators_story.py`
     - Tests: `tests/functional/unit/pacframework/testing/test_validators_i18n.py`, `tests/functional/unit/pacframework/testing/test_validators_story.py`
     - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/test_validators_i18n.py tests/functional/unit/pacframework/testing/test_validators_story.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -150,14 +150,14 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: `pacframework.testing` Hard Validators (WP1)**
+  - [MODIFY] [validators_i18n.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_i18n.py) — Added `validate_i18n_no_duplicate_keys`, `validate_i18n_values_and_placeholders`, `collect_referenced_i18n_keys`, `validate_i18n_key_references`.
+  - [MODIFY] [validators_story.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_story.py) — Added `collect_ink_source_files`, `validate_ink_story_freshness`, `extract_ink_dialogue_keys`.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_validators_i18n.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_i18n.py)
+  - [MODIFY] [test_validators_story.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_story.py)
 
 ### 3. Execution Log / Notes
 [Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]

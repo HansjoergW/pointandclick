@@ -8,7 +8,10 @@ import pytest
 from pacframework.testing.validators_i18n import (
     flatten_translation_dict,
     load_language_keys,
+    validate_i18n_key_references,
+    validate_i18n_no_duplicate_keys,
     validate_i18n_parity,
+    validate_i18n_values_and_placeholders,
 )
 
 
@@ -108,3 +111,102 @@ def test_validate_i18n_parity_errors(tmp_path: Path) -> None:
     (de_dir / "msg.json").write_text(json.dumps({"key": "val", "extra": "extra_val"}), encoding="utf-8")
     with pytest.raises(AssertionError, match="extra keys"):
         validate_i18n_parity(i18n_dir=i18n_dir, default_language="en")
+
+
+def test_validate_i18n_no_duplicate_keys(tmp_path: Path) -> None:
+    """Test detecting duplicate flattened keys across files in the same language."""
+    i18n_dir = tmp_path / "i18n"
+    en_dir = i18n_dir / "en"
+    en_dir.mkdir(parents=True)
+    (en_dir / "a.json").write_text(json.dumps({"dialogue.a": "One"}), encoding="utf-8")
+    (en_dir / "b.json").write_text(json.dumps({"dialogue.b": "Two"}), encoding="utf-8")
+
+    validate_i18n_no_duplicate_keys(i18n_dir=i18n_dir, default_language="en")
+
+    (en_dir / "b.json").write_text(json.dumps({"dialogue.a": "Duplicate"}), encoding="utf-8")
+    with pytest.raises(AssertionError, match=r"Duplicate key 'dialogue\.a'"):
+        validate_i18n_no_duplicate_keys(i18n_dir=i18n_dir, default_language="en")
+
+
+def test_validate_i18n_values_and_placeholders(tmp_path: Path) -> None:
+    """Test empty/None translation values and placeholder token parity."""
+    i18n_dir = tmp_path / "i18n"
+    en_dir = i18n_dir / "en"
+    de_dir = i18n_dir / "de"
+    en_dir.mkdir(parents=True)
+    de_dir.mkdir(parents=True)
+
+    (en_dir / "msg.json").write_text(json.dumps({"greet": "Hello {name}!"}), encoding="utf-8")
+    (de_dir / "msg.json").write_text(json.dumps({"greet": "Hallo {name}!"}), encoding="utf-8")
+    validate_i18n_values_and_placeholders(i18n_dir=i18n_dir, default_language="en")
+
+    # Placeholder mismatch
+    (de_dir / "msg.json").write_text(json.dumps({"greet": "Hallo {user}!"}), encoding="utf-8")
+    with pytest.raises(AssertionError, match="placeholder mismatch"):
+        validate_i18n_values_and_placeholders(i18n_dir=i18n_dir, default_language="en")
+
+    # Empty string value
+    (de_dir / "msg.json").write_text(json.dumps({"greet": "   "}), encoding="utf-8")
+    with pytest.raises(AssertionError, match="empty or non-string value"):
+        validate_i18n_values_and_placeholders(i18n_dir=i18n_dir, default_language="en")
+
+
+def test_validate_i18n_key_references(tmp_path: Path) -> None:
+    """Test cross-reference validation from scenes, items, and Ink to default i18n catalog."""
+    i18n_dir = tmp_path / "i18n"
+    en_dir = i18n_dir / "en"
+    en_dir.mkdir(parents=True)
+    (en_dir / "all.json").write_text(
+        json.dumps(
+            {
+                "scene.street.door.name": "Door",
+                "scene.street.door.look": "A wooden door.",
+                "scene.street.npc.name": "Guard",
+                "scene.street.cs.line": "Welcome!",
+                "item.key.name": "Key",
+                "item.key.description": "Rusty key.",
+                "dialogue.street.greet": "Hello there.",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    scenes_dir = tmp_path / "scenes"
+    scenes_dir.mkdir()
+    scene_data = {
+        "id": "room_street",
+        "hotspots": [{"id": "door", "name": "scene.street.door.name", "actions": {"look": "scene.street.door.look"}}],
+        "scenery": {"drawings": [{"id": "guard", "hotspot": {"name": "scene.street.npc.name", "actions": {}}}]},
+        "cutscenes": {
+            "intro": [{"action": "parallel", "steps": [{"action": "start_dialog", "dialog": "scene.street.cs.line"}]}]
+        },
+    }
+    (scenes_dir / "room_street.json").write_text(json.dumps(scene_data), encoding="utf-8")
+
+    items_path = tmp_path / "items.json"
+    items_path.write_text(
+        json.dumps({"items": [{"id": "item.key", "name": "item.key.name", "description": "item.key.description"}]}),
+        encoding="utf-8",
+    )
+
+    ink_path = tmp_path / "main_story.ink"
+    ink_path.write_text("=== greet ===\ndialogue.street.greet\n-> END\n", encoding="utf-8")
+
+    validate_i18n_key_references(
+        i18n_dir=i18n_dir,
+        default_language="en",
+        scenes_dir=scenes_dir,
+        items_path=items_path,
+        story_ink_path=ink_path,
+    )
+
+    # Introduce a broken Ink dialogue key
+    ink_path.write_text("=== greet ===\ndialogue.street.missing_key\n-> END\n", encoding="utf-8")
+    with pytest.raises(AssertionError, match=r"dialogue\.street\.missing_key"):
+        validate_i18n_key_references(
+            i18n_dir=i18n_dir,
+            default_language="en",
+            scenes_dir=scenes_dir,
+            items_path=items_path,
+            story_ink_path=ink_path,
+        )

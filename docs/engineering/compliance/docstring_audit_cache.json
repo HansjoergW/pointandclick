@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-13T06:05:54.966131+00:00",
-  "total_symbols": 1080,
+  "last_updated": "2026-12-18T15:00:45.705594+00:00",
+  "total_symbols": 1087,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -1076,12 +1076,19 @@
     "pacframework.testing.pytest_plugin.pytest_collection_modifyitems": "31e7367b37a4ff7c07a4dac35537c11b1c5e7bfae4d9aff0353929c4f09692dd",
     "pacframework.testing.validators_config.validate_asset_catalog": "bfb1477e2c8550a7944fae44b4c611d8718d8409be452b99742b88c66d892cec",
     "pacframework.testing.validators_config.validate_game_config_paths": "eb2103f81cee4b97c2d9cbe79428d4cd8c68d4205acbf492b28b9385915b41ff",
+    "pacframework.testing.validators_i18n.collect_referenced_i18n_keys": "88c03d401ab300ad15c9bf435e5c3968bb40667380fa037f858a2aac94f0aa53",
     "pacframework.testing.validators_i18n.flatten_translation_dict": "c654bc444bd7607d67994479ed1f39ae19b8623b30d7257a28ed26ddb8709958",
     "pacframework.testing.validators_i18n.load_language_keys": "ee6b5e3147a6b3d695d5f282fbc96c3f5ceb6ad4a78c02e3c903d12accd4089b",
+    "pacframework.testing.validators_i18n.validate_i18n_key_references": "7c51aa2c4f60d879fb3e4cddde0da37150bb2e2fa68fc94ba4c953ac55d45365",
+    "pacframework.testing.validators_i18n.validate_i18n_no_duplicate_keys": "1998a5668aabffbb4c7f9e8b6492d4dd33727c941c2f3ff5cac62f5216f8bd49",
     "pacframework.testing.validators_i18n.validate_i18n_parity": "914357a139a8a9e528f9df0b1bf0401c669b757b93eef45c2462d3f4ce4b0836",
+    "pacframework.testing.validators_i18n.validate_i18n_values_and_placeholders": "a848be7c14692878c7d254b9da1e8145ce21e21e43bceae164124e80546a2623",
     "pacframework.testing.validators_items.validate_item_narrative_duality": "6fffa9a3c8fa420b55f977dddd4e767fab9efe14aad2aa97f66e381e3a1b0a1a",
     "pacframework.testing.validators_scenes.validate_scene_drawing_ids": "9ed49621c130c3f128491cf57f4975f320686e379ffbde61f63b8e8ee2f77bba",
+    "pacframework.testing.validators_story.collect_ink_source_files": "aba612456887292c975f3e9a055b8b053b1562ea0210d80a6570441109ace81b",
+    "pacframework.testing.validators_story.extract_ink_dialogue_keys": "ba637570221e35d2617fb0a75d7b1f3798b3af8312d18ca3d3f081881ad05981",
     "pacframework.testing.validators_story.validate_ink_knots": "1bb91b409382520d6287e38344aa15531ac5e78f4496c8df6607f9a503248f34",
+    "pacframework.testing.validators_story.validate_ink_story_freshness": "540d015a6d9133e6eacc867b9447af33e2349bd5b50eb01f971d3c36a147cbec",
     "pacframework.testing.validators_story.validate_scene_visible_if_variables": "b4f95e1c46452c4f9308ab87d186a1b6b99c1a4d18c67bab4ee11b1e7c89e114"
   }
 }
