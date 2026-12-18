@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-306: Audit Framework Public Surface and FW Spec Completeness
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** GENERAL
 - **References:** 
   - Specifications: [fw/README.md](../../../product/specs/fw/README.md) (all `docs/product/specs/fw/FW-*.md`)
@@ -50,50 +50,43 @@ No modifications allowed during implementation without moving the task back to U
 -->
 
 ### 1. Goal
-Perform a systematic reverse-traceability audit (Public Surface -> `FW-*` Specs) to determine how completely `docs/product/specs/fw/` documents all user-facing functionality of `pacframework`, including non-obvious developer capabilities such as `src/pacframework/testing/` (zero-boilerplate pytest plugin, validators, and advisory warnings), CLI commands, declarative YAML/JSON schema contracts, and extension hooks (`EventBus`, registries, builders, UI hooks).
+Perform a systematic reverse-traceability audit (Public Surface -> `FW-*` Specs) to determine how completely `docs/product/specs/fw/` documents all user-facing functionality of `pacframework` (`src/pacframework/`) and `paccli` (`src/paccli/`), including non-obvious developer capabilities such as `src/pacframework/testing/` (zero-boilerplate pytest plugin, validators, and advisory warnings), CLI commands, declarative YAML/JSON schema contracts, and extension hooks (`EventBus`, registries, builders, UI hooks).
 
-Deliver a structured gap report (`docs/engineering/reports/fw_spec_completeness_audit.md`) classifying every discovered framework capability as *Covered*, *Missing Spec Context* (e.g. `FW-TESTING`), *Missing Feature in Existing Spec*, or *Internal Only* to serve as the authoritative input for `TASK-307` and subsequent user documentation in `TASK-308`.
+Deliver a structured gap report (`docs/engineering/reports/fw_spec_completeness_audit.md`) classifying every discovered framework capability as `COVERED`, `MISSING_SPEC_CONTEXT` (e.g. `FW-TESTING`), `MISSING_FEATURE_IN_EXISTING_SPEC`, or `INTERNAL_ONLY` to serve as the authoritative input for `TASK-307` and subsequent user documentation in `TASK-308`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Criterion 1 (e.g., "The CLI command `payment refund <id>` exists")
-- [ ] Criterion 2 (e.g., "Invalid input raises a PaymentValidationError")
-*Note: Focus purely on observable behavior and requirements, not on implementation details.*
+- [ ] **Complete Public Surface Inventory:** All packages under `src/pacframework/` and `src/paccli/`, all CLI entrypoints in `pyproject.toml` (`[project.scripts]`), all pytest plugin hooks (`src/pacframework/testing/pytest_plugin.py`), all user-facing Pydantic data models (and schemas exported via `pac schema export`), and all developer extension surfaces (`EventBus` events, `ComponentRegistry`, `GameContextBuilder`/`GameUIBuilder`/`GameEnvironmentBuilder`, UI hooks, and `pacframework.testing` validators/advisories) are inventoried in `docs/engineering/reports/fw_spec_completeness_audit.md`.
+- [ ] **Reverse-Traceability Mapping (`Public Surface -> FW-*`):** Every inventoried capability is cross-checked against all 12 `FW-*` specs under `docs/product/specs/fw/` (`FW-AUDIO`, `FW-CLI`, `FW-ENGINE-BOOTSTRAP`, `FW-I18N`, `FW-INTERACTION-INVENTORY`, `FW-LPC-CLI`, `FW-NARRATIVE-CUTSCENES`, `FW-NAVIGATION-MOVEMENT`, `FW-SAVEGAME`, `FW-SCENE-RENDERING`, `FW-UI-HUD`, `FW-VIEWPORT-CAMERA`) with exact `F-FW-*` feature IDs recorded where covered.
+- [ ] **4-Bucket Gap Classification:** Every capability is explicitly classified as `COVERED`, `MISSING_SPEC_CONTEXT`, `MISSING_FEATURE_IN_EXISTING_SPEC` (naming the target `FW-*.md`), or `INTERNAL_ONLY` (with rationale for excluding from user documentation).
+- [ ] **Actionable Input for `TASK-307` & `TASK-308`:** The report includes a dedicated **Remediation & Ownership Summary** listing: (a) recommended new `FW-*` spec document(s) and their scope, (b) concrete `F-FW-*` feature additions per existing spec, and (c) the proposed initial `package/entrypoint -> FW-*` (or `internal`) ownership table for `TASK-307`'s anti-drift compliance rule.
+- [ ] **Read-Only Codebase & Compliance Gate:** Zero modifications to production code (`src/`) or tests (`tests/`); `docs/engineering/reports/fw_spec_completeness_audit.md` follows project frontmatter conventions (`type: general`, LF line endings) and passes `poetry run python run_qa.py`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-<!-- 
-Architecture and design decisions must be clarified during the review phase. 
-This prevents the agent or developer from making ad-hoc structural decisions during implementation.
-If a decision affects the global architecture, write an ADR first or update the global Guidelines.
--->
-- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
-- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
+- **Data Model Changes:** None (read-only analysis task; produces Markdown report only).
+- **Interface & API Changes:** None.
+- **Design Decisions & Patterns:**
+  - **4-Axis Reverse-Traceability Methodology:**
+    1. *Axis 1 — Packages, Public Symbols & Entrypoints:* Enumerate all packages/modules in `src/pacframework/` and `src/paccli/` via `ast-inspector` MCP (`ast_get_map`, `ast_get_modules`), `pyproject.toml` (`[project.scripts]`, `[tool.poetry.packages]`), and `src/pacframework/testing/` plugin hooks.
+    2. *Axis 2 — Declarative Authoring Contracts:* Inspect all Pydantic configuration/scene/item/sprite/i18n/savegame/cutscene/movement/audio models (and schemas exported by `pac schema export`) plus Ink tags/events to verify every author-facing field/directive is represented in `FW-*` specs.
+    3. *Axis 3 — Developer Extension Points:* Inventory `EventBus` event types (`src/pacframework/core/events/`), `ComponentRegistry` (`src/pacframework/core/registries/`), builders (`src/pacframework/builder/`), presentation commands/coordinators/UI hooks (`src/pacframework/presentation/`), and `pacframework.testing` public exports.
+    4. *Axis 4 — Parallel Subsystem Audit & Synthesis:* Delegate read-only `research` subagents across bounded slices (`core/`, `presentation/` + `rendering/`, `builder/` + `paccli/` + `testing/`) to cross-check against `docs/product/specs/fw/*.md`, then consolidate and deduplicate into `docs/engineering/reports/fw_spec_completeness_audit.md`.
+  - **Report Structure Convention:** Align with `docs/engineering/reports/e2e_fidelity_audit_report.md` (YAML frontmatter `id: DOC-FW-SPEC-COMPLETENESS-AUDIT`, `type: general`, `status: approved`; Executive Summary Scorecard; Per-Subsystem Coverage Matrix; 4-Bucket Gap Catalog; Proposed `TASK-307` Ownership Map).
+- **Declarative Overrides & Behavior Suppression:** Not applicable (no runtime code or behavior modified).
 - **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
-      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
-      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/...`
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+  - [ ] **WP1: Public Surface Inventory & Parallel Subsystem Audit**
+    - Read-Only Inputs: `src/pacframework/`, `src/paccli/`, `pyproject.toml`, `docs/product/specs/fw/*.md`, `docs/product/architecture/module_map.md`
+    - Gate: 100% of packages under `src/pacframework/` and `src/paccli/` accounted for across all 4 axes.
+  - [ ] **WP2: Author `fw_spec_completeness_audit.md` Report**
+    - Documentation (NEW): `docs/engineering/reports/fw_spec_completeness_audit.md`
+    - Tests: None (documentation-only report; verified by docs compliance rules).
+    - Gate: `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Compliance, Independent Audit & Full Quality Gate**
+    - Verification: Independent read-only subagent spot-check of report accuracy against `src/pacframework/`, `src/paccli/`, and `docs/product/specs/fw/` + `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
-  | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | :--- | :--- | :---: | :---: | :--- |
+  | `docs/engineering/reports/fw_spec_completeness_audit.md` | Documentation (NEW) | 0 | ~300 | New report file (no Python source/test files modified) |
+- **ADR Reference:** None required (read-only audit report; governance rule design belongs to `TASK-307`).
 
 ---
 
