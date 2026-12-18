@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-306: Audit Framework Public Surface and FW Spec Completeness
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** GENERAL
 - **References:** 
   - Specifications: [fw/README.md](../../../product/specs/fw/README.md) (all `docs/product/specs/fw/FW-*.md`)
@@ -163,29 +163,28 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 9 user turns / 52 agent steps
+- **Phases (Tools & Turns):** Prep: 14 tools (3 user turns) | Impl: 72 tools (6 user turns)
+- **Orientation Overhead:** Impl Orient: 72 calls (before first code edit) | Prep Orient: 14 calls
+- **Total Tool Invocations:** 86
+- **Top Tools:** `read_file`: 24 (27.9%), `update_focus`: 20 (23.3%), `run_command`: 19 (22.1%), `edit_file`: 13 (15.1%), `update_steps`: 5 (5.8%)
+- **Code Churn:** +31 / -5 lines (Net: +26, Total: 36 across 5 files)
+- **Read-to-Write Ratio:** 66.20 | **AST-to-View Ratio:** 0.00 | **Targeted Inspection Ratio:** 0.04
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (72 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High Read-to-Write Ratio (66.2:1). Large amounts of context were read relative to small code changes. Consider AST-first inspection ('inspect-ast' or native MCP tools) to read only targeted symbols.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Parallel read-only `research` subagents partitioned by subsystem slice (`core/`, `presentation/` + `rendering/`, `builder/` + `paccli/` + `testing/`) plus an independent `flash` spot-check verifier enabled 100% 27-package coverage with zero failed edits or commands.
+- Watch out for sub-second `git merge`/`git checkout` mtime ties on `demo_game/assets/story/main_story.json` vs `scenes/*.ink` triggering `CDE-INK-003-C-03` (`validate_ink_story_freshness`); consider adding a small mtime tolerance or content-hash check in a future `pacframework.testing` hardening pass.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
