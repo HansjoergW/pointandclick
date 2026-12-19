@@ -34,7 +34,7 @@ To locate information and resources quickly, refer to this mapping:
   - *Pathfinding:* [pathfinding.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/pathfinding.py)
   - *Gameplay View:* [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py)
   - *Exceptions:* [exceptions.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/exceptions.py)
-  - *CLI Interface Layer:* [main.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/cli/main.py)
+  - *CLI Interface Layer:* [main.py](file:///c:/ieu/projects/pointAndClick/src/paccli/main.py)
 - **Engine Data & Schemas:**
   - *JSON Validation Schemas:* Exported dynamically from Pydantic v2 models via `pac schema export` (`src/paccli/commands/schema_cmd.py`)
 - **Standalone Demo Game Project:** `demo_game/`
