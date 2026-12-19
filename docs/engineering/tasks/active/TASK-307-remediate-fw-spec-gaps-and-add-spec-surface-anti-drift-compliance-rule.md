@@ -2,7 +2,7 @@
 id: TASK-307
 title: Remediate FW Spec Gaps and Add Spec-Surface Anti-Drift Compliance Rule
 type: task
-status: planned
+status: active
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-307: Remediate FW Spec Gaps and Add Spec-Surface Anti-Drift Compliance Rule."
 tags: [task, harness_optimization]
@@ -11,16 +11,16 @@ tags: [task, harness_optimization]
 # TASK-307: Remediate FW Spec Gaps and Add Spec-Surface Anti-Drift Compliance Rule
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Prerequisite Audit: [TASK-306](../archive/TASK-306-audit-framework-public-surface-and-fw-spec-completeness.md) ([fw_spec_completeness_audit.md](../../reports/fw_spec_completeness_audit.md))
   - Specifications: [fw/README.md](../../../product/specs/fw/README.md) (all `docs/product/specs/fw/FW-*.md`)
-  - Follow-Up Task: [TASK-308](./TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md)
+  - Follow-Up Task: [TASK-308](../planned/TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md)
   - Active Guidelines: [docs.md](../../guidelines/docs.md), [spec.md](../../guidelines/spec.md), [code.md](../../guidelines/code.md), [tests.md](../../guidelines/tests.md), [architecture.md](../../guidelines/architecture.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `08ef9fe3-8e85-47d1-ab1f-fcea14c47b85`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `08ef9fe3-8e85-47d1-ab1f-fcea14c47b85`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-307-thoughts.md](../../../scratch/TASK-307-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -96,7 +96,7 @@ In addition, implement an automated anti-drift compliance rule (`P-DOC-SPC-007` 
   - **`FW-LPC-CLI` Drift Fix:** Fix obsolete `src/pacframework/cli/` → `src/paccli/commands/` and `pac editor sprite` / `pac lpc creator` → `pac lpc-creator`; promote `F-FW-LPC-CLI-002-C-002` to `IMPLEMENTED` with `@pytest.mark.spec` marker while keeping `F-FW-LPC-CLI-001` (`pac lpc setup`) as `DRAFT` (deferred to `TASK-249`).
 - **Declarative Overrides & Behavior Suppression:** N/A (no runtime engine behavior modified).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Anti-Drift Rule (`P-DOC-SPC-007`), Surface Ownership SSOT & Unit Tests (Rule-First)**
+  - [x] **WP1: Anti-Drift Rule (`P-DOC-SPC-007`), Surface Ownership SSOT & Unit Tests (Rule-First)**
     - Source: `rules/compliance/spec/surface_ownership_rule.py` (NEW), `docs/product/specs/fw/surface_ownership.yaml` (NEW)
     - Tests: `tests/tools/compliance_rules/test_surface_ownership_rule.py` (NEW)
     - Gate: `poetry run pytest tests/tools/compliance_rules/test_surface_ownership_rule.py -v` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -148,17 +148,17 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Anti-Drift Compliance Rule (`P-DOC-SPC-007`) & Surface Ownership SSOT**
+  - [NEW] [surface_ownership_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/spec/surface_ownership_rule.py)
+  - [NEW] [surface_ownership.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/surface_ownership.yaml)
+  - [MODIFY] [spec.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/spec.md)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [test_surface_ownership_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_surface_ownership_rule.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `FrameworkSurfaceOwnershipRule` (`P-DOC-SPC-007`) in `rules/compliance/spec/surface_ownership_rule.py`, SSOT manifest `docs/product/specs/fw/surface_ownership.yaml`, and 6 isolated unit tests in `tests/tools/compliance_rules/test_surface_ownership_rule.py`. Regenerated `docs/engineering/guidelines/spec.md`. All 6 tests, Ruff, Pyright, `DOC-GDL-001`, and `P-DOC-SPC-007` pass. (Temporarily mapped `src/pacframework/testing: [FW-I18N]` until `FW-TESTING.md` is authored in WP2.)
 
 ---
 
