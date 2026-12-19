@@ -16,3 +16,5 @@
 {"timestamp": "2026-12-18T15:12:41Z", "duration_s": 82.84, "passed": true, "test_count": 1413, "git_branch": "feat/task-305-i18n-ink-validation-and-demo-modularization", "git_sha": "5d60b61f"}
 {"timestamp": "2026-12-18T15:31:10Z", "duration_s": 80.23, "passed": false, "test_count": 1413, "git_branch": "docs/task-306-fw-spec-completeness-audit", "git_sha": "69550548"}
 {"timestamp": "2026-12-18T15:32:47Z", "duration_s": 79.47, "passed": true, "test_count": 1413, "git_branch": "docs/task-306-fw-spec-completeness-audit", "git_sha": "69550548"}
+{"timestamp": "2026-12-19T05:40:11Z", "duration_s": 82.07, "passed": false, "test_count": 1420, "git_branch": "feat/task-307-fw-spec-remediation-anti-drift", "git_sha": "c1885be3"}
+{"timestamp": "2026-12-19T06:48:01Z", "duration_s": 88.65, "passed": true, "test_count": 1420, "git_branch": "feat/task-307-fw-spec-remediation-anti-drift", "git_sha": "c1885be3"}

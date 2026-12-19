@@ -65,6 +65,7 @@ Savegame files and slot headers are modeled as validated Pydantic schemas captur
 | `F-FW-SAVEGAME-002-C-002` | Supports both YAML (`.yaml`) and JSON (`.json`) serialization formats transparently when reading and writing savegame files. | `IMPLEMENTED` | `true` | `0e3c5` |
 | `F-FW-SAVEGAME-002-C-003` | Save writes are performed atomically via temporary files and atomic rename so crashes or I/O failures never leave corrupted or partial save files in the save directory. | `IMPLEMENTED` | `true` | `17428` |
 | `F-FW-SAVEGAME-002-C-004` | `list_slots()` discovers existing save slots and returns `SaveMetadataModel` entries sorted by timestamp, while `delete_slot()` removes both the savegame file and its companion thumbnail. | `IMPLEMENTED` | `true` | `45b83` |
+| `F-FW-SAVEGAME-002-C-005` | Savegame persistence errors raise typed `EngineError` subclasses (`SaveGameError` base, `SaveSlotNotFoundError` for missing slots, and `SaveGameCorruptedError` for unreadable or invalid payloads). | `IMPLEMENTED` | `true` | `952a4` |
 
 ---
 

@@ -52,6 +52,7 @@ Scenes expose interactive Hotspot regions defined as static polygons, entity-att
 | `F-FW-INTERACTION-INVENTORY-001-C-001` | `HotspotModel` defines an interactive region with unique `id`, optional `polygon` (`PixelPolygon`), optional `target_entity_id`, display `name` / `name_key`, optional `walk_to` (`PixelPoint`), `actions` mapping, optional `visible_if` condition, and `enabled` flag (defaulting to `True`). | `IMPLEMENTED` | `true` | `5f134` |
 | `F-FW-INTERACTION-INVENTORY-001-C-002` | `SceneManager.get_hotspot_at` evaluates scene hotspots in reverse definition order so topmost hotspots take priority, skipping hotspots where `enabled` is `False` or `visible_if` evaluates to `False`. | `IMPLEMENTED` | `true` | `06a9f` |
 | `F-FW-INTERACTION-INVENTORY-001-C-003` | Hit detection supports static polygon hotspots, dynamic hotspots attached to a moving or scenery entity via `target_entity_id`, and embedded hotspots declared directly on scenery drawings. | `IMPLEMENTED` | `true` | `2ecb1` |
+| `F-FW-INTERACTION-INVENTORY-001-C-004` | Invalid hotspot definitions or lookup errors raise `HotspotError(EngineError)`. | `IMPLEMENTED` | `true` | `d3bcd` |
 
 ---
 
@@ -101,6 +102,7 @@ Clicking a scene hotspot routes the player character to the hotspot's resolved w
 | `F-FW-INTERACTION-INVENTORY-004-C-002` | `add_item` enforces uniqueness and database membership (returning `False` for duplicates or unknown IDs), `remove_item` removes owned items, `has_item` queries ownership, and `set_items` replaces current inventory state cleanly. | `IMPLEMENTED` | `true` | `df5f1` |
 | `F-FW-INTERACTION-INVENTORY-004-C-003` | `get_item_info` returns item metadata with localized `name` and `description` resolved through `LocalizationManager` when configured, falling back to raw keys or database strings. | `IMPLEMENTED` | `true` | `35b45` |
 | `F-FW-INTERACTION-INVENTORY-004-C-004` | Naming helpers (`item_id_to_var_name` and `var_name_to_item_id`) convert bidirectionally between canonical `item.<identifier>` IDs and Ink narrative variables (`has_item_<identifier>`). | `IMPLEMENTED` | `true` | `da5f3` |
+| `F-FW-INTERACTION-INVENTORY-004-C-005` | `ItemModel` supports declarative `icon`, `name_key`, and `combinable_with: list[str]` fields, and invalid inventory operations raise `InventoryError(EngineError)`. | `IMPLEMENTED` | `true` | `94684` |
 
 ---
 

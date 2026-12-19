@@ -30,6 +30,7 @@ class TestInventory:
         assert inv.has_item(item_id="key_primary") is False
 
     @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-004-C-003", hash="35b45")
+    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-004-C-005", hash="94684")
     def test_item_info(self):
         inv = InventoryManager(items_file=ITEMS_FILE)
         info = inv.get_item_info(item_id="key_primary")

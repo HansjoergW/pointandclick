@@ -18,6 +18,7 @@ from pacframework.core.engine.game_config import (
 )
 
 
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-001-C-004", hash="1ba84")
 def test_pac_game_config_from_dict_structured(tmp_path: Path) -> None:
     """Test structured nested dictionary parsing in PACGameConfig."""
     raw_dict = {

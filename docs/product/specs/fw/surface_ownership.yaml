@@ -1,0 +1,38 @@
+# Framework Public Surface Ownership Manifest (SSOT)
+# Validated by: P-DOC-SPC-007 (rules/compliance/spec/surface_ownership_rule.py)
+# Every package under src/pacframework/ and src/paccli/ plus every [project.scripts]
+# CLI entrypoint in pyproject.toml MUST map to 1+ valid FW-* spec Context IDs under
+# docs/product/specs/fw/ or be explicitly marked "internal".
+
+packages:
+  src/pacframework: [FW-ENGINE-BOOTSTRAP]
+  src/pacframework/builder: [FW-ENGINE-BOOTSTRAP, FW-UI-HUD]
+  src/pacframework/core: [FW-ENGINE-BOOTSTRAP, FW-SCENE-RENDERING]
+  src/pacframework/core/assets: [FW-ENGINE-BOOTSTRAP]
+  src/pacframework/core/audio: [FW-AUDIO]
+  src/pacframework/core/engine: [FW-ENGINE-BOOTSTRAP, FW-I18N]
+  src/pacframework/core/events: [FW-ENGINE-BOOTSTRAP]
+  src/pacframework/core/i18n: [FW-I18N]
+  src/pacframework/core/inventory: [FW-INTERACTION-INVENTORY]
+  src/pacframework/core/json: [FW-ENGINE-BOOTSTRAP]
+  src/pacframework/core/narrative: [FW-NARRATIVE-CUTSCENES]
+  src/pacframework/core/navigation: [FW-NAVIGATION-MOVEMENT]
+  src/pacframework/core/navigation/controllers: [FW-NAVIGATION-MOVEMENT]
+  src/pacframework/core/registries: [FW-ENGINE-BOOTSTRAP, FW-INTERACTION-INVENTORY, FW-NARRATIVE-CUTSCENES]
+  src/pacframework/core/savegame: [FW-SAVEGAME]
+  src/pacframework/core/scene: [FW-SCENE-RENDERING, FW-AUDIO, FW-INTERACTION-INVENTORY]
+  src/pacframework/presentation: [FW-VIEWPORT-CAMERA, FW-CLI]
+  src/pacframework/presentation/commands: [FW-INTERACTION-INVENTORY]
+  src/pacframework/presentation/coordinators: [FW-AUDIO, FW-INTERACTION-INVENTORY, FW-NARRATIVE-CUTSCENES, FW-SAVEGAME, FW-VIEWPORT-CAMERA, FW-SCENE-RENDERING, FW-UI-HUD]
+  src/pacframework/presentation/ui: [FW-UI-HUD, FW-SAVEGAME]
+  src/pacframework/presentation/views: [FW-ENGINE-BOOTSTRAP, FW-UI-HUD]
+  src/pacframework/rendering: [FW-SCENE-RENDERING]
+  src/pacframework/rendering/animation: [FW-SCENE-RENDERING]
+  src/pacframework/rendering/drawables: [FW-SCENE-RENDERING]
+  src/pacframework/testing: [FW-TESTING, FW-I18N]
+  src/paccli: [FW-CLI]
+  src/paccli/commands: [FW-CLI, FW-LPC-CLI]
+
+entrypoints:
+  pac: [FW-CLI, FW-LPC-CLI]
+  pac-designer: internal

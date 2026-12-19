@@ -112,6 +112,22 @@ Game developers can combine custom canvas-drawn overlays with `arcade.gui` widge
 | :--- | :--- | :--- | :--- | :--- |
 | `F-FW-UI-HUD-005-C-001` | `ArcadeGUIElement` adapts an `arcade.gui.UIManager` widget tree to `UIElementProtocol`, forwarding draw, update, mouse, and keyboard events within `PriorityUIManager` priority tiers. | `IMPLEMENTED` | `true` | `bc1b3` |
 | `F-FW-UI-HUD-005-C-002` | Game projects can replace default UI panels with custom implementations conforming to `InventoryUIProtocol`, `MenuUIProtocol`, or `DialogUIProtocol` via `UIContainer` and `GameUIBuilder` without modifying `PACGameplayView`. | `IMPLEMENTED` | `true` | `9a9ad` |
+| `F-FW-UI-HUD-005-C-003` | Requesting an unregistered or missing UI component raises `UIComponentNotFoundError(EngineError)`. | `IMPLEMENTED` | `true` | `189c0` |
+
+---
+
+### F-FW-UI-HUD-006: Scene Debug Overlay & Window Lifecycle Wiring
+- **Status:** IMPLEMENTED
+- **Tested:** true
+- **Hash:** `38f00`
+
+Diagnostic geometry overlays and global window/modal lifecycle events are handled through dedicated presentation components without bloating `PACGameplayView`.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-UI-HUD-006-C-001` | `SceneDebugRenderer` renders walkbox polygons, hotspot regions, and obstacle footprints in world space when debug mode is active (`ToggleDebugModeRequestedEvent`). | `IMPLEMENTED` | `true` | `498ef` |
+| `F-FW-UI-HUD-006-C-002` | `WindowLifecycleCoordinator` handles global window and modal lifecycle events (`ToggleFullscreenRequestedEvent`, `TogglePauseRequestedEvent`, `QuitGameRequestedEvent`, and dialog open/close requests) against the window and `PriorityUIManager`. | `IMPLEMENTED` | `true` | `79bc1` |
 
 ---
 

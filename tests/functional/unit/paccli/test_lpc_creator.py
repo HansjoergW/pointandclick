@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from click.testing import CliRunner
 
 from paccli.main import cli
@@ -13,6 +14,8 @@ from paccli.main import cli
 class TestLpcCreatorCli:
     """Tests for pac lpc-creator command."""
 
+    @pytest.mark.feature("F-FW-LPC-CLI-002", hash="0f2ea")
+    @pytest.mark.constraint("F-FW-LPC-CLI-002-C-002", hash="82c7e")
     def test_missing_assets_dir_reports_error(self, tmp_path: Path) -> None:
         """Command fails with actionable error when assets directory does not exist."""
         runner = CliRunner()

@@ -71,6 +71,7 @@ def test_scene_coordinator_change_scene_with_explicit_pos(coordinator_deps: dict
     )
 
 
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-001-C-004", hash="0277e")
 def test_scene_coordinator_triggers_initial_cutscene(coordinator_deps: dict[str, MagicMock]) -> None:
     mock_bus = MagicMock(spec=EventBus)
     coord = SceneTransitionCoordinator(

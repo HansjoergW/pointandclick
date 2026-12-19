@@ -46,6 +46,7 @@ def test_validate_item_narrative_duality_invalid_story_structure(tmp_path: Path)
         validate_item_narrative_duality(items_path=items_path, story_path=story_path)
 
 
+@pytest.mark.constraint("F-FW-TESTING-002-C-003", hash="b3941")
 def test_validate_item_narrative_duality_naming_and_missing_var(tmp_path: Path) -> None:
     """Test naming convention violation and missing variable detection."""
     items_path = tmp_path / "items.yaml"

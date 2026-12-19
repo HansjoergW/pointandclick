@@ -9,6 +9,7 @@ last_updated: 2026-11-29
 tags: [specification, framework, i18n, localization, translations, validation]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
+  - SPEC-FW-TESTING
 ---
 
 # SPEC-FW-I18N: Framework Internationalization, Localization & Catalog Validation
@@ -25,7 +26,8 @@ related_specs:
 > **So that** players can change languages seamlessly without missing text crashes and translation regressions are caught in CI.
 
 ### Related Specifications
-- [SPEC-FW-ENGINE-BOOTSTRAP](./FW-ENGINE-BOOTSTRAP.md) — Supplies `I18nConfig` settings (`default_language`, `i18n_dir`) and universal YAML/JSON loading (`load_data_file`).
+- [SPEC-FW-ENGINE-BOOTSTRAP](./FW-ENGINE-BOOTSTRAP.md) — Supplies `I18nConfig` settings (`default_language`, `fallback_language`, `i18n_dir`) and universal YAML/JSON loading (`load_data_file`).
+- [SPEC-FW-TESTING](./FW-TESTING.md) — Defines extended i18n hard validators (`F-FW-TESTING-003`) and hygiene advisories (`F-FW-TESTING-004`).
 
 ---
 
@@ -60,6 +62,7 @@ Translation lookups resolve strings deterministically through a multi-tier fallb
 | :--- | :--- | :--- | :--- | :--- |
 | `F-FW-I18N-002-C-001` | `LocalizationManager.t(key=..., default=...)` resolves keys in strict precedence: (1) active language catalog, (2) default language catalog, (3) explicit `default` parameter if provided, and (4) the original `key` string itself. | `IMPLEMENTED` | `true` | `a8ac4` |
 | `F-FW-I18N-002-C-002` | Calling `t(key="")` returns `""` directly without failing or triggering fallback lookup. | `IMPLEMENTED` | `true` | `e5ebb` |
+| `F-FW-I18N-002-C-003` | `I18nConfig.fallback_language` configures the fallback language catalog queried when a key is absent from the active language catalog. | `IMPLEMENTED` | `true` | `3eb12` |
 
 ---
 

@@ -28,6 +28,7 @@ def test_validate_ink_knots_missing_paths(tmp_path: Path) -> None:
         validate_ink_knots(story_json_path=story_path, scenes_dir=scenes_dir)
 
 
+@pytest.mark.constraint("F-FW-TESTING-002-C-004", hash="39889")
 def test_validate_ink_knots_success_and_failure(tmp_path: Path) -> None:
     """Test validating knot references in scenes against compiled story."""
     story_data = {

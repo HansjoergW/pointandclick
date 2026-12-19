@@ -52,3 +52,29 @@ Stale spec hash or orphan @pytest.mark.usecase marker in E2E tests
 ```python
 Hash-verified e2e_coverage.yaml SSOT linked to approved UC documents and E2E markers
 ```
+
+---
+
+## Project-Specific Rules
+
+### P-DOC-SPC-007 Framework Public Surface Spec Ownership Anti-Drift
+**Description:** Every package under src/pacframework/ and src/paccli/ and every [project.scripts] CLI entrypoint must be mapped to a valid FW-* specification or explicitly marked 'internal' in docs/product/specs/fw/surface_ownership.yaml.
+
+**Rationale:** Prevents new user-facing framework packages, pytest plugins, or CLI commands from silently drifting outside docs/product/specs/fw/ without specification ownership.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-DOC-SPC-007-C-01 | Every package under src/pacframework/ and src/paccli/ is declared in surface_ownership.yaml. | Static | FrameworkSurfaceOwnershipRule |
+| P-DOC-SPC-007-C-02 | Every surface_ownership.yaml entry maps an existing package to valid FW-* spec IDs or 'internal'. | Static | FrameworkSurfaceOwnershipRule |
+| P-DOC-SPC-007-C-03 | Every [project.scripts] entrypoint in pyproject.toml is mapped in surface_ownership.yaml. | Static | FrameworkSurfaceOwnershipRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+src/pacframework/new_pkg/__init__.py  # unmapped in docs/product/specs/fw/surface_ownership.yaml
+```
+✅ **Correct:**
+```python
+src/pacframework/new_pkg: [FW-ENGINE-BOOTSTRAP]  # or 'internal' in surface_ownership.yaml
+```

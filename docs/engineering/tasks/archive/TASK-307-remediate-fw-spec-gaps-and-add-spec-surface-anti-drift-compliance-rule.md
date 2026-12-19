@@ -2,7 +2,7 @@
 id: TASK-307
 title: Remediate FW Spec Gaps and Add Spec-Surface Anti-Drift Compliance Rule
 type: task
-status: planned
+status: active
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-307: Remediate FW Spec Gaps and Add Spec-Surface Anti-Drift Compliance Rule."
 tags: [task, harness_optimization]
@@ -11,16 +11,16 @@ tags: [task, harness_optimization]
 # TASK-307: Remediate FW Spec Gaps and Add Spec-Surface Anti-Drift Compliance Rule
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Prerequisite Audit: [TASK-306](../archive/TASK-306-audit-framework-public-surface-and-fw-spec-completeness.md) ([fw_spec_completeness_audit.md](../../reports/fw_spec_completeness_audit.md))
   - Specifications: [fw/README.md](../../../product/specs/fw/README.md) (all `docs/product/specs/fw/FW-*.md`)
-  - Follow-Up Task: [TASK-308](./TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md)
+  - Follow-Up Task: [TASK-308](../planned/TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md)
   - Active Guidelines: [docs.md](../../guidelines/docs.md), [spec.md](../../guidelines/spec.md), [code.md](../../guidelines/code.md), [tests.md](../../guidelines/tests.md), [architecture.md](../../guidelines/architecture.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `08ef9fe3-8e85-47d1-ab1f-fcea14c47b85`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `08ef9fe3-8e85-47d1-ab1f-fcea14c47b85`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-307-thoughts.md](../../../scratch/TASK-307-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -55,14 +55,14 @@ Close all framework specification gaps identified by `TASK-306` ([fw_spec_comple
 In addition, implement an automated anti-drift compliance rule (`P-DOC-SPC-007` under `rules/compliance/spec/surface_ownership_rule.py` with isolated unit tests in `tests/tools/compliance_rules/test_surface_ownership_rule.py` and SSOT ownership manifest `docs/product/specs/fw/surface_ownership.yaml`) so future public `pacframework`/`paccli` packages or framework CLI entrypoints cannot be introduced without being mapped to a valid `FW-*` spec or explicitly marked `internal`. Finally, remove stale `data/schemas/` references from `README.md` and `.agents/AGENTS.md` (schemas are dynamically exported via `pac schema export`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `docs/product/specs/fw/FW-TESTING.md` (`SPEC-FW-TESTING`) exists with features `F-FW-TESTING-001` through `F-FW-TESTING-004`, valid 5-char hashes, `Status: IMPLEMENTED`, `Tested: true`, and matching `@pytest.mark.spec(...)` markers in `tests/functional/unit/pacframework/testing/`.
-- [ ] All 13 specification gaps and drift findings from `fw_spec_completeness_audit.md` (Section 3.2 & 4.2) are remediated across `FW-ENGINE-BOOTSTRAP.md`, `FW-UI-HUD.md`, `FW-NARRATIVE-CUTSCENES.md`, `FW-SCENE-RENDERING.md`, `FW-INTERACTION-INVENTORY.md`, `FW-SAVEGAME.md`, `FW-I18N.md`, and `FW-LPC-CLI.md`, with valid hashes and matching `@pytest.mark.spec(...)` markers in existing test suites.
-- [ ] `docs/product/specs/fw/README.md` (and `docs/product/specs/README.md`) is regenerated to include `FW-TESTING` and updated feature counts/dependency edges, and `docs/product/usecases/fw/e2e_coverage.yaml` registers every newly added `F-FW-*` constraint with matching hashes (0 drift, 0 uncovered gaps under `DOC-SPC-006`).
-- [ ] `docs/product/specs/fw/surface_ownership.yaml` maps 100% of packages under `src/pacframework/` and `src/paccli/` plus framework CLI entrypoints in `pyproject.toml` `[project.scripts]` to valid `FW-*` spec IDs or explicit `internal` exclusions.
-- [ ] Project-specific compliance rule `P-DOC-SPC-007` (`FrameworkSurfaceOwnershipRule` in `rules/compliance/spec/surface_ownership_rule.py`) passes isolated unit tests (`tests/tools/compliance_rules/test_surface_ownership_rule.py`) verifying: (a) `P-` namespace registration, (b) unmapped package detection, (c) stale/orphan package & invalid `FW-*` spec ID detection, (d) unmapped `[project.scripts]` framework entrypoint detection, and (e) clean pass on compliant synthetic fixtures.
-- [ ] Generated guideline Markdown under `docs/engineering/guidelines/` is regenerated via `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories` and passes `DOC-GDL-001`.
-- [ ] Stale `data/schemas/` references are removed from `README.md` and `.agents/AGENTS.md` and replaced with accurate `pac schema export` / Pydantic schema references.
-- [ ] Full QA suite (`poetry run python run_qa.py`) and independent read-only subagent audit pass with 0 violations and 0 specification drift (`DOC-SPC-002`, `DOC-SPC-006`, `P-DOC-SPC-007`).
+- [x] `docs/product/specs/fw/FW-TESTING.md` (`SPEC-FW-TESTING`) exists with features `F-FW-TESTING-001` through `F-FW-TESTING-004`, valid 5-char hashes, `Status: IMPLEMENTED`, `Tested: true`, and matching `@pytest.mark.spec(...)` markers in `tests/functional/unit/pacframework/testing/`.
+- [x] All 13 specification gaps and drift findings from `fw_spec_completeness_audit.md` (Section 3.2 & 4.2) are remediated across `FW-ENGINE-BOOTSTRAP.md`, `FW-UI-HUD.md`, `FW-NARRATIVE-CUTSCENES.md`, `FW-SCENE-RENDERING.md`, `FW-INTERACTION-INVENTORY.md`, `FW-SAVEGAME.md`, `FW-I18N.md`, and `FW-LPC-CLI.md`, with valid hashes and matching `@pytest.mark.spec(...)` markers in existing test suites.
+- [x] `docs/product/specs/fw/README.md` (and `docs/product/specs/README.md`) is regenerated to include `FW-TESTING` and updated feature counts/dependency edges, and `docs/product/usecases/fw/e2e_coverage.yaml` registers every newly added `F-FW-*` constraint with matching hashes (0 drift, 0 uncovered gaps under `DOC-SPC-006`).
+- [x] `docs/product/specs/fw/surface_ownership.yaml` maps 100% of packages under `src/pacframework/` and `src/paccli/` plus framework CLI entrypoints in `pyproject.toml` `[project.scripts]` to valid `FW-*` spec IDs or explicit `internal` exclusions.
+- [x] Project-specific compliance rule `P-DOC-SPC-007` (`FrameworkSurfaceOwnershipRule` in `rules/compliance/spec/surface_ownership_rule.py`) passes isolated unit tests (`tests/tools/compliance_rules/test_surface_ownership_rule.py`) verifying: (a) `P-` namespace registration, (b) unmapped package detection, (c) stale/orphan package & invalid `FW-*` spec ID detection, (d) unmapped `[project.scripts]` framework entrypoint detection, and (e) clean pass on compliant synthetic fixtures.
+- [x] Generated guideline Markdown under `docs/engineering/guidelines/` is regenerated via `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories` and passes `DOC-GDL-001`.
+- [x] Stale `data/schemas/` references are removed from `README.md` and `.agents/AGENTS.md` and replaced with accurate `pac schema export` / Pydantic schema references.
+- [x] Full QA suite (`poetry run python run_qa.py`) and independent read-only subagent audit pass with 0 violations and 0 specification drift (`DOC-SPC-002`, `DOC-SPC-006`, `P-DOC-SPC-007`).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -96,22 +96,22 @@ In addition, implement an automated anti-drift compliance rule (`P-DOC-SPC-007` 
   - **`FW-LPC-CLI` Drift Fix:** Fix obsolete `src/pacframework/cli/` → `src/paccli/commands/` and `pac editor sprite` / `pac lpc creator` → `pac lpc-creator`; promote `F-FW-LPC-CLI-002-C-002` to `IMPLEMENTED` with `@pytest.mark.spec` marker while keeping `F-FW-LPC-CLI-001` (`pac lpc setup`) as `DRAFT` (deferred to `TASK-249`).
 - **Declarative Overrides & Behavior Suppression:** N/A (no runtime engine behavior modified).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Anti-Drift Rule (`P-DOC-SPC-007`), Surface Ownership SSOT & Unit Tests (Rule-First)**
+  - [x] **WP1: Anti-Drift Rule (`P-DOC-SPC-007`), Surface Ownership SSOT & Unit Tests (Rule-First)**
     - Source: `rules/compliance/spec/surface_ownership_rule.py` (NEW), `docs/product/specs/fw/surface_ownership.yaml` (NEW)
     - Tests: `tests/tools/compliance_rules/test_surface_ownership_rule.py` (NEW)
     - Gate: `poetry run pytest tests/tools/compliance_rules/test_surface_ownership_rule.py -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Author `FW-TESTING.md` (`SPEC-FW-TESTING`) & Link `@pytest.mark.spec` Markers**
+  - [x] **WP2: Author `FW-TESTING.md` (`SPEC-FW-TESTING`) & Link `@pytest.mark.spec` Markers**
     - Docs: `docs/product/specs/fw/FW-TESTING.md` (NEW)
     - Tests: Add `@pytest.mark.spec("F-FW-TESTING-...")` markers to existing unit tests under `tests/functional/unit/pacframework/testing/`
     - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/ -q` + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP3: Remediate 13 Gaps Across 8 Existing `FW-*` Specs & Link `@pytest.mark.spec` Markers**
+  - [x] **WP3: Remediate 13 Gaps Across 8 Existing `FW-*` Specs & Link `@pytest.mark.spec` Markers**
     - Docs: `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`, `FW-UI-HUD.md`, `FW-NARRATIVE-CUTSCENES.md`, `FW-SCENE-RENDERING.md`, `FW-INTERACTION-INVENTORY.md`, `FW-SAVEGAME.md`, `FW-I18N.md`, `FW-LPC-CLI.md`
     - Tests: Add `@pytest.mark.spec("F-FW-...")` markers to existing mirrored unit test suites covering each remediated constraint
     - Gate: Targeted pytest on modified test files + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP4: Sync E2E Coverage SSOT, Spec Overviews, Generated Guidelines & Stale `data/schemas/` Docs**
+  - [x] **WP4: Sync E2E Coverage SSOT, Spec Overviews, Generated Guidelines & Stale `data/schemas/` Docs**
     - Docs: `docs/product/usecases/fw/e2e_coverage.yaml`, `docs/product/specs/fw/README.md`, `docs/product/specs/README.md`, `docs/engineering/guidelines/spec.md`, `README.md`, `.agents/AGENTS.md`
     - Gate: `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories` + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GDL-001 --rule DOC-SPC-002 --rule DOC-SPC-006 --rule P-DOC-SPC-007` -> `git commit`
-  - [ ] **WP5: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP5: Compliance, Independent Audit & Full Quality Gate**
     - Verification: Independent read-only `research` subagent audit against `fw_spec_completeness_audit.md` and `P-DOC-SPC-007` + `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -141,24 +141,39 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/spec.md).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Anti-Drift Compliance Rule (`P-DOC-SPC-007`) & Surface Ownership SSOT**
+  - [NEW] [surface_ownership_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/spec/surface_ownership_rule.py)
+  - [NEW] [surface_ownership.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/surface_ownership.yaml)
+  - [MODIFY] [spec.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/spec.md)
+- [x] **Component: `FW-TESTING` Specification & Test Traceability**
+  - [NEW] [FW-TESTING.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-TESTING.md)
+  - [MODIFY] [surface_ownership.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/surface_ownership.yaml)
+- [x] **Component: Existing `FW-*` Spec Remediation (13 Gaps Across 8 Specs)**
+  - [MODIFY] `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`, `FW-UI-HUD.md`, `FW-NARRATIVE-CUTSCENES.md`, `FW-SCENE-RENDERING.md`, `FW-INTERACTION-INVENTORY.md`, `FW-SAVEGAME.md`, `FW-I18N.md`, `FW-LPC-CLI.md`
+- [x] **Component: E2E Coverage SSOT, Overviews, Guidelines & Stale Doc Cleanup**
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml)
+  - [MODIFY] [fw/README.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/README.md), [specs/README.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/README.md)
+  - [MODIFY] [README.md](file:///c:/ieu/projects/pointAndClick/README.md), [AGENTS.md](file:///c:/ieu/projects/pointAndClick/.agents/AGENTS.md)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [test_surface_ownership_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_surface_ownership_rule.py)
+  - [MODIFY] `tests/functional/unit/pacframework/testing/test_*.py` (7 test modules annotated with `@pytest.mark.feature` / `@pytest.mark.constraint` for `F-FW-TESTING-001..004`)
+  - [MODIFY] 15 mirrored unit test modules under `tests/functional/unit/pacframework/` and `tests/functional/unit/paccli/` annotated with `@pytest.mark.feature` / `@pytest.mark.constraint` for all 13 remediated gaps
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `FrameworkSurfaceOwnershipRule` (`P-DOC-SPC-007`) in `rules/compliance/spec/surface_ownership_rule.py`, SSOT manifest `docs/product/specs/fw/surface_ownership.yaml`, and 6 isolated unit tests in `tests/tools/compliance_rules/test_surface_ownership_rule.py`. Regenerated `docs/engineering/guidelines/spec.md`. All 6 tests, Ruff, Pyright, `DOC-GDL-001`, and `P-DOC-SPC-007` pass. (Temporarily mapped `src/pacframework/testing: [FW-I18N]` until `FW-TESTING.md` is authored in WP2.)
+- **WP2:** Authored `docs/product/specs/fw/FW-TESTING.md` (`F-FW-TESTING-001..004`, 13 constraints, synced 5-char hashes), updated `surface_ownership.yaml` (`src/pacframework/testing: [FW-TESTING, FW-I18N]`), and linked `@pytest.mark.feature`/`@pytest.mark.constraint` markers across all 7 unit test modules under `tests/functional/unit/pacframework/testing/`. 53 tests passed.
+- **WP3:** Remediated all 13 audit gaps/drift items across 8 existing `FW-*` specs (3 new features + 20 new/updated constraints with synced 5-char hashes) and linked `@pytest.mark.feature`/`@pytest.mark.constraint` markers across 15 unit test modules. 85 targeted tests passed.
+- **WP4:** Normalized `FW-TESTING` constraint IDs to 3-digit format (`-C-001`..`-C-004`), registered all 32 new `FW-*` constraints in `docs/product/usecases/fw/e2e_coverage.yaml` (0 uncovered items, 0 drift), regenerated `docs/product/specs/fw/README.md` + `docs/product/specs/README.md` + `docs/engineering/guidelines/*.md`, and removed all stale `data/schemas/` references from `README.md` and `.agents/AGENTS.md`.
+- **WP5 (Independent Audit):** Read-only `research` subagent (`1e00acc8-ba75-448e-aad6-b08d3bfe5a37`) audited all deliverables against `TASK-307` Section I and `fw_spec_completeness_audit.md` — Verdict: **PASS** (0 blocking defects; also cleaned up stale `src/pacframework/cli/main.py` link in `.agents/AGENTS.md` to `src/paccli/main.py`).
 
 ---
 
@@ -168,46 +183,68 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted unit tests (6 compliance rule tests + 53 `pacframework.testing` tests + 85 remediated spec marker tests) + full suite via `poetry run python run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (88.65s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.28s)
+  [PASS]  Ruff Lint Check (Framework) (0.29s)
+  [PASS]  Pyright Type Check (Framework) (41.26s)
+  [PASS]  ASE Static Compliance Check (43.29s)
+  [PASS]  Pytest Functional (Framework) (53.51s)
+  [PASS]  Pytest E2E (Scene Designer) (16.75s)
+  [PASS]  Pytest E2E (Framework) (12.00s)
+  [PASS]  Pytest Tools (49.74s)
+  [PASS]  Pytest Repository Scripts (15.93s)
+  [PASS]  Pytest Agent Skills (67.73s)
+  [PASS]  Ruff Format Check (Demo Game) (0.23s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.21s)
+  [PASS]  Pyright Type Check (Demo Game) (6.95s)
+  [PASS]  Pytest Functional (Demo Game) (16.79s)
+  [PASS]  Pytest Compliance (Demo Game) (12.44s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 6 user turns / 88 agent steps
+- **Phases (Tools & Turns):** Prep: 37 tools (3 user turns) | Impl: 144 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 11 calls (before first code edit) | Prep Orient: 37 calls
+- **Total Tool Invocations:** 181
+- **Top Tools:** `edit_file`: 73 (40.3%), `read_file`: 37 (20.4%), `run_command`: 35 (19.3%), `update_focus`: 13 (7.2%), `update_steps`: 7 (3.9%)
+- **Code Churn:** +363 / -129 lines (Net: +234, Total: 492 across 39 files)
+- **Read-to-Write Ratio:** 3.80 | **AST-to-View Ratio:** 0.14 | **Targeted Inspection Ratio:** 0.16
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (17 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- When authoring new `docs/product/specs/` documents, always use 3-digit constraint IDs (`-C-001`..`-C-00N`) rather than 2-digit IDs (`-C-01`) so `e2e_coverage.py` discovers all constraints cleanly alongside `P-DOC-SPC-003`.
+- Isolated unit tests for `ase_compliance` `ProjectRule` subclasses must instantiate `ProjectContext(workspace_root=..., all_files=[])`.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

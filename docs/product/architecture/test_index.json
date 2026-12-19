@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-18T17:39:46.697900+00:00",
+  "generated_at": "2026-12-19T05:38:52.867513+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -669,7 +669,7 @@
     "tests/functional/unit/paccli/test_lpc_creator.py": {
       "summary": "Unit tests for the pac lpc-creator CLI command.",
       "category": "unit",
-      "hash": "sha256:af54bf63cbf9c08f2306fe81b81cd493d66d8130c322dc5c569338472064bb2d",
+      "hash": "sha256:85a0010bc74217c83193643dd813b36ee82231120ace3898e2678bd18d075378",
       "compliance_rules": [],
       "test_cases": [
         "TestLpcCreatorCli",
@@ -2081,7 +2081,7 @@
     "tests/functional/unit/pacframework/core/engine/test_game_config.py": {
       "summary": "Unit tests for top-level PACGameConfig parsing, file loading, and sub-config extraction.",
       "category": "unit",
-      "hash": "sha256:02f780238e1f6500c308f82a09ab5c5dfe3a0008d835fbd41dce1f49ba3202a0",
+      "hash": "sha256:727ce9082efb017120d82dec7dcd87df8c162157fa9c92d5f190c67817daff01",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_config_defaults_bounds_and_validation",
@@ -2102,7 +2102,7 @@
     "tests/functional/unit/pacframework/core/events/test_bus.py": {
       "summary": "Unit tests for EventBus publish/subscribe registry.",
       "category": "unit",
-      "hash": "sha256:cfc2035cc7942d7c44373c6cd25506201a460718f3984cde225f1427e6157258",
+      "hash": "sha256:a1006cea41377df1cbab6b255836a00301965b4bc8f933336b9e165dca985bba",
       "compliance_rules": [],
       "test_cases": [
         "test_event_bus_handler_exception_isolation",
@@ -2178,7 +2178,7 @@
     "tests/functional/unit/pacframework/core/i18n/test_localization_manager.py": {
       "summary": "Unit tests for LocalizationManager and i18n data models.",
       "category": "unit",
-      "hash": "sha256:5e5c08b2d1bca1a38f048db167d2b7a85eaa3fb91ad9471ad09c1de1b94723f5",
+      "hash": "sha256:969a68566e1702dbecd6335921d968b91833ea35b03b210e076f2261b01dcabd",
       "compliance_rules": [],
       "test_cases": [
         "test_i18n_manifest_model",
@@ -2211,7 +2211,7 @@
     "tests/functional/unit/pacframework/core/inventory/test_inventory_manager.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:0be1f5db3a60bc57d7edf34e2f7c9447d6d288ef31449826dc0f5901c4a349d3",
+      "hash": "sha256:c4f3e5f98637a84106353b240f8b135c0dba649644aaa5624bb07408674f287f",
       "compliance_rules": [],
       "test_cases": [
         "TestInventory",
@@ -2250,7 +2250,7 @@
     "tests/functional/unit/pacframework/core/json/test_loader.py": {
       "summary": "Unit tests for universal data loading and SceneLoader (JSON and YAML).",
       "category": "unit",
-      "hash": "sha256:cc2832a61dd3ce75889203a34106b48ca49bd4a044507d7644a4ee2832d760fc",
+      "hash": "sha256:1fd50bfcd0255064a7d7a44a0d98fd4c68d12a375d9dfa260de27e62e48b7b0c",
       "compliance_rules": [],
       "test_cases": [
         "test_load_data_file_errors",
@@ -2287,7 +2287,7 @@
     "tests/functional/unit/pacframework/core/narrative/test_cutscene_runner.py": {
       "summary": "Unit tests for CutsceneRunner and declarative action sequences.",
       "category": "unit",
-      "hash": "sha256:e5999bb7abc2e6c4b6468c698885bc27cf9ef5bf0c5e846b6b0b9bb1e2ecc0d9",
+      "hash": "sha256:d4a75cb7d8932ee68cfe6bd1c61596336efe45e5f0c4ba6b57536c6f7e81b233",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_runner_play_animation_and_wait",
@@ -2298,7 +2298,7 @@
     "tests/functional/unit/pacframework/core/narrative/test_ink_runner.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:eff42471bba351826a7fbc1bf4f80042655065a0b520b66c6646921d5032f554",
+      "hash": "sha256:4a32b532e74e00ee03d6d1f17210dd90137b63242ca01120cc0f155bbf95888a",
       "compliance_rules": [],
       "test_cases": [
         "TestInkRunner",
@@ -2594,7 +2594,7 @@
     "tests/functional/unit/pacframework/core/registries/test_input.py": {
       "summary": "Tests for InputActionRegistry, KeyBinding, and keyboard shortcut dispatching.",
       "category": "unit",
-      "hash": "sha256:d3523b5c11c72b97a5bac05cf6163001502a814e19dcef88f8e9f1b54a564da5",
+      "hash": "sha256:ac3a1fe6f8d9c7c60c8eb1da426a1b8a7efe41f09a5787996ea67ceac4b3f294",
       "compliance_rules": [],
       "test_cases": [
         "TestInputActionRegistry",
@@ -2783,7 +2783,7 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager_conditions.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:ea7313d1e13d5ee719be5004086baf12583b38985feb45f8d8f8e6666a0d330e",
+      "hash": "sha256:c84db59a6568d9560d2952ca152acf0e568590fb55a2e4eccf77b8be97d8c6a2",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_logic",
@@ -2914,7 +2914,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py": {
       "summary": "Unit tests for SceneTransitionCoordinator.",
       "category": "unit",
-      "hash": "sha256:a7a17114b804878e9bcb8bc518f849b844218262560cd7993651652837bf2831",
+      "hash": "sha256:a5bb535aa49c1a1a7c358150da9961f6d02ed456434d6180010301b9abc2f4d2",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_coordinator_change_scene_with_explicit_pos",
@@ -2937,7 +2937,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_window_coordinator.py": {
       "summary": "Tests for WindowLifecycleCoordinator.",
       "category": "unit",
-      "hash": "sha256:9afbed3bfdbfecd546b1d9cccad0918a1e90852347c9bd4f562cf2f94f0c17ff",
+      "hash": "sha256:7248ffd8ca2cdf056291024bdd8ff843d06e1f44171a9cbc928455e8c04fc5f9",
       "compliance_rules": [],
       "test_cases": [
         "test_window_lifecycle_coordinator_fullscreen",
@@ -3320,7 +3320,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_debug_renderer.py": {
       "summary": "Tests for SceneDebugRenderer.",
       "category": "unit",
-      "hash": "sha256:a2be8e01af7d49a53b5a35a9a9652ac4210a63550ed5c1be5e8b97cbeab454fb",
+      "hash": "sha256:a314f2894c391052fa4ec638f8b9f8a4a309f342fb2a581ba8fb1f41ae90b745",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneDebugRenderer",
@@ -3454,7 +3454,7 @@
     "tests/functional/unit/pacframework/rendering/animation/test_provider.py": {
       "summary": "Unit tests for animation provider protocol and enum definitions.",
       "category": "unit",
-      "hash": "sha256:446a336e1aaea528101b249ec0283e54f7d16f2d981f20db692293ff1d96d303",
+      "hash": "sha256:e1e2cb2017c408864927b9a554cf9f521775b58524d6fbc35deadd9e3f048c46",
       "compliance_rules": [],
       "test_cases": [
         "test_animation_action_enum_values"
@@ -3560,7 +3560,7 @@
     "tests/functional/unit/pacframework/test_exceptions.py": {
       "summary": "Tests for custom engine exceptions hierarchy and messages.",
       "category": "unit",
-      "hash": "sha256:1c2acf6526f17f323b9440ea09626eecf260178a0367813669e2b7b83a6f6a2d",
+      "hash": "sha256:f5a7bad43083f39bb12b69fa9340c9db4196a0ee48f9c5fa60d7ec991eafc6a7",
       "compliance_rules": [],
       "test_cases": [
         "test_action_not_available_error",
@@ -3577,7 +3577,7 @@
     "tests/functional/unit/pacframework/testing/test_pytest_plugin.py": {
       "summary": "Unit tests for pacframework.testing pytest plugin.",
       "category": "unit",
-      "hash": "sha256:04abd7aa35c2131b00bd2272901f8e0950704cdcc35145e379b1418395264703",
+      "hash": "sha256:025b13aba93dcedaee749bdcebc22e0fd4aa2ba744d798d337b53479c97976b8",
       "compliance_rules": [],
       "test_cases": [
         "test_find_pac_game_root",
@@ -3596,7 +3596,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_advisories.py": {
       "summary": "Unit tests for pacframework.testing advisory content validation utilities.",
       "category": "unit",
-      "hash": "sha256:b3ac2f71417e0ae1d8b9596e8cdca10693e410a232d56400669da7637892ca05",
+      "hash": "sha256:c9e49339b7f3c33304a95a7002b39c4e0d1a8dcdbfa43588f7d2294ac3560743",
       "compliance_rules": [],
       "test_cases": [
         "test_check_content_file_size_advisories",
@@ -3609,7 +3609,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_config.py": {
       "summary": "Unit tests for pacframework.testing config and asset catalog validation utilities.",
       "category": "unit",
-      "hash": "sha256:45d06e0107ba64864be2bb9060c4b676871d7ffea840bb41efdc05d8e7de7c57",
+      "hash": "sha256:7e097e9ef6823bc86e95c981a6a16d33733f56793fe7e5d7b7ab15ce18c89374",
       "compliance_rules": [],
       "test_cases": [
         "test_validate_asset_catalog",
@@ -3622,7 +3622,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_i18n.py": {
       "summary": "Unit tests for pacframework.testing i18n validation utilities.",
       "category": "unit",
-      "hash": "sha256:ffcdbd4fe08b4f3a6d3e5a0111e9b0d20dc78d78151cafba5cadde49abd43d2c",
+      "hash": "sha256:3c2a3e5e887ec5966e652ece4eac22793a96f2474b6ee2089ed208ec64b076ea",
       "compliance_rules": [],
       "test_cases": [
         "test_flatten_translation_dict",
@@ -3637,7 +3637,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_items.py": {
       "summary": "Unit tests for pacframework.testing items validation utilities (DR-006).",
       "category": "unit",
-      "hash": "sha256:726c4f3ff6ebef5b3f267dcdb3c53f0ec444002814a3177a82789fc7c16089f4",
+      "hash": "sha256:0d0cd7aae1659413586d038e853faf9e006d37056ec9b0fc28e91b59813987f9",
       "compliance_rules": [],
       "test_cases": [
         "test_validate_item_narrative_duality_empty_items",
@@ -3649,7 +3649,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_scenes.py": {
       "summary": "Unit tests for scene drawing validation helpers (ARC-GAM-005).",
       "category": "unit",
-      "hash": "sha256:7a4b2ec608c0d177a756b74c0d8d6e5c991e4b3c3930e40c762cf6fce722f14c",
+      "hash": "sha256:a5e8458fdad2db8697c380218971128a1ef83e5be9acdb7d016f643374fe21c4",
       "compliance_rules": [],
       "test_cases": [
         "test_validate_scene_drawing_ids_fails_on_duplicate_ids",
@@ -3666,7 +3666,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_story.py": {
       "summary": "Unit tests for pacframework.testing story and knot validation utilities.",
       "category": "unit",
-      "hash": "sha256:bcffd6310ceaaa4efb4f3c2f5270af169cf221c5a1320ad5683b423d72133878",
+      "hash": "sha256:418d20a9853457968162de7650a50f52dda4ee3dc566dff9e32c9035ddb10f92",
       "compliance_rules": [],
       "test_cases": [
         "test_collect_ink_source_files_recursive_and_cycle_safe",
@@ -4437,6 +4437,20 @@
         "test_spec_test_coverage_rule_clean_passes",
         "test_spec_test_coverage_rule_detects_untested_implemented_constraint_row",
         "test_spec_test_coverage_rule_detects_untested_implemented_feature"
+      ]
+    },
+    "tests/tools/compliance_rules/test_surface_ownership_rule.py": {
+      "summary": "Unit tests for P-DOC-SPC-007 (FrameworkSurfaceOwnershipRule).",
+      "category": "tools",
+      "hash": "sha256:a6eef2fc87f352cc14d0135cd13b75c73eafa34aa317e129490bd73778662c73",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_compliant_workspace_passes",
+        "test_missing_manifest_reports_violation",
+        "test_rule_metadata_and_project_namespace_registration",
+        "test_stale_package_and_unknown_spec_id_report_violations",
+        "test_unmapped_cli_entrypoint_reports_violation",
+        "test_unmapped_package_reports_violation"
       ]
     },
     "tests/tools/compliance_rules/test_ui_wiring_rule.py": {

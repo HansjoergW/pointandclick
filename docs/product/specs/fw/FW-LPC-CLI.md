@@ -17,7 +17,7 @@ related_specs:
 ## Context
 
 ### Scope & Boundaries
-- **In Scope:** CLI commands under `src/pacframework/cli/` for (1) downloading, converting, and verifying Universal LPC spritesheet assets into `localtools/lpc-spritesheets/`, and (2) launching the LPC Sprite Creator UI in standalone mode.
+- **In Scope:** CLI commands under `src/paccli/commands/` for (1) downloading, converting, and verifying Universal LPC spritesheet assets into `localtools/lpc-spritesheets/`, and (2) launching the LPC Sprite Creator UI in standalone mode (`pac lpc-creator`).
 - **Out of Scope:** The internal 4-column UI, layer filtering, and animation preview logic of the LPC Sprite Creator, which are governed by `SPEC-DSN-LPC-SPRITE-CREATOR`.
 
 ### Narrative Story
@@ -51,15 +51,15 @@ The CLI provides a setup command (e.g., `pac lpc setup`) that automates the manu
 ---
 
 ### F-FW-LPC-CLI-002: Standalone Sprite Creator Launch Command
-- **Status:** DRAFT
-- **Tested:** false
-- **Hash:** `7f493`
+- **Status:** IMPLEMENTED
+- **Tested:** true
+- **Hash:** `0f2ea`
 
-The CLI provides a command (e.g., `pac editor sprite` or `pac lpc creator`) to launch the LPC Sprite Creator UI directly as a standalone window without opening the full PacDesigner scene editor.
+The CLI provides `pac lpc-creator` to launch the LPC Sprite Creator UI directly as a standalone window without opening the full PacDesigner scene editor.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-FW-LPC-CLI-002-C-001` | Supports optional `--assets-dir <path>`, `--definition <path>`, and `--output <dir>` arguments to configure the LPC resources path, pre-load an existing `<id>_definition.yaml`, or set the default export target directory. | `IMPLEMENTED` | `true` | `e9d96` |
-| `F-FW-LPC-CLI-002-C-002` | Checks that `localtools/lpc-spritesheets/` exists before launching; if missing, prints an actionable message directing the user to run the setup command first. | `DRAFT` | `false` | `82c7e` |
+| `F-FW-LPC-CLI-002-C-002` | Checks that `localtools/lpc-spritesheets/` exists before launching; if missing, prints an actionable message directing the user to run the setup command first. | `IMPLEMENTED` | `true` | `82c7e` |
 
