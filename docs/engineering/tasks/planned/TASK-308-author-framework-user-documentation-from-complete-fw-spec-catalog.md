@@ -2,7 +2,7 @@
 id: TASK-308
 title: Author Framework User Documentation from Complete FW Spec Catalog
 type: task
-status: planned
+status: ready_to_implement
 task_type: GENERAL
 description: "Task TASK-308: Author Framework User Documentation from Complete FW Spec Catalog."
 tags: [task, general]
@@ -11,14 +11,16 @@ tags: [task, general]
 # TASK-308: Author Framework User Documentation from Complete FW Spec Catalog
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** GENERAL
-- **References:** 
-  - Prerequisite Tasks: [TASK-306](./TASK-306-audit-framework-public-surface-and-fw-spec-completeness.md), [TASK-307](./TASK-307-remediate-fw-spec-gaps-and-add-spec-surface-anti-drift-compliance-rule.md)
+- **References:**
+  - Prerequisite Tasks: [TASK-306](../archive/TASK-306-audit-framework-public-surface-and-fw-spec-completeness.md), [TASK-307](../archive/TASK-307-remediate-fw-spec-gaps-and-add-spec-surface-anti-drift-compliance-rule.md)
+  - Audit Report & Ownership Map: [fw_spec_completeness_audit.md](../../reports/fw_spec_completeness_audit.md), [surface_ownership.yaml](../../../product/specs/fw/surface_ownership.yaml)
   - Specifications (SSOT): [fw/README.md](../../../product/specs/fw/README.md) (complete `docs/product/specs/fw/FW-*.md` catalog)
+  - Domain Glossary: [glossary.md](../../../domain/glossary.md)
   - Active Guidelines: [docs.md](../../guidelines/docs.md)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `3c65ec37-1491-458f-93c9-3e96bf1522cd`
+  - **Preparation Conversation ID:** `6cc67a76-a3e6-4586-bb58-068a9cf9db18`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-308-thoughts.md](../../../scratch/TASK-308-thoughts.md) (Optional)
@@ -52,45 +54,60 @@ No modifications allowed during implementation without moving the task back to U
 Derive comprehensive, persona-structured Framework User Documentation directly from the complete `docs/product/specs/fw/` specification catalog finalized in `TASK-307`. Organize the documentation around user roles (*Content Author*, *Python Game Developer*, and *QA / Test Engineer*), ensuring every framework capability — including declarative authoring formats, CLI tooling, extension hooks, and `pacframework.testing` — is documented with clear examples and traceability to `F-FW-*` specification IDs.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Criterion 1 (e.g., "The CLI command `payment refund <id>` exists")
-- [ ] Criterion 2 (e.g., "Invalid input raises a PaymentValidationError")
-*Note: Focus purely on observable behavior and requirements, not on implementation details.*
+- [ ] **Modular User Documentation Tree (`docs/user/framework/`):** All 14 planned user documentation files exist under `docs/user/framework/` (hub `README.md`, `quickstart.md`, `cli-reference.md`, 6 `content-author/` guides, 4 `game-developer/` guides, and 1 `qa-engineer/` guide), each with valid YAML frontmatter (`id: UG-FW-*`, `title`, `type: userguide`, `status: active`) compliant with `DOC-GEN-002` and strictly English prose compliant with `DOC-GEN-003`.
+- [ ] **100% `IMPLEMENTED` `F-FW-*` Spec Traceability (60/60 Features):** Every `Status: IMPLEMENTED` `F-FW-*` feature across all 13 `docs/product/specs/fw/FW-*.md` specifications (59 features across the 12 `ACTIVE` specs plus `F-FW-LPC-CLI-002` from `FW-LPC-CLI`) is explicitly documented and referenced in a `## Spec Traceability` table in at least one guide under `docs/user/framework/`. Draft features (`F-FW-LPC-CLI-001`) are excluded.
+- [ ] **Ground-Truth Accuracy & Examples:** All Python API examples (builders, registries, `EventBus`, UI hooks, `SaveGameManager`, `AudioDriver`), CLI commands (`pac info`, `pac schema export`, `pac preview`, `pac sprite build`, `pac lpc-creator`), pytest invocations (`pacframework.testing`), and YAML snippets (using compact flow coordinates `[x, y]` per `DOC-AST-003`) are verified against `docs/product/specs/fw/`, `demo_game/`, and live symbol signatures via `ast-inspector` MCP. No stale `data/schemas/` paths or forbidden glossary terms appear.
+- [ ] **Root Navigation Integration & Legacy Cleanup:** Root `README.md` includes a clear Documentation section linking directly to `docs/user/framework/README.md` (and persona entrypoints), and the obsolete monolithic `docs/userguide.md` (which references legacy `data/schemas/*.schema.json` and `data/scenes/*.json` paths) is deleted with any inbound links updated to `docs/user/framework/README.md`.
+- [ ] **Automated Anti-Drift Compliance Rule (`P-DOC-SPC-008`):** Project-specific compliance rule `P-DOC-SPC-008` (`FrameworkUserDocCoverageRule` in `rules/compliance/spec/user_doc_coverage_rule.py`) is implemented and passes isolated unit tests (`tests/tools/compliance_rules/test_user_doc_coverage_rule.py`) verifying: (a) `P-` namespace registration, (b) detection of uncovered `IMPLEMENTED` `F-FW-*` features, (c) exclusion of `DRAFT`/`DEFINED`/`PLANNED` features (e.g. `F-FW-LPC-CLI-001`), (d) detection of stale/unknown `F-FW-*` IDs referenced in `docs/user/framework/`, and (e) clean pass on compliant synthetic fixtures.
+- [ ] **Guidelines Synchronization & Full QA Gate:** `docs/engineering/guidelines/docs.md` is regenerated via `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories`, and `poetry run python run_qa.py` plus an independent read-only subagent audit pass with 0 violations, 0 spec drift (`DOC-SPC-002`, `DOC-GDL-001`, `P-DOC-SPC-007`, `P-DOC-SPC-008`), and >=90% test coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-<!-- 
-Architecture and design decisions must be clarified during the review phase. 
-This prevents the agent or developer from making ad-hoc structural decisions during implementation.
-If a decision affects the global architecture, write an ADR first or update the global Guidelines.
--->
-- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
-- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
+- **Data Model Changes:** None (no changes to `src/pacframework/`, `src/paccli/`, `src/pacdesigner/`, or `demo_game/` runtime models).
+- **Interface & API Changes:**
+  - **New Compliance Rule (`rules/compliance/spec/user_doc_coverage_rule.py`):**
+    - Class `FrameworkUserDocCoverageRule(ProjectRule)` with `RuleMetadata(id="P-DOC-SPC-008", category="docs", ...)`
+    - Check item `P-DOC-SPC-008-C-01`: Every `Status: IMPLEMENTED` `F-FW-*` feature in `docs/product/specs/fw/FW-*.md` must be referenced in at least one Markdown file under `docs/user/framework/`.
+    - Check item `P-DOC-SPC-008-C-02`: Every `F-FW-*` feature ID referenced under `docs/user/framework/` must resolve to an existing `Status: IMPLEMENTED` feature in `docs/product/specs/fw/FW-*.md` (prevents stale/removed or unimplemented `DRAFT` IDs).
+    - Reuses spec-parsing helpers from `rules/compliance/spec/support.py` (or `tools/ase_compliance/governance/spec/`) without duplicating regex logic.
+- **Design Decisions & Patterns:**
+  - **Documentation Root & Persona Hierarchy:** Store framework guides under `docs/user/framework/` (preserving `docs/user/designer/` for future Scene Designer user documentation). Every file uses YAML frontmatter `id: UG-FW-<SLUG>`, `type: userguide`, `status: active`, and ends with a `## Spec Traceability` table listing every `F-FW-*` ID covered by that document.
+  - **Complete 14-File Documentation Map & `F-FW-*` Allocation (60/60 `IMPLEMENTED` Features):**
+    1. `docs/user/framework/README.md` (`UG-FW-INDEX`) — Landing hub, persona navigation matrix, and Ubiquitous Language quick-reference linking to `docs/domain/glossary.md`.
+    2. `docs/user/framework/quickstart.md` (`UG-FW-QUICKSTART`) — End-to-end "Your First Point & Click Game" walkthrough anchored to `demo_game/`.
+    3. `docs/user/framework/cli-reference.md` (`UG-FW-CLI`) — `F-FW-CLI-001..004` (`pac info`, `pac schema export`, `pac preview`, `pac sprite build`) + `F-FW-LPC-CLI-002` (`pac lpc-creator`). Explicitly excludes `DRAFT` `F-FW-LPC-CLI-001`.
+    4. `docs/user/framework/content-author/project-and-config.md` (`UG-FW-AUTHOR-CONFIG`) — `F-FW-ENGINE-BOOTSTRAP-001..003` (convention-over-configuration layout, `PACGameConfig`, universal YAML/JSON loader).
+    5. `docs/user/framework/content-author/scenes-and-rendering.md` (`UG-FW-AUTHOR-SCENES`) — `F-FW-SCENE-RENDERING-001..006` (scenes, backgrounds/foregrounds, parallax, entrances, Y-depth sorting, perspective scaling, drawables, Sprite-Sheet Manifests, shadows).
+    6. `docs/user/framework/content-author/navigation-and-movement.md` (`UG-FW-AUTHOR-NAVIGATION`) — `F-FW-NAVIGATION-MOVEMENT-001..004` (walkboxes, `PixelPoint`/`PixelPolygon`/`PixelBoundingBox`, A* pathfinding, obstacles, patrol/ellipse/stationary movement).
+    7. `docs/user/framework/content-author/hotspots-and-inventory.md` (`UG-FW-AUTHOR-INTERACTIONS`) — `F-FW-INTERACTION-INVENTORY-001..005` (hotspots, conditional visibility, walk-to-interact, prefix action dispatch, inventory items, item-on-hotspot).
+    8. `docs/user/framework/content-author/narrative-and-cutscenes.md` (`UG-FW-AUTHOR-NARRATIVE`) — `F-FW-NARRATIVE-CUTSCENES-001..005` (compiled Ink via `bink`, variables/serialization, Ink events, localized dialogue, declarative Cutscene ActionLists).
+    9. `docs/user/framework/content-author/audio-and-localization.md` (`UG-FW-AUTHOR-AUDIO-I18N`) — `F-FW-AUDIO-001..003` (audio buses, scene crossfading, positional audio emitters, dialogue ducking) + `F-FW-I18N-001..003` (i18n manifest, domain catalogs, fallback resolution, language switching).
+    10. `docs/user/framework/game-developer/bootstrap-and-extensibility.md` (`UG-FW-DEV-BOOTSTRAP`) — `F-FW-ENGINE-BOOTSTRAP-004..008` (fluent builders, `ComponentRegistry`, `EventBus`), `F-FW-INTERACTION-INVENTORY-006` (`CommandDispatcher`), `F-FW-AUDIO-004` (headless `AudioDriver`), plus custom Ink event handler & language listener hooks.
+    11. `docs/user/framework/game-developer/viewport-and-camera.md` (`UG-FW-DEV-CAMERA`) — `F-FW-VIEWPORT-CAMERA-001..004` (virtual canvas, letterboxing, camera follow/deadzone/clamping, dynamic zoom, 3-tier coordinate projection).
+    12. `docs/user/framework/game-developer/ui-and-hud.md` (`UG-FW-DEV-UI`) — `F-FW-UI-HUD-001..006` (`PriorityUIManager`, modal focus stack, edge-hover HUD, built-in UI sections, dual canvas + `arcade.gui` extension hooks).
+    13. `docs/user/framework/game-developer/savegame-persistence.md` (`UG-FW-DEV-SAVEGAME`) — `F-FW-SAVEGAME-001..004` (savegame/slot metadata models, atomic YAML/JSON persistence, runtime capture/restore, companion thumbnails).
+    14. `docs/user/framework/qa-engineer/content-validation-and-testing.md` (`UG-FW-QA-TESTING`) — `F-FW-TESTING-001..004` (pytest plugin CLI options/fixtures, 11 hard content validators, 5 `PACContentAdvisoryWarning` hygiene checks) + `F-FW-I18N-004` (automated translation parity validation).
+  - **Layer & Guideline Compliance:** New compliance rule lives strictly in project-specific `rules/compliance/spec/` (`P-` namespace, never `tools/ase_compliance/builtin_rules/`), tested in `tests/tools/compliance_rules/` with isolated `tmp_path` synthetic fixtures per `create-guideline-rule` and `create-compliance-test` skills.
+- **Declarative Overrides & Behavior Suppression:** N/A (no runtime engine behavior modified).
 - **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
-      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
-      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/...`
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+  - [ ] **WP1: Anti-Drift Compliance Rule `P-DOC-SPC-008` & Unit Tests (Test-First / Guideline-First)**
+    - Source: `rules/compliance/spec/user_doc_coverage_rule.py`
+    - Tests: `tests/tools/compliance_rules/test_user_doc_coverage_rule.py`
+    - Docs: Regenerate `docs/engineering/guidelines/docs.md`
+    - Gate: `poetry run pytest tests/tools/compliance_rules/test_user_doc_coverage_rule.py` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP2: Documentation Hub, Quickstart, CLI Reference & Content Author Guides**
+    - Docs: `docs/user/framework/README.md`, `docs/user/framework/quickstart.md`, `docs/user/framework/cli-reference.md`, and `docs/user/framework/content-author/{project-and-config,scenes-and-rendering,navigation-and-movement,hotspots-and-inventory,narrative-and-cutscenes,audio-and-localization}.md`
+    - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GEN-002 --rule DOC-GEN-003 --rule DOC-AST-003` -> `git commit`
+  - [ ] **WP3: Python Game Developer Guides, QA / Test Engineer Guide, Root `README.md` Integration & Legacy Cleanup**
+    - Docs: `docs/user/framework/game-developer/{bootstrap-and-extensibility,viewport-and-camera,ui-and-hud,savegame-persistence}.md`, `docs/user/framework/qa-engineer/content-validation-and-testing.md`, `README.md`, and `[DELETE] docs/userguide.md` (updating any inbound links)
+    - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule P-DOC-SPC-008 --rule DOC-GEN-002 --rule DOC-GEN-003` -> `git commit`
+  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
+    - Verification: `poetry run python run_qa.py` (full monolithic QA gate including `P-DOC-SPC-008`, `DOC-GDL-001`, `DOC-GEN-002`, `DOC-GEN-003`, `DOC-SPC-002`, `P-DOC-SPC-007`) + independent read-only subagent audit -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | `rules/compliance/spec/user_doc_coverage_rule.py` | Source (New) | 0 | ~160 | Keep (Normal Zone <= 500 LOC) |
+  | `tests/tools/compliance_rules/test_user_doc_coverage_rule.py` | Test (New) | 0 | ~220 | Keep (Normal Zone <= 500 LOC) |
+- **ADR Reference:** None required (extends existing `P-DOC-SPC-*` governance pattern established in `TASK-307` and adds user-facing documentation under `docs/user/framework/`).
 
 ---
 
