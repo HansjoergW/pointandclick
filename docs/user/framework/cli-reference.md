@@ -1,0 +1,144 @@
+---
+id: UG-FW-CLI
+title: "`pac` Developer CLI Reference"
+type: userguide
+status: active
+description: Reference for all implemented pac CLI commands including pac info, pac schema export, pac preview, pac sprite build, and pac lpc-creator.
+tags: [userguide, framework, cli, schema, preview, sprite, lpc]
+---
+
+# `pac` Developer CLI Reference
+
+PACFramework provides the `pac` Click command-line interface (invocable as `pac` or `python -m paccli`) for environment diagnostics, dynamic Pydantic schema export, isolated scene previews, LPC spritesheet compilation, and launching the standalone LPC Sprite Creator.
+
+---
+
+## Root Command (`pac`)
+
+```powershell
+poetry run pac --help
+poetry run pac --version
+poetry run python -m paccli --help
+```
+
+Registered subcommands: `info`, `schema`, `preview`, `sprite`, and `lpc-creator`.
+
+---
+
+## `pac info`
+
+Prints runtime diagnostics including the installed `PACFramework` version, Python version and executable path, OS platform string, and `Arcade` version.
+
+```powershell
+poetry run pac info
+```
+
+---
+
+## `pac schema export`
+
+Dynamically exports Draft-07 JSON or YAML validation schemas directly from PACFramework's Pydantic v2 models (`SCHEMA_REGISTRY`). Every exported file includes `$schema` (`http://json-schema.org/draft-07/schema#`), `$id`, and `title`.
+
+### Registered Schemas
+
+| Schema Key | Pydantic Model | Purpose |
+| :--- | :--- | :--- |
+| `scene` | `SceneModel` | Declarative Room / Scene definitions (`room_*.yaml`). |
+| `game_config` | `PACGameConfig` | Game configuration (`game_config.yaml`). |
+| `inventory` | `InventoryDatabaseModel` | Global Inventory Item database (`items.yaml`). |
+| `sprite` | `SpriteManifestModel` | Declarative `Sprite-Sheet Manifest`s (`*.yaml`). |
+| `i18n` | `I18nManifest` | Localization manifest (`i18n/manifest.yaml`). |
+| `asset` | `AssetCatalogModel` | Structured asset catalog metadata. |
+
+### Options & Examples
+
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| `-o`, `--out-dir <path>` | `data/schemas` | Output directory (created automatically if absent). |
+| `-s`, `--schema <name>` | *(all)* | Export a single schema (case-insensitive). Exports all 6 when omitted. |
+| `-f`, `--format <fmt>` | `json` | Output format: `json` or `yaml`. |
+
+```powershell
+# Export all 6 JSON schemas into ./schemas/
+poetry run pac schema export --out-dir schemas
+
+# Export only the scene schema in YAML format
+poetry run pac schema export --schema scene --format yaml --out-dir schemas
+```
+
+---
+
+## `pac preview`
+
+Launches an isolated runtime preview window (`launch_preview_window`) for a single Scene, optionally injecting a `SaveGameDataModel` JSON state file or loading an unsaved/staged scene definition directly.
+
+### Options
+
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| `-p`, `--project <path>` | `.` | Game project root containing `game_config`. |
+| `-s`, `--scene <id>` | `None` | Target scene ID to preview. |
+| `--state-file <path>` | `None` | JSON state file validated against `SaveGameDataModel` (story flags, inventory, player position). |
+| `--scene-file <path>` | `None` | Explicit YAML/JSON scene file override (useful for previewing uncommitted edits). |
+| `--isolate-scene / --no-isolate-scene` | `True` | Block scene transitions so testing stays inside the target scene. |
+| `--disable-menu / --no-disable-menu` | `True` | Hide the main menu button during isolated preview. |
+
+### Scene ID Resolution Precedence
+
+1. Explicit `--scene <id>`
+2. `state_payload.scene_id` from `--state-file`
+3. `SceneLoader.load_scene_from_file(path=scene_file).id` from `--scene-file`
+
+If none provides a scene ID, `pac preview` exits with `click.UsageError`.
+
+```powershell
+# Preview a scene in demo_game
+poetry run pac preview --project demo_game --scene room_street
+
+# Preview a staged scene file with injected save state
+poetry run pac preview --project demo_game --scene-file tmp/room_tavern.yaml --state-file tmp/door_unlocked.json
+```
+
+---
+
+## `pac sprite build`
+
+Compiles an LPC character spritesheet via `lpcg-build` and writes a standardized `64x64` companion `SpriteManifestModel` (`<character_id>.yaml`) alongside the output PNG.
+
+### Options
+
+| Option | Required | Description |
+| :--- | :--- | :--- |
+| `-c`, `--config <path>` | Yes | YAML or JSON character definition containing `character_id`, `output_path`, and optional `assets_dir` and `layers`. |
+
+### Behavior
+
+- Aborts with an error if `character_id` or `output_path` is missing.
+- Runs `lpcg-build` to compile the PNG spritesheet. If `lpcg-build` is not on `PATH`, emits a warning and still generates the companion manifest; aborts on non-zero `lpcg-build` exit status.
+- Generates `<character_id>.yaml` with standard LPC animation sequences: `idle_*`, `wait_*`, `loop` (360-degree turntable), `walk_*`, `cast_*`, `thrust_*`, `slash_*`, `shoot_*`, `hurt`, and `die`.
+
+```powershell
+poetry run pac sprite build --config data/characters/hero.yaml
+```
+
+---
+
+## `pac lpc-creator`
+
+Launches the LPC Sprite Creator GUI as a standalone window without opening the full PacDesigner scene editor.
+
+```powershell
+poetry run pac lpc-creator
+```
+
+---
+
+## Spec Traceability
+
+| Feature ID | Specification | Summary |
+| :--- | :--- | :--- |
+| `F-FW-CLI-001` | [FW-CLI](../../product/specs/fw/FW-CLI.md) | Root `pac` Click entrypoint, `--help`/`--version`, subcommand registration, and `pac info`. |
+| `F-FW-CLI-002` | [FW-CLI](../../product/specs/fw/FW-CLI.md) | `pac schema export` Draft-07 JSON/YAML export for all 6 registered Pydantic models. |
+| `F-FW-CLI-003` | [FW-CLI](../../product/specs/fw/FW-CLI.md) | `pac preview` isolated scene preview launcher and scene ID precedence. |
+| `F-FW-CLI-004` | [FW-CLI](../../product/specs/fw/FW-CLI.md) | `pac sprite build` LPC spritesheet compilation and companion `SpriteManifestModel` export. |
+| `F-FW-LPC-CLI-002` | [FW-LPC-CLI](../../product/specs/fw/FW-LPC-CLI.md) | `pac lpc-creator` standalone LPC Sprite Creator GUI launcher. |

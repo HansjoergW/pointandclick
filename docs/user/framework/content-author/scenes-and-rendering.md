@@ -1,0 +1,179 @@
+---
+id: UG-FW-AUTHOR-SCENES
+title: Scenes, Layered Rendering & Sprite Animation
+type: userguide
+status: active
+description: Authoring guide for declarative SceneModel definitions, entrances, parallax layers, Y-depth sorting, Perspective Scaling, drawables, and Sprite-Sheet Manifests.
+tags: [userguide, framework, content-author, scenes, rendering, sprites, perspective]
+---
+
+# Scenes, Layered Rendering & Sprite Animation
+
+Every **Room / Scene** in PACFramework is authored declaratively in YAML or JSON (`SceneModel`) and rendered through a deterministic multi-layer pipeline with optical **Perspective Scaling**, Y-depth sorting, and manifest-driven animations.
+
+---
+
+## 1. Declarative Scene Structure & Entrances
+
+A `SceneModel` declares:
+- `id`: Unique scene identifier (missing scenes raise `SceneNotFoundError`).
+- `world_bounds` *(optional)*: Explicit virtual-pixel dimensions (`width > 0`, `height > 0`) for scrolling rooms wider or taller than the virtual canvas.
+- `scenery` (`SceneryModel`): Background, optional foreground, parallax layers, walkbox, drawables, and optional perspective scaling.
+- `player` (`PlayerSceneModel`): Default `start_point` (`PixelPoint`), optional `initial_action`, and named `entrances` mapping incoming scene/entrance IDs to spawn coordinates and facing state.
+- `hotspots`: Interactive `HotspotModel` list.
+- `cutscenes` & `initial_cutscene` *(optional)*: Declarative Cutscene `ActionList` definitions and an optional cutscene auto-started upon entering the scene.
+
+During scene transitions, `SceneManager` unloads previous drawables, initializes the target scene, places the player at the resolved entrance (or `start_point`), and `SceneTransitionCoordinator` binds camera world bounds (respecting `config.gameplay.allow_scene_transitions` and `scene_file_override` in preview mode). Requesting an unavailable entity/scene action raises `ActionNotAvailableError`.
+
+```yaml
+id: "room_street"
+world_bounds:
+  width: 2400
+  height: 1080
+player:
+  start_point: [320, 180]
+  initial_action: "idle_east"
+  entrances:
+    from_tavern:
+      position: [1650, 210]
+      direction: "south"
+initial_cutscene: "intro_pan"
+```
+
+---
+
+## 2. Layered Scenery, Parallax & Conditional Visibility
+
+`SceneryModel` renders layers in deterministic depth order:
+1. `background_image` and `SceneryLayerModel` entries with `z_index < 0` (behind gameplay).
+2. Depth-sorted gameplay layer (drawables + player).
+3. `foreground_image` and `SceneryLayerModel` entries with `z_index > 0` (in front of gameplay).
+
+Each `SceneryLayerModel` supports:
+- `scroll_factor_x`, `scroll_factor_y`: Parallax multipliers relative to camera scroll.
+- `repeat_x`, `repeat_y`: Optional seamless tiling.
+- `offset_x`, `offset_y`: Base virtual-pixel offsets.
+- `visible_if`: Optional Ink variable condition controlling runtime visibility.
+
+### Conditional Visibility (`visible_if`)
+
+Both scenery layers and scene drawables accept `visible_if` expressions using Ink variables with negation via either `!flag` or `not flag`:
+
+```yaml
+scenery:
+  background_image: "backgrounds/street_bg.png"
+  foreground_image: "backgrounds/street_fg.png"
+  layers:
+    - id: "clouds"
+      image: "backgrounds/clouds.png"
+      z_index: -10
+      scroll_factor_x: 0.3
+      scroll_factor_y: 0.0
+      repeat_x: true
+    - id: "open_gate"
+      image: "backgrounds/gate_open.png"
+      z_index: -1
+      visible_if: "gate_unlocked"
+```
+
+When no Ink story is loaded, `GameContext.evaluate_condition_variable` automatically falls back to `InventoryManager` for `has_<item>` variables.
+
+---
+
+## 3. Y-Depth Sorting & Perspective Scaling
+
+### Y-Depth Sorting
+On the gameplay layer, all drawables and the player are sorted each frame by `get_ground_pivot()` (incorporating `ground_offset`). Entities with a **lower Y coordinate** (closer to the bottom of the screen / camera) render **in front of** entities with a higher Y coordinate.
+
+### Perspective Scaling (`PerspectiveScalingModel`)
+Configure linear optical scaling between a near horizon (`y_near`) and far horizon (`y_far`). Scale values are clamped to `[min(scale_near, scale_far), max(scale_near, scale_far)]` as characters walk across the scene:
+
+```yaml
+scenery:
+  perspective:
+    y_near: 100
+    scale_near: 1.25
+    y_far: 420
+    scale_far: 0.65
+```
+
+---
+
+## 4. Extensible Scene Drawables
+
+Declare scene objects under `scenery.drawings` using built-in registered drawable types (all inheriting `DrawingBaseModel` / `BaseDrawable`):
+
+| Type | Class | Use Case |
+| :--- | :--- | :--- |
+| `static_image` | `StaticImageDrawable` | Static props, doors, lampposts, furniture. |
+| `animated_sprite` | `AnimatedSpriteDrawable` | NPCs, flickering fires, animated scenery driven by a `Sprite-Sheet Manifest`. |
+| `moving_image` | `MovingImageDrawable` | Moving static images (e.g., drifting birds, sliding panels). |
+
+Common `DrawingBaseModel` fields:
+- `id`: Optional unique identifier (enables dynamic hotspot attachment and cutscene targeting).
+- `drawbox`: `PixelBoundingBox` (`bottom_left`, `top_right`) for static placement.
+- `ground_offset`: Vertical pivot adjustment for accurate Y-depth sorting.
+- `visible_if`: Conditional visibility expression.
+- `blocks_movement`: Marks the drawable as a walkbox obstacle (with `obstacle_width`, `obstacle_depth_y`).
+- `hotspot`: Optional embedded `HotspotModel` bound directly to the drawable.
+
+Rendering is delegated to stateless renderers (`StaticImageRenderer`, `EntitySpriteRenderer`).
+
+---
+
+## 5. Declarative Sprite-Sheet Manifests & Animation Lifecycles
+
+All animated sprites load frame sequences exclusively from a `Sprite-Sheet Manifest` (`SpriteManifestModel`) — PACFramework never infers grids from raw PNG dimensions.
+
+```yaml
+sprite_id: "hero"
+image: "player.png"
+frame_size:
+  width: 64
+  height: 64
+animations:
+  idle_south:
+    frames: [[0, 10]]
+    fps: 1
+    loop: false
+  wait_south:
+    frames: [[0, 10], [1, 10]]
+    fps: 2
+    loop: true
+  walk_south:
+    frames: [[1, 10], [2, 10], [3, 10], [4, 10]]
+    fps: 10
+    loop: true
+  loop:
+    frames: [[0, 10], [0, 11], [0, 8], [0, 9]]
+    fps: 2
+    loop: true
+```
+
+### Animation Naming & Rest Fallback
+- `ManifestSpriteSheet` caches textures per animation key, supporting `[col, row]` coordinates or linear frame indices.
+- Standardized animation keys: `walk_<dir>` (and optional `run_<dir>`), single-frame `idle_<dir>`, multi-frame `wait_<dir>`, and continuous/turntable `loop`.
+- **Rest Fallback Order:** When a character stops moving in `<direction>`, the engine plays `wait_<direction>` if defined, else `idle_<direction>`, else frame `0` of `walk_<direction>`.
+- Custom animation providers can implement the `SpriteSheetAnimationProvider` protocol and `AnimationAction` enum exported from `pacframework.rendering.animation`.
+
+---
+
+## 6. Canonical Sprite, Drawbox & Drop-Shadow Geometry
+
+Pure, platform-agnostic layout functions guarantee pixel-identical placement between runtime gameplay and PacDesigner:
+- `calculate_entity_sprite_rect`: Bottom-left game-space sprite bounds from entity position, frame size, scale, `ground_offset`, and `render_y_offset`.
+- `calculate_entity_shadow_rect`: Scaled ground drop-shadow ellipse anchored at the entity's ground position.
+- `calculate_drawbox_rect` & `project_bottom_left_to_top_left`: Deterministic drawbox bounds, ground pivots, and top-left canvas coordinate projections.
+
+---
+
+## Spec Traceability
+
+| Feature ID | Specification | Summary |
+| :--- | :--- | :--- |
+| `F-FW-SCENE-RENDERING-001` | [FW-SCENE-RENDERING](../../product/specs/fw/FW-SCENE-RENDERING.md) | `SceneModel`, entrances, `SceneManager`, `SceneTransitionCoordinator`, and scene errors. |
+| `F-FW-SCENE-RENDERING-002` | [FW-SCENE-RENDERING](../../product/specs/fw/FW-SCENE-RENDERING.md) | Layered scenery, parallax `SceneryLayerModel`, and `visible_if` evaluation. |
+| `F-FW-SCENE-RENDERING-003` | [FW-SCENE-RENDERING](../../product/specs/fw/FW-SCENE-RENDERING.md) | Y-depth sorting by ground pivot and bounded `PerspectiveScalingModel`. |
+| `F-FW-SCENE-RENDERING-004` | [FW-SCENE-RENDERING](../../product/specs/fw/FW-SCENE-RENDERING.md) | Extensible drawables (`static_image`, `animated_sprite`, `moving_image`) and stateless renderers. |
+| `F-FW-SCENE-RENDERING-005` | [FW-SCENE-RENDERING](../../product/specs/fw/FW-SCENE-RENDERING.md) | `SpriteManifestModel`, `ManifestSpriteSheet`, animation fallback, and `SpriteSheetAnimationProvider`. |
+| `F-FW-SCENE-RENDERING-006` | [FW-SCENE-RENDERING](../../product/specs/fw/FW-SCENE-RENDERING.md) | Canonical sprite, drop-shadow, drawbox, and coordinate projection layout functions. |
