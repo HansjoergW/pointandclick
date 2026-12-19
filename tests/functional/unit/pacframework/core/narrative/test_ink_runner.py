@@ -29,6 +29,7 @@ class TestInkRunner:
 
     @pytest.mark.feature("F-FW-NARRATIVE-CUTSCENES-001", hash="9c4dc")
     @pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-001-C-001", hash="7acda")
+    @pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-001-C-004", hash="0e25a")
     def test_load_story(self):
         runner = InkRunner(json_file_path=STORY_FILE)
         assert runner.story is not None

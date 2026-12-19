@@ -2,6 +2,7 @@
 
 from unittest.mock import MagicMock
 
+import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.navigation.geometry import Point, Polygon
@@ -23,6 +24,8 @@ class TestSceneDebugRenderer:
         renderer.draw_debug_walkbox(walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=10, y=10)]))
         renderer.draw_debug(scene=None)
 
+    @pytest.mark.feature("F-FW-UI-HUD-006", hash="38f00")
+    @pytest.mark.constraint("F-FW-UI-HUD-006-C-001", hash="498ef")
     def test_draw_debug_with_window_context(self, monkeypatch):
         mock_draw_poly = MagicMock()
         mock_draw_text = MagicMock()

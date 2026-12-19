@@ -48,6 +48,7 @@ def test_event_bus_priority_ordering() -> None:
 
 
 @pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-006-C-003", hash="b67ae")
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-006-C-004", hash="616a3")
 def test_event_bus_polymorphic_dispatch() -> None:
     bus = EventBus()
     caught_base: list[object] = []

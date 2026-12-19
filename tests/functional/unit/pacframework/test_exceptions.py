@@ -1,5 +1,7 @@
 """Tests for custom engine exceptions hierarchy and messages."""
 
+import pytest
+
 from pacframework.exceptions import (
     ActionNotAvailableError,
     AssetNotFoundError,
@@ -12,6 +14,10 @@ from pacframework.exceptions import (
 )
 
 
+@pytest.mark.feature("F-FW-ENGINE-BOOTSTRAP-008", hash="1c918")
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-008-C-001", hash="3c548")
+@pytest.mark.constraint("F-FW-UI-HUD-005-C-003", hash="189c0")
+@pytest.mark.constraint("F-FW-SAVEGAME-002-C-005", hash="952a4")
 def test_engine_error_hierarchy():
     """Verify all exceptions inherit from EngineError and Exception."""
     exc = EngineError("Generic error")
@@ -19,6 +25,7 @@ def test_engine_error_hierarchy():
     assert str(exc) == "Generic error"
 
 
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-001-C-005", hash="7a283")
 def test_scene_not_found_error():
     exc = SceneNotFoundError(scene_id="room_street")
     assert isinstance(exc, EngineError)
@@ -26,6 +33,7 @@ def test_scene_not_found_error():
     assert "Scene not found: 'room_street'" in str(exc)
 
 
+@pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-001-C-004", hash="d3bcd")
 def test_hotspot_error():
     exc1 = HotspotError(hotspot_id="door_1")
     assert exc1.hotspot_id == "door_1"

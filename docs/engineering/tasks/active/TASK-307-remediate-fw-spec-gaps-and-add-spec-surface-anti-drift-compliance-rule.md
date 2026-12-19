@@ -104,7 +104,7 @@ In addition, implement an automated anti-drift compliance rule (`P-DOC-SPC-007` 
     - Docs: `docs/product/specs/fw/FW-TESTING.md` (NEW)
     - Tests: Add `@pytest.mark.spec("F-FW-TESTING-...")` markers to existing unit tests under `tests/functional/unit/pacframework/testing/`
     - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/ -q` + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP3: Remediate 13 Gaps Across 8 Existing `FW-*` Specs & Link `@pytest.mark.spec` Markers**
+  - [x] **WP3: Remediate 13 Gaps Across 8 Existing `FW-*` Specs & Link `@pytest.mark.spec` Markers**
     - Docs: `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`, `FW-UI-HUD.md`, `FW-NARRATIVE-CUTSCENES.md`, `FW-SCENE-RENDERING.md`, `FW-INTERACTION-INVENTORY.md`, `FW-SAVEGAME.md`, `FW-I18N.md`, `FW-LPC-CLI.md`
     - Tests: Add `@pytest.mark.spec("F-FW-...")` markers to existing mirrored unit test suites covering each remediated constraint
     - Gate: Targeted pytest on modified test files + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
@@ -155,15 +155,19 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **Component: `FW-TESTING` Specification & Test Traceability**
   - [NEW] [FW-TESTING.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-TESTING.md)
   - [MODIFY] [surface_ownership.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/surface_ownership.yaml)
+- [x] **Component: Existing `FW-*` Spec Remediation (13 Gaps Across 8 Specs)**
+  - [MODIFY] `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`, `FW-UI-HUD.md`, `FW-NARRATIVE-CUTSCENES.md`, `FW-SCENE-RENDERING.md`, `FW-INTERACTION-INVENTORY.md`, `FW-SAVEGAME.md`, `FW-I18N.md`, `FW-LPC-CLI.md`
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
   - [NEW] [test_surface_ownership_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_surface_ownership_rule.py)
   - [MODIFY] `tests/functional/unit/pacframework/testing/test_*.py` (7 test modules annotated with `@pytest.mark.feature` / `@pytest.mark.constraint` for `F-FW-TESTING-001..004`)
+  - [MODIFY] 15 mirrored unit test modules under `tests/functional/unit/pacframework/` and `tests/functional/unit/paccli/` annotated with `@pytest.mark.feature` / `@pytest.mark.constraint` for all 13 remediated gaps
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `FrameworkSurfaceOwnershipRule` (`P-DOC-SPC-007`) in `rules/compliance/spec/surface_ownership_rule.py`, SSOT manifest `docs/product/specs/fw/surface_ownership.yaml`, and 6 isolated unit tests in `tests/tools/compliance_rules/test_surface_ownership_rule.py`. Regenerated `docs/engineering/guidelines/spec.md`. All 6 tests, Ruff, Pyright, `DOC-GDL-001`, and `P-DOC-SPC-007` pass. (Temporarily mapped `src/pacframework/testing: [FW-I18N]` until `FW-TESTING.md` is authored in WP2.)
 - **WP2:** Authored `docs/product/specs/fw/FW-TESTING.md` (`F-FW-TESTING-001..004`, 13 constraints, synced 5-char hashes), updated `surface_ownership.yaml` (`src/pacframework/testing: [FW-TESTING, FW-I18N]`), and linked `@pytest.mark.feature`/`@pytest.mark.constraint` markers across all 7 unit test modules under `tests/functional/unit/pacframework/testing/`. 53 tests passed.
+- **WP3:** Remediated all 13 audit gaps/drift items across 8 existing `FW-*` specs (3 new features + 20 new/updated constraints with synced 5-char hashes) and linked `@pytest.mark.feature`/`@pytest.mark.constraint` markers across 15 unit test modules. 85 targeted tests passed.
 
 ---
 

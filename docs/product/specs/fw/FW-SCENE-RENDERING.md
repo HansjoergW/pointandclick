@@ -48,6 +48,8 @@ Each Room / Scene is defined declaratively via `SceneModel` with a unique ID, sc
 | `F-FW-SCENE-RENDERING-001-C-001` | A `SceneModel` declares `id`, `player` (`PlayerSceneModel`), `scenery` (`SceneryModel`), and `hotspots`, with optional `world_bounds` (`width > 0`, `height > 0`) defining the scene extent in virtual pixels. | `IMPLEMENTED` | `true` | `a133a` |
 | `F-FW-SCENE-RENDERING-001-C-002` | `PlayerSceneModel` supports a default `start_point` (`PixelPoint`), `initial_action`, and named `entrances` mapping source scenes or entrance IDs to spawn coordinates and facing state. | `IMPLEMENTED` | `true` | `08a31` |
 | `F-FW-SCENE-RENDERING-001-C-003` | `SceneManager` manages scene transitions by unloading previous scene drawables, initializing the target scene's scenery and entities, and placing the player at the resolved entrance or default `start_point`. | `IMPLEMENTED` | `true` | `fdfaf` |
+| `F-FW-SCENE-RENDERING-001-C-004` | `SceneModel` supports declarative `cutscenes` and optional `initial_cutscene` auto-started on entry by `SceneTransitionCoordinator`, which enforces `config.gameplay.allow_scene_transitions` / `scene_file_override` preview isolation and binds camera world bounds on transition. | `IMPLEMENTED` | `true` | `0277e` |
+| `F-FW-SCENE-RENDERING-001-C-005` | Missing scene definitions raise `SceneNotFoundError(EngineError)` and unavailable scene/entity actions raise `ActionNotAvailableError(EngineError)`. | `IMPLEMENTED` | `true` | `7a283` |
 
 ---
 
@@ -64,6 +66,7 @@ Scenes render in an ordered multi-layer pipeline supporting static background/fo
 | `F-FW-SCENE-RENDERING-002-C-001` | `SceneryModel` supports `background_image`, optional `foreground_image`, and an ordered list of `SceneryLayerModel` entries with `z_index` (`< 0` behind gameplay, `> 0` in front of gameplay). | `IMPLEMENTED` | `true` | `0f272` |
 | `F-FW-SCENE-RENDERING-002-C-002` | Each `SceneryLayerModel` configures `scroll_factor_x`, `scroll_factor_y`, optional tiling (`repeat_x`, `repeat_y`), and base virtual-pixel offsets (`offset_x`, `offset_y`) for parallax depth effects. | `IMPLEMENTED` | `true` | `7976b` |
 | `F-FW-SCENE-RENDERING-002-C-003` | Scenery layers and scene drawings support an optional `visible_if` Ink variable condition (including negation such as `!flag`) to dynamically show or hide visual elements at runtime. | `IMPLEMENTED` | `true` | `ad3ba` |
+| `F-FW-SCENE-RENDERING-002-C-004` | `evaluate_condition` supports both `!flag` and `not flag` negation syntax, and `GameContext.evaluate_condition_variable` falls back to `InventoryManager` for `has_<item>` variables when no Ink story is loaded. | `IMPLEMENTED` | `true` | `be296` |
 
 ---
 
@@ -112,6 +115,7 @@ All animated characters and scenery objects load frame sequences exclusively fro
 | `F-FW-SCENE-RENDERING-005-C-001` | `SpriteManifestModel` declares `sprite_id`, `image`, `frame_size` (`width`, `height`), and named `animations` with `frames` (expressed as `[col, row]` coordinates or linear indices), `fps`, and `loop` flag. | `IMPLEMENTED` | `true` | `01796` |
 | `F-FW-SCENE-RENDERING-005-C-002` | `ManifestSpriteSheet` parses and caches textures per animation key, supporting standardized directional locomotion (`walk_<dir>`, optional `run_<dir>`), single-frame `idle_<dir>` keyframes, multi-frame `wait_<dir>` sequences, and continuous/turntable `loop` animations. | `IMPLEMENTED` | `true` | `2e53a` |
 | `F-FW-SCENE-RENDERING-005-C-003` | When a character rests in a direction, animation resolution plays `wait_<direction>` if defined, falling back to `idle_<direction>`, and then to frame 0 of `walk_<direction>`. | `IMPLEMENTED` | `true` | `0625e` |
+| `F-FW-SCENE-RENDERING-005-C-004` | `pacframework.rendering.animation` exports the `SpriteSheetAnimationProvider` protocol and `AnimationAction` enum to enable custom animation provider implementations. | `IMPLEMENTED` | `true` | `ecfb6` |
 
 ---
 

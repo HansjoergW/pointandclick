@@ -105,6 +105,7 @@ def test_cutscene_runner_step_execution():
     assert runner.is_active() is False
 
 
+@pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-005-C-007", hash="a6fa7")
 def test_cutscene_runner_subscribes_to_cutscene_start_requested_event() -> None:
     """Verifies that CutsceneRunner handles CutsceneStartRequestedEvent directly from EventBus."""
     scenes_path = SUPPORT_RESOURCES_DIR / "data" / "scenes"

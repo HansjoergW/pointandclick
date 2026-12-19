@@ -52,6 +52,7 @@ related_specs:
 | `F-FW-NARRATIVE-CUTSCENES-001-C-001` | `InkRunner` loads compiled Ink stories from disk (`load_story`) or raw JSON strings (`load_story_string`), raising `InkEvaluationError` when the file is missing or JSON parsing fails. | `IMPLEMENTED` | `true` | `7acda` |
 | `F-FW-NARRATIVE-CUTSCENES-001-C-002` | `evaluate_knot` jumps to the named knot or stitch, drains all continuable story lines, parses narrative and audio event tags via `parse_ink_events`, and returns `(text_output, events)`. | `IMPLEMENTED` | `true` | `8b63f` |
 | `F-FW-NARRATIVE-CUTSCENES-001-C-003` | Calling `evaluate_knot`, variable accessors, or state serialization without a loaded story raises `InkEvaluationError`. | `IMPLEMENTED` | `true` | `7bb83` |
+| `F-FW-NARRATIVE-CUTSCENES-001-C-004` | `InkRunner.choose_choice(index=...)` validates the choice index, drains continuable story lines, parses inline/tag events, and raises `InkEvaluationError` when no story is loaded or the index is out of range. | `IMPLEMENTED` | `true` | `0e25a` |
 
 ---
 
@@ -118,6 +119,7 @@ Narrative events embedded in Ink scripts dispatch through `InkEventRegistry` to 
 | `F-FW-NARRATIVE-CUTSCENES-005-C-004` | Game developers can register custom cutscene step types in `CutsceneStepRegistry` receiving a `CutsceneContext` without modifying framework internals. | `IMPLEMENTED` | `true` | `daf9a` |
 | `F-FW-NARRATIVE-CUTSCENES-005-C-005` | Built-in cutscene step `play_animation` plays a named animation sequence (`animation`) on `entity_id` from its Sprite-Sheet Manifest (`loop: bool = False`, `wait: bool = True`, rejecting `loop=True` with `wait=True`). | `IMPLEMENTED` | `true` | `601e2` |
 | `F-FW-NARRATIVE-CUTSCENES-005-C-006` | Built-in cutscene step `wait` pauses cutscene progression for `duration: float >= 0` seconds before advancing. | `IMPLEMENTED` | `true` | `1de63` |
+| `F-FW-NARRATIVE-CUTSCENES-005-C-007` | `CutsceneRunner` supports `stop_cutscene()` and `skip_cutscene()` runtime lifecycle controls and starts scene cutscenes in response to `CutsceneStartRequestedEvent`. | `IMPLEMENTED` | `true` | `a6fa7` |
 
 ---
 

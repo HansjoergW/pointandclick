@@ -45,6 +45,7 @@ def test_load_data_file_json_and_yaml(tmp_path: Path) -> None:
     assert load_data_file(path=yml_file) == payload
 
 
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-003-C-004", hash="ff93c")
 def test_load_data_file_errors(tmp_path: Path) -> None:
     """Verify load_data_file handles missing files, non-dict roots, and fallback parsing."""
     # 1. Missing file

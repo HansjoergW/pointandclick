@@ -16,6 +16,7 @@ ITEMS_FILE = SUPPORT_RESOURCES_DIR / "data" / "items.json"
 STORY_FILE = SUPPORT_RESOURCES_DIR / "story" / "main_story.json"
 
 
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-002-C-004", hash="be296")
 def test_evaluate_condition_logic():
     """Test standalone evaluate_condition helper function."""
     # None or empty

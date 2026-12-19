@@ -22,6 +22,8 @@ def clean_input_registry() -> InputActionRegistry:
 class TestInputActionRegistry:
     """Test suite for InputActionRegistry registration, remapping, and dispatching."""
 
+    @pytest.mark.feature("F-FW-ENGINE-BOOTSTRAP-007", hash="3db93")
+    @pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-007-C-001", hash="978f6")
     def test_register_and_dispatch(self, clean_input_registry: InputActionRegistry) -> None:
         """Verify action registration and dispatching."""
         mock_handler = MagicMock()
@@ -53,6 +55,7 @@ class TestInputActionRegistry:
         clean_input_registry.dispatch(action_name="decorated_action", context=MagicMock())
         assert called is True
 
+    @pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-007-C-002", hash="e98b4")
     def test_bind_key_and_apply_config(self, clean_input_registry: InputActionRegistry) -> None:
         """Verify remapping keybindings via bind_key and apply_config."""
         clean_input_registry.register(action_name="save", handler=MagicMock(), default_binding="F5")

@@ -48,6 +48,7 @@ Game projects configure windowing, virtual resolution, asset directories, contro
 | `F-FW-ENGINE-BOOTSTRAP-001-C-001` | Supports loading `PACGameConfig` from `.yaml`, `.yml`, or `.json` files via `PACGameConfig.from_file(path=..., base_dir=...)` with Pydantic validation. | `IMPLEMENTED` | `true` | `16f75` |
 | `F-FW-ENGINE-BOOTSTRAP-001-C-002` | Composes modular sub-configurations for `assets` (`AssetConfig`), `window` (`WindowConfig`), `resolution` (`ResolutionConfig`), `controls` (`ControlsConfig`), `gameplay` (`GameplayConfig`), `i18n` (`I18nConfig`), and `audio` (`AudioConfig`) with sensible defaults. | `IMPLEMENTED` | `true` | `3cb44` |
 | `F-FW-ENGINE-BOOTSTRAP-001-C-003` | Missing configuration files raise `FileNotFoundError` and invalid configuration fields raise Pydantic validation errors before game startup. | `IMPLEMENTED` | `true` | `48750` |
+| `F-FW-ENGINE-BOOTSTRAP-001-C-004` | Supports project auto-discovery (`PACGameConfig.find_config_in_project`), dictionary loading (`from_dict`), asset path resolution (`resolve_asset_path`), `AssetConfig.player_spritesheet` alias, and `GameplayConfig` runtime fields (`allow_scene_transitions`, `scene_file_override`, `starting_scene`, `player_start_position`, `initial_items`, `save_directory`, `max_slots`). | `IMPLEMENTED` | `true` | `1ba84` |
 
 ---
 
@@ -80,6 +81,7 @@ The framework loads declarative game data transparently from both YAML and JSON 
 | `F-FW-ENGINE-BOOTSTRAP-003-C-001` | `load_data_file` transparently parses `.json`, `.yaml`, and `.yml` files using UTF-8 encoding and raises descriptive errors on missing files or malformed syntax. | `IMPLEMENTED` | `true` | `3cc7e` |
 | `F-FW-ENGINE-BOOTSTRAP-003-C-002` | `SceneLoader` locates, parses, and validates scene definitions (`*.yaml` or `*.json`) from the configured `scenes_dir`. | `IMPLEMENTED` | `true` | `1e91a` |
 | `F-FW-ENGINE-BOOTSTRAP-003-C-003` | Polymorphic component definitions (such as drawables and movement controllers) are dynamically deserialized against registered `ComponentRegistry` config models via `create_registry_validator`. | `IMPLEMENTED` | `true` | `813b7` |
+| `F-FW-ENGINE-BOOTSTRAP-003-C-004` | `load_data_file` rejects binary image files matching `BINARY_IMAGE_EXTENSIONS` by raising `InvalidAssetManifestError` rather than attempting text parsing. | `IMPLEMENTED` | `true` | `ff93c` |
 
 ---
 
@@ -128,6 +130,36 @@ A central, synchronous publish/subscribe `EventBus` decouples core subsystems, p
 | `F-FW-ENGINE-BOOTSTRAP-006-C-001` | `EventBus` dispatches immutable, keyword-only event dataclasses synchronously via `publish(event=...)` to all handlers subscribed to that event type. | `IMPLEMENTED` | `true` | `f2265` |
 | `F-FW-ENGINE-BOOTSTRAP-006-C-002` | `subscribe(event_type=..., handler=..., priority=...)` executes handlers deterministically by descending priority (and registration order on ties) and returns an unsubscribe callable. | `IMPLEMENTED` | `true` | `6f7bf` |
 | `F-FW-ENGINE-BOOTSTRAP-006-C-003` | Game developers can define, publish, and subscribe to custom game-specific event dataclasses alongside built-in framework Request (`*RequestedEvent`) and Notification (`*Event`) events. | `IMPLEMENTED` | `true` | `b67ae` |
+| `F-FW-ENGINE-BOOTSTRAP-006-C-004` | `EventBus.publish` delivers events to handlers subscribed to base classes along the event MRO without duplicates, isolates per-handler exceptions, and includes `ToggleDebugModeRequestedEvent`, `QuitGameRequestedEvent.is_confirmed`, and `DialogType.PAUSE`/`SETTINGS`. | `IMPLEMENTED` | `true` | `616a3` |
+
+---
+
+### F-FW-ENGINE-BOOTSTRAP-007: Input Action Registry, Keybinding Chords & Default Shortcuts
+- **Status:** IMPLEMENTED
+- **Tested:** true
+- **Hash:** `3db93`
+
+Keyboard shortcuts and modifier chords dispatch declaratively through `InputActionRegistry` with configurable defaults in `ControlsConfig.keybindings`.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-ENGINE-BOOTSTRAP-007-C-001` | `InputActionRegistry` (`register`, `bind_key`, `get_binding`, `apply_config`, `handle_key_press`), `register_input_action`, `InputActionContext`, and `KeyBinding.from_str` parse key chords and dispatch registered actions on key press. | `IMPLEMENTED` | `true` | `978f6` |
+| `F-FW-ENGINE-BOOTSTRAP-007-C-002` | `ControlsConfig.keybindings` provides default shortcuts (`quick_save: F5`, `quick_load: F9`, `toggle_debug: F3`, `toggle_fullscreen: F11`, `toggle_pause: P`) that game projects can override declaratively. | `IMPLEMENTED` | `true` | `e98b4` |
+
+---
+
+### F-FW-ENGINE-BOOTSTRAP-008: Public Engine Exception Hierarchy
+- **Status:** IMPLEMENTED
+- **Tested:** true
+- **Hash:** `1c918`
+
+All framework runtime, configuration, asset, narrative, persistence, and UI errors inherit from a single `EngineError` base exception in `pacframework.exceptions`.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-ENGINE-BOOTSTRAP-008-C-001` | `pacframework.exceptions` exposes `EngineError` as the root base class for bootstrap and asset errors (`AssetNotFoundError`, `InvalidAssetManifestError`, `SchemaValidationError`) and all domain-specific framework exception subclasses. | `IMPLEMENTED` | `true` | `3c548` |
 
 ---
 

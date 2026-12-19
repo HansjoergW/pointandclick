@@ -27,6 +27,7 @@ def coordinator_deps() -> dict[str, MagicMock]:
     }
 
 
+@pytest.mark.constraint("F-FW-UI-HUD-006-C-002", hash="79bc1")
 def test_window_lifecycle_coordinator_pause_toggle_open(coordinator_deps: dict[str, MagicMock]) -> None:
     event_bus = EventBus()
     pause_modal = MagicMock(spec=PauseModalUI)
