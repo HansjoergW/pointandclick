@@ -49,9 +49,9 @@ related_specs:
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-TESTING-001-C-01` | Registers `--pac-game-root` and `--disable-pac-compliance` CLI options and provides `pac_game_root` and `pac_game_config` fixtures via explicit plugin activation (no implicit `pytest11` entry point). | `IMPLEMENTED` | `true` | `d197e` |
-| `F-FW-TESTING-001-C-02` | Auto-discovers `game_config.{yaml,json}` via `pytest_collect_file` (unless `--disable-pac-compliance` is set) and yields `PACComplianceFile` / `PACComplianceItem` nodes for all hard validators and advisory checks. | `IMPLEMENTED` | `true` | `05030` |
-| `F-FW-TESTING-001-C-03` | Respects explicit `--pac-game-root` overrides and deduplicates collected compliance items via `pytest_collection_modifyitems` so each game root is validated once per test session. | `IMPLEMENTED` | `true` | `894ca` |
+| `F-FW-TESTING-001-C-001` | Registers `--pac-game-root` and `--disable-pac-compliance` CLI options and provides `pac_game_root` and `pac_game_config` fixtures via explicit plugin activation (no implicit `pytest11` entry point). | `IMPLEMENTED` | `true` | `d197e` |
+| `F-FW-TESTING-001-C-002` | Auto-discovers `game_config.{yaml,json}` via `pytest_collect_file` (unless `--disable-pac-compliance` is set) and yields `PACComplianceFile` / `PACComplianceItem` nodes for all hard validators and advisory checks. | `IMPLEMENTED` | `true` | `05030` |
+| `F-FW-TESTING-001-C-003` | Respects explicit `--pac-game-root` overrides and deduplicates collected compliance items via `pytest_collection_modifyitems` so each game root is validated once per test session. | `IMPLEMENTED` | `true` | `894ca` |
 
 ---
 
@@ -65,10 +65,10 @@ Deterministic hard validators verify cross-file structural integrity across game
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-TESTING-002-C-01` | `validate_game_config_paths` (`DOC-CFG-001`) and `validate_asset_catalog` (`DOC-AST-001-C-01`) fail with descriptive assertions if any configured asset directory, file path, or asset catalog target is missing on disk. | `IMPLEMENTED` | `true` | `e74f4` |
-| `F-FW-TESTING-002-C-02` | `validate_scene_drawing_ids` (`ARC-GAM-005-C-01`) fails if any scene drawing lacks a non-empty string `id` or duplicates an `id` within the same scene file. | `IMPLEMENTED` | `true` | `c52ea` |
-| `F-FW-TESTING-002-C-03` | `validate_item_narrative_duality` (`CDE-ITM-001-C-01`) enforces `item.<name>` canonical item IDs and requires a corresponding `has_<name>` global `VAR` in the compiled Ink story. | `IMPLEMENTED` | `true` | `b3941` |
-| `F-FW-TESTING-002-C-04` | `validate_ink_knots` (`CDE-INK-003-C-01`), `validate_scene_visible_if_variables` (`CDE-INK-003-C-02`), and `validate_ink_story_freshness` (`CDE-INK-003-C-03`) verify Ink knot references, `visible_if` variable declarations, and compiled `.ink.json` mtime freshness across recursive `INCLUDE` trees. | `IMPLEMENTED` | `true` | `39889` |
+| `F-FW-TESTING-002-C-001` | `validate_game_config_paths` (`DOC-CFG-001`) and `validate_asset_catalog` (`DOC-AST-001-C-01`) fail with descriptive assertions if any configured asset directory, file path, or asset catalog target is missing on disk. | `IMPLEMENTED` | `true` | `e74f4` |
+| `F-FW-TESTING-002-C-002` | `validate_scene_drawing_ids` (`ARC-GAM-005-C-01`) fails if any scene drawing lacks a non-empty string `id` or duplicates an `id` within the same scene file. | `IMPLEMENTED` | `true` | `c52ea` |
+| `F-FW-TESTING-002-C-003` | `validate_item_narrative_duality` (`CDE-ITM-001-C-01`) enforces `item.<name>` canonical item IDs and requires a corresponding `has_<name>` global `VAR` in the compiled Ink story. | `IMPLEMENTED` | `true` | `b3941` |
+| `F-FW-TESTING-002-C-004` | `validate_ink_knots` (`CDE-INK-003-C-01`), `validate_scene_visible_if_variables` (`CDE-INK-003-C-02`), and `validate_ink_story_freshness` (`CDE-INK-003-C-03`) verify Ink knot references, `visible_if` variable declarations, and compiled `.ink.json` mtime freshness across recursive `INCLUDE` trees. | `IMPLEMENTED` | `true` | `39889` |
 
 ---
 
@@ -82,9 +82,9 @@ Extended localization validators complement `F-FW-I18N-004` (`validate_i18n_pari
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-TESTING-003-C-01` | `validate_i18n_no_duplicate_keys` (`I18N-DUP-001`) fails when duplicate translation keys appear within a single YAML/JSON file or across multiple catalog files for the same language. | `IMPLEMENTED` | `true` | `6d74c` |
-| `F-FW-TESTING-003-C-02` | `validate_i18n_values_and_placeholders` (`I18N-VAL-001`) fails on empty/whitespace-only translation strings or mismatched `{placeholder}` variable sets relative to the default language. | `IMPLEMENTED` | `true` | `cd32e` |
-| `F-FW-TESTING-003-C-03` | `validate_i18n_key_references` (`I18N-REF-001`) collects referenced keys from scenes, items, and Ink sources (`collect_referenced_i18n_keys`) and fails if any referenced key is missing from the default language catalog. | `IMPLEMENTED` | `true` | `f0f7b` |
+| `F-FW-TESTING-003-C-001` | `validate_i18n_no_duplicate_keys` (`I18N-DUP-001`) fails when duplicate translation keys appear within a single YAML/JSON file or across multiple catalog files for the same language. | `IMPLEMENTED` | `true` | `6d74c` |
+| `F-FW-TESTING-003-C-002` | `validate_i18n_values_and_placeholders` (`I18N-VAL-001`) fails on empty/whitespace-only translation strings or mismatched `{placeholder}` variable sets relative to the default language. | `IMPLEMENTED` | `true` | `cd32e` |
+| `F-FW-TESTING-003-C-003` | `validate_i18n_key_references` (`I18N-REF-001`) collects referenced keys from scenes, items, and Ink sources (`collect_referenced_i18n_keys`) and fails if any referenced key is missing from the default language catalog. | `IMPLEMENTED` | `true` | `f0f7b` |
 
 ---
 
@@ -98,9 +98,9 @@ Content hygiene checks emit non-blocking `PACContentAdvisoryWarning` warnings fo
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-TESTING-004-C-01` | Emits `PACContentAdvisoryWarning(UserWarning)` warnings without failing tests by default, supporting strict promotion via `-W error::pacframework.testing.PACContentAdvisoryWarning`. | `IMPLEMENTED` | `true` | `3661d` |
-| `F-FW-TESTING-004-C-02` | `check_content_file_size_advisories` (`ADV-SIZE-001`) warns when scene, item, localization, or Ink source files exceed recommended authoring size thresholds. | `IMPLEMENTED` | `true` | `c1e6d` |
-| `F-FW-TESTING-004-C-03` | `check_orphan_i18n_keys` (`ADV-I18N-001`), `check_i18n_key_namespace_alignment` (`ADV-I18N-002`), `check_identical_to_default_translations` (`ADV-I18N-003`), and `check_unreferenced_ink_knots` (`ADV-INK-001`) warn on unused keys, misaligned key namespaces, untranslated strings, and dead Ink knots. | `IMPLEMENTED` | `true` | `b1e3b` |
+| `F-FW-TESTING-004-C-001` | Emits `PACContentAdvisoryWarning(UserWarning)` warnings without failing tests by default, supporting strict promotion via `-W error::pacframework.testing.PACContentAdvisoryWarning`. | `IMPLEMENTED` | `true` | `3661d` |
+| `F-FW-TESTING-004-C-002` | `check_content_file_size_advisories` (`ADV-SIZE-001`) warns when scene, item, localization, or Ink source files exceed recommended authoring size thresholds. | `IMPLEMENTED` | `true` | `c1e6d` |
+| `F-FW-TESTING-004-C-003` | `check_orphan_i18n_keys` (`ADV-I18N-001`), `check_i18n_key_namespace_alignment` (`ADV-I18N-002`), `check_identical_to_default_translations` (`ADV-I18N-003`), and `check_unreferenced_ink_knots` (`ADV-INK-001`) warn on unused keys, misaligned key namespaces, untranslated strings, and dead Ink knots. | `IMPLEMENTED` | `true` | `b1e3b` |
 
 ---
 

@@ -545,3 +545,101 @@ skipped:
   F-FW-LPC-CLI-002-C-002:
     hash: "82c7e"
     reason: "Deferred to TASK-249 (localtools/lpc-spritesheets check out of scope)."
+  # --- TASK-307 remediated developer/testing/config/exception contracts (unit-tested) ---
+  F-FW-ENGINE-BOOTSTRAP-001-C-004:
+    hash: "1ba84"
+    reason: "PACGameConfig discovery, from_dict, resolve_asset_path, and GameplayConfig/AssetConfig fields are verified by unit tests."
+  F-FW-ENGINE-BOOTSTRAP-003-C-004:
+    hash: "ff93c"
+    reason: "load_data_file BINARY_IMAGE_EXTENSIONS guard raising InvalidAssetManifestError is verified by unit tests."
+  F-FW-ENGINE-BOOTSTRAP-006-C-004:
+    hash: "616a3"
+    reason: "EventBus MRO polymorphic dispatch, handler exception isolation, and system event fields are verified by unit tests."
+  F-FW-ENGINE-BOOTSTRAP-007-C-001:
+    hash: "978f6"
+    reason: "InputActionRegistry registration, KeyBinding.from_str chord parsing, and key dispatch are verified by unit tests."
+  F-FW-ENGINE-BOOTSTRAP-007-C-002:
+    hash: "e98b4"
+    reason: "ControlsConfig.keybindings default shortcuts and declarative overrides are verified by unit tests."
+  F-FW-ENGINE-BOOTSTRAP-008-C-001:
+    hash: "3c548"
+    reason: "EngineError public exception hierarchy inheritance contracts are verified by unit tests."
+  F-FW-UI-HUD-005-C-003:
+    hash: "189c0"
+    reason: "UIComponentNotFoundError exception contract is verified by unit tests."
+  F-FW-UI-HUD-006-C-001:
+    hash: "498ef"
+    reason: "SceneDebugRenderer walkbox/hotspot/obstacle overlay drawing is verified by unit tests."
+  F-FW-UI-HUD-006-C-002:
+    hash: "79bc1"
+    reason: "WindowLifecycleCoordinator pause/fullscreen/quit/modal event wiring is verified by unit tests."
+  F-FW-NARRATIVE-CUTSCENES-001-C-004:
+    hash: "0e25a"
+    reason: "InkRunner.choose_choice index validation and continuation draining are verified by unit tests."
+  F-FW-NARRATIVE-CUTSCENES-005-C-007:
+    hash: "a6fa7"
+    reason: "CutsceneRunner stop_cutscene/skip_cutscene and CutsceneStartRequestedEvent subscription are verified by unit tests."
+  F-FW-SCENE-RENDERING-001-C-004:
+    hash: "0277e"
+    reason: "SceneModel initial_cutscene auto-start and SceneTransitionCoordinator preview isolation/camera bounds are verified by unit tests."
+  F-FW-SCENE-RENDERING-001-C-005:
+    hash: "7a283"
+    reason: "SceneNotFoundError and ActionNotAvailableError exception contracts are verified by unit tests."
+  F-FW-SCENE-RENDERING-002-C-004:
+    hash: "be296"
+    reason: "evaluate_condition 'not' negation and GameContext has_<item> inventory fallback are verified by unit tests."
+  F-FW-SCENE-RENDERING-005-C-004:
+    hash: "ecfb6"
+    reason: "SpriteSheetAnimationProvider protocol and AnimationAction enum exports are verified by unit tests."
+  F-FW-INTERACTION-INVENTORY-001-C-004:
+    hash: "d3bcd"
+    reason: "HotspotError exception contract is verified by unit tests."
+  F-FW-INTERACTION-INVENTORY-004-C-005:
+    hash: "94684"
+    reason: "ItemModel icon/name_key/combinable_with fields and InventoryError contract are verified by unit tests."
+  F-FW-SAVEGAME-002-C-005:
+    hash: "952a4"
+    reason: "SaveGameError, SaveSlotNotFoundError, and SaveGameCorruptedError hierarchy is verified by unit tests."
+  F-FW-I18N-002-C-003:
+    hash: "3eb12"
+    reason: "I18nConfig.fallback_language resolution is verified by unit tests."
+  # --- FW-TESTING (pytest plugin & content validators verified by unit tests) ---
+  F-FW-TESTING-001-C-001:
+    hash: "d197e"
+    reason: "pytest plugin CLI options and fixtures are verified by unit tests."
+  F-FW-TESTING-001-C-002:
+    hash: "05030"
+    reason: "pytest_collect_file auto-discovery and PACComplianceFile/Item collection are verified by unit tests."
+  F-FW-TESTING-001-C-003:
+    hash: "894ca"
+    reason: "Explicit --pac-game-root override and pytest_collection_modifyitems deduplication are verified by unit tests."
+  F-FW-TESTING-002-C-001:
+    hash: "e74f4"
+    reason: "validate_game_config_paths and validate_asset_catalog are verified by unit tests."
+  F-FW-TESTING-002-C-002:
+    hash: "c52ea"
+    reason: "validate_scene_drawing_ids is verified by unit tests."
+  F-FW-TESTING-002-C-003:
+    hash: "b3941"
+    reason: "validate_item_narrative_duality is verified by unit tests."
+  F-FW-TESTING-002-C-004:
+    hash: "39889"
+    reason: "validate_ink_knots, validate_scene_visible_if_variables, and validate_ink_story_freshness are verified by unit tests."
+  F-FW-TESTING-003-C-001:
+    hash: "6d74c"
+    reason: "validate_i18n_no_duplicate_keys is verified by unit tests."
+  F-FW-TESTING-003-C-002:
+    hash: "cd32e"
+    reason: "validate_i18n_values_and_placeholders is verified by unit tests."
+  F-FW-TESTING-003-C-003:
+    hash: "f0f7b"
+    reason: "validate_i18n_key_references is verified by unit tests."
+  F-FW-TESTING-004-C-001:
+    hash: "3661d"
+    reason: "PACContentAdvisoryWarning non-blocking emission and -W error promotion are verified by unit tests."
+  F-FW-TESTING-004-C-002:
+    hash: "c1e6d"
+    reason: "check_content_file_size_advisories is verified by unit tests."
+  F-FW-TESTING-004-C-003:
+    hash: "b1e3b"
+    reason: "check_orphan_i18n_keys, namespace alignment, identical-to-default, and unreferenced Ink knot advisories are verified by unit tests."

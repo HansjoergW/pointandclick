@@ -16,8 +16,8 @@ from pacframework.testing.validators_advisories import (
 
 
 @pytest.mark.feature("F-FW-TESTING-004", hash="a4e48")
-@pytest.mark.constraint("F-FW-TESTING-004-C-01", hash="3661d")
-@pytest.mark.constraint("F-FW-TESTING-004-C-02", hash="c1e6d")
+@pytest.mark.constraint("F-FW-TESTING-004-C-001", hash="3661d")
+@pytest.mark.constraint("F-FW-TESTING-004-C-002", hash="c1e6d")
 def test_check_content_file_size_advisories(tmp_path: Path) -> None:
     """Test soft line-count advisories for i18n catalogs and recursive Ink source files."""
     i18n_dir = tmp_path / "i18n"
@@ -38,7 +38,7 @@ def test_check_content_file_size_advisories(tmp_path: Path) -> None:
     assert len(findings) == 2
 
 
-@pytest.mark.constraint("F-FW-TESTING-004-C-03", hash="b1e3b")
+@pytest.mark.constraint("F-FW-TESTING-004-C-003", hash="b1e3b")
 def test_check_orphan_i18n_keys(tmp_path: Path) -> None:
     """Test detecting unused i18n keys while excluding ignored prefixes such as 'ui.'."""
     i18n_dir = tmp_path / "i18n"

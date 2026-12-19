@@ -26,6 +26,7 @@ graph TD
         FW-NAVIGATION-MOVEMENT["<b>FW-NAVIGATION-MOVEMENT</b><br>Framework Walkbox Navigation, A* Pathfinding & Movement Controllers"]
         FW-SAVEGAME["<b>FW-SAVEGAME</b><br>Framework Savegame Persistence, Slots & State Restoration"]
         FW-SCENE-RENDERING["<b>FW-SCENE-RENDERING</b><br>Framework Scene Structure, Layered Rendering & Sprite Animation"]
+        FW-TESTING["<b>FW-TESTING</b><br>Framework Content Validation, Pytest Plugin & Hygiene Advisories"]
         FW-UI-HUD["<b>FW-UI-HUD</b><br>Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks"]
         FW-VIEWPORT-CAMERA["<b>FW-VIEWPORT-CAMERA</b><br>Framework Virtual Viewport, Letterboxing & 2D Camera System"]
     end
@@ -41,6 +42,7 @@ graph TD
     FW-ENGINE-BOOTSTRAP --> FW-VIEWPORT-CAMERA
     FW-ENGINE-BOOTSTRAP --> FW-NAVIGATION-MOVEMENT
     FW-I18N --> FW-ENGINE-BOOTSTRAP
+    FW-I18N --> FW-TESTING
     FW-INTERACTION-INVENTORY --> FW-ENGINE-BOOTSTRAP
     FW-INTERACTION-INVENTORY --> FW-SCENE-RENDERING
     FW-INTERACTION-INVENTORY --> FW-NAVIGATION-MOVEMENT
@@ -61,6 +63,11 @@ graph TD
     FW-SCENE-RENDERING --> FW-ENGINE-BOOTSTRAP
     FW-SCENE-RENDERING --> FW-VIEWPORT-CAMERA
     FW-SCENE-RENDERING --> FW-NAVIGATION-MOVEMENT
+    FW-TESTING --> FW-ENGINE-BOOTSTRAP
+    FW-TESTING --> FW-I18N
+    FW-TESTING --> FW-NARRATIVE-CUTSCENES
+    FW-TESTING --> FW-SCENE-RENDERING
+    FW-TESTING --> FW-INTERACTION-INVENTORY
     FW-UI-HUD --> FW-ENGINE-BOOTSTRAP
     FW-UI-HUD --> FW-VIEWPORT-CAMERA
     FW-UI-HUD --> FW-INTERACTION-INVENTORY
@@ -76,7 +83,7 @@ graph TD
 | :--- | :--- | :--- | :--- | :--- |
 | `[FW-AUDIO](./FW-AUDIO.md)` | Framework Audio Mixer, Scene Transitions & Positional Emitters | `ACTIVE` | 4 | Defines multi-bus audio mixing and volume/mute controls, scene music and ambience crossfading, distance-attenuated positional audio emitters with stereo panning, dialogue ducking, and headless driver abstraction. |
 | `[FW-CLI](./FW-CLI.md)` | Framework Developer CLI Tooling (info, schema, preview, sprite) | `ACTIVE` | 4 | Defines the pac developer CLI entrypoint and subcommands for runtime inspection (pac info), Pydantic schema export (pac schema export), isolated scene previewing (pac preview), and LPC spritesheet manifest generation (pac sprite build). |
-| `[FW-ENGINE-BOOTSTRAP](./FW-ENGINE-BOOTSTRAP.md)` | Framework Engine Bootstrap, Configuration, Registries & Event Bus | `ACTIVE` | 6 | Defines declarative game configuration (PACGameConfig), convention-over-configuration asset resolution, universal YAML/JSON data loading, fluent engine builders, component registries, and EventBus extensibility. |
+| `[FW-ENGINE-BOOTSTRAP](./FW-ENGINE-BOOTSTRAP.md)` | Framework Engine Bootstrap, Configuration, Registries & Event Bus | `ACTIVE` | 8 | Defines declarative game configuration (PACGameConfig), convention-over-configuration asset resolution, universal YAML/JSON data loading, fluent engine builders, component registries, and EventBus extensibility. |
 | `[FW-I18N](./FW-I18N.md)` | Framework Internationalization, Localization & Catalog Validation | `ACTIVE` | 4 | Defines localization manifests and domain-partitioned YAML/JSON translation catalogs, hierarchical translation key fallback resolution, runtime language switching with listeners, and automated translation parity validation. |
 | `[FW-INTERACTION-INVENTORY](./FW-INTERACTION-INVENTORY.md)` | Framework Interactions, Hotspots, Inventory & Command Dispatch | `ACTIVE` | 6 | Defines scene hotspot detection and conditional visibility, walk-to-interact execution, prefix-based hotspot action dispatch, inventory item management and narrative synchronization, item-on-hotspot workflows, and presentation command dispatch. |
 | `[FW-LPC-CLI](./FW-LPC-CLI.md)` | LPC Sprite Creator CLI & Asset Setup | `DRAFT` | 2 | Defines the pacframework CLI commands for automated LPC spritesheet asset setup into localtools/lpc-spritesheets/ and standalone launching of the LPC Sprite Creator UI. |
@@ -84,5 +91,6 @@ graph TD
 | `[FW-NAVIGATION-MOVEMENT](./FW-NAVIGATION-MOVEMENT.md)` | Framework Walkbox Navigation, A* Pathfinding & Movement Controllers | `ACTIVE` | 4 | Defines walkbox geometry Value Objects, visibility-graph A* pathfinding with obstacle avoidance, point-and-click destination walking with entrance transitions, and autonomous movement controllers (patrol, ellipse/orbit, stationary). |
 | `[FW-SAVEGAME](./FW-SAVEGAME.md)` | Framework Savegame Persistence, Slots & State Restoration | `ACTIVE` | 4 | Defines strongly-typed savegame and slot metadata models, headless atomic YAML/JSON persistence, runtime gameplay state capture and restoration, and companion screenshot thumbnails. |
 | `[FW-SCENE-RENDERING](./FW-SCENE-RENDERING.md)` | Framework Scene Structure, Layered Rendering & Sprite Animation | `ACTIVE` | 6 | Defines declarative scenes, backgrounds/foregrounds, parallax layers, entrances, Y-depth sorting, perspective scaling, static and animated drawables, Sprite-Sheet Manifests, and canonical layout/shadow rendering. |
-| `[FW-UI-HUD](./FW-UI-HUD.md)` | Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks | `ACTIVE` | 5 | Defines PriorityUIManager Z-ordering and input routing, modal focus stack with automatic gameplay pause, edge-hover HUD visibility control, built-in inventory/menu/dialogue/pause/save-load UI sections, and dual canvas plus arcade.gui extension hooks. |
+| `[FW-TESTING](./FW-TESTING.md)` | Framework Content Validation, Pytest Plugin & Hygiene Advisories | `ACTIVE` | 4 | Defines the zero-boilerplate pytest plugin (CLI options, fixtures, and auto-discovery), 11 hard content integrity validators (config, assets, scenes, items, Ink story, and extended i18n), and 5 non-blocking PACContentAdvisoryWarning hygiene checks in pacframework.testing. |
+| `[FW-UI-HUD](./FW-UI-HUD.md)` | Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks | `ACTIVE` | 6 | Defines PriorityUIManager Z-ordering and input routing, modal focus stack with automatic gameplay pause, edge-hover HUD visibility control, built-in inventory/menu/dialogue/pause/save-load UI sections, and dual canvas plus arcade.gui extension hooks. |
 | `[FW-VIEWPORT-CAMERA](./FW-VIEWPORT-CAMERA.md)` | Framework Virtual Viewport, Letterboxing & 2D Camera System | `ACTIVE` | 4 | Defines fixed virtual canvas resolution, responsive letterbox/pillarbox scaling, 2D camera follow/deadzone/world clamping, dynamic zoom, and three-tier screen-to-world coordinate projection. |

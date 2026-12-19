@@ -108,7 +108,7 @@ In addition, implement an automated anti-drift compliance rule (`P-DOC-SPC-007` 
     - Docs: `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`, `FW-UI-HUD.md`, `FW-NARRATIVE-CUTSCENES.md`, `FW-SCENE-RENDERING.md`, `FW-INTERACTION-INVENTORY.md`, `FW-SAVEGAME.md`, `FW-I18N.md`, `FW-LPC-CLI.md`
     - Tests: Add `@pytest.mark.spec("F-FW-...")` markers to existing mirrored unit test suites covering each remediated constraint
     - Gate: Targeted pytest on modified test files + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` -> `git commit`
-  - [ ] **WP4: Sync E2E Coverage SSOT, Spec Overviews, Generated Guidelines & Stale `data/schemas/` Docs**
+  - [x] **WP4: Sync E2E Coverage SSOT, Spec Overviews, Generated Guidelines & Stale `data/schemas/` Docs**
     - Docs: `docs/product/usecases/fw/e2e_coverage.yaml`, `docs/product/specs/fw/README.md`, `docs/product/specs/README.md`, `docs/engineering/guidelines/spec.md`, `README.md`, `.agents/AGENTS.md`
     - Gate: `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories` + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GDL-001 --rule DOC-SPC-002 --rule DOC-SPC-006 --rule P-DOC-SPC-007` -> `git commit`
   - [ ] **WP5: Compliance, Independent Audit & Full Quality Gate**
@@ -157,6 +157,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [surface_ownership.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/surface_ownership.yaml)
 - [x] **Component: Existing `FW-*` Spec Remediation (13 Gaps Across 8 Specs)**
   - [MODIFY] `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`, `FW-UI-HUD.md`, `FW-NARRATIVE-CUTSCENES.md`, `FW-SCENE-RENDERING.md`, `FW-INTERACTION-INVENTORY.md`, `FW-SAVEGAME.md`, `FW-I18N.md`, `FW-LPC-CLI.md`
+- [x] **Component: E2E Coverage SSOT, Overviews, Guidelines & Stale Doc Cleanup**
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml)
+  - [MODIFY] [fw/README.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/README.md), [specs/README.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/README.md)
+  - [MODIFY] [README.md](file:///c:/ieu/projects/pointAndClick/README.md), [AGENTS.md](file:///c:/ieu/projects/pointAndClick/.agents/AGENTS.md)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -168,6 +172,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP1:** Implemented `FrameworkSurfaceOwnershipRule` (`P-DOC-SPC-007`) in `rules/compliance/spec/surface_ownership_rule.py`, SSOT manifest `docs/product/specs/fw/surface_ownership.yaml`, and 6 isolated unit tests in `tests/tools/compliance_rules/test_surface_ownership_rule.py`. Regenerated `docs/engineering/guidelines/spec.md`. All 6 tests, Ruff, Pyright, `DOC-GDL-001`, and `P-DOC-SPC-007` pass. (Temporarily mapped `src/pacframework/testing: [FW-I18N]` until `FW-TESTING.md` is authored in WP2.)
 - **WP2:** Authored `docs/product/specs/fw/FW-TESTING.md` (`F-FW-TESTING-001..004`, 13 constraints, synced 5-char hashes), updated `surface_ownership.yaml` (`src/pacframework/testing: [FW-TESTING, FW-I18N]`), and linked `@pytest.mark.feature`/`@pytest.mark.constraint` markers across all 7 unit test modules under `tests/functional/unit/pacframework/testing/`. 53 tests passed.
 - **WP3:** Remediated all 13 audit gaps/drift items across 8 existing `FW-*` specs (3 new features + 20 new/updated constraints with synced 5-char hashes) and linked `@pytest.mark.feature`/`@pytest.mark.constraint` markers across 15 unit test modules. 85 targeted tests passed.
+- **WP4:** Normalized `FW-TESTING` constraint IDs to 3-digit format (`-C-001`..`-C-004`), registered all 32 new `FW-*` constraints in `docs/product/usecases/fw/e2e_coverage.yaml` (0 uncovered items, 0 drift), regenerated `docs/product/specs/fw/README.md` + `docs/product/specs/README.md` + `docs/engineering/guidelines/*.md`, and removed all stale `data/schemas/` references from `README.md` and `.agents/AGENTS.md`.
 
 ---
 

@@ -7,7 +7,7 @@ A modern, data-driven Point & Click Adventure engine built with **Python (Arcade
 The repository cleanly separates the generic reusable engine framework from standalone game projects:
 
 - **Framework Engine** (`src/pacframework/`) — Reusable game loop, camera orchestration, viewport letterboxing, UI sections, pathfinding, NPC controllers, LPC sprite animation, and Ink narrative evaluation.
-- **Engine Schemas** (`data/schemas/`) — JSON schemas for validating scene definitions, asset manifests, and sprite manifests.
+- **Engine Schemas** (Pydantic v2 models, exportable via `pac schema export`) — Strongly-typed JSON/YAML schemas for validating game config, scene definitions, items, asset catalogs, savegames, and sprite manifests.
 - **Engine Tests** (`tests/`) — Compliance, architectural, and functional test suite with synthetic mock assets.
 - **Demo Adventure Game** (`demo_game/`) — A standalone reference point-and-click adventure demonstrating convention-over-configuration game architecture with its own `pyproject.toml`, assets, dialogue scripts, and entry point.
 

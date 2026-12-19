@@ -17,7 +17,7 @@ from pacframework.testing.pytest_plugin import (
 
 
 @pytest.mark.feature("F-FW-TESTING-001", hash="c4995")
-@pytest.mark.constraint("F-FW-TESTING-001-C-01", hash="d197e")
+@pytest.mark.constraint("F-FW-TESTING-001-C-001", hash="d197e")
 def test_pytest_addoption() -> None:
     """Test that pytest options are registered cleanly without raising."""
     parser = MagicMock(spec=pytest.Parser)
@@ -71,7 +71,7 @@ def test_pytest_collect_file_disabled(tmp_path: Path) -> None:
     assert pytest_collect_file(file_path=dummy_file, parent=parent) is None
 
 
-@pytest.mark.constraint("F-FW-TESTING-001-C-02", hash="05030")
+@pytest.mark.constraint("F-FW-TESTING-001-C-002", hash="05030")
 def test_pac_compliance_file_collection(tmp_path: Path) -> None:
     """Test collecting compliance items from a synthetic PAC game configuration."""
     game_root = tmp_path / "test_game"
@@ -301,7 +301,7 @@ def test_pytest_collect_file_auto_discovery(tmp_path: Path) -> None:
     assert pytest_collect_file(file_path=non_cfg, parent=parent) is None
 
 
-@pytest.mark.constraint("F-FW-TESTING-001-C-03", hash="894ca")
+@pytest.mark.constraint("F-FW-TESTING-001-C-003", hash="894ca")
 def test_pytest_collection_modifyitems(tmp_path: Path) -> None:
     """Test pytest_collection_modifyitems hook behavior."""
     from pacframework.testing.pytest_plugin import pytest_collection_modifyitems

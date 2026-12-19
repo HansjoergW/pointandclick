@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-18T17:39:46.697900+00:00",
+  "generated_at": "2026-12-19T05:27:23.185574+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4437,6 +4437,20 @@
         "test_spec_test_coverage_rule_clean_passes",
         "test_spec_test_coverage_rule_detects_untested_implemented_constraint_row",
         "test_spec_test_coverage_rule_detects_untested_implemented_feature"
+      ]
+    },
+    "tests/tools/compliance_rules/test_surface_ownership_rule.py": {
+      "summary": "Unit tests for P-DOC-SPC-007 (FrameworkSurfaceOwnershipRule).",
+      "category": "tools",
+      "hash": "sha256:f6deae94d2b1ede502671ed603560868fffcd17240c612a56beabaf7fa3c6fd3",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_compliant_workspace_passes",
+        "test_missing_manifest_reports_violation",
+        "test_rule_metadata_and_project_namespace_registration",
+        "test_stale_package_and_unknown_spec_id_report_violations",
+        "test_unmapped_cli_entrypoint_reports_violation",
+        "test_unmapped_package_reports_violation"
       ]
     },
     "tests/tools/compliance_rules/test_ui_wiring_rule.py": {

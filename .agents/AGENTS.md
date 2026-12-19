@@ -13,7 +13,7 @@ This is a data-driven **Point & Click Adventure Engine** built using **Python (A
 
 ### Separation of Concerns
 - **Framework** (Python in `src/pacframework/`) handles generic rendering, narrative runner, pathfinding, UI sections, camera controller, and engine configuration.
-- **Engine Schemas** (JSON in `data/schemas/`) defines strict data formats (scenes, assets, spritesheets).
+- **Engine Schemas** (Pydantic v2 models, dynamically exportable via `pac schema export`) define strict data formats (config, scenes, items, assets, savegames, spritesheets).
 - **Demo Game Application** (Standalone project in `demo_game/`) demonstrates reference game implementation with its own `pyproject.toml`, assets (`demo_game/assets/`), and game loop (`demo_game/src/game/main.py`).
 
 ### Code Structure
@@ -36,7 +36,7 @@ To locate information and resources quickly, refer to this mapping:
   - *Exceptions:* [exceptions.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/exceptions.py)
   - *CLI Interface Layer:* [main.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/cli/main.py)
 - **Engine Data & Schemas:**
-  - *JSON Validation Schemas:* `data/schemas/`
+  - *JSON Validation Schemas:* Exported dynamically from Pydantic v2 models via `pac schema export` (`src/paccli/commands/schema_cmd.py`)
 - **Standalone Demo Game Project:** `demo_game/`
   - *Game Entry Point:* [main.py](file:///c:/ieu/projects/pointAndClick/demo_game/src/game/main.py)
   - *Game Configuration:* [game_config.json](file:///c:/ieu/projects/pointAndClick/demo_game/assets/config/game_config.json)
@@ -266,12 +266,12 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 
 ## 8. Data Consistency & Assets
 
-- Always validate scene JSON files against `data/schemas/scene.schema.json` before finishing tasks.
+- Always validate scene YAML/JSON files against `SceneModel` (exportable via `pac schema export`) before finishing tasks.
 - All scene files must conform to the schema structure.
 - Store all story progression, flags, and dialogue branching in `dialogue/*.ink`.
 - Do NOT hardcode dialogue text into Python files.
 - Use Ink variables for all game state flags (e.g., `has_key`, `door_unlocked`).
-- Spritesheets must follow the manifest standard in `data/schemas/sprite.schema.json`.
+- Spritesheets must follow the declarative `SpriteManifestModel` standard (exportable via `pac schema export`).
 - Background images use layered PNGs (background + foreground) for parallax effects.
 - **Tech Stack Synchronisation:** Always update `docs/product/architecture/tech_stack.md` when modifying dependencies or package configurations in `pyproject.toml`.
 - **Architecture Document Synchronisation:** Always update architecture specifications under `docs/product/architecture/` (such as `module_dependencies.md`, `tech_stack.md`, `asset_directory.md`) whenever architectural structures, module layers, core classes, or dependencies are added or modified.
