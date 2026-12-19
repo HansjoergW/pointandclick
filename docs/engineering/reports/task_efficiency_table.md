@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **275** (Chronologically sorted by completion date)
+Total Tasks Tracked: **276** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-19 | `TASK-307` | Remediate FW Spec Gaps and Add Spec-S... | 285 (6/88) | 181 (37/144) | 11 | +363 | -129 | +234 | 3.8:1 | 17 | 279 (42242) | 301 (36459) | `9c40484` |
 | 2026-12-18 | `TASK-306` | Audit Framework Public Surface and FW... | 155 (9/52) | 86 (14/72) | 72 | +31 | -5 | +26 | 66.2:1 | 2 | 279 (42235) | 301 (36390) | `95bcacb` |
 | 2026-12-18 | `TASK-305` | Add i18n and Ink Validation Rules and... | 286 (9/93) | 171 (57/114) | 10 | +300 | -9 | +291 | 7.9:1 | 8 | 279 (42235) | 301 (36390) | `d5c2acb` |
 | 2026-12-13 | `TASK-304` | Implement Static Positional Audio Emi... | 342 (4/96) | 230 (12/218) | 23 | +1300 | -300 | +1000 | 2.7:1 | 9 | 278 (41340) | 300 (36048) | `3bd9377` |

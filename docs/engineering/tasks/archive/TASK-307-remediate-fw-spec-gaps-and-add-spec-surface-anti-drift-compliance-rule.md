@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-307: Remediate FW Spec Gaps and Add Spec-Surface Anti-Drift Compliance Rule
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Prerequisite Audit: [TASK-306](../archive/TASK-306-audit-framework-public-surface-and-fw-spec-completeness.md) ([fw_spec_completeness_audit.md](../../reports/fw_spec_completeness_audit.md))
@@ -224,29 +224,27 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 6 user turns / 88 agent steps
+- **Phases (Tools & Turns):** Prep: 37 tools (3 user turns) | Impl: 144 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 11 calls (before first code edit) | Prep Orient: 37 calls
+- **Total Tool Invocations:** 181
+- **Top Tools:** `edit_file`: 73 (40.3%), `read_file`: 37 (20.4%), `run_command`: 35 (19.3%), `update_focus`: 13 (7.2%), `update_steps`: 7 (3.9%)
+- **Code Churn:** +363 / -129 lines (Net: +234, Total: 492 across 39 files)
+- **Read-to-Write Ratio:** 3.80 | **AST-to-View Ratio:** 0.14 | **Targeted Inspection Ratio:** 0.16
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (17 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- When authoring new `docs/product/specs/` documents, always use 3-digit constraint IDs (`-C-001`..`-C-00N`) rather than 2-digit IDs (`-C-01`) so `e2e_coverage.py` discovers all constraints cleanly alongside `P-DOC-SPC-003`.
+- Isolated unit tests for `ase_compliance` `ProjectRule` subclasses must instantiate `ProjectContext(workspace_root=..., all_files=[])`.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
