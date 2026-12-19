@@ -97,7 +97,7 @@ Derive comprehensive, persona-structured Framework User Documentation directly f
   - [x] **WP2: Documentation Hub, Quickstart, CLI Reference & Content Author Guides**
     - Docs: `docs/user/framework/README.md`, `docs/user/framework/quickstart.md`, `docs/user/framework/cli-reference.md`, and `docs/user/framework/content-author/{project-and-config,scenes-and-rendering,navigation-and-movement,hotspots-and-inventory,narrative-and-cutscenes,audio-and-localization}.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GEN-002 --rule DOC-GEN-003 --rule DOC-AST-003` -> `git commit`
-  - [ ] **WP3: Python Game Developer Guides, QA / Test Engineer Guide, Root `README.md` Integration & Legacy Cleanup**
+  - [x] **WP3: Python Game Developer Guides, QA / Test Engineer Guide, Root `README.md` Integration & Legacy Cleanup**
     - Docs: `docs/user/framework/game-developer/{bootstrap-and-extensibility,viewport-and-camera,ui-and-hud,savegame-persistence}.md`, `docs/user/framework/qa-engineer/content-validation-and-testing.md`, `README.md`, and `[DELETE] docs/userguide.md` (updating any inbound links)
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule P-DOC-SPC-008 --rule DOC-GEN-002 --rule DOC-GEN-003` -> `git commit`
   - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
@@ -135,6 +135,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1 completed:** Implemented `FrameworkUserDocCoverageRule` (`P-DOC-SPC-008`) with 6 passing unit tests (`0.25s`), 0 Pyright errors, 0 Ruff errors, and regenerated `docs/engineering/guidelines/spec.md` (`DOC-GDL-001` PASS). Confirmed test-first red signal on live workspace (60 uncovered `IMPLEMENTED` `F-FW-*` features before `docs/user/framework/` creation).
 - **WP2 completed:** Authored 9 documentation files under `docs/user/framework/` (`README.md`, `quickstart.md`, `cli-reference.md`, and 6 `content-author/` guides) covering `FW-CLI`, `F-FW-LPC-CLI-002`, `FW-ENGINE-BOOTSTRAP-001..003`, `FW-SCENE-RENDERING`, `FW-NAVIGATION-MOVEMENT`, `FW-INTERACTION-INVENTORY-001..005`, `FW-NARRATIVE-CUTSCENES`, `FW-AUDIO-001..003`, and `FW-I18N-001..003`.
+- **WP3 completed:** Authored 4 `game-developer/` guides (`bootstrap-and-extensibility.md`, `viewport-and-camera.md`, `ui-and-hud.md`, `savegame-persistence.md`) and `qa-engineer/content-validation-and-testing.md`, updated root `README.md` with documentation links, fixed `--pac-game-root` in `quickstart.md`, and deleted obsolete legacy `docs/userguide.md`.
 
 ---
 

@@ -11,6 +11,13 @@ The repository cleanly separates the generic reusable engine framework from stan
 - **Engine Tests** (`tests/`) — Compliance, architectural, and functional test suite with synthetic mock assets.
 - **Demo Adventure Game** (`demo_game/`) — A standalone reference point-and-click adventure demonstrating convention-over-configuration game architecture with its own `pyproject.toml`, assets, dialogue scripts, and entry point.
 
+## Documentation
+
+- **[PACFramework User Documentation](docs/user/framework/README.md)** — Role-based guides for **Content Authors**, **Python Game Developers**, and **QA / Test Engineers**
+- **[Quickstart: Your First Game](docs/user/framework/quickstart.md)** — End-to-end setup, first Scene, preview, and automated validation
+- **[`pac` CLI Reference](docs/user/framework/cli-reference.md)** — `pac info`, `pac schema export`, `pac preview`, `pac sprite build`, and `pac lpc-creator`
+- **[Framework Specifications (SSOT)](docs/product/specs/fw/README.md)** — Authoritative specification catalog
+
 ## Framework Engine Setup & QA
 
 ```bash

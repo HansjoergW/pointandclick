@@ -173,7 +173,7 @@ poetry run pac preview --project demo_game --scene room_street
 PACFramework ships a zero-boilerplate pytest plugin that validates config, assets, scenes, items, Ink stories, and i18n catalogs automatically:
 
 ```powershell
-poetry run pytest -p pacframework.testing.pytest_plugin --pac-project=demo_game
+poetry run pytest -p pacframework.testing.pytest_plugin --pac-game-root=demo_game
 ```
 
 ---
