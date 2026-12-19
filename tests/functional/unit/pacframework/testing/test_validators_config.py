@@ -12,6 +12,8 @@ from pacframework.testing.validators_config import (
 )
 
 
+@pytest.mark.feature("F-FW-TESTING-002", hash="3918f")
+@pytest.mark.constraint("F-FW-TESTING-002-C-01", hash="e74f4")
 def test_validate_asset_catalog(tmp_path: Path) -> None:
     """Test validating asset database against Pydantic model and file presence checks."""
     # 1. Missing files

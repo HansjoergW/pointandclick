@@ -113,6 +113,8 @@ def test_validate_i18n_parity_errors(tmp_path: Path) -> None:
         validate_i18n_parity(i18n_dir=i18n_dir, default_language="en")
 
 
+@pytest.mark.feature("F-FW-TESTING-003", hash="8191c")
+@pytest.mark.constraint("F-FW-TESTING-003-C-01", hash="6d74c")
 def test_validate_i18n_no_duplicate_keys(tmp_path: Path) -> None:
     """Test detecting duplicate flattened keys across files in the same language."""
     i18n_dir = tmp_path / "i18n"
@@ -128,6 +130,7 @@ def test_validate_i18n_no_duplicate_keys(tmp_path: Path) -> None:
         validate_i18n_no_duplicate_keys(i18n_dir=i18n_dir, default_language="en")
 
 
+@pytest.mark.constraint("F-FW-TESTING-003-C-02", hash="cd32e")
 def test_validate_i18n_values_and_placeholders(tmp_path: Path) -> None:
     """Test empty/None translation values and placeholder token parity."""
     i18n_dir = tmp_path / "i18n"
@@ -151,6 +154,7 @@ def test_validate_i18n_values_and_placeholders(tmp_path: Path) -> None:
         validate_i18n_values_and_placeholders(i18n_dir=i18n_dir, default_language="en")
 
 
+@pytest.mark.constraint("F-FW-TESTING-003-C-03", hash="f0f7b")
 def test_validate_i18n_key_references(tmp_path: Path) -> None:
     """Test cross-reference validation from scenes, items, and Ink to default i18n catalog."""
     i18n_dir = tmp_path / "i18n"

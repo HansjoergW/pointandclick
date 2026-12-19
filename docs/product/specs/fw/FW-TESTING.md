@@ -1,0 +1,117 @@
+---
+id: SPEC-FW-TESTING
+context_id: FW-TESTING
+title: "Framework Content Validation, Pytest Plugin & Hygiene Advisories"
+type: specification
+status: ACTIVE
+description: "Defines the zero-boilerplate pytest plugin (CLI options, fixtures, and auto-discovery), 11 hard content integrity validators (config, assets, scenes, items, Ink story, and extended i18n), and 5 non-blocking PACContentAdvisoryWarning hygiene checks in pacframework.testing."
+last_updated: 2026-12-19
+tags: [specification, framework, testing, pytest, validation, advisories, i18n, ink]
+related_specs:
+  - SPEC-FW-ENGINE-BOOTSTRAP
+  - SPEC-FW-I18N
+  - SPEC-FW-NARRATIVE-CUTSCENES
+  - SPEC-FW-SCENE-RENDERING
+  - SPEC-FW-INTERACTION-INVENTORY
+---
+
+# SPEC-FW-TESTING: Framework Content Validation, Pytest Plugin & Hygiene Advisories
+
+## Context
+
+### Scope & Boundaries
+- **In Scope:** Zero-boilerplate pytest compliance plugin (`pytest_plugin.py`, CLI options `--pac-game-root` and `--disable-pac-compliance`, `PACComplianceFile`, `PACComplianceItem`, fixtures `pac_game_root` and `pac_game_config`), hard content validators (`validators_config.py`, `validators_scenes.py`, `validators_items.py`, `validators_story.py`, `validators_i18n.py`), and non-blocking content hygiene advisories (`validators_advisories.py`, `PACContentAdvisoryWarning`).
+- **Out of Scope:** Core `LocalizationManager` runtime translation and `validate_i18n_parity` contract (`SPEC-FW-I18N`), runtime Ink evaluation (`SPEC-FW-NARRATIVE-CUTSCENES`), and framework-internal `ase_compliance` repository rules.
+
+### Narrative Story
+> **As a** game developer or QA engineer building a game on `pacframework`,
+> **I want to** activate a zero-boilerplate pytest plugin that automatically discovers my game project and runs hard content integrity validators alongside non-blocking hygiene advisories,
+> **So that** broken asset paths, duplicate drawing IDs, missing Ink knots/variables, invalid i18n placeholders, and stale compiled stories are caught automatically in CI before shipping.
+
+### Related Specifications
+- [SPEC-FW-ENGINE-BOOTSTRAP](./FW-ENGINE-BOOTSTRAP.md) — Defines `PACGameConfig` and `AssetCatalogModel` validated by `validators_config.py`.
+- [SPEC-FW-I18N](./FW-I18N.md) — Defines `F-FW-I18N-004` (`validate_i18n_parity`) complemented by `F-FW-TESTING-003`.
+- [SPEC-FW-NARRATIVE-CUTSCENES](./FW-NARRATIVE-CUTSCENES.md) — Defines compiled Ink story structures validated by `validators_story.py`.
+- [SPEC-FW-SCENE-RENDERING](./FW-SCENE-RENDERING.md) — Defines scene drawing IDs and `visible_if` conditions validated by `validators_scenes.py` and `validators_story.py`.
+- [SPEC-FW-INTERACTION-INVENTORY](./FW-INTERACTION-INVENTORY.md) — Defines inventory `item.*` naming and Ink `has_*` duality validated by `validators_items.py`.
+
+---
+
+## Features
+
+### F-FW-TESTING-001: Zero-Boilerplate Pytest Plugin Auto-Discovery, CLI Options & Fixtures
+- **Status:** IMPLEMENTED
+- **Tested:** true
+- **Hash:** `c4995`
+
+`pacframework.testing.pytest_plugin` integrates with pytest via explicit plugin activation (`-p pacframework.testing.pytest_plugin` or `pytest_plugins`), auto-discovers game configurations, exposes project fixtures, and schedules all content compliance checks automatically.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-TESTING-001-C-01` | Registers `--pac-game-root` and `--disable-pac-compliance` CLI options and provides `pac_game_root` and `pac_game_config` fixtures via explicit plugin activation (no implicit `pytest11` entry point). | `IMPLEMENTED` | `true` | `d197e` |
+| `F-FW-TESTING-001-C-02` | Auto-discovers `game_config.{yaml,json}` via `pytest_collect_file` (unless `--disable-pac-compliance` is set) and yields `PACComplianceFile` / `PACComplianceItem` nodes for all hard validators and advisory checks. | `IMPLEMENTED` | `true` | `05030` |
+| `F-FW-TESTING-001-C-03` | Respects explicit `--pac-game-root` overrides and deduplicates collected compliance items via `pytest_collection_modifyitems` so each game root is validated once per test session. | `IMPLEMENTED` | `true` | `894ca` |
+
+---
+
+### F-FW-TESTING-002: Hard Content Integrity Validators (Config, Scenes, Items & Ink Story)
+- **Status:** IMPLEMENTED
+- **Tested:** true
+- **Hash:** `3918f`
+
+Deterministic hard validators verify cross-file structural integrity across game configuration, asset catalogs, scene drawings, inventory items, and Ink narrative sources.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-TESTING-002-C-01` | `validate_game_config_paths` (`DOC-CFG-001`) and `validate_asset_catalog` (`DOC-AST-001-C-01`) fail with descriptive assertions if any configured asset directory, file path, or asset catalog target is missing on disk. | `IMPLEMENTED` | `true` | `e74f4` |
+| `F-FW-TESTING-002-C-02` | `validate_scene_drawing_ids` (`ARC-GAM-005-C-01`) fails if any scene drawing lacks a non-empty string `id` or duplicates an `id` within the same scene file. | `IMPLEMENTED` | `true` | `c52ea` |
+| `F-FW-TESTING-002-C-03` | `validate_item_narrative_duality` (`CDE-ITM-001-C-01`) enforces `item.<name>` canonical item IDs and requires a corresponding `has_<name>` global `VAR` in the compiled Ink story. | `IMPLEMENTED` | `true` | `b3941` |
+| `F-FW-TESTING-002-C-04` | `validate_ink_knots` (`CDE-INK-003-C-01`), `validate_scene_visible_if_variables` (`CDE-INK-003-C-02`), and `validate_ink_story_freshness` (`CDE-INK-003-C-03`) verify Ink knot references, `visible_if` variable declarations, and compiled `.ink.json` mtime freshness across recursive `INCLUDE` trees. | `IMPLEMENTED` | `true` | `39889` |
+
+---
+
+### F-FW-TESTING-003: Extended i18n Hard Validators (Duplicates, Values, Placeholders & References)
+- **Status:** IMPLEMENTED
+- **Tested:** true
+- **Hash:** `8191c`
+
+Extended localization validators complement `F-FW-I18N-004` (`validate_i18n_parity`) by catching duplicate keys, empty values, mismatched format placeholders, and broken cross-content i18n key references.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-TESTING-003-C-01` | `validate_i18n_no_duplicate_keys` (`I18N-DUP-001`) fails when duplicate translation keys appear within a single YAML/JSON file or across multiple catalog files for the same language. | `IMPLEMENTED` | `true` | `6d74c` |
+| `F-FW-TESTING-003-C-02` | `validate_i18n_values_and_placeholders` (`I18N-VAL-001`) fails on empty/whitespace-only translation strings or mismatched `{placeholder}` variable sets relative to the default language. | `IMPLEMENTED` | `true` | `cd32e` |
+| `F-FW-TESTING-003-C-03` | `validate_i18n_key_references` (`I18N-REF-001`) collects referenced keys from scenes, items, and Ink sources (`collect_referenced_i18n_keys`) and fails if any referenced key is missing from the default language catalog. | `IMPLEMENTED` | `true` | `f0f7b` |
+
+---
+
+### F-FW-TESTING-004: Non-Blocking Content Hygiene Advisories (`PACContentAdvisoryWarning`)
+- **Status:** IMPLEMENTED
+- **Tested:** true
+- **Hash:** `a4e48`
+
+Content hygiene checks emit non-blocking `PACContentAdvisoryWarning` warnings for maintainability issues so teams can monitor content drift and optionally promote warnings to CI errors.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-TESTING-004-C-01` | Emits `PACContentAdvisoryWarning(UserWarning)` warnings without failing tests by default, supporting strict promotion via `-W error::pacframework.testing.PACContentAdvisoryWarning`. | `IMPLEMENTED` | `true` | `3661d` |
+| `F-FW-TESTING-004-C-02` | `check_content_file_size_advisories` (`ADV-SIZE-001`) warns when scene, item, localization, or Ink source files exceed recommended authoring size thresholds. | `IMPLEMENTED` | `true` | `c1e6d` |
+| `F-FW-TESTING-004-C-03` | `check_orphan_i18n_keys` (`ADV-I18N-001`), `check_i18n_key_namespace_alignment` (`ADV-I18N-002`), `check_identical_to_default_translations` (`ADV-I18N-003`), and `check_unreferenced_ink_knots` (`ADV-INK-001`) warn on unused keys, misaligned key namespaces, untranslated strings, and dead Ink knots. | `IMPLEMENTED` | `true` | `b1e3b` |
+
+---
+
+## References
+
+### Ref: Implementation Modules
+- `src/pacframework/testing/__init__.py`
+- `src/pacframework/testing/pytest_plugin.py`
+- `src/pacframework/testing/validators_config.py`
+- `src/pacframework/testing/validators_scenes.py`
+- `src/pacframework/testing/validators_items.py`
+- `src/pacframework/testing/validators_story.py`
+- `src/pacframework/testing/validators_i18n.py`
+- `src/pacframework/testing/validators_advisories.py`

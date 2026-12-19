@@ -29,7 +29,7 @@ packages:
   src/pacframework/rendering: [FW-SCENE-RENDERING]
   src/pacframework/rendering/animation: [FW-SCENE-RENDERING]
   src/pacframework/rendering/drawables: [FW-SCENE-RENDERING]
-  src/pacframework/testing: [FW-I18N]
+  src/pacframework/testing: [FW-TESTING, FW-I18N]
   src/paccli: [FW-CLI]
   src/paccli/commands: [FW-CLI, FW-LPC-CLI]
 

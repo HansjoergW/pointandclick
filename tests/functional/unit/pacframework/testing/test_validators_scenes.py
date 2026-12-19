@@ -22,6 +22,7 @@ def test_validate_scene_drawing_ids_tolerates_empty_scenes_dir(tmp_path: Path) -
     validate_scene_drawing_ids(scenes_dir=scenes_dir)
 
 
+@pytest.mark.constraint("F-FW-TESTING-002-C-02", hash="c52ea")
 def test_validate_scene_drawing_ids_passes_when_all_ids_valid_and_unique(tmp_path: Path) -> None:
     """Ensure validation passes when all drawings have unique non-empty identifiers."""
     scenes_dir = tmp_path / "scenes"
