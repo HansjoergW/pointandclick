@@ -154,6 +154,30 @@ def create_parser() -> argparse.ArgumentParser:
         help="Workspace root path.",
     )
 
+    sync_hashes_parser = subparsers.add_parser(
+        "sync-spec-hashes",
+        help="Recompute and update stale or placeholder 5-char feature/constraint hashes in spec files.",
+    )
+    sync_hashes_parser.add_argument(
+        "paths",
+        nargs="*",
+        type=Path,
+        default=[],
+        help="Target spec files or directories (defaults to docs/product/specs/).",
+    )
+    sync_hashes_parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        dest="dry_run",
+        help="Show hash updates without modifying files on disk.",
+    )
+    sync_hashes_parser.add_argument(
+        "--workspace-root",
+        type=Path,
+        default=Path(),
+        help="Workspace root path.",
+    )
+
     return parser
 
 
@@ -331,6 +355,31 @@ def run_cli(*, args: Sequence[str] | None = None) -> int:
             )
         )
         return 1 if report.issues else 0
+
+    if parsed_args.command == "sync-spec-hashes":
+        from tools.ase_compliance.governance.spec.hasher import sync_spec_hashes
+
+        try:
+            updates = sync_spec_hashes(
+                targets=parsed_args.paths,
+                workspace_root=workspace_root,
+                dry_run=parsed_args.dry_run,
+            )
+        except FileNotFoundError as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+
+        if not updates:
+            print("All specification hashes are already up to date.")
+            return 0
+
+        prefix = "[DRY-RUN] " if parsed_args.dry_run else ""
+        for item in updates:
+            print(f"{prefix}{item.file_path}: {item.spec_id} ({item.old_hash} -> {item.new_hash})")
+        touched_files = len({item.file_path for item in updates})
+        action = "Would sync" if parsed_args.dry_run else "Synced"
+        print(f"{action} {len(updates)} hash(es) across {touched_files} file(s).")
+        return 0
 
     return 0
 
