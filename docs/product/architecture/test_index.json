@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-19T06:55:45.815485+00:00",
+  "generated_at": "2026-12-19T07:11:01.525463+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4462,6 +4462,20 @@
       "compliance_rules": [],
       "test_cases": [
         "test_designer_command_wiring_rule_detects_unwired_command"
+      ]
+    },
+    "tests/tools/compliance_rules/test_user_doc_coverage_rule.py": {
+      "summary": "Unit tests for project-specific FrameworkUserDocCoverageRule (P-DOC-SPC-008).",
+      "category": "tools",
+      "hash": "sha256:feb3aa879662a99b494cada173638a03b95a7a1e0d733f6d8c95b35710a69f35",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_compliant_workspace_passes_and_excludes_draft_features",
+        "test_detects_missing_user_docs_directory",
+        "test_detects_stale_and_draft_feature_references_in_user_docs",
+        "test_detects_uncovered_implemented_feature",
+        "test_empty_workspace_without_fw_specs_returns_no_violations",
+        "test_rule_registers_in_project_namespace"
       ]
     },
     "tests/tools/docstring_judge/__init__.py": {
