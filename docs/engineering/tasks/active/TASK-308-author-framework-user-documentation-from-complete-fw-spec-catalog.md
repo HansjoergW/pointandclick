@@ -21,7 +21,7 @@ tags: [task, general]
   - Active Guidelines: [docs.md](../../guidelines/docs.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `6cc67a76-a3e6-4586-bb58-068a9cf9db18`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `6cc67a76-a3e6-4586-bb58-068a9cf9db18`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-308-thoughts.md](../../../scratch/TASK-308-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -210,7 +210,8 @@ Captures quantitative efficiency metrics, detected hotspots/loops, and actionabl
 
 ### 4. Actionable Lessons Learned for Repository
 <!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Independent read-only subagent audit effectively caught 55 broken relative Markdown links (`../../product/specs/fw/` vs `../../../product/specs/fw/`) across persona subdirectories before archiving; running a quick PowerShell relative-link verification check before finalizing multi-level documentation trees prevents link regressions.
+- Check `ProjectContext` constructor signature (`workspace_root`, `all_files`) via `ast-inspector` MCP before writing synthetic compliance tests to avoid first-run `TypeError` retries.
 
 ---
 
