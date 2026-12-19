@@ -25,6 +25,12 @@ Every compliance rule test suite must verify:
 2. **Positive Case (Violation Detection):** Construct a minimal violating snippet/file in `tmp_path` and assert `len(violations) == 1`, exact `violations[0].rule_id`, line number, and diagnostic message.
 3. **Negative Case (Compliant Code / No False Positives):** Construct a minimal compliant snippet/file and assert `violations == []`.
 
+### Canonical Context Constructors
+Use these exact signatures for synthetic test fixtures (verify any other helper signatures via `ast-inspector` MCP `ast_get_signature` before writing tests):
+- `FileContext.from_file(file_path=path)`
+- `ASTContext.from_file(file_path=path)`
+- `ProjectContext(workspace_root=tmp_path, all_files=[])`
+
 ### Example Template (Project-Specific AST Rule)
 ```python
 from pathlib import Path
