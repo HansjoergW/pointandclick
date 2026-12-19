@@ -18,3 +18,5 @@
 {"timestamp": "2026-12-18T15:32:47Z", "duration_s": 79.47, "passed": true, "test_count": 1413, "git_branch": "docs/task-306-fw-spec-completeness-audit", "git_sha": "69550548"}
 {"timestamp": "2026-12-19T05:40:11Z", "duration_s": 82.07, "passed": false, "test_count": 1420, "git_branch": "feat/task-307-fw-spec-remediation-anti-drift", "git_sha": "c1885be3"}
 {"timestamp": "2026-12-19T06:48:01Z", "duration_s": 88.65, "passed": true, "test_count": 1420, "git_branch": "feat/task-307-fw-spec-remediation-anti-drift", "git_sha": "c1885be3"}
+{"timestamp": "2026-12-19T07:12:29Z", "duration_s": 85.6, "passed": true, "test_count": 1428, "git_branch": "feat/task-308", "git_sha": "ce1ce0eb"}
+{"timestamp": "2026-12-19T08:49:31Z", "duration_s": 95.17, "passed": true, "test_count": 1428, "git_branch": "feat/task-308", "git_sha": "9a70b2f3"}
