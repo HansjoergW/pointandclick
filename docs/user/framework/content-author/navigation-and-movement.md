@@ -117,7 +117,7 @@ movement:
 
 | Feature ID | Specification | Summary |
 | :--- | :--- | :--- |
-| `F-FW-NAVIGATION-MOVEMENT-001` | [FW-NAVIGATION-MOVEMENT](../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md) | Geometric Value Objects, `clamp_point_to_walkbox`, and 4-way `Direction` resolution. |
-| `F-FW-NAVIGATION-MOVEMENT-002` | [FW-NAVIGATION-MOVEMENT](../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md) | Visibility-graph A* `find_path`, blocking obstacle avoidance, and line-of-sight smoothing. |
-| `F-FW-NAVIGATION-MOVEMENT-003` | [FW-NAVIGATION-MOVEMENT](../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md) | `DestinationMovementController`, `walk_to` entrance routing, and mid-walk interruption. |
-| `F-FW-NAVIGATION-MOVEMENT-004` | [FW-NAVIGATION-MOVEMENT](../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md) | Declarative `patrol`, `ellipse`, and `stationary` movement controllers and registry polymorphism. |
+| `F-FW-NAVIGATION-MOVEMENT-001` | [FW-NAVIGATION-MOVEMENT](../../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md) | Geometric Value Objects, `clamp_point_to_walkbox`, and 4-way `Direction` resolution. |
+| `F-FW-NAVIGATION-MOVEMENT-002` | [FW-NAVIGATION-MOVEMENT](../../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md) | Visibility-graph A* `find_path`, blocking obstacle avoidance, and line-of-sight smoothing. |
+| `F-FW-NAVIGATION-MOVEMENT-003` | [FW-NAVIGATION-MOVEMENT](../../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md) | `DestinationMovementController`, `walk_to` entrance routing, and mid-walk interruption. |
+| `F-FW-NAVIGATION-MOVEMENT-004` | [FW-NAVIGATION-MOVEMENT](../../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md) | Declarative `patrol`, `ellipse`, and `stationary` movement controllers and registry polymorphism. |

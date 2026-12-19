@@ -109,9 +109,9 @@ At runtime, `set_language(lang_code=..., notify=True)` switches `current_languag
 
 | Feature ID | Specification | Summary |
 | :--- | :--- | :--- |
-| `F-FW-AUDIO-001` | [FW-AUDIO](../../product/specs/fw/FW-AUDIO.md) | Six `AudioBus` channels, hierarchical volume/mute scaling, and `AudioConfig` defaults. |
-| `F-FW-AUDIO-002` | [FW-AUDIO](../../product/specs/fw/FW-AUDIO.md) | Scene music/ambience crossfading, `preload_audio()`, and `AudioManager` playback controls. |
-| `F-FW-AUDIO-003` | [FW-AUDIO](../../product/specs/fw/FW-AUDIO.md) | Static/entity `AudioEmitterModel`, distance attenuation, stereo panning, and Ink emitter tags. |
-| `F-FW-I18N-001` | [FW-I18N](../../product/specs/fw/FW-I18N.md) | `I18nManifest`, recursive YAML/JSON catalog loading, dot-notation flattening, and `"text"` leaf resolution. |
-| `F-FW-I18N-002` | [FW-I18N](../../product/specs/fw/FW-I18N.md) | `LocalizationManager.t()` 4-tier fallback chain and `I18nConfig.fallback_language`. |
-| `F-FW-I18N-003` | [FW-I18N](../../product/specs/fw/FW-I18N.md) | Live `set_language()`, deduplicated change listeners, and listener exception isolation. |
+| `F-FW-AUDIO-001` | [FW-AUDIO](../../../product/specs/fw/FW-AUDIO.md) | Six `AudioBus` channels, hierarchical volume/mute scaling, and `AudioConfig` defaults. |
+| `F-FW-AUDIO-002` | [FW-AUDIO](../../../product/specs/fw/FW-AUDIO.md) | Scene music/ambience crossfading, `preload_audio()`, and `AudioManager` playback controls. |
+| `F-FW-AUDIO-003` | [FW-AUDIO](../../../product/specs/fw/FW-AUDIO.md) | Static/entity `AudioEmitterModel`, distance attenuation, stereo panning, and Ink emitter tags. |
+| `F-FW-I18N-001` | [FW-I18N](../../../product/specs/fw/FW-I18N.md) | `I18nManifest`, recursive YAML/JSON catalog loading, dot-notation flattening, and `"text"` leaf resolution. |
+| `F-FW-I18N-002` | [FW-I18N](../../../product/specs/fw/FW-I18N.md) | `LocalizationManager.t()` 4-tier fallback chain and `I18nConfig.fallback_language`. |
+| `F-FW-I18N-003` | [FW-I18N](../../../product/specs/fw/FW-I18N.md) | Live `set_language()`, deduplicated change listeners, and listener exception isolation. |

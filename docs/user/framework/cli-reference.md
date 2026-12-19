@@ -47,7 +47,7 @@ Dynamically exports Draft-07 JSON or YAML validation schemas directly from PACFr
 | `game_config` | `PACGameConfig` | Game configuration (`game_config.yaml`). |
 | `inventory` | `InventoryDatabaseModel` | Global Inventory Item database (`items.yaml`). |
 | `sprite` | `SpriteManifestModel` | Declarative `Sprite-Sheet Manifest`s (`*.yaml`). |
-| `i18n` | `I18nManifest` | Localization manifest (`i18n/manifest.yaml`). |
+| `i18n` | `I18nManifest` | Localization manifest (`i18n/i18n_manifest.yaml`). |
 | `asset` | `AssetCatalogModel` | Structured asset catalog metadata. |
 
 ### Options & Examples
@@ -70,7 +70,7 @@ poetry run pac schema export --schema scene --format yaml --out-dir schemas
 
 ## `pac preview`
 
-Launches an isolated runtime preview window (`launch_preview_window`) for a single Scene, optionally injecting a `SaveGameDataModel` JSON state file or loading an unsaved/staged scene definition directly.
+Launches an isolated runtime preview (`launch_preview_window`) for a single Scene, optionally injecting a `SaveGameDataModel` JSON state file or loading an unsaved/staged scene definition directly.
 
 ### Options
 

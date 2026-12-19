@@ -70,9 +70,9 @@ Combine custom canvas-drawn panels with `arcade.gui` widget trees or replace any
 
 | Feature ID | Specification | Summary |
 | :--- | :--- | :--- |
-| `F-FW-UI-HUD-001` | [FW-UI-HUD](../../product/specs/fw/FW-UI-HUD.md) | `PriorityUIManager`, `UIElementProtocol`, ascending draw / descending input short-circuiting. |
-| `F-FW-UI-HUD-002` | [FW-UI-HUD](../../product/specs/fw/FW-UI-HUD.md) | Modal focus stack, automatic gameplay pause, `PauseModalUI`, and `SaveLoadModalUI`. |
-| `F-FW-UI-HUD-003` | [FW-UI-HUD](../../product/specs/fw/FW-UI-HUD.md) | `HUDVisibilityController` edge-hover trigger/hysteresis zones and dialogue suppression. |
-| `F-FW-UI-HUD-004` | [FW-UI-HUD](../../product/specs/fw/FW-UI-HUD.md) | Built-in `DefaultInventoryUI`, `DefaultMenuUI`, and `DefaultDialogUI` reactive sections. |
-| `F-FW-UI-HUD-005` | [FW-UI-HUD](../../product/specs/fw/FW-UI-HUD.md) | `ArcadeGUIElement`, `*UIProtocol` substitution via `UIContainer`/`GameUIBuilder`, `UIComponentNotFoundError`. |
-| `F-FW-UI-HUD-006` | [FW-UI-HUD](../../product/specs/fw/FW-UI-HUD.md) | `SceneDebugRenderer` world geometry overlay and `WindowLifecycleCoordinator`. |
+| `F-FW-UI-HUD-001` | [FW-UI-HUD](../../../product/specs/fw/FW-UI-HUD.md) | `PriorityUIManager`, `UIElementProtocol`, ascending draw / descending input short-circuiting. |
+| `F-FW-UI-HUD-002` | [FW-UI-HUD](../../../product/specs/fw/FW-UI-HUD.md) | Modal focus stack, automatic gameplay pause, `PauseModalUI`, and `SaveLoadModalUI`. |
+| `F-FW-UI-HUD-003` | [FW-UI-HUD](../../../product/specs/fw/FW-UI-HUD.md) | `HUDVisibilityController` edge-hover trigger/hysteresis zones and dialogue suppression. |
+| `F-FW-UI-HUD-004` | [FW-UI-HUD](../../../product/specs/fw/FW-UI-HUD.md) | Built-in `DefaultInventoryUI`, `DefaultMenuUI`, and `DefaultDialogUI` reactive sections. |
+| `F-FW-UI-HUD-005` | [FW-UI-HUD](../../../product/specs/fw/FW-UI-HUD.md) | `ArcadeGUIElement`, `*UIProtocol` substitution via `UIContainer`/`GameUIBuilder`, `UIComponentNotFoundError`. |
+| `F-FW-UI-HUD-006` | [FW-UI-HUD](../../../product/specs/fw/FW-UI-HUD.md) | `SceneDebugRenderer` world geometry overlay and `WindowLifecycleCoordinator`. |

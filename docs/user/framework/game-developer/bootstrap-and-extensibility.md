@@ -120,10 +120,10 @@ All framework errors inherit from `EngineError` in `pacframework.exceptions`:
 
 | Feature ID | Specification | Summary |
 | :--- | :--- | :--- |
-| `F-FW-ENGINE-BOOTSTRAP-004` | [FW-ENGINE-BOOTSTRAP](../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | `GameEnvironmentBuilder`, `GameContextBuilder`, and `GameUIBuilder`. |
-| `F-FW-ENGINE-BOOTSTRAP-005` | [FW-ENGINE-BOOTSTRAP](../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | Generic `ComponentRegistry` and specialized framework extension registries. |
-| `F-FW-ENGINE-BOOTSTRAP-006` | [FW-ENGINE-BOOTSTRAP](../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | Synchronous `EventBus`, priority ordering, MRO dispatch, and exception isolation. |
-| `F-FW-ENGINE-BOOTSTRAP-007` | [FW-ENGINE-BOOTSTRAP](../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | `InputActionRegistry`, `KeyBinding.from_str`, and `ControlsConfig.keybindings` defaults. |
-| `F-FW-ENGINE-BOOTSTRAP-008` | [FW-ENGINE-BOOTSTRAP](../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | `EngineError` root exception hierarchy in `pacframework.exceptions`. |
-| `F-FW-INTERACTION-INVENTORY-006` | [FW-INTERACTION-INVENTORY](../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | `CommandDispatcher`, `CommandContext`, and built-in `GameCommand` implementations. |
-| `F-FW-AUDIO-004` | [FW-AUDIO](../../product/specs/fw/FW-AUDIO.md) | Dialogue music ducking and pluggable `AudioDriver` (`ArcadeAudioDriver` / `HeadlessAudioDriver`). |
+| `F-FW-ENGINE-BOOTSTRAP-004` | [FW-ENGINE-BOOTSTRAP](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | `GameEnvironmentBuilder`, `GameContextBuilder`, and `GameUIBuilder`. |
+| `F-FW-ENGINE-BOOTSTRAP-005` | [FW-ENGINE-BOOTSTRAP](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | Generic `ComponentRegistry` and specialized framework extension registries. |
+| `F-FW-ENGINE-BOOTSTRAP-006` | [FW-ENGINE-BOOTSTRAP](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | Synchronous `EventBus`, priority ordering, MRO dispatch, and exception isolation. |
+| `F-FW-ENGINE-BOOTSTRAP-007` | [FW-ENGINE-BOOTSTRAP](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | `InputActionRegistry`, `KeyBinding.from_str`, and `ControlsConfig.keybindings` defaults. |
+| `F-FW-ENGINE-BOOTSTRAP-008` | [FW-ENGINE-BOOTSTRAP](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | `EngineError` root exception hierarchy in `pacframework.exceptions`. |
+| `F-FW-INTERACTION-INVENTORY-006` | [FW-INTERACTION-INVENTORY](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | `CommandDispatcher`, `CommandContext`, and built-in `GameCommand` implementations. |
+| `F-FW-AUDIO-004` | [FW-AUDIO](../../../product/specs/fw/FW-AUDIO.md) | Dialogue music ducking and pluggable `AudioDriver` (`ArcadeAudioDriver` / `HeadlessAudioDriver`). |

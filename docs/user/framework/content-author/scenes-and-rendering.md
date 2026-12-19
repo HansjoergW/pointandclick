@@ -171,9 +171,9 @@ Pure, platform-agnostic layout functions guarantee pixel-identical placement bet
 
 | Feature ID | Specification | Summary |
 | :--- | :--- | :--- |
-| `F-FW-SCENE-RENDERING-001` | [FW-SCENE-RENDERING](../../product/specs/fw/FW-SCENE-RENDERING.md) | `SceneModel`, entrances, `SceneManager`, `SceneTransitionCoordinator`, and scene errors. |
-| `F-FW-SCENE-RENDERING-002` | [FW-SCENE-RENDERING](../../product/specs/fw/FW-SCENE-RENDERING.md) | Layered scenery, parallax `SceneryLayerModel`, and `visible_if` evaluation. |
-| `F-FW-SCENE-RENDERING-003` | [FW-SCENE-RENDERING](../../product/specs/fw/FW-SCENE-RENDERING.md) | Y-depth sorting by ground pivot and bounded `PerspectiveScalingModel`. |
-| `F-FW-SCENE-RENDERING-004` | [FW-SCENE-RENDERING](../../product/specs/fw/FW-SCENE-RENDERING.md) | Extensible drawables (`static_image`, `animated_sprite`, `moving_image`) and stateless renderers. |
-| `F-FW-SCENE-RENDERING-005` | [FW-SCENE-RENDERING](../../product/specs/fw/FW-SCENE-RENDERING.md) | `SpriteManifestModel`, `ManifestSpriteSheet`, animation fallback, and `SpriteSheetAnimationProvider`. |
-| `F-FW-SCENE-RENDERING-006` | [FW-SCENE-RENDERING](../../product/specs/fw/FW-SCENE-RENDERING.md) | Canonical sprite, drop-shadow, drawbox, and coordinate projection layout functions. |
+| `F-FW-SCENE-RENDERING-001` | [FW-SCENE-RENDERING](../../../product/specs/fw/FW-SCENE-RENDERING.md) | `SceneModel`, entrances, `SceneManager`, `SceneTransitionCoordinator`, and scene errors. |
+| `F-FW-SCENE-RENDERING-002` | [FW-SCENE-RENDERING](../../../product/specs/fw/FW-SCENE-RENDERING.md) | Layered scenery, parallax `SceneryLayerModel`, and `visible_if` evaluation. |
+| `F-FW-SCENE-RENDERING-003` | [FW-SCENE-RENDERING](../../../product/specs/fw/FW-SCENE-RENDERING.md) | Y-depth sorting by ground pivot and bounded `PerspectiveScalingModel`. |
+| `F-FW-SCENE-RENDERING-004` | [FW-SCENE-RENDERING](../../../product/specs/fw/FW-SCENE-RENDERING.md) | Extensible drawables (`static_image`, `animated_sprite`, `moving_image`) and stateless renderers. |
+| `F-FW-SCENE-RENDERING-005` | [FW-SCENE-RENDERING](../../../product/specs/fw/FW-SCENE-RENDERING.md) | `SpriteManifestModel`, `ManifestSpriteSheet`, animation fallback, and `SpriteSheetAnimationProvider`. |
+| `F-FW-SCENE-RENDERING-006` | [FW-SCENE-RENDERING](../../../product/specs/fw/FW-SCENE-RENDERING.md) | Canonical sprite, drop-shadow, drawbox, and coordinate projection layout functions. |

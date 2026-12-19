@@ -116,8 +116,8 @@ At runtime, `CutsceneRunner` also exposes `stop_cutscene()` and `skip_cutscene()
 
 | Feature ID | Specification | Summary |
 | :--- | :--- | :--- |
-| `F-FW-NARRATIVE-CUTSCENES-001` | [FW-NARRATIVE-CUTSCENES](../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md) | `InkRunner` story loading, `evaluate_knot`, `choose_choice`, and `InkEvaluationError`. |
-| `F-FW-NARRATIVE-CUTSCENES-002` | [FW-NARRATIVE-CUTSCENES](../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md) | Ink variable access, JSON state serialization, and `GameLoadedEvent` restoration. |
-| `F-FW-NARRATIVE-CUTSCENES-003` | [FW-NARRATIVE-CUTSCENES](../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md) | `InkEventRegistry` built-in event handlers and `register_ink_event` extensibility. |
-| `F-FW-NARRATIVE-CUTSCENES-004` | [FW-NARRATIVE-CUTSCENES](../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md) | `NarrativeCoordinator` dialogue routing, localization, and deferred `CHANGE_SCENE`. |
-| `F-FW-NARRATIVE-CUTSCENES-005` | [FW-NARRATIVE-CUTSCENES](../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md) | `CutsceneRunner` ActionList sequencing, built-in & composite steps, `play_animation`, `wait`, lifecycle controls. |
+| `F-FW-NARRATIVE-CUTSCENES-001` | [FW-NARRATIVE-CUTSCENES](../../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md) | `InkRunner` story loading, `evaluate_knot`, `choose_choice`, and `InkEvaluationError`. |
+| `F-FW-NARRATIVE-CUTSCENES-002` | [FW-NARRATIVE-CUTSCENES](../../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md) | Ink variable access, JSON state serialization, and `GameLoadedEvent` restoration. |
+| `F-FW-NARRATIVE-CUTSCENES-003` | [FW-NARRATIVE-CUTSCENES](../../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md) | `InkEventRegistry` built-in event handlers and `register_ink_event` extensibility. |
+| `F-FW-NARRATIVE-CUTSCENES-004` | [FW-NARRATIVE-CUTSCENES](../../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md) | `NarrativeCoordinator` dialogue routing, localization, and deferred `CHANGE_SCENE`. |
+| `F-FW-NARRATIVE-CUTSCENES-005` | [FW-NARRATIVE-CUTSCENES](../../../product/specs/fw/FW-NARRATIVE-CUTSCENES.md) | `CutsceneRunner` ActionList sequencing, built-in & composite steps, `play_animation`, `wait`, lifecycle controls. |

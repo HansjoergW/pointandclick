@@ -69,7 +69,7 @@ context.event_bus.publish(
 
 | Feature ID | Specification | Summary |
 | :--- | :--- | :--- |
-| `F-FW-VIEWPORT-CAMERA-001` | [FW-VIEWPORT-CAMERA](../../product/specs/fw/FW-VIEWPORT-CAMERA.md) | `ViewportManager.compute_letterbox_viewport`, resize handling, and defensive fallback. |
-| `F-FW-VIEWPORT-CAMERA-002` | [FW-VIEWPORT-CAMERA](../../product/specs/fw/FW-VIEWPORT-CAMERA.md) | `screen_to_virtual`, `virtual_to_screen`, and `GameplayViewportCoordinator` dual-camera unprojection. |
-| `F-FW-VIEWPORT-CAMERA-003` | [FW-VIEWPORT-CAMERA](../../product/specs/fw/FW-VIEWPORT-CAMERA.md) | `CameraController` lerp tracking, deadzone, world-bounds clamping, and `pixel_snap`. |
-| `F-FW-VIEWPORT-CAMERA-004` | [FW-VIEWPORT-CAMERA](../../product/specs/fw/FW-VIEWPORT-CAMERA.md) | Dynamic camera zoom interpolation, `CameraZoomRequestedEvent`/`CameraResetRequestedEvent`, zoom-aware unprojection. |
+| `F-FW-VIEWPORT-CAMERA-001` | [FW-VIEWPORT-CAMERA](../../../product/specs/fw/FW-VIEWPORT-CAMERA.md) | `ViewportManager.compute_letterbox_viewport`, resize handling, and defensive fallback. |
+| `F-FW-VIEWPORT-CAMERA-002` | [FW-VIEWPORT-CAMERA](../../../product/specs/fw/FW-VIEWPORT-CAMERA.md) | `screen_to_virtual`, `virtual_to_screen`, and `GameplayViewportCoordinator` dual-camera unprojection. |
+| `F-FW-VIEWPORT-CAMERA-003` | [FW-VIEWPORT-CAMERA](../../../product/specs/fw/FW-VIEWPORT-CAMERA.md) | `CameraController` lerp tracking, deadzone, world-bounds clamping, and `pixel_snap`. |
+| `F-FW-VIEWPORT-CAMERA-004` | [FW-VIEWPORT-CAMERA](../../../product/specs/fw/FW-VIEWPORT-CAMERA.md) | Dynamic camera zoom interpolation, `CameraZoomRequestedEvent`/`CameraResetRequestedEvent`, zoom-aware unprojection. |

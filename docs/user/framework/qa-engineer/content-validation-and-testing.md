@@ -90,8 +90,8 @@ poetry run pytest -p pacframework.testing.pytest_plugin --pac-game-root=demo_gam
 
 | Feature ID | Specification | Summary |
 | :--- | :--- | :--- |
-| `F-FW-TESTING-001` | [FW-TESTING](../../product/specs/fw/FW-TESTING.md) | Zero-boilerplate pytest plugin, `--pac-game-root`, `--disable-pac-compliance`, fixtures, and auto-discovery. |
-| `F-FW-TESTING-002` | [FW-TESTING](../../product/specs/fw/FW-TESTING.md) | 7 hard content integrity validators across config, assets, scenes, items, and Ink story. |
-| `F-FW-TESTING-003` | [FW-TESTING](../../product/specs/fw/FW-TESTING.md) | Extended i18n hard validators (`I18N-DUP-001`, `I18N-VAL-001`, `I18N-REF-001`). |
-| `F-FW-TESTING-004` | [FW-TESTING](../../product/specs/fw/FW-TESTING.md) | 5 non-blocking `PACContentAdvisoryWarning` hygiene checks (`ADV-SIZE-001`, `ADV-I18N-001..003`, `ADV-INK-001`). |
-| `F-FW-I18N-004` | [FW-I18N](../../product/specs/fw/FW-I18N.md) | `validate_i18n_parity` automated translation completeness & parity validation. |
+| `F-FW-TESTING-001` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | Zero-boilerplate pytest plugin, `--pac-game-root`, `--disable-pac-compliance`, fixtures, and auto-discovery. |
+| `F-FW-TESTING-002` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | 7 hard content integrity validators across config, assets, scenes, items, and Ink story. |
+| `F-FW-TESTING-003` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | Extended i18n hard validators (`I18N-DUP-001`, `I18N-VAL-001`, `I18N-REF-001`). |
+| `F-FW-TESTING-004` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | 5 non-blocking `PACContentAdvisoryWarning` hygiene checks (`ADV-SIZE-001`, `ADV-I18N-001..003`, `ADV-INK-001`). |
+| `F-FW-I18N-004` | [FW-I18N](../../../product/specs/fw/FW-I18N.md) | `validate_i18n_parity` automated translation completeness & parity validation. |

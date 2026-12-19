@@ -62,7 +62,7 @@ context.event_bus.publish(event=LoadGameRequestedEvent(slot_id="slot_1"))
 
 | Feature ID | Specification | Summary |
 | :--- | :--- | :--- |
-| `F-FW-SAVEGAME-001` | [FW-SAVEGAME](../../product/specs/fw/FW-SAVEGAME.md) | `SaveMetadataModel` and `SaveGameDataModel` Pydantic schemas and validation. |
-| `F-FW-SAVEGAME-002` | [FW-SAVEGAME](../../product/specs/fw/FW-SAVEGAME.md) | Headless `SaveGameManager`, atomic YAML/JSON writes, slot operations, and `SaveGameError` subclasses. |
-| `F-FW-SAVEGAME-003` | [FW-SAVEGAME](../../product/specs/fw/FW-SAVEGAME.md) | `SaveLoadCoordinator` runtime snapshot/restoration and `EventBus` save/load events. |
-| `F-FW-SAVEGAME-004` | [FW-SAVEGAME](../../product/specs/fw/FW-SAVEGAME.md) | `SaveLoadModalUI` dialog workflow and `320x180` companion thumbnail capture with headless fallback. |
+| `F-FW-SAVEGAME-001` | [FW-SAVEGAME](../../../product/specs/fw/FW-SAVEGAME.md) | `SaveMetadataModel` and `SaveGameDataModel` Pydantic schemas and validation. |
+| `F-FW-SAVEGAME-002` | [FW-SAVEGAME](../../../product/specs/fw/FW-SAVEGAME.md) | Headless `SaveGameManager`, atomic YAML/JSON writes, slot operations, and `SaveGameError` subclasses. |
+| `F-FW-SAVEGAME-003` | [FW-SAVEGAME](../../../product/specs/fw/FW-SAVEGAME.md) | `SaveLoadCoordinator` runtime snapshot/restoration and `EventBus` save/load events. |
+| `F-FW-SAVEGAME-004` | [FW-SAVEGAME](../../../product/specs/fw/FW-SAVEGAME.md) | `SaveLoadModalUI` dialog workflow and `320x180` companion thumbnail capture with headless fallback. |

@@ -120,8 +120,8 @@ When the player selects an `Inventory Item` (`ItemSelectedEvent`) and clicks a `
 
 | Feature ID | Specification | Summary |
 | :--- | :--- | :--- |
-| `F-FW-INTERACTION-INVENTORY-001` | [FW-INTERACTION-INVENTORY](../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | `HotspotModel` forms, reverse-order hit detection, `enabled`/`visible_if`, and `HotspotError`. |
-| `F-FW-INTERACTION-INVENTORY-002` | [FW-INTERACTION-INVENTORY](../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | Walk-to-interact pathfinding and ground click routing via `SceneInteractionHandler`. |
-| `F-FW-INTERACTION-INVENTORY-003` | [FW-INTERACTION-INVENTORY](../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | Verb priority resolution, `HotspotActionRegistry` prefix dispatch, and `HotspotInteractedEvent`. |
-| `F-FW-INTERACTION-INVENTORY-004` | [FW-INTERACTION-INVENTORY](../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | `InventoryManager`, `ItemModel`, localized metadata, and `item.*` ↔ `has_item_*` mapping. |
-| `F-FW-INTERACTION-INVENTORY-005` | [FW-INTERACTION-INVENTORY](../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | Item-on-hotspot key resolution, selection clearing, and failure sound/dialog fallback. |
+| `F-FW-INTERACTION-INVENTORY-001` | [FW-INTERACTION-INVENTORY](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | `HotspotModel` forms, reverse-order hit detection, `enabled`/`visible_if`, and `HotspotError`. |
+| `F-FW-INTERACTION-INVENTORY-002` | [FW-INTERACTION-INVENTORY](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | Walk-to-interact pathfinding and ground click routing via `SceneInteractionHandler`. |
+| `F-FW-INTERACTION-INVENTORY-003` | [FW-INTERACTION-INVENTORY](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | Verb priority resolution, `HotspotActionRegistry` prefix dispatch, and `HotspotInteractedEvent`. |
+| `F-FW-INTERACTION-INVENTORY-004` | [FW-INTERACTION-INVENTORY](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | `InventoryManager`, `ItemModel`, localized metadata, and `item.*` ↔ `has_item_*` mapping. |
+| `F-FW-INTERACTION-INVENTORY-005` | [FW-INTERACTION-INVENTORY](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | Item-on-hotspot key resolution, selection clearing, and failure sound/dialog fallback. |

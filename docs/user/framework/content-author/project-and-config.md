@@ -101,6 +101,6 @@ PACFramework's data loader (`load_data_file`) and `SceneLoader` transparently pa
 
 | Feature ID | Specification | Summary |
 | :--- | :--- | :--- |
-| `F-FW-ENGINE-BOOTSTRAP-001` | [FW-ENGINE-BOOTSTRAP](../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | `PACGameConfig` loading, modular sub-configs, discovery, and runtime gameplay fields. |
-| `F-FW-ENGINE-BOOTSTRAP-002` | [FW-ENGINE-BOOTSTRAP](../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | Convention-over-configuration `AssetConfig` path resolution and `AssetCatalogModel`. |
-| `F-FW-ENGINE-BOOTSTRAP-003` | [FW-ENGINE-BOOTSTRAP](../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | Universal YAML/JSON `load_data_file`, `SceneLoader`, polymorphic validation, and binary image guard. |
+| `F-FW-ENGINE-BOOTSTRAP-001` | [FW-ENGINE-BOOTSTRAP](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | `PACGameConfig` loading, modular sub-configs, discovery, and runtime gameplay fields. |
+| `F-FW-ENGINE-BOOTSTRAP-002` | [FW-ENGINE-BOOTSTRAP](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | Convention-over-configuration `AssetConfig` path resolution and `AssetCatalogModel`. |
+| `F-FW-ENGINE-BOOTSTRAP-003` | [FW-ENGINE-BOOTSTRAP](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | Universal YAML/JSON `load_data_file`, `SceneLoader`, polymorphic validation, and binary image guard. |
