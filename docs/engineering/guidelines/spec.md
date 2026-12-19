@@ -78,3 +78,26 @@ src/pacframework/new_pkg/__init__.py  # unmapped in docs/product/specs/fw/surfac
 ```python
 src/pacframework/new_pkg: [FW-ENGINE-BOOTSTRAP]  # or 'internal' in surface_ownership.yaml
 ```
+
+---
+
+### P-DOC-SPC-008 Framework User Documentation Spec Coverage Anti-Drift
+**Description:** Every Status: IMPLEMENTED F-FW-* feature in docs/product/specs/fw/FW-*.md must be referenced in docs/user/framework/, and no stale or unimplemented F-FW-* IDs may appear in user documentation.
+
+**Rationale:** Prevents framework user documentation from silently drifting behind newly implemented FW-* specifications or referencing retired/draft feature IDs.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-DOC-SPC-008-C-01 | Every Status: IMPLEMENTED F-FW-* feature in docs/product/specs/fw/FW-*.md is referenced at least once under docs/user/framework/. | Static | FrameworkUserDocCoverageRule |
+| P-DOC-SPC-008-C-02 | Every F-FW-* feature ID referenced under docs/user/framework/ resolves to an existing Status: IMPLEMENTED feature in docs/product/specs/fw/FW-*.md. | Static | FrameworkUserDocCoverageRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+F-FW-AUDIO-004 implemented in FW-AUDIO.md without any reference in docs/user/framework/
+```
+✅ **Correct:**
+```python
+| `F-FW-AUDIO-004` | Headless AudioDriver |  # in docs/user/framework/game-developer/...
+```

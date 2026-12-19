@@ -2,7 +2,7 @@
 id: TASK-308
 title: Author Framework User Documentation from Complete FW Spec Catalog
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: GENERAL
 description: "Task TASK-308: Author Framework User Documentation from Complete FW Spec Catalog."
 tags: [task, general]
@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-308: Author Framework User Documentation from Complete FW Spec Catalog
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:**
   - Prerequisite Tasks: [TASK-306](../archive/TASK-306-audit-framework-public-surface-and-fw-spec-completeness.md), [TASK-307](../archive/TASK-307-remediate-fw-spec-gaps-and-add-spec-surface-anti-drift-compliance-rule.md)
@@ -89,7 +89,7 @@ Derive comprehensive, persona-structured Framework User Documentation directly f
   - **Layer & Guideline Compliance:** New compliance rule lives strictly in project-specific `rules/compliance/spec/` (`P-` namespace, never `tools/ase_compliance/builtin_rules/`), tested in `tests/tools/compliance_rules/` with isolated `tmp_path` synthetic fixtures per `create-guideline-rule` and `create-compliance-test` skills.
 - **Declarative Overrides & Behavior Suppression:** N/A (no runtime engine behavior modified).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Anti-Drift Compliance Rule `P-DOC-SPC-008` & Unit Tests (Test-First / Guideline-First)**
+  - [x] **WP1: Anti-Drift Compliance Rule `P-DOC-SPC-008` & Unit Tests (Test-First / Guideline-First)**
     - Source: `rules/compliance/spec/user_doc_coverage_rule.py`
     - Tests: `tests/tools/compliance_rules/test_user_doc_coverage_rule.py`
     - Docs: Regenerate `docs/engineering/guidelines/docs.md`
@@ -124,17 +124,16 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Compliance Rule `P-DOC-SPC-008`**
+  - [NEW] [user_doc_coverage_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/spec/user_doc_coverage_rule.py) — `FrameworkUserDocCoverageRule` (`P-DOC-SPC-008-C-01` & `P-DOC-SPC-008-C-02`)
+  - [MODIFY] [spec.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/spec.md) — Regenerated via `ase_compliance docs --split-categories`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [test_user_doc_coverage_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_user_doc_coverage_rule.py) — 6 isolated synthetic tests covering `P-` namespace, compliant workspace, uncovered features, stale/draft references, missing directory, and empty workspace.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 completed:** Implemented `FrameworkUserDocCoverageRule` (`P-DOC-SPC-008`) with 6 passing unit tests (`0.25s`), 0 Pyright errors, 0 Ruff errors, and regenerated `docs/engineering/guidelines/spec.md` (`DOC-GDL-001` PASS). Confirmed test-first red signal on live workspace (60 uncovered `IMPLEMENTED` `F-FW-*` features before `docs/user/framework/` creation).
 
 ---
 
