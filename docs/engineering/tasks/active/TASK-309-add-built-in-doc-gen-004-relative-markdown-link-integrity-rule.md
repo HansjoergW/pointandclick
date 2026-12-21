@@ -201,7 +201,8 @@ Captures quantitative efficiency metrics, detected hotspots/loops, and actionabl
 
 ### 4. Actionable Lessons Learned for Repository
 <!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited `docs/engineering/lessons_learned.md` for `TASK-309` (0 recurring friction patterns; clean first-pass WP1/WP2/WP3 execution with 0 preflight/QA retries).
+- Running a lightweight workspace audit during `/review-task` before authoring a new built-in compliance rule (`DOC-GEN-004`) surfaced 14 pre-existing broken `docs/product/` links and 15 lifecycle-folder links upfront, preventing late preflight surprises and enabling clean WP2 remediation scoping.
 
 ---
 
