@@ -5,6 +5,7 @@ from PySide6.QtGui import QPainter, QPixmap
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacframework.core.navigation.geometry import Point
+from pacframework.rendering.layout import project_bottom_left_to_top_left
 
 
 class ParallaxLayerElement:
@@ -116,7 +117,18 @@ class ParallaxLayerElement:
 
         for y_pos in y_positions:
             for x_pos in x_positions:
-                painter.drawPixmap(QRectF(x_pos, y_pos, scaled_w, scaled_h), self._pixmap, QRectF(self._pixmap.rect()))
+                canvas_x, canvas_y, canvas_w, canvas_h = project_bottom_left_to_top_left(
+                    x=x_pos,
+                    y=y_pos,
+                    width=scaled_w,
+                    height=scaled_h,
+                    scene_height=self._world_height,
+                )
+                painter.drawPixmap(
+                    QRectF(canvas_x, canvas_y, canvas_w, canvas_h),
+                    self._pixmap,
+                    QRectF(self._pixmap.rect()),
+                )
 
     @staticmethod
     def _compute_scaled_size(*, pix_w: float, pix_h: float, world_height: float) -> tuple[float, float]:

@@ -51,12 +51,12 @@ No modifications allowed during implementation without moving the task back to U
 Fix the Y-axis coordinate inversion defect in `pacdesigner`'s `ParallaxLayerElement.draw_game_pane()` so parallax scenery layers project from canonical bottom-left game coordinates (`+Y` up) into top-left Qt `QPainter` canvas coordinates (`+Y` down) via `pacframework.rendering.layout.project_bottom_left_to_top_left`. This restores exact 1:1 vertical orientation parity between the Scene Designer `GamePane` and the Arcade runtime `ParallaxSceneryRenderer` (`F-DSN-CANVAS-002-C-001`, `DES-ARC-004`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] In `pacdesigner` `GamePane`, a positive `SceneryLayerModel.offset_y` shifts the parallax layer **upward** (smaller Qt `canvas_y`), and a negative `offset_y` shifts the layer **downward** (larger Qt `canvas_y`), matching `ParallaxSceneryRenderer` in Preview/runtime 1:1.
-- [ ] Vertical parallax shifts from `set_camera_offset(offset=Point(x=..., y=...))` project identically from bottom-left game space into top-left Qt canvas space.
-- [ ] `repeat_y=True` tiling generates tile origins in bottom-left game space and projects each tile rect via `project_bottom_left_to_top_left(..., scene_height=self._world_height)` without gaps or inverted placement.
-- [ ] `ParallaxLayerElement.compute_world_origin()` continues to return canonical bottom-left game-space `(world_x, world_y)` coordinates unchanged.
-- [ ] Unit tests in `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py` reproduce the bug before the fix and pass after the fix with `F-DSN-CANVAS-002-C-001` parity verified for positive/negative `offset_y`, non-zero `camera_y`, and `repeat_y=True`.
-- [ ] `demo_game/assets/data/scenes/room_wild_west.yaml` updates its parallax layer `offset_y` values to canonical Y-up coordinates (`layer_1: 50`, `layer_2: -8`, `layer_3: -30`) so both `pacdesigner` and Preview render the intended layout identically.
+- [x] In `pacdesigner` `GamePane`, a positive `SceneryLayerModel.offset_y` shifts the parallax layer **upward** (smaller Qt `canvas_y`), and a negative `offset_y` shifts the layer **downward** (larger Qt `canvas_y`), matching `ParallaxSceneryRenderer` in Preview/runtime 1:1.
+- [x] Vertical parallax shifts from `set_camera_offset(offset=Point(x=..., y=...))` project identically from bottom-left game space into top-left Qt canvas space.
+- [x] `repeat_y=True` tiling generates tile origins in bottom-left game space and projects each tile rect via `project_bottom_left_to_top_left(..., scene_height=self._world_height)` without gaps or inverted placement.
+- [x] `ParallaxLayerElement.compute_world_origin()` continues to return canonical bottom-left game-space `(world_x, world_y)` coordinates unchanged.
+- [x] Unit tests in `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py` reproduce the bug before the fix and pass after the fix with `F-DSN-CANVAS-002-C-001` parity verified for positive/negative `offset_y`, non-zero `camera_y`, and `repeat_y=True`.
+- [x] `demo_game/assets/data/scenes/room_wild_west.yaml` updates its parallax layer `offset_y` values to canonical Y-up coordinates (`layer_1: 50`, `layer_2: -8`, `layer_3: -30`) so both `pacdesigner` and Preview render the intended layout identically.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -81,7 +81,7 @@ Fix the Y-axis coordinate inversion defect in `pacdesigner`'s `ParallaxLayerElem
     - Tests: `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py`
     - Details: Add focused unit tests asserting `project_bottom_left_to_top_left` Y-inversion parity for positive `offset_y` (`+30` -> Qt `y = -30`), negative `offset_y` (`-50` -> Qt `y = +50`), non-zero `camera_y` with `scroll_factor_y < 1.0`, and `repeat_y=True` tiling. Confirm the new tests fail against the unfixed implementation.
     - Gate: `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py -v` (expected RED on new cases) -> `git commit`
-  - [ ] **WP2: Fix Y-Axis Projection in `ParallaxLayerElement` & Align `room_wild_west.yaml`**
+  - [x] **WP2: Fix Y-Axis Projection in `ParallaxLayerElement` & Align `room_wild_west.yaml`**
     - Source: `src/pacdesigner/canvaspane/elements/parallax_layer_element.py`
     - Assets: `demo_game/assets/data/scenes/room_wild_west.yaml`
     - Tests: `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py`
@@ -104,15 +104,16 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture.md).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: `pacdesigner.canvaspane.elements`**
+  - [MODIFY] [parallax_layer_element.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/parallax_layer_element.py) — Projected tiled parallax rectangles through `pacframework.rendering.layout.project_bottom_left_to_top_left` inside `draw_game_pane()`.
+- [x] **Component: `demo_game` Scene Assets**
+  - [MODIFY] [room_wild_west.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_wild_west.yaml) — Aligned layer `offset_y` values to canonical Y-up coordinates (`layer_1: 50`, `layer_2: -8`, `layer_3: -30`).
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -120,6 +121,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Added 4 failing reproduction tests in `test_parallax_layer_element.py`; verified exact Y-axis inversion failure (`4 failed, 3 passed`: `30.0 != -30.0`, `-50.0 != 50.0`, `70.0 != -70.0`, `[-330.0, 30.0] != [330.0, -30.0]`).
+- **WP2 Completed:** Applied `project_bottom_left_to_top_left` projection in `ParallaxLayerElement.draw_game_pane()` and updated `room_wild_west.yaml` `offset_y` values (`50`, `-8`, `-30`). Verified targeted unit tests (`7 passed` in `0.93s`) and `run_qa.py --preflight` (`8/8 PASS`).
 
 ---
 
