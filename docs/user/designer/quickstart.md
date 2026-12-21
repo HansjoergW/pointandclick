@@ -72,7 +72,7 @@ Before saving to disk, click **Run Preview** (`F5`) on the toolbar:
 - Because your Scene has unsaved modifications, Scene Designer serializes a temporary staged copy into `.pac/staging/` and launches an isolated subprocess in **Scene Debug View**.
 - Exit `Hotspot`s are suppressed so you stay inside the current Scene, and HUD/menu overlays are deactivated for focused testing.
 - Need to test with specific `Inventory Item`s, story flags, or an entrance spawn? Open **Run → Preview Settings...** (or click **Preview Settings** on the toolbar) to configure injected state before pressing `F5`.
-- Press `Shift+F5` or close the preview window to stop.
+- Press `Shift+F5` or close the Scene Debug View window to stop.
 
 ---
 

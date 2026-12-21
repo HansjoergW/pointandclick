@@ -64,7 +64,7 @@ The main toolbar (`F-DSN-SHELL-003`) uses vector icons (with `QStyle` fallbacks)
 
 ### Compact YAML Serialization (`F-DSN-PROJECT-IO-002`)
 Scene Designer reads and writes universal Scene YAML using `CustomYamlDumper`:
-- Every 2D coordinate pair (`PixelPoint`) serializes as a compact flow sequence (`[x, y]`), keeping Scene diffs clean and compliant with `DOC-AST-003`:
+- Every 2D `PixelPoint` serializes as a compact flow sequence (`[x, y]`), keeping Scene diffs clean and compliant with `DOC-AST-003`:
   ```yaml
   walkbox:
     - [120, 40]

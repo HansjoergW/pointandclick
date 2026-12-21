@@ -251,7 +251,10 @@ class DesignerUserDocCoverageRule(ProjectRule):
             "specifications or referencing retired/defined/draft feature IDs."
         ),
         bad_example="F-DSN-CANVAS-017 implemented in DSN-CANVAS.md without any reference in docs/user/designer/",
-        good_example="| `F-DSN-CANVAS-017` | Static Positional Audio Emitter |  # in docs/user/designer/canvas-and-manipulation.md",
+        good_example=(
+            "| `F-DSN-CANVAS-017` | Static Positional Audio Emitter |  "
+            "# in docs/user/designer/canvas-and-manipulation.md"
+        ),
     )
 
     def check_project(self, *, context: ProjectContext) -> list[Violation]:

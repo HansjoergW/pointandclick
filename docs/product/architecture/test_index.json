@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-19T07:11:01.525463+00:00",
+  "generated_at": "2026-12-21T08:08:22.442676+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4465,15 +4465,21 @@
       ]
     },
     "tests/tools/compliance_rules/test_user_doc_coverage_rule.py": {
-      "summary": "Unit tests for project-specific FrameworkUserDocCoverageRule (P-DOC-SPC-008).",
+      "summary": "Unit tests for project-specific User Documentation Coverage rules (P-DOC-SPC-008 & P-DOC-SPC-009).",
       "category": "tools",
-      "hash": "sha256:feb3aa879662a99b494cada173638a03b95a7a1e0d733f6d8c95b35710a69f35",
+      "hash": "sha256:3f914facc9f67f4f1c8d47cdc49a2dbb8cb6ed00eac831092b9cc8c94bb83c11",
       "compliance_rules": [],
       "test_cases": [
         "test_compliant_workspace_passes_and_excludes_draft_features",
+        "test_designer_compliant_workspace_passes_and_handles_backticked_status_and_defined_exclusion",
+        "test_designer_detects_missing_user_docs_directory",
+        "test_designer_detects_stale_and_defined_feature_references_in_user_docs",
+        "test_designer_detects_uncovered_implemented_feature_including_backticked_status",
+        "test_designer_rule_registers_in_project_namespace",
         "test_detects_missing_user_docs_directory",
         "test_detects_stale_and_draft_feature_references_in_user_docs",
         "test_detects_uncovered_implemented_feature",
+        "test_empty_workspace_without_dsn_specs_returns_no_violations",
         "test_empty_workspace_without_fw_specs_returns_no_violations",
         "test_rule_registers_in_project_namespace"
       ]

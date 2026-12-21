@@ -3,7 +3,7 @@ id: UG-DSN-LPC-CREATOR
 title: LPC Sprite Creator
 type: userguide
 status: active
-description: User guide for the visual 4-column LPC Sprite Creator in Scene Designer, covering entry points, layer Z-order, body-type/animation filtering, live turntable preview, and spritesheet/manifest export.
+description: User guide for the visual 4-column LPC Sprite Creator in Scene Designer, covering entry points, layer Z-order, body-type/animation filtering, live loop animation preview, and spritesheet/manifest export.
 tags: [userguide, designer, lpc, sprite-creator, spritesheet]
 ---
 
@@ -55,7 +55,7 @@ Use the top filter controls to guarantee compatible layer combinations:
 ## 4. Live Animation Preview (`F-DSN-LPC-SPRITE-CREATOR-004`)
 
 Column 4 displays your composited character immediately:
-- **Default Turntable (`loop`):** Plays the 360-degree turntable preview (South `[0, 10]` → East `[0, 11]` → North `[0, 8]` → West `[0, 9]`) at `2.0 FPS`, matching the Scene Designer Sprite Manifest Picker.
+- **Default `loop` Animation:** Plays the 360-degree `loop` sequence (South `[0, 10]` → East `[0, 11]` → North `[0, 8]` → West `[0, 9]`) at `2.0 FPS`, matching the Scene Designer Sprite Manifest Picker.
 - **Animation Controls:** Switch between `loop`, `idle_*`, `walk_*`, `wait_*`, and enabled extended animations via the dropdown, with **Play/Pause** and **Zoom** controls.
 
 ---
@@ -79,5 +79,5 @@ Click **Export Sprite** to choose a target directory (defaulting to `<project>/a
 | `F-DSN-LPC-SPRITE-CREATOR-001` | [DSN-LPC-SPRITE-CREATOR](../../product/specs/dsn/DSN-LPC-SPRITE-CREATOR.md) | `Tools` menu, toolbar, Inspector `Create Sprite` auto-assignment, LPC dir config, and `Load Definition...` |
 | `F-DSN-LPC-SPRITE-CREATOR-002` | [DSN-LPC-SPRITE-CREATOR](../../product/specs/dsn/DSN-LPC-SPRITE-CREATOR.md) | 4-column bottom-to-top Z-order main layers, sub-layers, searchable asset list, and preview |
 | `F-DSN-LPC-SPRITE-CREATOR-003` | [DSN-LPC-SPRITE-CREATOR](../../product/specs/dsn/DSN-LPC-SPRITE-CREATOR.md) | Body-type, species/skin, and Standard vs. Extended animation-mode catalog filtering |
-| `F-DSN-LPC-SPRITE-CREATOR-004` | [DSN-LPC-SPRITE-CREATOR](../../product/specs/dsn/DSN-LPC-SPRITE-CREATOR.md) | Real-time composited `loop` turntable preview with clip selector, Play/Pause, and Zoom |
+| `F-DSN-LPC-SPRITE-CREATOR-004` | [DSN-LPC-SPRITE-CREATOR](../../product/specs/dsn/DSN-LPC-SPRITE-CREATOR.md) | Real-time composited `loop` animation preview with clip selector, Play/Pause, and Zoom |
 | `F-DSN-LPC-SPRITE-CREATOR-005` | [DSN-LPC-SPRITE-CREATOR](../../product/specs/dsn/DSN-LPC-SPRITE-CREATOR.md) | Export of `<id>_sheet.png`, `<id>_definition.yaml`, and canonical `<id>.yaml` `Sprite-Sheet Manifest` |

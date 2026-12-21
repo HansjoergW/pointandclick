@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-310: Author Scene Designer User Documentation from Complete DSN Spec Catalog
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** GENERAL
 - **References:**
   - Blueprint Precedent: [TASK-308](../archive/TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md)
@@ -136,7 +136,9 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1 completed (`d99e68c9`):** Fixed backtick tolerance in `STATUS_ATTR_PATTERN`, implemented `DesignerUserDocCoverageRule` (`P-DOC-SPC-009`) sharing `_check_user_doc_coverage(...)` with `P-DOC-SPC-008`, added 6 isolated synthetic unit tests (12/12 passing in 0.65s), regenerated `docs/engineering/guidelines/spec.md`, verified Ruff/Pyright/Docstring preflight pass and confirmed test-first red signal (65 uncovered `IMPLEMENTED` `F-DSN-*` features before `docs/user/designer/` creation).
 - **WP2 completed (`1ed9aa83`):** Authored 5 documentation files under `docs/user/designer/` (`README.md`, `quickstart.md`, `workspace-and-shell.md`, `canvas-and-manipulation.md`, `hierarchy-and-entities.md`) covering 36 `IMPLEMENTED` features across `DSN-SHELL`, `DSN-PROJECT-IO`, `DSN-COMMAND-UNDO`, `DSN-CANVAS`, and `DSN-HIERARCHY`; passed `DOC-GEN-002`, `DOC-GEN-003`, and `DOC-AST-003` with 0 violations.
-- **WP3 completed:** Authored remaining 4 guides (`property-inspectors.md`, `cutscene-editor.md`, `lpc-sprite-creator.md`, `preview-and-debugging.md`) covering all remaining 29 `IMPLEMENTED` features (`65/65` total; `DEFINED` `F-DSN-CUTSCENE-EDITOR-006` excluded), integrated links in root `README.md` and `docs/user/framework/README.md`; verified `P-DOC-SPC-009`, `P-DOC-SPC-008`, `DOC-GEN-002`, `DOC-GEN-003`, and `DOC-AST-003` (0 violations) plus 104/104 valid relative Markdown links (0 broken).
+- **WP3 completed (`bb7b9ffe`):** Authored remaining 4 guides (`property-inspectors.md`, `cutscene-editor.md`, `lpc-sprite-creator.md`, `preview-and-debugging.md`) covering all remaining 29 `IMPLEMENTED` features (`65/65` total; `DEFINED` `F-DSN-CUTSCENE-EDITOR-006` excluded), integrated links in root `README.md` and `docs/user/framework/README.md`; verified `P-DOC-SPC-009`, `P-DOC-SPC-008`, `DOC-GEN-002`, `DOC-GEN-003`, and `DOC-AST-003` (0 violations) plus 104/104 valid relative Markdown links (0 broken).
+- **WP4 Independent Audit & Remediation:** Independent read-only `research` subagent verified 9/9 guides, 65/65 `IMPLEMENTED` `F-DSN-*` coverage, 0 `DEFINED`/stale IDs, 104/104 valid relative links, and `P-DOC-SPC-009` compliance, and caught 4 remediated defects: (1) replaced `"preview window"` with `"Scene Debug View window"` in `quickstart.md`, (2) replaced `"coordinate pair"` with ``"`PixelPoint`"`` in `workspace-and-shell.md`, (3) replaced `"turntable preview"` wording with ``"`loop` animation preview"`` in `lpc-sprite-creator.md` and `README.md`, and (4) wrapped `E501` 132-char `good_example` literal in `rules/compliance/spec/user_doc_coverage_rule.py`.
+- **WP4 QA Gate (Blocked by Windows OpenGL Driver State):** `run_qa.py` passed 13/15 checks (including Ruff Format/Lint, Pyright, ASE Static Compliance `P-DOC-SPC-008`/`P-DOC-SPC-009`/`DOC-GDL-001`, Pytest E2E Scene Designer, Pytest Tools, Repository Scripts, Agent Skills, and all Demo Game checks). `Pytest Functional (Framework)` and `Pytest E2E (Framework)` failed solely with `pyglet.gl.lib.MissingFunctionException: wglChoosePixelFormatARB` (Windows locked/disconnected display OpenGL fallback); awaiting desktop unlock to re-run `run_qa.py`.
 
 ---
 
@@ -150,8 +152,9 @@ Executed after implementation is complete to demonstrate compliance with quality
 - [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
+- [x] Layer boundaries are respected (`P-DOC-SPC-009` in `rules/compliance/spec/`, tests in `tests/tools/compliance_rules/`).
 - [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline (all reported defects resolved and re-verified).
 
 ### 3. Test & Verification Output
 ```bash

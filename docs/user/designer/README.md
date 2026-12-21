@@ -30,7 +30,7 @@ This documentation maps directly to the authoritative Scene Designer specificati
 | [Scene Hierarchy & Entity Management](./hierarchy-and-entities.md) | Structured hierarchy tree (`Environment`, `Player & Navigation`, `Drawings`, `Cutscenes`), dual `GamePane`/`GuidePane` visibility columns, entity lifecycle, parallax layers, and static audio emitters. |
 | [Property Inspectors & Asset Pickers](./property-inspectors.md) | Context-sensitive property forms, reusable polygon vertex tables, component-composed drawing cards, movement & component registries, scoped image/sprite/audio pickers, and emitter inspectors. |
 | [Cutscene Sequencer & Choreography](./cutscene-editor.md) | Scene cutscene discovery, nested `parallel`/`sequential` `ActionList` editing, contextual step forms, canvas trajectory picking, and in-editor choreography preview. |
-| [LPC Sprite Creator](./lpc-sprite-creator.md) | 4-column Z-order layer stack, body-type & animation-mode filtering, live turntable animation preview, definition reload, and spritesheet + `Sprite-Sheet Manifest` export. |
+| [LPC Sprite Creator](./lpc-sprite-creator.md) | 4-column Z-order layer stack, body-type & animation-mode filtering, live `loop` animation preview, definition reload, and spritesheet + `Sprite-Sheet Manifest` export. |
 | [Gameplay Preview & Debugging](./preview-and-debugging.md) | Non-blocking subprocess `Scene Debug View`, exit hotspot suppression, HUD/menu deactivation, simulation state injection, and per-scene Run Configuration dialog. |
 
 ---
