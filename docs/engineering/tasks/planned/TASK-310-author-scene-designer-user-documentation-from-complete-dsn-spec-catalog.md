@@ -11,15 +11,15 @@ tags: [task, general]
 # TASK-310: Author Scene Designer User Documentation from Complete DSN Spec Catalog
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** GENERAL
 - **References:**
   - Blueprint Precedent: [TASK-308](../archive/TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md)
-  - Specifications (SSOT): [dsn/README.md](../../../product/specs/dsn/README.md) (complete 9-spec `docs/product/specs/dsn/DSN-*.md` catalog; 64 `IMPLEMENTED` `F-DSN-*` features)
+  - Specifications (SSOT): [dsn/README.md](../../../product/specs/dsn/README.md) (complete 9-spec `docs/product/specs/dsn/DSN-*.md` catalog; 65 `IMPLEMENTED` + 1 `DEFINED` `F-DSN-*` features)
   - Domain Glossary: [glossary.md](../../../domain/glossary.md)
   - Active Guidelines: [docs.md](../../guidelines/docs.md), [spec.md](../../guidelines/spec.md)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `6cc67a76-a3e6-4586-bb58-068a9cf9db18`
+  - **Preparation Conversation ID:** `276b1fb2-099d-4bb5-8bea-98bfb356f33f`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-310-thoughts.md](../../../scratch/TASK-310-thoughts.md) (Optional)
@@ -50,48 +50,61 @@ No modifications allowed during implementation without moving the task back to U
 -->
 
 ### 1. Goal
-Derive comprehensive, modular Scene Designer (`pacdesigner`) User Documentation under `docs/user/designer/` directly from the complete `docs/product/specs/dsn/` specification catalog (9 `ACTIVE` `DSN-*.md` specs, 64 `IMPLEMENTED` `F-DSN-*` features), mirroring the exact structure, quality bar, and traceability model established for the framework in `TASK-308`. Include `## Spec Traceability` tables covering 100% of `IMPLEMENTED` `F-DSN-*` features (excluding `DRAFT`/`DEFINED`/`RETIRED` entries), link `docs/user/designer/README.md` from root `README.md`, and enforce ongoing anti-drift coverage via an automated compliance rule (`P-DOC-SPC-009` or generalized `P-DOC-SPC-008`) with isolated synthetic unit tests and regenerated guidelines.
+Derive comprehensive, modular Scene Designer (`pacdesigner`) User Documentation under `docs/user/designer/` directly from the complete `docs/product/specs/dsn/` specification catalog (9 `ACTIVE` `DSN-*.md` specs, 65 `IMPLEMENTED` `F-DSN-*` features), mirroring the exact structure, quality bar, and traceability model established for the framework in `TASK-308`. Include `## Spec Traceability` tables covering 100% of `IMPLEMENTED` `F-DSN-*` features (excluding `DRAFT`/`DEFINED`/`RETIRED` entries such as `F-DSN-CUTSCENE-EDITOR-006`), link `docs/user/designer/README.md` from root `README.md` and `docs/user/framework/README.md`, and enforce ongoing anti-drift coverage via an automated compliance rule (`P-DOC-SPC-009`) with isolated synthetic unit tests and regenerated guidelines.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Criterion 1 (e.g., "The CLI command `payment refund <id>` exists")
-- [ ] Criterion 2 (e.g., "Invalid input raises a PaymentValidationError")
-*Note: Focus purely on observable behavior and requirements, not on implementation details.*
+- [ ] **Modular User Documentation Tree (`docs/user/designer/`):** All 9 planned user documentation files exist under `docs/user/designer/` (hub `README.md`, `quickstart.md`, `workspace-and-shell.md`, `canvas-and-manipulation.md`, `hierarchy-and-entities.md`, `property-inspectors.md`, `cutscene-editor.md`, `lpc-sprite-creator.md`, and `preview-and-debugging.md`), each with valid YAML frontmatter (`id: UG-DSN-*`, `title`, `type: userguide`, `status: active`) compliant with `DOC-GEN-002` and strictly English prose compliant with `DOC-GEN-003`.
+- [ ] **100% `IMPLEMENTED` `F-DSN-*` Spec Traceability (65/65 Features):** Every `Status: IMPLEMENTED` `F-DSN-*` feature across all 9 `docs/product/specs/dsn/DSN-*.md` specifications (including `F-DSN-CANVAS-016` after fixing backtick tolerance in `STATUS_ATTR_PATTERN`) is explicitly documented and referenced in a `## Spec Traceability` table in at least one guide under `docs/user/designer/`. Non-implemented features (`DEFINED` `F-DSN-CUTSCENE-EDITOR-006`) are excluded.
+- [ ] **Ground-Truth Accuracy, Relative Links & Ubiquitous Language:** All launch commands (`pacdesigner`, `pac lpc-creator`, `pac preview`), keyboard shortcuts, UI labels, dock/pane names (`GamePane`, `GuidePane`, `EditorPane`), and YAML snippets (using compact flow coordinates `[x, y]` per `DOC-AST-003`) are verified against `docs/product/specs/dsn/` and `src/pacdesigner/` via `ast-inspector` MCP. All relative Markdown links resolve to existing files, and no forbidden glossary terms appear (`docs/domain/glossary.md`).
+- [ ] **Root & Cross-Guide Navigation Integration:** Root `README.md` includes a direct link to `docs/user/designer/README.md` in its Documentation section, and `docs/user/framework/README.md` cross-links to the Scene Designer documentation hub (and vice versa).
+- [ ] **Automated Anti-Drift Compliance Rule (`P-DOC-SPC-009`) & Status Parser Fix:** Project-specific compliance rule `P-DOC-SPC-009` (`DesignerUserDocCoverageRule` in `rules/compliance/spec/user_doc_coverage_rule.py`, sharing parameterized coverage logic with `P-DOC-SPC-008`) and backtick-tolerant `STATUS_ATTR_PATTERN` in `rules/compliance/spec/support.py` are implemented and pass isolated synthetic unit tests (`tests/tools/compliance_rules/test_user_doc_coverage_rule.py`) verifying: (a) `P-` namespace registration, (b) detection of uncovered `IMPLEMENTED` `F-DSN-*` features (including backticked `Status: \`IMPLEMENTED\``), (c) exclusion of `DRAFT`/`DEFINED`/`RETIRED` features (e.g. `F-DSN-CUTSCENE-EDITOR-006`), (d) detection of stale/unknown or unimplemented `F-DSN-*` IDs referenced in `docs/user/designer/`, and (e) clean pass on compliant synthetic fixtures.
+- [ ] **Guidelines Synchronization & Full QA Gate:** `docs/engineering/guidelines/spec.md` is regenerated via `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories`, and `poetry run python run_qa.py` plus an independent read-only subagent audit pass with 0 violations, 0 broken relative links, 0 spec drift (`DOC-SPC-002`, `DOC-GDL-001`, `P-DOC-SPC-007`, `P-DOC-SPC-008`, `P-DOC-SPC-009`), and >=90% test coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-<!-- 
-Architecture and design decisions must be clarified during the review phase. 
-This prevents the agent or developer from making ad-hoc structural decisions during implementation.
-If a decision affects the global architecture, write an ADR first or update the global Guidelines.
--->
-- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
-- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
+- **Data Model Changes:** None (no changes to `src/pacframework/`, `src/paccli/`, `src/pacdesigner/`, or `demo_game/` runtime models).
+- **Interface & API Changes:**
+  - **Shared Spec Support Fix (`rules/compliance/spec/support.py`):**
+    - Update `STATUS_ATTR_PATTERN` to tolerate optional Markdown backticks around status tokens (`` r"^\s*-\s*\*\*Status:\*\*\s*`?(DRAFT|DEFINED|IMPLEMENTED|RETIRED)`?\s*$" ``), matching `HASH_ATTR_PATTERN` and `CONSTRAINT_ROW_PATTERN` so `F-DSN-CANVAS-016` (`- **Status:** \`IMPLEMENTED\``) is reliably extracted.
+  - **New Compliance Rule (`rules/compliance/spec/user_doc_coverage_rule.py`):**
+    - Extract shared private helper `_check_user_doc_coverage(*, workspace_root: Path, rule_id: str, check_uncovered_id: str, check_stale_id: str, specs_dir_rel: Path, spec_glob: str, feature_prefix: str, user_docs_dir_rel: Path, feature_ref_pattern: re.Pattern[str]) -> list[Violation]` reused by both `FrameworkUserDocCoverageRule` (`P-DOC-SPC-008`) and `DesignerUserDocCoverageRule` (`P-DOC-SPC-009`).
+    - Class `DesignerUserDocCoverageRule(ProjectRule)` with `RuleMetadata(id="P-DOC-SPC-009", category="spec", default_severity=Severity.ERROR, ...)`:
+      - Check item `P-DOC-SPC-009-C-01`: Every `Status: IMPLEMENTED` `F-DSN-*` feature in `docs/product/specs/dsn/DSN-*.md` must be referenced at least once under `docs/user/designer/`.
+      - Check item `P-DOC-SPC-009-C-02`: Every `F-DSN-*` feature ID referenced under `docs/user/designer/` must resolve to an existing `Status: IMPLEMENTED` feature in `docs/product/specs/dsn/DSN-*.md` (prevents stale/removed or `DEFINED`/`DRAFT` IDs).
+- **Design Decisions & Patterns:**
+  - **Documentation Root & Flat Workflow Hierarchy:** Store Scene Designer guides directly under `docs/user/designer/` (sibling to `docs/user/framework/`). Keeping a flat single-level directory under `docs/user/designer/` avoids multi-level relative path depth errors (a lesson from `TASK-308`). Every file uses YAML frontmatter `id: UG-DSN-<SLUG>`, `type: userguide`, `status: active`, and every topic guide ends with a `## Spec Traceability` table listing every `F-DSN-*` ID covered by that document.
+  - **Complete 9-File Documentation Map & `F-DSN-*` Allocation (65/65 `IMPLEMENTED` Features):**
+    1. `docs/user/designer/README.md` (`UG-DSN-INDEX`) — Landing hub, workflow navigation matrix, launch entrypoints (`pacdesigner`, `pac lpc-creator`), cross-link to `docs/user/framework/README.md`, and Ubiquitous Language quick-reference linking to `docs/domain/glossary.md`.
+    2. `docs/user/designer/quickstart.md` (`UG-DSN-QUICKSTART`) — End-to-end "Authoring Your First Scene in Scene Designer" walkthrough anchored to `demo_game/`: launching, opening a scene, navigating the 3-pane canvas, editing a `Walkbox`/`Hotspot`, undoing/saving, and running a `Scene Debug View` preview.
+    3. `docs/user/designer/workspace-and-shell.md` (`UG-DSN-WORKSPACE-SHELL`) — `F-DSN-SHELL-001..003` (application window, dockable layout, menu bar hierarchy, toolbar & quick actions), `F-DSN-PROJECT-IO-001..006` (workspace root discovery, universal YAML flow-sequence serialization, document context, session persistence, per-scene guide preferences, scene staging & transient undo), and `F-DSN-COMMAND-UNDO-001..004` (atomic `QUndoStack` command history, reversible hotspot & walkbox commands, window-level undo forwarding). *(13 features)*
+    4. `docs/user/designer/canvas-and-manipulation.md` (`UG-DSN-CANVAS`) — `F-DSN-CANVAS-001..017` (3-pane canvas coordination, Y-axis coordinate transformation, `GamePane`/`GuidePane`/`EditorPane` responsibilities, 3-mode guide visibility, viewport clipping & parallax scrollbars with `Pin GamePane`, zoom-invariant handles, and direct manipulation of walkboxes, hotspots, walk-to pins, drawables, ground pivots, obstacles, patrol/ellipse trajectories, player spawn, scene entrances, and static positional audio emitters). *(17 features)*
+    5. `docs/user/designer/hierarchy-and-entities.md` (`UG-DSN-HIERARCHY`) — `F-DSN-HIERARCHY-001..003`, `F-DSN-HIERARCHY-005..007` (scene element hierarchy tree navigation, granular model sync, layer/entity visibility toggles, entity creation/deletion lifecycle, parallax scenery layers in tree, static positional audio emitters under Environment Audio). *(6 features)*
+    6. `docs/user/designer/property-inspectors.md` (`UG-DSN-INSPECTOR`) — `F-DSN-INSPECTOR-001..014` (context-sensitive inspector container, walkbox & reusable polygon detail table, hotspot inspector, component-composed drawing inspector, perspective scaling & bidirectional vertex selection sync, movement trajectory & component section registries, scoped asset pickers & audio auditioning, world bounds & parallax layer inspector, scene environment & audio inspectors, drawing & static positional audio emitter inspectors, player start/scaling/entrances inspectors). *(14 features)*
+    7. `docs/user/designer/cutscene-editor.md` (`UG-DSN-CUTSCENE`) — `F-DSN-CUTSCENE-EDITOR-001..005` (scene cutscene discovery & initial cutscene, Cutscene Sequencer dock & nested parallel/sequential `ActionList` editing, contextual step parameter inspector & dynamic scene pickers, canvas choreography visualization/spatial picking/gizmos, in-editor choreography preview & runtime preview integration). Explicitly excludes `DEFINED` `F-DSN-CUTSCENE-EDITOR-006`. *(5 features)*
+    8. `docs/user/designer/lpc-sprite-creator.md` (`UG-DSN-LPC-CREATOR`) — `F-DSN-LPC-SPRITE-CREATOR-001..005` (`PacDesigner` entry points & definition loading, 4-column layer/sub-layer/asset selection UI, body-type & animation-mode filtering, live animation preview, spritesheet & `Sprite-Sheet Manifest` export). *(5 features)*
+    9. `docs/user/designer/preview-and-debugging.md` (`UG-DSN-PREVIEW`) — `F-DSN-PREVIEW-RUNNER-001..005` (isolated subprocess `Scene Debug View` execution, scene boundary isolation & exit hotspot suppression, UI chrome/menu deactivation, simulation context & state injection, Run Configuration dialog). *(5 features)*
+  - **Layer & Guideline Compliance:** Compliance rule lives strictly in project-specific `rules/compliance/spec/` (`P-` namespace, `category="spec"`, matching `P-DOC-SPC-007` and `P-DOC-SPC-008`), tested in `tests/tools/compliance_rules/` with isolated `tmp_path` synthetic fixtures per `create-guideline-rule` and `create-compliance-test` skills.
+- **Declarative Overrides & Behavior Suppression:** N/A (no runtime engine or designer behavior modified).
 - **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
-      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
-      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/...`
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+  - [ ] **WP1: Anti-Drift Compliance Rule `P-DOC-SPC-009`, `STATUS_ATTR_PATTERN` Fix & Unit Tests (Test-First / Guideline-First)**
+    - Source: `rules/compliance/spec/support.py`, `rules/compliance/spec/user_doc_coverage_rule.py`
+    - Tests: `tests/tools/compliance_rules/test_user_doc_coverage_rule.py`
+    - Docs: Regenerate `docs/engineering/guidelines/spec.md`
+    - Gate: `poetry run pytest tests/tools/compliance_rules/test_user_doc_coverage_rule.py` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP2: Designer Hub, Quickstart, Workspace/Shell, Canvas & Hierarchy Guides**
+    - Docs: `docs/user/designer/README.md`, `docs/user/designer/quickstart.md`, `docs/user/designer/workspace-and-shell.md`, `docs/user/designer/canvas-and-manipulation.md`, `docs/user/designer/hierarchy-and-entities.md`
+    - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GEN-002 --rule DOC-GEN-003 --rule DOC-AST-003` -> `git commit`
+  - [ ] **WP3: Property Inspectors, Cutscene Editor, LPC Sprite Creator, Preview Runner Guides & Root Navigation Integration**
+    - Docs: `docs/user/designer/property-inspectors.md`, `docs/user/designer/cutscene-editor.md`, `docs/user/designer/lpc-sprite-creator.md`, `docs/user/designer/preview-and-debugging.md`, `README.md`, `docs/user/framework/README.md`
+    - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule P-DOC-SPC-009 --rule P-DOC-SPC-008 --rule DOC-GEN-002 --rule DOC-GEN-003 --rule DOC-AST-003` + automated relative Markdown link verification script across `docs/user/designer/*.md` -> `git commit`
+  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
+    - Verification: `poetry run python run_qa.py` (full monolithic QA gate including `P-DOC-SPC-008`, `P-DOC-SPC-009`, `DOC-GDL-001`, `DOC-GEN-002`, `DOC-GEN-003`, `DOC-SPC-002`, `P-DOC-SPC-007`) + independent read-only subagent audit -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | `rules/compliance/spec/support.py` | Source | 69 | ~2 | Keep (Normal Zone <= 500 LOC) |
+  | `rules/compliance/spec/user_doc_coverage_rule.py` | Source | 165 | ~65 | Keep (~230 LOC, Normal Zone <= 500 LOC) |
+  | `tests/tools/compliance_rules/test_user_doc_coverage_rule.py` | Test | 141 | ~120 | Keep (~261 LOC, Normal Zone <= 500 LOC) |
+- **ADR Reference:** None required (extends existing `P-DOC-SPC-*` governance pattern established in `TASK-307` and `TASK-308`, and adds user-facing documentation under `docs/user/designer/`).
 
 ---
 
