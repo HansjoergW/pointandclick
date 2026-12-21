@@ -14,6 +14,7 @@ The repository cleanly separates the generic reusable engine framework from stan
 ## Documentation
 
 - **[PACFramework User Documentation](docs/user/framework/README.md)** — Role-based guides for **Content Authors**, **Python Game Developers**, and **QA / Test Engineers**
+- **[PAC Scene Designer User Documentation](docs/user/designer/README.md)** — Visual authoring guides for the 3-pane canvas, `Walkbox`/`Hotspot` editing, inspectors, Cutscene Sequencer, LPC Sprite Creator, and `Scene Debug View`
 - **[Quickstart: Your First Game](docs/user/framework/quickstart.md)** — End-to-end setup, first Scene, preview, and automated validation
 - **[`pac` CLI Reference](docs/user/framework/cli-reference.md)** — `pac info`, `pac schema export`, `pac preview`, `pac sprite build`, and `pac lpc-creator`
 - **[Framework Specifications (SSOT)](docs/product/specs/fw/README.md)** — Authoritative specification catalog

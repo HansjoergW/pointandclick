@@ -93,7 +93,7 @@ Derive comprehensive, modular Scene Designer (`pacdesigner`) User Documentation 
   - [x] **WP2: Designer Hub, Quickstart, Workspace/Shell, Canvas & Hierarchy Guides**
     - Docs: `docs/user/designer/README.md`, `docs/user/designer/quickstart.md`, `docs/user/designer/workspace-and-shell.md`, `docs/user/designer/canvas-and-manipulation.md`, `docs/user/designer/hierarchy-and-entities.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GEN-002 --rule DOC-GEN-003 --rule DOC-AST-003` -> `git commit`
-  - [ ] **WP3: Property Inspectors, Cutscene Editor, LPC Sprite Creator, Preview Runner Guides & Root Navigation Integration**
+  - [x] **WP3: Property Inspectors, Cutscene Editor, LPC Sprite Creator, Preview Runner Guides & Root Navigation Integration**
     - Docs: `docs/user/designer/property-inspectors.md`, `docs/user/designer/cutscene-editor.md`, `docs/user/designer/lpc-sprite-creator.md`, `docs/user/designer/preview-and-debugging.md`, `README.md`, `docs/user/framework/README.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule P-DOC-SPC-009 --rule P-DOC-SPC-008 --rule DOC-GEN-002 --rule DOC-GEN-003 --rule DOC-AST-003` + automated relative Markdown link verification script across `docs/user/designer/*.md` -> `git commit`
   - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
@@ -124,8 +124,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [support.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/spec/support.py) — Updated `STATUS_ATTR_PATTERN` to tolerate optional Markdown backticks (captures `F-DSN-CANVAS-016`)
   - [MODIFY] [user_doc_coverage_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/spec/user_doc_coverage_rule.py) — Extracted shared `_check_user_doc_coverage(...)` helper and added `DesignerUserDocCoverageRule` (`P-DOC-SPC-009-C-01` & `P-DOC-SPC-009-C-02`)
   - [MODIFY] [spec.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/spec.md) — Regenerated via `ase_compliance docs --split-categories`
-- [x] **Component: Scene Designer User Documentation (`docs/user/designer/`) — WP2 Guides**
-  - [NEW] `docs/user/designer/{README,quickstart,workspace-and-shell,canvas-and-manipulation,hierarchy-and-entities}.md`
+- [x] **Component: Scene Designer User Documentation (`docs/user/designer/`) — WP2 & WP3 Guides & Navigation**
+  - [NEW] `docs/user/designer/{README,quickstart,workspace-and-shell,canvas-and-manipulation,hierarchy-and-entities,property-inspectors,cutscene-editor,lpc-sprite-creator,preview-and-debugging}.md`
+  - [MODIFY] [README.md](file:///c:/ieu/projects/pointAndClick/README.md) — Added direct link to `docs/user/designer/README.md` in Documentation section
+  - [MODIFY] [README.md](file:///c:/ieu/projects/pointAndClick/docs/user/framework/README.md) — Cross-linked Scene Designer user documentation hub
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -133,7 +135,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1 completed (`d99e68c9`):** Fixed backtick tolerance in `STATUS_ATTR_PATTERN`, implemented `DesignerUserDocCoverageRule` (`P-DOC-SPC-009`) sharing `_check_user_doc_coverage(...)` with `P-DOC-SPC-008`, added 6 isolated synthetic unit tests (12/12 passing in 0.65s), regenerated `docs/engineering/guidelines/spec.md`, verified Ruff/Pyright/Docstring preflight pass and confirmed test-first red signal (65 uncovered `IMPLEMENTED` `F-DSN-*` features before `docs/user/designer/` creation).
-- **WP2 completed:** Authored 5 documentation files under `docs/user/designer/` (`README.md`, `quickstart.md`, `workspace-and-shell.md`, `canvas-and-manipulation.md`, `hierarchy-and-entities.md`) covering 36 `IMPLEMENTED` features across `DSN-SHELL`, `DSN-PROJECT-IO`, `DSN-COMMAND-UNDO`, `DSN-CANVAS`, and `DSN-HIERARCHY`; passed `DOC-GEN-002`, `DOC-GEN-003`, and `DOC-AST-003` with 0 violations.
+- **WP2 completed (`1ed9aa83`):** Authored 5 documentation files under `docs/user/designer/` (`README.md`, `quickstart.md`, `workspace-and-shell.md`, `canvas-and-manipulation.md`, `hierarchy-and-entities.md`) covering 36 `IMPLEMENTED` features across `DSN-SHELL`, `DSN-PROJECT-IO`, `DSN-COMMAND-UNDO`, `DSN-CANVAS`, and `DSN-HIERARCHY`; passed `DOC-GEN-002`, `DOC-GEN-003`, and `DOC-AST-003` with 0 violations.
+- **WP3 completed:** Authored remaining 4 guides (`property-inspectors.md`, `cutscene-editor.md`, `lpc-sprite-creator.md`, `preview-and-debugging.md`) covering all remaining 29 `IMPLEMENTED` features (`65/65` total; `DEFINED` `F-DSN-CUTSCENE-EDITOR-006` excluded), integrated links in root `README.md` and `docs/user/framework/README.md`; verified `P-DOC-SPC-009`, `P-DOC-SPC-008`, `DOC-GEN-002`, `DOC-GEN-003`, and `DOC-AST-003` (0 violations) plus 104/104 valid relative Markdown links (0 broken).
 
 ---
 

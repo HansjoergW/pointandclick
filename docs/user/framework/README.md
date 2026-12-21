@@ -11,7 +11,7 @@ tags: [userguide, framework, index, personas]
 
 Welcome to the **PACFramework** user documentation. PACFramework is a data-driven Point & Click Adventure engine built on **Python 3.12+**, **Arcade 3.x**, **Ink (`bink`)**, and **Pydantic v2** with universal YAML/JSON authoring.
 
-This documentation is organized by **user role** and maps directly to the authoritative framework specification catalog under [docs/product/specs/fw/README.md](../../product/specs/fw/README.md).
+This documentation is organized by **user role** and maps directly to the authoritative framework specification catalog under [docs/product/specs/fw/README.md](../../product/specs/fw/README.md). For visual Scene, `Walkbox`, `Hotspot`, Cutscene, and LPC sprite authoring in `pacdesigner`, see [PAC Scene Designer User Documentation](../designer/README.md).
 
 ---
 
