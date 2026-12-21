@@ -138,6 +138,28 @@ This task was created for the new feature and must be tested.
 
 ---
 
+### DOC-GEN-004 Relative Markdown Link Integrity
+**Description:** Relative internal Markdown links in README.md and living docs/ files must resolve to existing files or directories.
+
+**Rationale:** Catches broken relative path depths (such as ../../ vs ../../../) and stale file references deterministically during preflight.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| DOC-GEN-004-C-01 | Relative Markdown links in README.md and living docs/**/*.md resolve to existing targets. | Static | MarkdownRelativeLinkRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+See [Framework Spec](../product/specs/fw/FW-CLI.md) from docs/user/framework/cli.md
+```
+✅ **Correct:**
+```python
+See [Framework Spec](../../product/specs/fw/FW-CLI.md) from docs/user/framework/cli.md
+```
+
+---
+
 ### DOC-SPC-005 Specification Implemented Test Coverage
 **Description:** Every IMPLEMENTED feature or constraint in docs/product/specs/ must have Tested: true.
 

@@ -198,5 +198,5 @@ Detailed specifications for individual subsystems are located under `subsystems/
 ---
 
 ## 4. Architecture Decision Records (ADRs)
-* [ADR-001: Architectural Separation](adr/ADR-001-architectural-separation.md)
+* [All Architecture Decision Records](adr/)
 * [ADR-005: Layer-First Package Taxonomy & Multi-View Architecture](adr/ADR-005-package-taxonomy-and-multi-view.md)

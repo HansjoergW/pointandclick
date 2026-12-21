@@ -90,7 +90,7 @@ Add a built-in `ase_compliance` rule `DOC-GEN-004` (`MarkdownRelativeLinkRule`, 
     - Source: `tools/ase_compliance/builtin_rules/docs/markdown_links.py`
     - Tests: `tests/tools/ase_compliance/test_markdown_links.py`
     - Gate: `poetry run pytest tests/tools/ase_compliance/test_markdown_links.py -v` + `poetry run python -m tools.ase_compliance list-rules` -> `git commit`
-  - [ ] **WP2: Remediate Pre-Existing `docs/product/` Broken Links & Regenerate Guidelines**
+  - [x] **WP2: Remediate Pre-Existing `docs/product/` Broken Links & Regenerate Guidelines**
     - Docs: `docs/product/architecture/README.md`, `docs/product/architecture/subsystems/scene_designer.md`, `docs/product/specs/dsn/DSN-CANVAS.md`, `docs/product/specs/dsn/DSN-COMMAND-UNDO.md`, `docs/product/specs/dsn/DSN-CUTSCENE-EDITOR.md`, `docs/product/specs/dsn/DSN-HIERARCHY.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/specs/dsn/DSN-PREVIEW-RUNNER.md`, `docs/product/specs/dsn/DSN-PROJECT-IO.md`, `docs/product/specs/dsn/DSN-SHELL.md`, and regenerated `docs/engineering/guidelines/docs.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GEN-004` + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GDL-001` + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP3: Compliance, Independent Audit & Full Quality Gate**
@@ -118,6 +118,12 @@ To be filled out continuously by the executing Agent / Developer during implemen
 #### Source Code Changes
 - [x] **Component: `ase_compliance` Built-in Docs Rules**
   - [NEW] [markdown_links.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/builtin_rules/docs/markdown_links.py) — `MarkdownRelativeLinkRule` (`DOC-GEN-004`, `DOC-GEN-004-C-01`)
+- [x] **Component: Documentation & Generated Guidelines**
+  - [MODIFY] [docs.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/docs.md) — Regenerated via `ase_compliance docs --split-categories`
+  - [MODIFY] [README.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/README.md) — Replaced dead `ADR-001` link with `[All Architecture Decision Records](adr/)`
+  - [MODIFY] [scene_designer.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer.md) — Fixed relative depth to `../../specs/dsn/DSN-COMMAND-UNDO.md`
+  - [MODIFY] [DSN-CANVAS.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md), [DSN-COMMAND-UNDO.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-COMMAND-UNDO.md), [DSN-HIERARCHY.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-HIERARCHY.md), [DSN-INSPECTOR.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md), [DSN-PREVIEW-RUNNER.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-PREVIEW-RUNNER.md), [DSN-PROJECT-IO.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-PROJECT-IO.md), [DSN-SHELL.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-SHELL.md) — Fixed `../../usecases/UC-DSN-*` to `../../usecases/dsn/UC-DSN-*`
+  - [MODIFY] [DSN-CUTSCENE-EDITOR.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CUTSCENE-EDITOR.md) — Fixed archived SpecSession link to `../../../engineering/specs/archive/SPEC-SESSION-016-designer-cutscene-authoring.md`
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -125,6 +131,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `MarkdownRelativeLinkRule` (`DOC-GEN-004`) and 5 isolated unit tests in `test_markdown_links.py`. Verified `list-rules` auto-discovery (`[DOC-GEN-004] (docs | stages: qa) [built-in]`), Ruff (0 errors), Pyright (0 errors), and pytest (`5 passed`).
+- **WP2 Completed:** Remediated all 14 pre-existing broken relative links in `docs/product/`, regenerated `docs/engineering/guidelines/docs.md`, and verified `DOC-GEN-004` (`0 violations`), `DOC-GDL-001` (`0 violations`), and `run_qa.py --preflight` (`8/8 PASS`).
 
 ---
 

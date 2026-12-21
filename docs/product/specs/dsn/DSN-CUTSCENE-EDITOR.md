@@ -146,5 +146,5 @@ Unrecognized custom `CutsceneStepRegistry` step types preserved in scene YAML re
 ## References
 
 ### Ref: Active SpecSession & Framework Cutscene Contract
-- [SPEC-SESSION-016](../../engineering/specs/active/SPEC-SESSION-016-designer-cutscene-authoring.md)
+- [SPEC-SESSION-016](../../../engineering/specs/archive/SPEC-SESSION-016-designer-cutscene-authoring.md)
 - Framework Cutscene Step Models: `src/pacframework/core/narrative/cutscenes/models.py`

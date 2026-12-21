@@ -28,7 +28,7 @@ related_specs:
 > **So that** I can roll back accidental mistakes safely without corrupting scene topology or losing uncommitted changes.
 
 ### E2E Use Cases
-- [UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox](../../usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
+- [UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox](../../usecases/dsn/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
 
 ### Related Specifications
 - [SPEC-DSN-CANVAS](./DSN-CANVAS.md) — Canvas tools instantiate and push commands onto the undo stack upon user gestures.
@@ -44,7 +44,7 @@ related_specs:
 - **Status:** IMPLEMENTED
 - **Tested:** true
 - **Hash:** `2f4aa`
-- **References:** [Ref: Command Undo Architecture](#ref-command-undo-architecture), [UC-DSN-001](../../usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
+- **References:** [Ref: Command Undo Architecture](#ref-command-undo-architecture), [UC-DSN-001](../../usecases/dsn/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
 
 Directs command history lifecycle via QUndoStack, batching atomic actions such as vertex drags and transformations with dirty state tracking.
 

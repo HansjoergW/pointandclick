@@ -28,7 +28,7 @@ related_specs:
 > **So that** I can easily find, select, hide, or organize entities, walkboxes, and hotspots regardless of canvas zoom or stacking order.
 
 ### E2E Use Cases
-- [UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox](../../usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
+- [UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox](../../usecases/dsn/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
 
 ### Related Specifications
 - [SPEC-DSN-CANVAS](./DSN-CANVAS.md) — Tree selection synchronously highlights items on the canvas, and vice versa.

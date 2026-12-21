@@ -27,7 +27,7 @@ related_specs:
 > **So that** version control diffs remain clean, git conflicts are minimized, and scenes seamlessly load into the framework engine.
 
 ### E2E Use Cases
-- [UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox](../../usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
+- [UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox](../../usecases/dsn/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
 
 ### Related Specifications
 - [SPEC-DSN-COMMAND-UNDO](./DSN-COMMAND-UNDO.md) — Document clean state synchronizes with the undo stack markClean() state.
