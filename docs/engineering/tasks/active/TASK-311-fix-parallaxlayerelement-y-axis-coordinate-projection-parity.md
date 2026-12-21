@@ -2,7 +2,7 @@
 id: TASK-311
 title: Fix ParallaxLayerElement Y-Axis Coordinate Projection Parity
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: BUG_FIX
 description: "Task TASK-311: Fix ParallaxLayerElement Y-Axis Coordinate Projection Parity."
 tags: [task, bug_fix]
@@ -11,14 +11,14 @@ tags: [task, bug_fix]
 # TASK-311: Fix ParallaxLayerElement Y-Axis Coordinate Projection Parity
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:**
   - Specifications: [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-002`, `F-DSN-CANVAS-002-C-001`), [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md) (`F-FW-SCENE-RENDERING-002-C-002`, `F-FW-SCENE-RENDERING-006-C-003`)
   - Active Guidelines: [architecture.md](../../guidelines/architecture.md) (`DES-ARC-004`), [code.md](../../guidelines/code.md) (`CDE-QT6-009`), [tests.md](../../guidelines/tests.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `b7362031-927c-44d5-8a3e-2b31f2ddab10`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `b7362031-927c-44d5-8a3e-2b31f2ddab10`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-311-thoughts.md](../../../scratch/TASK-311-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -76,7 +76,7 @@ Fix the Y-axis coordinate inversion defect in `pacdesigner`'s `ParallaxLayerElem
   - **PySide6 Whitelist Check (`P-CDE-PYT-007`):** Reuses existing `QRectF(...)` and `painter.drawPixmap(...)` calls; no new C++ Qt whitelist entries in `pyproject.toml` are needed.
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Unit Tests (`DOC-TSK-005`)**
+  - [x] **WP1: Bug Reproduction & Regression Unit Tests (`DOC-TSK-005`)**
     - Source: None
     - Tests: `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py`
     - Details: Add focused unit tests asserting `project_bottom_left_to_top_left` Y-inversion parity for positive `offset_y` (`+30` -> Qt `y = -30`), negative `offset_y` (`-50` -> Qt `y = +50`), non-zero `camera_y` with `scroll_factor_y < 1.0`, and `repeat_y=True` tiling. Confirm the new tests fail against the unfixed implementation.
@@ -115,13 +115,11 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_parallax_layer_element.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py) — Added 4 reproduction/regression cases covering positive/negative `offset_y`, vertical camera parallax shift, and `repeat_y=True` tiling projection.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Added 4 failing reproduction tests in `test_parallax_layer_element.py`; verified exact Y-axis inversion failure (`4 failed, 3 passed`: `30.0 != -30.0`, `-50.0 != 50.0`, `70.0 != -70.0`, `[-330.0, 30.0] != [330.0, -30.0]`).
 
 ---
 
