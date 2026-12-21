@@ -101,3 +101,26 @@ F-FW-AUDIO-004 implemented in FW-AUDIO.md without any reference in docs/user/fra
 ```python
 | `F-FW-AUDIO-004` | Headless AudioDriver |  # in docs/user/framework/game-developer/...
 ```
+
+---
+
+### P-DOC-SPC-009 Scene Designer User Documentation Spec Coverage Anti-Drift
+**Description:** Every Status: IMPLEMENTED F-DSN-* feature in docs/product/specs/dsn/DSN-*.md must be referenced in docs/user/designer/, and no stale or unimplemented F-DSN-* IDs may appear in user documentation.
+
+**Rationale:** Prevents Scene Designer user documentation from silently drifting behind newly implemented DSN-* specifications or referencing retired/defined/draft feature IDs.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-DOC-SPC-009-C-01 | Every Status: IMPLEMENTED F-DSN-* feature in docs/product/specs/dsn/DSN-*.md is referenced at least once under docs/user/designer/. | Static | DesignerUserDocCoverageRule |
+| P-DOC-SPC-009-C-02 | Every F-DSN-* feature ID referenced under docs/user/designer/ resolves to an existing Status: IMPLEMENTED feature in docs/product/specs/dsn/DSN-*.md. | Static | DesignerUserDocCoverageRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+F-DSN-CANVAS-017 implemented in DSN-CANVAS.md without any reference in docs/user/designer/
+```
+✅ **Correct:**
+```python
+| `F-DSN-CANVAS-017` | Static Positional Audio Emitter |  # in docs/user/designer/canvas-and-manipulation.md
+```
