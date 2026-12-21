@@ -20,7 +20,7 @@ CONSTRAINT_ROW_PATTERN = re.compile(
 )
 TESTED_ATTR_PATTERN = re.compile(r"^\s*-\s*\*\*Tested:\*\*\s*(true|false)\s*$", re.MULTILINE | re.IGNORECASE)
 STATUS_ATTR_PATTERN = re.compile(
-    r"^\s*-\s*\*\*Status:\*\*\s*(DRAFT|DEFINED|IMPLEMENTED|RETIRED)\s*$", re.MULTILINE | re.IGNORECASE
+    r"^\s*-\s*\*\*Status:\*\*\s*`?(DRAFT|DEFINED|IMPLEMENTED|RETIRED)`?\s*$", re.MULTILINE | re.IGNORECASE
 )
 HASH_ATTR_PATTERN = re.compile(r"^\s*-\s*\*\*Hash:\*\*\s*`?([a-f0-9]{5})`?\s*$", re.MULTILINE | re.IGNORECASE)
 REFERENCE_LINK_PATTERN = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")

@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-310: Author Scene Designer User Documentation from Complete DSN Spec Catalog
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:**
   - Blueprint Precedent: [TASK-308](../archive/TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md)
@@ -20,7 +20,7 @@ tags: [task, general]
   - Active Guidelines: [docs.md](../../guidelines/docs.md), [spec.md](../../guidelines/spec.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `276b1fb2-099d-4bb5-8bea-98bfb356f33f`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `276b1fb2-099d-4bb5-8bea-98bfb356f33f`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-310-thoughts.md](../../../scratch/TASK-310-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -85,7 +85,7 @@ Derive comprehensive, modular Scene Designer (`pacdesigner`) User Documentation 
   - **Layer & Guideline Compliance:** Compliance rule lives strictly in project-specific `rules/compliance/spec/` (`P-` namespace, `category="spec"`, matching `P-DOC-SPC-007` and `P-DOC-SPC-008`), tested in `tests/tools/compliance_rules/` with isolated `tmp_path` synthetic fixtures per `create-guideline-rule` and `create-compliance-test` skills.
 - **Declarative Overrides & Behavior Suppression:** N/A (no runtime engine or designer behavior modified).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Anti-Drift Compliance Rule `P-DOC-SPC-009`, `STATUS_ATTR_PATTERN` Fix & Unit Tests (Test-First / Guideline-First)**
+  - [x] **WP1: Anti-Drift Compliance Rule `P-DOC-SPC-009`, `STATUS_ATTR_PATTERN` Fix & Unit Tests (Test-First / Guideline-First)**
     - Source: `rules/compliance/spec/support.py`, `rules/compliance/spec/user_doc_coverage_rule.py`
     - Tests: `tests/tools/compliance_rules/test_user_doc_coverage_rule.py`
     - Docs: Regenerate `docs/engineering/guidelines/spec.md`
@@ -114,24 +114,23 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/spec.md).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Compliance Rule `P-DOC-SPC-009` & Spec Support**
+  - [MODIFY] [support.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/spec/support.py) — Updated `STATUS_ATTR_PATTERN` to tolerate optional Markdown backticks (captures `F-DSN-CANVAS-016`)
+  - [MODIFY] [user_doc_coverage_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/spec/user_doc_coverage_rule.py) — Extracted shared `_check_user_doc_coverage(...)` helper and added `DesignerUserDocCoverageRule` (`P-DOC-SPC-009-C-01` & `P-DOC-SPC-009-C-02`)
+  - [MODIFY] [spec.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/spec.md) — Regenerated via `ase_compliance docs --split-categories`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_user_doc_coverage_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_user_doc_coverage_rule.py) — Added 6 isolated synthetic tests for `P-DOC-SPC-009` (12 tests total)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 completed:** Fixed backtick tolerance in `STATUS_ATTR_PATTERN`, implemented `DesignerUserDocCoverageRule` (`P-DOC-SPC-009`) sharing `_check_user_doc_coverage(...)` with `P-DOC-SPC-008`, added 6 isolated synthetic unit tests (12/12 passing in 0.65s), regenerated `docs/engineering/guidelines/spec.md`, verified Ruff/Pyright/Docstring preflight pass and confirmed test-first red signal (65 uncovered `IMPLEMENTED` `F-DSN-*` features before `docs/user/designer/` creation).
 
 ---
 
