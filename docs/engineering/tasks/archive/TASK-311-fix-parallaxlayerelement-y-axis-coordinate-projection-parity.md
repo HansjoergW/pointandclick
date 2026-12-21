@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-311: Fix ParallaxLayerElement Y-Axis Coordinate Projection Parity
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:**
   - Specifications: [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-002`, `F-DSN-CANVAS-002-C-001`), [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md) (`F-FW-SCENE-RENDERING-002-C-002`, `F-FW-SCENE-RENDERING-006-C-003`)
@@ -170,29 +170,26 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 9 user turns / 59 agent steps
+- **Phases (Tools & Turns):** Prep: 66 tools (7 user turns) | Impl: 36 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 7 calls (before first code edit) | Prep Orient: 66 calls
+- **Total Tool Invocations:** 102
+- **Top Tools:** `read_file`: 27 (26.5%), `call_mcp_tool`: 26 (25.5%), `run_command`: 19 (18.6%), `edit_file`: 13 (12.7%), `update_focus`: 11 (10.8%)
+- **Code Churn:** +77 / -42 lines (Net: +35, Total: 119 across 5 files)
+- **Read-to-Write Ratio:** 14.00 | **AST-to-View Ratio:** 0.96 | **Targeted Inspection Ratio:** 1.00
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
