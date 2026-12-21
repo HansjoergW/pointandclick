@@ -2,7 +2,7 @@
 id: TASK-311
 title: Fix ParallaxLayerElement Y-Axis Coordinate Projection Parity
 type: task
-status: in_progress
+status: validating
 task_type: BUG_FIX
 description: "Task TASK-311: Fix ParallaxLayerElement Y-Axis Coordinate Projection Parity."
 tags: [task, bug_fix]
@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-311: Fix ParallaxLayerElement Y-Axis Coordinate Projection Parity
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** BUG_FIX
 - **References:**
   - Specifications: [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-002`, `F-DSN-CANVAS-002-C-001`), [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md) (`F-FW-SCENE-RENDERING-002-C-002`, `F-FW-SCENE-RENDERING-006-C-003`)
@@ -87,7 +87,7 @@ Fix the Y-axis coordinate inversion defect in `pacdesigner`'s `ParallaxLayerElem
     - Tests: `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py`
     - Details: Import `project_bottom_left_to_top_left` from `pacframework.rendering.layout` and project each tile `(x_pos, y_pos, scaled_w, scaled_h)` against `scene_height=self._world_height` inside `draw_game_pane()`. Update `demo_game/assets/data/scenes/room_wild_west.yaml` layer `offset_y` values (`layer_1: -50 -> 50`, `layer_2: 8 -> -8`, `layer_3: 30 -> -30`).
     - Gate: `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py -v` (all GREEN) + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP3: Compliance, Independent Audit & Full Quality Gate**
     - Verification: Independent read-only subagent audit against `TASK-311` ACs, `F-DSN-CANVAS-002-C-001`, and `DES-ARC-004` + `poetry run python run_qa.py` -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -122,6 +122,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Added 4 failing reproduction tests in `test_parallax_layer_element.py`; verified exact Y-axis inversion failure (`4 failed, 3 passed`: `30.0 != -30.0`, `-50.0 != 50.0`, `70.0 != -70.0`, `[-330.0, 30.0] != [330.0, -30.0]`).
 - **WP2 Completed:** Applied `project_bottom_left_to_top_left` projection in `ParallaxLayerElement.draw_game_pane()` and updated `room_wild_west.yaml` `offset_y` values (`50`, `-8`, `-30`). Verified targeted unit tests (`7 passed` in `0.93s`) and `run_qa.py --preflight` (`8/8 PASS`).
+- **WP3 Independent Audit:** Read-only `research` subagent (`Compliance Audit Reviewer`, `0dc08922-707e-42fc-9e88-275121e58e1b`) returned **PASS (Zero Defects)** across all 6 ACs, `project_bottom_left_to_top_left` contract parity (`F-DSN-CANVAS-002-C-001`, `DES-ARC-004`), `repeat_y=True` tiling continuity, `room_wild_west.yaml` Y-up alignment, and unit test strictness.
 
 ---
 
@@ -131,17 +132,39 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted `ParallaxLayerElement` suite -> `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py -v` (`7 passed`)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (`15/15 PASS`)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (86.83s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.33s)
+  [PASS]  Ruff Lint Check (Framework) (0.32s)
+  [PASS]  Pyright Type Check (Framework) (42.50s)
+  [PASS]  ASE Static Compliance Check (41.08s)
+  [PASS]  Pytest Functional (Framework) (55.38s)
+  [PASS]  Pytest E2E (Scene Designer) (16.16s)
+  [PASS]  Pytest E2E (Framework) (12.24s)
+  [PASS]  Pytest Tools (45.74s)
+  [PASS]  Pytest Repository Scripts (16.28s)
+  [PASS]  Pytest Agent Skills (48.76s)
+  [PASS]  Ruff Format Check (Demo Game) (0.27s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.29s)
+  [PASS]  Pyright Type Check (Demo Game) (6.89s)
+  [PASS]  Pytest Functional (Demo Game) (17.38s)
+  [PASS]  Pytest Compliance (Demo Game) (13.17s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
