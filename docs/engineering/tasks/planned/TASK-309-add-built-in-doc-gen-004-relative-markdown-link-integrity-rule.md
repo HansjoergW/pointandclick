@@ -2,7 +2,7 @@
 id: TASK-309
 title: Add Built-in DOC-GEN-004 Relative Markdown Link Integrity Rule
 type: task
-status: planned
+status: ready_to_implement
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-309: Add Built-in DOC-GEN-004 Relative Markdown Link Integrity Rule."
 tags: [task, harness_optimization]
@@ -11,13 +11,13 @@ tags: [task, harness_optimization]
 # TASK-309: Add Built-in DOC-GEN-004 Relative Markdown Link Integrity Rule
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Trigger Retrospective: [TASK-308](../archive/TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md)
   - Active Guidelines: [docs.md](../../guidelines/docs.md)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `6cc67a76-a3e6-4586-bb58-068a9cf9db18`
+  - **Preparation Conversation ID:** `c4debf99-b0f3-40a8-911e-a012a9616a4d`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-309-thoughts.md](../../../scratch/TASK-309-thoughts.md) (Optional)
@@ -48,52 +48,59 @@ No modifications allowed during implementation without moving the task back to U
 -->
 
 ### 1. Goal
-Add a built-in `ase_compliance` rule `DOC-GEN-004` (`MarkdownRelativeLinkRule`, `TextFileRule`, category `docs`) that statically verifies relative internal Markdown links across `README.md` and `docs/**/*.md` (excluding archived task/spec snapshots and fenced code blocks). This catches broken relative path depths (such as `../../` vs `../../../` in nested user documentation trees like `docs/user/framework/` and future `docs/user/designer/`) deterministically during `run_qa.py --preflight`.
+Add a built-in `ase_compliance` rule `DOC-GEN-004` (`MarkdownRelativeLinkRule`, `TextFileRule`, category `docs`) that statically verifies relative internal Markdown links across `README.md` and permanent living documentation under `docs/**/*.md` (excluding lifecycle/snapshot folders such as `tasks/`, `specs/` sessions, `reports/`, `archive/`, and `templates/`, as well as fenced code blocks and inline code spans). Remediate the 14 pre-existing broken relative links in `docs/product/` so the rule passes cleanly on `main` and catches broken relative path depths deterministically during `run_qa.py --preflight`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Criterion 1 (e.g., "The CLI command `payment refund <id>` exists")
-- [ ] Criterion 2 (e.g., "Invalid input raises a PaymentValidationError")
-*Note: Focus purely on observable behavior and requirements, not on implementation details.*
+- [ ] `DOC-GEN-004` (`MarkdownRelativeLinkRule`) is registered as a built-in `TextFileRule` in category `docs` (ID `DOC-GEN-004`, CheckItem `DOC-GEN-004-C-01`, no `P-` prefix, stage `LifecycleStage.QA`) and executes automatically in `run_qa.py --preflight` and `run_qa.py`.
+- [ ] `MarkdownRelativeLinkRule.applies_to` targets `README.md` and `docs/**/*.md`, excluding lifecycle/snapshot paths (`archive`, `templates`, `reports`, `IdeasGathering`, `docs/engineering/tasks/`, and `docs/engineering/specs/`), with optional config override support.
+- [ ] Standard Markdown inline links `[text](target)` and image links `![alt](target)` (including `<target>` angle brackets and optional `"title"` / `'title'`) are resolved relative to the source file's parent directory after stripping `#fragment` and `?query`; non-existent targets emit an `ERROR` `Violation` with exact 1-based line number, column, and unresolved target path.
+- [ ] External URLs (`http://`, `https://`, `mailto:`, `file://`, `data:`, `conversation://`), pure same-file anchors (`#heading`), empty targets, links inside fenced code blocks (```` ``` ```` / `~~~`), and links inside inline code spans (`` `...` ``) are ignored without false positives.
+- [ ] All 14 pre-existing broken relative links in `docs/product/` (`docs/product/architecture/README.md`, `docs/product/architecture/subsystems/scene_designer.md`, and `docs/product/specs/dsn/DSN-*.md`) are repaired so `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GEN-004` reports 0 violations.
+- [ ] `docs/engineering/guidelines/docs.md` is regenerated via `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories` and passes `DOC-GDL-001`.
+- [ ] Isolated unit tests in `tests/tools/ase_compliance/test_markdown_links.py` verify built-in namespace registration, broken-link detection, compliant links (files, directories, `#fragment`/`?query`, `<path>`, titles), and all exclusion/ignore cases using synthetic `tmp_path` fixtures.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-<!-- 
-Architecture and design decisions must be clarified during the review phase. 
-This prevents the agent or developer from making ad-hoc structural decisions during implementation.
-If a decision affects the global architecture, write an ADR first or update the global Guidelines.
--->
+
 #### Target Friction / Governance Scope
 - **Source / Trigger:** `TASK-308` retrospective — 55 broken relative spec links across 11 nested persona guides (`../../product/specs/fw/` instead of `../../../product/specs/fw/`) were only caught during the final subagent audit instead of failing fast at `--preflight`.
-- **Affected Skills / Scripts / Rules:** `tools/ase_compliance/builtin_rules/docs/markdown_links.py` (new `DOC-GEN-004`), `tests/tools/ase_compliance/test_markdown_links.py`, and regenerated `docs/engineering/guidelines/docs.md`.
+- **Affected Skills / Scripts / Rules:**
+  - `tools/ase_compliance/builtin_rules/docs/markdown_links.py` (new built-in rule `DOC-GEN-004`)
+  - `tests/tools/ase_compliance/test_markdown_links.py` (new isolated compliance unit tests)
+  - `docs/engineering/guidelines/docs.md` (regenerated via `ase_compliance docs --split-categories`)
+  - `docs/product/` (14 pre-existing broken relative links repaired in WP2)
 
-- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
-- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
+- **Data Model Changes:** None.
+- **Interface & API Changes:**
+  - New class `MarkdownRelativeLinkRule(TextFileRule)` in `tools/ase_compliance/builtin_rules/docs/markdown_links.py`:
+    - `metadata: RuleMetadata` (`id="DOC-GEN-004"`, `category="docs"`, `default_severity=Severity.ERROR`, `stages=(LifecycleStage.QA,)`, `checks=[CheckItem(id="DOC-GEN-004-C-01", ...)]`)
+    - `applies_to(self, *, file_path: Path) -> bool`
+    - `check_text(self, *, context: FileContext) -> list[Violation]`
+  - Decomposed private helper methods (keeping complexity well within Ruff `C901`/`PLR0912` limits):
+    - `_is_excluded_path(self, *, norm_path: str, parts: tuple[str, ...]) -> bool`
+    - `_iter_link_matches(self, *, lines: Sequence[str]) -> Iterator[tuple[int, int, str]]` (handles fenced code blocks and inline code stripping)
+    - `_extract_relative_path(self, *, raw_target: str) -> str | None` (strips optional title, `<...>`, `#fragment`, `?query`, and ignores external/anchor/empty targets)
+- **Design Decisions & Patterns:**
+  - **Built-in Rule Auto-Discovery:** Placing `MarkdownRelativeLinkRule` in `tools/ase_compliance/builtin_rules/docs/markdown_links.py` automatically registers it via `RuleRegistry` as a built-in rule (no `P-` prefix) active in `LifecycleStage.QA` (executed by both `run_qa.py --preflight` and `run_qa.py`).
+  - **File/Directory Existence Only:** Strips `#fragment` and `?query` and checks `(context.file_path.parent / target_path).resolve().exists()`, avoiding brittle Markdown heading-slug mismatches while catching all wrong relative depths, typos, and moved files.
+  - **Lifecycle Folder Exclusions:** Excludes `archive`, `templates`, `reports`, `IdeasGathering`, `docs/engineering/tasks/`, and `docs/engineering/specs/` because task/spec-session/audit-report files contain transient lifecycle paths or optional ungenerated log links.
+  - **Layer Boundaries:** Pure tooling rule under `tools/ase_compliance/builtin_rules/docs/`; zero imports from `src/pacframework/` or `src/pacdesigner/`.
+- **Declarative Overrides & Behavior Suppression:** Optional rule configuration via `[tool.ase-compliance.rules."DOC-GEN-004"]` supporting `exclude_segments: list[str]` and `exclude_prefixes: list[str]` (merged with or overriding defaults if explicitly configured).
 - **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
-      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
-      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/...`
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+  - [ ] **WP1: Implement `DOC-GEN-004` Built-in Rule & Isolated Unit Tests**
+    - Source: `tools/ase_compliance/builtin_rules/docs/markdown_links.py`
+    - Tests: `tests/tools/ase_compliance/test_markdown_links.py`
+    - Gate: `poetry run pytest tests/tools/ase_compliance/test_markdown_links.py -v` + `poetry run python -m tools.ase_compliance list-rules` -> `git commit`
+  - [ ] **WP2: Remediate Pre-Existing `docs/product/` Broken Links & Regenerate Guidelines**
+    - Docs: `docs/product/architecture/README.md`, `docs/product/architecture/subsystems/scene_designer.md`, `docs/product/specs/dsn/DSN-CANVAS.md`, `docs/product/specs/dsn/DSN-COMMAND-UNDO.md`, `docs/product/specs/dsn/DSN-CUTSCENE-EDITOR.md`, `docs/product/specs/dsn/DSN-HIERARCHY.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/specs/dsn/DSN-PREVIEW-RUNNER.md`, `docs/product/specs/dsn/DSN-PROJECT-IO.md`, `docs/product/specs/dsn/DSN-SHELL.md`, and regenerated `docs/engineering/guidelines/docs.md`
+    - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GEN-004` + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GDL-001` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Compliance, Independent Audit & Full Quality Gate**
+    - Verification: Independent read-only subagent audit against `TASK-309` ACs and compliance rule contracts + `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | `tools/ase_compliance/builtin_rules/docs/markdown_links.py` | Source | 0 (new) | ~150 | Keep (green zone <= 500 LOC) |
+  | `tests/tools/ase_compliance/test_markdown_links.py` | Test | 0 (new) | ~170 | Keep (green zone <= 500 LOC) |
+- **ADR Reference:** None required (follows existing built-in `TextFileRule` pattern in `tools/ase_compliance/builtin_rules/docs/`).
 
 ---
 
