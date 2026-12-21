@@ -2,7 +2,7 @@
 id: TASK-311
 title: Fix ParallaxLayerElement Y-Axis Coordinate Projection Parity
 type: task
-status: ready_to_implement
+status: validating
 task_type: BUG_FIX
 description: "Task TASK-311: Fix ParallaxLayerElement Y-Axis Coordinate Projection Parity."
 tags: [task, bug_fix]
@@ -11,14 +11,14 @@ tags: [task, bug_fix]
 # TASK-311: Fix ParallaxLayerElement Y-Axis Coordinate Projection Parity
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:**
   - Specifications: [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-002`, `F-DSN-CANVAS-002-C-001`), [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md) (`F-FW-SCENE-RENDERING-002-C-002`, `F-FW-SCENE-RENDERING-006-C-003`)
   - Active Guidelines: [architecture.md](../../guidelines/architecture.md) (`DES-ARC-004`), [code.md](../../guidelines/code.md) (`CDE-QT6-009`), [tests.md](../../guidelines/tests.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `b7362031-927c-44d5-8a3e-2b31f2ddab10`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `b7362031-927c-44d5-8a3e-2b31f2ddab10`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-311-thoughts.md](../../../scratch/TASK-311-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -51,12 +51,12 @@ No modifications allowed during implementation without moving the task back to U
 Fix the Y-axis coordinate inversion defect in `pacdesigner`'s `ParallaxLayerElement.draw_game_pane()` so parallax scenery layers project from canonical bottom-left game coordinates (`+Y` up) into top-left Qt `QPainter` canvas coordinates (`+Y` down) via `pacframework.rendering.layout.project_bottom_left_to_top_left`. This restores exact 1:1 vertical orientation parity between the Scene Designer `GamePane` and the Arcade runtime `ParallaxSceneryRenderer` (`F-DSN-CANVAS-002-C-001`, `DES-ARC-004`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] In `pacdesigner` `GamePane`, a positive `SceneryLayerModel.offset_y` shifts the parallax layer **upward** (smaller Qt `canvas_y`), and a negative `offset_y` shifts the layer **downward** (larger Qt `canvas_y`), matching `ParallaxSceneryRenderer` in Preview/runtime 1:1.
-- [ ] Vertical parallax shifts from `set_camera_offset(offset=Point(x=..., y=...))` project identically from bottom-left game space into top-left Qt canvas space.
-- [ ] `repeat_y=True` tiling generates tile origins in bottom-left game space and projects each tile rect via `project_bottom_left_to_top_left(..., scene_height=self._world_height)` without gaps or inverted placement.
-- [ ] `ParallaxLayerElement.compute_world_origin()` continues to return canonical bottom-left game-space `(world_x, world_y)` coordinates unchanged.
-- [ ] Unit tests in `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py` reproduce the bug before the fix and pass after the fix with `F-DSN-CANVAS-002-C-001` parity verified for positive/negative `offset_y`, non-zero `camera_y`, and `repeat_y=True`.
-- [ ] `demo_game/assets/data/scenes/room_wild_west.yaml` updates its parallax layer `offset_y` values to canonical Y-up coordinates (`layer_1: 50`, `layer_2: -8`, `layer_3: -30`) so both `pacdesigner` and Preview render the intended layout identically.
+- [x] In `pacdesigner` `GamePane`, a positive `SceneryLayerModel.offset_y` shifts the parallax layer **upward** (smaller Qt `canvas_y`), and a negative `offset_y` shifts the layer **downward** (larger Qt `canvas_y`), matching `ParallaxSceneryRenderer` in Preview/runtime 1:1.
+- [x] Vertical parallax shifts from `set_camera_offset(offset=Point(x=..., y=...))` project identically from bottom-left game space into top-left Qt canvas space.
+- [x] `repeat_y=True` tiling generates tile origins in bottom-left game space and projects each tile rect via `project_bottom_left_to_top_left(..., scene_height=self._world_height)` without gaps or inverted placement.
+- [x] `ParallaxLayerElement.compute_world_origin()` continues to return canonical bottom-left game-space `(world_x, world_y)` coordinates unchanged.
+- [x] Unit tests in `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py` reproduce the bug before the fix and pass after the fix with `F-DSN-CANVAS-002-C-001` parity verified for positive/negative `offset_y`, non-zero `camera_y`, and `repeat_y=True`.
+- [x] `demo_game/assets/data/scenes/room_wild_west.yaml` updates its parallax layer `offset_y` values to canonical Y-up coordinates (`layer_1: 50`, `layer_2: -8`, `layer_3: -30`) so both `pacdesigner` and Preview render the intended layout identically.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -76,18 +76,18 @@ Fix the Y-axis coordinate inversion defect in `pacdesigner`'s `ParallaxLayerElem
   - **PySide6 Whitelist Check (`P-CDE-PYT-007`):** Reuses existing `QRectF(...)` and `painter.drawPixmap(...)` calls; no new C++ Qt whitelist entries in `pyproject.toml` are needed.
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Unit Tests (`DOC-TSK-005`)**
+  - [x] **WP1: Bug Reproduction & Regression Unit Tests (`DOC-TSK-005`)**
     - Source: None
     - Tests: `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py`
     - Details: Add focused unit tests asserting `project_bottom_left_to_top_left` Y-inversion parity for positive `offset_y` (`+30` -> Qt `y = -30`), negative `offset_y` (`-50` -> Qt `y = +50`), non-zero `camera_y` with `scroll_factor_y < 1.0`, and `repeat_y=True` tiling. Confirm the new tests fail against the unfixed implementation.
     - Gate: `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py -v` (expected RED on new cases) -> `git commit`
-  - [ ] **WP2: Fix Y-Axis Projection in `ParallaxLayerElement` & Align `room_wild_west.yaml`**
+  - [x] **WP2: Fix Y-Axis Projection in `ParallaxLayerElement` & Align `room_wild_west.yaml`**
     - Source: `src/pacdesigner/canvaspane/elements/parallax_layer_element.py`
     - Assets: `demo_game/assets/data/scenes/room_wild_west.yaml`
     - Tests: `tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py`
     - Details: Import `project_bottom_left_to_top_left` from `pacframework.rendering.layout` and project each tile `(x_pos, y_pos, scaled_w, scaled_h)` against `scene_height=self._world_height` inside `draw_game_pane()`. Update `demo_game/assets/data/scenes/room_wild_west.yaml` layer `offset_y` values (`layer_1: -50 -> 50`, `layer_2: 8 -> -8`, `layer_3: 30 -> -30`).
     - Gate: `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py -v` (all GREEN) + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP3: Compliance, Independent Audit & Full Quality Gate**
     - Verification: Independent read-only subagent audit against `TASK-311` ACs, `F-DSN-CANVAS-002-C-001`, and `DES-ARC-004` + `poetry run python run_qa.py` -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -104,24 +104,25 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture.md).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: `pacdesigner.canvaspane.elements`**
+  - [MODIFY] [parallax_layer_element.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/parallax_layer_element.py) — Projected tiled parallax rectangles through `pacframework.rendering.layout.project_bottom_left_to_top_left` inside `draw_game_pane()`.
+- [x] **Component: `demo_game` Scene Assets**
+  - [MODIFY] [room_wild_west.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_wild_west.yaml) — Aligned layer `offset_y` values to canonical Y-up coordinates (`layer_1: 50`, `layer_2: -8`, `layer_3: -30`).
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_parallax_layer_element.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py) — Added 4 reproduction/regression cases covering positive/negative `offset_y`, vertical camera parallax shift, and `repeat_y=True` tiling projection.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Added 4 failing reproduction tests in `test_parallax_layer_element.py`; verified exact Y-axis inversion failure (`4 failed, 3 passed`: `30.0 != -30.0`, `-50.0 != 50.0`, `70.0 != -70.0`, `[-330.0, 30.0] != [330.0, -30.0]`).
+- **WP2 Completed:** Applied `project_bottom_left_to_top_left` projection in `ParallaxLayerElement.draw_game_pane()` and updated `room_wild_west.yaml` `offset_y` values (`50`, `-8`, `-30`). Verified targeted unit tests (`7 passed` in `0.93s`) and `run_qa.py --preflight` (`8/8 PASS`).
+- **WP3 Independent Audit:** Read-only `research` subagent (`Compliance Audit Reviewer`, `0dc08922-707e-42fc-9e88-275121e58e1b`) returned **PASS (Zero Defects)** across all 6 ACs, `project_bottom_left_to_top_left` contract parity (`F-DSN-CANVAS-002-C-001`, `DES-ARC-004`), `repeat_y=True` tiling continuity, `room_wild_west.yaml` Y-up alignment, and unit test strictness.
 
 ---
 
@@ -131,45 +132,64 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted `ParallaxLayerElement` suite -> `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py -v` (`7 passed`)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (`15/15 PASS`)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (86.83s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.33s)
+  [PASS]  Ruff Lint Check (Framework) (0.32s)
+  [PASS]  Pyright Type Check (Framework) (42.50s)
+  [PASS]  ASE Static Compliance Check (41.08s)
+  [PASS]  Pytest Functional (Framework) (55.38s)
+  [PASS]  Pytest E2E (Scene Designer) (16.16s)
+  [PASS]  Pytest E2E (Framework) (12.24s)
+  [PASS]  Pytest Tools (45.74s)
+  [PASS]  Pytest Repository Scripts (16.28s)
+  [PASS]  Pytest Agent Skills (48.76s)
+  [PASS]  Ruff Format Check (Demo Game) (0.27s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.29s)
+  [PASS]  Pyright Type Check (Demo Game) (6.89s)
+  [PASS]  Pytest Functional (Demo Game) (17.38s)
+  [PASS]  Pytest Compliance (Demo Game) (13.17s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 9 user turns / 59 agent steps
+- **Phases (Tools & Turns):** Prep: 66 tools (7 user turns) | Impl: 36 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 7 calls (before first code edit) | Prep Orient: 66 calls
+- **Total Tool Invocations:** 102
+- **Top Tools:** `read_file`: 27 (26.5%), `call_mcp_tool`: 26 (25.5%), `run_command`: 19 (18.6%), `edit_file`: 13 (12.7%), `update_focus`: 11 (10.8%)
+- **Code Churn:** +77 / -42 lines (Net: +35, Total: 119 across 5 files)
+- **Read-to-Write Ratio:** 14.00 | **AST-to-View Ratio:** 0.96 | **Targeted Inspection Ratio:** 1.00
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

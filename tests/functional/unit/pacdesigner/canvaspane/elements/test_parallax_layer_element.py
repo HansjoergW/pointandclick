@@ -99,3 +99,89 @@ class TestParallaxLayerElement:
         painter = MagicMock(spec=QPainter)
         element.draw_game_pane(painter=painter)
         assert painter.drawPixmap.call_count == 0
+
+    @pytest.mark.parametrize(
+        ("offset_y", "expected_canvas_y"),
+        [
+            (30.0, -30.0),
+            (-50.0, 50.0),
+        ],
+    )
+    def test_draw_game_pane_projects_offset_y_from_bottom_left_to_top_left(
+        self,
+        qapp: QApplication,
+        offset_y: float,
+        expected_canvas_y: float,
+    ) -> None:
+        """Positive offset_y shifts upward (negative Qt Y) and negative offset_y shifts downward."""
+        _ = qapp
+        pixmap = QPixmap(640, 360)
+        element = ParallaxLayerElement(
+            element_id="layer:offset_test",
+            pixmap=pixmap,
+            z_index=-10,
+            scroll_factor_x=1.0,
+            scroll_factor_y=1.0,
+            offset_x=0.0,
+            offset_y=offset_y,
+            world_width=1920.0,
+            world_height=360.0,
+        )
+        painter = MagicMock(spec=QPainter)
+
+        element.draw_game_pane(painter=painter)
+
+        assert painter.drawPixmap.call_count == 1
+        target_rect: QRectF = painter.drawPixmap.call_args.args[0]
+        assert target_rect.y() == pytest.approx(expected_canvas_y)
+        assert target_rect.height() == pytest.approx(360.0)
+
+    def test_draw_game_pane_projects_vertical_camera_parallax_to_top_left(self, qapp: QApplication) -> None:
+        """Vertical camera parallax shift projects from bottom-left game space to top-left Qt canvas space."""
+        _ = qapp
+        pixmap = QPixmap(640, 360)
+        element = ParallaxLayerElement(
+            element_id="layer:cam_parallax",
+            pixmap=pixmap,
+            z_index=-5,
+            scroll_factor_x=1.0,
+            scroll_factor_y=0.4,
+            offset_x=0.0,
+            offset_y=10.0,
+            world_width=1920.0,
+            world_height=360.0,
+        )
+        element.set_camera_offset(offset=Point(x=0.0, y=100.0))
+        painter = MagicMock(spec=QPainter)
+
+        element.draw_game_pane(painter=painter)
+
+        assert painter.drawPixmap.call_count == 1
+        target_rect: QRectF = painter.drawPixmap.call_args.args[0]
+        # Game-space origin_y = 100 * (1 - 0.4) + 10 = 70 -> Qt canvas_y = 360 - (70 + 360) = -70
+        assert target_rect.y() == pytest.approx(-70.0)
+
+    def test_draw_game_pane_projects_repeating_y_tiles_to_top_left(self, qapp: QApplication) -> None:
+        """Repeating vertical parallax tiles project each tile from bottom-left game space to Qt top-left space."""
+        _ = qapp
+        pixmap = QPixmap(640, 360)
+        element = ParallaxLayerElement(
+            element_id="layer:repeat_y",
+            pixmap=pixmap,
+            z_index=-15,
+            scroll_factor_x=1.0,
+            scroll_factor_y=1.0,
+            offset_x=0.0,
+            offset_y=30.0,
+            repeat_x=False,
+            repeat_y=True,
+            world_width=640.0,
+            world_height=360.0,
+        )
+        painter = MagicMock(spec=QPainter)
+
+        element.draw_game_pane(painter=painter)
+
+        assert painter.drawPixmap.call_count == 2
+        drawn_rects: list[QRectF] = [call.args[0] for call in painter.drawPixmap.call_args_list]
+        assert [r.y() for r in drawn_rects] == [pytest.approx(330.0), pytest.approx(-30.0)]
