@@ -1,0 +1,48 @@
+id: room_wild_west
+player:
+  start_point: [75, 35]
+  walkbox:
+  - [10, 10]
+  - [1910, 10]
+  - [1910, 60]
+  - [10, 60]
+  initial_action: wait
+  entrances:
+    room_street:
+      position: [40, 35]
+      direction: right
+scenery:
+  layers:
+  - id: layer_1
+    image: assets/backgrounds/wild_west_far_back.jpeg
+    z_index: -20
+    scroll_factor_x: 0.45
+    scroll_factor_y: 1.0
+    repeat_x: false
+    repeat_y: false
+    offset_x: 0
+    offset_y: -50
+  - id: layer_2
+    image: assets/backgrounds/wild_west_med_back_3.png
+    z_index: -10
+    scroll_factor_x: 0.55
+    scroll_factor_y: 1.0
+    repeat_x: false
+    repeat_y: false
+    offset_x: 0
+    offset_y: 8
+  - id: layer_3
+    image: assets/backgrounds/wild_west_building_front_2.png
+    z_index: -5
+    scroll_factor_x: 1.0
+    scroll_factor_y: 0.4
+    repeat_x: false
+    repeat_y: false
+    offset_x: 0
+    offset_y: 30
+  world_bounds:
+    width: 1920
+    height: 360
+  drawings: []
+hotspots: []
+cutscenes: {}
