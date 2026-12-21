@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-309: Add Built-in DOC-GEN-004 Relative Markdown Link Integrity Rule
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Trigger Retrospective: [TASK-308](../archive/TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md)
@@ -181,30 +181,27 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 6 user turns / 53 agent steps
+- **Phases (Tools & Turns):** Prep: 42 tools (4 user turns) | Impl: 62 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 8 calls (before first code edit) | Prep Orient: 42 calls
+- **Total Tool Invocations:** 104
+- **Top Tools:** `read_file`: 32 (30.8%), `run_command`: 22 (21.2%), `edit_file`: 21 (20.2%), `update_focus`: 13 (12.5%), `update_steps`: 5 (4.8%)
+- **Code Churn:** +187 / -65 lines (Net: +122, Total: 252 across 14 files)
+- **Read-to-Write Ratio:** 6.40 | **AST-to-View Ratio:** 0.12 | **Targeted Inspection Ratio:** 0.16
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - Audited `docs/engineering/lessons_learned.md` for `TASK-309` (0 recurring friction patterns; clean first-pass WP1/WP2/WP3 execution with 0 preflight/QA retries).
 - Running a lightweight workspace audit during `/review-task` before authoring a new built-in compliance rule (`DOC-GEN-004`) surfaced 14 pre-existing broken `docs/product/` links and 15 lifecycle-folder links upfront, preventing late preflight surprises and enabling clean WP2 remediation scoping.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
