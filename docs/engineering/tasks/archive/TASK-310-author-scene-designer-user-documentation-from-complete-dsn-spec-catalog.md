@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-310: Author Scene Designer User Documentation from Complete DSN Spec Catalog
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** GENERAL
 - **References:**
   - Blueprint Precedent: [TASK-308](../archive/TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md)
@@ -53,12 +53,12 @@ No modifications allowed during implementation without moving the task back to U
 Derive comprehensive, modular Scene Designer (`pacdesigner`) User Documentation under `docs/user/designer/` directly from the complete `docs/product/specs/dsn/` specification catalog (9 `ACTIVE` `DSN-*.md` specs, 65 `IMPLEMENTED` `F-DSN-*` features), mirroring the exact structure, quality bar, and traceability model established for the framework in `TASK-308`. Include `## Spec Traceability` tables covering 100% of `IMPLEMENTED` `F-DSN-*` features (excluding `DRAFT`/`DEFINED`/`RETIRED` entries such as `F-DSN-CUTSCENE-EDITOR-006`), link `docs/user/designer/README.md` from root `README.md` and `docs/user/framework/README.md`, and enforce ongoing anti-drift coverage via an automated compliance rule (`P-DOC-SPC-009`) with isolated synthetic unit tests and regenerated guidelines.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Modular User Documentation Tree (`docs/user/designer/`):** All 9 planned user documentation files exist under `docs/user/designer/` (hub `README.md`, `quickstart.md`, `workspace-and-shell.md`, `canvas-and-manipulation.md`, `hierarchy-and-entities.md`, `property-inspectors.md`, `cutscene-editor.md`, `lpc-sprite-creator.md`, and `preview-and-debugging.md`), each with valid YAML frontmatter (`id: UG-DSN-*`, `title`, `type: userguide`, `status: active`) compliant with `DOC-GEN-002` and strictly English prose compliant with `DOC-GEN-003`.
-- [ ] **100% `IMPLEMENTED` `F-DSN-*` Spec Traceability (65/65 Features):** Every `Status: IMPLEMENTED` `F-DSN-*` feature across all 9 `docs/product/specs/dsn/DSN-*.md` specifications (including `F-DSN-CANVAS-016` after fixing backtick tolerance in `STATUS_ATTR_PATTERN`) is explicitly documented and referenced in a `## Spec Traceability` table in at least one guide under `docs/user/designer/`. Non-implemented features (`DEFINED` `F-DSN-CUTSCENE-EDITOR-006`) are excluded.
-- [ ] **Ground-Truth Accuracy, Relative Links & Ubiquitous Language:** All launch commands (`pacdesigner`, `pac lpc-creator`, `pac preview`), keyboard shortcuts, UI labels, dock/pane names (`GamePane`, `GuidePane`, `EditorPane`), and YAML snippets (using compact flow coordinates `[x, y]` per `DOC-AST-003`) are verified against `docs/product/specs/dsn/` and `src/pacdesigner/` via `ast-inspector` MCP. All relative Markdown links resolve to existing files, and no forbidden glossary terms appear (`docs/domain/glossary.md`).
-- [ ] **Root & Cross-Guide Navigation Integration:** Root `README.md` includes a direct link to `docs/user/designer/README.md` in its Documentation section, and `docs/user/framework/README.md` cross-links to the Scene Designer documentation hub (and vice versa).
-- [ ] **Automated Anti-Drift Compliance Rule (`P-DOC-SPC-009`) & Status Parser Fix:** Project-specific compliance rule `P-DOC-SPC-009` (`DesignerUserDocCoverageRule` in `rules/compliance/spec/user_doc_coverage_rule.py`, sharing parameterized coverage logic with `P-DOC-SPC-008`) and backtick-tolerant `STATUS_ATTR_PATTERN` in `rules/compliance/spec/support.py` are implemented and pass isolated synthetic unit tests (`tests/tools/compliance_rules/test_user_doc_coverage_rule.py`) verifying: (a) `P-` namespace registration, (b) detection of uncovered `IMPLEMENTED` `F-DSN-*` features (including backticked `Status: \`IMPLEMENTED\``), (c) exclusion of `DRAFT`/`DEFINED`/`RETIRED` features (e.g. `F-DSN-CUTSCENE-EDITOR-006`), (d) detection of stale/unknown or unimplemented `F-DSN-*` IDs referenced in `docs/user/designer/`, and (e) clean pass on compliant synthetic fixtures.
-- [ ] **Guidelines Synchronization & Full QA Gate:** `docs/engineering/guidelines/spec.md` is regenerated via `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories`, and `poetry run python run_qa.py` plus an independent read-only subagent audit pass with 0 violations, 0 broken relative links, 0 spec drift (`DOC-SPC-002`, `DOC-GDL-001`, `P-DOC-SPC-007`, `P-DOC-SPC-008`, `P-DOC-SPC-009`), and >=90% test coverage.
+- [x] **Modular User Documentation Tree (`docs/user/designer/`):** All 9 planned user documentation files exist under `docs/user/designer/` (hub `README.md`, `quickstart.md`, `workspace-and-shell.md`, `canvas-and-manipulation.md`, `hierarchy-and-entities.md`, `property-inspectors.md`, `cutscene-editor.md`, `lpc-sprite-creator.md`, and `preview-and-debugging.md`), each with valid YAML frontmatter (`id: UG-DSN-*`, `title`, `type: userguide`, `status: active`) compliant with `DOC-GEN-002` and strictly English prose compliant with `DOC-GEN-003`.
+- [x] **100% `IMPLEMENTED` `F-DSN-*` Spec Traceability (65/65 Features):** Every `Status: IMPLEMENTED` `F-DSN-*` feature across all 9 `docs/product/specs/dsn/DSN-*.md` specifications (including `F-DSN-CANVAS-016` after fixing backtick tolerance in `STATUS_ATTR_PATTERN`) is explicitly documented and referenced in a `## Spec Traceability` table in at least one guide under `docs/user/designer/`. Non-implemented features (`DEFINED` `F-DSN-CUTSCENE-EDITOR-006`) are excluded.
+- [x] **Ground-Truth Accuracy, Relative Links & Ubiquitous Language:** All launch commands (`pacdesigner`, `pac lpc-creator`, `pac preview`), keyboard shortcuts, UI labels, dock/pane names (`GamePane`, `GuidePane`, `EditorPane`), and YAML snippets (using compact flow coordinates `[x, y]` per `DOC-AST-003`) are verified against `docs/product/specs/dsn/` and `src/pacdesigner/` via `ast-inspector` MCP. All relative Markdown links resolve to existing files, and no forbidden glossary terms appear (`docs/domain/glossary.md`).
+- [x] **Root & Cross-Guide Navigation Integration:** Root `README.md` includes a direct link to `docs/user/designer/README.md` in its Documentation section, and `docs/user/framework/README.md` cross-links to the Scene Designer documentation hub (and vice versa).
+- [x] **Automated Anti-Drift Compliance Rule (`P-DOC-SPC-009`) & Status Parser Fix:** Project-specific compliance rule `P-DOC-SPC-009` (`DesignerUserDocCoverageRule` in `rules/compliance/spec/user_doc_coverage_rule.py`, sharing parameterized coverage logic with `P-DOC-SPC-008`) and backtick-tolerant `STATUS_ATTR_PATTERN` in `rules/compliance/spec/support.py` are implemented and pass isolated synthetic unit tests (`tests/tools/compliance_rules/test_user_doc_coverage_rule.py`) verifying: (a) `P-` namespace registration, (b) detection of uncovered `IMPLEMENTED` `F-DSN-*` features (including backticked `Status: \`IMPLEMENTED\``), (c) exclusion of `DRAFT`/`DEFINED`/`RETIRED` features (e.g. `F-DSN-CUTSCENE-EDITOR-006`), (d) detection of stale/unknown or unimplemented `F-DSN-*` IDs referenced in `docs/user/designer/`, and (e) clean pass on compliant synthetic fixtures.
+- [x] **Guidelines Synchronization & Full QA Gate:** `docs/engineering/guidelines/spec.md` is regenerated via `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories`, and `poetry run python run_qa.py` plus an independent read-only subagent audit pass with 0 violations, 0 broken relative links, 0 spec drift (`DOC-SPC-002`, `DOC-GDL-001`, `P-DOC-SPC-007`, `P-DOC-SPC-008`, `P-DOC-SPC-009`), and >=90% test coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None (no changes to `src/pacframework/`, `src/paccli/`, `src/pacdesigner/`, or `demo_game/` runtime models).
@@ -96,7 +96,7 @@ Derive comprehensive, modular Scene Designer (`pacdesigner`) User Documentation 
   - [x] **WP3: Property Inspectors, Cutscene Editor, LPC Sprite Creator, Preview Runner Guides & Root Navigation Integration**
     - Docs: `docs/user/designer/property-inspectors.md`, `docs/user/designer/cutscene-editor.md`, `docs/user/designer/lpc-sprite-creator.md`, `docs/user/designer/preview-and-debugging.md`, `README.md`, `docs/user/framework/README.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule P-DOC-SPC-009 --rule P-DOC-SPC-008 --rule DOC-GEN-002 --rule DOC-GEN-003 --rule DOC-AST-003` + automated relative Markdown link verification script across `docs/user/designer/*.md` -> `git commit`
-  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP4: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (full monolithic QA gate including `P-DOC-SPC-008`, `P-DOC-SPC-009`, `DOC-GDL-001`, `DOC-GEN-002`, `DOC-GEN-003`, `DOC-SPC-002`, `P-DOC-SPC-007`) + independent read-only subagent audit -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -138,7 +138,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP2 completed (`1ed9aa83`):** Authored 5 documentation files under `docs/user/designer/` (`README.md`, `quickstart.md`, `workspace-and-shell.md`, `canvas-and-manipulation.md`, `hierarchy-and-entities.md`) covering 36 `IMPLEMENTED` features across `DSN-SHELL`, `DSN-PROJECT-IO`, `DSN-COMMAND-UNDO`, `DSN-CANVAS`, and `DSN-HIERARCHY`; passed `DOC-GEN-002`, `DOC-GEN-003`, and `DOC-AST-003` with 0 violations.
 - **WP3 completed (`bb7b9ffe`):** Authored remaining 4 guides (`property-inspectors.md`, `cutscene-editor.md`, `lpc-sprite-creator.md`, `preview-and-debugging.md`) covering all remaining 29 `IMPLEMENTED` features (`65/65` total; `DEFINED` `F-DSN-CUTSCENE-EDITOR-006` excluded), integrated links in root `README.md` and `docs/user/framework/README.md`; verified `P-DOC-SPC-009`, `P-DOC-SPC-008`, `DOC-GEN-002`, `DOC-GEN-003`, and `DOC-AST-003` (0 violations) plus 104/104 valid relative Markdown links (0 broken).
 - **WP4 Independent Audit & Remediation:** Independent read-only `research` subagent verified 9/9 guides, 65/65 `IMPLEMENTED` `F-DSN-*` coverage, 0 `DEFINED`/stale IDs, 104/104 valid relative links, and `P-DOC-SPC-009` compliance, and caught 4 remediated defects: (1) replaced `"preview window"` with `"Scene Debug View window"` in `quickstart.md`, (2) replaced `"coordinate pair"` with ``"`PixelPoint`"`` in `workspace-and-shell.md`, (3) replaced `"turntable preview"` wording with ``"`loop` animation preview"`` in `lpc-sprite-creator.md` and `README.md`, and (4) wrapped `E501` 132-char `good_example` literal in `rules/compliance/spec/user_doc_coverage_rule.py`.
-- **WP4 QA Gate (Blocked by Windows OpenGL Driver State):** `run_qa.py` passed 13/15 checks (including Ruff Format/Lint, Pyright, ASE Static Compliance `P-DOC-SPC-008`/`P-DOC-SPC-009`/`DOC-GDL-001`, Pytest E2E Scene Designer, Pytest Tools, Repository Scripts, Agent Skills, and all Demo Game checks). `Pytest Functional (Framework)` and `Pytest E2E (Framework)` failed solely with `pyglet.gl.lib.MissingFunctionException: wglChoosePixelFormatARB` (Windows locked/disconnected display OpenGL fallback); awaiting desktop unlock to re-run `run_qa.py`.
+- **WP4 QA Gate Completed:** `poetry run python run_qa.py` passed 15/15 checks (95.39s elapsed) with 0 violations, 0 spec drift, and >=90% test coverage.
 
 ---
 
@@ -148,45 +148,65 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/tools/compliance_rules/test_user_doc_coverage_rule.py -v` -> 12 passed (0.65s)
+- [x] **Static Code Analysis & Full QA Suite:** `poetry run python run_qa.py` -> All 15 checks passed (95.39s)
 
 ### 2. Compliance Check
 - [x] Layer boundaries are respected (`P-DOC-SPC-009` in `rules/compliance/spec/`, tests in `tests/tools/compliance_rules/`).
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 - [x] Independent read-only subagent audit completed against target spec/invariants/guideline (all reported defects resolved and re-verified).
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (95.39s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.52s)
+  [PASS]  Ruff Lint Check (Framework) (0.58s)
+  [PASS]  Pyright Type Check (Framework) (47.62s)
+  [PASS]  ASE Static Compliance Check (48.63s)
+  [PASS]  Pytest Functional (Framework) (62.77s)
+  [PASS]  Pytest E2E (Scene Designer) (16.15s)
+  [PASS]  Pytest E2E (Framework) (13.81s)
+  [PASS]  Pytest Tools (52.79s)
+  [PASS]  Pytest Repository Scripts (16.12s)
+  [PASS]  Pytest Agent Skills (54.41s)
+  [PASS]  Ruff Format Check (Demo Game) (0.39s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.35s)
+  [PASS]  Pyright Type Check (Demo Game) (7.59s)
+  [PASS]  Pytest Functional (Demo Game) (17.80s)
+  [PASS]  Pytest Compliance (Demo Game) (13.28s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 8 user turns / 71 agent steps
+- **Phases (Tools & Turns):** Prep: 42 tools (5 user turns) | Impl: 89 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 8 calls (before first code edit) | Prep Orient: 42 calls
+- **Total Tool Invocations:** 131
+- **Top Tools:** `read_file`: 42 (32.1%), `edit_file`: 31 (23.7%), `run_command`: 29 (22.1%), `update_focus`: 10 (7.6%), `write_file`: 9 (6.9%)
+- **Code Churn:** +604 / -212 lines (Net: +392, Total: 816 across 16 files)
+- **Read-to-Write Ratio:** 2.80 | **AST-to-View Ratio:** 0.10 | **Targeted Inspection Ratio:** 0.12
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `task-92.log` (5 views): `C:/Users/hansj/.gemini/antigravity/brain/276b1fb2-099d-4bb5-8bea-98bfb356f33f/.system_generated/tasks/task-92.log`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (5x on 'task-92.log'). Consider decomposing this module, caching symbol references, or creating a specialized index.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Verify spec-parsing regexes (`STATUS_ATTR_PATTERN` in `rules/compliance/spec/support.py`) against live spec files during task review; tolerating optional Markdown backticks (`\`IMPLEMENTED\``) prevented silently dropping `F-DSN-CANVAS-016` from `P-DOC-SPC-009` coverage.
+- Flat single-level documentation trees (`docs/user/designer/*.md`) paired with an automated relative-link verification check eliminated the multi-level broken-link regression seen in `TASK-308` (104/104 valid links on first pass).
+- Independent read-only `research` subagent audit reliably caught subtle forbidden glossary synonyms (`Preview Window`, `Coordinate Pair`, `Turntable Preview`) and an `E501` line-length violation prior to the final `run_qa.py` gate.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
