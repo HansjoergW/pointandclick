@@ -26,7 +26,7 @@ related_specs:
 > **So that** I can instantly verify how the player character navigates the scene in the real Arcade engine without manually launching the CLI.
 
 ### E2E Use Cases
-- [UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox](../../usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
+- [UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox](../../usecases/dsn/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
 
 ### Related Specifications
 - [SPEC-DSN-PROJECT-IO](./DSN-PROJECT-IO.md) — Saves dirty scene data or exports temporary scene configurations prior to preview launch.

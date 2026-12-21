@@ -30,7 +30,7 @@ related_specs:
 > **So that** I can seamlessly navigate tools, open projects, toggle views, and trigger gameplay previews without visual clutter.
 
 ### E2E Use Cases
-- [UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox](../../usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
+- [UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox](../../usecases/dsn/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
 
 ### Related Specifications
 - [SPEC-DSN-CANVAS](./DSN-CANVAS.md) — Main central canvas view hosted inside the shell layout.

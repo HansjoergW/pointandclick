@@ -28,7 +28,7 @@ related_specs:
 > **So that** I can adjust coordinates, IDs, interaction verbs, and movement patrol points with numeric precision.
 
 ### E2E Use Cases
-- [UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox](../../usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
+- [UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox](../../usecases/dsn/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
 
 ### Related Specifications
 - [SPEC-DSN-CANVAS](./DSN-CANVAS.md) — Property adjustments in inspector panels update visual canvas items in-place.

@@ -2,7 +2,7 @@
 id: TASK-309
 title: Add Built-in DOC-GEN-004 Relative Markdown Link Integrity Rule
 type: task
-status: ready_to_implement
+status: validating
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-309: Add Built-in DOC-GEN-004 Relative Markdown Link Integrity Rule."
 tags: [task, harness_optimization]
@@ -11,14 +11,14 @@ tags: [task, harness_optimization]
 # TASK-309: Add Built-in DOC-GEN-004 Relative Markdown Link Integrity Rule
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Trigger Retrospective: [TASK-308](../archive/TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md)
   - Active Guidelines: [docs.md](../../guidelines/docs.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `c4debf99-b0f3-40a8-911e-a012a9616a4d`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `c4debf99-b0f3-40a8-911e-a012a9616a4d`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-309-thoughts.md](../../../scratch/TASK-309-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -51,13 +51,13 @@ No modifications allowed during implementation without moving the task back to U
 Add a built-in `ase_compliance` rule `DOC-GEN-004` (`MarkdownRelativeLinkRule`, `TextFileRule`, category `docs`) that statically verifies relative internal Markdown links across `README.md` and permanent living documentation under `docs/**/*.md` (excluding lifecycle/snapshot folders such as `tasks/`, `specs/` sessions, `reports/`, `archive/`, and `templates/`, as well as fenced code blocks and inline code spans). Remediate the 14 pre-existing broken relative links in `docs/product/` so the rule passes cleanly on `main` and catches broken relative path depths deterministically during `run_qa.py --preflight`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `DOC-GEN-004` (`MarkdownRelativeLinkRule`) is registered as a built-in `TextFileRule` in category `docs` (ID `DOC-GEN-004`, CheckItem `DOC-GEN-004-C-01`, no `P-` prefix, stage `LifecycleStage.QA`) and executes automatically in `run_qa.py --preflight` and `run_qa.py`.
-- [ ] `MarkdownRelativeLinkRule.applies_to` targets `README.md` and `docs/**/*.md`, excluding lifecycle/snapshot paths (`archive`, `templates`, `reports`, `IdeasGathering`, `docs/engineering/tasks/`, and `docs/engineering/specs/`), with optional config override support.
-- [ ] Standard Markdown inline links `[text](target)` and image links `![alt](target)` (including `<target>` angle brackets and optional `"title"` / `'title'`) are resolved relative to the source file's parent directory after stripping `#fragment` and `?query`; non-existent targets emit an `ERROR` `Violation` with exact 1-based line number, column, and unresolved target path.
-- [ ] External URLs (`http://`, `https://`, `mailto:`, `file://`, `data:`, `conversation://`), pure same-file anchors (`#heading`), empty targets, links inside fenced code blocks (```` ``` ```` / `~~~`), and links inside inline code spans (`` `...` ``) are ignored without false positives.
-- [ ] All 14 pre-existing broken relative links in `docs/product/` (`docs/product/architecture/README.md`, `docs/product/architecture/subsystems/scene_designer.md`, and `docs/product/specs/dsn/DSN-*.md`) are repaired so `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GEN-004` reports 0 violations.
-- [ ] `docs/engineering/guidelines/docs.md` is regenerated via `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories` and passes `DOC-GDL-001`.
-- [ ] Isolated unit tests in `tests/tools/ase_compliance/test_markdown_links.py` verify built-in namespace registration, broken-link detection, compliant links (files, directories, `#fragment`/`?query`, `<path>`, titles), and all exclusion/ignore cases using synthetic `tmp_path` fixtures.
+- [x] `DOC-GEN-004` (`MarkdownRelativeLinkRule`) is registered as a built-in `TextFileRule` in category `docs` (ID `DOC-GEN-004`, CheckItem `DOC-GEN-004-C-01`, no `P-` prefix, stage `LifecycleStage.QA`) and executes automatically in `run_qa.py --preflight` and `run_qa.py`.
+- [x] `MarkdownRelativeLinkRule.applies_to` targets `README.md` and `docs/**/*.md`, excluding lifecycle/snapshot paths (`archive`, `templates`, `reports`, `IdeasGathering`, `docs/engineering/tasks/`, and `docs/engineering/specs/`), with optional config override support.
+- [x] Standard Markdown inline links `[text](target)` and image links `![alt](target)` (including `<target>` angle brackets and optional `"title"` / `'title'`) are resolved relative to the source file's parent directory after stripping `#fragment` and `?query`; non-existent targets emit an `ERROR` `Violation` with exact 1-based line number, column, and unresolved target path.
+- [x] External URLs (`http://`, `https://`, `mailto:`, `file://`, `data:`, `conversation://`), pure same-file anchors (`#heading`), empty targets, links inside fenced code blocks (```` ``` ```` / `~~~`), and links inside inline code spans (`` `...` ``) are ignored without false positives.
+- [x] All 14 pre-existing broken relative links in `docs/product/` (`docs/product/architecture/README.md`, `docs/product/architecture/subsystems/scene_designer.md`, and `docs/product/specs/dsn/DSN-*.md`) are repaired so `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GEN-004` reports 0 violations.
+- [x] `docs/engineering/guidelines/docs.md` is regenerated via `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories` and passes `DOC-GDL-001`.
+- [x] Isolated unit tests in `tests/tools/ase_compliance/test_markdown_links.py` verify built-in namespace registration, broken-link detection, compliant links (files, directories, `#fragment`/`?query`, `<path>`, titles), and all exclusion/ignore cases using synthetic `tmp_path` fixtures.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -86,14 +86,14 @@ Add a built-in `ase_compliance` rule `DOC-GEN-004` (`MarkdownRelativeLinkRule`, 
   - **Layer Boundaries:** Pure tooling rule under `tools/ase_compliance/builtin_rules/docs/`; zero imports from `src/pacframework/` or `src/pacdesigner/`.
 - **Declarative Overrides & Behavior Suppression:** Optional rule configuration via `[tool.ase-compliance.rules."DOC-GEN-004"]` supporting `exclude_segments: list[str]` and `exclude_prefixes: list[str]` (merged with or overriding defaults if explicitly configured).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Implement `DOC-GEN-004` Built-in Rule & Isolated Unit Tests**
+  - [x] **WP1: Implement `DOC-GEN-004` Built-in Rule & Isolated Unit Tests**
     - Source: `tools/ase_compliance/builtin_rules/docs/markdown_links.py`
     - Tests: `tests/tools/ase_compliance/test_markdown_links.py`
     - Gate: `poetry run pytest tests/tools/ase_compliance/test_markdown_links.py -v` + `poetry run python -m tools.ase_compliance list-rules` -> `git commit`
-  - [ ] **WP2: Remediate Pre-Existing `docs/product/` Broken Links & Regenerate Guidelines**
+  - [x] **WP2: Remediate Pre-Existing `docs/product/` Broken Links & Regenerate Guidelines**
     - Docs: `docs/product/architecture/README.md`, `docs/product/architecture/subsystems/scene_designer.md`, `docs/product/specs/dsn/DSN-CANVAS.md`, `docs/product/specs/dsn/DSN-COMMAND-UNDO.md`, `docs/product/specs/dsn/DSN-CUTSCENE-EDITOR.md`, `docs/product/specs/dsn/DSN-HIERARCHY.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/specs/dsn/DSN-PREVIEW-RUNNER.md`, `docs/product/specs/dsn/DSN-PROJECT-IO.md`, `docs/product/specs/dsn/DSN-SHELL.md`, and regenerated `docs/engineering/guidelines/docs.md`
     - Gate: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GEN-004` + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GDL-001` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP3: Compliance, Independent Audit & Full Quality Gate**
     - Verification: Independent read-only subagent audit against `TASK-309` ACs and compliance rule contracts + `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -110,24 +110,29 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/docs.md).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: `ase_compliance` Built-in Docs Rules**
+  - [NEW] [markdown_links.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/builtin_rules/docs/markdown_links.py) — `MarkdownRelativeLinkRule` (`DOC-GEN-004`, `DOC-GEN-004-C-01`)
+- [x] **Component: Documentation & Generated Guidelines**
+  - [MODIFY] [docs.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/docs.md) — Regenerated via `ase_compliance docs --split-categories`
+  - [MODIFY] [README.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/README.md) — Replaced dead `ADR-001` link with `[All Architecture Decision Records](adr/)`
+  - [MODIFY] [scene_designer.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer.md) — Fixed relative depth to `../../specs/dsn/DSN-COMMAND-UNDO.md`
+  - [MODIFY] [DSN-CANVAS.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md), [DSN-COMMAND-UNDO.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-COMMAND-UNDO.md), [DSN-HIERARCHY.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-HIERARCHY.md), [DSN-INSPECTOR.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md), [DSN-PREVIEW-RUNNER.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-PREVIEW-RUNNER.md), [DSN-PROJECT-IO.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-PROJECT-IO.md), [DSN-SHELL.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-SHELL.md) — Fixed `../../usecases/UC-DSN-*` to `../../usecases/dsn/UC-DSN-*`
+  - [MODIFY] [DSN-CUTSCENE-EDITOR.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CUTSCENE-EDITOR.md) — Fixed archived SpecSession link to `../../../engineering/specs/archive/SPEC-SESSION-016-designer-cutscene-authoring.md`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [test_markdown_links.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_markdown_links.py) — Isolated `tmp_path` unit tests covering namespace registration, path filtering, broken links/images, valid links (`#fragment`, `?query`, titles, `<...>`, `%20`, dirs), and ignore cases (external schemes, anchors, fenced/inline code)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Implemented `MarkdownRelativeLinkRule` (`DOC-GEN-004`) and 5 isolated unit tests in `test_markdown_links.py`. Verified `list-rules` auto-discovery (`[DOC-GEN-004] (docs | stages: qa) [built-in]`), Ruff (0 errors), Pyright (0 errors), and pytest (`5 passed`).
+- **WP2 Completed:** Remediated all 14 pre-existing broken relative links in `docs/product/`, regenerated `docs/engineering/guidelines/docs.md`, and verified `DOC-GEN-004` (`0 violations`), `DOC-GDL-001` (`0 violations`), and `run_qa.py --preflight` (`8/8 PASS`).
+- **WP3 Independent Audit:** Read-only `research` subagent (`Compliance Audit Reviewer`, `1a2f7d27-da5b-41d8-b26d-20cb84b0a046`) returned **PASS (Zero Defects)** across rule metadata/namespace, link-parsing/exclusion logic, interoperability with `DOC-GEN-001..003`, isolated `tmp_path` tests, regenerated `docs.md`, and `docs/product/` link repairs (zero hashed spec prose modified).
 
 ---
 
@@ -137,46 +142,66 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Isolated compliance unit tests -> `poetry run pytest tests/tools/ase_compliance/test_markdown_links.py -v` (`5 passed`)
+- [x] **Static Code Analysis (Linting/Formatting):** Full QA gate -> `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (87.76s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.32s)
+  [PASS]  Pyright Type Check (Framework) (43.68s)
+  [PASS]  ASE Static Compliance Check (44.03s)
+  [PASS]  Pytest Functional (Framework) (55.90s)
+  [PASS]  Pytest E2E (Scene Designer) (15.96s)
+  [PASS]  Pytest E2E (Framework) (13.49s)
+  [PASS]  Pytest Tools (47.13s)
+  [PASS]  Pytest Repository Scripts (14.41s)
+  [PASS]  Pytest Agent Skills (49.89s)
+  [PASS]  Ruff Format Check (Demo Game) (0.23s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.25s)
+  [PASS]  Pyright Type Check (Demo Game) (6.95s)
+  [PASS]  Pytest Functional (Demo Game) (16.00s)
+  [PASS]  Pytest Compliance (Demo Game) (12.43s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 6 user turns / 53 agent steps
+- **Phases (Tools & Turns):** Prep: 42 tools (4 user turns) | Impl: 62 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 8 calls (before first code edit) | Prep Orient: 42 calls
+- **Total Tool Invocations:** 104
+- **Top Tools:** `read_file`: 32 (30.8%), `run_command`: 22 (21.2%), `edit_file`: 21 (20.2%), `update_focus`: 13 (12.5%), `update_steps`: 5 (4.8%)
+- **Code Churn:** +187 / -65 lines (Net: +122, Total: 252 across 14 files)
+- **Read-to-Write Ratio:** 6.40 | **AST-to-View Ratio:** 0.12 | **Targeted Inspection Ratio:** 0.16
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited `docs/engineering/lessons_learned.md` for `TASK-309` (0 recurring friction patterns; clean first-pass WP1/WP2/WP3 execution with 0 preflight/QA retries).
+- Running a lightweight workspace audit during `/review-task` before authoring a new built-in compliance rule (`DOC-GEN-004`) surfaced 14 pre-existing broken `docs/product/` links and 15 lifecycle-folder links upfront, preventing late preflight surprises and enabling clean WP2 remediation scoping.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

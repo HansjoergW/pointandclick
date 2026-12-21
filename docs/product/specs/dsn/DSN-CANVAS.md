@@ -29,9 +29,9 @@ related_specs:
 > **So that** I can accurately position walk zones, character spawn pivots, and interaction triggers against background scenery art with clean visual feedback.
 
 ### E2E Use Cases
-- [UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox](../../usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
-- [UC-DSN-004: Hotspot and Walkbox Direct Manipulation in EditorPane](../../usecases/UC-DSN-004-hotspot-and-walkbox-direct-manipulation-in-editorpane.md)
-- [UC-DSN-005: Movement Trajectory Direct Manipulation and Wireframe Editing in EditorPane](../../usecases/UC-DSN-005-movement-trajectory-direct-manipulation-in-editorpane.md)
+- [UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox](../../usecases/dsn/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
+- [UC-DSN-004: Hotspot and Walkbox Direct Manipulation in EditorPane](../../usecases/dsn/UC-DSN-004-hotspot-and-walkbox-direct-manipulation-in-editorpane.md)
+- [UC-DSN-005: Movement Trajectory Direct Manipulation and Wireframe Editing in EditorPane](../../usecases/dsn/UC-DSN-005-movement-trajectory-direct-manipulation-in-editorpane.md)
 
 ### Related Specifications
 - [SPEC-DSN-COMMAND-UNDO](./DSN-COMMAND-UNDO.md) — Dispatches drag, vertex insert, and delete commands to the undo stack.
@@ -83,7 +83,7 @@ Maps between bottom-left engine coordinates and top-left Qt canvas coordinates u
 - **Status:** IMPLEMENTED
 - **Tested:** true
 - **Hash:** `75370`
-- **References:** [Ref: Walkbox Manipulation](#ref-walkbox-manipulation), [UC-DSN-001](../../usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
+- **References:** [Ref: Walkbox Manipulation](#ref-walkbox-manipulation), [UC-DSN-001](../../usecases/dsn/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
 
 Renders walkbox polygons with draggable vertex handles and supports adding, moving, and deleting vertices.
 

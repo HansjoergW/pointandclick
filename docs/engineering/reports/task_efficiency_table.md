@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **278** (Chronologically sorted by completion date)
+Total Tasks Tracked: **279** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-21 | `TASK-309` | Add Built-in DOC-GEN-004 Relative Mar... | 172 (6/53) | 104 (42/62) | 8 | +187 | -65 | +122 | 6.4:1 | 4 | 279 (42242) | 301 (36459) | `c3193cf` |
 | 2026-12-21 | `TASK-310` | Author Scene Designer User Documentat... | 216 (8/71) | 131 (42/89) | 8 | +604 | -212 | +392 | 2.8:1 | 2 | 279 (42242) | 301 (36459) | `b9d01fd` |
 | 2026-12-19 | `TASK-308` | Author Framework User Documentation f... | 184 (8/56) | 112 (30/82) | 13 | +786 | -66 | +720 | 2.0:1 | 5 | 279 (42242) | 301 (36459) | `a3fd41a` |
 | 2026-12-19 | `TASK-307` | Remediate FW Spec Gaps and Add Spec-S... | 285 (6/88) | 181 (37/144) | 11 | +363 | -129 | +234 | 3.8:1 | 17 | 279 (42242) | 301 (36459) | `9c40484` |
