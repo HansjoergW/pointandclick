@@ -1,16 +1,41 @@
 id: room_wild_west
 player:
-  start_point: [75, 35]
+  start_point: [37, 8]
   walkbox:
-  - [10, 10]
-  - [1910, 10]
-  - [1910, 60]
-  - [10, 60]
+  - [11, 4]
+  - [1278, 4]
+  - [1277, 24]
+  - [1211, 23]
+  - [1186, 46]
+  - [1143, 46]
+  - [1122, 22]
+  - [942, 25]
+  - [923, 43]
+  - [900, 43]
+  - [891, 22]
+  - [755, 22]
+  - [744, 43]
+  - [712, 43]
+  - [694, 22]
+  - [433, 24]
+  - [418, 46]
+  - [384, 45]
+  - [362, 23]
+  - [140, 25]
+  - [129, 51]
+  - [106, 51]
+  - [97, 36]
+  - [12, 37]
   initial_action: wait
   entrances:
     room_street:
       position: [40, 35]
       direction: right
+  perspective_scaling:
+    y_near: 25
+    scale_near: 0.8
+    y_far: 55
+    scale_far: 0.5
 scenery:
   layers:
   - id: layer_1
@@ -21,7 +46,7 @@ scenery:
     repeat_x: false
     repeat_y: false
     offset_x: 0
-    offset_y: 50
+    offset_y: 60
   - id: layer_2
     image: assets/backgrounds/wild_west_med_back_3.png
     z_index: -10
@@ -30,7 +55,7 @@ scenery:
     repeat_x: false
     repeat_y: false
     offset_x: 0
-    offset_y: -8
+    offset_y: -2
   - id: layer_3
     image: assets/backgrounds/wild_west_building_front_2.png
     z_index: -5
