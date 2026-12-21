@@ -2,7 +2,7 @@
 id: TASK-309
 title: Add Built-in DOC-GEN-004 Relative Markdown Link Integrity Rule
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-309: Add Built-in DOC-GEN-004 Relative Markdown Link Integrity Rule."
 tags: [task, harness_optimization]
@@ -11,14 +11,14 @@ tags: [task, harness_optimization]
 # TASK-309: Add Built-in DOC-GEN-004 Relative Markdown Link Integrity Rule
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Trigger Retrospective: [TASK-308](../archive/TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md)
   - Active Guidelines: [docs.md](../../guidelines/docs.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `c4debf99-b0f3-40a8-911e-a012a9616a4d`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `c4debf99-b0f3-40a8-911e-a012a9616a4d`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-309-thoughts.md](../../../scratch/TASK-309-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -86,7 +86,7 @@ Add a built-in `ase_compliance` rule `DOC-GEN-004` (`MarkdownRelativeLinkRule`, 
   - **Layer Boundaries:** Pure tooling rule under `tools/ase_compliance/builtin_rules/docs/`; zero imports from `src/pacframework/` or `src/pacdesigner/`.
 - **Declarative Overrides & Behavior Suppression:** Optional rule configuration via `[tool.ase-compliance.rules."DOC-GEN-004"]` supporting `exclude_segments: list[str]` and `exclude_prefixes: list[str]` (merged with or overriding defaults if explicitly configured).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Implement `DOC-GEN-004` Built-in Rule & Isolated Unit Tests**
+  - [x] **WP1: Implement `DOC-GEN-004` Built-in Rule & Isolated Unit Tests**
     - Source: `tools/ase_compliance/builtin_rules/docs/markdown_links.py`
     - Tests: `tests/tools/ase_compliance/test_markdown_links.py`
     - Gate: `poetry run pytest tests/tools/ase_compliance/test_markdown_links.py -v` + `poetry run python -m tools.ase_compliance list-rules` -> `git commit`
@@ -110,24 +110,21 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/docs.md).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: `ase_compliance` Built-in Docs Rules**
+  - [NEW] [markdown_links.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/builtin_rules/docs/markdown_links.py) — `MarkdownRelativeLinkRule` (`DOC-GEN-004`, `DOC-GEN-004-C-01`)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [test_markdown_links.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_markdown_links.py) — Isolated `tmp_path` unit tests covering namespace registration, path filtering, broken links/images, valid links (`#fragment`, `?query`, titles, `<...>`, `%20`, dirs), and ignore cases (external schemes, anchors, fenced/inline code)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Implemented `MarkdownRelativeLinkRule` (`DOC-GEN-004`) and 5 isolated unit tests in `test_markdown_links.py`. Verified `list-rules` auto-discovery (`[DOC-GEN-004] (docs | stages: qa) [built-in]`), Ruff (0 errors), Pyright (0 errors), and pytest (`5 passed`).
 
 ---
 
