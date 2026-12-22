@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-312: Implement Parallax Layer Scaling and Scene World Bounds Inspector
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Spec Session: [SPEC-SESSION-018](../../specs/archive/SPEC-SESSION-018-parallax-layer-scaling-and-world-bounds.md)
@@ -339,30 +339,29 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 5 user turns / 87 agent steps
+- **Phases (Tools & Turns):** Prep: 17 tools (3 user turns) | Impl: 167 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 16 calls (before first code edit) | Prep Orient: 17 calls
+- **Total Tool Invocations:** 184
+- **Top Tools:** `read_file`: 61 (33.2%), `edit_file`: 60 (32.6%), `run_command`: 30 (16.3%), `call_mcp_tool`: 20 (10.9%), `update_steps`: 7 (3.8%)
+- **Code Churn:** +773 / -302 lines (Net: +471, Total: 1075 across 42 files)
+- **Read-to-Write Ratio:** 2.80 | **AST-to-View Ratio:** 0.33 | **Targeted Inspection Ratio:** 0.34
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (16 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - **Command-First WP Splitting vs. `P-DES-ARC-005`:** Introducing a brand-new `BaseCommand` subclass in an earlier WP than its live UI caller fails `P-DES-ARC-005` during the intermediate WP's `--preflight`. Extending an existing live-wired command (`UpdateLayerPropertyCommand(..., updates=...)`) or pairing new commands with their UI caller in the same WP keeps every per-WP preflight green.
 - **Hierarchy Category Selectability (`SceneTreeView.NON_CHECKABLE_CATEGORIES`):** When making an existing organizational tree node (such as `"environment"`) inspectable in `InspectorPanel`, always check `SceneTreeView._on_selection_changed` whitelisting in addition to `InspectorPanel` routing; real E2E tree-click tests immediately surface tree-view selection guards that direct `DocumentContext.set_selection()` unit tests bypass.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
