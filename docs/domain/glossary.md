@@ -54,6 +54,16 @@ This glossary defines the single source of truth for all domain terms used in pr
 - **Synonyms / Forbidden Terms:** Atlas Descriptor, Frame Mapping, Spritesheet Config.
 - **Example:** The player's animation manager reads `player.yaml` to resolve animation frames uniformly without inspecting raw image files.
 
+### Object Sheet
+- **Definition:** A single composite image asset containing multiple distinct static scenery objects packed into rectangular regions (e.g. `wild_west_shop_objectsheet.png`).
+- **Synonyms / Forbidden Terms:** Tile Atlas, Prop Sheet, Static Atlas.
+- **Example:** The wild west shop props are stored together in a single Object Sheet image instead of dozens of separate PNG files.
+
+### Object-Sheet Manifest
+- **Definition:** A declarative YAML/JSON document (`ObjectSheetManifestModel`) paired with an `Object Sheet` image that maps named object identifiers (`object_id`) to their top-left pixel bounding regions (`x`, `y`, `width`, `height`) for cropped sub-region rendering and unified Scene Designer selection.
+- **Synonyms / Forbidden Terms:** Atlas JSON, Crop Map, Region Config.
+- **Example:** Selecting `barrel` from `wild_west_shop_objectsheet.yaml` loads only the `(x, y, width, height)` sub-region of `wild_west_shop_objectsheet.png`.
+
 ### Idle Keyframe (`idle_<direction>`)
 - **Definition:** A discrete, single-frame static posture of an entity in a specific orientation (`idle_south`, `idle_east`, `idle_north`, `idle_west`) representing its resting or standing pose.
 - **Synonyms / Forbidden Terms:** Static Frame, Freeze Frame, Stand Pose.
