@@ -359,7 +359,8 @@ Captures quantitative efficiency metrics, detected hotspots/loops, and actionabl
 
 ### 4. Actionable Lessons Learned for Repository
 <!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Command-First WP Splitting vs. `P-DES-ARC-005`:** Introducing a brand-new `BaseCommand` subclass in an earlier WP than its live UI caller fails `P-DES-ARC-005` during the intermediate WP's `--preflight`. Extending an existing live-wired command (`UpdateLayerPropertyCommand(..., updates=...)`) or pairing new commands with their UI caller in the same WP keeps every per-WP preflight green.
+- **Hierarchy Category Selectability (`SceneTreeView.NON_CHECKABLE_CATEGORIES`):** When making an existing organizational tree node (such as `"environment"`) inspectable in `InspectorPanel`, always check `SceneTreeView._on_selection_changed` whitelisting in addition to `InspectorPanel` routing; real E2E tree-click tests immediately surface tree-view selection guards that direct `DocumentContext.set_selection()` unit tests bypass.
 
 ---
 
