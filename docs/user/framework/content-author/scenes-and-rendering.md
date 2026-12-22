@@ -51,8 +51,9 @@ initial_cutscene: "intro_pan"
 
 Each `SceneryLayerModel` supports:
 - `scroll_factor_x`, `scroll_factor_y`: Parallax multipliers relative to camera scroll.
-- `repeat_x`, `repeat_y`: Optional seamless tiling.
-- `offset_x`, `offset_y`: Base virtual-pixel offsets.
+- `repeat_x`, `repeat_y`: Optional seamless tiling along horizontal and/or vertical axes (stepping by the scaled layer size).
+- `offset_x`, `offset_y`: Base virtual-pixel offsets anchored at the bottom-left origin.
+- `scale_x`, `scale_y`: Optional independent horizontal and vertical scale multipliers (`> 0.0`, default `1.0`) applied on top of `world_height`-fitted texture dimensions via the canonical `calculate_parallax_layer_size` helper.
 - `visible_if`: Optional Ink variable condition controlling runtime visibility.
 
 ### Conditional Visibility (`visible_if`)

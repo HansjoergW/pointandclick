@@ -75,12 +75,12 @@ Implement independent horizontal and vertical parallax layer scaling (`scale_x`,
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-SCENE-RENDERING-002-C-005` | Constraint | (`a9412`) `SceneryLayerModel` `scale_x`/`scale_y` multipliers + `repeat_x`/`repeat_y` tiling parity in `ParallaxSceneryRenderer` | [x] | [x] | [ ] |
-| `F-FW-SCENE-RENDERING-006-C-004` | Constraint | (`58291`) Canonical `calculate_parallax_layer_size` helper in `pacframework.rendering.layout` (`DES-ARC-004`) | [x] | [x] | [ ] |
-| `F-DSN-CANVAS-016-C-006` | Constraint | (`4be8d`) `ParallaxLayerElement` renders via `calculate_parallax_layer_size` with `scale_x`/`scale_y` and `(scaled_w, scaled_h)` tiling | [x] | [x] | [ ] |
-| `F-DSN-INSPECTOR-012-C-003` | Constraint | (`b7fb4`) Selecting `Environment` mounts `SceneEnvironmentInspector`; remove `world_bounds` from `Background`/`Foreground` inspectors | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-012-C-004` | Constraint | (`1b02c`) `Use Custom World Bounds` toggle + viewport defaults (`game_config.json`, fallback `1280x720`) + atomic undo + canvas sync | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-012-C-005` | Constraint | (`17a2f`) `LayerInspector` `Scale X`/`Scale Y` two-tier spinboxes + non-persisted `Keep Aspect Ratio` lock preserving ratio in 1 atomic undo | [ ] | [ ] | [ ] |
+| `F-FW-SCENE-RENDERING-002-C-005` | Constraint | (`a9412`) `SceneryLayerModel` `scale_x`/`scale_y` multipliers + `repeat_x`/`repeat_y` tiling parity in `ParallaxSceneryRenderer` | [x] | [x] | [x] |
+| `F-FW-SCENE-RENDERING-006-C-004` | Constraint | (`58291`) Canonical `calculate_parallax_layer_size` helper in `pacframework.rendering.layout` (`DES-ARC-004`) | [x] | [x] | [x] |
+| `F-DSN-CANVAS-016-C-006` | Constraint | (`4be8d`) `ParallaxLayerElement` renders via `calculate_parallax_layer_size` with `scale_x`/`scale_y` and `(scaled_w, scaled_h)` tiling | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-012-C-003` | Constraint | (`b7fb4`) Selecting `Environment` mounts `SceneEnvironmentInspector`; remove `world_bounds` from `Background`/`Foreground` inspectors | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-012-C-004` | Constraint | (`1b02c`) `Use Custom World Bounds` toggle + viewport defaults (`game_config.json`, fallback `1280x720`) + atomic undo + canvas sync | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-012-C-005` | Constraint | (`17a2f`) `LayerInspector` `Scale X`/`Scale Y` two-tier spinboxes + non-persisted `Keep Aspect Ratio` lock preserving ratio in 1 atomic undo | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - `src/pacframework/core/scene/models.py` (`SceneryLayerModel`):
@@ -154,7 +154,7 @@ Implement independent horizontal and vertical parallax layer scaling (`scale_x`,
       - `tests/functional/unit/pacdesigner/commands/test_layer_commands.py`
       - `tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py`
     - Gate: `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py tests/functional/unit/pacdesigner/app/test_main_window.py tests/functional/unit/pacdesigner/commands/test_layer_commands.py tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Designer Inspectors (`SceneEnvironmentInspector`, `EnvironmentInspector`, `LayerInspector`, `InspectorPanel`) & Specs/User-Docs Sync**
+  - [x] **WP3: Designer Inspectors (`SceneEnvironmentInspector`, `EnvironmentInspector`, `LayerInspector`, `InspectorPanel`) & Specs/User-Docs Sync**
     - Actions:
       - Implement `SceneEnvironmentInspector` (`Use Custom World Bounds` toggle + `World Width`/`World Height` spinboxes using `DocumentContext.viewport_dimensions`, two-tier dispatch `P-CDE-QT6-013`, `shiboken6.isValid(self)` `P-CDE-QT6-014`) and route `item_id == "environment"` in `InspectorPanel`.
       - Remove duplicated `world_bounds` controls from `EnvironmentInspector`; migrate `world_bounds` assertions from `test_environment_inspector.py` into `test_scene_environment_inspector.py` and assert `EnvironmentInspector` no longer exposes `world_bounds`.
@@ -251,6 +251,14 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [main_window.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py) — connected `environment_changed` to `_sync_game_pane_viewport`.
   - [MODIFY] [layer_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/layer_commands.py) — extended `UpdateLayerPropertyCommand` with `updates: Mapping[str, Any] | None = None` for atomic multi-field undo/redo (satisfies `P-DES-ARC-005`).
   - [MODIFY] [scene_property_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/scene_property_commands.py) — extended `UpdateWorldBoundsCommand` to accept `width=None, height=None` to reset `world_bounds` to `None`.
+- [x] **WP3: Designer Inspectors, Specs & User Documentation**
+  - [NEW] [scene_environment_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/environment/scene_environment_inspector.py) — dedicated `Environment` node inspector for `world_bounds` with `Use Custom World Bounds` toggle, viewport defaults, two-tier spinner dispatch, and atomic undo.
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/environment/__init__.py) — exported `SceneEnvironmentInspector`.
+  - [MODIFY] [environment_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/environment/environment_inspector.py) — removed duplicated `world_bounds` controls.
+  - [MODIFY] [inspector_panel.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/inspector_panel.py) — routed `item_id == "environment"` to `SceneEnvironmentInspector`.
+  - [MODIFY] [layer_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/layer_inspector.py) — added `Scale X`/`Scale Y` two-tier spinboxes and non-persisted `Keep Aspect Ratio` lock committing atomically.
+  - [MODIFY] [FW-SCENE-RENDERING.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-SCENE-RENDERING.md), [DSN-CANVAS.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md), [DSN-INSPECTOR.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md) — updated all 6 constraints to `IMPLEMENTED` / `Tested: true`.
+  - [MODIFY] [scenes-and-rendering.md](file:///c:/ieu/projects/pointAndClick/docs/user/framework/content-author/scenes-and-rendering.md), [property-inspectors.md](file:///c:/ieu/projects/pointAndClick/docs/user/designer/property-inspectors.md) — documented `scale_x`/`scale_y`, `Keep Aspect Ratio`, and `SceneEnvironmentInspector`.
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Unit Tests**
@@ -263,10 +271,16 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_main_window.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window.py)
   - [MODIFY] [test_layer_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_layer_commands.py)
   - [MODIFY] [test_scene_property_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py)
+- [x] **WP3 Unit Tests**
+  - [NEW] [test_scene_environment_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/environment/test_scene_environment_inspector.py)
+  - [MODIFY] [test_environment_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/environment/test_environment_inspector.py)
+  - [MODIFY] [test_inspector_panel.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py)
+  - [MODIFY] [test_layer_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_layer_inspector.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `SceneryLayerModel.scale_x`/`scale_y`, `calculate_parallax_layer_size`, and `ParallaxSceneryRenderer` `repeat_y` + scaling parity. Targeted pytest (`22 passed`) and `run_qa.py --preflight` (after syncing docstring cache) passed.
 - **WP2:** Wired `scale_x`/`scale_y` through `SceneProjectionBuilder` and `ParallaxLayerElement` (`calculate_parallax_layer_size`), connected `environment_changed` -> `_sync_game_pane_viewport` in `MainWindow`, extended `UpdateLayerPropertyCommand` for atomic multi-field `updates`, and extended `UpdateWorldBoundsCommand` for `None` reset. Targeted pytest (`44 passed`) and `--preflight` passed.
+- **WP3:** Implemented `SceneEnvironmentInspector`, removed `world_bounds` from `EnvironmentInspector`, routed `environment` in `InspectorPanel`, added `Scale X`/`Scale Y` + `Keep Aspect Ratio` lock to `LayerInspector`, synced all 6 spec constraints to `IMPLEMENTED`/`true`, and updated user docs. Targeted pytest (`14 passed`) and `--preflight` passed.
 
 ---
 

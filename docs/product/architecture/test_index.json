@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T08:56:41.141249+00:00",
+  "generated_at": "2026-12-22T09:01:20.390119+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1458,11 +1458,21 @@
     "tests/functional/unit/pacdesigner/inspector/environment/test_environment_inspector.py": {
       "summary": "Unit tests for EnvironmentInspector.",
       "category": "unit",
-      "hash": "sha256:2bd1b4d07086032a64504915e21cc0bded18315c0f71c0eb29bedf672a075028",
+      "hash": "sha256:84b346b8dec9769244b72ddbe071dcff1edb0e0cbfbdeb08f7181a2aa29e8fa9",
       "compliance_rules": [],
       "test_cases": [
-        "test_environment_inspector_refresh",
-        "test_environment_inspector_world_bounds_spinboxes"
+        "test_environment_inspector_omits_world_bounds_controls",
+        "test_environment_inspector_refresh"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/environment/test_scene_environment_inspector.py": {
+      "summary": "Unit tests for SceneEnvironmentInspector (scene-level world_bounds editing).",
+      "category": "unit",
+      "hash": "sha256:070c573dc0acafe47c24f89ca9e8083cbec4e3e534574265f0b469f060d98dfe",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_scene_environment_inspector_defaults_and_toggle",
+        "test_scene_environment_inspector_fallback_1280x720_and_two_tier_commit"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/environment/test_static_audio_emitter_inspector.py": {
@@ -1648,12 +1658,13 @@
     "tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py": {
       "summary": "Unit tests for InspectorPanel, WalkboxInspector, and HotspotInspector.",
       "category": "unit",
-      "hash": "sha256:5bcfee2628db76963c4ad33c04eebaffdc9e891534c8d7ca849ea3bd60551ce2",
+      "hash": "sha256:bc9e3c75d9e39d2c26ecb41d3973e26f1122464db7a293db8b20c52fe9d49589",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_inspector_fields",
         "test_hotspot_inspector_vertex_selected_slot",
         "test_inspector_panel_entrance_and_player_perspective_selection",
+        "test_inspector_panel_routes_environment_to_scene_environment_inspector",
         "test_inspector_panel_static_audio_emitter_routing",
         "test_inspector_panel_switching",
         "test_walkbox_inspector_spinners"
@@ -1662,10 +1673,12 @@
     "tests/functional/unit/pacdesigner/inspector/test_layer_inspector.py": {
       "summary": "Unit tests for LayerInspector.",
       "category": "unit",
-      "hash": "sha256:56f38b256b43f3433a0b23074974a197c3c858d4b67972dc5049ee418408605a",
+      "hash": "sha256:16ab1c56b14c6dad35e6b1e8f15a52d3cb7bfa6ed5be47d5d0bc35112d0af833",
       "compliance_rules": [],
       "test_cases": [
-        "test_layer_inspector_edits_and_undo"
+        "test_layer_inspector_edits_and_undo",
+        "test_layer_inspector_non_uniform_scale_and_ratio_preservation_with_clamping",
+        "test_layer_inspector_scale_controls_keep_aspect_ratio_and_atomic_undo"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py": {

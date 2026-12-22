@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T08:56:40.233467+00:00",
+  "generated_at": "2026-12-22T09:02:50.769968+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2224,10 +2224,11 @@
     "src/pacdesigner/inspector/environment/__init__.py": {
       "summary": "Package exports for environment property inspectors.",
       "layer": "designer.inspector",
-      "hash": "sha256:706efeefca46a5863940dc2fa9ecb76989dc87ccd14794ad64a755058ac419ef",
+      "hash": "sha256:e5100f14e3958cd6dacc57f05a8ed920b880129191493ddc16b5b79e63e37d3a",
       "symbols": [
         "AudioInspector",
         "EnvironmentInspector",
+        "SceneEnvironmentInspector",
         "StaticAudioEmitterInspector"
       ]
     },
@@ -2242,9 +2243,17 @@
     "src/pacdesigner/inspector/environment/environment_inspector.py": {
       "summary": "EnvironmentInspector editing background and foreground image layers.",
       "layer": "designer.inspector",
-      "hash": "sha256:a77c2edaafb6ecf44545aaaecfb099d91cfcda0d3b79bb021ec8b05966450f87",
+      "hash": "sha256:3b8c4066e1c190cc3dc27f18ff9e3c9aefe03d5ed0888281707ddc4579ec4bb7",
       "symbols": [
         "EnvironmentInspector"
+      ]
+    },
+    "src/pacdesigner/inspector/environment/scene_environment_inspector.py": {
+      "summary": "SceneEnvironmentInspector editing scene-level world_bounds configuration.",
+      "layer": "designer.inspector",
+      "hash": "sha256:9f88d1e9ab582af557c02ac931da1419931b1dfa3f81453d8ef7731216dd2175",
+      "symbols": [
+        "SceneEnvironmentInspector"
       ]
     },
     "src/pacdesigner/inspector/environment/static_audio_emitter_inspector.py": {
@@ -2274,7 +2283,7 @@
     "src/pacdesigner/inspector/inspector_panel.py": {
       "summary": "InspectorPanel hosting dynamic property forms based on active selection.",
       "layer": "designer.inspector",
-      "hash": "sha256:6034fb01c89acdcc648d2a9917fb5d74e3253e639b9654644068f47e47052329",
+      "hash": "sha256:b966fb161d4c4b31aae9d6e3d762ce588749b24dd253c6ebbc4e68184e0dd95c",
       "symbols": [
         "InspectorPanel",
         "InspectorWidgetProtocol"
@@ -2283,7 +2292,7 @@
     "src/pacdesigner/inspector/layer_inspector.py": {
       "summary": "LayerInspector for editing parallax SceneryLayerModel properties.",
       "layer": "designer.inspector",
-      "hash": "sha256:5b88b6518ead7a338cd43c08c77e52829cb8e8d1d84362bb87522e22bca6c0e0",
+      "hash": "sha256:7a3e22602071bd0fa3255fc85504646a6d2906011c803ce662882c8c65225b11",
       "symbols": [
         "LayerInspector"
       ]

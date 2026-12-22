@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-22T08:56:36.184645+00:00",
-  "total_symbols": 1093,
+  "last_updated": "2026-12-22T09:00:08.234619+00:00",
+  "total_symbols": 1094,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -420,6 +420,7 @@
     "pacdesigner.inspector.drawing_visual_section.DrawingVisualSection.refresh": "2fa9b7067394340ad7816b5d3f92a30733d23ee2a2f1e5065038aa484d85a145",
     "pacdesigner.inspector.environment.audio_inspector.AudioInspector.refresh": "c79f90a60122fb4542e683b74c53d67bfce127ef987cf7d5ea605fe9dbcd5788",
     "pacdesigner.inspector.environment.environment_inspector.EnvironmentInspector.refresh": "9c812ce86cd9282ae3af76901c2a6f7f3568a006d313d328ae09190bc4aedcc7",
+    "pacdesigner.inspector.environment.scene_environment_inspector.SceneEnvironmentInspector.refresh": "f6dcd3bbd8e0f0225e73708a0d8ffef12749e217fcfc963cfb8c99e10bc3c7bb",
     "pacdesigner.inspector.environment.static_audio_emitter_inspector.StaticAudioEmitterInspector.refresh": "8edee7e494cf3be80fd6f9bf26befd71a44d24d8e0f7af0cde6b20253fe33224",
     "pacdesigner.inspector.hotspot.embedded_hotspot_section.EmbeddedHotspotSection.refresh": "37532b34343e1f543698ae3ac91de7b6939630d8e102070e2b3e329fe3c32c1c",
     "pacdesigner.inspector.hotspot_inspector.HotspotInspector.refresh": "0521ca6e700856dc0901230f4f009f2e0f8b5bbc9576e46a95f5c825fad143cf",

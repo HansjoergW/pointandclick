@@ -340,7 +340,7 @@ GamePane clips rendering to the active camera viewport frame (from `game_config.
 | `F-DSN-CANVAS-016-C-003` | GuidePane and EditorPane render unclipped across the full `world_bounds` and beyond when zoomed out. | `IMPLEMENTED` | `true` | `50537` |
 | `F-DSN-CANVAS-016-C-004` | A toggleable `Pin GamePane` mode (persisted in `QSettings`, defaulting to ON) controls parallax scrollbar behavior: when ON, GamePane remains stationary at its current viewport position while scrollbars shift the scene world and parallax layers underneath; when OFF, scrollbars move the GamePane across the scene. | `IMPLEMENTED` | `true` | `fa242` |
 | `F-DSN-CANVAS-016-C-005` | Mouse wheel zoom and mouse-drag panning operate identically regardless of `Pin GamePane` state, allowing free zoom/pan even past GamePane bounds. | `IMPLEMENTED` | `true` | `590cc` |
-| `F-DSN-CANVAS-016-C-006` | `ParallaxLayerElement` renders each parallax layer on `GamePane` using the canonical `calculate_parallax_layer_size` helper with `scale_x` and `scale_y` applied from the bottom-left origin `(origin_x, origin_y)` and tiling step `(scaled_w, scaled_h)`, maintaining 1:1 visual parity with `ParallaxSceneryRenderer`. | `DEFINED` | `false` | `4be8d` |
+| `F-DSN-CANVAS-016-C-006` | `ParallaxLayerElement` renders each parallax layer on `GamePane` using the canonical `calculate_parallax_layer_size` helper with `scale_x` and `scale_y` applied from the bottom-left origin `(origin_x, origin_y)` and tiling step `(scaled_w, scaled_h)`, maintaining 1:1 visual parity with `ParallaxSceneryRenderer`. | `IMPLEMENTED` | `true` | `4be8d` |
 
 ---
 

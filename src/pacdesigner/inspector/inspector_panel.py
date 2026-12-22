@@ -8,6 +8,7 @@ from pacdesigner.inspector.cutscene_step_inspector import CutsceneStepInspector
 from pacdesigner.inspector.drawing_inspector import DrawingInspector
 from pacdesigner.inspector.environment.audio_inspector import AudioInspector
 from pacdesigner.inspector.environment.environment_inspector import EnvironmentInspector
+from pacdesigner.inspector.environment.scene_environment_inspector import SceneEnvironmentInspector
 from pacdesigner.inspector.environment.static_audio_emitter_inspector import StaticAudioEmitterInspector
 from pacdesigner.inspector.hotspot_inspector import HotspotInspector
 from pacdesigner.inspector.layer_inspector import LayerInspector
@@ -67,6 +68,8 @@ class InspectorPanel(QWidget):
         """Switch inspector form according to selected entity."""
         if item_id == "walkbox":
             self._set_editor_widget(widget=WalkboxInspector(context=self._context))
+        elif item_id == "environment":
+            self._set_editor_widget(widget=SceneEnvironmentInspector(context=self._context))
         elif item_id == "background":
             self._set_editor_widget(widget=EnvironmentInspector(context=self._context, target_layer="background"))
         elif item_id == "foreground":

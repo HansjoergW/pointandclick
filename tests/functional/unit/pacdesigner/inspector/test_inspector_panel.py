@@ -151,3 +151,23 @@ def test_inspector_panel_static_audio_emitter_routing(qapp: object) -> None:
     panel = InspectorPanel(context=ctx)
     ctx.set_selection(item_id="audio_emitter:fountain_hum")
     assert isinstance(panel._current_widget, StaticAudioEmitterInspector)
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-012-C-003", hash="b7fb4")
+def test_inspector_panel_routes_environment_to_scene_environment_inspector(qapp: object) -> None:
+    """Selecting 'environment' mounts SceneEnvironmentInspector; background/foreground mount EnvironmentInspector."""
+    from pacdesigner.inspector.environment.environment_inspector import EnvironmentInspector
+    from pacdesigner.inspector.environment.scene_environment_inspector import SceneEnvironmentInspector
+
+    _ = qapp
+    ctx = DocumentContext()
+    panel = InspectorPanel(context=ctx)
+
+    ctx.set_selection(item_id="environment")
+    assert isinstance(panel._current_widget, SceneEnvironmentInspector)
+
+    ctx.set_selection(item_id="background")
+    assert isinstance(panel._current_widget, EnvironmentInspector)
+
+    ctx.set_selection(item_id="foreground")
+    assert isinstance(panel._current_widget, EnvironmentInspector)
