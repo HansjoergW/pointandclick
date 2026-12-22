@@ -2,7 +2,7 @@
 id: TASK-312
 title: Implement Parallax Layer Scaling and Scene World Bounds Inspector
 type: task
-status: active
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-312: Implement Parallax Layer Scaling and Scene World Bounds Inspector."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-312: Implement Parallax Layer Scaling and Scene World Bounds Inspector
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Spec Session: [SPEC-SESSION-018](../../specs/archive/SPEC-SESSION-018-parallax-layer-scaling-and-world-bounds.md)
@@ -55,20 +55,20 @@ No modifications allowed during implementation without moving the task back to U
 Implement independent horizontal and vertical parallax layer scaling (`scale_x`, `scale_y`) with a non-persisted `Keep Aspect Ratio` lock in `pacdesigner` and canonical 1:1 runtime/editor rendering parity (including `repeat_y` tiling parity in `ParallaxSceneryRenderer`), and expose scene `world_bounds` authoring cleanly via a dedicated `SceneEnvironmentInspector` mounted when selecting the `Environment` node in the Hierarchy Tree.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `SceneryLayerModel` declares `scale_x: float = 1.0` and `scale_y: float = 1.0` (`gt=0.0`); existing YAML/JSON scenes omitting these fields load cleanly with `1.0` defaults, and `pac schema export` includes both fields.
-- [ ] Pure layout helper `calculate_parallax_layer_size(*, texture_width: float, texture_height: float, target_height: float, scale_x: float = 1.0, scale_y: float = 1.0) -> tuple[float, float]` exists in `pacframework.rendering.layout`, computes `base_scale = target_height / texture_height`, `scaled_w = texture_width * base_scale * scale_x`, `scaled_h = target_height * scale_y`, and safely falls back to `(texture_width * scale_x, texture_height * scale_y)` when `texture_height <= 0` or `target_height <= 0`.
-- [ ] `ParallaxSceneryRenderer` uses `calculate_parallax_layer_size` (removing the ad-hoc `scroll_factor == 1.0 & offset == 0` full-world stretch branch) and tiles along both `repeat_x` and `repeat_y` stepping by `(scaled_w, scaled_h)` from bottom-left `(offset_x, offset_y)`.
-- [ ] `ParallaxLayerElement` uses `calculate_parallax_layer_size` with `scale_x`/`scale_y` from bottom-left `(origin_x, origin_y)` and tiling step `(scaled_w, scaled_h)`, achieving 1:1 visual parity with `ParallaxSceneryRenderer`.
-- [ ] Selecting the `Environment` node (`item_id == "environment"`) in the Hierarchy Tree mounts `SceneEnvironmentInspector` for `world_bounds`; `Background` and `Foreground` inspectors (`EnvironmentInspector`) no longer duplicate `world_bounds` controls.
-- [ ] `SceneEnvironmentInspector` provides a `Use Custom World Bounds` checkbox + `World Width` and `World Height` integer spinboxes (`>= 1`):
+- [x] `SceneryLayerModel` declares `scale_x: float = 1.0` and `scale_y: float = 1.0` (`gt=0.0`); existing YAML/JSON scenes omitting these fields load cleanly with `1.0` defaults, and `pac schema export` includes both fields.
+- [x] Pure layout helper `calculate_parallax_layer_size(*, texture_width: float, texture_height: float, target_height: float, scale_x: float = 1.0, scale_y: float = 1.0) -> tuple[float, float]` exists in `pacframework.rendering.layout`, computes `base_scale = target_height / texture_height`, `scaled_w = texture_width * base_scale * scale_x`, `scaled_h = target_height * scale_y`, and safely falls back to `(texture_width * scale_x, texture_height * scale_y)` when `texture_height <= 0` or `target_height <= 0`.
+- [x] `ParallaxSceneryRenderer` uses `calculate_parallax_layer_size` (removing the ad-hoc `scroll_factor == 1.0 & offset == 0` full-world stretch branch) and tiles along both `repeat_x` and `repeat_y` stepping by `(scaled_w, scaled_h)` from bottom-left `(offset_x, offset_y)`.
+- [x] `ParallaxLayerElement` uses `calculate_parallax_layer_size` with `scale_x`/`scale_y` from bottom-left `(origin_x, origin_y)` and tiling step `(scaled_w, scaled_h)`, achieving 1:1 visual parity with `ParallaxSceneryRenderer`.
+- [x] Selecting the `Environment` node (`item_id == "environment"`) in the Hierarchy Tree mounts `SceneEnvironmentInspector` for `world_bounds`; `Background` and `Foreground` inspectors (`EnvironmentInspector`) no longer duplicate `world_bounds` controls.
+- [x] `SceneEnvironmentInspector` provides a `Use Custom World Bounds` checkbox + `World Width` and `World Height` integer spinboxes (`>= 1`):
   - When `world_bounds` is `None`, spinboxes are disabled and display `DocumentContext.viewport_dimensions` (from `game_config.json`, fallback `1280x720`).
   - Checking `Use Custom World Bounds` initializes `scene.scenery.world_bounds` to `viewport_dimensions` via an atomic `QUndoCommand` and enables the spinboxes.
   - Unchecking resets `scene.scenery.world_bounds = None` via an atomic `QUndoCommand` and disables the spinboxes.
   - Every toggle or spinbox edit immediately refreshes canvas parallax scrollbars, `GamePane` clipping, and `ParallaxLayerElement` sizing, with full undo/redo support.
-- [ ] `LayerInspector` exposes `Scale X` and `Scale Y` double spinboxes (`0.01..100.0`, default `1.0`) using two-tier spinner dispatch (`P-CDE-QT6-013`, with `_is_previewing` guard in `refresh()`) and a non-persisted `Keep Aspect Ratio` checkbox (checked by default when `abs(scale_x - scale_y) < 1e-6`, unchecked otherwise).
-- [ ] When `Keep Aspect Ratio` is checked, editing `Scale X` proportionally updates `Scale Y` (and vice versa) preserving the active `scale_x / scale_y` ratio (clamped to `[0.01, 100.0]`) and commits both axes in a single atomic `QUndoCommand`.
-- [ ] All 6 `DEFINED` spec constraints are updated to `IMPLEMENTED` / `Tested: true` with `@pytest.mark.spec(...)` coverage, and user documentation (`docs/user/framework/`, `docs/user/designer/`) is updated to reflect `scale_x`/`scale_y`, `Keep Aspect Ratio`, and `Environment -> World Bounds`.
-- [ ] All test layers are updated and passing: mirrored unit tests (`tests/functional/unit/`), Designer & Framework E2E tests (`test_e2e_fw_scene_rendering.py`, `test_e2e_canvas_viewport_and_guides.py`, `test_e2e_inspector_geometry_and_scene.py`), updated Use Case descriptions (`UC-FW-004`, `UC-DSN-012`, `UC-DSN-013`), and hash-verified `e2e_coverage.yaml` entries (`docs/product/usecases/fw/e2e_coverage.yaml`, `docs/product/usecases/dsn/e2e_coverage.yaml`) resulting in **0 uncovered constraints** for all 6 `SPEC-SESSION-018` constraints under `poetry run python -m tools.ase_compliance e2e-coverage`.
+- [x] `LayerInspector` exposes `Scale X` and `Scale Y` double spinboxes (`0.01..100.0`, default `1.0`) using two-tier spinner dispatch (`P-CDE-QT6-013`, with `_is_previewing` guard in `refresh()`) and a non-persisted `Keep Aspect Ratio` checkbox (checked by default when `abs(scale_x - scale_y) < 1e-6`, unchecked otherwise).
+- [x] When `Keep Aspect Ratio` is checked, editing `Scale X` proportionally updates `Scale Y` (and vice versa) preserving the active `scale_x / scale_y` ratio (clamped to `[0.01, 100.0]`) and commits both axes in a single atomic `QUndoCommand`.
+- [x] All 6 `DEFINED` spec constraints are updated to `IMPLEMENTED` / `Tested: true` with `@pytest.mark.spec(...)` coverage, and user documentation (`docs/user/framework/`, `docs/user/designer/`) is updated to reflect `scale_x`/`scale_y`, `Keep Aspect Ratio`, and `Environment -> World Bounds`.
+- [x] All test layers are updated and passing: mirrored unit tests (`tests/functional/unit/`), Designer & Framework E2E tests (`test_e2e_fw_scene_rendering.py`, `test_e2e_canvas_viewport_and_guides.py`, `test_e2e_inspector_geometry_and_scene.py`), updated Use Case descriptions (`UC-FW-004`, `UC-DSN-012`, `UC-DSN-013`), and hash-verified `e2e_coverage.yaml` entries (`docs/product/usecases/fw/e2e_coverage.yaml`, `docs/product/usecases/dsn/e2e_coverage.yaml`) resulting in **0 uncovered constraints** for all 6 `SPEC-SESSION-018` constraints under `poetry run python -m tools.ase_compliance e2e-coverage`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -191,7 +191,7 @@ Implement independent horizontal and vertical parallax layer scaling (`scale_x`,
       - `docs/product/usecases/dsn/UC-DSN-013-canvas-viewport-panes-guides-and-parallax.md`
       - `docs/product/usecases/dsn/e2e_coverage.yaml`
     - Gate: `poetry run pytest tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py` + `poetry run python -m tools.ase_compliance e2e-coverage --context fw --only-uncovered` + `poetry run python -m tools.ase_compliance e2e-coverage --context dsn --only-uncovered` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP5: Compliance, Independent Audit & Full Quality Gate**
     - Verification: Full `poetry run python run_qa.py` + independent read-only subagent audit against `SPEC-SESSION-018` constraints, invariants, and guidelines -> final atomic commit.
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -234,8 +234,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -289,6 +289,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP2:** Wired `scale_x`/`scale_y` through `SceneProjectionBuilder` and `ParallaxLayerElement` (`calculate_parallax_layer_size`), connected `environment_changed` -> `_sync_game_pane_viewport` in `MainWindow`, extended `UpdateLayerPropertyCommand` for atomic multi-field `updates`, and extended `UpdateWorldBoundsCommand` for `None` reset. Targeted pytest (`44 passed`) and `--preflight` passed.
 - **WP3:** Implemented `SceneEnvironmentInspector`, removed `world_bounds` from `EnvironmentInspector`, routed `environment` in `InspectorPanel`, added `Scale X`/`Scale Y` + `Keep Aspect Ratio` lock to `LayerInspector`, synced all 6 spec constraints to `IMPLEMENTED`/`true`, and updated user docs. Targeted pytest (`14 passed`) and `--preflight` passed.
 - **WP4:** Updated `InspectorDriverMixin`, `GameplayAppDriver`, `SceneTreeView` (enabled selecting `"environment"` node alongside `"entrances"` — caught by real E2E click!), E2E tests (`test_e2e_fw_scene_rendering.py`, `test_e2e_canvas_viewport_and_guides.py`, `test_e2e_inspector_geometry_and_scene.py`), Use Cases (`UC-FW-004`, `UC-DSN-012`, `UC-DSN-013`), and hash-verified `e2e_coverage.yaml` entries (0 uncovered constraints for all 6 `SPEC-SESSION-018` constraints).
+- **WP5 (Independent Read-Only Audit):** Fresh `research` subagent (`556fd2fb-0bab-447b-a95f-99211beb316a`) audited all 6 `SPEC-SESSION-018` constraints, `DES-ARC-004`, `P-DES-ARC-005`, `P-CDE-QT6-013`, `P-CDE-QT6-014`, keyword-only args, and all changed files: **Verdict: PASS** (0 defects, 86/86 targeted tests passed, 0 uncovered E2E constraints, `DOC-SPC-002` returned `[]`).
 
 ---
 
@@ -298,17 +299,41 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit & E2E Tests:** Targeted suites + full suite via `poetry run python run_qa.py` -> ALL PASS
+- [x] **Static Code Analysis (Linting/Formatting/Types/Compliance):** `poetry run python run_qa.py` -> ALL PASS
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (85.40s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.26s)
+  [PASS]  Ruff Lint Check (Framework) (0.32s)
+  [PASS]  Pyright Type Check (Framework) (42.83s)
+  [PASS]  ASE Static Compliance Check (42.89s)
+  [PASS]  Pytest Functional (Framework) (54.67s)
+  [PASS]  Pytest E2E (Scene Designer) (15.98s)
+  [PASS]  Pytest E2E (Framework) (11.97s)
+  [PASS]  Pytest Tools (52.75s)
+  [PASS]  Pytest Repository Scripts (16.64s)
+  [PASS]  Pytest Agent Skills (47.67s)
+  [PASS]  Ruff Format Check (Demo Game) (0.23s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.23s)
+  [PASS]  Pyright Type Check (Demo Game) (7.02s)
+  [PASS]  Pytest Functional (Demo Game) (16.68s)
+  [PASS]  Pytest Compliance (Demo Game) (13.20s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
