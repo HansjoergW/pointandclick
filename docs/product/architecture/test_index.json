@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T13:57:30.712212+00:00",
+  "generated_at": "2026-12-22T14:12:52.918341+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1042,9 +1042,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py": {
       "summary": "Unit tests for canvas drawing projection strategies including Object-Sheet sub-region parity.",
       "category": "unit",
-      "hash": "sha256:115bb46a6dbcc77ee5d33fdfd9d7dd2d70594670503570c2ceeb35adf85a49b7",
+      "hash": "sha256:de1b95d57588405617d92515757cd18f3baa1ecdf100ba479d16b62fcd4f9d9f",
       "compliance_rules": [],
       "test_cases": [
+        "test_project_moving_image_drawing_resolves_object_sheet_subregion",
         "test_project_static_image_drawing_invalid_object_id_falls_back_cleanly",
         "test_project_static_image_drawing_resolves_object_sheet_subregion"
       ]
@@ -1654,7 +1655,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Targeted unit tests for DrawingVisualSection.",
       "category": "unit",
-      "hash": "sha256:ad83787447edd8cb7b39e7659e0a4ee12f4ff423369e59de374b89fb2424be59",
+      "hash": "sha256:d00044243ea9720b120283d6936c989335e4d84671ff3a86dca076642c9b8418",
       "compliance_rules": [],
       "test_cases": [
         "test_create_sprite_button_visibility_and_auto_assign",

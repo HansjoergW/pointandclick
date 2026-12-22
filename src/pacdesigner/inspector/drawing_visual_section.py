@@ -332,11 +332,12 @@ class DrawingVisualSection(QGroupBox):
             return 1.0
 
         root = self._context.project_root or Path.cwd()
-        abs_p = root / asset_path
+        abs_p = self._context.resolve_asset_path(relative_path=asset_path) or (root / asset_path)
         if self._current_object_id is not None:
+            manifest_candidate = abs_p if abs_p.is_file() else Path(asset_path)
             try:
                 _, region = resolve_object_sheet_region(
-                    manifest_path=abs_p,
+                    manifest_path=manifest_candidate,
                     object_id=self._current_object_id,
                     assets_path=root / "assets",
                 )

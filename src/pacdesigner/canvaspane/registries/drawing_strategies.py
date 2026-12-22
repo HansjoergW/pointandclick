@@ -11,10 +11,12 @@ from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.registries.registries import create_projected_movement_gizmo
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
+from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.exceptions import EngineError
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 from pacframework.rendering.layout import calculate_drawbox_rect, project_bottom_left_to_top_left
 from pacframework.rendering.object_sheet import resolve_object_sheet_region
@@ -69,12 +71,46 @@ def project_static_image_drawing(
     scene_height: float,
     layer_visible: bool,
 ) -> DrawableElement:
-    """Projects a StaticImageDrawingModel into a DrawableElement."""
-    assert isinstance(config, StaticImageDrawingModel)
+    """Projects a StaticImageDrawingModel or MovingImageDrawingModel into a DrawableElement."""
+    assert isinstance(config, (StaticImageDrawingModel, MovingImageDrawingModel))
     entity_visible = context.get_entity_visible(entity_id=drawing_id)
     is_visible = layer_visible and entity_visible
 
-    drawbox = config.drawbox
+    is_moving = isinstance(config, MovingImageDrawingModel)
+    drawbox: PixelBoundingBox | None = config.drawbox
+    movement_gizmo = None
+    base_scale = 1.0
+    perspective_scaling = None
+    draw_shadow = False
+    render_y_offset = 0.0
+
+    if isinstance(config, MovingImageDrawingModel):
+        base_scale = config.scale
+        perspective_scaling = config.perspective_scaling
+        draw_shadow = config.draw_shadow
+        render_y_offset = float(config.effective_render_y_offset)
+        spawn = (
+            config.movement.get_initial_spawn_position()
+            if isinstance(config.movement, BaseMovementConfig)
+            else Point(x=0.0, y=0.0)
+        )
+        half_w = config.width * base_scale / 2.0
+        drawbox = PixelBoundingBox(
+            bottom_left=PixelPoint(x=round(spawn.x - half_w), y=round(spawn.y + render_y_offset)),
+            top_right=PixelPoint(
+                x=round(spawn.x + half_w),
+                y=round(spawn.y + render_y_offset + config.height * base_scale),
+            ),
+        )
+        if config.movement is not None:
+            movement_gizmo = create_projected_movement_gizmo(
+                movement=config.movement,
+                scene_height=scene_height,
+                render_y_offset=render_y_offset,
+                context=context,
+                drawing_id=drawing_id,
+            )
+
     drawbox_rect: QRectF | None = None
     if drawbox is not None:
         bx, by, bw, bh, pivot_x, pivot_y = calculate_drawbox_rect(
@@ -124,9 +160,9 @@ def project_static_image_drawing(
     static_drawing = StaticDrawing(
         image_path=resolved_img,
         source_rect=source_rect,
-        drawbox=config.drawbox,
-        draw_shadow=False,
-        render_y_offset=0.0,
+        drawbox=drawbox,
+        draw_shadow=draw_shadow,
+        render_y_offset=render_y_offset,
         ground_offset=float(config.ground_offset),
     )
     obstacle_poly = _calculate_obstacle_polygon(
@@ -140,16 +176,17 @@ def project_static_image_drawing(
     return DrawableElement(
         element_id=drawing_id,
         drawing=static_drawing,
+        movement=movement_gizmo,
         ground_y=ground_y,
         z_index=0,
         pivot=pivot,
         drawbox_rect=drawbox_rect,
-        base_scale=1.0,
-        perspective_scaling=None,
+        base_scale=base_scale,
+        perspective_scaling=perspective_scaling,
         scene_ground_y=scene_ground_y,
         blocks_movement=config.blocks_movement,
         obstacle_polygon=obstacle_poly,
-        is_animated=False,
+        is_animated=is_moving and movement_gizmo is not None,
         visible=is_visible,
         context=context,
         scene_height=scene_height,

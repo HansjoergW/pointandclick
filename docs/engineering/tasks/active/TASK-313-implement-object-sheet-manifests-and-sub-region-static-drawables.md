@@ -2,7 +2,7 @@
 id: TASK-313
 title: Implement Object Sheet Manifests and Sub-Region Static Drawables
 type: task
-status: in_progress
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-313: Implement Object Sheet Manifests and Sub-Region Static Drawables."
 tags: [task, feature_implementation, object_sheet, rendering, designer]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, object_sheet, rendering, designer]
 # TASK-313: Implement Object Sheet Manifests and Sub-Region Static Drawables
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Spec Session: [SPEC-SESSION-019](../../specs/archive/SPEC-SESSION-019-object-sheet-drawables.md)
@@ -57,18 +57,18 @@ Enable `pacframework` and `pacdesigner` to load, render, validate, and visually 
 *(Note: `F-DSN-SHELL-004` — the visual Object Sheet Slicer dialog — remains `DRAFT` and is explicitly out of scope for this task.)*
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `ObjectSheetManifestModel` and `ObjectRegionModel` validate YAML/JSON manifests with non-empty `sheet_id`, non-empty `image`, and `objects: dict[str, ObjectRegionModel]` using `DR-007` integer top-left pixel bounds (`x >= 0`, `y >= 0`, `width > 0`, `height > 0`, rejecting fractional floats).
-- [ ] `pac schema export` supports `object_sheet` (`ObjectSheetManifestModel`) in `SCHEMA_REGISTRY` (both full export and `-s object_sheet`).
-- [ ] `StaticImageDrawingModel` and `MovingImageDrawingModel` accept optional `object_id: str | None = None` with a model validator requiring non-empty `object_id` when `image` ends with `.yaml`/`.yml` and forbidding `object_id` for standalone binary images.
-- [ ] A shared static-image/object-sheet loader resolves `image` consistently against `assets_path` (and resolves manifest backing images relative to the manifest directory with `assets_path` fallback), validates `object_id` existence and region bounds, caches cropped `arcade.Texture` instances per `(manifest_path, object_id)`, and raises `InvalidAssetManifestError` / `AssetNotFoundError` on invalid or missing inputs.
-- [ ] Both `StaticImageDrawable` and `MovingImageDrawable` delegate texture loading to the shared loader.
-- [ ] In `pacdesigner`, `StaticDrawing` resolves `Object-Sheet Manifest`s and crops the backing `QPixmap` via `QPixmap.copy(x, y, width, height)` with caching, rendering `GamePane` in 1:1 visual parity with `pacframework` (with clean fallback if invalid).
-- [ ] `ScopedAssetPicker` defaults to `assets/objects/` for `static_img_object` and `moving_image`, expands valid `Object-Sheet Manifest` `.yaml`/`.yml` files inline into individual cropped-thumbnail tiles searchable by `object_id` and `sheet_id`, suppresses backing sheet PNGs from standalone tiles, skips malformed YAMLs with a logged warning, pre-selects the active `(asset_path, object_id)` tile on re-open, and returns a typed `(asset_path, object_id)` result.
-- [ ] `AddDrawingDialog` initializes `StaticImageDrawingModel` with both `image` and `object_id` and sizes default `drawbox` from the cropped object dimensions.
-- [ ] `DrawingVisualSection` displays both `image` and `object_id`, computes aspect ratio from the cropped object dimensions, and commits `(image, object_id)` transitions (including clearing `object_id` when switching to a standalone image) in a single atomic `QUndoCommand` without intermediate validation errors.
-- [ ] E2E tests, Use Case documents, and `e2e_coverage.yaml` cover all newly implemented `FW-*` and `DSN-*` constraints (`DOC-SPC-006`).
-- [ ] Architecture docs (`asset_directory.md`, `scene_data_model.md`, `renderer_hierarchy.md`, `registry.md`, `subsystems/drawables_and_rendering.md`, `subsystems/cli.md`, `subsystems/scene_designer_canvas.md`, `subsystems/scene_designer_inspector.md`), `surface_ownership.yaml` (`P-DOC-SPC-009`), and user docs (`docs/user/framework/`, `docs/user/designer/`) are reviewed and updated.
-- [ ] Full QA gate (`poetry run python run_qa.py`) passes with >90% coverage and zero compliance violations.
+- [x] `ObjectSheetManifestModel` and `ObjectRegionModel` validate YAML/JSON manifests with non-empty `sheet_id`, non-empty `image`, and `objects: dict[str, ObjectRegionModel]` using `DR-007` integer top-left pixel bounds (`x >= 0`, `y >= 0`, `width > 0`, `height > 0`, rejecting fractional floats).
+- [x] `pac schema export` supports `object_sheet` (`ObjectSheetManifestModel`) in `SCHEMA_REGISTRY` (both full export and `-s object_sheet`).
+- [x] `StaticImageDrawingModel` and `MovingImageDrawingModel` accept optional `object_id: str | None = None` with a model validator requiring non-empty `object_id` when `image` ends with `.yaml`/`.yml` and forbidding `object_id` for standalone binary images.
+- [x] A shared static-image/object-sheet loader resolves `image` consistently against `assets_path` (and resolves manifest backing images relative to the manifest directory with `assets_path` fallback), validates `object_id` existence and region bounds, caches cropped `arcade.Texture` instances per `(manifest_path, object_id)`, and raises `InvalidAssetManifestError` / `AssetNotFoundError` on invalid or missing inputs.
+- [x] Both `StaticImageDrawable` and `MovingImageDrawable` delegate texture loading to the shared loader.
+- [x] In `pacdesigner`, `StaticDrawing` resolves `Object-Sheet Manifest`s and crops the backing `QPixmap` via `QPixmap.copy(x, y, width, height)` with caching, rendering `GamePane` in 1:1 visual parity with `pacframework` (with clean fallback if invalid).
+- [x] `ScopedAssetPicker` defaults to `assets/objects/` for `static_img_object` and `moving_image`, expands valid `Object-Sheet Manifest` `.yaml`/`.yml` files inline into individual cropped-thumbnail tiles searchable by `object_id` and `sheet_id`, suppresses backing sheet PNGs from standalone tiles, skips malformed YAMLs with a logged warning, pre-selects the active `(asset_path, object_id)` tile on re-open, and returns a typed `(asset_path, object_id)` result.
+- [x] `AddDrawingDialog` initializes `StaticImageDrawingModel` with both `image` and `object_id` and sizes default `drawbox` from the cropped object dimensions.
+- [x] `DrawingVisualSection` displays both `image` and `object_id`, computes aspect ratio from the cropped object dimensions, and commits `(image, object_id)` transitions (including clearing `object_id` when switching to a standalone image) in a single atomic `QUndoCommand` without intermediate validation errors.
+- [x] E2E tests, Use Case documents, and `e2e_coverage.yaml` cover all newly implemented `FW-*` and `DSN-*` constraints (`DOC-SPC-006`).
+- [x] Architecture docs (`asset_directory.md`, `scene_data_model.md`, `renderer_hierarchy.md`, `registry.md`, `subsystems/drawables_and_rendering.md`, `subsystems/cli.md`, `subsystems/scene_designer_canvas.md`, `subsystems/scene_designer_inspector.md`), `surface_ownership.yaml` (`P-DOC-SPC-009`), and user docs (`docs/user/framework/`, `docs/user/designer/`) are reviewed and updated.
+- [x] Full QA gate (`poetry run python run_qa.py`) passes with >90% coverage and zero compliance violations.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -176,7 +176,7 @@ Enable `pacframework` and `pacdesigner` to load, render, validate, and visually 
       - `[MODIFY]` `docs/user/framework/` & `docs/user/designer/` (Object Sheet authoring, scene `object_id` usage, expanded `ScopedAssetPicker`)
       - Run `poetry run python -m tools.indexing` to refresh `module_map.md`, `code_index.json`, `test_index.json`.
     - Gate: `poetry run python -m tools.ase_compliance check` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP6: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP6: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit -> final atomic commit.
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -218,8 +218,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -273,6 +273,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP3:** Expanded `ScopedAssetPicker` with `AssetSelection`, inline Object-Sheet expansion, backing PNG suppression, search filtering, malformed YAML warning skip, and `(asset_path, object_id)` pre-selection. Updated `AddDrawingDialog` for `object_id` and cropped `drawbox` sizing. Added `UpdateDrawingAssetCommand` for atomic `(image, object_id)` undo/redo and wired `DrawingVisualSection` + `DrawingInspector` with `object_id` display and cropped aspect ratio. Targeted unit tests and `--preflight` passed.
 - **WP4:** Added FW and DSN E2E coverage for Object-Sheet rendering, `pac schema export -s object_sheet`, `StaticDrawing` `GamePane` parity, `AddDrawingDialog` cropped `drawbox`, expanded `ScopedAssetPicker` suppression, and atomic `UpdateDrawingAssetCommand` Undo/Redo; registered all 11 spec IDs in `fw/e2e_coverage.yaml` and `dsn/e2e_coverage.yaml`. Targeted E2E tests, `e2e-coverage`, and `--preflight` passed.
 - **WP5:** Promoted all 11 `SPEC-SESSION-019` spec items to `IMPLEMENTED` (`Tested: true`), verified package ownership in `surface_ownership.yaml`, updated all 8 architecture docs (`asset_directory.md`, `scene_data_model.md`, `renderer_hierarchy.md`, `registry.md`, `drawables_and_rendering.md`, `cli.md`, `scene_designer_canvas.md`, `scene_designer_inspector.md`) and user guides (`cli-reference.md`, `scenes-and-rendering.md`, `property-inspectors.md`), and refreshed `tools.indexing`. Compliance & `--preflight` passed.
+- **WP6 (Independent Audit & QA Gate):** Read-only `research` subagent audit (`7d1e5d7a-9b7e-4bfa-9d05-33764757e6a5`) verified 10/11 Spec IDs and flagged 2 defects: (1) `project_static_image_drawing` asserted `StaticImageDrawingModel` only instead of also supporting `MovingImageDrawingModel` (`F-DSN-CANVAS-008-C-014`); (2) `DrawingVisualSection._get_native_aspect()` skipped `DocumentContext.resolve_asset_path()` / `assets/`-relative fallback (`F-DSN-INSPECTOR-004-C-009`). Both defects were fixed with mirrored unit tests (`test_project_moving_image_drawing_resolves_object_sheet_subregion` + `objects/shop.yaml` aspect test), docstring audit cache synced, and `--preflight` passed.
 
 ---
 
@@ -282,13 +283,13 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted unit & E2E suites + full `poetry run pytest tests/` via `run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "last_updated": "2026-12-22T13:52:11.724916+00:00",
+  "last_updated": "2026-12-22T14:12:46.937454+00:00",
   "total_symbols": 1101,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
@@ -246,7 +246,7 @@
     "pacdesigner.canvaspane.protocols.VertexSelectableElement.restore_selected_vertex_indices": "174dc2804e5ee7bdf32f6fc8055e550dc9959e6c9c30126c5850a84b528ec075",
     "pacdesigner.canvaspane.protocols.ZoomAwareElement.set_zoom": "74b9bad9b3e3e01f502cfba30ac245b4ee0bdd58fa9f6eb7df8617846c422f6b",
     "pacdesigner.canvaspane.registries.drawing_strategies.project_animated_sprite_drawing": "6304c28743d3172101c7206719c64fd7882f735736fcb367275f62b5752a73b4",
-    "pacdesigner.canvaspane.registries.drawing_strategies.project_static_image_drawing": "4bf137df3d60997c1a9af06dba1c7c64228496d4b0d4513d0fef92015c21f96e",
+    "pacdesigner.canvaspane.registries.drawing_strategies.project_static_image_drawing": "926939bc317143315d9423c9de605e58b65cb3381a41125f0be36219126c497e",
     "pacdesigner.canvaspane.registries.movement_strategies.project_ellipse_trajectory": "c2fa01eb893831de427b24529ed7a2f93e7b2f68bc6ab3ffaac5609397ef3023",
     "pacdesigner.canvaspane.registries.movement_strategies.project_patrol_trajectory": "9fe4ddca9b10fcac89a70b00b68f1c65af21cd377b0115b9d959883e437c96e5",
     "pacdesigner.canvaspane.registries.movement_strategies.project_stationary_trajectory": "51d7d7fb2fab518dcea816719fa6c0786d4a64d63bc3d177fc8808e95aabb25f",

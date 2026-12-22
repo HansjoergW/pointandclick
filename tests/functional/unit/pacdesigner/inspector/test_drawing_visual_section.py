@@ -216,6 +216,10 @@ def test_drawing_visual_section_object_sheet_display_aspect_and_atomic_commit(qt
     # Cropped aspect ratio should be 40 / 20 = 2.0 (not full sheet 1.0)
     assert section._get_native_aspect() == pytest.approx(2.0)
 
+    # Also resolves assets-relative path without leading 'assets/' prefix
+    section._image_edit.setText("objects/shop.yaml")
+    assert section._get_native_aspect() == pytest.approx(2.0)
+
     # Undo restores standalone PNG without validation errors
     context.undo_stack.undo()
     reverted = context.get_drawing(drawing_id="shop_sign")

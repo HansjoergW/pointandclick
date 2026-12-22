@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T13:53:14.160578+00:00",
+  "generated_at": "2026-12-22T14:12:51.870412+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1845,7 +1845,7 @@
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:c1b8a4384c9a2f9e243ea2913491c06c93199aef841bf6e20591119a9ef7b7e1",
+      "hash": "sha256:4abfea8cc19baec490deb7963c7ca913c9c68c60366d2762fb05c020ea4a1ffe",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"
@@ -2239,7 +2239,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:b815b4da20b1f124a60709238f95d3b0da769b63b7b3cf3e62159016d55aa91a",
+      "hash": "sha256:df7e0c90b1b2db83a0c310fedcd597c654e76efb50aaefb1a2d5c623cc978139",
       "symbols": [
         "DrawingVisualSection"
       ]
