@@ -86,6 +86,15 @@ poetry run python -m tools.ase_compliance check --stage ready <path/to/TASK-XXX.
 Do **not** transition to `READY_TO_IMPLEMENT` if the validator reports any issues.
 
 
+### 6c. E2E Test, Use Case & `e2e_coverage.yaml` Completeness Gate (`DOC-SPC-006`)
+For every `FEATURE_IMPLEMENTATION` (and user-facing `BUG_FIX`) task touching `FW-*` or `DSN-*` specifications:
+- **Run Coverage Audit:** Execute `poetry run python -m tools.ase_compliance e2e-coverage --context <fw|dsn> --only-uncovered` for each affected spec domain to surface any `[UNCOVERED]` or `[PARTIAL]` constraints.
+- **Verify All Test Layers:** Explicitly check whether the planned changes require:
+  1. New or updated **E2E tests** under `tests/functional/e2e/pacframework/` or `tests/functional/e2e/pacdesigner/` (including adapting existing E2E scenarios when UI navigation, inspector placement, or runtime behavior changes).
+  2. Updated **Use Case Action-State DSL documents** under `docs/product/usecases/<context>/UC-*.md`.
+  3. Hash-verified entries in `docs/product/usecases/<context>/e2e_coverage.yaml` (mapped to a covering `UC-*` or explicitly `skipped` with rationale for pure unit-tested helpers).
+- **WP & Pre-Flight Integration:** Every targeted E2E test file must appear in the `Module Size Pre-Flight Check` table (`CDE-TST-011`), and E2E/Use Case/`e2e_coverage.yaml` updates must be scheduled in a dedicated WP before the standalone final QA WP.
+
 ### 7. Present Review Results to User for Approval
 - Present findings, review summaries, and recommendations to the user strictly in **English** (regardless of the user's prompt language, in accordance with the project's language policy).
 - Summarize all findings (gaps, contradictions, open questions, layering implications, work packages) and present them to the user.
