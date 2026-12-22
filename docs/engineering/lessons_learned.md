@@ -30,8 +30,8 @@ last_audited_task: TASK-313
 
 ### LL-IMP-026: Self-Contained Registry Fixtures for `pytest-xdist` Worker Isolation
 
-- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-302
-- **Tasks:** TASK-275, TASK-302
+- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-313
+- **Tasks:** TASK-275, TASK-302, TASK-313
 - **Summary:** Enabling multi-process parallel execution (`pytest-xdist -n 4 --dist loadscope`) exposed a hidden test-order dependency in `test_drawable_projection.py`, which passed sequentially only because an earlier test module had called `register_default_canvas_projectors()` in the shared Python process.
 - **Actionable Rule:** Any unit test module invoking code backed by a global registry (e.g. canvas drawing/movement projectors, component registries) must declare a module-scoped or `autouse=True` fixture that explicitly initializes/resets that registry rather than relying on pytest collection order.
 - **Examples:**

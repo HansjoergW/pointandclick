@@ -11,7 +11,7 @@ tags: [task, feature_implementation, object_sheet, rendering, designer]
 # TASK-313: Implement Object Sheet Manifests and Sub-Region Static Drawables
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Spec Session: [SPEC-SESSION-019](../../specs/archive/SPEC-SESSION-019-object-sheet-drawables.md)
@@ -293,37 +293,60 @@ Executed after implementation is complete to demonstrate compliance with quality
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (82.60s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.34s)
+  [PASS]  Ruff Lint Check (Framework) (0.36s)
+  [PASS]  Pyright Type Check (Framework) (42.33s)
+  [PASS]  ASE Static Compliance Check (40.63s)
+  [PASS]  Pytest Functional (Framework) (52.03s)
+  [PASS]  Pytest E2E (Scene Designer) (16.66s)
+  [PASS]  Pytest E2E (Framework) (10.77s)
+  [PASS]  Pytest Tools (43.95s)
+  [PASS]  Pytest Repository Scripts (17.40s)
+  [PASS]  Pytest Agent Skills (47.25s)
+  [PASS]  Ruff Format Check (Demo Game) (0.26s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.28s)
+  [PASS]  Pyright Type Check (Demo Game) (8.30s)
+  [PASS]  Pytest Functional (Demo Game) (19.52s)
+  [PASS]  Pytest Compliance (Demo Game) (12.03s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 5 user turns / 101 agent steps
+- **Phases (Tools & Turns):** Prep: 15 tools (2 user turns) | Impl: 243 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 27 calls (before first code edit) | Prep Orient: 15 calls
+- **Total Tool Invocations:** 258
+- **Top Tools:** `edit_file`: 73 (28.3%), `read_file`: 67 (26.0%), `update_focus`: 36 (14.0%), `run_command`: 34 (13.2%), `call_mcp_tool`: 29 (11.2%)
+- **Code Churn:** +1027 / -174 lines (Net: +853, Total: 1201 across 50 files)
+- **Read-to-Write Ratio:** 4.00 | **AST-to-View Ratio:** 0.43 | **Targeted Inspection Ratio:** 0.45
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (27 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (7 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (10 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - **Shared Registry Projector Verification:** When modifying a canvas projector (e.g. `project_static_image_drawing`), check `drawing_projector_registry` registrations first to confirm all discriminator types routed to that factory (both `static_img_object` and `moving_image`) are supported without narrow `isinstance` assertions.
 - **YAML Parse Error Handling on Directory Scans:** `load_data_file()` propagates `yaml.YAMLError` on syntactically broken YAML files; always catch `yaml.YAMLError` alongside `(EngineError, ValidationError, ValueError, OSError)` in resilient directory scanners (`ScopedAssetPicker`) and manifest loaders (`object_sheet.py`).
 - **Single-Window Win32 Arcade E2E Isolation:** On Windows, opening a second `arcade.Window` in the same E2E test module can trigger `pyglet.gl.lib.GLException (0x1282)`; consolidate multi-feature rendering assertions into steps within a single `GameplayAppDriver` test function.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
