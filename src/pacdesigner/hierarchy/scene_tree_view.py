@@ -95,8 +95,8 @@ class SceneTreeView(QTreeView):
 
         idx = indexes[0]
         item_id: str | None = self._model.data(idx, Qt.ItemDataRole.UserRole)
-        # Avoid selecting purely organizational category containers (keep inspectable nodes like 'entrances' selectable)
-        if item_id in SceneTreeModel.NON_CHECKABLE_CATEGORIES and item_id != "entrances":
+        # Avoid selecting purely organizational category containers (keep inspectable nodes selectable)
+        if item_id in SceneTreeModel.NON_CHECKABLE_CATEGORIES and item_id not in ("entrances", "environment"):
             return
 
         self._is_syncing = True

@@ -45,7 +45,7 @@ traceability:
 | Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
 | :--- | :--- | :--- | :--- |
 | 1 | `edit_hotspot_in_inspector` | `name`, `walk_to`, polygon table | `UpdateHotspotPropertyCommand` & `walk_to` commit with Undo/Redo |
-| 2 | `edit_world_bounds_in_inspector` | `background` -> `width=2560, height=1200` | `world_bounds` updates with Undo/Redo |
+| 2 | `edit_world_bounds_in_inspector` | `environment` (`SceneEnvironmentInspector`) -> `Use Custom World Bounds` toggle + `width=2560, height=1200` | `SceneEnvironmentInspector` manages `world_bounds` with viewport defaults, toggle reset to `None`, and atomic Undo/Redo while `EnvironmentInspector` (`background`/`foreground`) omits `world_bounds` |
 | 3 | `edit_audio_in_inspector` | `audio` -> `music_volume=0.5, loop=False, fade=2.0` | `AudioInspector` configures BGM/ambience channels |
 
 ### Scenario C: Entrances & Parallax Layer Inspectors
@@ -53,7 +53,7 @@ traceability:
 | Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
 | :--- | :--- | :--- | :--- |
 | 1 | `add_and_edit_entrances` | `entrances` -> `entrance:gate` | `EntrancesInspector` adds entrance; `EntranceDetailInspector` shows read-only ID & edits X/Y/direction with Undo |
-| 2 | `edit_layer_in_inspector` | `layer:far_bg` -> `z_index=-20, scroll_x=0.4` | `LayerInspector` updates parallax attributes with Undo/Redo |
+| 2 | `edit_layer_in_inspector` | `layer:far_bg` -> `z_index=-25, scroll_x=0.35, keep_aspect_ratio=True, scale_x=2.0` | `LayerInspector` updates parallax attributes and paired `Scale X`/`Scale Y` atomically with Undo/Redo |
 
 ---
 

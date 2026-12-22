@@ -28,9 +28,9 @@ specs:
 - **ACTION**: Render `GuidePane` across walkboxes, hotspots, obstacles, patrol/ellipse/fallback gizmos, entrances, player pin, `walk_to` dashed lines, and audio attenuation circles; then toggle `GuidePane` off while a hotspot or walkbox is selected.
 - **STATE**: `GuidePane` defaults to active, returns `False` on all mouse events, renders zero text labels and zero bg/fg guides, draws color-coded polygons, hatched obstacles, trajectory rings, and audio circles; disabling `GuidePane` preserves `EditorPane` handles and selected hotspot wireframes.
 
-### Scenario D: 3-Pane Viewport Clipping, Parallax Scrollbars, and Pin GamePane
-- **ACTION**: Configure `world_bounds` larger than the viewport from `game_config.json`, scrub horizontal/vertical parallax scrollbars with `Pin GamePane` ON and OFF, and zoom/pan past `GamePane` bounds.
-- **STATE**: `GamePane` clips to `game_config.json` viewport dimensions while `GuidePane`/`EditorPane` remain unclipped across `world_bounds`; `Pin GamePane` persists in `QSettings` and compensates `pan_offset` when ON, and wheel zoom/pan operate past `GamePane` bounds.
+### Scenario D: 3-Pane Viewport Clipping, Parallax Scrollbars, Layer Scaling, and Pin GamePane
+- **ACTION**: Configure `world_bounds` larger than the viewport via `Environment` (`SceneEnvironmentInspector`), add a parallax layer with independent `scale_x`/`scale_y`, scrub horizontal/vertical parallax scrollbars with `Pin GamePane` ON and OFF, and zoom/pan past `GamePane` bounds.
+- **STATE**: `GamePane` clips to `game_config.json` viewport dimensions while `GuidePane`/`EditorPane` remain unclipped across `world_bounds`, `ParallaxLayerElement` projects `scale_x`/`scale_y` via `calculate_parallax_layer_size` with immediate scrollbar sync on `environment_changed`, `Pin GamePane` persists in `QSettings` and compensates `pan_offset` when ON, and wheel zoom/pan operate past `GamePane` bounds.
 
 ## 3. Boundary & Error Scenarios
 - Unrecognized movement configurations render a safe fallback spawn gizmo without raising canvas errors.

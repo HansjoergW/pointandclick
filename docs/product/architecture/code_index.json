@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T09:02:50.769968+00:00",
+  "generated_at": "2026-12-22T09:06:32.733521+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2137,7 +2137,7 @@
     "src/pacdesigner/hierarchy/scene_tree_view.py": {
       "summary": "Tree view displaying scene component hierarchy with dual-column visibility toggles and selection sync.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:ba0a82bd361f35a344ea56bdda1c680301e091292b8bfffd4690d9f71888a031",
+      "hash": "sha256:ffcc2cf397bae3e70bdb60c603de90de61f67eed5dcedb181017c51f1603fbdb",
       "symbols": [
         "SceneTreeView"
       ]

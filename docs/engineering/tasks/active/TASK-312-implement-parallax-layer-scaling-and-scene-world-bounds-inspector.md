@@ -175,7 +175,7 @@ Implement independent horizontal and vertical parallax layer scaling (`scale_x`,
       - `docs/product/specs/fw/FW-SCENE-RENDERING.md`, `docs/product/specs/dsn/DSN-CANVAS.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`
       - `docs/user/framework/`, `docs/user/designer/`
     - Gate: `poetry run pytest tests/functional/unit/pacdesigner/inspector/environment/test_scene_environment_inspector.py tests/functional/unit/pacdesigner/inspector/environment/test_environment_inspector.py tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py tests/functional/unit/pacdesigner/inspector/test_layer_inspector.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: E2E Tests, Use Case Descriptions & E2E Coverage Completeness (`e2e_coverage.yaml`)**
+  - [x] **WP4: E2E Tests, Use Case Descriptions & E2E Coverage Completeness (`e2e_coverage.yaml`)**
     - Actions:
       - Update Use Case Action-State DSL scenarios in `UC-FW-004`, `UC-DSN-012`, and `UC-DSN-013` to cover `scale_x`/`scale_y` rendering + `repeat_y` parity, `Environment` `SceneEnvironmentInspector` (`Use Custom World Bounds` toggle, viewport defaults, scrollbar sync, undo/redo), and `LayerInspector` `Scale X`/`Scale Y` + `Keep Aspect Ratio` lock.
       - Extend/update E2E tests in `test_e2e_fw_scene_rendering.py`, `test_e2e_canvas_viewport_and_guides.py`, and `test_e2e_inspector_geometry_and_scene.py` (updating any existing `world_bounds` E2E step that previously selected `background` to select `environment`) following `implement-e2e-test` (`DesignerAppDriver` / `GameplayAppDriver`, step announcements, `@pytest.mark.usecase` + `@pytest.mark.spec` markers).
@@ -276,11 +276,19 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_environment_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/environment/test_environment_inspector.py)
   - [MODIFY] [test_inspector_panel.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py)
   - [MODIFY] [test_layer_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_layer_inspector.py)
+- [x] **WP4 E2E Tests, Use Cases & E2E Coverage SSOT**
+  - [MODIFY] [inspector_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_driver.py)
+  - [MODIFY] [test_e2e_fw_scene_rendering.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py)
+  - [MODIFY] [test_e2e_canvas_viewport_and_guides.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py)
+  - [MODIFY] [test_e2e_inspector_geometry_and_scene.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py)
+  - [MODIFY] [UC-FW-004-scene-rendering-parallax-and-sprites.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/UC-FW-004-scene-rendering-parallax-and-sprites.md), [fw/e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml)
+  - [MODIFY] [UC-DSN-012-inspector-geometry-environment-player-and-parallax.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-012-inspector-geometry-environment-player-and-parallax.md), [UC-DSN-013-canvas-viewport-panes-guides-and-parallax.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-013-canvas-viewport-panes-guides-and-parallax.md), [dsn/e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `SceneryLayerModel.scale_x`/`scale_y`, `calculate_parallax_layer_size`, and `ParallaxSceneryRenderer` `repeat_y` + scaling parity. Targeted pytest (`22 passed`) and `run_qa.py --preflight` (after syncing docstring cache) passed.
 - **WP2:** Wired `scale_x`/`scale_y` through `SceneProjectionBuilder` and `ParallaxLayerElement` (`calculate_parallax_layer_size`), connected `environment_changed` -> `_sync_game_pane_viewport` in `MainWindow`, extended `UpdateLayerPropertyCommand` for atomic multi-field `updates`, and extended `UpdateWorldBoundsCommand` for `None` reset. Targeted pytest (`44 passed`) and `--preflight` passed.
 - **WP3:** Implemented `SceneEnvironmentInspector`, removed `world_bounds` from `EnvironmentInspector`, routed `environment` in `InspectorPanel`, added `Scale X`/`Scale Y` + `Keep Aspect Ratio` lock to `LayerInspector`, synced all 6 spec constraints to `IMPLEMENTED`/`true`, and updated user docs. Targeted pytest (`14 passed`) and `--preflight` passed.
+- **WP4:** Updated `InspectorDriverMixin`, `GameplayAppDriver`, `SceneTreeView` (enabled selecting `"environment"` node alongside `"entrances"` — caught by real E2E click!), E2E tests (`test_e2e_fw_scene_rendering.py`, `test_e2e_canvas_viewport_and_guides.py`, `test_e2e_inspector_geometry_and_scene.py`), Use Cases (`UC-FW-004`, `UC-DSN-012`, `UC-DSN-013`), and hash-verified `e2e_coverage.yaml` entries (0 uncovered constraints for all 6 `SPEC-SESSION-018` constraints).
 
 ---
 

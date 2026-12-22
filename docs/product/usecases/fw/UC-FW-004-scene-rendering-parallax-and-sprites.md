@@ -36,7 +36,7 @@ traceability:
 
 | Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
 | :--- | :--- | :--- | :--- |
-| 1 | `query_player_state` | Initial spawn at `(540, 50)` | Player renders with near-horizon perspective scale (`scale_near`) and initial `wait`/`idle` action. |
+| 1 | `query_player_state` | Initial spawn at `(540, 50)` + scaled parallax layer (`scale_x=1.5, scale_y=0.5, repeat_x=True, repeat_y=True`) | Headless `render_frame()` renders scaled/tiled parallax layers cleanly; player renders with near-horizon perspective scale (`scale_near`) and initial `wait`/`idle` action. |
 | 2 | `click_world` | `x=190, y=108` (far alcove in walkbox) | Player switches to `walk_*` animation facing travel direction. |
 | 3 | `advance_until` | `not is_player_moving` | Upon arrival near `y_far`, player perspective scale decreases smoothly toward `scale_far` and animation returns to `idle_*`/`wait_*`. |
 | 4 | `advance_frames` | `count=30` | Stationary/looping scenery drawables (`stationary_entity_1`, `ellipse_entity`) advance animation frames cleanly without draw errors. |

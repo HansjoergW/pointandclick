@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T09:01:20.390119+00:00",
+  "generated_at": "2026-12-22T09:06:33.778702+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -75,7 +75,7 @@
     "tests/functional/e2e/pacdesigner/support/inspector_driver.py": {
       "summary": "Property Inspector driver mixin.",
       "category": "e2e",
-      "hash": "sha256:3c495e8caef7d379ee016e2fbdab33431da8ec2889ec5732a9f88ae11bfafad4",
+      "hash": "sha256:33066c702016f8709adafd23fe6a5aaf641592f56e0fd4e67cf3c2f02d2b0694",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -132,7 +132,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py": {
       "summary": "End-to-End tests for DSN-CANVAS Part A: viewport, 3-pane autonomy, Y-parity, clipping & parallax.",
       "category": "e2e",
-      "hash": "sha256:6dc2595be4f7ab93bb44a712451163e7d6b3ed1fbcbd410bd78737becad03647",
+      "hash": "sha256:7044f92dffc0502633c441e6968f91a46a0090b62602a10e0d9796bea012afdd",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_viewport_clipping_parallax_scrollbars_and_pin_mode",
@@ -204,7 +204,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part A: context switching, polygon table, environment, entrances, and layers.",
       "category": "e2e",
-      "hash": "sha256:315fd6d12e8b4277b13c7ec3af4c5dfe15a81120b0dbb1e9c91c1dba82c42ce0",
+      "hash": "sha256:f132ca5b7206a8ce6f111d80689e880e6779b4e849bc2246d8b3ecbf8bd7961f",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_context_switching_walkbox_and_polygon_detail",
@@ -359,7 +359,7 @@
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:43d0dfeeb2a26e33f8886f2a473a8a4175be166511d79e9f4eb222e21cbfeb2f",
+      "hash": "sha256:70b236b9d3103a9eef070d9102223e4a0d42df503547111dd6734de5c64dabd0",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -457,7 +457,7 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py": {
       "summary": "End-to-End tests for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites.",
       "category": "e2e",
-      "hash": "sha256:c5feece0345e306d1abee42163f8dd0145e00814ac59e2e62a62e9e15c29ad5e",
+      "hash": "sha256:bd15ee03104eec2d6abdcbabbb9a56202cceae119b1ace79d2c48016c40e398c",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_rendering_parallax_perspective_and_sprites"
