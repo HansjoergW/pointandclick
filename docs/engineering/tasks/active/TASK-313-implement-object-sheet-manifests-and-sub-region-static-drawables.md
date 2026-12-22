@@ -75,17 +75,17 @@ Enable `pacframework` and `pacdesigner` to load, render, validate, and visually 
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-SCENE-RENDERING-004-C-004` | Constraint | `object_id` on `StaticImageDrawingModel` & `MovingImageDrawingModel` + validator + shared `assets_path` loader | [x] | [x] | [ ] |
-| `F-FW-SCENE-RENDERING-007` | Feature | Declarative Object-Sheet Manifests & Sub-Region Texture Loading | [x] | [x] | [ ] |
-| `F-FW-SCENE-RENDERING-007-C-001` | Constraint | `ObjectSheetManifestModel` & `ObjectRegionModel` schema (`DR-007` integers) | [x] | [x] | [ ] |
-| `F-FW-SCENE-RENDERING-007-C-002` | Constraint | Manifest parsing, bounds validation, and `(manifest_path, object_id)` texture cache | [x] | [x] | [ ] |
-| `F-FW-SCENE-RENDERING-007-C-003` | Constraint | Explicit `InvalidAssetManifestError` / `AssetNotFoundError` on invalid/missing manifests or regions | [x] | [x] | [ ] |
-| `F-FW-CLI-002-C-004` | Constraint | `object_sheet` registered in `SCHEMA_REGISTRY` for `pac schema export` | [x] | [x] | [ ] |
-| `F-DSN-CANVAS-008-C-014` | Constraint | `StaticDrawing` crops backing `QPixmap` via `QPixmap.copy(...)` for `GamePane` parity | [x] | [x] | [ ] |
-| `F-DSN-HIERARCHY-005-C-003` | Constraint | `AddDrawingDialog` scopes `static_img_object` to `assets/objects/`, sets `object_id` and cropped `drawbox` | [x] | [x] | [ ] |
-| `F-DSN-INSPECTOR-004-C-009` | Constraint | `DrawingVisualSection` shows `image` + `object_id`, cropped aspect ratio, atomic `(image, object_id)` commit | [x] | [x] | [ ] |
-| `F-DSN-INSPECTOR-007-C-008` | Constraint | `ScopedAssetPicker` inline manifest expansion in `assets/objects/`, search, malformed-YAML skip | [x] | [x] | [ ] |
-| `F-DSN-INSPECTOR-007-C-009` | Constraint | Backing sheet PNG suppression, `(asset_path, object_id)` pre-selection and typed selection return | [x] | [x] | [ ] |
+| `F-FW-SCENE-RENDERING-004-C-004` | Constraint | `object_id` on `StaticImageDrawingModel` & `MovingImageDrawingModel` + validator + shared `assets_path` loader | [x] | [x] | [x] |
+| `F-FW-SCENE-RENDERING-007` | Feature | Declarative Object-Sheet Manifests & Sub-Region Texture Loading | [x] | [x] | [x] |
+| `F-FW-SCENE-RENDERING-007-C-001` | Constraint | `ObjectSheetManifestModel` & `ObjectRegionModel` schema (`DR-007` integers) | [x] | [x] | [x] |
+| `F-FW-SCENE-RENDERING-007-C-002` | Constraint | Manifest parsing, bounds validation, and `(manifest_path, object_id)` texture cache | [x] | [x] | [x] |
+| `F-FW-SCENE-RENDERING-007-C-003` | Constraint | Explicit `InvalidAssetManifestError` / `AssetNotFoundError` on invalid/missing manifests or regions | [x] | [x] | [x] |
+| `F-FW-CLI-002-C-004` | Constraint | `object_sheet` registered in `SCHEMA_REGISTRY` for `pac schema export` | [x] | [x] | [x] |
+| `F-DSN-CANVAS-008-C-014` | Constraint | `StaticDrawing` crops backing `QPixmap` via `QPixmap.copy(...)` for `GamePane` parity | [x] | [x] | [x] |
+| `F-DSN-HIERARCHY-005-C-003` | Constraint | `AddDrawingDialog` scopes `static_img_object` to `assets/objects/`, sets `object_id` and cropped `drawbox` | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-004-C-009` | Constraint | `DrawingVisualSection` shows `image` + `object_id`, cropped aspect ratio, atomic `(image, object_id)` commit | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-007-C-008` | Constraint | `ScopedAssetPicker` inline manifest expansion in `assets/objects/`, search, malformed-YAML skip | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-007-C-009` | Constraint | Backing sheet PNG suppression, `(asset_path, object_id)` pre-selection and typed selection return | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - New module `src/pacframework/rendering/object_sheet.py`:
@@ -160,7 +160,7 @@ Enable `pacframework` and `pacdesigner` to load, render, validate, and visually 
     - Docs/Registries:
       - Update corresponding `docs/product/usecases/fw/UC-FW-*.md`, `docs/product/usecases/dsn/UC-DSN-*.md`, `docs/product/usecases/fw/e2e_coverage.yaml`, and `docs/product/usecases/dsn/e2e_coverage.yaml`.
     - Gate: Targeted E2E pytest + `poetry run python -m tools.ase_compliance e2e-coverage` -> `git commit`
-  - [ ] **WP5: Spec Status Sync, Architecture Documentation & User Documentation Updates**
+  - [x] **WP5: Spec Status Sync, Architecture Documentation & User Documentation Updates**
     - Specs & Surface Ownership:
       - Promote `SPEC-SESSION-019` `DEFINED` constraints/features to `IMPLEMENTED` (`Tested: true`) in `FW-SCENE-RENDERING.md`, `FW-CLI.md`, `DSN-CANVAS.md`, `DSN-HIERARCHY.md`, `DSN-INSPECTOR.md` (keeping `F-DSN-SHELL-004` as `DRAFT`).
       - Register new public symbols (`ObjectRegionModel`, `ObjectSheetManifestModel`, `resolve_object_sheet_region`, `load_static_image_texture`, `clear_object_sheet_texture_cache`) in `docs/product/specs/fw/surface_ownership.yaml` (`P-DOC-SPC-009`).
@@ -272,6 +272,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP2:** Added `source_rect` cropping (`QPixmap.copy(...)` + bounds guard + caching) to `StaticDrawing` and Object-Sheet region resolution with clean fallback in `project_static_image_drawing`. Targeted unit tests and `--preflight` passed.
 - **WP3:** Expanded `ScopedAssetPicker` with `AssetSelection`, inline Object-Sheet expansion, backing PNG suppression, search filtering, malformed YAML warning skip, and `(asset_path, object_id)` pre-selection. Updated `AddDrawingDialog` for `object_id` and cropped `drawbox` sizing. Added `UpdateDrawingAssetCommand` for atomic `(image, object_id)` undo/redo and wired `DrawingVisualSection` + `DrawingInspector` with `object_id` display and cropped aspect ratio. Targeted unit tests and `--preflight` passed.
 - **WP4:** Added FW and DSN E2E coverage for Object-Sheet rendering, `pac schema export -s object_sheet`, `StaticDrawing` `GamePane` parity, `AddDrawingDialog` cropped `drawbox`, expanded `ScopedAssetPicker` suppression, and atomic `UpdateDrawingAssetCommand` Undo/Redo; registered all 11 spec IDs in `fw/e2e_coverage.yaml` and `dsn/e2e_coverage.yaml`. Targeted E2E tests, `e2e-coverage`, and `--preflight` passed.
+- **WP5:** Promoted all 11 `SPEC-SESSION-019` spec items to `IMPLEMENTED` (`Tested: true`), verified package ownership in `surface_ownership.yaml`, updated all 8 architecture docs (`asset_directory.md`, `scene_data_model.md`, `renderer_hierarchy.md`, `registry.md`, `drawables_and_rendering.md`, `cli.md`, `scene_designer_canvas.md`, `scene_designer_inspector.md`) and user guides (`cli-reference.md`, `scenes-and-rendering.md`, `property-inspectors.md`), and refreshed `tools.indexing`. Compliance & `--preflight` passed.
 
 ---
 

@@ -101,7 +101,7 @@ Rather than treating entities as flat sprites, every drawing is a composite pare
 
 | Component | Responsibility | Relevant Model Attributes |
 | :--- | :--- | :--- |
-| **Visual** | Visual rendering & animation | Subclass type (`static_image`, `animated_sprite`, `moving_image`), `image`, `spritesheet`, `anchor`. |
+| **Visual** | Visual rendering & animation | Subclass type (`static_img_object`, `animated_sprite`, `moving_image`), `image`, optional `object_id` (required when `image` references an `Object-Sheet Manifest` `.yaml`/`.yml`, forbidden for standalone images), `drawbox`. |
 | **Movement** | Path & kinematics controller | `movement` configuration (`patrol`, `ellipse`, `random_walk`, or stationary). |
 | **Obstacle** | Pathfinding obstruction footprint | `blocks_movement: bool`, `obstacle_depth_y: float`, `obstacle_width: float \| None`. |
 | **Perspective** | Entity-specific depth scaling | `perspective_scaling: PerspectiveScalingModel \| None`. |

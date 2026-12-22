@@ -79,7 +79,7 @@ To maintain clean architectural boundaries:
 | `pac --version` | `-V, --version` | Displays the current installed engine version (e.g., `pacframework, version 0.1.0`). |
 | `pac --help` | `-h, --help` | Displays the help text, options, and list of registered subcommands. |
 | `pac info` | None | Prints detailed runtime information: engine version, Python path/version, OS platform, Arcade backend. |
-| `pac schema export` | `-o, --out-dir`, `-s, --schema`, `-h, --help` | Exports JSON Schemas generated dynamically from Pydantic models. |
+| `pac schema export` | `-o, --out-dir`, `-s, --schema`, `-f, --format`, `-h, --help` | Exports JSON/YAML Draft-07 Schemas generated dynamically from Pydantic models (`scene`, `game_config`, `inventory`, `sprite`, `object_sheet`, `i18n`, `asset`). |
 
 ### Planned Commands (Roadmap)
 - `pac validate scenes <PATH>`: Validate all scene JSON files against Pydantic models before runtime.

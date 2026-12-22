@@ -100,7 +100,7 @@ Scenes host polymorphic static, moving, and animated drawables registered throug
 | `F-FW-SCENE-RENDERING-004-C-001` | Built-in drawable types include `static_image` (`StaticImageDrawable`), `animated_sprite` (`AnimatedSpriteDrawable`), and `moving_image` (`MovingImageDrawable`), alongside the player character drawable (`PlayerDrawable`). | `IMPLEMENTED` | `true` | `eeb74` |
 | `F-FW-SCENE-RENDERING-004-C-002` | All drawables inherit `DrawingBaseModel` / `BaseDrawable`, supporting optional `id`, `drawbox` (`PixelBoundingBox`), `ground_offset`, `visible_if`, obstacle flags (`blocks_movement`), and an optional embedded `hotspot`. | `IMPLEMENTED` | `true` | `4fe1e` |
 | `F-FW-SCENE-RENDERING-004-C-003` | Drawables delegate GPU draw execution to stateless renderers (`StaticImageRenderer`, `EntitySpriteRenderer`) rather than embedding ad-hoc drawing math. | `IMPLEMENTED` | `true` | `23281` |
-| `F-FW-SCENE-RENDERING-004-C-004` | `StaticImageDrawingModel` and `MovingImageDrawingModel` support an optional `object_id` (`str` or `None`, default `None`) alongside `image: str`; a model validator enforces that `.yaml`/`.yml` manifest paths require a non-empty `object_id` while standalone binary image paths forbid `object_id`, and both drawables delegate path resolution (against `scene_manager.assets_path`) and texture loading to a shared static-image/sub-region loader that crops the manifest region into a cached `arcade.Texture` (or loads the full image when `object_id` is `None`). | `DEFINED` | `false` | `7ab3b` |
+| `F-FW-SCENE-RENDERING-004-C-004` | `StaticImageDrawingModel` and `MovingImageDrawingModel` support an optional `object_id` (`str` or `None`, default `None`) alongside `image: str`; a model validator enforces that `.yaml`/`.yml` manifest paths require a non-empty `object_id` while standalone binary image paths forbid `object_id`, and both drawables delegate path resolution (against `scene_manager.assets_path`) and texture loading to a shared static-image/sub-region loader that crops the manifest region into a cached `arcade.Texture` (or loads the full image when `object_id` is `None`). | `IMPLEMENTED` | `true` | `7ab3b` |
 
 ---
 
@@ -139,8 +139,8 @@ Pure, platform-agnostic layout functions compute sprite bounds, drop-shadow elli
 ---
 
 ### F-FW-SCENE-RENDERING-007: Declarative Object-Sheet Manifests & Sub-Region Texture Loading
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `d7002`
 
 Static and moving image drawables can load cropped sub-regions from composite `Object Sheet` images via declarative `Object-Sheet Manifest` YAML files (`ObjectSheetManifestModel`) parallel to `Sprite-Sheet Manifest`s.
@@ -148,9 +148,9 @@ Static and moving image drawables can load cropped sub-regions from composite `O
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-SCENE-RENDERING-007-C-001` | `ObjectSheetManifestModel` declares non-empty `sheet_id: str` (`min_length=1`), non-empty `image: str` (`min_length=1`, path to the backing `Object Sheet` image resolved relative to the manifest directory with fallback to `assets_path`), and `objects: dict[str, ObjectRegionModel]` (defaulting to `{}`) where each `ObjectRegionModel` defines `DR-007` integer top-left pixel coordinates `x: int >= 0`, `y: int >= 0`, `width: int > 0`, and `height: int > 0` (rejecting fractional floats). | `DEFINED` | `false` | `ed0a7` |
-| `F-FW-SCENE-RENDERING-007-C-002` | The shared static-image/object-sheet loader parses `ObjectSheetManifestModel` via `load_data_file`, verifies that `object_id` exists in `objects` and that `(x, y, width, height)` lies within the backing image dimensions, and caches cropped `arcade.Texture` instances per `(manifest_path, object_id)`. | `DEFINED` | `false` | `cb102` |
-| `F-FW-SCENE-RENDERING-007-C-003` | Missing manifests, invalid YAML schemas, unknown `object_id` keys, out-of-bounds regions, or missing backing image files raise descriptive `EngineError` subclasses (`InvalidAssetManifestError` / `AssetNotFoundError`) without silent fallback or raw PNG sniffing. | `DEFINED` | `false` | `d1124` |
+| `F-FW-SCENE-RENDERING-007-C-001` | `ObjectSheetManifestModel` declares non-empty `sheet_id: str` (`min_length=1`), non-empty `image: str` (`min_length=1`, path to the backing `Object Sheet` image resolved relative to the manifest directory with fallback to `assets_path`), and `objects: dict[str, ObjectRegionModel]` (defaulting to `{}`) where each `ObjectRegionModel` defines `DR-007` integer top-left pixel coordinates `x: int >= 0`, `y: int >= 0`, `width: int > 0`, and `height: int > 0` (rejecting fractional floats). | `IMPLEMENTED` | `true` | `ed0a7` |
+| `F-FW-SCENE-RENDERING-007-C-002` | The shared static-image/object-sheet loader parses `ObjectSheetManifestModel` via `load_data_file`, verifies that `object_id` exists in `objects` and that `(x, y, width, height)` lies within the backing image dimensions, and caches cropped `arcade.Texture` instances per `(manifest_path, object_id)`. | `IMPLEMENTED` | `true` | `cb102` |
+| `F-FW-SCENE-RENDERING-007-C-003` | Missing manifests, invalid YAML schemas, unknown `object_id` keys, out-of-bounds regions, or missing backing image files raise descriptive `EngineError` subclasses (`InvalidAssetManifestError` / `AssetNotFoundError`) without silent fallback or raw PNG sniffing. | `IMPLEMENTED` | `true` | `d1124` |
 
 ---
 
