@@ -319,7 +319,9 @@ Captures quantitative efficiency metrics, detected hotspots/loops, and actionabl
 
 ### 4. Actionable Lessons Learned for Repository
 <!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Shared Registry Projector Verification:** When modifying a canvas projector (e.g. `project_static_image_drawing`), check `drawing_projector_registry` registrations first to confirm all discriminator types routed to that factory (both `static_img_object` and `moving_image`) are supported without narrow `isinstance` assertions.
+- **YAML Parse Error Handling on Directory Scans:** `load_data_file()` propagates `yaml.YAMLError` on syntactically broken YAML files; always catch `yaml.YAMLError` alongside `(EngineError, ValidationError, ValueError, OSError)` in resilient directory scanners (`ScopedAssetPicker`) and manifest loaders (`object_sheet.py`).
+- **Single-Window Win32 Arcade E2E Isolation:** On Windows, opening a second `arcade.Window` in the same E2E test module can trigger `pyglet.gl.lib.GLException (0x1282)`; consolidate multi-feature rendering assertions into steps within a single `GameplayAppDriver` test function.
 
 ---
 

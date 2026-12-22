@@ -71,9 +71,40 @@ scenery:
     offset_y: -30
     scale_x: 1.05
     scale_y: 1.05
+  - id: layer_4
+    image: assets/backgrounds/wild_west_foreground_3.png
+    z_index: 10
+    scroll_factor_x: 1.0
+    scroll_factor_y: 1.0
+    repeat_x: false
+    repeat_y: false
+    offset_x: 0
+    offset_y: 0
+    scale_x: 0.55
+    scale_y: 0.55
   world_bounds:
     width: 1500
     height: 360
-  drawings: []
+  drawings:
+  - id: box
+    blocks_movement: false
+    obstacle_depth_y: 6
+    drawbox:
+      bottom_left: [1253, 12]
+      top_right: [1294, 38]
+    ground_offset: 0
+    type: static_img_object
+    image: assets/objects/wild_west_shop_objectsheet.yaml
+    object_id: crate_with_crowbar
+  - id: street_barrel
+    blocks_movement: false
+    obstacle_depth_y: 6
+    drawbox:
+      bottom_left: [157, 2]
+      top_right: [209, 35]
+    ground_offset: -4
+    type: static_img_object
+    image: assets/objects/wild_west_shop_objectsheet.yaml
+    object_id: large_barrel
 hotspots: []
 cutscenes: {}
