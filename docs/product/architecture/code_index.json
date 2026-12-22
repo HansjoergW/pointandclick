@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-21T14:31:13.884134+00:00",
+  "generated_at": "2026-12-22T08:52:40.545736+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -817,7 +817,7 @@
     "src/pacframework/core/scene/models.py": {
       "summary": "Data models for scenes, scenery layers, and scene world bounds.",
       "layer": "core",
-      "hash": "sha256:905b005ee9637053ba0c217c9885013fd22183c990239a3941a9fba6a95d3a77",
+      "hash": "sha256:153cb99f0905b61345b6c9771191766f42bf6ead2fa32cc365f73a36f45bf3f7",
       "symbols": [
         "DrawingModel",
         "PlayerSceneModel",
@@ -1042,7 +1042,7 @@
     "src/pacframework/presentation/rendering/parallax_scenery_renderer.py": {
       "summary": "Parallax Scenery Renderer.",
       "layer": "presentation",
-      "hash": "sha256:db1a4d1f89b7f314d062feaa59b53f9d01d1307732bc9d39cab4e3583dcc28b2",
+      "hash": "sha256:db38a43fe8a204f803fb7f0e3c3a03808c27aa54d2d1e76a064cd316c404b57a",
       "symbols": [
         "ParallaxSceneryRenderer"
       ]
@@ -1322,11 +1322,12 @@
     "src/pacframework/rendering/layout.py": {
       "summary": "Canonical layout and geometry calculation functions for runtime rendering and editor tooling parity.",
       "layer": "rendering",
-      "hash": "sha256:b9bcdf6268f6fc04d8f31795491f4a0eb8b7da8e47cb168ea0f2b1a0d0a7440c",
+      "hash": "sha256:1635505ef5d4f43250435969389e01933afd69ce85144e40112c69c4771eccb3",
       "symbols": [
         "calculate_drawbox_rect",
         "calculate_entity_shadow_rect",
         "calculate_entity_sprite_rect",
+        "calculate_parallax_layer_size",
         "project_bottom_left_to_top_left"
       ]
     },

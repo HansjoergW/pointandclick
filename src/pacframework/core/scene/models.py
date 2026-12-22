@@ -40,6 +40,16 @@ class SceneryLayerModel(BaseModel):
     repeat_y: bool = Field(default=False, description="Whether to vertically tile the texture.")
     offset_x: int = Field(default=0, description="Base horizontal offset in virtual pixels.")
     offset_y: int = Field(default=0, description="Base vertical offset in virtual pixels.")
+    scale_x: float = Field(
+        default=1.0,
+        gt=0.0,
+        description="Horizontal scale multiplier applied on top of world-height-fitted layer width.",
+    )
+    scale_y: float = Field(
+        default=1.0,
+        gt=0.0,
+        description="Vertical scale multiplier applied on top of world-height-fitted layer height.",
+    )
     visible_if: str | None = Field(default=None, description="Optional condition variable controlling visibility.")
 
 

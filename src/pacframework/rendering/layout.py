@@ -110,3 +110,37 @@ def project_bottom_left_to_top_left(
     canvas_x = float(x)
     canvas_y = float(scene_height) - (float(y) + float(height))
     return canvas_x, canvas_y, float(width), float(height)
+
+
+def calculate_parallax_layer_size(
+    *,
+    texture_width: float,
+    texture_height: float,
+    target_height: float,
+    scale_x: float = 1.0,
+    scale_y: float = 1.0,
+) -> tuple[float, float]:
+    """Compute canonical world-space draw dimensions (width, height) for a parallax scenery layer.
+
+    Fits the texture proportionally to ``target_height`` first, then applies independent
+    ``scale_x`` and ``scale_y`` multipliers. Safely falls back to un-fitted scaled texture
+    dimensions when ``texture_height <= 0`` or ``target_height <= 0``.
+
+    Args:
+        texture_width: Intrinsic texture width in pixels.
+        texture_height: Intrinsic texture height in pixels.
+        target_height: Scene world height (or viewport height fallback) in virtual pixels.
+        scale_x: Horizontal scale multiplier (default 1.0).
+        scale_y: Vertical scale multiplier (default 1.0).
+
+    Returns:
+        tuple (scaled_width, scaled_height) in virtual world pixels.
+    """
+    tw = float(texture_width)
+    th = float(texture_height)
+    sx = float(scale_x)
+    sy = float(scale_y)
+    if th <= 0.0 or float(target_height) <= 0.0:
+        return (tw * sx, th * sy)
+    base_scale = float(target_height) / th
+    return (tw * base_scale * sx, float(target_height) * sy)

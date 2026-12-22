@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-18T17:40:19.049063+00:00",
-  "total_symbols": 1092,
+  "last_updated": "2026-12-22T08:53:29.020529+00:00",
+  "total_symbols": 1093,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -1063,6 +1063,7 @@
     "pacframework.rendering.layout.calculate_drawbox_rect": "a679da12bdca4c0f6969f5382002d4d63b2a331548e4992faaace52662ed2fd8",
     "pacframework.rendering.layout.calculate_entity_shadow_rect": "b972307e7eba3a331351f65d0d81e79188aafd6bce81f949b6273f93bc3affb9",
     "pacframework.rendering.layout.calculate_entity_sprite_rect": "88b88b9a562037935822e8f853485c9dd266f541be2d7cea55fc0c1c115c9cd6",
+    "pacframework.rendering.layout.calculate_parallax_layer_size": "1b7bd0e5806647a3ca46087473dc2877ade18ed3ef566cb811412ed5891dd6b3",
     "pacframework.rendering.layout.project_bottom_left_to_top_left": "1b2bc1b7859bddc34c99312aaa3b1f17326218ba2508b7ec8a62c4c23614a431",
     "pacframework.rendering.static_image_renderer.StaticImageRenderer.draw_texture": "3305470b813b67cc8e18dc33f30cb3ed9f4041adb0236b427f0f27b4bd5d4b6b",
     "pacframework.testing.pytest_plugin.PACComplianceFile.collect": "62dcfb2a87b79a63c4616959e3ad7cbdae0e121030dfb581db426c01fec50a53",

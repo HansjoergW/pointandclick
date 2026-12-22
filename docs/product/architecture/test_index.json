@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-21T14:31:14.898770+00:00",
+  "generated_at": "2026-12-22T08:52:41.476556+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2761,11 +2761,12 @@
     "tests/functional/unit/pacframework/core/scene/test_models.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:e7be17dcfa7bf1fad1ddd17ca436f97188f214de44dcc3d35e2dca170a8876e1",
+      "hash": "sha256:a2b88b4384b373b4aa3c774aa2cb8fd7ae85684ec4fde846e8239ee13c9a6160",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_audio_config_parsing",
         "test_scene_model_instantiation",
+        "test_scenery_layer_model_scale_defaults_and_validation",
         "test_world_bounds_model_standalone"
       ]
     },
@@ -2971,19 +2972,23 @@
     "tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py": {
       "summary": "Unit tests for ParallaxSceneryRenderer.",
       "category": "unit",
-      "hash": "sha256:0334667877968ea15000b5d3179315bb16de180bf3f4e10b7bffc64b2ed92ef1",
+      "hash": "sha256:8d0108b2346446fc307afd7aafd506c1121ef47d05e872c1deed1d68f6b1ef87",
       "compliance_rules": [],
       "test_cases": [
         "TestParallaxSceneryRenderer",
         "TestParallaxSceneryRenderer.test_draw_background_and_foreground",
+        "TestParallaxSceneryRenderer.test_draw_layers_applies_independent_scale_without_legacy_world_stretch",
         "TestParallaxSceneryRenderer.test_draw_layers_scales_non_repeating_layer_proportionally_to_world_bounds_height",
         "TestParallaxSceneryRenderer.test_draw_layers_scales_repeating_layer_proportionally_to_world_bounds_height",
+        "TestParallaxSceneryRenderer.test_draw_layers_tiles_vertically_with_repeat_y_and_scaled_step",
         "TestParallaxSceneryRenderer.test_draw_layers_with_filter_and_mock_window",
         "TestParallaxSceneryRenderer.test_load_scene_textures_and_clear",
         "TestParallaxSceneryRenderer.test_resolve_texture_existing_and_missing",
         "test_draw_background_and_foreground",
+        "test_draw_layers_applies_independent_scale_without_legacy_world_stretch",
         "test_draw_layers_scales_non_repeating_layer_proportionally_to_world_bounds_height",
         "test_draw_layers_scales_repeating_layer_proportionally_to_world_bounds_height",
+        "test_draw_layers_tiles_vertically_with_repeat_y_and_scaled_step",
         "test_draw_layers_with_filter_and_mock_window",
         "test_load_scene_textures_and_clear",
         "test_resolve_texture_existing_and_missing"
@@ -3528,7 +3533,7 @@
     "tests/functional/unit/pacframework/rendering/test_layout.py": {
       "summary": "Unit tests for canonical layout geometry calculations (pacframework.rendering.layout).",
       "category": "unit",
-      "hash": "sha256:8f606b562cd02c1c4a86ddcaed75ca03c32ea379061a10f2a1c5ca117b261b92",
+      "hash": "sha256:a4aec0186ed168680eb6ef375a13353a0310ddaf2f30ba5140cf4b674ea33f62",
       "compliance_rules": [],
       "test_cases": [
         "TestCalculateDrawboxRect",
@@ -3540,6 +3545,9 @@
         "TestCalculateEntitySpriteRect.test_basic_sprite_rect_centered_at_pivot",
         "TestCalculateEntitySpriteRect.test_ground_offset_and_render_y_offset_elevation",
         "TestCalculateEntitySpriteRect.test_scaled_sprite_rect",
+        "TestCalculateParallaxLayerSize",
+        "TestCalculateParallaxLayerSize.test_non_positive_heights_fallback",
+        "TestCalculateParallaxLayerSize.test_proportional_fit_and_independent_axis_scaling",
         "TestProjectBottomLeftToTopLeft",
         "TestProjectBottomLeftToTopLeft.test_canvas_inversion_at_bottom_origin",
         "TestProjectBottomLeftToTopLeft.test_canvas_inversion_at_top_of_scene",
@@ -3548,6 +3556,8 @@
         "test_canvas_inversion_at_top_of_scene",
         "test_drawbox_bounds_and_ground_pivot",
         "test_ground_offset_and_render_y_offset_elevation",
+        "test_non_positive_heights_fallback",
+        "test_proportional_fit_and_independent_axis_scaling",
         "test_scaled_sprite_rect",
         "test_shadow_rect_dimensions_and_centering",
         "test_shadow_rect_perspective_scaling"

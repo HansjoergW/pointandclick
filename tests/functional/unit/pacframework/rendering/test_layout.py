@@ -8,6 +8,7 @@ from pacframework.rendering.layout import (
     calculate_drawbox_rect,
     calculate_entity_shadow_rect,
     calculate_entity_sprite_rect,
+    calculate_parallax_layer_size,
     project_bottom_left_to_top_left,
 )
 
@@ -154,3 +155,48 @@ class TestProjectBottomLeftToTopLeft:
         assert canvas_y == pytest.approx(0.0)
         assert w == pytest.approx(50.0)
         assert h == pytest.approx(100.0)
+
+
+class TestCalculateParallaxLayerSize:
+    """Test suite for calculate_parallax_layer_size."""
+
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-006-C-004", hash="58291")
+    def test_proportional_fit_and_independent_axis_scaling(self) -> None:
+        """Verify target_height fit followed by independent scale_x and scale_y multipliers."""
+        # 200x100 fitted to target_height=400 -> base_scale=4.0 -> 800x400
+        w_default, h_default = calculate_parallax_layer_size(
+            texture_width=200.0,
+            texture_height=100.0,
+            target_height=400.0,
+        )
+        assert w_default == pytest.approx(800.0)
+        assert h_default == pytest.approx(400.0)
+
+        # With scale_x=1.5, scale_y=0.5 -> 1200x200
+        w_scaled, h_scaled = calculate_parallax_layer_size(
+            texture_width=200.0,
+            texture_height=100.0,
+            target_height=400.0,
+            scale_x=1.5,
+            scale_y=0.5,
+        )
+        assert w_scaled == pytest.approx(1200.0)
+        assert h_scaled == pytest.approx(200.0)
+
+    def test_non_positive_heights_fallback(self) -> None:
+        """Verify fallback to (texture_width * scale_x, texture_height * scale_y) on invalid heights."""
+        assert calculate_parallax_layer_size(
+            texture_width=100.0,
+            texture_height=0.0,
+            target_height=400.0,
+            scale_x=2.0,
+            scale_y=3.0,
+        ) == (pytest.approx(200.0), pytest.approx(0.0))
+
+        assert calculate_parallax_layer_size(
+            texture_width=100.0,
+            texture_height=50.0,
+            target_height=0.0,
+            scale_x=2.0,
+            scale_y=3.0,
+        ) == (pytest.approx(200.0), pytest.approx(150.0))

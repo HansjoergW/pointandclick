@@ -2,7 +2,7 @@
 id: TASK-312
 title: Implement Parallax Layer Scaling and Scene World Bounds Inspector
 type: task
-status: planned
+status: active
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-312: Implement Parallax Layer Scaling and Scene World Bounds Inspector."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-312: Implement Parallax Layer Scaling and Scene World Bounds Inspector
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Spec Session: [SPEC-SESSION-018](../../specs/archive/SPEC-SESSION-018-parallax-layer-scaling-and-world-bounds.md)
@@ -22,7 +22,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [architecture.md](../../guidelines/architecture.md) (`DES-ARC-004`, `P-DES-ARC-005`), [code.md](../../guidelines/code.md) (`CDE-PYT-018`, `CDE-PYT-021`, `P-CDE-QT6-013`, `P-CDE-QT6-014`, `P-CDE-QT6-015`), [tests.md](../../guidelines/tests.md) (`CDE-TST-001`, `CDE-TST-011`), [spec.md](../../guidelines/spec.md) (`DOC-SPC-002`, `DOC-SPC-003`, `P-DOC-SPC-008`, `P-DOC-SPC-009`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `11bca7dc-dc2f-4963-b6e7-e419d148fba5`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `970853ec-60fe-484f-907c-57b64229493c`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-312-thoughts.md](../../../scratch/TASK-312-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -75,8 +75,8 @@ Implement independent horizontal and vertical parallax layer scaling (`scale_x`,
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-SCENE-RENDERING-002-C-005` | Constraint | (`a9412`) `SceneryLayerModel` `scale_x`/`scale_y` multipliers + `repeat_x`/`repeat_y` tiling parity in `ParallaxSceneryRenderer` | [ ] | [ ] | [ ] |
-| `F-FW-SCENE-RENDERING-006-C-004` | Constraint | (`58291`) Canonical `calculate_parallax_layer_size` helper in `pacframework.rendering.layout` (`DES-ARC-004`) | [ ] | [ ] | [ ] |
+| `F-FW-SCENE-RENDERING-002-C-005` | Constraint | (`a9412`) `SceneryLayerModel` `scale_x`/`scale_y` multipliers + `repeat_x`/`repeat_y` tiling parity in `ParallaxSceneryRenderer` | [x] | [x] | [ ] |
+| `F-FW-SCENE-RENDERING-006-C-004` | Constraint | (`58291`) Canonical `calculate_parallax_layer_size` helper in `pacframework.rendering.layout` (`DES-ARC-004`) | [x] | [x] | [ ] |
 | `F-DSN-CANVAS-016-C-006` | Constraint | (`4be8d`) `ParallaxLayerElement` renders via `calculate_parallax_layer_size` with `scale_x`/`scale_y` and `(scaled_w, scaled_h)` tiling | [ ] | [ ] | [ ] |
 | `F-DSN-INSPECTOR-012-C-003` | Constraint | (`b7fb4`) Selecting `Environment` mounts `SceneEnvironmentInspector`; remove `world_bounds` from `Background`/`Foreground` inspectors | [ ] | [ ] | [ ] |
 | `F-DSN-INSPECTOR-012-C-004` | Constraint | (`1b02c`) `Use Custom World Bounds` toggle + viewport defaults (`game_config.json`, fallback `1280x720`) + atomic undo + canvas sync | [ ] | [ ] | [ ] |
@@ -121,7 +121,7 @@ Implement independent horizontal and vertical parallax layer scaling (`scale_x`,
 - **Declarative Overrides & Behavior Suppression:**
   - None (standard scene rendering and inspector flows only).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Framework Core Model, Canonical Layout Helper & `ParallaxSceneryRenderer` Parity**
+  - [x] **WP1: Framework Core Model, Canonical Layout Helper & `ParallaxSceneryRenderer` Parity**
     - Actions:
       - Add `scale_x: float = 1.0` and `scale_y: float = 1.0` (`gt=0.0`) to `SceneryLayerModel`.
       - Add `calculate_parallax_layer_size` in `pacframework.rendering.layout` (with safe fallback when `texture_height <= 0` or `target_height <= 0`).
@@ -241,17 +241,19 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1: Framework Core Model, Layout & Parallax Renderer**
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/models.py) — added `scale_x` and `scale_y` (`default=1.0`, `gt=0.0`) to `SceneryLayerModel`.
+  - [MODIFY] [layout.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/layout.py) — added canonical `calculate_parallax_layer_size`.
+  - [MODIFY] [parallax_scenery_renderer.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/rendering/parallax_scenery_renderer.py) — switched to `calculate_parallax_layer_size`, removed legacy full-world stretch branch, added `repeat_y` vertical tiling via `_compute_tile_positions`.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 Unit Tests**
+  - [MODIFY] [test_models.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/scene/test_models.py)
+  - [MODIFY] [test_layout.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/test_layout.py)
+  - [MODIFY] [test_parallax_scenery_renderer.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `SceneryLayerModel.scale_x`/`scale_y`, `calculate_parallax_layer_size`, and `ParallaxSceneryRenderer` `repeat_y` + scaling parity. Targeted pytest (`22 passed`) and `run_qa.py --preflight` (after syncing docstring cache) passed.
 
 ---
 

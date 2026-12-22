@@ -1,10 +1,12 @@
 import pytest
+from pydantic import ValidationError
 
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.models import (
     PlayerSceneModel,
     SceneModel,
+    SceneryLayerModel,
     SceneryModel,
     WorldBoundsModel,
 )
@@ -67,3 +69,25 @@ def test_scene_audio_config_parsing():
     assert scene_audio.music.volume == 0.9
     assert scene_audio.music.fade_in_sec == 1.5
     assert scene_audio.ambience == "audio/ambience/rain.ogg"
+
+
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-002-C-005", hash="a9412")
+def test_scenery_layer_model_scale_defaults_and_validation() -> None:
+    """SceneryLayerModel defaults scale_x/scale_y to 1.0 and rejects non-positive values."""
+    default_layer = SceneryLayerModel(id="bg_default", image="backgrounds/sky.png")
+    assert default_layer.scale_x == 1.0
+    assert default_layer.scale_y == 1.0
+
+    scaled_layer = SceneryLayerModel(
+        id="bg_scaled",
+        image="backgrounds/sky.png",
+        scale_x=2.5,
+        scale_y=0.5,
+    )
+    assert scaled_layer.scale_x == 2.5
+    assert scaled_layer.scale_y == 0.5
+
+    with pytest.raises(ValidationError):
+        SceneryLayerModel(id="bad_x", image="backgrounds/sky.png", scale_x=0.0)
+    with pytest.raises(ValidationError):
+        SceneryLayerModel(id="bad_y", image="backgrounds/sky.png", scale_y=-1.0)

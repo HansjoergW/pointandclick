@@ -14,6 +14,7 @@ import arcade
 from pacframework.core.scene.models import SceneModel, SceneryLayerModel
 from pacframework.core.scene.scene_manager import evaluate_condition
 from pacframework.presentation.camera_controller import CameraControllerProtocol
+from pacframework.rendering.layout import calculate_parallax_layer_size
 
 logger = logging.getLogger(__name__)
 
@@ -144,55 +145,61 @@ class ParallaxSceneryRenderer:
             float(scene.scenery.world_bounds.height) if scene.scenery.world_bounds else float(viewport_height)
         )
 
+        visible_min_x = cam_x - (viewport_width / 2.0)
+        visible_max_x = cam_x + (viewport_width / 2.0)
+        visible_min_y = cam_y - (viewport_height / 2.0)
+        visible_max_y = cam_y + (viewport_height / 2.0)
+
         for model, texture in matching:
             try:
-                offset_x = (cam_x - (viewport_width / 2.0)) * (1.0 - model.scroll_factor_x) + model.offset_x
-                offset_y = (cam_y - (viewport_height / 2.0)) * (1.0 - model.scroll_factor_y) + model.offset_y
+                offset_x = visible_min_x * (1.0 - model.scroll_factor_x) + model.offset_x
+                offset_y = visible_min_y * (1.0 - model.scroll_factor_y) + model.offset_y
 
-                scaled_w, scaled_h = self._compute_layer_draw_size(
+                scaled_w, scaled_h = calculate_parallax_layer_size(
                     texture_width=float(texture.width),
                     texture_height=float(texture.height),
                     target_height=target_height,
+                    scale_x=model.scale_x,
+                    scale_y=model.scale_y,
                 )
 
-                if model.repeat_x and scaled_w > 0:
-                    visible_min_x = cam_x - (viewport_width / 2.0)
-                    visible_max_x = cam_x + (viewport_width / 2.0)
+                tile_xs = self._compute_tile_positions(
+                    offset=offset_x,
+                    step=scaled_w,
+                    repeat=model.repeat_x,
+                    visible_min=visible_min_x,
+                    visible_max=visible_max_x,
+                )
+                tile_ys = self._compute_tile_positions(
+                    offset=offset_y,
+                    step=scaled_h,
+                    repeat=model.repeat_y,
+                    visible_min=visible_min_y,
+                    visible_max=visible_max_y,
+                )
 
-                    start_k = int((visible_min_x - offset_x) // scaled_w) - 1
-                    end_k = int((visible_max_x - offset_x) // scaled_w) + 2
-
-                    for k in range(start_k, end_k):
-                        tile_x = offset_x + k * scaled_w
-                        rect = arcade.rect.LBWH(tile_x, offset_y, scaled_w, scaled_h)
+                for tile_x in tile_xs:
+                    for tile_y in tile_ys:
+                        rect = arcade.rect.LBWH(tile_x, tile_y, scaled_w, scaled_h)
                         arcade.draw_texture_rect(texture, rect)
-                else:
-                    draw_w, draw_h = scaled_w, scaled_h
-                    if (
-                        abs(model.scroll_factor_x - 1.0) < 1e-6
-                        and abs(model.scroll_factor_y - 1.0) < 1e-6
-                        and scene.scenery.world_bounds
-                        and model.offset_x == 0
-                        and model.offset_y == 0
-                    ):
-                        draw_w = float(scene.scenery.world_bounds.width)
-                        draw_h = float(scene.scenery.world_bounds.height)
-                    arcade.draw_texture_rect(texture, arcade.rect.LBWH(offset_x, offset_y, draw_w, draw_h))
             except Exception as e:
                 logger.debug("Skipping layer draw (no window context or mock texture): %s", e)
 
     @staticmethod
-    def _compute_layer_draw_size(
+    def _compute_tile_positions(
         *,
-        texture_width: float,
-        texture_height: float,
-        target_height: float,
-    ) -> tuple[float, float]:
-        """Compute proportionally scaled (width, height) matching target_height."""
-        if texture_height <= 0 or target_height <= 0:
-            return (texture_width, texture_height)
-        scale = target_height / texture_height
-        return (texture_width * scale, target_height)
+        offset: float,
+        step: float,
+        repeat: bool,
+        visible_min: float,
+        visible_max: float,
+    ) -> list[float]:
+        """Compute tile anchor coordinates along a single axis."""
+        if not repeat or step <= 0:
+            return [offset]
+        start_k = int((visible_min - offset) // step) - 1
+        end_k = int((visible_max - offset) // step) + 2
+        return [offset + k * step for k in range(start_k, end_k)]
 
     def draw_background(self, *, scene: SceneModel | None, screen_width: int, screen_height: int) -> None:
         """Render the scene background layer.
