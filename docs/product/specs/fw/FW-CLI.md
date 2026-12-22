@@ -5,7 +5,7 @@ title: "Framework Developer CLI Tooling (info, schema, preview, sprite)"
 type: specification
 status: ACTIVE
 description: "Defines the pac developer CLI entrypoint and subcommands for runtime inspection (pac info), Pydantic schema export (pac schema export), isolated scene previewing (pac preview), and LPC spritesheet manifest generation (pac sprite build)."
-last_updated: 2026-11-29
+last_updated: 2026-12-22
 tags: [specification, framework, cli, tooling, schema, preview, sprite]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -68,6 +68,7 @@ The `pac` CLI provides a unified Click root command group with version/help insp
 | `F-FW-CLI-002-C-001` | Supports exporting schemas for all six registered models in `SCHEMA_REGISTRY`: `scene` (`SceneModel`), `game_config` (`PACGameConfig`), `inventory` (`InventoryDatabaseModel`), `sprite` (`SpriteManifestModel`), `i18n` (`I18nManifest`), and `asset` (`AssetCatalogModel`). | `IMPLEMENTED` | `true` | `608fb` |
 | `F-FW-CLI-002-C-002` | Supports `-o`/`--out-dir` (default `data/schemas`, created automatically if absent), `-s`/`--schema` (case-insensitive single schema selector; exports all when omitted), and `-f`/`--format` (`json` default or `yaml`). | `IMPLEMENTED` | `true` | `6d742` |
 | `F-FW-CLI-002-C-003` | Every exported schema embeds canonical metadata (`$schema: http://json-schema.org/draft-07/schema#`, `$id: <filename>`, and `title`) and reports each exported file path and total count to stdout. | `IMPLEMENTED` | `true` | `7479f` |
+| `F-FW-CLI-002-C-004` | `SCHEMA_REGISTRY` additionally registers `object_sheet` (`ObjectSheetManifestModel`), exporting `object_sheet.schema.json` (or `.yaml`) via `pac schema export` with the same Draft-07 metadata and single-schema selector (`-s object_sheet`) support. | `DEFINED` | `false` | `5f831` |
 
 ---
 

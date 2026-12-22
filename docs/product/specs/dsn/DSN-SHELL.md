@@ -5,7 +5,7 @@ title: "Scene Designer Application Shell, Window Layout, and Action Dispatch"
 type: specification
 status: ACTIVE
 description: "Application window shell, dockable workspace layout management, menu bar hierarchy, toolbar action dispatch, and status bar coordinate feedback."
-last_updated: 2026-11-11
+last_updated: 2026-12-22
 tags: [specification, designer, shell, window, actions]
 related_specs:
   - SPEC-DSN-CANVAS
@@ -91,6 +91,19 @@ Main application toolbar provides quick-access buttons for project opening, scen
 | `F-DSN-SHELL-003-C-006` | Toolbar buttons utilize dedicated crisp vector icons or standard QStyle fallbacks with clear tooltips rather than redundant text labels. | `IMPLEMENTED` | `true` | `e37d6` |
 | `F-DSN-SHELL-003-C-007` | Toolbar actions are organized into distinct functional zones in strict order: Zone 1 (Project), Zone 2 (History), Zone 3 (Scene), Zone 4 (View/Panes), and Zone 5 (Preview), separated by visual dividers. | `IMPLEMENTED` | `true` | `2ad08` |
 | `F-DSN-SHELL-003-C-008` | Undo and Redo actions are accessible directly from the main toolbar and automatically synchronize their enabled state with the application QUndoStack. | `IMPLEMENTED` | `true` | `f8e46` |
+
+### F-DSN-SHELL-004: Object Sheet Slicer Tool Integration
+- **Status:** DRAFT
+- **Tested:** false
+- **Hash:** `587db`
+- **References:** [Ref: Shell Architecture](#ref-shell-architecture)
+
+Provides a menu-launched visual Object Sheet Slicer dialog for interactively defining named rectangular object regions on an `Object Sheet` image and exporting companion `Object-Sheet Manifest` YAML files.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-SHELL-004-C-001` | The `Tools` menu exposes an `Object Sheet Slicer...` action that opens a dedicated dialog for loading an `Object Sheet` image, visually drawing and editing named rectangular regions (`x`, `y`, `width`, `height`), and saving or updating its companion `Object-Sheet Manifest` YAML file. | `DRAFT` | `false` | `31957` |
 
 ---
 
