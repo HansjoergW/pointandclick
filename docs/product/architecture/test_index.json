@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T13:45:36.940700+00:00",
+  "generated_at": "2026-12-22T13:47:19.938049+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -817,9 +817,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py": {
       "summary": "Tests for StaticDrawing strategy.",
       "category": "unit",
-      "hash": "sha256:3f23ed88726328ae1afd895aaccf8058e2d560336f02ff3a8999b5e443a70aa9",
+      "hash": "sha256:1e549de302fa5cdd3190ed91e63627dd13dd161f74aaa7f6de58bdbf28e3fc47",
       "compliance_rules": [],
       "test_cases": [
+        "test_static_drawing_crops_source_rect_and_caches",
         "test_static_drawing_drawbox_property",
         "test_static_drawing_framework_parity_math",
         "test_static_drawing_implements_protocol",
@@ -1034,6 +1035,16 @@
         "test_project_geometry_elements_embedded_drawing_hotspot",
         "test_project_geometry_elements_static_audio_emitters_and_none_position_guard",
         "test_project_geometry_elements_target_entity_hotspot"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py": {
+      "summary": "Unit tests for canvas drawing projection strategies including Object-Sheet sub-region parity.",
+      "category": "unit",
+      "hash": "sha256:115bb46a6dbcc77ee5d33fdfd9d7dd2d70594670503570c2ceeb35adf85a49b7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_project_static_image_drawing_invalid_object_id_falls_back_cleanly",
+        "test_project_static_image_drawing_resolves_object_sheet_subregion"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py": {

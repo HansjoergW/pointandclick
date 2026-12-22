@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "last_updated": "2026-12-22T13:45:23.913988+00:00",
+  "last_updated": "2026-12-22T13:47:07.642389+00:00",
   "total_symbols": 1097,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
@@ -58,7 +58,7 @@
     "pacdesigner.canvaspane.drawing.fallback_drawing.FallbackBoundingBoxDrawable.draw": "c81d8c58df05cd7c8b505750436a76067bb7bd2b2d53799966011ec3baa5d018",
     "pacdesigner.canvaspane.drawing.static_drawing.StaticDrawing.compute_ground_position": "0a34e51b06bbff2670f4f7df5274b4ebbb1bbde2c8f225c9f7bc3659f46f21b9",
     "pacdesigner.canvaspane.drawing.static_drawing.StaticDrawing.get_bounding_rect": "eb0113ef40daefca46a8af1486db5c3d579bce1cddc8935d96077e72a663de71",
-    "pacdesigner.canvaspane.drawing.static_drawing.StaticDrawing.get_pixmap": "f1f54f04f9c712ca79028588460f67f3f2e26a6eddcc82697647d4e8abf79d4c",
+    "pacdesigner.canvaspane.drawing.static_drawing.StaticDrawing.get_pixmap": "106ac9fb4b34d5345a3122018ed702e8dac14e87954ee520e94db88b330bba73",
     "pacdesigner.canvaspane.elements.background_element.BackgroundElement.draw_edit_pane": "a6b863d66d8f2c786e3bee846b258f3fb9b9efa941d83c1c4a3e26b3e1294b5b",
     "pacdesigner.canvaspane.elements.background_element.BackgroundElement.draw_game_pane": "cce54b2e5947e2373747247257b3e21912a9a44bd2699bc63ef0ece9ff820298",
     "pacdesigner.canvaspane.elements.background_element.BackgroundElement.draw_guide_pane": "09d733722bc911f206c76bbe2c88f963374191d69b369a4b8637c460ee5684b3",

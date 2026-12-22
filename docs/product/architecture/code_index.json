@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T13:44:26.316478+00:00",
+  "generated_at": "2026-12-22T13:47:18.831632+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1600,7 +1600,7 @@
     "src/pacdesigner/canvaspane/drawing/static_drawing.py": {
       "summary": "Static drawing strategy for scenery images with canonical framework math parity.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:a45898faa2b6bd4b8d0b843fb786e3acd754027741c48683d83bc224137bb474",
+      "hash": "sha256:9e050faaa2c90f8e88fd07c3e877d41e5d0ad7297ca6bc66692700504c2d660b",
       "symbols": [
         "StaticDrawing"
       ]
@@ -1845,7 +1845,7 @@
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:6b66c14609eecc327bbf1794ccf05b3fb02c14828b36559e8f3643d0e7bb3cda",
+      "hash": "sha256:c1b8a4384c9a2f9e243ea2913491c06c93199aef841bf6e20591119a9ef7b7e1",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"

@@ -81,7 +81,7 @@ Enable `pacframework` and `pacdesigner` to load, render, validate, and visually 
 | `F-FW-SCENE-RENDERING-007-C-002` | Constraint | Manifest parsing, bounds validation, and `(manifest_path, object_id)` texture cache | [x] | [x] | [ ] |
 | `F-FW-SCENE-RENDERING-007-C-003` | Constraint | Explicit `InvalidAssetManifestError` / `AssetNotFoundError` on invalid/missing manifests or regions | [x] | [x] | [ ] |
 | `F-FW-CLI-002-C-004` | Constraint | `object_sheet` registered in `SCHEMA_REGISTRY` for `pac schema export` | [x] | [x] | [ ] |
-| `F-DSN-CANVAS-008-C-014` | Constraint | `StaticDrawing` crops backing `QPixmap` via `QPixmap.copy(...)` for `GamePane` parity | [ ] | [ ] | [ ] |
+| `F-DSN-CANVAS-008-C-014` | Constraint | `StaticDrawing` crops backing `QPixmap` via `QPixmap.copy(...)` for `GamePane` parity | [x] | [x] | [ ] |
 | `F-DSN-HIERARCHY-005-C-003` | Constraint | `AddDrawingDialog` scopes `static_img_object` to `assets/objects/`, sets `object_id` and cropped `drawbox` | [ ] | [ ] | [ ] |
 | `F-DSN-INSPECTOR-004-C-009` | Constraint | `DrawingVisualSection` shows `image` + `object_id`, cropped aspect ratio, atomic `(image, object_id)` commit | [ ] | [ ] | [ ] |
 | `F-DSN-INSPECTOR-007-C-008` | Constraint | `ScopedAssetPicker` inline manifest expansion in `assets/objects/`, search, malformed-YAML skip | [ ] | [ ] | [ ] |
@@ -129,7 +129,7 @@ Enable `pacframework` and `pacdesigner` to load, render, validate, and visually 
       - `[MODIFY]` `tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py`
       - `[MODIFY]` `tests/functional/unit/paccli/commands/test_schema.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Scene Designer Canvas Parity (`StaticDrawing` & Drawing Projection)**
+  - [x] **WP2: Scene Designer Canvas Parity (`StaticDrawing` & Drawing Projection)**
     - Source:
       - `[MODIFY]` `src/pacdesigner/canvaspane/drawing/static_drawing.py`
       - `[MODIFY]` `src/pacdesigner/canvaspane/registries/drawing_strategies.py`
@@ -231,6 +231,9 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [static_image.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/static_image.py)
   - [MODIFY] [moving_image.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/moving_image.py)
   - [MODIFY] [schema.py](file:///c:/ieu/projects/pointAndClick/src/paccli/commands/schema.py)
+- [x] **WP2: Scene Designer Canvas Parity**
+  - [MODIFY] [static_drawing.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/drawing/static_drawing.py)
+  - [MODIFY] [drawing_strategies.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/registries/drawing_strategies.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Unit Tests**
@@ -238,9 +241,13 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_static_image.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/drawables/test_static_image.py)
   - [MODIFY] [test_moving_image.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py)
   - [MODIFY] [test_schema.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/commands/test_schema.py)
+- [x] **WP2 Unit Tests**
+  - [MODIFY] [test_static_drawing.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py)
+  - [NEW] [test_drawing_strategies.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `ObjectRegionModel`, `ObjectSheetManifestModel`, `resolve_object_sheet_region`, `load_static_image_texture`, and `clear_object_sheet_texture_cache` in `pacframework.rendering.object_sheet`. Added `object_id` + model validator and shared loader delegation to `StaticImageDrawingModel`/`StaticImageDrawable` and `MovingImageDrawingModel`/`MovingImageDrawable`. Registered `object_sheet` in `paccli.commands.schema.SCHEMA_REGISTRY`. Targeted unit tests (16 passed) and `--preflight` passed.
+- **WP2:** Added `source_rect` cropping (`QPixmap.copy(...)` + bounds guard + caching) to `StaticDrawing` and Object-Sheet region resolution with clean fallback in `project_static_image_drawing`. Targeted unit tests and `--preflight` passed.
 
 ---
 

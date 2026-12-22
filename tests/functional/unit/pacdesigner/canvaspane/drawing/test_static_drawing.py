@@ -86,3 +86,28 @@ def test_static_drawing_drawbox_property() -> None:
     box = BoundingBox(bottom_left=Point(x=10.0, y=20.0), top_right=Point(x=30.0, y=40.0))
     drawing_box = StaticDrawing(drawbox=box)
     assert drawing_box.drawbox == box
+
+
+@pytest.mark.constraint("F-DSN-CANVAS-008-C-014", hash="78394")
+def test_static_drawing_crops_source_rect_and_caches(qapp: object, tmp_path: Path) -> None:
+    """Verifies StaticDrawing crops backing QPixmap via source_rect and falls back cleanly if out of bounds."""
+    img_path = tmp_path / "sheet.png"
+    img = QImage(64, 48, QImage.Format.Format_ARGB32)
+    img.fill(QColor(0, 0, 255))
+    for px in range(10, 26):
+        for py in range(8, 20):
+            img.setPixelColor(px, py, QColor(0, 255, 0))
+    img.save(str(img_path))
+
+    drawing = StaticDrawing(image_path=img_path, source_rect=(10, 8, 16, 12))
+    assert drawing.source_rect == (10, 8, 16, 12)
+    pix = drawing.get_pixmap()
+    assert pix is not None
+    assert pix.width() == 16
+    assert pix.height() == 12
+    assert pix.toImage().pixelColor(0, 0) == QColor(0, 255, 0)
+    assert drawing.get_pixmap() is pix
+
+    # Out-of-bounds source_rect gracefully returns None
+    oob_drawing = StaticDrawing(image_path=img_path, source_rect=(50, 40, 30, 20))
+    assert oob_drawing.get_pixmap() is None

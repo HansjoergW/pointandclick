@@ -1,5 +1,8 @@
 """Default drawing projection strategies registered in the canvas registry."""
 
+import logging
+from pathlib import Path
+
 from PySide6.QtCore import QPointF, QRectF
 from PySide6.QtGui import QPolygonF
 
@@ -10,9 +13,13 @@ from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
 from pacframework.core.scene.drawings import DrawingBaseModel
+from pacframework.exceptions import EngineError
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 from pacframework.rendering.layout import calculate_drawbox_rect, project_bottom_left_to_top_left
+from pacframework.rendering.object_sheet import resolve_object_sheet_region
+
+logger = logging.getLogger(__name__)
 
 
 def _calculate_obstacle_polygon(
@@ -92,9 +99,31 @@ def project_static_image_drawing(
         scene_ground_y = 0.0
         pivot = QPointF(0.0, 0.0)
 
-    resolved_img = context.resolve_asset_path(relative_path=config.image)
+    resolved_img: Path | None = context.resolve_asset_path(relative_path=config.image)
+    source_rect: tuple[int, int, int, int] | None = None
+    if config.object_id is not None and resolved_img is not None:
+        assets_path = (context.project_root / "assets") if context.project_root is not None else None
+        try:
+            backing_image, region = resolve_object_sheet_region(
+                manifest_path=resolved_img,
+                object_id=config.object_id,
+                assets_path=assets_path,
+            )
+            resolved_img = backing_image
+            source_rect = (region.x, region.y, region.width, region.height)
+        except EngineError as exc:
+            logger.warning(
+                "Failed to resolve Object-Sheet region '%s' in '%s': %s",
+                config.object_id,
+                config.image,
+                exc,
+            )
+            resolved_img = None
+            source_rect = None
+
     static_drawing = StaticDrawing(
         image_path=resolved_img,
+        source_rect=source_rect,
         drawbox=config.drawbox,
         draw_shadow=False,
         render_y_offset=0.0,
