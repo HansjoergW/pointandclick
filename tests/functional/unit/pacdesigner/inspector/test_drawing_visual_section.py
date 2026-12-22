@@ -146,3 +146,79 @@ def test_create_sprite_button_visibility_and_auto_assign(qtbot: QtBot, tmp_path:
     section._on_sprite_exported(manifest_path=exported)
     assert section._image_edit.text() == "assets/sprites/hero_new.yaml"
     assert drawing.image == "assets/sprites/hero_new.yaml"
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-009", hash="3717f")
+def test_drawing_visual_section_object_sheet_display_aspect_and_atomic_commit(qtbot: QtBot, tmp_path: Path) -> None:
+    """Verify object_id display, cropped aspect ratio, and atomic (image, object_id) commit via undo stack."""
+    from unittest.mock import patch
+
+    import yaml
+    from PySide6.QtGui import QImage
+
+    from pacdesigner.dialogs.scoped_asset_picker import AssetSelection, ScopedAssetPicker
+    from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+    objects_dir = tmp_path / "assets" / "objects"
+    objects_dir.mkdir(parents=True)
+    # Full sheet is 100x100 (1:1), cropped object is 40x20 (2:1)
+    img = QImage(100, 100, QImage.Format.Format_RGB32)
+    img.fill(0x112233)
+    img.save(str(objects_dir / "shop.png"))
+    (objects_dir / "shop.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "sheet_id": "shop",
+                "image": "shop.png",
+                "objects": {"sign": {"x": 0, "y": 0, "width": 40, "height": 20}},
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+
+    context = DocumentContext()
+    context.set_project_root(project_root=tmp_path)
+    drawing = StaticImageDrawingModel(
+        id="shop_sign",
+        image="assets/objects/lantern.png",
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=40, y=40)),
+    )
+    context.scene.scenery.drawings.append(drawing)
+
+    section = DrawingVisualSection(context=context, drawing_id="shop_sign")
+    qtbot.addWidget(section)
+    section.refresh(
+        image_text="assets/objects/lantern.png",
+        is_static=True,
+        object_id=None,
+        drawbox=[0, 0, 40, 40],
+        ground_offset=0,
+    )
+    assert section._object_id_edit.isHidden()
+
+    # Browse and pick Object-Sheet item -> atomic QUndoCommand
+    with (
+        patch.object(ScopedAssetPicker, "exec", return_value=ScopedAssetPicker.DialogCode.Accepted),
+        patch.object(
+            ScopedAssetPicker,
+            "get_selected_asset_selection",
+            return_value=AssetSelection(asset_path="assets/objects/shop.yaml", object_id="sign"),
+        ),
+    ):
+        section._on_browse_asset()
+
+    assert section._image_edit.text() == "assets/objects/shop.yaml"
+    assert section._object_id_edit.text() == "sign"
+    assert not section._object_id_edit.isHidden()
+
+    # Cropped aspect ratio should be 40 / 20 = 2.0 (not full sheet 1.0)
+    assert section._get_native_aspect() == pytest.approx(2.0)
+
+    # Undo restores standalone PNG without validation errors
+    context.undo_stack.undo()
+    reverted = context.get_drawing(drawing_id="shop_sign")
+    assert isinstance(reverted, StaticImageDrawingModel)
+    assert reverted.image == "assets/objects/lantern.png"
+    assert reverted.object_id is None

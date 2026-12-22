@@ -82,10 +82,10 @@ Enable `pacframework` and `pacdesigner` to load, render, validate, and visually 
 | `F-FW-SCENE-RENDERING-007-C-003` | Constraint | Explicit `InvalidAssetManifestError` / `AssetNotFoundError` on invalid/missing manifests or regions | [x] | [x] | [ ] |
 | `F-FW-CLI-002-C-004` | Constraint | `object_sheet` registered in `SCHEMA_REGISTRY` for `pac schema export` | [x] | [x] | [ ] |
 | `F-DSN-CANVAS-008-C-014` | Constraint | `StaticDrawing` crops backing `QPixmap` via `QPixmap.copy(...)` for `GamePane` parity | [x] | [x] | [ ] |
-| `F-DSN-HIERARCHY-005-C-003` | Constraint | `AddDrawingDialog` scopes `static_img_object` to `assets/objects/`, sets `object_id` and cropped `drawbox` | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-004-C-009` | Constraint | `DrawingVisualSection` shows `image` + `object_id`, cropped aspect ratio, atomic `(image, object_id)` commit | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-007-C-008` | Constraint | `ScopedAssetPicker` inline manifest expansion in `assets/objects/`, search, malformed-YAML skip | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-007-C-009` | Constraint | Backing sheet PNG suppression, `(asset_path, object_id)` pre-selection and typed selection return | [ ] | [ ] | [ ] |
+| `F-DSN-HIERARCHY-005-C-003` | Constraint | `AddDrawingDialog` scopes `static_img_object` to `assets/objects/`, sets `object_id` and cropped `drawbox` | [x] | [x] | [ ] |
+| `F-DSN-INSPECTOR-004-C-009` | Constraint | `DrawingVisualSection` shows `image` + `object_id`, cropped aspect ratio, atomic `(image, object_id)` commit | [x] | [x] | [ ] |
+| `F-DSN-INSPECTOR-007-C-008` | Constraint | `ScopedAssetPicker` inline manifest expansion in `assets/objects/`, search, malformed-YAML skip | [x] | [x] | [ ] |
+| `F-DSN-INSPECTOR-007-C-009` | Constraint | Backing sheet PNG suppression, `(asset_path, object_id)` pre-selection and typed selection return | [x] | [x] | [ ] |
 
 - **Data Model Changes:**
   - New module `src/pacframework/rendering/object_sheet.py`:
@@ -137,7 +137,7 @@ Enable `pacframework` and `pacdesigner` to load, render, validate, and visually 
       - `[MODIFY]` `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py`
       - `[NEW]` `tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Expanded `ScopedAssetPicker`, `AddDrawingDialog`, `DrawingVisualSection` & Atomic Undo Command**
+  - [x] **WP3: Expanded `ScopedAssetPicker`, `AddDrawingDialog`, `DrawingVisualSection` & Atomic Undo Command**
     - Source:
       - `[MODIFY]` `src/pacdesigner/dialogs/scoped_asset_picker.py`
       - `[MODIFY]` `src/pacdesigner/hierarchy/add_drawing_dialog.py`
@@ -234,6 +234,14 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **WP2: Scene Designer Canvas Parity**
   - [MODIFY] [static_drawing.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/drawing/static_drawing.py)
   - [MODIFY] [drawing_strategies.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/registries/drawing_strategies.py)
+- [x] **WP3: Expanded `ScopedAssetPicker`, `AddDrawingDialog`, `DrawingVisualSection` & Atomic Undo Command**
+  - [MODIFY] [scoped_asset_picker.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/dialogs/scoped_asset_picker.py)
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/dialogs/__init__.py)
+  - [MODIFY] [add_drawing_dialog.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/add_drawing_dialog.py)
+  - [MODIFY] [drawing_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/drawing_commands.py)
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/__init__.py)
+  - [MODIFY] [drawing_visual_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_visual_section.py)
+  - [MODIFY] [drawing_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Unit Tests**
@@ -244,10 +252,16 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **WP2 Unit Tests**
   - [MODIFY] [test_static_drawing.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py)
   - [NEW] [test_drawing_strategies.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py)
+- [x] **WP3 Unit Tests**
+  - [MODIFY] [test_scoped_asset_picker.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/dialogs/test_scoped_asset_picker.py)
+  - [MODIFY] [test_add_drawing_dialog.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/hierarchy/test_add_drawing_dialog.py)
+  - [MODIFY] [test_drawing_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_drawing_commands.py)
+  - [MODIFY] [test_drawing_visual_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `ObjectRegionModel`, `ObjectSheetManifestModel`, `resolve_object_sheet_region`, `load_static_image_texture`, and `clear_object_sheet_texture_cache` in `pacframework.rendering.object_sheet`. Added `object_id` + model validator and shared loader delegation to `StaticImageDrawingModel`/`StaticImageDrawable` and `MovingImageDrawingModel`/`MovingImageDrawable`. Registered `object_sheet` in `paccli.commands.schema.SCHEMA_REGISTRY`. Targeted unit tests (16 passed) and `--preflight` passed.
 - **WP2:** Added `source_rect` cropping (`QPixmap.copy(...)` + bounds guard + caching) to `StaticDrawing` and Object-Sheet region resolution with clean fallback in `project_static_image_drawing`. Targeted unit tests and `--preflight` passed.
+- **WP3:** Expanded `ScopedAssetPicker` with `AssetSelection`, inline Object-Sheet expansion, backing PNG suppression, search filtering, malformed YAML warning skip, and `(asset_path, object_id)` pre-selection. Updated `AddDrawingDialog` for `object_id` and cropped `drawbox` sizing. Added `UpdateDrawingAssetCommand` for atomic `(image, object_id)` undo/redo and wired `DrawingVisualSection` + `DrawingInspector` with `object_id` display and cropped aspect ratio. Targeted unit tests and `--preflight` passed.
 
 ---
 

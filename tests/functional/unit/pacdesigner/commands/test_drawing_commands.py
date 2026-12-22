@@ -198,3 +198,53 @@ def test_attach_detach_and_delete_drawing_audio_emitter() -> None:
     restored_after_del = context.get_drawing_audio_emitter(drawing_id="bat_patrol")
     assert restored_after_del is not None
     assert restored_after_del.id == "bat_patrol_audio_2"
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-009", hash="3717f")
+def test_update_drawing_asset_command_atomic_transitions() -> None:
+    """Verify UpdateDrawingAssetCommand atomically transitions between standalone PNG and Object-Sheet manifest."""
+    from pacdesigner.commands.drawing_commands import UpdateDrawingAssetCommand
+    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+    context = DocumentContext()
+    drawing = StaticImageDrawingModel(id="prop_1", image="assets/objects/lantern.png")
+    context.scene.scenery.drawings = [drawing]
+
+    # Standalone -> Object Sheet
+    cmd_to_sheet = UpdateDrawingAssetCommand(
+        context=context,
+        drawing_id="prop_1",
+        new_image="assets/objects/shop.yaml",
+        new_object_id="barrel",
+    )
+    context.push_command(command=cmd_to_sheet)
+    updated = context.get_drawing(drawing_id="prop_1")
+    assert isinstance(updated, StaticImageDrawingModel)
+    assert updated.image == "assets/objects/shop.yaml"
+    assert updated.object_id == "barrel"
+
+    # Object Sheet -> Standalone (clears object_id atomically without intermediate validation failure)
+    cmd_to_png = UpdateDrawingAssetCommand(
+        context=context,
+        drawing_id="prop_1",
+        new_image="assets/objects/crate.png",
+        new_object_id=None,
+    )
+    context.push_command(command=cmd_to_png)
+    updated2 = context.get_drawing(drawing_id="prop_1")
+    assert isinstance(updated2, StaticImageDrawingModel)
+    assert updated2.image == "assets/objects/crate.png"
+    assert updated2.object_id is None
+
+    # Undo back to Object Sheet, then undo back to original standalone
+    context.undo_stack.undo()
+    reverted1 = context.get_drawing(drawing_id="prop_1")
+    assert isinstance(reverted1, StaticImageDrawingModel)
+    assert reverted1.image == "assets/objects/shop.yaml"
+    assert reverted1.object_id == "barrel"
+
+    context.undo_stack.undo()
+    reverted0 = context.get_drawing(drawing_id="prop_1")
+    assert isinstance(reverted0, StaticImageDrawingModel)
+    assert reverted0.image == "assets/objects/lantern.png"
+    assert reverted0.object_id is None

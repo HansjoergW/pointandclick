@@ -13,6 +13,7 @@ from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.models import SceneAudioConfig
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
+from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 if TYPE_CHECKING:
     from pacdesigner.state.document_context import DocumentContext
@@ -393,3 +394,60 @@ class DetachEntityComponentCommand(BaseCommand):
         if self._component_type == "audio":
             self._context.environment_changed.emit()
         self._context.scene_structure_changed.emit()
+
+
+class UpdateDrawingAssetCommand(BaseCommand):
+    """Reversible command atomically updating a drawing's image and optional object_id."""
+
+    def __init__(
+        self,
+        *,
+        context: "DocumentContext",
+        drawing_id: str,
+        new_image: str,
+        new_object_id: str | None = None,
+        text: str = "Update Drawing Asset",
+    ) -> None:
+        """Initialize UpdateDrawingAssetCommand.
+
+        Args:
+            context: Reference to DocumentContext.
+            drawing_id: Identifier of the target drawing.
+            new_image: New relative asset path (standalone image or Object-Sheet Manifest).
+            new_object_id: New optional Object-Sheet object_id (None for standalone images).
+            text: Human-readable command description.
+        """
+        super().__init__(context=context, text=text)
+        self._drawing_id: str = drawing_id
+        self._new_image: str = new_image
+        self._new_object_id: str | None = new_object_id
+        self._old_image: str = ""
+        self._old_object_id: str | None = None
+
+        drawing = self._context.get_drawing(drawing_id=drawing_id)
+        if isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel)):
+            self._old_image = drawing.image
+            self._old_object_id = drawing.object_id
+
+    def _apply_asset(self, *, image: str, object_id: str | None) -> None:
+        """Atomically validate and update the target drawing's (image, object_id) pair."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel)):
+            payload = drawing.model_dump(by_alias=True)
+            payload["image"] = image
+            payload["object_id"] = object_id
+            validated = type(drawing).model_validate(payload)
+            drawing.image = validated.image
+            drawing.object_id = validated.object_id
+            self._context._set_dirty(is_dirty=True)
+            self._context.drawing_changed.emit(self._drawing_id)
+
+    @override
+    def redo(self) -> None:
+        """Apply the new (image, object_id) pair atomically."""
+        self._apply_asset(image=self._new_image, object_id=self._new_object_id)
+
+    @override
+    def undo(self) -> None:
+        """Restore the previous (image, object_id) pair atomically."""
+        self._apply_asset(image=self._old_image, object_id=self._old_object_id)

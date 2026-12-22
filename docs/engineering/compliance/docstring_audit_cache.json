@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-22T13:47:07.642389+00:00",
-  "total_symbols": 1097,
+  "last_updated": "2026-12-22T13:52:11.724916+00:00",
+  "total_symbols": 1101,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -287,6 +287,8 @@
     "pacdesigner.commands.drawing_commands.DetachEntityComponentCommand.undo": "6df4adf0e1363a432c088f178691d6d04b1915cf20b2eff8c5155298a7511f53",
     "pacdesigner.commands.drawing_commands.MoveDrawingCommand.redo": "691064939b0315e3c838dd9737dd6e66eb8bd4d68abee059c69054f26fef76a4",
     "pacdesigner.commands.drawing_commands.MoveDrawingCommand.undo": "43faa3d09e3f8323f5c6db311439c143facf466883fad4bf373d0f005302e141",
+    "pacdesigner.commands.drawing_commands.UpdateDrawingAssetCommand.redo": "1febbb3c402ef7aa9e2bc94fea7f660ababbec457329538d1709af51e4a10cf2",
+    "pacdesigner.commands.drawing_commands.UpdateDrawingAssetCommand.undo": "e374b4ef684255df901ea4e065f4b6a21f3bae75147c3ae3a358acb14661ad75",
     "pacdesigner.commands.drawing_perspective_commands.UpdateDrawingPerspectiveScalingCommand.redo": "cae77659712341b16d88938112e7e7f997c26b23e84178a7a6983046272a754d",
     "pacdesigner.commands.drawing_perspective_commands.UpdateDrawingPerspectiveScalingCommand.undo": "244b2097baf9de22ad25c286d4f9f08cd07f36b75d895e65475f7643c204d591",
     "pacdesigner.commands.hotspot_commands.AddHotspotCommand.redo": "52d11ff0ee6b83691f12ff2e3aba36b8c1d7d10c028ebfc224fecc67ea7c9ef8",
@@ -365,6 +367,8 @@
     "pacdesigner.dialogs.animation_preview_widget.AnimationPreviewWidget.stop": "54bee558d11c13607557e98f230f7cbdd26b4ffedb422b9e472f09c44c7bf483",
     "pacdesigner.dialogs.audio_preview_picker.AudioPreviewPicker.get_selected_asset": "a0a422c1fb3cc5a492dfb9d44652e33d666f8b3ca8316340ab7126202b46b48b",
     "pacdesigner.dialogs.scoped_asset_picker.ScopedAssetPicker.get_selected_asset": "9d3da580c49b174d430efba5be05da29278a2e86a02e6116c573d3007b6b2301",
+    "pacdesigner.dialogs.scoped_asset_picker.ScopedAssetPicker.get_selected_asset_selection": "5a2f8565f63bda4cda28e914e8bd1257b27899c0a2968eed8fc258eba48501c1",
+    "pacdesigner.dialogs.scoped_asset_picker.ScopedAssetPicker.get_selected_object_id": "a055c071019a937f8e099d64f20d838be7dcc4a34322cd6e3cd0a094f6233baf",
     "pacdesigner.dialogs.scoped_asset_picker.ScopedAssetPicker.set_scope_dir": "dcb18da6327e83fdfce1e1ccff7239ad8b09ac34c35728023afb786fc299d09c",
     "pacdesigner.dialogs.spritesheet_manifest.parse_spritesheet_manifest": "d340a0e381c224746697099e2074af70516018f35ca8bf8e0812fdd97df7cd8a",
     "pacdesigner.dialogs.spritesheet_picker.SpriteSheetPicker.accept": "772d4fafab51586bfea776d6e014c8f522b83c053eacab146cd369313c015e6c",

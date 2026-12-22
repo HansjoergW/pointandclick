@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import arcade
+import yaml
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from pacframework.core.json.loader import load_data_file
@@ -102,7 +103,7 @@ def resolve_object_sheet_region(
         raise
     except FileNotFoundError as exc:
         raise AssetNotFoundError(asset_path=str(resolved_manifest)) from exc
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, yaml.YAMLError) as exc:
         raise InvalidAssetManifestError(file_path=str(resolved_manifest), message=str(exc)) from exc
 
     try:

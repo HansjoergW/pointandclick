@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T13:47:19.938049+00:00",
+  "generated_at": "2026-12-22T13:52:17.382695+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1225,13 +1225,14 @@
     "tests/functional/unit/pacdesigner/commands/test_drawing_commands.py": {
       "summary": "Comprehensive unit tests covering drawing_commands lifecycle commands.",
       "category": "unit",
-      "hash": "sha256:be06530baa34a5cc425beb9e2fea7050e61bd3a259181a33872105236ed4de8e",
+      "hash": "sha256:37eb43c4b031cc99682435114e7c9658e711b42a5d6611e957e03bebc5421510",
       "compliance_rules": [],
       "test_cases": [
         "test_add_and_delete_drawing_commands",
         "test_attach_and_detach_components_commands",
         "test_attach_detach_and_delete_drawing_audio_emitter",
-        "test_move_drawing_command_all_branches"
+        "test_move_drawing_command_all_branches",
+        "test_update_drawing_asset_command_atomic_transitions"
       ]
     },
     "tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py": {
@@ -1365,10 +1366,11 @@
     "tests/functional/unit/pacdesigner/dialogs/test_scoped_asset_picker.py": {
       "summary": "Unit tests for ScopedAssetPicker and ThumbnailCache.",
       "category": "unit",
-      "hash": "sha256:c080b79b01c14ea45659d745159933b58a107b53a2193566b201d6105a6e26fa",
+      "hash": "sha256:e2516dd2ed18065bb1ac48c480807f119c65893c9fed447719e097365835233c",
       "compliance_rules": [],
       "test_cases": [
         "test_scoped_asset_picker_directory_switching",
+        "test_scoped_asset_picker_expands_object_sheets_suppresses_backing_and_searches",
         "test_scoped_asset_picker_import_action",
         "test_scoped_asset_picker_lists_and_selects",
         "test_thumbnail_cache_generation"
@@ -1399,10 +1401,11 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_add_drawing_dialog.py": {
       "summary": "Unit tests for AddDrawingDialog and tree creation/deletion lifecycle.",
       "category": "unit",
-      "hash": "sha256:cdaa6dff1a5475e63371720a2a1c49bdf61a3c33987160fb87e3e57f131dfe8d",
+      "hash": "sha256:ca6c975e231b12b2fde873a432a78e499a5ca70cba20acd7cc6974fea8a5e066",
       "compliance_rules": [],
       "test_cases": [
         "test_add_drawing_dialog_creation",
+        "test_add_drawing_dialog_object_sheet_selection_and_cropped_drawbox",
         "test_scene_tree_view_commands"
       ]
     },
@@ -1649,12 +1652,13 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Targeted unit tests for DrawingVisualSection.",
       "category": "unit",
-      "hash": "sha256:f4c844dab539dbbb2b7bb44e24bec44bf2b958df0043bb9be824c5bb588341ad",
+      "hash": "sha256:ad83787447edd8cb7b39e7659e0a4ee12f4ff423369e59de374b89fb2424be59",
       "compliance_rules": [],
       "test_cases": [
         "test_create_sprite_button_visibility_and_auto_assign",
         "test_drawing_visual_section_drawbox_and_aspect",
-        "test_drawing_visual_section_dynamic_properties"
+        "test_drawing_visual_section_dynamic_properties",
+        "test_drawing_visual_section_object_sheet_display_aspect_and_atomic_commit"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py": {
