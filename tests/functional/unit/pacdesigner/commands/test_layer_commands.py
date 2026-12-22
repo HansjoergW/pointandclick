@@ -63,3 +63,23 @@ def test_update_layer_property_command(qapp: QCoreApplication) -> None:
 
     ctx.undo_stack.undo()
     assert ctx.scene.scenery.layers[0].scroll_factor_x == 1.0
+
+
+def test_update_layer_property_command_atomic_multi_axis_undo(qapp: QCoreApplication) -> None:
+    """UpdateLayerPropertyCommand updates scale_x and scale_y atomically in one undo step."""
+    ctx = DocumentContext()
+    ctx.scene.scenery.layers = [SceneryLayerModel(id="clouds", image="clouds.png", z_index=-15)]
+    cmd = UpdateLayerPropertyCommand(
+        context=ctx,
+        layer_id="clouds",
+        updates={"scale_x": 2.0, "scale_y": 1.5},
+        text="Update Layer Scale",
+    )
+    ctx.push_command(command=cmd)
+
+    assert ctx.scene.scenery.layers[0].scale_x == 2.0
+    assert ctx.scene.scenery.layers[0].scale_y == 1.5
+
+    ctx.undo_stack.undo()
+    assert ctx.scene.scenery.layers[0].scale_x == 1.0
+    assert ctx.scene.scenery.layers[0].scale_y == 1.0

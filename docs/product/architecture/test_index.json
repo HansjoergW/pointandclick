@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T08:52:41.476556+00:00",
+  "generated_at": "2026-12-22T08:56:41.141249+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -705,7 +705,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:06e60d91580997ea3306cad605c06e2611a3aa6d839a4f070172ff2bc01ba2ad",
+      "hash": "sha256:7551483dba963b98a3710828f4f513b62716f778c46608c56db8cb5e048bac69",
       "compliance_rules": [],
       "test_cases": [
         "test_actions_disable_gracefully_without_active_scene",
@@ -716,6 +716,7 @@
         "test_main_window_project_and_scene_selector",
         "test_main_window_save_action",
         "test_main_window_syncs_game_pane_viewport_to_project_resolution",
+        "test_main_window_syncs_scrollbars_on_environment_changed",
         "test_main_window_title_dirty_update",
         "test_main_window_toggle_panes",
         "test_main_window_tool_actions",
@@ -892,17 +893,19 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py": {
       "summary": "Unit tests for ParallaxLayerElement proportional scaling and tiling.",
       "category": "unit",
-      "hash": "sha256:1b711efb3762d4bc9d66b29be92562d82d384270280ab84564e6bf57413c1497",
+      "hash": "sha256:a84b18837f779fb7cdac19480e4a67299ab89da429f6c321760e15c1e201b744",
       "compliance_rules": [],
       "test_cases": [
         "TestParallaxLayerElement",
         "TestParallaxLayerElement.test_camera_offset_visibility_and_protocol_defaults",
+        "TestParallaxLayerElement.test_draw_game_pane_applies_independent_scale_x_scale_y_and_scaled_tiling",
         "TestParallaxLayerElement.test_draw_game_pane_projects_offset_y_from_bottom_left_to_top_left",
         "TestParallaxLayerElement.test_draw_game_pane_projects_repeating_y_tiles_to_top_left",
         "TestParallaxLayerElement.test_draw_game_pane_projects_vertical_camera_parallax_to_top_left",
         "TestParallaxLayerElement.test_draw_game_pane_scales_non_repeating_layer_proportionally_to_world_height",
         "TestParallaxLayerElement.test_draw_game_pane_scales_repeating_layer_and_tiles_across_world_width",
         "test_camera_offset_visibility_and_protocol_defaults",
+        "test_draw_game_pane_applies_independent_scale_x_scale_y_and_scaled_tiling",
         "test_draw_game_pane_projects_offset_y_from_bottom_left_to_top_left",
         "test_draw_game_pane_projects_repeating_y_tiles_to_top_left",
         "test_draw_game_pane_projects_vertical_camera_parallax_to_top_left",
@@ -1154,9 +1157,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py": {
       "summary": "Tests for SceneProjectionBuilder.",
       "category": "unit",
-      "hash": "sha256:5f110f50651b7ba50a210e7b3b45352860ab377dc4c56f60ecc73a0e6196d03a",
+      "hash": "sha256:1443243e504accca3f3f747ac53298b123f45fd2c1e7e6fe87ed4657938161cc",
       "compliance_rules": [],
       "test_cases": [
+        "test_projection_builder_passes_layer_scale_to_parallax_element",
         "test_projection_builder_syncs_static_audio_emitter_visibility_and_updates",
         "test_projection_builder_uses_decoupled_strategy_registries",
         "test_scene_projection_builder_animated_sprite_and_drawing_changed",
@@ -1234,12 +1238,13 @@
     "tests/functional/unit/pacdesigner/commands/test_layer_commands.py": {
       "summary": "Unit tests for parallax layer undoable commands.",
       "category": "unit",
-      "hash": "sha256:3c860bf2df4be818034569cf30bcfd03f96c38c68b8800616895dfae9b49027e",
+      "hash": "sha256:04094bc57ac63f86c8cdbf72537d212639f29802f42721df6740603dfdd877c5",
       "compliance_rules": [],
       "test_cases": [
         "test_add_and_undo_layer_command",
         "test_delete_and_undo_layer_command",
-        "test_update_layer_property_command"
+        "test_update_layer_property_command",
+        "test_update_layer_property_command_atomic_multi_axis_undo"
       ]
     },
     "tests/functional/unit/pacdesigner/commands/test_movement_commands.py": {
@@ -1256,13 +1261,14 @@
     "tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py": {
       "summary": "Unit tests for scene property commands (environment and player).",
       "category": "unit",
-      "hash": "sha256:b5b24881087878c217af9f2cc1d64017c3e767c9f51c24f7e7ed34359a79c6df",
+      "hash": "sha256:65b71fc74f6afe9f360d14edd2da2d40de4724764493fc091151c4774ccb9f27",
       "compliance_rules": [],
       "test_cases": [
         "test_player_and_entrances_commands",
         "test_scene_property_commands_do_not_emit_scene_loaded",
         "test_update_environment_property_command",
-        "test_update_world_bounds_command"
+        "test_update_world_bounds_command",
+        "test_update_world_bounds_command_reset_to_none_and_undo"
       ]
     },
     "tests/functional/unit/pacdesigner/commands/test_static_audio_commands.py": {

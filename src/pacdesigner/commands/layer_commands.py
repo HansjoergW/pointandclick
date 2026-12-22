@@ -1,5 +1,6 @@
 """Reversible commands for parallax scenery layer manipulations."""
 
+from collections.abc import Mapping
 from typing import Any, override
 
 from pacdesigner.commands.base_command import BaseCommand
@@ -98,15 +99,16 @@ class DeleteLayerCommand(BaseCommand):
 
 
 class UpdateLayerPropertyCommand(BaseCommand):
-    """Update a single property on an existing SceneryLayerModel."""
+    """Update one or more properties atomically on an existing SceneryLayerModel."""
 
     def __init__(
         self,
         *,
         context: DocumentContext,
         layer_id: str,
-        field_name: str,
-        new_value: Any,
+        field_name: str | None = None,
+        new_value: Any = None,
+        updates: Mapping[str, Any] | None = None,
         text: str = "Update Layer Property",
     ) -> None:
         """Initialize UpdateLayerPropertyCommand.
@@ -114,35 +116,43 @@ class UpdateLayerPropertyCommand(BaseCommand):
         Args:
             context: Reference to DocumentContext.
             layer_id: Unique identifier of the target layer.
-            field_name: Attribute name on SceneryLayerModel.
-            new_value: New value to assign.
+            field_name: Single attribute name on SceneryLayerModel (used when ``updates`` is None).
+            new_value: New value to assign to ``field_name``.
+            updates: Optional mapping of multiple SceneryLayerModel field names to new values.
             text: Human-readable command description.
         """
         super().__init__(context=context, text=text)
         self._layer_id: str = layer_id
-        self._field_name: str = field_name
-        self._new_value: Any = new_value
-        self._old_value: Any = None
+        if updates is not None:
+            self._new_values: dict[str, Any] = dict(updates)
+        elif field_name is not None:
+            self._new_values = {field_name: new_value}
+        else:
+            self._new_values = {}
+        self._old_values: dict[str, Any] = {}
         for layer in context.scene.scenery.layers:
             if layer.id == layer_id:
-                self._old_value = layer.model_dump()[field_name]
+                dumped = layer.model_dump()
+                self._old_values = {key: dumped[key] for key in self._new_values if key in dumped}
                 break
 
     @override
     def redo(self) -> None:
-        """Apply the new property value."""
-        self._apply_value(value=self._new_value)
+        """Apply all updated property values atomically."""
+        self._apply_values(values=self._new_values)
 
     @override
     def undo(self) -> None:
-        """Restore the previous property value."""
-        self._apply_value(value=self._old_value)
+        """Restore all previous property values atomically."""
+        self._apply_values(values=self._old_values)
 
-    def _apply_value(self, *, value: Any) -> None:
+    def _apply_values(self, *, values: dict[str, Any]) -> None:
+        if not values:
+            return
         layers = self._context.scene.scenery.layers
         for idx, layer in enumerate(layers):
             if layer.id == self._layer_id:
-                layers[idx] = layer.model_copy(update={self._field_name: value})
+                layers[idx] = layer.model_copy(update=values)
                 self._context._set_dirty(is_dirty=True)
                 self._context.environment_changed.emit()
                 break

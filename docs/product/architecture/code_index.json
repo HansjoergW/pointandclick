@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T08:52:40.545736+00:00",
+  "generated_at": "2026-12-22T08:56:40.233467+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1483,7 +1483,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:1a6b872d8f01eb4675dcc23dcb819c004e7f9fd1c5764f356766cd9ddb686e05",
+      "hash": "sha256:ecab1ea6f45f2fd911b460360dc4fcc9718bf8b7b6996cf6c52597b10627ab30",
       "symbols": [
         "MainWindow"
       ]
@@ -1645,7 +1645,7 @@
     "src/pacdesigner/canvaspane/elements/parallax_layer_element.py": {
       "summary": "Parallax scenery layer canvas element for GamePane rendering.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:2809d7afc0bd92aabcef2d708b1c6a01d39813bfa1fd3f583e237c8b8865b54b",
+      "hash": "sha256:1611b7f7b53b69f9b92697c23e888745c5c976a75e760d91a02167933b68a59a",
       "symbols": [
         "ParallaxLayerElement"
       ]
@@ -1785,7 +1785,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:de8a4fab139a03c26963f4a7b4e9a2e470cf7bc62f3d981f158606b88d2478fc",
+      "hash": "sha256:21785bc5fd31aca895a23d64e9e3f351258e1dde81cd1baf6612f1e10cdec1a0",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1952,7 +1952,7 @@
     "src/pacdesigner/commands/layer_commands.py": {
       "summary": "Reversible commands for parallax scenery layer manipulations.",
       "layer": "designer.commands",
-      "hash": "sha256:d7a217b9fa6bdf4401f8c7343a5e2a5c55e6ab0bae1f15d56d1a6d7afa98a0ef",
+      "hash": "sha256:4e344bc7a8e5438bf126c04e0050e9f9d2e8f1d5eed25468ea269d3e55ce058a",
       "symbols": [
         "AddLayerCommand",
         "DeleteLayerCommand",
@@ -1973,7 +1973,7 @@
     "src/pacdesigner/commands/scene_property_commands.py": {
       "summary": "Commands for mutating scene-level environment, audio, player, and entrances properties.",
       "layer": "designer.commands",
-      "hash": "sha256:d381f52a42b8709f2cdf1a8d410037f237852831526a5a94a87eb723f55a2f78",
+      "hash": "sha256:3816f854c647a291507a386c7f1d1014a61ca94c83a8a7a2b2356456eafb6911",
       "symbols": [
         "RemoveEntranceCommand",
         "SetEntranceCommand",

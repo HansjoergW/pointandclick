@@ -185,3 +185,37 @@ class TestParallaxLayerElement:
         assert painter.drawPixmap.call_count == 2
         drawn_rects: list[QRectF] = [call.args[0] for call in painter.drawPixmap.call_args_list]
         assert [r.y() for r in drawn_rects] == [pytest.approx(330.0), pytest.approx(-30.0)]
+
+    @pytest.mark.constraint("F-DSN-CANVAS-016-C-006", hash="4be8d")
+    def test_draw_game_pane_applies_independent_scale_x_scale_y_and_scaled_tiling(self, qapp: QApplication) -> None:
+        """ParallaxLayerElement uses calculate_parallax_layer_size and tiles by scaled (w, h)."""
+        _ = qapp
+        pixmap = QPixmap(400, 180)
+        element = ParallaxLayerElement(
+            element_id="layer:scaled",
+            pixmap=pixmap,
+            z_index=-10,
+            scroll_factor_x=1.0,
+            scroll_factor_y=1.0,
+            offset_x=0.0,
+            offset_y=0.0,
+            scale_x=0.5,
+            scale_y=0.5,
+            repeat_x=True,
+            repeat_y=True,
+            world_width=800.0,
+            world_height=360.0,
+        )
+        painter = MagicMock(spec=QPainter)
+
+        element.draw_game_pane(painter=painter)
+
+        # base_scale = 360 / 180 = 2.0 -> 800 * 0.5 = 400 width, 360 * 0.5 = 180 height
+        # 2 horizontal tiles (0, 400) x 2 vertical tiles (0, 180) = 4 tiles
+        assert painter.drawPixmap.call_count == 4
+        drawn_rects: list[QRectF] = [call.args[0] for call in painter.drawPixmap.call_args_list]
+        for rect in drawn_rects:
+            assert rect.width() == pytest.approx(400.0)
+            assert rect.height() == pytest.approx(180.0)
+        assert sorted({round(r.x(), 2) for r in drawn_rects}) == [0.0, 400.0]
+        assert sorted({round(r.y(), 2) for r in drawn_rects}) == [0.0, 180.0]

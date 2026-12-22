@@ -77,7 +77,7 @@ Implement independent horizontal and vertical parallax layer scaling (`scale_x`,
 | :--- | :--- | :--- | :---: | :---: | :---: |
 | `F-FW-SCENE-RENDERING-002-C-005` | Constraint | (`a9412`) `SceneryLayerModel` `scale_x`/`scale_y` multipliers + `repeat_x`/`repeat_y` tiling parity in `ParallaxSceneryRenderer` | [x] | [x] | [ ] |
 | `F-FW-SCENE-RENDERING-006-C-004` | Constraint | (`58291`) Canonical `calculate_parallax_layer_size` helper in `pacframework.rendering.layout` (`DES-ARC-004`) | [x] | [x] | [ ] |
-| `F-DSN-CANVAS-016-C-006` | Constraint | (`4be8d`) `ParallaxLayerElement` renders via `calculate_parallax_layer_size` with `scale_x`/`scale_y` and `(scaled_w, scaled_h)` tiling | [ ] | [ ] | [ ] |
+| `F-DSN-CANVAS-016-C-006` | Constraint | (`4be8d`) `ParallaxLayerElement` renders via `calculate_parallax_layer_size` with `scale_x`/`scale_y` and `(scaled_w, scaled_h)` tiling | [x] | [x] | [ ] |
 | `F-DSN-INSPECTOR-012-C-003` | Constraint | (`b7fb4`) Selecting `Environment` mounts `SceneEnvironmentInspector`; remove `world_bounds` from `Background`/`Foreground` inspectors | [ ] | [ ] | [ ] |
 | `F-DSN-INSPECTOR-012-C-004` | Constraint | (`1b02c`) `Use Custom World Bounds` toggle + viewport defaults (`game_config.json`, fallback `1280x720`) + atomic undo + canvas sync | [ ] | [ ] | [ ] |
 | `F-DSN-INSPECTOR-012-C-005` | Constraint | (`17a2f`) `LayerInspector` `Scale X`/`Scale Y` two-tier spinboxes + non-persisted `Keep Aspect Ratio` lock preserving ratio in 1 atomic undo | [ ] | [ ] | [ ] |
@@ -136,7 +136,7 @@ Implement independent horizontal and vertical parallax layer scaling (`scale_x`,
       - `tests/functional/unit/pacframework/rendering/test_layout.py`
       - `tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py`
     - Gate: `poetry run pytest tests/functional/unit/pacframework/core/scene/test_models.py tests/functional/unit/pacframework/rendering/test_layout.py tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Designer Canvas Projection, Scrollbar Sync & Undo Commands**
+  - [x] **WP2: Designer Canvas Projection, Scrollbar Sync & Undo Commands**
     - Actions:
       - Extend `ParallaxLayerElement` (`scale_x`, `scale_y`) to use `calculate_parallax_layer_size` (`DES-ARC-004`) and pass `layer.scale_x`/`layer.scale_y` from `SceneProjectionBuilder`.
       - Connect `self._context.environment_changed.connect(self._sync_game_pane_viewport)` in `MainWindow` so `world_bounds` edits/toggles immediately refresh parallax scrollbars and `GamePane` clipping.
@@ -245,15 +245,28 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/models.py) — added `scale_x` and `scale_y` (`default=1.0`, `gt=0.0`) to `SceneryLayerModel`.
   - [MODIFY] [layout.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/layout.py) — added canonical `calculate_parallax_layer_size`.
   - [MODIFY] [parallax_scenery_renderer.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/rendering/parallax_scenery_renderer.py) — switched to `calculate_parallax_layer_size`, removed legacy full-world stretch branch, added `repeat_y` vertical tiling via `_compute_tile_positions`.
+- [x] **WP2: Designer Canvas Projection, Scrollbar Sync & Undo Commands**
+  - [MODIFY] [parallax_layer_element.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/parallax_layer_element.py) — added `scale_x`/`scale_y` and switched to canonical `calculate_parallax_layer_size`.
+  - [MODIFY] [projection_builder.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection_builder.py) — forwarded `layer.scale_x`/`layer.scale_y` to `ParallaxLayerElement`.
+  - [MODIFY] [main_window.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py) — connected `environment_changed` to `_sync_game_pane_viewport`.
+  - [MODIFY] [layer_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/layer_commands.py) — extended `UpdateLayerPropertyCommand` with `updates: Mapping[str, Any] | None = None` for atomic multi-field undo/redo (satisfies `P-DES-ARC-005`).
+  - [MODIFY] [scene_property_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/scene_property_commands.py) — extended `UpdateWorldBoundsCommand` to accept `width=None, height=None` to reset `world_bounds` to `None`.
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Unit Tests**
   - [MODIFY] [test_models.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/scene/test_models.py)
   - [MODIFY] [test_layout.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/test_layout.py)
   - [MODIFY] [test_parallax_scenery_renderer.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py)
+- [x] **WP2 Unit Tests**
+  - [MODIFY] [test_parallax_layer_element.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py)
+  - [MODIFY] [test_projection_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py)
+  - [MODIFY] [test_main_window.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window.py)
+  - [MODIFY] [test_layer_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_layer_commands.py)
+  - [MODIFY] [test_scene_property_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `SceneryLayerModel.scale_x`/`scale_y`, `calculate_parallax_layer_size`, and `ParallaxSceneryRenderer` `repeat_y` + scaling parity. Targeted pytest (`22 passed`) and `run_qa.py --preflight` (after syncing docstring cache) passed.
+- **WP2:** Wired `scale_x`/`scale_y` through `SceneProjectionBuilder` and `ParallaxLayerElement` (`calculate_parallax_layer_size`), connected `environment_changed` -> `_sync_game_pane_viewport` in `MainWindow`, extended `UpdateLayerPropertyCommand` for atomic multi-field `updates`, and extended `UpdateWorldBoundsCommand` for `None` reset. Targeted pytest (`44 passed`) and `--preflight` passed.
 
 ---
 

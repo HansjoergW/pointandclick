@@ -5,7 +5,7 @@ from PySide6.QtGui import QPainter, QPixmap
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacframework.core.navigation.geometry import Point
-from pacframework.rendering.layout import project_bottom_left_to_top_left
+from pacframework.rendering.layout import calculate_parallax_layer_size, project_bottom_left_to_top_left
 
 
 class ParallaxLayerElement:
@@ -21,6 +21,8 @@ class ParallaxLayerElement:
         scroll_factor_y: float = 1.0,
         offset_x: float = 0.0,
         offset_y: float = 0.0,
+        scale_x: float = 1.0,
+        scale_y: float = 1.0,
         repeat_x: bool = False,
         repeat_y: bool = False,
         world_width: float = 1280.0,
@@ -35,6 +37,8 @@ class ParallaxLayerElement:
         self._scroll_factor_y = scroll_factor_y
         self._offset_x = offset_x
         self._offset_y = offset_y
+        self._scale_x = float(scale_x)
+        self._scale_y = float(scale_y)
         self._repeat_x = repeat_x
         self._repeat_y = repeat_y
         self._world_width = max(1.0, float(world_width))
@@ -101,10 +105,12 @@ class ParallaxLayerElement:
         if pix_w <= 0 or pix_h <= 0:
             return
 
-        scaled_w, scaled_h = self._compute_scaled_size(
-            pix_w=pix_w,
-            pix_h=pix_h,
-            world_height=self._world_height,
+        scaled_w, scaled_h = calculate_parallax_layer_size(
+            texture_width=pix_w,
+            texture_height=pix_h,
+            target_height=self._world_height,
+            scale_x=self._scale_x,
+            scale_y=self._scale_y,
         )
 
         origin_x, origin_y = self.compute_world_origin()
@@ -129,14 +135,6 @@ class ParallaxLayerElement:
                     self._pixmap,
                     QRectF(self._pixmap.rect()),
                 )
-
-    @staticmethod
-    def _compute_scaled_size(*, pix_w: float, pix_h: float, world_height: float) -> tuple[float, float]:
-        """Computes proportionally scaled (width, height) matching world_height."""
-        if pix_h <= 0 or world_height <= 0:
-            return (pix_w, pix_h)
-        scale = world_height / pix_h
-        return (pix_w * scale, world_height)
 
     @staticmethod
     def _tile_positions(*, start: float, step: float, limit: float, repeat: bool) -> list[float]:

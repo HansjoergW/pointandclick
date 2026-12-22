@@ -122,3 +122,20 @@ def test_update_world_bounds_command() -> None:
 
     context.undo_stack.undo()
     assert context.scene.scenery.world_bounds is None
+
+
+def test_update_world_bounds_command_reset_to_none_and_undo() -> None:
+    """UpdateWorldBoundsCommand clears world_bounds when width/height are None and restores on undo."""
+    from pacdesigner.commands.scene_property_commands import UpdateWorldBoundsCommand
+
+    context = DocumentContext()
+    context.push_command(command=UpdateWorldBoundsCommand(context=context, width=2560, height=720))
+    assert context.scene.scenery.world_bounds is not None
+
+    context.push_command(command=UpdateWorldBoundsCommand(context=context, width=None, height=None))
+    assert context.scene.scenery.world_bounds is None
+
+    context.undo_stack.undo()
+    assert context.scene.scenery.world_bounds is not None
+    assert context.scene.scenery.world_bounds.width == 2560
+    assert context.scene.scenery.world_bounds.height == 720
