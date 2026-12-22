@@ -5,7 +5,7 @@ title: "Framework Scene Structure, Layered Rendering & Sprite Animation"
 type: specification
 status: ACTIVE
 description: "Defines declarative scenes, backgrounds/foregrounds, parallax layers, entrances, Y-depth sorting, perspective scaling, static and animated drawables, Sprite-Sheet Manifests, and canonical layout/shadow rendering."
-last_updated: 2026-11-29
+last_updated: 2026-12-22
 tags: [specification, framework, scene, rendering, drawables, animation, parallax, perspective]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -67,6 +67,7 @@ Scenes render in an ordered multi-layer pipeline supporting static background/fo
 | `F-FW-SCENE-RENDERING-002-C-002` | Each `SceneryLayerModel` configures `scroll_factor_x`, `scroll_factor_y`, optional tiling (`repeat_x`, `repeat_y`), and base virtual-pixel offsets (`offset_x`, `offset_y`) for parallax depth effects. | `IMPLEMENTED` | `true` | `7976b` |
 | `F-FW-SCENE-RENDERING-002-C-003` | Scenery layers and scene drawings support an optional `visible_if` Ink variable condition (including negation such as `!flag`) to dynamically show or hide visual elements at runtime. | `IMPLEMENTED` | `true` | `ad3ba` |
 | `F-FW-SCENE-RENDERING-002-C-004` | `evaluate_condition` supports both `!flag` and `not flag` negation syntax, and `GameContext.evaluate_condition_variable` falls back to `InventoryManager` for `has_<item>` variables when no Ink story is loaded. | `IMPLEMENTED` | `true` | `be296` |
+| `F-FW-SCENE-RENDERING-002-C-005` | Each `SceneryLayerModel` supports independent horizontal and vertical scale multipliers `scale_x: float = 1.0` and `scale_y: float = 1.0` (strictly `> 0.0`) applied multiplicatively on top of the `world_height`-fitted base texture dimensions (`base_scale = world_height / texture_height`, `scaled_w = texture_width * base_scale * scale_x`, `scaled_h = world_height * scale_y`), anchored at the layer's bottom-left origin `(origin_x, origin_y)`, with `ParallaxSceneryRenderer` tiling along both `repeat_x` and `repeat_y` stepping by `(scaled_w, scaled_h)`. | `DEFINED` | `false` | `a9412` |
 
 ---
 
@@ -132,6 +133,7 @@ Pure, platform-agnostic layout functions compute sprite bounds, drop-shadow elli
 | `F-FW-SCENE-RENDERING-006-C-001` | `calculate_entity_sprite_rect` computes bottom-left game-space sprite bounds from entity position, frame dimensions, scale, `ground_offset`, and elevation offset (`render_y_offset`). | `IMPLEMENTED` | `true` | `6a186` |
 | `F-FW-SCENE-RENDERING-006-C-002` | `calculate_entity_shadow_rect` computes scaled ground drop-shadow ellipse bounds anchored at the entity's ground position. | `IMPLEMENTED` | `true` | `317f1` |
 | `F-FW-SCENE-RENDERING-006-C-003` | `calculate_drawbox_rect` and `project_bottom_left_to_top_left` provide deterministic drawbox bounds, ground pivots, and top-left canvas coordinate projections shared with authoring tools. | `IMPLEMENTED` | `true` | `5d991` |
+| `F-FW-SCENE-RENDERING-006-C-004` | A canonical pure layout helper `calculate_parallax_layer_size` computes `(scaled_w, scaled_h)` from texture dimensions, target world height, `scale_x`, and `scale_y` (falling back safely to `(texture_width * scale_x, texture_height * scale_y)` when `texture_height <= 0` or `target_height <= 0`), shared identically by `ParallaxSceneryRenderer` and authoring tools (`DES-ARC-004`) without ad-hoc full-world stretch overrides. | `DEFINED` | `false` | `58291` |
 
 ---
 
