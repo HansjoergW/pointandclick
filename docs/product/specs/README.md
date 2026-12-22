@@ -159,7 +159,7 @@ graph TD
 | `dsn` | `[DSN-LPC-SPRITE-CREATOR](./dsn/DSN-LPC-SPRITE-CREATOR.md)` | LPC Sprite Creator UI & PacDesigner Integration | `ACTIVE` | 5 | [DSN-LPC-SPRITE-CREATOR.md](./dsn/DSN-LPC-SPRITE-CREATOR.md) |
 | `dsn` | `[DSN-PREVIEW-RUNNER](./dsn/DSN-PREVIEW-RUNNER.md)` | Scene Designer Gameplay Preview Subprocess and Debug Configuration | `ACTIVE` | 5 | [DSN-PREVIEW-RUNNER.md](./dsn/DSN-PREVIEW-RUNNER.md) |
 | `dsn` | `[DSN-PROJECT-IO](./dsn/DSN-PROJECT-IO.md)` | Scene Designer Workspace Project Resolution, Document Context, and YAML I/O | `ACTIVE` | 6 | [DSN-PROJECT-IO.md](./dsn/DSN-PROJECT-IO.md) |
-| `dsn` | `[DSN-SHELL](./dsn/DSN-SHELL.md)` | Scene Designer Application Shell, Window Layout, and Action Dispatch | `ACTIVE` | 3 | [DSN-SHELL.md](./dsn/DSN-SHELL.md) |
+| `dsn` | `[DSN-SHELL](./dsn/DSN-SHELL.md)` | Scene Designer Application Shell, Window Layout, and Action Dispatch | `ACTIVE` | 4 | [DSN-SHELL.md](./dsn/DSN-SHELL.md) |
 | `fw` | `[FW-AUDIO](./fw/FW-AUDIO.md)` | Framework Audio Mixer, Scene Transitions & Positional Emitters | `ACTIVE` | 4 | [FW-AUDIO.md](./fw/FW-AUDIO.md) |
 | `fw` | `[FW-CLI](./fw/FW-CLI.md)` | Framework Developer CLI Tooling (info, schema, preview, sprite) | `ACTIVE` | 4 | [FW-CLI.md](./fw/FW-CLI.md) |
 | `fw` | `[FW-ENGINE-BOOTSTRAP](./fw/FW-ENGINE-BOOTSTRAP.md)` | Framework Engine Bootstrap, Configuration, Registries & Event Bus | `ACTIVE` | 8 | [FW-ENGINE-BOOTSTRAP.md](./fw/FW-ENGINE-BOOTSTRAP.md) |
@@ -169,7 +169,7 @@ graph TD
 | `fw` | `[FW-NARRATIVE-CUTSCENES](./fw/FW-NARRATIVE-CUTSCENES.md)` | Framework Narrative Execution, Ink Events & Cutscene ActionLists | `ACTIVE` | 5 | [FW-NARRATIVE-CUTSCENES.md](./fw/FW-NARRATIVE-CUTSCENES.md) |
 | `fw` | `[FW-NAVIGATION-MOVEMENT](./fw/FW-NAVIGATION-MOVEMENT.md)` | Framework Walkbox Navigation, A* Pathfinding & Movement Controllers | `ACTIVE` | 4 | [FW-NAVIGATION-MOVEMENT.md](./fw/FW-NAVIGATION-MOVEMENT.md) |
 | `fw` | `[FW-SAVEGAME](./fw/FW-SAVEGAME.md)` | Framework Savegame Persistence, Slots & State Restoration | `ACTIVE` | 4 | [FW-SAVEGAME.md](./fw/FW-SAVEGAME.md) |
-| `fw` | `[FW-SCENE-RENDERING](./fw/FW-SCENE-RENDERING.md)` | Framework Scene Structure, Layered Rendering & Sprite Animation | `ACTIVE` | 6 | [FW-SCENE-RENDERING.md](./fw/FW-SCENE-RENDERING.md) |
+| `fw` | `[FW-SCENE-RENDERING](./fw/FW-SCENE-RENDERING.md)` | Framework Scene Structure, Layered Rendering & Sprite Animation | `ACTIVE` | 7 | [FW-SCENE-RENDERING.md](./fw/FW-SCENE-RENDERING.md) |
 | `fw` | `[FW-TESTING](./fw/FW-TESTING.md)` | Framework Content Validation, Pytest Plugin & Hygiene Advisories | `ACTIVE` | 4 | [FW-TESTING.md](./fw/FW-TESTING.md) |
 | `fw` | `[FW-UI-HUD](./fw/FW-UI-HUD.md)` | Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks | `ACTIVE` | 6 | [FW-UI-HUD.md](./fw/FW-UI-HUD.md) |
 | `fw` | `[FW-VIEWPORT-CAMERA](./fw/FW-VIEWPORT-CAMERA.md)` | Framework Virtual Viewport, Letterboxing & 2D Camera System | `ACTIVE` | 4 | [FW-VIEWPORT-CAMERA.md](./fw/FW-VIEWPORT-CAMERA.md) |
