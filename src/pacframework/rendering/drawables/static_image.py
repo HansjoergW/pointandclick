@@ -1,10 +1,11 @@
 """Static image scenery object drawing model and drawable adapter."""
 
 import logging
+from pathlib import Path
 from typing import Any, Literal
 
 import arcade
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
@@ -12,6 +13,7 @@ from pacframework.core.registries.drawable import drawable_registry
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.entities import StaticSceneryEntity
 from pacframework.rendering.drawables.base import BaseDrawable
+from pacframework.rendering.object_sheet import MANIFEST_EXTENSIONS, load_static_image_texture
 from pacframework.rendering.static_image_renderer import StaticImageRenderer
 
 logger = logging.getLogger(__name__)
@@ -21,11 +23,25 @@ class StaticImageDrawingModel(DrawingBaseModel):
     """Static image scenery object drawing."""
 
     draw_type: Literal["static_img_object"] = Field(default="static_img_object", alias="type")
-    image: str = Field(description="Relative path to the image resource.")
+    image: str = Field(description="Relative path to the image resource or Object-Sheet Manifest.")
+    object_id: str | None = Field(
+        default=None, description="Optional object identifier within an Object-Sheet Manifest."
+    )
     drawbox: PixelBoundingBox | None = Field(
         default=None, description="Bounding box coordinates to draw the image inside."
     )
     ground_offset: int = Field(default=0, description="Y-offset added to determine the sort depth.")
+
+    @model_validator(mode="after")
+    def validate_image_and_object_id(self) -> "StaticImageDrawingModel":
+        """Enforce manifest/object_id pairing rules for static image drawings."""
+        is_manifest = Path(self.image).suffix.lower() in MANIFEST_EXTENSIONS
+        if is_manifest:
+            if self.object_id is None or not self.object_id.strip():
+                raise ValueError("object_id must be a non-empty string when image is an Object-Sheet Manifest.")
+        elif self.object_id is not None:
+            raise ValueError("object_id is only allowed when image references an Object-Sheet Manifest (.yaml/.yml).")
+        return self
 
 
 @drawable_registry.register(type_name="static_img_object", config_model=StaticImageDrawingModel)
@@ -103,18 +119,12 @@ class StaticImageDrawable(BaseDrawable):
 
         if not self._texture:
             try:
-                from pathlib import Path
-
-                raw_path = Path(self.model.image)
-                candidates = [raw_path]
-                if self.scene_manager is not None:
-                    assets_path = Path(self.scene_manager.assets_path)
-                    candidates.append(assets_path / raw_path)
-                    if len(raw_path.parts) > 1:
-                        candidates.append(assets_path / Path(*raw_path.parts[1:]))
-
-                resolved = next((c for c in candidates if c.exists()), raw_path)
-                self._texture = arcade.load_texture(resolved)
+                assets_path = Path(self.scene_manager.assets_path) if self.scene_manager is not None else None
+                self._texture = load_static_image_texture(
+                    image=self.model.image,
+                    object_id=self.model.object_id,
+                    assets_path=assets_path,
+                )
             except Exception as e:
                 logger.debug("Failed to load texture for %s: %s", self.model.image, e)
                 return

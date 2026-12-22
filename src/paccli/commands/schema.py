@@ -12,12 +12,14 @@ from pacframework.core.i18n.models import I18nManifest
 from pacframework.core.inventory.models import InventoryDatabaseModel
 from pacframework.core.scene.models import SceneModel
 from pacframework.rendering.animation.models import SpriteManifestModel
+from pacframework.rendering.object_sheet import ObjectSheetManifestModel
 
 SCHEMA_REGISTRY: dict[str, tuple[type[BaseModel], str, str]] = {
     "scene": (SceneModel, "scene.schema", "Point & Click Scene Definition"),
     "game_config": (PACGameConfig, "game_config.schema", "Point & Click Engine Game Configuration"),
     "inventory": (InventoryDatabaseModel, "inventory.schema", "Point & Click Item Database"),
     "sprite": (SpriteManifestModel, "sprite.schema", "Sprite-Sheet Manifest"),
+    "object_sheet": (ObjectSheetManifestModel, "object_sheet.schema", "Object-Sheet Manifest"),
     "i18n": (I18nManifest, "i18n.schema", "Point & Click Localization Manifest"),
     "asset": (AssetCatalogModel, "asset.schema", "Point & Click Asset Catalog"),
 }

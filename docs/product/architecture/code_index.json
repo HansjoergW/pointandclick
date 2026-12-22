@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T09:06:32.733521+00:00",
+  "generated_at": "2026-12-22T13:44:26.316478+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1219,10 +1219,16 @@
       ]
     },
     "src/pacframework/rendering/__init__.py": {
-      "summary": "",
+      "summary": "Rendering package exports for pacframework.",
       "layer": "rendering",
-      "hash": "sha256:26d8df35d88b1f9e8672bd083a275d05d7ccabfc797e2cf0d0ac0757387223c5",
-      "symbols": []
+      "hash": "sha256:2260ae1704652d7afb150b37bb2b351b7cd0d764de7d2f0acce00e07e8082073",
+      "symbols": [
+        "ObjectRegionModel",
+        "ObjectSheetManifestModel",
+        "clear_object_sheet_texture_cache",
+        "load_static_image_texture",
+        "resolve_object_sheet_region"
+      ]
     },
     "src/pacframework/rendering/animation/__init__.py": {
       "summary": "",
@@ -1288,7 +1294,7 @@
     "src/pacframework/rendering/drawables/moving_image.py": {
       "summary": "Moving image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:7e2e40b6776c601af00f470b8276efa22af34393efdc5c453762ba7143199efb",
+      "hash": "sha256:788de5626af83757e09b03135e9ca6be909e0d92cbcfa62df70305fe806a81b9",
       "symbols": [
         "MovingImageDrawable",
         "MovingImageDrawingModel"
@@ -1305,7 +1311,7 @@
     "src/pacframework/rendering/drawables/static_image.py": {
       "summary": "Static image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:8b7c2a940ff9b56924e74e9445fb597cdb1db5b627a1078b548397ae6a5ffcb3",
+      "hash": "sha256:be8d1133becc4ba6add59a2b8e426e9ee36ccfcc47320a07de4418fc295bd00d",
       "symbols": [
         "StaticImageDrawable",
         "StaticImageDrawingModel"
@@ -1329,6 +1335,19 @@
         "calculate_entity_sprite_rect",
         "calculate_parallax_layer_size",
         "project_bottom_left_to_top_left"
+      ]
+    },
+    "src/pacframework/rendering/object_sheet.py": {
+      "summary": "Object-Sheet Manifest models, region resolution, and sub-region texture loader.",
+      "layer": "rendering",
+      "hash": "sha256:89c24a954780d82f6ab103f5e8f90f1da15e110613ea48d3340cf10e18fecb6c",
+      "symbols": [
+        "MANIFEST_EXTENSIONS",
+        "ObjectRegionModel",
+        "ObjectSheetManifestModel",
+        "clear_object_sheet_texture_cache",
+        "load_static_image_texture",
+        "resolve_object_sheet_region"
       ]
     },
     "src/pacframework/rendering/static_image_renderer.py": {

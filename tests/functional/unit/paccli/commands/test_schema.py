@@ -80,3 +80,25 @@ def test_schema_export_invalid_schema_name(tmp_path: Path) -> None:
     result = runner.invoke(schema_group, ["export", "-s", "non_existent_schema"])
     assert result.exit_code != 0
     assert "Invalid value for" in result.output
+
+
+@pytest.mark.constraint("F-FW-CLI-002-C-004", hash="5f831")
+def test_schema_export_object_sheet_schema(tmp_path: Path) -> None:
+    """Verify object_sheet is registered and exportable in JSON and YAML formats."""
+    assert "object_sheet" in SCHEMA_REGISTRY
+    runner = CliRunner()
+    out_dir = tmp_path / "object_sheet_schemas"
+
+    res_json = runner.invoke(schema_group, ["export", "-o", str(out_dir), "-s", "object_sheet"])
+    assert res_json.exit_code == 0
+    json_file = out_dir / "object_sheet.schema.json"
+    assert json_file.is_file()
+    data = json.loads(json_file.read_text(encoding="utf-8"))
+    assert data["$schema"] == "http://json-schema.org/draft-07/schema#"
+    assert data["$id"] == "object_sheet.schema.json"
+    assert "sheet_id" in data["properties"]
+    assert "objects" in data["properties"]
+
+    res_yaml = runner.invoke(schema_group, ["export", "-o", str(out_dir), "-s", "object_sheet", "-f", "yaml"])
+    assert res_yaml.exit_code == 0
+    assert (out_dir / "object_sheet.schema.yaml").is_file()

@@ -2,7 +2,7 @@
 id: TASK-313
 title: Implement Object Sheet Manifests and Sub-Region Static Drawables
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-313: Implement Object Sheet Manifests and Sub-Region Static Drawables."
 tags: [task, feature_implementation, object_sheet, rendering, designer]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, object_sheet, rendering, designer]
 # TASK-313: Implement Object Sheet Manifests and Sub-Region Static Drawables
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Spec Session: [SPEC-SESSION-019](../../specs/archive/SPEC-SESSION-019-object-sheet-drawables.md)
@@ -26,7 +26,7 @@ tags: [task, feature_implementation, object_sheet, rendering, designer]
   - Active Guidelines: [architecture.md](../../guidelines/architecture.md) (`DES-ARC-004`, `P-DES-ARC-005`), [code.md](../../guidelines/code.md) (`CDE-PYT-018`, `CDE-PYT-021`, `P-CDE-PYT-007`, `P-CDE-QT6-012`, `P-CDE-QT6-014`, `P-CDE-QT6-015`), [tests.md](../../guidelines/tests.md) (`CDE-TST-001`, `CDE-TST-011`), [spec.md](../../guidelines/spec.md) (`DOC-SPC-002`, `DOC-SPC-003`, `DOC-SPC-006`, `P-DOC-SPC-008`, `P-DOC-SPC-009`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `18f688f4-069f-4eb2-960e-635e21069348`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `b20727d0-0e38-40fe-b396-8be119558108`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-313-thoughts.md](../../../scratch/TASK-313-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -75,12 +75,12 @@ Enable `pacframework` and `pacdesigner` to load, render, validate, and visually 
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-SCENE-RENDERING-004-C-004` | Constraint | `object_id` on `StaticImageDrawingModel` & `MovingImageDrawingModel` + validator + shared `assets_path` loader | [ ] | [ ] | [ ] |
-| `F-FW-SCENE-RENDERING-007` | Feature | Declarative Object-Sheet Manifests & Sub-Region Texture Loading | [ ] | [ ] | [ ] |
-| `F-FW-SCENE-RENDERING-007-C-001` | Constraint | `ObjectSheetManifestModel` & `ObjectRegionModel` schema (`DR-007` integers) | [ ] | [ ] | [ ] |
-| `F-FW-SCENE-RENDERING-007-C-002` | Constraint | Manifest parsing, bounds validation, and `(manifest_path, object_id)` texture cache | [ ] | [ ] | [ ] |
-| `F-FW-SCENE-RENDERING-007-C-003` | Constraint | Explicit `InvalidAssetManifestError` / `AssetNotFoundError` on invalid/missing manifests or regions | [ ] | [ ] | [ ] |
-| `F-FW-CLI-002-C-004` | Constraint | `object_sheet` registered in `SCHEMA_REGISTRY` for `pac schema export` | [ ] | [ ] | [ ] |
+| `F-FW-SCENE-RENDERING-004-C-004` | Constraint | `object_id` on `StaticImageDrawingModel` & `MovingImageDrawingModel` + validator + shared `assets_path` loader | [x] | [x] | [ ] |
+| `F-FW-SCENE-RENDERING-007` | Feature | Declarative Object-Sheet Manifests & Sub-Region Texture Loading | [x] | [x] | [ ] |
+| `F-FW-SCENE-RENDERING-007-C-001` | Constraint | `ObjectSheetManifestModel` & `ObjectRegionModel` schema (`DR-007` integers) | [x] | [x] | [ ] |
+| `F-FW-SCENE-RENDERING-007-C-002` | Constraint | Manifest parsing, bounds validation, and `(manifest_path, object_id)` texture cache | [x] | [x] | [ ] |
+| `F-FW-SCENE-RENDERING-007-C-003` | Constraint | Explicit `InvalidAssetManifestError` / `AssetNotFoundError` on invalid/missing manifests or regions | [x] | [x] | [ ] |
+| `F-FW-CLI-002-C-004` | Constraint | `object_sheet` registered in `SCHEMA_REGISTRY` for `pac schema export` | [x] | [x] | [ ] |
 | `F-DSN-CANVAS-008-C-014` | Constraint | `StaticDrawing` crops backing `QPixmap` via `QPixmap.copy(...)` for `GamePane` parity | [ ] | [ ] | [ ] |
 | `F-DSN-HIERARCHY-005-C-003` | Constraint | `AddDrawingDialog` scopes `static_img_object` to `assets/objects/`, sets `object_id` and cropped `drawbox` | [ ] | [ ] | [ ] |
 | `F-DSN-INSPECTOR-004-C-009` | Constraint | `DrawingVisualSection` shows `image` + `object_id`, cropped aspect ratio, atomic `(image, object_id)` commit | [ ] | [ ] | [ ] |
@@ -116,7 +116,7 @@ Enable `pacframework` and `pacdesigner` to load, render, validate, and visually 
   - **Headless Qt & Registry Safety (`LL-IMP-026`, `P-CDE-QT6-014`, `P-CDE-QT6-015`):** Guard `DrawingVisualSection.refresh()` with `shiboken6.isValid(self)`, avoid `.isVisible()` in headless tests, and reset texture caches in unit test fixtures.
 - **Declarative Overrides & Behavior Suppression:** None required (additive declarative manifest support).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Framework Object-Sheet Models, Shared Sub-Region Loader & CLI Schema Export**
+  - [x] **WP1: Framework Object-Sheet Models, Shared Sub-Region Loader & CLI Schema Export**
     - Source:
       - `[NEW]` `src/pacframework/rendering/object_sheet.py`
       - `[MODIFY]` `src/pacframework/rendering/__init__.py`
@@ -225,17 +225,22 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1: Framework Object-Sheet Models, Shared Loader & CLI Schema Export**
+  - [NEW] [object_sheet.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/object_sheet.py)
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/__init__.py)
+  - [MODIFY] [static_image.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/static_image.py)
+  - [MODIFY] [moving_image.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/moving_image.py)
+  - [MODIFY] [schema.py](file:///c:/ieu/projects/pointAndClick/src/paccli/commands/schema.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 Unit Tests**
+  - [NEW] [test_object_sheet.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/test_object_sheet.py)
+  - [MODIFY] [test_static_image.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/drawables/test_static_image.py)
+  - [MODIFY] [test_moving_image.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py)
+  - [MODIFY] [test_schema.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/commands/test_schema.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `ObjectRegionModel`, `ObjectSheetManifestModel`, `resolve_object_sheet_region`, `load_static_image_texture`, and `clear_object_sheet_texture_cache` in `pacframework.rendering.object_sheet`. Added `object_id` + model validator and shared loader delegation to `StaticImageDrawingModel`/`StaticImageDrawable` and `MovingImageDrawingModel`/`MovingImageDrawable`. Registered `object_sheet` in `paccli.commands.schema.SCHEMA_REGISTRY`. Targeted unit tests (16 passed) and `--preflight` passed.
 
 ---
 

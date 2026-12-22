@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-22T09:00:08.234619+00:00",
-  "total_symbols": 1094,
+  "last_updated": "2026-12-22T13:45:23.913988+00:00",
+  "total_symbols": 1097,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -1066,6 +1066,9 @@
     "pacframework.rendering.layout.calculate_entity_sprite_rect": "88b88b9a562037935822e8f853485c9dd266f541be2d7cea55fc0c1c115c9cd6",
     "pacframework.rendering.layout.calculate_parallax_layer_size": "1b7bd0e5806647a3ca46087473dc2877ade18ed3ef566cb811412ed5891dd6b3",
     "pacframework.rendering.layout.project_bottom_left_to_top_left": "1b2bc1b7859bddc34c99312aaa3b1f17326218ba2508b7ec8a62c4c23614a431",
+    "pacframework.rendering.object_sheet.clear_object_sheet_texture_cache": "5027405a5dd805b783d6a0d6d575ae5e08defa56aed3aec65eb8d90386e90fde",
+    "pacframework.rendering.object_sheet.load_static_image_texture": "2e8ad3d2dba4cc85085161dd91efe864a29f703dd67b95f9411be6d516c037b8",
+    "pacframework.rendering.object_sheet.resolve_object_sheet_region": "41686a9bc02ef60af41e29688e701502e834a9cfdd9e92e910ca4b6efba0b9a8",
     "pacframework.rendering.static_image_renderer.StaticImageRenderer.draw_texture": "3305470b813b67cc8e18dc33f30cb3ed9f4041adb0236b427f0f27b4bd5d4b6b",
     "pacframework.testing.pytest_plugin.PACComplianceFile.collect": "62dcfb2a87b79a63c4616959e3ad7cbdae0e121030dfb581db426c01fec50a53",
     "pacframework.testing.pytest_plugin.PACComplianceItem.reportinfo": "e96bea3a11344149cf32e9743846758b0b6d4859a8c9c17184ac0328c03d8140",

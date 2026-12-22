@@ -1,4 +1,9 @@
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+
 import pytest
+from pydantic import ValidationError
 
 from pacframework.core.navigation.geometry import Drawable
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
@@ -24,3 +29,39 @@ def test_static_image_drawable():
     assert drawable.entity.x == 110.0
     assert drawable.entity.y == 50.0
     assert drawable.get_ground_pivot() == 55
+
+
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-004", hash="7ab3b")
+def test_static_image_model_object_id_validation_and_delegation(tmp_path: Path) -> None:
+    """Verify StaticImageDrawingModel validates manifest/object_id pairing and delegates texture loading."""
+    valid_sheet_model = StaticImageDrawingModel(
+        type="static_img_object",
+        image="assets/objects/shop.yaml",
+        object_id="barrel",
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=32, y=32)),
+    )
+    assert valid_sheet_model.object_id == "barrel"
+
+    with pytest.raises(ValidationError):
+        StaticImageDrawingModel(type="static_img_object", image="assets/objects/shop.yaml")
+
+    with pytest.raises(ValidationError):
+        StaticImageDrawingModel(type="static_img_object", image="assets/objects/shop.yaml", object_id="  ")
+
+    with pytest.raises(ValidationError):
+        StaticImageDrawingModel(type="static_img_object", image="assets/objects/lantern.png", object_id="barrel")
+
+    scene_mgr = SimpleNamespace(assets_path=tmp_path / "assets", register_entity=MagicMock())
+    drawable = StaticImageDrawable(model=valid_sheet_model, scene_manager=scene_mgr)
+    mock_tex = MagicMock()
+    with (
+        patch("pacframework.rendering.drawables.static_image.load_static_image_texture", return_value=mock_tex) as m_ld,
+        patch("pacframework.rendering.static_image_renderer.StaticImageRenderer.draw_texture") as m_draw,
+    ):
+        drawable.draw()
+        m_ld.assert_called_once_with(
+            image="assets/objects/shop.yaml",
+            object_id="barrel",
+            assets_path=tmp_path / "assets",
+        )
+        m_draw.assert_called_once()

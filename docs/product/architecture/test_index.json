@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T09:06:33.778702+00:00",
+  "generated_at": "2026-12-22T13:45:36.940700+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -636,11 +636,12 @@
     "tests/functional/unit/paccli/commands/test_schema.py": {
       "summary": "Unit and functional tests for 'pac schema export' CLI command.",
       "category": "unit",
-      "hash": "sha256:38fccafb5c8e84b645a33f476c94479c45a9cf34b25ffe2fc0e60ebb20772ba3",
+      "hash": "sha256:985dff4191d324927d7efcf401082ca8e12fa70c61e59808947db17fb280bea0",
       "compliance_rules": [],
       "test_cases": [
         "test_schema_export_all_schemas",
         "test_schema_export_invalid_schema_name",
+        "test_schema_export_object_sheet_schema",
         "test_schema_export_single_schema",
         "test_schema_export_yaml_format",
         "test_schema_group_help"
@@ -3512,11 +3513,12 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py": {
       "summary": "Functional tests for MovingImageDrawable.",
       "category": "unit",
-      "hash": "sha256:74a9a66509c9358d9540c17aca54d4cf2c947475260b3a69d07a3df43a814233",
+      "hash": "sha256:4d9065d03931a4d6cd29ba72fb39286d4974df518903d5b46efa2f356eb20633",
       "compliance_rules": [],
       "test_cases": [
         "test_moving_image_drawable_draw_with_texture",
         "test_moving_image_drawable_movement_and_rendering",
+        "test_moving_image_object_id_validation_and_delegation",
         "test_static_image_drawable_has_static_scenery_entity"
       ]
     },
@@ -3532,10 +3534,11 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_static_image.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:8307b1e27234b438ae4d55ede00dacace4d7baf367a81830ef074e0f8569aa6e",
+      "hash": "sha256:bd542c41390e9d323235f3d22b2a25c2cbeeb05f38b735a5d5ad85394c5acc11",
       "compliance_rules": [],
       "test_cases": [
-        "test_static_image_drawable"
+        "test_static_image_drawable",
+        "test_static_image_model_object_id_validation_and_delegation"
       ]
     },
     "tests/functional/unit/pacframework/rendering/test_entity_sprite_renderer.py": {
@@ -3580,6 +3583,18 @@
         "test_scaled_sprite_rect",
         "test_shadow_rect_dimensions_and_centering",
         "test_shadow_rect_perspective_scaling"
+      ]
+    },
+    "tests/functional/unit/pacframework/rendering/test_object_sheet.py": {
+      "summary": "Unit tests for Object-Sheet Manifest models, region resolution, and sub-region texture loading.",
+      "category": "unit",
+      "hash": "sha256:6f8ac603bb557fbd2b6b4e02830e164f56957bbeb73ad41b713449504d20a799",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_load_static_image_texture_crops_and_caches",
+        "test_object_sheet_errors_raise_explicit_engine_exceptions",
+        "test_object_sheet_manifest_and_region_validation",
+        "test_resolve_object_sheet_region_assets_path_fallback"
       ]
     },
     "tests/functional/unit/pacframework/rendering/test_static_image_renderer.py": {
