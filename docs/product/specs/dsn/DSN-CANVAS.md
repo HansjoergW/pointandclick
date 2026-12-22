@@ -176,7 +176,7 @@ Renders a 100% passive, game-accurate visual preview of the scene world (Z=1) co
 | `F-DSN-CANVAS-008-C-011` | Entity drop shadows are omitted on GamePane to maintain a clean, uncluttered authoring preview. | `IMPLEMENTED` | `true` | `c965d` |
 | `F-DSN-CANVAS-008-C-012` | Aerial entities apply visual altitude offset to sprite elevation while preserving ground_y for depth sorting. | `IMPLEMENTED` | `true` | `145c6` |
 | `F-DSN-CANVAS-008-C-013` | Drawings with conditional visibility expressions (visible_if) remain visible by default in the authoring canvas. | `IMPLEMENTED` | `true` | `11fa1` |
-| `F-DSN-CANVAS-008-C-014` | When a `StaticImageDrawingModel` or `MovingImageDrawingModel` references an `Object-Sheet Manifest` with `object_id`, `StaticDrawing` resolves the manifest and crops the backing `QPixmap` to `(x, y, width, height)` via `QPixmap.copy(...)` so `GamePane` renders the exact sub-region in 1:1 visual parity with `pacframework`, caching the cropped pixmap and falling back cleanly if the manifest or `object_id` is invalid. | `DEFINED` | `false` | `78394` |
+| `F-DSN-CANVAS-008-C-014` | When a `StaticImageDrawingModel` or `MovingImageDrawingModel` references an `Object-Sheet Manifest` with `object_id`, `StaticDrawing` resolves the manifest and crops the backing `QPixmap` to `(x, y, width, height)` via `QPixmap.copy(...)` so `GamePane` renders the exact sub-region in 1:1 visual parity with `pacframework`, caching the cropped pixmap and falling back cleanly if the manifest or `object_id` is invalid. | `IMPLEMENTED` | `true` | `78394` |
 
 ### F-DSN-CANVAS-009: Neutral Reference Guides and Trajectories (GuidePane)
 - **Status:** IMPLEMENTED

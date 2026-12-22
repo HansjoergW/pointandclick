@@ -106,9 +106,9 @@ Declare scene objects under `scenery.drawings` using built-in registered drawabl
 
 | Type | Class | Use Case |
 | :--- | :--- | :--- |
-| `static_image` | `StaticImageDrawable` | Static props, doors, lampposts, furniture. |
+| `static_img_object` | `StaticImageDrawable` | Static props, doors, lampposts, furniture (standalone images or `Object-Sheet Manifest` + `object_id`). |
 | `animated_sprite` | `AnimatedSpriteDrawable` | NPCs, flickering fires, animated scenery driven by a `Sprite-Sheet Manifest`. |
-| `moving_image` | `MovingImageDrawable` | Moving static images (e.g., drifting birds, sliding panels). |
+| `moving_image` | `MovingImageDrawable` | Moving static images or `Object-Sheet Manifest` sub-regions (e.g., drifting birds, sliding panels). |
 
 Common `DrawingBaseModel` fields:
 - `id`: Optional unique identifier (enables dynamic hotspot attachment and cutscene targeting).
@@ -159,7 +159,42 @@ animations:
 
 ---
 
-## 6. Canonical Sprite, Drawbox & Drop-Shadow Geometry
+## 6. Declarative Object-Sheet Manifests (`F-FW-SCENE-RENDERING-007`)
+
+Pack multiple static props into a single `Object Sheet` PNG under `assets/objects/` and pair it with an `Object-Sheet Manifest` (`ObjectSheetManifestModel`) using `DR-007` top-left integer pixel coordinates:
+
+```yaml
+sheet_id: "wild_west_shop"
+image: "wild_west_shop_objectsheet.png"
+objects:
+  barrel:
+    x: 0
+    y: 0
+    width: 48
+    height: 64
+  wanted_poster:
+    x: 48
+    y: 0
+    width: 32
+    height: 40
+```
+
+Reference a cropped sub-region on any `static_img_object` or `moving_image` drawing by pointing `image` to the `.yaml` manifest and setting `object_id`:
+
+```yaml
+- id: shop_barrel
+  type: static_img_object
+  image: assets/objects/wild_west_shop_objectsheet.yaml
+  object_id: barrel
+  drawbox: [[120, 80], [168, 144]]
+```
+
+- Model validation requires a non-empty `object_id` when `image` ends with `.yaml`/`.yml` and forbids `object_id` for standalone binary images.
+- Cropped `arcade.Texture` instances are bounds-checked and cached per `(manifest_path, object_id)`.
+
+---
+
+## 7. Canonical Sprite, Drawbox & Drop-Shadow Geometry
 
 Pure, platform-agnostic layout functions guarantee pixel-identical placement between runtime gameplay and PacDesigner:
 - `calculate_entity_sprite_rect`: Bottom-left game-space sprite bounds from entity position, frame size, scale, `ground_offset`, and `render_y_offset`.
@@ -178,3 +213,4 @@ Pure, platform-agnostic layout functions guarantee pixel-identical placement bet
 | `F-FW-SCENE-RENDERING-004` | [FW-SCENE-RENDERING](../../../product/specs/fw/FW-SCENE-RENDERING.md) | Extensible drawables (`static_image`, `animated_sprite`, `moving_image`) and stateless renderers. |
 | `F-FW-SCENE-RENDERING-005` | [FW-SCENE-RENDERING](../../../product/specs/fw/FW-SCENE-RENDERING.md) | `SpriteManifestModel`, `ManifestSpriteSheet`, animation fallback, and `SpriteSheetAnimationProvider`. |
 | `F-FW-SCENE-RENDERING-006` | [FW-SCENE-RENDERING](../../../product/specs/fw/FW-SCENE-RENDERING.md) | Canonical sprite, drop-shadow, drawbox, and coordinate projection layout functions. |
+| `F-FW-SCENE-RENDERING-007` | [FW-SCENE-RENDERING](../../../product/specs/fw/FW-SCENE-RENDERING.md) | Declarative `Object-Sheet Manifest`s (`ObjectSheetManifestModel`), bounds validation, and cached sub-region texture loading. |

@@ -1,10 +1,11 @@
 """Moving image scenery object drawing model and drawable adapter."""
 
 import logging
+from pathlib import Path
 from typing import Any, Literal
 
 import arcade
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
 from pacframework.core.navigation.geometry import BoundingBox, Point
@@ -17,6 +18,7 @@ from pacframework.core.scene.drawings import (
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.rendering.drawables.base import BaseDrawable
+from pacframework.rendering.object_sheet import MANIFEST_EXTENSIONS, load_static_image_texture
 from pacframework.rendering.static_image_renderer import StaticImageRenderer
 
 logger = logging.getLogger(__name__)
@@ -26,7 +28,10 @@ class MovingImageDrawingModel(DrawingBaseModel):
     """Moving image scenery object that moves along a configured movement pattern using a static texture."""
 
     draw_type: Literal["moving_image"] = Field(default="moving_image", alias="type")
-    image: str = Field(description="Relative path to the image resource.")
+    image: str = Field(description="Relative path to the image resource or Object-Sheet Manifest.")
+    object_id: str | None = Field(
+        default=None, description="Optional object identifier within an Object-Sheet Manifest."
+    )
     width: int = Field(default=32, description="Width of the drawn image in virtual pixels.")
     height: int = Field(default=32, description="Height of the drawn image in virtual pixels.")
     scale: float = Field(default=1.0, description="Visual scale factor of the image.")
@@ -46,6 +51,17 @@ class MovingImageDrawingModel(DrawingBaseModel):
         if isinstance(v, dict):
             return movement_registry.parse_config(raw_dict=v, discriminator_key="type")
         return v
+
+    @model_validator(mode="after")
+    def validate_image_and_object_id(self) -> "MovingImageDrawingModel":
+        """Enforce manifest/object_id pairing rules for moving image drawings."""
+        is_manifest = Path(self.image).suffix.lower() in MANIFEST_EXTENSIONS
+        if is_manifest:
+            if self.object_id is None or not self.object_id.strip():
+                raise ValueError("object_id must be a non-empty string when image is an Object-Sheet Manifest.")
+        elif self.object_id is not None:
+            raise ValueError("object_id is only allowed when image references an Object-Sheet Manifest (.yaml/.yml).")
+        return self
 
     @property
     def effective_render_y_offset(self) -> float:
@@ -165,7 +181,12 @@ class MovingImageDrawable(BaseDrawable):
 
         if not self._texture:
             try:
-                self._texture = arcade.load_texture(self.model.image)
+                assets_path = Path(self.scene_manager.assets_path) if self.scene_manager is not None else None
+                self._texture = load_static_image_texture(
+                    image=self.model.image,
+                    object_id=self.model.object_id,
+                    assets_path=assets_path,
+                )
             except Exception as e:
                 logger.debug("Failed to load texture for %s: %s", self.model.image, e)
                 return

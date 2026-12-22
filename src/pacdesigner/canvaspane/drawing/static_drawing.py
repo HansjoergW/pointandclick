@@ -16,6 +16,7 @@ class StaticDrawing:
         self,
         *,
         image_path: Path | str | None = None,
+        source_rect: tuple[int, int, int, int] | None = None,
         drawbox: PixelBoundingBox | BoundingBox | None = None,
         draw_shadow: bool = False,
         render_y_offset: float = 0.0,
@@ -25,12 +26,14 @@ class StaticDrawing:
 
         Args:
             image_path: Optional path to the static image asset.
+            source_rect: Optional (x, y, width, height) top-left crop region for Object Sheet sub-regions.
             drawbox: Optional canonical framework PixelBoundingBox or BoundingBox.
             draw_shadow: Whether to render ground drop shadow.
             render_y_offset: Visual vertical elevation offset.
             ground_offset: Ground offset for anchor positioning.
         """
         self._image_path: Path | None = Path(image_path) if image_path is not None else None
+        self._source_rect: tuple[int, int, int, int] | None = source_rect
         self._drawbox: BoundingBox | None = (
             drawbox.to_bounding_box() if isinstance(drawbox, PixelBoundingBox) else drawbox
         )
@@ -63,6 +66,11 @@ class StaticDrawing:
     def image_path(self) -> Path | None:
         """Resolved path to the image file, if configured."""
         return self._image_path
+
+    @property
+    def source_rect(self) -> tuple[int, int, int, int] | None:
+        """Optional (x, y, width, height) crop rectangle within the backing Object Sheet."""
+        return self._source_rect
 
     def compute_ground_position(self) -> Point:
         """Calculates canonical ground position with framework parity.
@@ -101,10 +109,10 @@ class StaticDrawing:
         return QRectF(0.0, 0.0, 0.0, 0.0)
 
     def get_pixmap(self) -> QPixmap | None:
-        """Returns the loaded QPixmap for this static drawing.
+        """Returns the loaded (and optionally cropped) QPixmap for this static drawing.
 
         Returns:
-            Cached QPixmap or None if image path is not provided or file is missing.
+            Cached QPixmap or None if image path is missing, invalid, or source_rect is out of bounds.
         """
         if self._pixmap_cache is not None:
             return self._pixmap_cache
@@ -112,6 +120,15 @@ class StaticDrawing:
         if self._image_path is not None and self._image_path.is_file():
             pix = QPixmap(str(self._image_path))
             if not pix.isNull():
+                if self._source_rect is not None:
+                    rx, ry, rw, rh = self._source_rect
+                    if rx < 0 or ry < 0 or rw <= 0 or rh <= 0 or rx + rw > pix.width() or ry + rh > pix.height():
+                        return None
+                    cropped = pix.copy(rx, ry, rw, rh)
+                    if cropped.isNull():
+                        return None
+                    self._pixmap_cache = cropped
+                    return self._pixmap_cache
                 self._pixmap_cache = pix
                 return self._pixmap_cache
 

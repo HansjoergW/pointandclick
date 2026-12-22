@@ -106,3 +106,10 @@ Before and during task implementation, the following architectural details must 
 | **Q3** | **Asset Thumbnail Caching** | How are thumbnails cached for the asset picker grid? *(Recommended: Dedicated `ThumbnailCache` producing `QPixmap` scaled asynchronously or lazily on viewport reveal).* |
 | **Q4** | **Focus Anchor Scroll Animation** | How does tree selection trigger subnode focus? *(Recommended: `InspectorPanel.focus_section(aspect_name)` scrolls the `QScrollArea` to ensure widget visibility and triggers a 300ms CSS border-glow animation).* |
 | **Q5** | **Dynamic Component Attachment Lifecycle** | What command is dispatched when clicking `[+ Add Movement]`? *(Recommended: `AttachEntityComponentCommand(drawing_id, component_type, default_data)` executed on `QUndoCommand` stack).* |
+
+---
+
+## 4. Object-Sheet Manifest Integration (`ScopedAssetPicker` & `DrawingVisualSection`)
+
+- **`ScopedAssetPicker` (`assets/objects/`):** Scans both standalone image files and `Object-Sheet Manifest` YAML files (`*.yaml`/`*.yml`), expanding valid manifests inline into cropped object tiles searchable by `object_id` and `sheet_id`, suppressing backing sheet PNGs from standalone tiles, skipping malformed YAMLs with a logged warning, pre-selecting `(asset_path, object_id)`, and returning a typed `AssetSelection(asset_path, object_id)`.
+- **`DrawingVisualSection` & `UpdateDrawingAssetCommand`:** Displays both `image` and optional `object_id`, computes aspect ratio from the cropped region dimensions via `resolve_object_sheet_region`, and commits `(image, object_id)` transitions (including clearing `object_id` when switching to a standalone image) atomically via `UpdateDrawingAssetCommand` on the `QUndoStack`.

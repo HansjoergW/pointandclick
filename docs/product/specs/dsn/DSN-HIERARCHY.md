@@ -116,7 +116,7 @@ Provides scene tree context menus and toolbar actions to create, configure, and 
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-HIERARCHY-005-C-001` | Context menu on Drawings root provides actions to instantiate new drawings with type selection dialog. | `IMPLEMENTED` | `true` | `e00bf` |
 | `F-DSN-HIERARCHY-005-C-002` | Context menu on drawing items provides delete action executing via QUndoCommand with atomic undo and redo. | `IMPLEMENTED` | `true` | `1a703` |
-| `F-DSN-HIERARCHY-005-C-003` | `AddDrawingDialog` scopes `static_img_object` asset selection to `assets/objects/` via the expanded `ScopedAssetPicker` and initializes the created `StaticImageDrawingModel` with both `image` and optional `object_id`, using the cropped object pixel dimensions for default `drawbox` sizing. | `DEFINED` | `false` | `a78b7` |
+| `F-DSN-HIERARCHY-005-C-003` | `AddDrawingDialog` scopes `static_img_object` asset selection to `assets/objects/` via the expanded `ScopedAssetPicker` and initializes the created `StaticImageDrawingModel` with both `image` and optional `object_id`, using the cropped object pixel dimensions for default `drawbox` sizing. | `IMPLEMENTED` | `true` | `a78b7` |
 
 ---
 

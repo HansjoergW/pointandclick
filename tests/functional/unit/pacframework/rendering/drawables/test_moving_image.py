@@ -1,5 +1,12 @@
 """Functional tests for MovingImageDrawable."""
 
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+
+import pytest
+from pydantic import ValidationError
+
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
@@ -93,3 +100,43 @@ def test_moving_image_drawable_draw_with_texture():
         drawable.draw()
         mock_load.assert_called_once_with("test_cloud.png")
         mock_draw.assert_called_once()
+
+
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-004", hash="7ab3b")
+def test_moving_image_object_id_validation_and_delegation(tmp_path: Path) -> None:
+    """Verify MovingImageDrawingModel enforces manifest/object_id pairing and delegates texture loading."""
+    patrol = PatrolMovementConfig(type="patrol", waypoints=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0)])
+    model = MovingImageDrawingModel(
+        id="floating_barrel",
+        type="moving_image",
+        image="assets/objects/shop.yaml",
+        object_id="barrel",
+        movement=patrol,
+    )
+    assert model.object_id == "barrel"
+
+    with pytest.raises(ValidationError):
+        MovingImageDrawingModel(type="moving_image", image="assets/objects/shop.yaml", movement=patrol)
+
+    with pytest.raises(ValidationError):
+        MovingImageDrawingModel(
+            type="moving_image",
+            image="assets/objects/cloud.png",
+            object_id="barrel",
+            movement=patrol,
+        )
+
+    scene_mgr = SimpleNamespace(assets_path=tmp_path / "assets", register_entity=MagicMock())
+    drawable = MovingImageDrawable(model=model, scene_manager=scene_mgr)  # type: ignore[arg-type]
+    mock_tex = MagicMock()
+    with (
+        patch("pacframework.rendering.drawables.moving_image.load_static_image_texture", return_value=mock_tex) as m_ld,
+        patch("pacframework.rendering.static_image_renderer.StaticImageRenderer.draw_texture") as m_draw,
+    ):
+        drawable.draw()
+        m_ld.assert_called_once_with(
+            image="assets/objects/shop.yaml",
+            object_id="barrel",
+            assets_path=tmp_path / "assets",
+        )
+        m_draw.assert_called_once()

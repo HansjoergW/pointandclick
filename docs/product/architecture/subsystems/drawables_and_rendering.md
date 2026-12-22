@@ -82,8 +82,9 @@ class CustomEffectDrawable(BaseDrawable):
 | :--- | :--- | :--- | :--- |
 | **Rendering** | `rendering/drawables/base.py` | `DrawingBaseModel`, `BaseDrawable` | Abstract base class and mandatory contract (`draw`, `get_ground_pivot`). |
 | **Rendering** | `rendering/drawables/animated_sprite.py` | `AnimatedSpriteDrawingModel`, `AnimatedSpriteDrawable` | Generic manifest-driven character and scenery animations (see [sprites_and_animations.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/sprites_and_animations.md)). |
-| **Rendering** | `rendering/drawables/static_image.py` | `StaticImageDrawingModel`, `StaticImageDrawable` | Static textures and scene decorations. |
-| **Rendering** | `rendering/drawables/moving_image.py` | `MovingImageDrawingModel`, `MovingImageDrawable` | Moving standalone sprites (e.g. ships, floating clouds). |
+| **Rendering** | `rendering/drawables/static_image.py` | `StaticImageDrawingModel`, `StaticImageDrawable` | Static textures and `Object-Sheet Manifest` sub-region props (`image` + optional `object_id`). |
+| **Rendering** | `rendering/drawables/moving_image.py` | `MovingImageDrawingModel`, `MovingImageDrawable` | Moving standalone sprites or `Object-Sheet Manifest` sub-regions (`image` + optional `object_id`). |
+| **Rendering** | `rendering/object_sheet.py` | `ObjectRegionModel`, `ObjectSheetManifestModel`, `resolve_object_sheet_region`, `load_static_image_texture`, `clear_object_sheet_texture_cache` | Declarative `Object-Sheet Manifest` schema (`DR-007` integers), pure region resolution shared with `pacdesigner`, and cached `arcade.Texture.crop(...)` sub-region loading. |
 | **Rendering** | `rendering/static_image_renderer.py` | `StaticImageRenderer` | Executes low-level texture draw calls in Arcade. |
 | **Rendering** | `rendering/entity_sprite_renderer.py` | `EntitySpriteRenderer` | Executes optimized sprite draw calls with perspective scaling. |
 | **Rendering** | `rendering/layout.py` | `calculate_entity_sprite_rect`, `calculate_drawbox_rect`, `calculate_entity_shadow_rect`, `project_bottom_left_to_top_left` | Pure mathematical functions computing canonical bounding boxes, shadow geometry, and canvas projections. |

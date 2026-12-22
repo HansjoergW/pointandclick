@@ -11,17 +11,22 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
+    QLabel,
     QLineEdit,
     QPushButton,
     QSpinBox,
     QWidget,
 )
 
+from pacdesigner.commands.drawing_commands import UpdateDrawingAssetCommand
 from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
 from pacdesigner.dialogs.spritesheet_picker import SpriteSheetPicker
 from pacdesigner.state.document_context import DocumentContext
+from pacframework.exceptions import EngineError
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+from pacframework.rendering.object_sheet import resolve_object_sheet_region
 
 
 class DrawingVisualSection(QGroupBox):
@@ -44,6 +49,7 @@ class DrawingVisualSection(QGroupBox):
         super().__init__("Visual Asset & Geometry", parent)
         self._drawing_id: str = drawing_id
         self._context: DocumentContext = context
+        self._current_object_id: str | None = None
 
         form = QFormLayout(self)
         self._init_asset_and_drawbox(form=form)
@@ -63,6 +69,13 @@ class DrawingVisualSection(QGroupBox):
         img_row.addWidget(browse_btn)
         img_row.addWidget(self._create_sprite_btn)
         form.addRow("Asset File:", img_row)
+
+        # Object ID (for Object-Sheet Manifests)
+        self._object_id_edit = QLineEdit(self)
+        self._object_id_edit.setReadOnly(True)
+        self._object_id_edit.setPlaceholderText("(Standalone image)")
+        self._object_id_label = QLabel("Object ID:", self)
+        form.addRow(self._object_id_label, self._object_id_edit)
 
         # Drawbox sub-group
         self._drawbox_group = QGroupBox("Drawbox Coordinates", self)
@@ -133,6 +146,7 @@ class DrawingVisualSection(QGroupBox):
         is_static: bool,
         drawbox: list[int] | None,
         ground_offset: int,
+        object_id: str | None = None,
         scale: float | None = None,
         speed: float | None = None,
         draw_shadow: bool | None = None,
@@ -140,7 +154,12 @@ class DrawingVisualSection(QGroupBox):
         """Update fields from drawing model."""
         if not shiboken6.isValid(self):
             return
+        self._current_object_id = object_id
         self._image_edit.setText(image_text)
+        self._object_id_edit.setText(object_id or "")
+        show_object_id = object_id is not None
+        self._object_id_label.setVisible(show_object_id)
+        self._object_id_edit.setVisible(show_object_id)
         self._create_sprite_btn.setVisible(not is_static)
         self._drawbox_group.setVisible(is_static)
         if is_static and drawbox is not None and len(drawbox) == 4:
@@ -241,20 +260,25 @@ class DrawingVisualSection(QGroupBox):
             context=self._context,
             scope_dir="assets/objects",
             current_asset=current_val,
+            current_object_id=self._current_object_id,
             parent=self,
         )
         if dlg.exec() == ScopedAssetPicker.DialogCode.Accepted:
-            selected = dlg.get_selected_asset()
-            if selected:
-                self._context.update_drawing_properties(
+            selection = dlg.get_selected_asset_selection()
+            if selection is not None:
+                cmd = UpdateDrawingAssetCommand(
+                    context=self._context,
                     drawing_id=self._drawing_id,
-                    image=selected,
+                    new_image=selection.asset_path,
+                    new_object_id=selection.object_id,
                 )
+                self._context.push_command(command=cmd)
                 updated_drawing = self._context.get_drawing(drawing_id=self._drawing_id)
                 if updated_drawing and isinstance(updated_drawing, StaticImageDrawingModel):
                     self.refresh(
-                        image_text=selected,
+                        image_text=updated_drawing.image,
                         is_static=True,
+                        object_id=updated_drawing.object_id,
                         drawbox=[
                             updated_drawing.drawbox.bottom_left.x,
                             updated_drawing.drawbox.bottom_left.y,
@@ -264,6 +288,17 @@ class DrawingVisualSection(QGroupBox):
                         if updated_drawing.drawbox
                         else None,
                         ground_offset=updated_drawing.ground_offset,
+                    )
+                elif updated_drawing and isinstance(updated_drawing, MovingImageDrawingModel):
+                    self.refresh(
+                        image_text=updated_drawing.image,
+                        is_static=False,
+                        object_id=updated_drawing.object_id,
+                        drawbox=None,
+                        ground_offset=updated_drawing.ground_offset,
+                        scale=updated_drawing.scale,
+                        speed=updated_drawing.speed,
+                        draw_shadow=updated_drawing.draw_shadow,
                     )
 
     def _on_drawbox_x_changed(self) -> None:
@@ -291,13 +326,25 @@ class DrawingVisualSection(QGroupBox):
         self._commit_drawbox()
 
     def _get_native_aspect(self) -> float:
-        """Read native aspect ratio (width / height) from image file."""
+        """Read native aspect ratio (width / height) from standalone image or Object-Sheet region."""
         asset_path = self._image_edit.text()
         if not asset_path or asset_path == "(None)":
             return 1.0
 
         root = self._context.project_root or Path.cwd()
-        abs_p = root / asset_path
+        abs_p = self._context.resolve_asset_path(relative_path=asset_path) or (root / asset_path)
+        if self._current_object_id is not None:
+            manifest_candidate = abs_p if abs_p.is_file() else Path(asset_path)
+            try:
+                _, region = resolve_object_sheet_region(
+                    manifest_path=manifest_candidate,
+                    object_id=self._current_object_id,
+                    assets_path=root / "assets",
+                )
+                return region.width / region.height
+            except EngineError:
+                return 1.0
+
         reader = QImageReader(str(abs_p))
         sz = reader.size()
         if sz.isValid() and sz.height() > 0:

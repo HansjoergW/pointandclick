@@ -147,3 +147,48 @@ def test_canvas_hotspot_vertex_drag_and_inspector_sync(designer_driver: Designer
     assert hs.polygon.vertices[0].y == v0_before[1]
     driver.redo()
     assert abs(hs.polygon.vertices[0].x - (v0_before[0] + 12)) <= 1
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-DSN-013")
+def test_canvas_object_sheet_subregion_rendering_parity(designer_driver: DesignerAppDriver) -> None:
+    """UC-DSN-013 Scenario E: StaticDrawing crops Object-Sheet QPixmap on GamePane in 1:1 parity."""
+    import yaml
+    from PySide6.QtGui import QColor, QImage
+
+    from pacdesigner.canvaspane.drawing.static_drawing import StaticDrawing
+
+    driver = designer_driver
+    assert driver.context.project_root is not None
+    assert driver._scene_model is not None
+    objects_dir = driver.context.project_root / "assets" / "objects"
+    objects_dir.mkdir(parents=True, exist_ok=True)
+
+    sheet_img = QImage(64, 48, QImage.Format.Format_ARGB32)
+    sheet_img.fill(QColor(0, 180, 90))
+    sheet_img.save(str(objects_dir / "props_canvas.png"))
+    (objects_dir / "props_canvas.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "sheet_id": "props_canvas",
+                "image": "props_canvas.png",
+                "objects": {"crate": {"x": 8, "y": 6, "width": 22, "height": 14}},
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+
+    driver.step("Step 1: Add Object-Sheet static drawing and verify GamePane renders cropped QPixmap")
+    driver.add_drawing_via_tree_context_menu(
+        drawing_id="canvas_crate",
+        drawing_type="static_img_object",
+        browse_select_contains="crate",
+    )
+    draw_elem = driver._scene_model.get_element(entity_id="canvas_crate")
+    assert isinstance(draw_elem, DrawableElement)
+    assert isinstance(draw_elem.drawing, StaticDrawing)
+    assert draw_elem.drawing.source_rect == (8, 6, 22, 14)
+    pix = draw_elem.drawing.get_pixmap()
+    assert pix is not None
+    assert (pix.width(), pix.height()) == (22, 14)

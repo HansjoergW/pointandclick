@@ -3,10 +3,11 @@
 from pathlib import Path
 
 import pytest
+import yaml
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QApplication
 
-from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
+from pacdesigner.dialogs.scoped_asset_picker import AssetSelection, ScopedAssetPicker
 from pacdesigner.dialogs.thumbnail_cache import ThumbnailCache
 from pacdesigner.state.document_context import DocumentContext
 
@@ -101,3 +102,102 @@ def test_scoped_asset_picker_import_action(tmp_path: Path, qapp: QApplication) -
     with patch("PySide6.QtWidgets.QFileDialog.getOpenFileName", return_value=(str(outside_file), "Images (*.png)")):
         picker._on_import_clicked()
         assert (scope / "outside.png").exists()
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-007-C-008", hash="7ecb5")
+@pytest.mark.constraint("F-DSN-INSPECTOR-007-C-009", hash="fc4be")
+def test_scoped_asset_picker_expands_object_sheets_suppresses_backing_and_searches(
+    tmp_path: Path, qapp: QApplication, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Verify inline Object-Sheet expansion, backing PNG suppression, search, malformed YAML skip, and preselection."""
+    objects_dir = tmp_path / "assets" / "objects"
+    objects_dir.mkdir(parents=True)
+
+    # Backing sheet image (must be suppressed from standalone tiles)
+    sheet_png = objects_dir / "shop_sheet.png"
+    img = QImage(64, 48, QImage.Format.Format_RGB32)
+    img.fill(0x336699)
+    img.save(str(sheet_png))
+
+    # Standalone image (must remain visible)
+    standalone_png = objects_dir / "lantern.png"
+    img.save(str(standalone_png))
+
+    # Valid Object-Sheet Manifest
+    manifest_yaml = objects_dir / "shop_sheet.yaml"
+    manifest_yaml.write_text(
+        yaml.safe_dump(
+            {
+                "sheet_id": "wild_west_shop",
+                "image": "shop_sheet.png",
+                "objects": {
+                    "barrel": {"x": 0, "y": 0, "width": 20, "height": 24},
+                    "crate": {"x": 20, "y": 0, "width": 16, "height": 16},
+                },
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+
+    # Malformed YAML (must be skipped with warning)
+    (objects_dir / "broken.yaml").write_text(":::not_valid_yaml:::\n[", encoding="utf-8")
+
+    context = DocumentContext()
+    context.set_project_root(project_root=tmp_path)
+
+    with caplog.at_level("WARNING"):
+        picker = ScopedAssetPicker(
+            context=context,
+            scope_dir="assets/objects",
+            current_asset="assets/objects/shop_sheet.yaml",
+            current_object_id="crate",
+        )
+
+    assert any("Skipping invalid Object-Sheet Manifest" in rec.message for rec in caplog.records)
+
+    # 2 expanded sheet objects + 1 standalone lantern.png (shop_sheet.png suppressed)
+    assert picker._asset_list.count() == 3
+    labels = [picker._asset_list.item(i).text() for i in range(picker._asset_list.count())]
+    assert not any("shop_sheet.png" in lbl for lbl in labels)
+    assert any("barrel" in lbl and "wild_west_shop" in lbl and "20x24" in lbl for lbl in labels)
+    assert any("crate" in lbl and "16x16" in lbl for lbl in labels)
+    assert any("lantern.png" in lbl for lbl in labels)
+
+    # Pre-selection restored (asset_path, object_id)
+    assert picker.get_selected_asset_selection() == AssetSelection(
+        asset_path="assets/objects/shop_sheet.yaml",
+        object_id="crate",
+    )
+    assert picker.get_selected_object_id() == "crate"
+
+    # Search by object_id
+    picker._search_edit.setText("barrel")
+    visible_labels = [
+        picker._asset_list.item(i).text()
+        for i in range(picker._asset_list.count())
+        if not picker._asset_list.item(i).isHidden()
+    ]
+    assert len(visible_labels) == 1
+    assert "barrel" in visible_labels[0]
+
+    # Search by sheet_id
+    picker._search_edit.setText("wild_west_shop")
+    visible_sheet = [
+        picker._asset_list.item(i).text()
+        for i in range(picker._asset_list.count())
+        if not picker._asset_list.item(i).isHidden()
+    ]
+    assert len(visible_sheet) == 2
+
+    # Selecting standalone returns object_id=None
+    picker._search_edit.setText("")
+    for i in range(picker._asset_list.count()):
+        item = picker._asset_list.item(i)
+        if item.text() == "lantern.png":
+            picker._asset_list.setCurrentItem(item)
+            break
+    assert picker.get_selected_asset_selection() == AssetSelection(
+        asset_path="assets/objects/lantern.png",
+        object_id=None,
+    )

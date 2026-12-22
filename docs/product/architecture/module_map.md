@@ -42,7 +42,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`coordinators`](file:///src/pacframework/presentation/coordinators) | Presentation coordinators package exposing scene, audio, save/load and interaction coordinators. | `GameplayAudioCoordinator`, `GameplayViewportCoordinator`, `InteractionCoordinator`, `NarrativeCoordinator` |
 | [`ui`](file:///src/pacframework/presentation/ui) | UI Framework package. | `ArcadeGUIElement`, `DefaultDialogUI`, `DefaultInventoryUI`, `DefaultMenuUI` |
 | [`views`](file:///src/pacframework/presentation/views) | Views package for PAC Framework presentation layer. | `PACGameplayView` |
-| [`rendering`](file:///src/pacframework/rendering) | Sprite renderer utility for entities in the scene. | `EntitySpriteRenderer`, `StaticImageRenderer`, `calculate_drawbox_rect`, `calculate_entity_shadow_rect` |
+| [`rendering`](file:///src/pacframework/rendering) | Rendering package exports for pacframework. | `ObjectRegionModel`, `ObjectSheetManifestModel`, `clear_object_sheet_texture_cache`, `load_static_image_texture` |
 | [`animation`](file:///src/pacframework/rendering/animation) | Manifest-based Sprite Sheet — Parser and texture supplier for custom JSON-defined layout spritesheets. | `AnimationAction`, `Direction`, `ManifestSpriteSheet`, `SpriteSheetAnimationProvider` |
 | [`drawables`](file:///src/pacframework/rendering/drawables) | Drawables rendering package. | `AnimatedSpriteDrawable`, `AnimatedSpriteDrawingModel`, `BaseDrawable`, `MovingImageDrawable` |
 
@@ -69,7 +69,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`registries`](file:///src/pacdesigner/canvaspane/registries) | Canvas projection strategies and registries package. | `DrawingProjectorCallable`, `MovementTrajectoryProjectorCallable`, `create_projected_drawing`, `create_projected_movement_gizmo` |
 | [`commands`](file:///src/pacdesigner/commands) | Base command wrapper inheriting from PySide6 QUndoCommand. | `AddHotspotCommand`, `AddStaticAudioEmitterCommand`, `BaseCommand`, `DeleteStaticAudioEmitterCommand` |
 | [`cutscene`](file:///src/pacdesigner/cutscene) | Cutscene authoring and choreography preview subsystem for pacdesigner. | `CutscenePreviewPlayer`, `CutsceneSequencerModel`, `CutsceneSequencerPanel`, `DialogCallout` |
-| [`dialogs`](file:///src/pacdesigner/dialogs) | Package exports for scoped asset picker dialogs. | `AudioPreviewPicker`, `ScopedAssetPicker`, `ThumbnailCache` |
+| [`dialogs`](file:///src/pacdesigner/dialogs) | Package exports for scoped asset picker dialogs. | `AssetSelection`, `AudioPreviewPicker`, `ScopedAssetPicker`, `ThumbnailCache` |
 | [`hierarchy`](file:///src/pacdesigner/hierarchy) | Hierarchy tree components for pacdesigner. | `AddDrawingDialog`, `SceneTreeModel`, `SceneTreeView`, `TreeBuilder` |
 | [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `CoordinateListAdapterProtocol`, `CoordinateListWidget`, `CutsceneStepInspector`, `DrawingAudioSection` |
 | [`environment`](file:///src/pacdesigner/inspector/environment) | Package exports for environment property inspectors. | `AudioInspector`, `EnvironmentInspector`, `SceneEnvironmentInspector`, `StaticAudioEmitterInspector` |

@@ -1,0 +1,162 @@
+sheet_id: wild_west_shop
+image: wild_west_shop_objectsheet.png
+objects:
+  # Row 0: Counters & Furniture
+  shop_counter_empty:
+    x: 22
+    y: 22
+    width: 404
+    height: 258
+  shop_counter_register:
+    x: 470
+    y: 22
+    width: 404
+    height: 258
+  shop_counter_scale:
+    x: 918
+    y: 22
+    width: 404
+    height: 258
+  wooden_table:
+    x: 1366
+    y: 22
+    width: 404
+    height: 258
+  writing_desk:
+    x: 1814
+    y: 22
+    width: 404
+    height: 258
+  wooden_stool:
+    x: 2262
+    y: 22
+    width: 404
+    height: 258
+
+  # Row 1: Mining Tools, Explosives & Lighting
+  mining_tool_rack:
+    x: 22
+    y: 324
+    width: 404
+    height: 258
+  gold_pans:
+    x: 470
+    y: 324
+    width: 404
+    height: 258
+  heavy_tool_rack:
+    x: 918
+    y: 324
+    width: 404
+    height: 258
+  pickaxe_stump:
+    x: 1366
+    y: 324
+    width: 404
+    height: 258
+  dynamite_crate:
+    x: 1814
+    y: 324
+    width: 404
+    height: 258
+  lantern_and_rope_rack:
+    x: 2262
+    y: 324
+    width: 404
+    height: 258
+
+  # Row 2: Barrels, Sacks, Crates & Ore
+  large_barrel:
+    x: 22
+    y: 626
+    width: 404
+    height: 258
+  small_barrel:
+    x: 470
+    y: 626
+    width: 404
+    height: 258
+  flour_sacks:
+    x: 918
+    y: 626
+    width: 404
+    height: 258
+  nail_barrel:
+    x: 1366
+    y: 626
+    width: 404
+    height: 258
+  crate_stack:
+    x: 1814
+    y: 626
+    width: 404
+    height: 258
+  ore_bins:
+    x: 2262
+    y: 626
+    width: 404
+    height: 258
+
+  # Row 3: Stove, Supplies & Camp Gear
+  potbelly_stove:
+    x: 22
+    y: 928
+    width: 404
+    height: 258
+  crate_with_crowbar:
+    x: 470
+    y: 928
+    width: 404
+    height: 258
+  water_bucket:
+    x: 918
+    y: 928
+    width: 404
+    height: 258
+  kettle_and_skillets:
+    x: 1366
+    y: 928
+    width: 404
+    height: 258
+  folded_blankets:
+    x: 1814
+    y: 928
+    width: 404
+    height: 258
+  canned_goods_crate:
+    x: 2262
+    y: 928
+    width: 404
+    height: 258
+
+  # Row 4: Shopkeeper, Tools, Anvil, Provisions & Sign
+  shopkeeper:
+    x: 22
+    y: 1230
+    width: 404
+    height: 258
+  tool_barrel:
+    x: 470
+    y: 1230
+    width: 404
+    height: 258
+  anvil_on_stump:
+    x: 918
+    y: 1230
+    width: 404
+    height: 258
+  provisions_bench:
+    x: 1366
+    y: 1230
+    width: 404
+    height: 258
+  sluice_box:
+    x: 1814
+    y: 1230
+    width: 404
+    height: 258
+  buy_gold_sign:
+    x: 2262
+    y: 1230
+    width: 404
+    height: 258

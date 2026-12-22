@@ -46,6 +46,7 @@ Visual scene presentation across runtime and authoring tools is structured into 
    - *Editor Policy:* To keep the authoring canvas clean and focused on scene layout, entity drop shadows are omitted on the `pacdesigner` `GamePane` (`F-DSN-CANVAS-008-C-011`).
 3. **Static Images & Drawbox Objects (Scenery Objects, Static Props):**
    - Positioned via explicit scene bounding boxes (`drawbox` with `bottom_left` and `top_right` coordinates).
+   - Both `StaticImageDrawingModel` and `MovingImageDrawingModel` support standalone image paths as well as `Object-Sheet Manifest` (`.yaml`/`.yml`) paths paired with an explicit `object_id`, delegating path resolution, bounds validation, and cached sub-region cropping to `pacframework.rendering.object_sheet` (`resolve_object_sheet_region` / `load_static_image_texture`) and `StaticDrawing` (`QPixmap.copy(...)`) in `pacdesigner`.
    - Canonical calculation: `calculate_drawbox_rect(...) -> (draw_x, draw_y, draw_w, draw_h)` with canonical ground pivot `(cx, bottom_left.y)`.
 4. **Full-Frame Scene Canvas Layers (Background & Foreground):**
    - Full-bleed scene dimensions spanning `(0, 0, scene_width, scene_height)`.

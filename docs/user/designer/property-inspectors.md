@@ -35,7 +35,7 @@ Shared across `Walkbox`, `Hotspot`, and patrol waypoint lists:
 
 Selecting a drawing parent node or any of its component child nodes in the Hierarchy opens the unified card-based `DrawingInspector` (`F-DSN-INSPECTOR-004`). Selecting a specific child node (such as `Movement`, `Hotspot`, `Perspective Scaling`, or `Audio`) automatically scrolls and focuses that component card.
 
-- **Visual & Geometry Card:** Displays drawing ID, type discriminator, scoped asset path, `ground_offset` (depth-sorting pivot alignment), and `drawbox` coordinate spinners with automatic aspect-ratio calculation from source image pixel dimensions.
+- **Visual & Geometry Card:** Displays drawing ID, type discriminator, scoped asset path, optional `Object ID` (when referencing an `Object-Sheet Manifest`), `ground_offset` (depth-sorting pivot alignment), and `drawbox` coordinate spinners with automatic aspect-ratio calculation from source image or cropped `Object Sheet` region pixel dimensions. Switching between standalone images and `Object-Sheet Manifest` items commits `(image, object_id)` atomically in a single undo step.
 - **Dynamic Component Lifecycle (`+ Add Component` / Remove):** Attach or detach `Movement`, `Hotspot`, `Obstacle`, `Perspective Scaling`, and `Audio` components atomically with undo/redo.
 - **Collision / Obstacle Controls:** Toggle `blocks_movement` and configure vertical obstacle depth and optional explicit obstacle width.
 - **Embedded Drawing Hotspot:** Exposes localized display name key and action verbs directly on the drawing without requiring a separate polygon boundary.
@@ -74,7 +74,7 @@ All asset pickers restrict browsing strictly to canonical project subdirectories
 
 | Picker | Scoped Directory | Built-In Preview Features |
 | :--- | :--- | :--- |
-| **Image Picker** | `assets/backgrounds/` (and scenery art folders) | Thumbnail previews and pixel dimension metadata. |
+| **Image / Object-Sheet Picker** | `assets/objects/` (drawings) & `assets/backgrounds/` (environment) | Thumbnail previews, search bar (filename, `object_id`, `sheet_id`), inline expansion of `Object-Sheet Manifest`s (`*.yaml`/`*.yml`) into cropped object tiles with `(width x height)` metadata, automatic suppression of backing sheet PNGs, and `(asset_path, object_id)` pre-selection. |
 | **Sprite Manifest Picker** | `assets/sprites/` (strictly `*.yaml` `Sprite-Sheet Manifest`s) | First-frame list thumbnails, interactive animation preview pane with clip dropdown, `QTimer`-driven loop playback, play/pause toggle, frame/FPS metadata (default clip priority: `loop` → `*south` → first available), plus a **`Create Sprite`** button that opens [LPC Sprite Creator](./lpc-sprite-creator.md) and auto-assigns the exported `<id>.yaml`. |
 | **Audio Preview Picker** | `assets/audio/` | Built-in pre-play auditioning controls to listen to music, ambience, or emitter clips before assignment. |
 

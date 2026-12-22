@@ -171,10 +171,14 @@ class HierarchyDriverMixin:
         self,
         *,
         drawing_id: str,
-        image_path: str,
+        image_path: str = "",
         drawing_type: Literal["static_img_object", "animated_sprite"] = "static_img_object",
+        browse_select_contains: str | None = None,
     ) -> None:
         """Invoke AddDrawingDialog via tree context menu and drive its real widgets to accept."""
+        from PySide6.QtWidgets import QListWidget, QPushButton
+
+        from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
         from pacdesigner.hierarchy.add_drawing_dialog import AddDrawingDialog
 
         def _drive_dialog(dlg: AddDrawingDialog) -> int:
@@ -182,7 +186,24 @@ class HierarchyDriverMixin:
             type_idx = dlg._type_combo.findData(drawing_type)
             assert type_idx >= 0, f"Drawing type '{drawing_type}' not found in AddDrawingDialog."
             dlg._type_combo.setCurrentIndex(type_idx)
-            dlg._asset_edit.setText(image_path)
+            if browse_select_contains is not None:
+                needle = browse_select_contains
+
+                def _drive_picker(picker: ScopedAssetPicker) -> int:
+                    lst = picker.findChild(QListWidget)
+                    assert lst is not None
+                    for i in range(lst.count()):
+                        if needle in lst.item(i).text():
+                            lst.setCurrentRow(i)
+                            break
+                    picker.accept()
+                    return int(ScopedAssetPicker.DialogCode.Accepted)
+
+                browse_btn = next(btn for btn in dlg.findChildren(QPushButton) if "browse" in btn.text().lower())
+                with patch.object(ScopedAssetPicker, "exec", new=_drive_picker):
+                    browse_btn.click()
+            else:
+                dlg._asset_edit.setText(image_path)
             dlg._button_box.accepted.emit()
             return int(AddDrawingDialog.DialogCode.Accepted)
 

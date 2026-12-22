@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T09:06:33.778702+00:00",
+  "generated_at": "2026-12-22T14:12:52.918341+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -68,7 +68,7 @@
     "tests/functional/e2e/pacdesigner/support/hierarchy_driver.py": {
       "summary": "Scene Hierarchy tree driver mixin.",
       "category": "e2e",
-      "hash": "sha256:38a1ea51bcdc9dc809d082f2d1aa5243b18215eacd7decc616c9334a347bca9b",
+      "hash": "sha256:73a2c6d9eb5597c690c65b31877355981d2f06775de047634a35f30f8297ac4e",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -121,12 +121,13 @@
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_rendering_and_hotspots.py": {
       "summary": "End-to-End tests for DSN-CANVAS rendering, GamePane/GuidePane projection, and hotspot manipulation.",
       "category": "e2e",
-      "hash": "sha256:33af4ccb05fe37c64288fecdbbb6bbb1adb748b844cb06c2c2d7ad4561af5b54",
+      "hash": "sha256:76ee0ca30caa6693aa28b539997add70c4c8b2dffbe6906e18835f4ad973af05",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_game_pane_presentation_depth_sort_and_foreground_toggle",
         "test_canvas_guide_pane_overlays_gizmos_and_editor_decoupling",
-        "test_canvas_hotspot_vertex_drag_and_inspector_sync"
+        "test_canvas_hotspot_vertex_drag_and_inspector_sync",
+        "test_canvas_object_sheet_subregion_rendering_parity"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py": {
@@ -183,7 +184,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py": {
       "summary": "End-to-End tests for DSN-HIERARCHY: navigation, visibility columns, entity lifecycle, and parallax.",
       "category": "e2e",
-      "hash": "sha256:71467d22c7605921762df624ec23b97d3489d5edd57443f6b9a2dad5184042b0",
+      "hash": "sha256:69ec79a1162fbd2aed43715e0c29fb20e7ee34c9d538c4bef468c5773940bd59",
       "compliance_rules": [],
       "test_cases": [
         "test_hierarchy_entity_creation_deletion_and_parallax_layers",
@@ -215,10 +216,11 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_pickers.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR pickers: ScopedAssetPicker, AudioPreviewPicker, SpriteSheetPicker, LPC.",
       "category": "e2e",
-      "hash": "sha256:0aca10923633f9f358292712ed0e28667edf34cb388de936401f8fdc3738153e",
+      "hash": "sha256:fa8c745ee92dea212f209004756fdc7c57411d2c53c29ae955c5621ce52757cc",
       "compliance_rules": [],
       "test_cases": [
-        "test_inspector_live_scoped_asset_audio_and_spritesheet_pickers"
+        "test_inspector_live_scoped_asset_audio_and_spritesheet_pickers",
+        "test_inspector_object_sheet_picker_and_atomic_undo"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_lpc_sprite_creator_ui.py": {
@@ -407,7 +409,7 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_cli.py": {
       "summary": "End-to-End tests for UC-FW-012: Developer CLI Workflows (info, schema, preview, sprite).",
       "category": "e2e",
-      "hash": "sha256:1519527b8886da1b4c51efc76fce20deaf8a40d4a733e08ad8e0c0999d7961c0",
+      "hash": "sha256:a35512510843fcb31aa4d860075474dfef2544276a8152da5369504ccf76c9bf",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_info_and_schema_export",
@@ -457,7 +459,7 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py": {
       "summary": "End-to-End tests for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites.",
       "category": "e2e",
-      "hash": "sha256:bd15ee03104eec2d6abdcbabbb9a56202cceae119b1ace79d2c48016c40e398c",
+      "hash": "sha256:49369a3e84561c35cb866f8e6405917756b9491f692ba7d64efc404a3b001f3c",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_rendering_parallax_perspective_and_sprites"
@@ -636,11 +638,12 @@
     "tests/functional/unit/paccli/commands/test_schema.py": {
       "summary": "Unit and functional tests for 'pac schema export' CLI command.",
       "category": "unit",
-      "hash": "sha256:38fccafb5c8e84b645a33f476c94479c45a9cf34b25ffe2fc0e60ebb20772ba3",
+      "hash": "sha256:985dff4191d324927d7efcf401082ca8e12fa70c61e59808947db17fb280bea0",
       "compliance_rules": [],
       "test_cases": [
         "test_schema_export_all_schemas",
         "test_schema_export_invalid_schema_name",
+        "test_schema_export_object_sheet_schema",
         "test_schema_export_single_schema",
         "test_schema_export_yaml_format",
         "test_schema_group_help"
@@ -816,9 +819,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py": {
       "summary": "Tests for StaticDrawing strategy.",
       "category": "unit",
-      "hash": "sha256:3f23ed88726328ae1afd895aaccf8058e2d560336f02ff3a8999b5e443a70aa9",
+      "hash": "sha256:1e549de302fa5cdd3190ed91e63627dd13dd161f74aaa7f6de58bdbf28e3fc47",
       "compliance_rules": [],
       "test_cases": [
+        "test_static_drawing_crops_source_rect_and_caches",
         "test_static_drawing_drawbox_property",
         "test_static_drawing_framework_parity_math",
         "test_static_drawing_implements_protocol",
@@ -1035,6 +1039,17 @@
         "test_project_geometry_elements_target_entity_hotspot"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py": {
+      "summary": "Unit tests for canvas drawing projection strategies including Object-Sheet sub-region parity.",
+      "category": "unit",
+      "hash": "sha256:de1b95d57588405617d92515757cd18f3baa1ecdf100ba479d16b62fcd4f9d9f",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_project_moving_image_drawing_resolves_object_sheet_subregion",
+        "test_project_static_image_drawing_invalid_object_id_falls_back_cleanly",
+        "test_project_static_image_drawing_resolves_object_sheet_subregion"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py": {
       "summary": "Consolidated unit tests for PacDesigner canvaspane registries.",
       "category": "unit",
@@ -1213,13 +1228,14 @@
     "tests/functional/unit/pacdesigner/commands/test_drawing_commands.py": {
       "summary": "Comprehensive unit tests covering drawing_commands lifecycle commands.",
       "category": "unit",
-      "hash": "sha256:be06530baa34a5cc425beb9e2fea7050e61bd3a259181a33872105236ed4de8e",
+      "hash": "sha256:37eb43c4b031cc99682435114e7c9658e711b42a5d6611e957e03bebc5421510",
       "compliance_rules": [],
       "test_cases": [
         "test_add_and_delete_drawing_commands",
         "test_attach_and_detach_components_commands",
         "test_attach_detach_and_delete_drawing_audio_emitter",
-        "test_move_drawing_command_all_branches"
+        "test_move_drawing_command_all_branches",
+        "test_update_drawing_asset_command_atomic_transitions"
       ]
     },
     "tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py": {
@@ -1353,10 +1369,11 @@
     "tests/functional/unit/pacdesigner/dialogs/test_scoped_asset_picker.py": {
       "summary": "Unit tests for ScopedAssetPicker and ThumbnailCache.",
       "category": "unit",
-      "hash": "sha256:c080b79b01c14ea45659d745159933b58a107b53a2193566b201d6105a6e26fa",
+      "hash": "sha256:e2516dd2ed18065bb1ac48c480807f119c65893c9fed447719e097365835233c",
       "compliance_rules": [],
       "test_cases": [
         "test_scoped_asset_picker_directory_switching",
+        "test_scoped_asset_picker_expands_object_sheets_suppresses_backing_and_searches",
         "test_scoped_asset_picker_import_action",
         "test_scoped_asset_picker_lists_and_selects",
         "test_thumbnail_cache_generation"
@@ -1387,10 +1404,11 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_add_drawing_dialog.py": {
       "summary": "Unit tests for AddDrawingDialog and tree creation/deletion lifecycle.",
       "category": "unit",
-      "hash": "sha256:cdaa6dff1a5475e63371720a2a1c49bdf61a3c33987160fb87e3e57f131dfe8d",
+      "hash": "sha256:ca6c975e231b12b2fde873a432a78e499a5ca70cba20acd7cc6974fea8a5e066",
       "compliance_rules": [],
       "test_cases": [
         "test_add_drawing_dialog_creation",
+        "test_add_drawing_dialog_object_sheet_selection_and_cropped_drawbox",
         "test_scene_tree_view_commands"
       ]
     },
@@ -1637,12 +1655,13 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Targeted unit tests for DrawingVisualSection.",
       "category": "unit",
-      "hash": "sha256:f4c844dab539dbbb2b7bb44e24bec44bf2b958df0043bb9be824c5bb588341ad",
+      "hash": "sha256:d00044243ea9720b120283d6936c989335e4d84671ff3a86dca076642c9b8418",
       "compliance_rules": [],
       "test_cases": [
         "test_create_sprite_button_visibility_and_auto_assign",
         "test_drawing_visual_section_drawbox_and_aspect",
-        "test_drawing_visual_section_dynamic_properties"
+        "test_drawing_visual_section_dynamic_properties",
+        "test_drawing_visual_section_object_sheet_display_aspect_and_atomic_commit"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py": {
@@ -3512,11 +3531,12 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py": {
       "summary": "Functional tests for MovingImageDrawable.",
       "category": "unit",
-      "hash": "sha256:74a9a66509c9358d9540c17aca54d4cf2c947475260b3a69d07a3df43a814233",
+      "hash": "sha256:4d9065d03931a4d6cd29ba72fb39286d4974df518903d5b46efa2f356eb20633",
       "compliance_rules": [],
       "test_cases": [
         "test_moving_image_drawable_draw_with_texture",
         "test_moving_image_drawable_movement_and_rendering",
+        "test_moving_image_object_id_validation_and_delegation",
         "test_static_image_drawable_has_static_scenery_entity"
       ]
     },
@@ -3532,10 +3552,11 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_static_image.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:8307b1e27234b438ae4d55ede00dacace4d7baf367a81830ef074e0f8569aa6e",
+      "hash": "sha256:bd542c41390e9d323235f3d22b2a25c2cbeeb05f38b735a5d5ad85394c5acc11",
       "compliance_rules": [],
       "test_cases": [
-        "test_static_image_drawable"
+        "test_static_image_drawable",
+        "test_static_image_model_object_id_validation_and_delegation"
       ]
     },
     "tests/functional/unit/pacframework/rendering/test_entity_sprite_renderer.py": {
@@ -3580,6 +3601,18 @@
         "test_scaled_sprite_rect",
         "test_shadow_rect_dimensions_and_centering",
         "test_shadow_rect_perspective_scaling"
+      ]
+    },
+    "tests/functional/unit/pacframework/rendering/test_object_sheet.py": {
+      "summary": "Unit tests for Object-Sheet Manifest models, region resolution, and sub-region texture loading.",
+      "category": "unit",
+      "hash": "sha256:6f8ac603bb557fbd2b6b4e02830e164f56957bbeb73ad41b713449504d20a799",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_load_static_image_texture_crops_and_caches",
+        "test_object_sheet_errors_raise_explicit_engine_exceptions",
+        "test_object_sheet_manifest_and_region_validation",
+        "test_resolve_object_sheet_region_assets_path_fallback"
       ]
     },
     "tests/functional/unit/pacframework/rendering/test_static_image_renderer.py": {

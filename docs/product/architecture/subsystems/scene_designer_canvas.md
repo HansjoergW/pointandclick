@@ -117,7 +117,7 @@ graph LR
     DE["DrawableElement"] -->|composes| D["Drawing (Protocol)"]
     DE -->|composes| MG["MovementGizmo (Protocol)"]
 
-    D --> SD["StaticDrawing"]
+    D --> SD["StaticDrawing (full image or cropped Object Sheet QPixmap.copy)"]
     D --> AD["AnimatedDrawing"]
 
     MG --> SM["StationaryMovement"]

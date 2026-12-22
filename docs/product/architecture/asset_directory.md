@@ -45,3 +45,10 @@ When searching and integrating new assets, the agent prioritizes the following i
 | `wide_mountains_bg` | `assets/backgrounds/wide_mountains_bg.png` | Parallax background: mountains & sky | 1280x720 px | `repeat_x: true`, `scroll_factor_x: 0.2` |
 | `wide_buildings_mid` | `assets/backgrounds/wide_buildings_mid.png` | Parallax midground: buildings / skyline | 2560x720 px | `scroll_factor_x: 0.6` |
 | `wide_promenade_fg` | `assets/backgrounds/wide_promenade_fg.png` | Parallax gameplay: promenade & streetlamps | 3840x720 px | `scroll_factor_x: 1.0` |
+
+## 4. Object Sheets & Object-Sheet Manifests (`assets/objects/`)
+
+Composite static scenery props are stored under `assets/objects/` as paired `Object Sheet` PNGs and declarative `Object-Sheet Manifest` YAML files (`ObjectSheetManifestModel`):
+- Each manifest declares `sheet_id`, backing `image`, and `objects: dict[str, ObjectRegionModel]` using `DR-007` integer top-left pixel regions (`x`, `y`, `width`, `height`).
+- `StaticImageDrawingModel` (`static_img_object`) and `MovingImageDrawingModel` (`moving_image`) reference the manifest via `image` plus an explicit `object_id`.
+- In `pacdesigner`, `ScopedAssetPicker` scans `assets/objects/`, expands valid manifests inline into cropped object tiles, and suppresses the backing sheet PNG from standalone tiles.
