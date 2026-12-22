@@ -309,6 +309,9 @@ covered:
   F-DSN-HIERARCHY-005-C-002:
     hash: "1a703"
     by: [UC-DSN-011]
+  F-DSN-HIERARCHY-005-C-003:
+    hash: "a78b7"
+    by: [UC-DSN-011]
   F-DSN-HIERARCHY-006-C-001:
     hash: "85662"
     by: [UC-DSN-011]
@@ -394,6 +397,9 @@ covered:
   F-DSN-INSPECTOR-004-C-008:
     hash: "4c83f"
     by: [UC-DSN-003]
+  F-DSN-INSPECTOR-004-C-009:
+    hash: "3717f"
+    by: [UC-DSN-003]
   F-DSN-INSPECTOR-005-C-001:
     hash: "faf93"
     by: [UC-DSN-003]
@@ -423,6 +429,12 @@ covered:
     by: [UC-DSN-003]
   F-DSN-INSPECTOR-007-C-007:
     hash: "be2cf"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-007-C-008:
+    hash: "7ecb5"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-007-C-009:
+    hash: "fc4be"
     by: [UC-DSN-003]
   F-DSN-INSPECTOR-010-C-001:
     hash: "1589d"
@@ -534,6 +546,9 @@ covered:
     by: [UC-DSN-013]
   F-DSN-CANVAS-008-C-013:
     hash: "11fa1"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-008-C-014:
+    hash: "78394"
     by: [UC-DSN-013]
   F-DSN-CANVAS-009:
     hash: "1a135"

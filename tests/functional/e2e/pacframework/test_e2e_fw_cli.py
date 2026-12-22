@@ -36,23 +36,29 @@ def test_cli_info_and_schema_export(cli_driver: CliAppDriver) -> None:
     assert "Python" in driver.stdout
     assert "Arcade" in driver.stdout
 
-    driver.step("Step 3: Export all 6 Draft-07 JSON schemas via pac schema export")
+    driver.step("Step 3: Export all 7 Draft-07 JSON schemas via pac schema export (including object_sheet)")
     out_dir = driver.schemas_dir
     driver.run_pac(args=["schema", "export", "--out-dir", str(out_dir)])
     driver.assert_exit_code(code=0)
     exported_json = sorted(out_dir.glob("*.json"))
-    assert len(exported_json) == 6
+    assert len(exported_json) == 7
+    assert (out_dir / "object_sheet.schema.json").is_file()
     for schema_file in exported_json:
         payload = json.loads(schema_file.read_text(encoding="utf-8"))
         assert payload["$schema"] == "http://json-schema.org/draft-07/schema#"
         assert "$id" in payload
         assert "title" in payload
 
-    driver.step("Step 4: Export single 'scene' schema in YAML format")
+    driver.step("Step 4: Export single 'scene' and 'object_sheet' schemas in YAML format")
     yaml_dir = driver.sandbox_root / "yaml_schemas"
     driver.run_pac(args=["schema", "export", "--out-dir", str(yaml_dir), "--schema", "scene", "--format", "yaml"])
     driver.assert_exit_code(code=0)
-    assert len(list(yaml_dir.glob("*.yaml"))) == 1
+    driver.run_pac(
+        args=["schema", "export", "--out-dir", str(yaml_dir), "--schema", "object_sheet", "--format", "yaml"]
+    )
+    driver.assert_exit_code(code=0)
+    assert (yaml_dir / "scene.schema.yaml").is_file()
+    assert (yaml_dir / "object_sheet.schema.yaml").is_file()
 
     driver.step("Step 5: Invoke unknown subcommand and verify non-zero exit code with usage guidance")
     driver.run_pac(args=["nonexistent-command"])

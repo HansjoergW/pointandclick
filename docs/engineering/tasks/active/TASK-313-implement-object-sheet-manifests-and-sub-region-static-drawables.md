@@ -149,7 +149,7 @@ Enable `pacframework` and `pacdesigner` to load, render, validate, and visually 
       - `[MODIFY]` `tests/functional/unit/pacdesigner/commands/test_drawing_commands.py`
       - `[MODIFY]` `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: E2E Tests, Use Cases & `e2e_coverage.yaml` Alignment (`DOC-SPC-006`)**
+  - [x] **WP4: E2E Tests, Use Cases & `e2e_coverage.yaml` Alignment (`DOC-SPC-006`)**
     - Tests:
       - `[MODIFY]` `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py`
       - `[MODIFY]` `tests/functional/e2e/pacframework/test_e2e_fw_cli.py`
@@ -257,11 +257,21 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_add_drawing_dialog.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/hierarchy/test_add_drawing_dialog.py)
   - [MODIFY] [test_drawing_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_drawing_commands.py)
   - [MODIFY] [test_drawing_visual_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py)
+- [x] **WP4 E2E Tests & Coverage Maps**
+  - [MODIFY] [test_e2e_fw_scene_rendering.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py)
+  - [MODIFY] [test_e2e_fw_cli.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_cli.py)
+  - [MODIFY] [test_e2e_canvas_rendering_and_hotspots.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_canvas_rendering_and_hotspots.py)
+  - [MODIFY] [test_e2e_hierarchy_lifecycle_and_parallax.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py)
+  - [MODIFY] [test_e2e_inspector_pickers.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_pickers.py)
+  - [MODIFY] [hierarchy_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/hierarchy_driver.py)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `ObjectRegionModel`, `ObjectSheetManifestModel`, `resolve_object_sheet_region`, `load_static_image_texture`, and `clear_object_sheet_texture_cache` in `pacframework.rendering.object_sheet`. Added `object_id` + model validator and shared loader delegation to `StaticImageDrawingModel`/`StaticImageDrawable` and `MovingImageDrawingModel`/`MovingImageDrawable`. Registered `object_sheet` in `paccli.commands.schema.SCHEMA_REGISTRY`. Targeted unit tests (16 passed) and `--preflight` passed.
 - **WP2:** Added `source_rect` cropping (`QPixmap.copy(...)` + bounds guard + caching) to `StaticDrawing` and Object-Sheet region resolution with clean fallback in `project_static_image_drawing`. Targeted unit tests and `--preflight` passed.
 - **WP3:** Expanded `ScopedAssetPicker` with `AssetSelection`, inline Object-Sheet expansion, backing PNG suppression, search filtering, malformed YAML warning skip, and `(asset_path, object_id)` pre-selection. Updated `AddDrawingDialog` for `object_id` and cropped `drawbox` sizing. Added `UpdateDrawingAssetCommand` for atomic `(image, object_id)` undo/redo and wired `DrawingVisualSection` + `DrawingInspector` with `object_id` display and cropped aspect ratio. Targeted unit tests and `--preflight` passed.
+- **WP4:** Added FW and DSN E2E coverage for Object-Sheet rendering, `pac schema export -s object_sheet`, `StaticDrawing` `GamePane` parity, `AddDrawingDialog` cropped `drawbox`, expanded `ScopedAssetPicker` suppression, and atomic `UpdateDrawingAssetCommand` Undo/Redo; registered all 11 spec IDs in `fw/e2e_coverage.yaml` and `dsn/e2e_coverage.yaml`. Targeted E2E tests, `e2e-coverage`, and `--preflight` passed.
 
 ---
 

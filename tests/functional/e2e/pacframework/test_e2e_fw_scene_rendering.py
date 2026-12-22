@@ -92,6 +92,47 @@ def _patch_rendering_scene(scene_data: dict[str, Any]) -> None:
     )
 
 
+def _prepare_object_sheet_sandbox(*, assets_dir: Path) -> Path:
+    """Create a synthetic Object-Sheet Manifest in the sandbox and clear the texture cache."""
+    import yaml
+
+    from pacframework.rendering.object_sheet import clear_object_sheet_texture_cache
+
+    clear_object_sheet_texture_cache()
+    manifest_path = assets_dir / "objects" / "props_sheet.yaml"
+    manifest_path.write_text(
+        yaml.safe_dump(
+            {
+                "sheet_id": "props_sheet",
+                "image": "static_box.png",
+                "objects": {
+                    "crate_part": {"x": 0, "y": 0, "width": 16, "height": 16},
+                    "sign_part": {"x": 8, "y": 4, "width": 12, "height": 12},
+                },
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    return manifest_path
+
+
+def _verify_object_sheet_step(*, driver: GameplayAppDriver, manifest_path: Path, assets_dir: Path) -> None:
+    """Verify Object-Sheet static/moving drawables render and unknown object_id fails cleanly."""
+    from pacframework.exceptions import InvalidAssetManifestError
+    from pacframework.rendering.object_sheet import resolve_object_sheet_region
+
+    visible_ids = driver.get_visible_drawable_ids()
+    assert "sheet_crate" in visible_ids
+    assert "sheet_sign_mover" in visible_ids
+    sheet_mover_before = driver.get_entity_position(entity_id="sheet_sign_mover")
+    driver.advance_frames(count=20)
+    driver.render_frame()
+    assert driver.get_entity_position(entity_id="sheet_sign_mover").x != sheet_mover_before.x
+    with pytest.raises(InvalidAssetManifestError):
+        resolve_object_sheet_region(manifest_path=manifest_path, object_id="nonexistent_prop", assets_path=assets_dir)
+
+
 @pytest.mark.e2e
 @pytest.mark.usecase("UC-FW-004")
 def test_scene_rendering_parallax_perspective_and_sprites(
@@ -100,7 +141,34 @@ def test_scene_rendering_parallax_perspective_and_sprites(
     """UC-FW-004: Headless render_frame(), parallax/tiling, Y-depth sort, visible_if, scale clamping, moving_image."""
     assets_dir, make_driver = gameplay_driver_factory
     write_ink_story_in_sandbox(assets_dir=assets_dir, story_payload=_build_visibility_ink_story())
-    patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_patch_rendering_scene)
+    manifest_path = _prepare_object_sheet_sandbox(assets_dir=assets_dir)
+
+    def _patch_with_object_sheets(scene_data: dict[str, Any]) -> None:
+        _patch_rendering_scene(scene_data)
+        scene_data.setdefault("scenery", {}).setdefault("drawings", []).extend(
+            [
+                {
+                    "id": "sheet_crate",
+                    "type": "static_img_object",
+                    "image": "objects/props_sheet.yaml",
+                    "object_id": "crate_part",
+                    "ground_offset": 0,
+                    "drawbox": [[140, 80], [156, 96]],
+                },
+                {
+                    "id": "sheet_sign_mover",
+                    "type": "moving_image",
+                    "image": "objects/props_sheet.yaml",
+                    "object_id": "sign_part",
+                    "width": 12,
+                    "height": 12,
+                    "speed": 40.0,
+                    "movement": {"type": "patrol", "waypoints": [[80, 200], [180, 200]], "mode": "loop"},
+                },
+            ]
+        )
+
+    patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_patch_with_object_sheets)
     driver = make_driver(starting_scene="scene_primary")
 
     driver.step(
@@ -144,3 +212,6 @@ def test_scene_rendering_parallax_perspective_and_sprites(
     cloud_after = driver.get_entity_position(entity_id="drifting_cloud")
     assert cloud_after.x != cloud_before.x
     assert driver.get_entity_position(entity_id="stationary_entity_1").x == 275.0
+
+    driver.step("Step 5: Verify Object-Sheet static and moving drawables render and unknown object_id fails cleanly")
+    _verify_object_sheet_step(driver=driver, manifest_path=manifest_path, assets_dir=assets_dir)

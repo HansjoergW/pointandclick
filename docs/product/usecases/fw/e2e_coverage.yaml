@@ -91,6 +91,21 @@ covered:
   F-FW-SCENE-RENDERING-004-C-003:
     hash: "23281"
     by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-004-C-004:
+    hash: "7ab3b"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-007:
+    hash: "d7002"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-007-C-001:
+    hash: "ed0a7"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-007-C-002:
+    hash: "cb102"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-007-C-003:
+    hash: "d1124"
+    by: [UC-FW-004]
   F-FW-SCENE-RENDERING-005-C-001:
     hash: "01796"
     by: [UC-FW-004]
@@ -334,6 +349,9 @@ covered:
     by: [UC-FW-012]
   F-FW-CLI-002-C-003:
     hash: "7479f"
+    by: [UC-FW-012]
+  F-FW-CLI-002-C-004:
+    hash: "5f831"
     by: [UC-FW-012]
   F-FW-CLI-003-C-001:
     hash: "00f7d"

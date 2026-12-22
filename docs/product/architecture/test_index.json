@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T13:52:17.382695+00:00",
+  "generated_at": "2026-12-22T13:57:30.712212+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -68,7 +68,7 @@
     "tests/functional/e2e/pacdesigner/support/hierarchy_driver.py": {
       "summary": "Scene Hierarchy tree driver mixin.",
       "category": "e2e",
-      "hash": "sha256:38a1ea51bcdc9dc809d082f2d1aa5243b18215eacd7decc616c9334a347bca9b",
+      "hash": "sha256:73a2c6d9eb5597c690c65b31877355981d2f06775de047634a35f30f8297ac4e",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -121,12 +121,13 @@
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_rendering_and_hotspots.py": {
       "summary": "End-to-End tests for DSN-CANVAS rendering, GamePane/GuidePane projection, and hotspot manipulation.",
       "category": "e2e",
-      "hash": "sha256:33af4ccb05fe37c64288fecdbbb6bbb1adb748b844cb06c2c2d7ad4561af5b54",
+      "hash": "sha256:76ee0ca30caa6693aa28b539997add70c4c8b2dffbe6906e18835f4ad973af05",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_game_pane_presentation_depth_sort_and_foreground_toggle",
         "test_canvas_guide_pane_overlays_gizmos_and_editor_decoupling",
-        "test_canvas_hotspot_vertex_drag_and_inspector_sync"
+        "test_canvas_hotspot_vertex_drag_and_inspector_sync",
+        "test_canvas_object_sheet_subregion_rendering_parity"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py": {
@@ -183,7 +184,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py": {
       "summary": "End-to-End tests for DSN-HIERARCHY: navigation, visibility columns, entity lifecycle, and parallax.",
       "category": "e2e",
-      "hash": "sha256:71467d22c7605921762df624ec23b97d3489d5edd57443f6b9a2dad5184042b0",
+      "hash": "sha256:69ec79a1162fbd2aed43715e0c29fb20e7ee34c9d538c4bef468c5773940bd59",
       "compliance_rules": [],
       "test_cases": [
         "test_hierarchy_entity_creation_deletion_and_parallax_layers",
@@ -215,10 +216,11 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_pickers.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR pickers: ScopedAssetPicker, AudioPreviewPicker, SpriteSheetPicker, LPC.",
       "category": "e2e",
-      "hash": "sha256:0aca10923633f9f358292712ed0e28667edf34cb388de936401f8fdc3738153e",
+      "hash": "sha256:fa8c745ee92dea212f209004756fdc7c57411d2c53c29ae955c5621ce52757cc",
       "compliance_rules": [],
       "test_cases": [
-        "test_inspector_live_scoped_asset_audio_and_spritesheet_pickers"
+        "test_inspector_live_scoped_asset_audio_and_spritesheet_pickers",
+        "test_inspector_object_sheet_picker_and_atomic_undo"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_lpc_sprite_creator_ui.py": {
@@ -407,7 +409,7 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_cli.py": {
       "summary": "End-to-End tests for UC-FW-012: Developer CLI Workflows (info, schema, preview, sprite).",
       "category": "e2e",
-      "hash": "sha256:1519527b8886da1b4c51efc76fce20deaf8a40d4a733e08ad8e0c0999d7961c0",
+      "hash": "sha256:a35512510843fcb31aa4d860075474dfef2544276a8152da5369504ccf76c9bf",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_info_and_schema_export",
@@ -457,7 +459,7 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py": {
       "summary": "End-to-End tests for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites.",
       "category": "e2e",
-      "hash": "sha256:bd15ee03104eec2d6abdcbabbb9a56202cceae119b1ace79d2c48016c40e398c",
+      "hash": "sha256:49369a3e84561c35cb866f8e6405917756b9491f692ba7d64efc404a3b001f3c",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_rendering_parallax_perspective_and_sprites"

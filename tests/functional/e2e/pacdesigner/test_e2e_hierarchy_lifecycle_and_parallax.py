@@ -191,6 +191,44 @@ def test_hierarchy_entity_creation_deletion_and_parallax_layers(designer_driver:
     driver.step("Step 3: Parallax Layers added via QMenu sort by z_index, toggle GamePane, and Del + Undo/Redo")
     _verify_parallax_layer_lifecycle(driver=driver)
 
+    driver.step("Step 4: Add static_img_object from Object-Sheet Manifest and verify cropped default drawbox")
+    _verify_object_sheet_add_drawing(driver=driver)
+
+
+def _verify_object_sheet_add_drawing(*, driver: DesignerAppDriver) -> None:
+    """Verify AddDrawingDialog creates StaticImageDrawingModel with object_id and cropped drawbox dimensions."""
+    import yaml
+    from PySide6.QtGui import QColor, QImage
+
+    assert driver.context.project_root is not None
+    objects_dir = driver.context.project_root / "assets" / "objects"
+    objects_dir.mkdir(parents=True, exist_ok=True)
+    img = QImage(64, 48, QImage.Format.Format_ARGB32)
+    img.fill(QColor(80, 120, 200))
+    img.save(str(objects_dir / "hier_sheet.png"))
+    (objects_dir / "hier_sheet.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "sheet_id": "hier_sheet",
+                "image": "hier_sheet.png",
+                "objects": {"signpost": {"x": 2, "y": 2, "width": 30, "height": 22}},
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    driver.add_drawing_via_tree_context_menu(
+        drawing_id="hier_signpost",
+        drawing_type="static_img_object",
+        browse_select_contains="signpost",
+    )
+    created = driver.context.get_drawing(drawing_id="hier_signpost")
+    assert isinstance(created, StaticImageDrawingModel)
+    assert created.object_id == "signpost"
+    assert created.drawbox is not None
+    assert created.drawbox.top_right.x - created.drawbox.bottom_left.x == 30
+    assert created.drawbox.top_right.y - created.drawbox.bottom_left.y == 22
+
 
 def _verify_parallax_layer_lifecycle(*, driver: DesignerAppDriver) -> None:
     """Add two parallax layers via QMenu, edit z_index in Inspector, toggle visibility, and Del + Undo/Redo."""
