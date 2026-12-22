@@ -46,7 +46,7 @@ scenery:
     repeat_x: false
     repeat_y: false
     offset_x: 0
-    offset_y: 60
+    offset_y: 80
   - id: layer_2
     image: assets/backgrounds/wild_west_med_back_3.png
     z_index: -10
@@ -55,9 +55,9 @@ scenery:
     repeat_x: false
     repeat_y: false
     offset_x: 0
-    offset_y: -2
+    offset_y: 10
   - id: layer_3
-    image: assets/backgrounds/wild_west_building_front_2.png
+    image: assets/backgrounds/wild_west_building_front_3.png
     z_index: -5
     scroll_factor_x: 1.0
     scroll_factor_y: 0.4
