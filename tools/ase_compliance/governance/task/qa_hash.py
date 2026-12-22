@@ -8,6 +8,7 @@ from pathlib import Path
 
 AUTO_GENERATED_BOOKKEEPING: tuple[str, ...] = (
     "docs/engineering/lessons_learned.md",
+    "docs/engineering/reports/qa_runs.jsonl",
     "notes.txt",
     "docs/product/architecture/code_index.json",
     "docs/product/architecture/test_index.json",
