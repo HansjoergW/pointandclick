@@ -24,16 +24,14 @@ def test_environment_inspector_refresh(tmp_path: Path, qapp: QApplication) -> No
     assert fg_inspector._path_edit.text() == "(None)"
 
 
-@pytest.mark.spec("F-DSN-INSPECTOR-012-C-001")
-def test_environment_inspector_world_bounds_spinboxes(qapp: object) -> None:
-    """Verify world bounds width/height spinboxes update SceneModel via UpdateWorldBoundsCommand."""
-    from pacdesigner.inspector.environment.environment_inspector import EnvironmentInspector
-    from pacdesigner.state.document_context import DocumentContext
+@pytest.mark.constraint("F-DSN-INSPECTOR-012-C-003", hash="b7fb4")
+def test_environment_inspector_omits_world_bounds_controls(qapp: QApplication) -> None:
+    """EnvironmentInspector for Background/Foreground no longer duplicates world_bounds spinboxes."""
+    from PySide6.QtWidgets import QSpinBox
 
+    _ = qapp
     ctx = DocumentContext()
-    inspector = EnvironmentInspector(context=ctx)
-    inspector.refresh()
-    inspector._wb_width_spin.setValue(2560)
-    inspector._wb_width_spin.editingFinished.emit()
-    assert ctx.scene.scenery.world_bounds is not None
-    assert ctx.scene.scenery.world_bounds.width == 2560
+    bg_inspector = EnvironmentInspector(context=ctx, target_layer="background")
+    fg_inspector = EnvironmentInspector(context=ctx, target_layer="foreground")
+    assert bg_inspector.findChildren(QSpinBox) == []
+    assert fg_inspector.findChildren(QSpinBox) == []

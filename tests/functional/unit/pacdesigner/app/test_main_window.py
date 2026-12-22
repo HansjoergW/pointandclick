@@ -402,3 +402,30 @@ def test_main_window_syncs_game_pane_viewport_to_project_resolution(qapp: object
     assert window._game_pane.viewport_height == 360
     assert window._canvas_view._h_scrollbar.maximum() == 1280
     window.close()
+
+
+def test_main_window_syncs_scrollbars_on_environment_changed(qapp: object, tmp_path: Path) -> None:
+    """Toggling or updating world_bounds emits environment_changed and immediately updates scrollbars."""
+    from pacdesigner.commands.scene_property_commands import UpdateWorldBoundsCommand
+
+    config_dir = tmp_path / "assets" / "config"
+    config_dir.mkdir(parents=True)
+    (config_dir / "game_config.yaml").write_text(
+        "assets:\n  assets_dir: assets\n"
+        "window:\n  width: 640\n  height: 360\n  title: Test\n"
+        "resolution:\n  virtual_width: 640\n  virtual_height: 360\n"
+        "gameplay:\n  starting_scene: room_test\n",
+        encoding="utf-8",
+    )
+
+    ctx = DocumentContext()
+    window = MainWindow(context=ctx)
+    ctx.set_project_root(project_root=tmp_path)
+    assert window._canvas_view._h_scrollbar.maximum() == 0
+
+    ctx.push_command(command=UpdateWorldBoundsCommand(context=ctx, width=1920, height=360))
+    assert window._canvas_view._h_scrollbar.maximum() == 1280
+
+    ctx.push_command(command=UpdateWorldBoundsCommand(context=ctx, width=None, height=None))
+    assert window._canvas_view._h_scrollbar.maximum() == 0
+    window.close()

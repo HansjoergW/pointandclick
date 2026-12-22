@@ -225,22 +225,22 @@ class RemoveEntranceCommand(BaseCommand):
 
 
 class UpdateWorldBoundsCommand(BaseCommand):
-    """Update scene.scenery.world_bounds (width and height) with undo/redo."""
+    """Update scene.scenery.world_bounds (width and height, or None to clear) with undo/redo."""
 
     def __init__(
         self,
         *,
         context: DocumentContext,
-        width: int,
-        height: int,
+        width: int | None,
+        height: int | None,
         text: str = "Update World Bounds",
     ) -> None:
         """Initialize UpdateWorldBoundsCommand.
 
         Args:
             context: Reference to DocumentContext.
-            width: New world bounds width in virtual pixels.
-            height: New world bounds height in virtual pixels.
+            width: New world bounds width in virtual pixels, or None to reset world_bounds to None.
+            height: New world bounds height in virtual pixels, or None to reset world_bounds to None.
             text: Human-readable command description.
         """
         super().__init__(context=context, text=text)
@@ -248,12 +248,16 @@ class UpdateWorldBoundsCommand(BaseCommand):
 
         current = context.scene.scenery.world_bounds
         self._old_bounds: WorldBoundsModel | None = current.model_copy(deep=True) if current is not None else None
-        self._new_bounds: WorldBoundsModel = WorldBoundsModel(width=width, height=height)
+        self._new_bounds: WorldBoundsModel | None = (
+            WorldBoundsModel(width=width, height=height) if width is not None and height is not None else None
+        )
 
     @override
     def redo(self) -> None:
-        """Apply new world bounds."""
-        self._context.scene.scenery.world_bounds = self._new_bounds.model_copy(deep=True)
+        """Apply new world bounds (or reset to None)."""
+        self._context.scene.scenery.world_bounds = (
+            self._new_bounds.model_copy(deep=True) if self._new_bounds is not None else None
+        )
         self._context._set_dirty(is_dirty=True)
         self._context.environment_changed.emit()
 

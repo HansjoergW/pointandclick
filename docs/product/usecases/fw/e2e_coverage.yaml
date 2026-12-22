@@ -73,6 +73,9 @@ covered:
   F-FW-SCENE-RENDERING-002-C-003:
     hash: "ad3ba"
     by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-002-C-005:
+    hash: "a9412"
+    by: [UC-FW-004]
   F-FW-SCENE-RENDERING-003-C-001:
     hash: "94757"
     by: [UC-FW-004]
@@ -442,6 +445,9 @@ skipped:
   F-FW-SCENE-RENDERING-006-C-003:
     hash: "5d991"
     reason: "Pure drawbox and top-left projection math is verified by unit tests."
+  F-FW-SCENE-RENDERING-006-C-004:
+    hash: "58291"
+    reason: "Pure parallax layer size layout helper (calculate_parallax_layer_size) is verified by unit tests."
   F-FW-VIEWPORT-CAMERA-001-C-003:
     hash: "f5c6a"
     reason: "Non-positive window/virtual dimension division-by-zero guard is verified by unit tests."

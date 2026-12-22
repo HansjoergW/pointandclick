@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-21T14:31:14.898770+00:00",
+  "generated_at": "2026-12-22T09:06:33.778702+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -75,7 +75,7 @@
     "tests/functional/e2e/pacdesigner/support/inspector_driver.py": {
       "summary": "Property Inspector driver mixin.",
       "category": "e2e",
-      "hash": "sha256:3c495e8caef7d379ee016e2fbdab33431da8ec2889ec5732a9f88ae11bfafad4",
+      "hash": "sha256:33066c702016f8709adafd23fe6a5aaf641592f56e0fd4e67cf3c2f02d2b0694",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -132,7 +132,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py": {
       "summary": "End-to-End tests for DSN-CANVAS Part A: viewport, 3-pane autonomy, Y-parity, clipping & parallax.",
       "category": "e2e",
-      "hash": "sha256:6dc2595be4f7ab93bb44a712451163e7d6b3ed1fbcbd410bd78737becad03647",
+      "hash": "sha256:7044f92dffc0502633c441e6968f91a46a0090b62602a10e0d9796bea012afdd",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_viewport_clipping_parallax_scrollbars_and_pin_mode",
@@ -204,7 +204,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part A: context switching, polygon table, environment, entrances, and layers.",
       "category": "e2e",
-      "hash": "sha256:315fd6d12e8b4277b13c7ec3af4c5dfe15a81120b0dbb1e9c91c1dba82c42ce0",
+      "hash": "sha256:f132ca5b7206a8ce6f111d80689e880e6779b4e849bc2246d8b3ecbf8bd7961f",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_context_switching_walkbox_and_polygon_detail",
@@ -359,7 +359,7 @@
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:43d0dfeeb2a26e33f8886f2a473a8a4175be166511d79e9f4eb222e21cbfeb2f",
+      "hash": "sha256:70b236b9d3103a9eef070d9102223e4a0d42df503547111dd6734de5c64dabd0",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -457,7 +457,7 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py": {
       "summary": "End-to-End tests for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites.",
       "category": "e2e",
-      "hash": "sha256:c5feece0345e306d1abee42163f8dd0145e00814ac59e2e62a62e9e15c29ad5e",
+      "hash": "sha256:bd15ee03104eec2d6abdcbabbb9a56202cceae119b1ace79d2c48016c40e398c",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_rendering_parallax_perspective_and_sprites"
@@ -705,7 +705,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:06e60d91580997ea3306cad605c06e2611a3aa6d839a4f070172ff2bc01ba2ad",
+      "hash": "sha256:7551483dba963b98a3710828f4f513b62716f778c46608c56db8cb5e048bac69",
       "compliance_rules": [],
       "test_cases": [
         "test_actions_disable_gracefully_without_active_scene",
@@ -716,6 +716,7 @@
         "test_main_window_project_and_scene_selector",
         "test_main_window_save_action",
         "test_main_window_syncs_game_pane_viewport_to_project_resolution",
+        "test_main_window_syncs_scrollbars_on_environment_changed",
         "test_main_window_title_dirty_update",
         "test_main_window_toggle_panes",
         "test_main_window_tool_actions",
@@ -892,17 +893,19 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_parallax_layer_element.py": {
       "summary": "Unit tests for ParallaxLayerElement proportional scaling and tiling.",
       "category": "unit",
-      "hash": "sha256:1b711efb3762d4bc9d66b29be92562d82d384270280ab84564e6bf57413c1497",
+      "hash": "sha256:a84b18837f779fb7cdac19480e4a67299ab89da429f6c321760e15c1e201b744",
       "compliance_rules": [],
       "test_cases": [
         "TestParallaxLayerElement",
         "TestParallaxLayerElement.test_camera_offset_visibility_and_protocol_defaults",
+        "TestParallaxLayerElement.test_draw_game_pane_applies_independent_scale_x_scale_y_and_scaled_tiling",
         "TestParallaxLayerElement.test_draw_game_pane_projects_offset_y_from_bottom_left_to_top_left",
         "TestParallaxLayerElement.test_draw_game_pane_projects_repeating_y_tiles_to_top_left",
         "TestParallaxLayerElement.test_draw_game_pane_projects_vertical_camera_parallax_to_top_left",
         "TestParallaxLayerElement.test_draw_game_pane_scales_non_repeating_layer_proportionally_to_world_height",
         "TestParallaxLayerElement.test_draw_game_pane_scales_repeating_layer_and_tiles_across_world_width",
         "test_camera_offset_visibility_and_protocol_defaults",
+        "test_draw_game_pane_applies_independent_scale_x_scale_y_and_scaled_tiling",
         "test_draw_game_pane_projects_offset_y_from_bottom_left_to_top_left",
         "test_draw_game_pane_projects_repeating_y_tiles_to_top_left",
         "test_draw_game_pane_projects_vertical_camera_parallax_to_top_left",
@@ -1154,9 +1157,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py": {
       "summary": "Tests for SceneProjectionBuilder.",
       "category": "unit",
-      "hash": "sha256:5f110f50651b7ba50a210e7b3b45352860ab377dc4c56f60ecc73a0e6196d03a",
+      "hash": "sha256:1443243e504accca3f3f747ac53298b123f45fd2c1e7e6fe87ed4657938161cc",
       "compliance_rules": [],
       "test_cases": [
+        "test_projection_builder_passes_layer_scale_to_parallax_element",
         "test_projection_builder_syncs_static_audio_emitter_visibility_and_updates",
         "test_projection_builder_uses_decoupled_strategy_registries",
         "test_scene_projection_builder_animated_sprite_and_drawing_changed",
@@ -1234,12 +1238,13 @@
     "tests/functional/unit/pacdesigner/commands/test_layer_commands.py": {
       "summary": "Unit tests for parallax layer undoable commands.",
       "category": "unit",
-      "hash": "sha256:3c860bf2df4be818034569cf30bcfd03f96c38c68b8800616895dfae9b49027e",
+      "hash": "sha256:04094bc57ac63f86c8cdbf72537d212639f29802f42721df6740603dfdd877c5",
       "compliance_rules": [],
       "test_cases": [
         "test_add_and_undo_layer_command",
         "test_delete_and_undo_layer_command",
-        "test_update_layer_property_command"
+        "test_update_layer_property_command",
+        "test_update_layer_property_command_atomic_multi_axis_undo"
       ]
     },
     "tests/functional/unit/pacdesigner/commands/test_movement_commands.py": {
@@ -1256,13 +1261,14 @@
     "tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py": {
       "summary": "Unit tests for scene property commands (environment and player).",
       "category": "unit",
-      "hash": "sha256:b5b24881087878c217af9f2cc1d64017c3e767c9f51c24f7e7ed34359a79c6df",
+      "hash": "sha256:65b71fc74f6afe9f360d14edd2da2d40de4724764493fc091151c4774ccb9f27",
       "compliance_rules": [],
       "test_cases": [
         "test_player_and_entrances_commands",
         "test_scene_property_commands_do_not_emit_scene_loaded",
         "test_update_environment_property_command",
-        "test_update_world_bounds_command"
+        "test_update_world_bounds_command",
+        "test_update_world_bounds_command_reset_to_none_and_undo"
       ]
     },
     "tests/functional/unit/pacdesigner/commands/test_static_audio_commands.py": {
@@ -1452,11 +1458,21 @@
     "tests/functional/unit/pacdesigner/inspector/environment/test_environment_inspector.py": {
       "summary": "Unit tests for EnvironmentInspector.",
       "category": "unit",
-      "hash": "sha256:2bd1b4d07086032a64504915e21cc0bded18315c0f71c0eb29bedf672a075028",
+      "hash": "sha256:84b346b8dec9769244b72ddbe071dcff1edb0e0cbfbdeb08f7181a2aa29e8fa9",
       "compliance_rules": [],
       "test_cases": [
-        "test_environment_inspector_refresh",
-        "test_environment_inspector_world_bounds_spinboxes"
+        "test_environment_inspector_omits_world_bounds_controls",
+        "test_environment_inspector_refresh"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/environment/test_scene_environment_inspector.py": {
+      "summary": "Unit tests for SceneEnvironmentInspector (scene-level world_bounds editing).",
+      "category": "unit",
+      "hash": "sha256:070c573dc0acafe47c24f89ca9e8083cbec4e3e534574265f0b469f060d98dfe",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_scene_environment_inspector_defaults_and_toggle",
+        "test_scene_environment_inspector_fallback_1280x720_and_two_tier_commit"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/environment/test_static_audio_emitter_inspector.py": {
@@ -1642,12 +1658,13 @@
     "tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py": {
       "summary": "Unit tests for InspectorPanel, WalkboxInspector, and HotspotInspector.",
       "category": "unit",
-      "hash": "sha256:5bcfee2628db76963c4ad33c04eebaffdc9e891534c8d7ca849ea3bd60551ce2",
+      "hash": "sha256:bc9e3c75d9e39d2c26ecb41d3973e26f1122464db7a293db8b20c52fe9d49589",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_inspector_fields",
         "test_hotspot_inspector_vertex_selected_slot",
         "test_inspector_panel_entrance_and_player_perspective_selection",
+        "test_inspector_panel_routes_environment_to_scene_environment_inspector",
         "test_inspector_panel_static_audio_emitter_routing",
         "test_inspector_panel_switching",
         "test_walkbox_inspector_spinners"
@@ -1656,10 +1673,12 @@
     "tests/functional/unit/pacdesigner/inspector/test_layer_inspector.py": {
       "summary": "Unit tests for LayerInspector.",
       "category": "unit",
-      "hash": "sha256:56f38b256b43f3433a0b23074974a197c3c858d4b67972dc5049ee418408605a",
+      "hash": "sha256:16ab1c56b14c6dad35e6b1e8f15a52d3cb7bfa6ed5be47d5d0bc35112d0af833",
       "compliance_rules": [],
       "test_cases": [
-        "test_layer_inspector_edits_and_undo"
+        "test_layer_inspector_edits_and_undo",
+        "test_layer_inspector_non_uniform_scale_and_ratio_preservation_with_clamping",
+        "test_layer_inspector_scale_controls_keep_aspect_ratio_and_atomic_undo"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py": {
@@ -2761,11 +2780,12 @@
     "tests/functional/unit/pacframework/core/scene/test_models.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:e7be17dcfa7bf1fad1ddd17ca436f97188f214de44dcc3d35e2dca170a8876e1",
+      "hash": "sha256:a2b88b4384b373b4aa3c774aa2cb8fd7ae85684ec4fde846e8239ee13c9a6160",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_audio_config_parsing",
         "test_scene_model_instantiation",
+        "test_scenery_layer_model_scale_defaults_and_validation",
         "test_world_bounds_model_standalone"
       ]
     },
@@ -2971,19 +2991,23 @@
     "tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py": {
       "summary": "Unit tests for ParallaxSceneryRenderer.",
       "category": "unit",
-      "hash": "sha256:0334667877968ea15000b5d3179315bb16de180bf3f4e10b7bffc64b2ed92ef1",
+      "hash": "sha256:8d0108b2346446fc307afd7aafd506c1121ef47d05e872c1deed1d68f6b1ef87",
       "compliance_rules": [],
       "test_cases": [
         "TestParallaxSceneryRenderer",
         "TestParallaxSceneryRenderer.test_draw_background_and_foreground",
+        "TestParallaxSceneryRenderer.test_draw_layers_applies_independent_scale_without_legacy_world_stretch",
         "TestParallaxSceneryRenderer.test_draw_layers_scales_non_repeating_layer_proportionally_to_world_bounds_height",
         "TestParallaxSceneryRenderer.test_draw_layers_scales_repeating_layer_proportionally_to_world_bounds_height",
+        "TestParallaxSceneryRenderer.test_draw_layers_tiles_vertically_with_repeat_y_and_scaled_step",
         "TestParallaxSceneryRenderer.test_draw_layers_with_filter_and_mock_window",
         "TestParallaxSceneryRenderer.test_load_scene_textures_and_clear",
         "TestParallaxSceneryRenderer.test_resolve_texture_existing_and_missing",
         "test_draw_background_and_foreground",
+        "test_draw_layers_applies_independent_scale_without_legacy_world_stretch",
         "test_draw_layers_scales_non_repeating_layer_proportionally_to_world_bounds_height",
         "test_draw_layers_scales_repeating_layer_proportionally_to_world_bounds_height",
+        "test_draw_layers_tiles_vertically_with_repeat_y_and_scaled_step",
         "test_draw_layers_with_filter_and_mock_window",
         "test_load_scene_textures_and_clear",
         "test_resolve_texture_existing_and_missing"
@@ -3528,7 +3552,7 @@
     "tests/functional/unit/pacframework/rendering/test_layout.py": {
       "summary": "Unit tests for canonical layout geometry calculations (pacframework.rendering.layout).",
       "category": "unit",
-      "hash": "sha256:8f606b562cd02c1c4a86ddcaed75ca03c32ea379061a10f2a1c5ca117b261b92",
+      "hash": "sha256:a4aec0186ed168680eb6ef375a13353a0310ddaf2f30ba5140cf4b674ea33f62",
       "compliance_rules": [],
       "test_cases": [
         "TestCalculateDrawboxRect",
@@ -3540,6 +3564,9 @@
         "TestCalculateEntitySpriteRect.test_basic_sprite_rect_centered_at_pivot",
         "TestCalculateEntitySpriteRect.test_ground_offset_and_render_y_offset_elevation",
         "TestCalculateEntitySpriteRect.test_scaled_sprite_rect",
+        "TestCalculateParallaxLayerSize",
+        "TestCalculateParallaxLayerSize.test_non_positive_heights_fallback",
+        "TestCalculateParallaxLayerSize.test_proportional_fit_and_independent_axis_scaling",
         "TestProjectBottomLeftToTopLeft",
         "TestProjectBottomLeftToTopLeft.test_canvas_inversion_at_bottom_origin",
         "TestProjectBottomLeftToTopLeft.test_canvas_inversion_at_top_of_scene",
@@ -3548,6 +3575,8 @@
         "test_canvas_inversion_at_top_of_scene",
         "test_drawbox_bounds_and_ground_pivot",
         "test_ground_offset_and_render_y_offset_elevation",
+        "test_non_positive_heights_fallback",
+        "test_proportional_fit_and_independent_axis_scaling",
         "test_scaled_sprite_rect",
         "test_shadow_rect_dimensions_and_centering",
         "test_shadow_rect_perspective_scaling"

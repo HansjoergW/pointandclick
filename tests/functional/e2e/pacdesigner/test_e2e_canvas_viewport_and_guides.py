@@ -9,7 +9,7 @@ from pacdesigner.canvaspane.panes.editor_pane import EditorPane
 from pacdesigner.canvaspane.panes.game_pane import GamePane
 from pacdesigner.canvaspane.protocols import CanvasElement
 from pacdesigner.canvaspane.registries import drawing_projector_registry, movement_trajectory_registry
-from pacframework.core.navigation.geometry import Dimension, Point
+from pacframework.core.navigation.geometry import Point
 
 
 def _verify_zoom_invariant_handle_hit(*, driver: DesignerAppDriver) -> None:
@@ -104,15 +104,22 @@ def test_canvas_viewport_clipping_parallax_scrollbars_and_pin_mode(designer_driv
     game_pane = pm.get_pane(name="game_pane")
     assert isinstance(game_pane, GamePane)
 
-    driver.step("Step 1: Configure world_bounds & parallax layer via live UI and verify scrollbars")
-    game_pane.set_viewport_size(size=Dimension(width=320, height=240))
-    driver.select_tree_item(item_id="background")
-    driver.edit_world_bounds_in_inspector(width=640, height=480)
+    driver.step(
+        "Step 1: Configure world_bounds & scaled parallax layer via live UI and verify automatic scrollbar sync"
+    )
+    driver.select_tree_item(item_id="environment")
+    driver.edit_world_bounds_in_inspector(width=1920, height=960)
     driver.add_layer_via_tree_context_menu()
     layer_id = driver.context.scene.scenery.layers[-1].id
     driver.select_tree_item(item_id=f"layer:{layer_id}")
-    driver.edit_layer_in_inspector(z_index=-10, scroll_x=0.5)
-    canvas.refresh_parallax_scrollbars()
+    driver.edit_layer_in_inspector(z_index=-10, scroll_x=0.5, keep_aspect_ratio=False, scale_x=1.5, scale_y=0.75)
+    assert driver._scene_model is not None
+    from pacdesigner.canvaspane.elements.parallax_layer_element import ParallaxLayerElement
+
+    layer_elem = driver._scene_model.get_element(entity_id=f"layer:{layer_id}")
+    assert isinstance(layer_elem, ParallaxLayerElement)
+    assert layer_elem._scale_x == pytest.approx(1.5)
+    assert layer_elem._scale_y == pytest.approx(0.75)
     assert not canvas._h_scrollbar.isHidden()
     assert not canvas._v_scrollbar.isHidden()
 

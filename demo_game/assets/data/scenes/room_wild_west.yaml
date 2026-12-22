@@ -41,21 +41,25 @@ scenery:
   - id: layer_1
     image: assets/backgrounds/wild_west_far_back.jpeg
     z_index: -20
-    scroll_factor_x: 0.45
+    scroll_factor_x: 0.4
     scroll_factor_y: 1.0
     repeat_x: false
     repeat_y: false
     offset_x: 0
-    offset_y: 80
+    offset_y: 99
+    scale_x: 0.9
+    scale_y: 0.9
   - id: layer_2
     image: assets/backgrounds/wild_west_med_back_3.png
     z_index: -10
-    scroll_factor_x: 0.55
+    scroll_factor_x: 0.6
     scroll_factor_y: 1.0
     repeat_x: false
     repeat_y: false
     offset_x: 0
-    offset_y: 10
+    offset_y: 20
+    scale_x: 0.85
+    scale_y: 0.85
   - id: layer_3
     image: assets/backgrounds/wild_west_building_front_3.png
     z_index: -5
@@ -65,8 +69,10 @@ scenery:
     repeat_y: false
     offset_x: 0
     offset_y: -30
+    scale_x: 1.05
+    scale_y: 1.05
   world_bounds:
-    width: 1920
+    width: 1500
     height: 360
   drawings: []
 hotspots: []

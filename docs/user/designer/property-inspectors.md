@@ -53,8 +53,8 @@ Selecting a drawing parent node or any of its component child nodes in the Hiera
 ## 3. Environment, Parallax, Audio & Player Inspectors
 
 - **World Bounds & Parallax Layers (`F-DSN-INSPECTOR-012`):**
-  - Environment/Scene Inspector edits `world_bounds` (`width`, `height`) with undo/redo.
-  - Selecting a layer under **Environment → Layers** opens the Layer Inspector for `image`, `z_index`, `scroll_factor_x`, `scroll_factor_y`, `offset_x`, `offset_y`, `repeat_x`, and `repeat_y`.
+  - Selecting the **Environment** node mounts the dedicated Scene Environment Inspector with a **Use Custom World Bounds** toggle and **World Width** / **World Height** spinboxes (defaulting to the project's configured virtual viewport from `game_config.json`, fallback `1280x720`). Toggling or editing immediately updates canvas parallax scrollbars, `GamePane` clipping, and layer sizing with atomic undo/redo.
+  - Selecting a layer under **Environment → Layers** opens the Layer Inspector for `image`, `z_index`, `scroll_factor_x`, `scroll_factor_y`, `offset_x`, `offset_y`, `scale_x` / `scale_y` (with a non-persisted **Keep Aspect Ratio** lock preserving the active ratio in a single atomic undo step), `repeat_x`, and `repeat_y`.
 - **Background, Foreground & Scene Audio (`F-DSN-INSPECTOR-008`):**
   - Background and Foreground inspectors display image dimensions and let you swap art via the scoped image picker.
   - Scene Audio inspector configures independent background music and ambience channels (track, volume, loop, fade-in).

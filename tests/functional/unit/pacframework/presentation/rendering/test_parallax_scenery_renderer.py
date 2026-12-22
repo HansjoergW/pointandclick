@@ -223,3 +223,103 @@ class TestParallaxSceneryRenderer:
             drawn_rect = call.args[1]
             assert drawn_rect.width == pytest.approx(640.0)
             assert drawn_rect.height == pytest.approx(360.0)
+
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-002-C-005", hash="a9412")
+    def test_draw_layers_applies_independent_scale_without_legacy_world_stretch(self) -> None:
+        """Layers with scroll_factor=1.0 and offset=0 use calculate_parallax_layer_size, not full-world stretch."""
+        cam = CameraController(
+            viewport_size=Dimension(width=640, height=360),
+            world_size=Dimension(width=1920, height=360),
+        )
+        cam.snap_to(position=Point(x=320, y=180))
+
+        layer = SceneryLayerModel(
+            id="layer_scaled_fg",
+            image="assets/backgrounds/wide_buildings_mid.png",
+            z_index=-5,
+            scroll_factor_x=1.0,
+            scroll_factor_y=1.0,
+            offset_x=0,
+            offset_y=0,
+            scale_x=1.5,
+            scale_y=0.5,
+        )
+        scene = _make_dummy_scene(
+            layers=[layer],
+            world_bounds=WorldBoundsModel(width=1920, height=360),
+        )
+        renderer = ParallaxSceneryRenderer(assets_path=ASSETS_PATH)
+        mock_tex = MagicMock()
+        mock_tex.width = 400
+        mock_tex.height = 180
+        renderer.layer_textures = [(layer, mock_tex)]
+
+        with patch("arcade.draw_texture_rect") as mock_draw:
+            renderer.draw_layers(
+                scene=scene,
+                camera_controller=cam,
+                filter_fn=lambda z: z < 0,
+                viewport_width=640.0,
+                viewport_height=360.0,
+            )
+
+        assert mock_draw.call_count == 1
+        drawn_rect = mock_draw.call_args.args[1]
+        # base_scale = 360 / 180 = 2.0 -> 800 * 1.5 = 1200, 360 * 0.5 = 180
+        assert drawn_rect.left == pytest.approx(0.0)
+        assert drawn_rect.bottom == pytest.approx(0.0)
+        assert drawn_rect.width == pytest.approx(1200.0)
+        assert drawn_rect.height == pytest.approx(180.0)
+
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-002-C-005", hash="a9412")
+    def test_draw_layers_tiles_vertically_with_repeat_y_and_scaled_step(self) -> None:
+        """Layers with repeat_y=True tile vertically stepping by scaled_h from offset_y."""
+        cam = CameraController(
+            viewport_size=Dimension(width=640, height=360),
+            world_size=Dimension(width=1920, height=720),
+        )
+        cam.snap_to(position=Point(x=320, y=180))
+
+        layer = SceneryLayerModel(
+            id="layer_tile_y",
+            image="assets/backgrounds/wide_mountains_bg.png",
+            z_index=-10,
+            scroll_factor_x=1.0,
+            scroll_factor_y=1.0,
+            repeat_x=False,
+            repeat_y=True,
+            offset_x=20,
+            offset_y=10,
+            scale_x=0.5,
+            scale_y=0.25,
+        )
+        scene = _make_dummy_scene(
+            layers=[layer],
+            world_bounds=WorldBoundsModel(width=1920, height=720),
+        )
+        renderer = ParallaxSceneryRenderer(assets_path=ASSETS_PATH)
+        mock_tex = MagicMock()
+        mock_tex.width = 400
+        mock_tex.height = 360
+        renderer.layer_textures = [(layer, mock_tex)]
+
+        with patch("arcade.draw_texture_rect") as mock_draw:
+            renderer.draw_layers(
+                scene=scene,
+                camera_controller=cam,
+                filter_fn=lambda z: z < 0,
+                viewport_width=640.0,
+                viewport_height=360.0,
+            )
+
+        # base_scale = 720 / 360 = 2.0 -> scaled_w = 800 * 0.5 = 400, scaled_h = 720 * 0.25 = 180
+        assert mock_draw.call_count >= 3
+        drawn_ys = sorted(call.args[1].bottom for call in mock_draw.call_args_list)
+        for call in mock_draw.call_args_list:
+            rect = call.args[1]
+            assert rect.left == pytest.approx(20.0)
+            assert rect.width == pytest.approx(400.0)
+            assert rect.height == pytest.approx(180.0)
+        # Adjacent tiles step by exactly scaled_h = 180.0
+        for idx in range(1, len(drawn_ys)):
+            assert drawn_ys[idx] - drawn_ys[idx - 1] == pytest.approx(180.0)

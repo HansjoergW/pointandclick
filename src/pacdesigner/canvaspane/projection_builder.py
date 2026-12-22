@@ -262,6 +262,8 @@ class SceneProjectionBuilder(QObject):
                     scroll_factor_y=layer.scroll_factor_y,
                     offset_x=layer.offset_x,
                     offset_y=layer.offset_y,
+                    scale_x=layer.scale_x,
+                    scale_y=layer.scale_y,
                     repeat_x=layer.repeat_x,
                     repeat_y=layer.repeat_y,
                     world_width=float(target_w),

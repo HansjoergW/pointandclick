@@ -118,16 +118,27 @@ class InspectorDriverMixin:
         self._pace(f"Edited hotspot in inspector: name='{name}', walk_to=({walk_to_x}, {walk_to_y})")
 
     def edit_world_bounds_in_inspector(self, *, width: int, height: int) -> None:
-        """Edit world_bounds width and height in EnvironmentInspector."""
-        from pacdesigner.inspector.environment.environment_inspector import EnvironmentInspector
+        """Edit world_bounds width and height in SceneEnvironmentInspector."""
+        from pacdesigner.inspector.environment.scene_environment_inspector import SceneEnvironmentInspector
 
         w = self._window.inspector_panel._current_widget
-        assert isinstance(w, EnvironmentInspector)
+        assert isinstance(w, SceneEnvironmentInspector)
+        if not w._custom_bounds_chk.isChecked():
+            w._custom_bounds_chk.setChecked(True)
         w._wb_width_spin.setValue(width)
         w._wb_width_spin.editingFinished.emit()
         w._wb_height_spin.setValue(height)
         w._wb_height_spin.editingFinished.emit()
         self._pace(f"Edited world bounds in inspector to {width}x{height}")
+
+    def toggle_custom_world_bounds_in_inspector(self, *, enabled: bool) -> None:
+        """Toggle Use Custom World Bounds checkbox in SceneEnvironmentInspector."""
+        from pacdesigner.inspector.environment.scene_environment_inspector import SceneEnvironmentInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, SceneEnvironmentInspector)
+        w._custom_bounds_chk.setChecked(enabled)
+        self._pace(f"Toggled custom world bounds to {enabled}")
 
     def edit_audio_in_inspector(
         self,
@@ -252,6 +263,9 @@ class InspectorDriverMixin:
         offset_y: int | None = None,
         repeat_x: bool | None = None,
         repeat_y: bool | None = None,
+        keep_aspect_ratio: bool | None = None,
+        scale_x: float | None = None,
+        scale_y: float | None = None,
     ) -> None:
         """Edit parallax layer properties in LayerInspector."""
         from pacdesigner.inspector.layer_inspector import LayerInspector
@@ -259,13 +273,26 @@ class InspectorDriverMixin:
         w = self._window.inspector_panel._current_widget
         assert isinstance(w, LayerInspector)
         w._z_index_spin.setValue(z_index)
+        w._z_index_spin.editingFinished.emit()
         w._scroll_x_spin.setValue(scroll_x)
+        w._scroll_x_spin.editingFinished.emit()
         if scroll_y is not None:
             w._scroll_y_spin.setValue(scroll_y)
+            w._scroll_y_spin.editingFinished.emit()
         if offset_x is not None:
             w._offset_x_spin.setValue(offset_x)
+            w._offset_x_spin.editingFinished.emit()
         if offset_y is not None:
             w._offset_y_spin.setValue(offset_y)
+            w._offset_y_spin.editingFinished.emit()
+        if keep_aspect_ratio is not None:
+            w._keep_aspect_chk.setChecked(keep_aspect_ratio)
+        if scale_x is not None:
+            w._scale_x_spin.setValue(scale_x)
+            w._scale_x_spin.editingFinished.emit()
+        if scale_y is not None:
+            w._scale_y_spin.setValue(scale_y)
+            w._scale_y_spin.editingFinished.emit()
         if repeat_x is not None:
             w._repeat_x_chk.setChecked(repeat_x)
         if repeat_y is not None:

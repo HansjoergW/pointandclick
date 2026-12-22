@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-21T14:31:13.884134+00:00",
+  "generated_at": "2026-12-22T09:06:32.733521+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -817,7 +817,7 @@
     "src/pacframework/core/scene/models.py": {
       "summary": "Data models for scenes, scenery layers, and scene world bounds.",
       "layer": "core",
-      "hash": "sha256:905b005ee9637053ba0c217c9885013fd22183c990239a3941a9fba6a95d3a77",
+      "hash": "sha256:153cb99f0905b61345b6c9771191766f42bf6ead2fa32cc365f73a36f45bf3f7",
       "symbols": [
         "DrawingModel",
         "PlayerSceneModel",
@@ -1042,7 +1042,7 @@
     "src/pacframework/presentation/rendering/parallax_scenery_renderer.py": {
       "summary": "Parallax Scenery Renderer.",
       "layer": "presentation",
-      "hash": "sha256:db1a4d1f89b7f314d062feaa59b53f9d01d1307732bc9d39cab4e3583dcc28b2",
+      "hash": "sha256:db38a43fe8a204f803fb7f0e3c3a03808c27aa54d2d1e76a064cd316c404b57a",
       "symbols": [
         "ParallaxSceneryRenderer"
       ]
@@ -1322,11 +1322,12 @@
     "src/pacframework/rendering/layout.py": {
       "summary": "Canonical layout and geometry calculation functions for runtime rendering and editor tooling parity.",
       "layer": "rendering",
-      "hash": "sha256:b9bcdf6268f6fc04d8f31795491f4a0eb8b7da8e47cb168ea0f2b1a0d0a7440c",
+      "hash": "sha256:1635505ef5d4f43250435969389e01933afd69ce85144e40112c69c4771eccb3",
       "symbols": [
         "calculate_drawbox_rect",
         "calculate_entity_shadow_rect",
         "calculate_entity_sprite_rect",
+        "calculate_parallax_layer_size",
         "project_bottom_left_to_top_left"
       ]
     },
@@ -1482,7 +1483,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:1a6b872d8f01eb4675dcc23dcb819c004e7f9fd1c5764f356766cd9ddb686e05",
+      "hash": "sha256:ecab1ea6f45f2fd911b460360dc4fcc9718bf8b7b6996cf6c52597b10627ab30",
       "symbols": [
         "MainWindow"
       ]
@@ -1644,7 +1645,7 @@
     "src/pacdesigner/canvaspane/elements/parallax_layer_element.py": {
       "summary": "Parallax scenery layer canvas element for GamePane rendering.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:2809d7afc0bd92aabcef2d708b1c6a01d39813bfa1fd3f583e237c8b8865b54b",
+      "hash": "sha256:1611b7f7b53b69f9b92697c23e888745c5c976a75e760d91a02167933b68a59a",
       "symbols": [
         "ParallaxLayerElement"
       ]
@@ -1784,7 +1785,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:de8a4fab139a03c26963f4a7b4e9a2e470cf7bc62f3d981f158606b88d2478fc",
+      "hash": "sha256:21785bc5fd31aca895a23d64e9e3f351258e1dde81cd1baf6612f1e10cdec1a0",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1951,7 +1952,7 @@
     "src/pacdesigner/commands/layer_commands.py": {
       "summary": "Reversible commands for parallax scenery layer manipulations.",
       "layer": "designer.commands",
-      "hash": "sha256:d7a217b9fa6bdf4401f8c7343a5e2a5c55e6ab0bae1f15d56d1a6d7afa98a0ef",
+      "hash": "sha256:4e344bc7a8e5438bf126c04e0050e9f9d2e8f1d5eed25468ea269d3e55ce058a",
       "symbols": [
         "AddLayerCommand",
         "DeleteLayerCommand",
@@ -1972,7 +1973,7 @@
     "src/pacdesigner/commands/scene_property_commands.py": {
       "summary": "Commands for mutating scene-level environment, audio, player, and entrances properties.",
       "layer": "designer.commands",
-      "hash": "sha256:d381f52a42b8709f2cdf1a8d410037f237852831526a5a94a87eb723f55a2f78",
+      "hash": "sha256:3816f854c647a291507a386c7f1d1014a61ca94c83a8a7a2b2356456eafb6911",
       "symbols": [
         "RemoveEntranceCommand",
         "SetEntranceCommand",
@@ -2136,7 +2137,7 @@
     "src/pacdesigner/hierarchy/scene_tree_view.py": {
       "summary": "Tree view displaying scene component hierarchy with dual-column visibility toggles and selection sync.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:ba0a82bd361f35a344ea56bdda1c680301e091292b8bfffd4690d9f71888a031",
+      "hash": "sha256:ffcc2cf397bae3e70bdb60c603de90de61f67eed5dcedb181017c51f1603fbdb",
       "symbols": [
         "SceneTreeView"
       ]
@@ -2223,10 +2224,11 @@
     "src/pacdesigner/inspector/environment/__init__.py": {
       "summary": "Package exports for environment property inspectors.",
       "layer": "designer.inspector",
-      "hash": "sha256:706efeefca46a5863940dc2fa9ecb76989dc87ccd14794ad64a755058ac419ef",
+      "hash": "sha256:e5100f14e3958cd6dacc57f05a8ed920b880129191493ddc16b5b79e63e37d3a",
       "symbols": [
         "AudioInspector",
         "EnvironmentInspector",
+        "SceneEnvironmentInspector",
         "StaticAudioEmitterInspector"
       ]
     },
@@ -2241,9 +2243,17 @@
     "src/pacdesigner/inspector/environment/environment_inspector.py": {
       "summary": "EnvironmentInspector editing background and foreground image layers.",
       "layer": "designer.inspector",
-      "hash": "sha256:a77c2edaafb6ecf44545aaaecfb099d91cfcda0d3b79bb021ec8b05966450f87",
+      "hash": "sha256:3b8c4066e1c190cc3dc27f18ff9e3c9aefe03d5ed0888281707ddc4579ec4bb7",
       "symbols": [
         "EnvironmentInspector"
+      ]
+    },
+    "src/pacdesigner/inspector/environment/scene_environment_inspector.py": {
+      "summary": "SceneEnvironmentInspector editing scene-level world_bounds configuration.",
+      "layer": "designer.inspector",
+      "hash": "sha256:9f88d1e9ab582af557c02ac931da1419931b1dfa3f81453d8ef7731216dd2175",
+      "symbols": [
+        "SceneEnvironmentInspector"
       ]
     },
     "src/pacdesigner/inspector/environment/static_audio_emitter_inspector.py": {
@@ -2273,7 +2283,7 @@
     "src/pacdesigner/inspector/inspector_panel.py": {
       "summary": "InspectorPanel hosting dynamic property forms based on active selection.",
       "layer": "designer.inspector",
-      "hash": "sha256:6034fb01c89acdcc648d2a9917fb5d74e3253e639b9654644068f47e47052329",
+      "hash": "sha256:b966fb161d4c4b31aae9d6e3d762ce588749b24dd253c6ebbc4e68184e0dd95c",
       "symbols": [
         "InspectorPanel",
         "InspectorWidgetProtocol"
@@ -2282,7 +2292,7 @@
     "src/pacdesigner/inspector/layer_inspector.py": {
       "summary": "LayerInspector for editing parallax SceneryLayerModel properties.",
       "layer": "designer.inspector",
-      "hash": "sha256:5b88b6518ead7a338cd43c08c77e52829cb8e8d1d84362bb87522e22bca6c0e0",
+      "hash": "sha256:7a3e22602071bd0fa3255fc85504646a6d2906011c803ce662882c8c65225b11",
       "symbols": [
         "LayerInspector"
       ]

@@ -72,15 +72,23 @@ def test_inspector_hotspot_environment_world_bounds_and_audio(designer_driver: D
     driver.undo()
     assert len(hs.polygon.vertices) == initial_poly_len
 
-    driver.step("Step 2: Edit world_bounds in EnvironmentInspector with Undo/Redo")
+    driver.step(
+        "Step 2: Edit world_bounds in SceneEnvironmentInspector with toggle + Undo/Redo, verify Background clean"
+    )
     driver.select_tree_item(item_id="background")
     assert driver.get_active_inspector_class_name() == "EnvironmentInspector"
+    driver.select_tree_item(item_id="environment")
+    assert driver.get_active_inspector_class_name() == "SceneEnvironmentInspector"
     driver.edit_world_bounds_in_inspector(width=2560, height=1200)
     assert driver.context.scene.scenery.world_bounds is not None
     assert driver.context.scene.scenery.world_bounds.width == 2560
     assert driver.context.scene.scenery.world_bounds.height == 1200
+    driver.toggle_custom_world_bounds_in_inspector(enabled=False)
+    assert driver.context.scene.scenery.world_bounds is None
     driver.undo()
-    assert driver.context.scene.scenery.world_bounds is None or driver.context.scene.scenery.world_bounds.height != 1200
+    assert driver.context.scene.scenery.world_bounds is not None
+    assert driver.context.scene.scenery.world_bounds.width == 2560
+    assert driver.context.scene.scenery.world_bounds.height == 1200
 
     driver.step("Step 3: Edit BGM and Ambience volume, loop, and fade-in in AudioInspector")
     driver.select_tree_item(item_id="audio")
@@ -129,7 +137,7 @@ def test_inspector_entrances_and_parallax_layer_editing(designer_driver: Designe
     driver.undo()
     assert driver.context.scene.player.entrances["gate"].direction != "left"
 
-    driver.step("Step 2: Add parallax layer via QMenu and edit all LayerInspector fields with Undo")
+    driver.step("Step 2: Add parallax layer via QMenu and edit all LayerInspector fields + Scale/Keep Aspect Ratio")
     driver.add_layer_via_tree_context_menu()
     layer_id = driver.context.scene.scenery.layers[-1].id
     driver.select_tree_item(item_id=f"layer:{layer_id}")
@@ -140,6 +148,8 @@ def test_inspector_entrances_and_parallax_layer_editing(designer_driver: Designe
         scroll_y=0.5,
         offset_x=12,
         offset_y=-8,
+        keep_aspect_ratio=True,
+        scale_x=2.0,
         repeat_x=True,
         repeat_y=False,
     )
@@ -149,8 +159,14 @@ def test_inspector_entrances_and_parallax_layer_editing(designer_driver: Designe
     assert layer.scroll_factor_y == pytest.approx(0.5, abs=0.02)
     assert layer.offset_x == 12
     assert layer.offset_y == -8
+    assert layer.scale_x == pytest.approx(2.0, abs=0.02)
+    assert layer.scale_y == pytest.approx(2.0, abs=0.02)
     assert layer.repeat_x is True
     assert layer.repeat_y is False
     driver.undo()
     layer_after = next(ly for ly in driver.context.scene.scenery.layers if ly.id == layer_id)
     assert layer_after.repeat_x is False
+    driver.undo()
+    layer_unscaled = next(ly for ly in driver.context.scene.scenery.layers if ly.id == layer_id)
+    assert layer_unscaled.scale_x == pytest.approx(1.0, abs=0.02)
+    assert layer_unscaled.scale_y == pytest.approx(1.0, abs=0.02)

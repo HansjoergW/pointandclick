@@ -108,6 +108,7 @@ class MainWindow(QMainWindow):
         self._context.scene_saved.connect(self._update_status)
         self._context.project_root_changed.connect(lambda _: self._refresh_scene_selector())
         self._context.project_root_changed.connect(lambda _: self._sync_game_pane_viewport())
+        self._context.environment_changed.connect(self._sync_game_pane_viewport)
         self._context.pane_visibility_changed.connect(self._on_pane_visibility_changed)
         self._canvas_view.cursor_moved.connect(self._update_cursor_coords)
         self._canvas_view.cursor_left.connect(self._coords_label.clear)

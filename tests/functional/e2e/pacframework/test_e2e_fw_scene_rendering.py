@@ -48,7 +48,10 @@ def _patch_rendering_scene(scene_data: dict[str, Any]) -> None:
                 "z_index": -5,
                 "scroll_factor_x": 0.5,
                 "scroll_factor_y": 0.5,
+                "scale_x": 1.5,
+                "scale_y": 0.5,
                 "repeat_x": True,
+                "repeat_y": True,
             },
             {
                 "id": "foreground_overlay",
@@ -100,9 +103,15 @@ def test_scene_rendering_parallax_perspective_and_sprites(
     patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_patch_rendering_scene)
     driver = make_driver(starting_scene="scene_primary")
 
-    driver.step("Step 1: Execute headless render_frame() and verify near-horizon scale clamping at 1.5")
+    driver.step(
+        "Step 1: Execute headless render_frame() and verify scaled parallax layer + near-horizon scale clamping"
+    )
     driver.advance_frames(count=1)
     driver.render_frame()
+    scale_x, scale_y, repeat_y = driver.get_parallax_layer_scale(layer_id="parallax_backdrop")
+    assert scale_x == pytest.approx(1.5)
+    assert scale_y == pytest.approx(0.5)
+    assert repeat_y is True
     near_scale = driver.get_player_scale()
     assert 0.7 <= near_scale <= 1.5
     assert near_scale == pytest.approx(1.5, abs=0.05)

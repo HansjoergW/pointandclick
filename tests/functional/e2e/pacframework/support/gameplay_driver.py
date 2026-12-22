@@ -94,6 +94,13 @@ class GameplayAppDriver:
         if self._headed:
             self._window.flip()
 
+    def get_parallax_layer_scale(self, *, layer_id: str) -> tuple[float, float, bool]:
+        """Return (scale_x, scale_y, repeat_y) for a parallax layer in the active scene."""
+        scene = self._view.context.scene_manager.current_scene
+        assert scene is not None
+        layer = next(ly for ly in scene.scenery.layers if ly.id == layer_id)
+        return (layer.scale_x, layer.scale_y, layer.repeat_y)
+
     def step(self, description: str) -> None:
         """Announce an E2E scenario step and apply optional slowmo pacing."""
         if self._slowmo_ms > 0:

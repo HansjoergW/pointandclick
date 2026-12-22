@@ -477,3 +477,21 @@ def test_projection_builder_syncs_static_audio_emitter_visibility_and_updates(qa
     assert refreshed.position == QPointF(400.0, float(target_h) - 250.0)
     assert refreshed.max_distance == 500.0
     assert canvas_model.selected_id == "audio_emitter:wind"
+
+
+def test_projection_builder_passes_layer_scale_to_parallax_element(qapp: object) -> None:
+    """SceneProjectionBuilder forwards layer.scale_x and layer.scale_y to ParallaxLayerElement."""
+    from pacdesigner.canvaspane.elements.parallax_layer_element import ParallaxLayerElement
+    from pacframework.core.scene.models import SceneryLayerModel
+
+    _ = qapp
+    ctx = DocumentContext()
+    ctx.scene.scenery.layers = [
+        SceneryLayerModel(id="far", image="", z_index=-10, scale_x=1.75, scale_y=0.6),
+    ]
+    canvas_model = CanvasSceneModel()
+    _builder = SceneProjectionBuilder(context=ctx, scene_model=canvas_model)
+    elem = canvas_model.get_element(entity_id="layer:far")
+    assert isinstance(elem, ParallaxLayerElement)
+    assert elem._scale_x == pytest.approx(1.75)
+    assert elem._scale_y == pytest.approx(0.6)
