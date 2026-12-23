@@ -160,7 +160,7 @@ def _verify_ellipse_movement_section(*, driver: DesignerAppDriver) -> None:
         "        radius_y: 20\n"
         "player:\n"
         "  start_point: [50, 50]\n"
-        "  walkbox: [[10, 10], [100, 10], [100, 100], [10, 100]]\n"
+        "  walkboxes:\n  - id: main\n    polygon: [[10, 10], [100, 10], [100, 100], [10, 100]]\n"
         "hotspots: []\n",
         encoding="utf-8",
     )

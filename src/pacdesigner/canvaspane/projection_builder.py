@@ -319,6 +319,21 @@ class SceneProjectionBuilder(QObject):
                 if isinstance(new_elem, VertexSelectableElement):
                     new_elem.restore_selected_vertex_indices(indices=prev_indices)
 
+    def _rebuild_walkbox_connectivity(self) -> None:
+        """Refresh only the WalkboxConnectivityElement overlay without replacing WalkboxElements."""
+        from pacdesigner.canvaspane.elements.walkbox_element import WalkboxConnectivityElement
+        from pacdesigner.canvaspane.projection.geometry_projection import _project_walkbox_connectivity_elements
+
+        for existing in list(self._scene_model.elements):
+            if isinstance(existing, WalkboxConnectivityElement):
+                self._scene_model.remove_element(entity_id=existing.id)
+        _, target_h = self._context.target_dimensions
+        _project_walkbox_connectivity_elements(
+            context=self._context,
+            scene_model=self._scene_model,
+            scene_height=float(target_h),
+        )
+
     def _on_layer_visibility_changed(self, *, layer_name: str, visible: bool) -> None:
         """Updates visibility of elements on layer visibility change."""
         if layer_name in ("background", "foreground"):
@@ -387,7 +402,16 @@ class SceneProjectionBuilder(QObject):
             return
 
         if (entity_id.startswith("walkbox:") or entity_id == "walkboxes") and pane == "guide":
-            self._rebuild_geometry()
+            if entity_id == "walkboxes":
+                for wb in self._context.scene.player.walkboxes:
+                    wb_elem = self._scene_model.get_element(entity_id=f"walkbox:{wb.id}")
+                    if wb_elem is not None:
+                        wb_elem.set_visible_in_guide_pane(visible=visible)
+            else:
+                wb_elem = self._scene_model.get_element(entity_id=entity_id)
+                if wb_elem is not None:
+                    wb_elem.set_visible_in_guide_pane(visible=visible)
+            self._rebuild_walkbox_connectivity()
             return
 
         elem = self._scene_model.get_element(entity_id=entity_id)

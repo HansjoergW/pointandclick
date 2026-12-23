@@ -38,7 +38,7 @@ def _load_ellipse_scene(*, driver: DesignerAppDriver) -> None:
         "        render_y_offset: 12\n"
         "player:\n"
         "  start_point: [50, 50]\n"
-        "  walkbox: [[10, 10], [100, 10], [100, 100], [10, 100]]\n"
+        "  walkboxes:\n  - id: main\n    polygon: [[10, 10], [100, 10], [100, 100], [10, 100]]\n"
         "hotspots: []\n",
         encoding="utf-8",
     )
@@ -54,13 +54,13 @@ def test_canvas_walkbox_and_hotspot_handle_manipulation(designer_driver: Designe
     assert driver._scene_model is not None
 
     driver.step("Step 1: Select walkbox, Shift+select 2 vertices, drag, and verify dirty & undo")
-    driver.select_tree_item(item_id="walkbox")
+    driver.select_tree_item(item_id="walkbox:main")
     coords_before = driver.get_walkbox_coordinates()
     v0 = driver.game_to_canvas_point(game_x=coords_before[0][0], game_y=coords_before[0][1])
     v1 = driver.game_to_canvas_point(game_x=coords_before[1][0], game_y=coords_before[1][1])
     driver.click_canvas_at(scene_pos=v0, shift=False)
     driver.click_canvas_at(scene_pos=v1, shift=True)
-    walkbox_elem = driver._scene_model.get_element(entity_id="walkbox_main")
+    walkbox_elem = driver._scene_model.get_element(entity_id="walkbox:main")
     assert isinstance(walkbox_elem, WalkboxElement)
     assert walkbox_elem.selected_vertex_indices == {0, 1}
 
@@ -92,10 +92,10 @@ def test_canvas_walkbox_and_hotspot_handle_manipulation(designer_driver: Designe
     assert driver.get_walkbox_coordinates() == coords_before
 
     driver.click_canvas_at(scene_pos=driver.game_to_canvas_point(game_x=-200, game_y=-200))
-    walkbox_elem_after = driver._scene_model.get_element(entity_id="walkbox_main")
+    walkbox_elem_after = driver._scene_model.get_element(entity_id="walkbox:main")
     assert isinstance(walkbox_elem_after, WalkboxElement)
     assert len(walkbox_elem_after.selected_vertex_indices) == 0
-    assert driver.context.selected_item_id == "walkbox"
+    assert driver.context.selected_item_id == "walkbox:main"
 
 
 @pytest.mark.e2e

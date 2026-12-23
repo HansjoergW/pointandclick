@@ -201,7 +201,7 @@ def _assert_restored_two_scenes(
         restored_driver.select_scene_in_toolbar(name_contains="room_test")
         assert restored_driver.get_canvas_zoom() == pytest.approx(scene1_state[0], abs=0.05)
         assert restored_driver.get_canvas_pan() == pytest.approx(scene1_state[1], abs=1.0)
-        assert not restored_driver.context.get_item_visible(entity_id="walkbox", pane="guide")
+        assert not restored_driver.context.get_item_visible(entity_id="walkbox:main", pane="guide")
         assert not restored_driver.context.get_layer_visible(layer="foreground")
     finally:
         restored_driver.close_window()
@@ -220,7 +220,7 @@ def test_project_io_session_restore_and_per_scene_settings(
 
     driver.step("Step 1: Customize zoom, pan, and selective guides via UI on Scene 1 (room_test)")
     driver.toggle_main_pane(pane="guide", visible=False)
-    driver.toggle_hierarchy_visibility(item_id="walkbox", column="guide", checked=False)
+    driver.toggle_hierarchy_visibility(item_id="walkbox:main", column="guide", checked=False)
     driver.zoom_canvas_via_wheel(steps=3)
     driver.pan_canvas_via_drag(dx=45.0, dy=-30.0)
     scene1_state = (driver.get_canvas_zoom(), driver.get_canvas_pan())

@@ -50,7 +50,7 @@ def test_command_undo_walkbox_vertex_delete_and_min_guard(designer_driver: Desig
     driver = designer_driver
 
     driver.step("Step 1: Select walkbox and delete vertex at index 1 via WalkboxInspector UI button (4 -> 3 vertices)")
-    driver.select_tree_item(item_id="walkbox")
+    driver.select_tree_item(item_id="walkbox:main")
     initial_coords = driver.get_walkbox_coordinates()
     assert len(initial_coords) == 4
     removed_coord = initial_coords[1]
@@ -83,7 +83,7 @@ def test_command_undo_forwarding_from_focused_inspector_editor(designer_driver: 
     driver = designer_driver
 
     driver.step("Step 1: Select walkbox and drag vertex via real canvas mouse events so inspector shows spinboxes")
-    driver.select_tree_item(item_id="walkbox")
+    driver.select_tree_item(item_id="walkbox:main")
     initial_coords = driver.get_walkbox_coordinates()
     driver.select_vertices(indices=[0])
     driver.drag_selection(primary_index=0, delta_dx=12.0, delta_dy=0.0)

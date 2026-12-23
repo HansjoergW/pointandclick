@@ -19,17 +19,17 @@ def test_hierarchy_selection_taxonomy_and_clean_labels(designer_driver: Designer
     assert groups[:3] == ["Environment", "Player & Navigation", "Drawings"]
     assert driver.get_tree_selection_mode() == QAbstractItemView.SelectionMode.SingleSelection
 
-    driver.select_tree_item(item_id="walkbox")
-    assert driver.context.selected_item_id == "walkbox"
+    driver.select_tree_item(item_id="walkbox:main")
+    assert driver.context.selected_item_id == "walkbox:main"
     assert driver.scene_model is not None
-    assert driver.scene_model.selected_id == "walkbox_main"
+    assert driver.scene_model.selected_id == "walkbox:main"
     assert driver.get_active_inspector_class_name() == "WalkboxInspector"
 
     driver.step("Step 2: Real canvas clicks on passive items & empty canvas never steal/clear tree selection")
     driver.click_canvas_world(world_x=200.0, world_y=200.0)
-    assert driver.context.selected_item_id == "walkbox"
+    assert driver.context.selected_item_id == "walkbox:main"
     driver.click_canvas_world(world_x=5.0, world_y=5.0)
-    assert driver.context.selected_item_id == "walkbox"
+    assert driver.context.selected_item_id == "walkbox:main"
     driver.click_empty_tree_space()
     assert driver.context.selected_item_id is None
 
@@ -71,7 +71,7 @@ def _assert_column_checkboxes(*, driver: DesignerAppDriver, drawing_id: str, hs_
 
     driver.select_tree_item(item_id="entrances")
     driver.add_entrance_in_inspector(entrance_id="vis_gate")
-    for wireframe_node in ("walkbox", "player", "entrance:vis_gate", f"hotspot:{hs_id}"):
+    for wireframe_node in ("walkbox:main", "player", "entrance:vis_gate", f"hotspot:{hs_id}"):
         assert not driver.has_tree_checkbox(item_id=wireframe_node, column="game"), wireframe_node
         assert driver.has_tree_checkbox(item_id=wireframe_node, column="guide"), wireframe_node
 
@@ -105,9 +105,9 @@ def test_hierarchy_visibility_columns_auto_reveal_and_granular_updates(
 
     driver.step("Step 2: Unchecking dims node; guide toggle isolates entity visibility; selecting auto-reveals")
     assert driver.get_tree_item_foreground_is_dimmed(item_id="foreground")
-    driver.toggle_hierarchy_visibility(item_id="walkbox", column="guide", checked=False)
-    assert driver.context.get_item_visible(entity_id="walkbox", pane="guide") is False
-    assert driver.context.get_item_visible(entity_id="walkbox", pane="game") is True
+    driver.toggle_hierarchy_visibility(item_id="walkbox:main", column="guide", checked=False)
+    assert driver.context.get_item_visible(entity_id="walkbox:main", pane="guide") is False
+    assert driver.context.get_item_visible(entity_id="walkbox:main", pane="game") is True
     assert driver.context.get_pane_visible(pane="game") is True
     assert driver.context.get_pane_visible(pane="guide") is True
 

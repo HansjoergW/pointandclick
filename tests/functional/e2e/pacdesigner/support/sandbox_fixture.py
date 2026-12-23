@@ -125,11 +125,16 @@ def designer_sandbox(tmp_path: Path) -> Path:
         },
         "player": {
             "start_point": [50.0, 50.0],
-            "walkbox": [
-                [10.0, 10.0],
-                [100.0, 10.0],
-                [100.0, 100.0],
-                [10.0, 100.0],
+            "walkboxes": [
+                {
+                    "id": "main",
+                    "polygon": [
+                        [10.0, 10.0],
+                        [100.0, 10.0],
+                        [100.0, 100.0],
+                        [10.0, 100.0],
+                    ],
+                }
             ],
             "initial_action": "wait",
         },

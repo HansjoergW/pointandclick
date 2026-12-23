@@ -151,7 +151,7 @@ def test_shell_toolbar_zones_and_scene_combobox(
     driver.step("Step 4: Verify live Undo and Redo toolbar actions synchronize and revert/reapply geometry")
     assert not driver.is_undo_enabled()
     assert not driver.is_redo_enabled()
-    driver.select_tree_item(item_id="walkbox")
+    driver.select_tree_item(item_id="walkbox:main")
     initial_coords = driver.get_walkbox_coordinates()
     driver.select_vertices(indices=[0])
     driver.drag_selection(primary_index=0, delta_dx=10.0, delta_dy=0.0)

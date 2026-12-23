@@ -164,9 +164,9 @@ class WorkspaceCoordinator(QObject):
             center_y=self._window.canvas_view.pan_offset.y(),
             zoom=self._window.canvas_view.current_zoom,
         )
-        walkbox_visible = self._context.get_layer_visible(layer="walkbox") and self._context.get_item_visible(
-            entity_id="walkbox",
-            pane="guide",
+        walkbox_visible = self._context.get_layer_visible(layer="walkbox") and all(
+            self._context.get_item_visible(entity_id=f"walkbox:{wb.id}", pane="guide")
+            for wb in self._context.scene.player.walkboxes
         )
         guides = GuidesConfigModel(
             background_visible=self._context.get_layer_visible(layer="background"),
@@ -208,7 +208,11 @@ class WorkspaceCoordinator(QObject):
         self._context.set_layer_visible(layer="background", visible=cfg.guides.background_visible)
         self._context.set_layer_visible(layer="foreground", visible=cfg.guides.foreground_visible)
         self._context.set_layer_visible(layer="walkbox", visible=cfg.guides.walkbox_visible)
-        self._context.set_item_visibility(entity_id="walkbox", pane="guide", visible=cfg.guides.walkbox_visible)
+        self._context.set_item_visibility(entity_id="walkboxes", pane="guide", visible=cfg.guides.walkbox_visible)
+        for wb in self._context.scene.player.walkboxes:
+            self._context.set_item_visibility(
+                entity_id=f"walkbox:{wb.id}", pane="guide", visible=cfg.guides.walkbox_visible
+            )
         self._context.set_layer_visible(layer="hotspots", visible=cfg.guides.hotspots_visible)
         self._context.set_layer_visible(layer="drawings", visible=cfg.guides.drawings_visible)
 

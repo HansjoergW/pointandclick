@@ -31,7 +31,7 @@ def test_e2e_workspace_session_and_staging(
     driver.step(description="Step 2: Make real UI edit via canvas vertex drag and toggle walkbox guide")
     assert context.file_path is not None
     disk_before = context.file_path.read_text(encoding="utf-8")
-    driver.toggle_hierarchy_visibility(item_id="walkbox", column="guide", checked=False)
+    driver.toggle_hierarchy_visibility(item_id="walkbox:main", column="guide", checked=False)
     driver.select_walkbox()
     driver.select_vertices(indices=[0])
     driver.drag_selection(primary_index=0, delta_dx=12.0, delta_dy=0.0)
