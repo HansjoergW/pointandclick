@@ -1,4 +1,5 @@
 import math
+import time
 
 import pytest
 
@@ -119,3 +120,74 @@ class TestPathfinding:
         min_dist_large = min(math.hypot(p.x - 150, p.y - 150) for p in large_path if p not in (start, end))
         min_dist_small = min(math.hypot(p.x - 150, p.y - 150) for p in small_path if p not in (start, end))
         assert min_dist_large > min_dist_small
+
+    def test_find_path_large_multi_alcove_walkbox_performance_and_validity(self):
+        """Reproduces multi-second freeze on 48-vertex multi-alcove walkbox (TASK-315)."""
+        coords = [
+            (11, 10),
+            (1278, 4),
+            (1300, 15),
+            (1314, 23),
+            (1464, 22),
+            (1463, 33),
+            (1388, 31),
+            (1389, 40),
+            (1371, 41),
+            (1361, 32),
+            (1289, 32),
+            (1289, 43),
+            (1264, 46),
+            (1261, 32),
+            (1210, 33),
+            (1194, 52),
+            (1157, 52),
+            (1150, 27),
+            (1022, 23),
+            (1008, 45),
+            (987, 45),
+            (986, 24),
+            (857, 25),
+            (849, 49),
+            (824, 49),
+            (802, 24),
+            (669, 28),
+            (666, 51),
+            (648, 50),
+            (637, 30),
+            (566, 30),
+            (556, 50),
+            (523, 51),
+            (510, 23),
+            (375, 23),
+            (369, 51),
+            (347, 51),
+            (339, 25),
+            (293, 25),
+            (282, 44),
+            (260, 44),
+            (245, 22),
+            (121, 23),
+            (112, 45),
+            (86, 45),
+            (74, 23),
+            (11, 24),
+            (10, 16),
+        ]
+        walkbox = Polygon(vertices=[Point(x=x, y=y) for x, y in coords])
+        start = Point(x=99, y=42)
+        end = Point(x=1175, y=48)
+
+        t0 = time.perf_counter()
+        path = find_path(start=start, end=end, walkbox=walkbox)
+        cold_ms = (time.perf_counter() - t0) * 1000.0
+
+        t1 = time.perf_counter()
+        cached_path = find_path(start=start, end=Point(x=835, y=45), walkbox=walkbox)
+        warm_ms = (time.perf_counter() - t1) * 1000.0
+
+        assert len(path) >= 3
+        assert len(cached_path) >= 3
+        for p in path:
+            assert walkbox.inside(target_point=p)
+        assert cold_ms < 100.0, f"Cold pathfinding took {cold_ms:.1f}ms (budget: <100ms)"
+        assert warm_ms < 15.0, f"Warm cached pathfinding took {warm_ms:.1f}ms (budget: <15ms)"

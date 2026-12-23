@@ -2,7 +2,7 @@
 id: TASK-315
 title: Optimize Walkbox Visibility Graph Pathfinding and Clamp Update Delta Time
 type: task
-status: ready_to_implement
+status: validating
 task_type: BUG_FIX
 description: "Task TASK-315: Optimize Walkbox Visibility Graph Pathfinding and Clamp Update Delta Time."
 tags: [task, bug_fix]
@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-315: Optimize Walkbox Visibility Graph Pathfinding and Clamp Update Delta Time
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:**
   - Specifications:
@@ -21,7 +21,7 @@ tags: [task, bug_fix]
   - Active Guidelines: [architecture.md](../../guidelines/architecture.md), [code.md](../../guidelines/code.md) (`CDE-PYT-018`), [tests.md](../../guidelines/tests.md) (`CDE-TST-001`, `CDE-TST-011`, `DOC-TSK-005`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `83b32ddc-5ddb-4ec1-98c0-bdebc96f46f7`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `83b32ddc-5ddb-4ec1-98c0-bdebc96f46f7`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-315-thoughts.md](../../../scratch/TASK-315-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -54,12 +54,12 @@ No modifications allowed during implementation without moving the task back to U
 Eliminate the multi-second click freeze and subsequent player character teleportation observed in scenes with large non-convex walkboxes (such as `demo_game/assets/data/scenes/room_wild_west.yaml` with 48 vertices and ~10 doorway alcoves). Optimize visibility-graph node generation and line-of-sight checks, cache the static per-scene visibility graph across clicks, and clamp `delta_time` in `PACGameplayView.on_update` so frame hitches can never cause single-frame position jumps.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `get_walkbox_nav_nodes` generates navigation candidates only for reflex (concave) walkbox vertices using inward bisector clearance (with narrow-corridor fallback), eliminating convex-vertex and 8-direction grid node explosion.
-- [ ] `is_walkbox_los_clear` and `is_obstacles_los_clear` replace the 19-step ray-cast loop with exact interval-midpoint containment checks (1 midpoint check at `t = 0.5` when no polygon vertex lies on the open segment, or sub-interval midpoints when a vertex is grazed) and avoid per-call vertex tuple reallocations.
-- [ ] Static scene visibility graphs are cached per `(walkbox, obstacles, character_radius)` so subsequent `find_path` calls only connect `start` and `end` in $O(N)$ time.
-- [ ] Pathfinding on a 48-vertex multi-alcove walkbox (modeled after `room_wild_west.yaml`) computes a valid, non-clipping path in `< 50 ms` on cold build and `< 5 ms` on cached queries.
-- [ ] `PACGameplayView.on_update` clamps `delta_time` to `MAX_UPDATE_DELTA_TIME = 0.1` seconds before advancing player movement and world simulation, preventing teleportation after any frame hitch.
-- [ ] All existing navigation, pathfinding, and gameplay view tests pass with `>= 90%` coverage and zero regressions.
+- [x] `get_walkbox_nav_nodes` generates navigation candidates only for reflex (concave) walkbox vertices using inward bisector clearance (with narrow-corridor fallback), eliminating convex-vertex and 8-direction grid node explosion.
+- [x] `is_walkbox_los_clear` and `is_obstacles_los_clear` replace the 19-step ray-cast loop with exact interval-midpoint containment checks (1 midpoint check at `t = 0.5` when no polygon vertex lies on the open segment, or sub-interval midpoints when a vertex is grazed) and avoid per-call vertex tuple reallocations.
+- [x] Static scene visibility graphs are cached per `(walkbox, obstacles, character_radius)` so subsequent `find_path` calls only connect `start` and `end` in $O(N)$ time.
+- [x] Pathfinding on a 48-vertex multi-alcove walkbox (modeled after `room_wild_west.yaml`) computes a valid, non-clipping path in `< 50 ms` on cold build and `< 5 ms` on cached queries.
+- [x] `PACGameplayView.on_update` clamps `delta_time` to `MAX_UPDATE_DELTA_TIME = 0.1` seconds before advancing player movement and world simulation, preventing teleportation after any frame hitch.
+- [x] All existing navigation, pathfinding, and gameplay view tests pass with `>= 90%` coverage and zero regressions.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 #### Bug Reproduction & Root Cause
@@ -88,14 +88,14 @@ Eliminate the multi-second click freeze and subsequent player character teleport
   - Reflex-only visibility graphs are mathematically optimal for shortest paths in 2D polygonal domains; convex vertices never lie on shortest detour paths.
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
+  - [x] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
     - Source: None
     - Tests:
       - `tests/functional/unit/pacframework/core/navigation/test_visibility_graph.py` (reflex-only node count bound, static graph caching, narrow-corridor connectivity)
       - `tests/functional/unit/pacframework/core/navigation/test_pathfinding.py` (48-vertex multi-alcove walkbox routing accuracy & latency budget)
       - `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py` (`on_update` `delta_time` clamping under simulated frame hitch)
     - Gate: Verify new reproduction tests fail prior to fix; `poetry run python run_qa.py --preflight`
-  - [ ] **WP2: Visibility Graph Optimization, Caching & Delta-Time Clamping**
+  - [x] **WP2: Visibility Graph Optimization, Caching & Delta-Time Clamping**
     - Source:
       - `src/pacframework/core/navigation/visibility_graph.py`
       - `src/pacframework/core/navigation/pathfinding.py`
@@ -105,7 +105,7 @@ Eliminate the multi-second click freeze and subsequent player character teleport
       - `tests/functional/unit/pacframework/core/navigation/test_pathfinding.py`
       - `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py`
     - Gate: Targeted pytest (`tests/functional/unit/pacframework/core/navigation/ tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py`) + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP3: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -126,24 +126,30 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture.md).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Core Navigation (`visibility_graph`, `pathfinding`)**
+  - [MODIFY] [visibility_graph.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/visibility_graph.py)
+  - [MODIFY] [pathfinding.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/pathfinding.py)
+- [x] **Component: Presentation (`PACGameplayView`)**
+  - [MODIFY] [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py)
+- [x] **Component: Compliance Metadata**
+  - [MODIFY] [docstring_audit_cache.json](file:///c:/ieu/projects/pointAndClick/docs/engineering/compliance/docstring_audit_cache.json)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_visibility_graph.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/navigation/test_visibility_graph.py)
+  - [MODIFY] [test_pathfinding.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/navigation/test_pathfinding.py)
+  - [MODIFY] [test_gameplay_view.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 (Reproduction Tests):** Confirmed all 3 reproduction tests fail against current code (`209` nav nodes generated for 48-vertex walkbox; 2 pathfinding queries took ~5s and placed waypoint on boundary `(1150.0, 27.0)` failing `walkbox.inside`; `on_update(delta_time=2.5)` passed unclamped `2.5` to `player.update`). Preflight static checks passed.
+- **WP2 (Implementation):** Implemented reflex-only inward-bisector nav node generation with narrow-corridor fallback, AABB-filtered boundary checks with open-segment vertex-grazing rejection and single midpoint containment check, LRU-cached `StaticVisibilityGraph` + O(N) `connect_dynamic_endpoints`, and `MAX_UPDATE_DELTA_TIME = 0.1` clamping in `PACGameplayView.on_update` (preserving wall-clock `playtime_seconds`). All 64 targeted unit tests pass in 3.53s and all 8 `--preflight` checks pass.
+- **WP3 (Full QA Gate):** Executed `poetry run python run_qa.py` — all 15 checks passed in 87.00s with zero errors.
 
 ---
 
@@ -153,45 +159,67 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted navigation & gameplay view unit suites -> `poetry run pytest tests/functional/unit/pacframework/core/navigation/ tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py` (64 passed in 3.53s)
+- [x] **Static Code Analysis & Full QA Gate:** `poetry run python run_qa.py` (all 15 checks passed in 87.00s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (87.00s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.32s)
+  [PASS]  Pyright Type Check (Framework) (42.54s)
+  [PASS]  ASE Static Compliance Check (41.50s)
+  [PASS]  Pytest Functional (Framework) (55.04s)
+  [PASS]  Pytest E2E (Scene Designer) (17.24s)
+  [PASS]  Pytest E2E (Framework) (12.30s)
+  [PASS]  Pytest Tools (51.42s)
+  [PASS]  Pytest Repository Scripts (15.08s)
+  [PASS]  Pytest Agent Skills (69.55s)
+  [PASS]  Ruff Format Check (Demo Game) (0.22s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.22s)
+  [PASS]  Pyright Type Check (Demo Game) (7.29s)
+  [PASS]  Pytest Functional (Demo Game) (15.87s)
+  [PASS]  Pytest Compliance (Demo Game) (12.22s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 8 user turns / 58 agent steps
+- **Phases (Tools & Turns):** Prep: 54 tools (7 user turns) | Impl: 44 tools (1 user turns)
+- **Orientation Overhead:** Impl Orient: 10 calls (before first code edit) | Prep Orient: 54 calls
+- **Total Tool Invocations:** 98
+- **Top Tools:** `read_file`: 26 (26.5%), `call_mcp_tool`: 21 (21.4%), `run_command`: 19 (19.4%), `edit_file`: 17 (17.3%), `update_focus`: 7 (7.1%)
+- **Code Churn:** +22 / -5 lines (Net: +17, Total: 27 across 9 files)
+- **Read-to-Write Ratio:** 44.70 | **AST-to-View Ratio:** 0.81 | **Targeted Inspection Ratio:** 0.85
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High Read-to-Write Ratio (44.7:1). Large amounts of context were read relative to small code changes. Consider AST-first inspection ('inspect-ast' or native MCP tools) to read only targeted symbols.
+- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

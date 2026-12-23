@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T14:12:52.918341+00:00",
+  "generated_at": "2026-12-23T07:11:50.730911+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2472,7 +2472,7 @@
     "tests/functional/unit/pacframework/core/navigation/test_pathfinding.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:791c8c9378c6e0530e5ccfaaa01bd2048b8e090b9a25a2fb0c58547a7ff030d8",
+      "hash": "sha256:aa279e50b37dc6664e43f645d7e45acee128947b638fed122e18d5b15faafc32",
       "compliance_rules": [],
       "test_cases": [
         "TestPathfinding",
@@ -2483,13 +2483,15 @@
         "TestPathfinding.test_find_path_around_obstacle",
         "TestPathfinding.test_find_path_direct_line_of_sight",
         "TestPathfinding.test_find_path_dynamic_character_radius_clearance",
+        "TestPathfinding.test_find_path_large_multi_alcove_walkbox_performance_and_validity",
         "test_clamp_point_inside",
         "test_clamp_point_outside",
         "test_clamp_point_outside_obstacles",
         "test_find_path_around_l_shape_walkbox",
         "test_find_path_around_obstacle",
         "test_find_path_direct_line_of_sight",
-        "test_find_path_dynamic_character_radius_clearance"
+        "test_find_path_dynamic_character_radius_clearance",
+        "test_find_path_large_multi_alcove_walkbox_performance_and_validity"
       ]
     },
     "tests/functional/unit/pacframework/core/navigation/test_pathfinding_edge_cases.py": {
@@ -2544,7 +2546,7 @@
     "tests/functional/unit/pacframework/core/navigation/test_visibility_graph.py": {
       "summary": "Unit tests for visibility graph construction, line-of-sight checks, and path smoothing.",
       "category": "unit",
-      "hash": "sha256:40fedd32f5f029496d3e2e13553c8b9c89358525bfc259e3f1531e2ac9e61a60",
+      "hash": "sha256:1e153423c523a4ba38d49543b1b637bab9053a46eed3071f2114ecea73861de6",
       "compliance_rules": [],
       "test_cases": [
         "test_closest_point_on_segment",
@@ -2552,7 +2554,9 @@
         "test_is_line_of_sight_clear_with_walkbox_and_obstacle",
         "test_point_inside_polygon",
         "test_segments_intersect",
-        "test_smooth_path"
+        "test_smooth_path",
+        "test_static_visibility_graph_cache_and_dynamic_endpoints",
+        "test_walkbox_nav_nodes_bounded_to_reflex_vertices"
       ]
     },
     "tests/functional/unit/pacframework/core/registries/test_cutscene.py": {
@@ -3434,7 +3438,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:19fffaaff148849e4a4d5f72c7a623b6c225ea5c1b699eb731102841dd0b09a1",
+      "hash": "sha256:1a7f34b52091a24513ba0da005a59ddfe3a15aaaabdfcad59ed18de41b5ac9d7",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
@@ -3443,6 +3447,7 @@
         "test_gameplay_view_game_loaded_restores_state",
         "test_gameplay_view_on_draw_executes_all_passes",
         "test_gameplay_view_on_draw_handles_none_cameras",
+        "test_gameplay_view_on_update_clamps_simulation_delta_time",
         "test_mouse_motion_hover_bars",
         "test_pac_gameplay_view_audio_events_and_menu_sound",
         "test_pac_gameplay_view_pause_behavior",

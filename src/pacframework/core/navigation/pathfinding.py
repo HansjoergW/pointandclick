@@ -6,9 +6,9 @@ from collections.abc import Sequence
 from pacframework.core.navigation.astar import run_astar_search
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.navigation.visibility_graph import (
-    build_visibility_graph,
     closest_point_on_segment,
-    generate_nav_nodes,
+    connect_dynamic_endpoints,
+    get_or_build_static_visibility_graph,
     is_line_of_sight_clear,
     smooth_path,
 )
@@ -116,14 +116,15 @@ def find_path(
     ):
         return [start, target]
 
-    nodes, start_idx, end_idx = generate_nav_nodes(
-        start=p_start, end=p_end, walkbox=walkbox, obstacles=obs_list, margin=character_radius
-    )
-    adj = build_visibility_graph(
-        nodes=nodes,
+    static_graph = get_or_build_static_visibility_graph(
         walkbox=walkbox,
         obstacles=obs_list,
         character_radius=character_radius,
+    )
+    nodes, adj, start_idx, end_idx = connect_dynamic_endpoints(
+        static_graph=static_graph,
+        start=p_start,
+        end=p_end,
     )
     raw_path = run_astar_search(
         nodes=nodes,

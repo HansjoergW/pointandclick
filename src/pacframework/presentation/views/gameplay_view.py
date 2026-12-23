@@ -30,6 +30,8 @@ from pacframework.presentation.ui.scene_section import SceneSection
 
 logger = logging.getLogger(__name__)
 
+MAX_UPDATE_DELTA_TIME: float = 0.1
+
 
 class PACGameplayView(arcade.View):
     """Generic, configurable Arcade View orchestrating Point & Click adventure gameplay."""
@@ -226,25 +228,27 @@ class PACGameplayView(arcade.View):
         Args:
             delta_time: Elapsed frame time in seconds.
         """
+        sim_dt = min(delta_time, MAX_UPDATE_DELTA_TIME)
+
         # Always update UI manager
-        self.ui_manager.update(delta_time=delta_time)
+        self.ui_manager.update(delta_time=sim_dt)
 
         # Update audio state before modal pausing early return to ensure mute/unmute is applied
         if self.audio is not None:
-            self.audio.update(dt=delta_time)
+            self.audio.update(dt=sim_dt)
 
         # If a modal UI overlay pauses gameplay (Save/Load dialog, pause dialog, etc.), pause world updates
         if self.ui_manager.has_gameplay_pausing_modal():
             return
 
         self.playtime_seconds += delta_time
-        self.player.update(delta_time=delta_time)
-        self.cutscene_runner.update(delta_time=delta_time)
+        self.player.update(delta_time=sim_dt)
+        self.cutscene_runner.update(delta_time=sim_dt)
 
-        self.viewport_coordinator.update_cameras(delta_time=delta_time)
+        self.viewport_coordinator.update_cameras(delta_time=sim_dt)
 
         if self.scene_section is not None:
-            self.scene_section.update(delta_time=delta_time)
+            self.scene_section.update(delta_time=sim_dt)
 
         self.audio_coordinator.update_positional_emitters()
 
