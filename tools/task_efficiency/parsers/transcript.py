@@ -13,51 +13,13 @@ from typing import Any, ClassVar
 from tools.task_efficiency.models import FileInspectionStat, TaskEfficiencyReport
 from tools.task_efficiency.parsers.recommendations import generate_recommendations
 from tools.task_efficiency.parsers.telemetry import compute_phase_telemetry
-
-
-def clean_arg_value(*, value: Any) -> str:
-    """Normalize argument value string by stripping outer quotes and escaping.
-
-    Args:
-        value: Raw argument value from transcript jsonl.
-
-    Returns:
-        Cleaned string value.
-    """
-    if not isinstance(value, str):
-        return str(value)
-    val = value.strip()
-    if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
-        val = val[1:-1]
-    return val.replace("\\\\", "/").replace("\\", "/")
-
-
-def is_source_or_test_file(*, path: str) -> bool:
-    """Check if target path represents a code source, game source, or test file.
-
-    Args:
-        path: Path string from tool call argument.
-
-    Returns:
-        True if the file is part of src, tests, or demo_game source directories.
-    """
-    clean_p = clean_arg_value(value=path).replace("\\", "/").lower()
-    return any(
-        clean_p.startswith(p) or f"/{p}" in clean_p for p in ("src/", "tests/", "demo_game/src/", "demo_game/tests/")
-    )
-
-
-def extract_target_file(*, call_args: dict[str, Any]) -> str:
-    """Extract normalized file path from tool arguments across V1 and V2 tool schemas.
-
-    Args:
-        call_args: Arguments dictionary of tool call.
-
-    Returns:
-        Cleaned, forward-slash normalized file path string.
-    """
-    raw_path = call_args.get("Path") or call_args.get("TargetFile") or call_args.get("AbsolutePath") or ""
-    return clean_arg_value(value=raw_path)
+from tools.task_efficiency.parsers.tool_extractors import (
+    clean_arg_value,
+    estimate_viewed_lines,
+    extract_edit_churn,
+    extract_target_file,
+    is_source_or_test_file,
+)
 
 
 class TranscriptAnalyzer:
@@ -169,102 +131,6 @@ class TranscriptAnalyzer:
             prep_content = self._read_transcript_from_zip(zip_path=self.preparation_archive_path)
 
         return self._compute_report(main_content=main_content, prep_content=prep_content)
-
-    @staticmethod
-    def _count_lines_in_text(*, text: str) -> int:
-        """Count non-empty lines or total lines in snippet, normalizing escaped newlines.
-
-        Args:
-            text: Text snippet.
-
-        Returns:
-            Line count.
-        """
-        if not text:
-            return 0
-        val = text
-        if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
-            val = val[1:-1]
-        # Unescape escaped newlines commonly found in serialized JSON tool calls
-        if "\\n" in val or "\\r" in val:
-            val = val.replace("\\r\\n", "\n").replace("\\r", "\n").replace("\\n", "\n")
-        return len(val.splitlines())
-
-    def _extract_edit_churn(
-        self,
-        *,
-        call_name: str,
-        call_args: dict[str, Any],
-    ) -> tuple[int, int]:
-        """Extract lines added and deleted from an edit tool call.
-
-        Args:
-            call_name: Name of tool.
-            call_args: Arguments dict.
-
-        Returns:
-            Tuple of (lines_added, lines_deleted).
-        """
-        if call_name == "replace_file_content":
-            target = str(call_args.get("TargetContent", ""))
-            replacement = str(call_args.get("ReplacementContent", ""))
-            deleted = self._count_lines_in_text(text=target)
-            added = self._count_lines_in_text(text=replacement)
-            return added, deleted
-
-        if call_name == "multi_replace_file_content":
-            chunks = call_args.get("ReplacementChunks", [])
-            total_added = 0
-            total_deleted = 0
-            if isinstance(chunks, list):
-                for chunk in chunks:
-                    if isinstance(chunk, dict):
-                        target = str(chunk.get("TargetContent", ""))
-                        replacement = str(chunk.get("ReplacementContent", ""))
-                        total_deleted += self._count_lines_in_text(text=target)
-                        total_added += self._count_lines_in_text(text=replacement)
-            return total_added, total_deleted
-
-        if call_name == "write_to_file":
-            code = str(call_args.get("CodeContent", ""))
-            added = self._count_lines_in_text(text=code)
-            return added, 0
-
-        if call_name == "edit_file":
-            target = str(call_args.get("Target", ""))
-            replacement = str(call_args.get("Replacement", ""))
-            deleted = self._count_lines_in_text(text=target)
-            added = self._count_lines_in_text(text=replacement)
-            return added, deleted
-
-        if call_name == "write_file":
-            content = str(call_args.get("Content", ""))
-            added = self._count_lines_in_text(text=content)
-            return added, 0
-
-        return 0, 0
-
-    @staticmethod
-    def _estimate_viewed_lines(*, call_args: dict[str, Any]) -> int:
-        """Estimate lines viewed in a view_file call.
-
-        Args:
-            call_args: Arguments dict of view_file.
-
-        Returns:
-            Estimated line count viewed.
-        """
-        start = call_args.get("StartLine")
-        end = call_args.get("EndLine")
-        if start is not None and end is not None:
-            try:
-                s = int(start)
-                e = int(end)
-                if e >= s:
-                    return e - s + 1
-            except (ValueError, TypeError):
-                pass
-        return 50  # Default heuristic slice if unspecific
 
     IMPLEMENT_TASK_PATTERN: ClassVar[Pattern[str]] = re.compile(
         r"(?:^|[/\\])\.agents[/\\]skills[/\\]implement-task[/\\]"
@@ -577,7 +443,7 @@ class TranscriptAnalyzer:
                         all_edited_files.add(target_file)
                         current_window_file_edits[target_file].add(planner_turns)
 
-                    added, deleted = self._extract_edit_churn(call_name=call_name, call_args=call_args)
+                    added, deleted = extract_edit_churn(call_name=call_name, call_args=call_args)
                     total_lines_added += added
                     total_lines_deleted += deleted
 
@@ -590,7 +456,7 @@ class TranscriptAnalyzer:
                             prep_failed_edits += 1
 
                 elif call_name in self.VIEW_TOOLS:
-                    total_inspected_lines += self._estimate_viewed_lines(call_args=call_args)
+                    total_inspected_lines += estimate_viewed_lines(call_args=call_args)
                     target_file = extract_target_file(call_args=call_args)
                     start_l = call_args.get("StartLine")
                     end_l = call_args.get("EndLine")

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T07:11:50.730911+00:00",
+  "generated_at": "2026-12-23T07:42:37.847698+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4734,11 +4734,12 @@
     "tests/tools/task_efficiency/test_churn.py": {
       "summary": "Unit tests for code churn, ratios, and precision metrics in analyze-task-efficiency.",
       "category": "tools",
-      "hash": "sha256:e0279b71205f1ea6a3a5db5b694ea89ecd9f0983b99023d2405e2767210e9fd5",
+      "hash": "sha256:a8199674762195dd08268961cc23aee353e2a64c413ee950ddca47309b97b262",
       "compliance_rules": [],
       "test_cases": [
         "test_code_churn_and_precision_metrics",
         "test_escaped_newlines_churn",
+        "test_extract_edit_churn_batched_and_malformed_edits",
         "test_zero_churn_and_failed_edits_safety"
       ]
     },
@@ -4905,9 +4906,10 @@
     "tests/tools/task_efficiency/test_v2_format.py": {
       "summary": "Unit tests for Antigravity V2 tool formats and MCP server adoption in tools.task_efficiency.",
       "category": "tools",
-      "hash": "sha256:c85b8a0677694c17c53ef7e8665d8d4c667f60d529da1ea5e104cd5eec07f73e",
+      "hash": "sha256:81e9cb171065dcc3051d0b5f30e2408000f530f4c52ffea82ef1109c16a9f230",
       "compliance_rules": [],
       "test_cases": [
+        "test_v2_batched_edit_file_and_mixed_churn",
         "test_v2_edit_file_and_write_file_churn",
         "test_v2_mcp_ast_server_tool_tracking",
         "test_v2_read_file_inspections_and_ratios"

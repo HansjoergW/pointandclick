@@ -2,7 +2,7 @@
 id: TASK-316
 title: Decompose TranscriptAnalyzer and Fix Batched edit_file Churn Counting
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-316: Decompose TranscriptAnalyzer and Fix Batched edit_file Churn Counting."
 tags: [task, harness_optimization]
@@ -11,14 +11,14 @@ tags: [task, harness_optimization]
 # TASK-316: Decompose TranscriptAnalyzer and Fix Batched edit_file Churn Counting
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Trigger Retrospective: [TASK-315](../archive/TASK-315-optimize-walkbox-visibility-graph-pathfinding-and-clamp-update-delta-time.md)
   - Active Guidelines: [architecture.md](../../guidelines/architecture.md), [code.md](../../guidelines/code.md) (`CDE-PYT-018`), [tests.md](../../guidelines/tests.md) (`CDE-TST-011`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `8a3cf584-89b9-41cf-8d33-d589fdd49339`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `8a3cf584-89b9-41cf-8d33-d589fdd49339`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-316-thoughts.md](../../../scratch/TASK-316-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -84,7 +84,7 @@ Fix inaccurate code-churn and read-to-write ratio reporting for V2 batched `edit
   - Pure stateless extraction functions (`tool_extractors.py`) + typed intermediate value/state object (`TranscriptParseMetrics` in `event_stream.py`) + thin orchestrator facade (`TranscriptAnalyzer` in `transcript.py`).
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Extract `tool_extractors.py` & Implement Batched `edit_file` Churn Extraction**
+  - [x] **WP1: Extract `tool_extractors.py` & Implement Batched `edit_file` Churn Extraction**
     - Source: `tools/task_efficiency/parsers/tool_extractors.py` (NEW), `tools/task_efficiency/parsers/transcript.py`
     - Tests: `tests/tools/task_efficiency/test_v2_format.py`, `tests/tools/task_efficiency/test_churn.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -123,17 +123,17 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Tool Extractors (`WP1`)**
+  - [NEW] [tool_extractors.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/tool_extractors.py) — Extracted stateless helpers (`clean_arg_value`, `is_source_or_test_file`, `extract_target_file`, `count_lines_in_text`, `extract_edit_churn`, `estimate_viewed_lines`) and added batched `edit_file(Edits=[...])` churn support.
+  - [MODIFY] [transcript.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/transcript.py) — Delegated extraction helpers to `tool_extractors.py` while re-exporting compatibility helpers.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests (`WP1`)**
+  - [MODIFY] [test_v2_format.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_v2_format.py) — Added `test_v2_batched_edit_file_and_mixed_churn`.
+  - [MODIFY] [test_churn.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_churn.py) — Added `test_extract_edit_churn_batched_and_malformed_edits`.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Extracted `tools/task_efficiency/parsers/tool_extractors.py` (156 LOC), implemented batched `edit_file(Edits=[...])` churn summation with malformed/empty entry resilience, delegated from `transcript.py`, and added unit tests in `test_v2_format.py` and `test_churn.py`. Verified via `poetry run pytest tests/tools/task_efficiency/ -v` (61 passed) and `poetry run python run_qa.py --preflight` (all PASS).
 
 ---
 

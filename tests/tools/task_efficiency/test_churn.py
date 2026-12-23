@@ -211,3 +211,36 @@ def test_escaped_newlines_churn(tmp_path: Path) -> None:
     assert report.lines_added == 7
     assert report.lines_deleted == 2
     assert report.net_lines_changed == 5
+
+
+def test_extract_edit_churn_batched_and_malformed_edits() -> None:
+    """Verify extract_edit_churn handles batched Edits, empty Edits, and malformed entries safely."""
+    from tools.task_efficiency.parsers.tool_extractors import extract_edit_churn
+
+    # Batched Edits with mixed valid and malformed entries
+    added, deleted = extract_edit_churn(
+        call_name="edit_file",
+        call_args={
+            "Path": "src/example.py",
+            "Edits": [
+                {"Target": "a\nb", "Replacement": "c\nd\ne"},
+                "not-a-dict",
+                None,
+                {"Target": None, "Replacement": "only_added"},
+                {"Target": "only_deleted", "Replacement": ""},
+            ],
+        },
+    )
+    assert added == 4
+    assert deleted == 3
+
+    # Empty Edits falls back to top-level Target/Replacement
+    added_fb, deleted_fb = extract_edit_churn(
+        call_name="edit_file",
+        call_args={"Path": "src/example.py", "Edits": [], "Target": "x", "Replacement": "y\nz"},
+    )
+    assert added_fb == 2
+    assert deleted_fb == 1
+
+    # Empty Edits without Target/Replacement returns (0, 0)
+    assert extract_edit_churn(call_name="edit_file", call_args={"Path": "src/example.py", "Edits": []}) == (0, 0)
