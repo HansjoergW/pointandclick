@@ -19,7 +19,7 @@ This glossary defines the single source of truth for all domain terms used in pr
 - **Example:** The player exits the Street scene and enters the Alley scene.
 
 ### Walkbox
-- **Definition:** A polygon defining the walkable area inside a scene where the player character is permitted to move.
+- **Definition:** A named polygon defining a walkable area inside a scene where the player character is permitted to move; a scene may compose its walkable space from one or more overlapping or edge-touching walkboxes, optionally gated by an `enabled_if` narrative condition.
 - **Synonyms / Forbidden Terms:** Navigation Mesh, Move Zone, Walkmesh.
 - **Example:** The pathfinding algorithm constrains the character's movement within the scene's walkbox.
 
