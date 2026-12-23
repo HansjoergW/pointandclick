@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T07:59:16.305175+00:00",
+  "generated_at": "2026-12-23T08:07:21.988055+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4734,7 +4734,7 @@
     "tests/tools/task_efficiency/test_churn.py": {
       "summary": "Unit tests for code churn, ratios, and precision metrics in analyze-task-efficiency.",
       "category": "tools",
-      "hash": "sha256:7a3dc2d0dce828c5d7a90271b238f52b62ce3bf185313a584ab458e234538712",
+      "hash": "sha256:e7923e62d158fbee9c81552a29d368aff56ba8931d3811ca101741fd89d3546e",
       "compliance_rules": [],
       "test_cases": [
         "test_code_churn_and_precision_metrics",

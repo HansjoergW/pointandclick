@@ -5,6 +5,33 @@ from __future__ import annotations
 import json
 from typing import Any
 
+EDIT_TOOLS: frozenset[str] = frozenset(
+    {
+        "write_to_file",
+        "replace_file_content",
+        "multi_replace_file_content",
+        "write_file",
+        "edit_file",
+    }
+)
+VIEW_TOOLS: frozenset[str] = frozenset({"view_file", "read_file"})
+AST_MCP_TOOLS: frozenset[str] = frozenset(
+    {
+        "ast_find_symbol",
+        "ast_get_outline",
+        "ast_get_signature",
+        "ast_get_body",
+        "ast_get_callers",
+        "ast_get_subclasses",
+        "ast_get_impact",
+        "ast_find_tests",
+        "ast_get_map",
+        "ast_get_modules",
+        "ast_get_imports",
+        "ast_get_test_func",
+    }
+)
+
 
 def clean_arg_value(*, value: Any) -> str:
     """Normalize argument value string by stripping outer quotes and escaping.
@@ -71,16 +98,29 @@ def count_lines_in_text(*, text: str) -> int:
     return len(val.splitlines())
 
 
+def _parse_batched_entries(*, entries: Any) -> list[Any] | None:
+    """Normalize a batched edits argument from a list or JSON-encoded string."""
+    if isinstance(entries, list):
+        return entries
+    if isinstance(entries, str) and entries:
+        try:
+            parsed = json.loads(entries)
+        except json.JSONDecodeError:
+            return None
+        return parsed if isinstance(parsed, list) else None
+    return None
+
+
 def _extract_batched_entries_churn(
     *,
-    entries: Any,
+    entries: list[Any],
     target_key: str,
     replacement_key: str,
 ) -> tuple[int, int]:
     """Sum added and deleted lines across a list of target/replacement dict entries.
 
     Args:
-        entries: Candidate list of edit dicts.
+        entries: Parsed list of edit dicts.
         target_key: Key name for the replaced text.
         replacement_key: Key name for the replacement text.
 
@@ -89,19 +129,12 @@ def _extract_batched_entries_churn(
     """
     total_added = 0
     total_deleted = 0
-    parsed_entries = entries
-    if isinstance(parsed_entries, str):
-        try:
-            parsed_entries = json.loads(parsed_entries)
-        except json.JSONDecodeError:
-            return 0, 0
-    if isinstance(parsed_entries, list):
-        for entry in parsed_entries:
-            if isinstance(entry, dict):
-                target = str(entry.get(target_key) or "")
-                replacement = str(entry.get(replacement_key) or "")
-                total_deleted += count_lines_in_text(text=target)
-                total_added += count_lines_in_text(text=replacement)
+    for entry in entries:
+        if isinstance(entry, dict):
+            target = str(entry.get(target_key) or "")
+            replacement = str(entry.get(replacement_key) or "")
+            total_deleted += count_lines_in_text(text=target)
+            total_added += count_lines_in_text(text=replacement)
     return total_added, total_deleted
 
 
@@ -129,8 +162,11 @@ def extract_edit_churn(
         return count_lines_in_text(text=replacement), count_lines_in_text(text=target)
 
     if call_name == "multi_replace_file_content":
+        chunks = _parse_batched_entries(entries=call_args.get("ReplacementChunks"))
+        if not chunks:
+            return 0, 0
         return _extract_batched_entries_churn(
-            entries=call_args.get("ReplacementChunks", []),
+            entries=chunks,
             target_key="TargetContent",
             replacement_key="ReplacementContent",
         )
@@ -140,10 +176,10 @@ def extract_edit_churn(
         return count_lines_in_text(text=code), 0
 
     if call_name == "edit_file":
-        edits = call_args.get("Edits")
-        if isinstance(edits, (list, str)) and edits:
+        parsed_edits = _parse_batched_entries(entries=call_args.get("Edits"))
+        if parsed_edits:
             return _extract_batched_entries_churn(
-                entries=edits,
+                entries=parsed_edits,
                 target_key="Target",
                 replacement_key="Replacement",
             )

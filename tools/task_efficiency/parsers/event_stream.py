@@ -11,49 +11,14 @@ from re import Pattern
 from typing import Any
 
 from tools.task_efficiency.parsers.tool_extractors import (
+    AST_MCP_TOOLS,
+    EDIT_TOOLS,
+    VIEW_TOOLS,
     clean_arg_value,
     estimate_viewed_lines,
     extract_edit_churn,
     extract_target_file,
     is_source_or_test_file,
-)
-
-EDIT_TOOLS: frozenset[str] = frozenset(
-    {
-        # Legacy V1 edit tools
-        "write_to_file",
-        "replace_file_content",
-        "multi_replace_file_content",
-        # Modern Antigravity V2 edit tools
-        "write_file",
-        "edit_file",
-    }
-)
-
-VIEW_TOOLS: frozenset[str] = frozenset(
-    {
-        # Legacy V1 inspection tools
-        "view_file",
-        # Modern Antigravity V2 inspection tools
-        "read_file",
-    }
-)
-
-AST_MCP_TOOLS: frozenset[str] = frozenset(
-    {
-        "ast_find_symbol",
-        "ast_get_outline",
-        "ast_get_signature",
-        "ast_get_body",
-        "ast_get_callers",
-        "ast_get_subclasses",
-        "ast_get_impact",
-        "ast_find_tests",
-        "ast_get_map",
-        "ast_get_modules",
-        "ast_get_imports",
-        "ast_get_test_func",
-    }
 )
 
 IMPLEMENT_TASK_PATTERN: Pattern[str] = re.compile(r"(?:^|[/\\])\.agents[/\\]skills[/\\]implement-task[/\\]")
@@ -110,6 +75,24 @@ class TranscriptParseMetrics:
     first_impl_edit_encountered: bool = False
 
 
+@dataclass(kw_only=True)
+class _StreamTracker:
+    """Mutable per-stream tracking state for edit windows and repetitive view loops."""
+
+    all_edited_files: set[str] = field(default_factory=set)
+    current_window_file_edits: defaultdict[str, set[int]] = field(default_factory=lambda: defaultdict(set))
+    re_edited_files: set[str] = field(default_factory=set)
+    last_view_target: tuple[str, Any, Any] | None = None
+    consecutive_view_count: int = 0
+
+    def flush_edit_window(self) -> None:
+        """Record any files edited in >= 2 turns within the current commit window and reset."""
+        for f_path, turns in self.current_window_file_edits.items():
+            if len(turns) >= 2:
+                self.re_edited_files.add(f_path)
+        self.current_window_file_edits.clear()
+
+
 def merge_phase_metrics(
     *,
     prep: TranscriptParseMetrics,
@@ -158,27 +141,37 @@ def merge_phase_metrics(
     )
 
 
-def _record_view_file(
-    *,
-    call_args: dict[str, Any],
-    file_view_counter: Counter[str],
-    skill_counter: Counter[str],
-) -> None:
+def _record_view_file(*, call_args: dict[str, Any], metrics: TranscriptParseMetrics) -> None:
     """Record view_file/read_file inspection and skill consultation metrics."""
     target_file = extract_target_file(call_args=call_args)
     if target_file:
-        file_view_counter[target_file] += 1
+        metrics.file_view_counter[target_file] += 1
         match = SKILL_PATH_PATTERN.search(target_file)
         if match:
-            skill_counter[match.group("skill")] += 1
+            metrics.skill_counter[match.group("skill")] += 1
 
 
-def _record_run_command(*, call_args: dict[str, Any], script_counter: Counter[str]) -> None:
+def _record_run_command(*, call_args: dict[str, Any], metrics: TranscriptParseMetrics) -> None:
     """Record tracked utility script executions from run_command arguments."""
     cmd_line = clean_arg_value(value=call_args.get("CommandLine", ""))
     for script_name in _TRACKED_SCRIPTS:
         if script_name in cmd_line:
-            script_counter[script_name] += 1
+            metrics.script_counter[script_name] += 1
+
+
+def _record_mcp_call(*, call_name: str, call_args: dict[str, Any], metrics: TranscriptParseMetrics) -> None:
+    """Record AST MCP tool invocations across call_mcp_tool, direct, and prefixed names."""
+    if call_name == "call_mcp_tool":
+        server_name = str(call_args.get("ServerName", "")).strip("'\"")
+        tool_name = str(call_args.get("ToolName", "")).strip("'\"")
+        if server_name == "ast-inspector" and tool_name:
+            metrics.mcp_counter[tool_name] += 1
+    elif call_name in AST_MCP_TOOLS:
+        metrics.mcp_counter[call_name] += 1
+    elif call_name.startswith("mcp_ast-inspector_"):
+        stripped_name = call_name.removeprefix("mcp_ast-inspector_")
+        if stripped_name in AST_MCP_TOOLS:
+            metrics.mcp_counter[stripped_name] += 1
 
 
 def _has_impl_transition_cue(*, tool_calls: list[dict[str, Any]]) -> bool:
@@ -190,7 +183,7 @@ def _has_impl_transition_cue(*, tool_calls: list[dict[str, Any]]) -> bool:
         clean_p = path_val.replace("\\", "/").lower()
         if IMPLEMENT_TASK_PATTERN.search(path_val) or "/implement-task" in path_val:
             return True
-        if c_name in EDIT_TOOLS and ("tasks/active" in clean_p or "tasks\\active" in clean_p):
+        if c_name in EDIT_TOOLS and ("tasks/active" in clean_p or is_source_or_test_file(path=path_val)):
             return True
         if c_name in EDIT_TOOLS:
             rep_content = str(
@@ -202,8 +195,6 @@ def _has_impl_transition_cue(*, tool_calls: list[dict[str, Any]]) -> bool:
             )
             if TASK_STATUS_IN_PROGRESS_PATTERN.search(rep_content):
                 return True
-        if c_name in EDIT_TOOLS and is_source_or_test_file(path=path_val):
-            return True
     return False
 
 
@@ -233,24 +224,11 @@ def _process_tool_calls(
                     added_impl_ori += 1
 
         if call_name in VIEW_TOOLS:
-            _record_view_file(
-                call_args=call_args,
-                file_view_counter=metrics.file_view_counter,
-                skill_counter=metrics.skill_counter,
-            )
+            _record_view_file(call_args=call_args, metrics=metrics)
         elif call_name == "run_command":
-            _record_run_command(call_args=call_args, script_counter=metrics.script_counter)
-        elif call_name == "call_mcp_tool":
-            server_name = str(call_args.get("ServerName", "")).strip("'\"")
-            tool_name = str(call_args.get("ToolName", "")).strip("'\"")
-            if server_name == "ast-inspector" and tool_name:
-                metrics.mcp_counter[tool_name] += 1
-        elif call_name in AST_MCP_TOOLS:
-            metrics.mcp_counter[call_name] += 1
-        elif call_name.startswith("mcp_ast-inspector_"):
-            stripped_name = call_name.removeprefix("mcp_ast-inspector_")
-            if stripped_name in AST_MCP_TOOLS:
-                metrics.mcp_counter[stripped_name] += 1
+            _record_run_command(call_args=call_args, metrics=metrics)
+        else:
+            _record_mcp_call(call_name=call_name, call_args=call_args, metrics=metrics)
 
     return added_prep, added_impl, added_impl_ori
 
@@ -262,6 +240,92 @@ def _is_failed_command_step(*, step_type: str, step_status: str, entry: dict[str
         match = re.search(r"exited with code (\d+)", text_content)
         return bool(match and match.group(1) != "0")
     return step_type == "ERROR_MESSAGE" or step_status == "ERROR"
+
+
+def _record_step_header(
+    *,
+    step_type: str,
+    raw_text: str,
+    is_prep_file: bool,
+    is_failed_cmd: bool,
+    metrics: TranscriptParseMetrics,
+) -> None:
+    """Update model selection, turn counts, and failed-command counters for a step."""
+    if "Model Selection" in raw_text:
+        m = re.search(r"Model Selection.*?\bto\s+(.+?)\.\s*(?:[A-Z\n<]|$)", raw_text)
+        if m:
+            metrics.models_used.append(m.group(1).strip())
+
+    if step_type == "USER_INPUT":
+        metrics.user_turns += 1
+        if not is_prep_file and not metrics.in_implementation and USER_IMPL_TRANSITION_PATTERN.search(raw_text):
+            metrics.in_implementation = True
+        if metrics.in_implementation:
+            metrics.impl_user_turns += 1
+        else:
+            metrics.prep_user_turns += 1
+    elif step_type == "PLANNER_RESPONSE":
+        metrics.planner_turns += 1
+
+    if is_failed_cmd:
+        metrics.failed_commands += 1
+        if metrics.in_implementation:
+            metrics.impl_failed_commands += 1
+        else:
+            metrics.prep_failed_commands += 1
+
+
+def _handle_tool_effects(
+    *,
+    call: dict[str, Any],
+    step_status: str,
+    raw_text: str,
+    is_failed_cmd: bool,
+    metrics: TranscriptParseMetrics,
+    tracker: _StreamTracker,
+) -> None:
+    """Process churn, view-loop, and commit-window effects for a single tool call."""
+    call_name = call.get("name")
+    call_args = call.get("args", {})
+
+    if call_name in EDIT_TOOLS:
+        tracker.last_view_target = None
+        tracker.consecutive_view_count = 0
+        target_file = extract_target_file(call_args=call_args)
+        if target_file:
+            tracker.all_edited_files.add(target_file)
+            tracker.current_window_file_edits[target_file].add(metrics.planner_turns)
+        added, deleted = extract_edit_churn(call_name=call_name, call_args=call_args)
+        metrics.lines_added += added
+        metrics.lines_deleted += deleted
+        if step_status == "ERROR" or "Error invalid tool call" in raw_text:
+            metrics.failed_edits_count += 1
+            if metrics.in_implementation:
+                metrics.impl_failed_edits += 1
+            else:
+                metrics.prep_failed_edits += 1
+    elif call_name in VIEW_TOOLS:
+        metrics.inspected_lines_count += estimate_viewed_lines(call_args=call_args)
+        target_file = extract_target_file(call_args=call_args)
+        start_l = call_args.get("StartLine")
+        end_l = call_args.get("EndLine")
+        current_target = (target_file, start_l, end_l)
+        if current_target == tracker.last_view_target:
+            tracker.consecutive_view_count += 1
+            if tracker.consecutive_view_count == 3:
+                fname = Path(target_file).name
+                range_str = f" lines {start_l}-{end_l}" if start_l or end_l else ""
+                metrics.detected_loops.append(
+                    f"Repetitive file inspection loop on '{fname}'{range_str} "
+                    f"(queried {tracker.consecutive_view_count}+ times consecutively without intervening edits)."
+                )
+        else:
+            tracker.last_view_target = current_target
+            tracker.consecutive_view_count = 1
+    elif call_name == "run_command" and not is_failed_cmd and step_status != "ERROR":
+        cmd_line = clean_arg_value(value=call_args.get("CommandLine", ""))
+        if GIT_COMMIT_PATTERN.search(cmd_line):
+            tracker.flush_edit_window()
 
 
 def parse_transcript_lines(
@@ -281,11 +345,7 @@ def parse_transcript_lines(
         Aggregated TranscriptParseMetrics instance.
     """
     metrics = TranscriptParseMetrics(in_implementation=start_in_impl)
-    all_edited_files: set[str] = set()
-    current_window_file_edits: defaultdict[str, set[int]] = defaultdict(set)
-    re_edited_files_set: set[str] = set()
-    last_view_target: tuple[str, Any, Any] | None = None
-    consecutive_view_count = 0
+    tracker = _StreamTracker()
 
     for line in content.splitlines():
         line_str = line.strip()
@@ -300,79 +360,29 @@ def parse_transcript_lines(
         step_type = entry.get("type", "")
         step_status = entry.get("status", "")
         raw_text = str(entry.get("content") or "")
-
-        if "Model Selection" in raw_text:
-            m = re.search(r"Model Selection.*?\bto\s+(.+?)\.\s*(?:[A-Z\n<]|$)", raw_text)
-            if m:
-                metrics.models_used.append(m.group(1).strip())
-
-        if step_type == "USER_INPUT":
-            metrics.user_turns += 1
-            if not is_prep_file and not metrics.in_implementation and USER_IMPL_TRANSITION_PATTERN.search(raw_text):
-                metrics.in_implementation = True
-            if metrics.in_implementation:
-                metrics.impl_user_turns += 1
-            else:
-                metrics.prep_user_turns += 1
-        elif step_type == "PLANNER_RESPONSE":
-            metrics.planner_turns += 1
-
         is_failed_cmd = _is_failed_command_step(step_type=step_type, step_status=step_status, entry=entry)
-        if is_failed_cmd:
-            metrics.failed_commands += 1
-            if metrics.in_implementation:
-                metrics.impl_failed_commands += 1
-            else:
-                metrics.prep_failed_commands += 1
+
+        _record_step_header(
+            step_type=step_type,
+            raw_text=raw_text,
+            is_prep_file=is_prep_file,
+            is_failed_cmd=is_failed_cmd,
+            metrics=metrics,
+        )
 
         tool_calls = entry.get("tool_calls", [])
         if not is_prep_file and not metrics.in_implementation and _has_impl_transition_cue(tool_calls=tool_calls):
             metrics.in_implementation = True
 
         for call in tool_calls:
-            call_name = call.get("name")
-            call_args = call.get("args", {})
-            if call_name in EDIT_TOOLS:
-                last_view_target = None
-                consecutive_view_count = 0
-                target_file = extract_target_file(call_args=call_args)
-                if target_file:
-                    all_edited_files.add(target_file)
-                    current_window_file_edits[target_file].add(metrics.planner_turns)
-                added, deleted = extract_edit_churn(call_name=call_name, call_args=call_args)
-                metrics.lines_added += added
-                metrics.lines_deleted += deleted
-                if step_status == "ERROR" or "Error invalid tool call" in raw_text:
-                    metrics.failed_edits_count += 1
-                    if metrics.in_implementation:
-                        metrics.impl_failed_edits += 1
-                    else:
-                        metrics.prep_failed_edits += 1
-            elif call_name in VIEW_TOOLS:
-                metrics.inspected_lines_count += estimate_viewed_lines(call_args=call_args)
-                target_file = extract_target_file(call_args=call_args)
-                start_l = call_args.get("StartLine")
-                end_l = call_args.get("EndLine")
-                current_target = (target_file, start_l, end_l)
-                if current_target == last_view_target:
-                    consecutive_view_count += 1
-                    if consecutive_view_count == 3:
-                        fname = Path(target_file).name
-                        range_str = f" lines {start_l}-{end_l}" if start_l or end_l else ""
-                        metrics.detected_loops.append(
-                            f"Repetitive file inspection loop on '{fname}'{range_str} "
-                            f"(queried {consecutive_view_count}+ times consecutively without intervening edits)."
-                        )
-                else:
-                    last_view_target = current_target
-                    consecutive_view_count = 1
-            elif call_name == "run_command" and not is_failed_cmd and step_status != "ERROR":
-                cmd_line = clean_arg_value(value=call_args.get("CommandLine", ""))
-                if GIT_COMMIT_PATTERN.search(cmd_line):
-                    for f_path, turns in current_window_file_edits.items():
-                        if len(turns) >= 2:
-                            re_edited_files_set.add(f_path)
-                    current_window_file_edits.clear()
+            _handle_tool_effects(
+                call=call,
+                step_status=step_status,
+                raw_text=raw_text,
+                is_failed_cmd=is_failed_cmd,
+                metrics=metrics,
+                tracker=tracker,
+            )
 
         added_prep, added_impl, added_impl_ori = _process_tool_calls(tool_calls=tool_calls, metrics=metrics)
         metrics.prep_tool_calls += added_prep
@@ -381,10 +391,7 @@ def parse_transcript_lines(
         if not metrics.in_implementation:
             metrics.prep_orientation_calls += added_prep
 
-    for f_path, turns in current_window_file_edits.items():
-        if len(turns) >= 2:
-            re_edited_files_set.add(f_path)
-
-    metrics.modified_files_count = len(all_edited_files)
-    metrics.re_edited_files_count = len(re_edited_files_set)
+    tracker.flush_edit_window()
+    metrics.modified_files_count = len(tracker.all_edited_files)
+    metrics.re_edited_files_count = len(tracker.re_edited_files)
     return metrics

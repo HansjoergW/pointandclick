@@ -252,6 +252,12 @@ def test_extract_edit_churn_batched_and_malformed_edits() -> None:
         2,
     )
 
+    # JSON-stringified empty Edits ("[]") falls back to top-level Target/Replacement
+    assert extract_edit_churn(
+        call_name="edit_file",
+        call_args={"Path": "src/example.py", "Edits": "[]", "Target": "x", "Replacement": "y\nz"},
+    ) == (2, 1)
+
     # Truncated/invalid JSON string Edits returns (0, 0) without raising
     assert extract_edit_churn(call_name="edit_file", call_args={"Path": "src/example.py", "Edits": "[{invalid"}) == (
         0,

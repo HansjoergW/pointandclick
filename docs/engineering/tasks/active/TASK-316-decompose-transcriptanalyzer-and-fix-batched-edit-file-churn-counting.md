@@ -2,7 +2,7 @@
 id: TASK-316
 title: Decompose TranscriptAnalyzer and Fix Batched edit_file Churn Counting
 type: task
-status: in_progress
+status: validating
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-316: Decompose TranscriptAnalyzer and Fix Batched edit_file Churn Counting."
 tags: [task, harness_optimization]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-316: Decompose TranscriptAnalyzer and Fix Batched edit_file Churn Counting
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Trigger Retrospective: [TASK-315](../archive/TASK-315-optimize-walkbox-visibility-graph-pathfinding-and-clamp-update-delta-time.md)
@@ -51,12 +51,12 @@ No modifications allowed during implementation without moving the task back to U
 Fix inaccurate code-churn and read-to-write ratio reporting for V2 batched `edit_file(..., Edits=[...])` calls while cleanly decomposing the monolithic `tools/task_efficiency/parsers/transcript.py` (~869 LOC, with a brittle 27-element positional tuple return) into cohesive, single-responsibility parser submodules under `tools/task_efficiency/parsers/`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `extract_edit_churn` accurately sums added and deleted lines across all `{"Target": ..., "Replacement": ...}` entries when `edit_file` is invoked with a batched `Edits` list, while preserving exact behavior for single `Target`/`Replacement` `edit_file`, `write_file`, `replace_file_content`, and `multi_replace_file_content` calls.
-- [ ] `tools/task_efficiency/parsers/transcript.py` is decomposed into cohesive submodules (`tool_extractors.py`, `event_stream.py`, `transcript.py`), each staying cleanly in the green zone (`<= 400` LOC).
-- [ ] The 27-element positional tuple returned by `_parse_transcript_lines` is replaced by a strongly-typed `TranscriptParseMetrics` dataclass with an explicit `merge_phase_metrics` helper.
-- [ ] All existing `tests/tools/task_efficiency/` suites pass with zero regressions, plus new unit tests cover batched `edit_file(..., Edits=[...])`, mixed single/batched edits, empty/malformed `Edits` entries, and `TranscriptParseMetrics` phase merging.
-- [ ] Re-analyzing archived V2 tasks (such as `TASK-315`) produces accurate `Line Churn` and `Read-to-Write Ratio` reflecting batched `edit_file` edits.
-- [ ] Historical efficiency records, Markdown table (`task_efficiency_table.md`), and interactive dashboard (`task_efficiency_dashboard.html`) are recalculated and resynchronized via `poetry run python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --sync-table --force`.
+- [x] `extract_edit_churn` accurately sums added and deleted lines across all `{"Target": ..., "Replacement": ...}` entries when `edit_file` is invoked with a batched `Edits` list, while preserving exact behavior for single `Target`/`Replacement` `edit_file`, `write_file`, `replace_file_content`, and `multi_replace_file_content` calls.
+- [x] `tools/task_efficiency/parsers/transcript.py` is decomposed into cohesive submodules (`tool_extractors.py`, `event_stream.py`, `transcript.py`), each staying cleanly in the green zone (`<= 400` LOC).
+- [x] The 27-element positional tuple returned by `_parse_transcript_lines` is replaced by a strongly-typed `TranscriptParseMetrics` dataclass with an explicit `merge_phase_metrics` helper.
+- [x] All existing `tests/tools/task_efficiency/` suites pass with zero regressions, plus new unit tests cover batched `edit_file(..., Edits=[...])`, mixed single/batched edits, empty/malformed `Edits` entries, and `TranscriptParseMetrics` phase merging.
+- [x] Re-analyzing archived V2 tasks (such as `TASK-315`) produces accurate `Line Churn` and `Read-to-Write Ratio` reflecting batched `edit_file` edits.
+- [x] Historical efficiency records, Markdown table (`task_efficiency_table.md`), and interactive dashboard (`task_efficiency_dashboard.html`) are recalculated and resynchronized via `poetry run python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --sync-table --force`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 #### Target Friction / Governance Scope
@@ -92,7 +92,7 @@ Fix inaccurate code-churn and read-to-write ratio reporting for V2 batched `edit
     - Source: `tools/task_efficiency/parsers/event_stream.py` (NEW), `tools/task_efficiency/parsers/transcript.py`, `tools/task_efficiency/parsers/__init__.py`
     - Tests: `tests/tools/task_efficiency/test_parsers.py`, `tests/tools/task_efficiency/test_phases.py`, `tests/tools/task_efficiency/test_scoped_edits.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/ -v` + `poetry run python run_qa.py --preflight` + recalculate historical efficiency data via `poetry run python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --sync-table --force` -> `git commit`
-  - [ ] **WP3: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP3: Compliance, Independent Audit & Full Quality Gate**
     - Verification: Independent read-only `research` subagent audit (`HRN-TSK-001`) + `poetry run python run_qa.py` -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -116,8 +116,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/code.md).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -140,7 +140,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Extracted `tools/task_efficiency/parsers/tool_extractors.py` (156 LOC), implemented batched `edit_file(Edits=[...])` churn summation with malformed/empty entry resilience, delegated from `transcript.py`, and added unit tests in `test_v2_format.py` and `test_churn.py`. Verified via `poetry run pytest tests/tools/task_efficiency/ -v` (61 passed) and `poetry run python run_qa.py --preflight` (all PASS).
-- **WP2 Completed:** Extracted `tools/task_efficiency/parsers/event_stream.py` (390 LOC) with typed `TranscriptParseMetrics`, `parse_transcript_lines`, and `merge_phase_metrics`, slimming `transcript.py` to 250 LOC (`tool_extractors.py`: 180 LOC; all `<= 400` LOC). Real-world verification against `TASK-315-logs.zip` uncovered that compact `transcript.jsonl` serializes `edit_file.Edits` as a JSON string truncated at 2048 chars while `transcript_full.jsonl` stores the full native `list`; updated `_extract_batched_entries_churn` to also parse JSON strings and `_read_transcript_from_zip` to prefer `transcript_full.jsonl`. `TASK-315` now reports accurate churn (`+1003/-479`, `0.8:1` read-to-write ratio vs. previous `+22/-5`, `44.7:1`). Verified via `poetry run pytest tests/tools/task_efficiency/ -q` (63 passed), `run_qa.py --preflight` (all PASS), and `--sync-table --force` (334 tasks resynchronized).
+- **WP2 Completed:** Extracted `tools/task_efficiency/parsers/event_stream.py` with typed `TranscriptParseMetrics`, `parse_transcript_lines`, and `merge_phase_metrics`, slimming `transcript.py` to 250 LOC. Real-world verification against `TASK-315-logs.zip` uncovered that compact `transcript.jsonl` serializes `edit_file.Edits` as a JSON string truncated at 2048 chars while `transcript_full.jsonl` stores the full native `list`; updated `_extract_batched_entries_churn` to also parse JSON strings and `_read_transcript_from_zip` to prefer `transcript_full.jsonl`. `TASK-315` now reports accurate churn (`+1003/-479`, `0.8:1` read-to-write ratio vs. previous `+22/-5`, `44.7:1`). Verified via `poetry run pytest tests/tools/task_efficiency/ -q` (63 passed), `run_qa.py --preflight` (all PASS), and `--sync-table --force` (334 tasks resynchronized).
+- **WP3 Independent Subagent Audit (`HRN-TSK-001`):** Fresh read-only `research` subagent (`53c98741-3360-4694-b583-86762bf6d29d`) audited all changed files against Section I (`WHAT`) and engineering guidelines. Initial verdict `DEFECTS_FOUND` flagged 7 Ruff complexity/nesting violations in `event_stream.py` (since `run_qa.py` only lints `src/ tests/`) and a minor edge case where JSON-stringified `"[]"` did not fall back to top-level `Target`/`Replacement`. Both resolved: extracted `_StreamTracker`, `_record_mcp_call`, `_record_step_header`, and `_handle_tool_effects` in `event_stream.py` (397 LOC, 0 Ruff errors), moved `EDIT_TOOLS`/`VIEW_TOOLS`/`AST_MCP_TOOLS` to `tool_extractors.py` (216 LOC), added `_parse_batched_entries` for `"[]"` fallback + unit test in `test_churn.py`. Re-verified: `ruff check` & `ruff format --check` 0 errors across all modified files, all 3 parser modules `<= 400` LOC (`tool_extractors.py`: 216, `event_stream.py`: 397, `transcript.py`: 250), and `pytest tests/tools/task_efficiency/` 63/63 passed.
 
 ---
 
@@ -150,18 +151,42 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted `tools/task_efficiency` suite -> `poetry run pytest tests/tools/task_efficiency/ -q` (63 passed)
+- [x] **Static Code Analysis (Linting/Formatting):** Full QA gate + Ruff on `tools/task_efficiency/parsers/` -> `poetry run python run_qa.py` (all 15 checks PASS)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (86.74s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.31s)
+  [PASS]  Pyright Type Check (Framework) (42.86s)
+  [PASS]  ASE Static Compliance Check (45.28s)
+  [PASS]  Pytest Functional (Framework) (55.00s)
+  [PASS]  Pytest E2E (Scene Designer) (16.33s)
+  [PASS]  Pytest E2E (Framework) (13.02s)
+  [PASS]  Pytest Tools (46.47s)
+  [PASS]  Pytest Repository Scripts (15.89s)
+  [PASS]  Pytest Agent Skills (47.57s)
+  [PASS]  Ruff Format Check (Demo Game) (0.24s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.27s)
+  [PASS]  Pyright Type Check (Demo Game) (6.99s)
+  [PASS]  Pytest Functional (Demo Game) (15.68s)
+  [PASS]  Pytest Compliance (Demo Game) (12.72s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
