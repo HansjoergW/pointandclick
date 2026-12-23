@@ -461,7 +461,7 @@ class TestValidatorCli:
         task_file = tmp_path / "TASK-999.md"
         task_file.write_text(_make_base_task(task_type="GENERAL"), encoding="utf-8")
         assert validate_task_file(task_path=task_file, stage="ready").is_valid
-        code = main([str(task_file), "--stage", "ready", "--json"])
+        code = main(argv=[str(task_file), "--stage", "ready", "--json"])
         assert code == 0
         captured = capsys.readouterr()  # type: ignore[attr-defined]
         payload = json.loads(captured.out)

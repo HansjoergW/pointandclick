@@ -151,6 +151,80 @@ def _parse_by_ucs(*, bucket: str, raw_by: Any) -> tuple[str, ...] | None:
     return ()
 
 
+def _parse_manifest_bucket_entries(
+    *,
+    top_key: str,
+    bucket_val: dict[object, object],
+    manifest_path: Path,
+    entries: dict[str, CoverageManifestEntry],
+    issues: list[IntegrityIssue],
+) -> None:
+    """Parse and validate entries within a single e2e_coverage.yaml bucket."""
+    for spec_id, meta in bucket_val.items():
+        spec_id_str = str(spec_id).strip()
+        if spec_id_str in entries:
+            issues.append(
+                IntegrityIssue(
+                    code="CONFLICTING_COVERAGE_ENTRY",
+                    path=manifest_path,
+                    message=(f"Spec ID '{spec_id_str}' appears in both '{entries[spec_id_str].kind}' and '{top_key}'."),
+                )
+            )
+            continue
+        if not isinstance(meta, dict):
+            issues.append(
+                IntegrityIssue(
+                    code="INVALID_COVERAGE_SCHEMA",
+                    path=manifest_path,
+                    message=f"Entry '{spec_id_str}' in '{top_key}' must be a mapping.",
+                )
+            )
+            continue
+
+        raw_hash = meta.get("hash")
+        spec_hash = str(raw_hash).strip() if isinstance(raw_hash, str) else ""
+        if not spec_hash:
+            issues.append(
+                IntegrityIssue(
+                    code="INVALID_COVERAGE_SCHEMA",
+                    path=manifest_path,
+                    message=f"Entry '{spec_id_str}' in '{top_key}' is missing a non-empty 'hash'.",
+                )
+            )
+            continue
+
+        by_ucs = _parse_by_ucs(bucket=top_key, raw_by=meta.get("by"))
+        if by_ucs is None:
+            issues.append(
+                IntegrityIssue(
+                    code="INVALID_COVERAGE_SCHEMA",
+                    path=manifest_path,
+                    message=f"Entry '{spec_id_str}' in '{top_key}' requires a valid non-empty 'by' UC reference.",
+                )
+            )
+            continue
+
+        raw_reason = meta.get("reason")
+        reason = str(raw_reason).strip() if isinstance(raw_reason, str) else ""
+        if top_key in ("implicit", "skipped") and not reason:
+            issues.append(
+                IntegrityIssue(
+                    code="INVALID_COVERAGE_SCHEMA",
+                    path=manifest_path,
+                    message=f"Entry '{spec_id_str}' in '{top_key}' requires a non-empty 'reason'.",
+                )
+            )
+            continue
+
+        entries[spec_id_str] = CoverageManifestEntry(
+            spec_id=spec_id_str,
+            kind=top_key,
+            spec_hash=spec_hash,
+            by_ucs=by_ucs,
+            reason=reason,
+        )
+
+
 def load_coverage_manifest(
     *,
     usecases_dir: Path,
@@ -210,72 +284,13 @@ def load_coverage_manifest(
                 )
             )
             continue
-
-        for spec_id, meta in bucket_val.items():
-            spec_id_str = str(spec_id).strip()
-            if spec_id_str in entries:
-                issues.append(
-                    IntegrityIssue(
-                        code="CONFLICTING_COVERAGE_ENTRY",
-                        path=manifest_path,
-                        message=(
-                            f"Spec ID '{spec_id_str}' appears in both '{entries[spec_id_str].kind}' and '{top_key}'."
-                        ),
-                    )
-                )
-                continue
-            if not isinstance(meta, dict):
-                issues.append(
-                    IntegrityIssue(
-                        code="INVALID_COVERAGE_SCHEMA",
-                        path=manifest_path,
-                        message=f"Entry '{spec_id_str}' in '{top_key}' must be a mapping.",
-                    )
-                )
-                continue
-
-            raw_hash = meta.get("hash")
-            spec_hash = str(raw_hash).strip() if isinstance(raw_hash, str) else ""
-            if not spec_hash:
-                issues.append(
-                    IntegrityIssue(
-                        code="INVALID_COVERAGE_SCHEMA",
-                        path=manifest_path,
-                        message=f"Entry '{spec_id_str}' in '{top_key}' is missing a non-empty 'hash'.",
-                    )
-                )
-                continue
-
-            by_ucs = _parse_by_ucs(bucket=top_key, raw_by=meta.get("by"))
-            if by_ucs is None:
-                issues.append(
-                    IntegrityIssue(
-                        code="INVALID_COVERAGE_SCHEMA",
-                        path=manifest_path,
-                        message=f"Entry '{spec_id_str}' in '{top_key}' requires a valid non-empty 'by' UC reference.",
-                    )
-                )
-                continue
-
-            raw_reason = meta.get("reason")
-            reason = str(raw_reason).strip() if isinstance(raw_reason, str) else ""
-            if top_key in ("implicit", "skipped") and not reason:
-                issues.append(
-                    IntegrityIssue(
-                        code="INVALID_COVERAGE_SCHEMA",
-                        path=manifest_path,
-                        message=f"Entry '{spec_id_str}' in '{top_key}' requires a non-empty 'reason'.",
-                    )
-                )
-                continue
-
-            entries[spec_id_str] = CoverageManifestEntry(
-                spec_id=spec_id_str,
-                kind=top_key,
-                spec_hash=spec_hash,
-                by_ucs=by_ucs,
-                reason=reason,
-            )
+        _parse_manifest_bucket_entries(
+            top_key=top_key,
+            bucket_val=bucket_val,
+            manifest_path=manifest_path,
+            entries=entries,
+            issues=issues,
+        )
 
     return entries, issues
 
@@ -362,24 +377,18 @@ def _build_summaries(*, items: list[CoverageItemStatus]) -> tuple[SpecCoverageSu
     return tuple(summaries)
 
 
-def compute_e2e_coverage(
+def _validate_manifest_and_markers(
     *,
-    specs_dir: Path,
-    usecases_dir: Path,
-    e2e_tests_dir: Path,
-    context: str = "dsn",
-) -> E2ECoverageReport:
-    """Compute Spec-to-E2E coverage and integrity issues for a context."""
-    ctx_specs_dir = specs_dir / context
-    manifest_path = usecases_dir / context / "e2e_coverage.yaml"
-    spec_items: dict[str, SpecItem] = (
-        scan_specification_items(specs_dir=ctx_specs_dir, repo_root=specs_dir) if ctx_specs_dir.is_dir() else {}
-    )
-    usecases = scan_usecases(usecases_dir=usecases_dir, context=context)
+    context: str,
+    manifest_path: Path,
+    manifest: dict[str, CoverageManifestEntry],
+    spec_items: dict[str, SpecItem],
+    usecases: list[UseCaseRecord],
+    marker_map: dict[str, list[Path]],
+    issues: list[IntegrityIssue],
+) -> None:
+    """Validate manifest entries, approved use cases, and E2E pytest markers."""
     uc_by_id = {uc.uc_id: uc for uc in usecases}
-    manifest, issues = load_coverage_manifest(usecases_dir=usecases_dir, context=context)
-    marker_map = scan_e2e_usecase_markers(e2e_tests_dir=e2e_tests_dir)
-
     for entry in manifest.values():
         spec_item = spec_items.get(entry.spec_id)
         if spec_item is None:
@@ -431,6 +440,34 @@ def compute_e2e_coverage(
                     message=f"E2E test marker '{marker_id}' has no corresponding document in usecases/{context}/.",
                 )
             )
+
+
+def compute_e2e_coverage(
+    *,
+    specs_dir: Path,
+    usecases_dir: Path,
+    e2e_tests_dir: Path,
+    context: str = "dsn",
+) -> E2ECoverageReport:
+    """Compute Spec-to-E2E coverage and integrity issues for a context."""
+    ctx_specs_dir = specs_dir / context
+    manifest_path = usecases_dir / context / "e2e_coverage.yaml"
+    spec_items: dict[str, SpecItem] = (
+        scan_specification_items(specs_dir=ctx_specs_dir, repo_root=specs_dir) if ctx_specs_dir.is_dir() else {}
+    )
+    usecases = scan_usecases(usecases_dir=usecases_dir, context=context)
+    manifest, issues = load_coverage_manifest(usecases_dir=usecases_dir, context=context)
+    marker_map = scan_e2e_usecase_markers(e2e_tests_dir=e2e_tests_dir)
+
+    _validate_manifest_and_markers(
+        context=context,
+        manifest_path=manifest_path,
+        manifest=manifest,
+        spec_items=spec_items,
+        usecases=usecases,
+        marker_map=marker_map,
+        issues=issues,
+    )
 
     constraint_statuses: dict[str, CoverageItemStatus] = {}
     for item_id, spec_item in sorted(spec_items.items()):

@@ -19,9 +19,9 @@ def test_normalize_and_hash_docstring() -> None:
     """Verifies that CRLF and trailing spaces are normalized consistently."""
     doc_crlf = "Summary line.\r\n\r\nArgs:\r\n    x: int  \r\n"
     doc_lf = "Summary line.\n\nArgs:\n    x: int\n"
-    assert normalize_docstring(doc_crlf) == normalize_docstring(doc_lf)
-    assert hash_docstring(doc_crlf) == hash_docstring(doc_lf)
-    assert len(hash_docstring(doc_crlf)) == 64
+    assert normalize_docstring(docstring=doc_crlf) == normalize_docstring(docstring=doc_lf)
+    assert hash_docstring(docstring=doc_crlf) == hash_docstring(docstring=doc_lf)
+    assert len(hash_docstring(docstring=doc_crlf)) == 64
 
 
 def test_save_and_load_audit_cache(tmp_path: Path) -> None:
@@ -54,8 +54,8 @@ def test_compute_audit_delta() -> None:
     doc_c = "Description for function C."
 
     cache = {
-        "mod.func_a": hash_docstring(doc_a),
-        "mod.func_b": hash_docstring(doc_b),
+        "mod.func_a": hash_docstring(docstring=doc_a),
+        "mod.func_b": hash_docstring(docstring=doc_b),
     }
 
     extracted = {
@@ -73,14 +73,14 @@ def test_compute_audit_delta() -> None:
 def test_chunk_docstrings() -> None:
     """Verifies that dictionary chunking produces correct batch sizes."""
     docstrings = {f"sym_{i}": f"doc_{i}" for i in range(45)}
-    chunks = chunk_docstrings(docstrings, batch_size=20)
+    chunks = chunk_docstrings(docstrings=docstrings, batch_size=20)
     assert len(chunks) == 3
     assert len(chunks[0]) == 20
     assert len(chunks[1]) == 20
     assert len(chunks[2]) == 5
 
     with pytest.raises(ValueError, match="batch_size must be positive"):
-        chunk_docstrings(docstrings, batch_size=0)
+        chunk_docstrings(docstrings=docstrings, batch_size=0)
 
 
 def test_extract_public_docstrings(tmp_path: Path) -> None:

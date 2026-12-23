@@ -39,9 +39,9 @@ class MarkdownSvgProhibitionRule(TextFileRule):
         norm = file_path.as_posix()
         if not norm.endswith(".md"):
             return False
-        if any(part in norm for part in (".venv", ".pytest_cache", "docs/engineering", "docs/domain", ".agents")):
-            return False
-        return True
+        return not any(
+            part in norm for part in (".venv", ".pytest_cache", "docs/engineering", "docs/domain", ".agents")
+        )
 
     def check_text(self, *, context: FileContext) -> list[Violation]:
         violations: list[Violation] = []

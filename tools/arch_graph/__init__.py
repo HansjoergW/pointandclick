@@ -17,7 +17,7 @@ __all__ = [
 ]
 
 
-def __getattr__(name: str) -> object:
+def __getattr__(name: str) -> object:  # ruff: ignore[too-many-positional-arguments]
     """Lazy import symbols to prevent runpy sys.modules RuntimeWarning on python -m execution."""
     if name in ("generate_mermaid_graph", "update_dependency_graph"):
         import tools.arch_graph.dependency_graph as _mod

@@ -62,7 +62,10 @@ class PackagingHygieneRule(TextFileRule):
                         file_path=context.file_path,
                         line=1,
                         column=1,
-                        message="[CDE-PYT-004-C-01] pyproject.toml lacks valid packaging section ([tool.poetry] or [project]).",
+                        message=(
+                            "[CDE-PYT-004-C-01] pyproject.toml lacks valid packaging section "
+                            "([tool.poetry] or [project])."
+                        ),
                         suggestion="Add [tool.poetry] or [project] configuration.",
                     )
                 )

@@ -44,7 +44,7 @@ __all__ = [
 ]
 
 
-def __getattr__(name: str) -> object:
+def __getattr__(name: str) -> object:  # ruff: ignore[too-many-positional-arguments]
     """Lazy import symbols to prevent runpy sys.modules RuntimeWarning on python -m execution."""
     if name in (
         "build_code_index",

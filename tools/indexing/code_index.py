@@ -32,7 +32,20 @@ def compute_normalized_sha256(*, file_path: Path) -> str:
 
 def extract_module_summary(*, tree: ast.Module) -> str:
     """Extract the first non-empty line of the module docstring."""
-    return get_first_docstring_line(ast.get_docstring(tree))
+    return get_first_docstring_line(docstring=ast.get_docstring(tree))
+
+
+def _extract_explicit_all(*, tree: ast.Module) -> list[str] | None:
+    """Return sorted string literals from module-level __all__ if explicitly defined."""
+    for stmt in tree.body:
+        if not isinstance(stmt, ast.Assign) or not isinstance(stmt.value, (ast.List, ast.Tuple)):
+            continue
+        if any(isinstance(target, ast.Name) and target.id == "__all__" for target in stmt.targets):
+            all_symbols = [
+                elt.value for elt in stmt.value.elts if isinstance(elt, ast.Constant) and isinstance(elt.value, str)
+            ]
+            return sorted(set(all_symbols))
+    return None
 
 
 def extract_exported_symbols(*, tree: ast.Module) -> list[str]:
@@ -41,23 +54,15 @@ def extract_exported_symbols(*, tree: ast.Module) -> list[str]:
     Respects explicit __all__ lists if defined as string literals;
     otherwise extracts all non-private top-level classes and functions.
     """
-    for stmt in tree.body:
-        if isinstance(stmt, ast.Assign):
-            for target in stmt.targets:
-                if isinstance(target, ast.Name) and target.id == "__all__":
-                    if isinstance(stmt.value, (ast.List, ast.Tuple)):
-                        all_symbols: list[str] = []
-                        for elt in stmt.value.elts:
-                            if isinstance(elt, ast.Constant) and isinstance(elt.value, str):
-                                all_symbols.append(elt.value)
-                        return sorted(set(all_symbols))
+    explicit_all = _extract_explicit_all(tree=tree)
+    if explicit_all is not None:
+        return explicit_all
 
-    symbols: set[str] = set()
-    for stmt in tree.body:
-        if isinstance(stmt, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
-            if not stmt.name.startswith("_"):
-                symbols.add(stmt.name)
-
+    symbols: set[str] = {
+        stmt.name
+        for stmt in tree.body
+        if isinstance(stmt, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and not stmt.name.startswith("_")
+    }
     return sorted(symbols)
 
 

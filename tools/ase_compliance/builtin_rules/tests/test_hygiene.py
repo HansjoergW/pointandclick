@@ -57,9 +57,8 @@ class UnitTestTargetImportRule(ASTFileRule):
             if isinstance(node, ast.Import):
                 if any(alias.name.split(".", 1)[0] in packages for alias in node.names):
                     return []
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                if node.module.split(".", 1)[0] in packages:
-                    return []
+            elif isinstance(node, ast.ImportFrom) and node.module and node.module.split(".", 1)[0] in packages:
+                return []
 
         return [
             Violation(
@@ -135,7 +134,9 @@ class ScriptTestSeparationRule(ASTFileRule):
     metadata = RuleMetadata(
         id="CDE-TST-012",
         title="Separation of Repository Script Tests",
-        description="Tests for repository scripts and developer tools must reside under tests/scripts/ or tests/tools/.",
+        description=(
+            "Tests for repository scripts and developer tools must reside under tests/scripts/ or tests/tools/."
+        ),
         category="tests",
         default_severity=Severity.ERROR,
         checks=[
@@ -176,23 +177,24 @@ class ScriptTestSeparationRule(ASTFileRule):
                                 line=node.lineno,
                                 column=node.col_offset + 1,
                                 message=(
-                                    f"[CDE-TST-012-C-01] Script/tool import '{alias.name}' is not allowed in tests/functional/."
+                                    f"[CDE-TST-012-C-01] Script/tool import '{alias.name}' "
+                                    "is not allowed in tests/functional/."
                                 ),
                                 suggestion="Move this test module to tests/tools/ or tests/scripts/.",
                             )
                         )
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                if node.module.split(".", 1)[0] in packages:
-                    violations.append(
-                        Violation(
-                            rule_id=self.metadata.id,
-                            file_path=context.file_path,
-                            line=node.lineno,
-                            column=node.col_offset + 1,
-                            message=(
-                                f"[CDE-TST-012-C-01] Script/tool import '{node.module}' is not allowed in tests/functional/."
-                            ),
-                            suggestion="Move this test module to tests/tools/ or tests/scripts/.",
-                        )
+            elif isinstance(node, ast.ImportFrom) and node.module and node.module.split(".", 1)[0] in packages:
+                violations.append(
+                    Violation(
+                        rule_id=self.metadata.id,
+                        file_path=context.file_path,
+                        line=node.lineno,
+                        column=node.col_offset + 1,
+                        message=(
+                            f"[CDE-TST-012-C-01] Script/tool import '{node.module}' "
+                            "is not allowed in tests/functional/."
+                        ),
+                        suggestion="Move this test module to tests/tools/ or tests/scripts/.",
                     )
+                )
         return violations

@@ -74,7 +74,10 @@ class TestSuiteStructureRule(TextFileRule):
                     file_path=context.file_path,
                     line=1,
                     column=1,
-                    message="[CDE-TST-002-C-01] Loose test file in tests/functional/ root. Move to unit/, integration/, or e2e/.",
+                    message=(
+                        "[CDE-TST-002-C-01] Loose test file in tests/functional/ root. "
+                        "Move to unit/, integration/, or e2e/."
+                    ),
                     suggestion="Move test file into an appropriate subdirectory.",
                 )
             )

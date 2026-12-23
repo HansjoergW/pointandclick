@@ -159,12 +159,12 @@ def build_check_suite(
     checks: list[CheckSpec] = [
         CheckSpec(
             name="Ruff Format Check (Framework)",
-            command=[sys.executable, "-m", "ruff", "format", "--check", "src/", "tests/"],
+            command=[sys.executable, "-m", "ruff", "format", "--check", "src/", "tests/", "tools/"],
             cwd=".",
         ),
         CheckSpec(
             name="Ruff Lint Check (Framework)",
-            command=[sys.executable, "-m", "ruff", "check", "src/", "tests/"],
+            command=[sys.executable, "-m", "ruff", "check", "src/", "tests/", "tools/"],
             cwd=".",
         ),
         CheckSpec(

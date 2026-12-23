@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 from dataclasses import dataclass
 from datetime import datetime
@@ -146,7 +147,7 @@ def compute_active_duration_s(
         return None
 
     total_s = 0.0
-    for prev_ts, curr_ts in zip(timestamps, timestamps[1:], strict=False):
+    for prev_ts, curr_ts in itertools.pairwise(timestamps):
         delta_s = (curr_ts - prev_ts).total_seconds()
         if delta_s > 0:
             total_s += min(delta_s, idle_cap_s)

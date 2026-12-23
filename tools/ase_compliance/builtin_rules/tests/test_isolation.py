@@ -52,13 +52,18 @@ class TestResourceIsolationRule(ASTFileRule):
         checks=[
             CheckItem(
                 id="CDE-TST-007-C-01",
-                description="Tests under tests/functional/ do not import from forbidden external packages (e.g. demo_game).",
+                description=(
+                    "Tests under tests/functional/ do not import from forbidden external packages (e.g. demo_game)."
+                ),
                 check_type="Static",
                 reference="TestResourceIsolationRule",
             ),
             CheckItem(
                 id="CDE-TST-007-C-02",
-                description="Tests under tests/functional/ do not reference external resource paths (e.g. demo_game/, localtools/).",
+                description=(
+                    "Tests under tests/functional/ do not reference external resource paths "
+                    "(e.g. demo_game/, localtools/)."
+                ),
                 check_type="Static",
                 reference="TestResourceIsolationRule",
             ),

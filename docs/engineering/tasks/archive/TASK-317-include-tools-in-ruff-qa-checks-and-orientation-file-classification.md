@@ -2,7 +2,7 @@
 id: TASK-317
 title: Include tools in Ruff QA checks and orientation file classification
 type: task
-status: ready_to_implement
+status: validating
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-317: Include tools in Ruff QA checks and orientation file classification."
 tags: [task, harness_optimization]
@@ -11,14 +11,14 @@ tags: [task, harness_optimization]
 # TASK-317: Include tools in Ruff QA checks and orientation file classification
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Trigger Retrospective: [TASK-316](../archive/TASK-316-decompose-transcriptanalyzer-and-fix-batched-edit-file-churn-counting.md)
   - Active Guidelines: [architecture.md](../../guidelines/architecture.md), [code.md](../../guidelines/code.md) (`CDE-PYT-018`), [tests.md](../../guidelines/tests.md) (`CDE-TST-011`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `8a3cf584-89b9-41cf-8d33-d589fdd49339`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `c3e7c155-1d4c-4203-b1a3-d66c985c69ae`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-317-thoughts.md](../../../scratch/TASK-317-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -51,11 +51,11 @@ No modifications allowed during implementation without moving the task back to U
 Extend `run_qa.py` (`tools/runqa/runner.py`) to include `tools/` in both Ruff formatting and Ruff linting checks (resolving or scoping the 236 pre-existing Ruff violations across `tools/`), and include `tools/` in `is_source_or_test_file()` (`tools/task_efficiency/parsers/tool_extractors.py`) so `HARNESS_OPTIMIZATION` tasks accurately terminate `impl_orientation_calls` on the first tooling edit.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `is_source_or_test_file()` returns `True` for paths under `tools/` (e.g. `tools/runqa/runner.py`, `c:/.../tools/task_efficiency/parsers/event_stream.py`) while preserving exact behavior for `src/`, `tests/`, `demo_game/src/`, `demo_game/tests/`, and non-code paths (`docs/`, `README.md`).
-- [ ] `poetry run ruff check tools/` and `poetry run ruff format --check tools/` exit with code `0` and `0` errors across all Python modules in `tools/`.
-- [ ] `pyproject.toml` includes `"tools"` in `[tool.ruff].src` and declares narrow `E501` per-file ignores solely for embedded HTML/JS/CSS template-string modules (`tools/task_efficiency/dashboard/{scripts,sections,chart_scripts,styles}.py`, `tools/arch_graph/html_templates.py`).
-- [ ] `tools/runqa/runner.py` includes `"tools/"` in both `Ruff Format Check (Framework)` and `Ruff Lint Check (Framework)` commands so both `run_qa.py --preflight` and full `run_qa.py` enforce Ruff on `tools/`.
-- [ ] Unit tests in `tests/tools/task_efficiency/test_phases.py` and `tests/tools/runqa/test_runner.py` verify `tools/` classification and `run_qa.py` Ruff command targets, and all existing `tests/tools/` suites pass with zero regressions.
+- [x] `is_source_or_test_file()` returns `True` for paths under `tools/` (e.g. `tools/runqa/runner.py`, `c:/.../tools/task_efficiency/parsers/event_stream.py`) while preserving exact behavior for `src/`, `tests/`, `demo_game/src/`, `demo_game/tests/`, and non-code paths (`docs/`, `README.md`).
+- [x] `poetry run ruff check tools/` and `poetry run ruff format --check tools/` exit with code `0` and `0` errors across all Python modules in `tools/`.
+- [x] `pyproject.toml` includes `"tools"` in `[tool.ruff].src` and declares narrow `E501` per-file ignores solely for embedded HTML/JS/CSS template-string modules (`tools/task_efficiency/dashboard/{scripts,sections,chart_scripts,styles}.py`, `tools/arch_graph/html_templates.py`).
+- [x] `tools/runqa/runner.py` includes `"tools/"` in both `Ruff Format Check (Framework)` and `Ruff Lint Check (Framework)` commands so both `run_qa.py --preflight` and full `run_qa.py` enforce Ruff on `tools/`.
+- [x] Unit tests in `tests/tools/task_efficiency/test_phases.py` and `tests/tools/runqa/test_runner.py` verify `tools/` classification and `run_qa.py` Ruff command targets, and all existing `tests/tools/` suites pass with zero regressions.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -82,19 +82,19 @@ If a decision affects the global architecture, write an ADR first or update the 
   - Fix all real Python Ruff violations (`E501`, `PLR0917`, `C901`, `PLR0912`, `PLR0915`, `PLR1702`, `SIM*`, `RUF*`, `W291`) via targeted helper extraction and clean formatting rather than broad rule suppression; use `per-file-ignores` strictly for inline HTML/JS/CSS template literals.
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Orientation File Classification (`tools/`) & Ruff Configuration**
+  - [x] **WP1: Orientation File Classification (`tools/`) & Ruff Configuration**
     - Source: `tools/task_efficiency/parsers/tool_extractors.py`, `pyproject.toml`
     - Tests: `tests/tools/task_efficiency/test_phases.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/ -q` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Remediate Ruff Lint Violations in `tools/ase_compliance/`**
+  - [x] **WP2: Remediate Ruff Lint Violations in `tools/ase_compliance/`**
     - Source: `tools/ase_compliance/builtin_rules/` (`code/shims.py`, `code/python_rules.py`, `code/tool_config.py`, `code/signature_rules.py`, `code/keyword_only.py`, `code/line_endings.py`, `code/naming_rules.py`, `code/packaging.py`, `code/ui_complexity.py`, `docs/guideline_freshness.py`, `docs/doc_rules.py`, `docs/frontmatter.py`, `docs/yaml_rules.py`, `docs/markdown_rules.py`, `tests/test_hygiene.py`, `tests/test_assertion_rules.py`, `tests/test_isolation.py`, `tests/test_rules.py`, `tests/test_structure.py`) and `tools/ase_compliance/governance/` (`spec/e2e_coverage.py`, `task/validator.py`, `task/archive_checks.py`)
     - Tests: `tests/tools/ase_compliance/` (verify zero regressions; adapt any call sites for keyword-only `*` fixes)
     - Gate: `poetry run ruff check tools/ase_compliance/` + `poetry run pytest tests/tools/ase_compliance/ -q` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Remediate Remaining `tools/` Ruff Violations & Enable `tools/` in `run_qa.py`**
+  - [x] **WP3: Remediate Remaining `tools/` Ruff Violations & Enable `tools/` in `run_qa.py`**
     - Source: `tools/docstring_judge/cache.py`, `tools/indexing/` (`ast_common.py`, `code_index.py`, `module_map.py`, `__init__.py`, `__main__.py`), `tools/arch_graph/` (`extractor.py`, `dependency_graph.py`, `interactive_graph.py`, `__init__.py`), `tools/ast_mcp/tools.py`, `tools/task_efficiency/` (`dashboard/builder.py`, `dashboard/__main__.py`, `parsers/telemetry.py`), `tools/runqa/` (`parsers.py`, `cli.py`, `runner.py`)
     - Tests: `tests/tools/runqa/test_runner.py` (assert `tools/` included in Ruff Format & Ruff Lint `CheckSpec`), regression run on `tests/tools/`
     - Gate: `poetry run ruff check tools/` + `poetry run ruff format --check tools/` + `poetry run pytest tests/tools/ -q` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP4: Compliance, Independent Audit & Full Quality Gate**
     - Verification: Independent read-only `research` subagent audit (`HRN-TSK-001`) + `poetry run python run_qa.py` -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -126,24 +126,45 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code.md).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1: Orientation File Classification & Ruff Config**
+  - [MODIFY] [tool_extractors.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/tool_extractors.py) — added `"tools/"` to `is_source_or_test_file()`.
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) — added `"tools"` to `[tool.ruff].src` and narrow `E501` per-file ignores for embedded HTML/JS/CSS template modules.
+- [x] **WP2: `tools/ase_compliance/` Ruff Remediation (72 violations -> 0)**
+  - [MODIFY] `tools/ase_compliance/builtin_rules/code/` (`keyword_only.py`, `line_endings.py`, `naming_rules.py`, `packaging.py`, `python_rules.py`, `shims.py`, `signature_rules.py`, `tool_config.py`, `ui_complexity.py`) — refactored `_ShimsAndHandlersVisitor` to keyword-only AST traversal, extracted `_valid_open_mode` and `_check_lint_limits`, switched mutable sets to `frozenset`, collapsed nested `if`s, wrapped long lines.
+  - [MODIFY] `tools/ase_compliance/builtin_rules/docs/` (`doc_rules.py`, `frontmatter.py`, `guideline_freshness.py`, `markdown_rules.py`, `yaml_rules.py`) — enforced keyword-only `parse_frontmatter(*, content)`, simplified boolean returns, wrapped long lines.
+  - [MODIFY] `tools/ase_compliance/builtin_rules/tests/` (`test_assertion_rules.py`, `test_hygiene.py`, `test_isolation.py`, `test_rules.py`, `test_structure.py`) — collapsed nested `if`s and wrapped long lines.
+  - [MODIFY] `tools/ase_compliance/governance/` (`spec/e2e_coverage.py`, `task/archive_checks.py`, `task/validator.py`) — extracted `_parse_manifest_bucket_entries`, `_validate_manifest_and_markers`, `_validate_archive_feature_implementation`, `_validate_ready_feature_implementation`; enforced keyword-only `main(*, argv)`.
+- [x] **WP3: Remaining `tools/` Ruff Remediation & `run_qa.py` Enforcement**
+  - [MODIFY] `tools/arch_graph/` (`__init__.py`, `dependency_graph.py`, `extractor.py`, `html_templates.py`, `interactive_graph.py`) — extracted `_extract_file_imports` and `_resolve_edges`, switched to `enumerate()`, stripped trailing whitespace, added `# ruff: ignore[PLR0917]` for PEP 562 `__getattr__`.
+  - [MODIFY] `tools/ast_mcp/tools.py` — wrapped long description string.
+  - [MODIFY] `tools/docstring_judge/cache.py` — enforced keyword-only `*` on internal and public helpers.
+  - [MODIFY] `tools/indexing/` (`__init__.py`, `__main__.py`, `ast_common.py`, `code_index.py`, `module_map.py`) — extracted `_extract_explicit_all`, enforced keyword-only `*` on helpers and `main`, wrapped long line, added `# ruff: ignore[PLR0917]` for PEP 562 `__getattr__`.
+  - [MODIFY] `tools/runqa/` (`cli.py`, `parsers.py`, `runner.py`) — extracted `_parse_compliance_failure_line`, enforced keyword-only `main(*, args)`, and added `"tools/"` to both Ruff Format and Ruff Lint `CheckSpec` commands.
+  - [MODIFY] `tools/task_efficiency/` (`dashboard/__main__.py`, `dashboard/builder.py`, `parsers/telemetry.py`) — extracted `_record_item_status` and `_parse_spec_document_stats`, switched to `itertools.pairwise()`, enforced keyword-only `main(*, argv)`.
+- [x] **WP4: Audit Fix**
+  - [MODIFY] [audit_docstrings.py](file:///c:/ieu/projects/pointAndClick/scripts/audit_docstrings.py) — updated `chunk_docstrings(docstrings=...)` (L52) and `hash_docstring(docstring=...)` (L121) call sites for keyword-only signatures.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests (WP1)**
+  - [MODIFY] [test_phases.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_phases.py) — added assertions for `tools/` paths in `test_is_source_or_test_file()`.
+- [x] **Unit Tests (WP2)**
+  - [MODIFY] [test_task_governance.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_task_governance.py) — updated `main(argv=...)` call site for keyword-only signature.
+- [x] **Unit Tests (WP3)**
+  - [MODIFY] [test_docstring_cache.py](file:///c:/ieu/projects/pointAndClick/tests/tools/docstring_judge/test_docstring_cache.py) — updated `normalize_docstring`, `hash_docstring`, and `chunk_docstrings` call sites for keyword-only signatures.
+  - [MODIFY] [test_runner.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_runner.py) — added `test_build_check_suite_includes_tools_in_ruff_checks()`.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Complete:** Updated `is_source_or_test_file()` and `pyproject.toml`. Targeted tests (63/63) and preflight verified. Committed (`098f21e0`).
+- **WP2 Complete:** Resolved all 72 Ruff violations across `tools/ase_compliance/` (52 files formatted, 0 lint errors). Targeted tests (114/114) and preflight verified. Committed (`c9ce060d`).
+- **WP3 Complete:** Resolved all remaining 37 Ruff violations across `tools/` (107 files formatted, 0 lint errors) and added `"tools/"` to Ruff Format/Lint checks in `tools/runqa/runner.py`. All 332 `tests/tools/` tests and `--preflight` passed. Committed (`54185f68`).
+- **WP4 Independent Audit & Resolution:** Independent read-only `research` subagent (`cfc071db-80ee-43cd-90ae-d876f937c8a8`) verified all 4 primary criteria as PASS and identified 1 defect: 2 positional call sites in `scripts/audit_docstrings.py` (L52 `chunk_docstrings`, L121 `hash_docstring`) after `tools/docstring_judge/cache.py` keyword-only changes. Both call sites were updated to keyword-only and verified with `pyright scripts/audit_docstrings.py` (0 errors).
 
 ---
 
@@ -153,46 +174,71 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted `tests/tools/` (332 passed) + full `run_qa.py` suite (Framework, E2E, Tools, Scripts, Skills, Demo Game) -> all passed.
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` -> all passed (including `tools/` in Ruff Format & Ruff Lint).
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (89.70s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.39s)
+  [PASS]  Ruff Lint Check (Framework) (0.36s)
+  [PASS]  Pyright Type Check (Framework) (44.14s)
+  [PASS]  ASE Static Compliance Check (45.72s)
+  [PASS]  Pytest Functional (Framework) (57.04s)
+  [PASS]  Pytest E2E (Scene Designer) (17.08s)
+  [PASS]  Pytest E2E (Framework) (12.81s)
+  [PASS]  Pytest Tools (48.36s)
+  [PASS]  Pytest Repository Scripts (14.92s)
+  [PASS]  Pytest Agent Skills (49.83s)
+  [PASS]  Ruff Format Check (Demo Game) (0.27s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.25s)
+  [PASS]  Pyright Type Check (Demo Game) (7.46s)
+  [PASS]  Pytest Functional (Demo Game) (17.75s)
+  [PASS]  Pytest Compliance (Demo Game) (13.87s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 66 agent steps
+- **Phases (Tools & Turns):** Prep: 13 tools (2 user turns) | Impl: 173 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 12 calls (before first code edit) | Prep Orient: 13 calls
+- **Total Tool Invocations:** 186
+- **Top Tools:** `read_file`: 72 (38.7%), `edit_file`: 59 (31.7%), `run_command`: 19 (10.2%), `call_mcp_tool`: 18 (9.7%), `update_focus`: 11 (5.9%)
+- **Code Churn:** +1858 / -1544 lines (Net: +314, Total: 3402 across 48 files)
+- **Read-to-Write Ratio:** 1.20 | **AST-to-View Ratio:** 0.25 | **Targeted Inspection Ratio:** 0.26
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `python_rules.py` (4 views): `c:/ieu/projects/pointAndClick/tools/ase_compliance/builtin_rules/code/python_rules.py`
+  - `shims.py` (4 views): `c:/ieu/projects/pointAndClick/tools/ase_compliance/builtin_rules/code/shims.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (4x on 'python_rules.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'shims.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- When converting helper functions in `tools/` to keyword-only signatures (`*`), always query `ast_get_callers` across `scripts/` in addition to `tools/` and `tests/` (and verify with `pyright scripts/`) so repository scripts outside `tools/` are not missed prior to independent audit.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

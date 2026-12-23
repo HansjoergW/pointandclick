@@ -48,7 +48,7 @@ VALID_TASK_TYPES = {
 }
 
 
-def parse_frontmatter(content: str) -> dict[str, Any] | None:
+def parse_frontmatter(*, content: str) -> dict[str, Any] | None:
     """Parse YAML frontmatter without external dependencies."""
     match = re.match(r"^---\r?\n(.*?)\r?\n---(?:\r?\n|$)", content, re.DOTALL)
     if not match:
@@ -77,7 +77,10 @@ class MarkdownFrontmatterRule(TextFileRule):
     metadata = RuleMetadata(
         id="DOC-GEN-002",
         title="Markdown YAML Frontmatter Standardization",
-        description="All markdown documentation files in docs/ must have valid YAML frontmatter with id, title, type, and status.",
+        description=(
+            "All markdown documentation files in docs/ must have valid YAML frontmatter "
+            "with id, title, type, and status."
+        ),
         category="docs",
         default_severity=Severity.ERROR,
         checks=[
@@ -110,14 +113,18 @@ class MarkdownFrontmatterRule(TextFileRule):
         parts = file_path.parts
         if "archive" in parts or "templates" in parts or "reports" in parts:
             return False
-        if file_path.name in ("README.md", "task_template.md", "adr_template.md", "domain_rules.md", "glossary.md"):
-            return False
-        return True
+        return file_path.name not in (
+            "README.md",
+            "task_template.md",
+            "adr_template.md",
+            "domain_rules.md",
+            "glossary.md",
+        )
 
     def check_text(self, *, context: FileContext) -> list[Violation]:
         """Verify YAML frontmatter fields, types, and values."""
         violations: list[Violation] = []
-        frontmatter = parse_frontmatter(context.content)
+        frontmatter = parse_frontmatter(content=context.content)
 
         if not frontmatter:
             return [

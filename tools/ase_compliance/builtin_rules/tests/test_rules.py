@@ -19,7 +19,9 @@ class AncestryArithmeticRule(ASTFileRule):
     metadata = RuleMetadata(
         id="CDE-TST-014",
         title="Central Test Path Constants Enforcement",
-        description="Test modules must import REPO_ROOT or SUPPORT_RESOURCES_DIR instead of using __file__ ancestry arithmetic.",
+        description=(
+            "Test modules must import REPO_ROOT or SUPPORT_RESOURCES_DIR instead of using __file__ ancestry arithmetic."
+        ),
         category="tests",
         default_severity=Severity.ERROR,
         checks=[
@@ -68,7 +70,9 @@ class AncestryArithmeticRule(ASTFileRule):
                         file_path=context.file_path,
                         line=node.lineno,
                         column=node.col_offset + 1,
-                        message="File ancestry arithmetic (__file__.parents[N] or chained .parent) detected in test file.",
+                        message=(
+                            "File ancestry arithmetic (__file__.parents[N] or chained .parent) detected in test file."
+                        ),
                         severity=self.metadata.default_severity,
                         suggestion="Import REPO_ROOT or SUPPORT_RESOURCES_DIR from 'tests/support/paths.py' instead.",
                     )

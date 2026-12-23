@@ -45,7 +45,9 @@ class SemanticClassSuffixRule(ASTFileRule):
         checks=[
             CheckItem(
                 id="ARC-LAY-007-C-01",
-                description="Subclasses of configured base classes use matching semantic suffixes (e.g. *Error, *Rule).",
+                description=(
+                    "Subclasses of configured base classes use matching semantic suffixes (e.g. *Error, *Rule)."
+                ),
                 check_type="Static",
                 reference="SemanticClassSuffixRule",
             ),

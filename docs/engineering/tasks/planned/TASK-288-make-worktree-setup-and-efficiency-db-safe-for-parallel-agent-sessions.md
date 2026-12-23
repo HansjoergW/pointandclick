@@ -51,14 +51,17 @@ No modifications allowed during implementation without moving the task back to U
 
 ### 1. Goal
 Make git worktree bootstrapping, QA execution, and task finalization fast, deterministic, and concurrency-safe when running parallel agent sessions across multiple git worktrees:
-1. **Worktree-Safe Efficiency DB (`tools/task_efficiency/`):** Eliminate the 10+ minute full historical `sync_all()` git backfill triggered in fresh worktrees when `build/task_efficiency.db` is missing, and prevent SQLite WAL corruption or concurrent write contention across parallel worktrees (e.g., via `git rev-parse --git-common-dir` shared/seeded DB with proper WAL/busy_timeout handling or incremental-only worktree mode).
+1. **Worktree-Safe Efficiency Metrics & Disposable SQLite Cache (`tools/task_efficiency/`):** Decouple analytical persistence from `build/task_efficiency.db` by storing committed, merge-conflict-free per-task JSON metric snapshots under `docs/engineering/reports/task_efficiency/TASK-XXX.json` (one-time export from existing SQLite data, then written incrementally on task finalization or `--force`). Downgrade worktree-local `build/task_efficiency.db` to a pure, disposable SQLite query cache that hydrates in bulk (single transaction) from `docs/engineering/reports/task_efficiency/*.json` in ~0.2–1.5s, eliminating both the 10+ minute full historical `sync_all()` git backfill in fresh worktrees and cross-worktree SQLite WAL contention/corruption.
 2. **Worktree Virtualenv Setup on Windows:** Solve `poetry install` Windows `MAX_PATH` failures (on `pyside6-essentials` inside long worktree paths) and `pyrightconfig.json` `.venv` resolution for both root `.venv` and `demo_game/.venv` cleanly (e.g., automated directory-junction bootstrap or short-path shared venv).
 3. **Worktree-Aware `finalize_task.py`:** Detect git worktree contexts automatically so finalization handles `--no-merge` cleanly (avoiding `git checkout main` failures when `main` is checked out in the primary worktree) and remains safe under parallel worktree finalizations.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Criterion 1 (e.g., "The CLI command `payment refund <id>` exists")
-- [ ] Criterion 2 (e.g., "Invalid input raises a PaymentValidationError")
-*Note: Focus purely on observable behavior and requirements, not on implementation details.*
+- [ ] **Per-Task Metric Snapshots (`docs/engineering/reports/task_efficiency/TASK-XXX.json`):** Each analyzed task persists a deterministic, git-tracked JSON snapshot containing all 4 relational entities (`task`, `tool_usage`, `file_inspections`, `codebase_snapshot`).
+- [ ] **One-Time Migration Export:** All existing tasks in `build/task_efficiency.db` are exported cleanly to `docs/engineering/reports/task_efficiency/TASK-XXX.json` without re-parsing historical archives.
+- [ ] **Fast Disposable SQLite Hydration:** When `build/task_efficiency.db` is missing or behind in a fresh worktree/clone, `TableManager` / `EfficiencyDatabase` hydrates missing tasks from `docs/engineering/reports/task_efficiency/*.json` inside a single SQLite transaction without running `TranscriptAnalyzer` or historical `git` LOC commands; archive parsing only executes for tasks lacking a snapshot or when `--force` is explicitly passed.
+- [ ] **Zero Parallel Worktree Contention:** Each worktree uses its own local `build/task_efficiency.db` and writes only its own `TASK-XXX.json` snapshot, guaranteeing zero SQLite WAL locking conflicts and zero JSON merge conflicts across parallel worktrees.
+- [ ] *(TBD during review)* Worktree virtualenv setup on Windows (root `.venv` + `demo_game/.venv` `MAX_PATH` and Pyright resolution).
+- [ ] *(TBD during review)* Worktree-aware `finalize_task.py` handling (`--no-merge` / primary worktree `main` checkout protection).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -70,9 +73,14 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Source / Trigger:** Parallel git worktree friction observed during `TASK-286` (full historical `TableManager.sync_all()` backfill in fresh worktree, SQLite WAL copy corruption, Windows `MAX_PATH` `poetry install` failure on `pyside6-essentials`, and `finalize_task.py` worktree `main` checkout conflict).
 - **Affected Skills / Scripts / Rules:** `tools/task_efficiency/db.py`, `tools/task_efficiency/table.py`, `.agents/skills/finalize-task/scripts/finalize_task.py`, `.agents/skills/init-session/SKILL.md`, and worktree bootstrap scripts/tooling.
 
-- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
-- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
+- **Data Model Changes:**
+  - New committed per-task JSON snapshot artifact under `docs/engineering/reports/task_efficiency/TASK-XXX.json` capturing the full relational payload (`task` fields, `tool_usage`, `file_inspections`, `codebase_snapshot`) for each archived task.
+  - `build/task_efficiency.db` remains gitignored with the exact same 4-table SQLite schema (`tasks`, `tool_usage`, `file_inspections`, `codebase_snapshots`) serving purely as a disposable local query/aggregation cache.
+- **Interface & API Changes:** [TBD during review: snapshot serializer module, bulk-hydrate API on `EfficiencyDatabase`, CLI export/hydrate flags, worktree bootstrap & `finalize_task.py` worktree detection]
+- **Design Decisions & Patterns:**
+  - **Per-Task JSON Snapshots + Disposable SQLite Cache (Decided):** Avoids the monolithic `task_efficiency_index.json` merge-conflict/query issues solved in `TASK-166` by keeping SQLite for all indexed analytical queries (`--query-hotspots`, `--query-tools`, dashboard, markdown table) while moving durable per-task persistence to independent, git-tracked `docs/engineering/reports/task_efficiency/TASK-XXX.json` files.
+  - **Directory Placement (Decided):** Placed under `docs/engineering/reports/task_efficiency/` alongside `task_efficiency_table.md` and `task_efficiency_dashboard.html` so `docs/engineering/tasks/archive/` remains focused solely on task markdown documents and raw conversation log zips.
+  - **Single-Transaction Bulk Hydration (Decided):** Hydrating `build/task_efficiency.db` from `docs/engineering/reports/task_efficiency/*.json` wraps all inserts in a single SQLite transaction to avoid per-file commit overhead.
 - **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
 - **Target Files & Work Packages:**
   - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):

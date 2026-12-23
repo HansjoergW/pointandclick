@@ -62,7 +62,9 @@ class LanguagePolicyRule(TextFileRule):
     metadata = RuleMetadata(
         id="DOC-GEN-003",
         title="Mandatory English Language Policy",
-        description="All project documentation, specifications, guidelines, and task files must strictly be written in English.",
+        description=(
+            "All project documentation, specifications, guidelines, and task files must strictly be written in English."
+        ),
         category="docs",
         default_severity=Severity.ERROR,
         checks=[
@@ -73,7 +75,10 @@ class LanguagePolicyRule(TextFileRule):
                 reference="LanguagePolicyRule",
             )
         ],
-        rationale="A uniform language guarantees accessible international collaboration, prevents cognitive switching overhead, and optimizes LLM tokens.",
+        rationale=(
+            "A uniform language guarantees accessible international collaboration, prevents cognitive "
+            "switching overhead, and optimizes LLM tokens."
+        ),
         bad_example="Dieser Task wurde erstellt für das neue Feature und muss getestet werden.",
         good_example="This task was created for the new feature and must be tested.",
     )
@@ -110,7 +115,9 @@ class LanguagePolicyRule(TextFileRule):
                         column=1,
                         message=f"German language phrase detected ({', '.join(matches[:3])}).",
                         severity=self.metadata.default_severity,
-                        suggestion="Rewrite documentation in English according to the mandatory English language policy.",
+                        suggestion=(
+                            "Rewrite documentation in English according to the mandatory English language policy."
+                        ),
                     )
                 )
 

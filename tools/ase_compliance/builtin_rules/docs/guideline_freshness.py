@@ -16,12 +16,15 @@ REGEN_COMMAND = (
 
 
 class GuidelineFreshnessRule(ProjectRule):
-    """Enforces that generated guideline docs under docs/engineering/guidelines/ match active compliance rules (DOC-GDL-001)."""
+    """Enforces that generated guideline docs under docs/engineering/guidelines/ match active rules (DOC-GDL-001)."""
 
     metadata = RuleMetadata(
         id="DOC-GDL-001",
         title="Generated Guidelines Freshness",
-        description="Generated markdown files in docs/engineering/guidelines/ must stay synchronized with ase_compliance docs output.",
+        description=(
+            "Generated markdown files in docs/engineering/guidelines/ must stay synchronized with "
+            "ase_compliance docs output."
+        ),
         category="docs",
         default_severity=Severity.ERROR,
         checks=[
@@ -44,7 +47,9 @@ class GuidelineFreshnessRule(ProjectRule):
                 reference="GuidelineFreshnessRule",
             ),
         ],
-        rationale="Stale generated guidelines hide newly added or renamed compliance rules from developers and AI agents.",
+        rationale=(
+            "Stale generated guidelines hide newly added or renamed compliance rules from developers and AI agents."
+        ),
         bad_example="Adding a new compliance rule without regenerating docs/engineering/guidelines/*.md.",
         good_example=f"Running `{REGEN_COMMAND}` after adding or modifying compliance rules.",
     )
@@ -111,7 +116,8 @@ class GuidelineFreshnessRule(ProjectRule):
                             column=1,
                             message=(
                                 f"[DOC-GDL-001-C-03] Stale/orphaned guideline file "
-                                f"'docs/engineering/guidelines/{existing_file.name}' has no matching active rule category."
+                                f"'docs/engineering/guidelines/{existing_file.name}' has no matching "
+                                "active rule category."
                             ),
                             severity=self.metadata.default_severity,
                             suggestion=f"Remove orphaned file or re-run '{REGEN_COMMAND}'.",

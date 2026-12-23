@@ -22,7 +22,10 @@ class AssertionAndPluginLocationRule(ASTFileRule):
     metadata = RuleMetadata(
         id="CDE-TST-008",
         title="Atomic Pytest Assertions and Plugin Hygiene",
-        description="Enforces atomic assertions (no composite 'and' in asserts) and root conftest exclusivity for pytest_plugins.",
+        description=(
+            "Enforces atomic assertions (no composite 'and' in asserts) and root conftest "
+            "exclusivity for pytest_plugins."
+        ),
         category="tests",
         default_severity=Severity.ERROR,
         checks=[
@@ -59,19 +62,18 @@ class AssertionAndPluginLocationRule(ASTFileRule):
 
         for node in ast.walk(context.tree):
             # 1. CDE-TST-008: Compound assertions
-            if isinstance(node, ast.Assert):
-                if isinstance(node.test, ast.BoolOp) and isinstance(node.test.op, ast.And):
-                    violations.append(
-                        Violation(
-                            rule_id="CDE-TST-008",
-                            file_path=context.file_path,
-                            line=node.lineno,
-                            column=node.col_offset,
-                            message="Compound 'assert ... and ...' detected. Split into atomic assertions.",
-                            severity=Severity.ERROR,
-                            suggestion="Split into separate sequential assert statements.",
-                        )
+            if isinstance(node, ast.Assert) and isinstance(node.test, ast.BoolOp) and isinstance(node.test.op, ast.And):
+                violations.append(
+                    Violation(
+                        rule_id="CDE-TST-008",
+                        file_path=context.file_path,
+                        line=node.lineno,
+                        column=node.col_offset,
+                        message="Compound 'assert ... and ...' detected. Split into atomic assertions.",
+                        severity=Severity.ERROR,
+                        suggestion="Split into separate sequential assert statements.",
                     )
+                )
 
             # 2. CDE-TST-015: pytest_plugins in nested conftest
             if not is_root_conftest and isinstance(node, ast.Assign):

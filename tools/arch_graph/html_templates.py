@@ -318,8 +318,8 @@ HTML_PAGE_TEMPLATE = """<!DOCTYPE html>
             outEdges.forEach(e => {{
                 const li = document.createElement("li");
                 const isBidi = e.isBidirectional ? " <b style='color:#f87171'>[⇄ Zyklus]</b>" : "";
-                const cleanTo = e.to.startsWith("pacdesigner.") 
-                    ? "🎨 " + e.to.replace("pacdesigner.", "") 
+                const cleanTo = e.to.startsWith("pacdesigner.")
+                    ? "🎨 " + e.to.replace("pacdesigner.", "")
                     : e.to.replace("pacframework.", "");
                 li.innerHTML = "➔ " + cleanTo + isBidi;
                 li.style.cursor = "pointer";
@@ -334,8 +334,8 @@ HTML_PAGE_TEMPLATE = """<!DOCTYPE html>
             inEdges.forEach(e => {{
                 const li = document.createElement("li");
                 const isBidi = e.isBidirectional ? " <b style='color:#f87171'>[⇄ Zyklus]</b>" : "";
-                const cleanFrom = e.from.startsWith("pacdesigner.") 
-                    ? "🎨 " + e.from.replace("pacdesigner.", "") 
+                const cleanFrom = e.from.startsWith("pacdesigner.")
+                    ? "🎨 " + e.from.replace("pacdesigner.", "")
                     : e.from.replace("pacframework.", "");
                 li.innerHTML = "🠔 " + cleanFrom + isBidi;
                 li.style.cursor = "pointer";

@@ -41,7 +41,9 @@ class UiMethodDecompositionRule(ASTFileRule):
     metadata = RuleMetadata(
         id="CDE-PYT-021",
         title="UI Method Decomposition by Concern",
-        description="UI and view methods must stay decomposed by concern and within statement/branch complexity bounds.",
+        description=(
+            "UI and view methods must stay decomposed by concern and within statement/branch complexity bounds."
+        ),
         category="code",
         default_severity=Severity.ERROR,
         checks=[

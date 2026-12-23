@@ -34,13 +34,18 @@ class AbstractInputCollectionsRule(ASTFileRule):
     metadata = RuleMetadata(
         id="CDE-PYT-013",
         title="Abstract Input Collections in Signatures",
-        description="Public function and method input parameters should accept Sequence/Mapping/AbstractSet rather than list/dict/set.",
+        description=(
+            "Public function and method input parameters should accept "
+            "Sequence/Mapping/AbstractSet rather than list/dict/set."
+        ),
         category="code",
         default_severity=Severity.WARNING,
         checks=[
             CheckItem(
                 id="CDE-PYT-013-C-01",
-                description="Public API input parameters prefer abstract collection protocols over concrete mutable types.",
+                description=(
+                    "Public API input parameters prefer abstract collection protocols over concrete mutable types."
+                ),
                 check_type="Static",
                 reference="AbstractInputCollectionsRule",
             ),
@@ -78,7 +83,8 @@ class AbstractInputCollectionsRule(ASTFileRule):
                             column=arg.col_offset + 1,
                             severity=Severity.WARNING,
                             message=(
-                                f"[CDE-PYT-013-C-01] Parameter '{arg.arg}' in '{node.name}' uses concrete '{root_name}'."
+                                f"[CDE-PYT-013-C-01] Parameter '{arg.arg}' in '{node.name}' "
+                                f"uses concrete '{root_name}'."
                             ),
                             suggestion="Use Sequence, Mapping, Iterable, or AbstractSet for read-only inputs.",
                         )

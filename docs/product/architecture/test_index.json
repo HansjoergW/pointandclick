@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T09:03:45.027581+00:00",
+  "generated_at": "2026-12-23T09:28:34.514043+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4305,7 +4305,7 @@
     "tests/tools/ase_compliance/test_task_governance.py": {
       "summary": "Unit tests for tools.ase_compliance.governance.task.validator (HRN-TSK-001).",
       "category": "tools",
-      "hash": "sha256:99db40b4e0cf135449d0be5c450ba341b91cf15b9489508cbf9f334faf7c75dd",
+      "hash": "sha256:401b7121caf7b360518d47c7cd249aceb8daceb0f1fee0d4c3813b530a6ba744",
       "compliance_rules": [],
       "test_cases": [
         "TestArchiveStage",
@@ -4617,7 +4617,7 @@
     "tests/tools/docstring_judge/test_docstring_cache.py": {
       "summary": "Tests for docstring audit cache support utilities.",
       "category": "tools",
-      "hash": "sha256:c4d01919ccef4669358382d30690292ddc30605c424d8cedaf8244dc4c47b012",
+      "hash": "sha256:8fa82bf1214f3ef528c7d51c4300b0b779027b0207828d471bbf3a944606d839",
       "compliance_rules": [],
       "test_cases": [
         "test_chunk_docstrings",
@@ -4749,10 +4749,11 @@
     "tests/tools/runqa/test_runner.py": {
       "summary": "Unit tests for check execution, environment detection, and suite building in tools.runqa.runner.",
       "category": "tools",
-      "hash": "sha256:7876dc8d4258504f4d2734a736831854d7d4f80ba7025562b29d9a88537b27a5",
+      "hash": "sha256:0018d59582ab182974fd74528eb66ad53d4f9a22b7d26b59c29170b863667a17",
       "compliance_rules": [],
       "test_cases": [
         "test_build_check_suite_full",
+        "test_build_check_suite_includes_tools_in_ruff_checks",
         "test_build_check_suite_preflight",
         "test_get_demo_game_python_falls_back",
         "test_run_check_failure_with_diagnostics",
@@ -4885,7 +4886,7 @@
     "tests/tools/task_efficiency/test_phases.py": {
       "summary": "Unit tests for preparation vs. implementation phase detection in TranscriptAnalyzer.",
       "category": "tools",
-      "hash": "sha256:93462e17802f64b60b87bd3c69e7d0d9e9ba49970f0961d8b5e15022e6a196a3",
+      "hash": "sha256:a13e5a47b61ec06fe64b3682ef323f310ad140cc1b6a8d12188d4041799e1bc3",
       "compliance_rules": [],
       "test_cases": [
         "test_all_in_one_phase_transition",

@@ -49,7 +49,7 @@ def evaluate_in_batches(
         return True, []
 
     all_violations: list[str] = []
-    chunks = chunk_docstrings(docstrings, batch_size=batch_size)
+    chunks = chunk_docstrings(docstrings=docstrings, batch_size=batch_size)
 
     for idx, chunk in enumerate(chunks, start=1):
         print(f"  Evaluating batch {idx}/{len(chunks)} ({len(chunk)} symbols)...")
@@ -118,7 +118,7 @@ def run_audit(
         # Build new complete cache: keep unchanged, update delta
         new_cache = dict(cache)
         for sym, doc in extracted.items():
-            new_cache[sym] = hash_docstring(doc)
+            new_cache[sym] = hash_docstring(docstring=doc)
         # Prune deleted symbols no longer in extracted
         active_cache = {sym: h for sym, h in new_cache.items() if sym in extracted}
         save_audit_cache(symbols=active_cache, cache_path=cache_path)
