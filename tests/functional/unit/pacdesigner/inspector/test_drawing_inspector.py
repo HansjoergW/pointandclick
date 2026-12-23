@@ -21,12 +21,14 @@ def test_drawing_inspector_refresh_and_mutations(qapp: object, tmp_path: Path) -
 id: test_scene
 player:
   start_point: [400, 100]
-  walkbox:
-    vertices:
-    - [100, 50]
-    - [700, 50]
-    - [700, 150]
-    - [100, 150]
+  walkboxes:
+  - id: main
+    polygon:
+      vertices:
+      - [100, 50]
+      - [700, 50]
+      - [700, 150]
+      - [100, 150]
 scenery:
   drawings:
   - id: lantern_main
@@ -77,12 +79,14 @@ def test_inspector_panel_drawing_switching(qapp: object, tmp_path: Path) -> None
 id: test_panel
 player:
   start_point: [400, 100]
-  walkbox:
-    vertices:
-    - [100, 50]
-    - [700, 50]
-    - [700, 150]
-    - [100, 150]
+  walkboxes:
+  - id: main
+    polygon:
+      vertices:
+      - [100, 50]
+      - [700, 50]
+      - [700, 150]
+      - [100, 150]
 scenery:
   drawings:
   - id: prop_test

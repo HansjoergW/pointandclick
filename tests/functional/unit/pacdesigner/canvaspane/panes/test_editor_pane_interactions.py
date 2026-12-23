@@ -11,7 +11,7 @@ from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
-from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
+from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel, WalkboxModel
 
 
 @pytest.fixture
@@ -19,14 +19,19 @@ def test_scene() -> SceneModel:
     return SceneModel(
         id="test_scene",
         player=PlayerSceneModel(
-            walkbox=PixelPolygon(
-                vertices=[
-                    PixelPoint(x=0, y=0),
-                    PixelPoint(x=100, y=0),
-                    PixelPoint(x=100, y=100),
-                    PixelPoint(x=0, y=100),
-                ]
-            )
+            walkboxes=[
+                WalkboxModel(
+                    id="main",
+                    polygon=PixelPolygon(
+                        vertices=[
+                            PixelPoint(x=0, y=0),
+                            PixelPoint(x=100, y=0),
+                            PixelPoint(x=100, y=100),
+                            PixelPoint(x=0, y=100),
+                        ]
+                    ),
+                )
+            ]
         ),
         scenery=SceneryModel(
             background_image="bg.png",
@@ -58,7 +63,7 @@ def test_reproduce_walkbox_element_id_consistency(document_context: DocumentCont
     """Walkbox element ID must be canonical 'walkbox_main' in geometry projection."""
     scene_model = CanvasSceneModel()
     _ = SceneProjectionBuilder(context=document_context, scene_model=scene_model)
-    wb = scene_model.get_element(entity_id="walkbox_main")
+    wb = scene_model.get_element(entity_id="walkbox:main")
     assert wb is not None, "Walkbox element was not registered as 'walkbox_main'!"
 
 

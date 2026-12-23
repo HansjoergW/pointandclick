@@ -27,7 +27,7 @@ def test_walkbox_inspector_spinners(qapp: object) -> None:
     x_spin.editingFinished.emit()
 
     assert ctx.is_dirty
-    assert ctx.scene.player.walkbox.vertices[0].x == 150
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 150
 
     # In-place refresh must keep the exact same QSpinBox instances alive
     inspector.refresh()
@@ -81,7 +81,7 @@ def test_inspector_panel_switching(qapp: object) -> None:
     assert not isinstance(panel._current_widget, (WalkboxInspector, HotspotInspector))
 
     # Select walkbox
-    ctx.set_selection(item_id="walkbox")
+    ctx.set_selection(item_id="walkbox:main")
     assert isinstance(panel._current_widget, WalkboxInspector)
 
     # Select hotspot

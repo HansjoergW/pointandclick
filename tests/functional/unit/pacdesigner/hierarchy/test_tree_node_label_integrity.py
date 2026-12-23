@@ -7,7 +7,7 @@ from pacdesigner.hierarchy.tree_node import TreeNode
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
-from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
+from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel, WalkboxModel
 
 
 def test_reproduce_hotspot_tree_node_title_does_not_mutate_format():
@@ -15,14 +15,19 @@ def test_reproduce_hotspot_tree_node_title_does_not_mutate_format():
     scene = SceneModel(
         id="test_scene",
         player=PlayerSceneModel(
-            walkbox=PixelPolygon(
-                vertices=[
-                    PixelPoint(x=0, y=0),
-                    PixelPoint(x=100, y=0),
-                    PixelPoint(x=100, y=100),
-                    PixelPoint(x=0, y=100),
-                ]
-            )
+            walkboxes=[
+                WalkboxModel(
+                    id="main",
+                    polygon=PixelPolygon(
+                        vertices=[
+                            PixelPoint(x=0, y=0),
+                            PixelPoint(x=100, y=0),
+                            PixelPoint(x=100, y=100),
+                            PixelPoint(x=0, y=100),
+                        ]
+                    ),
+                )
+            ]
         ),
         scenery=SceneryModel(
             background_image="bg.png",

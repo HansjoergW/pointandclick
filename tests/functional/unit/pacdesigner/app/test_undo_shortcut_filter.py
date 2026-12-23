@@ -71,7 +71,7 @@ def test_undo_redo_shortcut_filter_executes_undo_and_redo(qapp: object) -> None:
 def _create_walkbox_main_window(*, qtbot: QtBot) -> tuple[DocumentContext, MainWindow, QSpinBox]:
     """Create a MainWindow with a 3-vertex walkbox selected and return its first X vertex spinbox."""
     ctx = DocumentContext()
-    ctx.scene.player.walkbox = PixelPolygon(
+    ctx.scene.player.walkboxes[0].polygon = PixelPolygon(
         vertices=[
             PixelPoint(x=10, y=20),
             PixelPoint(x=100, y=20),
@@ -81,7 +81,7 @@ def _create_walkbox_main_window(*, qtbot: QtBot) -> tuple[DocumentContext, MainW
     window = MainWindow(context=ctx)
     qtbot.addWidget(window)
     window.show()
-    ctx.set_selection(item_id="walkbox")
+    ctx.set_selection(item_id="walkbox:main")
     QApplication.processEvents()
 
     coord_widgets = window.inspector_panel.findChildren(CoordinateListWidget)
@@ -104,31 +104,31 @@ def test_ctrl_z_undoes_spinner_edit_while_vertex_spinbox_focused(qtbot: QtBot) -
         # Simulate spinner arrow click while focused
         x_spin.stepUp()
         QApplication.processEvents()
-        assert ctx.scene.player.walkbox.vertices[0].x == 11.0
+        assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 11.0
 
         # Press Ctrl+Z directly on the focused spinbox without blurring first
         qtbot.keyClick(target, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
         QApplication.processEvents()
-        assert ctx.scene.player.walkbox.vertices[0].x == 10.0
+        assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 10.0
         assert x_spin.value() == 10.0
 
         # Press Ctrl+Y while still focused to redo
         qtbot.keyClick(target, Qt.Key.Key_Y, Qt.KeyboardModifier.ControlModifier)
         QApplication.processEvents()
-        assert ctx.scene.player.walkbox.vertices[0].x == 11.0
+        assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 11.0
         assert x_spin.value() == 11.0
 
         # Undo again, then blur; no ghost command should be pushed
         qtbot.keyClick(target, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
         QApplication.processEvents()
-        assert ctx.scene.player.walkbox.vertices[0].x == 10.0
+        assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 10.0
         x_spin.clearFocus()
         x_spin.editingFinished.emit()
         QApplication.processEvents()
         assert ctx.undo_stack.count() == 1
         assert ctx.undo_stack.index() == 0
         assert not ctx.undo_stack.canUndo()
-        assert ctx.scene.player.walkbox.vertices[0].x == 10.0
+        assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 10.0
     finally:
         window.close()
 
@@ -148,12 +148,12 @@ def test_ctrl_z_undoes_typed_number_while_vertex_spinbox_focused(qtbot: QtBot) -
         qtbot.keyClicks(target, "42")
         qtbot.keyClick(target, Qt.Key.Key_Return)
         QApplication.processEvents()
-        assert ctx.scene.player.walkbox.vertices[0].x == 42.0
+        assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 42.0
 
         # Press Ctrl+Z immediately while focus still resides in the spinbox
         qtbot.keyClick(target, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
         QApplication.processEvents()
-        assert ctx.scene.player.walkbox.vertices[0].x == 10.0
+        assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 10.0
         assert x_spin.value() == 10.0
     finally:
         window.close()

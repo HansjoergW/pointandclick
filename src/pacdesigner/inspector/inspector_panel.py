@@ -66,8 +66,8 @@ class InspectorPanel(QWidget):
 
     def _on_selection_changed(self, *, item_id: str | None) -> None:
         """Switch inspector form according to selected entity."""
-        if item_id == "walkbox":
-            self._set_editor_widget(widget=WalkboxInspector(context=self._context))
+        if item_id == "walkboxes":
+            self._show_empty()
         elif item_id == "environment":
             self._set_editor_widget(widget=SceneEnvironmentInspector(context=self._context))
         elif item_id == "background":
@@ -113,6 +113,10 @@ class InspectorPanel(QWidget):
         if item_id.startswith("audio_emitter:"):
             emitter_id = item_id.removeprefix("audio_emitter:")
             self._set_editor_widget(widget=StaticAudioEmitterInspector(emitter_id=emitter_id, context=self._context))
+            return True
+        if item_id.startswith("walkbox:"):
+            wb_id = item_id.removeprefix("walkbox:")
+            self._set_editor_widget(widget=WalkboxInspector(context=self._context, walkbox_id=wb_id))
             return True
         return False
 

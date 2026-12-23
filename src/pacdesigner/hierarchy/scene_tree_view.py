@@ -140,15 +140,8 @@ class SceneTreeView(QTreeView):
             del_emitter_act = menu.addAction(f"Delete Audio Emitter '{emitter_id}'")
             del_emitter_act.triggered.connect(lambda: self._delete_static_audio_emitter(emitter_id=emitter_id))
             return
-        if item_id == "walkboxes":
-            add_wb_act = menu.addAction("Add Walkbox")
-            add_wb_act.triggered.connect(self._create_walkbox)
-            return
-        if item_id and item_id.startswith("walkbox:"):
-            wb_id = item_id.removeprefix("walkbox:")
-            del_wb_act = menu.addAction(f"Delete Walkbox '{wb_id}'")
-            del_wb_act.setEnabled(len(self._context.scene.player.walkboxes) > 1)
-            del_wb_act.triggered.connect(lambda: self._delete_walkbox(walkbox_id=wb_id))
+        if item_id == "walkboxes" or (item_id and item_id.startswith("walkbox:")):
+            self._populate_walkbox_menu(menu=menu, item_id=item_id)
             return
         if item_id == "drawings":
             add_act = menu.addAction("Add Drawing...")
@@ -181,6 +174,17 @@ class SceneTreeView(QTreeView):
         elif item_id and self._context.get_drawing(drawing_id=item_id):
             del_act = menu.addAction(f"Delete Drawing '{item_id}'")
             del_act.triggered.connect(lambda: self._delete_drawing(drawing_id=item_id))
+
+    def _populate_walkbox_menu(self, *, menu: QMenu, item_id: str) -> None:
+        """Populate context menu actions for the Walkboxes group or individual walkbox nodes."""
+        if item_id == "walkboxes":
+            add_wb_act = menu.addAction("Add Walkbox")
+            add_wb_act.triggered.connect(self._create_walkbox)
+            return
+        wb_id = item_id.removeprefix("walkbox:")
+        del_wb_act = menu.addAction(f"Delete Walkbox '{wb_id}'")
+        del_wb_act.setEnabled(len(self._context.scene.player.walkboxes) > 1)
+        del_wb_act.triggered.connect(lambda: self._delete_walkbox(walkbox_id=wb_id))
 
     def _exec_menu(self, *, menu: QMenu, pos: QPoint) -> None:
         """Display popup context menu at global coordinate."""

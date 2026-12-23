@@ -12,6 +12,7 @@ from pacframework.core.scene.models import (
     PlayerSceneModel,
     SceneModel,
     SceneryModel,
+    WalkboxModel,
 )
 
 
@@ -45,14 +46,19 @@ def sample_context():
         id="test_room",
         player=PlayerSceneModel(
             start_point=PixelPoint(x=50, y=50),
-            walkbox=PixelPolygon(
-                vertices=[
-                    PixelPoint(x=0, y=0),
-                    PixelPoint(x=500, y=0),
-                    PixelPoint(x=500, y=200),
-                    PixelPoint(x=0, y=200),
-                ]
-            ),
+            walkboxes=[
+                WalkboxModel(
+                    id="main",
+                    polygon=PixelPolygon(
+                        vertices=[
+                            PixelPoint(x=0, y=0),
+                            PixelPoint(x=500, y=0),
+                            PixelPoint(x=500, y=200),
+                            PixelPoint(x=0, y=200),
+                        ]
+                    ),
+                )
+            ],
             initial_action="wait",
         ),
         scenery=SceneryModel(background_image="", drawings=[drawing, plain_drawing]),

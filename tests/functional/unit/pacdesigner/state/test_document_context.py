@@ -27,12 +27,12 @@ def test_document_context_selection(qapp: QApplication) -> None:
     selected: list[str | None] = []
     ctx.selection_changed.connect(lambda item_id: selected.append(item_id))
 
-    ctx.set_selection(item_id="walkbox")
-    assert ctx.selected_item_id == "walkbox"
-    assert selected == ["walkbox"]
+    ctx.set_selection(item_id="walkbox:main")
+    assert ctx.selected_item_id == "walkbox:main"
+    assert selected == ["walkbox:main"]
 
     # Redundant selection should not re-trigger
-    ctx.set_selection(item_id="walkbox")
+    ctx.set_selection(item_id="walkbox:main")
     assert len(selected) == 1
 
 
@@ -66,8 +66,8 @@ def test_document_context_mutations(qapp: QApplication, tmp_path: Path) -> None:
     ctx.update_walkbox_vertices(vertices=[(0, 0), (200, 0), (200, 200), (0, 200)])
     assert ctx.is_dirty
     assert len(walkbox_events) == 1
-    assert len(ctx.scene.player.walkbox.vertices) == 4
-    assert ctx.scene.player.walkbox.vertices[0] == PixelPoint(x=0, y=0)
+    assert len(ctx.scene.player.walkboxes[0].polygon.vertices) == 4
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[0] == PixelPoint(x=0, y=0)
 
     ctx.update_hotspot_properties(hotspot_id="hs_1", name="Secret Door")
     assert len(hotspot_events) == 1

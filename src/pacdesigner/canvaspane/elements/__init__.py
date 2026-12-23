@@ -8,7 +8,7 @@ from pacdesigner.canvaspane.elements.navigation_element import NavigationPointEl
 from pacdesigner.canvaspane.elements.perspective_scaling import calculate_perspective_scale
 from pacdesigner.canvaspane.elements.player_element import PlayerCharacterElement
 from pacdesigner.canvaspane.elements.static_audio_emitter_element import StaticAudioEmitterElement
-from pacdesigner.canvaspane.elements.walkbox_element import WalkboxElement
+from pacdesigner.canvaspane.elements.walkbox_element import WalkboxConnectivityElement, WalkboxElement
 
 __all__ = [
     "BackgroundElement",
@@ -18,6 +18,7 @@ __all__ = [
     "NavigationPointElement",
     "PlayerCharacterElement",
     "StaticAudioEmitterElement",
+    "WalkboxConnectivityElement",
     "WalkboxElement",
     "calculate_perspective_scale",
 ]

@@ -19,7 +19,7 @@ from pacframework.core.navigation.controllers.ellipse import EllipseMovementConf
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
-from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
+from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel, WalkboxModel
 
 
 def _create_mock_context() -> MagicMock:
@@ -50,7 +50,14 @@ def test_reproduce_movement_subnode_selection_activation() -> None:
         id="test_scene",
         player=PlayerSceneModel(
             start_point=PixelPoint(x=50, y=50),
-            walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0), PixelPoint(x=100, y=100)]),
+            walkboxes=[
+                WalkboxModel(
+                    id="main",
+                    polygon=PixelPolygon(
+                        vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0), PixelPoint(x=100, y=100)]
+                    ),
+                )
+            ],
         ),
         scenery=SceneryModel(
             background_image=None,

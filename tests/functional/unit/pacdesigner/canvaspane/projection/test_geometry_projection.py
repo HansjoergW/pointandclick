@@ -13,14 +13,19 @@ from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EntranceModel, HotspotModel
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
-from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
+from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel, WalkboxModel
 
 
 def test_project_geometry_elements(qapp: object, tmp_path: Path) -> None:
     """Verifies that walkbox, hotspots, entrance pins, and spawn points are projected."""
     player = PlayerSceneModel(
         start_point=PixelPoint(x=100, y=100),
-        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=200, y=0), PixelPoint(x=200, y=100)]),
+        walkboxes=[
+            WalkboxModel(
+                id="main",
+                polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=200, y=0), PixelPoint(x=200, y=100)]),
+            )
+        ],
         entrances={
             "door_main": EntranceModel(position=PixelPoint(x=150, y=80), direction="up"),
         },
@@ -49,7 +54,7 @@ def test_project_geometry_elements(qapp: object, tmp_path: Path) -> None:
     )
 
     # 1. Walkbox
-    wb = scene_model.get_element(entity_id="walkbox_main")
+    wb = scene_model.get_element(entity_id="walkbox:main")
     assert isinstance(wb, WalkboxElement)
     assert wb.is_visible_in_guide_pane is True
     assert wb.is_visible_in_game_pane is False
@@ -102,7 +107,8 @@ def test_project_geometry_elements_target_entity_hotspot(qapp: object, tmp_path:
         id="target_geo_scene",
         scenery=SceneryModel(drawings=[]),
         player=PlayerSceneModel(
-            start_point=PixelPoint(x=0, y=0), walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0)])
+            start_point=PixelPoint(x=0, y=0),
+            walkboxes=[WalkboxModel(id="main", polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0)]))],
         ),
         hotspots=[entity_hotspot],
     )
@@ -155,7 +161,8 @@ def test_project_geometry_elements_embedded_drawing_hotspot(qapp: object, tmp_pa
         id="embedded_geo_scene",
         scenery=SceneryModel(drawings=[drawing]),
         player=PlayerSceneModel(
-            start_point=PixelPoint(x=0, y=0), walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0)])
+            start_point=PixelPoint(x=0, y=0),
+            walkboxes=[WalkboxModel(id="main", polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0)]))],
         ),
         hotspots=[],
     )

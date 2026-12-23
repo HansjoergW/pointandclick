@@ -1,17 +1,60 @@
 """Geometry projection functions for walkboxes, hotspots, and navigation markers."""
 
-from PySide6.QtCore import QPointF
+from PySide6.QtCore import QLineF, QPointF
 from PySide6.QtGui import QPolygonF
 
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.elements.hotspot_element import HotspotElement
 from pacdesigner.canvaspane.elements.navigation_element import NavigationPointElement
 from pacdesigner.canvaspane.elements.static_audio_emitter_element import StaticAudioEmitterElement
-from pacdesigner.canvaspane.elements.walkbox_element import WalkboxElement
+from pacdesigner.canvaspane.elements.walkbox_element import WalkboxConnectivityElement, WalkboxElement
 from pacdesigner.canvaspane.protocols import BoundedElement
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import HotspotModel
+from pacframework.core.navigation.walkbox_graph import find_walkbox_connections
+
+
+def _project_walkbox_connectivity_elements(
+    *,
+    context: DocumentContext,
+    scene_model: CanvasSceneModel,
+    scene_height: float,
+) -> None:
+    """Projects subtle GuidePane connectivity highlights between pairs of visible connected walkboxes."""
+    visible_polys = [
+        wb.polygon.to_polygon()
+        for wb in context.scene.player.walkboxes
+        if context.get_item_visible(entity_id=f"walkbox:{wb.id}", pane="guide") and len(wb.polygon.vertices) >= 3
+    ]
+    if len(visible_polys) < 2:
+        return
+    connections = find_walkbox_connections(walkboxes=visible_polys)
+    if not connections:
+        return
+
+    overlap_polygons: list[QPolygonF] = []
+    shared_edges: list[QLineF] = []
+    for conn in connections:
+        if len(conn.overlap_polygon) >= 3:
+            overlap_polygons.append(
+                QPolygonF([QPointF(float(p.x), scene_height - float(p.y)) for p in conn.overlap_polygon])
+            )
+        for s1, s2 in conn.shared_edges:
+            shared_edges.append(
+                QLineF(
+                    QPointF(float(s1.x), scene_height - float(s1.y)),
+                    QPointF(float(s2.x), scene_height - float(s2.y)),
+                )
+            )
+    if overlap_polygons or shared_edges:
+        scene_model.add_element(
+            element=WalkboxConnectivityElement(
+                overlap_polygons=overlap_polygons,
+                shared_edges=shared_edges,
+                visible=True,
+            )
+        )
 
 
 def _project_walkbox(
@@ -20,20 +63,26 @@ def _project_walkbox(
     scene_model: CanvasSceneModel,
     scene_height: float,
 ) -> None:
-    """Projects walkbox polygon if defined."""
+    """Projects all walkbox polygons and their GuidePane connectivity highlights."""
     scene = context.scene
-    if scene.player is not None and scene.player.walkbox is not None:
-        walkbox_visible = context.get_layer_visible(layer="walkbox")
-        points = [QPointF(float(p.x), scene_height - float(p.y)) for p in scene.player.walkbox.vertices]
+    if scene.player is None:
+        return
+    for wb in scene.player.walkboxes:
+        item_key = f"walkbox:{wb.id}"
+        walkbox_visible = context.get_item_visible(entity_id=item_key, pane="guide")
+        points = [QPointF(float(p.x), scene_height - float(p.y)) for p in wb.polygon.vertices]
         wb_elem = WalkboxElement(
-            element_id="walkbox_main",
+            element_id=item_key,
+            walkbox_id=wb.id,
+            is_conditional=wb.enabled_if is not None,
             polygon=QPolygonF(points),
-            name="Walkbox",
+            name=wb.id,
             visible=walkbox_visible,
             context=context,
             scene_height=scene_height,
         )
         scene_model.add_element(element=wb_elem)
+    _project_walkbox_connectivity_elements(context=context, scene_model=scene_model, scene_height=scene_height)
 
 
 def _resolve_hotspot_points(

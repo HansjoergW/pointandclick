@@ -21,7 +21,7 @@ from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 def test_coordinate_list_widget_initialization_and_refresh(qapp: object) -> None:
     """Verify CoordinateListWidget populates row spinboxes and buttons."""
     ctx = DocumentContext()
-    ctx.scene.player.walkbox = PixelPolygon(
+    ctx.scene.player.walkboxes[0].polygon = PixelPolygon(
         vertices=[
             PixelPoint(x=10, y=20),
             PixelPoint(x=110, y=20),
@@ -61,7 +61,7 @@ def test_coordinate_list_widget_initialization_and_refresh(qapp: object) -> None
 def test_coordinate_list_widget_selection_and_signals(qapp: object) -> None:
     """Verify coordinate row selection and signal emissions."""
     ctx = DocumentContext()
-    ctx.scene.player.walkbox = PixelPolygon(
+    ctx.scene.player.walkboxes[0].polygon = PixelPolygon(
         vertices=[
             PixelPoint(x=0, y=0),
             PixelPoint(x=100, y=0),
@@ -89,7 +89,7 @@ def test_coordinate_list_widget_selection_and_signals(qapp: object) -> None:
 def test_coordinate_list_widget_spinbox_dispatch_and_commit(qapp: object) -> None:
     """Verify two-tier dispatch: valueChanged updates in-memory, editingFinished commits undo command."""
     ctx = DocumentContext()
-    ctx.scene.player.walkbox = PixelPolygon(
+    ctx.scene.player.walkboxes[0].polygon = PixelPolygon(
         vertices=[
             PixelPoint(x=0, y=0),
             PixelPoint(x=100, y=0),
@@ -104,7 +104,7 @@ def test_coordinate_list_widget_spinbox_dispatch_and_commit(qapp: object) -> Non
 
     # Realtime change
     x_spin.setValue(45)
-    assert ctx.scene.player.walkbox.vertices[0].x == 45
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 45
     assert ctx.undo_stack.count() == 0
 
     # Commit on editingFinished
@@ -113,13 +113,13 @@ def test_coordinate_list_widget_spinbox_dispatch_and_commit(qapp: object) -> Non
 
     # Undo reverts to original
     ctx.undo_stack.undo()
-    assert ctx.scene.player.walkbox.vertices[0].x == 0
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 0
 
 
 def test_coordinate_list_widget_realtime_typing_preserves_focus(qapp: object) -> None:
     """Verify typing digits in spinbox does not lose focus or steal line edit focus."""
     ctx = DocumentContext()
-    ctx.scene.player.walkbox = PixelPolygon(
+    ctx.scene.player.walkboxes[0].polygon = PixelPolygon(
         vertices=[
             PixelPoint(x=10, y=20),
             PixelPoint(x=30, y=40),
@@ -139,7 +139,7 @@ def test_coordinate_list_widget_realtime_typing_preserves_focus(qapp: object) ->
 def test_coordinate_list_widget_reorder_add_delete(qapp: object) -> None:
     """Verify inline reordering, add, and delete commands with Undo/Redo."""
     ctx = DocumentContext()
-    ctx.scene.player.walkbox = PixelPolygon(
+    ctx.scene.player.walkboxes[0].polygon = PixelPolygon(
         vertices=[
             PixelPoint(x=10, y=10),
             PixelPoint(x=20, y=20),
@@ -152,26 +152,26 @@ def test_coordinate_list_widget_reorder_add_delete(qapp: object) -> None:
 
     # Reorder down (move index 0 down to index 1)
     widget._down_buttons[0].click()
-    assert ctx.scene.player.walkbox.vertices[0].x == 20
-    assert ctx.scene.player.walkbox.vertices[1].x == 10
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 20
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[1].x == 10
     assert ctx.undo_stack.count() == 1
 
     ctx.undo_stack.undo()
-    assert ctx.scene.player.walkbox.vertices[0].x == 10
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 10
 
     # Add coordinate at end
     widget.set_selected_vertex(index=3)
     widget._add_btn.click()
-    assert len(ctx.scene.player.walkbox.vertices) == 5
-    assert ctx.scene.player.walkbox.vertices[-1].x == 90  # 40 + 50
+    assert len(ctx.scene.player.walkboxes[0].polygon.vertices) == 5
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[-1].x == 90  # 40 + 50
 
     # Delete coordinate
     widget._del_buttons[4].click()
-    assert len(ctx.scene.player.walkbox.vertices) == 4
+    assert len(ctx.scene.player.walkboxes[0].polygon.vertices) == 4
 
     # Delete down to min_coordinates (3)
     widget._del_buttons[3].click()
-    assert len(ctx.scene.player.walkbox.vertices) == 3
+    assert len(ctx.scene.player.walkboxes[0].polygon.vertices) == 3
     # Delete buttons now disabled
     assert not widget._del_buttons[0].isEnabled()
     assert not widget._del_buttons[1].isEnabled()
@@ -182,7 +182,7 @@ def test_coordinate_list_widget_reorder_add_delete(qapp: object) -> None:
 def test_walkbox_polygon_adapter_full_operations(qapp: object) -> None:
     """Verify WalkboxPolygonAdapter gets, updates, inserts, deletes, and reorders walkbox vertices."""
     ctx = DocumentContext()
-    ctx.scene.player.walkbox = PixelPolygon(
+    ctx.scene.player.walkboxes[0].polygon = PixelPolygon(
         vertices=[
             PixelPoint(x=10, y=10),
             PixelPoint(x=100, y=100),
@@ -196,32 +196,32 @@ def test_walkbox_polygon_adapter_full_operations(qapp: object) -> None:
 
     # Update
     adapter.update_coordinate(index=0, coord=(15, 15))
-    assert ctx.scene.player.walkbox.vertices[0].x == 15
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 15
 
     # Command: Move
     adapter.create_move_command(index=0, old_coord=(10, 10), new_coord=(20, 20))
-    assert ctx.scene.player.walkbox.vertices[0].x == 20
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 20
     ctx.undo_stack.undo()
-    assert ctx.scene.player.walkbox.vertices[0].x == 10
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 10
     ctx.undo_stack.redo()
-    assert ctx.scene.player.walkbox.vertices[0].x == 20
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 20
 
     # Command: Insert
     adapter.create_insert_command(index=1, coord=(50, 10))
-    assert len(ctx.scene.player.walkbox.vertices) == 4
-    assert ctx.scene.player.walkbox.vertices[1].x == 50
+    assert len(ctx.scene.player.walkboxes[0].polygon.vertices) == 4
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[1].x == 50
     ctx.undo_stack.undo()
-    assert len(ctx.scene.player.walkbox.vertices) == 3
+    assert len(ctx.scene.player.walkboxes[0].polygon.vertices) == 3
 
     # Command: Delete on 3-vertex polygon is rejected (< 3 vertices guard)
     adapter.create_delete_command(index=1, deleted_coord=(100, 100))
-    assert len(ctx.scene.player.walkbox.vertices) == 3
+    assert len(ctx.scene.player.walkboxes[0].polygon.vertices) == 3
 
     # Command: Reorder
     adapter.create_reorder_command(from_index=0, to_index=1)
-    assert ctx.scene.player.walkbox.vertices[1].x == 20
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[1].x == 20
     ctx.undo_stack.undo()
-    assert ctx.scene.player.walkbox.vertices[0].x == 20
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 20
 
 
 @pytest.mark.constraint("F-DSN-INSPECTOR-003-C-003", hash="aa0f1")
@@ -283,7 +283,7 @@ def test_hotspot_polygon_adapter_full_operations(qapp: object) -> None:
 def test_coordinate_list_widget_refresh_syncs_start_values_after_undo(qapp: object) -> None:
     """Verify in-place refresh synchronizes _start_values so subsequent blur does not push a ghost command."""
     ctx = DocumentContext()
-    ctx.scene.player.walkbox = PixelPolygon(
+    ctx.scene.player.walkboxes[0].polygon = PixelPolygon(
         vertices=[
             PixelPoint(x=0, y=0),
             PixelPoint(x=100, y=0),
@@ -297,12 +297,12 @@ def test_coordinate_list_widget_refresh_syncs_start_values_after_undo(qapp: obje
     x_spin.setValue(45)
     x_spin.editingFinished.emit()
     assert ctx.undo_stack.count() == 1
-    assert ctx.scene.player.walkbox.vertices[0].x == 45
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 45
 
     # Undo and refresh widget in-place (simulating signal-driven refresh after Ctrl+Z)
     ctx.undo_stack.undo()
     widget.refresh()
-    assert ctx.scene.player.walkbox.vertices[0].x == 0
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 0
     assert x_spin.value() == 0
 
     # Subsequent editingFinished on focus loss must NOT push a spurious reverse command
@@ -311,4 +311,4 @@ def test_coordinate_list_widget_refresh_syncs_start_values_after_undo(qapp: obje
     assert ctx.undo_stack.index() == 0
     assert not ctx.undo_stack.canUndo()
     assert ctx.undo_stack.canRedo()
-    assert ctx.scene.player.walkbox.vertices[0].x == 0
+    assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 0
