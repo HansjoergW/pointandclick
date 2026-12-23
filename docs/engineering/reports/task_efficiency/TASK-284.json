@@ -1,0 +1,123 @@
+{
+  "ast_inspection_count": 43,
+  "ast_to_view_ratio": 0.88,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 69933,
+    "src_avg_lines_per_module": 138.4,
+    "src_files": 265,
+    "src_lines": 36688,
+    "test_avg_lines_per_module": 109.0,
+    "test_files": 262,
+    "test_lines": 28567,
+    "test_to_code_ratio": 0.78,
+    "tools_lines": 14328,
+    "total_code_lines": 65255
+  },
+  "commit_hash": "68e901a351da17f3d5551563814cf2d2e5a2708a",
+  "commit_timestamp": "2026-11-29T12:54:24+01:00",
+  "effort_to_churn_ratio": 19.9,
+  "failed_commands_count": 4,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1111.0,
+  "impl_cache_read_tokens": 4493970,
+  "impl_failed_commands_count": 3,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 194428,
+  "impl_orientation_calls": 130,
+  "impl_output_tokens": 38234,
+  "impl_tokens_per_100_churn": 24594.3,
+  "impl_tool_calls": 130,
+  "impl_user_turns": 4,
+  "inspected_lines_count": 3568,
+  "inspection_loops": [],
+  "lines_added": 741,
+  "lines_deleted": 205,
+  "models_used": [
+    "Gemini 4 Hydrogen (Medium)",
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 37,
+  "module_map_inspections": 2,
+  "net_lines_changed": 536,
+  "orientation_tool_calls_before_first_edit": 130,
+  "planner_turns": 82,
+  "prep_active_duration_s": 1082.0,
+  "prep_cache_read_tokens": 1866609,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 167608,
+  "prep_orientation_calls": 58,
+  "prep_output_tokens": 22124,
+  "prep_tool_calls": 58,
+  "prep_user_turns": 8,
+  "re_edited_files_count": 2,
+  "read_to_write_ratio": 3.8,
+  "recommendations": [
+    "High orientation overhead (130 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.92,
+  "task_id": "TASK-284",
+  "task_title": "Specify Framework Core Runtime Rendering and Navigation",
+  "task_type": "GENERAL",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 1,
+    "call_mcp_tool": 43,
+    "edit_file": 26,
+    "read_file": 49,
+    "run_command": 36,
+    "update_focus": 19,
+    "update_steps": 10,
+    "write_file": 4
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-284-specify-framework-core-runtime-rendering-and-navigation.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-spec-doc/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-281-complete-scene-designer-e2e-test-coverage-across-all-dsn-specifications.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-282-migrate-remaining-compliance-rules-with-generic-built-ins-and-project-rules.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-283-add-e2e-test-distribution-to-task-efficiency-dashboard.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-LPC-CLI.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 288,
+  "total_tokens_per_100_churn": 44650.5,
+  "total_tool_calls": 188,
+  "user_turns": 12
+}

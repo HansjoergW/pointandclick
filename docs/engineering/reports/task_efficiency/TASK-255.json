@@ -1,0 +1,121 @@
+{
+  "ast_inspection_count": 6,
+  "ast_to_view_ratio": 0.14,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 60298,
+    "src_avg_lines_per_module": 134.6,
+    "src_files": 262,
+    "src_lines": 35263,
+    "test_avg_lines_per_module": 101.1,
+    "test_files": 236,
+    "test_lines": 23860,
+    "test_to_code_ratio": 0.68,
+    "tools_lines": 10509,
+    "total_code_lines": 59123
+  },
+  "commit_hash": "1582a9294d593b5c0e4feac1c5e878069da04ad7",
+  "commit_timestamp": "2026-11-17T07:57:07+01:00",
+  "effort_to_churn_ratio": 16.3,
+  "failed_commands_count": 1,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 2353.0,
+  "impl_cache_read_tokens": 9310106,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 482683,
+  "impl_orientation_calls": 45,
+  "impl_output_tokens": 28319,
+  "impl_tokens_per_100_churn": 41143.5,
+  "impl_tool_calls": 163,
+  "impl_user_turns": 23,
+  "inspected_lines_count": 2955,
+  "inspection_loops": [],
+  "lines_added": 1008,
+  "lines_deleted": 234,
+  "models_used": [
+    "Gemini 4 Hydrogen (Low)"
+  ],
+  "modified_files_count": 24,
+  "module_map_inspections": 2,
+  "net_lines_changed": 774,
+  "orientation_tool_calls_before_first_edit": 45,
+  "planner_turns": 145,
+  "prep_active_duration_s": 1007.0,
+  "prep_cache_read_tokens": 1356922,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 163669,
+  "prep_orientation_calls": 39,
+  "prep_output_tokens": 17049,
+  "prep_tool_calls": 39,
+  "prep_user_turns": 12,
+  "re_edited_files_count": 7,
+  "read_to_write_ratio": 2.4,
+  "recommendations": [
+    "Frequent file inspection (4x on 'TASK-254-hierarchy-layers-and-world-bounds-inspector.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'task_template.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (45 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 81,
+  "targeted_inspection_ratio": 0.18,
+  "task_id": "TASK-255",
+  "task_title": "Canvas 3-Pane Viewport Clipping, Parallax Rendering and Scrollbars",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 44,
+    "manage_task": 1,
+    "read_file": 44,
+    "run_command": 105,
+    "write_file": 8
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-254-hierarchy-layers-and-world-bounds-inspector.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/grill-me/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/IdeasGathering/parallax_scenes_and_layers_concept.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-255-canvas-viewport-clipping-and-parallax-scrollbars.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer_canvas.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 390,
+  "total_tokens_per_100_churn": 55694.0,
+  "total_tool_calls": 202,
+  "user_turns": 35
+}

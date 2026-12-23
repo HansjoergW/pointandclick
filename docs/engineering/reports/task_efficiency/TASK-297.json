@@ -1,0 +1,132 @@
+{
+  "ast_inspection_count": 74,
+  "ast_to_view_ratio": 1.3,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 74466,
+    "src_avg_lines_per_module": 146.3,
+    "src_files": 274,
+    "src_lines": 40092,
+    "test_avg_lines_per_module": 112.2,
+    "test_files": 293,
+    "test_lines": 32862,
+    "test_to_code_ratio": 0.82,
+    "tools_lines": 16214,
+    "total_code_lines": 72954
+  },
+  "commit_hash": "fbd6ffcef33cddc08a31053087ab583105193808",
+  "commit_timestamp": "2026-12-11T15:40:59+01:00",
+  "effort_to_churn_ratio": 13.5,
+  "failed_commands_count": 7,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1496.0,
+  "impl_cache_read_tokens": 12639855,
+  "impl_failed_commands_count": 4,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 211547,
+  "impl_orientation_calls": 94,
+  "impl_output_tokens": 58134,
+  "impl_tokens_per_100_churn": 13517.8,
+  "impl_tool_calls": 198,
+  "impl_user_turns": 11,
+  "inspected_lines_count": 2734,
+  "inspection_loops": [],
+  "lines_added": 1267,
+  "lines_deleted": 728,
+  "models_used": [
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 30,
+  "module_map_inspections": 2,
+  "net_lines_changed": 539,
+  "orientation_tool_calls_before_first_edit": 94,
+  "planner_turns": 132,
+  "prep_active_duration_s": 585.0,
+  "prep_cache_read_tokens": 2593990,
+  "prep_failed_commands_count": 3,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 149798,
+  "prep_orientation_calls": 72,
+  "prep_output_tokens": 22906,
+  "prep_tool_calls": 72,
+  "prep_user_turns": 6,
+  "re_edited_files_count": 6,
+  "read_to_write_ratio": 1.4,
+  "recommendations": [
+    "Frequent file inspection (4x on 'e2e_coverage.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'TASK-297-tighten-cutscene-editor-spec-and-complete-ui-driven-e2e-coverage-uc-dsn-015.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (94 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (7 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 108,
+  "targeted_inspection_ratio": 1.33,
+  "task_id": "TASK-297",
+  "task_title": "Tighten Cutscene Editor Spec and Complete UI-Driven E2E Coverage (UC-DSN-015)",
+  "task_type": "GENERAL",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 42,
+    "mcp_ast-inspector_ast_find_symbol": 12,
+    "mcp_ast-inspector_ast_find_tests": 4,
+    "mcp_ast-inspector_ast_get_body": 28,
+    "mcp_ast-inspector_ast_get_callers": 9,
+    "mcp_ast-inspector_ast_get_impact": 4,
+    "mcp_ast-inspector_ast_get_modules": 2,
+    "mcp_ast-inspector_ast_get_outline": 3,
+    "mcp_ast-inspector_ast_get_signature": 3,
+    "mcp_ast-inspector_ast_get_test_func": 9,
+    "read_file": 57,
+    "run_command": 48,
+    "update_focus": 39,
+    "update_steps": 9,
+    "write_file": 1
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-297-tighten-cutscene-editor-spec-and-complete-ui-driven-e2e-coverage-uc-dsn-015.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/lessons_learned.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-296-implement-extended-project-and-task-telemetry-for-efficiency-dashboard-phase-2.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 432,
+  "total_tokens_per_100_churn": 22174.7,
+  "total_tool_calls": 270,
+  "user_turns": 17
+}

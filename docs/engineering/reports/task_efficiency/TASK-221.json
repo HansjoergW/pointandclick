@@ -1,0 +1,130 @@
+{
+  "ast_inspection_count": 346,
+  "ast_to_view_ratio": 3.76,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 52666,
+    "src_avg_lines_per_module": 123.4,
+    "src_files": 246,
+    "src_lines": 30352,
+    "test_avg_lines_per_module": 101.0,
+    "test_files": 211,
+    "test_lines": 21314,
+    "test_to_code_ratio": 0.7,
+    "tools_lines": 908,
+    "total_code_lines": 51666
+  },
+  "commit_hash": "28b354782595c8fd6e6c4609ab82fa0395a15c50",
+  "commit_timestamp": "2026-10-30T14:23:04+01:00",
+  "effort_to_churn_ratio": 24.1,
+  "failed_commands_count": 11,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 7246.0,
+  "impl_cache_read_tokens": 117130703,
+  "impl_failed_commands_count": 9,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 4115717,
+  "impl_orientation_calls": 43,
+  "impl_output_tokens": 119872,
+  "impl_tokens_per_100_churn": 118577.5,
+  "impl_tool_calls": 809,
+  "impl_user_turns": 7,
+  "inspected_lines_count": 4815,
+  "inspection_loops": [],
+  "lines_added": 2448,
+  "lines_deleted": 1124,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 40,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1324,
+  "orientation_tool_calls_before_first_edit": 43,
+  "planner_turns": 911,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 2,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 51,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 51,
+  "prep_user_turns": 9,
+  "re_edited_files_count": 14,
+  "read_to_write_ratio": 1.3,
+  "recommendations": [
+    "Frequent file inspection (10x on 'TASK-221-independent-3-pane-toggles-and-selective-guide-visibility.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'test_e2e_pane_and_hierarchy_visibility.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'document_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'designer_driver.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'finalize_task.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (43 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (11 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (92 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 3.76,
+  "task_id": "TASK-221",
+  "task_title": "Independent 3-Pane Toggles, Selective Guide Visibility, and E2E Tests",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 91,
+    "git status": 1,
+    "manage_task": 20,
+    "read_file": 92,
+    "run_command": 648,
+    "write_file": 8
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-221-independent-3-pane-toggles-and-selective-guide-visibility.md",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_model.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-task/scripts/finalize_task.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/designer_driver.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/usecases/UC-DSN-002-pane-and-hierarchy-visibility-toggles.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/player_element.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window.py",
+      "inspection_count": 3
+    }
+  ],
+  "total_steps": 1864,
+  "total_tokens_per_100_churn": 118577.5,
+  "total_tool_calls": 860,
+  "user_turns": 16
+}

@@ -1,0 +1,124 @@
+{
+  "ast_inspection_count": 13,
+  "ast_to_view_ratio": 0.33,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 73938,
+    "src_avg_lines_per_module": 146.3,
+    "src_files": 274,
+    "src_lines": 40092,
+    "test_avg_lines_per_module": 111.0,
+    "test_files": 292,
+    "test_lines": 32404,
+    "test_to_code_ratio": 0.81,
+    "tools_lines": 15321,
+    "total_code_lines": 72496
+  },
+  "commit_hash": "71e84124460266932149ce1c85501eb405121de6",
+  "commit_timestamp": "2026-12-06T14:08:30+01:00",
+  "effort_to_churn_ratio": 4.1,
+  "failed_commands_count": 3,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 2597.0,
+  "impl_cache_read_tokens": 9946164,
+  "impl_failed_commands_count": 2,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 384725,
+  "impl_orientation_calls": 60,
+  "impl_output_tokens": 84993,
+  "impl_tokens_per_100_churn": 10704.6,
+  "impl_tool_calls": 134,
+  "impl_user_turns": 18,
+  "inspected_lines_count": 1975,
+  "inspection_loops": [],
+  "lines_added": 3321,
+  "lines_deleted": 1067,
+  "models_used": [
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 21,
+  "module_map_inspections": 2,
+  "net_lines_changed": 2254,
+  "orientation_tool_calls_before_first_edit": 60,
+  "planner_turns": 147,
+  "prep_active_duration_s": 1525.0,
+  "prep_cache_read_tokens": 2784881,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 189347,
+  "prep_orientation_calls": 46,
+  "prep_output_tokens": 37204,
+  "prep_tool_calls": 46,
+  "prep_user_turns": 10,
+  "re_edited_files_count": 10,
+  "read_to_write_ratio": 0.5,
+  "recommendations": [
+    "High orientation overhead (60 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (10 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 103,
+  "targeted_inspection_ratio": 0.38,
+  "task_id": "TASK-295",
+  "task_title": "Redesign Project Health and Task Efficiency Dashboard (Phase 1)",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 13,
+    "edit_file": 44,
+    "invoke_subagent": 1,
+    "manage_task": 2,
+    "read_file": 39,
+    "run_command": 50,
+    "update_focus": 15,
+    "update_steps": 6,
+    "write_file": 10
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-292-implement-framework-e2e-use-cases-for-gameplay-narrative-and-ui-uc-fw-007-to-uc-fw-009.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-293-implement-framework-e2e-use-cases-for-platform-services-and-cli-uc-fw-010-to-uc-fw-012.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-294-implement-designer-cutscene-authoring-and-choreography-preview.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/templates.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/task_efficiency/models.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 373,
+  "total_tokens_per_100_churn": 15867.6,
+  "total_tool_calls": 180,
+  "user_turns": 28
+}

@@ -1,0 +1,122 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 18275,
+    "src_avg_lines_per_module": 111.0,
+    "src_files": 88,
+    "src_lines": 9767,
+    "test_avg_lines_per_module": 90.3,
+    "test_files": 67,
+    "test_lines": 6052,
+    "test_to_code_ratio": 0.62,
+    "tools_lines": 0,
+    "total_code_lines": 15819
+  },
+  "commit_hash": "60d461cedc0e8ecdfd911febd3ddd36dca0debcd",
+  "commit_timestamp": "2026-09-06T18:38:44+02:00",
+  "effort_to_churn_ratio": 6.9,
+  "failed_commands_count": 5,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1593.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 3,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 25,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 52,
+  "impl_user_turns": 3,
+  "inspected_lines_count": 1697,
+  "inspection_loops": [],
+  "lines_added": 847,
+  "lines_deleted": 239,
+  "models_used": [
+    "Gemini 3.7 Flash (Low)"
+  ],
+  "modified_files_count": 12,
+  "module_map_inspections": 0,
+  "net_lines_changed": 608,
+  "orientation_tool_calls_before_first_edit": 25,
+  "planner_turns": 83,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 2,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 23,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 23,
+  "prep_user_turns": 7,
+  "re_edited_files_count": 5,
+  "read_to_write_ratio": 1.6,
+  "recommendations": [
+    "High orientation overhead (25 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (5 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (28 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-095",
+  "task_title": "Integrate Semantic AST Refactoring Tooling (Rope), Agent Skills, and Engineering Guidelines for Safe Symbol Renamings",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "list_dir": 8,
+    "replace_file_content": 17,
+    "run_command": 16,
+    "view_file": 28,
+    "write_to_file": 6
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/AGENTS.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-095-integrate-ast-refactoring-tool-and-guidelines.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-095-integrate-ast-refactoring-tool-and-guidelines.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-091-implement-audio-and-sound-subsystem.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-094-fix-ink-dialog-event-sequence-and-scene-transitions.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 173,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 75,
+  "user_turns": 10
+}

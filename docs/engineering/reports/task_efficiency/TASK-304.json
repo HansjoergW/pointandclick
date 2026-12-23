@@ -1,0 +1,125 @@
+{
+  "ast_inspection_count": 70,
+  "ast_to_view_ratio": 0.8,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 76680,
+    "src_avg_lines_per_module": 148.7,
+    "src_files": 278,
+    "src_lines": 41340,
+    "test_avg_lines_per_module": 120.2,
+    "test_files": 300,
+    "test_lines": 36048,
+    "test_to_code_ratio": 0.87,
+    "tools_lines": 16327,
+    "total_code_lines": 77388
+  },
+  "commit_hash": "8fa0842ecfb02951f7cdcf5b4a4f83f509fe2ecc",
+  "commit_timestamp": "2026-12-13T09:19:37+01:00",
+  "effort_to_churn_ratio": 8.3,
+  "failed_commands_count": 18,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 2153.0,
+  "impl_cache_read_tokens": 17881224,
+  "impl_failed_commands_count": 11,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 384665,
+  "impl_orientation_calls": 35,
+  "impl_output_tokens": 107305,
+  "impl_tokens_per_100_churn": 11291.5,
+  "impl_tool_calls": 235,
+  "impl_user_turns": 6,
+  "inspected_lines_count": 6282,
+  "inspection_loops": [],
+  "lines_added": 3473,
+  "lines_deleted": 884,
+  "models_used": [
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 60,
+  "module_map_inspections": 2,
+  "net_lines_changed": 2589,
+  "orientation_tool_calls_before_first_edit": 35,
+  "planner_turns": 170,
+  "prep_active_duration_s": 1992.0,
+  "prep_cache_read_tokens": 6912721,
+  "prep_failed_commands_count": 7,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 234663,
+  "prep_orientation_calls": 128,
+  "prep_output_tokens": 49360,
+  "prep_tool_calls": 128,
+  "prep_user_turns": 13,
+  "re_edited_files_count": 13,
+  "read_to_write_ratio": 1.4,
+  "recommendations": [
+    "Frequent file inspection (4x on 'DSN-CANVAS.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (35 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (18 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.83,
+  "task_id": "TASK-304",
+  "task_title": "Implement Static Positional Audio Emitters in Scene Designer",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 1,
+    "call_mcp_tool": 70,
+    "edit_file": 74,
+    "invoke_subagent": 1,
+    "read_file": 87,
+    "run_command": 59,
+    "update_focus": 48,
+    "update_steps": 12,
+    "write_file": 11
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-304-implement-static-positional-audio-emitters-in-scene-designer.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-HIERARCHY.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_view.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/canvas_driver.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_driver.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 569,
+  "total_tokens_per_100_churn": 17810.3,
+  "total_tool_calls": 363,
+  "user_turns": 19
+}

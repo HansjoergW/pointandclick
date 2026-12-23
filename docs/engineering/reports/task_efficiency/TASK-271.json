@@ -1,0 +1,121 @@
+{
+  "ast_inspection_count": 14,
+  "ast_to_view_ratio": 0.47,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 64243,
+    "src_avg_lines_per_module": 136.8,
+    "src_files": 262,
+    "src_lines": 35844,
+    "test_avg_lines_per_module": 104.5,
+    "test_files": 241,
+    "test_lines": 25182,
+    "test_to_code_ratio": 0.7,
+    "tools_lines": 12009,
+    "total_code_lines": 61026
+  },
+  "commit_hash": "fe7a3334353899c8ca65b4135de71cca8519edbd",
+  "commit_timestamp": "2026-11-24T17:29:06+01:00",
+  "effort_to_churn_ratio": 11.5,
+  "failed_commands_count": 1,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1611.0,
+  "impl_cache_read_tokens": 5589193,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 453804,
+  "impl_orientation_calls": 19,
+  "impl_output_tokens": 48874,
+  "impl_tokens_per_100_churn": 46244.5,
+  "impl_tool_calls": 76,
+  "impl_user_turns": 4,
+  "inspected_lines_count": 1669,
+  "inspection_loops": [],
+  "lines_added": 714,
+  "lines_deleted": 373,
+  "models_used": [
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 10,
+  "module_map_inspections": 1,
+  "net_lines_changed": 341,
+  "orientation_tool_calls_before_first_edit": 19,
+  "planner_turns": 45,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 49,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 49,
+  "prep_user_turns": 3,
+  "re_edited_files_count": 2,
+  "read_to_write_ratio": 1.5,
+  "recommendations": [
+    "High orientation overhead (19 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.5,
+  "task_id": "TASK-271",
+  "task_title": "Prioritize Native ast-inspector MCP Tools Over CLI Subprocesses",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 13,
+    "edit_file": 31,
+    "invoke_subagent": 1,
+    "manage_task": 2,
+    "read_file": 30,
+    "run_command": 31,
+    "update_focus": 12,
+    "update_steps": 5
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-271-prioritize-native-ast-inspector-mcp-tools-over-cli-subprocesses.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/ast_mcp/tools.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/lessons_learned.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-272-fix-ctrl-z-undo-when-inspector-vertex-spinbox-has-focus.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-270-fix-wide-scene-parallax-layer-scaling-and-world-bounds-discrepancy.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 189,
+  "total_tokens_per_100_churn": 46244.5,
+  "total_tool_calls": 125,
+  "user_turns": 7
+}

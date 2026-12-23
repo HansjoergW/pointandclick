@@ -1,0 +1,133 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 7692,
+    "src_avg_lines_per_module": 111.4,
+    "src_files": 36,
+    "src_lines": 4011,
+    "test_avg_lines_per_module": 109.7,
+    "test_files": 17,
+    "test_lines": 1865,
+    "test_to_code_ratio": 0.46,
+    "tools_lines": 0,
+    "total_code_lines": 5876
+  },
+  "commit_hash": "6c8d351d8d967d93fd3a364a914b0b59f2f0be36",
+  "commit_timestamp": "2026-08-16T15:56:07+02:00",
+  "effort_to_churn_ratio": 15.8,
+  "failed_commands_count": 10,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2809.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 4,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 14,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 180,
+  "impl_user_turns": 4,
+  "inspected_lines_count": 7678,
+  "inspection_loops": [],
+  "lines_added": 1063,
+  "lines_deleted": 616,
+  "models_used": [
+    "Gemini 3.7 Flash (Low)"
+  ],
+  "modified_files_count": 16,
+  "module_map_inspections": 0,
+  "net_lines_changed": 447,
+  "orientation_tool_calls_before_first_edit": 14,
+  "planner_turns": 287,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 6,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 86,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 86,
+  "prep_user_turns": 6,
+  "re_edited_files_count": 8,
+  "read_to_write_ratio": 4.6,
+  "recommendations": [
+    "Frequent file inspection (32x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (24x on 'scene_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (13x on 'room_street.json'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (12x on 'entities.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (11x on 'renderers.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (11x on 'scene.schema.json'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'scene_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'main.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'models.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'cutscene_runner.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (14 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (10 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (178 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-056",
+  "task_title": "Conditional Drawings, Dynamic Ring Pickup and Inventory Integration",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 4,
+    "list_dir": 11,
+    "replace_file_content": 36,
+    "run_command": 34,
+    "view_file": 178,
+    "write_to_file": 3
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/game/views/gameplay_view.py",
+      "inspection_count": 32
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_section.py",
+      "inspection_count": 24
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/assets/data/scenes/room_street.json",
+      "inspection_count": 13
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py",
+      "inspection_count": 12
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/data/schemas/scene.schema.json",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/rendering/renderers.py",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/game/main.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/json/models.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/cutscene_runner.py",
+      "inspection_count": 5
+    }
+  ],
+  "total_steps": 584,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 266,
+  "user_turns": 10
+}

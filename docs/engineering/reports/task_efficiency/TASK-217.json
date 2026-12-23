@@ -1,0 +1,136 @@
+{
+  "ast_inspection_count": 76,
+  "ast_to_view_ratio": 0.55,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 51128,
+    "src_avg_lines_per_module": 122.2,
+    "src_files": 242,
+    "src_lines": 29562,
+    "test_avg_lines_per_module": 99.0,
+    "test_files": 208,
+    "test_lines": 20591,
+    "test_to_code_ratio": 0.7,
+    "tools_lines": 908,
+    "total_code_lines": 50153
+  },
+  "commit_hash": "be4ce7eef5640e6ccbb0597eedf35b81cd146f60",
+  "commit_timestamp": "2026-10-26T20:02:14+01:00",
+  "effort_to_churn_ratio": 12.3,
+  "failed_commands_count": 15,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 3949.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 14,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 87,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 327,
+  "impl_user_turns": 11,
+  "inspected_lines_count": 5744,
+  "inspection_loops": [],
+  "lines_added": 2779,
+  "lines_deleted": 939,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)",
+    "Gemini 3.8 Flash (Medium)"
+  ],
+  "modified_files_count": 44,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1840,
+  "orientation_tool_calls_before_first_edit": 87,
+  "planner_turns": 509,
+  "prep_active_duration_s": 5471.0,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 132,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 132,
+  "prep_user_turns": 30,
+  "re_edited_files_count": 12,
+  "read_to_write_ratio": 1.5,
+  "recommendations": [
+    "Frequent file inspection (19x on 'document_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (14x on 'DSN-HIERARCHY.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'TASK-217-restructure-scene-hierarchy-tree-and-visibility-toggles.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'room_street.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'SPEC-SESSION-008-designer-tree-and-inspector-architecture.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'test_scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'drawable_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'TASK-217-restructure-scene-hierarchy-tree-and-visibility-toggles.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (87 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (15 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (12 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (138 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.55,
+  "task_id": "TASK-217",
+  "task_title": "Restructure Scene Hierarchy Tree to 3-Pillar Taxonomy with Dual-Column Visibility Toggles",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 7,
+    "list_dir": 13,
+    "manage_task": 31,
+    "replace_file_content": 57,
+    "run_command": 192,
+    "schedule": 9,
+    "view_file": 138,
+    "write_to_file": 12
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py",
+      "inspection_count": 19
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-HIERARCHY.md",
+      "inspection_count": 14
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-217-restructure-scene-hierarchy-tree-and-visibility-toggles.md",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_model.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/specs/active/SPEC-SESSION-008-designer-tree-and-inspector-architecture.md",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection_builder.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-217-restructure-scene-hierarchy-tree-and-visibility-toggles.md",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py",
+      "inspection_count": 5
+    }
+  ],
+  "total_steps": 1054,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 459,
+  "user_turns": 41
+}

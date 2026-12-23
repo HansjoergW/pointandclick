@@ -1,0 +1,133 @@
+{
+  "ast_inspection_count": 41,
+  "ast_to_view_ratio": 0.23,
+  "code_index_inspections": 1,
+  "codebase_size": {
+    "docs_lines": 36335,
+    "src_avg_lines_per_module": 115.8,
+    "src_files": 206,
+    "src_lines": 23845,
+    "test_avg_lines_per_module": 84.5,
+    "test_files": 186,
+    "test_lines": 15714,
+    "test_to_code_ratio": 0.66,
+    "tools_lines": 0,
+    "total_code_lines": 39559
+  },
+  "commit_hash": "c898f445db5c32e2e34665655905a1343ee21a95",
+  "commit_timestamp": "2026-10-08T20:21:39+02:00",
+  "effort_to_churn_ratio": 13.3,
+  "failed_commands_count": 27,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 4143.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 20,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 1,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 383,
+  "impl_user_turns": 8,
+  "inspected_lines_count": 7008,
+  "inspection_loops": [],
+  "lines_added": 2592,
+  "lines_deleted": 925,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 28,
+  "module_map_inspections": 1,
+  "net_lines_changed": 1667,
+  "orientation_tool_calls_before_first_edit": 1,
+  "planner_turns": 504,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 7,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 86,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 86,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 18,
+  "read_to_write_ratio": 2.0,
+  "recommendations": [
+    "Direct file reading on 'code_index.json' detected (1x). Use 'inspect_ast.py find <symbol>' or MCP 'ast_find_symbol' instead of reading raw index JSON files.",
+    "Frequent file inspection (18x on 'preview_bootstrap.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (11x on 'test_preview.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'game_config.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'test_preview_actions_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'run_dialog.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'scene_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'bus.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Multiple failed commands detected (27 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (18 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.24,
+  "task_id": "TASK-171",
+  "task_title": "scene-designer-phase2-subprocess-preview-and-simulation-launcher",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 3,
+    "list_dir": 7,
+    "manage_task": 16,
+    "replace_file_content": 80,
+    "run_command": 140,
+    "schedule": 27,
+    "view_file": 180,
+    "write_to_file": 16
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/preview_bootstrap.py",
+      "inspection_count": 18
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/cli/commands/test_preview.py",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/pyproject.toml",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/events/scene.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/preview/run_dialog.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/events/bus.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/scene_coordinator.py",
+      "inspection_count": 6
+    }
+  ],
+  "total_steps": 1041,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 469,
+  "user_turns": 13
+}

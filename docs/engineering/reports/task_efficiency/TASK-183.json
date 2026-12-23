@@ -1,0 +1,131 @@
+{
+  "ast_inspection_count": 8,
+  "ast_to_view_ratio": 0.11,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 38911,
+    "src_avg_lines_per_module": 114.4,
+    "src_files": 179,
+    "src_lines": 20480,
+    "test_avg_lines_per_module": 88.2,
+    "test_files": 162,
+    "test_lines": 14292,
+    "test_to_code_ratio": 0.7,
+    "tools_lines": 0,
+    "total_code_lines": 34772
+  },
+  "commit_hash": "cba4b1cd694175a9d17b8fcb2e337672d98a5682",
+  "commit_timestamp": "2026-10-10T09:11:24+02:00",
+  "effort_to_churn_ratio": 7.3,
+  "failed_commands_count": 6,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1967.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 3,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 17,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 164,
+  "impl_user_turns": 1,
+  "inspected_lines_count": 3859,
+  "inspection_loops": [],
+  "lines_added": 2189,
+  "lines_deleted": 573,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 24,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1616,
+  "orientation_tool_calls_before_first_edit": 17,
+  "planner_turns": 222,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 3,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 37,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 37,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 11,
+  "read_to_write_ratio": 1.4,
+  "recommendations": [
+    "Frequent file inspection (6x on 'scene_canvas_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'document_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'scene_graphics_scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'walkbox_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'vertex_tool.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'TASK-183-modularize-canvas-tool-architecture-and-interaction-modes.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (17 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (6 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (11 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (70 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.11,
+  "task_id": "TASK-183",
+  "task_title": "modularize-canvas-tool-architecture-and-interaction-modes",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "list_dir": 4,
+    "manage_task": 8,
+    "replace_file_content": 38,
+    "run_command": 52,
+    "schedule": 18,
+    "view_file": 70,
+    "write_to_file": 11
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_canvas_view.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-183-modularize-canvas-tool-architecture-and-interaction-modes.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/tools/vertex_tool.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-183-modularize-canvas-tool-architecture-and-interaction-modes.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/tools/hotspot_creation_tool.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py",
+      "inspection_count": 3
+    }
+  ],
+  "total_steps": 456,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 201,
+  "user_turns": 6
+}

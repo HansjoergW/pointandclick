@@ -1,0 +1,136 @@
+{
+  "ast_inspection_count": 25,
+  "ast_to_view_ratio": 0.11,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 30275,
+    "src_avg_lines_per_module": 113.9,
+    "src_files": 155,
+    "src_lines": 17647,
+    "test_avg_lines_per_module": 85.9,
+    "test_files": 147,
+    "test_lines": 12624,
+    "test_to_code_ratio": 0.72,
+    "tools_lines": 0,
+    "total_code_lines": 30271
+  },
+  "commit_hash": "cc51212e18b2056721af97337c6e01cec92d9d32",
+  "commit_timestamp": "2026-10-02T15:52:33+02:00",
+  "effort_to_churn_ratio": 8.5,
+  "failed_commands_count": 19,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 4036.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 14,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 34,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 436,
+  "impl_user_turns": 9,
+  "inspected_lines_count": 10261,
+  "inspection_loops": [],
+  "lines_added": 4641,
+  "lines_deleted": 1454,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 80,
+  "module_map_inspections": 0,
+  "net_lines_changed": 3187,
+  "orientation_tool_calls_before_first_edit": 34,
+  "planner_turns": 558,
+  "prep_active_duration_s": 1554.0,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 5,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 83,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 83,
+  "prep_user_turns": 9,
+  "re_edited_files_count": 20,
+  "read_to_write_ratio": 1.7,
+  "recommendations": [
+    "Frequent file inspection (14x on 'scene_editor_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (12x on 'test_keyword_only_calls.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'test_editor.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'test_layers_dependencies.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'editor_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'test_docstring_completeness.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'scene_editor_and_sprite_creator_concept.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'test_docs_frontmatter_compliance.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'TASK-143-implement-visual-scene-editor-subsystem-architecture-and-phase-1-mvp.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'test_scene_editor_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (34 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (19 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (20 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (231 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.11,
+  "task_id": "TASK-143",
+  "task_title": "Implement Visual Scene Editor Subsystem Architecture and Phase 1 MVP",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 2,
+    "grep_search": 4,
+    "list_dir": 17,
+    "manage_task": 24,
+    "replace_file_content": 75,
+    "run_command": 127,
+    "schedule": 10,
+    "view_file": 231,
+    "write_to_file": 29
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/views/scene_editor_view.py",
+      "inspection_count": 14
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_keyword_only_calls.py",
+      "inspection_count": 12
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/cli/commands/test_editor.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/state/editor_context.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_layers_dependencies.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_docstring_completeness.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/IdeasGathering/scene_editor_and_sprite_creator_concept.md",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/document/test_docs_frontmatter_compliance.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-143-implement-visual-scene-editor-subsystem-architecture-and-phase-1-mvp.md",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/editor/views/test_scene_editor_view.py",
+      "inspection_count": 6
+    }
+  ],
+  "total_steps": 1143,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 519,
+  "user_turns": 18
+}

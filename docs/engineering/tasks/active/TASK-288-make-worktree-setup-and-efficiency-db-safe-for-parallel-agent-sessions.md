@@ -2,7 +2,7 @@
 id: TASK-288
 title: Make Worktree Setup and Efficiency DB Safe for Parallel Agent Sessions
 type: task
-status: planned
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-288: Make Worktree Setup and Efficiency DB Safe for Parallel Agent Sessions."
 tags: [task, harness_optimization]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-288: Make Worktree Setup and Efficiency DB Safe for Parallel Agent Sessions
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Related Archived Task: [TASK-286](../archive/TASK-286-specify-framework-platform-services-and-cli.md)
@@ -20,7 +20,7 @@ tags: [task, harness_optimization]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`code.md`, `tests.md`, `harness/`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `01d6bcf5-b1f1-471e-a17b-f7c7056cd02c`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `01d6bcf5-b1f1-471e-a17b-f7c7056cd02c`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-288-thoughts.md](../../../scratch/TASK-288-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -112,7 +112,7 @@ If a decision affects the global architecture, write an ADR first or update the 
   - **Proactive Module Decomposition (`CDE-PYT-018`):** Snapshot serialization and hydration live in a dedicated `tools/task_efficiency/snapshots.py` module so `tools/task_efficiency/db.py` (679 LOC) stays well below the 800 LOC ceiling.
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Per-Task JSON Snapshots & Disposable SQLite Hydration (`tools/task_efficiency/`)**
+  - [x] **WP1: Per-Task JSON Snapshots & Disposable SQLite Hydration (`tools/task_efficiency/`)**
     - Source: `tools/task_efficiency/snapshots.py` (NEW), `tools/task_efficiency/db.py`, `tools/task_efficiency/table.py`, `tools/task_efficiency/cli.py`
     - Data Migration: One-time export of existing `build/task_efficiency.db` -> `docs/engineering/reports/task_efficiency/TASK-*.json`; verify delete-and-rehydrate parity
     - Tests: `tests/tools/task_efficiency/test_snapshots.py` (NEW), `tests/tools/task_efficiency/test_db.py`, `tests/tools/task_efficiency/test_table.py`
@@ -158,17 +158,19 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1: Per-Task JSON Snapshots & Disposable SQLite Hydration (`tools/task_efficiency/`)**
+  - [NEW] [snapshots.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/snapshots.py) — deterministic per-task JSON snapshot export/load, single-transaction bulk hydration into SQLite, and sidecar cleanup helper.
+  - [MODIFY] [db.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/db.py) — added `PRAGMA busy_timeout = 5000`, `get_task_ids()`, and `open_connection()`.
+  - [MODIFY] [table.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/table.py) — added `snapshots_dir`, snapshot-first hydration in `sync_all()` / `record_task_report()`, automatic snapshot export, and `render_reports` flag.
+  - [MODIFY] [cli.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/cli.py) — added `--export-snapshots`, `--rebuild-db`, `--snapshot-only`, and auto-hydration on query/dashboard commands.
+  - [NEW] `docs/engineering/reports/task_efficiency/TASK-*.json` — one-time export of existing 286 tasks from `build/task_efficiency.db`.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests (WP1)**
+  - [NEW] [test_snapshots.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_snapshots.py) — roundtrip export/hydration parity, validation errors, `render_reports=False`, snapshot-first `sync_all()` skipping archive parsing, and SQLite sidecar deletion.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Complete:** Implemented `tools/task_efficiency/snapshots.py`, updated `db.py` (`busy_timeout=5000`, `get_task_ids`, `open_connection`), `table.py`, and `cli.py`. Exported 286 historical tasks to `docs/engineering/reports/task_efficiency/TASK-*.json` and verified `--rebuild-db` full delete-and-rehydrate in ~5.2s (including Poetry startup) vs. 10+ minutes previously. All 68 `tests/tools/task_efficiency/` tests pass.
 
 ---
 

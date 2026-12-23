@@ -1,0 +1,134 @@
+{
+  "ast_inspection_count": 56,
+  "ast_to_view_ratio": 0.26,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 46748,
+    "src_avg_lines_per_module": 121.3,
+    "src_files": 212,
+    "src_lines": 25718,
+    "test_avg_lines_per_module": 95.7,
+    "test_files": 186,
+    "test_lines": 17795,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 908,
+    "total_code_lines": 43513
+  },
+  "commit_hash": "0f7ac2b26cf5ae240c7f6dbfbe614510913606c3",
+  "commit_timestamp": "2026-10-20T18:41:39+02:00",
+  "effort_to_churn_ratio": 15.8,
+  "failed_commands_count": 50,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 2647.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 40,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 61,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 446,
+  "impl_user_turns": 8,
+  "inspected_lines_count": 9378,
+  "inspection_loops": [],
+  "lines_added": 1993,
+  "lines_deleted": 1153,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 47,
+  "module_map_inspections": 0,
+  "net_lines_changed": 840,
+  "orientation_tool_calls_before_first_edit": 61,
+  "planner_turns": 522,
+  "prep_active_duration_s": 334.0,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 10,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 50,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 50,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 14,
+  "read_to_write_ratio": 3.0,
+  "recommendations": [
+    "Frequent file inspection (19x on 'document_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (17x on 'walkbox_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (17x on 'test_scene_canvas_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (12x on 'scene_io.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (11x on 'scene_tree_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (11x on 'scene_graphics_scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'hotspot_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'TASK-198-designer-canvas-guide-visibility-and-selection-editing-modes.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'scene_drawing_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (61 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (50 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (219 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 114,
+  "targeted_inspection_ratio": 0.26,
+  "task_id": "TASK-198",
+  "task_title": "designer-canvas-guide-visibility-and-selection-editing-modes",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "list_dir": 7,
+    "manage_task": 5,
+    "replace_file_content": 66,
+    "run_command": 177,
+    "schedule": 17,
+    "view_file": 219,
+    "write_to_file": 5
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py",
+      "inspection_count": 19
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py",
+      "inspection_count": 17
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py",
+      "inspection_count": 17
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/state/scene_io.py",
+      "inspection_count": 12
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_view.py",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_model.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-198-designer-canvas-guide-visibility-and-selection-editing-modes.md",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_drawing_manager.py",
+      "inspection_count": 8
+    }
+  ],
+  "total_steps": 1065,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 496,
+  "user_turns": 13
+}

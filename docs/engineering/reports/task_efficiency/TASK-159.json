@@ -1,0 +1,123 @@
+{
+  "ast_inspection_count": 5,
+  "ast_to_view_ratio": 0.08,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 33259,
+    "src_avg_lines_per_module": 120.2,
+    "src_files": 177,
+    "src_lines": 21280,
+    "test_avg_lines_per_module": 86.0,
+    "test_files": 169,
+    "test_lines": 14530,
+    "test_to_code_ratio": 0.68,
+    "tools_lines": 0,
+    "total_code_lines": 35810
+  },
+  "commit_hash": "51baac57c4d4d9c7ea0d4695dcb0f68b5222423f",
+  "commit_timestamp": "2026-10-04T18:43:53+02:00",
+  "effort_to_churn_ratio": 9.9,
+  "failed_commands_count": 6,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2580.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 3,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 2,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 75,
+  "impl_user_turns": 1,
+  "inspected_lines_count": 3109,
+  "inspection_loops": [],
+  "lines_added": 1052,
+  "lines_deleted": 347,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 13,
+  "module_map_inspections": 0,
+  "net_lines_changed": 705,
+  "orientation_tool_calls_before_first_edit": 2,
+  "planner_turns": 155,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 3,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 63,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 63,
+  "prep_user_turns": 11,
+  "re_edited_files_count": 4,
+  "read_to_write_ratio": 2.2,
+  "recommendations": [
+    "Frequent file inspection (14x on 'inspect_ast.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'loop_detector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'test_test_structure.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Multiple failed commands detected (6 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (64 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.08,
+  "task_id": "TASK-159",
+  "task_title": "Harness Optimization - Test Harnesses, Anti-Loop Tooling and Orientation Efficiency",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "list_dir": 4,
+    "replace_file_content": 22,
+    "run_command": 42,
+    "view_file": 64,
+    "write_to_file": 6
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/scripts/inspect_ast.py",
+      "inspection_count": 14
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/scripts/loop_detector.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_test_structure.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/reports/TASK-158_efficiency_audit.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-159-harness-optimization-test-fixtures-and-inspection-efficiency.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/cli/commands/test_editor.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_semantic_docstring_judge.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/document/test_docs_frontmatter_compliance.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/conftest.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 316,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 138,
+  "user_turns": 12
+}

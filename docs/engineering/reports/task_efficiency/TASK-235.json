@@ -1,0 +1,131 @@
+{
+  "ast_inspection_count": 178,
+  "ast_to_view_ratio": 1.84,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 57016,
+    "src_avg_lines_per_module": 127.3,
+    "src_files": 258,
+    "src_lines": 32852,
+    "test_avg_lines_per_module": 98.9,
+    "test_files": 231,
+    "test_lines": 22846,
+    "test_to_code_ratio": 0.7,
+    "tools_lines": 4712,
+    "total_code_lines": 55698
+  },
+  "commit_hash": "4ae09e61c1dbdb27ee5af8e72fa769e99861c1ef",
+  "commit_timestamp": "2026-11-06T17:26:48+01:00",
+  "effort_to_churn_ratio": 16.0,
+  "failed_commands_count": 8,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 3548.0,
+  "impl_cache_read_tokens": 50467268,
+  "impl_failed_commands_count": 7,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 1700718,
+  "impl_orientation_calls": 158,
+  "impl_output_tokens": 67235,
+  "impl_tokens_per_100_churn": 43642.4,
+  "impl_tool_calls": 498,
+  "impl_user_turns": 15,
+  "inspected_lines_count": 5024,
+  "inspection_loops": [],
+  "lines_added": 2946,
+  "lines_deleted": 1105,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 28,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1841,
+  "orientation_tool_calls_before_first_edit": 158,
+  "planner_turns": 695,
+  "prep_active_duration_s": 2006.0,
+  "prep_cache_read_tokens": 10946000,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 746971,
+  "prep_orientation_calls": 150,
+  "prep_output_tokens": 38475,
+  "prep_tool_calls": 150,
+  "prep_user_turns": 7,
+  "re_edited_files_count": 13,
+  "read_to_write_ratio": 1.2,
+  "recommendations": [
+    "Frequent file inspection (13x on 'ellipse_movement_gizmo.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'DSN-CANVAS.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'drawable_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'test_e2e_movement_editing.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'transcript.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'DSN-HIERARCHY.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'test_editor_pane_movement.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (158 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (8 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (97 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 328,
+  "targeted_inspection_ratio": 1.84,
+  "task_id": "TASK-235",
+  "task_title": "fix-editorpane-movement-selection-vertex-persistence-and-trajectory-wireframes",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 62,
+    "git add tests/functional/unit/pacdesigner/canvaspane/test_movement_selection_and_wireframes.py": 1,
+    "manage_task": 1,
+    "read_file": 97,
+    "run_command": 473,
+    "write_file": 14
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/ellipse_movement_gizmo.py",
+      "inspection_count": 13
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection_builder.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/transcript.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-HIERARCHY.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane_movement.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-235-fix-editorpane-movement-selection-vertex-persistence-and-trajectory-wireframes.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 1392,
+  "total_tokens_per_100_churn": 63031.3,
+  "total_tool_calls": 648,
+  "user_turns": 22
+}

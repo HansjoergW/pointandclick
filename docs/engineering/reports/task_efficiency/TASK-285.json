@@ -1,0 +1,123 @@
+{
+  "ast_inspection_count": 34,
+  "ast_to_view_ratio": 0.92,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 70385,
+    "src_avg_lines_per_module": 138.4,
+    "src_files": 265,
+    "src_lines": 36688,
+    "test_avg_lines_per_module": 109.0,
+    "test_files": 262,
+    "test_lines": 28567,
+    "test_to_code_ratio": 0.78,
+    "tools_lines": 14328,
+    "total_code_lines": 65255
+  },
+  "commit_hash": "06c770f10e1cda2638f0555e9a12911b161f3034",
+  "commit_timestamp": "2026-11-29T13:04:26+01:00",
+  "effort_to_churn_ratio": 17.4,
+  "failed_commands_count": 2,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 618.0,
+  "impl_cache_read_tokens": 2706972,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 129951,
+  "impl_orientation_calls": 85,
+  "impl_output_tokens": 31619,
+  "impl_tokens_per_100_churn": 18853.0,
+  "impl_tool_calls": 85,
+  "impl_user_turns": 4,
+  "inspected_lines_count": 2965,
+  "inspection_loops": [],
+  "lines_added": 647,
+  "lines_deleted": 210,
+  "models_used": [
+    "Gemini 4 Hydrogen (Medium)",
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 32,
+  "module_map_inspections": 2,
+  "net_lines_changed": 437,
+  "orientation_tool_calls_before_first_edit": 85,
+  "planner_turns": 72,
+  "prep_active_duration_s": 1197.0,
+  "prep_cache_read_tokens": 2429137,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 183059,
+  "prep_orientation_calls": 64,
+  "prep_output_tokens": 26589,
+  "prep_tool_calls": 64,
+  "prep_user_turns": 10,
+  "re_edited_files_count": 2,
+  "read_to_write_ratio": 3.5,
+  "recommendations": [
+    "High orientation overhead (85 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.97,
+  "task_id": "TASK-285",
+  "task_title": "Specify Framework Gameplay Narrative and UI",
+  "task_type": "GENERAL",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 1,
+    "call_mcp_tool": 34,
+    "edit_file": 19,
+    "manage_task": 2,
+    "read_file": 37,
+    "run_command": 29,
+    "update_focus": 18,
+    "update_steps": 6,
+    "write_file": 3
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-281-complete-scene-designer-e2e-test-coverage-across-all-dsn-specifications.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-282-migrate-remaining-compliance-rules-with-generic-built-ins-and-project-rules.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-283-add-e2e-test-distribution-to-task-efficiency-dashboard.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-216-support-global-scene-perspective-scaling.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-249-implement-pac-lpc-setup-cli-command.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 240,
+  "total_tokens_per_100_churn": 43316.0,
+  "total_tool_calls": 149,
+  "user_turns": 14
+}

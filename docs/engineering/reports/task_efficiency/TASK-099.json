@@ -1,0 +1,135 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 20788,
+    "src_avg_lines_per_module": 129.3,
+    "src_files": 97,
+    "src_lines": 12540,
+    "test_avg_lines_per_module": 100.7,
+    "test_files": 74,
+    "test_lines": 7449,
+    "test_to_code_ratio": 0.59,
+    "tools_lines": 0,
+    "total_code_lines": 19989
+  },
+  "commit_hash": "98a2bbd2a20da225bab8cf7263105026e3f2a142",
+  "commit_timestamp": "2026-09-08T13:48:23+02:00",
+  "effort_to_churn_ratio": 10.4,
+  "failed_commands_count": 17,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 4125.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 15,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 26,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 398,
+  "impl_user_turns": 9,
+  "inspected_lines_count": 13634,
+  "inspection_loops": [],
+  "lines_added": 3486,
+  "lines_deleted": 733,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 12,
+  "module_map_inspections": 0,
+  "net_lines_changed": 2753,
+  "orientation_tool_calls_before_first_edit": 26,
+  "planner_turns": 463,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 2,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 40,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 40,
+  "prep_user_turns": 6,
+  "re_edited_files_count": 12,
+  "read_to_write_ratio": 3.2,
+  "recommendations": [
+    "Frequent file inspection (64x on 'cutscene_handlers.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (42x on 'cutscene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (26x on 'test_cutscene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (24x on 'entities.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (23x on 'cutscene_runner.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (17x on 'room_street.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (13x on 'models.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (11x on 'destination.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'test_cutscene_orchestration_flow.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'registry.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (26 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (17 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (12 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (316 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-099",
+  "task_title": "Cutscenes 2.0 - Cutscene Step Registry, Parallel/Sequential Flow Execution and State Machine Architecture",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 5,
+    "list_dir": 8,
+    "manage_task": 11,
+    "replace_file_content": 42,
+    "run_command": 41,
+    "schedule": 2,
+    "view_file": 316,
+    "write_to_file": 13
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/cutscene_handlers.py",
+      "inspection_count": 64
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/cutscene.py",
+      "inspection_count": 42
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/registries/test_cutscene.py",
+      "inspection_count": 26
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py",
+      "inspection_count": 24
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/cutscene_runner.py",
+      "inspection_count": 23
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml",
+      "inspection_count": 17
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/cutscenes/models.py",
+      "inspection_count": 13
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/controllers/destination.py",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/integration/pacframework/core/narrative/test_cutscene_orchestration_flow.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/registry.md",
+      "inspection_count": 7
+    }
+  ],
+  "total_steps": 941,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 438,
+  "user_turns": 15
+}

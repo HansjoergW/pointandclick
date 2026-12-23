@@ -1,0 +1,119 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 26195,
+    "src_avg_lines_per_module": 118.8,
+    "src_files": 129,
+    "src_lines": 15319,
+    "test_avg_lines_per_module": 93.5,
+    "test_files": 102,
+    "test_lines": 9540,
+    "test_to_code_ratio": 0.62,
+    "tools_lines": 0,
+    "total_code_lines": 24859
+  },
+  "commit_hash": "09b5b1b3416cd3d1653c42d5aac48ce843a73bda",
+  "commit_timestamp": "2026-09-25T08:25:35+02:00",
+  "effort_to_churn_ratio": 5.8,
+  "failed_commands_count": 2,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1299.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 2,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 3,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 43,
+  "impl_user_turns": 3,
+  "inspected_lines_count": 1714,
+  "inspection_loops": [],
+  "lines_added": 957,
+  "lines_deleted": 194,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 7,
+  "module_map_inspections": 0,
+  "net_lines_changed": 763,
+  "orientation_tool_calls_before_first_edit": 3,
+  "planner_turns": 76,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 24,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 24,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 1,
+  "read_to_write_ratio": 1.5,
+  "recommendations": [
+    "Extensive file inspections (21 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-127",
+  "task_title": "Modularize Pathfinding Subsystem and Decompose Navigation Graph",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 2,
+    "list_dir": 7,
+    "replace_file_content": 5,
+    "run_command": 28,
+    "view_file": 21,
+    "write_to_file": 4
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/test_structure_guideline.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-127-modularize-pathfinding-subsystem.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-127-modularize-pathfinding-subsystem.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/pathfinding.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_module_size.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_test_structure.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-126-modularize-moderate-oversized-modules.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/navigation/test_pathfinding.py",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 155,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 67,
+  "user_turns": 8
+}

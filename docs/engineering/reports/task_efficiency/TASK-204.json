@@ -1,0 +1,130 @@
+{
+  "ast_inspection_count": 3,
+  "ast_to_view_ratio": 0.05,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 47763,
+    "src_avg_lines_per_module": 119.1,
+    "src_files": 221,
+    "src_lines": 26329,
+    "test_avg_lines_per_module": 95.5,
+    "test_files": 193,
+    "test_lines": 18436,
+    "test_to_code_ratio": 0.7,
+    "tools_lines": 908,
+    "total_code_lines": 44765
+  },
+  "commit_hash": "b54883808a6cdbbdc781ec4ef3bc07d6652c067f",
+  "commit_timestamp": "2026-10-23T15:21:13+02:00",
+  "effort_to_churn_ratio": 8.6,
+  "failed_commands_count": 4,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1216.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 2,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 35,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 116,
+  "impl_user_turns": 6,
+  "inspected_lines_count": 3407,
+  "inspection_loops": [],
+  "lines_added": 1882,
+  "lines_deleted": 269,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 24,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1613,
+  "orientation_tool_calls_before_first_edit": 35,
+  "planner_turns": 208,
+  "prep_active_duration_s": 1296.0,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 2,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 70,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 70,
+  "prep_user_turns": 10,
+  "re_edited_files_count": 5,
+  "read_to_write_ratio": 1.6,
+  "recommendations": [
+    "Frequent file inspection (10x on 'scene_designer_canvas.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'TASK-204-canvas-3-pane-architecture-core-protocols-and-base-panes.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'TASK-204-canvas-3-pane-architecture-core-protocols-and-base-panes.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'DSN-CANVAS.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'test_scene_canvas_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (35 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (58 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.05,
+  "task_id": "TASK-204",
+  "task_title": "\"Canvas 3-Pane Architecture: Core Protocols, Pane Manager, and Base Panes\"",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 3,
+    "grep_search": 2,
+    "list_dir": 15,
+    "manage_task": 7,
+    "replace_file_content": 21,
+    "run_command": 61,
+    "view_file": 58,
+    "write_to_file": 19
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer_canvas.md",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-204-canvas-3-pane-architecture-core-protocols-and-base-panes.md",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-204-canvas-3-pane-architecture-core-protocols-and-base-panes.md",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/document/test_spec_feature_hashes.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/document/test_spec_traceability.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/adr/ADR-012-scene-designer-canvas-3-pane-subsystem.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 422,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 186,
+  "user_turns": 16
+}

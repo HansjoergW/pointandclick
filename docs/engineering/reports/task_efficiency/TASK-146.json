@@ -1,0 +1,134 @@
+{
+  "ast_inspection_count": 45,
+  "ast_to_view_ratio": 0.27,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 30927,
+    "src_avg_lines_per_module": 114.4,
+    "src_files": 162,
+    "src_lines": 18531,
+    "test_avg_lines_per_module": 85.8,
+    "test_files": 154,
+    "test_lines": 13208,
+    "test_to_code_ratio": 0.71,
+    "tools_lines": 0,
+    "total_code_lines": 31739
+  },
+  "commit_hash": "82f2517358a62fff228034b69b1b389a8e578334",
+  "commit_timestamp": "2026-10-02T18:45:09+02:00",
+  "effort_to_churn_ratio": 8.4,
+  "failed_commands_count": 25,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 4222.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 25,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 21,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 361,
+  "impl_user_turns": 11,
+  "inspected_lines_count": 6972,
+  "inspection_loops": [],
+  "lines_added": 3092,
+  "lines_deleted": 1281,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 25,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1811,
+  "orientation_tool_calls_before_first_edit": 21,
+  "planner_turns": 395,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 8,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 8,
+  "prep_user_turns": 1,
+  "re_edited_files_count": 13,
+  "read_to_write_ratio": 1.6,
+  "recommendations": [
+    "Frequent file inspection (28x on 'scene_editor_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (21x on 'scene_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (13x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'test_scene_editor_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'scenery_renderer.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'room_street.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'TASK-146-implement-visual-scene-editor-phase2.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'editor_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'test_layers_cleanliness.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'test_keyword_only_calls.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (21 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (25 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (164 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.27,
+  "task_id": "TASK-146",
+  "task_title": "Implement Visual Scene Editor Phase 2 (Debug Simulation Mode, Undo/Redo & Layer Visibility)",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 4,
+    "list_dir": 5,
+    "manage_task": 2,
+    "replace_file_content": 51,
+    "run_command": 127,
+    "view_file": 164,
+    "write_to_file": 16
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/views/scene_editor_view.py",
+      "inspection_count": 28
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_section.py",
+      "inspection_count": 21
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py",
+      "inspection_count": 13
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/canvas/scenery_renderer.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/editor/views/test_scene_editor_view.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-146-implement-visual-scene-editor-phase2.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/state/editor_context.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_layers_cleanliness.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_keyword_only_calls.py",
+      "inspection_count": 4
+    }
+  ],
+  "total_steps": 798,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 369,
+  "user_turns": 12
+}

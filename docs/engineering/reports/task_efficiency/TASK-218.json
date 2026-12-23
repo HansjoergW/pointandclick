@@ -1,0 +1,130 @@
+{
+  "ast_inspection_count": 27,
+  "ast_to_view_ratio": 0.59,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 51369,
+    "src_avg_lines_per_module": 122.2,
+    "src_files": 242,
+    "src_lines": 29567,
+    "test_avg_lines_per_module": 99.2,
+    "test_files": 208,
+    "test_lines": 20642,
+    "test_to_code_ratio": 0.7,
+    "tools_lines": 908,
+    "total_code_lines": 50209
+  },
+  "commit_hash": "ad05b5b83ae2c9ff7936321665afac3d89a41112",
+  "commit_timestamp": "2026-10-27T16:56:22+01:00",
+  "effort_to_churn_ratio": 12.0,
+  "failed_commands_count": 8,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1753.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 8,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 85,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 180,
+  "impl_user_turns": 8,
+  "inspected_lines_count": 2242,
+  "inspection_loops": [],
+  "lines_added": 953,
+  "lines_deleted": 669,
+  "models_used": [
+    "Gemini 3.8 Flash (Medium)",
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 8,
+  "module_map_inspections": 0,
+  "net_lines_changed": 284,
+  "orientation_tool_calls_before_first_edit": 85,
+  "planner_turns": 207,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 14,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 14,
+  "prep_user_turns": 1,
+  "re_edited_files_count": 4,
+  "read_to_write_ratio": 1.4,
+  "recommendations": [
+    "Frequent file inspection (11x on 'TASK-218-scene-hierarchy-display-cleanup-and-column-layout.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'test_scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'DSN-HIERARCHY.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (85 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (8 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (46 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.59,
+  "task_id": "TASK-218",
+  "task_title": "Scene Hierarchy Display Cleanup and Column Layout Fine-Tuning",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 6,
+    "grep_search": 3,
+    "list_dir": 9,
+    "manage_task": 12,
+    "multi_replace_file_content": 2,
+    "replace_file_content": 21,
+    "run_command": 94,
+    "view_file": 46,
+    "write_to_file": 1
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-218-scene-hierarchy-display-cleanup-and-column-layout.md",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-HIERARCHY.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-218-scene-hierarchy-display-cleanup-and-column-layout.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/tree_builder.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/lessons_learned.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/pyproject.toml",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-217-restructure-scene-hierarchy-tree-and-visibility-toggles.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 422,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 194,
+  "user_turns": 9
+}

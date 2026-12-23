@@ -1,0 +1,124 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 1,
+  "codebase_size": {
+    "docs_lines": 26282,
+    "src_avg_lines_per_module": 117.6,
+    "src_files": 134,
+    "src_lines": 15757,
+    "test_avg_lines_per_module": 93.0,
+    "test_files": 107,
+    "test_lines": 9949,
+    "test_to_code_ratio": 0.63,
+    "tools_lines": 0,
+    "total_code_lines": 25706
+  },
+  "commit_hash": "ff0ed5c2a4ae24956c02186f1ded9d9053de2241",
+  "commit_timestamp": "2026-09-25T10:09:19+02:00",
+  "effort_to_churn_ratio": 4.9,
+  "failed_commands_count": 6,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1321.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 6,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 3,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 71,
+  "impl_user_turns": 1,
+  "inspected_lines_count": 2951,
+  "inspection_loops": [],
+  "lines_added": 1871,
+  "lines_deleted": 279,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 10,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1592,
+  "orientation_tool_calls_before_first_edit": 3,
+  "planner_turns": 113,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 34,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 34,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 4,
+  "read_to_write_ratio": 1.4,
+  "recommendations": [
+    "Direct file reading on 'code_index.json' detected (1x). Use 'inspect_ast.py find <symbol>' or MCP 'ast_find_symbol' instead of reading raw index JSON files.",
+    "Frequent file inspection (8x on 'audio_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'emitter.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'test_layers_dependencies.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Multiple failed commands detected (6 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.02,
+  "task_id": "TASK-129",
+  "task_title": "Modularize AudioManager into Dedicated Sound Subsystem Controllers",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 2,
+    "list_dir": 7,
+    "replace_file_content": 10,
+    "run_command": 30,
+    "view_file": 48,
+    "write_to_file": 8
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/audio/audio_manager.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/audio/emitter.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_layers_dependencies.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/audio/fade_controller.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-129-modularize-audio-manager-subsystem.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/run_qa.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_keyword_only_calls.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_module_size.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/audio/test_audio_manager.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/views/test_gameplay_view_audio.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 236,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 105,
+  "user_turns": 6
+}

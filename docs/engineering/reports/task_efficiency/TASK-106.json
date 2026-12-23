@@ -1,0 +1,132 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 20297,
+    "src_avg_lines_per_module": 123.6,
+    "src_files": 94,
+    "src_lines": 11617,
+    "test_avg_lines_per_module": 97.2,
+    "test_files": 72,
+    "test_lines": 7000,
+    "test_to_code_ratio": 0.6,
+    "tools_lines": 0,
+    "total_code_lines": 18617
+  },
+  "commit_hash": "9afc17b474b1602c88b03f4ae9e75eff9614ad16",
+  "commit_timestamp": "2026-09-08T10:01:14+02:00",
+  "effort_to_churn_ratio": 18.0,
+  "failed_commands_count": 3,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2243.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 2,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 21,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 75,
+  "impl_user_turns": 1,
+  "inspected_lines_count": 5161,
+  "inspection_loops": [],
+  "lines_added": 626,
+  "lines_deleted": 303,
+  "models_used": [
+    "Gemini 3.7 Flash (Low)",
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 19,
+  "module_map_inspections": 0,
+  "net_lines_changed": 323,
+  "orientation_tool_calls_before_first_edit": 21,
+  "planner_turns": 182,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 92,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 92,
+  "prep_user_turns": 10,
+  "re_edited_files_count": 7,
+  "read_to_write_ratio": 5.6,
+  "recommendations": [
+    "Frequent file inspection (17x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'save_load_dialog.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'test_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'cutscene_runner.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'camera_controller.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'scene_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'arcade_gui_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (21 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (107 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-106",
+  "task_title": "Decouple Dialog UI Modal Status from Camera and Cutscene World Update",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 5,
+    "list_dir": 6,
+    "replace_file_content": 27,
+    "run_command": 21,
+    "view_file": 107,
+    "write_to_file": 1
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py",
+      "inspection_count": 17
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/save_load_dialog.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/ui/test_manager.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/manager.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/cutscene_runner.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/camera_controller.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/arcade_gui_element.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_section.py",
+      "inspection_count": 3
+    }
+  ],
+  "total_steps": 369,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 167,
+  "user_turns": 11
+}

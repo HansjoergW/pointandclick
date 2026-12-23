@@ -1,0 +1,121 @@
+{
+  "ast_inspection_count": 4,
+  "ast_to_view_ratio": 0.09,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 62889,
+    "src_avg_lines_per_module": 135.9,
+    "src_files": 262,
+    "src_lines": 35595,
+    "test_avg_lines_per_module": 102.2,
+    "test_files": 240,
+    "test_lines": 24527,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 11679,
+    "total_code_lines": 60122
+  },
+  "commit_hash": "2c01bdfedc6583b2b54e6a02a9aa808d4e128003",
+  "commit_timestamp": "2026-11-22T09:20:03+01:00",
+  "effort_to_churn_ratio": 4.6,
+  "failed_commands_count": 1,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 2102.0,
+  "impl_cache_read_tokens": 12774064,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 233834,
+  "impl_orientation_calls": 55,
+  "impl_output_tokens": 65127,
+  "impl_tokens_per_100_churn": 6148.9,
+  "impl_tool_calls": 180,
+  "impl_user_turns": 29,
+  "inspected_lines_count": 5075,
+  "inspection_loops": [],
+  "lines_added": 3938,
+  "lines_deleted": 924,
+  "models_used": [
+    "Gemini 4 Hydrogen (Low)",
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 29,
+  "module_map_inspections": 2,
+  "net_lines_changed": 3014,
+  "orientation_tool_calls_before_first_edit": 55,
+  "planner_turns": 153,
+  "prep_active_duration_s": 2744.0,
+  "prep_cache_read_tokens": 2307704,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 185350,
+  "prep_orientation_calls": 43,
+  "prep_output_tokens": 37639,
+  "prep_tool_calls": 43,
+  "prep_user_turns": 20,
+  "re_edited_files_count": 9,
+  "read_to_write_ratio": 1.0,
+  "recommendations": [
+    "High orientation overhead (55 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Frequent file re-editing detected (9 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 109,
+  "targeted_inspection_ratio": 0.14,
+  "task_id": "TASK-266",
+  "task_title": "Type-Specific Task Workflows and Compliance Gates",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 79,
+    "invoke_subagent": 1,
+    "manage_task": 5,
+    "read_file": 44,
+    "run_command": 82,
+    "write_file": 12
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/grill-with-docs/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/docs.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-263-clarify-and-resolve-dsn-lpc-sprite-creator-spec.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-264-resolve-open-dsn-preview-runner-and-project-io-specs.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-265-resolve-open-dsn-shell-specs.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 464,
+  "total_tokens_per_100_churn": 10735.3,
+  "total_tool_calls": 223,
+  "user_turns": 49
+}

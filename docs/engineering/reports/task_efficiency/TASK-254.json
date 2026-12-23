@@ -1,0 +1,119 @@
+{
+  "ast_inspection_count": 19,
+  "ast_to_view_ratio": 0.53,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 60139,
+    "src_avg_lines_per_module": 133.9,
+    "src_files": 261,
+    "src_lines": 34946,
+    "test_avg_lines_per_module": 100.8,
+    "test_files": 236,
+    "test_lines": 23781,
+    "test_to_code_ratio": 0.68,
+    "tools_lines": 10509,
+    "total_code_lines": 58727
+  },
+  "commit_hash": "ad881a99b96dc0a570dda1889034d4544d2a3755",
+  "commit_timestamp": "2026-11-16T20:22:27+01:00",
+  "effort_to_churn_ratio": 15.3,
+  "failed_commands_count": 3,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 988.0,
+  "impl_cache_read_tokens": 3756805,
+  "impl_failed_commands_count": 2,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 232355,
+  "impl_orientation_calls": 49,
+  "impl_output_tokens": 21035,
+  "impl_tokens_per_100_churn": 24201.5,
+  "impl_tool_calls": 119,
+  "impl_user_turns": 12,
+  "inspected_lines_count": 2662,
+  "inspection_loops": [],
+  "lines_added": 884,
+  "lines_deleted": 163,
+  "models_used": [
+    "Gemini 4 Hydrogen (Low)"
+  ],
+  "modified_files_count": 20,
+  "module_map_inspections": 2,
+  "net_lines_changed": 721,
+  "orientation_tool_calls_before_first_edit": 49,
+  "planner_turns": 92,
+  "prep_active_duration_s": 416.0,
+  "prep_cache_read_tokens": 1277143,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 103015,
+  "prep_orientation_calls": 41,
+  "prep_output_tokens": 11589,
+  "prep_tool_calls": 41,
+  "prep_user_turns": 9,
+  "re_edited_files_count": 7,
+  "read_to_write_ratio": 2.5,
+  "recommendations": [
+    "High orientation overhead (49 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 75,
+  "targeted_inspection_ratio": 0.58,
+  "task_id": "TASK-254",
+  "task_title": "Hierarchy Layers Node and World Bounds / Layer Inspector",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 43,
+    "read_file": 36,
+    "run_command": 76,
+    "write_file": 5
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/commands/scene_property_commands.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/references/task_template.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-251-refactor-pacdesigner-signal-lifecycle-and-dead-code.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-252-sync-pacdesigner-architecture-docs-and-specs.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-253-align-drifted-spec-test-markers.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-254-hierarchy-layers-and-world-bounds-inspector.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 274,
+  "total_tokens_per_100_churn": 35147.5,
+  "total_tool_calls": 160,
+  "user_turns": 21
+}

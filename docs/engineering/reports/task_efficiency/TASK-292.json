@@ -1,0 +1,124 @@
+{
+  "ast_inspection_count": 60,
+  "ast_to_view_ratio": 0.81,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 73077,
+    "src_avg_lines_per_module": 138.5,
+    "src_files": 265,
+    "src_lines": 36692,
+    "test_avg_lines_per_module": 109.8,
+    "test_files": 278,
+    "test_lines": 30515,
+    "test_to_code_ratio": 0.83,
+    "tools_lines": 14346,
+    "total_code_lines": 67207
+  },
+  "commit_hash": "e15449b2cba33c3cc82d86222c30eea6957d2c73",
+  "commit_timestamp": "2026-12-02T08:47:31+01:00",
+  "effort_to_churn_ratio": 9.5,
+  "failed_commands_count": 9,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1819.0,
+  "impl_cache_read_tokens": 10536872,
+  "impl_failed_commands_count": 5,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 699501,
+  "impl_orientation_calls": 66,
+  "impl_output_tokens": 56464,
+  "impl_tokens_per_100_churn": 16747.1,
+  "impl_tool_calls": 178,
+  "impl_user_turns": 6,
+  "inspected_lines_count": 4922,
+  "inspection_loops": [],
+  "lines_added": 3555,
+  "lines_deleted": 959,
+  "models_used": [
+    "Gemini 4 Hydrogen (Medium)",
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 58,
+  "module_map_inspections": 2,
+  "net_lines_changed": 2596,
+  "orientation_tool_calls_before_first_edit": 66,
+  "planner_turns": 192,
+  "prep_active_duration_s": 4293.0,
+  "prep_cache_read_tokens": 15492857,
+  "prep_failed_commands_count": 4,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 1160329,
+  "prep_orientation_calls": 250,
+  "prep_output_tokens": 118639,
+  "prep_tool_calls": 250,
+  "prep_user_turns": 17,
+  "re_edited_files_count": 15,
+  "read_to_write_ratio": 1.1,
+  "recommendations": [
+    "High orientation overhead (66 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (9 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.84,
+  "task_id": "TASK-292",
+  "task_title": "Implement Framework E2E Use Cases for Gameplay Narrative and UI (UC-FW-007 to UC-FW-009)",
+  "task_type": "GENERAL",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 60,
+    "edit_file": 89,
+    "invoke_subagent": 1,
+    "read_file": 74,
+    "run_command": 109,
+    "update_focus": 49,
+    "update_steps": 17,
+    "write_file": 29
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-e2e-test/SKILL.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/tests.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/support/resources/data/scenes/scene_primary.json",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/runqa/runner.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 660,
+  "total_tokens_per_100_churn": 45080.5,
+  "total_tool_calls": 428,
+  "user_turns": 23
+}

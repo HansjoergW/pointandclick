@@ -1,0 +1,118 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 2480,
+    "src_avg_lines_per_module": 39.7,
+    "src_files": 15,
+    "src_lines": 595,
+    "test_avg_lines_per_module": 27.2,
+    "test_files": 5,
+    "test_lines": 136,
+    "test_to_code_ratio": 0.23,
+    "tools_lines": 0,
+    "total_code_lines": 731
+  },
+  "commit_hash": "8f2cb52b99bccea4a66608f981d9b266af6c6270",
+  "commit_timestamp": "2026-07-27T08:23:40+02:00",
+  "effort_to_churn_ratio": 11.4,
+  "failed_commands_count": 1,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2033.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 8,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 19,
+  "impl_user_turns": 4,
+  "inspected_lines_count": 961,
+  "inspection_loops": [],
+  "lines_added": 456,
+  "lines_deleted": 8,
+  "models_used": [
+    "Gemini 3.5 Flash (Low)"
+  ],
+  "modified_files_count": 9,
+  "module_map_inspections": 0,
+  "net_lines_changed": 448,
+  "orientation_tool_calls_before_first_edit": 8,
+  "planner_turns": 61,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 34,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 34,
+  "prep_user_turns": 4,
+  "re_edited_files_count": 2,
+  "read_to_write_ratio": 2.1,
+  "recommendations": [
+    "Extensive file inspections (20 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-011",
+  "task_title": "Integrate Gameplay Guidelines and Asset Directory",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "list_dir": 14,
+    "replace_file_content": 3,
+    "run_command": 8,
+    "view_file": 20,
+    "write_to_file": 8
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/AGENTS.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-guideline-rule/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/domain_rules.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/layers_module_guideline.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/mvpgame/mvp_backlog.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/main_agent_instrcutions.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/game/main.py",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 133,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 53,
+  "user_turns": 4
+}

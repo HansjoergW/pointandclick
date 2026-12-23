@@ -1,0 +1,129 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 57593,
+    "src_avg_lines_per_module": 127.3,
+    "src_files": 262,
+    "src_lines": 33355,
+    "test_avg_lines_per_module": 98.8,
+    "test_files": 234,
+    "test_lines": 23108,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 5714,
+    "total_code_lines": 56463
+  },
+  "commit_hash": "1cb9398ff829c57aa2cec8bc160b8e843f536e42",
+  "commit_timestamp": "2026-11-08T08:45:41+01:00",
+  "effort_to_churn_ratio": 3.9,
+  "failed_commands_count": 4,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 2089.0,
+  "impl_cache_read_tokens": 45041478,
+  "impl_failed_commands_count": 2,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 1482818,
+  "impl_orientation_calls": 94,
+  "impl_output_tokens": 65000,
+  "impl_tokens_per_100_churn": 15543.5,
+  "impl_tool_calls": 313,
+  "impl_user_turns": 21,
+  "inspected_lines_count": 3617,
+  "inspection_loops": [],
+  "lines_added": 9296,
+  "lines_deleted": 662,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 31,
+  "module_map_inspections": 0,
+  "net_lines_changed": 8634,
+  "orientation_tool_calls_before_first_edit": 94,
+  "planner_turns": 451,
+  "prep_active_duration_s": 2348.0,
+  "prep_cache_read_tokens": 5209248,
+  "prep_failed_commands_count": 2,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 759229,
+  "prep_orientation_calls": 79,
+  "prep_output_tokens": 52936,
+  "prep_tool_calls": 79,
+  "prep_user_turns": 13,
+  "re_edited_files_count": 20,
+  "read_to_write_ratio": 0.4,
+  "recommendations": [
+    "Frequent file inspection (8x on 'TASK-238-implement-ase-compliance-framework-and-initial-rules.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'runner.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'task_template.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'architecture.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'test_test_structure.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (94 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (20 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (61 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 185,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-238",
+  "task_title": "implement-ase-compliance-framework-and-initial-rules",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 34,
+    "manage_task": 52,
+    "read_file": 61,
+    "run_command": 158,
+    "schedule": 26,
+    "write_file": 61
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-238-implement-ase-compliance-framework-and-initial-rules.md",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/runqa/runner.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/pyproject.toml",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_test_structure.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/ase_compliance/docs/architecture.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/designer_architecture_guideline.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/ase_compliance/design_idea.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 919,
+  "total_tokens_per_100_churn": 23699.4,
+  "total_tool_calls": 392,
+  "user_turns": 34
+}

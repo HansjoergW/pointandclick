@@ -1,0 +1,130 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 24899,
+    "src_avg_lines_per_module": 121.5,
+    "src_files": 122,
+    "src_lines": 14821,
+    "test_avg_lines_per_module": 97.0,
+    "test_files": 97,
+    "test_lines": 9413,
+    "test_to_code_ratio": 0.64,
+    "tools_lines": 0,
+    "total_code_lines": 24234
+  },
+  "commit_hash": "2d75e37e3df4c59942a129120221ef12bd374514",
+  "commit_timestamp": "2026-09-22T08:57:44+02:00",
+  "effort_to_churn_ratio": 3.6,
+  "failed_commands_count": 9,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1882.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 8,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 16,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 174,
+  "impl_user_turns": 2,
+  "inspected_lines_count": 6450,
+  "inspection_loops": [],
+  "lines_added": 4643,
+  "lines_deleted": 1440,
+  "models_used": [
+    "Gemini 3.8 Flash (Medium)",
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 48,
+  "module_map_inspections": 0,
+  "net_lines_changed": 3203,
+  "orientation_tool_calls_before_first_edit": 16,
+  "planner_turns": 220,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 43,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 43,
+  "prep_user_turns": 7,
+  "re_edited_files_count": 6,
+  "read_to_write_ratio": 1.1,
+  "recommendations": [
+    "Frequent file inspection (6x on 'project_changelog.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'TASK-121-enforce-english-language-policy-across-documentation-and-schemas.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'TASK-115-decouple-hotspot-action-execution-and-context-protocol-from-gameplay-view.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'TASK-073-architecture-review-package-taxonomy-and-naming-matrix.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (16 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (9 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (99 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-121",
+  "task_title": "Enforce English Language Policy Across Documentation and Schemas",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 5,
+    "list_dir": 9,
+    "manage_task": 4,
+    "replace_file_content": 37,
+    "run_command": 36,
+    "schedule": 3,
+    "view_file": 99,
+    "write_to_file": 24
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/reports/project_changelog.md",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-121-enforce-english-language-policy-across-documentation-and-schemas.md",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-073-architecture-review-package-taxonomy-and-naming-matrix.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-115-decouple-hotspot-action-execution-and-context-protocol-from-gameplay-view.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/IdeasGathering/Point & Click Adventure Tool Ecosystem.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-121-enforce-english-language-policy-across-documentation-and-schemas.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/README.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/document/test_docs_frontmatter_compliance.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/document/general_guideline.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 456,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 217,
+  "user_turns": 9
+}

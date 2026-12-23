@@ -1,0 +1,119 @@
+{
+  "ast_inspection_count": 12,
+  "ast_to_view_ratio": 0.4,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 60480,
+    "src_avg_lines_per_module": 134.8,
+    "src_files": 262,
+    "src_lines": 35313,
+    "test_avg_lines_per_module": 101.4,
+    "test_files": 236,
+    "test_lines": 23933,
+    "test_to_code_ratio": 0.68,
+    "tools_lines": 10509,
+    "total_code_lines": 59246
+  },
+  "commit_hash": "e8b23a6841014ae6eca3426379bf32ac00cea461",
+  "commit_timestamp": "2026-11-17T17:38:19+01:00",
+  "effort_to_churn_ratio": 15.8,
+  "failed_commands_count": 2,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1078.0,
+  "impl_cache_read_tokens": 3884364,
+  "impl_failed_commands_count": 2,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 229674,
+  "impl_orientation_calls": 41,
+  "impl_output_tokens": 13164,
+  "impl_tokens_per_100_churn": 29117.3,
+  "impl_tool_calls": 99,
+  "impl_user_turns": 12,
+  "inspected_lines_count": 1098,
+  "inspection_loops": [],
+  "lines_added": 670,
+  "lines_deleted": 164,
+  "models_used": [
+    "Gemini 4 Hydrogen (Low)"
+  ],
+  "modified_files_count": 14,
+  "module_map_inspections": 2,
+  "net_lines_changed": 506,
+  "orientation_tool_calls_before_first_edit": 41,
+  "planner_turns": 101,
+  "prep_active_duration_s": 934.0,
+  "prep_cache_read_tokens": 1051175,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 95485,
+  "prep_orientation_calls": 33,
+  "prep_output_tokens": 14268,
+  "prep_tool_calls": 33,
+  "prep_user_turns": 10,
+  "re_edited_files_count": 5,
+  "read_to_write_ratio": 1.3,
+  "recommendations": [
+    "Frequent file inspection (5x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (41 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 68,
+  "targeted_inspection_ratio": 0.47,
+  "task_id": "TASK-256",
+  "task_title": "Stationary GamePane & Parallax Scroll Mode Switch",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 37,
+    "read_file": 30,
+    "run_command": 61,
+    "write_file": 4
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/canvas_pane_widget.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/grill-me/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-SHELL.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 262,
+  "total_tokens_per_100_churn": 42277.1,
+  "total_tool_calls": 132,
+  "user_turns": 22
+}

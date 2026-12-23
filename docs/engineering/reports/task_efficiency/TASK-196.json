@@ -1,0 +1,134 @@
+{
+  "ast_inspection_count": 32,
+  "ast_to_view_ratio": 0.18,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 43706,
+    "src_avg_lines_per_module": 120.8,
+    "src_files": 211,
+    "src_lines": 25484,
+    "test_avg_lines_per_module": 94.7,
+    "test_files": 186,
+    "test_lines": 17615,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 908,
+    "total_code_lines": 43099
+  },
+  "commit_hash": "0e6c1a8137b556c796d246a767113f137f90448c",
+  "commit_timestamp": "2026-10-16T15:12:05+02:00",
+  "effort_to_churn_ratio": 28.6,
+  "failed_commands_count": 14,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2486.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 13,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 24,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 253,
+  "impl_user_turns": 5,
+  "inspected_lines_count": 5365,
+  "inspection_loops": [],
+  "lines_added": 651,
+  "lines_deleted": 376,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 17,
+  "module_map_inspections": 0,
+  "net_lines_changed": 275,
+  "orientation_tool_calls_before_first_edit": 24,
+  "planner_turns": 307,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 41,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 41,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 3,
+  "read_to_write_ratio": 5.2,
+  "recommendations": [
+    "Frequent file inspection (47x on 'patrol_gizmo.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (30x on 'walkbox_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (17x on 'ellipse_gizmo.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (14x on 'scene_drawing_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (13x on 'TASK-196-fix-drawing-drag-undo-gizmo-interaction-and-inspector-layout.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'drawing_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'drawable_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (24 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (14 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (178 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.18,
+  "task_id": "TASK-196",
+  "task_title": "fix-drawing-drag-undo-gizmo-interaction-and-inspector-layout",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 1,
+    "git_status": 1,
+    "grep_search": 2,
+    "list_dir": 2,
+    "manage_task": 1,
+    "replace_file_content": 29,
+    "run_command": 72,
+    "schedule": 6,
+    "view_file": 178,
+    "write_to_file": 2
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py",
+      "inspection_count": 47
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py",
+      "inspection_count": 30
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py",
+      "inspection_count": 17
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_drawing_manager.py",
+      "inspection_count": 14
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-196-fix-drawing-drag-undo-gizmo-interaction-and-inspector-layout.md",
+      "inspection_count": 13
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/drawable_item.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/pyproject.toml",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/canvas_command_dispatcher.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/commands/movement_commands.py",
+      "inspection_count": 3
+    }
+  ],
+  "total_steps": 626,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 294,
+  "user_turns": 10
+}

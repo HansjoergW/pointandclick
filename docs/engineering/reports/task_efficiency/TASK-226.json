@@ -1,0 +1,125 @@
+{
+  "ast_inspection_count": 41,
+  "ast_to_view_ratio": 0.72,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 54560,
+    "src_avg_lines_per_module": 123.1,
+    "src_files": 274,
+    "src_lines": 33724,
+    "test_avg_lines_per_module": 98.7,
+    "test_files": 231,
+    "test_lines": 22804,
+    "test_to_code_ratio": 0.68,
+    "tools_lines": 4712,
+    "total_code_lines": 56528
+  },
+  "commit_hash": "8e323185108f6464ccef7601d7bb34910c52f67b",
+  "commit_timestamp": "2026-11-01T19:44:58+01:00",
+  "effort_to_churn_ratio": 11.7,
+  "failed_commands_count": 5,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 2730.0,
+  "impl_cache_read_tokens": 31510498,
+  "impl_failed_commands_count": 5,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 1403193,
+  "impl_orientation_calls": 43,
+  "impl_output_tokens": 50257,
+  "impl_tokens_per_100_churn": 35528.0,
+  "impl_tool_calls": 281,
+  "impl_user_turns": 7,
+  "inspected_lines_count": 3049,
+  "inspection_loops": [],
+  "lines_added": 3703,
+  "lines_deleted": 388,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 36,
+  "module_map_inspections": 0,
+  "net_lines_changed": 3315,
+  "orientation_tool_calls_before_first_edit": 43,
+  "planner_turns": 512,
+  "prep_active_duration_s": 2201.0,
+  "prep_cache_read_tokens": 19817191,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 1065714,
+  "prep_orientation_calls": 198,
+  "prep_output_tokens": 51763,
+  "prep_tool_calls": 198,
+  "prep_user_turns": 15,
+  "re_edited_files_count": 24,
+  "read_to_write_ratio": 0.7,
+  "recommendations": [
+    "Frequent file inspection (6x on 'DSN-INSPECTOR.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'finalize_spec_session.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (43 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (5 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (24 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (57 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.72,
+  "task_id": "TASK-226",
+  "task_title": "\"Scene Designer Workspace Settings, Per-Scene Configuration, and Preview Staging\"",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 10,
+    "edit_file": 66,
+    "manage_task": 21,
+    "read_file": 57,
+    "run_command": 299,
+    "write_file": 26
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-spec-session/scripts/finalize_spec_session.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-226-scene-designer-workspace-settings-and-preview-staging.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-226-scene-designer-workspace-settings-and-preview-staging.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/designer_driver.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/dialogs/test_scoped_asset_picker.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/registry/test_entity_section_registry.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 1037,
+  "total_tokens_per_100_churn": 62843.5,
+  "total_tool_calls": 479,
+  "user_turns": 22
+}

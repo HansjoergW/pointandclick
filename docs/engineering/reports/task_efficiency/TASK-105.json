@@ -1,0 +1,126 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 20368,
+    "src_avg_lines_per_module": 123.6,
+    "src_files": 94,
+    "src_lines": 11617,
+    "test_avg_lines_per_module": 97.5,
+    "test_files": 72,
+    "test_lines": 7022,
+    "test_to_code_ratio": 0.6,
+    "tools_lines": 0,
+    "total_code_lines": 18639
+  },
+  "commit_hash": "0989245329d67c9a1763449157ce76d84846e2e3",
+  "commit_timestamp": "2026-09-08T10:14:27+02:00",
+  "effort_to_churn_ratio": 5.5,
+  "failed_commands_count": 5,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1839.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 4,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 16,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 51,
+  "impl_user_turns": 1,
+  "inspected_lines_count": 2307,
+  "inspection_loops": [],
+  "lines_added": 850,
+  "lines_deleted": 651,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 10,
+  "module_map_inspections": 0,
+  "net_lines_changed": 199,
+  "orientation_tool_calls_before_first_edit": 16,
+  "planner_turns": 99,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 31,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 31,
+  "prep_user_turns": 11,
+  "re_edited_files_count": 4,
+  "read_to_write_ratio": 1.5,
+  "recommendations": [
+    "Frequent file inspection (5x on 'run_qa.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'test_gameplay_loop.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'test_structure_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (16 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (5 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (38 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-105",
+  "task_title": "Enable Pyright Type Checking for Test Suite and Clean Test Type Annotations",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 1,
+    "list_dir": 5,
+    "replace_file_content": 13,
+    "run_command": 24,
+    "view_file": 38,
+    "write_to_file": 1
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/run_qa.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/integration/game/views/test_gameplay_loop.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/test_structure_guideline.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/pyproject.toml",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-105-enable-pyright-type-checking-for-test-suite.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/pyproject.toml",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/pyrightconfig.json",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-106-decouple-dialog-ui-modal-status-from-camera-and-cutscene-world-update.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 202,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 82,
+  "user_turns": 12
+}

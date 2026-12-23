@@ -1,0 +1,129 @@
+{
+  "ast_inspection_count": 56,
+  "ast_to_view_ratio": 0.81,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 75630,
+    "src_avg_lines_per_module": 146.6,
+    "src_files": 274,
+    "src_lines": 40171,
+    "test_avg_lines_per_module": 112.9,
+    "test_files": 293,
+    "test_lines": 33077,
+    "test_to_code_ratio": 0.82,
+    "tools_lines": 16317,
+    "total_code_lines": 73248
+  },
+  "commit_hash": "e9435b26ccced43e1ee637758cad713f25202126",
+  "commit_timestamp": "2026-12-11T16:37:13+01:00",
+  "effort_to_churn_ratio": 6.9,
+  "failed_commands_count": 13,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1790.0,
+  "impl_cache_read_tokens": 13356961,
+  "impl_failed_commands_count": 12,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 359013,
+  "impl_orientation_calls": 33,
+  "impl_output_tokens": 80828,
+  "impl_tokens_per_100_churn": 10963.1,
+  "impl_tool_calls": 198,
+  "impl_user_turns": 4,
+  "inspected_lines_count": 5135,
+  "inspection_loops": [],
+  "lines_added": 3016,
+  "lines_deleted": 996,
+  "models_used": [
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 55,
+  "module_map_inspections": 2,
+  "net_lines_changed": 2020,
+  "orientation_tool_calls_before_first_edit": 33,
+  "planner_turns": 137,
+  "prep_active_duration_s": 1810.0,
+  "prep_cache_read_tokens": 5519634,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 351549,
+  "prep_orientation_calls": 78,
+  "prep_output_tokens": 81030,
+  "prep_tool_calls": 78,
+  "prep_user_turns": 11,
+  "re_edited_files_count": 12,
+  "read_to_write_ratio": 1.3,
+  "recommendations": [
+    "High orientation overhead (33 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (13 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (12 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.84,
+  "task_id": "TASK-299",
+  "task_title": "Enforce E2E Fidelity Compliance, Harden Shared Drivers, and Remediate DSN-COMMAND-UNDO and DSN-SHELL",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 61,
+    "invoke_subagent": 6,
+    "mcp_ast-inspector_ast_find_symbol": 6,
+    "mcp_ast-inspector_ast_get_body": 34,
+    "mcp_ast-inspector_ast_get_callers": 1,
+    "mcp_ast-inspector_ast_get_map": 1,
+    "mcp_ast-inspector_ast_get_modules": 1,
+    "mcp_ast-inspector_ast_get_outline": 11,
+    "mcp_ast-inspector_ast_get_signature": 2,
+    "read_file": 69,
+    "run_command": 46,
+    "update_focus": 25,
+    "update_steps": 6,
+    "write_file": 7
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/platform_driver.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "C:/ieu/projects/pointAndClick-e2e-tasks/docs/engineering/tasks/planned/TASK-300-remediate-designer-core-authoring-e2e-coverage-dsn-hierarchy-dsn-inspector-dsn-canvas.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-294-implement-designer-cutscene-authoring-and-choreography-preview.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-295-redesign-project-health-and-task-efficiency-dashboard-phase-1.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-296-implement-extended-project-and-task-telemetry-for-efficiency-dashboard-phase-2.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/shell_driver.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 446,
+  "total_tokens_per_100_churn": 21745.3,
+  "total_tool_calls": 276,
+  "user_turns": 15
+}

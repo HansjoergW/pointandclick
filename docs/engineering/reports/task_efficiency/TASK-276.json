@@ -1,0 +1,125 @@
+{
+  "ast_inspection_count": 40,
+  "ast_to_view_ratio": 0.19,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 65830,
+    "src_avg_lines_per_module": 137.2,
+    "src_files": 263,
+    "src_lines": 36080,
+    "test_avg_lines_per_module": 104.7,
+    "test_files": 244,
+    "test_lines": 25552,
+    "test_to_code_ratio": 0.71,
+    "tools_lines": 12362,
+    "total_code_lines": 61632
+  },
+  "commit_hash": "2155d6ac7aaceca974a57d07af0a3976f4df4b8f",
+  "commit_timestamp": "2026-11-27T17:03:55+01:00",
+  "effort_to_churn_ratio": 6.2,
+  "failed_commands_count": 6,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 3382.0,
+  "impl_cache_read_tokens": 23166882,
+  "impl_failed_commands_count": 5,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 666880,
+  "impl_orientation_calls": 92,
+  "impl_output_tokens": 178967,
+  "impl_tokens_per_100_churn": 7704.9,
+  "impl_tool_calls": 595,
+  "impl_user_turns": 8,
+  "inspected_lines_count": 21130,
+  "inspection_loops": [],
+  "lines_added": 5933,
+  "lines_deleted": 5045,
+  "models_used": [
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 155,
+  "module_map_inspections": 2,
+  "net_lines_changed": 888,
+  "orientation_tool_calls_before_first_edit": 92,
+  "planner_turns": 161,
+  "prep_active_duration_s": 1260.0,
+  "prep_cache_read_tokens": 2544881,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 165080,
+  "prep_orientation_calls": 81,
+  "prep_output_tokens": 35698,
+  "prep_tool_calls": 81,
+  "prep_user_turns": 6,
+  "re_edited_files_count": 16,
+  "read_to_write_ratio": 1.9,
+  "recommendations": [
+    "Frequent file inspection (4x on 'TASK-276-enforce-discrete-pixelpoint-and-integer-coordinates-for-scene-authoring.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (92 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (6 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (16 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 121,
+  "targeted_inspection_ratio": 0.19,
+  "task_id": "TASK-276",
+  "task_title": "Enforce Discrete PixelPoint and Integer Coordinates for Scene Authoring",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 2,
+    "call_mcp_tool": 40,
+    "edit_file": 336,
+    "invoke_subagent": 1,
+    "read_file": 216,
+    "run_command": 48,
+    "update_focus": 17,
+    "update_steps": 12,
+    "write_file": 4
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-276-enforce-discrete-pixelpoint-and-integer-coordinates-for-scene-authoring.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/hotspot_element.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/layer_inspector.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/ellipse_section.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/patrol_adapter.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 896,
+  "total_tokens_per_100_churn": 9533.8,
+  "total_tool_calls": 676,
+  "user_turns": 14
+}

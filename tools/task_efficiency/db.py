@@ -31,6 +31,7 @@ class EfficiencyDatabase:
             self.db_path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(str(self.db_path))
         conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA busy_timeout = 5000;")
         conn.execute("PRAGMA journal_mode = WAL;")
         conn.execute("PRAGMA foreign_keys = ON;")
         conn.execute("PRAGMA synchronous = NORMAL;")
@@ -677,3 +678,12 @@ class EfficiencyDatabase:
             )
             count += 1
         return count
+
+    def get_task_ids(self) -> set[str]:
+        """Return the set of all task IDs currently stored in SQLite."""
+        with self._get_connection() as conn:
+            return {str(row[0]) for row in conn.execute("SELECT task_id FROM tasks;").fetchall()}
+
+    def open_connection(self) -> sqlite3.Connection:
+        """Open a configured SQLite connection for transactional batch operations."""
+        return self._get_connection()

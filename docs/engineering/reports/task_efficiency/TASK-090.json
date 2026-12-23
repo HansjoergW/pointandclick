@@ -1,0 +1,131 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 17410,
+    "src_avg_lines_per_module": 104.5,
+    "src_files": 85,
+    "src_lines": 8884,
+    "test_avg_lines_per_module": 89.7,
+    "test_files": 62,
+    "test_lines": 5559,
+    "test_to_code_ratio": 0.63,
+    "tools_lines": 0,
+    "total_code_lines": 14443
+  },
+  "commit_hash": "376d23233ff8e7b9c2f4361a68fd05f6b91ea6a0",
+  "commit_timestamp": "2026-09-05T06:37:21+02:00",
+  "effort_to_churn_ratio": 6.5,
+  "failed_commands_count": 13,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 3886.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 11,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 5,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 316,
+  "impl_user_turns": 7,
+  "inspected_lines_count": 10755,
+  "inspection_loops": [],
+  "lines_added": 3674,
+  "lines_deleted": 1691,
+  "models_used": [
+    "Gemini 3.7 Flash (Low)"
+  ],
+  "modified_files_count": 32,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1983,
+  "orientation_tool_calls_before_first_edit": 5,
+  "planner_turns": 385,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 2,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 34,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 34,
+  "prep_user_turns": 9,
+  "re_edited_files_count": 12,
+  "read_to_write_ratio": 2.0,
+  "recommendations": [
+    "Frequent file inspection (55x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (25x on 'save_load_dialog.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (23x on 'scene_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'test_gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'menu_ui.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'test_save_load_dialog.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'scene_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'models.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'test_layers.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'test_keyword_only_calls.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Multiple failed commands detected (13 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (12 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (213 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-090",
+  "task_title": "Implement Save and Load Game State System",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 4,
+    "list_dir": 15,
+    "replace_file_content": 60,
+    "run_command": 48,
+    "view_file": 213,
+    "write_to_file": 10
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py",
+      "inspection_count": 55
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/save_load_dialog.py",
+      "inspection_count": 25
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_section.py",
+      "inspection_count": 23
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/menu_ui.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/ui/test_save_load_dialog.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/models.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_layers.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_keyword_only_calls.py",
+      "inspection_count": 4
+    }
+  ],
+  "total_steps": 782,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 350,
+  "user_turns": 16
+}

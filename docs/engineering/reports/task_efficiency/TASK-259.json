@@ -1,0 +1,119 @@
+{
+  "ast_inspection_count": 32,
+  "ast_to_view_ratio": 0.8,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 61179,
+    "src_avg_lines_per_module": 135.6,
+    "src_files": 262,
+    "src_lines": 35528,
+    "test_avg_lines_per_module": 101.8,
+    "test_files": 237,
+    "test_lines": 24120,
+    "test_to_code_ratio": 0.68,
+    "tools_lines": 10592,
+    "total_code_lines": 59648
+  },
+  "commit_hash": "bc7548ea601bfe03af3f0d7bbfdd79c4f839a428",
+  "commit_timestamp": "2026-11-18T17:50:17+01:00",
+  "effort_to_churn_ratio": 24.5,
+  "failed_commands_count": 18,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 5339.0,
+  "impl_cache_read_tokens": 26823691,
+  "impl_failed_commands_count": 17,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 1167840,
+  "impl_orientation_calls": 13,
+  "impl_output_tokens": 82306,
+  "impl_tokens_per_100_churn": 95140.5,
+  "impl_tool_calls": 302,
+  "impl_user_turns": 22,
+  "inspected_lines_count": 1383,
+  "inspection_loops": [],
+  "lines_added": 808,
+  "lines_deleted": 506,
+  "models_used": [
+    "Gemini 4 Hydrogen (Low)"
+  ],
+  "modified_files_count": 38,
+  "module_map_inspections": 1,
+  "net_lines_changed": 302,
+  "orientation_tool_calls_before_first_edit": 13,
+  "planner_turns": 197,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 20,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 20,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 20,
+  "read_to_write_ratio": 1.1,
+  "recommendations": [
+    "Frequent file inspection (5x on 'workspace_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (18 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (20 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.82,
+  "task_id": "TASK-259",
+  "task_title": "Resolve Partially Implemented Spec Gaps and Bugs",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 141,
+    "read_file": 40,
+    "run_command": 141
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/app/workspace_coordinator.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/panes/game_pane.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/registries/drawing_strategies.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/tree_visibility_helper.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-259-resolve-partially-implemented-spec-gaps-and-bugs.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/hotspot_element.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/protocols.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 565,
+  "total_tokens_per_100_churn": 95140.5,
+  "total_tool_calls": 322,
+  "user_turns": 27
+}

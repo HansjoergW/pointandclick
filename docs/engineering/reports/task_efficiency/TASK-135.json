@@ -1,0 +1,124 @@
+{
+  "ast_inspection_count": 3,
+  "ast_to_view_ratio": 0.07,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 28091,
+    "src_avg_lines_per_module": 117.0,
+    "src_files": 136,
+    "src_lines": 15909,
+    "test_avg_lines_per_module": 86.6,
+    "test_files": 135,
+    "test_lines": 11687,
+    "test_to_code_ratio": 0.73,
+    "tools_lines": 0,
+    "total_code_lines": 27596
+  },
+  "commit_hash": "bfda163140f6635fab478b83d4adce3f77983fa1",
+  "commit_timestamp": "2026-09-27T12:12:39+02:00",
+  "effort_to_churn_ratio": 15.8,
+  "failed_commands_count": 3,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2793.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 0,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 104,
+  "impl_user_turns": 17,
+  "inspected_lines_count": 2384,
+  "inspection_loops": [],
+  "lines_added": 535,
+  "lines_deleted": 125,
+  "models_used": [
+    "Gemini 3.8 Flash (Medium)",
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 3,
+  "module_map_inspections": 0,
+  "net_lines_changed": 410,
+  "orientation_tool_calls_before_first_edit": 0,
+  "planner_turns": 121,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 3,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 104,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 104,
+  "prep_user_turns": 17,
+  "re_edited_files_count": 3,
+  "read_to_write_ratio": 3.6,
+  "recommendations": [
+    "Frequent file inspection (7x on 'TASK-135-eliminate-bidirectional-dependencies-and-enforce-strict-acyclic-architecture.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'entities.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (43 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.07,
+  "task_id": "TASK-135",
+  "task_title": "Eliminate Remaining Bidirectional Module Dependencies and Enforce Strict Acyclic Architecture",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 13,
+    "list_dir": 11,
+    "replace_file_content": 9,
+    "run_command": 26,
+    "view_file": 43,
+    "write_to_file": 2
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-135-eliminate-bidirectional-dependencies-and-enforce-strict-acyclic-architecture.md",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/layers_module_guideline.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/controllers/destination.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/cutscene.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/save_load_coordinator.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/viewport_coordinator.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 245,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 104,
+  "user_turns": 17
+}

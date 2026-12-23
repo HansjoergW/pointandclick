@@ -1,0 +1,124 @@
+{
+  "ast_inspection_count": 163,
+  "ast_to_view_ratio": 7.41,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 56779,
+    "src_avg_lines_per_module": 126.8,
+    "src_files": 258,
+    "src_lines": 32727,
+    "test_avg_lines_per_module": 98.6,
+    "test_files": 229,
+    "test_lines": 22572,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 4712,
+    "total_code_lines": 55299
+  },
+  "commit_hash": "1e6786c7273f054718e07b3aa6b6685b4f8b1377",
+  "commit_timestamp": "2026-11-05T19:58:35+01:00",
+  "effort_to_churn_ratio": 10.0,
+  "failed_commands_count": 5,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 3245.0,
+  "impl_cache_read_tokens": 47002903,
+  "impl_failed_commands_count": 5,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 1636221,
+  "impl_orientation_calls": 85,
+  "impl_output_tokens": 66227,
+  "impl_tokens_per_100_churn": 33960.7,
+  "impl_tool_calls": 434,
+  "impl_user_turns": 19,
+  "inspected_lines_count": 1070,
+  "inspection_loops": [],
+  "lines_added": 4691,
+  "lines_deleted": 322,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 23,
+  "module_map_inspections": 0,
+  "net_lines_changed": 4369,
+  "orientation_tool_calls_before_first_edit": 85,
+  "planner_turns": 544,
+  "prep_active_duration_s": 1431.0,
+  "prep_cache_read_tokens": 3807832,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 380789,
+  "prep_orientation_calls": 67,
+  "prep_output_tokens": 31547,
+  "prep_tool_calls": 67,
+  "prep_user_turns": 13,
+  "re_edited_files_count": 12,
+  "read_to_write_ratio": 0.2,
+  "recommendations": [
+    "High orientation overhead (85 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (5 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (12 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (22 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 161,
+  "targeted_inspection_ratio": 7.41,
+  "task_id": "TASK-234",
+  "task_title": "fix-scene-designer-editorpane-interactions-and-add-e2e-editing-test",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 2,
+    "edit_file": 47,
+    "git log -n 5 --oneline tests/functional/e2e/pacdesigner/support/designer_driver.py tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py": 1,
+    "manage_task": 11,
+    "read_file": 22,
+    "run_command": 383,
+    "write_file": 35
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-preparation-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/grill-me/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/usecases/usecase_template.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-task/SKILL.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 1092,
+  "total_tokens_per_100_churn": 42186.0,
+  "total_tool_calls": 501,
+  "user_turns": 32
+}

@@ -1,0 +1,124 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 74748,
+    "src_avg_lines_per_module": 146.3,
+    "src_files": 274,
+    "src_lines": 40092,
+    "test_avg_lines_per_module": 112.2,
+    "test_files": 293,
+    "test_lines": 32862,
+    "test_to_code_ratio": 0.82,
+    "tools_lines": 16317,
+    "total_code_lines": 72954
+  },
+  "commit_hash": "2e7d47ceceb10fd30bc6e6ae8cee52db7dd848e8",
+  "commit_timestamp": "2026-12-11T16:00:41+01:00",
+  "effort_to_churn_ratio": 12.1,
+  "failed_commands_count": 4,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1158.0,
+  "impl_cache_read_tokens": 9244161,
+  "impl_failed_commands_count": 2,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 348053,
+  "impl_orientation_calls": 73,
+  "impl_output_tokens": 38814,
+  "impl_tokens_per_100_churn": 22297.8,
+  "impl_tool_calls": 151,
+  "impl_user_turns": 10,
+  "inspected_lines_count": 5922,
+  "inspection_loops": [],
+  "lines_added": 1116,
+  "lines_deleted": 619,
+  "models_used": [
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 38,
+  "module_map_inspections": 2,
+  "net_lines_changed": 497,
+  "orientation_tool_calls_before_first_edit": 73,
+  "planner_turns": 123,
+  "prep_active_duration_s": 1360.0,
+  "prep_cache_read_tokens": 2795250,
+  "prep_failed_commands_count": 2,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 129761,
+  "prep_orientation_calls": 59,
+  "prep_output_tokens": 35391,
+  "prep_tool_calls": 59,
+  "prep_user_turns": 7,
+  "re_edited_files_count": 3,
+  "read_to_write_ratio": 3.4,
+  "recommendations": [
+    "Frequent file inspection (4x on 'architecture.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (73 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 100,
+  "targeted_inspection_ratio": 0.03,
+  "task_id": "TASK-298",
+  "task_title": "Enforce P-Prefix Namespace for Project Compliance Rules and Split Built-in vs Project Guidelines",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 31,
+    "invoke_subagent": 1,
+    "manage_task": 7,
+    "read_file": 65,
+    "run_command": 48,
+    "update_focus": 50,
+    "update_steps": 6,
+    "write_file": 2
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/ase_compliance/docs/architecture.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-297-tighten-cutscene-editor-spec-and-complete-ui-driven-e2e-coverage-uc-dsn-015.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-294-implement-designer-cutscene-authoring-and-choreography-preview.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-295-redesign-project-health-and-task-efficiency-dashboard-phase-1.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-296-implement-extended-project-and-task-telemetry-for-efficiency-dashboard-phase-2.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 356,
+  "total_tokens_per_100_churn": 31816.7,
+  "total_tool_calls": 210,
+  "user_turns": 17
+}

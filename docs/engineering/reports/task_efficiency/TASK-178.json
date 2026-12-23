@@ -1,0 +1,133 @@
+{
+  "ast_inspection_count": 35,
+  "ast_to_view_ratio": 0.18,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 37268,
+    "src_avg_lines_per_module": 113.4,
+    "src_files": 173,
+    "src_lines": 19620,
+    "test_avg_lines_per_module": 86.0,
+    "test_files": 158,
+    "test_lines": 13585,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 0,
+    "total_code_lines": 33205
+  },
+  "commit_hash": "5e744d2bd1080b04bac73234710f91c31c472f90",
+  "commit_timestamp": "2026-10-09T14:53:46+02:00",
+  "effort_to_churn_ratio": 12.0,
+  "failed_commands_count": 22,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 3967.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 19,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 10,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 369,
+  "impl_user_turns": 10,
+  "inspected_lines_count": 10876,
+  "inspection_loops": [],
+  "lines_added": 2224,
+  "lines_deleted": 1240,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 22,
+  "module_map_inspections": 0,
+  "net_lines_changed": 984,
+  "orientation_tool_calls_before_first_edit": 10,
+  "planner_turns": 446,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 3,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 46,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 46,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 13,
+  "read_to_write_ratio": 3.1,
+  "recommendations": [
+    "Frequent file inspection (24x on 'run_dialog.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (20x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (14x on 'TASK-174-scene-designer-phase2-fixes-preview-crash-variables-and-layer-visibility.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (12x on 'preview_bootstrap.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (12x on 'scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'test_run_dialog.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'variable_extractor.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'ink_event.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'state_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Multiple failed commands detected (22 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (196 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.18,
+  "task_id": "TASK-178",
+  "task_title": "inventory-items-and-narrative-variables-synchronization",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 7,
+    "list_dir": 10,
+    "manage_task": 3,
+    "replace_file_content": 62,
+    "run_command": 111,
+    "schedule": 22,
+    "view_file": 196,
+    "write_to_file": 4
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/preview/run_dialog.py",
+      "inspection_count": 24
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py",
+      "inspection_count": 20
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-174-scene-designer-phase2-fixes-preview-crash-variables-and-layer-visibility.md",
+      "inspection_count": 14
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_model.py",
+      "inspection_count": 12
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/preview_bootstrap.py",
+      "inspection_count": 12
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/pyproject.toml",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/preview/state_builder.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/preview/variable_extractor.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/ink_event.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/preview/test_run_dialog.py",
+      "inspection_count": 5
+    }
+  ],
+  "total_steps": 933,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 415,
+  "user_turns": 15
+}

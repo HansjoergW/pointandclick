@@ -1,0 +1,124 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 6837,
+    "src_avg_lines_per_module": 95.7,
+    "src_files": 36,
+    "src_lines": 3444,
+    "test_avg_lines_per_module": 121.6,
+    "test_files": 11,
+    "test_lines": 1338,
+    "test_to_code_ratio": 0.39,
+    "tools_lines": 0,
+    "total_code_lines": 4782
+  },
+  "commit_hash": "47744d6fcaae7d7247c4ac796b65ca400efe6df6",
+  "commit_timestamp": "2026-08-14T15:04:17+02:00",
+  "effort_to_churn_ratio": 4.5,
+  "failed_commands_count": 2,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 914.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 13,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 32,
+  "impl_user_turns": 1,
+  "inspected_lines_count": 1203,
+  "inspection_loops": [],
+  "lines_added": 802,
+  "lines_deleted": 275,
+  "models_used": [
+    "Gemini 3.5 Flash (Low)"
+  ],
+  "modified_files_count": 8,
+  "module_map_inspections": 0,
+  "net_lines_changed": 527,
+  "orientation_tool_calls_before_first_edit": 13,
+  "planner_turns": 56,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 17,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 17,
+  "prep_user_turns": 4,
+  "re_edited_files_count": 3,
+  "read_to_write_ratio": 1.1,
+  "recommendations": [
+    "Frequent file inspection (6x on 'entities.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (19 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-048",
+  "task_title": "Decouple Movement Logic into Movement Controller",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 5,
+    "list_dir": 4,
+    "multi_replace_file_content": 1,
+    "replace_file_content": 8,
+    "run_command": 5,
+    "view_file": 19,
+    "write_to_file": 7
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-048-decouple-movement-logic-into-movement-controller.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/game/main.py",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/game/views/gameplay_view.py",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/json/models.py",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_section.py",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/rendering/renderers.py",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/test_npc_movement.py",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 116,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 49,
+  "user_turns": 5
+}

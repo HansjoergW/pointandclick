@@ -1,0 +1,127 @@
+{
+  "ast_inspection_count": 2,
+  "ast_to_view_ratio": 0.03,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 38652,
+    "src_avg_lines_per_module": 113.9,
+    "src_files": 173,
+    "src_lines": 19704,
+    "test_avg_lines_per_module": 86.6,
+    "test_files": 158,
+    "test_lines": 13685,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 0,
+    "total_code_lines": 33389
+  },
+  "commit_hash": "dfd090d4aa98e3adc4a64ba396c82d95ae1a4798",
+  "commit_timestamp": "2026-10-10T07:51:15+02:00",
+  "effort_to_churn_ratio": 9.1,
+  "failed_commands_count": 8,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1579.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 5,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 13,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 105,
+  "impl_user_turns": 2,
+  "inspected_lines_count": 2685,
+  "inspection_loops": [],
+  "lines_added": 1123,
+  "lines_deleted": 610,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 13,
+  "module_map_inspections": 0,
+  "net_lines_changed": 513,
+  "orientation_tool_calls_before_first_edit": 13,
+  "planner_turns": 179,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 3,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 52,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 52,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 7,
+  "read_to_write_ratio": 1.5,
+  "recommendations": [
+    "Frequent file inspection (9x on 'walkbox_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'test_scene_canvas_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'hotspot_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (8 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (59 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.03,
+  "task_id": "TASK-181",
+  "task_title": "fix-scene-designer-usability-and-editor-bugs",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "git_status": 1,
+    "grep_search": 1,
+    "list_dir": 6,
+    "replace_file_content": 25,
+    "run_command": 62,
+    "view_file": 59,
+    "write_to_file": 3
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-181-fix-scene-designer-usability-and-editor-bugs.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-181-fix-scene-designer-usability-and-editor-bugs.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot_inspector.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/walkbox_inspector.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 362,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 157,
+  "user_turns": 7
+}

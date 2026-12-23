@@ -1,0 +1,124 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 23812,
+    "src_avg_lines_per_module": 122.5,
+    "src_files": 121,
+    "src_lines": 14820,
+    "test_avg_lines_per_module": 97.0,
+    "test_files": 96,
+    "test_lines": 9312,
+    "test_to_code_ratio": 0.63,
+    "tools_lines": 0,
+    "total_code_lines": 24132
+  },
+  "commit_hash": "6013996fc8ce34d26e20434a7ad132c4f2cf0b14",
+  "commit_timestamp": "2026-09-18T19:03:45+02:00",
+  "effort_to_churn_ratio": 7.5,
+  "failed_commands_count": 2,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 13.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 46,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 46,
+  "impl_user_turns": 8,
+  "inspected_lines_count": 2768,
+  "inspection_loops": [],
+  "lines_added": 1170,
+  "lines_deleted": 0,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 17,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1170,
+  "orientation_tool_calls_before_first_edit": 46,
+  "planner_turns": 99,
+  "prep_active_duration_s": 942.0,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 42,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 42,
+  "prep_user_turns": 8,
+  "re_edited_files_count": 0,
+  "read_to_write_ratio": 2.4,
+  "recommendations": [
+    "Frequent file inspection (8x on 'layers_module_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'TASK-115-decouple-hotspot-action-execution-and-context-protocol-from-gameplay-view.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'TASK-117-strict-context-typing-and-eliminate-untyped-any.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'TASK-118-eliminate-defensive-hasattr-getattr-and-enforce-canonical-access.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (46 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Extensive file inspections (48 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 99,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-115",
+  "task_title": "Establish Event-Driven Action Architecture and Decouple Handlers from PACGameplayView",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 4,
+    "list_dir": 12,
+    "run_command": 18,
+    "view_file": 48,
+    "write_to_file": 6
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/layers_module_guideline.md",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-115-decouple-hotspot-action-execution-and-context-protocol-from-gameplay-view.md",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-117-strict-context-typing-and-eliminate-untyped-any.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-118-eliminate-defensive-hasattr-getattr-and-enforce-canonical-access.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/cutscene.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/ink_event.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/input.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 208,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 88,
+  "user_turns": 16
+}

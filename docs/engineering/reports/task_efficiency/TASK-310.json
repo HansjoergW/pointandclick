@@ -1,0 +1,125 @@
+{
+  "ast_inspection_count": 6,
+  "ast_to_view_ratio": 0.09,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 80433,
+    "src_avg_lines_per_module": 151.4,
+    "src_files": 279,
+    "src_lines": 42242,
+    "test_avg_lines_per_module": 121.1,
+    "test_files": 301,
+    "test_lines": 36459,
+    "test_to_code_ratio": 0.86,
+    "tools_lines": 16519,
+    "total_code_lines": 78701
+  },
+  "commit_hash": "d48a0186c0c0c12c92983749071026eb91eedae5",
+  "commit_timestamp": "2026-12-21T09:28:37+01:00",
+  "effort_to_churn_ratio": 9.3,
+  "failed_commands_count": 2,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1355.0,
+  "impl_cache_read_tokens": 8651460,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 194674,
+  "impl_orientation_calls": 50,
+  "impl_output_tokens": 51596,
+  "impl_tokens_per_100_churn": 12839.9,
+  "impl_tool_calls": 137,
+  "impl_user_turns": 10,
+  "inspected_lines_count": 3706,
+  "inspection_loops": [],
+  "lines_added": 1513,
+  "lines_deleted": 405,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 39,
+  "module_map_inspections": 2,
+  "net_lines_changed": 1108,
+  "orientation_tool_calls_before_first_edit": 50,
+  "planner_turns": 106,
+  "prep_active_duration_s": 469.0,
+  "prep_cache_read_tokens": 1706260,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 121131,
+  "prep_orientation_calls": 42,
+  "prep_output_tokens": 22295,
+  "prep_tool_calls": 42,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 3,
+  "read_to_write_ratio": 1.9,
+  "recommendations": [
+    "Frequent file inspection (5x on 'task-92.log'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'TASK-310-author-scene-designer-user-documentation-from-complete-dsn-spec-catalog.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (50 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 75,
+  "targeted_inspection_ratio": 0.12,
+  "task_id": "TASK-310",
+  "task_title": "Author Scene Designer User Documentation from Complete DSN Spec Catalog",
+  "task_type": "GENERAL",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 6,
+    "edit_file": 34,
+    "invoke_subagent": 1,
+    "read_file": 68,
+    "run_command": 43,
+    "update_focus": 13,
+    "update_steps": 5,
+    "write_file": 9
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/brain/276b1fb2-099d-4bb5-8bea-98bfb356f33f/.system_generated/tasks/task-92.log",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-310-author-scene-designer-user-documentation-from-complete-dsn-spec-catalog.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/brain/276b1fb2-099d-4bb5-8bea-98bfb356f33f/.system_generated/tasks/task-9.log",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-307-remediate-fw-spec-gaps-and-add-spec-surface-anti-drift-compliance-rule.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 308,
+  "total_tokens_per_100_churn": 20317.8,
+  "total_tool_calls": 179,
+  "user_turns": 15
+}

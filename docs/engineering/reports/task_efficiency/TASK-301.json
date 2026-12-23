@@ -1,0 +1,124 @@
+{
+  "ast_inspection_count": 91,
+  "ast_to_view_ratio": 1.25,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 75718,
+    "src_avg_lines_per_module": 146.9,
+    "src_files": 274,
+    "src_lines": 40258,
+    "test_avg_lines_per_module": 116.3,
+    "test_files": 295,
+    "test_lines": 34320,
+    "test_to_code_ratio": 0.85,
+    "tools_lines": 16327,
+    "total_code_lines": 74578
+  },
+  "commit_hash": "c1be3b4514decaba53c6b9ccb3d2deb7931b5bb9",
+  "commit_timestamp": "2026-12-12T08:42:28+01:00",
+  "effort_to_churn_ratio": 9.0,
+  "failed_commands_count": 10,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 2398.0,
+  "impl_cache_read_tokens": 35830414,
+  "impl_failed_commands_count": 9,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 896902,
+  "impl_orientation_calls": 72,
+  "impl_output_tokens": 100358,
+  "impl_tokens_per_100_churn": 24678.5,
+  "impl_tool_calls": 287,
+  "impl_user_turns": 6,
+  "inspected_lines_count": 4348,
+  "inspection_loops": [],
+  "lines_added": 3115,
+  "lines_deleted": 926,
+  "models_used": [
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 63,
+  "module_map_inspections": 2,
+  "net_lines_changed": 2189,
+  "orientation_tool_calls_before_first_edit": 72,
+  "planner_turns": 219,
+  "prep_active_duration_s": 1810.0,
+  "prep_cache_read_tokens": 5519634,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 351549,
+  "prep_orientation_calls": 78,
+  "prep_output_tokens": 81030,
+  "prep_tool_calls": 78,
+  "prep_user_turns": 11,
+  "re_edited_files_count": 11,
+  "read_to_write_ratio": 1.1,
+  "recommendations": [
+    "High orientation overhead (72 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (10 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (11 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 1.27,
+  "task_id": "TASK-301",
+  "task_title": "Remediate Designer Workspace and Tooling E2E Coverage (DSN-PROJECT-IO, DSN-PREVIEW-RUNNER, DSN-LPC-SPRITE-CREATOR)",
+  "task_type": "GENERAL",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 91,
+    "edit_file": 64,
+    "invoke_subagent": 5,
+    "manage_task": 11,
+    "read_file": 73,
+    "run_command": 67,
+    "update_focus": 34,
+    "update_steps": 10,
+    "write_file": 10
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/preview/run_dialog.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "C:/ieu/projects/pointAndClick-e2e-tasks/docs/engineering/tasks/planned/TASK-300-remediate-designer-core-authoring-e2e-coverage-dsn-hierarchy-dsn-inspector-dsn-canvas.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-301-remediate-designer-workspace-and-tooling-e2e-coverage-dsn-project-io-dsn-preview-runner-dsn-lpc-sprite-creator.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/pyproject.toml",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-297-tighten-cutscene-editor-spec-and-complete-ui-driven-e2e-coverage-uc-dsn-015.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 632,
+  "total_tokens_per_100_churn": 35383.3,
+  "total_tool_calls": 365,
+  "user_turns": 17
+}

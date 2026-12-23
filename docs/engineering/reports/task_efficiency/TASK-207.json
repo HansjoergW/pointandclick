@@ -1,0 +1,137 @@
+{
+  "ast_inspection_count": 38,
+  "ast_to_view_ratio": 0.23,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 48976,
+    "src_avg_lines_per_module": 120.8,
+    "src_files": 232,
+    "src_lines": 28026,
+    "test_avg_lines_per_module": 98.3,
+    "test_files": 202,
+    "test_lines": 19856,
+    "test_to_code_ratio": 0.71,
+    "tools_lines": 908,
+    "total_code_lines": 47882
+  },
+  "commit_hash": "d1b5bdd300b4b269760777b30a10551a10791758",
+  "commit_timestamp": "2026-10-24T12:55:53+02:00",
+  "effort_to_churn_ratio": 15.2,
+  "failed_commands_count": 18,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 2606.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 12,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 54,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 338,
+  "impl_user_turns": 20,
+  "inspected_lines_count": 7739,
+  "inspection_loops": [],
+  "lines_added": 1889,
+  "lines_deleted": 1118,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)",
+    "Gemini 3.8 Flash (Medium)"
+  ],
+  "modified_files_count": 41,
+  "module_map_inspections": 0,
+  "net_lines_changed": 771,
+  "orientation_tool_calls_before_first_edit": 54,
+  "planner_turns": 496,
+  "prep_active_duration_s": 1444.0,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 6,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 118,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 118,
+  "prep_user_turns": 10,
+  "re_edited_files_count": 14,
+  "read_to_write_ratio": 2.6,
+  "recommendations": [
+    "Frequent file inspection (32x on 'TASK-207-centralize-entity-sprite-and-shadow-layout-calculation.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (16x on 'scene_designer_canvas.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'designer_architecture_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'drawable_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'renderer_hierarchy.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'drawables_and_rendering.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'DSN-CANVAS.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'player_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'background_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (54 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (18 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (162 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 264,
+  "targeted_inspection_ratio": 0.23,
+  "task_id": "TASK-207",
+  "task_title": "centralize-scene-object-geometry-and-layout-calculations",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 10,
+    "list_dir": 11,
+    "manage_task": 47,
+    "multi_replace_file_content": 3,
+    "replace_file_content": 51,
+    "run_command": 147,
+    "schedule": 23,
+    "view_file": 162,
+    "write_to_file": 2
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-207-centralize-entity-sprite-and-shadow-layout-calculation.md",
+      "inspection_count": 32
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer_canvas.md",
+      "inspection_count": 16
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/designer_architecture_guideline.md",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection_builder.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/renderer_hierarchy.md",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/drawables_and_rendering.md",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/player_element.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/background_element.py",
+      "inspection_count": 4
+    }
+  ],
+  "total_steps": 1034,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 456,
+  "user_turns": 30
+}
