@@ -17,11 +17,15 @@ from pacdesigner.commands.cutscene_commands import UpdateInitialCutsceneCommand
 from pacdesigner.commands.scene_property_commands import UpdatePlayerPropertyCommand
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.pixel_geometry import PixelPoint
-from pacframework.core.scene.models import PerspectiveScalingModel
+from pacframework.core.scene.drawings import PerspectiveScalingModel
+
+_MODE_INHERIT = "inherit"
+_MODE_CUSTOM = "custom"
+_MODE_DISABLED = "disabled"
 
 
 class PlayerInspector(QWidget):
-    """Property editor for player spawn coordinates, action, and scene-level perspective scaling."""
+    """Property editor for player spawn coordinates, action, and perspective scaling."""
 
     def __init__(self, *, context: DocumentContext, parent: QWidget | None = None) -> None:
         """Initialize PlayerInspector.
@@ -40,7 +44,6 @@ class PlayerInspector(QWidget):
         header = QLabel("<h3>Player Configuration</h3>", self)
         self._form.addRow(header)
 
-        # Start position (X, Y)
         pos_layout = QHBoxLayout()
         self._x_spin = QSpinBox(self)
         self._x_spin.setRange(-10000, 10000)
@@ -56,29 +59,36 @@ class PlayerInspector(QWidget):
         pos_layout.addWidget(self._y_spin)
         self._form.addRow("Start Position:", pos_layout)
 
-        # Initial action
         self._action_combo = QComboBox(self)
         self._action_combo.addItems(["wait", "idle", "walk", "custom"])
         self._action_combo.currentTextChanged.connect(self._on_values_committed)
         self._form.addRow("Initial Action:", self._action_combo)
 
-        # Initial cutscene
         self._initial_cutscene_combo = QComboBox(self)
         self._initial_cutscene_combo.currentIndexChanged.connect(self._on_initial_cutscene_changed)
         self._form.addRow("Initial Cutscene:", self._initial_cutscene_combo)
 
-        # Perspective scaling box
         self._build_scaling_section()
         self._layout.addStretch()
 
         self.refresh()
 
     def _build_scaling_section(self) -> None:
-        """Construct the scene perspective scaling QGroupBox."""
-        self._scaling_box = QGroupBox("Scene Perspective Scaling", self)
-        self._scaling_box.setCheckable(True)
-        self._scaling_box.toggled.connect(lambda checked: self._on_scaling_toggled(checked=checked))
+        """Construct the 3-mode perspective scaling QGroupBox."""
+        self._scaling_box = QGroupBox("Perspective Scaling", self)
         scale_form = QFormLayout(self._scaling_box)
+
+        self._perspective_mode_combo = QComboBox(self._scaling_box)
+        self._perspective_mode_combo.addItem("Inherit (Scene Default)", _MODE_INHERIT)
+        self._perspective_mode_combo.addItem("Custom Override", _MODE_CUSTOM)
+        self._perspective_mode_combo.addItem("Disabled", _MODE_DISABLED)
+        self._perspective_mode_combo.currentIndexChanged.connect(self._on_perspective_mode_changed)
+        scale_form.addRow("Mode:", self._perspective_mode_combo)
+
+        self._perspective_info_label = QLabel("", self._scaling_box)
+        self._perspective_info_label.setWordWrap(True)
+        self._perspective_info_label.setStyleSheet("color: #6b7280; font-style: italic;")
+        scale_form.addRow(self._perspective_info_label)
 
         self._y_near_spin = QSpinBox(self._scaling_box)
         self._y_near_spin.setRange(-5000, 5000)
@@ -108,6 +118,11 @@ class PlayerInspector(QWidget):
         """Update fields from player scene model."""
         if not shiboken6.isValid(self):
             return
+        self._refresh_spawn_and_actions()
+        self._refresh_perspective_section()
+
+    def _refresh_spawn_and_actions(self) -> None:
+        """Synchronize start position, initial action, and initial cutscene controls."""
         player = self._context.scene.player
 
         self._x_spin.blockSignals(True)
@@ -138,51 +153,118 @@ class PlayerInspector(QWidget):
         self._initial_cutscene_combo.setCurrentIndex(target_idx if target_idx >= 0 else 0)
         self._initial_cutscene_combo.blockSignals(False)
 
-        scaling = player.perspective_scaling
-        self._scaling_box.blockSignals(True)
-        self._scaling_box.setChecked(scaling is not None)
-        self._scaling_box.blockSignals(False)
+    def _refresh_perspective_section(self) -> None:
+        """Synchronize perspective scaling mode, spinboxes, and informational notice."""
+        player = self._context.scene.player
+        scene_scaling = self._context.scene.scenery.perspective_scaling
 
-        if scaling is not None:
-            self._y_near_spin.blockSignals(True)
-            self._y_near_spin.setValue(scaling.y_near)
-            self._y_near_spin.blockSignals(False)
-
-            self._scale_near_spin.blockSignals(True)
-            self._scale_near_spin.setValue(scaling.scale_near)
-            self._scale_near_spin.blockSignals(False)
-
-            self._y_far_spin.blockSignals(True)
-            self._y_far_spin.setValue(scaling.y_far)
-            self._y_far_spin.blockSignals(False)
-
-            self._scale_far_spin.blockSignals(True)
-            self._scale_far_spin.setValue(scaling.scale_far)
-            self._scale_far_spin.blockSignals(False)
-
-    def _on_scaling_toggled(self, *, checked: bool) -> None:
-        """Handle toggle of perspective scaling checkbox."""
-        if checked:
-            new_scaling = PerspectiveScalingModel(
-                y_near=self._y_near_spin.value() or 100,
-                scale_near=self._scale_near_spin.value() or 1.0,
-                y_far=self._y_far_spin.value() or 300,
-                scale_far=self._scale_far_spin.value() or 0.5,
-            )
-            cmd = UpdatePlayerPropertyCommand(context=self._context, perspective_scaling=new_scaling)
-            self._context.push_command(command=cmd)
+        if player.perspective_scaling is not None:
+            mode = _MODE_CUSTOM
+            display_scaling: PerspectiveScalingModel | None = player.perspective_scaling
+        elif player.is_inheriting_perspective:
+            mode = _MODE_INHERIT
+            display_scaling = scene_scaling
         else:
-            cmd = UpdatePlayerPropertyCommand(context=self._context, clear_perspective_scaling=True)
-            self._context.push_command(command=cmd)
+            mode = _MODE_DISABLED
+            display_scaling = None
+
+        widgets = (
+            self._perspective_mode_combo,
+            self._y_near_spin,
+            self._scale_near_spin,
+            self._y_far_spin,
+            self._scale_far_spin,
+        )
+        for widget in widgets:
+            widget.blockSignals(True)
+        try:
+            mode_idx = self._perspective_mode_combo.findData(mode)
+            self._perspective_mode_combo.setCurrentIndex(mode_idx if mode_idx >= 0 else 0)
+            is_custom = mode == _MODE_CUSTOM
+            for spin in (self._y_near_spin, self._scale_near_spin, self._y_far_spin, self._scale_far_spin):
+                spin.setEnabled(is_custom)
+            if display_scaling is not None:
+                self._y_near_spin.setValue(display_scaling.y_near)
+                self._scale_near_spin.setValue(display_scaling.scale_near)
+                self._y_far_spin.setValue(display_scaling.y_far)
+                self._scale_far_spin.setValue(display_scaling.scale_far)
+        finally:
+            for widget in widgets:
+                widget.blockSignals(False)
+
+        self._update_perspective_info_label(mode=mode, scene_scaling=scene_scaling)
+
+    def _update_perspective_info_label(
+        self,
+        *,
+        mode: str,
+        scene_scaling: PerspectiveScalingModel | None,
+    ) -> None:
+        """Update the non-blocking informational banner for the active perspective mode."""
+        if mode == _MODE_INHERIT:
+            if scene_scaling is not None:
+                text = (
+                    f"Inheriting scene perspective (Y: {scene_scaling.y_near} -> {scene_scaling.y_far}, "
+                    f"Scale: {scene_scaling.scale_near:.2f} -> {scene_scaling.scale_far:.2f})."
+                )
+            else:
+                text = "No scene global perspective configured (using base scale)."
+        elif mode == _MODE_CUSTOM and scene_scaling is not None:
+            text = "Info: Overrides scene global perspective scaling."
+        elif mode == _MODE_DISABLED and scene_scaling is not None:
+            text = "Info: Scene global perspective scaling is disabled for this entity."
+        else:
+            text = ""
+
+        self._perspective_info_label.setText(text)
+        self._perspective_info_label.setVisible(bool(text))
+
+    def _on_perspective_mode_changed(self) -> None:
+        """Commit 3-mode perspective scaling transition via atomic UpdatePlayerPropertyCommand."""
+        mode = str(self._perspective_mode_combo.currentData())
+        if mode == _MODE_CUSTOM:
+            scene_ps = self._context.scene.scenery.perspective_scaling
+            new_scaling = (
+                scene_ps.model_copy(deep=True)
+                if scene_ps is not None
+                else PerspectiveScalingModel(
+                    y_near=self._y_near_spin.value() or 100,
+                    scale_near=self._scale_near_spin.value() if self._scale_near_spin.value() > 0.01 else 1.0,
+                    y_far=self._y_far_spin.value() or 300,
+                    scale_far=self._scale_far_spin.value() if self._scale_far_spin.value() > 0.01 else 0.5,
+                )
+            )
+            cmd = UpdatePlayerPropertyCommand(
+                context=self._context,
+                perspective_scaling=new_scaling,
+                is_inheriting_perspective=True,
+                text="Set Player Custom Perspective Scaling",
+            )
+        elif mode == _MODE_INHERIT:
+            cmd = UpdatePlayerPropertyCommand(
+                context=self._context,
+                clear_perspective_scaling=True,
+                is_inheriting_perspective=True,
+                text="Inherit Scene Perspective Scaling for Player",
+            )
+        else:
+            cmd = UpdatePlayerPropertyCommand(
+                context=self._context,
+                clear_perspective_scaling=True,
+                is_inheriting_perspective=False,
+                text="Disable Perspective Scaling for Player",
+            )
+        self._context.push_command(command=cmd)
         self.refresh()
 
     def _on_values_committed(self) -> None:
-        """Handle editing finished on coordinate and parameter spinboxes."""
+        """Handle editing finished on coordinate and custom perspective parameter spinboxes."""
         new_start = PixelPoint(x=self._x_spin.value(), y=self._y_spin.value())
         new_action = self._action_combo.currentText()
+        mode = str(self._perspective_mode_combo.currentData())
 
         new_scaling: PerspectiveScalingModel | None = None
-        if self._scaling_box.isChecked():
+        if mode == _MODE_CUSTOM:
             new_scaling = PerspectiveScalingModel(
                 y_near=self._y_near_spin.value(),
                 scale_near=self._scale_near_spin.value(),
@@ -195,7 +277,8 @@ class PlayerInspector(QWidget):
             start_point=new_start,
             initial_action=new_action,
             perspective_scaling=new_scaling,
-            clear_perspective_scaling=not self._scaling_box.isChecked(),
+            clear_perspective_scaling=mode != _MODE_CUSTOM,
+            is_inheriting_perspective=mode != _MODE_DISABLED,
         )
         self._context.push_command(command=cmd)
         self.refresh()

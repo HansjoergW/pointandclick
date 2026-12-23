@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T08:44:55.084708+00:00",
+  "generated_at": "2026-12-23T08:49:04.015616+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1238,6 +1238,16 @@
         "test_update_drawing_asset_command_atomic_transitions"
       ]
     },
+    "tests/functional/unit/pacdesigner/commands/test_drawing_perspective_commands.py": {
+      "summary": "Unit tests for UpdateDrawingPerspectiveScalingCommand.",
+      "category": "unit",
+      "hash": "sha256:4f58ff9d9e0095b45a7e486cdc3763e4f9771c9835177d4a3f78cb7a96925979",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_update_drawing_perspective_scaling_command_custom_and_undo",
+        "test_update_drawing_perspective_scaling_command_disable_and_inherit"
+      ]
+    },
     "tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py": {
       "summary": "Tests for pacdesigner hotspot property and entity commands.",
       "category": "unit",
@@ -1277,12 +1287,14 @@
     "tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py": {
       "summary": "Unit tests for scene property commands (environment and player).",
       "category": "unit",
-      "hash": "sha256:65b71fc74f6afe9f360d14edd2da2d40de4724764493fc091151c4774ccb9f27",
+      "hash": "sha256:3e45162c975e643cb73c9c4f7c3589123a02ff078445344af357a0cedec4e418",
       "compliance_rules": [],
       "test_cases": [
         "test_player_and_entrances_commands",
         "test_scene_property_commands_do_not_emit_scene_loaded",
         "test_update_environment_property_command",
+        "test_update_player_property_command_inheritance_flag",
+        "test_update_scene_perspective_scaling_command",
         "test_update_world_bounds_command",
         "test_update_world_bounds_command_reset_to_none_and_undo"
       ]
@@ -1486,11 +1498,12 @@
     "tests/functional/unit/pacdesigner/inspector/environment/test_scene_environment_inspector.py": {
       "summary": "Unit tests for SceneEnvironmentInspector (scene-level world_bounds editing).",
       "category": "unit",
-      "hash": "sha256:070c573dc0acafe47c24f89ca9e8083cbec4e3e534574265f0b469f060d98dfe",
+      "hash": "sha256:c1d6cf786ed3bd9aa8492e9ee23ca0bb0e381bd5163472fc0b0cbd620e901e9c",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_environment_inspector_defaults_and_toggle",
-        "test_scene_environment_inspector_fallback_1280x720_and_two_tier_commit"
+        "test_scene_environment_inspector_fallback_1280x720_and_two_tier_commit",
+        "test_scene_environment_inspector_global_perspective_scaling"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/environment/test_static_audio_emitter_inspector.py": {
@@ -1585,10 +1598,11 @@
     "tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py": {
       "summary": "Unit tests for PlayerInspector.",
       "category": "unit",
-      "hash": "sha256:a0ed97539f98627c26dcd9b8555a221bd934735d6722b1df6cb80bf74a554d27",
+      "hash": "sha256:ccd929e5e92c66cf721af35f2ff83c82447988eb1c3d56115bc1aa8235233425",
       "compliance_rules": [],
       "test_cases": [
-        "test_player_inspector_refresh"
+        "test_player_inspector_refresh",
+        "test_player_inspector_three_mode_perspective_and_info_notice"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py": {
@@ -1644,12 +1658,12 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_perspective_section.py": {
       "summary": "Unit tests for DrawingPerspectiveSection in pacdesigner.",
       "category": "unit",
-      "hash": "sha256:6633043d23d38a2b9d36ffb1f7d36ccdadc61d7bebb489e69c33d937c981ffbb",
+      "hash": "sha256:9462c0cc2180518b63bc67e183e0122c10b937cc2fe1260b6dd3bc7b9db0396b",
       "compliance_rules": [],
       "test_cases": [
         "test_drawing_perspective_section_disconnects_on_delete_later",
         "test_drawing_perspective_section_initialization",
-        "test_drawing_perspective_section_toggle_and_undo"
+        "test_drawing_perspective_section_three_modes_notice_and_undo"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {

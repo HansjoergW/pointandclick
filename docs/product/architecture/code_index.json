@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T08:44:54.085579+00:00",
+  "generated_at": "2026-12-23T08:49:02.858841+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1959,7 +1959,7 @@
     "src/pacdesigner/commands/drawing_perspective_commands.py": {
       "summary": "Reversible commands for updating Drawing model perspective scaling.",
       "layer": "designer.commands",
-      "hash": "sha256:c68ce088357ea79356774220168ba20685b8776426642ed47548d43735f8703b",
+      "hash": "sha256:36426f8ec6f46de5b0fb55dd2aebdd9d2c17a4bc326d20669a2f1d3acda950ec",
       "symbols": [
         "UpdateDrawingPerspectiveScalingCommand"
       ]
@@ -1999,12 +1999,13 @@
     "src/pacdesigner/commands/scene_property_commands.py": {
       "summary": "Commands for mutating scene-level environment, audio, player, and entrances properties.",
       "layer": "designer.commands",
-      "hash": "sha256:3816f854c647a291507a386c7f1d1014a61ca94c83a8a7a2b2356456eafb6911",
+      "hash": "sha256:0b89768648149284fda27ae0c8da0b4a60bbf348d21e53b64753640818c46597",
       "symbols": [
         "RemoveEntranceCommand",
         "SetEntranceCommand",
         "UpdateEnvironmentPropertyCommand",
         "UpdatePlayerPropertyCommand",
+        "UpdateScenePerspectiveScalingCommand",
         "UpdateWorldBoundsCommand"
       ]
     },
@@ -2234,9 +2235,9 @@
       ]
     },
     "src/pacdesigner/inspector/drawing_perspective_section.py": {
-      "summary": "DrawingPerspectiveSection providing collapsible perspective scaling controls for drawing models.",
+      "summary": "DrawingPerspectiveSection providing 3-mode perspective scaling controls for drawing models.",
       "layer": "designer.inspector",
-      "hash": "sha256:1b65e69c809c4230285789831cd20fa299d55caf0a4434eefe782ee82060a73c",
+      "hash": "sha256:51995c5827b4209860f2e0e01074bac991583b0699b2e64bafc890285794c859",
       "symbols": [
         "DrawingPerspectiveSection"
       ]
@@ -2277,9 +2278,9 @@
       ]
     },
     "src/pacdesigner/inspector/environment/scene_environment_inspector.py": {
-      "summary": "SceneEnvironmentInspector editing scene-level world_bounds configuration.",
+      "summary": "SceneEnvironmentInspector editing scene-level world_bounds and global perspective_scaling.",
       "layer": "designer.inspector",
-      "hash": "sha256:9f88d1e9ab582af557c02ac931da1419931b1dfa3f81453d8ef7731216dd2175",
+      "hash": "sha256:1b9f97d0d1e637e066d2bbad813c48b6b14d5c02671fc78d7ed5361a30412445",
       "symbols": [
         "SceneEnvironmentInspector"
       ]
@@ -2405,7 +2406,7 @@
     "src/pacdesigner/inspector/player/player_inspector.py": {
       "summary": "PlayerInspector configuring player start position, state, and perspective scaling.",
       "layer": "designer.inspector",
-      "hash": "sha256:684316e798abbf28362fcc8f216a27314c0852924e94b7cb706bc131ae4acc1a",
+      "hash": "sha256:f06f9ea2243d58de3bfc190e6f0d77b3b3976d9977f8c51bd72988f17e28029f",
       "symbols": [
         "PlayerInspector"
       ]

@@ -149,14 +149,27 @@ Define a single room-level `perspective_scaling` (`y_near`, `scale_near`, `y_far
   - `src/pacframework/rendering/drawables/animated_sprite.py`: Added `AnimatedSpriteDrawingModel.is_inheriting_perspective` and wired `resolve_perspective_scaling` in `_ensure_entity()`.
   - `src/pacframework/rendering/drawables/moving_image.py`: Added `MovingImageDrawingModel.is_inheriting_perspective` and wired `resolve_perspective_scaling` in `_ensure_entity()`.
   - `src/pacframework/presentation/coordinators/scene_coordinator.py`: Wired `resolve_perspective_scaling` for `self.player.perspective_scaling` in `change_scene()`.
+- **WP2 (Designer Commands & Property Inspectors):**
+  - `src/pacdesigner/commands/scene_property_commands.py`: Added `UpdateScenePerspectiveScalingCommand` and extended `UpdatePlayerPropertyCommand` with `is_inheriting_perspective` and `_update_scaling` undo guard.
+  - `src/pacdesigner/commands/drawing_perspective_commands.py`: Extended `UpdateDrawingPerspectiveScalingCommand` with `is_inheriting_perspective`.
+  - `src/pacdesigner/inspector/environment/scene_environment_inspector.py`: Added checkable Scene Global Perspective Scaling section with two-tier spinner dispatch (`P-CDE-QT6-013`) and atomic `UpdateScenePerspectiveScalingCommand`.
+  - `src/pacdesigner/inspector/player/player_inspector.py`: Upgraded to 3-mode selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`), inherited readout, and non-blocking override/disabled info notice (`F-DSN-INSPECTOR-009-C-004`).
+  - `src/pacdesigner/inspector/drawing_perspective_section.py`: Upgraded to 3-mode selector, two-tier spinner dispatch, `environment_changed` refresh, inherited readout, and non-blocking info notice (`F-DSN-INSPECTOR-011-C-003`).
 
 ### 2. Test Code Changes
 - **WP1:**
   - `tests/functional/unit/pacframework/core/scene/test_drawings_perspective_scaling.py`: Added `test_resolve_perspective_scaling_hierarchy` and `test_drawables_inherit_override_and_disable_scene_perspective_scaling` (`F-FW-SCENE-RENDERING-003-C-004`).
   - `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py`: Added `test_scene_coordinator_resolves_player_perspective_scaling` (`F-FW-SCENE-RENDERING-003-C-004`).
+- **WP2:**
+  - `tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py`: Added `test_update_scene_perspective_scaling_command` and `test_update_player_property_command_inheritance_flag`.
+  - `tests/functional/unit/pacdesigner/commands/test_drawing_perspective_commands.py`: Created mirrored unit tests for 3-mode drawing perspective commands and undo/redo.
+  - `tests/functional/unit/pacdesigner/inspector/environment/test_scene_environment_inspector.py`: Added `test_scene_environment_inspector_global_perspective_scaling` (`F-DSN-INSPECTOR-012-C-006`).
+  - `tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py`: Updated refresh test and added `test_player_inspector_three_mode_perspective_and_info_notice` (`F-DSN-INSPECTOR-009-C-004`).
+  - `tests/functional/unit/pacdesigner/inspector/test_drawing_perspective_section.py`: Updated initialization test and added `test_drawing_perspective_section_three_modes_notice_and_undo` (`F-DSN-INSPECTOR-011-C-003`).
 
 ### 3. Execution Log / Notes
 - **WP1 Complete:** 16/16 targeted pytest tests passed; `run_qa.py --preflight` passed (0 errors). Renamed boolean field to `is_inheriting_perspective` per `CDE-PYT-016` and synced spec hashes + docstring audit cache.
+- **WP2 Complete:** 17/17 targeted pytest tests passed; `run_qa.py --preflight` passed (0 errors). Fixed `UpdatePlayerPropertyCommand` undo restoration when reverting custom override to `None`.
 
 ---
 

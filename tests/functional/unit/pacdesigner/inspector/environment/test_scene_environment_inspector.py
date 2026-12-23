@@ -91,3 +91,47 @@ def test_scene_environment_inspector_fallback_1280x720_and_two_tier_commit(qapp:
     ctx.undo_stack.undo()
     assert ctx.scene.scenery.world_bounds is not None
     assert ctx.scene.scenery.world_bounds.width == 2560
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-012-C-006", hash="ae7e6")
+def test_scene_environment_inspector_global_perspective_scaling(qapp: object) -> None:
+    """SceneEnvironmentInspector edits scene.scenery.perspective_scaling with two-tier dispatch and undo."""
+    _ = qapp
+    ctx = DocumentContext()
+    inspector = SceneEnvironmentInspector(context=ctx)
+
+    assert ctx.scene.scenery.perspective_scaling is None
+    assert inspector._perspective_group.isChecked() is False
+
+    # Toggle ON initializes scene global perspective scaling via atomic undo
+    inspector._perspective_group.setChecked(True)
+    assert ctx.scene.scenery.perspective_scaling is not None
+    assert ctx.scene.scenery.perspective_scaling.y_near == 100
+    assert ctx.scene.scenery.perspective_scaling.y_far == 350
+    assert ctx.undo_stack.count() == 1
+
+    # Two-tier spinner dispatch: valueChanged live-previews without pushing undo
+    inspector._y_near_spin.setValue(120)
+    assert ctx.scene.scenery.perspective_scaling.y_near == 120
+    assert ctx.undo_stack.count() == 1
+
+    # editingFinished commits single atomic command
+    inspector._y_near_spin.editingFinished.emit()
+    assert ctx.undo_stack.count() == 2
+    assert ctx.scene.scenery.perspective_scaling.y_near == 120
+
+    # Undo restores 100
+    ctx.undo_stack.undo()
+    assert ctx.scene.scenery.perspective_scaling is not None
+    assert ctx.scene.scenery.perspective_scaling.y_near == 100
+
+    # Redo restores 120, toggle OFF resets to None
+    ctx.undo_stack.redo()
+    inspector.refresh()
+    inspector._perspective_group.setChecked(False)
+    assert ctx.scene.scenery.perspective_scaling is None
+    assert ctx.undo_stack.count() == 3
+
+    ctx.undo_stack.undo()
+    assert ctx.scene.scenery.perspective_scaling is not None
+    assert ctx.scene.scenery.perspective_scaling.y_near == 120

@@ -85,6 +85,7 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         initial_action: str | None = None,
         perspective_scaling: PerspectiveScalingModel | None = None,
         clear_perspective_scaling: bool = False,
+        is_inheriting_perspective: bool | None = None,
         text: str = "Update Player Properties",
     ) -> None:
         """Initialize UpdatePlayerPropertyCommand.
@@ -95,13 +96,18 @@ class UpdatePlayerPropertyCommand(BaseCommand):
             initial_action: New initial state (or None to leave unchanged).
             perspective_scaling: New PerspectiveScalingModel (or None to leave unchanged).
             clear_perspective_scaling: When True, removes perspective scaling from player.
+            is_inheriting_perspective: Optional new scene perspective inheritance flag.
             text: Command description text.
         """
         super().__init__(context=context, text=text)
         self._new_start: PixelPoint | None = start_point
         self._new_action: str | None = initial_action
-        self._new_scaling: PerspectiveScalingModel | None = perspective_scaling
+        self._new_scaling: PerspectiveScalingModel | None = (
+            perspective_scaling.model_copy(deep=True) if perspective_scaling is not None else None
+        )
         self._clear_scaling: bool = clear_perspective_scaling
+        self._update_scaling: bool = perspective_scaling is not None or clear_perspective_scaling
+        self._new_inherit: bool | None = is_inheriting_perspective
 
         player = context.scene.player
         self._old_start: PixelPoint | None = player.start_point
@@ -109,26 +115,46 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         self._old_scaling: PerspectiveScalingModel | None = (
             player.perspective_scaling.model_copy(deep=True) if player.perspective_scaling else None
         )
+        self._old_inherit: bool = player.is_inheriting_perspective
 
     @override
     def redo(self) -> None:
         """Apply player property modifications."""
         target_scaling = None if self._clear_scaling else self._new_scaling
-        self._apply(start=self._new_start, action=self._new_action, scaling=target_scaling)
+        self._apply(
+            start=self._new_start,
+            action=self._new_action,
+            scaling=target_scaling,
+            is_inheriting_perspective=self._new_inherit,
+        )
 
     @override
     def undo(self) -> None:
         """Revert player property modifications."""
-        self._apply(start=self._old_start, action=self._old_action, scaling=self._old_scaling)
+        self._apply(
+            start=self._old_start,
+            action=self._old_action,
+            scaling=self._old_scaling,
+            is_inheriting_perspective=self._old_inherit if self._new_inherit is not None else None,
+        )
 
-    def _apply(self, *, start: PixelPoint | None, action: str | None, scaling: PerspectiveScalingModel | None) -> None:
+    def _apply(
+        self,
+        *,
+        start: PixelPoint | None,
+        action: str | None,
+        scaling: PerspectiveScalingModel | None,
+        is_inheriting_perspective: bool | None = None,
+    ) -> None:
         """Apply attributes to player submodel."""
         if start is not None:
             self._context.scene.player.start_point = start
         if action is not None:
             self._context.scene.player.initial_action = action
-        if scaling is not None or self._clear_scaling:
-            self._context.scene.player.perspective_scaling = scaling
+        if self._update_scaling:
+            self._context.scene.player.perspective_scaling = scaling.model_copy(deep=True) if scaling else None
+        if is_inheriting_perspective is not None:
+            self._context.scene.player.is_inheriting_perspective = is_inheriting_perspective
         self._context._set_dirty(is_dirty=True)
         self._context.environment_changed.emit()
 
@@ -266,6 +292,51 @@ class UpdateWorldBoundsCommand(BaseCommand):
         """Restore previous world bounds."""
         self._context.scene.scenery.world_bounds = (
             self._old_bounds.model_copy(deep=True) if self._old_bounds is not None else None
+        )
+        self._context._set_dirty(is_dirty=True)
+        self._context.environment_changed.emit()
+
+
+class UpdateScenePerspectiveScalingCommand(BaseCommand):
+    """Update scene.scenery.perspective_scaling (or reset to None) with undo/redo."""
+
+    def __init__(
+        self,
+        *,
+        context: "DocumentContext",
+        perspective_scaling: PerspectiveScalingModel | None,
+        text: str = "Update Scene Perspective Scaling",
+    ) -> None:
+        """Initialize UpdateScenePerspectiveScalingCommand.
+
+        Args:
+            context: Reference to DocumentContext.
+            perspective_scaling: New global perspective scaling model, or None to disable.
+            text: Human-readable command description.
+        """
+        super().__init__(context=context, text=text)
+        current = context.scene.scenery.perspective_scaling
+        self._old_scaling: PerspectiveScalingModel | None = (
+            current.model_copy(deep=True) if current is not None else None
+        )
+        self._new_scaling: PerspectiveScalingModel | None = (
+            perspective_scaling.model_copy(deep=True) if perspective_scaling is not None else None
+        )
+
+    @override
+    def redo(self) -> None:
+        """Apply new scene-level perspective scaling."""
+        self._context.scene.scenery.perspective_scaling = (
+            self._new_scaling.model_copy(deep=True) if self._new_scaling is not None else None
+        )
+        self._context._set_dirty(is_dirty=True)
+        self._context.environment_changed.emit()
+
+    @override
+    def undo(self) -> None:
+        """Restore previous scene-level perspective scaling."""
+        self._context.scene.scenery.perspective_scaling = (
+            self._old_scaling.model_copy(deep=True) if self._old_scaling is not None else None
         )
         self._context._set_dirty(is_dirty=True)
         self._context.environment_changed.emit()

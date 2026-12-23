@@ -139,3 +139,46 @@ def test_update_world_bounds_command_reset_to_none_and_undo() -> None:
     assert context.scene.scenery.world_bounds is not None
     assert context.scene.scenery.world_bounds.width == 2560
     assert context.scene.scenery.world_bounds.height == 720
+
+
+def test_update_scene_perspective_scaling_command() -> None:
+    """UpdateScenePerspectiveScalingCommand sets/clears scene.scenery.perspective_scaling with undo/redo."""
+    from pacdesigner.commands.scene_property_commands import UpdateScenePerspectiveScalingCommand
+
+    context = DocumentContext()
+    assert context.scene.scenery.perspective_scaling is None
+
+    ps = PerspectiveScalingModel(y_near=100, scale_near=1.5, y_far=350, scale_far=0.6)
+    context.push_command(command=UpdateScenePerspectiveScalingCommand(context=context, perspective_scaling=ps))
+    assert context.scene.scenery.perspective_scaling == ps
+
+    context.undo_stack.undo()
+    assert context.scene.scenery.perspective_scaling is None
+
+    context.undo_stack.redo()
+    assert context.scene.scenery.perspective_scaling == ps
+
+    context.push_command(command=UpdateScenePerspectiveScalingCommand(context=context, perspective_scaling=None))
+    assert context.scene.scenery.perspective_scaling is None
+
+    context.undo_stack.undo()
+    assert context.scene.scenery.perspective_scaling == ps
+
+
+def test_update_player_property_command_inheritance_flag() -> None:
+    """UpdatePlayerPropertyCommand toggles is_inheriting_perspective atomically with undo/redo."""
+    context = DocumentContext()
+    assert context.scene.player.is_inheriting_perspective is True
+
+    context.push_command(
+        command=UpdatePlayerPropertyCommand(
+            context=context,
+            clear_perspective_scaling=True,
+            is_inheriting_perspective=False,
+        )
+    )
+    assert context.scene.player.is_inheriting_perspective is False
+    assert context.scene.player.perspective_scaling is None
+
+    context.undo_stack.undo()
+    assert context.scene.player.is_inheriting_perspective is True
