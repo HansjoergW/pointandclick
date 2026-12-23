@@ -87,16 +87,21 @@ When no Ink story is loaded, `GameContext.evaluate_condition_variable` automatic
 On the gameplay layer, all drawables and the player are sorted each frame by `get_ground_pivot()` (incorporating `ground_offset`). Entities with a **lower Y coordinate** (closer to the bottom of the screen / camera) render **in front of** entities with a higher Y coordinate.
 
 ### Perspective Scaling (`PerspectiveScalingModel`)
-Configure linear optical scaling between a near horizon (`y_near`) and far horizon (`y_far`). Scale values are clamped to `[min(scale_near, scale_far), max(scale_near, scale_far)]` as characters walk across the scene:
+Configure linear optical scaling between a near horizon (`y_near`) and far horizon (`y_far`). Scale values are clamped to `[min(scale_near, scale_far), max(scale_near, scale_far)]` using absolute scale semantics based on each moving entity's ground Y coordinate:
 
 ```yaml
 scenery:
-  perspective:
+  perspective_scaling:
     y_near: 100
-    scale_near: 1.25
+    scale_near: 1.5
     y_far: 420
     scale_far: 0.65
 ```
+
+**Global Inheritance & Per-Entity Overrides (`F-FW-SCENE-RENDERING-003`):**
+- `Player` (`player`), `animated_sprite`, and `moving_image` drawables all inherit `scenery.perspective_scaling` by default (`is_inheriting_perspective: true`).
+- Defining an explicit `perspective_scaling` block on `player` or a drawing **overrides** the scene global setting for that entity.
+- Setting `is_inheriting_perspective: false` (without a custom `perspective_scaling`) **disables** perspective scaling for that entity so it renders at its base `scale`.
 
 ---
 

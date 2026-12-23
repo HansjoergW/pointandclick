@@ -39,7 +39,7 @@ Selecting a drawing parent node or any of its component child nodes in the Hiera
 - **Dynamic Component Lifecycle (`+ Add Component` / Remove):** Attach or detach `Movement`, `Hotspot`, `Obstacle`, `Perspective Scaling`, and `Audio` components atomically with undo/redo.
 - **Collision / Obstacle Controls:** Toggle `blocks_movement` and configure vertical obstacle depth and optional explicit obstacle width.
 - **Embedded Drawing Hotspot:** Exposes localized display name key and action verbs directly on the drawing without requiring a separate polygon boundary.
-- **Drawing Perspective Scaling (`F-DSN-INSPECTOR-011`):** Optional checkable card configuring entity-level `y_near`, `scale_near`, `y_far`, and `scale_far` with undo/redo.
+- **Drawing Perspective Scaling (`F-DSN-INSPECTOR-011`):** 3-mode selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`) configuring entity-level `y_near`, `scale_near`, `y_far`, and `scale_far` with two-tier spinner commits and atomic undo/redo. In `Inherit` mode, displays active scene global values read-only; when overriding or disabling a configured scene global perspective scaling, displays a non-blocking informational notice.
 - **Drawing Audio Emitter (`F-DSN-INSPECTOR-013`):** Collapsible `DrawingAudioSection` bound to `scene.audio.emitters` where `target_entity_id == drawing.id`. Edits `id`, `file` (via `AudioPreviewPicker` scoped to `assets/audio/`), `bus`, `volume`, `min_distance`, `max_distance`, `attenuation_model`, `loop`, and `enable_panning` using two-tier spinner commits and atomic undo/redo.
 
 ### Extensible Movement & Component Registries (`F-DSN-INSPECTOR-005`, `F-DSN-INSPECTOR-010`)
@@ -52,8 +52,10 @@ Selecting a drawing parent node or any of its component child nodes in the Hiera
 
 ## 3. Environment, Parallax, Audio & Player Inspectors
 
-- **World Bounds & Parallax Layers (`F-DSN-INSPECTOR-012`):**
-  - Selecting the **Environment** node mounts the dedicated Scene Environment Inspector with a **Use Custom World Bounds** toggle and **World Width** / **World Height** spinboxes (defaulting to the project's configured virtual viewport from `game_config.json`, fallback `1280x720`). Toggling or editing immediately updates canvas parallax scrollbars, `GamePane` clipping, and layer sizing with atomic undo/redo.
+- **World Bounds, Global Perspective Scaling & Parallax Layers (`F-DSN-INSPECTOR-012`):**
+  - Selecting the **Environment** node mounts the dedicated Scene Environment Inspector with:
+    - **Use Custom World Bounds** toggle and **World Width** / **World Height** spinboxes (defaulting to the project's configured virtual viewport from `game_config.json`, fallback `1280x720`). Toggling or editing immediately updates canvas parallax scrollbars, `GamePane` clipping, and layer sizing with atomic undo/redo.
+    - **Scene Global Perspective Scaling** checkable card (`y_near`, `scale_near`, `y_far`, `scale_far`) bound to `scene.scenery.perspective_scaling` with two-tier spinner commits and atomic undo/redo. Immediately refreshes `GamePane` entity scales and `GuidePane` dashed horizon reference lines.
   - Selecting a layer under **Environment → Layers** opens the Layer Inspector for `image`, `z_index`, `scroll_factor_x`, `scroll_factor_y`, `offset_x`, `offset_y`, `scale_x` / `scale_y` (with a non-persisted **Keep Aspect Ratio** lock preserving the active ratio in a single atomic undo step), `repeat_x`, and `repeat_y`.
 - **Background, Foreground & Scene Audio (`F-DSN-INSPECTOR-008`):**
   - Background and Foreground inspectors display image dimensions and let you swap art via the scoped image picker.
@@ -62,7 +64,7 @@ Selecting a drawing parent node or any of its component child nodes in the Hiera
   - Selecting a static `<emitter_id>` under **Environment → Audio** mounts a dedicated form exposing integer `(x, y)` position spinners alongside `id`, `file` (`AudioPreviewPicker`), `bus`, `volume`, `min_distance`, `max_distance`, `attenuation_model`, `loop`, `enable_panning`, and a **Remove** button (atomic undo/redo).
   - Enforces unique non-empty emitter IDs across `scene.audio.emitters` (preserving tree selection and `GuidePane` visibility on valid rename) and clamps `min_distance >= 0` and `max_distance >= max(1, min_distance)`.
 - **Player & Scene Entrances (`F-DSN-INSPECTOR-009`):**
-  - **Player Inspector:** Edits `start_point` coordinates, optional Scene-level `Perspective Scaling` planes, and `initial_cutscene`.
+  - **Player Inspector:** Edits `start_point` coordinates, 3-mode `Perspective Scaling` (`Inherit (Scene Default)`, `Custom Override`, `Disabled` with inherited scene readout and override/disabled informational notices), and `initial_cutscene`.
   - **Entrances Table Inspector:** Lists all Scene entrances with add, modify, and delete controls (atomic undo).
   - **Individual Entrance Inspector:** Selecting a specific `<entrance_id>` child node mounts a focused form displaying the read-only entrance ID (`QLabel`) and editable `x`, `y`, and facing direction fields.
 

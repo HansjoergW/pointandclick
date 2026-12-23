@@ -76,6 +76,10 @@ Trajectory gizmos are projected through an extensible `MovementGizmoRegistry` (u
 - Selecting a static emitter under **Environment → Audio** renders a zoom-invariant draggable position handle and concentric `min_distance` (inner) and `max_distance` (outer dashed) attenuation circles on `EditorPane` (independent of `GuidePane`).
 - Dragging or arrow-nudging the handle updates `emitter.position` atomically; adjusting `min_distance` / `max_distance` radii is strictly Inspector-driven and updates the canvas rings live.
 
+### Global Scene Perspective Horizon Guides (`F-DSN-CANVAS-008`, `F-DSN-CANVAS-009`)
+- When `scene.scenery.perspective_scaling` is enabled in the Scene Environment Inspector, `GuidePane` renders two non-interactive horizontal dashed reference lines across the full scene width at `y_near` and `y_far` (without text labels, per `F-DSN-CANVAS-009`).
+- `GamePane` previews `Player` and moving/animated drawables using the canonical `resolve_perspective_scaling` hierarchy (updating live whenever scene-level or entity-level perspective scaling changes).
+
 ---
 
 ## Spec Traceability

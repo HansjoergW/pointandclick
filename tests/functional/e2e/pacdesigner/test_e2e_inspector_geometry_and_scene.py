@@ -51,6 +51,32 @@ def test_inspector_context_switching_walkbox_and_polygon_detail(designer_driver:
     _verify_walkbox_min_vertex_guard(driver=driver)
 
 
+def _verify_global_perspective_and_player_modes(*, driver: DesignerAppDriver) -> None:
+    """Configure Scene Global Perspective Scaling and verify PlayerInspector 3-mode selector & info notices."""
+    from pacdesigner.inspector.player.player_inspector import PlayerInspector
+
+    driver.edit_scene_perspective_in_inspector(enabled=True, y_near=80, scale_near=1.5, y_far=360, scale_far=0.6)
+    assert driver.context.scene.scenery.perspective_scaling is not None
+    assert driver.context.scene.scenery.perspective_scaling.y_near == 80
+    driver.undo()
+    assert driver.context.scene.scenery.perspective_scaling is not None
+    driver.redo()
+    assert driver.context.scene.scenery.perspective_scaling.scale_far == pytest.approx(0.6, abs=0.02)
+
+    driver.select_tree_item(item_id="player")
+    player_w = driver.get_active_inspector_widget()
+    assert isinstance(player_w, PlayerInspector)
+    assert player_w._perspective_mode_combo.currentData() == "inherit"
+    assert "Inheriting scene perspective" in player_w._perspective_info_label.text()
+    driver.edit_player_in_inspector(perspective_mode="custom", y_near=60, scale_near=1.2)
+    assert "Overrides scene global" in player_w._perspective_info_label.text()
+    driver.edit_player_in_inspector(perspective_mode="disabled")
+    assert driver.context.scene.player.is_inheriting_perspective is False
+    assert "disabled" in player_w._perspective_info_label.text().lower()
+    driver.undo()
+    assert driver.context.scene.player.perspective_scaling is not None
+
+
 @pytest.mark.e2e
 @pytest.mark.usecase("UC-DSN-012")
 def test_inspector_hotspot_environment_world_bounds_and_audio(designer_driver: DesignerAppDriver) -> None:
@@ -89,6 +115,9 @@ def test_inspector_hotspot_environment_world_bounds_and_audio(designer_driver: D
     assert driver.context.scene.scenery.world_bounds is not None
     assert driver.context.scene.scenery.world_bounds.width == 2560
     assert driver.context.scene.scenery.world_bounds.height == 1200
+
+    driver.step("Step 2b: Configure Scene Global Perspective Scaling and verify PlayerInspector 3-mode notice")
+    _verify_global_perspective_and_player_modes(driver=driver)
 
     driver.step("Step 3: Edit BGM and Ambience volume, loop, and fade-in in AudioInspector")
     driver.select_tree_item(item_id="audio")

@@ -177,7 +177,7 @@ Renders a 100% passive, game-accurate visual preview of the scene world (Z=1) co
 | `F-DSN-CANVAS-008-C-012` | Aerial entities apply visual altitude offset to sprite elevation while preserving ground_y for depth sorting. | `IMPLEMENTED` | `true` | `145c6` |
 | `F-DSN-CANVAS-008-C-013` | Drawings with conditional visibility expressions (visible_if) remain visible by default in the authoring canvas. | `IMPLEMENTED` | `true` | `11fa1` |
 | `F-DSN-CANVAS-008-C-014` | When a `StaticImageDrawingModel` or `MovingImageDrawingModel` references an `Object-Sheet Manifest` with `object_id`, `StaticDrawing` resolves the manifest and crops the backing `QPixmap` to `(x, y, width, height)` via `QPixmap.copy(...)` so `GamePane` renders the exact sub-region in 1:1 visual parity with `pacframework`, caching the cropped pixmap and falling back cleanly if the manifest or `object_id` is invalid. | `IMPLEMENTED` | `true` | `78394` |
-| `F-DSN-CANVAS-008-C-015` | `PlayerCharacterElement` and `DrawableElement` (`animated_sprite`, `moving_image`) resolve effective perspective scaling via the canonical `resolve_perspective_scaling` helper against `scene.scenery.perspective_scaling`, updating live on `GamePane` whenever scene-level or entity-level perspective scaling changes. | `DEFINED` | `false` | `73548` |
+| `F-DSN-CANVAS-008-C-015` | `PlayerCharacterElement` and `DrawableElement` (`animated_sprite`, `moving_image`) resolve effective perspective scaling via the canonical `resolve_perspective_scaling` helper against `scene.scenery.perspective_scaling`, updating live on `GamePane` whenever scene-level or entity-level perspective scaling changes. | `IMPLEMENTED` | `true` | `73548` |
 
 ### F-DSN-CANVAS-009: Neutral Reference Guides and Trajectories (GuidePane)
 - **Status:** IMPLEMENTED
@@ -205,7 +205,7 @@ Renders neutral, non-interactive reference wireframes and motion trajectories fo
 | `F-DSN-CANVAS-009-C-013` | Scene geometry elements (walkboxes, hotspots, entrances) are projected as CanvasElement instances in CanvasSceneModel and delegate rendering to draw_guide_pane. | `IMPLEMENTED` | `true` | `1fbc9` |
 | `F-DSN-CANVAS-009-C-014` | Disabling GuidePane does not affect or hide the interactive edit handles of the currently selected entity on EditorPane. | `IMPLEMENTED` | `true` | `15756` |
 | `F-DSN-CANVAS-009-C-015` | When a drawing has an attached positional audio emitter and its `audio` guide toggle is enabled, GuidePane renders concentric non-interactive `min_distance` (inner) and `max_distance` (outer dashed) attenuation circles centered on the drawing's anchor position. | `IMPLEMENTED` | `true` | `7fdfc` |
-| `F-DSN-CANVAS-009-C-016` | When `scene.scenery.perspective_scaling` is configured, `GuidePane` renders two non-interactive horizontal dashed reference lines across the full scene width at `y_near` and `y_far` (with no text labels, per `F-DSN-CANVAS-009-C-003`), updating automatically when scene perspective scaling or world bounds change. | `DEFINED` | `false` | `71585` |
+| `F-DSN-CANVAS-009-C-016` | When `scene.scenery.perspective_scaling` is configured, `GuidePane` renders two non-interactive horizontal dashed reference lines across the full scene width at `y_near` and `y_far` (with no text labels, per `F-DSN-CANVAS-009-C-003`), updating automatically when scene perspective scaling or world bounds change. | `IMPLEMENTED` | `true` | `71585` |
 
 ### F-DSN-CANVAS-010: Selection-Exclusive Geometry Direct Manipulation (EditorPane)
 - **Status:** IMPLEMENTED

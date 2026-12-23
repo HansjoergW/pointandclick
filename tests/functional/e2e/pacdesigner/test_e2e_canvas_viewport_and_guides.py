@@ -93,6 +93,24 @@ def test_canvas_viewport_navigation_panes_and_y_parity(designer_driver: Designer
     assert driver.context.selected_item_id == "walkbox"
 
 
+def _verify_global_perspective_horizon_and_player_parity(*, driver: DesignerAppDriver) -> None:
+    """Configure global scene perspective scaling and verify GuidePane horizon + GamePane player parity."""
+    from pacdesigner.canvaspane.elements.perspective_horizon_element import PerspectiveHorizonElement
+    from pacdesigner.canvaspane.elements.player_element import PlayerCharacterElement
+
+    driver.edit_scene_perspective_in_inspector(enabled=True, y_near=100, scale_near=1.5, y_far=420, scale_far=0.6)
+    assert driver._scene_model is not None
+    horizon_elem = driver._scene_model.get_element(entity_id="scene_perspective_horizon")
+    assert isinstance(horizon_elem, PerspectiveHorizonElement)
+    assert horizon_elem.y_near == 100
+    assert horizon_elem.y_far == 420
+    assert horizon_elem._scene_width == pytest.approx(1920.0)
+    player_elem = driver._scene_model.get_element(entity_id="player")
+    assert isinstance(player_elem, PlayerCharacterElement)
+    assert player_elem._perspective_scaling is not None
+    assert player_elem._perspective_scaling.y_near == 100
+
+
 @pytest.mark.e2e
 @pytest.mark.usecase("UC-DSN-013")
 def test_canvas_viewport_clipping_parallax_scrollbars_and_pin_mode(designer_driver: DesignerAppDriver) -> None:
@@ -109,6 +127,7 @@ def test_canvas_viewport_clipping_parallax_scrollbars_and_pin_mode(designer_driv
     )
     driver.select_tree_item(item_id="environment")
     driver.edit_world_bounds_in_inspector(width=1920, height=960)
+    _verify_global_perspective_horizon_and_player_parity(driver=driver)
     driver.add_layer_via_tree_context_menu()
     layer_id = driver.context.scene.scenery.layers[-1].id
     driver.select_tree_item(item_id=f"layer:{layer_id}")

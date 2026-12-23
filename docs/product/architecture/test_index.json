@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T08:52:01.068765+00:00",
+  "generated_at": "2026-12-23T08:57:36.553234+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -75,7 +75,7 @@
     "tests/functional/e2e/pacdesigner/support/inspector_driver.py": {
       "summary": "Property Inspector driver mixin.",
       "category": "e2e",
-      "hash": "sha256:33066c702016f8709adafd23fe6a5aaf641592f56e0fd4e67cf3c2f02d2b0694",
+      "hash": "sha256:ba39cf01c9e6dc0ffc229a53dca227149628116cee45d17bb294bf98337ba987",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -133,7 +133,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py": {
       "summary": "End-to-End tests for DSN-CANVAS Part A: viewport, 3-pane autonomy, Y-parity, clipping & parallax.",
       "category": "e2e",
-      "hash": "sha256:7044f92dffc0502633c441e6968f91a46a0090b62602a10e0d9796bea012afdd",
+      "hash": "sha256:d9d728ce34e022227abdec825badf37f6fd3c9852fe4bedcd03671432cb42fc3",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_viewport_clipping_parallax_scrollbars_and_pin_mode",
@@ -195,7 +195,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part B: drawables, drawbox, components, movement sections, and audio.",
       "category": "e2e",
-      "hash": "sha256:2d9bf379e5360c4c5c73df6c06369a990386c70d177a946ca316eee7bf810449",
+      "hash": "sha256:8d7d1a81a3a37f3baed2405c7b24a4d0a94860ca3a7dcdd269a01d8126c52045",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_drawing_audio_emitter_and_movement_sections",
@@ -205,7 +205,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part A: context switching, polygon table, environment, entrances, and layers.",
       "category": "e2e",
-      "hash": "sha256:f132ca5b7206a8ce6f111d80689e880e6779b4e849bc2246d8b3ecbf8bd7961f",
+      "hash": "sha256:33d7d0ef9c04203b5be493b5ebea3b2b8fc892b5285f3785fc755b9b2a03dffb",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_context_switching_walkbox_and_polygon_detail",
@@ -361,7 +361,7 @@
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:70b236b9d3103a9eef070d9102223e4a0d42df503547111dd6734de5c64dabd0",
+      "hash": "sha256:9f946196e6405a417615f56772b71c407558b9e6fa04f332fbc4b0fbfe979aa8",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -459,9 +459,10 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py": {
       "summary": "End-to-End tests for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites.",
       "category": "e2e",
-      "hash": "sha256:49369a3e84561c35cb866f8e6405917756b9491f692ba7d64efc404a3b001f3c",
+      "hash": "sha256:85f735b7404360f04d10de691505d5a7ee862d3a55076ae43b915338073b12ca",
       "compliance_rules": [],
       "test_cases": [
+        "test_scene_global_perspective_scaling_inheritance_override_and_disable",
         "test_scene_rendering_parallax_perspective_and_sprites"
       ]
     },

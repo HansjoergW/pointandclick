@@ -48,12 +48,12 @@ Define a single room-level `perspective_scaling` (`y_near`, `scale_near`, `y_far
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-SCENE-RENDERING-003-C-004` | Constraint | `SceneryModel.perspective_scaling`, `is_inheriting_perspective`, and canonical `resolve_perspective_scaling` hierarchy | [ ] | [ ] | [ ] |
-| `F-DSN-CANVAS-008-C-015` | Constraint | `GamePane` `PlayerCharacterElement` and `DrawableElement` live parity via `resolve_perspective_scaling` | [ ] | [ ] | [ ] |
-| `F-DSN-CANVAS-009-C-016` | Constraint | `GuidePane` non-interactive dashed `y_near`/`y_far` horizon reference lines across scene width | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-009-C-004` | Constraint | `PlayerInspector` 3-mode perspective selector, inherited readout, and override/disabled info notice | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-011-C-003` | Constraint | `DrawingPerspectiveSection` 3-mode perspective selector, inherited readout, and override/disabled info notice | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-012-C-006` | Constraint | `SceneEnvironmentInspector` Scene Global Perspective Scaling section with atomic `UpdateScenePerspectiveScalingCommand` | [ ] | [ ] | [ ] |
+| `F-FW-SCENE-RENDERING-003-C-004` | Constraint | `SceneryModel.perspective_scaling`, `is_inheriting_perspective`, and canonical `resolve_perspective_scaling` hierarchy | [x] | [x] | [x] |
+| `F-DSN-CANVAS-008-C-015` | Constraint | `GamePane` `PlayerCharacterElement` and `DrawableElement` live parity via `resolve_perspective_scaling` | [x] | [x] | [x] |
+| `F-DSN-CANVAS-009-C-016` | Constraint | `GuidePane` non-interactive dashed `y_near`/`y_far` horizon reference lines across scene width | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-009-C-004` | Constraint | `PlayerInspector` 3-mode perspective selector, inherited readout, and override/disabled info notice | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-011-C-003` | Constraint | `DrawingPerspectiveSection` 3-mode perspective selector, inherited readout, and override/disabled info notice | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-012-C-006` | Constraint | `SceneEnvironmentInspector` Scene Global Perspective Scaling section with atomic `UpdateScenePerspectiveScalingCommand` | [x] | [x] | [x] |
 
 #### Layer Allocation & Clean Architecture Check
 - **`core` (`src/pacframework/core/scene/`):** `SceneryModel`, `PlayerSceneModel`, `PerspectiveScalingModel`, and pure `resolve_perspective_scaling(...)` helper. Zero upward imports.
@@ -174,11 +174,17 @@ Define a single room-level `perspective_scaling` (`y_near`, `scale_near`, `y_far
 - **WP3:**
   - `tests/functional/unit/pacdesigner/canvaspane/elements/test_perspective_horizon_element.py`: Created unit tests for `PerspectiveHorizonElement` protocol, inverted-Y coordinates, and dashed GuidePane rendering (`F-DSN-CANVAS-009-C-016`).
   - `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder_perspective.py`: Created dedicated unit test module verifying live `GamePane` parity and `GuidePane` horizon projection/resizing (`F-DSN-CANVAS-008-C-015`, `F-DSN-CANVAS-009-C-016`), keeping `test_projection_builder.py` <= 500 LOC.
+- **WP4 (E2E Tests, Use Cases & Documentation Sync):**
+  - `tests/functional/e2e/pacframework/support/gameplay_driver.py` & `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py`: Added `get_entity_scale` facade method and E2E test `test_scene_global_perspective_scaling_inheritance_override_and_disable` (`F-FW-SCENE-RENDERING-003-C-004`).
+  - `tests/functional/e2e/pacdesigner/support/inspector_driver.py`: Added `edit_scene_perspective_in_inspector` and updated `edit_player_in_inspector` / `edit_drawing_perspective` for 3-mode perspective selectors.
+  - `tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py`, `test_e2e_inspector_drawables_and_components.py`, `test_e2e_canvas_viewport_and_guides.py`: Added live E2E coverage for `SceneEnvironmentInspector` global perspective, `PlayerInspector` / `DrawingPerspectiveSection` 3-mode notices, `GamePane` parity, and `GuidePane` horizon lines.
+  - Synced specs (`FW-SCENE-RENDERING.md`, `DSN-CANVAS.md`, `DSN-INSPECTOR.md`), `e2e_coverage.yaml` (`fw/` + `dsn/`), architecture docs (`scene_and_scenery.md`, `scene_designer_canvas.md`), and user docs (`scenes-and-rendering.md`, `property-inspectors.md`, `canvas-and-manipulation.md`).
 
 ### 3. Execution Log / Notes
 - **WP1 Complete:** 16/16 targeted pytest tests passed; `run_qa.py --preflight` passed (0 errors). Renamed boolean field to `is_inheriting_perspective` per `CDE-PYT-016` and synced spec hashes + docstring audit cache.
 - **WP2 Complete:** 17/17 targeted pytest tests passed; `run_qa.py --preflight` passed (0 errors). Fixed `UpdatePlayerPropertyCommand` undo restoration when reverting custom override to `None`.
 - **WP3 Complete:** 9/9 targeted pytest tests passed; `run_qa.py --preflight` passed (0 errors).
+- **WP4 Complete:** 10/10 targeted E2E tests passed (2 FW + 8 Designer); specs, `e2e_coverage.yaml`, architecture docs, and user docs synchronized.
 
 ---
 

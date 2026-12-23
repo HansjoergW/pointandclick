@@ -55,17 +55,32 @@ def test_inspector_drawing_visual_drawbox_obstacle_hotspot_and_perspective(
     driver.edit_drawing_hotspot_component(name="Bright Lamp", look_text="A bright lamp.")
     assert static_d.hotspot.name == "Bright Lamp"
 
-    driver.step("Step 3: Configure DrawingPerspectiveSection on animated drawing with Undo/Redo")
+    driver.step("Step 3: Configure DrawingPerspectiveSection 3-mode selector with global notice & Undo/Redo")
+    driver.select_tree_item(item_id="environment")
+    driver.edit_scene_perspective_in_inspector(enabled=True, y_near=100, scale_near=1.5, y_far=350, scale_far=0.6)
+
     anim_d = driver.context.scene.scenery.drawings[0]
     assert isinstance(anim_d, AnimatedSpriteDrawingModel)
     assert anim_d.id is not None
     driver.select_tree_item(item_id=anim_d.id)
+    w_draw = driver.get_active_inspector_widget()
+    assert isinstance(w_draw, DrawingInspector)
+    assert w_draw._perspective_section._mode_combo.currentData() == "inherit"
+    assert "Inheriting scene perspective" in w_draw._perspective_section._info_label.text()
+
     driver.edit_drawing_perspective(enabled=True, y_near=40, scale_near=1.2, y_far=300, scale_far=0.5)
     assert anim_d.perspective_scaling is not None
     assert anim_d.perspective_scaling.y_near == 40
     assert anim_d.perspective_scaling.scale_far == pytest.approx(0.5, abs=0.02)
+    assert "Overrides scene global" in w_draw._perspective_section._info_label.text()
+
+    driver.edit_drawing_perspective(enabled=False, mode="disabled")
+    assert anim_d.perspective_scaling is None
+    assert anim_d.is_inheriting_perspective is False
+    assert "disabled" in w_draw._perspective_section._info_label.text().lower()
     driver.undo()
-    assert anim_d.perspective_scaling is None or anim_d.perspective_scaling.scale_far != pytest.approx(0.5)
+    assert anim_d.perspective_scaling is not None
+    assert anim_d.is_inheriting_perspective is True
 
 
 @pytest.mark.e2e
