@@ -288,7 +288,8 @@ def find_connected_component_indices(*, start: Point, walkboxes: Sequence[Polygo
         adj[conn.index_b].append(conn.index_a)
 
     visited: set[int] = set(seeds)
-    queue: deque[int] = deque(seeds)
+    queue: deque[int] = deque()
+    queue.extend(seeds)
     while queue:
         cur = queue.popleft()
         for nxt in adj[cur]:
@@ -522,7 +523,7 @@ def _build_composite_graph_cached(
 
 
 def clear_composite_visibility_graph_cache() -> None:
-    """Clear the cached composite visibility graphs."""
+    """Evict all LRU-cached multi-walkbox visibility graphs to reclaim memory between scenes or tests."""
     _build_composite_graph_cached.cache_clear()
 
 

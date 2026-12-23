@@ -68,11 +68,15 @@ class TestSceneManager:
             )
         )
 
-        assert len(sm.get_active_walkboxes()) == 1
+        active_before = sm.get_active_walkboxes()
+        assert active_before is not None
+        assert len(active_before) == 1
         assert sm.is_walkable(position=Point(x=750, y=50)) is False
 
         flags["bridge_open"] = True
-        assert len(sm.get_active_walkboxes()) == 2
+        active_after = sm.get_active_walkboxes()
+        assert active_after is not None
+        assert len(active_after) == 2
         assert sm.is_walkable(position=Point(x=750, y=50)) is True
 
     @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-001-C-002", hash="06a9f")

@@ -2,7 +2,7 @@
 id: TASK-314
 title: Support Multiple Walkboxes and Convex Polygon Navigation
 type: task
-status: in_progress
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-314: Support Multiple Walkboxes and Convex Polygon Navigation."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-314: Support Multiple Walkboxes and Convex Polygon Navigation
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Spec Session: [SPEC-SESSION-020](../../specs/archive/SPEC-SESSION-020-multiple-walkboxes.md)
@@ -135,7 +135,7 @@ Authoring complex scenes (such as `room_wild_west.yaml` with 48 vertices and ~10
     - Source / Docs: `docs/product/specs/fw/FW-SCENE-RENDERING.md`, `docs/product/specs/fw/FW-NAVIGATION-MOVEMENT.md`, `docs/product/specs/dsn/DSN-HIERARCHY.md`, `docs/product/specs/dsn/DSN-CANVAS.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/usecases/fw/e2e_coverage.yaml`, `docs/product/usecases/dsn/e2e_coverage.yaml`, `docs/product/usecases/dsn/UC-DSN-001-multi-vertex-selection-drag-and-undo.md`, `docs/product/architecture/subsystems/navigation_and_movement.md`, `docs/product/architecture/subsystems/scene_designer_canvas.md`
     - Tests: `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py`, `tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py`
     - Gate: Targeted E2E pytest + `poetry run python -m tools.ase_compliance e2e-coverage --context fw --only-uncovered` + `dsn` -> `git commit`
-  - [ ] **WP6: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP6: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python -m tools.indexing`, `poetry run python run_qa.py`, and independent read-only subagent audit against `SPEC-SESSION-020` & active guidelines -> final atomic commit.
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -211,7 +211,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP2:** Updated `SceneManager.get_active_walkboxes` (`enabled_if` condition filtering, returning `None` when no scene loaded vs `[]` when all walkboxes disabled), `Entity`/`MovingEntity.navigate_to`/`set_destination`, `DestinationMovementController`, `EntityResolver`, `cutscene_handlers`, `SceneInteractionHandler`, `SceneSection`, and `SceneDebugRenderer.draw_debug_walkboxes`. Migrated all 5 `demo_game` YAML scenes and shared `pacframework` test fixtures; 294/294 targeted tests + Pyright `src/pacframework/` passed.
 - **WP3:** Added `src/pacdesigner/commands/walkbox_commands.py` (`AddWalkboxCommand`, `UpdateWalkboxPropertyCommand`, `DeleteWalkboxCommand`), `DocumentContext` walkbox CRUD/rename/visibility migration, `walkbox_id`-scoped `vertex_commands.py` and `GeometryMutator`, `Walkboxes` group node with `<walkbox_id>` children and context menu/`Del` lifecycle in `tree_builder.py`/`tree_visibility_helper.py`/`scene_tree_view.py`, and multi-walkbox `preview_player.py`/`sequencer_model.py`. 32/32 targeted tests passed.
 - **WP4:** Updated `WalkboxElement` (per-walkbox `walkbox_id`, dashed conditional outline, new non-interactive `WalkboxConnectivityElement` for `GuidePane` overlap/shared-edge highlights), `geometry_projection.py` (`_project_walkbox_connectivity_elements` reusing `pacframework.core.navigation.walkbox_graph`), `projection_builder.py` (per-walkbox selection & visibility rebuild), `InspectorPanel` (`walkboxes` placeholder vs `walkbox:<id>`), `WalkboxInspector` (editable `ID` + `Enabled If` + `CoordinateListWidget`), and `WalkboxPolygonAdapter`. Ruff + Pyright `src/` (0 errors) + 397/397 `pacdesigner` unit tests passed.
-- **WP5:** Migrated `workspace_coordinator.py` walkbox guide persistence and in-place `WalkboxElement` visibility update in `projection_builder.py`; migrated all `pacdesigner` E2E fixtures/drivers and added `test_multi_walkbox_lifecycle_connectivity_and_inspector` (Designer E2E) and `test_multi_walkbox_overlap_connectivity_and_conditional_toggling` (Framework E2E); synced all 10 spec items to `IMPLEMENTED` / `Tested: true` and registered hash-verified `e2e_coverage.yaml` entries (`fw`: 0 uncovered, `dsn`: 100% walkbox specs covered).
+- **WP5:** Migrated `workspace_coordinator.py` walkbox guide persistence and in-place `WalkboxElement` visibility refresh in `projection_builder.py`; migrated all `pacdesigner` E2E fixtures/drivers and added `test_multi_walkbox_lifecycle_connectivity_and_inspector` (Designer E2E) and `test_multi_walkbox_overlap_connectivity_and_conditional_toggling` (Framework E2E); synced all 10 spec items to `IMPLEMENTED` / `Tested: true` and registered hash-verified `e2e_coverage.yaml` entries (`fw`: 0 uncovered, `dsn`: 100% walkbox specs covered).
+- **WP6 (Independent Audit & Remediation):** Read-only `research` subagent audited all changed files against `TASK-314` Section I and active guidelines. Resolved all 6 reported findings: narrowed `get_active_walkboxes()` in `test_scene_manager.py` (Pyright), replaced `deque(seeds)` with `deque(); queue.extend(seeds)` (`CDE-PYT-001`), clamped out-of-bounds `start` in `_find_composite_path` (`F-FW-NAVIGATION-MOVEMENT-002-C-004`), routed E2E walkbox context-menu and `Del` key interactions through `HierarchyDriverMixin` (`P-CDE-E2E-001`, `P-CDE-E2E-007`), documented `F-DSN-HIERARCHY-008` in `docs/user/designer/hierarchy-and-entities.md` (`P-DOC-SPC-009`), and synced `docstring_audit_cache.json` (46/46 docstrings passed).
 
 ---
 
@@ -225,9 +226,9 @@ Executed after implementation is complete to demonstrate compliance with quality
 - [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash

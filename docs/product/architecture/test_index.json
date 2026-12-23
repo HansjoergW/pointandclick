@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T15:46:47.592778+00:00",
+  "generated_at": "2026-12-23T15:53:12.167147+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -68,7 +68,7 @@
     "tests/functional/e2e/pacdesigner/support/hierarchy_driver.py": {
       "summary": "Scene Hierarchy tree driver mixin.",
       "category": "e2e",
-      "hash": "sha256:73a2c6d9eb5597c690c65b31877355981d2f06775de047634a35f30f8297ac4e",
+      "hash": "sha256:614163fdbd4dc09be6a3976c740c8fcd6a09c4b5e1b1ee548a0567121a0561bd",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -297,7 +297,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py": {
       "summary": "End-to-End test for walkbox multi-vertex manipulation and undo/redo.",
       "category": "e2e",
-      "hash": "sha256:05296269d17633cd62be39ed539a020d1a8217b7069d42538acabc41e6594f35",
+      "hash": "sha256:be2da7a75df4a588fff23bc13b218ed318f274e75fa6a892afd76dc9c6a90fed",
       "compliance_rules": [],
       "test_cases": [
         "test_multi_walkbox_lifecycle_connectivity_and_inspector",
@@ -2901,7 +2901,7 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:719d13c939eacfc5677a046dd8377e999a3325663b8b4e76d7c0d106dffa2d1e",
+      "hash": "sha256:c199fd026ef9d01df891d362aa262ef8d1554b2aa86d5d809a66148a1c6bc41d",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneManager",

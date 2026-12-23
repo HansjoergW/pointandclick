@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T15:46:46.470073+00:00",
+  "generated_at": "2026-12-23T15:53:11.005803+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -558,7 +558,7 @@
     "src/pacframework/core/navigation/pathfinding.py": {
       "summary": "Pathfinding orchestrator coordinating walkbox clamping, obstacle avoidance, and A* navigation.",
       "layer": "core",
-      "hash": "sha256:0720cbf5abf7631ed06f235027128fa9e2326f985f317201f89e6cf8a5e2e14f",
+      "hash": "sha256:7cf1da5c80eec61a36885f76a9fbb4e2b3007f9f80209ce327ce7c73af3ab246",
       "symbols": [
         "clamp_point_outside_obstacles",
         "clamp_point_to_walkbox",
@@ -609,7 +609,7 @@
     "src/pacframework/core/navigation/walkbox_graph.py": {
       "summary": "Multi-walkbox connectivity graph, clamping, union LOS, and composite visibility graph.",
       "layer": "core",
-      "hash": "sha256:b16bc9d80a69bf1a8dfca77a7879b7794b6ea19175e2a318a78cac22b5972f35",
+      "hash": "sha256:276d618ef0916ace3b0a5fc7ef0d4f04b3f98532546ff9e4bbf593e2915d5f70",
       "symbols": [
         "CompositeVisibilityGraph",
         "WalkboxConnection",
@@ -1734,7 +1734,7 @@
     "src/pacdesigner/canvaspane/elements/walkbox_element.py": {
       "summary": "Walkbox canvas element rendering passive reference boundary polygons on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:d240f7473903aad47bc31d0daab39c567a6f60ba922b2bf1004f2ab473f9acc0",
+      "hash": "sha256:9dcc61e33c352de498027aaae961aad9811d24e3aab622a6a86cf863c091ad90",
       "symbols": [
         "WalkboxConnectivityElement",
         "WalkboxElement"

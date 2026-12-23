@@ -81,6 +81,51 @@ def clamp_point_outside_obstacles(*, point: Point, obstacles: Sequence[Polygon])
     return cur_pt
 
 
+def _find_composite_path(
+    *,
+    start: Point,
+    target: Point,
+    p_end: tuple[float, float],
+    reachable: Sequence[Polygon],
+    obstacles: Sequence[Polygon],
+    character_radius: float,
+) -> list[Point]:
+    """Compute smoothed path across two or more connected walkboxes."""
+    static_comp = get_or_build_composite_visibility_graph(
+        walkboxes=reachable,
+        obstacles=obstacles,
+        character_radius=character_radius,
+    )
+    clamped_start = clamp_point_to_walkboxes(point=start, walkboxes=reachable, reference_start=start)
+    p_comp_start = (float(clamped_start.x), float(clamped_start.y))
+    if is_composite_los_clear(
+        p1=p_comp_start,
+        p2=p_end,
+        walkbox_verts_list=static_comp.walkbox_verts_list,
+        obstacles=obstacles,
+    ):
+        return [start, target]
+
+    nodes, adj, start_idx, end_idx = connect_composite_endpoints(
+        static_graph=static_comp,
+        start=p_comp_start,
+        end=p_end,
+        obstacles=obstacles,
+    )
+    raw_path = run_astar_search(nodes=nodes, adj=adj, start_idx=start_idx, end_idx=end_idx)
+    if not raw_path:
+        return [start]
+
+    smoothed = smooth_composite_path(
+        raw_path=raw_path,
+        walkbox_verts_list=static_comp.walkbox_verts_list,
+        obstacles=obstacles,
+    )
+    if smoothed and (smoothed[0].x != start.x or smoothed[0].y != start.y):
+        smoothed.insert(0, start)
+    return smoothed
+
+
 def find_path(
     *,
     start: Point,
@@ -103,20 +148,15 @@ def find_path(
         List of Point waypoints forming the smoothed path.
     """
     obs_list = list(obstacles) if obstacles else []
-
+    reachable: list[Polygon] = []
     if walkboxes is not None:
         valid_walkboxes = [wb for wb in walkboxes if len(wb.vertices) >= 3]
         if not valid_walkboxes:
             return [start]
         comp_indices = find_connected_component_indices(start=start, walkboxes=valid_walkboxes)
         reachable = [valid_walkboxes[i] for i in comp_indices]
-    else:
-        reachable = []
 
-    target = end
-    if reachable:
-        target = clamp_point_to_walkboxes(point=target, walkboxes=reachable, reference_start=start)
-
+    target = clamp_point_to_walkboxes(point=end, walkboxes=reachable, reference_start=start) if reachable else end
     if obs_list:
         target = clamp_point_outside_obstacles(point=target, obstacles=obs_list)
         if reachable:
@@ -124,57 +164,36 @@ def find_path(
 
     p_start = (float(start.x), float(start.y))
     p_end = (float(target.x), float(target.y))
-
     if math.hypot(p_start[0] - p_end[0], p_start[1] - p_end[1]) < 0.5:
         return [start]
 
-    if len(reachable) <= 1:
-        single_wb = reachable[0] if reachable else None
-        if is_line_of_sight_clear(
-            p1=p_start, p2=p_end, walkbox=single_wb, obstacles=obs_list, character_radius=character_radius
-        ):
-            return [start, target]
-
-        static_graph = get_or_build_static_visibility_graph(
-            walkbox=single_wb,
+    if len(reachable) >= 2:
+        return _find_composite_path(
+            start=start,
+            target=target,
+            p_end=p_end,
+            reachable=reachable,
             obstacles=obs_list,
             character_radius=character_radius,
         )
-        nodes, adj, start_idx, end_idx = connect_dynamic_endpoints(
-            static_graph=static_graph,
-            start=p_start,
-            end=p_end,
-        )
-        raw_path = run_astar_search(nodes=nodes, adj=adj, start_idx=start_idx, end_idx=end_idx)
-        if not raw_path:
-            return [start]
-        return smooth_path(raw_path=raw_path, walkbox=single_wb, obstacles=obs_list, character_radius=character_radius)
 
-    static_comp = get_or_build_composite_visibility_graph(
-        walkboxes=reachable,
-        obstacles=obs_list,
-        character_radius=character_radius,
-    )
-    if is_composite_los_clear(
-        p1=p_start,
-        p2=p_end,
-        walkbox_verts_list=static_comp.walkbox_verts_list,
-        obstacles=obs_list,
+    single_wb = reachable[0] if reachable else None
+    if is_line_of_sight_clear(
+        p1=p_start, p2=p_end, walkbox=single_wb, obstacles=obs_list, character_radius=character_radius
     ):
         return [start, target]
 
-    nodes, adj, start_idx, end_idx = connect_composite_endpoints(
-        static_graph=static_comp,
+    static_graph = get_or_build_static_visibility_graph(
+        walkbox=single_wb,
+        obstacles=obs_list,
+        character_radius=character_radius,
+    )
+    nodes, adj, start_idx, end_idx = connect_dynamic_endpoints(
+        static_graph=static_graph,
         start=p_start,
         end=p_end,
-        obstacles=obs_list,
     )
     raw_path = run_astar_search(nodes=nodes, adj=adj, start_idx=start_idx, end_idx=end_idx)
     if not raw_path:
         return [start]
-
-    return smooth_composite_path(
-        raw_path=raw_path,
-        walkbox_verts_list=static_comp.walkbox_verts_list,
-        obstacles=obs_list,
-    )
+    return smooth_path(raw_path=raw_path, walkbox=single_wb, obstacles=obs_list, character_radius=character_radius)

@@ -56,6 +56,25 @@ class HierarchyDriverMixin:
         QApplication.processEvents()
         self._pace(f"Selected tree item '{item_id}' via Qt selection model")
 
+    def add_walkbox_via_tree_context_menu(self) -> None:
+        """Trigger the 'Add Walkbox' action from the Walkboxes group context menu."""
+        from PySide6.QtWidgets import QMenu
+
+        menu = QMenu(self._window.tree_view)
+        self._window.tree_view._populate_context_menu(menu=menu, item_id="walkboxes")
+        add_action = next(act for act in menu.actions() if act.text() == "Add Walkbox")
+        add_action.trigger()
+        QApplication.processEvents()
+        self._pace("Added Walkbox via Walkboxes context menu")
+
+    def press_delete_on_tree(self) -> None:
+        """Send a real Delete keystroke to the hierarchy tree view."""
+        from PySide6.QtTest import QTest
+
+        QTest.keyClick(self._window.tree_view, Qt.Key.Key_Delete)
+        QApplication.processEvents()
+        self._pace("Pressed Delete key on hierarchy tree")
+
     def click_empty_tree_space(self) -> None:
         """Simulate clicking empty space below tree rows in SceneTreeView."""
         tree = self._window.tree_view

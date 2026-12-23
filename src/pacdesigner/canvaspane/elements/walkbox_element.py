@@ -249,7 +249,7 @@ class WalkboxConnectivityElement:
         _ = visible
 
     def set_visible_in_guide_pane(self, *, visible: bool) -> None:
-        """Update GuidePane visibility."""
+        """Toggle whether overlap and portal connectivity overlays render on GuidePane."""
         self._visible = visible
 
     @property
@@ -293,25 +293,25 @@ class WalkboxConnectivityElement:
         """Not editable on EditorPane."""
 
     def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
-        """Ignore mouse press."""
+        """Reject EditorPane mouse press events because connectivity overlays are passive."""
         _ = event
         return False
 
     def on_edit_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
-        """Ignore mouse move."""
+        """Reject EditorPane mouse move events because connectivity overlays are passive."""
         _ = event
         return False
 
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
-        """Ignore mouse release."""
+        """Reject EditorPane mouse release events because connectivity overlays are passive."""
         _ = event
         return False
 
     def nudge(self, *, dx: float, dy: float) -> bool:
-        """Ignore keyboard nudge (non-interactive overlay)."""
+        """Ignore keyboard arrow nudges because connectivity overlays are non-interactive."""
         _ = (dx, dy)
         return False
 
     def set_zoom(self, *, zoom: float) -> None:
-        """No-op for zoom."""
+        """Accept viewport zoom updates without mutating cosmetic pen widths."""
         _ = zoom
