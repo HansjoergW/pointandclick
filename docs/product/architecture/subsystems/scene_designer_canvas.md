@@ -276,7 +276,7 @@ Each pane has a trivial, deterministic implementation that queries the shared `C
           if element.is_visible_in_guide_pane:
               element.draw_guide_pane(painter)
   ```
-- **Aesthetic:** Subtle, muted, non-intrusive (thin dashed lines, muted neutral colors, non-distracting opacity).
+- **Aesthetic:** Subtle, muted, non-intrusive (thin dashed lines, muted neutral colors, non-distracting opacity). When `scene.scenery.perspective_scaling` is configured, `PerspectiveHorizonElement` renders two non-interactive horizontal dashed reference lines across full scene width at `y_near` and `y_far` (`F-DSN-CANVAS-009-C-016`) without text labels.
 - **Visibility:** Toggled globally via the "Show Guides" toolbar button (`F-DSN-CANVAS-007-C-001`). When toggled off, `is_active` becomes `False`.
 - **Interactivity:**
   - All mouse handlers immediately return `False`.

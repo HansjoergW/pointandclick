@@ -303,6 +303,21 @@ class GameplayAppDriver:
         """Return the player entity's current perspective-interpolated scale."""
         return float(self._view.player.current_scale)
 
+    def get_entity_scale(self, *, entity_id: str) -> float:
+        """Return a named moving entity's current perspective-interpolated scale.
+
+        Args:
+            entity_id: Unique entity identifier registered in the active scene.
+
+        Returns:
+            Entity current scale factor.
+        """
+        from pacframework.core.scene.entities import MovingEntity
+
+        entity = self._view.scene_manager.get_entity(entity_id=entity_id)
+        assert isinstance(entity, MovingEntity), f"MovingEntity '{entity_id}' not found in active scene"
+        return float(entity.current_scale)
+
     def get_player_action(self) -> str:
         """Return the player entity's effective animation action name (e.g. ``walk``, ``wait``, ``idle``)."""
         player = self._view.player

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T08:07:21.988055+00:00",
+  "generated_at": "2026-12-23T09:03:45.027581+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -75,7 +75,7 @@
     "tests/functional/e2e/pacdesigner/support/inspector_driver.py": {
       "summary": "Property Inspector driver mixin.",
       "category": "e2e",
-      "hash": "sha256:33066c702016f8709adafd23fe6a5aaf641592f56e0fd4e67cf3c2f02d2b0694",
+      "hash": "sha256:ba39cf01c9e6dc0ffc229a53dca227149628116cee45d17bb294bf98337ba987",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -133,7 +133,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py": {
       "summary": "End-to-End tests for DSN-CANVAS Part A: viewport, 3-pane autonomy, Y-parity, clipping & parallax.",
       "category": "e2e",
-      "hash": "sha256:7044f92dffc0502633c441e6968f91a46a0090b62602a10e0d9796bea012afdd",
+      "hash": "sha256:d9d728ce34e022227abdec825badf37f6fd3c9852fe4bedcd03671432cb42fc3",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_viewport_clipping_parallax_scrollbars_and_pin_mode",
@@ -195,7 +195,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part B: drawables, drawbox, components, movement sections, and audio.",
       "category": "e2e",
-      "hash": "sha256:2d9bf379e5360c4c5c73df6c06369a990386c70d177a946ca316eee7bf810449",
+      "hash": "sha256:8d7d1a81a3a37f3baed2405c7b24a4d0a94860ca3a7dcdd269a01d8126c52045",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_drawing_audio_emitter_and_movement_sections",
@@ -205,7 +205,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part A: context switching, polygon table, environment, entrances, and layers.",
       "category": "e2e",
-      "hash": "sha256:f132ca5b7206a8ce6f111d80689e880e6779b4e849bc2246d8b3ecbf8bd7961f",
+      "hash": "sha256:33d7d0ef9c04203b5be493b5ebea3b2b8fc892b5285f3785fc755b9b2a03dffb",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_context_switching_walkbox_and_polygon_detail",
@@ -361,7 +361,7 @@
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:70b236b9d3103a9eef070d9102223e4a0d42df503547111dd6734de5c64dabd0",
+      "hash": "sha256:9f946196e6405a417615f56772b71c407558b9e6fa04f332fbc4b0fbfe979aa8",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -459,9 +459,10 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py": {
       "summary": "End-to-End tests for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites.",
       "category": "e2e",
-      "hash": "sha256:49369a3e84561c35cb866f8e6405917756b9491f692ba7d64efc404a3b001f3c",
+      "hash": "sha256:85f735b7404360f04d10de691505d5a7ee862d3a55076ae43b915338073b12ca",
       "compliance_rules": [],
       "test_cases": [
+        "test_scene_global_perspective_scaling_inheritance_override_and_disable",
         "test_scene_rendering_parallax_perspective_and_sprites"
       ]
     },
@@ -917,6 +918,16 @@
         "test_draw_game_pane_scales_repeating_layer_and_tiles_across_world_width"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvaspane/elements/test_perspective_horizon_element.py": {
+      "summary": "Unit tests for PerspectiveHorizonElement on GuidePane.",
+      "category": "unit",
+      "hash": "sha256:ffb6484b14e215885ec2278d3ae7292c56bd92b55c621fcfa02a50dbd3c8aceb",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_perspective_horizon_element_draws_two_dashed_lines_without_text",
+        "test_perspective_horizon_element_protocol_and_coordinates"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py": {
       "summary": "Tests for PlayerCharacterElement.",
       "category": "unit",
@@ -1187,6 +1198,15 @@
         "test_sync_player_preview_for_entrance_selection_and_deselection"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvaspane/test_projection_builder_perspective.py": {
+      "summary": "Unit tests for global scene perspective scaling projection in SceneProjectionBuilder.",
+      "category": "unit",
+      "hash": "sha256:1195e69e33fe830b8b53ee6a1c8d32190a04946e945ec6c3ba428d91debe38d0",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_projection_builder_global_perspective_horizon_and_live_entity_parity"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvaspane/test_protocols.py": {
       "summary": "Unit tests for canvaspane protocols.",
       "category": "unit",
@@ -1238,6 +1258,16 @@
         "test_update_drawing_asset_command_atomic_transitions"
       ]
     },
+    "tests/functional/unit/pacdesigner/commands/test_drawing_perspective_commands.py": {
+      "summary": "Unit tests for UpdateDrawingPerspectiveScalingCommand.",
+      "category": "unit",
+      "hash": "sha256:4f58ff9d9e0095b45a7e486cdc3763e4f9771c9835177d4a3f78cb7a96925979",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_update_drawing_perspective_scaling_command_custom_and_undo",
+        "test_update_drawing_perspective_scaling_command_disable_and_inherit"
+      ]
+    },
     "tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py": {
       "summary": "Tests for pacdesigner hotspot property and entity commands.",
       "category": "unit",
@@ -1277,12 +1307,14 @@
     "tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py": {
       "summary": "Unit tests for scene property commands (environment and player).",
       "category": "unit",
-      "hash": "sha256:65b71fc74f6afe9f360d14edd2da2d40de4724764493fc091151c4774ccb9f27",
+      "hash": "sha256:3e45162c975e643cb73c9c4f7c3589123a02ff078445344af357a0cedec4e418",
       "compliance_rules": [],
       "test_cases": [
         "test_player_and_entrances_commands",
         "test_scene_property_commands_do_not_emit_scene_loaded",
         "test_update_environment_property_command",
+        "test_update_player_property_command_inheritance_flag",
+        "test_update_scene_perspective_scaling_command",
         "test_update_world_bounds_command",
         "test_update_world_bounds_command_reset_to_none_and_undo"
       ]
@@ -1486,11 +1518,12 @@
     "tests/functional/unit/pacdesigner/inspector/environment/test_scene_environment_inspector.py": {
       "summary": "Unit tests for SceneEnvironmentInspector (scene-level world_bounds editing).",
       "category": "unit",
-      "hash": "sha256:070c573dc0acafe47c24f89ca9e8083cbec4e3e534574265f0b469f060d98dfe",
+      "hash": "sha256:c1d6cf786ed3bd9aa8492e9ee23ca0bb0e381bd5163472fc0b0cbd620e901e9c",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_environment_inspector_defaults_and_toggle",
-        "test_scene_environment_inspector_fallback_1280x720_and_two_tier_commit"
+        "test_scene_environment_inspector_fallback_1280x720_and_two_tier_commit",
+        "test_scene_environment_inspector_global_perspective_scaling"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/environment/test_static_audio_emitter_inspector.py": {
@@ -1585,10 +1618,11 @@
     "tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py": {
       "summary": "Unit tests for PlayerInspector.",
       "category": "unit",
-      "hash": "sha256:a0ed97539f98627c26dcd9b8555a221bd934735d6722b1df6cb80bf74a554d27",
+      "hash": "sha256:5bf83c0e1968a8df7ef2422c03cf96b19804df6bea91317cabe5a0f2ebee9003",
       "compliance_rules": [],
       "test_cases": [
-        "test_player_inspector_refresh"
+        "test_player_inspector_refresh",
+        "test_player_inspector_three_mode_perspective_and_info_notice"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py": {
@@ -1644,12 +1678,12 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_perspective_section.py": {
       "summary": "Unit tests for DrawingPerspectiveSection in pacdesigner.",
       "category": "unit",
-      "hash": "sha256:6633043d23d38a2b9d36ffb1f7d36ccdadc61d7bebb489e69c33d937c981ffbb",
+      "hash": "sha256:9462c0cc2180518b63bc67e183e0122c10b937cc2fe1260b6dd3bc7b9db0396b",
       "compliance_rules": [],
       "test_cases": [
         "test_drawing_perspective_section_disconnects_on_delete_later",
         "test_drawing_perspective_section_initialization",
-        "test_drawing_perspective_section_toggle_and_undo"
+        "test_drawing_perspective_section_three_modes_notice_and_undo"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
@@ -2731,12 +2765,14 @@
     "tests/functional/unit/pacframework/core/scene/test_drawings_perspective_scaling.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:3194dde59c9a4fe1d27ef0b430ddd8eaf10dded9657910baad800f484279910b",
+      "hash": "sha256:18defdf3942f6828c2629ba80f4fed693f443164b1a4f994e6feebfc0637b17b",
       "compliance_rules": [],
       "test_cases": [
+        "test_drawables_inherit_override_and_disable_scene_perspective_scaling",
         "test_parsing_perspective_scaling_config",
         "test_perspective_scaling_interpolation",
-        "test_perspective_scaling_speed_modification"
+        "test_perspective_scaling_speed_modification",
+        "test_resolve_perspective_scaling_hierarchy"
       ]
     },
     "tests/functional/unit/pacframework/core/scene/test_entities.py": {
@@ -2963,11 +2999,12 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py": {
       "summary": "Unit tests for SceneTransitionCoordinator.",
       "category": "unit",
-      "hash": "sha256:a5bb535aa49c1a1a7c358150da9961f6d02ed456434d6180010301b9abc2f4d2",
+      "hash": "sha256:d62ab55a8c8b8017374aa624351e2264eab7360c6268ae4c5c11f9304073c830",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_coordinator_change_scene_with_explicit_pos",
         "test_scene_coordinator_loads_scene_file_override_on_initial_load",
+        "test_scene_coordinator_resolves_player_perspective_scaling",
         "test_scene_coordinator_subscribes_to_scene_change_requested",
         "test_scene_coordinator_triggers_initial_cutscene"
       ]
@@ -3536,7 +3573,7 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py": {
       "summary": "Functional tests for MovingImageDrawable.",
       "category": "unit",
-      "hash": "sha256:4d9065d03931a4d6cd29ba72fb39286d4974df518903d5b46efa2f356eb20633",
+      "hash": "sha256:16e3698d4071fb8d33aa3817d026f933be4639585f9d8a9084ae340214b9e2a2",
       "compliance_rules": [],
       "test_cases": [
         "test_moving_image_drawable_draw_with_texture",

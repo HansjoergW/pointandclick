@@ -215,3 +215,67 @@ def test_scene_rendering_parallax_perspective_and_sprites(
 
     driver.step("Step 5: Verify Object-Sheet static and moving drawables render and unknown object_id fails cleanly")
     _verify_object_sheet_step(driver=driver, manifest_path=manifest_path, assets_dir=assets_dir)
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-FW-004")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-003-C-004", hash="6b493")
+def test_scene_global_perspective_scaling_inheritance_override_and_disable(
+    gameplay_driver_factory: tuple[Path, Callable[..., GameplayAppDriver]],
+) -> None:
+    """UC-FW-004: Scene-level scenery.perspective_scaling inherited by Player & drawables with override/disable."""
+    assets_dir, make_driver = gameplay_driver_factory
+
+    def _patch_global_perspective(scene_data: dict[str, Any]) -> None:
+        scene_data.setdefault("player", {}).pop("perspective_scaling", None)
+        scenery = scene_data.setdefault("scenery", {})
+        scenery["perspective_scaling"] = {"y_near": 60, "scale_near": 1.6, "y_far": 260, "scale_far": 0.6}
+        scenery.setdefault("drawings", []).extend(
+            [
+                {
+                    "id": "mover_inherit",
+                    "type": "moving_image",
+                    "image": "objects/static_box.png",
+                    "width": 20,
+                    "height": 20,
+                    "scale": 1.0,
+                    "speed": 10.0,
+                    "movement": {"type": "patrol", "waypoints": [[100, 160], [200, 160]], "mode": "loop"},
+                },
+                {
+                    "id": "mover_override",
+                    "type": "moving_image",
+                    "image": "objects/static_box.png",
+                    "width": 20,
+                    "height": 20,
+                    "scale": 1.0,
+                    "speed": 10.0,
+                    "perspective_scaling": {"y_near": 60, "scale_near": 0.9, "y_far": 260, "scale_far": 0.3},
+                    "movement": {"type": "patrol", "waypoints": [[100, 160], [200, 160]], "mode": "loop"},
+                },
+                {
+                    "id": "mover_disabled",
+                    "type": "moving_image",
+                    "image": "objects/static_box.png",
+                    "width": 20,
+                    "height": 20,
+                    "scale": 0.75,
+                    "speed": 10.0,
+                    "is_inheriting_perspective": False,
+                    "movement": {"type": "patrol", "waypoints": [[100, 160], [200, 160]], "mode": "loop"},
+                },
+            ]
+        )
+
+    patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_patch_global_perspective)
+    driver = make_driver(starting_scene="scene_primary")
+
+    driver.step("Step 1: Verify Player inherits scene.scenery.perspective_scaling when player override is omitted")
+    driver.advance_frames(count=1)
+    driver.render_frame()
+    assert driver.get_player_scale() == pytest.approx(1.6, abs=0.05)
+
+    driver.step("Step 2: Verify moving drawables inherit, override, and disable scene global perspective scaling")
+    assert driver.get_entity_scale(entity_id="mover_inherit") == pytest.approx(1.1, abs=0.05)
+    assert driver.get_entity_scale(entity_id="mover_override") == pytest.approx(0.6, abs=0.05)
+    assert driver.get_entity_scale(entity_id="mover_disabled") == pytest.approx(0.75, abs=0.01)

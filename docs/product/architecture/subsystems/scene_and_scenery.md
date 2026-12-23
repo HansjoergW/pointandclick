@@ -90,6 +90,12 @@ graph LR
 ### Scaling Formula:
 $$\text{scale}(y) = \text{min\_scale} + \frac{y - \text{min\_y}}{\text{max\_y} - \text{min\_y}} \cdot (\text{max\_scale} - \text{min\_scale})$$
 
+### Global Scene Perspective Scaling & Resolution Hierarchy (`resolve_perspective_scaling`)
+`SceneryModel.perspective_scaling` defines an optional room-level perspective horizon (`y_near`, `scale_near`, `y_far`, `scale_far`). `PlayerSceneModel`, `AnimatedSpriteDrawingModel`, and `MovingImageDrawingModel` each declare `is_inheriting_perspective: bool = True` and resolve effective scaling uniformly via `pacframework.core.scene.drawings.resolve_perspective_scaling`:
+1. **Custom Override:** Entity `perspective_scaling != None` → uses entity override.
+2. **Inherit Scene Default:** Entity `perspective_scaling is None` and `is_inheriting_perspective is True` → inherits `scene.scenery.perspective_scaling` (or falls back to base `entity.scale` if unset).
+3. **Disabled:** Entity `perspective_scaling is None` and `is_inheriting_perspective is False` → disables perspective scaling (always uses base `entity.scale`).
+
 ---
 
 ## 4. Scene Lifecycle & Transitions (`SceneManager`)

@@ -365,6 +365,9 @@ covered:
   F-DSN-INSPECTOR-009-C-003:
     hash: "bdb27"
     by: [UC-DSN-012]
+  F-DSN-INSPECTOR-009-C-004:
+    hash: "87759"
+    by: [UC-DSN-012]
   F-DSN-INSPECTOR-012-C-001:
     hash: "1ac16"
     by: [UC-DSN-012]
@@ -379,6 +382,9 @@ covered:
     by: [UC-DSN-012]
   F-DSN-INSPECTOR-012-C-005:
     hash: "17a2f"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-012-C-006:
+    hash: "ae7e6"
     by: [UC-DSN-012]
 
   # UC-DSN-003 (Expanded): Drawables, Components, Movement, Audio Emitter & Scoped Pickers
@@ -445,6 +451,9 @@ covered:
   F-DSN-INSPECTOR-011-C-002:
     hash: "90f09"
     by: [UC-DSN-012]
+  F-DSN-INSPECTOR-011-C-003:
+    hash: "77c3f"
+    by: [UC-DSN-003]
   F-DSN-INSPECTOR-013-C-001:
     hash: "0f19c"
     by: [UC-DSN-003]
@@ -550,6 +559,9 @@ covered:
   F-DSN-CANVAS-008-C-014:
     hash: "78394"
     by: [UC-DSN-013]
+  F-DSN-CANVAS-008-C-015:
+    hash: "73548"
+    by: [UC-DSN-013]
   F-DSN-CANVAS-009:
     hash: "1a135"
     by: [UC-DSN-013]
@@ -597,6 +609,9 @@ covered:
     by: [UC-DSN-013]
   F-DSN-CANVAS-009-C-015:
     hash: "7fdfc"
+    by: [UC-DSN-013]
+  F-DSN-CANVAS-009-C-016:
+    hash: "71585"
     by: [UC-DSN-013]
   F-DSN-CANVAS-015:
     hash: "7ee79"

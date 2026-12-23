@@ -14,6 +14,7 @@ from pacframework.core.registries.movement import movement_registry
 from pacframework.core.scene.drawings import (
     DrawingBaseModel,
     PerspectiveScalingModel,
+    resolve_perspective_scaling,
 )
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.core.scene.scene_manager import SceneManager
@@ -42,6 +43,10 @@ class MovingImageDrawingModel(DrawingBaseModel):
     render_y_offset: int = Field(default=0, description="Visual render offset added to drawing Y coordinate in pixels.")
     perspective_scaling: PerspectiveScalingModel | None = Field(
         default=None, description="Optional configuration for dynamic/perspective scaling."
+    )
+    is_inheriting_perspective: bool = Field(
+        default=True,
+        description="Whether to inherit scene.scenery.perspective_scaling when entity perspective_scaling is unset.",
     )
 
     @field_validator("movement", mode="before")
@@ -138,6 +143,17 @@ class MovingImageDrawable(BaseDrawable):
 
         start_pos = self._resolve_spawn_position(movement_model=movement_model)
 
+        scene_scaling = (
+            self.scene_manager.current_scene.scenery.perspective_scaling
+            if self.scene_manager is not None and self.scene_manager.current_scene is not None
+            else None
+        )
+        effective_scaling = resolve_perspective_scaling(
+            entity_scaling=self.model.perspective_scaling,
+            is_inheriting_scene_scaling=self.model.is_inheriting_perspective,
+            scene_scaling=scene_scaling,
+        )
+
         self.entity = MovingEntity(
             position=start_pos,
             speed=self.model.speed,
@@ -146,7 +162,7 @@ class MovingImageDrawable(BaseDrawable):
             animator=None,
             draw_shadow=self.model.draw_shadow,
             render_y_offset=self.model.effective_render_y_offset,
-            perspective_scaling=self.model.perspective_scaling,
+            perspective_scaling=effective_scaling,
             movement_controller=controller,
         )
         if self.model.id and self.scene_manager:

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T07:11:49.757712+00:00",
+  "generated_at": "2026-12-23T09:01:54.452828+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -793,10 +793,11 @@
     "src/pacframework/core/scene/drawings.py": {
       "summary": "Base drawing data models for scenes and scenery.",
       "layer": "core",
-      "hash": "sha256:0fcd064746071a063f48a8e45f091153ba2c31a744ff9a0b4272a73b7b93f45d",
+      "hash": "sha256:747e5218fa1f7c6919dc3d286ffbfa39436ce145e41a7817bd937a4b2749a124",
       "symbols": [
         "DrawingBaseModel",
-        "PerspectiveScalingModel"
+        "PerspectiveScalingModel",
+        "resolve_perspective_scaling"
       ]
     },
     "src/pacframework/core/scene/entities.py": {
@@ -821,7 +822,7 @@
     "src/pacframework/core/scene/models.py": {
       "summary": "Data models for scenes, scenery layers, and scene world bounds.",
       "layer": "core",
-      "hash": "sha256:153cb99f0905b61345b6c9771191766f42bf6ead2fa32cc365f73a36f45bf3f7",
+      "hash": "sha256:bda68a6d234e35e96fb75354ae635136a1342aa9aee499b4e5e64503b66435f2",
       "symbols": [
         "DrawingModel",
         "PlayerSceneModel",
@@ -1005,7 +1006,7 @@
     "src/pacframework/presentation/coordinators/scene_coordinator.py": {
       "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
       "layer": "presentation",
-      "hash": "sha256:161551c553c4d8ff57c0a86ba0757e41b70b584c9ed997004fdd0a966f797e65",
+      "hash": "sha256:2059f7a3ab551c9d4c0fab655c3b18bf84675799abf7bb468552653a6a0c867a",
       "symbols": [
         "SceneTransitionCoordinator"
       ]
@@ -1281,7 +1282,7 @@
     "src/pacframework/rendering/drawables/animated_sprite.py": {
       "summary": "Animated sprite scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:ffb728838c4f2f80b7dd8fcc8427b7f91b2220dfe956ec35645d9c8d77746ea5",
+      "hash": "sha256:8adcb3b8eef3bd72c6869681ec9ea5f162eeed008c94a1ac7c8007374dfdfd59",
       "symbols": [
         "AnimatedSpriteDrawable",
         "AnimatedSpriteDrawingModel"
@@ -1298,7 +1299,7 @@
     "src/pacframework/rendering/drawables/moving_image.py": {
       "summary": "Moving image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:788de5626af83757e09b03135e9ca6be909e0d92cbcfa62df70305fe806a81b9",
+      "hash": "sha256:bdbb8adb189611a703cf26011c6bca0b1050a3ead77c6c811705525038a44ce5",
       "symbols": [
         "MovingImageDrawable",
         "MovingImageDrawingModel"
@@ -1673,6 +1674,14 @@
         "ParallaxLayerElement"
       ]
     },
+    "src/pacdesigner/canvaspane/elements/perspective_horizon_element.py": {
+      "summary": "PerspectiveHorizonElement rendering global scene y_near and y_far reference lines on GuidePane.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:eb18272c12156cd2e3e3b64cab3499403d1a12ddebc38f5fb1ce4ab73a44f026",
+      "symbols": [
+        "PerspectiveHorizonElement"
+      ]
+    },
     "src/pacdesigner/canvaspane/elements/perspective_scaling.py": {
       "summary": "Perspective scaling utility functions for canvas elements.",
       "layer": "designer.canvaspane",
@@ -1791,7 +1800,7 @@
     "src/pacdesigner/canvaspane/projection/drawable_projection.py": {
       "summary": "Drawable projection functions for static images, animated sprites, and player character.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:0f6baab9db93a218d6665c25bc61e58fcd6ab32c44b9af2f1f5ce50089fa3462",
+      "hash": "sha256:5373f7b805d79f77b1e60e17854c501d95a7ef816b378f71346616e8cc3ac305",
       "symbols": [
         "create_drawable_element",
         "create_player_element"
@@ -1808,7 +1817,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:21785bc5fd31aca895a23d64e9e3f351258e1dde81cd1baf6612f1e10cdec1a0",
+      "hash": "sha256:eb2f5eb3e8947a41cc31eaaa34d62694c71b90785e55835774adda16cb02909b",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1849,7 +1858,7 @@
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:4abfea8cc19baec490deb7963c7ca913c9c68c60366d2762fb05c020ea4a1ffe",
+      "hash": "sha256:3b7bae9a567d364393a8a9389fd7a0be227739c48a940b03510ecd1994d0be16",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"
@@ -1958,7 +1967,7 @@
     "src/pacdesigner/commands/drawing_perspective_commands.py": {
       "summary": "Reversible commands for updating Drawing model perspective scaling.",
       "layer": "designer.commands",
-      "hash": "sha256:c68ce088357ea79356774220168ba20685b8776426642ed47548d43735f8703b",
+      "hash": "sha256:36426f8ec6f46de5b0fb55dd2aebdd9d2c17a4bc326d20669a2f1d3acda950ec",
       "symbols": [
         "UpdateDrawingPerspectiveScalingCommand"
       ]
@@ -1998,12 +2007,13 @@
     "src/pacdesigner/commands/scene_property_commands.py": {
       "summary": "Commands for mutating scene-level environment, audio, player, and entrances properties.",
       "layer": "designer.commands",
-      "hash": "sha256:3816f854c647a291507a386c7f1d1014a61ca94c83a8a7a2b2356456eafb6911",
+      "hash": "sha256:0b89768648149284fda27ae0c8da0b4a60bbf348d21e53b64753640818c46597",
       "symbols": [
         "RemoveEntranceCommand",
         "SetEntranceCommand",
         "UpdateEnvironmentPropertyCommand",
         "UpdatePlayerPropertyCommand",
+        "UpdateScenePerspectiveScalingCommand",
         "UpdateWorldBoundsCommand"
       ]
     },
@@ -2233,9 +2243,9 @@
       ]
     },
     "src/pacdesigner/inspector/drawing_perspective_section.py": {
-      "summary": "DrawingPerspectiveSection providing collapsible perspective scaling controls for drawing models.",
+      "summary": "DrawingPerspectiveSection providing 3-mode perspective scaling controls for drawing models.",
       "layer": "designer.inspector",
-      "hash": "sha256:1b65e69c809c4230285789831cd20fa299d55caf0a4434eefe782ee82060a73c",
+      "hash": "sha256:51995c5827b4209860f2e0e01074bac991583b0699b2e64bafc890285794c859",
       "symbols": [
         "DrawingPerspectiveSection"
       ]
@@ -2276,9 +2286,9 @@
       ]
     },
     "src/pacdesigner/inspector/environment/scene_environment_inspector.py": {
-      "summary": "SceneEnvironmentInspector editing scene-level world_bounds configuration.",
+      "summary": "SceneEnvironmentInspector editing scene-level world_bounds and global perspective_scaling.",
       "layer": "designer.inspector",
-      "hash": "sha256:9f88d1e9ab582af557c02ac931da1419931b1dfa3f81453d8ef7731216dd2175",
+      "hash": "sha256:1b9f97d0d1e637e066d2bbad813c48b6b14d5c02671fc78d7ed5361a30412445",
       "symbols": [
         "SceneEnvironmentInspector"
       ]
@@ -2404,7 +2414,7 @@
     "src/pacdesigner/inspector/player/player_inspector.py": {
       "summary": "PlayerInspector configuring player start position, state, and perspective scaling.",
       "layer": "designer.inspector",
-      "hash": "sha256:684316e798abbf28362fcc8f216a27314c0852924e94b7cb706bc131ae4acc1a",
+      "hash": "sha256:99f9ac7aba6bc27b76853e3c68c244fd2c864418dcddafaa72b2437d9fbfb3b8",
       "symbols": [
         "PlayerInspector"
       ]

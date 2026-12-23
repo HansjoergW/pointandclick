@@ -67,6 +67,10 @@ class SceneryModel(BaseModel):
         default=None,
         description="Optional explicit world boundary dimensions (width x height).",
     )
+    perspective_scaling: PerspectiveScalingModel | None = Field(
+        default=None,
+        description="Optional global scene-level perspective scaling inherited by Player and moving/animated drawings.",
+    )
     drawings: list[DrawingModel] = Field(
         default_factory=list, description="List of drawings or animations in the scene."
     )
@@ -83,6 +87,10 @@ class PlayerSceneModel(BaseModel):
     )
     perspective_scaling: PerspectiveScalingModel | None = Field(
         default=None, description="Optional configuration for dynamic/perspective scaling."
+    )
+    is_inheriting_perspective: bool = Field(
+        default=True,
+        description="Whether to inherit scene.scenery.perspective_scaling when player perspective_scaling is unset.",
     )
 
 

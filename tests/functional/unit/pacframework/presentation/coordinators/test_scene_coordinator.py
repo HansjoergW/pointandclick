@@ -7,6 +7,7 @@ import pytest
 from pacframework.core.events.bus import EventBus
 from pacframework.core.events.scene import SceneChangedEvent, SceneChangeRequestedEvent
 from pacframework.core.navigation.geometry import Dimension, Point
+from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.presentation.coordinators.scene_coordinator import SceneTransitionCoordinator
 
 
@@ -48,6 +49,8 @@ def test_scene_coordinator_change_scene_with_explicit_pos(coordinator_deps: dict
     )
     mock_scene = MagicMock()
     mock_scene.player.perspective_scaling = None
+    mock_scene.player.is_inheriting_perspective = True
+    mock_scene.scenery.perspective_scaling = None
     mock_scene.scenery.world_bounds = Dimension(width=1600.0, height=600.0)
     mock_scene.initial_cutscene = None
     coordinator_deps["scene_manager"].load_scene.return_value = mock_scene
@@ -85,6 +88,8 @@ def test_scene_coordinator_triggers_initial_cutscene(coordinator_deps: dict[str,
     )
     mock_scene = MagicMock()
     mock_scene.player.perspective_scaling = None
+    mock_scene.player.is_inheriting_perspective = True
+    mock_scene.scenery.perspective_scaling = None
     mock_scene.scenery.world_bounds = None
     mock_scene.initial_cutscene = "intro"
     mock_scene.cutscenes = {"intro": ["step1", "step2"]}
@@ -109,6 +114,8 @@ def test_scene_coordinator_subscribes_to_scene_change_requested(coordinator_deps
     )
     mock_scene = MagicMock()
     mock_scene.player.perspective_scaling = None
+    mock_scene.player.is_inheriting_perspective = True
+    mock_scene.scenery.perspective_scaling = None
     mock_scene.scenery.world_bounds = None
     mock_scene.initial_cutscene = None
     coordinator_deps["scene_manager"].load_scene.return_value = mock_scene
@@ -163,3 +170,42 @@ def test_scene_coordinator_loads_scene_file_override_on_initial_load(coordinator
             scene=mock_scene,
         )
     )
+
+
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-003-C-004", hash="6b493")
+def test_scene_coordinator_resolves_player_perspective_scaling(coordinator_deps: dict[str, MagicMock]) -> None:
+    mock_bus = MagicMock(spec=EventBus)
+    coord = SceneTransitionCoordinator(
+        scene_manager=coordinator_deps["scene_manager"],
+        player=coordinator_deps["player"],
+        camera_controller=coordinator_deps["camera_controller"],
+        viewport_coordinator=coordinator_deps["viewport_coordinator"],
+        cutscene_runner=coordinator_deps["cutscene_runner"],
+        config=coordinator_deps["config"],
+        event_bus=mock_bus,
+    )
+    scene_ps = PerspectiveScalingModel(y_near=100, scale_near=1.5, y_far=350, scale_far=0.7)
+    custom_ps = PerspectiveScalingModel(y_near=80, scale_near=2.0, y_far=300, scale_far=0.8)
+
+    # 1. Player inherits scene global perspective scaling
+    mock_scene = MagicMock()
+    mock_scene.player.perspective_scaling = None
+    mock_scene.player.is_inheriting_perspective = True
+    mock_scene.scenery.perspective_scaling = scene_ps
+    mock_scene.scenery.world_bounds = None
+    mock_scene.initial_cutscene = None
+    coordinator_deps["scene_manager"].load_scene.return_value = mock_scene
+    coordinator_deps["scene_manager"].current_scene = None
+    coord.change_scene(target_scene="room_inherit", player_pos=Point(x=100.0, y=150.0))
+    assert coordinator_deps["player"].perspective_scaling == scene_ps
+
+    # 2. Player custom override takes precedence
+    mock_scene.player.perspective_scaling = custom_ps
+    coord.change_scene(target_scene="room_override", player_pos=Point(x=100.0, y=150.0))
+    assert coordinator_deps["player"].perspective_scaling == custom_ps
+
+    # 3. Player explicitly disabled ignores scene global
+    mock_scene.player.perspective_scaling = None
+    mock_scene.player.is_inheriting_perspective = False
+    coord.change_scene(target_scene="room_disabled", player_pos=Point(x=100.0, y=150.0))
+    assert coordinator_deps["player"].perspective_scaling is None

@@ -131,6 +131,36 @@ class InspectorDriverMixin:
         w._wb_height_spin.editingFinished.emit()
         self._pace(f"Edited world bounds in inspector to {width}x{height}")
 
+    def edit_scene_perspective_in_inspector(
+        self,
+        *,
+        enabled: bool,
+        y_near: int | None = None,
+        scale_near: float | None = None,
+        y_far: int | None = None,
+        scale_far: float | None = None,
+    ) -> None:
+        """Toggle and edit Scene Global Perspective Scaling in SceneEnvironmentInspector."""
+        from pacdesigner.inspector.environment.scene_environment_inspector import SceneEnvironmentInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, SceneEnvironmentInspector)
+        w._perspective_group.setChecked(enabled)
+        if enabled:
+            if y_near is not None:
+                w._y_near_spin.setValue(y_near)
+                w._y_near_spin.editingFinished.emit()
+            if scale_near is not None:
+                w._scale_near_spin.setValue(scale_near)
+                w._scale_near_spin.editingFinished.emit()
+            if y_far is not None:
+                w._y_far_spin.setValue(y_far)
+                w._y_far_spin.editingFinished.emit()
+            if scale_far is not None:
+                w._scale_far_spin.setValue(scale_far)
+                w._scale_far_spin.editingFinished.emit()
+        self._pace("Edited Scene Global Perspective Scaling")
+
     def toggle_custom_world_bounds_in_inspector(self, *, enabled: bool) -> None:
         """Toggle Use Custom World Bounds checkbox in SceneEnvironmentInspector."""
         from pacdesigner.inspector.environment.scene_environment_inspector import SceneEnvironmentInspector
@@ -305,6 +335,7 @@ class InspectorDriverMixin:
         start_x: int | None = None,
         start_y: int | None = None,
         perspective_enabled: bool | None = None,
+        perspective_mode: str | None = None,
         y_near: int | None = None,
         scale_near: float | None = None,
         y_far: int | None = None,
@@ -321,8 +352,13 @@ class InspectorDriverMixin:
         if start_y is not None:
             w._y_spin.setValue(start_y)
             w._y_spin.editingFinished.emit()
-        if perspective_enabled is not None:
-            w._scaling_box.setChecked(perspective_enabled)
+        resolved_mode = perspective_mode
+        if resolved_mode is None and perspective_enabled is not None:
+            resolved_mode = "custom" if perspective_enabled else "disabled"
+        if resolved_mode is not None:
+            idx = w._perspective_mode_combo.findData(resolved_mode)
+            assert idx >= 0, f"Unknown perspective mode: {resolved_mode}"
+            w._perspective_mode_combo.setCurrentIndex(idx)
         if y_near is not None:
             w._y_near_spin.setValue(y_near)
             w._y_near_spin.editingFinished.emit()
@@ -376,23 +412,35 @@ class InspectorDriverMixin:
         self,
         *,
         enabled: bool,
-        y_near: int,
-        scale_near: float,
-        y_far: int,
-        scale_far: float,
+        y_near: int | None = None,
+        scale_near: float | None = None,
+        y_far: int | None = None,
+        scale_far: float | None = None,
+        mode: str | None = None,
     ) -> None:
-        """Enable and configure DrawingPerspectiveSection in DrawingInspector."""
+        """Configure DrawingPerspectiveSection 3-mode selector and values in DrawingInspector."""
         from pacdesigner.inspector.drawing_inspector import DrawingInspector
 
         w = self._window.inspector_panel._current_widget
         assert isinstance(w, DrawingInspector)
         sec = w._perspective_section
-        sec._group_box.setChecked(enabled)
-        if enabled:
-            sec._y_near_spin.setValue(y_near)
-            sec._scale_near_spin.setValue(scale_near)
-            sec._y_far_spin.setValue(y_far)
-            sec._scale_far_spin.setValue(scale_far)
+        resolved_mode = mode if mode is not None else ("custom" if enabled else "disabled")
+        idx = sec._mode_combo.findData(resolved_mode)
+        assert idx >= 0, f"Unknown perspective mode: {resolved_mode}"
+        sec._mode_combo.setCurrentIndex(idx)
+        if resolved_mode == "custom":
+            if y_near is not None:
+                sec._y_near_spin.setValue(y_near)
+                sec._y_near_spin.editingFinished.emit()
+            if scale_near is not None:
+                sec._scale_near_spin.setValue(scale_near)
+                sec._scale_near_spin.editingFinished.emit()
+            if y_far is not None:
+                sec._y_far_spin.setValue(y_far)
+                sec._y_far_spin.editingFinished.emit()
+            if scale_far is not None:
+                sec._scale_far_spin.setValue(scale_far)
+                sec._scale_far_spin.editingFinished.emit()
         self._pace("Edited DrawingPerspectiveSection")
 
     def attach_and_edit_drawing_audio_emitter(

@@ -85,6 +85,9 @@ covered:
   F-FW-SCENE-RENDERING-003-C-003:
     hash: "30196"
     by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-003-C-004:
+    hash: "6b493"
+    by: [UC-FW-004]
   F-FW-SCENE-RENDERING-004-C-001:
     hash: "eeb74"
     by: [UC-FW-004]

@@ -126,7 +126,7 @@ def test_moving_image_object_id_validation_and_delegation(tmp_path: Path) -> Non
             movement=patrol,
         )
 
-    scene_mgr = SimpleNamespace(assets_path=tmp_path / "assets", register_entity=MagicMock())
+    scene_mgr = SimpleNamespace(assets_path=tmp_path / "assets", register_entity=MagicMock(), current_scene=None)
     drawable = MovingImageDrawable(model=model, scene_manager=scene_mgr)  # type: ignore[arg-type]
     mock_tex = MagicMock()
     with (

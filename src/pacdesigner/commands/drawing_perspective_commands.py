@@ -23,6 +23,7 @@ class UpdateDrawingPerspectiveScalingCommand(BaseCommand):
         drawing_id: str,
         perspective_scaling: PerspectiveScalingModel | None,
         clear_perspective_scaling: bool = False,
+        is_inheriting_perspective: bool | None = None,
         text: str = "Update Drawing Perspective Scaling",
     ) -> None:
         """Initialize UpdateDrawingPerspectiveScalingCommand.
@@ -32,6 +33,7 @@ class UpdateDrawingPerspectiveScalingCommand(BaseCommand):
             drawing_id: Target drawing identifier.
             perspective_scaling: New perspective scaling settings or None.
             clear_perspective_scaling: Whether perspective scaling should be explicitly cleared.
+            is_inheriting_perspective: Optional new scene perspective inheritance flag.
             text: Human-readable command description.
         """
         super().__init__(context=context, text=text)
@@ -40,18 +42,19 @@ class UpdateDrawingPerspectiveScalingCommand(BaseCommand):
             perspective_scaling.model_copy(deep=True) if perspective_scaling is not None else None
         )
         self._clear: bool = clear_perspective_scaling
+        self._new_inherit: bool | None = is_inheriting_perspective
 
         drawing = context.get_drawing(drawing_id=drawing_id)
         self._old_scaling: PerspectiveScalingModel | None = None
-        if (
-            isinstance(drawing, (AnimatedSpriteDrawingModel, MovingImageDrawingModel))
-            and drawing.perspective_scaling is not None
-        ):
-            self._old_scaling = drawing.perspective_scaling.model_copy(deep=True)
+        self._old_inherit: bool = True
+        if isinstance(drawing, (AnimatedSpriteDrawingModel, MovingImageDrawingModel)):
+            if drawing.perspective_scaling is not None:
+                self._old_scaling = drawing.perspective_scaling.model_copy(deep=True)
+            self._old_inherit = drawing.is_inheriting_perspective
 
     @override
     def redo(self) -> None:
-        """Apply new perspective scaling to drawing model."""
+        """Apply new perspective scaling and inheritance flag to drawing model."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not isinstance(drawing, (AnimatedSpriteDrawingModel, MovingImageDrawingModel)):
             return
@@ -61,15 +64,19 @@ class UpdateDrawingPerspectiveScalingCommand(BaseCommand):
             drawing.perspective_scaling = (
                 self._new_scaling.model_copy(deep=True) if self._new_scaling is not None else None
             )
+        if self._new_inherit is not None:
+            drawing.is_inheriting_perspective = self._new_inherit
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)
 
     @override
     def undo(self) -> None:
-        """Restore previous perspective scaling configuration on drawing model."""
+        """Restore previous perspective scaling and inheritance flag on drawing model."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not isinstance(drawing, (AnimatedSpriteDrawingModel, MovingImageDrawingModel)):
             return
         drawing.perspective_scaling = self._old_scaling.model_copy(deep=True) if self._old_scaling is not None else None
+        if self._new_inherit is not None:
+            drawing.is_inheriting_perspective = self._old_inherit
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)
