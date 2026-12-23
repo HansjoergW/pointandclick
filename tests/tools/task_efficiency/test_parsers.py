@@ -366,3 +366,65 @@ def test_transcript_analyzer_detects_prefixed_mcp_ast_inspector_tools(tmp_path: 
     assert report.ast_inspection_count == 3
     assert report.module_map_inspections == 1
     assert report.ast_to_view_ratio == 3.0
+
+
+def test_merge_phase_metrics_combines_prep_and_impl_counters() -> None:
+    """Verify merge_phase_metrics merges counters, preserves impl orientation, and computes modified files."""
+    from collections import Counter
+
+    from tools.task_efficiency.parsers.event_stream import TranscriptParseMetrics, merge_phase_metrics
+
+    prep = TranscriptParseMetrics(
+        total_steps=4,
+        user_turns=1,
+        planner_turns=2,
+        tool_counter=Counter({"read_file": 2}),
+        file_view_counter=Counter({"docs/a.md": 1, "docs/b.md": 1}),
+        prep_tool_calls=2,
+        prep_user_turns=1,
+        prep_orientation_calls=2,
+        impl_orientation_calls=99,  # Must not leak into merged impl_orientation_calls
+        models_used=["ModelA"],
+        lines_added=5,
+        lines_deleted=1,
+        modified_files_count=1,
+        inspected_lines_count=40,
+        re_edited_files_count=0,
+        failed_edits_count=1,
+    )
+    impl = TranscriptParseMetrics(
+        total_steps=6,
+        user_turns=1,
+        planner_turns=3,
+        tool_counter=Counter({"read_file": 1, "edit_file": 2}),
+        file_view_counter=Counter({"src/x.py": 1}),
+        impl_tool_calls=3,
+        impl_user_turns=1,
+        impl_orientation_calls=1,
+        models_used=["ModelB"],
+        lines_added=10,
+        lines_deleted=4,
+        modified_files_count=2,
+        inspected_lines_count=20,
+        re_edited_files_count=1,
+        failed_edits_count=0,
+        in_implementation=True,
+        first_impl_edit_encountered=True,
+    )
+
+    merged = merge_phase_metrics(prep=prep, impl=impl)
+    assert merged.total_steps == 10
+    assert merged.user_turns == 2
+    assert merged.planner_turns == 5
+    assert merged.tool_counter == Counter({"read_file": 3, "edit_file": 2})
+    assert merged.prep_orientation_calls == 2
+    assert merged.impl_orientation_calls == 1
+    assert merged.models_used == ["ModelA", "ModelB"]
+    assert merged.lines_added == 15
+    assert merged.lines_deleted == 5
+    assert merged.modified_files_count == 3
+    assert merged.inspected_lines_count == 60
+    assert merged.re_edited_files_count == 1
+    assert merged.failed_edits_count == 1
+    assert merged.in_implementation is True
+    assert merged.first_impl_edit_encountered is True
