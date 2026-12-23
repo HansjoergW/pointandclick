@@ -43,7 +43,7 @@ IGNORED_FRAMEWORK_METHODS = frozenset(
 )
 
 
-def _has_exempt_decorator(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+def _has_exempt_decorator(*, node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
     """Checks whether a function/method has an exempt decorator (e.g. @property)."""
     for dec in node.decorator_list:
         if isinstance(dec, ast.Name) and dec.id in EXEMPT_DECORATORS:
@@ -58,7 +58,7 @@ def _has_exempt_decorator(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
     return False
 
 
-def normalize_docstring(docstring: str) -> str:
+def normalize_docstring(*, docstring: str) -> str:
     """Normalizes docstring text for deterministic hashing.
 
     Args:
@@ -72,7 +72,7 @@ def normalize_docstring(docstring: str) -> str:
     return "\n".join(lines)
 
 
-def hash_docstring(docstring: str) -> str:
+def hash_docstring(*, docstring: str) -> str:
     """Computes a deterministic SHA-256 hash for a normalized docstring.
 
     Args:
@@ -81,7 +81,7 @@ def hash_docstring(docstring: str) -> str:
     Returns:
         Hex-encoded SHA-256 digest string.
     """
-    normalized = normalize_docstring(docstring)
+    normalized = normalize_docstring(docstring=docstring)
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
 
 
@@ -131,7 +131,7 @@ def save_audit_cache(
     cache_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
-def _compute_module_path(py_file: Path, repo_root: Path) -> str:
+def _compute_module_path(*, py_file: Path, repo_root: Path) -> str:
     """Computes the dotted Python module path relative to repo root."""
     rel_file = py_file.relative_to(repo_root)
     parts = list(rel_file.with_suffix("").parts)
@@ -142,7 +142,7 @@ def _compute_module_path(py_file: Path, repo_root: Path) -> str:
     return ".".join(parts)
 
 
-def _extract_from_class_node(class_node: ast.ClassDef, module_path: str) -> dict[str, str]:
+def _extract_from_class_node(*, class_node: ast.ClassDef, module_path: str) -> dict[str, str]:
     """Extracts public method docstrings from an AST ClassDef node."""
     if class_node.name.startswith("_"):
         return {}
@@ -152,7 +152,7 @@ def _extract_from_class_node(class_node: ast.ClassDef, module_path: str) -> dict
             continue
         if item.name.startswith("_") or item.name in IGNORED_FRAMEWORK_METHODS:
             continue
-        if _has_exempt_decorator(item):
+        if _has_exempt_decorator(node=item):
             continue
         doc = ast.get_docstring(item)
         if doc:
@@ -160,9 +160,9 @@ def _extract_from_class_node(class_node: ast.ClassDef, module_path: str) -> dict
     return results
 
 
-def _extract_from_file(py_file: Path, repo_root: Path) -> dict[str, str]:
+def _extract_from_file(*, py_file: Path, repo_root: Path) -> dict[str, str]:
     """Extracts public function and method docstrings from a single Python file."""
-    module_path = _compute_module_path(py_file, repo_root)
+    module_path = _compute_module_path(py_file=py_file, repo_root=repo_root)
     if not module_path:
         return {}
 
@@ -177,14 +177,14 @@ def _extract_from_file(py_file: Path, repo_root: Path) -> dict[str, str]:
             is_valid = (
                 not node.name.startswith("_")
                 and node.name not in IGNORED_FRAMEWORK_METHODS
-                and not _has_exempt_decorator(node)
+                and not _has_exempt_decorator(node=node)
             )
             if is_valid:
                 doc = ast.get_docstring(node)
                 if doc:
                     results[f"{module_path}.{node.name}"] = doc.strip()
         elif isinstance(node, ast.ClassDef):
-            results.update(_extract_from_class_node(node, module_path))
+            results.update(_extract_from_class_node(class_node=node, module_path=module_path))
     return results
 
 
@@ -207,7 +207,7 @@ def extract_public_docstrings(
         if not root.exists():
             continue
         for py_file in root.rglob("*.py"):
-            extracted.update(_extract_from_file(py_file, repo_root))
+            extracted.update(_extract_from_file(py_file=py_file, repo_root=repo_root))
     return extracted
 
 
@@ -227,14 +227,14 @@ def compute_audit_delta(
     """
     pending: dict[str, str] = {}
     for symbol, doc in extracted.items():
-        if symbol not in cache or hash_docstring(doc) != cache[symbol]:
+        if symbol not in cache or hash_docstring(docstring=doc) != cache[symbol]:
             pending[symbol] = doc
     return pending
 
 
 def chunk_docstrings(
-    docstrings: dict[str, str],
     *,
+    docstrings: dict[str, str],
     batch_size: int = 20,
 ) -> list[dict[str, str]]:
     """Chunks a docstring mapping into batches of fixed maximum size.

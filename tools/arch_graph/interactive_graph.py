@@ -85,9 +85,7 @@ def generate_interactive_html(
         )
 
     edges: list[dict[str, object]] = []
-    edge_id = 0
-    for src, dst in sorted(data.edges):
-        edge_id += 1
+    for edge_id, (src, dst) in enumerate(sorted(data.edges), start=1):
         is_bidi = frozenset([src, dst]) in bidirectional_pairs
         edges.append(
             {

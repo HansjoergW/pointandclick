@@ -11,7 +11,7 @@ from tools.indexing.module_map import update_module_map_file, verify_module_map_
 from tools.indexing.test_index import update_test_index_file, verify_test_index_sync
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(*, argv: list[str] | None = None) -> int:
     """CLI orchestrator for codebase indizes and module map."""
     parser = argparse.ArgumentParser(
         description="Generate or verify pacframework codebase indizes and architectural module map."

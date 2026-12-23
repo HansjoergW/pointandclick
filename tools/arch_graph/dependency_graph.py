@@ -26,7 +26,7 @@ def generate_mermaid_graph(
 
     lines: list[str] = ["```mermaid", "graph TD"]
 
-    def node_id(name: str) -> str:
+    def node_id(*, name: str) -> str:
         return name.replace(".", "_")
 
     if group_by_subpackage:
@@ -46,11 +46,11 @@ def generate_mermaid_graph(
                     short_label = f"🎨 {mod.replace('pacdesigner.', '')}"
                 else:
                     short_label = mod.replace("pacframework.", "")
-                lines.append(f'        {node_id(mod)}["{short_label}"]')
+                lines.append(f'        {node_id(name=mod)}["{short_label}"]')
             lines.append("    end")
 
     for src, dst in sorted(data.edges):
-        lines.append(f"    {node_id(src)} --> {node_id(dst)}")
+        lines.append(f"    {node_id(name=src)} --> {node_id(name=dst)}")
 
     lines.append("```")
     return "\n".join(lines)

@@ -52,6 +52,113 @@ def _collect_e2e_summaries(
     return summaries
 
 
+_DRAFT_STATUSES = frozenset({"DRAFT", "PLANNED", "DEFINED"})
+_FEATURE_BLOCK_RE = re.compile(r"^###\s+(F-[A-Z0-9-]+)\b", re.MULTILINE)
+_STATUS_RE = re.compile(r"-\s+\*\*Status:\*\*\s*`?([A-Z_]+)`?", re.IGNORECASE)
+_TESTED_RE = re.compile(r"-\s+\*\*Tested:\*\*\s*`?(true|false)`?", re.IGNORECASE)
+_HASH_PENDING_RE = re.compile(r"-\s+\*\*Hash:\*\*\s*`?pending`?", re.IGNORECASE)
+_CONSTRAINT_ROW_RE = re.compile(
+    r"^\|\s*`?((?:F-[A-Z0-9-]+-)?C-\d+)`?\s*\|[^|]*\|\s*`?([A-Z_]+)`?\s*\|\s*`?(true|false)`?\s*\|(.*)$",
+    re.MULTILINE | re.IGNORECASE,
+)
+
+
+def _record_item_status(
+    *,
+    status: str,
+    is_tested: bool,
+    totals: dict[str, int],
+    doc_counts: dict[str, int],
+) -> None:
+    """Increment aggregate and per-document feature/constraint status counters."""
+    totals["total"] += 1
+    doc_counts["total"] += 1
+    if is_tested:
+        totals["tested"] += 1
+    if status in _DRAFT_STATUSES:
+        totals["draft_planned"] += 1
+        doc_counts["draft_defined"] += 1
+    elif status == "IMPLEMENTED":
+        totals["implemented"] += 1
+        key = "implemented_tested" if is_tested else "implemented_untested"
+        doc_counts[key] += 1
+
+
+def _parse_spec_document_stats(
+    *,
+    spec_path: Path,
+    drift_by_doc: dict[tuple[Path, str], set[str]],
+    features: dict[str, int],
+    constraints: dict[str, int],
+    summary: Any,
+) -> dict[str, Any]:
+    """Parse feature/constraint counts and E2E rollups for a single spec document."""
+    content = spec_path.read_text(encoding="utf-8")
+    f_drift_ids = set(drift_by_doc.get((spec_path.resolve(), "feature"), set()))
+    c_drift_ids = set(drift_by_doc.get((spec_path.resolve(), "constraint"), set()))
+    doc_f = {"total": 0, "drift": 0, "draft_defined": 0, "implemented_untested": 0, "implemented_tested": 0}
+    doc_c = {"total": 0, "drift": 0, "draft_defined": 0, "implemented_untested": 0, "implemented_tested": 0}
+
+    matches = list(_FEATURE_BLOCK_RE.finditer(content))
+    for idx, match in enumerate(matches):
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(content)
+        block = content[match.start() : end]
+        if _HASH_PENDING_RE.search(block):
+            f_drift_ids.add(match.group(1))
+        st_m = _STATUS_RE.search(block)
+        ts_m = _TESTED_RE.search(block)
+        _record_item_status(
+            status=st_m.group(1).upper() if st_m else "DRAFT",
+            is_tested=bool(ts_m and ts_m.group(1).lower() == "true"),
+            totals=features,
+            doc_counts=doc_f,
+        )
+
+    for c_m in _CONSTRAINT_ROW_RE.finditer(content):
+        if "pending" in c_m.group(4).lower():
+            c_drift_ids.add(c_m.group(1))
+        _record_item_status(
+            status=c_m.group(2).upper(),
+            is_tested=c_m.group(3).lower() == "true",
+            totals=constraints,
+            doc_counts=doc_c,
+        )
+
+    doc_f["drift"] = len(f_drift_ids)
+    doc_c["drift"] = len(c_drift_ids)
+
+    e2e_f: dict[str, int] | None = None
+    e2e_c: dict[str, int] | None = None
+    if summary is not None:
+        features["e2e_covered"] += summary.covered_features
+        features["e2e_implicit"] += summary.implicit_features
+        constraints["e2e_covered"] += summary.covered_constraints
+        constraints["e2e_implicit"] += summary.implicit_constraints
+        e2e_f = {
+            "total": summary.total_features,
+            "covered": summary.covered_features,
+            "implicit": summary.implicit_features,
+            "skipped": summary.skipped_features,
+            "partial_uncovered": summary.partial_features + summary.uncovered_features,
+        }
+        e2e_c = {
+            "total": summary.total_constraints,
+            "covered": summary.covered_constraints,
+            "implicit": summary.implicit_constraints,
+            "skipped": summary.skipped_constraints,
+            "partial_uncovered": summary.uncovered_constraints,
+        }
+
+    return {
+        "name": spec_path.name,
+        "domain": spec_path.parent.name.upper(),
+        "features": doc_f,
+        "constraints": doc_c,
+        "e2e_features": e2e_f,
+        "e2e_constraints": e2e_c,
+    }
+
+
 def _compute_spec_stats(
     *,
     specs_root: Path = SPECS_ROOT,
@@ -70,11 +177,8 @@ def _compute_spec_stats(
         if specs_root.exists()
         else []
     )
-    draft_statuses = {"DRAFT", "PLANNED", "DEFINED"}
-
     features = {"total": 0, "draft_planned": 0, "implemented": 0, "tested": 0, "e2e_covered": 0, "e2e_implicit": 0}
     constraints = {"total": 0, "draft_planned": 0, "implemented": 0, "tested": 0, "e2e_covered": 0, "e2e_implicit": 0}
-    documents: list[dict[str, Any]] = []
 
     e2e_summaries = _collect_e2e_summaries(
         specs_root=specs_root,
@@ -89,103 +193,16 @@ def _compute_spec_stats(
             key = (Path(rec.spec_path).resolve(), rec.kind)
             drift_by_doc.setdefault(key, set()).add(rec.item_id)
 
-    feature_block_re = re.compile(r"^###\s+(F-[A-Z0-9-]+)\b", re.MULTILINE)
-    status_re = re.compile(r"-\s+\*\*Status:\*\*\s*`?([A-Z_]+)`?", re.IGNORECASE)
-    tested_re = re.compile(r"-\s+\*\*Tested:\*\*\s*`?(true|false)`?", re.IGNORECASE)
-    hash_pending_re = re.compile(r"-\s+\*\*Hash:\*\*\s*`?pending`?", re.IGNORECASE)
-    constraint_row_re = re.compile(
-        r"^\|\s*`?((?:F-[A-Z0-9-]+-)?C-\d+)`?\s*\|[^|]*\|\s*`?([A-Z_]+)`?\s*\|\s*`?(true|false)`?\s*\|(.*)$",
-        re.MULTILINE | re.IGNORECASE,
-    )
-
-    for spec_path in spec_files:
-        content = spec_path.read_text(encoding="utf-8")
-        f_drift_ids = set(drift_by_doc.get((spec_path.resolve(), "feature"), set()))
-        c_drift_ids = set(drift_by_doc.get((spec_path.resolve(), "constraint"), set()))
-        doc_f = {"total": 0, "drift": 0, "draft_defined": 0, "implemented_untested": 0, "implemented_tested": 0}
-        doc_c = {"total": 0, "drift": 0, "draft_defined": 0, "implemented_untested": 0, "implemented_tested": 0}
-
-        matches = list(feature_block_re.finditer(content))
-        for idx, match in enumerate(matches):
-            end = matches[idx + 1].start() if idx + 1 < len(matches) else len(content)
-            block = content[match.start() : end]
-            feature_id = match.group(1)
-            if hash_pending_re.search(block):
-                f_drift_ids.add(feature_id)
-            features["total"] += 1
-            doc_f["total"] += 1
-            st_m = status_re.search(block)
-            status = st_m.group(1).upper() if st_m else "DRAFT"
-            ts_m = tested_re.search(block)
-            is_tested = bool(ts_m and ts_m.group(1).lower() == "true")
-            if is_tested:
-                features["tested"] += 1
-            if status in draft_statuses:
-                features["draft_planned"] += 1
-                doc_f["draft_defined"] += 1
-            elif status == "IMPLEMENTED":
-                features["implemented"] += 1
-                if is_tested:
-                    doc_f["implemented_tested"] += 1
-                else:
-                    doc_f["implemented_untested"] += 1
-
-        for c_m in constraint_row_re.finditer(content):
-            constraint_id = c_m.group(1)
-            if "pending" in c_m.group(4).lower():
-                c_drift_ids.add(constraint_id)
-            constraints["total"] += 1
-            doc_c["total"] += 1
-            status = c_m.group(2).upper()
-            is_tested = c_m.group(3).lower() == "true"
-            if is_tested:
-                constraints["tested"] += 1
-            if status in draft_statuses:
-                constraints["draft_planned"] += 1
-                doc_c["draft_defined"] += 1
-            elif status == "IMPLEMENTED":
-                constraints["implemented"] += 1
-                if is_tested:
-                    doc_c["implemented_tested"] += 1
-                else:
-                    doc_c["implemented_untested"] += 1
-
-        doc_f["drift"] = len(f_drift_ids)
-        doc_c["drift"] = len(c_drift_ids)
-
-        summary = e2e_summaries.get((spec_path.parent.name, spec_path.stem))
-        e2e_f: dict[str, int] | None = None
-        e2e_c: dict[str, int] | None = None
-        if summary is not None:
-            features["e2e_covered"] += summary.covered_features
-            features["e2e_implicit"] += summary.implicit_features
-            constraints["e2e_covered"] += summary.covered_constraints
-            constraints["e2e_implicit"] += summary.implicit_constraints
-            e2e_f = {
-                "total": summary.total_features,
-                "covered": summary.covered_features,
-                "implicit": summary.implicit_features,
-                "skipped": summary.skipped_features,
-                "partial_uncovered": summary.partial_features + summary.uncovered_features,
-            }
-            e2e_c = {
-                "total": summary.total_constraints,
-                "covered": summary.covered_constraints,
-                "implicit": summary.implicit_constraints,
-                "skipped": summary.skipped_constraints,
-                "partial_uncovered": summary.uncovered_constraints,
-            }
-
-        documents.append(
-            {
-                "name": spec_path.name,
-                "domain": spec_path.parent.name.upper(),
-                "features": doc_f,
-                "constraints": doc_c,
-                "e2e_features": e2e_f,
-                "e2e_constraints": e2e_c,
-            }
+    documents = [
+        _parse_spec_document_stats(
+            spec_path=spec_path,
+            drift_by_doc=drift_by_doc,
+            features=features,
+            constraints=constraints,
+            summary=e2e_summaries.get((spec_path.parent.name, spec_path.stem)),
         )
+        for spec_path in spec_files
+    ]
 
     return {
         "spec_docs": len(spec_files),
@@ -210,11 +227,10 @@ def generate_dashboard_html(
     elif index_path.exists():
         index_data: dict[str, dict[str, Any]] = json.loads(index_path.read_text(encoding="utf-8"))
 
-        def _sort_key(item: tuple[str, dict[str, Any]]) -> str:
-            ts = str(item[1].get("commit_timestamp") or "")
-            return ts if ts else f"9999-{item[0]}"
-
-        sorted_items = sorted(index_data.items(), key=_sort_key)
+        sorted_items = sorted(
+            index_data.items(),
+            key=lambda item: str(item[1].get("commit_timestamp") or "") or f"9999-{item[0]}",
+        )
         for tid, row in sorted_items:
             raw_ts = str(row.get("commit_timestamp") or "")
             date_str = raw_ts[:10] if len(raw_ts) >= 10 else "-"

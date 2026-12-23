@@ -52,10 +52,10 @@ Extend `run_qa.py` (`tools/runqa/runner.py`) to include `tools/` in both Ruff fo
 
 ### 2. Functional & Technical Acceptance Criteria
 - [x] `is_source_or_test_file()` returns `True` for paths under `tools/` (e.g. `tools/runqa/runner.py`, `c:/.../tools/task_efficiency/parsers/event_stream.py`) while preserving exact behavior for `src/`, `tests/`, `demo_game/src/`, `demo_game/tests/`, and non-code paths (`docs/`, `README.md`).
-- [ ] `poetry run ruff check tools/` and `poetry run ruff format --check tools/` exit with code `0` and `0` errors across all Python modules in `tools/`.
+- [x] `poetry run ruff check tools/` and `poetry run ruff format --check tools/` exit with code `0` and `0` errors across all Python modules in `tools/`.
 - [x] `pyproject.toml` includes `"tools"` in `[tool.ruff].src` and declares narrow `E501` per-file ignores solely for embedded HTML/JS/CSS template-string modules (`tools/task_efficiency/dashboard/{scripts,sections,chart_scripts,styles}.py`, `tools/arch_graph/html_templates.py`).
-- [ ] `tools/runqa/runner.py` includes `"tools/"` in both `Ruff Format Check (Framework)` and `Ruff Lint Check (Framework)` commands so both `run_qa.py --preflight` and full `run_qa.py` enforce Ruff on `tools/`.
-- [ ] Unit tests in `tests/tools/task_efficiency/test_phases.py` and `tests/tools/runqa/test_runner.py` verify `tools/` classification and `run_qa.py` Ruff command targets, and all existing `tests/tools/` suites pass with zero regressions.
+- [x] `tools/runqa/runner.py` includes `"tools/"` in both `Ruff Format Check (Framework)` and `Ruff Lint Check (Framework)` commands so both `run_qa.py --preflight` and full `run_qa.py` enforce Ruff on `tools/`.
+- [x] Unit tests in `tests/tools/task_efficiency/test_phases.py` and `tests/tools/runqa/test_runner.py` verify `tools/` classification and `run_qa.py` Ruff command targets, and all existing `tests/tools/` suites pass with zero regressions.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -90,7 +90,7 @@ If a decision affects the global architecture, write an ADR first or update the 
     - Source: `tools/ase_compliance/builtin_rules/` (`code/shims.py`, `code/python_rules.py`, `code/tool_config.py`, `code/signature_rules.py`, `code/keyword_only.py`, `code/line_endings.py`, `code/naming_rules.py`, `code/packaging.py`, `code/ui_complexity.py`, `docs/guideline_freshness.py`, `docs/doc_rules.py`, `docs/frontmatter.py`, `docs/yaml_rules.py`, `docs/markdown_rules.py`, `tests/test_hygiene.py`, `tests/test_assertion_rules.py`, `tests/test_isolation.py`, `tests/test_rules.py`, `tests/test_structure.py`) and `tools/ase_compliance/governance/` (`spec/e2e_coverage.py`, `task/validator.py`, `task/archive_checks.py`)
     - Tests: `tests/tools/ase_compliance/` (verify zero regressions; adapt any call sites for keyword-only `*` fixes)
     - Gate: `poetry run ruff check tools/ase_compliance/` + `poetry run pytest tests/tools/ase_compliance/ -q` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Remediate Remaining `tools/` Ruff Violations & Enable `tools/` in `run_qa.py`**
+  - [x] **WP3: Remediate Remaining `tools/` Ruff Violations & Enable `tools/` in `run_qa.py`**
     - Source: `tools/docstring_judge/cache.py`, `tools/indexing/` (`ast_common.py`, `code_index.py`, `module_map.py`, `__init__.py`, `__main__.py`), `tools/arch_graph/` (`extractor.py`, `dependency_graph.py`, `interactive_graph.py`, `__init__.py`), `tools/ast_mcp/tools.py`, `tools/task_efficiency/` (`dashboard/builder.py`, `dashboard/__main__.py`, `parsers/telemetry.py`), `tools/runqa/` (`parsers.py`, `cli.py`, `runner.py`)
     - Tests: `tests/tools/runqa/test_runner.py` (assert `tools/` included in Ruff Format & Ruff Lint `CheckSpec`), regression run on `tests/tools/`
     - Gate: `poetry run ruff check tools/` + `poetry run ruff format --check tools/` + `poetry run pytest tests/tools/ -q` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -141,16 +141,27 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] `tools/ase_compliance/builtin_rules/docs/` (`doc_rules.py`, `frontmatter.py`, `guideline_freshness.py`, `markdown_rules.py`, `yaml_rules.py`) — enforced keyword-only `parse_frontmatter(*, content)`, simplified boolean returns, wrapped long lines.
   - [MODIFY] `tools/ase_compliance/builtin_rules/tests/` (`test_assertion_rules.py`, `test_hygiene.py`, `test_isolation.py`, `test_rules.py`, `test_structure.py`) — collapsed nested `if`s and wrapped long lines.
   - [MODIFY] `tools/ase_compliance/governance/` (`spec/e2e_coverage.py`, `task/archive_checks.py`, `task/validator.py`) — extracted `_parse_manifest_bucket_entries`, `_validate_manifest_and_markers`, `_validate_archive_feature_implementation`, `_validate_ready_feature_implementation`; enforced keyword-only `main(*, argv)`.
+- [x] **WP3: Remaining `tools/` Ruff Remediation & `run_qa.py` Enforcement**
+  - [MODIFY] `tools/arch_graph/` (`__init__.py`, `dependency_graph.py`, `extractor.py`, `html_templates.py`, `interactive_graph.py`) — extracted `_extract_file_imports` and `_resolve_edges`, switched to `enumerate()`, stripped trailing whitespace, added `# ruff: ignore[PLR0917]` for PEP 562 `__getattr__`.
+  - [MODIFY] `tools/ast_mcp/tools.py` — wrapped long description string.
+  - [MODIFY] `tools/docstring_judge/cache.py` — enforced keyword-only `*` on internal and public helpers.
+  - [MODIFY] `tools/indexing/` (`__init__.py`, `__main__.py`, `ast_common.py`, `code_index.py`, `module_map.py`) — extracted `_extract_explicit_all`, enforced keyword-only `*` on helpers and `main`, wrapped long line, added `# ruff: ignore[PLR0917]` for PEP 562 `__getattr__`.
+  - [MODIFY] `tools/runqa/` (`cli.py`, `parsers.py`, `runner.py`) — extracted `_parse_compliance_failure_line`, enforced keyword-only `main(*, args)`, and added `"tools/"` to both Ruff Format and Ruff Lint `CheckSpec` commands.
+  - [MODIFY] `tools/task_efficiency/` (`dashboard/__main__.py`, `dashboard/builder.py`, `parsers/telemetry.py`) — extracted `_record_item_status` and `_parse_spec_document_stats`, switched to `itertools.pairwise()`, enforced keyword-only `main(*, argv)`.
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests (WP1)**
   - [MODIFY] [test_phases.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_phases.py) — added assertions for `tools/` paths in `test_is_source_or_test_file()`.
 - [x] **Unit Tests (WP2)**
   - [MODIFY] [test_task_governance.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_task_governance.py) — updated `main(argv=...)` call site for keyword-only signature.
+- [x] **Unit Tests (WP3)**
+  - [MODIFY] [test_docstring_cache.py](file:///c:/ieu/projects/pointAndClick/tests/tools/docstring_judge/test_docstring_cache.py) — updated `normalize_docstring`, `hash_docstring`, and `chunk_docstrings` call sites for keyword-only signatures.
+  - [MODIFY] [test_runner.py](file:///c:/ieu/projects/pointAndClick/tests/tools/runqa/test_runner.py) — added `test_build_check_suite_includes_tools_in_ruff_checks()`.
 
 ### 3. Execution Log / Notes
 - **WP1 Complete:** Updated `is_source_or_test_file()` and `pyproject.toml`. Targeted tests (63/63) and preflight verified. Committed (`098f21e0`).
-- **WP2 Complete:** Resolved all 72 Ruff violations across `tools/ase_compliance/` (52 files formatted, 0 lint errors). Targeted tests (`tests/tools/ase_compliance/`) and preflight verified.
+- **WP2 Complete:** Resolved all 72 Ruff violations across `tools/ase_compliance/` (52 files formatted, 0 lint errors). Targeted tests (114/114) and preflight verified. Committed (`c9ce060d`).
+- **WP3 Complete:** Resolved all remaining 37 Ruff violations across `tools/` (107 files formatted, 0 lint errors) and added `"tools/"` to Ruff Format/Lint checks in `tools/runqa/runner.py`. All 332 `tests/tools/` tests and `--preflight` passed.
 
 ---
 

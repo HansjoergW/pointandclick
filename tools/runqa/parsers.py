@@ -140,6 +140,25 @@ def parse_pytest_functional_output(*, raw: str) -> str:
     return "\n\n".join(parts)
 
 
+def _parse_compliance_failure_line(*, line: str, stripped: str, violation_lines: list[str]) -> None:
+    """Append actionable compliance diagnostics from a single pytest failure line."""
+    if re.match(r"^_{3,}\s+test_\w+\s+_{3,}$", stripped):
+        violation_lines.append(f"FAILED CHECK: {stripped.strip('_ ')}")
+        return
+    if stripped.startswith(("E   AssertionError:", "AssertionError:")):
+        msg = re.sub(r"^(?:E\s+)?AssertionError:\s*", "", stripped)
+        if msg:
+            violation_lines.append(msg)
+        return
+    if stripped.startswith(("E   ", "> ")):
+        content = re.sub(r"^(?:E\s{1,4}|>\s{1,4})", "", line)
+        if any(k in content for k in ("[", "Problem:", "Fix:", "Rule doc:", "Violations:াদে")):
+            violation_lines.append(content)
+        return
+    if any(stripped.startswith(k) for k in ("[", "Problem:", "Fix:", "Rule doc:")) or "violations:" in stripped:
+        violation_lines.append(line)
+
+
 def parse_pytest_compliance_output(*, raw: str) -> str:
     """Parse compliance test output, extracting actionable rule violations while stripping pytest boilerplates.
 
@@ -155,69 +174,31 @@ def parse_pytest_compliance_output(*, raw: str) -> str:
     if not raw.strip():
         return ""
 
-    lines = raw.splitlines()
     in_failures = False
     in_summary = False
-
     violation_lines: list[str] = []
     summary_lines: list[str] = []
 
-    for line in lines:
+    for line in raw.splitlines():
         stripped = line.strip()
-
-        # Section boundaries
-        if re.search(r"^=+\s+FAILURES\s+=+$", stripped) or re.search(r"^=+\s+ERRORS\s+=+$", stripped):
-            in_failures = True
-            in_summary = False
+        if re.search(r"^=+\s+(?:FAILURES|ERRORS)\s+=+$", stripped):
+            in_failures, in_summary = True, False
             continue
-        elif re.search(r"^=+\s+warnings summary\s+=+$", stripped):
-            in_failures = False
-            in_summary = False
+        if re.search(r"^=+\s+short test summary info\s+=+$", stripped):
+            in_failures, in_summary = False, True
             continue
-        elif re.search(r"^=+\s+short test summary info\s+=+$", stripped):
-            in_failures = False
-            in_summary = True
-            continue
-        elif re.search(r"^=+\s+.+\s+=+$", stripped):
-            in_failures = False
-            in_summary = False
+        if re.search(r"^=+\s+.+\s+=+$", stripped):
+            in_failures, in_summary = False, False
             continue
 
         if in_failures:
-            # Strip standard pytest test name underlines and python assertion frames
-            if re.match(r"^_{3,}\s+test_\w+\s+_{3,}$", stripped):
-                violation_lines.append(f"FAILED CHECK: {stripped.strip('_ ')}")
-                continue
-            if stripped.startswith("E   AssertionError:") or stripped.startswith("AssertionError:"):
-                msg = re.sub(r"^(?:E\s+)?AssertionError:\s*", "", stripped)
-                if msg:
-                    violation_lines.append(msg)
-                continue
-            if stripped.startswith("E   ") or stripped.startswith("> "):
-                content = re.sub(r"^(?:E\s{1,4}|>\s{1,4})", "", line)
-                if any(k in content for k in ("[", "Problem:", "Fix:", "Rule doc:", "Violations:াদে")):
-                    violation_lines.append(content)
-                continue
-            # Keep raw violation lines if they contain structured rules or details
-            if any(stripped.startswith(k) for k in ("[", "Problem:", "Fix:", "Rule doc:")) or "violations:" in stripped:
-                violation_lines.append(line)
-        elif in_summary:
-            if stripped.startswith("FAILED ") or stripped.startswith("ERROR "):
-                summary_lines.append(stripped)
+            _parse_compliance_failure_line(line=line, stripped=stripped, violation_lines=violation_lines)
+        elif in_summary and stripped.startswith(("FAILED ", "ERROR ")):
+            summary_lines.append(stripped)
 
-    parts: list[str] = []
-    clean_violations = "\n".join(violation_lines).strip()
-    clean_summary = "\n".join(summary_lines).strip()
-
-    if clean_violations:
-        parts.append(clean_violations)
-    if clean_summary:
-        parts.append(clean_summary)
-
-    # Fallback to functional parser if compliance heuristics extracted nothing
+    parts = [p for p in ("\n".join(violation_lines).strip(), "\n".join(summary_lines).strip()) if p]
     if not parts:
         return parse_pytest_functional_output(raw=raw)
-
     return "\n\n".join(parts)
 
 

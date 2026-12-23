@@ -210,7 +210,9 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
             "properties": {
                 "package": {
                     "type": "string",
-                    "description": "Package path or dotted name (e.g. 'pacframework.core.scene' or 'src/pacdesigner/app')",
+                    "description": (
+                        "Package path or dotted name (e.g. 'pacframework.core.scene' or 'src/pacdesigner/app')"
+                    ),
                 }
             },
             "required": ["package"],

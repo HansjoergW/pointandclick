@@ -50,7 +50,7 @@ def extract_docstring_summary(*, file_path: Path) -> str:
     try:
         raw_text = file_path.read_text(encoding="utf-8")
         tree = ast.parse(raw_text, filename=str(file_path))
-        return get_first_docstring_line(ast.get_docstring(tree))
+        return get_first_docstring_line(docstring=ast.get_docstring(tree))
     except Exception:
         return ""
 
@@ -141,7 +141,10 @@ def generate_module_map_content(*, root_dir: Path | None = None) -> str:
         "title: Architectural Package and Module Map",
         "type: architecture",
         "status: approved",
-        "description: Concise high-level orientation map of framework subsystems, designer packages, and primary entrypoints.",
+        (
+            "description: Concise high-level orientation map of framework subsystems, "
+            "designer packages, and primary entrypoints."
+        ),
         "tags: [architecture, module-map, orientation, subsystems]",
         "---",
         "",

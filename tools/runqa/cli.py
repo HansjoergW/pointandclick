@@ -97,7 +97,7 @@ def _flush_results(
             print(SEPARATOR)
 
 
-def main(args: list[str] | None = None) -> None:
+def main(*, args: list[str] | None = None) -> None:
     """Run all QA checks and print a summary.
 
     Args:

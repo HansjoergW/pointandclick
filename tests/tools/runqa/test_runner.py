@@ -72,3 +72,17 @@ def test_build_check_suite_full() -> None:
     assert "ASE Static Compliance Check" in names
     assert "Docstring Audit Cache Check" not in names
     assert "Pytest Functional (Demo Game)" in names
+
+
+def test_build_check_suite_includes_tools_in_ruff_checks() -> None:
+    """Verify both Ruff format and Ruff lint checks target src/, tests/, and tools/."""
+    for is_preflight in (True, False):
+        suite = {c.name: c for c in build_check_suite(is_preflight=is_preflight, demo_python="python")}
+        fmt_cmd = suite["Ruff Format Check (Framework)"].command
+        lint_cmd = suite["Ruff Lint Check (Framework)"].command
+        assert "src/" in fmt_cmd
+        assert "tests/" in fmt_cmd
+        assert "tools/" in fmt_cmd
+        assert "src/" in lint_cmd
+        assert "tests/" in lint_cmd
+        assert "tools/" in lint_cmd
