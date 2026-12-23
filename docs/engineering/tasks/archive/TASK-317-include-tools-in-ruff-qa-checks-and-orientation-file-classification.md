@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-317: Include tools in Ruff QA checks and orientation file classification
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Trigger Retrospective: [TASK-316](../archive/TASK-316-decompose-transcriptanalyzer-and-fix-batched-edit-file-churn-counting.md)
@@ -215,29 +215,30 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 66 agent steps
+- **Phases (Tools & Turns):** Prep: 13 tools (2 user turns) | Impl: 173 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 12 calls (before first code edit) | Prep Orient: 13 calls
+- **Total Tool Invocations:** 186
+- **Top Tools:** `read_file`: 72 (38.7%), `edit_file`: 59 (31.7%), `run_command`: 19 (10.2%), `call_mcp_tool`: 18 (9.7%), `update_focus`: 11 (5.9%)
+- **Code Churn:** +1858 / -1544 lines (Net: +314, Total: 3402 across 48 files)
+- **Read-to-Write Ratio:** 1.20 | **AST-to-View Ratio:** 0.25 | **Targeted Inspection Ratio:** 0.26
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `python_rules.py` (4 views): `c:/ieu/projects/pointAndClick/tools/ase_compliance/builtin_rules/code/python_rules.py`
+  - `shims.py` (4 views): `c:/ieu/projects/pointAndClick/tools/ase_compliance/builtin_rules/code/shims.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (4x on 'python_rules.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'shims.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- When converting helper functions in `tools/` to keyword-only signatures (`*`), always query `ast_get_callers` across `scripts/` in addition to `tools/` and `tests/` (and verify with `pyright scripts/`) so repository scripts outside `tools/` are not missed prior to independent audit.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

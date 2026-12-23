@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **285** (Chronologically sorted by completion date)
+Total Tasks Tracked: **286** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-23 | `TASK-317` | Include tools in Ruff QA checks and o... | 261 (4/66) | 186 (13/173) | 12 | +1858 | -1544 | +314 | 1.2:1 | 6 | 282 (44299) | 307 (39061) | `be22575` |
 | 2026-12-23 | `TASK-216` | Support Global Scene Perspective Scal... | 408 (7/117) | 267 (83/184) | 13 | +3289 | -812 | +2477 | 0.6:1 | 18 | 282 (44299) | 307 (39061) | `245ec22` |
 | 2026-12-23 | `TASK-316` | Decompose TranscriptAnalyzer and Fix ... | 216 (6/68) | 131 (30/101) | 27 | +1792 | -365 | +1427 | 0.7:1 | 6 | 281 (43570) | 304 (38283) | `c08bf4c` |
 | 2026-12-23 | `TASK-315` | Optimize Walkbox Visibility Graph Pat... | 271 (16/92) | 156 (53/103) | 64 | +1099 | -545 | +554 | 1.3:1 | 4 | 281 (43570) | 304 (38283) | `e52b0b7` |
