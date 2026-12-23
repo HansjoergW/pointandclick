@@ -121,7 +121,7 @@ If a decision affects the global architecture, write an ADR first or update the 
     - Source: `tools/worktree_setup.py` (NEW), `.agents/skills/init-session/SKILL.md` (document worktree bootstrap command)
     - Tests: `tests/tools/test_worktree_setup.py` (NEW)
     - Gate: `poetry run pytest tests/tools/test_worktree_setup.py -q` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Worktree-Aware `finalize_task.py` (Auto `--no-merge` & Snapshot-Only Staging)**
+  - [x] **WP3: Worktree-Aware `finalize_task.py` (Auto `--no-merge` & Snapshot-Only Staging)**
     - Source: `.agents/skills/finalize-task/scripts/finalize_task.py`
     - Tests: `tests/skills/test_finalize_task_multiphase.py`
     - Gate: `poetry run pytest tests/skills/test_finalize_task_multiphase.py -q` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -167,16 +167,21 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **WP2: Windows Worktree Virtualenv Bootstrap (`tools/worktree_setup.py`)**
   - [NEW] [worktree_setup.py](file:///c:/ieu/projects/pointAndClick/tools/worktree_setup.py) — linked-worktree detection, primary worktree discovery, idempotent NTFS directory junction creation (`mklink /J`), and CLI entrypoint.
   - [MODIFY] [SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md) — documented `python tools/worktree_setup.py` for fresh Windows git worktrees.
+- [x] **WP3: Worktree-Aware `finalize_task.py`**
+  - [MODIFY] [finalize_task.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/finalize-task/scripts/finalize_task.py) — added `is_linked_worktree()` and `resolve_worktree_finalization_options()`, auto-disabling `merge_to_main` and global report rendering in linked worktrees, staging `docs/engineering/reports/task_efficiency/TASK-XXX.json`, and printing post-merge primary-worktree instructions.
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests (WP1)**
   - [NEW] [test_snapshots.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_snapshots.py) — roundtrip export/hydration parity, validation errors, `render_reports=False`, snapshot-first `sync_all()` skipping archive parsing, and SQLite sidecar deletion.
 - [x] **Unit Tests (WP2)**
   - [NEW] [test_worktree_setup.py](file:///c:/ieu/projects/pointAndClick/tests/tools/test_worktree_setup.py) — porcelain parsing, linked-worktree detection, Windows `mklink /J` invocation & idempotency, dry-run/primary-skip, and CLI exit codes.
+- [x] **Unit Tests (WP3)**
+  - [MODIFY] [test_finalize_task_multiphase.py](file:///c:/ieu/projects/pointAndClick/tests/skills/test_finalize_task_multiphase.py) — added unit tests for `is_linked_worktree()` and `resolve_worktree_finalization_options()`.
 
 ### 3. Execution Log / Notes
 - **WP1 Complete:** Implemented `tools/task_efficiency/snapshots.py`, updated `db.py` (`busy_timeout=5000`, `get_task_ids`, `open_connection`), `table.py`, and `cli.py`. Exported 286 historical tasks to `docs/engineering/reports/task_efficiency/TASK-*.json` and verified `--rebuild-db` full delete-and-rehydrate in ~5.2s (including Poetry startup) vs. 10+ minutes previously. All 68 `tests/tools/task_efficiency/` tests pass.
 - **WP2 Complete:** Implemented `tools/worktree_setup.py` and `tests/tools/test_worktree_setup.py`, and documented the worktree bootstrap command in `.agents/skills/init-session/SKILL.md`.
+- **WP3 Complete:** Made `.agents/skills/finalize-task/scripts/finalize_task.py` worktree-aware (auto `--no-merge`, snapshot-only staging in linked worktrees, post-merge instructions) with unit tests in `tests/skills/test_finalize_task_multiphase.py`.
 
 ---
 

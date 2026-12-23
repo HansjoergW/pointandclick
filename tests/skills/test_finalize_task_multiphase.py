@@ -173,3 +173,50 @@ def test_main_exits_cleanly_on_runtime_error(
     captured = capsys.readouterr()
     assert "Archive gate failed cleanly." in captured.err
     assert "Traceback" not in captured.err
+
+
+def test_is_linked_worktree_detects_primary_vs_linked(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify is_linked_worktree distinguishes primary checkout from linked worktree."""
+    primary_git = tmp_path / ".git"
+    linked_git = tmp_path / ".git" / "worktrees" / "wt-288"
+
+    class _DummyRes:
+        def __init__(self, *, stdout: str, returncode: int = 0) -> None:
+            self.stdout = stdout
+            self.returncode = returncode
+
+    primary_calls = iter([_DummyRes(stdout=str(primary_git)), _DummyRes(stdout=str(primary_git))])
+    monkeypatch.setattr(finalize_task_mod, "run_git_cmd", lambda *_a, **_kw: next(primary_calls))
+    assert finalize_task_mod.is_linked_worktree(repo_root=tmp_path) is False
+
+    linked_calls = iter([_DummyRes(stdout=str(linked_git)), _DummyRes(stdout=str(primary_git))])
+    monkeypatch.setattr(finalize_task_mod, "run_git_cmd", lambda *_a, **_kw: next(linked_calls))
+    assert finalize_task_mod.is_linked_worktree(repo_root=tmp_path) is True
+
+
+def test_resolve_worktree_finalization_options_disables_merge_and_global_reports_in_linked_worktree(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Linked worktrees auto-disable merge_to_main and global report rendering; primary preserves flags."""
+    monkeypatch.setattr(finalize_task_mod, "is_linked_worktree", lambda **_kw: True)
+    assert finalize_task_mod.resolve_worktree_finalization_options(repo_root=tmp_path, merge_to_main=True) == (
+        True,
+        False,
+        False,
+    )
+
+    monkeypatch.setattr(finalize_task_mod, "is_linked_worktree", lambda **_kw: False)
+    assert finalize_task_mod.resolve_worktree_finalization_options(repo_root=tmp_path, merge_to_main=True) == (
+        False,
+        True,
+        True,
+    )
+    assert finalize_task_mod.resolve_worktree_finalization_options(repo_root=tmp_path, merge_to_main=False) == (
+        False,
+        False,
+        True,
+    )
