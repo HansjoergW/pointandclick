@@ -5,8 +5,11 @@ import pytest
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.navigation.visibility_graph import (
     build_visibility_graph,
+    clear_visibility_graph_cache,
     closest_point_on_segment,
+    connect_dynamic_endpoints,
     generate_nav_nodes,
+    get_or_build_static_visibility_graph,
     get_walkbox_nav_nodes,
     is_line_of_sight_clear,
     point_inside_polygon,
@@ -210,3 +213,23 @@ def test_walkbox_nav_nodes_bounded_to_reflex_vertices() -> None:
     # Reflex-only node generation must stay bounded well below O(9*V) explosion
     assert len(nodes) <= 40
     assert len(nodes) >= 10
+
+
+def test_static_visibility_graph_cache_and_dynamic_endpoints() -> None:
+    """Verifies LRU caching of static visibility graphs and O(N) endpoint attachment."""
+    clear_visibility_graph_cache()
+    walkbox = _build_multi_alcove_walkbox()
+
+    g1 = get_or_build_static_visibility_graph(walkbox=walkbox, obstacles=[], character_radius=12.0)
+    g2 = get_or_build_static_visibility_graph(walkbox=walkbox, obstacles=[], character_radius=12.0)
+    assert g1 is g2
+
+    nodes, adj, start_idx, end_idx = connect_dynamic_endpoints(
+        static_graph=g1,
+        start=(99.0, 42.0),
+        end=(1175.0, 48.0),
+    )
+    assert len(nodes) == len(g1.nodes) + 2
+    assert len(adj) == len(nodes)
+    assert len(adj[start_idx]) > 0
+    assert len(adj[end_idx]) > 0

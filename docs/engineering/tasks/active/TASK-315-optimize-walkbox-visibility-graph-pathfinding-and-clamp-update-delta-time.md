@@ -2,7 +2,7 @@
 id: TASK-315
 title: Optimize Walkbox Visibility Graph Pathfinding and Clamp Update Delta Time
 type: task
-status: in_progress
+status: validating
 task_type: BUG_FIX
 description: "Task TASK-315: Optimize Walkbox Visibility Graph Pathfinding and Clamp Update Delta Time."
 tags: [task, bug_fix]
@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-315: Optimize Walkbox Visibility Graph Pathfinding and Clamp Update Delta Time
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** BUG_FIX
 - **References:**
   - Specifications:
@@ -95,7 +95,7 @@ Eliminate the multi-second click freeze and subsequent player character teleport
       - `tests/functional/unit/pacframework/core/navigation/test_pathfinding.py` (48-vertex multi-alcove walkbox routing accuracy & latency budget)
       - `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py` (`on_update` `delta_time` clamping under simulated frame hitch)
     - Gate: Verify new reproduction tests fail prior to fix; `poetry run python run_qa.py --preflight`
-  - [ ] **WP2: Visibility Graph Optimization, Caching & Delta-Time Clamping**
+  - [x] **WP2: Visibility Graph Optimization, Caching & Delta-Time Clamping**
     - Source:
       - `src/pacframework/core/navigation/visibility_graph.py`
       - `src/pacframework/core/navigation/pathfinding.py`
@@ -126,15 +126,19 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture.md).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Core Navigation (`visibility_graph`, `pathfinding`)**
+  - [MODIFY] [visibility_graph.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/visibility_graph.py)
+  - [MODIFY] [pathfinding.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/pathfinding.py)
+- [x] **Component: Presentation (`PACGameplayView`)**
+  - [MODIFY] [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py)
+- [x] **Component: Compliance Metadata**
+  - [MODIFY] [docstring_audit_cache.json](file:///c:/ieu/projects/pointAndClick/docs/engineering/compliance/docstring_audit_cache.json)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -144,6 +148,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1 (Reproduction Tests):** Confirmed all 3 reproduction tests fail against current code (`209` nav nodes generated for 48-vertex walkbox; 2 pathfinding queries took ~5s and placed waypoint on boundary `(1150.0, 27.0)` failing `walkbox.inside`; `on_update(delta_time=2.5)` passed unclamped `2.5` to `player.update`). Preflight static checks passed.
+- **WP2 (Implementation):** Implemented reflex-only inward-bisector nav node generation with narrow-corridor fallback, AABB-filtered boundary checks with open-segment vertex-grazing rejection and single midpoint containment check, LRU-cached `StaticVisibilityGraph` + O(N) `connect_dynamic_endpoints`, and `MAX_UPDATE_DELTA_TIME = 0.1` clamping in `PACGameplayView.on_update` (preserving wall-clock `playtime_seconds`). All 64 targeted unit tests pass in 3.53s and all 8 `--preflight` checks pass.
 
 ---
 
