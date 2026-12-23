@@ -11,7 +11,7 @@ tags: [task, feature_implementation, scene, perspective_scaling, environment, dr
 # TASK-216: Support Global Scene Perspective Scaling with Entity Overrides
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specifications:
@@ -225,12 +225,29 @@ Define a single room-level `perspective_scaling` (`y_near`, `scale_near`, `y_far
 
 ## IV. Retrospective & Efficiency Analysis
 
+### 1. Quantitative Metrics
+- **User Turns / Agent Steps:** 7 user turns / 117 agent steps
+- **Phases (Tools & Turns):** Prep: 83 tools (5 user turns) | Impl: 184 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 13 calls (before first code edit) | Prep Orient: 83 calls
+- **Total Tool Invocations:** 267
+- **Top Tools:** `edit_file`: 72 (27.0%), `read_file`: 55 (20.6%), `run_command`: 52 (19.5%), `call_mcp_tool`: 51 (19.1%), `update_focus`: 18 (6.7%)
+- **Code Churn:** +3289 / -812 lines (Net: +2477, Total: 4101 across 42 files)
+- **Read-to-Write Ratio:** 0.60 | **AST-to-View Ratio:** 0.93 | **Targeted Inspection Ratio:** 0.95
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
+
+### 3. Detected Recurrences & Lessons Evaluated
+- 💡 High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (9 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (18 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+
 ### 4. Actionable Lessons Learned for Repository
 - **Upfront Boolean Predicate Naming (`CDE-PYT-016`):** Check predicate prefixes (`is_`, `has_`, `can_`) on new Pydantic boolean fields during Design-Freeze (`is_inheriting_perspective` vs `inherit_perspective_scaling`) to avoid cross-layer spec/model/test renames during WP1.
 - **Value of Independent Read-Only Audit (`HRN-TSK-001`):** The independent `research` subagent caught two real defects before QA: (1) `project_static_image_drawing` using raw `base_scale` instead of `calculate_perspective_scale` for `MovingImageDrawingModel` drawboxes on `GamePane`, and (2) missing two-tier spinner dispatch (`P-CDE-QT6-013`) in `PlayerInspector`.
 - **User Documentation Traceability (`P-DOC-SPC-008` / `P-DOC-SPC-009`):** Always cite Feature IDs (`F-*`) rather than Constraint IDs (`F-*-C-*`) in `docs/user/` guides.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Archive session logs and move task to `docs/engineering/tasks/archive/`.
