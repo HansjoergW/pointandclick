@@ -2,7 +2,7 @@
 id: TASK-314
 title: Support Multiple Walkboxes and Convex Polygon Navigation
 type: task
-status: planned
+status: ready_to_implement
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-314: Support Multiple Walkboxes and Convex Polygon Navigation."
 tags: [task, feature_implementation]
@@ -11,18 +11,20 @@ tags: [task, feature_implementation]
 # TASK-314: Support Multiple Walkboxes and Convex Polygon Navigation
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
-  - Specifications (Target):
-    - [FW-NAVIGATION-MOVEMENT.md](../../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md)
-    - [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md)
-    - [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md)
-    - [DSN-HIERARCHY.md](../../../product/specs/dsn/DSN-HIERARCHY.md)
-    - [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md)
-  - Active Guidelines: [architecture.md](../../guidelines/architecture.md), [code.md](../../guidelines/code.md), [tests.md](../../guidelines/tests.md), [spec.md](../../guidelines/spec.md)
+  - Spec Session: [SPEC-SESSION-020](../../specs/archive/SPEC-SESSION-020-multiple-walkboxes.md)
+  - Domain Rules & Glossary: [domain_rules.md](../../../domain/domain_rules.md) (`DR-001`, `DR-007`), [glossary.md](../../../domain/glossary.md) (`Walkbox`)
+  - Specifications:
+    - [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md) (`F-FW-SCENE-RENDERING-001-C-006`)
+    - [FW-NAVIGATION-MOVEMENT.md](../../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md) (`F-FW-NAVIGATION-MOVEMENT-001-C-004`, `F-FW-NAVIGATION-MOVEMENT-002-C-004`)
+    - [DSN-HIERARCHY.md](../../../product/specs/dsn/DSN-HIERARCHY.md) (`F-DSN-HIERARCHY-008`, `F-DSN-HIERARCHY-008-C-001..003`)
+    - [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-009-C-017`, `F-DSN-CANVAS-010-C-014`)
+    - [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md) (`F-DSN-INSPECTOR-002-C-003`)
+  - Active Guidelines: [architecture.md](../../guidelines/architecture.md) (`DES-ARC-004`, `P-DES-ARC-005`), [code.md](../../guidelines/code.md) (`CDE-PYT-018`, `CDE-PYT-021`, `P-CDE-PYT-007`, `P-CDE-QT6-001..003`), [tests.md](../../guidelines/tests.md) (`CDE-TST-001`, `CDE-TST-011`), [spec.md](../../guidelines/spec.md) (`DOC-SPC-002`, `DOC-SPC-003`, `DOC-SPC-006`)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `83b32ddc-5ddb-4ec1-98c0-bdebc96f46f7`
+  - **Preparation Conversation ID:** `56da570b-7205-499b-8654-3c6d6eb450d3`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-314-thoughts.md](../../../scratch/TASK-314-thoughts.md) (Optional)
@@ -53,60 +55,132 @@ No modifications allowed during implementation without moving the task back to U
 -->
 
 ### 1. Goal
-Extend the scene navigation model, pathfinding engine, and Scene Designer (`pacdesigner`) to support composing complex walkable areas from **multiple `Walkbox` polygons** (e.g., overlapping or adjacent convex polygons) instead of a single monolithic polygon.
+Extend the scene navigation model, A* pathfinding engine, and Scene Designer (`pacdesigner`) to support composing walkable areas from **multiple named `Walkbox` polygons** (`player.walkboxes: list[WalkboxModel]`, cleanly replacing the legacy single `player.walkbox` field) with automatic overlap/shared-edge connectivity and optional narrative `enabled_if` gating, as specified in [SPEC-SESSION-020](../../specs/archive/SPEC-SESSION-020-multiple-walkboxes.md).
 
-Authoring complex scenes (such as `room_wild_west.yaml` with 48 vertices and ~10 doorway alcoves) as a single non-convex polygon is tedious in the editor and expensive for visibility-graph pathfinding. Supporting multiple named walkboxes enables clean modular authoring (e.g., one main street rectangle + independent alcove walkboxes), fast inter-walkbox navigation, and future runtime walkbox toggling.
-
-**Open Design Questions (to resolve in SpecSession / Review):**
-- **Polygon Connectivity:** Should adjacent/overlapping walkboxes connect automatically via shared overlap/portal regions, or via explicit connections?
-- **Per-Walkbox Traversal / Animation Metadata (Optional Scope):** Should walkboxes optionally support custom movement/animation behaviors (e.g., ladder climbing up/down, diagonal stair traversal, speed modifiers), or should ladders/stairs be modeled separately as traversal links/edges between walkboxes?
-- **Schema & Spec-First:** Requires a SpecSession updating `FW-NAVIGATION-MOVEMENT`, `FW-SCENE-RENDERING`, `DSN-CANVAS`, `DSN-HIERARCHY`, and `DSN-INSPECTOR` prior to moving to `READY_TO_IMPLEMENT`.
+Authoring complex scenes (such as `room_wild_west.yaml` with 48 vertices and ~10 doorway alcoves) as a single non-convex polygon is tedious in the editor and expensive for visibility-graph pathfinding. Supporting multiple named walkboxes enables modular authoring, fast composite navigation across overlapping or edge-touching convex/non-convex polygons, and dynamic runtime walkbox toggling via Ink conditions.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Criterion 1 (e.g., "The CLI command `payment refund <id>` exists")
-- [ ] Criterion 2 (e.g., "Invalid input raises a PaymentValidationError")
-*Note: Focus purely on observable behavior and requirements, not on implementation details.*
+- [ ] `PlayerSceneModel` declares `walkboxes: list[WalkboxModel]` (`min_length=1`, no legacy `walkbox` field) where each `WalkboxModel` validates non-empty whitespace-trimmed unique `id: str`, `polygon: PixelPolygon` (`>= 3` integer vertices per `DR-007`), and optional `enabled_if: str | None = None` evaluated via `evaluate_condition` against `GameContext.evaluate_condition_variable`.
+- [ ] `clamp_point_to_walkboxes` evaluates only active walkboxes (`enabled_if is None` or `True`), connects walkboxes automatically when polygons overlap in interior area or share a positive-length boundary edge (excluding single-vertex point touches), snaps an out-of-bounds `start` to the nearest active walkbox, and clamps out-of-bounds or disconnected-island targets onto the nearest boundary point of the player's reachable connected component.
+- [ ] `find_path` routes across overlapping or edge-touching convex and non-convex walkboxes in the player's reachable connected component via straight-line-in-union fast path and composite visibility-graph A* (respecting obstacles including portal-straddling obstacles) with line-of-sight smoothing; returns `[start]` when zero walkboxes are active or no unobstructed route exists.
+- [ ] All 5 `demo_game/assets/data/scenes/*.yaml` scenes are migrated to `player.walkboxes` and pass runtime & schema validation.
+- [ ] In `pacdesigner` Hierarchy Tree, `Player & Navigation` displays a `Walkboxes` group node (empty `[-]` GamePane, master `COL_GUIDE` toggle) listing bare `<walkbox_id>` child nodes (`COL_GUIDE` toggle only), with atomic `AddWalkboxCommand` (lowest unused `walkbox_<N>`, viewport-centered 4-vertex integer-snapped rectangle, auto-select) and `DeleteWalkboxCommand` (context menu & `Del`, disabled when count == 1, clearing dangling selection and restoring exact index on undo).
+- [ ] In `pacdesigner` Canvas, `GuidePane` renders every visible walkbox (dashed outline when `enabled_if` is set) plus subtle visual connectivity highlights between pairs of visible connected walkboxes (zero text labels); `EditorPane` hosts interactive vertex handles strictly for the selected `<walkbox_id>` (no handles when `Walkboxes` group node is selected).
+- [ ] In `pacdesigner` Inspector, selecting `<walkbox_id>` mounts `WalkboxInspector` (selecting `Walkboxes` group mounts empty placeholder) with editable `ID` (rejecting empty/whitespace/duplicate IDs without mutation, preserving tree selection and visibility on rename), optional `Enabled If` (empty trimmed to `None`), vertex count, and `CoordinateListWidget` bound to the selected walkbox via atomic `QUndoCommand`s.
+- [ ] All 9 `DEFINED` spec constraints across `FW-SCENE-RENDERING`, `FW-NAVIGATION-MOVEMENT`, `DSN-HIERARCHY`, `DSN-CANVAS`, and `DSN-INSPECTOR` are implemented, covered by mirrored unit tests and E2E tests / `e2e_coverage.yaml`, and synced to `IMPLEMENTED` / `Tested: true`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-<!-- 
-Architecture and design decisions must be clarified during the review phase. 
-This prevents the agent or developer from making ad-hoc structural decisions during implementation.
-If a decision affects the global architecture, write an ADR first or update the global Guidelines.
--->
+
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `<SPEC-ID>` | Feature / Constraint | <Concise summary> | [ ] | [ ] | [ ] |
+| `F-FW-SCENE-RENDERING-001-C-006` | Constraint | `PlayerSceneModel.walkboxes: list[WalkboxModel]` (`min_length=1`, unique trimmed `id`, `PixelPolygon`, optional `enabled_if`) | [ ] | [ ] | [ ] |
+| `F-FW-NAVIGATION-MOVEMENT-001-C-004` | Constraint | `clamp_point_to_walkboxes` active filtering, overlap/shared-edge connected components, `start` snapping, island clamping | [ ] | [ ] | [ ] |
+| `F-FW-NAVIGATION-MOVEMENT-002-C-004` | Constraint | `find_path` multi-walkbox straight-line-in-union fast path, composite visibility-graph A*, portal-straddling obstacles, `[start]` fallback | [ ] | [ ] | [ ] |
+| `F-DSN-HIERARCHY-008` | Feature | Multiple Walkboxes group and lifecycle in Hierarchy Tree | [ ] | [ ] | [ ] |
+| `F-DSN-HIERARCHY-008-C-001` | Constraint | `Walkboxes` group node (empty GamePane, master `COL_GUIDE`) + bare `<walkbox_id>` child nodes (`COL_GUIDE` only) | [ ] | [ ] | [ ] |
+| `F-DSN-HIERARCHY-008-C-002` | Constraint | `Add Walkbox` context menu (`AddWalkboxCommand`, lowest unused `walkbox_<N>`, viewport-centered 4-vertex rect, auto-select) | [ ] | [ ] | [ ] |
+| `F-DSN-HIERARCHY-008-C-003` | Constraint | Delete via context menu & `Del` (`DeleteWalkboxCommand`, disabled at count == 1, clears selection, restores exact index on undo) | [ ] | [ ] | [ ] |
+| `F-DSN-CANVAS-009-C-017` | Constraint | `GuidePane` renders all visible walkboxes (dashed if `enabled_if`) + subtle connectivity highlights between visible connected pairs | [ ] | [ ] | [ ] |
+| `F-DSN-CANVAS-010-C-014` | Constraint | `EditorPane` edits strictly selected `<walkbox_id>` (no handles on group node); other walkboxes remain passive on `GuidePane` | [ ] | [ ] | [ ] |
+| `F-DSN-INSPECTOR-002-C-003` | Constraint | `WalkboxInspector` binds to selected `WalkboxModel` (empty placeholder on group), editable `ID` + `Enabled If` + `CoordinateListWidget` | [ ] | [ ] | [ ] |
 
-- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
-- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
+- **Data Model Changes:**
+  - `src/pacframework/core/scene/models.py`:
+    - Add `WalkboxModel(BaseModel)`: `id: str` (validator strips whitespace and rejects empty strings), `polygon: PixelPolygon` (`>= 3` vertices), `enabled_if: str | None = None` (validator trims empty strings to `None`).
+    - Replace `PlayerSceneModel.walkbox: PixelPolygon` with `PlayerSceneModel.walkboxes: list[WalkboxModel] = Field(min_length=1)` plus `@model_validator(mode="after")` enforcing unique `id` values across `walkboxes`.
+- **Interface & API Changes:**
+  - **New module `src/pacframework/core/navigation/walkbox_graph.py`** (proactive decomposition to keep `visibility_graph.py` under 800 LOC and provide single-source-of-truth geometry shared with `pacdesigner` per `DES-ARC-004`):
+    - `WalkboxConnection(frozen=True)`: represents a geometric connection between two walkbox indices (`index_a: int`, `index_b: int`, `shared_edges: tuple[tuple[Point, Point], ...]`, `overlap_polygon: tuple[Point, ...]`).
+    - `find_walkbox_connections(*, walkboxes: Sequence[Polygon]) -> list[WalkboxConnection]`
+    - `find_connected_component_indices(*, start: Point, walkboxes: Sequence[Polygon]) -> list[int]`
+    - `clamp_point_to_walkboxes(*, point: Point, walkboxes: Sequence[Polygon], reference_start: Point | None = None) -> Point`
+    - `is_segment_in_walkbox_union(*, p1: Point, p2: Point, walkboxes: Sequence[Polygon]) -> bool`
+    - `collect_composite_walkbox_nodes(*, walkboxes: Sequence[Polygon], margin: float) -> list[Point]`
+  - **`src/pacframework/core/navigation/pathfinding.py`:**
+    - Update `find_path(*, start: Point, end: Point, walkboxes: Sequence[Polygon] | None = None, obstacles: Sequence[Polygon] | None = None, character_radius: float = 12.0) -> list[Point]` (clean replacement of single `walkbox` parameter; returns `[start]` if `walkboxes is not None and len(walkboxes) == 0` or no unobstructed route exists).
+  - **`src/pacframework/core/scene/scene_manager.py` & `entities.py` & `controllers/destination.py` & `cutscene_handlers.py` & `scene_interaction_handler.py` & `scene_section.py` & `scene_debug_renderer.py`:**
+    - Replace `get_walkbox()` -> `get_active_walkboxes() -> list[Polygon]` evaluating `wb.enabled_if` via `evaluate_condition` against `GameContext.evaluate_condition_variable`.
+    - Pass `walkboxes: Sequence[Polygon]` through `MovingEntity.navigate_to`, `DestinationMovementController.set_target`, `SceneInteractionHandler`, `CutsceneHandlers`, and `SceneDebugRenderer.draw_debug_walkboxes`.
+  - **New module `src/pacdesigner/commands/walkbox_commands.py`:**
+    - `AddWalkboxCommand(BaseCommand)`, `DeleteWalkboxCommand(BaseCommand)`, `UpdateWalkboxPropertyCommand(BaseCommand)` (all keyword-only constructors).
+  - **`src/pacdesigner/commands/vertex_commands.py` & `src/pacdesigner/state/geometry_mutator.py` & `src/pacdesigner/inspector/polygon_adapters.py`:**
+    - Scope walkbox vertex commands (`MoveWalkboxVerticesCommand`, `InsertWalkboxVertexCommand`, `DeleteWalkboxVertexCommand`, `ReorderWalkboxVertexCommand`), `GeometryMutator.set_walkbox_vertices`, and `WalkboxPolygonAdapter` by explicit `walkbox_id: str`.
+- **Design Decisions & Patterns:**
+  - **Single Source of Truth (`DES-ARC-004`):** `pacdesigner` imports `find_walkbox_connections` directly from `pacframework.core.navigation.walkbox_graph` to render `GuidePane` overlap/shared-edge connectivity indicators with exact 1:1 parity with runtime pathfinding.
+  - **UI Method Decomposition (`CDE-PYT-021`), Qt Lifecycle (`P-CDE-QT6-001..003`, `P-CDE-PYT-007`) & Lessons Learned (`LL-IMP-021`, `LL-IMP-026`):**
+    - `WalkboxElement` decomposes rendering into `_draw_polygon_outline()` (solid vs dashed `Qt.PenStyle.DashLine` via `QPen` constructor for `enabled_if`, avoiding unwhitelisted C++ methods) and `geometry_projection.py` delegates connectivity overlay projection to `_project_walkbox_connectivity_elements()`.
+    - `WalkboxInspector` updates `ID` and `Enabled If` `QLineEdit` widgets in-place with `blockSignals(True)` (`P-CDE-QT6-001`); invalid/duplicate ID edits revert cleanly without pushing a command.
+    - `SceneProjectionBuilder` preserves `selected_vertex_indices` keyed by `walkbox_id` across ephemeral `WalkboxElement` rebuilds via `VertexSelectableElement` (`LL-IMP-021`); any projection unit tests declare an `autouse=True` fixture resetting projector registries (`LL-IMP-026`).
+  - **Clean Architecture Layers:** `pacframework.core.navigation` has zero upward imports; `pacdesigner` consumes `pacframework.core` strictly downward.
+- **Declarative Overrides & Behavior Suppression:** None required (walkbox activation is modeled declaratively via `WalkboxModel.enabled_if`).
 - **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
-      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
-      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/...`
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+  - [ ] **WP1: Core Schema (`WalkboxModel`), Multi-Walkbox Connectivity & Composite Pathfinding**
+    - Source: `src/pacframework/core/scene/models.py`, `src/pacframework/core/navigation/walkbox_graph.py` (NEW), `src/pacframework/core/navigation/pathfinding.py`, `src/pacframework/core/navigation/visibility_graph.py`, `src/pacframework/core/navigation/__init__.py`
+    - Tests: `tests/functional/unit/pacframework/core/scene/test_models.py`, `tests/functional/unit/pacframework/core/navigation/test_walkbox_graph.py` (NEW), `tests/functional/unit/pacframework/core/navigation/test_pathfinding.py`
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP2: Framework Runtime Integration & Demo Game Scene Migration**
+    - Source: `src/pacframework/core/scene/scene_manager.py`, `src/pacframework/core/scene/entities.py`, `src/pacframework/core/navigation/controllers/destination.py`, `src/pacframework/core/registries/cutscene_handlers.py`, `src/pacframework/presentation/interactions/scene_interaction_handler.py`, `src/pacframework/presentation/ui/scene_section.py`, `src/pacframework/presentation/ui/scene_debug_renderer.py`, `demo_game/assets/data/scenes/*.yaml` (5 scenes)
+    - Tests: `tests/functional/unit/pacframework/core/scene/test_scene_manager.py`, `tests/functional/unit/pacframework/presentation/ui/test_scene_debug_renderer.py`, `demo_game/tests/` (adapt scene fixtures)
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Scene Designer Hierarchy, Undo Commands & State**
+    - Source: `src/pacdesigner/commands/walkbox_commands.py` (NEW), `src/pacdesigner/commands/__init__.py`, `src/pacdesigner/commands/vertex_commands.py`, `src/pacdesigner/state/geometry_mutator.py`, `src/pacdesigner/state/scene_io.py`, `src/pacdesigner/hierarchy/tree_builder.py`, `src/pacdesigner/hierarchy/scene_tree_model.py`, `src/pacdesigner/hierarchy/scene_tree_view.py`, `src/pacdesigner/hierarchy/tree_visibility_helper.py`, `src/pacdesigner/cutscene/preview_player.py`, `src/pacdesigner/cutscene/sequencer_model.py`
+    - Tests: `tests/functional/unit/pacdesigner/commands/test_walkbox_commands.py` (NEW), `tests/functional/unit/pacdesigner/commands/test_vertex_commands.py`, `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`, `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_view.py`, `tests/functional/unit/pacdesigner/state/test_geometry_mutator.py` (NEW)
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP4: Scene Designer Canvas (`GuidePane`/`EditorPane`) & Inspector**
+    - Source: `src/pacdesigner/canvaspane/projection/geometry_projection.py`, `src/pacdesigner/canvaspane/elements/walkbox_element.py`, `src/pacdesigner/canvaspane/panes/guide_pane.py`, `src/pacdesigner/canvaspane/panes/editor_pane.py`, `src/pacdesigner/inspector/inspector_panel.py`, `src/pacdesigner/inspector/walkbox_inspector.py`, `src/pacdesigner/inspector/polygon_adapters.py`
+    - Tests: `tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py`, `tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py`, `tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py`
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP5: E2E Tests, Use Cases, `e2e_coverage.yaml` & Documentation Sync**
+    - Source / Docs: `docs/product/specs/fw/FW-SCENE-RENDERING.md`, `docs/product/specs/fw/FW-NAVIGATION-MOVEMENT.md`, `docs/product/specs/dsn/DSN-HIERARCHY.md`, `docs/product/specs/dsn/DSN-CANVAS.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/usecases/fw/e2e_coverage.yaml`, `docs/product/usecases/dsn/e2e_coverage.yaml`, `docs/product/usecases/dsn/UC-DSN-001-multi-vertex-selection-drag-and-undo.md`, `docs/product/architecture/subsystems/navigation_and_movement.md`, `docs/product/architecture/subsystems/scene_designer_canvas.md`
+    - Tests: `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py`, `tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py`
+    - Gate: Targeted E2E pytest + `poetry run python -m tools.ase_compliance e2e-coverage --context fw --only-uncovered` + `dsn` -> `git commit`
+  - [ ] **WP6: Compliance, Independent Audit & Full Quality Gate**
+    - Verification: `poetry run python -m tools.indexing`, `poetry run python run_qa.py`, and independent read-only subagent audit against `SPEC-SESSION-020` & active guidelines -> final atomic commit.
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
-  | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | :--- | :--- | :---: | :---: | :--- |
+  | `src/pacframework/core/scene/models.py` | Source | 147 | +35 | Keep (Normal Zone) |
+  | `src/pacframework/core/navigation/walkbox_graph.py` | Source | 0 (NEW) | +240 | New cohesive module (proactive split from `visibility_graph.py`) |
+  | `src/pacframework/core/navigation/pathfinding.py` | Source | 138 | +50 | Keep (Normal Zone) |
+  | `src/pacframework/core/navigation/visibility_graph.py` | Source | 680 | +20 | Keep in Advisory Zone (delegate multi-walkbox math to `walkbox_graph.py`) |
+  | `src/pacframework/core/scene/scene_manager.py` | Source | 371 | +20 | Keep (Normal Zone) |
+  | `src/pacframework/core/scene/entities.py` | Source | 462 | +10 | Keep (Normal Zone) |
+  | `src/pacframework/core/navigation/controllers/destination.py` | Source | 159 | +10 | Keep (Normal Zone) |
+  | `src/pacframework/core/registries/cutscene_handlers.py` | Source | 382 | +10 | Keep (Normal Zone) |
+  | `src/pacframework/presentation/interactions/scene_interaction_handler.py` | Source | 103 | +10 | Keep (Normal Zone) |
+  | `src/pacframework/presentation/ui/scene_debug_renderer.py` | Source | 115 | +15 | Keep (Normal Zone) |
+  | `src/pacframework/presentation/ui/scene_section.py` | Source | 333 | +10 | Keep (Normal Zone) |
+  | `src/pacdesigner/commands/walkbox_commands.py` | Source | 0 (NEW) | +180 | New cohesive module (proactive split from `vertex_commands.py`) |
+  | `src/pacdesigner/commands/vertex_commands.py` | Source | 333 | +30 | Keep (Normal Zone) |
+  | `src/pacdesigner/hierarchy/tree_builder.py` | Source | 365 | +30 | Keep (Normal Zone) |
+  | `src/pacdesigner/hierarchy/scene_tree_model.py` | Source | 344 | +25 | Keep (Normal Zone) |
+  | `src/pacdesigner/hierarchy/scene_tree_view.py` | Source | 356 | +40 | Keep (Normal Zone) |
+  | `src/pacdesigner/canvaspane/projection/geometry_projection.py` | Source | 223 | +65 | Keep (Normal Zone, decomposed helper) |
+  | `src/pacdesigner/canvaspane/elements/walkbox_element.py` | Source | 185 | +45 | Keep (Normal Zone, decomposed helper) |
+  | `src/pacdesigner/inspector/inspector_panel.py` | Source | 144 | +15 | Keep (Normal Zone) |
+  | `src/pacdesigner/inspector/walkbox_inspector.py` | Source | 88 | +95 | Keep (Normal Zone) |
+  | `src/pacdesigner/inspector/polygon_adapters.py` | Source | 217 | +20 | Keep (Normal Zone) |
+  | `src/pacdesigner/state/geometry_mutator.py` | Source | 107 | +15 | Keep (Normal Zone) |
+  | `src/pacdesigner/state/scene_io.py` | Source | 219 | +10 | Keep (Normal Zone) |
+  | `src/pacdesigner/cutscene/preview_player.py` | Source | 423 | +10 | Keep (Normal Zone) |
+  | `src/pacdesigner/cutscene/sequencer_model.py` | Source | 310 | +15 | Keep (Normal Zone) |
+  | `tests/functional/unit/pacframework/core/scene/test_models.py` | Test | 93 | +60 | Keep (Normal Zone) |
+  | `tests/functional/unit/pacframework/core/scene/test_scene_manager.py` | Test | 90 | +45 | Keep (Normal Zone) |
+  | `tests/functional/unit/pacframework/core/navigation/test_walkbox_graph.py` | Test | 0 (NEW) | +220 | New mirrored unit test |
+  | `tests/functional/unit/pacframework/core/navigation/test_pathfinding.py` | Test | 197 | +90 | Keep (Normal Zone) |
+  | `tests/functional/unit/pacframework/presentation/ui/test_scene_debug_renderer.py` | Test | 41 | +30 | Keep (Normal Zone) |
+  | `tests/functional/unit/pacdesigner/commands/test_walkbox_commands.py` | Test | 0 (NEW) | +160 | New mirrored unit test |
+  | `tests/functional/unit/pacdesigner/commands/test_vertex_commands.py` | Test | 152 | +35 | Keep (Normal Zone) |
+  | `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py` | Test | 374 | +60 | Keep (Normal Zone) |
+  | `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_view.py` | Test | 203 | +45 | Keep (Normal Zone) |
+  | `tests/functional/unit/pacdesigner/state/test_geometry_mutator.py` | Test | 0 (NEW) | +70 | New mirrored unit test |
+  | `tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py` | Test | 64 | +90 | Keep (Normal Zone) |
+  | `tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py` | Test | 85 | +55 | Keep (Normal Zone) |
+  | `tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py` | Test | 222 | +75 | Keep (Normal Zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py` | Test | 72 | +120 | Keep (Normal Zone) |
+  | `tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py` | Test | 127 | +80 | Keep (Normal Zone) |
+- **ADR Reference:** None required (extends existing `ADR-012` 3-pane canvas and `DES-ARC-004` shared pure-geometry layout pattern).
 
 ---
 
