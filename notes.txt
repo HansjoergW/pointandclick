@@ -8,7 +8,8 @@ sollten review skills so etwas enthalten, wie prüfe mit einem subagent, ob alle
 in referenzierten dokumenten vorhanden sind, so dass keine wichtige information und entscheidung verloren geht.
 
 editieren der werte mit floats ist ziemlich mühsam. was ist punkt, was ist komma.
-das fühlt sich nicht gut an. 
+das fühlt sich nicht gut an. auch integer werte können nicht einfach so sauber manuell eingegeben werdne.
+nur über die spinner scheint das vernünftig zu gehen.
 
 Sonst:
 
