@@ -7,6 +7,7 @@ from pacframework.core.navigation.visibility_graph import (
     build_visibility_graph,
     closest_point_on_segment,
     generate_nav_nodes,
+    get_walkbox_nav_nodes,
     is_line_of_sight_clear,
     point_inside_polygon,
     segments_intersect,
@@ -145,3 +146,67 @@ def test_smooth_path() -> None:
     assert len(smoothed) == 2
     assert smoothed[0] == Point(x=10, y=10)
     assert smoothed[1] == Point(x=100, y=10)
+
+
+def _build_multi_alcove_walkbox() -> Polygon:
+    """Build a 48-vertex multi-alcove street walkbox modeled after room_wild_west.yaml."""
+    coords = [
+        (11, 10),
+        (1278, 4),
+        (1300, 15),
+        (1314, 23),
+        (1464, 22),
+        (1463, 33),
+        (1388, 31),
+        (1389, 40),
+        (1371, 41),
+        (1361, 32),
+        (1289, 32),
+        (1289, 43),
+        (1264, 46),
+        (1261, 32),
+        (1210, 33),
+        (1194, 52),
+        (1157, 52),
+        (1150, 27),
+        (1022, 23),
+        (1008, 45),
+        (987, 45),
+        (986, 24),
+        (857, 25),
+        (849, 49),
+        (824, 49),
+        (802, 24),
+        (669, 28),
+        (666, 51),
+        (648, 50),
+        (637, 30),
+        (566, 30),
+        (556, 50),
+        (523, 51),
+        (510, 23),
+        (375, 23),
+        (369, 51),
+        (347, 51),
+        (339, 25),
+        (293, 25),
+        (282, 44),
+        (260, 44),
+        (245, 22),
+        (121, 23),
+        (112, 45),
+        (86, 45),
+        (74, 23),
+        (11, 24),
+        (10, 16),
+    ]
+    return Polygon(vertices=[Point(x=x, y=y) for x, y in coords])
+
+
+def test_walkbox_nav_nodes_bounded_to_reflex_vertices() -> None:
+    """Reproduces node explosion on 48-vertex multi-alcove walkbox (TASK-315)."""
+    walkbox = _build_multi_alcove_walkbox()
+    nodes = get_walkbox_nav_nodes(walkbox=walkbox, margin=12.0)
+    # Reflex-only node generation must stay bounded well below O(9*V) explosion
+    assert len(nodes) <= 40
+    assert len(nodes) >= 10

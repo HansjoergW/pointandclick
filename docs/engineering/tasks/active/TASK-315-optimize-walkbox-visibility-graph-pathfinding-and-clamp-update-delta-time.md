@@ -2,7 +2,7 @@
 id: TASK-315
 title: Optimize Walkbox Visibility Graph Pathfinding and Clamp Update Delta Time
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: BUG_FIX
 description: "Task TASK-315: Optimize Walkbox Visibility Graph Pathfinding and Clamp Update Delta Time."
 tags: [task, bug_fix]
@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-315: Optimize Walkbox Visibility Graph Pathfinding and Clamp Update Delta Time
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:**
   - Specifications:
@@ -21,7 +21,7 @@ tags: [task, bug_fix]
   - Active Guidelines: [architecture.md](../../guidelines/architecture.md), [code.md](../../guidelines/code.md) (`CDE-PYT-018`), [tests.md](../../guidelines/tests.md) (`CDE-TST-001`, `CDE-TST-011`, `DOC-TSK-005`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `83b32ddc-5ddb-4ec1-98c0-bdebc96f46f7`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `83b32ddc-5ddb-4ec1-98c0-bdebc96f46f7`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-315-thoughts.md](../../../scratch/TASK-315-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -88,7 +88,7 @@ Eliminate the multi-second click freeze and subsequent player character teleport
   - Reflex-only visibility graphs are mathematically optimal for shortest paths in 2D polygonal domains; convex vertices never lie on shortest detour paths.
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
+  - [x] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
     - Source: None
     - Tests:
       - `tests/functional/unit/pacframework/core/navigation/test_visibility_graph.py` (reflex-only node count bound, static graph caching, narrow-corridor connectivity)
@@ -137,13 +137,13 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_visibility_graph.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/navigation/test_visibility_graph.py)
+  - [MODIFY] [test_pathfinding.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/navigation/test_pathfinding.py)
+  - [MODIFY] [test_gameplay_view.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 (Reproduction Tests):** Confirmed all 3 reproduction tests fail against current code (`209` nav nodes generated for 48-vertex walkbox; 2 pathfinding queries took ~5s and placed waypoint on boundary `(1150.0, 27.0)` failing `walkbox.inside`; `on_update(delta_time=2.5)` passed unclamped `2.5` to `player.update`). Preflight static checks passed.
 
 ---
 

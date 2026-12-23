@@ -376,3 +376,20 @@ def test_gameplay_view_on_draw_handles_none_cameras() -> None:
     view.clear.assert_called_once()
     view.scene_section.on_draw.assert_called_once()
     view.ui_manager.draw.assert_called_once()
+
+
+def test_gameplay_view_on_update_clamps_simulation_delta_time(default_config: PACGameConfig) -> None:
+    """Reproduces player teleportation on large frame-hitch delta_time (TASK-315)."""
+    from unittest.mock import MagicMock
+
+    view = GameEnvironmentBuilder.build_default(config=default_config)
+    view.setup(starting_scene="scene_primary")
+
+    spy_player_update = MagicMock()
+    view.player.update = spy_player_update  # type: ignore[method-assign]
+
+    view.on_update(delta_time=2.5)
+
+    spy_player_update.assert_called_once()
+    passed_dt = spy_player_update.call_args.kwargs["delta_time"]
+    assert passed_dt <= 0.1, f"Expected clamped simulation delta_time <= 0.1, got {passed_dt}"
