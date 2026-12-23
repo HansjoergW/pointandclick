@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-22T14:12:51.870412+00:00",
+  "generated_at": "2026-12-23T07:11:49.757712+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -554,7 +554,7 @@
     "src/pacframework/core/navigation/pathfinding.py": {
       "summary": "Pathfinding orchestrator coordinating walkbox clamping, obstacle avoidance, and A* navigation.",
       "layer": "core",
-      "hash": "sha256:dc50be5f9a0232883c8578ec8378c3cf5d38486eeeba351f2727ecef680da02c",
+      "hash": "sha256:e2aaffd13c8a6908c3c17beea33e8ad08e148cbf5d747f1e31cc5f07398940a4",
       "symbols": [
         "clamp_point_outside_obstacles",
         "clamp_point_to_walkbox",
@@ -582,13 +582,17 @@
     "src/pacframework/core/navigation/visibility_graph.py": {
       "summary": "Visibility graph construction, line-of-sight checking, and waypoint smoothing.",
       "layer": "core",
-      "hash": "sha256:8669f98da6fcad32dd86d790a56ee4a87d8bc512e8e09bfb0e735a3f7b90c082",
+      "hash": "sha256:0cc91b12b2e5c0d080fc8c7cc0741d1240363c80c33f55a96cb6ee961263e9fa",
       "symbols": [
+        "StaticVisibilityGraph",
         "add_unique_nav_node",
         "build_visibility_graph",
+        "clear_visibility_graph_cache",
         "closest_point_on_segment",
+        "connect_dynamic_endpoints",
         "generate_nav_nodes",
         "get_obstacle_nav_nodes",
+        "get_or_build_static_visibility_graph",
         "get_walkbox_nav_nodes",
         "is_line_of_sight_clear",
         "is_obstacles_los_clear",
@@ -1213,7 +1217,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:95f1334f68a3e0d73926c554c52dab7f4821ee3fd29e94aa0c165e61d147b75b",
+      "hash": "sha256:4934ac116caaba21158bd884ceb839bec1533d7cb250f19bb5d53b7573215693",
       "symbols": [
         "PACGameplayView"
       ]
