@@ -248,3 +248,49 @@ def test_v2_batched_edit_file_and_mixed_churn(tmp_path: Path) -> None:
     assert report.net_lines_changed == 4
     # 20 viewed lines / 12 total churn (8 added + 4 deleted) = 1.7 read-to-write ratio
     assert report.read_to_write_ratio == 1.7
+
+
+def test_v2_prefers_transcript_full_jsonl_over_truncated_compact_transcript(tmp_path: Path) -> None:
+    """Verify TranscriptAnalyzer reads untruncated transcript_full.jsonl when both exist in archive."""
+    compact_lines = [
+        {
+            "type": "PLANNER_RESPONSE",
+            "status": "DONE",
+            "tool_calls": [
+                {
+                    "name": "edit_file",
+                    "args": {
+                        "Path": "src/pacframework/example.py",
+                        "Edits": '[{"Target":"a","Replacement":"truncated...',
+                    },
+                }
+            ],
+        }
+    ]
+    full_lines = [
+        {
+            "type": "PLANNER_RESPONSE",
+            "status": "DONE",
+            "tool_calls": [
+                {
+                    "name": "edit_file",
+                    "args": {
+                        "Path": "src/pacframework/example.py",
+                        "Edits": [
+                            {"Target": "old1\nold2", "Replacement": "new1\nnew2\nnew3\nnew4"},
+                        ],
+                    },
+                }
+            ],
+        }
+    ]
+
+    zip_path = tmp_path / "TASK-995-logs.zip"
+    with zipfile.ZipFile(zip_path, mode="w") as zf:
+        zf.writestr("transcript.jsonl", "\n".join(json.dumps(line_entry) for line_entry in compact_lines))
+        zf.writestr("transcript_full.jsonl", "\n".join(json.dumps(line_entry) for line_entry in full_lines))
+
+    report = TranscriptAnalyzer(archive_path=zip_path).analyze()
+    assert report is not None
+    assert report.lines_added == 4
+    assert report.lines_deleted == 2

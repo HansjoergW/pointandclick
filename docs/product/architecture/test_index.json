@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T07:42:37.847698+00:00",
+  "generated_at": "2026-12-23T07:59:16.305175+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4734,7 +4734,7 @@
     "tests/tools/task_efficiency/test_churn.py": {
       "summary": "Unit tests for code churn, ratios, and precision metrics in analyze-task-efficiency.",
       "category": "tools",
-      "hash": "sha256:a8199674762195dd08268961cc23aee353e2a64c413ee950ddca47309b97b262",
+      "hash": "sha256:7a3dc2d0dce828c5d7a90271b238f52b62ce3bf185313a584ab458e234538712",
       "compliance_rules": [],
       "test_cases": [
         "test_code_churn_and_precision_metrics",
@@ -4831,13 +4831,14 @@
     "tests/tools/task_efficiency/test_parsers.py": {
       "summary": "Unit tests for analyze-task-efficiency skill and log parsing functionality.",
       "category": "tools",
-      "hash": "sha256:9716ebb36c5149812532b0df99c16e2fb66789729386df42bf11e262910f2b3d",
+      "hash": "sha256:252f513c2020d9cef117384050f7c9c71d07ffefc79a9e137e963efbcae6a5a4",
       "compliance_rules": [],
       "test_cases": [
         "test_clean_arg_value",
         "test_find_and_get_recent_archives",
         "test_format_report_markdown",
         "test_main_cli_execution",
+        "test_merge_phase_metrics_combines_prep_and_impl_counters",
         "test_token_efficiency_script_location_agnostic",
         "test_transcript_analyzer_computes_accurate_metrics",
         "test_transcript_analyzer_detects_prefixed_mcp_ast_inspector_tools",
@@ -4906,12 +4907,13 @@
     "tests/tools/task_efficiency/test_v2_format.py": {
       "summary": "Unit tests for Antigravity V2 tool formats and MCP server adoption in tools.task_efficiency.",
       "category": "tools",
-      "hash": "sha256:81e9cb171065dcc3051d0b5f30e2408000f530f4c52ffea82ef1109c16a9f230",
+      "hash": "sha256:bf5db0c000d8f98bbc7ad8ede2dd719823b487d2c0d7ff4d4ad6ee4062d04807",
       "compliance_rules": [],
       "test_cases": [
         "test_v2_batched_edit_file_and_mixed_churn",
         "test_v2_edit_file_and_write_file_churn",
         "test_v2_mcp_ast_server_tool_tracking",
+        "test_v2_prefers_transcript_full_jsonl_over_truncated_compact_transcript",
         "test_v2_read_file_inspections_and_ratios"
       ]
     },

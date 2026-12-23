@@ -88,7 +88,7 @@ Fix inaccurate code-churn and read-to-write ratio reporting for V2 batched `edit
     - Source: `tools/task_efficiency/parsers/tool_extractors.py` (NEW), `tools/task_efficiency/parsers/transcript.py`
     - Tests: `tests/tools/task_efficiency/test_v2_format.py`, `tests/tools/task_efficiency/test_churn.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/ -v` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Extract `event_stream.py` with Typed `TranscriptParseMetrics` & Slim `transcript.py`**
+  - [x] **WP2: Extract `event_stream.py` with Typed `TranscriptParseMetrics` & Slim `transcript.py`**
     - Source: `tools/task_efficiency/parsers/event_stream.py` (NEW), `tools/task_efficiency/parsers/transcript.py`, `tools/task_efficiency/parsers/__init__.py`
     - Tests: `tests/tools/task_efficiency/test_parsers.py`, `tests/tools/task_efficiency/test_phases.py`, `tests/tools/task_efficiency/test_scoped_edits.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/ -v` + `poetry run python run_qa.py --preflight` + recalculate historical efficiency data via `poetry run python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --sync-table --force` -> `git commit`
@@ -124,16 +124,23 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 #### Source Code Changes
 - [x] **Component: Tool Extractors (`WP1`)**
-  - [NEW] [tool_extractors.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/tool_extractors.py) — Extracted stateless helpers (`clean_arg_value`, `is_source_or_test_file`, `extract_target_file`, `count_lines_in_text`, `extract_edit_churn`, `estimate_viewed_lines`) and added batched `edit_file(Edits=[...])` churn support.
+  - [NEW] [tool_extractors.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/tool_extractors.py) — Extracted stateless helpers (`clean_arg_value`, `is_source_or_test_file`, `extract_target_file`, `count_lines_in_text`, `extract_edit_churn`, `estimate_viewed_lines`) and added batched `edit_file(Edits=[...])` churn support (native list and JSON-stringified compact payloads).
   - [MODIFY] [transcript.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/transcript.py) — Delegated extraction helpers to `tool_extractors.py` while re-exporting compatibility helpers.
+- [x] **Component: Event Stream & Typed Metrics (`WP2`)**
+  - [NEW] [event_stream.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/event_stream.py) — Introduced `TranscriptParseMetrics` dataclass, `parse_transcript_lines`, and `merge_phase_metrics` replacing the 27-element positional tuple.
+  - [MODIFY] [transcript.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/transcript.py) — Slimmed to thin `TranscriptAnalyzer` facade (250 LOC) and preferred untruncated `transcript_full.jsonl` when present in archive zips.
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/__init__.py) — Exported `TranscriptParseMetrics`, `parse_transcript_lines`, `merge_phase_metrics`, and tool extractors.
+  - [MODIFY] [task_efficiency_table.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/reports/task_efficiency_table.md) & [task_efficiency_dashboard.html](file:///c:/ieu/projects/pointAndClick/docs/engineering/reports/task_efficiency_dashboard.html) — Resynchronized 334 historical task efficiency records via `--sync-table --force`.
 
 #### Test Code Changes (New & Modified Tests)
-- [x] **Unit Tests (`WP1`)**
-  - [MODIFY] [test_v2_format.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_v2_format.py) — Added `test_v2_batched_edit_file_and_mixed_churn`.
-  - [MODIFY] [test_churn.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_churn.py) — Added `test_extract_edit_churn_batched_and_malformed_edits`.
+- [x] **Unit Tests (`WP1` & `WP2`)**
+  - [MODIFY] [test_v2_format.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_v2_format.py) — Added `test_v2_batched_edit_file_and_mixed_churn` and `test_v2_prefers_transcript_full_jsonl_over_truncated_compact_transcript`.
+  - [MODIFY] [test_churn.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_churn.py) — Added `test_extract_edit_churn_batched_and_malformed_edits` (including JSON-stringified and truncated `Edits`).
+  - [MODIFY] [test_parsers.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_parsers.py) — Added `test_merge_phase_metrics_combines_prep_and_impl_counters`.
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Extracted `tools/task_efficiency/parsers/tool_extractors.py` (156 LOC), implemented batched `edit_file(Edits=[...])` churn summation with malformed/empty entry resilience, delegated from `transcript.py`, and added unit tests in `test_v2_format.py` and `test_churn.py`. Verified via `poetry run pytest tests/tools/task_efficiency/ -v` (61 passed) and `poetry run python run_qa.py --preflight` (all PASS).
+- **WP2 Completed:** Extracted `tools/task_efficiency/parsers/event_stream.py` (390 LOC) with typed `TranscriptParseMetrics`, `parse_transcript_lines`, and `merge_phase_metrics`, slimming `transcript.py` to 250 LOC (`tool_extractors.py`: 180 LOC; all `<= 400` LOC). Real-world verification against `TASK-315-logs.zip` uncovered that compact `transcript.jsonl` serializes `edit_file.Edits` as a JSON string truncated at 2048 chars while `transcript_full.jsonl` stores the full native `list`; updated `_extract_batched_entries_churn` to also parse JSON strings and `_read_transcript_from_zip` to prefer `transcript_full.jsonl`. `TASK-315` now reports accurate churn (`+1003/-479`, `0.8:1` read-to-write ratio vs. previous `+22/-5`, `44.7:1`). Verified via `poetry run pytest tests/tools/task_efficiency/ -q` (63 passed), `run_qa.py --preflight` (all PASS), and `--sync-table --force` (334 tasks resynchronized).
 
 ---
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 
@@ -88,8 +89,14 @@ def _extract_batched_entries_churn(
     """
     total_added = 0
     total_deleted = 0
-    if isinstance(entries, list):
-        for entry in entries:
+    parsed_entries = entries
+    if isinstance(parsed_entries, str):
+        try:
+            parsed_entries = json.loads(parsed_entries)
+        except json.JSONDecodeError:
+            return 0, 0
+    if isinstance(parsed_entries, list):
+        for entry in parsed_entries:
             if isinstance(entry, dict):
                 target = str(entry.get(target_key) or "")
                 replacement = str(entry.get(replacement_key) or "")
@@ -134,7 +141,7 @@ def extract_edit_churn(
 
     if call_name == "edit_file":
         edits = call_args.get("Edits")
-        if isinstance(edits, list) and edits:
+        if isinstance(edits, (list, str)) and edits:
             return _extract_batched_entries_churn(
                 entries=edits,
                 target_key="Target",
