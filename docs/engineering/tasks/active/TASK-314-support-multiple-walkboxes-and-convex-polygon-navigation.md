@@ -222,8 +222,8 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted WP1–WP5 unit & E2E suites passed (`test_models.py`, `test_walkbox_graph.py`, `test_pathfinding.py`, `test_scene_manager.py`, `test_walkbox_commands.py`, `test_geometry_mutator.py`, `test_walkbox_inspector.py`, `test_walkbox_element.py`, `test_e2e_walkbox_manipulation.py`, `test_e2e_fw_navigation_and_movement.py`).
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (Ruff Format/Lint, Pyright, ASE Compliance, Docstring Audit Cache, Pytest).
 
 ### 2. Compliance Check
 - [x] Layer boundaries are respected.
@@ -258,7 +258,8 @@ Captures quantitative efficiency metrics, detected hotspots/loops, and actionabl
 
 ### 4. Actionable Lessons Learned for Repository
 <!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- When replacing a single-entity canvas element with multiple named elements (`WalkboxElement`), update `GuidePane` visibility in-place on existing elements and rebuild only auxiliary overlays (`WalkboxConnectivityElement`) rather than replacing elements during visibility toggle callbacks, preserving element object identity and active edit handles (`LL-IMP-021`).
+- Keep `SceneManager.get_active_walkboxes()` distinguishing `None` (no scene loaded / unconstrained) from `[]` (scene loaded with zero enabled walkboxes -> movement blocked) so headless cutscene resolvers and runtime `enabled_if` gating both behave deterministically.
 
 ---
 
