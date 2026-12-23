@@ -117,7 +117,7 @@ If a decision affects the global architecture, write an ADR first or update the 
     - Data Migration: One-time export of existing `build/task_efficiency.db` -> `docs/engineering/reports/task_efficiency/TASK-*.json`; verify delete-and-rehydrate parity
     - Tests: `tests/tools/task_efficiency/test_snapshots.py` (NEW), `tests/tools/task_efficiency/test_db.py`, `tests/tools/task_efficiency/test_table.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/ -q` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Windows Worktree Virtualenv Bootstrap (`tools/worktree_setup.py`)**
+  - [x] **WP2: Windows Worktree Virtualenv Bootstrap (`tools/worktree_setup.py`)**
     - Source: `tools/worktree_setup.py` (NEW), `.agents/skills/init-session/SKILL.md` (document worktree bootstrap command)
     - Tests: `tests/tools/test_worktree_setup.py` (NEW)
     - Gate: `poetry run pytest tests/tools/test_worktree_setup.py -q` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -164,13 +164,19 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [table.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/table.py) — added `snapshots_dir`, snapshot-first hydration in `sync_all()` / `record_task_report()`, automatic snapshot export, and `render_reports` flag.
   - [MODIFY] [cli.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/cli.py) — added `--export-snapshots`, `--rebuild-db`, `--snapshot-only`, and auto-hydration on query/dashboard commands.
   - [NEW] `docs/engineering/reports/task_efficiency/TASK-*.json` — one-time export of existing 286 tasks from `build/task_efficiency.db`.
+- [x] **WP2: Windows Worktree Virtualenv Bootstrap (`tools/worktree_setup.py`)**
+  - [NEW] [worktree_setup.py](file:///c:/ieu/projects/pointAndClick/tools/worktree_setup.py) — linked-worktree detection, primary worktree discovery, idempotent NTFS directory junction creation (`mklink /J`), and CLI entrypoint.
+  - [MODIFY] [SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md) — documented `python tools/worktree_setup.py` for fresh Windows git worktrees.
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests (WP1)**
   - [NEW] [test_snapshots.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_snapshots.py) — roundtrip export/hydration parity, validation errors, `render_reports=False`, snapshot-first `sync_all()` skipping archive parsing, and SQLite sidecar deletion.
+- [x] **Unit Tests (WP2)**
+  - [NEW] [test_worktree_setup.py](file:///c:/ieu/projects/pointAndClick/tests/tools/test_worktree_setup.py) — porcelain parsing, linked-worktree detection, Windows `mklink /J` invocation & idempotency, dry-run/primary-skip, and CLI exit codes.
 
 ### 3. Execution Log / Notes
 - **WP1 Complete:** Implemented `tools/task_efficiency/snapshots.py`, updated `db.py` (`busy_timeout=5000`, `get_task_ids`, `open_connection`), `table.py`, and `cli.py`. Exported 286 historical tasks to `docs/engineering/reports/task_efficiency/TASK-*.json` and verified `--rebuild-db` full delete-and-rehydrate in ~5.2s (including Poetry startup) vs. 10+ minutes previously. All 68 `tests/tools/task_efficiency/` tests pass.
+- **WP2 Complete:** Implemented `tools/worktree_setup.py` and `tests/tools/test_worktree_setup.py`, and documented the worktree bootstrap command in `.agents/skills/init-session/SKILL.md`.
 
 ---
 
