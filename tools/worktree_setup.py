@@ -88,7 +88,7 @@ def create_directory_junction(*, link_path: Path, target_path: Path) -> bool:
     if not target_path.exists():
         raise FileNotFoundError(f"Target virtualenv directory does not exist: {target_path}")
 
-    if link_path.exists() or link_path.is_symlink():
+    if link_path.exists() or link_path.is_symlink() or link_path.is_junction():
         return False
 
     link_path.parent.mkdir(parents=True, exist_ok=True)
@@ -132,7 +132,7 @@ def setup_worktree_venvs(
         link = wt / rel_path
         if not target.exists():
             results[rel_path] = "missing_target"
-        elif link.exists() or link.is_symlink():
+        elif link.exists() or link.is_symlink() or link.is_junction():
             results[rel_path] = "already_exists"
         elif dry_run:
             results[rel_path] = "would_link"

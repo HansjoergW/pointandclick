@@ -205,9 +205,8 @@ def _resolve_target_archives(*, args: argparse.Namespace, archive_dir: Path) -> 
 
 
 def _ensure_db_hydrated(*, db: EfficiencyDatabase, snapshots_dir: Path) -> None:
-    """Auto-hydrate an empty local SQLite cache from committed per-task JSON snapshots."""
-    if not db.get_task_ids():
-        hydrate_missing_snapshots(db=db, snapshots_dir=snapshots_dir)
+    """Auto-hydrate any missing per-task JSON snapshots into the local SQLite cache."""
+    hydrate_missing_snapshots(db=db, snapshots_dir=snapshots_dir)
 
 
 def _handle_snapshot_actions(*, args: argparse.Namespace, repo_root: Path, db_path: Path) -> int | None:
