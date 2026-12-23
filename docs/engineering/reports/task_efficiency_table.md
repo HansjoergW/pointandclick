@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **283** (Chronologically sorted by completion date)
+Total Tasks Tracked: **284** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-23 | `TASK-316` | Decompose TranscriptAnalyzer and Fix ... | 216 (6/68) | 131 (30/101) | 27 | +1792 | -365 | +1427 | 0.7:1 | 6 | 281 (43570) | 304 (38283) | `c08bf4c` |
 | 2026-12-23 | `TASK-315` | Optimize Walkbox Visibility Graph Pat... | 271 (16/92) | 156 (53/103) | 64 | +1099 | -545 | +554 | 1.3:1 | 4 | 281 (43570) | 304 (38283) | `e52b0b7` |
 | 2026-12-22 | `TASK-313` | Implement Object Sheet Manifests and ... | 581 (17/165) | 378 (114/264) | 42 | +3761 | -965 | +2796 | 1.3:1 | 15 | 281 (43283) | 304 (38106) | `7ff7efc` |
 | 2026-12-22 | `TASK-312` | Implement Parallax Layer Scaling and ... | 508 (18/156) | 319 (126/193) | 33 | +2203 | -1049 | +1154 | 1.4:1 | 11 | 280 (42596) | 302 (37076) | `65cfe64` |

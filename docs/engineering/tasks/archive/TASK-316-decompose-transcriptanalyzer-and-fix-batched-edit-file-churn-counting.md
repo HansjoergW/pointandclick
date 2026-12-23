@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-316: Decompose TranscriptAnalyzer and Fix Batched edit_file Churn Counting
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Trigger Retrospective: [TASK-315](../archive/TASK-315-optimize-walkbox-visibility-graph-pathfinding-and-clamp-update-delta-time.md)
@@ -192,29 +192,30 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 6 user turns / 68 agent steps
+- **Phases (Tools & Turns):** Prep: 30 tools (4 user turns) | Impl: 101 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 27 calls (before first code edit) | Prep Orient: 30 calls
+- **Total Tool Invocations:** 131
+- **Top Tools:** `read_file`: 26 (19.8%), `run_command`: 24 (18.3%), `call_mcp_tool`: 24 (18.3%), `update_focus`: 22 (16.8%), `edit_file`: 22 (16.8%)
+- **Code Churn:** +1792 / -365 lines (Net: +1427, Total: 2157 across 9 files)
+- **Read-to-Write Ratio:** 0.70 | **AST-to-View Ratio:** 0.92 | **Targeted Inspection Ratio:** 0.96
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `transcript.py` (5 views): `c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/transcript.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (5x on 'transcript.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (27 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- When modifying Python modules under `tools/`, run `poetry run ruff check tools/<pkg>/` explicitly in addition to `run_qa.py --preflight`, since `tools/runqa/runner.py` scopes Ruff linting to `src/` and `tests/`.
+- Always verify transcript/parser changes against a real archived zip (`analyze_task_efficiency.py --task TASK-XXX`) in addition to synthetic unit fixtures, as compact `transcript.jsonl` truncates and stringifies large tool arguments (`Edits`) whereas `transcript_full.jsonl` preserves native untruncated payloads.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
