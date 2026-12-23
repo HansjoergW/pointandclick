@@ -36,3 +36,5 @@
 {"timestamp": "2026-12-23T09:05:08Z", "duration_s": 86.19, "passed": true, "test_count": 1496, "git_branch": "feat/task-216-global-scene-perspective-scaling", "git_sha": "8e60d0c4"}
 {"timestamp": "2026-12-23T09:12:58Z", "duration_s": 86.44, "passed": true, "test_count": 1496, "git_branch": "feat/task-216-global-scene-perspective-scaling", "git_sha": "dcb109a8"}
 {"timestamp": "2026-12-23T09:34:12Z", "duration_s": 89.7, "passed": true, "test_count": 1497, "git_branch": "feat/task-317-tools-ruff-qa-and-orientation-classification", "git_sha": "54185f68"}
+{"timestamp": "2026-12-23T10:02:00Z", "duration_s": 88.0, "passed": false, "test_count": 1511, "git_branch": "feat/task-288-worktree-safe-efficiency-db", "git_sha": "ea07e893"}
+{"timestamp": "2026-12-23T10:03:33Z", "duration_s": 82.82, "passed": true, "test_count": 1511, "git_branch": "feat/task-288-worktree-safe-efficiency-db", "git_sha": "ea07e893"}
