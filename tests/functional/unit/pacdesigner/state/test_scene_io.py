@@ -13,7 +13,7 @@ def test_create_empty_scene() -> None:
     scene = SceneIO.create_empty_scene(scene_id="test_room", background_path="assets/bg.png")
     assert scene.id == "test_room"
     assert scene.scenery.background_image == "assets/bg.png"
-    assert len(scene.player.walkbox.vertices) == 4
+    assert len(scene.player.walkboxes[0].polygon.vertices) == 4
 
 
 @pytest.mark.feature("F-DSN-PROJECT-IO-002", hash="561d6")
@@ -26,13 +26,13 @@ def test_scene_to_dict_flow_coordinates(tmp_path: Path) -> None:
 
     content = file_path.read_text(encoding="utf-8")
     assert "[100, 50]" in content or "[100, 50]" in content.replace(" ", "")
-    assert "- [100, 50]" in content or "walkbox:" in content
+    assert "- [100, 50]" in content or "walkboxes:" in content
 
     # Reload scene
     loaded = SceneIO.load_scene(path=file_path)
     assert loaded.id == "flow_test"
-    assert len(loaded.player.walkbox.vertices) == 4
-    assert loaded.player.walkbox.vertices[0] == PixelPoint(x=100, y=50)
+    assert len(loaded.player.walkboxes[0].polygon.vertices) == 4
+    assert loaded.player.walkboxes[0].polygon.vertices[0] == PixelPoint(x=100, y=50)
 
 
 def test_scene_to_dict_preserves_polymorphic_drawings(tmp_path: Path) -> None:

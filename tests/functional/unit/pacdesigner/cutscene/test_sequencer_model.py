@@ -58,7 +58,7 @@ def test_sequencer_model_nested_projection_and_step_factories() -> None:
 def test_validate_cutscene_steps_flags_broken_entities_and_out_of_walkbox() -> None:
     """Verifies inline validation detects missing entities and walk_to targets outside Walkbox."""
     scene = SceneIO.create_empty_scene(scene_id="val_room")
-    scene.player.walkbox = PixelPolygon(
+    scene.player.walkboxes[0].polygon = PixelPolygon(
         vertices=[
             PixelPoint(x=0, y=0),
             PixelPoint(x=200, y=0),

@@ -74,6 +74,13 @@ class TreeVisibilityHelper:
     def get_guide_check_state(cls, *, node: TreeNode, context: DocumentContext) -> Qt.CheckState:
         """Retrieve check state for GuidePane column."""
         if node.category == "player_navigation":
+            if node.item_id == "walkboxes" and node.children:
+                child_states = [cls.get_guide_check_state(node=c, context=context) for c in node.children]
+                if all(s == Qt.CheckState.Checked for s in child_states):
+                    return Qt.CheckState.Checked
+                if all(s == Qt.CheckState.Unchecked for s in child_states):
+                    return Qt.CheckState.Unchecked
+                return Qt.CheckState.PartiallyChecked
             is_visible = context.get_item_visible(entity_id=node.item_id or "", pane="guide")
             return Qt.CheckState.Checked if is_visible else Qt.CheckState.Unchecked
 
@@ -129,6 +136,11 @@ class TreeVisibilityHelper:
         if node.category == "environment" and node.item_id and node.item_id.startswith("hotspot:"):
             raw_hs_id = node.item_id.removeprefix("hotspot:")
             context.set_item_visibility(entity_id=raw_hs_id, pane="guide", visible=visible)
+        elif node.category == "player_navigation" and node.item_id == "walkboxes":
+            for child in node.children:
+                if child.item_id:
+                    context.set_item_visibility(entity_id=child.item_id, pane="guide", visible=visible)
+            context.set_item_visibility(entity_id="walkboxes", pane="guide", visible=visible)
         elif (node.category == "environment" and node.item_id and node.item_id.startswith("audio_emitter:")) or (
             node.category == "player_navigation" and node.item_id
         ):
@@ -155,7 +167,7 @@ class TreeVisibilityHelper:
             return context.get_layer_visible(layer=node.item_id)
         if node.item_id.startswith("layer:"):
             return context.get_item_visible(entity_id=node.item_id, pane="game")
-        if node.item_id.startswith("audio_emitter:"):
+        if node.item_id.startswith(("audio_emitter:", "walkbox:")) or node.item_id == "walkboxes":
             return context.get_item_visible(entity_id=node.item_id, pane="guide")
         raw_id = node.item_id.removeprefix("hotspot:")
         return context.get_entity_visible(entity_id=raw_id) and context.get_item_visible(entity_id=raw_id, pane="game")

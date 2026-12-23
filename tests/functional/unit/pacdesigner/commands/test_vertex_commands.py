@@ -13,13 +13,13 @@ from pacdesigner.commands.vertex_commands import (
     ReorderVertexCommand,
 )
 from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
-from pacframework.core.scene.models import HotspotModel, PlayerSceneModel, SceneModel
+from pacframework.core.scene.models import HotspotModel, PlayerSceneModel, SceneModel, WalkboxModel
 
 
 def _create_mock_context() -> MagicMock:
     """Create a mock DocumentContext with a valid SceneModel."""
     walkbox = PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0), PixelPoint(x=100, y=100)])
-    player = PlayerSceneModel(walkbox=walkbox)
+    player = PlayerSceneModel(walkboxes=[WalkboxModel(id="main", polygon=walkbox)])
     hs_poly = PixelPolygon(vertices=[PixelPoint(x=10, y=10), PixelPoint(x=50, y=10), PixelPoint(x=50, y=50)])
     hotspot = HotspotModel(id="hs_test", name="Test Hotspot", polygon=hs_poly, actions={})
     scene = MagicMock(spec=SceneModel)
@@ -45,14 +45,14 @@ def test_move_walkbox_vertex_command_redo_and_undo() -> None:
     )
 
     cmd.redo()
-    assert context.scene.player.walkbox.vertices[1].x == 150.0
-    assert context.scene.player.walkbox.vertices[1].y == 20.0
+    assert context.scene.player.walkboxes[0].polygon.vertices[1].x == 150.0
+    assert context.scene.player.walkboxes[0].polygon.vertices[1].y == 20.0
     context.walkbox_changed.emit.assert_called_once()
 
     context.walkbox_changed.emit.reset_mock()
     cmd.undo()
-    assert context.scene.player.walkbox.vertices[1].x == 100.0
-    assert context.scene.player.walkbox.vertices[1].y == 0.0
+    assert context.scene.player.walkboxes[0].polygon.vertices[1].x == 100.0
+    assert context.scene.player.walkboxes[0].polygon.vertices[1].y == 0.0
     context.walkbox_changed.emit.assert_called_once()
 
 
@@ -94,12 +94,12 @@ def test_move_multiple_vertices_command_walkbox_and_hotspot() -> None:
         ],
     )
     cmd_wb.redo()
-    assert context.scene.player.walkbox.vertices[0].x == 5
-    assert context.scene.player.walkbox.vertices[2].x == 105
+    assert context.scene.player.walkboxes[0].polygon.vertices[0].x == 5
+    assert context.scene.player.walkboxes[0].polygon.vertices[2].x == 105
 
     cmd_wb.undo()
-    assert context.scene.player.walkbox.vertices[0].x == 0
-    assert context.scene.player.walkbox.vertices[2].x == 100
+    assert context.scene.player.walkboxes[0].polygon.vertices[0].x == 0
+    assert context.scene.player.walkboxes[0].polygon.vertices[2].x == 100
 
 
 @pytest.mark.feature("F-DSN-COMMAND-UNDO-003", hash="99025")
@@ -117,11 +117,11 @@ def test_insert_and_delete_vertex_commands() -> None:
         coord=(50, 50),
     )
     insert_cmd.redo()
-    assert len(context.scene.player.walkbox.vertices) == 4
-    assert context.scene.player.walkbox.vertices[1].x == 50
+    assert len(context.scene.player.walkboxes[0].polygon.vertices) == 4
+    assert context.scene.player.walkboxes[0].polygon.vertices[1].x == 50
 
     insert_cmd.undo()
-    assert len(context.scene.player.walkbox.vertices) == 3
+    assert len(context.scene.player.walkboxes[0].polygon.vertices) == 3
 
     # Delete on 3-vertex polygon is rejected (< 3 vertices guard)
     del_cmd = DeleteVertexCommand(
@@ -131,8 +131,8 @@ def test_insert_and_delete_vertex_commands() -> None:
         deleted_coord=(100, 0),
     )
     del_cmd.redo()
-    assert len(context.scene.player.walkbox.vertices) == 3
-    assert context.scene.player.walkbox.vertices[1].x == 100.0
+    assert len(context.scene.player.walkboxes[0].polygon.vertices) == 3
+    assert context.scene.player.walkboxes[0].polygon.vertices[1].x == 100.0
 
 
 def test_reorder_vertex_command() -> None:
@@ -146,7 +146,7 @@ def test_reorder_vertex_command() -> None:
         to_index=2,
     )
     reorder_cmd.redo()
-    assert context.scene.player.walkbox.vertices[2].x == 0.0
+    assert context.scene.player.walkboxes[0].polygon.vertices[2].x == 0.0
 
     reorder_cmd.undo()
-    assert context.scene.player.walkbox.vertices[0].x == 0.0
+    assert context.scene.player.walkboxes[0].polygon.vertices[0].x == 0.0

@@ -140,7 +140,7 @@ def validate_cutscene_steps(
         Mapping from StepPath to list of validation issues for steps with warnings/errors.
     """
     valid_entities = _collect_valid_entity_ids(scene=scene)
-    walkbox_verts = list(scene.player.walkbox.vertices)
+    walkbox_polygons = [list(wb.polygon.vertices) for wb in scene.player.walkboxes if len(wb.polygon.vertices) >= 3]
     issues_by_path: dict[StepPath, list[StepValidationIssue]] = {}
 
     def _visit(*, step_list: list[CutsceneStepModel], prefix: StepPath) -> None:
@@ -150,7 +150,7 @@ def validate_cutscene_steps(
                 step=step,
                 path=path,
                 valid_entities=valid_entities,
-                walkbox_verts=walkbox_verts,
+                walkbox_polygons=walkbox_polygons,
             )
             if step_issues:
                 issues_by_path[path] = step_issues
@@ -166,7 +166,7 @@ def _validate_single_step(
     step: CutsceneStepModel,
     path: StepPath,
     valid_entities: set[str],
-    walkbox_verts: list[PixelPoint],
+    walkbox_polygons: list[list[PixelPoint]],
 ) -> list[StepValidationIssue]:
     """Validate an individual cutscene step for broken references or spatial issues."""
     issues: list[StepValidationIssue] = []
@@ -198,8 +198,10 @@ def _validate_single_step(
         if (
             step.target == "absolute"
             and step.position is not None
-            and len(walkbox_verts) >= 3
-            and not _point_in_polygon(x=step.position.x, y=step.position.y, vertices=walkbox_verts)
+            and walkbox_polygons
+            and not any(
+                _point_in_polygon(x=step.position.x, y=step.position.y, vertices=verts) for verts in walkbox_polygons
+            )
         ):
             issues.append(
                 StepValidationIssue(

@@ -33,7 +33,7 @@ def test_preview_player_walk_dialog_callout_parallel_and_clean_restore(qtbot: Qt
     """Verifies non-mutating choreography preview, auto-advancing callouts, step, and restore."""
     scene = SceneIO.create_empty_scene(scene_id="prev_room")
     scene.player.start_point = PixelPoint(x=40, y=40)
-    scene.player.walkbox = PixelPolygon(
+    scene.player.walkboxes[0].polygon = PixelPolygon(
         vertices=[
             PixelPoint(x=0, y=0),
             PixelPoint(x=400, y=0),
@@ -125,7 +125,7 @@ def test_step_forward_from_idle_starts_first_action_and_pauses(qtbot: QtBot) -> 
     """Verifies pressing Step while idle executes the first action and pauses playback."""
     scene = SceneIO.create_empty_scene(scene_id="step_idle_room")
     scene.player.start_point = PixelPoint(x=20, y=20)
-    scene.player.walkbox = PixelPolygon(
+    scene.player.walkboxes[0].polygon = PixelPolygon(
         vertices=[
             PixelPoint(x=0, y=0),
             PixelPoint(x=400, y=0),
