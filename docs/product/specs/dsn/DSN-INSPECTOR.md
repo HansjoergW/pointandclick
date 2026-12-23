@@ -185,6 +185,7 @@ Provides dedicated property forms for player start configuration, individual sce
 | `F-DSN-INSPECTOR-009-C-001` | Player inspector allows numeric editing of start position coordinates and optional scene-level perspective scaling planes. | `IMPLEMENTED` | `true` | `c1022` |
 | `F-DSN-INSPECTOR-009-C-002` | Entrances inspector embeds a table widget to view, add, modify, and delete scene entrance positions and directions with atomic undo. | `IMPLEMENTED` | `true` | `bdafb` |
 | `F-DSN-INSPECTOR-009-C-003` | Selecting an individual entrance child node mounts an individual entrance inspector form displaying read-only entrance identifier (`QLabel`) and editing x coordinate, y coordinate, and facing direction with atomic undo. | `IMPLEMENTED` | `true` | `bdb27` |
+| `F-DSN-INSPECTOR-009-C-004` | `PlayerInspector` exposes a 3-mode perspective scaling selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`) synchronized with `player.perspective_scaling` and `player.inherit_perspective_scaling` via atomic `UpdatePlayerPropertyCommand`, displaying active inherited scene values in `Inherit` mode and a non-blocking informational notice when overriding or disabling a configured scene global perspective scaling. | `DEFINED` | `false` | `67e22` |
 
 ### F-DSN-INSPECTOR-010: Extensible Component Section Registry and Metadata Pipeline
 - **Status:** IMPLEMENTED
@@ -214,6 +215,7 @@ Support for entity-level perspective scaling configuration in DrawingInspector a
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-INSPECTOR-011-C-001` | DrawingInspector incorporates an optional/checkable Perspective Scaling card allowing numeric configuration of entity y_near, scale_near, y_far, and scale_far with undo/redo. | `IMPLEMENTED` | `true` | `fb5af` |
 | `F-DSN-INSPECTOR-011-C-002` | Selecting a vertex or handle on EditorPane automatically highlights the corresponding row in CoordinateListWidget and scrolls it into view. | `IMPLEMENTED` | `true` | `90f09` |
+| `F-DSN-INSPECTOR-011-C-003` | `DrawingPerspectiveSection` exposes a 3-mode perspective scaling selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`) synchronized with `drawing.perspective_scaling` and `drawing.inherit_perspective_scaling` via atomic `UpdateDrawingPerspectiveScalingCommand`, displaying active inherited scene values in `Inherit` mode and a non-blocking informational notice when overriding or disabling a configured scene global perspective scaling. | `DEFINED` | `false` | `b2cb9` |
 
 ---
 
@@ -232,6 +234,7 @@ Scene and Layer Inspectors expose `world_bounds` (`width`, `height`) and `scener
 | `F-DSN-INSPECTOR-012-C-003` | Selecting the `Environment` node in the Hierarchy Tree mounts a dedicated `SceneEnvironmentInspector` for `world_bounds` (`width`, `height`), while `Background` and `Foreground` inspectors (`EnvironmentInspector`) remain strictly focused on their image assets without duplicating `world_bounds` controls. | `IMPLEMENTED` | `true` | `b7fb4` |
 | `F-DSN-INSPECTOR-012-C-004` | `SceneEnvironmentInspector` provides a `Use Custom World Bounds` toggle alongside `World Width` and `World Height` spinboxes (`>= 1`): when `world_bounds` is unset (`None`), spinboxes are disabled and display the project's configured virtual viewport dimensions from `game_config.json` (fallback `1280x720`); checking initializes `world_bounds` to the resolved viewport dimensions and enables spinboxes, unchecking resets `world_bounds` to `None`, and every toggle or dimension edit dispatches an atomic `QUndoCommand` and immediately refreshes canvas parallax scrollbars, `GamePane` clipping, and `ParallaxLayerElement` sizing. | `IMPLEMENTED` | `true` | `1b02c` |
 | `F-DSN-INSPECTOR-012-C-005` | `LayerInspector` exposes `Scale X` and `Scale Y` double spinboxes (`0.01..100.0`, default `1.0`) using two-tier spinner dispatch (`P-CDE-QT6-013`) and a non-persisted `Keep Aspect Ratio` checkbox (checked by default when `abs(scale_x - scale_y) < 1e-6`, unchecked otherwise); when checked, editing either axis proportionally scales the paired axis preserving the active `scale_x / scale_y` ratio (clamped to `[0.01, 100.0]`) and commits both values in a single atomic `QUndoCommand`. | `IMPLEMENTED` | `true` | `17a2f` |
+| `F-DSN-INSPECTOR-012-C-006` | `SceneEnvironmentInspector` exposes a checkable Scene Global Perspective Scaling section (`y_near`, `scale_near`, `y_far`, `scale_far`) bound to `scene.scenery.perspective_scaling`, using two-tier spinner dispatch (`P-CDE-QT6-013`) and committing edits or enable/disable toggles via an atomic `UpdateScenePerspectiveScalingCommand` (`QUndoCommand`) that immediately refreshes `GamePane` entity scales and `GuidePane` horizon reference lines. | `DEFINED` | `false` | `ae7e6` |
 
 ---
 
