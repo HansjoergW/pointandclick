@@ -10,6 +10,7 @@ from pacframework.core.events import (
 from pacframework.core.events.bus import EventBus
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.navigation.geometry import Dimension, Point
+from pacframework.core.scene.drawings import resolve_perspective_scaling
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.models import SceneModel
 from pacframework.core.scene.scene_manager import SceneManager
@@ -126,7 +127,11 @@ class SceneTransitionCoordinator:
             scene = self.scene_manager.load_scene_from_file(path=self.config.gameplay.scene_file_override)
         else:
             scene = self.scene_manager.load_scene(scene_id=target_scene)
-        self.player.perspective_scaling = scene.player.perspective_scaling
+        self.player.perspective_scaling = resolve_perspective_scaling(
+            entity_scaling=scene.player.perspective_scaling,
+            is_inheriting_scene_scaling=scene.player.is_inheriting_perspective,
+            scene_scaling=scene.scenery.perspective_scaling,
+        )
         self.player.waypoints.clear()
         self.player.on_arrival = None
         self.scene_manager.register_entity(entity_id="player", entity=self.player)

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-23T07:11:36.259708+00:00",
-  "total_symbols": 1104,
+  "last_updated": "2026-12-23T08:44:33.150641+00:00",
+  "total_symbols": 1105,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -876,6 +876,7 @@
     "pacframework.core.savegame.save_manager.SaveGameManager.save_slot": "f1ad2ffabfd1d2148801ae828e9c8a487bc7878e7bad4ed88ff3f9b607bc9a8c",
     "pacframework.core.savegame.save_manager.SaveGameManager.save_to_file": "6d597524921537b12b1a2d2b929342b89fbd12764354307c822c69d5b403a06c",
     "pacframework.core.savegame.save_manager.SaveGameManager.slot_exists": "51820a8928cffb9d0adecf3f43ec146f4831394c45ca77a67c47db96b5b448b1",
+    "pacframework.core.scene.drawings.resolve_perspective_scaling": "12991919ce28d42096da512bbe8e4489067176b649cdcefce0da10e78e39ba88",
     "pacframework.core.scene.entities.Entity.get_ground_pivot": "a1f4e2925acbb80176c8ce8b86512219950eab28ed9d35d10cdb50465c7e10d2",
     "pacframework.core.scene.entities.Entity.get_relative_bounding_box": "8e932bedd4a9353e6a6cc21ffd7552c705748c5506a87e22bb1a4c842cea17ab",
     "pacframework.core.scene.entities.Entity.navigate_to": "31e263774be763d6ad37c764aea1aa539e7a550a24ed3aebc243e97e0323c634",

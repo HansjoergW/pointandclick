@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T08:07:21.988055+00:00",
+  "generated_at": "2026-12-23T08:44:55.084708+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2731,12 +2731,14 @@
     "tests/functional/unit/pacframework/core/scene/test_drawings_perspective_scaling.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:3194dde59c9a4fe1d27ef0b430ddd8eaf10dded9657910baad800f484279910b",
+      "hash": "sha256:18defdf3942f6828c2629ba80f4fed693f443164b1a4f994e6feebfc0637b17b",
       "compliance_rules": [],
       "test_cases": [
+        "test_drawables_inherit_override_and_disable_scene_perspective_scaling",
         "test_parsing_perspective_scaling_config",
         "test_perspective_scaling_interpolation",
-        "test_perspective_scaling_speed_modification"
+        "test_perspective_scaling_speed_modification",
+        "test_resolve_perspective_scaling_hierarchy"
       ]
     },
     "tests/functional/unit/pacframework/core/scene/test_entities.py": {
@@ -2963,11 +2965,12 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py": {
       "summary": "Unit tests for SceneTransitionCoordinator.",
       "category": "unit",
-      "hash": "sha256:a5bb535aa49c1a1a7c358150da9961f6d02ed456434d6180010301b9abc2f4d2",
+      "hash": "sha256:d62ab55a8c8b8017374aa624351e2264eab7360c6268ae4c5c11f9304073c830",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_coordinator_change_scene_with_explicit_pos",
         "test_scene_coordinator_loads_scene_file_override_on_initial_load",
+        "test_scene_coordinator_resolves_player_perspective_scaling",
         "test_scene_coordinator_subscribes_to_scene_change_requested",
         "test_scene_coordinator_triggers_initial_cutscene"
       ]

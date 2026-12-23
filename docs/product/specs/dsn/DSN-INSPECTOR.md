@@ -185,7 +185,7 @@ Provides dedicated property forms for player start configuration, individual sce
 | `F-DSN-INSPECTOR-009-C-001` | Player inspector allows numeric editing of start position coordinates and optional scene-level perspective scaling planes. | `IMPLEMENTED` | `true` | `c1022` |
 | `F-DSN-INSPECTOR-009-C-002` | Entrances inspector embeds a table widget to view, add, modify, and delete scene entrance positions and directions with atomic undo. | `IMPLEMENTED` | `true` | `bdafb` |
 | `F-DSN-INSPECTOR-009-C-003` | Selecting an individual entrance child node mounts an individual entrance inspector form displaying read-only entrance identifier (`QLabel`) and editing x coordinate, y coordinate, and facing direction with atomic undo. | `IMPLEMENTED` | `true` | `bdb27` |
-| `F-DSN-INSPECTOR-009-C-004` | `PlayerInspector` exposes a 3-mode perspective scaling selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`) synchronized with `player.perspective_scaling` and `player.inherit_perspective_scaling` via atomic `UpdatePlayerPropertyCommand`, displaying active inherited scene values in `Inherit` mode and a non-blocking informational notice when overriding or disabling a configured scene global perspective scaling. | `DEFINED` | `false` | `67e22` |
+| `F-DSN-INSPECTOR-009-C-004` | `PlayerInspector` exposes a 3-mode perspective scaling selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`) synchronized with `player.perspective_scaling` and `player.is_inheriting_perspective` via atomic `UpdatePlayerPropertyCommand`, displaying active inherited scene values in `Inherit` mode and a non-blocking informational notice when overriding or disabling a configured scene global perspective scaling. | `DEFINED` | `false` | `87759` |
 
 ### F-DSN-INSPECTOR-010: Extensible Component Section Registry and Metadata Pipeline
 - **Status:** IMPLEMENTED
@@ -215,7 +215,7 @@ Support for entity-level perspective scaling configuration in DrawingInspector a
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-INSPECTOR-011-C-001` | DrawingInspector incorporates an optional/checkable Perspective Scaling card allowing numeric configuration of entity y_near, scale_near, y_far, and scale_far with undo/redo. | `IMPLEMENTED` | `true` | `fb5af` |
 | `F-DSN-INSPECTOR-011-C-002` | Selecting a vertex or handle on EditorPane automatically highlights the corresponding row in CoordinateListWidget and scrolls it into view. | `IMPLEMENTED` | `true` | `90f09` |
-| `F-DSN-INSPECTOR-011-C-003` | `DrawingPerspectiveSection` exposes a 3-mode perspective scaling selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`) synchronized with `drawing.perspective_scaling` and `drawing.inherit_perspective_scaling` via atomic `UpdateDrawingPerspectiveScalingCommand`, displaying active inherited scene values in `Inherit` mode and a non-blocking informational notice when overriding or disabling a configured scene global perspective scaling. | `DEFINED` | `false` | `b2cb9` |
+| `F-DSN-INSPECTOR-011-C-003` | `DrawingPerspectiveSection` exposes a 3-mode perspective scaling selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`) synchronized with `drawing.perspective_scaling` and `drawing.is_inheriting_perspective` via atomic `UpdateDrawingPerspectiveScalingCommand`, displaying active inherited scene values in `Inherit` mode and a non-blocking informational notice when overriding or disabling a configured scene global perspective scaling. | `DEFINED` | `false` | `77c3f` |
 
 ---
 

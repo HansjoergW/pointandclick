@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T07:11:49.757712+00:00",
+  "generated_at": "2026-12-23T08:44:54.085579+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -793,10 +793,11 @@
     "src/pacframework/core/scene/drawings.py": {
       "summary": "Base drawing data models for scenes and scenery.",
       "layer": "core",
-      "hash": "sha256:0fcd064746071a063f48a8e45f091153ba2c31a744ff9a0b4272a73b7b93f45d",
+      "hash": "sha256:747e5218fa1f7c6919dc3d286ffbfa39436ce145e41a7817bd937a4b2749a124",
       "symbols": [
         "DrawingBaseModel",
-        "PerspectiveScalingModel"
+        "PerspectiveScalingModel",
+        "resolve_perspective_scaling"
       ]
     },
     "src/pacframework/core/scene/entities.py": {
@@ -821,7 +822,7 @@
     "src/pacframework/core/scene/models.py": {
       "summary": "Data models for scenes, scenery layers, and scene world bounds.",
       "layer": "core",
-      "hash": "sha256:153cb99f0905b61345b6c9771191766f42bf6ead2fa32cc365f73a36f45bf3f7",
+      "hash": "sha256:bda68a6d234e35e96fb75354ae635136a1342aa9aee499b4e5e64503b66435f2",
       "symbols": [
         "DrawingModel",
         "PlayerSceneModel",
@@ -1005,7 +1006,7 @@
     "src/pacframework/presentation/coordinators/scene_coordinator.py": {
       "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
       "layer": "presentation",
-      "hash": "sha256:161551c553c4d8ff57c0a86ba0757e41b70b584c9ed997004fdd0a966f797e65",
+      "hash": "sha256:2059f7a3ab551c9d4c0fab655c3b18bf84675799abf7bb468552653a6a0c867a",
       "symbols": [
         "SceneTransitionCoordinator"
       ]
@@ -1281,7 +1282,7 @@
     "src/pacframework/rendering/drawables/animated_sprite.py": {
       "summary": "Animated sprite scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:ffb728838c4f2f80b7dd8fcc8427b7f91b2220dfe956ec35645d9c8d77746ea5",
+      "hash": "sha256:8adcb3b8eef3bd72c6869681ec9ea5f162eeed008c94a1ac7c8007374dfdfd59",
       "symbols": [
         "AnimatedSpriteDrawable",
         "AnimatedSpriteDrawingModel"
@@ -1298,7 +1299,7 @@
     "src/pacframework/rendering/drawables/moving_image.py": {
       "summary": "Moving image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:788de5626af83757e09b03135e9ca6be909e0d92cbcfa62df70305fe806a81b9",
+      "hash": "sha256:bdbb8adb189611a703cf26011c6bca0b1050a3ead77c6c811705525038a44ce5",
       "symbols": [
         "MovingImageDrawable",
         "MovingImageDrawingModel"

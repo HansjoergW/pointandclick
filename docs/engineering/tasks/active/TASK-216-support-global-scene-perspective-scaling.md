@@ -2,7 +2,7 @@
 id: TASK-216
 title: Support Global Scene Perspective Scaling with Entity Overrides
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Allow defining a global default perspective_scaling in scene.scenery that Player and moving/animated Drawings inherit by default, with explicit Custom Override and Disabled modes, GuidePane horizon lines, and Designer override notices."
 tags: [task, feature_implementation, scene, perspective_scaling, environment, drawings, player]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, scene, perspective_scaling, environment, dr
 # TASK-216: Support Global Scene Perspective Scaling with Entity Overrides
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specifications:
@@ -22,7 +22,7 @@ tags: [task, feature_implementation, scene, perspective_scaling, environment, dr
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `198411dd-10c2-42e0-b319-f63923db5f2e`
   - **Review Conversation ID:** `198411dd-10c2-42e0-b319-f63923db5f2e`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `198411dd-10c2-42e0-b319-f63923db5f2e`
   - **Retrospective Conversation ID:** None
 
 ---
@@ -33,11 +33,11 @@ tags: [task, feature_implementation, scene, perspective_scaling, environment, dr
 Define a single room-level `perspective_scaling` (`y_near`, `scale_near`, `y_far`, `scale_far`) on `scene.scenery` so `Player` and moving/animated `Drawings` (`animated_sprite`, `moving_image`) automatically inherit the room's optical depth horizon by default based on their ground projection (`self.y`), while allowing any entity (including `Player`) to define a **Custom Override** or explicitly **Disable** perspective scaling. In `pacdesigner`, expose global perspective scaling in `SceneEnvironmentInspector`, render dashed `y_near`/`y_far` reference lines on `GuidePane`, provide a 3-mode selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`) with non-blocking informational notices in `PlayerInspector` and `DrawingPerspectiveSection`, and keep `GamePane` in 1:1 parity with `pacframework`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Scene & Entity Models (`pacframework.core.scene`):** `SceneryModel` supports optional `perspective_scaling: PerspectiveScalingModel | None = None`; `PlayerSceneModel`, `AnimatedSpriteDrawingModel`, and `MovingImageDrawingModel` each declare `inherit_perspective_scaling: bool = True`. Exported JSON schemas (`pac schema export`) reflect the new fields.
+- [ ] **Scene & Entity Models (`pacframework.core.scene`):** `SceneryModel` supports optional `perspective_scaling: PerspectiveScalingModel | None = None`; `PlayerSceneModel`, `AnimatedSpriteDrawingModel`, and `MovingImageDrawingModel` each declare `is_inheriting_perspective: bool = True`. Exported JSON schemas (`pac schema export`) reflect the new fields.
 - [ ] **Canonical Resolution Hierarchy (`resolve_perspective_scaling`):** All `MovingEntity`-backed entities (`PlayerCharacterEntity`, `AnimatedSpriteDrawable`, `MovingImageDrawable`) resolve effective scaling uniformly using absolute `[scale_near .. scale_far]` semantics:
   1. Explicit entity `perspective_scaling != None` → **Custom Override** (overrides scene global).
-  2. `perspective_scaling is None` and `inherit_perspective_scaling is True` → **Inherit** `scene.scenery.perspective_scaling` (or fall back to `entity.scale` if scene global is unset).
-  3. `perspective_scaling is None` and `inherit_perspective_scaling is False` → **Disabled** (always use `entity.scale`).
+  2. `perspective_scaling is None` and `is_inheriting_perspective is True` → **Inherit** `scene.scenery.perspective_scaling` (or fall back to `entity.scale` if scene global is unset).
+  3. `perspective_scaling is None` and `is_inheriting_perspective is False` → **Disabled** (always use `entity.scale`).
 - [ ] **Scene Environment Inspector (`SceneEnvironmentInspector`):** Exposes a checkable Scene Global Perspective Scaling section (`y_near`, `scale_near`, `y_far`, `scale_far`) using two-tier spinner dispatch (`P-CDE-QT6-013`) and committing changes via atomic `UpdateScenePerspectiveScalingCommand` (`QUndoCommand`).
 - [ ] **Entity & Player 3-Mode Inspectors (`PlayerInspector`, `DrawingPerspectiveSection`):** Expose a 3-mode selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`) with atomic undo/redo, displaying inherited scene values in `Inherit` mode and a non-blocking informational notice when overriding or disabling a configured scene global perspective scaling.
 - [ ] **Canvas Parity & `GuidePane` Horizon Lines (`pacdesigner.canvaspane`):** `GamePane` renders `PlayerCharacterElement` and `DrawableElement` using `resolve_perspective_scaling` (refreshing live on `environment_changed`), and `GuidePane` renders two non-interactive horizontal dashed reference lines across scene width at `y_near` and `y_far` (zero text labels, per `F-DSN-CANVAS-009-C-003`) whenever `scene.scenery.perspective_scaling` is set.
@@ -48,7 +48,7 @@ Define a single room-level `perspective_scaling` (`y_near`, `scale_near`, `y_far
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-SCENE-RENDERING-003-C-004` | Constraint | `SceneryModel.perspective_scaling`, `inherit_perspective_scaling`, and canonical `resolve_perspective_scaling` hierarchy | [ ] | [ ] | [ ] |
+| `F-FW-SCENE-RENDERING-003-C-004` | Constraint | `SceneryModel.perspective_scaling`, `is_inheriting_perspective`, and canonical `resolve_perspective_scaling` hierarchy | [ ] | [ ] | [ ] |
 | `F-DSN-CANVAS-008-C-015` | Constraint | `GamePane` `PlayerCharacterElement` and `DrawableElement` live parity via `resolve_perspective_scaling` | [ ] | [ ] | [ ] |
 | `F-DSN-CANVAS-009-C-016` | Constraint | `GuidePane` non-interactive dashed `y_near`/`y_far` horizon reference lines across scene width | [ ] | [ ] | [ ] |
 | `F-DSN-INSPECTOR-009-C-004` | Constraint | `PlayerInspector` 3-mode perspective selector, inherited readout, and override/disabled info notice | [ ] | [ ] | [ ] |
@@ -67,21 +67,21 @@ Define a single room-level `perspective_scaling` (`y_near`, `scale_near`, `y_far
   def resolve_perspective_scaling(
       *,
       entity_scaling: PerspectiveScalingModel | None,
-      inherit_scene_scaling: bool,
+      is_inheriting_scene_scaling: bool,
       scene_scaling: PerspectiveScalingModel | None,
   ) -> PerspectiveScalingModel | None: ...
   ```
 - **`src/pacdesigner/commands/scene_property_commands.py`:**
   - `UpdateScenePerspectiveScalingCommand(*, context: DocumentContext, perspective_scaling: PerspectiveScalingModel | None, text: str = "Update Scene Perspective Scaling")`
-  - `UpdatePlayerPropertyCommand`: add optional keyword-only `inherit_perspective_scaling: bool | None = None` (sentinel-safe so `None` preserves existing value, while explicit `True`/`False` updates `player.inherit_perspective_scaling`).
+  - `UpdatePlayerPropertyCommand`: add optional keyword-only `is_inheriting_perspective: bool | None = None` (sentinel-safe so `None` preserves existing value, while explicit `True`/`False` updates `player.is_inheriting_perspective`).
 - **`src/pacdesigner/commands/drawing_perspective_commands.py`:**
-  - `UpdateDrawingPerspectiveScalingCommand`: add optional keyword-only `inherit_perspective_scaling: bool | None = None` alongside `perspective_scaling: PerspectiveScalingModel | None` (with explicit `update_scaling: bool = True` or passing both values atomically from `DrawingPerspectiveSection`).
+  - `UpdateDrawingPerspectiveScalingCommand`: add optional keyword-only `is_inheriting_perspective: bool | None = None` alongside `perspective_scaling: PerspectiveScalingModel | None` (with explicit `update_scaling: bool = True` or passing both values atomically from `DrawingPerspectiveSection`).
 - **`src/pacdesigner/canvaspane/elements/perspective_horizon_element.py`:**
   - `PerspectiveHorizonElement(CanvasElement)`: renders two horizontal dashed lines at `scene_height - y_near` and `scene_height - y_far` spanning `[0.0, scene_width]` strictly in `draw_guide_pane(painter=..., scene_model=...)`. No text labels, no hit-testing, no `GamePane`/`EditorPane` output.
 
 #### Work Packages (Sequential Execution Plan)
 - **WP1 — Framework Core Models, Resolution Helper & Runtime Wiring:**
-  - Implement `resolve_perspective_scaling` in `drawings.py`; add `SceneryModel.perspective_scaling`, `PlayerSceneModel.inherit_perspective_scaling`, `AnimatedSpriteDrawingModel.inherit_perspective_scaling`, `MovingImageDrawingModel.inherit_perspective_scaling`.
+  - Implement `resolve_perspective_scaling` in `drawings.py`; add `SceneryModel.perspective_scaling`, `PlayerSceneModel.is_inheriting_perspective`, `AnimatedSpriteDrawingModel.is_inheriting_perspective`, `MovingImageDrawingModel.is_inheriting_perspective`.
   - Wire `resolve_perspective_scaling` in `SceneTransitionCoordinator`, `AnimatedSpriteDrawable._ensure_entity()`, and `MovingImageDrawable._ensure_entity()`.
   - Add/update mirrored unit tests (`test_drawings_perspective_scaling.py`, `test_entities_perspective_scaling.py`, `test_scene_coordinator.py`).
 - **WP2 — Scene Designer Undo Commands & Property Inspectors:**
@@ -141,7 +141,22 @@ Define a single room-level `perspective_scaling` (`y_near`, `scale_near`, `y_far
 ---
 
 ## II. HOW (Implementation Log)
-*(To be populated during implementation)*
+
+### 1. Source Code Changes
+- **WP1 (Framework Core & Runtime):**
+  - `src/pacframework/core/scene/drawings.py`: Added canonical `resolve_perspective_scaling(*, entity_scaling, is_inheriting_scene_scaling, scene_scaling)`.
+  - `src/pacframework/core/scene/models.py`: Added `SceneryModel.perspective_scaling` and `PlayerSceneModel.is_inheriting_perspective` (renamed from `inherit_perspective_scaling` to comply with `CDE-PYT-016`).
+  - `src/pacframework/rendering/drawables/animated_sprite.py`: Added `AnimatedSpriteDrawingModel.is_inheriting_perspective` and wired `resolve_perspective_scaling` in `_ensure_entity()`.
+  - `src/pacframework/rendering/drawables/moving_image.py`: Added `MovingImageDrawingModel.is_inheriting_perspective` and wired `resolve_perspective_scaling` in `_ensure_entity()`.
+  - `src/pacframework/presentation/coordinators/scene_coordinator.py`: Wired `resolve_perspective_scaling` for `self.player.perspective_scaling` in `change_scene()`.
+
+### 2. Test Code Changes
+- **WP1:**
+  - `tests/functional/unit/pacframework/core/scene/test_drawings_perspective_scaling.py`: Added `test_resolve_perspective_scaling_hierarchy` and `test_drawables_inherit_override_and_disable_scene_perspective_scaling` (`F-FW-SCENE-RENDERING-003-C-004`).
+  - `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py`: Added `test_scene_coordinator_resolves_player_perspective_scaling` (`F-FW-SCENE-RENDERING-003-C-004`).
+
+### 3. Execution Log / Notes
+- **WP1 Complete:** 16/16 targeted pytest tests passed; `run_qa.py --preflight` passed (0 errors). Renamed boolean field to `is_inheriting_perspective` per `CDE-PYT-016` and synced spec hashes + docstring audit cache.
 
 ---
 

@@ -41,3 +41,28 @@ class PerspectiveScalingModel(BaseModel):
     scale_near: float = Field(description="Scale factor at the near plane.")
     y_far: int = Field(description="Y coordinate at the far plane in virtual pixels.")
     scale_far: float = Field(description="Scale factor at the far plane.")
+
+
+def resolve_perspective_scaling(
+    *,
+    entity_scaling: PerspectiveScalingModel | None,
+    is_inheriting_scene_scaling: bool,
+    scene_scaling: PerspectiveScalingModel | None,
+) -> PerspectiveScalingModel | None:
+    """Resolve effective perspective scaling for an entity using the scene fallback hierarchy.
+
+    Args:
+        entity_scaling: Entity-specific perspective scaling override, if defined.
+        is_inheriting_scene_scaling: Whether the entity inherits scene-level perspective scaling when
+            ``entity_scaling`` is ``None``.
+        scene_scaling: Scene-level global perspective scaling default, if configured.
+
+    Returns:
+        Effective ``PerspectiveScalingModel`` to apply, or ``None`` when perspective scaling is
+        disabled or unconfigured.
+    """
+    if entity_scaling is not None:
+        return entity_scaling
+    if is_inheriting_scene_scaling:
+        return scene_scaling
+    return None
