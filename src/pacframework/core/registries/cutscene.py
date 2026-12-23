@@ -43,11 +43,11 @@ class EntityResolver(Protocol):
         """
         ...
 
-    def get_walkbox(self) -> Polygon | None:
-        """Retrieve active scene walkbox.
+    def get_active_walkboxes(self) -> list[Polygon] | None:
+        """Retrieve active scene walkbox polygons.
 
         Returns:
-            The active scene walkbox polygon or None.
+            List of active scene walkbox polygons, or None if unconstrained.
         """
         ...
 

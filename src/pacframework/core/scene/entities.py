@@ -95,7 +95,7 @@ class Entity:
         self,
         *,
         target: Point,
-        walkbox: Polygon | None = None,
+        walkboxes: Sequence[Polygon] | None = None,
         on_arrival: Callable[[], None] | None = None,
         obstacles: Sequence[Polygon] | None = None,
     ) -> bool:
@@ -103,7 +103,7 @@ class Entity:
 
         Args:
             target: Target destination coordinates.
-            walkbox: Optional walkbox polygon constraint.
+            walkboxes: Optional sequence of active walkbox polygons constraining movement.
             on_arrival: Optional callback invoked upon arrival.
             obstacles: Optional obstacle polygons to navigate around.
 
@@ -305,7 +305,7 @@ class MovingEntity(Entity):
         self,
         *,
         target: Point,
-        walkbox: Polygon | None = None,
+        walkboxes: Sequence[Polygon] | None = None,
         on_arrival: Callable[[], None] | None = None,
         obstacles: Sequence[Polygon] | None = None,
     ) -> bool:
@@ -313,7 +313,7 @@ class MovingEntity(Entity):
 
         Args:
             target: Destination Point coordinates.
-            walkbox: Optional walkbox constraint.
+            walkboxes: Optional sequence of active walkbox polygons constraining movement.
             on_arrival: Optional callback invoked upon arrival.
             obstacles: Optional obstacle polygons to navigate around.
 
@@ -325,7 +325,7 @@ class MovingEntity(Entity):
 
         self.set_destination(
             target=target,
-            walkbox=walkbox,
+            walkboxes=walkboxes,
             on_arrival=on_arrival,
             obstacles=obstacles,
         )
@@ -345,7 +345,7 @@ class MovingEntity(Entity):
         self,
         *,
         target: Point,
-        walkbox: Polygon | None = None,
+        walkboxes: Sequence[Polygon] | None = None,
         on_arrival: Callable[[], None] | None = None,
         obstacles: Sequence[Polygon] | None = None,
     ) -> None:
@@ -353,7 +353,7 @@ class MovingEntity(Entity):
 
         Args:
             target: Destination Point coordinates.
-            walkbox: Optional walkbox constraint.
+            walkboxes: Optional sequence of active walkbox polygons constraining movement.
             on_arrival: Optional callback invoked upon arrival.
             obstacles: Optional obstacle polygons to navigate around.
         """
@@ -361,7 +361,7 @@ class MovingEntity(Entity):
             self.movement_controller.set_destination(
                 entity=self,
                 target=target,
-                walkbox=walkbox,
+                walkboxes=walkboxes,
                 on_arrival=on_arrival,
                 obstacles=obstacles,
             )

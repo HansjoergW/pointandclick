@@ -119,7 +119,7 @@ def test_handle_walk_to_and_return_to_origin() -> None:
     entity = MovingEntity(position=Point(x=50, y=50))
     resolver = MagicMock(spec=EntityResolver)
     resolver.get_entity.return_value = entity
-    resolver.get_walkbox.return_value = None
+    resolver.get_active_walkboxes.return_value = None
     context = DummyContext(entity_resolver=resolver)
 
     step_walk = CutsceneStepWalkTo(

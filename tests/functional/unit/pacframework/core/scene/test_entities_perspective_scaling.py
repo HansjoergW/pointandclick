@@ -68,7 +68,7 @@ def test_player_scene_model_perspective_scaling_parsing():
     """Test that PlayerSceneModel correctly parses perspective_scaling config."""
     data = {
         "start_point": [540, 50],
-        "walkbox": [[40, 30], [620, 30], [620, 80], [40, 80]],
+        "walkboxes": [{"id": "main", "polygon": [[40, 30], [620, 30], [620, 80], [40, 80]]}],
         "perspective_scaling": {
             "y_near": 40.0,
             "scale_near": 1.5,
@@ -89,7 +89,7 @@ def test_player_scene_model_no_perspective_scaling():
     """Test that PlayerSceneModel defaults perspective_scaling to None."""
     data = {
         "start_point": [540, 50],
-        "walkbox": [[40, 30], [620, 30], [620, 80], [40, 80]],
+        "walkboxes": [{"id": "main", "polygon": [[40, 30], [620, 30], [620, 80], [40, 80]]}],
     }
     model = PlayerSceneModel(**data)
     assert model.perspective_scaling is None

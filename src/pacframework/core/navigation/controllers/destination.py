@@ -77,7 +77,7 @@ class DestinationMovementController(MovementController):
         *,
         entity: NavigableEntity,
         target: Point,
-        walkbox: Polygon | None = None,
+        walkboxes: Sequence[Polygon] | None = None,
         on_arrival: Callable[[], None] | None = None,
         obstacles: Sequence[Polygon] | None = None,
     ) -> None:
@@ -86,7 +86,7 @@ class DestinationMovementController(MovementController):
         Args:
             entity: The controlled NavigableEntity.
             target: Destination coordinates Point.
-            walkbox: Optional walkbox constraint.
+            walkboxes: Optional sequence of active walkbox polygons constraining movement.
             on_arrival: Optional callback invoked on arrival.
             obstacles: Optional obstacle polygons to navigate around.
         """
@@ -94,7 +94,9 @@ class DestinationMovementController(MovementController):
         start_pt = Point(x=int(entity.x), y=int(entity.y))
         char_scale = float(entity.current_scale)
         char_radius = float(entity.radius) * char_scale
-        path = find_path(start=start_pt, end=target, walkbox=walkbox, obstacles=obstacles, character_radius=char_radius)
+        path = find_path(
+            start=start_pt, end=target, walkboxes=walkboxes, obstacles=obstacles, character_radius=char_radius
+        )
         if len(path) > 1 and path[0].x == start_pt.x and path[0].y == start_pt.y:
             self._waypoints = path[1:]
         else:

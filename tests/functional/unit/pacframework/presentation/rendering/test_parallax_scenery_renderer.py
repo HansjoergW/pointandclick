@@ -13,6 +13,7 @@ from pacframework.core.scene.models import (
     SceneModel,
     SceneryLayerModel,
     SceneryModel,
+    WalkboxModel,
     WorldBoundsModel,
 )
 from pacframework.presentation.camera_controller import CameraController
@@ -28,14 +29,19 @@ def _make_dummy_scene(
         id="test_scene",
         player=PlayerSceneModel(
             start_point=PixelPoint(x=100, y=50),
-            walkbox=PixelPolygon(
-                vertices=[
-                    PixelPoint(x=0, y=0),
-                    PixelPoint(x=500, y=0),
-                    PixelPoint(x=500, y=200),
-                    PixelPoint(x=0, y=200),
-                ]
-            ),
+            walkboxes=[
+                WalkboxModel(
+                    id="main",
+                    polygon=PixelPolygon(
+                        vertices=[
+                            PixelPoint(x=0, y=0),
+                            PixelPoint(x=500, y=0),
+                            PixelPoint(x=500, y=200),
+                            PixelPoint(x=0, y=200),
+                        ]
+                    ),
+                )
+            ],
             initial_action="wait",
         ),
         scenery=SceneryModel(

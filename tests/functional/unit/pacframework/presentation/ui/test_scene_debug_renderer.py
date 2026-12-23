@@ -20,8 +20,8 @@ class TestSceneDebugRenderer:
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         renderer = SceneDebugRenderer(scene_manager=sm)
         # Without an active arcade window context, drawing methods should handle or no-op safely
-        renderer.draw_debug_walkbox(walkbox=None)
-        renderer.draw_debug_walkbox(walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=10, y=10)]))
+        renderer.draw_debug_walkboxes(walkboxes=[])
+        renderer.draw_debug_walkboxes(walkboxes=[Polygon(vertices=[Point(x=0, y=0), Point(x=10, y=10)])])
         renderer.draw_debug(scene=None)
 
     @pytest.mark.feature("F-FW-UI-HUD-006", hash="38f00")

@@ -73,7 +73,7 @@ class NavigableMovementController(Protocol):
         *,
         entity: Any,
         target: Point,
-        walkbox: Polygon | None = None,
+        walkboxes: Sequence[Polygon] | None = None,
         on_arrival: Callable[[], None] | None = None,
         obstacles: Sequence[Polygon] | None = None,
     ) -> None:
@@ -82,8 +82,8 @@ class NavigableMovementController(Protocol):
         Args:
             entity: The target entity to navigate.
             target: The destination Point coordinates.
-            walkbox: Optional walkbox constraint.
-            on_arrival: Optional callback invoked upon arrival.
+            walkboxes: Optional sequence of active walkbox polygons constraining movement.
+            on_arrival: Optional callback invoked on arrival.
             obstacles: Optional obstacle polygons to navigate around.
         """
         ...

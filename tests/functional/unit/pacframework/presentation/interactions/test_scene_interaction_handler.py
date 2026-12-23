@@ -35,7 +35,7 @@ class TestSceneInteractionHandler:
             scene_manager=sm,
             player=player,
             event_bus=event_bus,
-            walkbox_provider=lambda: sm.current_scene.player.walkbox.to_polygon() if sm.current_scene else None,
+            walkboxes_provider=sm.get_active_walkboxes,
             selected_item_id_provider=lambda: "key_brass",
         )
 
@@ -55,7 +55,7 @@ class TestSceneInteractionHandler:
             scene_manager=sm,
             player=player,
             event_bus=event_bus,
-            walkbox_provider=lambda: sm.current_scene.player.walkbox.to_polygon() if sm.current_scene else None,
+            walkboxes_provider=sm.get_active_walkboxes,
             selected_item_id_provider=lambda: None,
         )
 
@@ -74,7 +74,7 @@ class TestSceneInteractionHandler:
             scene_manager=sm,
             player=player,
             event_bus=event_bus,
-            walkbox_provider=lambda: sm.current_scene.player.walkbox.to_polygon() if sm.current_scene else None,
+            walkboxes_provider=sm.get_active_walkboxes,
             selected_item_id_provider=lambda: None,
         )
 

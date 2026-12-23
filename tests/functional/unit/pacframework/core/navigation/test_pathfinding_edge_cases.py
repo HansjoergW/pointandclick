@@ -29,7 +29,7 @@ class TestPathfindingEdgeCases:
         """When player is at (472, 80) and target is (472, 80), should return [start] without moving."""
         start = Point(x=472, y=80)
         end = Point(x=472, y=80)
-        path = find_path(start=start, end=end, walkbox=standard_walkbox)
+        path = find_path(start=start, end=end, walkboxes=[standard_walkbox])
         assert len(path) == 1
         assert path[0].x == 472
         assert path[0].y == 80
@@ -38,7 +38,7 @@ class TestPathfindingEdgeCases:
         """When player is at (472, 80) and target is (472, 120) which clamps to (472, 80), should return [start]."""
         start = Point(x=472, y=80)
         end = Point(x=472, y=120)  # Door walk_to above walkbox
-        path = find_path(start=start, end=end, walkbox=standard_walkbox)
+        path = find_path(start=start, end=end, walkboxes=[standard_walkbox])
         assert len(path) == 1
         assert path[0].x == 472
         assert path[0].y == 80
@@ -47,7 +47,7 @@ class TestPathfindingEdgeCases:
         """When player is at (261, 51) and target is door (472, 120), path goes directly to (472, 80)."""
         start = Point(x=261, y=51)
         end = Point(x=472, y=120)
-        path = find_path(start=start, end=end, walkbox=standard_walkbox)
+        path = find_path(start=start, end=end, walkboxes=[standard_walkbox])
         assert len(path) == 2
         assert path[0].x == 261
         assert path[0].y == 51

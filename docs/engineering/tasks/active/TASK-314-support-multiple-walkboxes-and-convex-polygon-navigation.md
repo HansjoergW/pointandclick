@@ -119,7 +119,7 @@ Authoring complex scenes (such as `room_wild_west.yaml` with 48 vertices and ~10
     - Source: `src/pacframework/core/scene/models.py`, `src/pacframework/core/navigation/walkbox_graph.py` (NEW), `src/pacframework/core/navigation/pathfinding.py`, `src/pacframework/core/navigation/visibility_graph.py`, `src/pacframework/core/navigation/__init__.py`
     - Tests: `tests/functional/unit/pacframework/core/scene/test_models.py`, `tests/functional/unit/pacframework/core/navigation/test_walkbox_graph.py` (NEW), `tests/functional/unit/pacframework/core/navigation/test_pathfinding.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Framework Runtime Integration & Demo Game Scene Migration**
+  - [x] **WP2: Framework Runtime Integration & Demo Game Scene Migration**
     - Source: `src/pacframework/core/scene/scene_manager.py`, `src/pacframework/core/scene/entities.py`, `src/pacframework/core/navigation/controllers/destination.py`, `src/pacframework/core/registries/cutscene_handlers.py`, `src/pacframework/presentation/interactions/scene_interaction_handler.py`, `src/pacframework/presentation/ui/scene_section.py`, `src/pacframework/presentation/ui/scene_debug_renderer.py`, `demo_game/assets/data/scenes/*.yaml` (5 scenes)
     - Tests: `tests/functional/unit/pacframework/core/scene/test_scene_manager.py`, `tests/functional/unit/pacframework/presentation/ui/test_scene_debug_renderer.py`, `demo_game/tests/` (adapt scene fixtures)
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -207,7 +207,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-- **WP1:** Implemented `WalkboxModel` (`id`, `polygon`, `enabled_if`) and `PlayerSceneModel.walkboxes` (`min_length=1`, unique trimmed IDs), new `src/pacframework/core/navigation/walkbox_graph.py` (overlap/shared-edge connectivity, connected-component lookup with out-of-bounds `start` snapping, `clamp_point_to_walkboxes`, segment-in-union LOS, cached composite visibility graph), and multi-walkbox `find_path`. Ruff + Pyright + 18/18 unit tests passed.
+- **WP1:** Implemented `WalkboxModel` (`id`, `polygon`, `enabled_if`) and `PlayerSceneModel.walkboxes` (`min_length=1`, unique trimmed IDs), new `src/pacframework/core/navigation/walkbox_graph.py`, and multi-walkbox `find_path`. Ruff + Pyright + 18/18 unit tests passed.
+- **WP2:** Updated `SceneManager.get_active_walkboxes` (`enabled_if` condition filtering, returning `None` when no scene loaded vs `[]` when all walkboxes disabled), `Entity`/`MovingEntity.navigate_to`/`set_destination`, `DestinationMovementController`, `EntityResolver`, `cutscene_handlers`, `SceneInteractionHandler`, `SceneSection`, and `SceneDebugRenderer.draw_debug_walkboxes`. Migrated all 5 `demo_game` YAML scenes and shared `pacframework` test fixtures; 294/294 targeted tests + Pyright `src/pacframework/` passed.
 
 ---
 

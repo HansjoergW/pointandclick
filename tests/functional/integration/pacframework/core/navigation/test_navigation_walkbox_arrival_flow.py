@@ -47,12 +47,12 @@ def test_navigation_walkbox_arrival_flow():
 
     # Calculate path
     target = Point(x=50, y=150)
-    path = find_path(start=Point(x=50, y=50), end=target, walkbox=walkbox)
+    path = find_path(start=Point(x=50, y=50), end=target, walkboxes=[walkbox])
     assert len(path) >= 2
 
     # Set destination with arrival callback
     arrival_called = []
-    player.set_destination(target=target, walkbox=walkbox, on_arrival=lambda: arrival_called.append(True))
+    player.set_destination(target=target, walkboxes=[walkbox], on_arrival=lambda: arrival_called.append(True))
     assert player.is_moving is True
 
     # Advance movement (distance is 100px, speed 100px/s -> takes 1.0s)

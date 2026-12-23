@@ -23,7 +23,7 @@ def test_room_street_geometry_layering_and_perspective(pac_game_config: PACGameC
 
     assert scene.scenery.background_image is not None
     assert scene.scenery.foreground_image is not None
-    assert len(scene.player.walkbox.vertices) == 8
+    assert len(scene.player.walkboxes[0].polygon.vertices) == 8
 
     blocking_ids = {d.id for d in scene.scenery.drawings if d.blocks_movement}
     assert {"lantern_1", "lantern_2"}.issubset(blocking_ids)

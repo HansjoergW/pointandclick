@@ -56,7 +56,7 @@ def test_cutscene_orchestration_flow():
         def get_entity(self, entity_id: str):
             return sm.get_entity(entity_id=entity_id)
 
-        def get_walkbox(self):
+        def get_active_walkboxes(self):
             return None
 
     dialog_triggered = []

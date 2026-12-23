@@ -44,7 +44,8 @@ def test_scene_change_suppression_when_isolated(tmp_path: Path) -> None:
     scenes_dir.mkdir(parents=True, exist_ok=True)
     for r in ["room_a", "room_b"]:
         scene_content = (
-            f'{{"id": "{r}", "player": {{"walkbox": [[0,0],[100,0],[100,100],[0,100]]}}, '
+            f'{{"id": "{r}", "player": {{"walkboxes": [{{"id": "main", '
+            f'"polygon": [[0,0],[100,0],[100,100],[0,100]]}}]}}, '
             f'"scenery": {{}}, "hotspots": []}}'
         )
         (scenes_dir / f"{r}.json").write_text(scene_content, encoding="utf-8")
@@ -95,7 +96,8 @@ def test_preview_state_payload_restoration(tmp_path: Path) -> None:
     scenes_dir = data_dir / "scenes"
     scenes_dir.mkdir(parents=True, exist_ok=True)
     scene_json = (
-        '{"id": "room_a", "player": {"walkbox": [[0,0],[100,0],[100,100],[0,100]]}, "scenery": {}, "hotspots": []}'
+        '{"id": "room_a", "player": {"walkboxes": [{"id": "main", '
+        '"polygon": [[0,0],[100,0],[100,100],[0,100]]}]}, "scenery": {}, "hotspots": []}'
     )
     (scenes_dir / "room_a.json").write_text(scene_json, encoding="utf-8")
 
@@ -178,7 +180,8 @@ def test_preview_environment_with_explicit_scene_file(tmp_path: Path) -> None:
     scenes_dir = data_dir / "scenes"
     scenes_dir.mkdir(parents=True, exist_ok=True)
     orig_json = (
-        '{"id": "original_room", "player": {"walkbox": [[0,0],[100,0],[100,100],[0,100]]}, '
+        '{"id": "original_room", "player": {"walkboxes": [{"id": "main", '
+        '"polygon": [[0,0],[100,0],[100,100],[0,100]]}]}, '
         '"scenery": {}, "hotspots": []}'
     )
     (scenes_dir / "original_room.json").write_text(orig_json, encoding="utf-8")
@@ -273,7 +276,8 @@ def test_preview_disable_menu_suppresses_menu_ui_and_modals(tmp_path: Path) -> N
     scenes_dir = data_dir / "scenes"
     scenes_dir.mkdir(parents=True, exist_ok=True)
     (scenes_dir / "room_a.json").write_text(
-        '{"id": "room_a", "player": {"walkbox": [[0,0],[100,0],[100,100],[0,100]]}, "scenery": {}, "hotspots": []}',
+        '{"id": "room_a", "player": {"walkboxes": [{"id": "main", '
+        '"polygon": [[0,0],[100,0],[100,100],[0,100]]}]}, "scenery": {}, "hotspots": []}',
         encoding="utf-8",
     )
 
@@ -324,7 +328,7 @@ def test_preview_window_initializes_world_camera_for_scrolling(tmp_path: Path) -
     scenes_dir.mkdir(parents=True, exist_ok=True)
     (scenes_dir / "room_wide.json").write_text(
         '{"id": "room_wide", "player": {"start_point": [100, 40], '
-        '"walkbox": [[0,0],[1920,0],[1920,100],[0,100]]}, '
+        '"walkboxes": [{"id": "main", "polygon": [[0,0],[1920,0],[1920,100],[0,100]]}]}, '
         '"scenery": {"world_bounds": {"width": 1920, "height": 360}}, "hotspots": []}',
         encoding="utf-8",
     )

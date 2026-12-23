@@ -9,6 +9,7 @@ from pacframework.core.scene.models import (
     PlayerSceneModel,
     SceneModel,
     SceneryModel,
+    WalkboxModel,
 )
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.rendering.drawables.animated_sprite import (
@@ -53,14 +54,19 @@ def test_dynamic_hotspot_movement():
         id="test_scene",
         player=PlayerSceneModel(
             start_point=PixelPoint(x=100, y=50),
-            walkbox=PixelPolygon(
-                vertices=[
-                    PixelPoint(x=0, y=0),
-                    PixelPoint(x=500, y=0),
-                    PixelPoint(x=500, y=200),
-                    PixelPoint(x=0, y=200),
-                ]
-            ),
+            walkboxes=[
+                WalkboxModel(
+                    id="main",
+                    polygon=PixelPolygon(
+                        vertices=[
+                            PixelPoint(x=0, y=0),
+                            PixelPoint(x=500, y=0),
+                            PixelPoint(x=500, y=200),
+                            PixelPoint(x=0, y=200),
+                        ]
+                    ),
+                )
+            ],
             initial_action="wait",
         ),
         scenery=SceneryModel(background_image="assets/backgrounds/test.png", drawings=[drawing]),
@@ -143,14 +149,19 @@ def test_dynamic_hotspot_default_bounding_box():
         id="test_scene",
         player=PlayerSceneModel(
             start_point=PixelPoint(x=100, y=50),
-            walkbox=PixelPolygon(
-                vertices=[
-                    PixelPoint(x=0, y=0),
-                    PixelPoint(x=500, y=0),
-                    PixelPoint(x=500, y=200),
-                    PixelPoint(x=0, y=200),
-                ]
-            ),
+            walkboxes=[
+                WalkboxModel(
+                    id="main",
+                    polygon=PixelPolygon(
+                        vertices=[
+                            PixelPoint(x=0, y=0),
+                            PixelPoint(x=500, y=0),
+                            PixelPoint(x=500, y=200),
+                            PixelPoint(x=0, y=200),
+                        ]
+                    ),
+                )
+            ],
             initial_action="wait",
         ),
         scenery=SceneryModel(background_image="assets/backgrounds/test.png", drawings=[drawing]),
@@ -216,14 +227,19 @@ def test_embedded_hotspot_on_moving_drawing():
         id="test_scene",
         player=PlayerSceneModel(
             start_point=PixelPoint(x=50, y=50),
-            walkbox=PixelPolygon(
-                vertices=[
-                    PixelPoint(x=0, y=0),
-                    PixelPoint(x=500, y=0),
-                    PixelPoint(x=500, y=200),
-                    PixelPoint(x=0, y=200),
-                ]
-            ),
+            walkboxes=[
+                WalkboxModel(
+                    id="main",
+                    polygon=PixelPolygon(
+                        vertices=[
+                            PixelPoint(x=0, y=0),
+                            PixelPoint(x=500, y=0),
+                            PixelPoint(x=500, y=200),
+                            PixelPoint(x=0, y=200),
+                        ]
+                    ),
+                )
+            ],
             initial_action="wait",
         ),
         scenery=SceneryModel(background_image="assets/backgrounds/test.png", drawings=[drawing]),
@@ -277,14 +293,19 @@ def test_embedded_hotspot_on_static_drawing():
         id="test_scene",
         player=PlayerSceneModel(
             start_point=PixelPoint(x=50, y=50),
-            walkbox=PixelPolygon(
-                vertices=[
-                    PixelPoint(x=0, y=0),
-                    PixelPoint(x=500, y=0),
-                    PixelPoint(x=500, y=200),
-                    PixelPoint(x=0, y=200),
-                ]
-            ),
+            walkboxes=[
+                WalkboxModel(
+                    id="main",
+                    polygon=PixelPolygon(
+                        vertices=[
+                            PixelPoint(x=0, y=0),
+                            PixelPoint(x=500, y=0),
+                            PixelPoint(x=500, y=200),
+                            PixelPoint(x=0, y=200),
+                        ]
+                    ),
+                )
+            ],
             initial_action="wait",
         ),
         scenery=SceneryModel(background_image="assets/backgrounds/test.png", drawings=[drawing]),

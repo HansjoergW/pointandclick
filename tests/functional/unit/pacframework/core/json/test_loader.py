@@ -82,7 +82,7 @@ def test_scene_loader_discovers_yaml_and_json(tmp_path: Path) -> None:
         "title": "Alley Scene",
         "player": {
             "start_point": [10, 20],
-            "walkbox": [[0, 0], [100, 0], [100, 100], [0, 100]],
+            "walkboxes": [{"id": "main", "polygon": [[0, 0], [100, 0], [100, 100], [0, 100]]}],
         },
         "scenery": {"background_image": "alley.png"},
         "hotspots": [],

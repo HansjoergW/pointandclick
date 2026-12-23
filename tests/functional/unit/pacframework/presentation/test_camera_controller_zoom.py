@@ -33,8 +33,8 @@ class DummyEntityResolver:
     def get_entity(self, *, entity_id: str) -> Entity | None:
         return self.entities.get(entity_id)
 
-    def get_walkbox(self):
-        return None
+    def get_active_walkboxes(self):
+        return []
 
 
 class TestCameraZoomEffects:

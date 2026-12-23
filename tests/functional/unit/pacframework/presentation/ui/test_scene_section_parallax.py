@@ -14,6 +14,7 @@ from pacframework.core.scene.models import (
     SceneModel,
     SceneryLayerModel,
     SceneryModel,
+    WalkboxModel,
     WorldBoundsModel,
 )
 from pacframework.core.scene.scene_manager import SceneManager
@@ -110,14 +111,19 @@ class TestParallaxLayering:
             id="room_parallax_test",
             player=PlayerSceneModel(
                 start_point=PixelPoint(x=100, y=50),
-                walkbox=PixelPolygon(
-                    vertices=[
-                        PixelPoint(x=0, y=0),
-                        PixelPoint(x=3840, y=0),
-                        PixelPoint(x=3840, y=200),
-                        PixelPoint(x=0, y=200),
-                    ]
-                ),
+                walkboxes=[
+                    WalkboxModel(
+                        id="main",
+                        polygon=PixelPolygon(
+                            vertices=[
+                                PixelPoint(x=0, y=0),
+                                PixelPoint(x=3840, y=0),
+                                PixelPoint(x=3840, y=200),
+                                PixelPoint(x=0, y=200),
+                            ]
+                        ),
+                    )
+                ],
             ),
             scenery=SceneryModel(
                 world_bounds=WorldBoundsModel(width=3840, height=720),
@@ -232,14 +238,19 @@ class TestParallaxLayering:
                 id="room_ctx_test",
                 player=PlayerSceneModel(
                     start_point=PixelPoint(x=100, y=50),
-                    walkbox=PixelPolygon(
-                        vertices=[
-                            PixelPoint(x=0, y=0),
-                            PixelPoint(x=3840, y=0),
-                            PixelPoint(x=3840, y=100),
-                            PixelPoint(x=0, y=100),
-                        ]
-                    ),
+                    walkboxes=[
+                        WalkboxModel(
+                            id="main",
+                            polygon=PixelPolygon(
+                                vertices=[
+                                    PixelPoint(x=0, y=0),
+                                    PixelPoint(x=3840, y=0),
+                                    PixelPoint(x=3840, y=100),
+                                    PixelPoint(x=0, y=100),
+                                ]
+                            ),
+                        )
+                    ],
                 ),
                 scenery=SceneryModel(
                     world_bounds=WorldBoundsModel(width=3840, height=720),
