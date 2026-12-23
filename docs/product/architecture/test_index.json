@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T09:18:26.860979+00:00",
+  "generated_at": "2026-12-23T09:24:02.164459+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4305,7 +4305,7 @@
     "tests/tools/ase_compliance/test_task_governance.py": {
       "summary": "Unit tests for tools.ase_compliance.governance.task.validator (HRN-TSK-001).",
       "category": "tools",
-      "hash": "sha256:99db40b4e0cf135449d0be5c450ba341b91cf15b9489508cbf9f334faf7c75dd",
+      "hash": "sha256:401b7121caf7b360518d47c7cd249aceb8daceb0f1fee0d4c3813b530a6ba744",
       "compliance_rules": [],
       "test_cases": [
         "TestArchiveStage",

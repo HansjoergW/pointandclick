@@ -101,6 +101,44 @@ def _validate_qa_stamp(*, repo_root: Path, issues: list[ValidationIssue]) -> Non
         )
 
 
+def _validate_archive_feature_implementation(
+    *,
+    content: str,
+    repo_root: Path,
+    check_spec_drift: bool,
+    issues: list[ValidationIssue],
+) -> None:
+    """Validate FEATURE_IMPLEMENTATION traceability matrix and spec drift for --stage archive."""
+    matrix_block = extract_section(content=content, heading="#### Spec Traceability Matrix")
+    rows = parse_spec_matrix_rows(matrix_block=matrix_block)
+    for spec_id, _, _, impl, tested, synced in rows:
+        for col_name, col_val in (("Implemented", impl), ("Tested", tested), ("Spec Synced", synced)):
+            if col_val.strip().lower() != "[x]":
+                issues.append(
+                    ValidationIssue(
+                        code="TSK-ARCH-FEAT-001",
+                        message=f"Spec Traceability Matrix row '{spec_id}' has unchecked '{col_name}' column.",
+                        stage="archive",
+                    )
+                )
+    if check_spec_drift:
+        spec_items = scan_specification_items(
+            specs_dir=repo_root / "docs" / "product" / "specs",
+            repo_root=repo_root,
+        )
+        drift_records = audit_spec_drift(spec_items=spec_items)
+        if drift_records:
+            issues.append(
+                ValidationIssue(
+                    code="TSK-ARCH-FEAT-002",
+                    message=(
+                        f"Specification drift detected ({len(drift_records)} drifted items); resolve before archiving."
+                    ),
+                    stage="archive",
+                )
+            )
+
+
 def _validate_archive_type_specific(
     *,
     content: str,
@@ -113,32 +151,12 @@ def _validate_archive_type_specific(
 ) -> None:
     """Validate type-specific completion proofs for --stage archive."""
     if task_type == "FEATURE_IMPLEMENTATION":
-        matrix_block = extract_section(content=content, heading="#### Spec Traceability Matrix")
-        rows = parse_spec_matrix_rows(matrix_block=matrix_block)
-        for spec_id, _, _, impl, tested, synced in rows:
-            for col_name, col_val in (("Implemented", impl), ("Tested", tested), ("Spec Synced", synced)):
-                if col_val.strip().lower() != "[x]":
-                    issues.append(
-                        ValidationIssue(
-                            code="TSK-ARCH-FEAT-001",
-                            message=f"Spec Traceability Matrix row '{spec_id}' has unchecked '{col_name}' column.",
-                            stage="archive",
-                        )
-                    )
-        if check_spec_drift:
-            spec_items = scan_specification_items(
-                specs_dir=repo_root / "docs" / "product" / "specs",
-                repo_root=repo_root,
-            )
-            drift_records = audit_spec_drift(spec_items=spec_items)
-            if drift_records:
-                issues.append(
-                    ValidationIssue(
-                        code="TSK-ARCH-FEAT-002",
-                        message=f"Specification drift detected ({len(drift_records)} drifted items); resolve before archiving.",
-                        stage="archive",
-                    )
-                )
+        _validate_archive_feature_implementation(
+            content=content,
+            repo_root=repo_root,
+            check_spec_drift=check_spec_drift,
+            issues=issues,
+        )
     elif task_type == "BUG_FIX":
         if not WP1_CHECKED_PATTERN.search(section_i3):
             issues.append(
@@ -165,15 +183,16 @@ def _validate_archive_type_specific(
                     stage="archive",
                 )
             )
-    elif task_type == "HARNESS_OPTIMIZATION":
-        if not has_checked_box(section=section_iii, substring=HARNESS_QA_CHECKBOX):
-            issues.append(
-                ValidationIssue(
-                    code="TSK-ARCH-HRN-001",
-                    message=f"HARNESS_OPTIMIZATION Section III must check off '{HARNESS_QA_CHECKBOX}'.",
-                    stage="archive",
-                )
+    elif task_type == "HARNESS_OPTIMIZATION" and not has_checked_box(
+        section=section_iii, substring=HARNESS_QA_CHECKBOX
+    ):
+        issues.append(
+            ValidationIssue(
+                code="TSK-ARCH-HRN-001",
+                message=f"HARNESS_OPTIMIZATION Section III must check off '{HARNESS_QA_CHECKBOX}'.",
+                stage="archive",
             )
+        )
 
     if task_type in SUBAGENT_AUDIT_TASK_TYPES and not has_checked_box(
         section=section_iii, substring=SUBAGENT_AUDIT_QA_CHECKBOX

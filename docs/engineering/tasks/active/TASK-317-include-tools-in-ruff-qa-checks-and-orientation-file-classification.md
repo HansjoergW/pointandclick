@@ -86,7 +86,7 @@ If a decision affects the global architecture, write an ADR first or update the 
     - Source: `tools/task_efficiency/parsers/tool_extractors.py`, `pyproject.toml`
     - Tests: `tests/tools/task_efficiency/test_phases.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/ -q` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Remediate Ruff Lint Violations in `tools/ase_compliance/`**
+  - [x] **WP2: Remediate Ruff Lint Violations in `tools/ase_compliance/`**
     - Source: `tools/ase_compliance/builtin_rules/` (`code/shims.py`, `code/python_rules.py`, `code/tool_config.py`, `code/signature_rules.py`, `code/keyword_only.py`, `code/line_endings.py`, `code/naming_rules.py`, `code/packaging.py`, `code/ui_complexity.py`, `docs/guideline_freshness.py`, `docs/doc_rules.py`, `docs/frontmatter.py`, `docs/yaml_rules.py`, `docs/markdown_rules.py`, `tests/test_hygiene.py`, `tests/test_assertion_rules.py`, `tests/test_isolation.py`, `tests/test_rules.py`, `tests/test_structure.py`) and `tools/ase_compliance/governance/` (`spec/e2e_coverage.py`, `task/validator.py`, `task/archive_checks.py`)
     - Tests: `tests/tools/ase_compliance/` (verify zero regressions; adapt any call sites for keyword-only `*` fixes)
     - Gate: `poetry run ruff check tools/ase_compliance/` + `poetry run pytest tests/tools/ase_compliance/ -q` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -136,13 +136,21 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **WP1: Orientation File Classification & Ruff Config**
   - [MODIFY] [tool_extractors.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/tool_extractors.py) — added `"tools/"` to `is_source_or_test_file()`.
   - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) — added `"tools"` to `[tool.ruff].src` and narrow `E501` per-file ignores for embedded HTML/JS/CSS template modules.
+- [x] **WP2: `tools/ase_compliance/` Ruff Remediation (72 violations -> 0)**
+  - [MODIFY] `tools/ase_compliance/builtin_rules/code/` (`keyword_only.py`, `line_endings.py`, `naming_rules.py`, `packaging.py`, `python_rules.py`, `shims.py`, `signature_rules.py`, `tool_config.py`, `ui_complexity.py`) — refactored `_ShimsAndHandlersVisitor` to keyword-only AST traversal, extracted `_valid_open_mode` and `_check_lint_limits`, switched mutable sets to `frozenset`, collapsed nested `if`s, wrapped long lines.
+  - [MODIFY] `tools/ase_compliance/builtin_rules/docs/` (`doc_rules.py`, `frontmatter.py`, `guideline_freshness.py`, `markdown_rules.py`, `yaml_rules.py`) — enforced keyword-only `parse_frontmatter(*, content)`, simplified boolean returns, wrapped long lines.
+  - [MODIFY] `tools/ase_compliance/builtin_rules/tests/` (`test_assertion_rules.py`, `test_hygiene.py`, `test_isolation.py`, `test_rules.py`, `test_structure.py`) — collapsed nested `if`s and wrapped long lines.
+  - [MODIFY] `tools/ase_compliance/governance/` (`spec/e2e_coverage.py`, `task/archive_checks.py`, `task/validator.py`) — extracted `_parse_manifest_bucket_entries`, `_validate_manifest_and_markers`, `_validate_archive_feature_implementation`, `_validate_ready_feature_implementation`; enforced keyword-only `main(*, argv)`.
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests (WP1)**
   - [MODIFY] [test_phases.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_phases.py) — added assertions for `tools/` paths in `test_is_source_or_test_file()`.
+- [x] **Unit Tests (WP2)**
+  - [MODIFY] [test_task_governance.py](file:///c:/ieu/projects/pointAndClick/tests/tools/ase_compliance/test_task_governance.py) — updated `main(argv=...)` call site for keyword-only signature.
 
 ### 3. Execution Log / Notes
-- **WP1 Complete:** Updated `is_source_or_test_file()` and `pyproject.toml`. Targeted tests and preflight verified.
+- **WP1 Complete:** Updated `is_source_or_test_file()` and `pyproject.toml`. Targeted tests (63/63) and preflight verified. Committed (`098f21e0`).
+- **WP2 Complete:** Resolved all 72 Ruff violations across `tools/ase_compliance/` (52 files formatted, 0 lint errors). Targeted tests (`tests/tools/ase_compliance/`) and preflight verified.
 
 ---
 

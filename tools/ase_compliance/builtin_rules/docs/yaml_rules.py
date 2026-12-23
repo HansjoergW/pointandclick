@@ -25,7 +25,10 @@ class YamlFlowCoordinateRule(TextFileRule):
     metadata = RuleMetadata(
         id="DOC-AST-003",
         title="YAML Flow Coordinate Formatting",
-        description="Coordinate lists in declarative YAML files must use compact flow style [x, y] instead of multi-line sequences.",
+        description=(
+            "Coordinate lists in declarative YAML files must use compact flow style [x, y] "
+            "instead of multi-line sequences."
+        ),
         category="docs",
         default_severity=Severity.ERROR,
         checks=[
@@ -88,7 +91,9 @@ class YamlFlowCoordinateRule(TextFileRule):
                                 file_path=context.file_path,
                                 line=idx,
                                 column=indent + 1,
-                                message="[DOC-AST-003-C-01] Coordinate item uses block sequence instead of flow '[x, y]'.",
+                                message=(
+                                    "[DOC-AST-003-C-01] Coordinate item uses block sequence instead of flow '[x, y]'."
+                                ),
                                 suggestion="Format coordinate pairs as compact flow sequences: '- [x, y]'.",
                             )
                         )

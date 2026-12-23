@@ -28,20 +28,38 @@ MANDATORY_NON_OPTIONAL_SUBSYSTEMS: set[str] = {
 }
 
 
-class _ShimsAndHandlersVisitor(ast.NodeVisitor):
-    def __init__(self, file_path: Path):
+class _ShimsAndHandlersVisitor:
+    def __init__(self, *, file_path: Path) -> None:
         self.file_path = file_path
         self.violations: list[Violation] = []
         self.imported_names: set[str] = set()
         self.defined_classes: set[str] = set()
         self._current_class_name: str | None = None
 
-    def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
+    def visit(self, *, node: ast.AST) -> None:
+        if isinstance(node, ast.ImportFrom):
+            self._visit_import_from(node=node)
+        elif isinstance(node, ast.Assign):
+            self._visit_assign(node=node)
+        elif isinstance(node, ast.ClassDef):
+            self._visit_class_def(node=node)
+        elif isinstance(node, ast.FunctionDef):
+            self._visit_function_def(node=node)
+        elif isinstance(node, ast.Call):
+            self._visit_call(node=node)
+        else:
+            self._visit_children(node=node)
+
+    def _visit_children(self, *, node: ast.AST) -> None:
+        for child in ast.iter_child_nodes(node):
+            self.visit(node=child)
+
+    def _visit_import_from(self, *, node: ast.ImportFrom) -> None:
         for alias in node.names:
             self.imported_names.add(alias.asname or alias.name)
-        self.generic_visit(node)
+        self._visit_children(node=node)
 
-    def visit_Assign(self, node: ast.Assign) -> None:
+    def _visit_assign(self, *, node: ast.Assign) -> None:
         if isinstance(node.value, ast.Name) and (
             node.value.id in self.imported_names or node.value.id in self.defined_classes
         ):
@@ -58,18 +76,21 @@ class _ShimsAndHandlersVisitor(ast.NodeVisitor):
                             file_path=self.file_path,
                             line=node.lineno,
                             column=node.col_offset,
-                            message=f"[CDE-PYT-009-C-01] Module-level class alias '{target.id} = {node.value.id}' is forbidden.",
+                            message=(
+                                f"[CDE-PYT-009-C-01] Module-level class alias "
+                                f"'{target.id} = {node.value.id}' is forbidden."
+                            ),
                             suggestion="Delete backwards-compatibility alias and update call sites.",
                         )
                     )
-        self.generic_visit(node)
+        self._visit_children(node=node)
 
-    def _is_any_annotation(self, node: ast.AST) -> bool:
+    def _is_any_annotation(self, *, node: ast.AST) -> bool:
         if isinstance(node, ast.Name) and node.id == "Any":
             return True
         return bool(isinstance(node, ast.Attribute) and node.attr == "Any")
 
-    def _is_optional_annotation(self, node: ast.AST) -> bool:
+    def _is_optional_annotation(self, *, node: ast.AST) -> bool:
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
             left_none = isinstance(node.left, ast.Constant) and node.left.value is None
             right_none = isinstance(node.right, ast.Constant) and node.right.value is None
@@ -82,7 +103,7 @@ class _ShimsAndHandlersVisitor(ast.NodeVisitor):
                 return True
         return False
 
-    def visit_ClassDef(self, node: ast.ClassDef) -> None:
+    def _visit_class_def(self, *, node: ast.ClassDef) -> None:
         self.defined_classes.add(node.name)
         prev = self._current_class_name
         self._current_class_name = node.name
@@ -97,14 +118,17 @@ class _ShimsAndHandlersVisitor(ast.NodeVisitor):
                     file_path=self.file_path,
                     line=node.lineno,
                     column=node.col_offset,
-                    message=f"[CDE-PYT-009-C-01] Class '{node.name}' explicitly mentions backwards compatibility in docstring.",
+                    message=(
+                        f"[CDE-PYT-009-C-01] Class '{node.name}' explicitly mentions "
+                        "backwards compatibility in docstring."
+                    ),
                     suggestion="Remove backwards-compatibility shim.",
                 )
             )
-        self.generic_visit(node)
+        self._visit_children(node=node)
         self._current_class_name = prev
 
-    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+    def _visit_function_def(self, *, node: ast.FunctionDef) -> None:
         if node.name in FORBIDDEN_PROPERTY_ALIASES:
             self.violations.append(
                 Violation(
@@ -112,7 +136,10 @@ class _ShimsAndHandlersVisitor(ast.NodeVisitor):
                     file_path=self.file_path,
                     line=node.lineno,
                     column=node.col_offset,
-                    message=f"[CDE-PYT-009-C-01] Method/property '{node.name}' is forbidden: {FORBIDDEN_PROPERTY_ALIASES[node.name]}",
+                    message=(
+                        f"[CDE-PYT-009-C-01] Method/property '{node.name}' is forbidden: "
+                        f"{FORBIDDEN_PROPERTY_ALIASES[node.name]}"
+                    ),
                     suggestion="Use canonical property name instead.",
                 )
             )
@@ -127,28 +154,34 @@ class _ShimsAndHandlersVisitor(ast.NodeVisitor):
                     file_path=self.file_path,
                     line=node.lineno,
                     column=node.col_offset,
-                    message=f"[CDE-PYT-009-C-01] Function '{node.name}' explicitly mentions backwards compatibility in docstring.",
+                    message=(
+                        f"[CDE-PYT-009-C-01] Function '{node.name}' explicitly mentions "
+                        "backwards compatibility in docstring."
+                    ),
                     suggestion="Remove backwards-compatibility shim.",
                 )
             )
 
         # Context protocol check
         if self._current_class_name and self._current_class_name.endswith("Context"):
-            if node.returns and self._is_any_annotation(node.returns):
+            if node.returns and self._is_any_annotation(node=node.returns):
                 self.violations.append(
                     Violation(
                         rule_id="CDE-PYT-009",
                         file_path=self.file_path,
                         line=node.lineno,
                         column=node.col_offset,
-                        message=f"[CDE-PYT-009-C-03] Context protocol property '{self._current_class_name}.{node.name}' returns untyped Any.",
+                        message=(
+                            f"[CDE-PYT-009-C-03] Context protocol property "
+                            f"'{self._current_class_name}.{node.name}' returns untyped Any."
+                        ),
                         suggestion="Return a concrete type or specialized protocol instead of Any.",
                     )
                 )
             if (
                 node.name in MANDATORY_NON_OPTIONAL_SUBSYSTEMS
                 and node.returns
-                and self._is_optional_annotation(node.returns)
+                and self._is_optional_annotation(node=node.returns)
             ):
                 self.violations.append(
                     Violation(
@@ -156,14 +189,17 @@ class _ShimsAndHandlersVisitor(ast.NodeVisitor):
                         file_path=self.file_path,
                         line=node.lineno,
                         column=node.col_offset,
-                        message=f"[CDE-PYT-009-C-03] Mandatory subsystem property '{self._current_class_name}.{node.name}' must not be Optional/None.",
+                        message=(
+                            f"[CDE-PYT-009-C-03] Mandatory subsystem property "
+                            f"'{self._current_class_name}.{node.name}' must not be Optional/None."
+                        ),
                         suggestion="Make mandatory subsystem property non-optional on Context protocol.",
                     )
                 )
 
         # Context parameter check
         for arg in node.args.posonlyargs + node.args.args + node.args.kwonlyargs:
-            if arg.arg == "context" and arg.annotation and self._is_any_annotation(arg.annotation):
+            if arg.arg == "context" and arg.annotation and self._is_any_annotation(node=arg.annotation):
                 self.violations.append(
                     Violation(
                         rule_id="CDE-PYT-009",
@@ -175,9 +211,9 @@ class _ShimsAndHandlersVisitor(ast.NodeVisitor):
                     )
                 )
 
-        self.generic_visit(node)
+        self._visit_children(node=node)
 
-    def visit_Call(self, node: ast.Call) -> None:
+    def _visit_call(self, *, node: ast.Call) -> None:
         if isinstance(node.func, ast.Name) and node.func.id in ("hasattr", "getattr"):
             func_name = node.func.id
             self.violations.append(
@@ -190,7 +226,7 @@ class _ShimsAndHandlersVisitor(ast.NodeVisitor):
                     suggestion="Use canonical attribute access and strict object contracts.",
                 )
             )
-        self.generic_visit(node)
+        self._visit_children(node=node)
 
 
 class LegacyShimsAndUntypedHandlersRule(ASTFileRule):
@@ -199,7 +235,9 @@ class LegacyShimsAndUntypedHandlersRule(ASTFileRule):
     metadata = RuleMetadata(
         id="CDE-PYT-009",
         title="No Backwards Compatibility Shims or Legacy Aliases",
-        description="Verify no backwards compatibility shims, untyped context handlers, or hasattr/getattr calls exist.",
+        description=(
+            "Verify no backwards compatibility shims, untyped context handlers, or hasattr/getattr calls exist."
+        ),
         category="code",
         default_severity=Severity.ERROR,
         checks=[
@@ -233,5 +271,5 @@ class LegacyShimsAndUntypedHandlersRule(ASTFileRule):
 
     def check_ast(self, *, context: ASTContext) -> list[Violation]:
         visitor = _ShimsAndHandlersVisitor(file_path=context.file_path)
-        visitor.visit(context.tree)
+        visitor.visit(node=context.tree)
         return visitor.violations

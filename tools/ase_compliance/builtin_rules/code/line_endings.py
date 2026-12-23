@@ -20,27 +20,32 @@ WRITE_MODE_CHARS = frozenset({"w", "a", "x"})
 VALID_OPEN_MODE_CHARS = frozenset("rwax+btU")
 
 
+def _valid_open_mode(*, node: ast.expr) -> str | None:
+    """Return constant string open mode if node is a valid open mode literal."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        val = node.value
+        if val and set(val) <= VALID_OPEN_MODE_CHARS:
+            return val
+    return None
+
+
 def _extract_open_mode(*, call: ast.Call) -> str | None:
     """Extract constant string mode argument from open() or Path.open() call."""
     for kw in call.keywords:
-        if kw.arg == "mode" and isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str):
-            val = kw.value.value
-            return val if val and set(val) <= VALID_OPEN_MODE_CHARS else None
+        if kw.arg == "mode":
+            return _valid_open_mode(node=kw.value)
 
     if isinstance(call.func, ast.Name):
         # Builtin open(file, mode, ...)
-        if len(call.args) >= 2 and isinstance(call.args[1], ast.Constant) and isinstance(call.args[1].value, str):
-            val = call.args[1].value
-            return val if val and set(val) <= VALID_OPEN_MODE_CHARS else None
-    elif isinstance(call.func, ast.Attribute) and call.args:
+        if len(call.args) >= 2:
+            return _valid_open_mode(node=call.args[1])
+        return None
+    if isinstance(call.func, ast.Attribute) and call.args:
         # Path.open(mode, ...) -> args[0]; fallback args[1] for file-like helpers
-        for idx in (0, 1):
-            if idx < len(call.args):
-                arg = call.args[idx]
-                if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
-                    val = arg.value
-                    if val and set(val) <= VALID_OPEN_MODE_CHARS:
-                        return val
+        for arg in call.args[:2]:
+            mode = _valid_open_mode(node=arg)
+            if mode is not None:
+                return mode
     return None
 
 

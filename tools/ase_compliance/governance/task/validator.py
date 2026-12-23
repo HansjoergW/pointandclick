@@ -91,7 +91,7 @@ def _extract_wp1_block(*, section_i3: str) -> str:
 
 def _validate_draft_stage(*, content: str, issues: list[ValidationIssue]) -> tuple[str | None, str | None]:
     """Validate --stage draft invariants and return (task_id, task_type)."""
-    frontmatter = parse_frontmatter(content)
+    frontmatter = parse_frontmatter(content=content)
     if not frontmatter:
         issues.append(
             ValidationIssue(
@@ -270,6 +270,44 @@ def _validate_ready_common(*, content: str, task_type: str | None, issues: list[
     return section_i2, section_i3
 
 
+def _validate_ready_feature_implementation(
+    *,
+    content: str,
+    repo_root: Path,
+    issues: list[ValidationIssue],
+) -> None:
+    """Validate FEATURE_IMPLEMENTATION Spec Traceability Matrix for --stage ready."""
+    matrix_block = _extract_section(content=content, heading="#### Spec Traceability Matrix")
+    rows = _parse_spec_matrix_rows(matrix_block=matrix_block)
+    if not rows:
+        issues.append(
+            ValidationIssue(
+                code="TSK-READY-FEAT-001",
+                message="FEATURE_IMPLEMENTATION requires a non-empty '#### Spec Traceability Matrix' table.",
+                stage="ready",
+            )
+        )
+        return
+    spec_items = scan_specification_items(specs_dir=repo_root / "docs" / "product" / "specs", repo_root=repo_root)
+    for spec_id, *_ in rows:
+        if _has_placeholder(text=spec_id) or not spec_id:
+            issues.append(
+                ValidationIssue(
+                    code="TSK-READY-FEAT-002",
+                    message="Spec Traceability Matrix contains placeholder Spec ID.",
+                    stage="ready",
+                )
+            )
+        elif spec_id not in spec_items:
+            issues.append(
+                ValidationIssue(
+                    code="TSK-READY-FEAT-003",
+                    message=f"Spec ID '{spec_id}' not found in docs/product/specs/.",
+                    stage="ready",
+                )
+            )
+
+
 def _validate_ready_type_specific(
     *,
     content: str,
@@ -280,35 +318,7 @@ def _validate_ready_type_specific(
 ) -> None:
     """Validate type-specific Section I contracts for --stage ready."""
     if task_type == "FEATURE_IMPLEMENTATION":
-        matrix_block = _extract_section(content=content, heading="#### Spec Traceability Matrix")
-        rows = _parse_spec_matrix_rows(matrix_block=matrix_block)
-        if not rows:
-            issues.append(
-                ValidationIssue(
-                    code="TSK-READY-FEAT-001",
-                    message="FEATURE_IMPLEMENTATION requires a non-empty '#### Spec Traceability Matrix' table.",
-                    stage="ready",
-                )
-            )
-            return
-        spec_items = scan_specification_items(specs_dir=repo_root / "docs" / "product" / "specs", repo_root=repo_root)
-        for spec_id, *_ in rows:
-            if _has_placeholder(text=spec_id) or not spec_id:
-                issues.append(
-                    ValidationIssue(
-                        code="TSK-READY-FEAT-002",
-                        message="Spec Traceability Matrix contains placeholder Spec ID.",
-                        stage="ready",
-                    )
-                )
-            elif spec_id not in spec_items:
-                issues.append(
-                    ValidationIssue(
-                        code="TSK-READY-FEAT-003",
-                        message=f"Spec ID '{spec_id}' not found in docs/product/specs/.",
-                        stage="ready",
-                    )
-                )
+        _validate_ready_feature_implementation(content=content, repo_root=repo_root, issues=issues)
     elif task_type == "BUG_FIX":
         repro_block = _extract_section(content=content, heading="#### Bug Reproduction & Root Cause")
         if (
@@ -328,7 +338,9 @@ def _validate_ready_type_specific(
             issues.append(
                 ValidationIssue(
                     code="TSK-READY-BUG-002",
-                    message="BUG_FIX requires WP1 referencing at least one test path (tests/... or demo_game/tests/...).",
+                    message=(
+                        "BUG_FIX requires WP1 referencing at least one test path (tests/... or demo_game/tests/...)."
+                    ),
                     stage="ready",
                 )
             )
@@ -354,7 +366,9 @@ def _validate_ready_type_specific(
             issues.append(
                 ValidationIssue(
                     code="TSK-READY-HRN-001",
-                    message="HARNESS_OPTIMIZATION requires a populated '#### Target Friction / Governance Scope' section.",
+                    message=(
+                        "HARNESS_OPTIMIZATION requires a populated '#### Target Friction / Governance Scope' section."
+                    ),
                     stage="ready",
                 )
             )
@@ -423,7 +437,7 @@ def validate_task_file(
     )
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(*, argv: list[str] | None = None) -> int:
     """CLI entry point for tools.ase_compliance.governance.task.validator."""
     parser = argparse.ArgumentParser(description="Validate an ASE task markdown document for a lifecycle stage.")
     parser.add_argument("task_file", type=Path, help="Path to the TASK-XXX markdown file.")

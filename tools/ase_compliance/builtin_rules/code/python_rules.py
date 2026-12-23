@@ -96,19 +96,23 @@ class ProhibitHasattrRule(ASTFileRule):
         """Check AST for forbidden hasattr/getattr calls."""
         violations: list[Violation] = []
         for node in ast.walk(context.tree):
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
-                if node.func.id in {"hasattr", "getattr"} and not self._is_whitelisted(node=node):
-                    violations.append(
-                        Violation(
-                            rule_id=self.metadata.id,
-                            file_path=context.file_path,
-                            line=node.lineno,
-                            column=node.col_offset + 1,
-                            message=f"Dynamic '{node.func.id}()' call forbidden in production code.",
-                            severity=self.metadata.default_severity,
-                            suggestion="Use explicit typing protocols and check 'if obj.field is not None:'.",
-                        )
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id in {"hasattr", "getattr"}
+                and not self._is_whitelisted(node=node)
+            ):
+                violations.append(
+                    Violation(
+                        rule_id=self.metadata.id,
+                        file_path=context.file_path,
+                        line=node.lineno,
+                        column=node.col_offset + 1,
+                        message=f"Dynamic '{node.func.id}()' call forbidden in production code.",
+                        severity=self.metadata.default_severity,
+                        suggestion="Use explicit typing protocols and check 'if obj.field is not None:'.",
                     )
+                )
         return violations
 
     def _is_whitelisted(self, *, node: ast.Call) -> bool:
@@ -153,19 +157,20 @@ class ProhibitRuntimeMutationRule(ASTFileRule):
         """Check AST for forbidden object.__setattr__ invocations."""
         violations: list[Violation] = []
         for node in ast.walk(context.tree):
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-                if node.func.attr == "__setattr__":
-                    violations.append(
-                        Violation(
-                            rule_id=self.metadata.id,
-                            file_path=context.file_path,
-                            line=node.lineno,
-                            column=node.col_offset + 1,
-                            message="Forbidden '__setattr__' call detected.",
-                            severity=self.metadata.default_severity,
-                            suggestion="Use declarative configuration or dataclasses.replace() instead of monkey-patching.",
-                        )
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "__setattr__":
+                violations.append(
+                    Violation(
+                        rule_id=self.metadata.id,
+                        file_path=context.file_path,
+                        line=node.lineno,
+                        column=node.col_offset + 1,
+                        message="Forbidden '__setattr__' call detected.",
+                        severity=self.metadata.default_severity,
+                        suggestion=(
+                            "Use declarative configuration or dataclasses.replace() instead of monkey-patching."
+                        ),
                     )
+                )
         return violations
 
 
@@ -324,7 +329,9 @@ class AstRefactoringMandateRule(ASTFileRule):
         ],
         rationale="AST refactorings prevent text-matching bugs, syntax corruption, and missed identifier renamings.",
         bad_example="# Manual text replace_file_content across entire repository for class renaming",
-        good_example="poetry run python .agents/skills/refactor-symbol/scripts/refactor_symbol.py rename-class OldClass NewClass",
+        good_example=(
+            "poetry run python .agents/skills/refactor-symbol/scripts/refactor_symbol.py rename-class OldClass NewClass"
+        ),
     )
 
     def applies_to(self, *, file_path: Path) -> bool:
@@ -358,13 +365,13 @@ class BroadExceptionLoggingRule(ASTFileRule):
         good_example="except Exception:\n    logger.exception('Failed operation')\n    raise",
     )
 
-    LOGGER_METHODS = {"error", "exception", "warning", "info", "debug"}
+    LOGGER_METHODS: frozenset[str] = frozenset({"error", "exception", "warning", "info", "debug"})
 
     def applies_to(self, *, file_path: Path) -> bool:
         norm = file_path.as_posix()
         return "src/pacframework/" in norm and not norm.endswith("__init__.py") and "/testing/" not in norm
 
-    def _has_logger_or_reraise(self, node: ast.ExceptHandler) -> bool:
+    def _has_logger_or_reraise(self, *, node: ast.ExceptHandler) -> bool:
         for child in ast.walk(node):
             if isinstance(child, ast.Raise):
                 return True
@@ -388,7 +395,7 @@ class BroadExceptionLoggingRule(ASTFileRule):
             if not is_broad:
                 continue
 
-            if not self._has_logger_or_reraise(node):
+            if not self._has_logger_or_reraise(node=node):
                 has_meaningful_handling = any(
                     isinstance(stmt, (ast.Assign, ast.Return, ast.Raise)) for stmt in node.body
                 )
@@ -443,24 +450,26 @@ class BooleanPredicateNamingRule(ASTFileRule):
         "repeat_",
         "blocks_",
     )
-    ESTABLISHED_FLAGS = {
-        "debug",
-        "active",
-        "enabled",
-        "visible",
-        "running",
-        "paused",
-        "loop",
-        "muted",
-        "mute",
-        "fullscreen",
-        "passed",
-        "pixel_perfect_filter",
-        "auto_advance",
-        "sound_enabled",
-        "music_enabled",
-        "ambient_enabled",
-    }
+    ESTABLISHED_FLAGS: frozenset[str] = frozenset(
+        {
+            "debug",
+            "active",
+            "enabled",
+            "visible",
+            "running",
+            "paused",
+            "loop",
+            "muted",
+            "mute",
+            "fullscreen",
+            "passed",
+            "pixel_perfect_filter",
+            "auto_advance",
+            "sound_enabled",
+            "music_enabled",
+            "ambient_enabled",
+        }
+    )
 
     def applies_to(self, *, file_path: Path) -> bool:
         norm = file_path.as_posix()
@@ -489,7 +498,10 @@ class BooleanPredicateNamingRule(ASTFileRule):
                             file_path=context.file_path,
                             line=node.lineno,
                             column=node.col_offset + 1,
-                            message=f"[CDE-PYT-016-C-01] Boolean field '{attr_name}' should use a predicate prefix (e.g. is_, has_, can_).",
+                            message=(
+                                f"[CDE-PYT-016-C-01] Boolean field '{attr_name}' should use a "
+                                "predicate prefix (e.g. is_, has_, can_)."
+                            ),
                             severity=self.metadata.default_severity,
                             suggestion="Rename boolean attribute with prefix is_, has_, can_, etc.",
                         )

@@ -31,7 +31,9 @@ class KeywordOnlyCallsRule(ASTFileRule):
                 reference="KeywordOnlyCallsRule",
             )
         ],
-        rationale="Keyword arguments make call sites unambiguous, self-documenting, and resilient to signature changes.",
+        rationale=(
+            "Keyword arguments make call sites unambiguous, self-documenting, and resilient to signature changes."
+        ),
         bad_example="create_item('id', 'name', 10)",
         good_example="create_item(id='id', name='name', count=10)",
     )
