@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-288: Make Worktree Setup and Efficiency DB Safe for Parallel Agent Sessions
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Related Archived Task: [TASK-286](../archive/TASK-286-specify-framework-platform-services-and-cli.md)
@@ -19,7 +19,7 @@ tags: [task, harness_optimization]
   - Finalization Script: [finalize_task.py](../../../../.agents/skills/finalize-task/scripts/finalize_task.py)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`code.md`, `tests.md`, `harness/`)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `48c44076-3f83-4a4b-a808-0eabce5079ba`
+  - **Preparation Conversation ID:** `01d6bcf5-b1f1-471e-a17b-f7c7056cd02c`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-288-thoughts.md](../../../scratch/TASK-288-thoughts.md) (Optional)
@@ -58,10 +58,12 @@ Make git worktree bootstrapping, QA execution, and task finalization fast, deter
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] **Per-Task Metric Snapshots (`docs/engineering/reports/task_efficiency/TASK-XXX.json`):** Each analyzed task persists a deterministic, git-tracked JSON snapshot containing all 4 relational entities (`task`, `tool_usage`, `file_inspections`, `codebase_snapshot`).
 - [ ] **One-Time Migration Export:** All existing tasks in `build/task_efficiency.db` are exported cleanly to `docs/engineering/reports/task_efficiency/TASK-XXX.json` without re-parsing historical archives.
-- [ ] **Fast Disposable SQLite Hydration:** When `build/task_efficiency.db` is missing or behind in a fresh worktree/clone, `TableManager` / `EfficiencyDatabase` hydrates missing tasks from `docs/engineering/reports/task_efficiency/*.json` inside a single SQLite transaction without running `TranscriptAnalyzer` or historical `git` LOC commands; archive parsing only executes for tasks lacking a snapshot or when `--force` is explicitly passed.
-- [ ] **Zero Parallel Worktree Contention:** Each worktree uses its own local `build/task_efficiency.db` and writes only its own `TASK-XXX.json` snapshot, guaranteeing zero SQLite WAL locking conflicts and zero JSON merge conflicts across parallel worktrees.
-- [ ] *(TBD during review)* Worktree virtualenv setup on Windows (root `.venv` + `demo_game/.venv` `MAX_PATH` and Pyright resolution).
-- [ ] *(TBD during review)* Worktree-aware `finalize_task.py` handling (`--no-merge` / primary worktree `main` checkout protection).
+- [ ] **Fast Disposable SQLite Hydration:** When `build/task_efficiency.db` is missing or behind in a fresh worktree/clone, `TableManager` / `EfficiencyDatabase` hydrates missing tasks from `docs/engineering/reports/task_efficiency/*.json` inside a single SQLite transaction without running `TranscriptAnalyzer` or historical `git` LOC commands; archive parsing only executes for tasks lacking a snapshot or when `--force` is explicitly passed. Deleting `build/task_efficiency.db` and re-running sync reproduces identical DB rows and `task_efficiency_table.md`.
+- [ ] **Zero Parallel Worktree Contention:** Each worktree uses its own local `build/task_efficiency.db` (already gitignored under `build/`) and writes only its own `TASK-XXX.json` snapshot, guaranteeing zero SQLite WAL locking conflicts and zero JSON merge conflicts across parallel worktrees.
+- [ ] **Linked-Worktree Report Deferral (Option A1):** During finalization inside a linked git worktree, `finalize_task.py` writes and stages only `docs/engineering/reports/task_efficiency/TASK-XXX.json` (skipping global `task_efficiency_table.md` and `task_efficiency_dashboard.html` regeneration to prevent cross-worktree merge conflicts), while primary-worktree finalization and post-merge `--sync-table` regenerate both rendered reports cleanly.
+- [ ] **Windows Worktree Virtualenv Bootstrap (Option B1):** `tools/worktree_setup.py` detects the primary worktree via `git worktree list --porcelain` and idempotently creates Windows directory junctions `<worktree>/.venv -> <primary>/.venv` and `<worktree>/demo_game/.venv -> <primary>/demo_game/.venv`, enabling `poetry run` and `pyrightconfig.json` without `pyside6-essentials` `MAX_PATH` failures, while emitting a clear warning not to run `poetry install` inside a junctioned worktree if modifying `pyproject.toml`.
+- [ ] **Worktree-Aware `finalize_task.py`:** `finalize_task.py` automatically detects linked git worktrees (`git rev-parse --git-dir` != `git rev-parse --git-common-dir`), auto-enables `--no-merge` (preventing `git checkout main` failures when `main` is checked out in the primary worktree), stages `docs/engineering/reports/task_efficiency/TASK-XXX.json`, commits/pushes the finalized branch, and prints exact merge + `--sync-table` instructions for the primary worktree.
+- [ ] **Automated Unit Tests & Full QA Gate:** Dedicated unit tests cover snapshot export/hydration, worktree junction setup, and linked-worktree `finalize_task.py` behavior, and `poetry run python run_qa.py` passes with zero regressions.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -71,42 +73,75 @@ If a decision affects the global architecture, write an ADR first or update the 
 -->
 #### Target Friction / Governance Scope
 - **Source / Trigger:** Parallel git worktree friction observed during `TASK-286` (full historical `TableManager.sync_all()` backfill in fresh worktree, SQLite WAL copy corruption, Windows `MAX_PATH` `poetry install` failure on `pyside6-essentials`, and `finalize_task.py` worktree `main` checkout conflict).
-- **Affected Skills / Scripts / Rules:** `tools/task_efficiency/db.py`, `tools/task_efficiency/table.py`, `.agents/skills/finalize-task/scripts/finalize_task.py`, `.agents/skills/init-session/SKILL.md`, and worktree bootstrap scripts/tooling.
+- **Affected Skills / Scripts / Rules:** `tools/task_efficiency/snapshots.py` (NEW), `tools/task_efficiency/db.py`, `tools/task_efficiency/table.py`, `tools/task_efficiency/cli.py`, `tools/worktree_setup.py` (NEW), `.agents/skills/finalize-task/scripts/finalize_task.py`, `.agents/skills/init-session/SKILL.md`.
 
 - **Data Model Changes:**
   - New committed per-task JSON snapshot artifact under `docs/engineering/reports/task_efficiency/TASK-XXX.json` capturing the full relational payload (`task` fields, `tool_usage`, `file_inspections`, `codebase_snapshot`) for each archived task.
-  - `build/task_efficiency.db` remains gitignored with the exact same 4-table SQLite schema (`tasks`, `tool_usage`, `file_inspections`, `codebase_snapshots`) serving purely as a disposable local query/aggregation cache.
-- **Interface & API Changes:** [TBD during review: snapshot serializer module, bulk-hydrate API on `EfficiencyDatabase`, CLI export/hydrate flags, worktree bootstrap & `finalize_task.py` worktree detection]
+  - `build/task_efficiency.db` remains gitignored (`build/` in `.gitignore`) with the exact same 4-table SQLite schema (`tasks`, `tool_usage`, `file_inspections`, `codebase_snapshots`) serving purely as a disposable local query/aggregation cache.
+- **Interface & API Changes:**
+  - `tools/task_efficiency/snapshots.py` (NEW):
+    - `DEFAULT_SNAPSHOTS_DIR = Path("docs/engineering/reports/task_efficiency")`
+    - `export_task_snapshot(*, db: EfficiencyDatabase, task_id: str, snapshots_dir: Path) -> Path`
+    - `export_all_snapshots(*, db: EfficiencyDatabase, snapshots_dir: Path) -> int`
+    - `load_snapshot_file(*, snapshot_path: Path) -> dict[str, Any]`
+    - `hydrate_missing_snapshots(*, db: EfficiencyDatabase, snapshots_dir: Path, force: bool = False) -> int` (single-transaction bulk insert of all snapshots missing from SQLite)
+  - `tools/task_efficiency/db.py`:
+    - `EfficiencyDatabase.upsert_snapshot_batch(*, snapshots: list[dict[str, Any]]) -> int` (executes bulk upserts across all 4 tables inside a single SQLite transaction)
+    - `EfficiencyDatabase.get_task_ids() -> set[str]`
+  - `tools/task_efficiency/table.py`:
+    - `TableManager.__init__(..., snapshots_dir: Path | None = None)`
+    - `TableManager.record_task_report(..., render_reports: bool = True) -> None` (always writes `TASK-XXX.json` snapshot; skips `render_markdown_table()` when `render_reports=False`)
+    - `TableManager.sync_all(*, force: bool = False, render_reports: bool = True) -> int` (hydrates from `snapshots_dir` first before parsing any archives lacking snapshots; writes snapshot for newly parsed tasks)
+  - `tools/task_efficiency/cli.py`:
+    - Add `--export-snapshots` (one-time export from existing SQLite DB to `docs/engineering/reports/task_efficiency/`), `--rebuild-db` (delete/re-hydrate local SQLite from snapshots), and `--snapshot-only` (skip global markdown/dashboard rendering, used by linked worktrees).
+  - `tools/worktree_setup.py` (NEW):
+    - `find_primary_worktree(*, cwd: Path) -> Path`
+    - `is_linked_worktree(*, cwd: Path) -> bool`
+    - `create_directory_junction(*, link_path: Path, target_path: Path) -> bool`
+    - `setup_worktree_venvs(*, worktree_root: Path, dry_run: bool = False) -> dict[str, str]`
+    - CLI entrypoint `main(argv: list[str] | None = None) -> int`
+  - `.agents/skills/finalize-task/scripts/finalize_task.py`:
+    - `is_linked_worktree(*, repo_root: Path) -> bool` (compares resolved `git rev-parse --git-dir` vs `git rev-parse --git-common-dir`)
+    - In `finalize_task(...)`: auto-enable `no_merge=True` when `is_linked_worktree(repo_root=repo_root)` is `True`; pass `--snapshot-only` when running efficiency analysis in linked worktrees; stage `docs/engineering/reports/task_efficiency/TASK-XXX.json`; print post-merge instructions for the primary worktree (`git merge <branch>` + `poetry run python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --sync-table`).
 - **Design Decisions & Patterns:**
   - **Per-Task JSON Snapshots + Disposable SQLite Cache (Decided):** Avoids the monolithic `task_efficiency_index.json` merge-conflict/query issues solved in `TASK-166` by keeping SQLite for all indexed analytical queries (`--query-hotspots`, `--query-tools`, dashboard, markdown table) while moving durable per-task persistence to independent, git-tracked `docs/engineering/reports/task_efficiency/TASK-XXX.json` files.
   - **Directory Placement (Decided):** Placed under `docs/engineering/reports/task_efficiency/` alongside `task_efficiency_table.md` and `task_efficiency_dashboard.html` so `docs/engineering/tasks/archive/` remains focused solely on task markdown documents and raw conversation log zips.
   - **Single-Transaction Bulk Hydration (Decided):** Hydrating `build/task_efficiency.db` from `docs/engineering/reports/task_efficiency/*.json` wraps all inserts in a single SQLite transaction to avoid per-file commit overhead.
-- **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
+  - **Linked-Worktree Report Deferral — Option A1 (Decided):** Linked worktrees commit only their own `TASK-XXX.json` snapshot and skip regenerating `task_efficiency_table.md` and `task_efficiency_dashboard.html`, preventing cross-worktree merge conflicts on rendered reports.
+  - **Windows Directory Junction Bootstrap — Option B1 (Decided):** `tools/worktree_setup.py` creates NTFS directory junctions (`mklink /J`) to the primary worktree's `.venv` and `demo_game/.venv`, eliminating `pyside6-essentials` `MAX_PATH` failures while preserving `pyrightconfig.json` `"venv": ".venv"` resolution.
+  - **Proactive Module Decomposition (`CDE-PYT-018`):** Snapshot serialization and hydration live in a dedicated `tools/task_efficiency/snapshots.py` module so `tools/task_efficiency/db.py` (679 LOC) stays well below the 800 LOC ceiling.
+- **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
-      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
-      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/...`
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+  - [ ] **WP1: Per-Task JSON Snapshots & Disposable SQLite Hydration (`tools/task_efficiency/`)**
+    - Source: `tools/task_efficiency/snapshots.py` (NEW), `tools/task_efficiency/db.py`, `tools/task_efficiency/table.py`, `tools/task_efficiency/cli.py`
+    - Data Migration: One-time export of existing `build/task_efficiency.db` -> `docs/engineering/reports/task_efficiency/TASK-*.json`; verify delete-and-rehydrate parity
+    - Tests: `tests/tools/task_efficiency/test_snapshots.py` (NEW), `tests/tools/task_efficiency/test_db.py`, `tests/tools/task_efficiency/test_table.py`
+    - Gate: `poetry run pytest tests/tools/task_efficiency/ -q` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP2: Windows Worktree Virtualenv Bootstrap (`tools/worktree_setup.py`)**
+    - Source: `tools/worktree_setup.py` (NEW), `.agents/skills/init-session/SKILL.md` (document worktree bootstrap command)
+    - Tests: `tests/tools/test_worktree_setup.py` (NEW)
+    - Gate: `poetry run pytest tests/tools/test_worktree_setup.py -q` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Worktree-Aware `finalize_task.py` (Auto `--no-merge` & Snapshot-Only Staging)**
+    - Source: `.agents/skills/finalize-task/scripts/finalize_task.py`
+    - Tests: `tests/skills/test_finalize_task_multiphase.py`
+    - Gate: `poetry run pytest tests/skills/test_finalize_task_multiphase.py -q` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
+    - Verification: Independent read-only `research` subagent audit (`HRN-TSK-001`) + `poetry run python run_qa.py` -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | `tools/task_efficiency/snapshots.py` | Source (NEW) | 0 | +180 | Keep (~180 LOC, green zone) |
+  | `tools/task_efficiency/db.py` | Source | 679 | +45 | Cohesive (~724 LOC, soft advisory zone; snapshot I/O offloaded to `snapshots.py`) |
+  | `tools/task_efficiency/table.py` | Source | 288 | +35 | Keep (~323 LOC, green zone) |
+  | `tools/task_efficiency/cli.py` | Source | 295 | +30 | Keep (~325 LOC, green zone) |
+  | `tools/worktree_setup.py` | Source (NEW) | 0 | +140 | Keep (~140 LOC, green zone) |
+  | `.agents/skills/finalize-task/scripts/finalize_task.py` | Source | 519 | +45 | Cohesive (~564 LOC, soft advisory zone) |
+  | `tests/tools/task_efficiency/test_snapshots.py` | Test (NEW) | 0 | +160 | Keep (~160 LOC, green zone) |
+  | `tests/tools/task_efficiency/test_db.py` | Test | 202 | +40 | Keep (~242 LOC, green zone) |
+  | `tests/tools/task_efficiency/test_table.py` | Test | 83 | +45 | Keep (~128 LOC, green zone) |
+  | `tests/tools/test_worktree_setup.py` | Test (NEW) | 0 | +120 | Keep (~120 LOC, green zone) |
+  | `tests/skills/test_finalize_task_multiphase.py` | Test | 175 | +60 | Keep (~235 LOC, green zone) |
+- **ADR Reference:** None (internal developer harness & worktree tooling optimization).
 
 ---
 
