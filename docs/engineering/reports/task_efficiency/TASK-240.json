@@ -1,0 +1,121 @@
+{
+  "ast_inspection_count": 25,
+  "ast_to_view_ratio": 1.14,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 56595,
+    "src_avg_lines_per_module": 132.2,
+    "src_files": 252,
+    "src_lines": 33310,
+    "test_avg_lines_per_module": 101.9,
+    "test_files": 226,
+    "test_lines": 23040,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 8717,
+    "total_code_lines": 56350
+  },
+  "commit_hash": "79c8fa324b808c30846fd3e946839218f6576b30",
+  "commit_timestamp": "2026-11-09T17:39:10+01:00",
+  "effort_to_churn_ratio": 18.2,
+  "failed_commands_count": 1,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 2357.0,
+  "impl_cache_read_tokens": 22767673,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 1294182,
+  "impl_orientation_calls": 59,
+  "impl_output_tokens": 32878,
+  "impl_tokens_per_100_churn": 93917.9,
+  "impl_tool_calls": 217,
+  "impl_user_turns": 6,
+  "inspected_lines_count": 1131,
+  "inspection_loops": [],
+  "lines_added": 1175,
+  "lines_deleted": 238,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 11,
+  "module_map_inspections": 0,
+  "net_lines_changed": 937,
+  "orientation_tool_calls_before_first_edit": 59,
+  "planner_turns": 298,
+  "prep_active_duration_s": 327.0,
+  "prep_cache_read_tokens": 1528535,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 215545,
+  "prep_orientation_calls": 40,
+  "prep_output_tokens": 8579,
+  "prep_tool_calls": 40,
+  "prep_user_turns": 4,
+  "re_edited_files_count": 6,
+  "read_to_write_ratio": 0.8,
+  "recommendations": [
+    "Frequent file inspection (4x on 'TASK-240-consolidate-artificially-fragmented-modules.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (59 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (22 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 94,
+  "targeted_inspection_ratio": 1.14,
+  "task_id": "TASK-240",
+  "task_title": "consolidate-artificially-fragmented-modules",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 44,
+    "read_file": 22,
+    "run_command": 187,
+    "write_file": 4
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-240-consolidate-artificially-fragmented-modules.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-240-consolidate-artificially-fragmented-modules.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-preparation-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-task/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 598,
+  "total_tokens_per_100_churn": 109779.5,
+  "total_tool_calls": 257,
+  "user_turns": 10
+}

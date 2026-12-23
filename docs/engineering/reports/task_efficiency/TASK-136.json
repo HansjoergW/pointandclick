@@ -1,0 +1,134 @@
+{
+  "ast_inspection_count": 27,
+  "ast_to_view_ratio": 0.05,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 28322,
+    "src_avg_lines_per_module": 117.0,
+    "src_files": 136,
+    "src_lines": 15909,
+    "test_avg_lines_per_module": 86.6,
+    "test_files": 135,
+    "test_lines": 11687,
+    "test_to_code_ratio": 0.73,
+    "tools_lines": 0,
+    "total_code_lines": 27596
+  },
+  "commit_hash": "6f6c7b33648611c0401ed01962f6d14d3f8a0da2",
+  "commit_timestamp": "2026-09-27T18:31:49+02:00",
+  "effort_to_churn_ratio": 17.3,
+  "failed_commands_count": 22,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 6258.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 19,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 31,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 787,
+  "impl_user_turns": 13,
+  "inspected_lines_count": 24436,
+  "inspection_loops": [],
+  "lines_added": 2900,
+  "lines_deleted": 1923,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 36,
+  "module_map_inspections": 0,
+  "net_lines_changed": 977,
+  "orientation_tool_calls_before_first_edit": 31,
+  "planner_turns": 858,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 3,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 47,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 47,
+  "prep_user_turns": 7,
+  "re_edited_files_count": 22,
+  "read_to_write_ratio": 5.1,
+  "recommendations": [
+    "Frequent file inspection (144x on 'cutscene_handlers.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (116x on 'cutscene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (30x on 'test_submodule_encapsulation.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (26x on 'scene_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (19x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (12x on 'entities.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (11x on 'save_load_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'window_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'TASK-135-eliminate-bidirectional-dependencies-and-enforce-strict-acyclic-architecture.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'protocols.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (31 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (22 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (22 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (536 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.05,
+  "task_id": "TASK-136",
+  "task_title": "Enforce Static Import Integrity (No Importlib Cycle Bypasses) and Prevent Raw Index Inspections",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 20,
+    "list_dir": 6,
+    "manage_task": 68,
+    "replace_file_content": 82,
+    "run_command": 116,
+    "view_file": 536,
+    "write_to_file": 6
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/cutscene_handlers.py",
+      "inspection_count": 144
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/cutscene.py",
+      "inspection_count": 116
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_submodule_encapsulation.py",
+      "inspection_count": 30
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_section.py",
+      "inspection_count": 26
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py",
+      "inspection_count": 19
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py",
+      "inspection_count": 12
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/save_load_coordinator.py",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/window_coordinator.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-135-eliminate-bidirectional-dependencies-and-enforce-strict-acyclic-architecture.md",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/protocols.py",
+      "inspection_count": 8
+    }
+  ],
+  "total_steps": 1745,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 834,
+  "user_turns": 20
+}

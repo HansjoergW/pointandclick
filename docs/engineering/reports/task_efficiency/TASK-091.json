@@ -1,0 +1,133 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 17834,
+    "src_avg_lines_per_module": 109.7,
+    "src_files": 88,
+    "src_lines": 9651,
+    "test_avg_lines_per_module": 91.6,
+    "test_files": 64,
+    "test_lines": 5863,
+    "test_to_code_ratio": 0.61,
+    "tools_lines": 0,
+    "total_code_lines": 15514
+  },
+  "commit_hash": "2ac3f412f0f82acfca736495091efe73e2525a1e",
+  "commit_timestamp": "2026-09-05T18:41:36+02:00",
+  "effort_to_churn_ratio": 7.6,
+  "failed_commands_count": 21,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 4443.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 21,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 37,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 437,
+  "impl_user_turns": 18,
+  "inspected_lines_count": 11630,
+  "inspection_loops": [],
+  "lines_added": 4533,
+  "lines_deleted": 1334,
+  "models_used": [
+    "Gemini 3.7 Flash (Low)"
+  ],
+  "modified_files_count": 37,
+  "module_map_inspections": 0,
+  "net_lines_changed": 3199,
+  "orientation_tool_calls_before_first_edit": 37,
+  "planner_turns": 491,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 7,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 7,
+  "prep_user_turns": 1,
+  "re_edited_files_count": 18,
+  "read_to_write_ratio": 2.0,
+  "recommendations": [
+    "Frequent file inspection (60x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (20x on 'test_layers.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (13x on 'driver.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'audio_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'menu_ui.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'room_street.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'ink_runner.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'test_gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'game_config.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'TASK-091-implement-audio-and-sound-subsystem.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (37 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (21 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (18 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (258 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-091",
+  "task_title": "Implement Audio and Sound Subsystem with Example Sound Assets",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 3,
+    "list_dir": 18,
+    "replace_file_content": 73,
+    "run_command": 72,
+    "view_file": 258,
+    "write_to_file": 20
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py",
+      "inspection_count": 60
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_layers.py",
+      "inspection_count": 20
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/audio/driver.py",
+      "inspection_count": 13
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/audio/audio_manager.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/menu_ui.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/ink_runner.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-091-implement-audio-and-sound-subsystem.md",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py",
+      "inspection_count": 6
+    }
+  ],
+  "total_steps": 992,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 444,
+  "user_turns": 19
+}

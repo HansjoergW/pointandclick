@@ -1,0 +1,126 @@
+{
+  "ast_inspection_count": 7,
+  "ast_to_view_ratio": 0.19,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 74224,
+    "src_avg_lines_per_module": 146.3,
+    "src_files": 274,
+    "src_lines": 40092,
+    "test_avg_lines_per_module": 111.0,
+    "test_files": 292,
+    "test_lines": 32404,
+    "test_to_code_ratio": 0.81,
+    "tools_lines": 16214,
+    "total_code_lines": 72496
+  },
+  "commit_hash": "bd33c48646e707c5f86e0019e25f6863e08b8cf8",
+  "commit_timestamp": "2026-12-11T14:57:04+01:00",
+  "effort_to_churn_ratio": 6.3,
+  "failed_commands_count": 4,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 3829.0,
+  "impl_cache_read_tokens": 13369129,
+  "impl_failed_commands_count": 4,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 976894,
+  "impl_orientation_calls": 49,
+  "impl_output_tokens": 86318,
+  "impl_tokens_per_100_churn": 43753.6,
+  "impl_tool_calls": 143,
+  "impl_user_turns": 7,
+  "inspected_lines_count": 3090,
+  "inspection_loops": [],
+  "lines_added": 1960,
+  "lines_deleted": 470,
+  "models_used": [
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 21,
+  "module_map_inspections": 1,
+  "net_lines_changed": 1490,
+  "orientation_tool_calls_before_first_edit": 49,
+  "planner_turns": 103,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 11,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 11,
+  "prep_user_turns": 2,
+  "re_edited_files_count": 5,
+  "read_to_write_ratio": 1.3,
+  "recommendations": [
+    "Frequent file inspection (4x on 'db.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (49 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.22,
+  "task_id": "TASK-296",
+  "task_title": "Implement Extended Project and Task Telemetry for Efficiency Dashboard (Phase 2)",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 1,
+    "call_mcp_tool": 7,
+    "edit_file": 32,
+    "invoke_subagent": 2,
+    "manage_task": 6,
+    "read_file": 37,
+    "run_command": 39,
+    "update_focus": 16,
+    "update_steps": 7,
+    "write_file": 7
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/task_efficiency/db.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/transcript.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/scripts.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/sections.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-295-redesign-project-health-and-task-efficiency-dashboard-phase-1.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 286,
+  "total_tokens_per_100_churn": 43753.6,
+  "total_tool_calls": 154,
+  "user_turns": 9
+}

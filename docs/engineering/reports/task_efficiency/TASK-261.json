@@ -1,0 +1,122 @@
+{
+  "ast_inspection_count": 20,
+  "ast_to_view_ratio": 0.61,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 61513,
+    "src_avg_lines_per_module": 135.7,
+    "src_files": 262,
+    "src_lines": 35550,
+    "test_avg_lines_per_module": 101.8,
+    "test_files": 240,
+    "test_lines": 24442,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 10681,
+    "total_code_lines": 59992
+  },
+  "commit_hash": "0a7a8bd4683aeedcbfc673059db48ceba5906d32",
+  "commit_timestamp": "2026-11-20T16:59:16+01:00",
+  "effort_to_churn_ratio": 18.4,
+  "failed_commands_count": 7,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1580.0,
+  "impl_cache_read_tokens": 5632845,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 220770,
+  "impl_orientation_calls": 19,
+  "impl_output_tokens": 30201,
+  "impl_tokens_per_100_churn": 16821.1,
+  "impl_tool_calls": 119,
+  "impl_user_turns": 7,
+  "inspected_lines_count": 1973,
+  "inspection_loops": [],
+  "lines_added": 1170,
+  "lines_deleted": 322,
+  "models_used": [
+    "Gemini 4 Hydrogen (Low)"
+  ],
+  "modified_files_count": 23,
+  "module_map_inspections": 1,
+  "net_lines_changed": 848,
+  "orientation_tool_calls_before_first_edit": 19,
+  "planner_turns": 209,
+  "prep_active_duration_s": 5193.0,
+  "prep_cache_read_tokens": 11664158,
+  "prep_failed_commands_count": 6,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 515760,
+  "prep_orientation_calls": 155,
+  "prep_output_tokens": 50581,
+  "prep_tool_calls": 155,
+  "prep_user_turns": 48,
+  "re_edited_files_count": 9,
+  "read_to_write_ratio": 1.3,
+  "recommendations": [
+    "High orientation overhead (19 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (7 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (9 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.64,
+  "task_id": "TASK-261",
+  "task_title": "Resolve Open DSN-CANVAS Spec Constraints",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 4,
+    "edit_file": 94,
+    "invoke_subagent": 1,
+    "manage_subagents": 1,
+    "read_file": 33,
+    "run_command": 134,
+    "write_file": 7
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-258-sync-implemented-spec-statuses-and-test-markers.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-259-resolve-partially-implemented-spec-gaps-and-bugs.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-261-resolve-open-dsn-canvas-constraints.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/templates.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 546,
+  "total_tokens_per_100_churn": 54779.6,
+  "total_tool_calls": 274,
+  "user_turns": 55
+}

@@ -1,0 +1,122 @@
+{
+  "ast_inspection_count": 120,
+  "ast_to_view_ratio": 4.29,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 55813,
+    "src_avg_lines_per_module": 124.5,
+    "src_files": 276,
+    "src_lines": 34367,
+    "test_avg_lines_per_module": 100.0,
+    "test_files": 234,
+    "test_lines": 23397,
+    "test_to_code_ratio": 0.68,
+    "tools_lines": 4712,
+    "total_code_lines": 57764
+  },
+  "commit_hash": "c71b946eddb37b89a378b9d68ade32266fc3ebf5",
+  "commit_timestamp": "2026-11-02T21:14:51+01:00",
+  "effort_to_churn_ratio": 22.1,
+  "failed_commands_count": 17,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1995.0,
+  "impl_cache_read_tokens": 23651681,
+  "impl_failed_commands_count": 13,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 914865,
+  "impl_orientation_calls": 133,
+  "impl_output_tokens": 29031,
+  "impl_tokens_per_100_churn": 51522.7,
+  "impl_tool_calls": 288,
+  "impl_user_turns": 10,
+  "inspected_lines_count": 2057,
+  "inspection_loops": [],
+  "lines_added": 1426,
+  "lines_deleted": 406,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 15,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1020,
+  "orientation_tool_calls_before_first_edit": 133,
+  "planner_turns": 422,
+  "prep_active_duration_s": 1013.0,
+  "prep_cache_read_tokens": 6145988,
+  "prep_failed_commands_count": 4,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 507583,
+  "prep_orientation_calls": 117,
+  "prep_output_tokens": 18496,
+  "prep_tool_calls": 117,
+  "prep_user_turns": 6,
+  "re_edited_files_count": 9,
+  "read_to_write_ratio": 1.1,
+  "recommendations": [
+    "Frequent file inspection (4x on 'task_template.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (133 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (17 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (9 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 243,
+  "targeted_inspection_ratio": 4.29,
+  "task_id": "TASK-231",
+  "task_title": "fix-scene-designer-inspector-inputs-and-asset-navigation",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 96,
+    "edit_file": 35,
+    "manage_task": 8,
+    "read_file": 28,
+    "run_command": 234,
+    "write_file": 4
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/dialogs/scoped_asset_picker.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/mcp/ast-inspector/ast_find_symbol.json",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/mcp/ast-inspector/ast_get_body.json",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/mcp/ast-inspector/ast_get_outline.json",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-preparation-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-230-enforce-bugfix-reproduction-test-workpackage.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 849,
+  "total_tokens_per_100_churn": 80238.8,
+  "total_tool_calls": 405,
+  "user_turns": 16
+}

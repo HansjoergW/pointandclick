@@ -1,0 +1,136 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 7337,
+    "src_avg_lines_per_module": 102.1,
+    "src_files": 36,
+    "src_lines": 3675,
+    "test_avg_lines_per_module": 107.9,
+    "test_files": 15,
+    "test_lines": 1619,
+    "test_to_code_ratio": 0.44,
+    "tools_lines": 0,
+    "total_code_lines": 5294
+  },
+  "commit_hash": "09ee645cc9739d42044df69f04425d0a2cfbf122",
+  "commit_timestamp": "2026-08-14T16:35:35+02:00",
+  "effort_to_churn_ratio": 7.1,
+  "failed_commands_count": 4,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 6884.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 3,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 13,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 380,
+  "impl_user_turns": 22,
+  "inspected_lines_count": 5959,
+  "inspection_loops": [],
+  "lines_added": 4604,
+  "lines_deleted": 1008,
+  "models_used": [
+    "Gemini 3.5 Flash (Low)",
+    "Claude Sonnet 4.6 (Thinking)"
+  ],
+  "modified_files_count": 31,
+  "module_map_inspections": 0,
+  "net_lines_changed": 3596,
+  "orientation_tool_calls_before_first_edit": 13,
+  "planner_turns": 436,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 17,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 17,
+  "prep_user_turns": 4,
+  "re_edited_files_count": 15,
+  "read_to_write_ratio": 1.1,
+  "recommendations": [
+    "Frequent file inspection (17x on 'scene.schema.json'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (15x on 'models.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (15x on 'entities.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'movement_controller.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'room_street.json'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'renderers.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'test_gameplay.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'TASK-052-fix-perspective-scaling-pop-with-linear-interpolation.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'TASK-050-add-render-y-offset-for-flying-entities.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (139 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-053",
+  "task_title": "Add Perspective Scaling to Player Character",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 33,
+    "list_dir": 10,
+    "multi_replace_file_content": 9,
+    "replace_file_content": 86,
+    "run_command": 78,
+    "schedule": 1,
+    "view_file": 139,
+    "write_to_file": 41
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/data/schemas/scene.schema.json",
+      "inspection_count": 17
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/json/models.py",
+      "inspection_count": 15
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py",
+      "inspection_count": 15
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/assets/data/scenes/room_street.json",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/movement_controller.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/rendering/renderers.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-052-fix-perspective-scaling-pop-with-linear-interpolation.md",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/game/views/gameplay_view.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/test_gameplay.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-050-add-render-y-offset-for-flying-entities.md",
+      "inspection_count": 5
+    }
+  ],
+  "total_steps": 904,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 397,
+  "user_turns": 26
+}

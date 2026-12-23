@@ -1,0 +1,125 @@
+{
+  "ast_inspection_count": 41,
+  "ast_to_view_ratio": 0.53,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 67044,
+    "src_avg_lines_per_module": 138.4,
+    "src_files": 265,
+    "src_lines": 36676,
+    "test_avg_lines_per_module": 106.2,
+    "test_files": 246,
+    "test_lines": 26133,
+    "test_to_code_ratio": 0.71,
+    "tools_lines": 13512,
+    "total_code_lines": 62809
+  },
+  "commit_hash": "4c2658691d3fafcf1e82e128d091b060a1dbf101",
+  "commit_timestamp": "2026-11-28T09:12:18+01:00",
+  "effort_to_churn_ratio": 8.5,
+  "failed_commands_count": 4,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 667.0,
+  "impl_cache_read_tokens": 6339568,
+  "impl_failed_commands_count": 2,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 66158,
+  "impl_orientation_calls": 109,
+  "impl_output_tokens": 18807,
+  "impl_tokens_per_100_churn": 1525.7,
+  "impl_tool_calls": 270,
+  "impl_user_turns": 20,
+  "inspected_lines_count": 4451,
+  "inspection_loops": [],
+  "lines_added": 4563,
+  "lines_deleted": 1006,
+  "models_used": [
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 42,
+  "module_map_inspections": 2,
+  "net_lines_changed": 3557,
+  "orientation_tool_calls_before_first_edit": 109,
+  "planner_turns": 232,
+  "prep_active_duration_s": 3790.0,
+  "prep_cache_read_tokens": 14917100,
+  "prep_failed_commands_count": 2,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 782138,
+  "prep_orientation_calls": 205,
+  "prep_output_tokens": 96434,
+  "prep_tool_calls": 205,
+  "prep_user_turns": 18,
+  "re_edited_files_count": 15,
+  "read_to_write_ratio": 0.8,
+  "recommendations": [
+    "Frequent file inspection (4x on 'cli.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (109 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 354,
+  "targeted_inspection_ratio": 0.56,
+  "task_id": "TASK-280",
+  "task_title": "Enforce LF Line Endings in File Writers and Graduate LL-IMP-024",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 41,
+    "edit_file": 142,
+    "invoke_subagent": 3,
+    "manage_task": 8,
+    "read_file": 77,
+    "run_command": 103,
+    "update_focus": 64,
+    "update_steps": 16,
+    "write_file": 21
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/ase_compliance/cli.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-274-resolve-compliance-rule-id-collisions-and-enforce-generated-guidelines-freshness.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-275-parallelize-read-only-qa-checks-and-eliminate-duplicate-e2e-execution-in-run-qa.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-276-enforce-discrete-pixelpoint-and-integer-coordinates-for-scene-authoring.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-277-support-audio-emitter-component-on-drawables-in-scene-designer.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 810,
+  "total_tokens_per_100_churn": 17301.8,
+  "total_tool_calls": 475,
+  "user_turns": 38
+}

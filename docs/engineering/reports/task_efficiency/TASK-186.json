@@ -1,0 +1,133 @@
+{
+  "ast_inspection_count": 28,
+  "ast_to_view_ratio": 0.17,
+  "code_index_inspections": 1,
+  "codebase_size": {
+    "docs_lines": 40304,
+    "src_avg_lines_per_module": 118.5,
+    "src_files": 185,
+    "src_lines": 21929,
+    "test_avg_lines_per_module": 90.3,
+    "test_files": 166,
+    "test_lines": 14988,
+    "test_to_code_ratio": 0.68,
+    "tools_lines": 0,
+    "total_code_lines": 36917
+  },
+  "commit_hash": "1bbc883da52ad40632cd8544dfec441e9b9521ea",
+  "commit_timestamp": "2026-10-10T15:22:39+02:00",
+  "effort_to_churn_ratio": 9.1,
+  "failed_commands_count": 21,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2662.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 15,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 34,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 255,
+  "impl_user_turns": 7,
+  "inspected_lines_count": 7598,
+  "inspection_loops": [],
+  "lines_added": 3057,
+  "lines_deleted": 676,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 18,
+  "module_map_inspections": 0,
+  "net_lines_changed": 2381,
+  "orientation_tool_calls_before_first_edit": 34,
+  "planner_turns": 362,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 6,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 84,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 84,
+  "prep_user_turns": 3,
+  "re_edited_files_count": 10,
+  "read_to_write_ratio": 2.0,
+  "recommendations": [
+    "Direct file reading on 'code_index.json' detected (1x). Use 'inspect_ast.py find <symbol>' or MCP 'ast_find_symbol' instead of reading raw index JSON files.",
+    "Frequent file inspection (25x on 'vertex_commands.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (20x on 'walkbox_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (11x on 'scene_graphics_scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'polygon_detail_widget.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'hotspot_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'polygon_adapters.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'select_tool.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'test_scene_canvas_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'walkbox_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'TASK-186-polygon-detail-inspector-and-hotspot-editing-parity.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (34 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (21 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (10 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.17,
+  "task_id": "TASK-186",
+  "task_title": "polygon-detail-inspector-and-hotspot-editing-parity",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 5,
+    "grep_search": 2,
+    "list_dir": 11,
+    "replace_file_content": 41,
+    "run_command": 104,
+    "view_file": 168,
+    "write_to_file": 8
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/commands/vertex_commands.py",
+      "inspection_count": 25
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py",
+      "inspection_count": 20
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/polygon_detail_widget.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/polygon_adapters.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/tools/select_tool.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-186-polygon-detail-inspector-and-hotspot-editing-parity.md",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/walkbox_inspector.py",
+      "inspection_count": 6
+    }
+  ],
+  "total_steps": 730,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 339,
+  "user_turns": 10
+}

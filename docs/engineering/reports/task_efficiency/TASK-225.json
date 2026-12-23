@@ -1,0 +1,131 @@
+{
+  "ast_inspection_count": 171,
+  "ast_to_view_ratio": 1.88,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 53980,
+    "src_avg_lines_per_module": 122.8,
+    "src_files": 268,
+    "src_lines": 32922,
+    "test_avg_lines_per_module": 98.8,
+    "test_files": 225,
+    "test_lines": 22240,
+    "test_to_code_ratio": 0.68,
+    "tools_lines": 4712,
+    "total_code_lines": 55162
+  },
+  "commit_hash": "dc1fbbc054aad35454ecd5552c2c6505042e599f",
+  "commit_timestamp": "2026-10-31T21:36:10+01:00",
+  "effort_to_churn_ratio": 11.2,
+  "failed_commands_count": 32,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 4963.0,
+  "impl_cache_read_tokens": 95258318,
+  "impl_failed_commands_count": 25,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 2749294,
+  "impl_orientation_calls": 133,
+  "impl_output_tokens": 131282,
+  "impl_tokens_per_100_churn": 37293.8,
+  "impl_tool_calls": 745,
+  "impl_user_turns": 15,
+  "inspected_lines_count": 5110,
+  "inspection_loops": [],
+  "lines_added": 6322,
+  "lines_deleted": 1402,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 44,
+  "module_map_inspections": 0,
+  "net_lines_changed": 4920,
+  "orientation_tool_calls_before_first_edit": 133,
+  "planner_turns": 910,
+  "prep_active_duration_s": 721.0,
+  "prep_cache_read_tokens": 7402719,
+  "prep_failed_commands_count": 7,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 518564,
+  "prep_orientation_calls": 119,
+  "prep_output_tokens": 18802,
+  "prep_tool_calls": 119,
+  "prep_user_turns": 6,
+  "re_edited_files_count": 27,
+  "read_to_write_ratio": 0.7,
+  "recommendations": [
+    "Frequent file inspection (9x on 'TASK-225-scene-designer-property-inspectors-asset-pickers-and-drawing-component-lifecycle.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'TASK-225-scene-designer-property-inspectors-asset-pickers-and-drawing-component-lifecycle.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'drawing_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'finalize_task.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'DSN-INSPECTOR.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'scene_tree_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'DSN-HIERARCHY.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'audio_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (133 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (32 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (27 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 256,
+  "targeted_inspection_ratio": 1.88,
+  "task_id": "TASK-225",
+  "task_title": "\"Scene Designer Property Inspectors, Asset Pickers, and Drawing Component Lifecycle\"",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "append_file": 2,
+    "ask_question": 10,
+    "call_mcp_tool": 48,
+    "edit_file": 122,
+    "manage_task": 120,
+    "read_file": 91,
+    "run_command": 426,
+    "write_file": 45
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-225-scene-designer-property-inspectors-asset-pickers-and-drawing-component-lifecycle.md",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-225-scene-designer-property-inspectors-asset-pickers-and-drawing-component-lifecycle.md",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-task/scripts/finalize_task.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_view.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-HIERARCHY.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/environment/audio_inspector.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/commands/scene_property_commands.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 1899,
+  "total_tokens_per_100_churn": 44250.9,
+  "total_tool_calls": 864,
+  "user_turns": 21
+}

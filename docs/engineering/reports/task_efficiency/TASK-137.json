@@ -1,0 +1,118 @@
+{
+  "ast_inspection_count": 6,
+  "ast_to_view_ratio": 0.33,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 28934,
+    "src_avg_lines_per_module": 116.3,
+    "src_files": 140,
+    "src_lines": 16282,
+    "test_avg_lines_per_module": 86.6,
+    "test_files": 138,
+    "test_lines": 11947,
+    "test_to_code_ratio": 0.73,
+    "tools_lines": 0,
+    "total_code_lines": 28229
+  },
+  "commit_hash": "da70ee7b9e13ba39eae328d95ec37e72aae119d0",
+  "commit_timestamp": "2026-09-29T18:37:49+02:00",
+  "effort_to_churn_ratio": 11.0,
+  "failed_commands_count": 4,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1376.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 0,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 48,
+  "impl_user_turns": 9,
+  "inspected_lines_count": 773,
+  "inspection_loops": [],
+  "lines_added": 436,
+  "lines_deleted": 0,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 3,
+  "module_map_inspections": 0,
+  "net_lines_changed": 436,
+  "orientation_tool_calls_before_first_edit": 0,
+  "planner_turns": 57,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 4,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 48,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 48,
+  "prep_user_turns": 9,
+  "re_edited_files_count": 0,
+  "read_to_write_ratio": 1.8,
+  "recommendations": [
+    "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Extensive file inspections (18 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.33,
+  "task_id": "TASK-137",
+  "task_title": "Refactor GameEnvironmentBuilder to Fluent API and Eliminate Legacy Aliases",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "list_dir": 5,
+    "run_command": 22,
+    "view_file": 18,
+    "write_to_file": 3
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/builder/environment_builder.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_section.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/architectural_boundaries_guideline.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture_rules.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-136-forbid-dynamic-imports-and-raw-index-inspection.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/context.py",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 118,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 48,
+  "user_turns": 9
+}

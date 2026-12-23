@@ -1,0 +1,124 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 18119,
+    "src_avg_lines_per_module": 111.0,
+    "src_files": 88,
+    "src_lines": 9767,
+    "test_avg_lines_per_module": 90.6,
+    "test_files": 66,
+    "test_lines": 5980,
+    "test_to_code_ratio": 0.61,
+    "tools_lines": 0,
+    "total_code_lines": 15747
+  },
+  "commit_hash": "eb81917bfe408c8038f2fc47cf04147373dbc4d8",
+  "commit_timestamp": "2026-09-06T08:16:21+02:00",
+  "effort_to_churn_ratio": 6.3,
+  "failed_commands_count": 5,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2141.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 4,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 6,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 73,
+  "impl_user_turns": 4,
+  "inspected_lines_count": 3960,
+  "inspection_loops": [],
+  "lines_added": 1546,
+  "lines_deleted": 810,
+  "models_used": [
+    "Gemini 3.7 Flash (Low)"
+  ],
+  "modified_files_count": 9,
+  "module_map_inspections": 0,
+  "net_lines_changed": 736,
+  "orientation_tool_calls_before_first_edit": 6,
+  "planner_turns": 164,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 75,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 75,
+  "prep_user_turns": 9,
+  "re_edited_files_count": 4,
+  "read_to_write_ratio": 1.7,
+  "recommendations": [
+    "Frequent file inspection (20x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (14x on 'pathfinding.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (11x on 'room_street.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Multiple failed commands detected (5 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (91 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-094",
+  "task_title": "Fix Pathfinding Degenerate Target Navigation, Ink Dialog Event Sequence, and Post-Dialog Scene Transitions",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "list_dir": 9,
+    "manage_task": 5,
+    "replace_file_content": 11,
+    "run_command": 26,
+    "view_file": 91,
+    "write_to_file": 6
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py",
+      "inspection_count": 20
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/pathfinding.py",
+      "inspection_count": 14
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/controllers/destination.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/protocols.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_section.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_inside.yaml",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/story/main_story.ink",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 340,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 148,
+  "user_turns": 13
+}

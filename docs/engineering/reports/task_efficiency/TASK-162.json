@@ -1,0 +1,131 @@
+{
+  "ast_inspection_count": 18,
+  "ast_to_view_ratio": 0.18,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 34397,
+    "src_avg_lines_per_module": 116.2,
+    "src_files": 198,
+    "src_lines": 23012,
+    "test_avg_lines_per_module": 84.7,
+    "test_files": 180,
+    "test_lines": 15254,
+    "test_to_code_ratio": 0.66,
+    "tools_lines": 0,
+    "total_code_lines": 38266
+  },
+  "commit_hash": "fd6f8917ad41ce1387b2741a0e6487159ce5fa72",
+  "commit_timestamp": "2026-10-06T19:26:18+02:00",
+  "effort_to_churn_ratio": 11.0,
+  "failed_commands_count": 16,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 3036.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 11,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 5,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 227,
+  "impl_user_turns": 3,
+  "inspected_lines_count": 5055,
+  "inspection_loops": [],
+  "lines_added": 1623,
+  "lines_deleted": 997,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 14,
+  "module_map_inspections": 0,
+  "net_lines_changed": 626,
+  "orientation_tool_calls_before_first_edit": 5,
+  "planner_turns": 307,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 5,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 60,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 60,
+  "prep_user_turns": 7,
+  "re_edited_files_count": 6,
+  "read_to_write_ratio": 1.9,
+  "recommendations": [
+    "Frequent file inspection (15x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (13x on 'scene_graphics_scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'document_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'test_main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'REQ-DSN1-scene-designer-phase1.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'test_keyword_only_calls.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'scene-editor.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'game_config.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Multiple failed commands detected (16 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (99 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.18,
+  "task_id": "TASK-162",
+  "task_title": "Scene Designer Phase 1 Fixes - Project Root, Scene Selector, Coordinate Parity, Right-Click Pan & Fit Zoom",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 1,
+    "list_dir": 4,
+    "manage_task": 25,
+    "replace_file_content": 38,
+    "run_command": 105,
+    "schedule": 14,
+    "view_file": 99,
+    "write_to_file": 1
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py",
+      "inspection_count": 15
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py",
+      "inspection_count": 13
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/requirements/REQ-DSN1-scene-designer-phase1.md",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_keyword_only_calls.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/prd/scene-editor.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py",
+      "inspection_count": 3
+    }
+  ],
+  "total_steps": 637,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 287,
+  "user_turns": 10
+}

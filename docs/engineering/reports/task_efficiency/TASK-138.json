@@ -1,0 +1,127 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 28887,
+    "src_avg_lines_per_module": 116.5,
+    "src_files": 137,
+    "src_lines": 15954,
+    "test_avg_lines_per_module": 86.9,
+    "test_files": 136,
+    "test_lines": 11818,
+    "test_to_code_ratio": 0.74,
+    "tools_lines": 0,
+    "total_code_lines": 27772
+  },
+  "commit_hash": "335d7ea1c99a5908194686ceb0ae6f327a62d11b",
+  "commit_timestamp": "2026-09-29T15:53:07+02:00",
+  "effort_to_churn_ratio": 17.3,
+  "failed_commands_count": 3,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1558.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 2,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 5,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 108,
+  "impl_user_turns": 1,
+  "inspected_lines_count": 3053,
+  "inspection_loops": [],
+  "lines_added": 461,
+  "lines_deleted": 433,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 20,
+  "module_map_inspections": 0,
+  "net_lines_changed": 28,
+  "orientation_tool_calls_before_first_edit": 5,
+  "planner_turns": 162,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 47,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 47,
+  "prep_user_turns": 4,
+  "re_edited_files_count": 7,
+  "read_to_write_ratio": 3.4,
+  "recommendations": [
+    "Frequent file inspection (10x on 'key_mapping.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'environment_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'audio_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'interaction_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'scene_debug_renderer.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'viewport_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'scene_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (97 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-138",
+  "task_title": "Clean Up Redundant Future Annotations and Audit Type Checking Guards",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 4,
+    "list_dir": 3,
+    "replace_file_content": 34,
+    "run_command": 17,
+    "view_file": 97
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/key_mapping.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/builder/environment_builder.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/audio_coordinator.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/interaction_coordinator.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/scene_coordinator.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/viewport_coordinator.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_debug_renderer.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-138-clean-up-redundant-future-annotations-and-audit-type-checking.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/narrative_coordinator.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-138-clean-up-redundant-future-annotations-and-audit-type-checking.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 327,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 155,
+  "user_turns": 5
+}

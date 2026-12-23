@@ -1,0 +1,125 @@
+{
+  "ast_inspection_count": 51,
+  "ast_to_view_ratio": 1.7,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 56014,
+    "src_avg_lines_per_module": 125.3,
+    "src_files": 279,
+    "src_lines": 34966,
+    "test_avg_lines_per_module": 100.0,
+    "test_files": 237,
+    "test_lines": 23693,
+    "test_to_code_ratio": 0.68,
+    "tools_lines": 4712,
+    "total_code_lines": 58659
+  },
+  "commit_hash": "9bee84c8c4ec4898012ab2fcf1cf81d2b42238d9",
+  "commit_timestamp": "2026-11-03T18:07:44+01:00",
+  "effort_to_churn_ratio": 13.3,
+  "failed_commands_count": 6,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1185.0,
+  "impl_cache_read_tokens": 19966143,
+  "impl_failed_commands_count": 4,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 619229,
+  "impl_orientation_calls": 98,
+  "impl_output_tokens": 36317,
+  "impl_tokens_per_100_churn": 26169.5,
+  "impl_tool_calls": 241,
+  "impl_user_turns": 17,
+  "inspected_lines_count": 1658,
+  "inspection_loops": [],
+  "lines_added": 2210,
+  "lines_deleted": 295,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 14,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1915,
+  "orientation_tool_calls_before_first_edit": 98,
+  "planner_turns": 363,
+  "prep_active_duration_s": 1440.0,
+  "prep_cache_read_tokens": 5337879,
+  "prep_failed_commands_count": 2,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 448158,
+  "prep_orientation_calls": 93,
+  "prep_output_tokens": 20576,
+  "prep_tool_calls": 93,
+  "prep_user_turns": 12,
+  "re_edited_files_count": 8,
+  "read_to_write_ratio": 0.7,
+  "recommendations": [
+    "Frequent file inspection (6x on 'task_template.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'DSN-INSPECTOR.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (98 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (6 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (30 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 211,
+  "targeted_inspection_ratio": 1.7,
+  "task_id": "TASK-232",
+  "task_title": "animated-drawing-spritesheet-picker-and-animation-preview",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 37,
+    "git_status": 1,
+    "manage_task": 16,
+    "read_file": 30,
+    "run_command": 237,
+    "write_file": 13
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-preparation-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/grill-me/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-spec/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/sprites/animals/bat.yaml",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 742,
+  "total_tokens_per_100_churn": 44881.4,
+  "total_tool_calls": 334,
+  "user_turns": 29
+}

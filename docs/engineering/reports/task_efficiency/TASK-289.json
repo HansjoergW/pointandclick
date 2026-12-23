@@ -1,0 +1,122 @@
+{
+  "ast_inspection_count": 9,
+  "ast_to_view_ratio": 0.32,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 71601,
+    "src_avg_lines_per_module": 138.4,
+    "src_files": 265,
+    "src_lines": 36688,
+    "test_avg_lines_per_module": 110.3,
+    "test_files": 262,
+    "test_lines": 28910,
+    "test_to_code_ratio": 0.79,
+    "tools_lines": 14328,
+    "total_code_lines": 65598
+  },
+  "commit_hash": "dd6d90e265edf0fd7e40d5f248c1b7bfa567785f",
+  "commit_timestamp": "2026-11-29T15:12:54+01:00",
+  "effort_to_churn_ratio": 24.3,
+  "failed_commands_count": 1,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1661.0,
+  "impl_cache_read_tokens": 10811744,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 440960,
+  "impl_orientation_calls": 48,
+  "impl_output_tokens": 55688,
+  "impl_tokens_per_100_churn": 67663.2,
+  "impl_tool_calls": 147,
+  "impl_user_turns": 6,
+  "inspected_lines_count": 1355,
+  "inspection_loops": [],
+  "lines_added": 566,
+  "lines_deleted": 168,
+  "models_used": [
+    "Gemini 4 Neon (Medium)",
+    "Gemini 4 Hydrogen (Medium)"
+  ],
+  "modified_files_count": 18,
+  "module_map_inspections": 2,
+  "net_lines_changed": 398,
+  "orientation_tool_calls_before_first_edit": 48,
+  "planner_turns": 126,
+  "prep_active_duration_s": 216.0,
+  "prep_cache_read_tokens": 1012945,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 131262,
+  "prep_orientation_calls": 31,
+  "prep_output_tokens": 14151,
+  "prep_tool_calls": 31,
+  "prep_user_turns": 4,
+  "re_edited_files_count": 4,
+  "read_to_write_ratio": 1.8,
+  "recommendations": [
+    "High orientation overhead (48 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 58,
+  "targeted_inspection_ratio": 0.39,
+  "task_id": "TASK-289",
+  "task_title": "Link Spec Traceability Markers and Sync Status for TASK-284 to TASK-287 Specs",
+  "task_type": "GENERAL",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 9,
+    "edit_file": 34,
+    "read_file": 28,
+    "run_command": 86,
+    "update_focus": 12,
+    "update_steps": 6,
+    "write_file": 3
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-preparation-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-289-link-spec-traceability-markers-and-sync-status-for-task-284-to-task-287-specs.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-AUDIO.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/ase_compliance/governance/spec/overview.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 329,
+  "total_tokens_per_100_churn": 87474.3,
+  "total_tool_calls": 178,
+  "user_turns": 10
+}

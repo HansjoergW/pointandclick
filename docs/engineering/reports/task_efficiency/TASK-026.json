@@ -1,0 +1,122 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 4484,
+    "src_avg_lines_per_module": 81.2,
+    "src_files": 23,
+    "src_lines": 1867,
+    "test_avg_lines_per_module": 103.6,
+    "test_files": 5,
+    "test_lines": 518,
+    "test_to_code_ratio": 0.28,
+    "tools_lines": 0,
+    "total_code_lines": 2385
+  },
+  "commit_hash": "e33abf0961649d2bcdc3db05136c80b0a23ee908",
+  "commit_timestamp": "2026-07-28T14:56:27+02:00",
+  "effort_to_churn_ratio": 9.6,
+  "failed_commands_count": 3,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2021.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 0,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 16,
+  "impl_user_turns": 9,
+  "inspected_lines_count": 1208,
+  "inspection_loops": [],
+  "lines_added": 612,
+  "lines_deleted": 295,
+  "models_used": [
+    "Gemini 3.5 Flash (Low)"
+  ],
+  "modified_files_count": 6,
+  "module_map_inspections": 0,
+  "net_lines_changed": 317,
+  "orientation_tool_calls_before_first_edit": 0,
+  "planner_turns": 97,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 2,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 71,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 71,
+  "prep_user_turns": 9,
+  "re_edited_files_count": 2,
+  "read_to_write_ratio": 1.3,
+  "recommendations": [
+    "Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Extensive file inspections (24 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-026",
+  "task_title": "Integrate 4-Way LPC Player Character Sprites",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "generate_image": 1,
+    "list_dir": 18,
+    "replace_file_content": 3,
+    "run_command": 16,
+    "schedule": 5,
+    "search_web": 14,
+    "view_file": 24,
+    "write_to_file": 6
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/test_gameplay.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/assets/sprites/player/player.json",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/asset_directory.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.vscode/settings.json",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/mvpgame/art_style.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/mvpgame/mvp_backlog.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/game/main.py",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/game/views/gameplay_view.py",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/scene/scene_manager.py",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 213,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 87,
+  "user_turns": 9
+}

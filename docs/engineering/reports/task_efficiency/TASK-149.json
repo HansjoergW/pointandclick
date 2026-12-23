@@ -1,0 +1,119 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 31129,
+    "src_avg_lines_per_module": 114.4,
+    "src_files": 162,
+    "src_lines": 18531,
+    "test_avg_lines_per_module": 85.8,
+    "test_files": 154,
+    "test_lines": 13208,
+    "test_to_code_ratio": 0.71,
+    "tools_lines": 0,
+    "total_code_lines": 31739
+  },
+  "commit_hash": "d579c082ef99d10b56cd00c01d5ed6cb2e8eee47",
+  "commit_timestamp": "2026-10-03T06:43:13+02:00",
+  "effort_to_churn_ratio": 41.5,
+  "failed_commands_count": 0,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 452.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 31,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 31,
+  "impl_user_turns": 3,
+  "inspected_lines_count": 413,
+  "inspection_loops": [],
+  "lines_added": 83,
+  "lines_deleted": 11,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 6,
+  "module_map_inspections": 0,
+  "net_lines_changed": 72,
+  "orientation_tool_calls_before_first_edit": 31,
+  "planner_turns": 43,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 8,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 8,
+  "prep_user_turns": 1,
+  "re_edited_files_count": 1,
+  "read_to_write_ratio": 4.4,
+  "recommendations": [
+    "High orientation overhead (31 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Extensive file inspections (11 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-149",
+  "task_title": "Update Communication and Chat Language Policy for Token Efficiency",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 3,
+    "list_dir": 3,
+    "manage_task": 1,
+    "replace_file_content": 6,
+    "run_command": 13,
+    "schedule": 1,
+    "view_file": 11,
+    "write_to_file": 1
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/AGENTS.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity-ide/brain/1e09b4de-c5f7-4105-abcc-8c9e0b8169f9/.system_generated/tasks/task-60.log",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-task/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/query-task-history/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-121-enforce-english-language-policy-across-documentation-and-schemas.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-148-implement-visual-scene-editor-phase3.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 90,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 39,
+  "user_turns": 4
+}

@@ -1,0 +1,119 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 32173,
+    "src_avg_lines_per_module": 117.4,
+    "src_files": 169,
+    "src_lines": 19849,
+    "test_avg_lines_per_module": 86.6,
+    "test_files": 161,
+    "test_lines": 13948,
+    "test_to_code_ratio": 0.7,
+    "tools_lines": 0,
+    "total_code_lines": 33797
+  },
+  "commit_hash": "dc6254f6fd60c4f8bd6dfdc9632e8111dcb613db",
+  "commit_timestamp": "2026-10-03T18:49:20+02:00",
+  "effort_to_churn_ratio": 11.6,
+  "failed_commands_count": 3,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 821.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 0,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 38,
+  "impl_user_turns": 7,
+  "inspected_lines_count": 630,
+  "inspection_loops": [],
+  "lines_added": 327,
+  "lines_deleted": 0,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 3,
+  "module_map_inspections": 0,
+  "net_lines_changed": 327,
+  "orientation_tool_calls_before_first_edit": 0,
+  "planner_turns": 40,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 3,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 38,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 38,
+  "prep_user_turns": 7,
+  "re_edited_files_count": 0,
+  "read_to_write_ratio": 1.9,
+  "recommendations": [
+    "Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Extensive file inspections (12 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-152",
+  "task_title": "Enforce English Language Policy Across All Skills and Migrate Legacy German Templates",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "list_dir": 3,
+    "manage_task": 2,
+    "run_command": 18,
+    "view_file": 12,
+    "write_to_file": 3
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-task/scripts/finalize_task.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-150-refactor-scene-editor-ui-to-arcade-gui.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-151-enforce-action-bias-anti-over-exploration.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-142-implement-meta-compliance-test-for-tool-configurations.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-147-modularize-scene-section.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 89,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 38,
+  "user_turns": 7
+}

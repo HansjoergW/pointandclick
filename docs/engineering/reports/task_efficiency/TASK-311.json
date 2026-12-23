@@ -1,0 +1,124 @@
+{
+  "ast_inspection_count": 52,
+  "ast_to_view_ratio": 1.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 80690,
+    "src_avg_lines_per_module": 151.4,
+    "src_files": 279,
+    "src_lines": 42254,
+    "test_avg_lines_per_module": 121.4,
+    "test_files": 301,
+    "test_lines": 36545,
+    "test_to_code_ratio": 0.86,
+    "tools_lines": 16692,
+    "total_code_lines": 78799
+  },
+  "commit_hash": "4d0dd44fe9a9ddc876732bf442b275684b079abe",
+  "commit_timestamp": "2026-12-21T15:49:28+01:00",
+  "effort_to_churn_ratio": 30.6,
+  "failed_commands_count": 8,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 811.0,
+  "impl_cache_read_tokens": 2850865,
+  "impl_failed_commands_count": 4,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 64335,
+  "impl_orientation_calls": 73,
+  "impl_output_tokens": 13318,
+  "impl_tokens_per_100_churn": 14144.4,
+  "impl_tool_calls": 102,
+  "impl_user_turns": 9,
+  "inspected_lines_count": 3242,
+  "inspection_loops": [],
+  "lines_added": 333,
+  "lines_deleted": 216,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 25,
+  "module_map_inspections": 2,
+  "net_lines_changed": 117,
+  "orientation_tool_calls_before_first_edit": 73,
+  "planner_turns": 94,
+  "prep_active_duration_s": 953.0,
+  "prep_cache_read_tokens": 2497877,
+  "prep_failed_commands_count": 4,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 145526,
+  "prep_orientation_calls": 66,
+  "prep_output_tokens": 22522,
+  "prep_tool_calls": 66,
+  "prep_user_turns": 7,
+  "re_edited_files_count": 3,
+  "read_to_write_ratio": 5.9,
+  "recommendations": [
+    "Frequent file inspection (4x on 'TASK-309-add-built-in-doc-gen-004-relative-markdown-link-integrity-rule.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'room_wild_west.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (73 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (8 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 109,
+  "targeted_inspection_ratio": 1.04,
+  "task_id": "TASK-311",
+  "task_title": "Fix ParallaxLayerElement Y-Axis Coordinate Projection Parity",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 52,
+    "edit_file": 18,
+    "invoke_subagent": 1,
+    "read_file": 52,
+    "run_command": 26,
+    "update_focus": 14,
+    "update_steps": 5
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_wild_west.yaml",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-309-add-built-in-doc-gen-004-relative-markdown-link-integrity-rule.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/lessons_learned.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-310-author-scene-designer-user-documentation-from-complete-dsn-spec-catalog.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 284,
+  "total_tokens_per_100_churn": 44754.3,
+  "total_tool_calls": 168,
+  "user_turns": 16
+}

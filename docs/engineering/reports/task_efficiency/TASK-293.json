@@ -1,0 +1,125 @@
+{
+  "ast_inspection_count": 53,
+  "ast_to_view_ratio": 0.46,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 73105,
+    "src_avg_lines_per_module": 138.5,
+    "src_files": 265,
+    "src_lines": 36692,
+    "test_avg_lines_per_module": 110.7,
+    "test_files": 283,
+    "test_lines": 31328,
+    "test_to_code_ratio": 0.85,
+    "tools_lines": 14346,
+    "total_code_lines": 68020
+  },
+  "commit_hash": "34c392c0470f009ec4059ac5a8d774c8d1a13421",
+  "commit_timestamp": "2026-12-02T09:17:41+01:00",
+  "effort_to_churn_ratio": 8.9,
+  "failed_commands_count": 8,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 2687.0,
+  "impl_cache_read_tokens": 12652059,
+  "impl_failed_commands_count": 4,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 547004,
+  "impl_orientation_calls": 126,
+  "impl_output_tokens": 84627,
+  "impl_tokens_per_100_churn": 12336.5,
+  "impl_tool_calls": 204,
+  "impl_user_turns": 10,
+  "inspected_lines_count": 7489,
+  "inspection_loops": [],
+  "lines_added": 4180,
+  "lines_deleted": 940,
+  "models_used": [
+    "Gemini 4 Hydrogen (Medium)",
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 83,
+  "module_map_inspections": 3,
+  "net_lines_changed": 3240,
+  "orientation_tool_calls_before_first_edit": 126,
+  "planner_turns": 196,
+  "prep_active_duration_s": 4293.0,
+  "prep_cache_read_tokens": 15492857,
+  "prep_failed_commands_count": 4,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 1160329,
+  "prep_orientation_calls": 250,
+  "prep_output_tokens": 118639,
+  "prep_tool_calls": 250,
+  "prep_user_turns": 17,
+  "re_edited_files_count": 13,
+  "read_to_write_ratio": 1.5,
+  "recommendations": [
+    "Frequent file inspection (4x on 'e2e_coverage.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (126 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (8 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.49,
+  "task_id": "TASK-293",
+  "task_title": "Implement Framework E2E Use Cases for Platform Services and CLI (UC-FW-010 to UC-FW-012)",
+  "task_type": "GENERAL",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 53,
+    "edit_file": 83,
+    "invoke_subagent": 1,
+    "read_file": 114,
+    "run_command": 97,
+    "update_focus": 53,
+    "update_steps": 21,
+    "write_file": 32
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-e2e-test/SKILL.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/tests.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-285-specify-framework-gameplay-narrative-and-ui.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-284-specify-framework-core-runtime-rendering-and-navigation.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 699,
+  "total_tokens_per_100_churn": 37316.4,
+  "total_tool_calls": 454,
+  "user_turns": 27
+}

@@ -1,0 +1,125 @@
+{
+  "ast_inspection_count": 7,
+  "ast_to_view_ratio": 0.28,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 35564,
+    "src_avg_lines_per_module": 116.2,
+    "src_files": 198,
+    "src_lines": 23012,
+    "test_avg_lines_per_module": 84.7,
+    "test_files": 180,
+    "test_lines": 15254,
+    "test_to_code_ratio": 0.66,
+    "tools_lines": 0,
+    "total_code_lines": 38266
+  },
+  "commit_hash": "8b3a76acaf89b1e67cc8f976c09df538f0c02287",
+  "commit_timestamp": "2026-10-07T17:06:04+02:00",
+  "effort_to_churn_ratio": 11.5,
+  "failed_commands_count": 9,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 973.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 9,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 35,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 80,
+  "impl_user_turns": 6,
+  "inspected_lines_count": 1390,
+  "inspection_loops": [],
+  "lines_added": 723,
+  "lines_deleted": 89,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 8,
+  "module_map_inspections": 0,
+  "net_lines_changed": 634,
+  "orientation_tool_calls_before_first_edit": 35,
+  "planner_turns": 107,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 13,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 13,
+  "prep_user_turns": 3,
+  "re_edited_files_count": 2,
+  "read_to_write_ratio": 1.7,
+  "recommendations": [
+    "Frequent file inspection (6x on 'test_keyword_only_calls.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (35 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (9 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Extensive file inspections (25 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.28,
+  "task_id": "TASK-163",
+  "task_title": "Externalize Compliance Configuration and Streamline Keyword/Parameter Rules",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 1,
+    "list_dir": 7,
+    "manage_task": 1,
+    "replace_file_content": 7,
+    "run_command": 46,
+    "view_file": 25,
+    "write_to_file": 6
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_keyword_only_calls.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/pyproject.toml",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-163-externalize-compliance-test-configuration.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-163-externalize-compliance-test-configuration.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_parameter_encapsulation.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-task/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/conftest.py",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/test_tool_config_compliance.py",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 218,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 93,
+  "user_turns": 9
+}

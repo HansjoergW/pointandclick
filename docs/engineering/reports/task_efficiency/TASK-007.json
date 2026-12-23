@@ -1,0 +1,126 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 1868,
+    "src_avg_lines_per_module": 35.7,
+    "src_files": 15,
+    "src_lines": 535,
+    "test_avg_lines_per_module": 24.8,
+    "test_files": 5,
+    "test_lines": 124,
+    "test_to_code_ratio": 0.23,
+    "tools_lines": 0,
+    "total_code_lines": 659
+  },
+  "commit_hash": "09b3baf8da5a933f8a2ba929d05634f1eacbfd21",
+  "commit_timestamp": "2026-07-26T07:32:12+02:00",
+  "effort_to_churn_ratio": 10.0,
+  "failed_commands_count": 2,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2609.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 81,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 108,
+  "impl_user_turns": 11,
+  "inspected_lines_count": 1700,
+  "inspection_loops": [],
+  "lines_added": 1388,
+  "lines_deleted": 174,
+  "models_used": [
+    "Gemini 3.5 Flash (Low)",
+    "Claude Opus 4.6 (Thinking)",
+    "Gemini 3.6 Flash (High)"
+  ],
+  "modified_files_count": 18,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1214,
+  "orientation_tool_calls_before_first_edit": 81,
+  "planner_turns": 174,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 48,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 48,
+  "prep_user_turns": 8,
+  "re_edited_files_count": 8,
+  "read_to_write_ratio": 1.1,
+  "recommendations": [
+    "High orientation overhead (81 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (37 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-007",
+  "task_title": "Implement InkRunner Class",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_permission": 2,
+    "grep_search": 1,
+    "list_dir": 30,
+    "replace_file_content": 18,
+    "run_command": 49,
+    "search_web": 2,
+    "view_file": 37,
+    "write_to_file": 17
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/AGENTS.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/dialogue/main_story.ink",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/mvp_backlog.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/narrative/ink_runner.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/test_gameplay.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/domain_rules.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/layers_module_guideline.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/game/main.py",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 348,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 156,
+  "user_turns": 19
+}

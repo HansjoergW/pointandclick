@@ -1,0 +1,133 @@
+{
+  "ast_inspection_count": 35,
+  "ast_to_view_ratio": 0.12,
+  "code_index_inspections": 2,
+  "codebase_size": {
+    "docs_lines": 50239,
+    "src_avg_lines_per_module": 121.7,
+    "src_files": 235,
+    "src_lines": 28611,
+    "test_avg_lines_per_module": 98.3,
+    "test_files": 205,
+    "test_lines": 20161,
+    "test_to_code_ratio": 0.7,
+    "tools_lines": 908,
+    "total_code_lines": 48772
+  },
+  "commit_hash": "8b17165503389162b9c028c01a90d1c2a592b87d",
+  "commit_timestamp": "2026-10-25T10:32:21+01:00",
+  "effort_to_churn_ratio": 15.5,
+  "failed_commands_count": 36,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1987.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 28,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 175,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 452,
+  "impl_user_turns": 20,
+  "inspected_lines_count": 12376,
+  "inspection_loops": [],
+  "lines_added": 2990,
+  "lines_deleted": 1006,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 67,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1984,
+  "orientation_tool_calls_before_first_edit": 175,
+  "planner_turns": 666,
+  "prep_active_duration_s": 1873.0,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 8,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 167,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 167,
+  "prep_user_turns": 16,
+  "re_edited_files_count": 16,
+  "read_to_write_ratio": 3.1,
+  "recommendations": [
+    "Direct file reading on 'code_index.json' detected (2x). Use 'inspect_ast.py find <symbol>' or MCP 'ast_find_symbol' instead of reading raw index JSON files.",
+    "Frequent file inspection (37x on 'projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (33x on 'DSN-CANVAS.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (16x on 'drawable_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (16x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (12x on 'scene_designer_canvas.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'player_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'TASK-212-implement-guidepane-neutral-reference-guides-and-trajectories.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'test_projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'manifest.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'TASK-212-implement-guidepane-neutral-reference-guides-and-trajectories.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (175 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (36 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (16 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 374,
+  "targeted_inspection_ratio": 0.13,
+  "task_id": "TASK-212",
+  "task_title": "\"implement-guidepane-neutral-reference-guides-and-trajectories\"",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 2,
+    "grep_search": 2,
+    "list_dir": 22,
+    "replace_file_content": 71,
+    "run_command": 220,
+    "view_file": 289,
+    "write_to_file": 13
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection_builder.py",
+      "inspection_count": 37
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md",
+      "inspection_count": 33
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py",
+      "inspection_count": 16
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py",
+      "inspection_count": 16
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer_canvas.md",
+      "inspection_count": 12
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-212-implement-guidepane-neutral-reference-guides-and-trajectories.md",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/player_element.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/rendering/animation/manifest.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-212-implement-guidepane-neutral-reference-guides-and-trajectories.md",
+      "inspection_count": 9
+    }
+  ],
+  "total_steps": 1351,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 619,
+  "user_turns": 36
+}

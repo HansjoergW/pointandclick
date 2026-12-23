@@ -1,0 +1,132 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 22123,
+    "src_avg_lines_per_module": 127.4,
+    "src_files": 112,
+    "src_lines": 14270,
+    "test_avg_lines_per_module": 100.4,
+    "test_files": 87,
+    "test_lines": 8733,
+    "test_to_code_ratio": 0.61,
+    "tools_lines": 0,
+    "total_code_lines": 23003
+  },
+  "commit_hash": "6a179a8ab645f7d252457d5df7d0217c745fe0ef",
+  "commit_timestamp": "2026-09-09T15:51:00+02:00",
+  "effort_to_churn_ratio": 13.3,
+  "failed_commands_count": 18,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 3250.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 17,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 4,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 551,
+  "impl_user_turns": 1,
+  "inspected_lines_count": 22060,
+  "inspection_loops": [],
+  "lines_added": 3161,
+  "lines_deleted": 1523,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 32,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1638,
+  "orientation_tool_calls_before_first_edit": 4,
+  "planner_turns": 646,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 74,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 74,
+  "prep_user_turns": 4,
+  "re_edited_files_count": 19,
+  "read_to_write_ratio": 4.7,
+  "recommendations": [
+    "Frequent file inspection (156x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (62x on 'input.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (19x on 'test_gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (18x on 'save_load_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (15x on 'scene_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (13x on 'audio_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (13x on 'hotspot_action.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (12x on 'test_keyword_only_calls.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (11x on 'bus.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'interaction_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Multiple failed commands detected (18 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (19 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (476 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-110",
+  "task_title": "Implement EventBus Registry and Radically Decouple PACGameplayView",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 7,
+    "list_dir": 5,
+    "replace_file_content": 79,
+    "run_command": 50,
+    "schedule": 1,
+    "view_file": 476,
+    "write_to_file": 7
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py",
+      "inspection_count": 156
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/input.py",
+      "inspection_count": 62
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py",
+      "inspection_count": 19
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/save_load_coordinator.py",
+      "inspection_count": 18
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/scene_coordinator.py",
+      "inspection_count": 15
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/hotspot_action.py",
+      "inspection_count": 13
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/audio_coordinator.py",
+      "inspection_count": 13
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_keyword_only_calls.py",
+      "inspection_count": 12
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/events/bus.py",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/interaction_coordinator.py",
+      "inspection_count": 9
+    }
+  ],
+  "total_steps": 1302,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 625,
+  "user_turns": 5
+}

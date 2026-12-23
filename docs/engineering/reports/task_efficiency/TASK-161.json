@@ -1,0 +1,127 @@
+{
+  "ast_inspection_count": 6,
+  "ast_to_view_ratio": 0.07,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 34200,
+    "src_avg_lines_per_module": 114.9,
+    "src_files": 198,
+    "src_lines": 22745,
+    "test_avg_lines_per_module": 83.9,
+    "test_files": 180,
+    "test_lines": 15095,
+    "test_to_code_ratio": 0.66,
+    "tools_lines": 0,
+    "total_code_lines": 37840
+  },
+  "commit_hash": "7d6e8bcb2cb1d88c47756e465db465eb74a0258f",
+  "commit_timestamp": "2026-10-06T17:47:38+02:00",
+  "effort_to_churn_ratio": 19.9,
+  "failed_commands_count": 13,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2857.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 10,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 17,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 204,
+  "impl_user_turns": 1,
+  "inspected_lines_count": 3533,
+  "inspection_loops": [],
+  "lines_added": 923,
+  "lines_deleted": 374,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 20,
+  "module_map_inspections": 0,
+  "net_lines_changed": 549,
+  "orientation_tool_calls_before_first_edit": 17,
+  "planner_turns": 272,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 3,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 54,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 54,
+  "prep_user_turns": 7,
+  "re_edited_files_count": 4,
+  "read_to_write_ratio": 2.7,
+  "recommendations": [
+    "Frequent file inspection (10x on 'test_test_structure.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'test_structure_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'codebase_metrics.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'qa_last_run.log'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (17 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (13 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (83 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.07,
+  "task_id": "TASK-161",
+  "task_title": "Reorganize and Standardize Test Suite Directory Hierarchy and Compliance Rules",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 9,
+    "list_dir": 33,
+    "replace_file_content": 28,
+    "run_command": 101,
+    "view_file": 83,
+    "write_to_file": 4
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_test_structure.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/test_structure_guideline.md",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/scripts/codebase_metrics.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/build/qa_last_run.log",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/reports/task_efficiency_index.json",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-160-implement-standalone-scene-designer-phase1-mvp.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-functional-test/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/tests/test_main.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-161-reorganize-test-directory-structure-and-compliance-rules.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/conftest.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 551,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 258,
+  "user_turns": 8
+}

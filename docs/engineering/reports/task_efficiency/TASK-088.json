@@ -1,0 +1,137 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 16901,
+    "src_avg_lines_per_module": 97.2,
+    "src_files": 81,
+    "src_lines": 7877,
+    "test_avg_lines_per_module": 86.2,
+    "test_files": 59,
+    "test_lines": 5084,
+    "test_to_code_ratio": 0.65,
+    "tools_lines": 0,
+    "total_code_lines": 12961
+  },
+  "commit_hash": "cec05f28311b39de2c1830fd9403533e339be081",
+  "commit_timestamp": "2026-09-04T14:15:28+02:00",
+  "effort_to_churn_ratio": 5.8,
+  "failed_commands_count": 28,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 5111.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 27,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 32,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 525,
+  "impl_user_turns": 27,
+  "inspected_lines_count": 12496,
+  "inspection_loops": [
+    "Repetitive file inspection loop on 'task-297.log' (queried 3+ times consecutively without intervening edits).",
+    "Repetitive file inspection loop on 'task-327.log' (queried 3+ times consecutively without intervening edits).",
+    "Repetitive file inspection loop on 'task-360.log' (queried 3+ times consecutively without intervening edits)."
+  ],
+  "lines_added": 6264,
+  "lines_deleted": 3131,
+  "models_used": [
+    "Gemini 3.7 Flash (Low)"
+  ],
+  "modified_files_count": 83,
+  "module_map_inspections": 0,
+  "net_lines_changed": 3133,
+  "orientation_tool_calls_before_first_edit": 32,
+  "planner_turns": 585,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 20,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 20,
+  "prep_user_turns": 4,
+  "re_edited_files_count": 26,
+  "read_to_write_ratio": 1.3,
+  "recommendations": [
+    "Frequent file inspection (9x on 'test_keyword_only_calls.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'test_layers.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'python_coding_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'test_docstring_completeness.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'game_config.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'asset_config.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'layers_module_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'test_game_config.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'inventory_ui.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (32 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (28 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (26 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (258 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-088",
+  "task_title": "Enforce Google Docstring Completeness for Public Functions and Methods",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 9,
+    "list_dir": 22,
+    "replace_file_content": 116,
+    "run_command": 113,
+    "view_file": 258,
+    "write_to_file": 27
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_keyword_only_calls.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_layers.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_docstring_completeness.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/pyproject.toml",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/engine/asset_config.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/layers_module_guideline.md",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/inventory_ui.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/engine/test_game_config.py",
+      "inspection_count": 5
+    }
+  ],
+  "total_steps": 1204,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 545,
+  "user_turns": 31
+}

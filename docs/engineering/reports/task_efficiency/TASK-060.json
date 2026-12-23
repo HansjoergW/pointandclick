@@ -1,0 +1,131 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 9323,
+    "src_avg_lines_per_module": 84.2,
+    "src_files": 53,
+    "src_lines": 4461,
+    "test_avg_lines_per_module": 63.9,
+    "test_files": 47,
+    "test_lines": 3004,
+    "test_to_code_ratio": 0.67,
+    "tools_lines": 0,
+    "total_code_lines": 7465
+  },
+  "commit_hash": "c868aaff024a9fc0ca42602f626339818d6c885c",
+  "commit_timestamp": "2026-08-22T11:29:31+02:00",
+  "effort_to_churn_ratio": 8.3,
+  "failed_commands_count": 25,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 3813.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 25,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 12,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 428,
+  "impl_user_turns": 20,
+  "inspected_lines_count": 10285,
+  "inspection_loops": [],
+  "lines_added": 3925,
+  "lines_deleted": 1351,
+  "models_used": [
+    "Gemini 3.7 Flash (Low)"
+  ],
+  "modified_files_count": 44,
+  "module_map_inspections": 0,
+  "net_lines_changed": 2574,
+  "orientation_tool_calls_before_first_edit": 12,
+  "planner_turns": 496,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 12,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 12,
+  "prep_user_turns": 3,
+  "re_edited_files_count": 21,
+  "read_to_write_ratio": 1.9,
+  "recommendations": [
+    "Frequent file inspection (9x on 'test_test_structure.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'test_structure_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'TASK-060-reorganize-functional-unit-tests-to-mirror-src-structure.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'test_gameplay.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'scene_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'test_cutscene_orchestration_flow.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'test_registry.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'test_scene_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'animated_sprite.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'cutscene_runner.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Multiple failed commands detected (25 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (21 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (172 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-060",
+  "task_title": "Reorganize Functional Unit Tests to Mirror Source Structure",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 3,
+    "list_dir": 13,
+    "replace_file_content": 81,
+    "run_command": 136,
+    "view_file": 172,
+    "write_to_file": 35
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_test_structure.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/test_structure_guideline.md",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-060-reorganize-functional-unit-tests-to-mirror-src-structure.md",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_section.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/integration/pacframework/core/narrative/test_cutscene_orchestration_flow.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/test_gameplay.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/cutscene_runner.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/animated_sprite.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/components/test_registry.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/scene/test_scene_section.py",
+      "inspection_count": 5
+    }
+  ],
+  "total_steps": 1006,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 440,
+  "user_turns": 23
+}

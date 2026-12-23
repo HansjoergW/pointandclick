@@ -1,0 +1,132 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 6271,
+    "src_avg_lines_per_module": 82.5,
+    "src_files": 33,
+    "src_lines": 2724,
+    "test_avg_lines_per_module": 134.9,
+    "test_files": 8,
+    "test_lines": 1079,
+    "test_to_code_ratio": 0.4,
+    "tools_lines": 0,
+    "total_code_lines": 3803
+  },
+  "commit_hash": "127a2133dd165a7b522afbca758cab1d0a99359a",
+  "commit_timestamp": "2026-08-07T16:12:37+02:00",
+  "effort_to_churn_ratio": 8.8,
+  "failed_commands_count": 3,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 4115.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 28,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 224,
+  "impl_user_turns": 13,
+  "inspected_lines_count": 3888,
+  "inspection_loops": [],
+  "lines_added": 1970,
+  "lines_deleted": 839,
+  "models_used": [
+    "Gemini 3.5 Flash (Low)"
+  ],
+  "modified_files_count": 21,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1131,
+  "orientation_tool_calls_before_first_edit": 28,
+  "planner_turns": 277,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 2,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 24,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 24,
+  "prep_user_turns": 4,
+  "re_edited_files_count": 15,
+  "read_to_write_ratio": 1.4,
+  "recommendations": [
+    "Frequent file inspection (12x on 'test_gameplay.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (11x on 'scene_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'entities.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'renderers.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'scene.schema.json'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'scene_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (28 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (83 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-043",
+  "task_title": "Dynamic Hotspots Linked to Entities via IDs",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 17,
+    "list_dir": 13,
+    "manage_task": 2,
+    "multi_replace_file_content": 1,
+    "replace_file_content": 63,
+    "run_command": 54,
+    "view_file": 83,
+    "write_to_file": 15
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/test_gameplay.py",
+      "inspection_count": 12
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_section.py",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/data/schemas/scene.schema.json",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/rendering/renderers.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/game/views/gameplay_view.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_dependencies.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/character.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/geometry.py",
+      "inspection_count": 3
+    }
+  ],
+  "total_steps": 570,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 248,
+  "user_turns": 17
+}

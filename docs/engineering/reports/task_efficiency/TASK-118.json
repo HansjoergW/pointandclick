@@ -1,0 +1,136 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 24335,
+    "src_avg_lines_per_module": 122.3,
+    "src_files": 121,
+    "src_lines": 14799,
+    "test_avg_lines_per_module": 97.8,
+    "test_files": 96,
+    "test_lines": 9384,
+    "test_to_code_ratio": 0.63,
+    "tools_lines": 0,
+    "total_code_lines": 24183
+  },
+  "commit_hash": "6899ed016834a84ade77928e4823139d2bdd1833",
+  "commit_timestamp": "2026-09-20T08:39:45+02:00",
+  "effort_to_churn_ratio": 11.0,
+  "failed_commands_count": 24,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 4918.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 23,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 45,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 735,
+  "impl_user_turns": 30,
+  "inspected_lines_count": 18912,
+  "inspection_loops": [],
+  "lines_added": 3983,
+  "lines_deleted": 3071,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 79,
+  "module_map_inspections": 0,
+  "net_lines_changed": 912,
+  "orientation_tool_calls_before_first_edit": 45,
+  "planner_turns": 830,
+  "prep_active_duration_s": 942.0,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 42,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 42,
+  "prep_user_turns": 8,
+  "re_edited_files_count": 28,
+  "read_to_write_ratio": 2.7,
+  "recommendations": [
+    "Frequent file inspection (49x on 'scene_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (46x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (25x on 'scene_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (21x on 'test_narrative_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (19x on 'narrative_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (17x on 'save_load_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (15x on 'entities.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (15x on 'static_image.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (13x on 'bus.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (13x on 'animated_sprite.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (45 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (24 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (28 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (488 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-118",
+  "task_title": "Eliminate Defensive hasattr and getattr Calls and Enforce Canonical Access",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "git_status_--short": 1,
+    "grep_search": 17,
+    "list_dir": 10,
+    "manage_task": 5,
+    "replace_file_content": 136,
+    "run_command": 110,
+    "schedule": 7,
+    "view_file": 488,
+    "write_to_file": 3
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_section.py",
+      "inspection_count": 49
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py",
+      "inspection_count": 46
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py",
+      "inspection_count": 25
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/coordinators/test_narrative_coordinator.py",
+      "inspection_count": 21
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/narrative_coordinator.py",
+      "inspection_count": 19
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/save_load_coordinator.py",
+      "inspection_count": 17
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py",
+      "inspection_count": 15
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/static_image.py",
+      "inspection_count": 15
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/events/bus.py",
+      "inspection_count": 13
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/animated_sprite.py",
+      "inspection_count": 13
+    }
+  ],
+  "total_steps": 1686,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 777,
+  "user_turns": 38
+}

@@ -1,0 +1,133 @@
+{
+  "ast_inspection_count": 10,
+  "ast_to_view_ratio": 0.08,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 57261,
+    "src_avg_lines_per_module": 127.3,
+    "src_files": 262,
+    "src_lines": 33355,
+    "test_avg_lines_per_module": 98.8,
+    "test_files": 234,
+    "test_lines": 23108,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 4712,
+    "total_code_lines": 56463
+  },
+  "commit_hash": "20a8cab120aad7d10dfe2f88dc92df694b5b71bd",
+  "commit_timestamp": "2026-11-07T18:36:53+01:00",
+  "effort_to_churn_ratio": 12.9,
+  "failed_commands_count": 13,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 3280.0,
+  "impl_cache_read_tokens": 69159447,
+  "impl_failed_commands_count": 12,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 3126619,
+  "impl_orientation_calls": 78,
+  "impl_output_tokens": 93458,
+  "impl_tokens_per_100_churn": 68981.9,
+  "impl_tool_calls": 545,
+  "impl_user_turns": 10,
+  "inspected_lines_count": 5478,
+  "inspection_loops": [],
+  "lines_added": 3620,
+  "lines_deleted": 1048,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 45,
+  "module_map_inspections": 0,
+  "net_lines_changed": 2572,
+  "orientation_tool_calls_before_first_edit": 78,
+  "planner_turns": 625,
+  "prep_active_duration_s": 1315.0,
+  "prep_cache_read_tokens": 2607540,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 331852,
+  "prep_orientation_calls": 57,
+  "prep_output_tokens": 13366,
+  "prep_tool_calls": 57,
+  "prep_user_turns": 6,
+  "re_edited_files_count": 17,
+  "read_to_write_ratio": 1.2,
+  "recommendations": [
+    "Frequent file inspection (25x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'TASK-236-fix-drawing-perspective-inspector-hotspot-wireframes-zoom-invariant-handles-and-selection-undo-sync.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'DSN-CANVAS.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'drawing_commands.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'drawing_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'protocols.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'hotspot_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'walkbox_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'manipulator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'hotspot_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (78 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (13 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (17 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (125 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 126,
+  "targeted_inspection_ratio": 0.08,
+  "task_id": "TASK-236",
+  "task_title": "fix-drawing-perspective-inspector-hotspot-wireframes-zoom-invariant-handles-and-selection-undo-sync",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 98,
+    "git_add": 1,
+    "manage_task": 43,
+    "read_file": 125,
+    "run_command": 313,
+    "write_file": 22
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py",
+      "inspection_count": 25
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-236-fix-drawing-perspective-inspector-hotspot-wireframes-zoom-invariant-handles-and-selection-undo-sync.md",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/hotspot_element.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/walkbox_element.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/protocols.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/commands/drawing_commands.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/manipulator.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot_inspector.py",
+      "inspection_count": 4
+    }
+  ],
+  "total_steps": 1290,
+  "total_tokens_per_100_churn": 76377.4,
+  "total_tool_calls": 602,
+  "user_turns": 16
+}

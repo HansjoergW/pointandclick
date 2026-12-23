@@ -16,23 +16,36 @@ from tools.task_efficiency.git_footprint import (
 from tools.task_efficiency.metrics import measure_git_commit_codebase, measure_working_tree_codebase
 from tools.task_efficiency.models import TaskEfficiencyReport
 from tools.task_efficiency.parsers import TranscriptAnalyzer
+from tools.task_efficiency.snapshots import (
+    DEFAULT_SNAPSHOTS_DIR,
+    export_task_snapshot,
+    hydrate_missing_snapshots,
+)
 
 
 class TableManager:
     """Manages incremental task metrics indexing, markdown table generation, and dashboard sync."""
 
-    def __init__(self, *, repo_root: Path, db_path: Path | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        repo_root: Path,
+        db_path: Path | None = None,
+        snapshots_dir: Path | None = None,
+    ) -> None:
         """Initialize TableManager with repository root and SQLite database.
 
         Args:
             repo_root: Root path of git repository.
             db_path: Optional SQLite database file path.
+            snapshots_dir: Optional directory for per-task JSON metric snapshots.
         """
         self.repo_root = repo_root
         self.reports_dir = repo_root / "docs" / "engineering" / "reports"
         self.table_path = self.reports_dir / "task_efficiency_table.md"
         self.dashboard_path = self.reports_dir / "task_efficiency_dashboard.html"
         self.archive_dir = repo_root / "docs" / "engineering" / "tasks" / "archive"
+        self.snapshots_dir = snapshots_dir if snapshots_dir is not None else (repo_root / DEFAULT_SNAPSHOTS_DIR)
 
         actual_db_path = db_path if db_path is not None else (repo_root / DEFAULT_DB_PATH)
         self.db_path = actual_db_path
@@ -149,8 +162,9 @@ class TableManager:
         commit_hash: str | None = None,
         commit_timestamp: str | None = None,
         task_title: str | None = None,
+        render_reports: bool = True,
     ) -> None:
-        """Record or update a single task report in SQLite database and regenerate markdown table.
+        """Record or update a single task report in SQLite, persist its JSON snapshot, and optionally render reports.
 
         Args:
             report: Populated TaskEfficiencyReport.
@@ -158,9 +172,12 @@ class TableManager:
             commit_hash: Optional commit hash override.
             commit_timestamp: Optional commit timestamp override.
             task_title: Optional task title override.
+            render_reports: When True, regenerate global markdown table and HTML dashboard.
         """
-        if not self.db.get_all_tasks():
-            self.sync_all(force=False)
+        if not self.db.get_task_ids():
+            hydrate_missing_snapshots(db=self.db, snapshots_dir=self.snapshots_dir)
+        if not self.db.get_task_ids():
+            self.sync_all(force=False, render_reports=render_reports)
 
         cb_dict = dict(codebase_override) if codebase_override is not None else None
         if cb_dict is None and not report.codebase_size:
@@ -194,17 +211,24 @@ class TableManager:
             task_title=actual_title,
             task_type=f_type,
         )
-        self.render_markdown_table()
+        export_task_snapshot(db=self.db, task_id=report.task_id, snapshots_dir=self.snapshots_dir)
+        if render_reports:
+            self.render_markdown_table()
 
-    def sync_all(self, *, force: bool = False) -> int:
-        """Scan archives and incrementally populate missing tasks in SQLite database.
+    def sync_all(self, *, force: bool = False, render_reports: bool = True) -> int:
+        """Hydrate missing tasks from JSON snapshots, then incrementally parse any archives lacking snapshots.
 
         Args:
-            force: Recompute all tasks even if already in database.
+            force: Recompute all tasks from archives even if already in database or snapshots.
+            render_reports: When True, regenerate global markdown table and HTML dashboard.
 
         Returns:
-            Count of newly added/updated tasks.
+            Count of newly hydrated/updated tasks.
         """
+        hydrated_count = 0
+        if not force:
+            hydrated_count = hydrate_missing_snapshots(db=self.db, snapshots_dir=self.snapshots_dir)
+
         all_zips = [
             p
             for p in self.archive_dir.glob("TASK-*-logs.zip")
@@ -262,10 +286,12 @@ class TableManager:
                 task_title=f_title,
                 task_type=f_type,
             )
+            export_task_snapshot(db=self.db, task_id=task_id, snapshots_dir=self.snapshots_dir)
             updated_count += 1
 
-        self.render_markdown_table()
-        return updated_count
+        if render_reports:
+            self.render_markdown_table()
+        return hydrated_count + updated_count
 
     def render_markdown_table(self, *, index: dict[str, dict[str, Any]] | None = None) -> str:
         """Render markdown table from SQLite, update HTML dashboard, and write to table_path.

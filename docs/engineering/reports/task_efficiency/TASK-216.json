@@ -1,0 +1,124 @@
+{
+  "ast_inspection_count": 51,
+  "ast_to_view_ratio": 0.93,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 82703,
+    "src_avg_lines_per_module": 157.1,
+    "src_files": 282,
+    "src_lines": 44299,
+    "test_avg_lines_per_module": 127.2,
+    "test_files": 307,
+    "test_lines": 39061,
+    "test_to_code_ratio": 0.88,
+    "tools_lines": 16703,
+    "total_code_lines": 83360
+  },
+  "commit_hash": "245ec224cbeae8c663a147ea64e6025ac8ffe218",
+  "commit_timestamp": "2026-12-23T09:38:10+01:00",
+  "effort_to_churn_ratio": 6.5,
+  "failed_commands_count": 9,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2904.0,
+  "impl_cache_read_tokens": 21380265,
+  "impl_failed_commands_count": 5,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 444956,
+  "impl_orientation_calls": 13,
+  "impl_output_tokens": 120599,
+  "impl_tokens_per_100_churn": 13790.7,
+  "impl_tool_calls": 184,
+  "impl_user_turns": 2,
+  "inspected_lines_count": 2582,
+  "inspection_loops": [],
+  "lines_added": 3289,
+  "lines_deleted": 812,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 42,
+  "module_map_inspections": 1,
+  "net_lines_changed": 2477,
+  "orientation_tool_calls_before_first_edit": 13,
+  "planner_turns": 117,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 4,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 83,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 83,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 18,
+  "read_to_write_ratio": 0.6,
+  "recommendations": [
+    "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (9 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (18 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.95,
+  "task_id": "TASK-216",
+  "task_title": "Support Global Scene Perspective Scaling with Entity Overrides",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 1,
+    "call_mcp_tool": 51,
+    "edit_file": 72,
+    "invoke_subagent": 1,
+    "read_file": 55,
+    "run_command": 52,
+    "update_focus": 18,
+    "update_steps": 7,
+    "write_file": 10
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/protocols.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/registries/drawing_strategies.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/tree_builder.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/animated_sprite.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/moving_image.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/gameplay_driver.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 408,
+  "total_tokens_per_100_churn": 13790.7,
+  "total_tool_calls": 267,
+  "user_turns": 7
+}

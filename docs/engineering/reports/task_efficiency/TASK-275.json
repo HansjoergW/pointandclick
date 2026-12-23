@@ -1,0 +1,125 @@
+{
+  "ast_inspection_count": 46,
+  "ast_to_view_ratio": 0.5,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 65182,
+    "src_avg_lines_per_module": 136.8,
+    "src_files": 262,
+    "src_lines": 35844,
+    "test_avg_lines_per_module": 104.5,
+    "test_files": 241,
+    "test_lines": 25189,
+    "test_to_code_ratio": 0.7,
+    "tools_lines": 12362,
+    "total_code_lines": 61033
+  },
+  "commit_hash": "2008f263046e244d10b1116e19619aaea5d81f1c",
+  "commit_timestamp": "2026-11-24T19:59:12+01:00",
+  "effort_to_churn_ratio": 8.6,
+  "failed_commands_count": 2,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1837.0,
+  "impl_cache_read_tokens": 11450164,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 457701,
+  "impl_orientation_calls": 77,
+  "impl_output_tokens": 44449,
+  "impl_tokens_per_100_churn": 9335.4,
+  "impl_tool_calls": 285,
+  "impl_user_turns": 19,
+  "inspected_lines_count": 4305,
+  "inspection_loops": [],
+  "lines_added": 3347,
+  "lines_deleted": 2032,
+  "models_used": [
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 49,
+  "module_map_inspections": 2,
+  "net_lines_changed": 1315,
+  "orientation_tool_calls_before_first_edit": 77,
+  "planner_turns": 217,
+  "prep_active_duration_s": 3335.0,
+  "prep_cache_read_tokens": 10976508,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 295396,
+  "prep_orientation_calls": 179,
+  "prep_output_tokens": 72934,
+  "prep_tool_calls": 179,
+  "prep_user_turns": 13,
+  "re_edited_files_count": 11,
+  "read_to_write_ratio": 0.8,
+  "recommendations": [
+    "Frequent file inspection (4x on 'TASK-274-resolve-compliance-rule-id-collisions-and-enforce-generated-guidelines-freshness.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'doc_rules.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (77 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Frequent file re-editing detected (11 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 303,
+  "targeted_inspection_ratio": 0.52,
+  "task_id": "TASK-275",
+  "task_title": "Parallelize Read-Only QA Checks and Eliminate Duplicate E2E Execution in run_qa",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 46,
+    "edit_file": 152,
+    "invoke_subagent": 3,
+    "manage_task": 2,
+    "read_file": 92,
+    "run_command": 86,
+    "update_focus": 53,
+    "update_steps": 20,
+    "write_file": 10
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-274-resolve-compliance-rule-id-collisions-and-enforce-generated-guidelines-freshness.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/ase_compliance/builtin_rules/docs/doc_rules.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-270-fix-wide-scene-parallax-layer-scaling-and-world-bounds-discrepancy.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-271-prioritize-native-ast-inspector-mcp-tools-over-cli-subprocesses.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-272-fix-ctrl-z-undo-when-inspector-vertex-spinbox-has-focus.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 780,
+  "total_tokens_per_100_churn": 16182.9,
+  "total_tool_calls": 464,
+  "user_turns": 32
+}

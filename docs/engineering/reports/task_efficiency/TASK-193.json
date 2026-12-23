@@ -1,0 +1,135 @@
+{
+  "ast_inspection_count": 48,
+  "ast_to_view_ratio": 0.25,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 42603,
+    "src_avg_lines_per_module": 119.1,
+    "src_files": 198,
+    "src_lines": 23588,
+    "test_avg_lines_per_module": 93.7,
+    "test_files": 178,
+    "test_lines": 16674,
+    "test_to_code_ratio": 0.71,
+    "tools_lines": 908,
+    "total_code_lines": 40262
+  },
+  "commit_hash": "63d46226ecd8d601df26620414cc24a051a66ad3",
+  "commit_timestamp": "2026-10-13T16:56:52+02:00",
+  "effort_to_churn_ratio": 13.3,
+  "failed_commands_count": 27,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 2685.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 24,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 72,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 352,
+  "impl_user_turns": 6,
+  "inspected_lines_count": 8613,
+  "inspection_loops": [],
+  "lines_added": 2607,
+  "lines_deleted": 795,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 56,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1812,
+  "orientation_tool_calls_before_first_edit": 72,
+  "planner_turns": 481,
+  "prep_active_duration_s": 1292.0,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 3,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 101,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 101,
+  "prep_user_turns": 9,
+  "re_edited_files_count": 18,
+  "read_to_write_ratio": 2.5,
+  "recommendations": [
+    "Frequent file inspection (18x on 'scene_graphics_scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (18x on 'document_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (12x on 'scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (12x on 'scene_drawing_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'drawings.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'scene-editor.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'scene_io.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'drawing_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'test_no_backwards_compatibility_shims.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'static_image.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (72 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (27 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (18 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (189 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.25,
+  "task_id": "TASK-193",
+  "task_title": "implement-static-and-stationary-drawables-in-scene-designer",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 5,
+    "grep_search": 6,
+    "list_dir": 15,
+    "manage_task": 1,
+    "replace_file_content": 69,
+    "run_command": 155,
+    "view_file": 189,
+    "write_to_file": 13
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py",
+      "inspection_count": 18
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py",
+      "inspection_count": 18
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_drawing_manager.py",
+      "inspection_count": 12
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_model.py",
+      "inspection_count": 12
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/drawings.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/prd/scene-editor.md",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/state/scene_io.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_no_backwards_compatibility_shims.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/static_image.py",
+      "inspection_count": 5
+    }
+  ],
+  "total_steps": 972,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 453,
+  "user_turns": 15
+}

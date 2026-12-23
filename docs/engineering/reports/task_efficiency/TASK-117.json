@@ -1,0 +1,136 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 24258,
+    "src_avg_lines_per_module": 121.5,
+    "src_files": 121,
+    "src_lines": 14700,
+    "test_avg_lines_per_module": 96.6,
+    "test_files": 96,
+    "test_lines": 9271,
+    "test_to_code_ratio": 0.63,
+    "tools_lines": 0,
+    "total_code_lines": 23971
+  },
+  "commit_hash": "d2688d6570272dc960895d0410c6617c5336ef08",
+  "commit_timestamp": "2026-09-19T08:53:17+02:00",
+  "effort_to_churn_ratio": 7.0,
+  "failed_commands_count": 3,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1594.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 2,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 59,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 182,
+  "impl_user_turns": 12,
+  "inspected_lines_count": 7033,
+  "inspection_loops": [],
+  "lines_added": 2078,
+  "lines_deleted": 1129,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 32,
+  "module_map_inspections": 0,
+  "net_lines_changed": 949,
+  "orientation_tool_calls_before_first_edit": 59,
+  "planner_turns": 252,
+  "prep_active_duration_s": 942.0,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 42,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 42,
+  "prep_user_turns": 8,
+  "re_edited_files_count": 9,
+  "read_to_write_ratio": 2.2,
+  "recommendations": [
+    "Frequent file inspection (15x on 'cutscene_handlers.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (12x on 'cutscene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'entities.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'input.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'ink_event.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'hotspot_action.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'TASK-117-strict-context-typing-and-eliminate-untyped-any.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'scene_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'test_no_backwards_compatibility_shims.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'test_camera_zoom_effects.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (59 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (9 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (127 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-117",
+  "task_title": "Enforce Strict Context Typing and Eliminate Untyped Any and False Optionality",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 1,
+    "grep_search": 8,
+    "list_dir": 9,
+    "manage_task": 3,
+    "replace_file_content": 25,
+    "run_command": 38,
+    "schedule": 9,
+    "view_file": 127,
+    "write_to_file": 4
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/cutscene_handlers.py",
+      "inspection_count": 15
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/cutscene.py",
+      "inspection_count": 12
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/input.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/hotspot_action.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/ink_event.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-117-strict-context-typing-and-eliminate-untyped-any.md",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_no_backwards_compatibility_shims.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/presentation/test_camera_zoom_effects.py",
+      "inspection_count": 5
+    }
+  ],
+  "total_steps": 523,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 224,
+  "user_turns": 20
+}

@@ -1,0 +1,132 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 21428,
+    "src_avg_lines_per_module": 135.0,
+    "src_files": 98,
+    "src_lines": 13228,
+    "test_avg_lines_per_module": 106.4,
+    "test_files": 76,
+    "test_lines": 8083,
+    "test_to_code_ratio": 0.61,
+    "tools_lines": 0,
+    "total_code_lines": 21311
+  },
+  "commit_hash": "a9b957dc308ee9f5ea56d7442b7d284e9c793555",
+  "commit_timestamp": "2026-09-09T10:22:15+02:00",
+  "effort_to_churn_ratio": 31.6,
+  "failed_commands_count": 4,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1448.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 2,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 63,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 98,
+  "impl_user_turns": 5,
+  "inspected_lines_count": 3524,
+  "inspection_loops": [
+    "Repetitive file inspection loop on 'cutscene_handlers.py' lines 245-265 (queried 3+ times consecutively without intervening edits)."
+  ],
+  "lines_added": 296,
+  "lines_deleted": 122,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 7,
+  "module_map_inspections": 0,
+  "net_lines_changed": 174,
+  "orientation_tool_calls_before_first_edit": 63,
+  "planner_turns": 141,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 2,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 34,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 34,
+  "prep_user_turns": 3,
+  "re_edited_files_count": 2,
+  "read_to_write_ratio": 8.4,
+  "recommendations": [
+    "Frequent file inspection (29x on 'cutscene_handlers.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'cutscene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'ink_event.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'test_camera_zoom_effects.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'cutscene_runner.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'camera_controller.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'test_cutscene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (63 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Extensive file inspections (97 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-109",
+  "task_title": "Reset Camera Target to Player on Scene Change and Camera Reset",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 5,
+    "list_dir": 4,
+    "replace_file_content": 8,
+    "run_command": 17,
+    "view_file": 97,
+    "write_to_file": 1
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/cutscene_handlers.py",
+      "inspection_count": 29
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/cutscene.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/ink_event.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/presentation/test_camera_zoom_effects.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/cutscene_runner.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/camera_controller.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/registries/test_cutscene.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/cutscenes/models.py",
+      "inspection_count": 3
+    }
+  ],
+  "total_steps": 285,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 132,
+  "user_turns": 8
+}

@@ -1,0 +1,136 @@
+{
+  "ast_inspection_count": 77,
+  "ast_to_view_ratio": 0.15,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 48252,
+    "src_avg_lines_per_module": 120.2,
+    "src_files": 231,
+    "src_lines": 27777,
+    "test_avg_lines_per_module": 96.5,
+    "test_files": 201,
+    "test_lines": 19399,
+    "test_to_code_ratio": 0.7,
+    "tools_lines": 908,
+    "total_code_lines": 47176
+  },
+  "commit_hash": "74b6c38ccd4a0a6cbfb29433c4cde97aa91d1426",
+  "commit_timestamp": "2026-10-23T20:02:04+02:00",
+  "effort_to_churn_ratio": 16.5,
+  "failed_commands_count": 81,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 7641.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 75,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 40,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 770,
+  "impl_user_turns": 15,
+  "inspected_lines_count": 25582,
+  "inspection_loops": [
+    "Repetitive file inspection loop on 'canvas_pane_view.py' lines 1-2 (queried 3+ times consecutively without intervening edits)."
+  ],
+  "lines_added": 4660,
+  "lines_deleted": 1328,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 101,
+  "module_map_inspections": 2,
+  "net_lines_changed": 3332,
+  "orientation_tool_calls_before_first_edit": 40,
+  "planner_turns": 1064,
+  "prep_active_duration_s": 2561.0,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 6,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 220,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 220,
+  "prep_user_turns": 19,
+  "re_edited_files_count": 24,
+  "read_to_write_ratio": 4.3,
+  "recommendations": [
+    "Frequent file inspection (46x on 'scene_graphics_scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (34x on 'scene_canvas_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (32x on 'scene_designer_canvas.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (23x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (22x on 'DSN-CANVAS.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (19x on 'pane_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (17x on 'canvas_pane_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (15x on 'TASK-205-gamepane-passive-game-world-presentation-and-depth-sorting.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (13x on 'TASK-205-gamepane-passive-game-world-presentation-and-depth-sorting.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (13x on 'scene_drawing_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (40 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (81 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (24 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.15,
+  "task_id": "TASK-205",
+  "task_title": "\"GamePane Passive Game World Presentation and Depth Sorting\"",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 9,
+    "grep_search": 11,
+    "list_dir": 14,
+    "manage_task": 30,
+    "replace_file_content": 96,
+    "run_command": 257,
+    "schedule": 34,
+    "view_file": 515,
+    "write_to_file": 24
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py",
+      "inspection_count": 46
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_canvas_view.py",
+      "inspection_count": 34
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer_canvas.md",
+      "inspection_count": 32
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py",
+      "inspection_count": 23
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md",
+      "inspection_count": 22
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/pane_manager.py",
+      "inspection_count": 19
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/view/canvas_pane_view.py",
+      "inspection_count": 17
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-205-gamepane-passive-game-world-presentation-and-depth-sorting.md",
+      "inspection_count": 15
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-205-gamepane-passive-game-world-presentation-and-depth-sorting.md",
+      "inspection_count": 13
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_drawing_manager.py",
+      "inspection_count": 13
+    }
+  ],
+  "total_steps": 2186,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 990,
+  "user_turns": 34
+}

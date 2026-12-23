@@ -1,0 +1,124 @@
+{
+  "ast_inspection_count": 42,
+  "ast_to_view_ratio": 1.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 52922,
+    "src_avg_lines_per_module": 123.4,
+    "src_files": 246,
+    "src_lines": 30352,
+    "test_avg_lines_per_module": 101.0,
+    "test_files": 211,
+    "test_lines": 21314,
+    "test_to_code_ratio": 0.7,
+    "tools_lines": 1391,
+    "total_code_lines": 51666
+  },
+  "commit_hash": "33960330972c84e46175f7abb6c1858913f50b47",
+  "commit_timestamp": "2026-10-30T19:57:15+01:00",
+  "effort_to_churn_ratio": 21.2,
+  "failed_commands_count": 15,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1173.0,
+  "impl_cache_read_tokens": 34473820,
+  "impl_failed_commands_count": 8,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 753351,
+  "impl_orientation_calls": 243,
+  "impl_output_tokens": 34322,
+  "impl_tokens_per_100_churn": 31331.5,
+  "impl_tool_calls": 358,
+  "impl_user_turns": 14,
+  "inspected_lines_count": 2602,
+  "inspection_loops": [],
+  "lines_added": 1964,
+  "lines_deleted": 550,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 19,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1414,
+  "orientation_tool_calls_before_first_edit": 243,
+  "planner_turns": 555,
+  "prep_active_duration_s": 1893.0,
+  "prep_cache_read_tokens": 13385440,
+  "prep_failed_commands_count": 7,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 892126,
+  "prep_orientation_calls": 174,
+  "prep_output_tokens": 31325,
+  "prep_tool_calls": 174,
+  "prep_user_turns": 11,
+  "re_edited_files_count": 5,
+  "read_to_write_ratio": 1.0,
+  "recommendations": [
+    "Frequent file inspection (4x on 'TASK-220-ast-inspector-mcp-server.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'mcp_config.json'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'task_template.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (243 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (15 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 371,
+  "targeted_inspection_ratio": 1.0,
+  "task_id": "TASK-222",
+  "task_title": "Adapt Efficiency Log Parser for Modern Antigravity V2 Tool Formats and MCP Server Adoption",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 40,
+    "edit_file": 23,
+    "manage_task": 72,
+    "read_file": 42,
+    "run_command": 340,
+    "write_file": 15
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "C:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/Users/hansj/.gemini/config/mcp_config.json",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-220-ast-inspector-mcp-server.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity-ide/mcp_config.json",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/builtin/skills/agy-customizations/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/builtin/skills/agy-customizations/docs/mcp_servers.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/mcp/ast-inspector/ast_find_symbol.json",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/mcp_config.json",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/ast_mcp/__init__.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 1122,
+  "total_tokens_per_100_churn": 68063.8,
+  "total_tool_calls": 532,
+  "user_turns": 25
+}

@@ -1,0 +1,117 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 61869,
+    "src_avg_lines_per_module": 135.7,
+    "src_files": 262,
+    "src_lines": 35550,
+    "test_avg_lines_per_module": 101.9,
+    "test_files": 240,
+    "test_lines": 24461,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 10817,
+    "total_code_lines": 60011
+  },
+  "commit_hash": "dff7234b66d0170e39e6b2acd968da600b8e14b4",
+  "commit_timestamp": "2026-11-21T07:23:36+01:00",
+  "effort_to_churn_ratio": 9.7,
+  "failed_commands_count": 2,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 654.0,
+  "impl_cache_read_tokens": 1413725,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 47624,
+  "impl_orientation_calls": 49,
+  "impl_output_tokens": 6019,
+  "impl_tokens_per_100_churn": 4957.8,
+  "impl_tool_calls": 69,
+  "impl_user_turns": 16,
+  "inspected_lines_count": 4661,
+  "inspection_loops": [],
+  "lines_added": 897,
+  "lines_deleted": 185,
+  "models_used": [
+    "Gemini 4 Hydrogen (Low)"
+  ],
+  "modified_files_count": 15,
+  "module_map_inspections": 2,
+  "net_lines_changed": 712,
+  "orientation_tool_calls_before_first_edit": 49,
+  "planner_turns": 82,
+  "prep_active_duration_s": 1445.0,
+  "prep_cache_read_tokens": 1597426,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 111624,
+  "prep_orientation_calls": 36,
+  "prep_output_tokens": 19619,
+  "prep_tool_calls": 36,
+  "prep_user_turns": 13,
+  "re_edited_files_count": 2,
+  "read_to_write_ratio": 4.3,
+  "recommendations": [
+    "High orientation overhead (49 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes."
+  ],
+  "shared_session_overlap_steps": 87,
+  "targeted_inspection_ratio": 0.07,
+  "task_id": "TASK-262",
+  "task_title": "Resolve Open DSN-COMMAND-UNDO and DSN-HIERARCHY Spec Constraints",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 35,
+    "read_file": 28,
+    "run_command": 38,
+    "write_file": 4
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-260-spec-stats-in-efficiency-dashboard.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-261-resolve-open-dsn-canvas-constraints.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-COMMAND-UNDO.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-COMMAND_UNDO.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-HIERARCHY.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 232,
+  "total_tokens_per_100_churn": 17087.4,
+  "total_tool_calls": 105,
+  "user_turns": 29
+}

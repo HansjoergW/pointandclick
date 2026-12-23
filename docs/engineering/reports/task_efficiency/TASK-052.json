@@ -1,0 +1,132 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 7244,
+    "src_avg_lines_per_module": 102.0,
+    "src_files": 36,
+    "src_lines": 3671,
+    "test_avg_lines_per_module": 109.3,
+    "test_files": 14,
+    "test_lines": 1530,
+    "test_to_code_ratio": 0.42,
+    "tools_lines": 0,
+    "total_code_lines": 5201
+  },
+  "commit_hash": "48aab324612a61521ca8204d431b9e3ffb1fdc41",
+  "commit_timestamp": "2026-08-14T16:13:38+02:00",
+  "effort_to_churn_ratio": 5.6,
+  "failed_commands_count": 2,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 5673.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 13,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 276,
+  "impl_user_turns": 17,
+  "inspected_lines_count": 4425,
+  "inspection_loops": [],
+  "lines_added": 4240,
+  "lines_deleted": 979,
+  "models_used": [
+    "Gemini 3.5 Flash (Low)"
+  ],
+  "modified_files_count": 26,
+  "module_map_inspections": 0,
+  "net_lines_changed": 3261,
+  "orientation_tool_calls_before_first_edit": 13,
+  "planner_turns": 326,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 17,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 17,
+  "prep_user_turns": 4,
+  "re_edited_files_count": 14,
+  "read_to_write_ratio": 0.8,
+  "recommendations": [
+    "Frequent file inspection (13x on 'entities.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (11x on 'scene.schema.json'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'models.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'renderers.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'movement_controller.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'room_street.json'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'TASK-050-add-render-y-offset-for-flying-entities.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'TASK-051-add-perspective-scaling-to-moving-characters.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'TASK-052-fix-perspective-scaling-pop-with-linear-interpolation.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (100 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-052",
+  "task_title": "Fix Perspective Scaling Popping with Linear Scale Interpolation",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 10,
+    "list_dir": 8,
+    "multi_replace_file_content": 9,
+    "replace_file_content": 75,
+    "run_command": 56,
+    "view_file": 100,
+    "write_to_file": 35
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py",
+      "inspection_count": 13
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/data/schemas/scene.schema.json",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/json/models.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/rendering/renderers.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/assets/data/scenes/room_street.json",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/movement_controller.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-050-add-render-y-offset-for-flying-entities.md",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-051-add-perspective-scaling-to-moving-characters.md",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-052-fix-perspective-scaling-pop-with-linear-interpolation.md",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-048-decouple-movement-logic-into-movement-controller.md",
+      "inspection_count": 3
+    }
+  ],
+  "total_steps": 672,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 293,
+  "user_turns": 21
+}

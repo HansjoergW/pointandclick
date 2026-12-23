@@ -1,0 +1,127 @@
+{
+  "ast_inspection_count": 5,
+  "ast_to_view_ratio": 0.04,
+  "code_index_inspections": 61,
+  "codebase_size": {
+    "docs_lines": 28021,
+    "src_avg_lines_per_module": 116.9,
+    "src_files": 135,
+    "src_lines": 15785,
+    "test_avg_lines_per_module": 86.5,
+    "test_files": 134,
+    "test_lines": 11589,
+    "test_to_code_ratio": 0.73,
+    "tools_lines": 0,
+    "total_code_lines": 27374
+  },
+  "commit_hash": "18992dc2a526f34d9462e5d6f1e7ea5c465448d2",
+  "commit_timestamp": "2026-09-27T10:12:12+02:00",
+  "effort_to_churn_ratio": 18.1,
+  "failed_commands_count": 6,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1035.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 5,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 18,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 153,
+  "impl_user_turns": 3,
+  "inspected_lines_count": 4808,
+  "inspection_loops": [
+    "Repetitive file inspection loop on 'code_index.json' lines 635-645 (queried 3+ times consecutively without intervening edits)."
+  ],
+  "lines_added": 634,
+  "lines_deleted": 307,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 6,
+  "module_map_inspections": 0,
+  "net_lines_changed": 327,
+  "orientation_tool_calls_before_first_edit": 18,
+  "planner_turns": 176,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 17,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 17,
+  "prep_user_turns": 3,
+  "re_edited_files_count": 2,
+  "read_to_write_ratio": 5.1,
+  "recommendations": [
+    "Direct file reading on 'code_index.json' detected (61x). Use 'inspect_ast.py find <symbol>' or MCP 'ast_find_symbol' instead of reading raw index JSON files.",
+    "Frequent file inspection (61x on 'code_index.json'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'test_submodule_encapsulation.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'TASK-134-submodule-encapsulation-and-gameplay-view-modularization.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'audio.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (18 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (6 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.56,
+  "task_id": "TASK-134",
+  "task_title": "Enforce Submodule Encapsulation Guidelines and Relocate GameplayView Submodules",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "list_dir": 6,
+    "replace_file_content": 13,
+    "run_command": 30,
+    "schedule": 3,
+    "view_file": 117,
+    "write_to_file": 1
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/code_index.json",
+      "inspection_count": 61
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_submodule_encapsulation.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-134-submodule-encapsulation-and-gameplay-view-modularization.md",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/audio.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/layers_module_guideline.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-133-enhance-ast-tooling-and-test-mapping.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-134-submodule-encapsulation-and-gameplay-view-modularization.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/viewport_and_cameras.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/audio/emitter.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/cutscene.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 360,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 170,
+  "user_turns": 6
+}

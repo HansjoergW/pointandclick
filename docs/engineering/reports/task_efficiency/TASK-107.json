@@ -1,0 +1,127 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 20524,
+    "src_avg_lines_per_module": 125.0,
+    "src_files": 95,
+    "src_lines": 11871,
+    "test_avg_lines_per_module": 98.4,
+    "test_files": 73,
+    "test_lines": 7184,
+    "test_to_code_ratio": 0.61,
+    "tools_lines": 0,
+    "total_code_lines": 19055
+  },
+  "commit_hash": "bc842e8361c80678460b27afd22601f80434d2f2",
+  "commit_timestamp": "2026-09-08T10:44:36+02:00",
+  "effort_to_churn_ratio": 10.0,
+  "failed_commands_count": 7,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1260.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 3,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 16,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 68,
+  "impl_user_turns": 2,
+  "inspected_lines_count": 4078,
+  "inspection_loops": [],
+  "lines_added": 978,
+  "lines_deleted": 397,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 16,
+  "module_map_inspections": 0,
+  "net_lines_changed": 581,
+  "orientation_tool_calls_before_first_edit": 16,
+  "planner_turns": 145,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 4,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 69,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 69,
+  "prep_user_turns": 3,
+  "re_edited_files_count": 6,
+  "read_to_write_ratio": 3.0,
+  "recommendations": [
+    "Frequent file inspection (19x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'menu_ui.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'save_load_dialog.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'input.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (16 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (7 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (85 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-107",
+  "task_title": "Replace About Menu Button with Gameplay Pause Menu Action and Modal Pause Overlay",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 5,
+    "list_dir": 6,
+    "replace_file_content": 22,
+    "run_command": 16,
+    "view_file": 85,
+    "write_to_file": 3
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py",
+      "inspection_count": 19
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/input.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/menu_ui.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/save_load_dialog.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-107-replace-about-menu-button-with-pause-menu-action.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/ui_and_inventory.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/pyproject.toml",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/i18n/de/ui.yaml",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/i18n/en/ui.yaml",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/manager.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 293,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 137,
+  "user_turns": 5
+}

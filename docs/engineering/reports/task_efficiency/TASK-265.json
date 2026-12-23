@@ -1,0 +1,119 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 62265,
+    "src_avg_lines_per_module": 135.9,
+    "src_files": 262,
+    "src_lines": 35595,
+    "test_avg_lines_per_module": 102.2,
+    "test_files": 240,
+    "test_lines": 24527,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 10814,
+    "total_code_lines": 60122
+  },
+  "commit_hash": "243b32a420196dda5b239f0c2b85cfde2d9909c8",
+  "commit_timestamp": "2026-11-21T12:58:01+01:00",
+  "effort_to_churn_ratio": 16.7,
+  "failed_commands_count": 0,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1142.0,
+  "impl_cache_read_tokens": 2927419,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 155054,
+  "impl_orientation_calls": 19,
+  "impl_output_tokens": 24565,
+  "impl_tokens_per_100_churn": 34877.5,
+  "impl_tool_calls": 73,
+  "impl_user_turns": 3,
+  "inspected_lines_count": 1117,
+  "inspection_loops": [],
+  "lines_added": 385,
+  "lines_deleted": 130,
+  "models_used": [
+    "Gemini 4 Hydrogen (Low)"
+  ],
+  "modified_files_count": 5,
+  "module_map_inspections": 1,
+  "net_lines_changed": 255,
+  "orientation_tool_calls_before_first_edit": 19,
+  "planner_turns": 50,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 13,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 13,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 5,
+  "read_to_write_ratio": 2.2,
+  "recommendations": [
+    "Frequent file inspection (4x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (19 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.06,
+  "task_id": "TASK-265",
+  "task_title": "Resolve Open DSN-SHELL Specs",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 31,
+    "read_file": 18,
+    "run_command": 36,
+    "write_file": 1
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/canvas_pane_widget.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-263-clarify-and-resolve-dsn-lpc-sprite-creator-spec.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-264-resolve-open-dsn-preview-runner-and-project-io-specs.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 158,
+  "total_tokens_per_100_churn": 34877.5,
+  "total_tool_calls": 86,
+  "user_turns": 8
+}

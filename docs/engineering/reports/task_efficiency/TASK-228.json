@@ -1,0 +1,128 @@
+{
+  "ast_inspection_count": 118,
+  "ast_to_view_ratio": 2.07,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 55251,
+    "src_avg_lines_per_module": 124.3,
+    "src_files": 276,
+    "src_lines": 34296,
+    "test_avg_lines_per_module": 99.7,
+    "test_files": 234,
+    "test_lines": 23320,
+    "test_to_code_ratio": 0.68,
+    "tools_lines": 4712,
+    "total_code_lines": 57616
+  },
+  "commit_hash": "e684e1778c5a40897042a7c3ef61fe1d89a416c6",
+  "commit_timestamp": "2026-11-02T19:19:46+01:00",
+  "effort_to_churn_ratio": 12.6,
+  "failed_commands_count": 10,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 3413.0,
+  "impl_cache_read_tokens": 53756725,
+  "impl_failed_commands_count": 10,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 1959418,
+  "impl_orientation_calls": 66,
+  "impl_output_tokens": 69584,
+  "impl_tokens_per_100_churn": 58811.7,
+  "impl_tool_calls": 399,
+  "impl_user_turns": 11,
+  "inspected_lines_count": 2706,
+  "inspection_loops": [],
+  "lines_added": 3029,
+  "lines_deleted": 421,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 23,
+  "module_map_inspections": 0,
+  "net_lines_changed": 2608,
+  "orientation_tool_calls_before_first_edit": 66,
+  "planner_turns": 457,
+  "prep_active_duration_s": 459.0,
+  "prep_cache_read_tokens": 1115408,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 180494,
+  "prep_orientation_calls": 37,
+  "prep_output_tokens": 9501,
+  "prep_tool_calls": 37,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 7,
+  "read_to_write_ratio": 0.8,
+  "recommendations": [
+    "Frequent file inspection (11x on 'coordinate_list_widget.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'polygon_adapters.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'patrol_adapter.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'lessons_learned.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (66 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (10 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (57 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 82,
+  "targeted_inspection_ratio": 2.07,
+  "task_id": "TASK-228",
+  "task_title": "homogenize-coordinate-list-editor-for-walkboxes-and-patrol-waypoints",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 25,
+    "git add docs/engineering/compliance/docstring_audit_cache.json docs/product/architecture/code_index.json docs/product/architecture/module_map.md docs/product/architecture/test_index.json src/pacdesigner/inspector/coordinate_list_widget.py src/pacdesigner/inspector/movement/patrol_adapter.py src/pacdesigner/inspector/polygon_adapters.py tests/functional/unit/pacdesigner/inspector/movement/test_patrol_section.py tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py tests/functional/unit/pacdesigner/inspector/test_polygon_detail_widget.py tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py docs/engineering/tasks/active/TASK-228-homogenize-coordinate-list-editor-for-walkboxes-and-patrol-waypoints.md": 1,
+    "git status --short": 1,
+    "manage_task": 11,
+    "read_file": 57,
+    "run_command": 326,
+    "write_file": 15
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/coordinate_list_widget.py",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/polygon_adapters.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/patrol_adapter.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/lessons_learned.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-228-homogenize-coordinate-list-editor-for-walkboxes-and-patrol-waypoints.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-preparation-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-228-homogenize-coordinate-list-editor-for-walkboxes-and-patrol-waypoints.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/patrol_section.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 918,
+  "total_tokens_per_100_churn": 64318.8,
+  "total_tool_calls": 436,
+  "user_turns": 16
+}

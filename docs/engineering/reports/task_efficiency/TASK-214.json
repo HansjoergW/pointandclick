@@ -1,0 +1,134 @@
+{
+  "ast_inspection_count": 6,
+  "ast_to_view_ratio": 0.04,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 52177,
+    "src_avg_lines_per_module": 123.3,
+    "src_files": 243,
+    "src_lines": 29970,
+    "test_avg_lines_per_module": 99.8,
+    "test_files": 210,
+    "test_lines": 20955,
+    "test_to_code_ratio": 0.7,
+    "tools_lines": 908,
+    "total_code_lines": 50925
+  },
+  "commit_hash": "ed6d4c1c3f8b575008cd3a450622bf2fa5e53bca",
+  "commit_timestamp": "2026-10-28T17:56:49+01:00",
+  "effort_to_churn_ratio": 15.2,
+  "failed_commands_count": 11,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 3339.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 6,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 10,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 237,
+  "impl_user_turns": 2,
+  "inspected_lines_count": 7151,
+  "inspection_loops": [],
+  "lines_added": 1732,
+  "lines_deleted": 654,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)",
+    "Gemini 3.8 Flash (Medium)"
+  ],
+  "modified_files_count": 24,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1078,
+  "orientation_tool_calls_before_first_edit": 10,
+  "planner_turns": 391,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 5,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 126,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 126,
+  "prep_user_turns": 14,
+  "re_edited_files_count": 10,
+  "read_to_write_ratio": 3.0,
+  "recommendations": [
+    "Frequent file inspection (11x on 'drawing_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'room_street.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'tree_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'scene_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'document_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'TASK-214-support-embedded-hotspots-on-scenery-drawings.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'qa_last_run.log'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'geometry_projection.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'drawings.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'models.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Multiple failed commands detected (11 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (10 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (147 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.04,
+  "task_id": "TASK-214",
+  "task_title": "Support Embedded Hotspot Definitions on Scenery Drawings",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 9,
+    "list_dir": 14,
+    "manage_task": 40,
+    "replace_file_content": 39,
+    "run_command": 85,
+    "schedule": 23,
+    "view_file": 147,
+    "write_to_file": 6
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "C:/ieu/projects/pointAndClick/build/qa_last_run.log",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-214-support-embedded-hotspots-on-scenery-drawings.md",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/tree_builder.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection/geometry_projection.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/interactions/models.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/drawings.py",
+      "inspection_count": 5
+    }
+  ],
+  "total_steps": 811,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 363,
+  "user_turns": 16
+}

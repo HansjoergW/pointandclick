@@ -1,0 +1,132 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 1,
+  "codebase_size": {
+    "docs_lines": 32673,
+    "src_avg_lines_per_module": 117.4,
+    "src_files": 169,
+    "src_lines": 19849,
+    "test_avg_lines_per_module": 86.6,
+    "test_files": 161,
+    "test_lines": 13946,
+    "test_to_code_ratio": 0.7,
+    "tools_lines": 0,
+    "total_code_lines": 33795
+  },
+  "commit_hash": "091895557e1a304f8091018a7a17f08b6d715a65",
+  "commit_timestamp": "2026-10-04T07:44:36+02:00",
+  "effort_to_churn_ratio": 6.5,
+  "failed_commands_count": 8,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2488.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 3,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 24,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 139,
+  "impl_user_turns": 2,
+  "inspected_lines_count": 7639,
+  "inspection_loops": [],
+  "lines_added": 1989,
+  "lines_deleted": 1622,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 12,
+  "module_map_inspections": 0,
+  "net_lines_changed": 367,
+  "orientation_tool_calls_before_first_edit": 24,
+  "planner_turns": 247,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 5,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 95,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 95,
+  "prep_user_turns": 9,
+  "re_edited_files_count": 7,
+  "read_to_write_ratio": 2.1,
+  "recommendations": [
+    "Direct file reading on 'code_index.json' detected (1x). Use 'inspect_ast.py find <symbol>' or MCP 'ast_find_symbol' instead of reading raw index JSON files.",
+    "Frequent file inspection (24x on 'generate_efficiency_dashboard.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (18x on 'generate_efficiency_dashboard.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (14x on 'table_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (12x on 'test_docs_frontmatter_compliance.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'analyze_task_efficiency.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'task_workflow_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'TASK-157-standardize-task-types-in-frontmatter-and-synchronize-efficiency-index.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'task_template.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'general_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'SKILL.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (24 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (8 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.01,
+  "task_id": "TASK-157",
+  "task_title": "Standardize Task Types in Frontmatter and Synchronize Efficiency Index Category",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 5,
+    "list_dir": 10,
+    "replace_file_content": 28,
+    "run_command": 52,
+    "view_file": 137,
+    "write_to_file": 2
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/scripts/generate_efficiency_dashboard.py",
+      "inspection_count": 24
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/scripts/generate_efficiency_dashboard.py",
+      "inspection_count": 18
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/scripts/table_manager.py",
+      "inspection_count": 14
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/document/test_docs_frontmatter_compliance.py",
+      "inspection_count": 12
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/document/task_workflow_guideline.md",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-157-standardize-task-types-in-frontmatter-and-synchronize-efficiency-index.md",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/document/general_guideline.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 4
+    }
+  ],
+  "total_steps": 499,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 234,
+  "user_turns": 11
+}

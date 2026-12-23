@@ -41,6 +41,37 @@ def get_current_branch() -> str:
     return res.stdout.strip()
 
 
+def _resolve_git_path(*, repo_root: Path, raw_path: str) -> Path:
+    """Resolve a git-reported path string relative to repo_root."""
+    candidate = Path(raw_path.strip())
+    if not candidate.is_absolute():
+        candidate = repo_root / candidate
+    return candidate.resolve()
+
+
+def is_linked_worktree(*, repo_root: Path) -> bool:
+    """Return True when repo_root is a linked git worktree rather than the primary checkout."""
+    git_dir_res = run_git_cmd(["rev-parse", "--git-dir"], check=False)
+    common_dir_res = run_git_cmd(["rev-parse", "--git-common-dir"], check=False)
+    if git_dir_res.returncode != 0 or common_dir_res.returncode != 0:
+        return False
+    git_dir = _resolve_git_path(repo_root=repo_root, raw_path=git_dir_res.stdout)
+    common_dir = _resolve_git_path(repo_root=repo_root, raw_path=common_dir_res.stdout)
+    return git_dir != common_dir
+
+
+def resolve_worktree_finalization_options(*, repo_root: Path, merge_to_main: bool) -> tuple[bool, bool, bool]:
+    """Compute effective merge and report-rendering flags for primary vs. linked worktrees.
+
+    Returns:
+        Tuple of ``(in_linked_worktree, effective_merge_to_main, render_global_reports)``.
+    """
+    in_linked = is_linked_worktree(repo_root=repo_root)
+    if in_linked:
+        return (True, False, False)
+    return (False, merge_to_main, True)
+
+
 def locate_task_file(task_id_str: str) -> tuple[Path, str]:
     """Find the task file in active or planned directories.
 
@@ -259,6 +290,12 @@ def finalize_task(
 
     initial_branch = get_current_branch()
     print(f"🌿 Current branch: {initial_branch}")
+    in_linked_worktree, effective_merge_to_main, render_global_reports = resolve_worktree_finalization_options(
+        repo_root=repo_root,
+        merge_to_main=merge_to_main,
+    )
+    if in_linked_worktree:
+        print("🌲 Linked git worktree detected: auto-enabling --no-merge and snapshot-only efficiency reporting.")
 
     # Step -1: Enforce deterministic Archive Gate (HRN-TSK-001)
     validate_archive_gate(content=content, task_file=task_file, repo_root=repo_root)
@@ -330,8 +367,12 @@ def finalize_task(
             report = analyzer.analyze()
             if report:
                 table_mgr = TableManager(repo_root=repo_root)
-                table_mgr.record_task_report(report=report)
-                print(f"✅ Updated efficiency table & dashboard: {table_mgr.table_path.relative_to(repo_root)}")
+                table_mgr.record_task_report(report=report, render_reports=render_global_reports)
+                if render_global_reports:
+                    print(f"✅ Updated efficiency table & dashboard: {table_mgr.table_path.relative_to(repo_root)}")
+                else:
+                    snap_rel = (table_mgr.snapshots_dir / f"{task_id}.json").relative_to(repo_root)
+                    print(f"✅ Saved per-task efficiency snapshot (linked worktree mode): {snap_rel}")
 
                 # Preserve any user/agent-written learnings before regenerating Section IV
                 existing_learnings = extract_existing_learnings(task_content=content)
@@ -434,15 +475,18 @@ def finalize_task(
     if task_file.resolve() != target_task_file.resolve():
         run_git_cmd(["add", "-u", str(task_file.parent.relative_to(repo_root))])
 
-    # Stage updated reports if generated
+    # Stage per-task efficiency snapshot and (in primary worktree) rendered reports
+    rep_snapshot = repo_root / "docs" / "engineering" / "reports" / "task_efficiency" / f"{task_id}.json"
     rep_index = repo_root / "docs" / "engineering" / "reports" / "task_efficiency_index.json"
     rep_table = repo_root / "docs" / "engineering" / "reports" / "task_efficiency_table.md"
     rep_dashboard = repo_root / "docs" / "engineering" / "reports" / "task_efficiency_dashboard.html"
+    if rep_snapshot.exists():
+        run_git_cmd(["add", str(rep_snapshot.relative_to(repo_root))])
     if rep_index.exists():
         run_git_cmd(["add", str(rep_index.relative_to(repo_root))])
-    if rep_table.exists():
+    if render_global_reports and rep_table.exists():
         run_git_cmd(["add", str(rep_table.relative_to(repo_root))])
-    if rep_dashboard.exists():
+    if render_global_reports and rep_dashboard.exists():
         run_git_cmd(["add", str(rep_dashboard.relative_to(repo_root))])
     lessons_file = repo_root / "docs" / "engineering" / "lessons_learned.md"
     if lessons_file.exists():
@@ -468,8 +512,8 @@ def finalize_task(
         print(f"🚀 Pushing branch '{initial_branch}' to origin...")
         run_git_cmd(["push", "origin", initial_branch])
 
-    # Step 6: Merge to main if requested
-    if merge_to_main:
+    # Step 6: Merge to main if requested (auto-disabled inside linked worktrees)
+    if effective_merge_to_main:
         if initial_branch == "main":
             print("ℹ️ Already on main branch. No branch merge needed.")
         else:
@@ -481,6 +525,11 @@ def finalize_task(
                 print("🚀 Pushing updated main to origin...")
                 run_git_cmd(["push", "origin", "main"])
             print(f"🎉 Successfully merged '{initial_branch}' into main!")
+    elif in_linked_worktree and initial_branch != "main":
+        print("\n🌲 Linked worktree mode: skipped 'git checkout main' and global report regeneration.")
+        print("To merge from the primary worktree and update the global table/dashboard, run:")
+        print(f"  git merge --no-ff {initial_branch} -m \"Merge branch '{initial_branch}' into main\"")
+        print("  poetry run python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --sync-table")
 
     print(f"\n✨ Task {task_id} finalized and archived successfully!")
 

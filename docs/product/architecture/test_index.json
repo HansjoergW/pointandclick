@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T09:28:34.514043+00:00",
+  "generated_at": "2026-12-23T09:58:07.781414+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3907,13 +3907,15 @@
     "tests/skills/test_finalize_task_multiphase.py": {
       "summary": "Unit tests for finalize_task script multi-phase conversation ID and metadata updates.",
       "category": "skills",
-      "hash": "sha256:041766c748c0afa05066dcbad8c65297a1272bdab5d7e9c8e51c7f2354963e5c",
+      "hash": "sha256:73afee2cdc01f9708fc5b7207d6574159fac37e94d3a56dc6f97520b885e6796",
       "compliance_rules": [],
       "test_cases": [
         "test_extract_conversation_id_falls_back_to_legacy_id",
         "test_extract_conversation_id_falls_back_to_preparation_id",
         "test_extract_conversation_id_prefers_implementation_id",
+        "test_is_linked_worktree_detects_primary_vs_linked",
         "test_main_exits_cleanly_on_runtime_error",
+        "test_resolve_worktree_finalization_options_disables_merge_and_global_reports_in_linked_worktree",
         "test_update_task_metadata_updates_implementation_id_and_logs",
         "test_validate_archive_gate_passes_complete_general_task",
         "test_validate_archive_gate_rejects_incomplete_task"
@@ -4905,6 +4907,19 @@
         "test_multi_commit_progression_does_not_count_as_re_edit"
       ]
     },
+    "tests/tools/task_efficiency/test_snapshots.py": {
+      "summary": "Unit tests for per-task JSON metric snapshots and disposable SQLite hydration.",
+      "category": "tools",
+      "hash": "sha256:8944ffc619554f3ec1a419523836e5780bb1b9a87f45e7478f686da24ecfbaf8",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_export_and_hydrate_roundtrip_preserves_all_tables",
+        "test_export_task_snapshot_raises_for_unknown_task",
+        "test_load_snapshot_file_rejects_invalid_json_object",
+        "test_remove_sqlite_files_deletes_db_and_sidecars",
+        "test_table_manager_snapshot_only_and_sync_skips_archive_parsing"
+      ]
+    },
     "tests/tools/task_efficiency/test_table.py": {
       "summary": "Unit tests for TableManager and incremental task efficiency caching.",
       "category": "tools",
@@ -5013,6 +5028,21 @@
         "test_tools_call_via_server_request",
         "test_tools_list_schema_validity",
         "test_unknown_method_error"
+      ]
+    },
+    "tests/tools/test_worktree_setup.py": {
+      "summary": "Unit tests for tools.worktree_setup Windows directory junction bootstrap.",
+      "category": "tools",
+      "hash": "sha256:dda2f88c47ec5d171853ab4c57a818ba1de8d5452db9a23fa53e49f94e654531",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_create_directory_junction_invokes_mklink_on_windows",
+        "test_create_directory_junction_raises_on_missing_target",
+        "test_find_primary_worktree_parses_porcelain_output",
+        "test_find_primary_worktree_raises_when_empty",
+        "test_is_linked_worktree_compares_git_dir_and_common_dir",
+        "test_main_prints_warning_and_handles_errors",
+        "test_setup_worktree_venvs_handles_primary_dry_run_and_linking"
       ]
     }
   }

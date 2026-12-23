@@ -1,0 +1,136 @@
+{
+  "ast_inspection_count": 102,
+  "ast_to_view_ratio": 0.28,
+  "code_index_inspections": 6,
+  "codebase_size": {
+    "docs_lines": 27362,
+    "src_avg_lines_per_module": 116.9,
+    "src_files": 135,
+    "src_lines": 15787,
+    "test_avg_lines_per_module": 86.5,
+    "test_files": 134,
+    "test_lines": 11589,
+    "test_to_code_ratio": 0.73,
+    "tools_lines": 0,
+    "total_code_lines": 27376
+  },
+  "commit_hash": "15ca2423cbe8e0cfabc2349fe00cdd84803371ad",
+  "commit_timestamp": "2026-09-26T19:10:01+02:00",
+  "effort_to_churn_ratio": 9.8,
+  "failed_commands_count": 47,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 12518.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 41,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 23,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 896,
+  "impl_user_turns": 34,
+  "inspected_lines_count": 15154,
+  "inspection_loops": [],
+  "lines_added": 6119,
+  "lines_deleted": 4304,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)",
+    "Gemini 3.8 Flash (Medium)"
+  ],
+  "modified_files_count": 49,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1815,
+  "orientation_tool_calls_before_first_edit": 23,
+  "planner_turns": 1093,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 6,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 129,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 129,
+  "prep_user_turns": 16,
+  "re_edited_files_count": 30,
+  "read_to_write_ratio": 1.5,
+  "recommendations": [
+    "Direct file reading on 'code_index.json' detected (6x). Use 'inspect_ast.py find <symbol>' or MCP 'ast_find_symbol' instead of reading raw index JSON files.",
+    "Frequent file inspection (34x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (32x on 'scene_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (31x on 'test_gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (23x on 'TASK-132-decouple-subsystems-and-coordinators-via-eventbus.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (14x on 'audio_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'narrative_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'scene_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'interaction_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'generate_interactive_graph.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'environment_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (23 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (47 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (30 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.3,
+  "task_id": "TASK-132",
+  "task_title": "Decouple Subsystems and Coordinators via EventBus",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "git_commit_cmd:run_command": 1,
+    "grep_search": 109,
+    "list_dir": 16,
+    "manage_task": 31,
+    "multi_replace_file_content": 26,
+    "replace_file_content": 144,
+    "run_command": 330,
+    "view_file": 360,
+    "write_to_file": 8
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py",
+      "inspection_count": 34
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_section.py",
+      "inspection_count": 32
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py",
+      "inspection_count": 31
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-132-decouple-subsystems-and-coordinators-via-eventbus.md",
+      "inspection_count": 23
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/audio_coordinator.py",
+      "inspection_count": 14
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/narrative_coordinator.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/scripts/generate_interactive_graph.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/interaction_coordinator.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/scene_coordinator.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/builder/environment_builder.py",
+      "inspection_count": 7
+    }
+  ],
+  "total_steps": 2221,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 1025,
+  "user_turns": 50
+}

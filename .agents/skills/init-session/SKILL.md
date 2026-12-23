@@ -69,6 +69,7 @@ Verify the essential developer commands:
 - **Full QA Suite:** `poetry run python run_qa.py` (Linter, Formatter, Pyright Typechecker, Pytest with Coverage; default compact mode <25 lines, full logs in `build/qa_last_run.log`).
 - **Run Functional Tests:** `poetry run pytest tests/`
 - **Run Demo Game:** `.\run_game.cmd` or run `poetry run python demo_game/src/game/main.py`
+- **Fresh Git Worktree Setup (Windows):** `python tools/worktree_setup.py` (links `.venv` and `demo_game/.venv` via directory junctions to the primary worktree, avoiding Windows `MAX_PATH` `poetry install` issues).
 
 ---
 

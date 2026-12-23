@@ -1,0 +1,123 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 26590,
+    "src_avg_lines_per_module": 117.6,
+    "src_files": 134,
+    "src_lines": 15757,
+    "test_avg_lines_per_module": 84.9,
+    "test_files": 132,
+    "test_lines": 11201,
+    "test_to_code_ratio": 0.71,
+    "tools_lines": 0,
+    "total_code_lines": 26958
+  },
+  "commit_hash": "4eb8b039939a3ace8afa10da92cc1734d7bca6a2",
+  "commit_timestamp": "2026-09-25T14:11:57+02:00",
+  "effort_to_churn_ratio": 6.9,
+  "failed_commands_count": 6,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1172.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 3,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 13,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 46,
+  "impl_user_turns": 1,
+  "inspected_lines_count": 1960,
+  "inspection_loops": [],
+  "lines_added": 1050,
+  "lines_deleted": 173,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 14,
+  "module_map_inspections": 0,
+  "net_lines_changed": 877,
+  "orientation_tool_calls_before_first_edit": 13,
+  "planner_turns": 95,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 3,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 38,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 38,
+  "prep_user_turns": 9,
+  "re_edited_files_count": 3,
+  "read_to_write_ratio": 1.6,
+  "recommendations": [
+    "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (6 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (34 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-131",
+  "task_title": "Standardize YAML Flow Coordinates and Editor Formatting",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 4,
+    "list_dir": 10,
+    "replace_file_content": 8,
+    "run_command": 17,
+    "view_file": 34,
+    "write_to_file": 11
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.vscode/settings.json",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_alley.yaml",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_wide_street.yaml",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/document/asset_catalog_guideline.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-131-standardize-yaml-flow-coordinates.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/geometry.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 193,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 84,
+  "user_turns": 10
+}

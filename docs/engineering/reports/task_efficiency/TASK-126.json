@@ -1,0 +1,134 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 26048,
+    "src_avg_lines_per_module": 119.4,
+    "src_files": 127,
+    "src_lines": 15159,
+    "test_avg_lines_per_module": 93.5,
+    "test_files": 102,
+    "test_lines": 9540,
+    "test_to_code_ratio": 0.63,
+    "tools_lines": 0,
+    "total_code_lines": 24699
+  },
+  "commit_hash": "aad57bbd88a8d53f245b5662c67b09a62295a985",
+  "commit_timestamp": "2026-09-24T18:36:53+02:00",
+  "effort_to_churn_ratio": 7.8,
+  "failed_commands_count": 21,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 4370.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 21,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 4,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 355,
+  "impl_user_turns": 4,
+  "inspected_lines_count": 10594,
+  "inspection_loops": [],
+  "lines_added": 2716,
+  "lines_deleted": 2078,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 40,
+  "module_map_inspections": 0,
+  "net_lines_changed": 638,
+  "orientation_tool_calls_before_first_edit": 4,
+  "planner_turns": 388,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 17,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 17,
+  "prep_user_turns": 6,
+  "re_edited_files_count": 10,
+  "read_to_write_ratio": 2.2,
+  "recommendations": [
+    "Frequent file inspection (25x on 'inventory_ui.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (13x on 'scene_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (13x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (13x on 'inventory_layout.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'geometry.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (10x on 'module_dependencies.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'TASK-126-modularize-moderate-oversized-modules.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'test_code_complexity.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'input.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'save_load_dialog.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Multiple failed commands detected (21 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (10 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (200 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-126",
+  "task_title": "Modularize Moderate Oversized Modules and Eliminate Whitelist Entries",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 6,
+    "list_dir": 8,
+    "manage_task": 2,
+    "multi_replace_file_content": 12,
+    "replace_file_content": 62,
+    "run_command": 67,
+    "schedule": 5,
+    "view_file": 200,
+    "write_to_file": 10
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/inventory_ui.py",
+      "inspection_count": 25
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/pyproject.toml",
+      "inspection_count": 13
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/inventory_layout.py",
+      "inspection_count": 13
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_section.py",
+      "inspection_count": 13
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_dependencies.md",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/geometry.py",
+      "inspection_count": 10
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-126-modularize-moderate-oversized-modules.md",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_code_complexity.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/registries/input.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/save_load_dialog.py",
+      "inspection_count": 6
+    }
+  ],
+  "total_steps": 789,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 372,
+  "user_turns": 10
+}

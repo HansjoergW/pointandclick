@@ -1,0 +1,122 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 79213,
+    "src_avg_lines_per_module": 151.4,
+    "src_files": 279,
+    "src_lines": 42242,
+    "test_avg_lines_per_module": 121.1,
+    "test_files": 301,
+    "test_lines": 36459,
+    "test_to_code_ratio": 0.86,
+    "tools_lines": 16519,
+    "total_code_lines": 78701
+  },
+  "commit_hash": "e819cc73fe5fa5c0efdf6d24f74c7af24efc2f1a",
+  "commit_timestamp": "2026-12-19T09:54:14+01:00",
+  "effort_to_churn_ratio": 5.9,
+  "failed_commands_count": 0,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1328.0,
+  "impl_cache_read_tokens": 6260747,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 174126,
+  "impl_orientation_calls": 43,
+  "impl_output_tokens": 53337,
+  "impl_tokens_per_100_churn": 9142.4,
+  "impl_tool_calls": 119,
+  "impl_user_turns": 11,
+  "inspected_lines_count": 2470,
+  "inspection_loops": [],
+  "lines_added": 2254,
+  "lines_deleted": 234,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 33,
+  "module_map_inspections": 2,
+  "net_lines_changed": 2020,
+  "orientation_tool_calls_before_first_edit": 43,
+  "planner_turns": 81,
+  "prep_active_duration_s": 441.0,
+  "prep_cache_read_tokens": 831131,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 88513,
+  "prep_orientation_calls": 28,
+  "prep_output_tokens": 20340,
+  "prep_tool_calls": 28,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 6,
+  "read_to_write_ratio": 1.0,
+  "recommendations": [
+    "High orientation overhead (43 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 50,
+  "targeted_inspection_ratio": 0.04,
+  "task_id": "TASK-308",
+  "task_title": "Author Framework User Documentation from Complete FW Spec Catalog",
+  "task_type": "GENERAL",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 2,
+    "edit_file": 19,
+    "invoke_subagent": 1,
+    "read_file": 46,
+    "run_command": 28,
+    "update_focus": 29,
+    "update_steps": 6,
+    "write_file": 16
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/docs.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-308-author-framework-user-documentation-from-complete-fw-spec-catalog.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/fw/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/ase_compliance/builtin_rules/docs/frontmatter.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 253,
+  "total_tokens_per_100_churn": 13517.5,
+  "total_tool_calls": 147,
+  "user_turns": 16
+}

@@ -1,0 +1,120 @@
+{
+  "ast_inspection_count": 1,
+  "ast_to_view_ratio": 0.03,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 59929,
+    "src_avg_lines_per_module": 133.1,
+    "src_files": 259,
+    "src_lines": 34484,
+    "test_avg_lines_per_module": 101.4,
+    "test_files": 233,
+    "test_lines": 23636,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 10509,
+    "total_code_lines": 58120
+  },
+  "commit_hash": "85863ef2fe67d8dac00e91cde7e9a6f11a444c63",
+  "commit_timestamp": "2026-11-15T13:30:17+01:00",
+  "effort_to_churn_ratio": 20.2,
+  "failed_commands_count": 3,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 728.0,
+  "impl_cache_read_tokens": 4051977,
+  "impl_failed_commands_count": 3,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 150401,
+  "impl_orientation_calls": 30,
+  "impl_output_tokens": 17484,
+  "impl_tokens_per_100_churn": 27612.7,
+  "impl_tool_calls": 103,
+  "impl_user_turns": 13,
+  "inspected_lines_count": 1175,
+  "inspection_loops": [],
+  "lines_added": 382,
+  "lines_deleted": 226,
+  "models_used": [
+    "Gemini 4 Hydrogen (Low)"
+  ],
+  "modified_files_count": 16,
+  "module_map_inspections": 2,
+  "net_lines_changed": 156,
+  "orientation_tool_calls_before_first_edit": 30,
+  "planner_turns": 90,
+  "prep_active_duration_s": 402.0,
+  "prep_cache_read_tokens": 641878,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 69045,
+  "prep_orientation_calls": 20,
+  "prep_output_tokens": 10010,
+  "prep_tool_calls": 20,
+  "prep_user_turns": 9,
+  "re_edited_files_count": 5,
+  "read_to_write_ratio": 1.9,
+  "recommendations": [
+    "Frequent file inspection (4x on 'registries.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (30 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 45,
+  "targeted_inspection_ratio": 0.1,
+  "task_id": "TASK-251",
+  "task_title": "Refactor PacDesigner Signal Lifecycle, Lateral Imports, and Dead Code",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 36,
+    "read_file": 30,
+    "run_command": 54,
+    "write_file": 3
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/registries/registries.py",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-preparation-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-247-extract-paccli-top-level-package.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-248-integrate-lpc-sprite-creator-into-pacdesigner.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-250-fix-pacdesigner-data-integrity-and-selection-bugs.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-251-refactor-pacdesigner-signal-lifecycle-and-dead-code.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot_inspector.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 238,
+  "total_tokens_per_100_churn": 40615.1,
+  "total_tool_calls": 123,
+  "user_turns": 22
+}

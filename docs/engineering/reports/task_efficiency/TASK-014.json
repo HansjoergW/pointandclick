@@ -1,0 +1,123 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 2783,
+    "src_avg_lines_per_module": 47.5,
+    "src_files": 17,
+    "src_lines": 808,
+    "test_avg_lines_per_module": 38.4,
+    "test_files": 5,
+    "test_lines": 192,
+    "test_to_code_ratio": 0.24,
+    "tools_lines": 0,
+    "total_code_lines": 1000
+  },
+  "commit_hash": "0904392f5198255de1c121c686538e7637201ea2",
+  "commit_timestamp": "2026-07-27T08:58:17+02:00",
+  "effort_to_churn_ratio": 8.7,
+  "failed_commands_count": 0,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1880.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 6,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 56,
+  "impl_user_turns": 7,
+  "inspected_lines_count": 1013,
+  "inspection_loops": [],
+  "lines_added": 1090,
+  "lines_deleted": 146,
+  "models_used": [
+    "Gemini 3.5 Flash (Low)",
+    "Gemini 3.6 Flash (High)"
+  ],
+  "modified_files_count": 13,
+  "module_map_inspections": 0,
+  "net_lines_changed": 944,
+  "orientation_tool_calls_before_first_edit": 6,
+  "planner_turns": 133,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 52,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 52,
+  "prep_user_turns": 12,
+  "re_edited_files_count": 5,
+  "read_to_write_ratio": 0.8,
+  "recommendations": [
+    "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (22 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-014",
+  "task_title": "Implement Dialog Textbox UI",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "list_dir": 18,
+    "manage_task": 1,
+    "replace_file_content": 15,
+    "run_command": 32,
+    "schedule": 8,
+    "search_web": 3,
+    "view_file": 22,
+    "write_to_file": 9
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/mvpgame/mvp_backlog.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/game/main.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/test_gameplay.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/AGENTS.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/data/assets.json",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/domain_rules.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/document/asset_catalog_guideline.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/asset_directory.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/pyproject.toml",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 354,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 108,
+  "user_turns": 19
+}

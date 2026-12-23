@@ -1,0 +1,125 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 4786,
+    "src_avg_lines_per_module": 87.2,
+    "src_files": 25,
+    "src_lines": 2179,
+    "test_avg_lines_per_module": 108.5,
+    "test_files": 6,
+    "test_lines": 651,
+    "test_to_code_ratio": 0.3,
+    "tools_lines": 0,
+    "total_code_lines": 2830
+  },
+  "commit_hash": "9b95c4735e673dcf91ec82e9934a934f758d50a6",
+  "commit_timestamp": "2026-07-29T14:56:15+02:00",
+  "effort_to_churn_ratio": 13.6,
+  "failed_commands_count": 2,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1247.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 13,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 32,
+  "impl_user_turns": 1,
+  "inspected_lines_count": 1665,
+  "inspection_loops": [],
+  "lines_added": 483,
+  "lines_deleted": 62,
+  "models_used": [
+    "Gemini 3.5 Flash (Low)"
+  ],
+  "modified_files_count": 6,
+  "module_map_inspections": 0,
+  "net_lines_changed": 421,
+  "orientation_tool_calls_before_first_edit": 13,
+  "planner_turns": 85,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 2,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 42,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 42,
+  "prep_user_turns": 6,
+  "re_edited_files_count": 3,
+  "read_to_write_ratio": 3.1,
+  "recommendations": [
+    "Frequent file inspection (6x on 'inventory_ui.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (26 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-028",
+  "task_title": "Inventory Icons and Tooltips",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 5,
+    "list_dir": 19,
+    "manage_task": 1,
+    "multi_replace_file_content": 2,
+    "replace_file_content": 5,
+    "run_command": 12,
+    "view_file": 26,
+    "write_to_file": 4
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/ui/inventory_ui.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/test_gameplay.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/scene/scene_manager.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/data/items.json",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/asset_directory.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/run_qa.py",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/game/views/gameplay_view.py",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/scene/inventory.py",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 177,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 74,
+  "user_turns": 7
+}

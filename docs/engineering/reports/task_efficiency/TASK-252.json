@@ -1,0 +1,121 @@
+{
+  "ast_inspection_count": 1,
+  "ast_to_view_ratio": 0.08,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 59892,
+    "src_avg_lines_per_module": 133.1,
+    "src_files": 259,
+    "src_lines": 34484,
+    "test_avg_lines_per_module": 101.4,
+    "test_files": 233,
+    "test_lines": 23636,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 10509,
+    "total_code_lines": 58120
+  },
+  "commit_hash": "f3e8ac41f45bff45be14a393ac6a4572944a0709",
+  "commit_timestamp": "2026-11-15T13:43:39+01:00",
+  "effort_to_churn_ratio": 5.7,
+  "failed_commands_count": 2,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2076.0,
+  "impl_cache_read_tokens": 2419186,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 440807,
+  "impl_orientation_calls": 0,
+  "impl_output_tokens": 38621,
+  "impl_tokens_per_100_churn": 50733.1,
+  "impl_tool_calls": 54,
+  "impl_user_turns": 8,
+  "inspected_lines_count": 737,
+  "inspection_loops": [],
+  "lines_added": 942,
+  "lines_deleted": 3,
+  "models_used": [
+    "Gemini 4 Hydrogen (Low)",
+    "Gemini 4 Argon (Medium)"
+  ],
+  "modified_files_count": 5,
+  "module_map_inspections": 1,
+  "net_lines_changed": 939,
+  "orientation_tool_calls_before_first_edit": 0,
+  "planner_turns": 40,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 2,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 54,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 54,
+  "prep_user_turns": 8,
+  "re_edited_files_count": 1,
+  "read_to_write_ratio": 0.8,
+  "recommendations": [],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.15,
+  "task_id": "TASK-252",
+  "task_title": "Synchronize PacDesigner Architecture Documents and DSN Specifications",
+  "task_type": "REFACTORING",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 2,
+    "invoke_subagent": 1,
+    "manage_subagents": 9,
+    "manage_task": 1,
+    "read_file": 13,
+    "run_command": 13,
+    "schedule": 9,
+    "send_message": 1,
+    "write_file": 5
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/designer.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/brain/217b6633-d3cd-4e7b-a2df-5894d06dee56/pacdesigner_architecture_review.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-248-integrate-lpc-sprite-creator-into-pacdesigner.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer_canvas.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer_inspector.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer_workspace_and_config.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 111,
+  "total_tokens_per_100_churn": 50733.1,
+  "total_tool_calls": 54,
+  "user_turns": 8
+}

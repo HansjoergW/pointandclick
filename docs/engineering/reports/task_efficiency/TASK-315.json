@@ -1,0 +1,122 @@
+{
+  "ast_inspection_count": 39,
+  "ast_to_view_ratio": 0.85,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 82085,
+    "src_avg_lines_per_module": 155.1,
+    "src_files": 281,
+    "src_lines": 43570,
+    "test_avg_lines_per_module": 125.9,
+    "test_files": 304,
+    "test_lines": 38283,
+    "test_to_code_ratio": 0.88,
+    "tools_lines": 16693,
+    "total_code_lines": 81853
+  },
+  "commit_hash": "e52b0b7ceeb2ab86006f0c99675bf74ea6454dd0",
+  "commit_timestamp": "2026-12-23T08:30:34+01:00",
+  "effort_to_churn_ratio": 9.5,
+  "failed_commands_count": 0,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1147.0,
+  "impl_cache_read_tokens": 4874225,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 111376,
+  "impl_orientation_calls": 64,
+  "impl_output_tokens": 33615,
+  "impl_tokens_per_100_churn": 8819.4,
+  "impl_tool_calls": 103,
+  "impl_user_turns": 10,
+  "inspected_lines_count": 2181,
+  "inspection_loops": [],
+  "lines_added": 1099,
+  "lines_deleted": 545,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 28,
+  "module_map_inspections": 2,
+  "net_lines_changed": 554,
+  "orientation_tool_calls_before_first_edit": 64,
+  "planner_turns": 92,
+  "prep_active_duration_s": 919.0,
+  "prep_cache_read_tokens": 1707234,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 121010,
+  "prep_orientation_calls": 53,
+  "prep_output_tokens": 22580,
+  "prep_tool_calls": 53,
+  "prep_user_turns": 6,
+  "re_edited_files_count": 4,
+  "read_to_write_ratio": 1.3,
+  "recommendations": [
+    "High orientation overhead (64 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 87,
+  "targeted_inspection_ratio": 0.89,
+  "task_id": "TASK-315",
+  "task_title": "Optimize Walkbox Visibility Graph Pathfinding and Clamp Update Delta Time",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 2,
+    "call_mcp_tool": 39,
+    "edit_file": 22,
+    "manage_task": 2,
+    "read_file": 46,
+    "run_command": 28,
+    "update_focus": 12,
+    "update_steps": 5
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/lessons_learned.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-310-author-scene-designer-user-documentation-from-complete-dsn-spec-catalog.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-311-fix-parallaxlayerelement-y-axis-coordinate-projection-parity.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-312-implement-parallax-layer-scaling-and-scene-world-bounds-inspector.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-313-implement-object-sheet-manifests-and-sub-region-static-drawables.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 271,
+  "total_tokens_per_100_churn": 17553.6,
+  "total_tool_calls": 156,
+  "user_turns": 16
+}

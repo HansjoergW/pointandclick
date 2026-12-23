@@ -1,0 +1,133 @@
+{
+  "ast_inspection_count": 24,
+  "ast_to_view_ratio": 0.08,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 50562,
+    "src_avg_lines_per_module": 121.5,
+    "src_files": 239,
+    "src_lines": 29044,
+    "test_avg_lines_per_module": 98.8,
+    "test_files": 208,
+    "test_lines": 20542,
+    "test_to_code_ratio": 0.71,
+    "tools_lines": 908,
+    "total_code_lines": 49586
+  },
+  "commit_hash": "22d0309dae535c7f037839b66249e492c185e5f8",
+  "commit_timestamp": "2026-10-25T14:15:40+01:00",
+  "effort_to_churn_ratio": 15.0,
+  "failed_commands_count": 25,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 3210.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 19,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 108,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 459,
+  "impl_user_turns": 18,
+  "inspected_lines_count": 18487,
+  "inspection_loops": [],
+  "lines_added": 2901,
+  "lines_deleted": 834,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 68,
+  "module_map_inspections": 2,
+  "net_lines_changed": 2067,
+  "orientation_tool_calls_before_first_edit": 108,
+  "planner_turns": 592,
+  "prep_active_duration_s": 1428.0,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 6,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 100,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 100,
+  "prep_user_turns": 8,
+  "re_edited_files_count": 12,
+  "read_to_write_ratio": 4.9,
+  "recommendations": [
+    "Frequent file inspection (33x on 'geometry_projection.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (28x on 'hotspot_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (26x on 'projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (20x on 'drawable_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (19x on 'scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (14x on 'DSN-CANVAS.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (11x on 'protocols.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (11x on 'drawable_projection.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'TASK-213-fix-guidepane-projections-trajectories-and-obstacle-geometry.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (108 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (25 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (12 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 217,
+  "targeted_inspection_ratio": 0.08,
+  "task_id": "TASK-213",
+  "task_title": "Fix GuidePane Projections, Trajectories, and Obstacle Geometry",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 26,
+    "list_dir": 19,
+    "manage_task": 13,
+    "replace_file_content": 51,
+    "run_command": 114,
+    "schedule": 11,
+    "view_file": 312,
+    "write_to_file": 13
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection/geometry_projection.py",
+      "inspection_count": 33
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/hotspot_element.py",
+      "inspection_count": 28
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection_builder.py",
+      "inspection_count": 26
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py",
+      "inspection_count": 20
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_model.py",
+      "inspection_count": 19
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md",
+      "inspection_count": 14
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection/drawable_projection.py",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/protocols.py",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-213-fix-guidepane-projections-trajectories-and-obstacle-geometry.md",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/pyproject.toml",
+      "inspection_count": 7
+    }
+  ],
+  "total_steps": 1218,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 559,
+  "user_turns": 26
+}

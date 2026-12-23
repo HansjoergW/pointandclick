@@ -1,0 +1,123 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 15936,
+    "src_avg_lines_per_module": 97.1,
+    "src_files": 72,
+    "src_lines": 6990,
+    "test_avg_lines_per_module": 87.5,
+    "test_files": 55,
+    "test_lines": 4815,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 0,
+    "total_code_lines": 11805
+  },
+  "commit_hash": "cb8f9c2e053dd8644bdcace2c60a92acbe369675",
+  "commit_timestamp": "2026-09-03T18:59:42+02:00",
+  "effort_to_churn_ratio": 3.8,
+  "failed_commands_count": 1,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1135.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 14,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 44,
+  "impl_user_turns": 2,
+  "inspected_lines_count": 1350,
+  "inspection_loops": [],
+  "lines_added": 1455,
+  "lines_deleted": 315,
+  "models_used": [
+    "Gemini 3.7 Flash (Low)"
+  ],
+  "modified_files_count": 9,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1140,
+  "orientation_tool_calls_before_first_edit": 14,
+  "planner_turns": 82,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 23,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 23,
+  "prep_user_turns": 13,
+  "re_edited_files_count": 4,
+  "read_to_write_ratio": 0.8,
+  "recommendations": [
+    "Frequent file inspection (4x on 'TASK-084-standardize-markdown-frontmatter.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (14 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (27 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-084",
+  "task_title": "Standardize Markdown Frontmatter Across Docs",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "list_dir": 9,
+    "manage_task": 1,
+    "replace_file_content": 14,
+    "run_command": 10,
+    "view_file": 27,
+    "write_to_file": 6
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-084-standardize-markdown-frontmatter.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/document/general_guideline.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-guideline-rule/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-084-standardize-markdown-frontmatter.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-task/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/document/task_workflow_guideline.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/document/test_tasks.py",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 169,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 67,
+  "user_turns": 15
+}

@@ -1,0 +1,122 @@
+{
+  "ast_inspection_count": 22,
+  "ast_to_view_ratio": 0.42,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 66732,
+    "src_avg_lines_per_module": 138.4,
+    "src_files": 265,
+    "src_lines": 36676,
+    "test_avg_lines_per_module": 106.2,
+    "test_files": 246,
+    "test_lines": 26133,
+    "test_to_code_ratio": 0.71,
+    "tools_lines": 13345,
+    "total_code_lines": 62809
+  },
+  "commit_hash": "8fb68c03f7a187ce273e263607bc20a56f217e74",
+  "commit_timestamp": "2026-11-28T08:57:31+01:00",
+  "effort_to_churn_ratio": 9.6,
+  "failed_commands_count": 1,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 964.0,
+  "impl_cache_read_tokens": 3087739,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 242372,
+  "impl_orientation_calls": 61,
+  "impl_output_tokens": 32634,
+  "impl_tokens_per_100_churn": 17231.0,
+  "impl_tool_calls": 108,
+  "impl_user_turns": 7,
+  "inspected_lines_count": 2366,
+  "inspection_loops": [],
+  "lines_added": 1040,
+  "lines_deleted": 556,
+  "models_used": [
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 27,
+  "module_map_inspections": 2,
+  "net_lines_changed": 484,
+  "orientation_tool_calls_before_first_edit": 61,
+  "planner_turns": 59,
+  "prep_active_duration_s": 308.0,
+  "prep_cache_read_tokens": 928100,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 95608,
+  "prep_orientation_calls": 45,
+  "prep_output_tokens": 15125,
+  "prep_tool_calls": 45,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 2,
+  "read_to_write_ratio": 1.5,
+  "recommendations": [
+    "Frequent file inspection (4x on 'TASK-278-credit-ast-inspector-mcp-calls-in-efficiency-analyzer-and-add-spec-hash-sync-cli.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (61 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes."
+  ],
+  "shared_session_overlap_steps": 68,
+  "targeted_inspection_ratio": 0.46,
+  "task_id": "TASK-278",
+  "task_title": "Credit ast-inspector MCP Calls in Efficiency Analyzer and Add Spec Hash Sync CLI",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 22,
+    "edit_file": 30,
+    "invoke_subagent": 1,
+    "read_file": 52,
+    "run_command": 25,
+    "update_focus": 17,
+    "update_steps": 5,
+    "write_file": 1
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-278-credit-ast-inspector-mcp-calls-in-efficiency-analyzer-and-add-spec-hash-sync-cli.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/lessons_learned.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-276-enforce-discrete-pixelpoint-and-integer-coordinates-for-scene-authoring.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-277-support-audio-emitter-component-on-drawables-in-scene-designer.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-279-reorganize-use-cases-extend-spec-traceability-and-add-e2e-coverage-check.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 239,
+  "total_tokens_per_100_churn": 24169.1,
+  "total_tool_calls": 153,
+  "user_turns": 12
+}

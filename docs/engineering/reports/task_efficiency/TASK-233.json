@@ -1,0 +1,132 @@
+{
+  "ast_inspection_count": 373,
+  "ast_to_view_ratio": 2.11,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 56452,
+    "src_avg_lines_per_module": 126.6,
+    "src_files": 258,
+    "src_lines": 32660,
+    "test_avg_lines_per_module": 98.8,
+    "test_files": 226,
+    "test_lines": 22326,
+    "test_to_code_ratio": 0.68,
+    "tools_lines": 4712,
+    "total_code_lines": 54986
+  },
+  "commit_hash": "a078ed6da727b83c3eb546ddbc9e0bb7c88c4cca",
+  "commit_timestamp": "2026-11-04T21:18:44+01:00",
+  "effort_to_churn_ratio": 12.8,
+  "failed_commands_count": 50,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 8337.0,
+  "impl_cache_read_tokens": 165486822,
+  "impl_failed_commands_count": 49,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 5878942,
+  "impl_orientation_calls": 80,
+  "impl_output_tokens": 211916,
+  "impl_tokens_per_100_churn": 57132.1,
+  "impl_tool_calls": 1222,
+  "impl_user_turns": 10,
+  "inspected_lines_count": 8676,
+  "inspection_loops": [],
+  "lines_added": 7233,
+  "lines_deleted": 3428,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 73,
+  "module_map_inspections": 0,
+  "net_lines_changed": 3805,
+  "orientation_tool_calls_before_first_edit": 80,
+  "planner_turns": 1425,
+  "prep_active_duration_s": 2721.0,
+  "prep_cache_read_tokens": 12936843,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 1166798,
+  "prep_orientation_calls": 140,
+  "prep_output_tokens": 42811,
+  "prep_tool_calls": 140,
+  "prep_user_turns": 16,
+  "re_edited_files_count": 41,
+  "read_to_write_ratio": 0.8,
+  "recommendations": [
+    "Frequent file inspection (11x on 'TASK-233-scene-designer-editorpane-direct-manipulation-and-legacy-canvas-decommissioning.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'hotspot_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'manipulator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'walkbox_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'drawable_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'navigation_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'player_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'designer_driver.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'protocols.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'test_manipulator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (80 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (50 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (41 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 2.11,
+  "task_id": "TASK-233",
+  "task_title": "scene-designer-editorpane-direct-manipulation-and-legacy-canvas-decommissioning",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 5,
+    "call_mcp_tool": 10,
+    "edit_file": 244,
+    "manage_task": 95,
+    "read_file": 177,
+    "run_command": 809,
+    "write_file": 22
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-233-scene-designer-editorpane-direct-manipulation-and-legacy-canvas-decommissioning.md",
+      "inspection_count": 11
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/hotspot_element.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/manipulator.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/navigation_element.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/walkbox_element.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/player_element.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/designer_driver.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/protocols.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/test_manipulator.py",
+      "inspection_count": 5
+    }
+  ],
+  "total_steps": 2907,
+  "total_tokens_per_100_churn": 68478.3,
+  "total_tool_calls": 1362,
+  "user_turns": 26
+}

@@ -1,0 +1,130 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 21157,
+    "src_avg_lines_per_module": 134.9,
+    "src_files": 98,
+    "src_lines": 13222,
+    "test_avg_lines_per_module": 105.9,
+    "test_files": 76,
+    "test_lines": 8045,
+    "test_to_code_ratio": 0.61,
+    "tools_lines": 0,
+    "total_code_lines": 21267
+  },
+  "commit_hash": "2a93bae10bfa468f516e8834d91c25058bf80d0e",
+  "commit_timestamp": "2026-09-08T16:28:25+02:00",
+  "effort_to_churn_ratio": 7.3,
+  "failed_commands_count": 8,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2264.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 7,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 18,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 143,
+  "impl_user_turns": 4,
+  "inspected_lines_count": 4585,
+  "inspection_loops": [],
+  "lines_added": 1801,
+  "lines_deleted": 729,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 17,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1072,
+  "orientation_tool_calls_before_first_edit": 18,
+  "planner_turns": 207,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 42,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 42,
+  "prep_user_turns": 8,
+  "re_edited_files_count": 10,
+  "read_to_write_ratio": 1.8,
+  "recommendations": [
+    "Frequent file inspection (16x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'audio_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'room_wide_street.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'driver.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (5x on 'test_layers.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'TASK-092-implement-positional-audio-emitters-and-entity-tracking.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'room_street.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (18 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (8 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (10 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (98 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.0,
+  "task_id": "TASK-092",
+  "task_title": "Implement Positional Audio Emitters, Stereo Panning, and Entity Proximity Tracking",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 7,
+    "list_dir": 9,
+    "replace_file_content": 35,
+    "run_command": 34,
+    "view_file": 98,
+    "write_to_file": 2
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py",
+      "inspection_count": 16
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/audio/audio_manager.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_wide_street.yaml",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/audio/driver.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_layers.py",
+      "inspection_count": 5
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-092-implement-positional-audio-emitters-and-entity-tracking.md",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/audio.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/audio/models.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/core/scene/models.py",
+      "inspection_count": 3
+    }
+  ],
+  "total_steps": 419,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 185,
+  "user_turns": 12
+}

@@ -1,0 +1,126 @@
+{
+  "ast_inspection_count": 3,
+  "ast_to_view_ratio": 0.05,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 43627,
+    "src_avg_lines_per_module": 120.9,
+    "src_files": 210,
+    "src_lines": 25391,
+    "test_avg_lines_per_module": 94.5,
+    "test_files": 185,
+    "test_lines": 17482,
+    "test_to_code_ratio": 0.69,
+    "tools_lines": 908,
+    "total_code_lines": 42873
+  },
+  "commit_hash": "9c0817a354cb8f28805d335bc79c6863956bd062",
+  "commit_timestamp": "2026-10-16T14:30:35+02:00",
+  "effort_to_churn_ratio": 9.0,
+  "failed_commands_count": 4,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2159.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 3,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 6,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 105,
+  "impl_user_turns": 1,
+  "inspected_lines_count": 2849,
+  "inspection_loops": [],
+  "lines_added": 1350,
+  "lines_deleted": 267,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 18,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1083,
+  "orientation_tool_calls_before_first_edit": 6,
+  "planner_turns": 161,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 41,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 41,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 3,
+  "read_to_write_ratio": 1.8,
+  "recommendations": [
+    "Frequent file inspection (9x on 'log_parser.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (8x on 'finalize_task.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'TASK-197-multi-phase-task-lifecycle-and-session-logging.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'analyze_task_efficiency.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (4x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (60 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.05,
+  "task_id": "TASK-197",
+  "task_title": "multi-phase-task-lifecycle-and-session-logging",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "grep_search": 1,
+    "list_dir": 5,
+    "replace_file_content": 20,
+    "run_command": 50,
+    "view_file": 60,
+    "write_to_file": 10
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/scripts/log_parser.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-task/scripts/finalize_task.py",
+      "inspection_count": 8
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-197-multi-phase-task-lifecycle-and-session-logging.md",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/pyproject.toml",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/document/test_tasks.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 324,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 146,
+  "user_turns": 6
+}

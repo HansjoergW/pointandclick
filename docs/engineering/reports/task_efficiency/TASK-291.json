@@ -1,0 +1,125 @@
+{
+  "ast_inspection_count": 64,
+  "ast_to_view_ratio": 0.79,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 73049,
+    "src_avg_lines_per_module": 138.4,
+    "src_files": 265,
+    "src_lines": 36688,
+    "test_avg_lines_per_module": 109.5,
+    "test_files": 274,
+    "test_lines": 29995,
+    "test_to_code_ratio": 0.82,
+    "tools_lines": 14346,
+    "total_code_lines": 66683
+  },
+  "commit_hash": "43f8d71a860e66345ace2d3839cfda46b58906be",
+  "commit_timestamp": "2026-12-02T08:01:12+01:00",
+  "effort_to_churn_ratio": 9.9,
+  "failed_commands_count": 13,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 1,
+  "impl_active_duration_s": 1356.0,
+  "impl_cache_read_tokens": 7748114,
+  "impl_failed_commands_count": 9,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 424065,
+  "impl_orientation_calls": 71,
+  "impl_output_tokens": 42080,
+  "impl_tokens_per_100_churn": 11227.0,
+  "impl_tool_calls": 160,
+  "impl_user_turns": 6,
+  "inspected_lines_count": 7520,
+  "inspection_loops": [],
+  "lines_added": 3400,
+  "lines_deleted": 752,
+  "models_used": [
+    "Gemini 4 Hydrogen (Medium)",
+    "Gemini 4 Neon (Medium)"
+  ],
+  "modified_files_count": 60,
+  "module_map_inspections": 2,
+  "net_lines_changed": 2648,
+  "orientation_tool_calls_before_first_edit": 71,
+  "planner_turns": 186,
+  "prep_active_duration_s": 4293.0,
+  "prep_cache_read_tokens": 15492857,
+  "prep_failed_commands_count": 4,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": 1160329,
+  "prep_orientation_calls": 250,
+  "prep_output_tokens": 118639,
+  "prep_tool_calls": 250,
+  "prep_user_turns": 17,
+  "re_edited_files_count": 14,
+  "read_to_write_ratio": 1.8,
+  "recommendations": [
+    "Frequent file inspection (4x on 'scene_primary.json'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (71 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (13 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.81,
+  "task_id": "TASK-291",
+  "task_title": "Implement Framework E2E Use Cases for Core, Rendering, Camera, and Navigation (UC-FW-003 to UC-FW-006)",
+  "task_type": "GENERAL",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 64,
+    "edit_file": 82,
+    "invoke_subagent": 1,
+    "read_file": 81,
+    "run_command": 101,
+    "update_focus": 36,
+    "update_steps": 15,
+    "write_file": 30
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/support/resources/data/scenes/scene_primary.json",
+      "inspection_count": 4
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-e2e-test/SKILL.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/tests.md",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-287-specify-demo-game-framework-feature-showcase.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-289-link-spec-traceability-markers-and-sync-status-for-task-284-to-task-287-specs.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 637,
+  "total_tokens_per_100_churn": 42030.7,
+  "total_tool_calls": 410,
+  "user_turns": 23
+}

@@ -1,0 +1,136 @@
+{
+  "ast_inspection_count": 75,
+  "ast_to_view_ratio": 0.29,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 48775,
+    "src_avg_lines_per_module": 120.8,
+    "src_files": 231,
+    "src_lines": 27901,
+    "test_avg_lines_per_module": 97.4,
+    "test_files": 201,
+    "test_lines": 19574,
+    "test_to_code_ratio": 0.7,
+    "tools_lines": 908,
+    "total_code_lines": 47475
+  },
+  "commit_hash": "1690c9a449d8550f79ebb172d46a89bc54a29afa",
+  "commit_timestamp": "2026-10-24T07:32:59+02:00",
+  "effort_to_churn_ratio": 16.1,
+  "failed_commands_count": 33,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 4553.0,
+  "impl_cache_read_tokens": null,
+  "impl_failed_commands_count": 23,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": null,
+  "impl_orientation_calls": 13,
+  "impl_output_tokens": null,
+  "impl_tokens_per_100_churn": null,
+  "impl_tool_calls": 345,
+  "impl_user_turns": 8,
+  "inspected_lines_count": 12163,
+  "inspection_loops": [],
+  "lines_added": 2211,
+  "lines_deleted": 953,
+  "models_used": [
+    "Gemini 3.8 Flash (Low)"
+  ],
+  "modified_files_count": 14,
+  "module_map_inspections": 0,
+  "net_lines_changed": 1258,
+  "orientation_tool_calls_before_first_edit": 13,
+  "planner_turns": 535,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 10,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 165,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 165,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 8,
+  "read_to_write_ratio": 3.8,
+  "recommendations": [
+    "Frequent file inspection (39x on 'drawable_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (29x on 'projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (21x on 'player_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (9x on 'animated_drawing.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'static_drawing.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'game_pane.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'DSN-CANVAS.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (7x on 'protocols.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'background_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "Frequent file inspection (6x on 'lessons_learned.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+    "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.",
+    "Multiple failed commands detected (33 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+    "Extensive file inspections (256 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.29,
+  "task_id": "TASK-206",
+  "task_title": "\"GamePane Presentation and Entity Projection Bugfix\"",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 1,
+    "grep_search": 6,
+    "list_dir": 16,
+    "manage_task": 6,
+    "replace_file_content": 30,
+    "run_command": 176,
+    "schedule": 15,
+    "view_file": 256,
+    "write_to_file": 4
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py",
+      "inspection_count": 39
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection_builder.py",
+      "inspection_count": 29
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/player_element.py",
+      "inspection_count": 21
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/drawing/animated_drawing.py",
+      "inspection_count": 9
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/drawing/static_drawing.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/panes/game_pane.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/protocols.py",
+      "inspection_count": 7
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/lessons_learned.md",
+      "inspection_count": 6
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/background_element.py",
+      "inspection_count": 6
+    }
+  ],
+  "total_steps": 1093,
+  "total_tokens_per_100_churn": null,
+  "total_tool_calls": 510,
+  "user_turns": 13
+}
