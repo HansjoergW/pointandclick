@@ -10,6 +10,7 @@ from pacdesigner.canvaspane.elements.background_element import BackgroundElement
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.elements.foreground_element import ForegroundElement
 from pacdesigner.canvaspane.elements.parallax_layer_element import ParallaxLayerElement
+from pacdesigner.canvaspane.elements.perspective_horizon_element import PerspectiveHorizonElement
 from pacdesigner.canvaspane.projection.drawable_projection import create_drawable_element, create_player_element
 from pacdesigner.canvaspane.projection.geometry_projection import project_geometry_elements
 from pacdesigner.canvaspane.protocols import EditModeElement, VertexSelectableElement
@@ -269,6 +270,20 @@ class SceneProjectionBuilder(QObject):
                     world_width=float(target_w),
                     world_height=scene_height,
                     visible=layer_visible,
+                )
+            )
+
+        # 5b. Global Scene Perspective Horizon Reference Lines (GuidePane only)
+        scene_ps = scene.scenery.perspective_scaling
+        if scene_ps is not None:
+            self._scene_model.add_element(
+                element=PerspectiveHorizonElement(
+                    element_id="scene_perspective_horizon",
+                    y_near=scene_ps.y_near,
+                    y_far=scene_ps.y_far,
+                    scene_width=float(target_w),
+                    scene_height=scene_height,
+                    visible=True,
                 )
             )
 

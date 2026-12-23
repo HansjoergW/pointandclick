@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T08:49:04.015616+00:00",
+  "generated_at": "2026-12-23T08:52:01.068765+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -917,6 +917,16 @@
         "test_draw_game_pane_scales_repeating_layer_and_tiles_across_world_width"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvaspane/elements/test_perspective_horizon_element.py": {
+      "summary": "Unit tests for PerspectiveHorizonElement on GuidePane.",
+      "category": "unit",
+      "hash": "sha256:ffb6484b14e215885ec2278d3ae7292c56bd92b55c621fcfa02a50dbd3c8aceb",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_perspective_horizon_element_draws_two_dashed_lines_without_text",
+        "test_perspective_horizon_element_protocol_and_coordinates"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py": {
       "summary": "Tests for PlayerCharacterElement.",
       "category": "unit",
@@ -1185,6 +1195,15 @@
         "test_scene_projection_builder_movement_effective_render_y_offset",
         "test_scene_projection_builder_visibility_synchronization",
         "test_sync_player_preview_for_entrance_selection_and_deselection"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/test_projection_builder_perspective.py": {
+      "summary": "Unit tests for global scene perspective scaling projection in SceneProjectionBuilder.",
+      "category": "unit",
+      "hash": "sha256:31de2a85e7bd0396af4ee0d9d59aae0e2aad317244e9ab177bc3dfcdb11a7380",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_projection_builder_global_perspective_horizon_and_live_entity_parity"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/test_protocols.py": {

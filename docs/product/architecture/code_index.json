@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T08:49:02.858841+00:00",
+  "generated_at": "2026-12-23T08:51:13.231990+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1674,6 +1674,14 @@
         "ParallaxLayerElement"
       ]
     },
+    "src/pacdesigner/canvaspane/elements/perspective_horizon_element.py": {
+      "summary": "PerspectiveHorizonElement rendering global scene y_near and y_far reference lines on GuidePane.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:eb18272c12156cd2e3e3b64cab3499403d1a12ddebc38f5fb1ce4ab73a44f026",
+      "symbols": [
+        "PerspectiveHorizonElement"
+      ]
+    },
     "src/pacdesigner/canvaspane/elements/perspective_scaling.py": {
       "summary": "Perspective scaling utility functions for canvas elements.",
       "layer": "designer.canvaspane",
@@ -1792,7 +1800,7 @@
     "src/pacdesigner/canvaspane/projection/drawable_projection.py": {
       "summary": "Drawable projection functions for static images, animated sprites, and player character.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:0f6baab9db93a218d6665c25bc61e58fcd6ab32c44b9af2f1f5ce50089fa3462",
+      "hash": "sha256:5373f7b805d79f77b1e60e17854c501d95a7ef816b378f71346616e8cc3ac305",
       "symbols": [
         "create_drawable_element",
         "create_player_element"
@@ -1809,7 +1817,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:21785bc5fd31aca895a23d64e9e3f351258e1dde81cd1baf6612f1e10cdec1a0",
+      "hash": "sha256:eb2f5eb3e8947a41cc31eaaa34d62694c71b90785e55835774adda16cb02909b",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1850,7 +1858,7 @@
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:4abfea8cc19baec490deb7963c7ca913c9c68c60366d2762fb05c020ea4a1ffe",
+      "hash": "sha256:108c2faf43a7dfb30080851a5d62d68e402962bf2ad2c7a78edbe6c4f8a8f9d0",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"

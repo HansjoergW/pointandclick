@@ -13,7 +13,7 @@ from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
-from pacframework.core.scene.drawings import DrawingBaseModel
+from pacframework.core.scene.drawings import DrawingBaseModel, resolve_perspective_scaling
 from pacframework.exceptions import EngineError
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
@@ -86,7 +86,11 @@ def project_static_image_drawing(
 
     if isinstance(config, MovingImageDrawingModel):
         base_scale = config.scale
-        perspective_scaling = config.perspective_scaling
+        perspective_scaling = resolve_perspective_scaling(
+            entity_scaling=config.perspective_scaling,
+            is_inheriting_scene_scaling=config.is_inheriting_perspective,
+            scene_scaling=context.scene.scenery.perspective_scaling,
+        )
         draw_shadow = config.draw_shadow
         render_y_offset = float(config.effective_render_y_offset)
         spawn = (
@@ -261,6 +265,11 @@ def project_animated_sprite_drawing(
         scene_ground_y=scene_ground_y,
         scene_height=scene_height,
     )
+    effective_scaling = resolve_perspective_scaling(
+        entity_scaling=config.perspective_scaling,
+        is_inheriting_scene_scaling=config.is_inheriting_perspective,
+        scene_scaling=context.scene.scenery.perspective_scaling,
+    )
     return DrawableElement(
         element_id=drawing_id,
         drawing=animated_drawing,
@@ -270,7 +279,7 @@ def project_animated_sprite_drawing(
         pivot=pivot,
         drawbox_rect=drawbox_rect,
         base_scale=float(config.scale),
-        perspective_scaling=config.perspective_scaling,
+        perspective_scaling=effective_scaling,
         scene_ground_y=scene_ground_y,
         blocks_movement=config.blocks_movement,
         obstacle_polygon=obstacle_poly,

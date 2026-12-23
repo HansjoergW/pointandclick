@@ -7,7 +7,7 @@ from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.elements.player_element import PlayerCharacterElement
 from pacdesigner.canvaspane.registries import create_projected_drawing
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.scene.drawings import DrawingBaseModel
+from pacframework.core.scene.drawings import DrawingBaseModel, resolve_perspective_scaling
 
 
 def create_drawable_element(
@@ -70,12 +70,17 @@ def create_player_element(
     )
     scene_start_y = float(player_config.start_point.y)
     spawn_point = QPointF(float(player_config.start_point.x), scene_height - scene_start_y)
+    effective_scaling = resolve_perspective_scaling(
+        entity_scaling=player_config.perspective_scaling,
+        is_inheriting_scene_scaling=player_config.is_inheriting_perspective,
+        scene_scaling=scene.scenery.perspective_scaling,
+    )
     return PlayerCharacterElement(
         element_id="player",
         drawing=drawing,
         spawn_point=spawn_point,
         base_scale=1.5,
-        perspective_scaling=player_config.perspective_scaling,
+        perspective_scaling=effective_scaling,
         scene_ground_y=scene_start_y,
         visible=True,
         context=context,

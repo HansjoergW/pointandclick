@@ -155,6 +155,11 @@ Define a single room-level `perspective_scaling` (`y_near`, `scale_near`, `y_far
   - `src/pacdesigner/inspector/environment/scene_environment_inspector.py`: Added checkable Scene Global Perspective Scaling section with two-tier spinner dispatch (`P-CDE-QT6-013`) and atomic `UpdateScenePerspectiveScalingCommand`.
   - `src/pacdesigner/inspector/player/player_inspector.py`: Upgraded to 3-mode selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`), inherited readout, and non-blocking override/disabled info notice (`F-DSN-INSPECTOR-009-C-004`).
   - `src/pacdesigner/inspector/drawing_perspective_section.py`: Upgraded to 3-mode selector, two-tier spinner dispatch, `environment_changed` refresh, inherited readout, and non-blocking info notice (`F-DSN-INSPECTOR-011-C-003`).
+- **WP3 (Canvas GamePane Parity & GuidePane Horizon Lines):**
+  - `src/pacdesigner/canvaspane/elements/perspective_horizon_element.py`: Created `PerspectiveHorizonElement` rendering non-interactive dashed `y_near`/`y_far` reference lines strictly on `GuidePane` (`F-DSN-CANVAS-009-C-016`).
+  - `src/pacdesigner/canvaspane/projection/drawable_projection.py`: Wired `resolve_perspective_scaling` in `create_player_element` (`F-DSN-CANVAS-008-C-015`).
+  - `src/pacdesigner/canvaspane/registries/drawing_strategies.py`: Wired `resolve_perspective_scaling` for `MovingImageDrawingModel` and `AnimatedSpriteDrawingModel` (`F-DSN-CANVAS-008-C-015`).
+  - `src/pacdesigner/canvaspane/projection_builder.py`: Projected `PerspectiveHorizonElement` in `_rebuild_all()` whenever `scene.scenery.perspective_scaling` is configured (`F-DSN-CANVAS-009-C-016`).
 
 ### 2. Test Code Changes
 - **WP1:**
@@ -166,10 +171,14 @@ Define a single room-level `perspective_scaling` (`y_near`, `scale_near`, `y_far
   - `tests/functional/unit/pacdesigner/inspector/environment/test_scene_environment_inspector.py`: Added `test_scene_environment_inspector_global_perspective_scaling` (`F-DSN-INSPECTOR-012-C-006`).
   - `tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py`: Updated refresh test and added `test_player_inspector_three_mode_perspective_and_info_notice` (`F-DSN-INSPECTOR-009-C-004`).
   - `tests/functional/unit/pacdesigner/inspector/test_drawing_perspective_section.py`: Updated initialization test and added `test_drawing_perspective_section_three_modes_notice_and_undo` (`F-DSN-INSPECTOR-011-C-003`).
+- **WP3:**
+  - `tests/functional/unit/pacdesigner/canvaspane/elements/test_perspective_horizon_element.py`: Created unit tests for `PerspectiveHorizonElement` protocol, inverted-Y coordinates, and dashed GuidePane rendering (`F-DSN-CANVAS-009-C-016`).
+  - `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder_perspective.py`: Created dedicated unit test module verifying live `GamePane` parity and `GuidePane` horizon projection/resizing (`F-DSN-CANVAS-008-C-015`, `F-DSN-CANVAS-009-C-016`), keeping `test_projection_builder.py` <= 500 LOC.
 
 ### 3. Execution Log / Notes
 - **WP1 Complete:** 16/16 targeted pytest tests passed; `run_qa.py --preflight` passed (0 errors). Renamed boolean field to `is_inheriting_perspective` per `CDE-PYT-016` and synced spec hashes + docstring audit cache.
 - **WP2 Complete:** 17/17 targeted pytest tests passed; `run_qa.py --preflight` passed (0 errors). Fixed `UpdatePlayerPropertyCommand` undo restoration when reverting custom override to `None`.
+- **WP3 Complete:** 9/9 targeted pytest tests passed; `run_qa.py --preflight` passed (0 errors).
 
 ---
 
