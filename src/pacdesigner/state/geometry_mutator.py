@@ -13,20 +13,25 @@ class GeometryMutator:
         cls,
         *,
         scene: SceneModel,
+        walkbox_id: str,
         vertices: list[tuple[int, int]],
     ) -> bool:
-        """Update walkbox polygon vertices.
+        """Update polygon vertices for a specific named walkbox.
 
         Args:
             scene: Target SceneModel.
+            walkbox_id: Identifier of the target WalkboxModel.
             vertices: List of (x, y) integer virtual-pixel coordinates.
 
         Returns:
-            True if player model exists and was updated, False otherwise.
+            True if walkbox exists and was updated, False otherwise.
         """
         if scene.player is None:
             return False
-        scene.player.walkbox = PixelPolygon(vertices=[PixelPoint(x=round(x), y=round(y)) for x, y in vertices])
+        wb = next((item for item in scene.player.walkboxes if item.id == walkbox_id), None)
+        if wb is None:
+            return False
+        wb.polygon = PixelPolygon(vertices=[PixelPoint(x=round(x), y=round(y)) for x, y in vertices])
         return True
 
     @classmethod

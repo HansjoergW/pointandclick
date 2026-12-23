@@ -262,12 +262,9 @@ class CutscenePreviewPlayer(QObject):
         for child in branch.child_branches:
             self._collect_active_paths(branch=child, out=out)
 
-    def _walkbox_polygon(self) -> Polygon | None:
-        """Build a continuous Polygon from SceneModel.player.walkbox for A* pathfinding."""
-        verts = self._context.scene.player.walkbox.vertices
-        if len(verts) < 3:
-            return None
-        return Polygon(vertices=[Point(x=float(v.x), y=float(v.y)) for v in verts])
+    def _walkbox_polygons(self) -> list[Polygon]:
+        """Build continuous Polygons from SceneModel.player.walkboxes for A* pathfinding."""
+        return [wb.polygon.to_polygon() for wb in self._context.scene.player.walkboxes if len(wb.polygon.vertices) >= 3]
 
     def _init_step(self, *, branch: _ActiveBranch, step: CutsceneStepModel, path: StepPath) -> None:
         """Initialize ephemeral execution state when entering a step."""
@@ -288,7 +285,7 @@ class CutscenePreviewPlayer(QObject):
             origin = self._stored_origins.get(step.entity_id)
             st = self._entity_states.get(step.entity_id)
             if origin is not None and st is not None:
-                branch.waypoints = find_path(start=st.position, end=origin, walkbox=self._walkbox_polygon())
+                branch.waypoints = find_path(start=st.position, end=origin, walkboxes=self._walkbox_polygons())
         else:
             self._init_non_movement_step(branch=branch, step=step, path=path)
 
@@ -330,7 +327,7 @@ class CutscenePreviewPlayer(QObject):
             end_pt = Point(x=float(step.position.x), y=float(step.position.y))
         else:
             return
-        branch.waypoints = find_path(start=st.position, end=end_pt, walkbox=self._walkbox_polygon())
+        branch.waypoints = find_path(start=st.position, end=end_pt, walkboxes=self._walkbox_polygons())
 
     def _advance_branch(self, *, branch: _ActiveBranch, delta_time: float, force_complete: bool) -> bool:
         """Advance a branch by delta_time; returns True when the branch is finished."""

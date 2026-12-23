@@ -345,7 +345,7 @@ class SceneManager:
         return obstacles
 
     def is_walkable(self, *, position: Point) -> bool:
-        """Check if a position is within the walkbox polygon and outside any blocking obstacles.
+        """Check if a position is within any active walkbox polygon and outside any blocking obstacles.
 
         Args:
             position: Point coordinate to check.
@@ -353,19 +353,24 @@ class SceneManager:
         Returns:
             True if the position is walkable.
         """
-        if not self.current_scene:
+        active_walkboxes = self.get_active_walkboxes()
+        if not active_walkboxes:
             return False
-        if not self.current_scene.player.walkbox.inside(target_point=position):
+        if not any(wb.inside(target_point=position) for wb in active_walkboxes):
             return False
 
         return all(not obs.inside(target_point=position) for obs in self.get_active_obstacles())
 
-    def get_walkbox(self) -> Polygon | None:
-        """Get current scene walkbox polygon.
+    def get_active_walkboxes(self) -> list[Polygon] | None:
+        """Get all currently enabled walkbox polygons for the active scene.
 
         Returns:
-            The Polygon walkbox of the current scene or None.
+            List of active Polygon walkboxes matching enabled_if conditions, or None if no scene is loaded.
         """
-        if self.current_scene:
-            return self.current_scene.player.walkbox.to_polygon()
-        return None
+        if not self.current_scene:
+            return None
+        return [
+            wb.polygon.to_polygon()
+            for wb in self.current_scene.player.walkboxes
+            if evaluate_condition(condition=wb.enabled_if, evaluator=self.condition_evaluator)
+        ]

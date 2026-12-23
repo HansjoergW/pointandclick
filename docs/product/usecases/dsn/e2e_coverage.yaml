@@ -318,6 +318,18 @@ covered:
   F-DSN-HIERARCHY-006-C-002:
     hash: "5a0ba"
     by: [UC-DSN-011]
+  F-DSN-HIERARCHY-008:
+    hash: "e4699"
+    by: [UC-DSN-001]
+  F-DSN-HIERARCHY-008-C-001:
+    hash: "d9224"
+    by: [UC-DSN-001]
+  F-DSN-HIERARCHY-008-C-002:
+    hash: "a33ab"
+    by: [UC-DSN-001]
+  F-DSN-HIERARCHY-008-C-003:
+    hash: "b33e0"
+    by: [UC-DSN-001]
 
   # UC-DSN-012: Inspector Geometry, Environment, Player, Entrances & Parallax
   F-DSN-INSPECTOR-001-C-001:
@@ -335,6 +347,15 @@ covered:
   F-DSN-INSPECTOR-002-C-002:
     hash: "7ce80"
     by: [UC-DSN-012]
+  F-DSN-INSPECTOR-002-C-003:
+    hash: "a5b86"
+    by: [UC-DSN-001]
+  F-DSN-CANVAS-009-C-017:
+    hash: "a4167"
+    by: [UC-DSN-001]
+  F-DSN-CANVAS-010-C-014:
+    hash: "17ead"
+    by: [UC-DSN-001]
   F-DSN-INSPECTOR-003-C-001:
     hash: "a1eda"
     by: [UC-DSN-012]

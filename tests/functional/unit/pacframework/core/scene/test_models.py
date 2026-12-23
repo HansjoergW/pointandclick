@@ -8,6 +8,7 @@ from pacframework.core.scene.models import (
     SceneModel,
     SceneryLayerModel,
     SceneryModel,
+    WalkboxModel,
     WorldBoundsModel,
 )
 
@@ -21,7 +22,14 @@ def test_scene_model_instantiation():
         id="test_room",
         player=PlayerSceneModel(
             start_point=PixelPoint(x=10, y=20),
-            walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=100)]),
+            walkboxes=[
+                WalkboxModel(
+                    id="main",
+                    polygon=PixelPolygon(
+                        vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0), PixelPoint(x=100, y=100)]
+                    ),
+                )
+            ],
         ),
         scenery=SceneryModel(
             background_image="assets/bg.png",
@@ -91,3 +99,32 @@ def test_scenery_layer_model_scale_defaults_and_validation() -> None:
         SceneryLayerModel(id="bad_x", image="backgrounds/sky.png", scale_x=0.0)
     with pytest.raises(ValidationError):
         SceneryLayerModel(id="bad_y", image="backgrounds/sky.png", scale_y=-1.0)
+
+
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-001-C-006", hash="ec02c")
+def test_player_scene_model_walkboxes_validation() -> None:
+    """PlayerSceneModel enforces min_length=1, unique trimmed IDs, and optional enabled_if."""
+    tri = PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0), PixelPoint(x=50, y=100)])
+
+    wb1 = WalkboxModel(id="  main_street  ", polygon=tri, enabled_if="  bridge_open  ")
+    wb2 = WalkboxModel(id="alcove", polygon=tri, enabled_if="   ")
+    assert wb1.id == "main_street"
+    assert wb1.enabled_if == "bridge_open"
+    assert wb2.enabled_if is None
+
+    player = PlayerSceneModel(walkboxes=[wb1, wb2])
+    assert len(player.walkboxes) == 2
+
+    with pytest.raises(ValidationError):
+        WalkboxModel(id="   ", polygon=tri)
+
+    with pytest.raises(ValidationError):
+        PlayerSceneModel(walkboxes=[])
+
+    with pytest.raises(ValidationError):
+        PlayerSceneModel(
+            walkboxes=[
+                WalkboxModel(id="dup", polygon=tri),
+                WalkboxModel(id="dup", polygon=tri),
+            ]
+        )

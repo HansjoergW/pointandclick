@@ -47,18 +47,25 @@ class MoveMultipleVerticesCommand(BaseCommand):
         """Revert back to old coordinates on all displaced vertices."""
         self._apply(use_new=False)
 
+    def _resolve_walkbox(self):
+        """Resolve target WalkboxModel by target_id (falling back to first walkbox if unset)."""
+        if self._target_id:
+            return self._context.get_walkbox(walkbox_id=self._target_id)
+        walkboxes = self._context.scene.player.walkboxes
+        return walkboxes[0] if walkboxes else None
+
     def _apply(self, *, use_new: bool) -> None:
         """Apply target coordinates to walkbox or hotspot."""
         if self._target_type == "walkbox":
-            player = self._context.scene.player
-            if not player.walkbox or not player.walkbox.vertices:
+            wb = self._resolve_walkbox()
+            if wb is None or not wb.polygon.vertices:
                 return
-            verts = list(player.walkbox.vertices)
+            verts = list(wb.polygon.vertices)
             for idx, old_coord, new_coord in self._displacements:
                 coord = new_coord if use_new else old_coord
                 if 0 <= idx < len(verts):
                     verts[idx] = PixelPoint(x=coord[0], y=coord[1])
-            player.walkbox = PixelPolygon(vertices=verts)
+            wb.polygon = PixelPolygon(vertices=verts)
             self._context.walkbox_changed.emit()
         elif self._target_type == "hotspot" and self._target_id:
             hs = self._context.get_hotspot(hotspot_id=self._target_id)
@@ -83,12 +90,14 @@ class MoveWalkboxVertexCommand(MoveMultipleVerticesCommand):
         index: int,
         old_coord: tuple[int, int],
         new_coord: tuple[int, int],
+        walkbox_id: str | None = None,
         text: str = "Move Walkbox Vertex",
     ) -> None:
         """Initialize MoveWalkboxVertexCommand."""
         super().__init__(
             context=context,
             target_type="walkbox",
+            target_id=walkbox_id,
             displacements=[(index, old_coord, new_coord)],
             text=text,
         )
@@ -179,10 +188,16 @@ class InsertVertexCommand(BaseCommand):
     def _insert(self) -> None:
         new_pt = PixelPoint(x=self._coord[0], y=self._coord[1])
         if self._target_type == "walkbox":
-            player = self._context.scene.player
-            verts = list(player.walkbox.vertices) if player.walkbox else []
+            wb = (
+                self._context.get_walkbox(walkbox_id=self._target_id)
+                if self._target_id
+                else (self._context.scene.player.walkboxes[0] if self._context.scene.player.walkboxes else None)
+            )
+            if wb is None:
+                return
+            verts = list(wb.polygon.vertices)
             verts.insert(self._index, new_pt)
-            player.walkbox = PixelPolygon(vertices=verts)
+            wb.polygon = PixelPolygon(vertices=verts)
             self._context.walkbox_changed.emit()
         elif self._target_type == "hotspot" and self._target_id:
             hs = self._context.get_hotspot(hotspot_id=self._target_id)
@@ -194,11 +209,15 @@ class InsertVertexCommand(BaseCommand):
 
     def _remove(self) -> None:
         if self._target_type == "walkbox":
-            player = self._context.scene.player
-            if player.walkbox and len(player.walkbox.vertices) > 3 and 0 <= self._index < len(player.walkbox.vertices):
-                verts = list(player.walkbox.vertices)
+            wb = (
+                self._context.get_walkbox(walkbox_id=self._target_id)
+                if self._target_id
+                else (self._context.scene.player.walkboxes[0] if self._context.scene.player.walkboxes else None)
+            )
+            if wb is not None and len(wb.polygon.vertices) > 3 and 0 <= self._index < len(wb.polygon.vertices):
+                verts = list(wb.polygon.vertices)
                 verts.pop(self._index)
-                player.walkbox = PixelPolygon(vertices=verts)
+                wb.polygon = PixelPolygon(vertices=verts)
                 self._context.walkbox_changed.emit()
         elif self._target_type == "hotspot" and self._target_id:
             hs = self._context.get_hotspot(hotspot_id=self._target_id)
@@ -242,11 +261,15 @@ class DeleteVertexCommand(BaseCommand):
     def redo(self) -> None:
         """Delete vertex at index."""
         if self._target_type == "walkbox":
-            player = self._context.scene.player
-            if player.walkbox and len(player.walkbox.vertices) > 3 and 0 <= self._index < len(player.walkbox.vertices):
-                verts = list(player.walkbox.vertices)
+            wb = (
+                self._context.get_walkbox(walkbox_id=self._target_id)
+                if self._target_id
+                else (self._context.scene.player.walkboxes[0] if self._context.scene.player.walkboxes else None)
+            )
+            if wb is not None and len(wb.polygon.vertices) > 3 and 0 <= self._index < len(wb.polygon.vertices):
+                verts = list(wb.polygon.vertices)
                 verts.pop(self._index)
-                player.walkbox = PixelPolygon(vertices=verts)
+                wb.polygon = PixelPolygon(vertices=verts)
                 self._context.walkbox_changed.emit()
         elif self._target_type == "hotspot" and self._target_id:
             hs = self._context.get_hotspot(hotspot_id=self._target_id)
@@ -261,10 +284,16 @@ class DeleteVertexCommand(BaseCommand):
         """Restore deleted vertex at index."""
         old_pt = PixelPoint(x=self._deleted_coord[0], y=self._deleted_coord[1])
         if self._target_type == "walkbox":
-            player = self._context.scene.player
-            verts = list(player.walkbox.vertices) if player.walkbox else []
+            wb = (
+                self._context.get_walkbox(walkbox_id=self._target_id)
+                if self._target_id
+                else (self._context.scene.player.walkboxes[0] if self._context.scene.player.walkboxes else None)
+            )
+            if wb is None:
+                return
+            verts = list(wb.polygon.vertices)
             verts.insert(self._index, old_pt)
-            player.walkbox = PixelPolygon(vertices=verts)
+            wb.polygon = PixelPolygon(vertices=verts)
             self._context.walkbox_changed.emit()
         elif self._target_type == "hotspot" and self._target_id:
             hs = self._context.get_hotspot(hotspot_id=self._target_id)
@@ -316,12 +345,16 @@ class ReorderVertexCommand(BaseCommand):
 
     def _move(self, *, src: int, dst: int) -> None:
         if self._target_type == "walkbox":
-            player = self._context.scene.player
-            if player.walkbox and 0 <= src < len(player.walkbox.vertices) and 0 <= dst < len(player.walkbox.vertices):
-                verts = list(player.walkbox.vertices)
+            wb = (
+                self._context.get_walkbox(walkbox_id=self._target_id)
+                if self._target_id
+                else (self._context.scene.player.walkboxes[0] if self._context.scene.player.walkboxes else None)
+            )
+            if wb is not None and 0 <= src < len(wb.polygon.vertices) and 0 <= dst < len(wb.polygon.vertices):
+                verts = list(wb.polygon.vertices)
                 item = verts.pop(src)
                 verts.insert(dst, item)
-                player.walkbox = PixelPolygon(vertices=verts)
+                wb.polygon = PixelPolygon(vertices=verts)
                 self._context.walkbox_changed.emit()
         elif self._target_type == "hotspot" and self._target_id:
             hs = self._context.get_hotspot(hotspot_id=self._target_id)

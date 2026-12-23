@@ -94,6 +94,11 @@ class GameplayAppDriver:
         if self._headed:
             self._window.flip()
 
+    def set_story_variable(self, *, var_name: str, value: object) -> None:
+        """Set a declared Ink story variable on the active narrative runner."""
+        if self._view.context.ink_runner is not None:
+            self._view.context.ink_runner.set_variable(var_name=var_name, value=value)
+
     def get_parallax_layer_scale(self, *, layer_id: str) -> tuple[float, float, bool]:
         """Return (scale_x, scale_y, repeat_y) for a parallax layer in the active scene."""
         scene = self._view.context.scene_manager.current_scene

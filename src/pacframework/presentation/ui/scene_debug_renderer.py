@@ -1,6 +1,7 @@
 """Debug visualization renderer for scenes (walkboxes, hotspots, obstacles)."""
 
 import logging
+from collections.abc import Sequence
 
 import arcade
 
@@ -23,19 +24,20 @@ class SceneDebugRenderer:
         """
         self.scene_manager: SceneManager = scene_manager
 
-    def draw_debug_walkbox(self, *, walkbox: Polygon | None) -> None:
-        """Draw outline and label for the scene walkbox polygon.
+    def draw_debug_walkboxes(self, *, walkboxes: Sequence[Polygon]) -> None:
+        """Draw outlines and labels for active scene walkbox polygons.
 
         Args:
-            walkbox: The walkbox polygon to render.
+            walkboxes: Sequence of walkbox polygons to render.
         """
-        if not walkbox or len(walkbox.vertices) < 3:
-            return
-        points = [(float(p.x), float(p.y)) for p in walkbox.vertices]
-        arcade.draw_polygon_outline(points, arcade.color.LIME, 2.0)
-        cx = sum(p[0] for p in points) / len(points)
-        cy = sum(p[1] for p in points) / len(points)
-        arcade.draw_text("WALKBOX", cx, cy, arcade.color.LIME, 12, anchor_x="center", anchor_y="center")
+        for walkbox in walkboxes:
+            if len(walkbox.vertices) < 3:
+                continue
+            points = [(float(p.x), float(p.y)) for p in walkbox.vertices]
+            arcade.draw_polygon_outline(points, arcade.color.LIME, 2.0)
+            cx = sum(p[0] for p in points) / len(points)
+            cy = sum(p[1] for p in points) / len(points)
+            arcade.draw_text("WALKBOX", cx, cy, arcade.color.LIME, 12, anchor_x="center", anchor_y="center")
 
     def _resolve_hotspot_debug_points(self, *, hotspot: HotspotModel) -> list[tuple[float, float]] | None:
         """Resolve absolute coordinates for a hotspot, taking dynamic entity offsets into account."""
@@ -103,7 +105,7 @@ class SceneDebugRenderer:
             return
 
         try:
-            self.draw_debug_walkbox(walkbox=scene.player.walkbox.to_polygon())
+            self.draw_debug_walkboxes(walkboxes=self.scene_manager.get_active_walkboxes() or [])
             self.draw_debug_hotspots(hotspots=scene.hotspots)
             self.draw_debug_obstacles()
         except RuntimeError as e:

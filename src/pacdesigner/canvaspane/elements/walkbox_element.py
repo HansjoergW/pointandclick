@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 
-from PySide6.QtCore import QPointF, Qt
+from PySide6.QtCore import QLineF, QPointF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPolygonF
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
@@ -19,6 +19,8 @@ class WalkboxElement:
         *,
         element_id: str,
         polygon: QPolygonF,
+        walkbox_id: str | None = None,
+        is_conditional: bool = False,
         name: str = "",
         visible: bool = True,
         on_selected: Callable[[str], None] | None = None,
@@ -28,13 +30,17 @@ class WalkboxElement:
         """Initialize WalkboxElement.
 
         Args:
-            element_id: Unique identifier for the walkbox entity.
+            element_id: Unique identifier for the walkbox element (e.g. 'walkbox:main').
             polygon: Qt polygon in canvas scene coordinates.
+            walkbox_id: Canonical WalkboxModel ID (derived from element_id if omitted).
+            is_conditional: True when WalkboxModel.enabled_if is set (rendered dashed on GuidePane).
             name: Human-readable display label.
             visible: Whether the walkbox is visible in GuidePane.
             on_selected: Optional callback triggered on selection.
         """
         self._id: str = element_id
+        self._walkbox_id: str = walkbox_id or element_id.removeprefix("walkbox:")
+        self._is_conditional: bool = is_conditional
         self._polygon: QPolygonF = polygon
         self._name: str = name
         self._visible: bool = visible
@@ -82,6 +88,7 @@ class WalkboxElement:
         cmd = MoveMultipleVerticesCommand(
             context=self._context,
             target_type="walkbox",
+            target_id=self._walkbox_id,
             displacements=game_displacements,
             text="Move Walkbox Vertices",
         )
@@ -147,16 +154,27 @@ class WalkboxElement:
     def draw_game_pane(self, *, painter: QPainter) -> None:
         """Walkboxes are strictly invisible on GamePane (F-DSN-CANVAS-008-C-008)."""
 
-    def draw_guide_pane(self, *, painter: QPainter) -> None:
-        """Renders neutral reference dashed polygon outline with translucent fill (F-DSN-CANVAS-009-C-005)."""
-        if not self._visible or self._polygon.isEmpty():
-            return
+    @property
+    def is_conditional(self) -> bool:
+        """Whether this walkbox is gated by an enabled_if condition."""
+        return self._is_conditional
 
-        pen = QPen(QColor(0, 200, 160, 220), 1.5, Qt.PenStyle.DashLine)
+    def _draw_polygon_outline(self, *, painter: QPainter) -> None:
+        """Render walkbox outline on GuidePane (dashed when conditional, solid otherwise)."""
+        pen_style = Qt.PenStyle.DashLine if self._is_conditional else Qt.PenStyle.SolidLine
+        color = QColor(235, 185, 60, 220) if self._is_conditional else QColor(0, 200, 160, 220)
+        fill = QColor(235, 185, 60, 25) if self._is_conditional else QColor(0, 200, 160, 30)
+        pen = QPen(color, 1.5, pen_style)
         pen.setCosmetic(True)
         painter.setPen(pen)
-        painter.setBrush(QBrush(QColor(0, 200, 160, 30)))
+        painter.setBrush(QBrush(fill))
         painter.drawPolygon(self._polygon)
+
+    def draw_guide_pane(self, *, painter: QPainter) -> None:
+        """Renders neutral reference polygon outline with translucent fill (F-DSN-CANVAS-009-C-005, C-017)."""
+        if not self._visible or self._polygon.isEmpty():
+            return
+        self._draw_polygon_outline(painter=painter)
 
     def draw_edit_pane(self, *, painter: QPainter) -> None:
         """Draw interactive polygon boundary outline and vertex handles on EditorPane."""
@@ -183,3 +201,117 @@ class WalkboxElement:
     def set_zoom(self, *, zoom: float) -> None:
         """Propagate active viewport zoom to manipulator handles."""
         self._manipulator.set_zoom(zoom=zoom)
+
+
+class WalkboxConnectivityElement:
+    """Non-interactive GuidePane overlay highlighting overlap regions and shared portal edges."""
+
+    def __init__(
+        self,
+        *,
+        overlap_polygons: list[QPolygonF],
+        shared_edges: list[QLineF],
+        visible: bool = True,
+    ) -> None:
+        """Initialize WalkboxConnectivityElement."""
+        self._id: str = "walkbox_connectivity"
+        self._overlap_polygons: list[QPolygonF] = overlap_polygons
+        self._shared_edges: list[QLineF] = shared_edges
+        self._visible: bool = visible
+
+    @property
+    def id(self) -> str:
+        """Unique entity identifier."""
+        return self._id
+
+    @property
+    def overlap_polygons(self) -> list[QPolygonF]:
+        """Overlap polygons rendered on GuidePane."""
+        return self._overlap_polygons
+
+    @property
+    def shared_edges(self) -> list[QLineF]:
+        """Shared portal edges rendered on GuidePane."""
+        return self._shared_edges
+
+    @property
+    def is_visible_in_game_pane(self) -> bool:
+        """Connectivity overlays are never drawn on GamePane."""
+        return False
+
+    @property
+    def is_visible_in_guide_pane(self) -> bool:
+        """Whether connectivity highlights are visible on GuidePane."""
+        return self._visible
+
+    def set_visible_in_game_pane(self, *, visible: bool) -> None:
+        """No-op for GamePane visibility."""
+        _ = visible
+
+    def set_visible_in_guide_pane(self, *, visible: bool) -> None:
+        """Toggle whether overlap and portal connectivity overlays render on GuidePane."""
+        self._visible = visible
+
+    @property
+    def is_editable(self) -> bool:
+        """Connectivity overlays are strictly non-interactive."""
+        return False
+
+    @property
+    def ground_y(self) -> float:
+        """Depth baseline."""
+        return 0.0
+
+    @property
+    def z_index(self) -> int:
+        """Render just above walkbox outlines on GuidePane."""
+        return 11
+
+    def draw_game_pane(self, *, painter: QPainter) -> None:
+        """Never drawn on GamePane."""
+
+    def draw_guide_pane(self, *, painter: QPainter) -> None:
+        """Draw subtle connectivity highlights for overlapping interiors and shared portal edges."""
+        if not self._visible:
+            return
+        if self._overlap_polygons:
+            overlap_pen = QPen(QColor(80, 235, 255, 160), 1.5, Qt.PenStyle.SolidLine)
+            overlap_pen.setCosmetic(True)
+            painter.setPen(overlap_pen)
+            painter.setBrush(QBrush(QColor(80, 235, 255, 45)))
+            for poly in self._overlap_polygons:
+                if not poly.isEmpty():
+                    painter.drawPolygon(poly)
+        if self._shared_edges:
+            edge_pen = QPen(QColor(80, 235, 255, 230), 2.5, Qt.PenStyle.SolidLine)
+            edge_pen.setCosmetic(True)
+            painter.setPen(edge_pen)
+            for edge in self._shared_edges:
+                painter.drawLine(edge)
+
+    def draw_edit_pane(self, *, painter: QPainter) -> None:
+        """Not editable on EditorPane."""
+
+    def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
+        """Reject EditorPane mouse press events because connectivity overlays are passive."""
+        _ = event
+        return False
+
+    def on_edit_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
+        """Reject EditorPane mouse move events because connectivity overlays are passive."""
+        _ = event
+        return False
+
+    def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
+        """Reject EditorPane mouse release events because connectivity overlays are passive."""
+        _ = event
+        return False
+
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        """Ignore keyboard arrow nudges because connectivity overlays are non-interactive."""
+        _ = (dx, dy)
+        return False
+
+    def set_zoom(self, *, zoom: float) -> None:
+        """Accept viewport zoom updates without mutating cosmetic pen widths."""
+        _ = zoom

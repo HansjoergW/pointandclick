@@ -230,7 +230,7 @@ def test_cutscene_runner_parallel_and_return_to_origin_flow() -> None:
         def get_entity(self, *, entity_id: str) -> MovingEntity | None:
             return entities.get(entity_id)
 
-        def get_walkbox(self) -> None:
+        def get_active_walkboxes(self) -> None:
             return None
 
     camera_mock = MagicMock(spec=CameraResolver)

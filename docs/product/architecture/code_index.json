@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T09:01:54.452828+00:00",
+  "generated_at": "2026-12-23T15:53:11.005803+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -452,7 +452,7 @@
     "src/pacframework/core/navigation/__init__.py": {
       "summary": "Navigation Framework package.",
       "layer": "core",
-      "hash": "sha256:c8e622870311f8ca87e8707b9c6f2c50277077818238e857adf5664c42c3e612",
+      "hash": "sha256:af7f0766c6fcf66a24f77fcf91e72a3aee92a9bc1951a41edd2ccaa1634d4370",
       "symbols": [
         "BoundingBox",
         "Dimension",
@@ -462,8 +462,12 @@
         "PixelPolygon",
         "Point",
         "Polygon",
+        "WalkboxConnection",
         "clamp_point_to_walkbox",
-        "find_path"
+        "clamp_point_to_walkboxes",
+        "find_connected_component_indices",
+        "find_path",
+        "find_walkbox_connections"
       ]
     },
     "src/pacframework/core/navigation/astar.py": {
@@ -484,7 +488,7 @@
     "src/pacframework/core/navigation/controllers/base.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:c5f65eca729aced41b8faf3ba57d2a1790ef1e295fdc1a1475cccfdc99781d4e",
+      "hash": "sha256:2f92ab4e375ea25a1e8d0b1723371415c6e83da0312a7d424d31290b1dfc5941",
       "symbols": [
         "BaseMovementConfig",
         "MovementController",
@@ -495,7 +499,7 @@
     "src/pacframework/core/navigation/controllers/destination.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:237dc8232541c39e064c95dfffd394f26e5ad77e51c338686131acd134f52ff8",
+      "hash": "sha256:ea3519734d855e8283d505436efb6c7abcc670ea5e987d39cab412f2e2042af9",
       "symbols": [
         "DestinationMovementConfig",
         "DestinationMovementController"
@@ -554,7 +558,7 @@
     "src/pacframework/core/navigation/pathfinding.py": {
       "summary": "Pathfinding orchestrator coordinating walkbox clamping, obstacle avoidance, and A* navigation.",
       "layer": "core",
-      "hash": "sha256:e2aaffd13c8a6908c3c17beea33e8ad08e148cbf5d747f1e31cc5f07398940a4",
+      "hash": "sha256:7cf1da5c80eec61a36885f76a9fbb4e2b3007f9f80209ce327ce7c73af3ab246",
       "symbols": [
         "clamp_point_outside_obstacles",
         "clamp_point_to_walkbox",
@@ -602,6 +606,25 @@
         "smooth_path"
       ]
     },
+    "src/pacframework/core/navigation/walkbox_graph.py": {
+      "summary": "Multi-walkbox connectivity graph, clamping, union LOS, and composite visibility graph.",
+      "layer": "core",
+      "hash": "sha256:276d618ef0916ace3b0a5fc7ef0d4f04b3f98532546ff9e4bbf593e2915d5f70",
+      "symbols": [
+        "CompositeVisibilityGraph",
+        "WalkboxConnection",
+        "clamp_point_to_walkboxes",
+        "clear_composite_visibility_graph_cache",
+        "collect_composite_walkbox_nodes",
+        "connect_composite_endpoints",
+        "find_connected_component_indices",
+        "find_walkbox_connections",
+        "get_or_build_composite_visibility_graph",
+        "is_composite_los_clear",
+        "is_segment_in_walkbox_union",
+        "smooth_composite_path"
+      ]
+    },
     "src/pacframework/core/registries/__init__.py": {
       "summary": "Component system base and registries.",
       "layer": "core",
@@ -646,7 +669,7 @@
     "src/pacframework/core/registries/cutscene.py": {
       "summary": "Cutscene Step Registry, Protocols, and Handlers.",
       "layer": "core",
-      "hash": "sha256:20872b1b69615c2854a85fe5871d67a2534ea64df4fa33a0227a6cc170d25d2a",
+      "hash": "sha256:90c2ddfd6c496e94e755a3ae3276ddfb5c66ee25a09e5ed65a8d5190c4a338ec",
       "symbols": [
         "CameraResolver",
         "CutsceneContext",
@@ -663,7 +686,7 @@
     "src/pacframework/core/registries/cutscene_handlers.py": {
       "summary": "Built-in cutscene step handlers registered with CutsceneStepRegistry.",
       "layer": "core",
-      "hash": "sha256:28498f24b4bcaee57c5735e3151c41f9f94f5dabd2b3d817c36fdcc013d4acfb",
+      "hash": "sha256:9f63a5b2a6f1afe0d77e147cea2eec540419e55e75cbb726154b3301d9135985",
       "symbols": [
         "handle_camera_reset",
         "handle_camera_zoom",
@@ -803,7 +826,7 @@
     "src/pacframework/core/scene/entities.py": {
       "summary": "Character classes — Manages positioning, movement, animations, and rendering.",
       "layer": "core",
-      "hash": "sha256:c58b4909fb86b813d80ba61339ab71c703c0d3af2080f2bf469528a42379d5cb",
+      "hash": "sha256:dad59192338309e418ffd4886b25f04e9324092c7e8a045248758130e4755d7d",
       "symbols": [
         "Entity",
         "MovingEntity",
@@ -822,7 +845,7 @@
     "src/pacframework/core/scene/models.py": {
       "summary": "Data models for scenes, scenery layers, and scene world bounds.",
       "layer": "core",
-      "hash": "sha256:bda68a6d234e35e96fb75354ae635136a1342aa9aee499b4e5e64503b66435f2",
+      "hash": "sha256:b6937af17bd760728366db375a8047780e94d1c47191831be41fe2ecef714f3f",
       "symbols": [
         "DrawingModel",
         "PlayerSceneModel",
@@ -831,13 +854,14 @@
         "SceneModel",
         "SceneryLayerModel",
         "SceneryModel",
+        "WalkboxModel",
         "WorldBoundsModel"
       ]
     },
     "src/pacframework/core/scene/scene_manager.py": {
       "summary": "Scene Manager — Manages the state of the active gameplay scene.",
       "layer": "core",
-      "hash": "sha256:9085b71a77fabf09cb1acdf78499a0c408beba1cf187abc1bafc88d85c385267",
+      "hash": "sha256:48c91dbb74c9c391a30c5eb0d1df82d0b3aa2ea851df2ca3423edc39567c92ae",
       "symbols": [
         "SceneManager",
         "evaluate_condition"
@@ -1030,7 +1054,7 @@
     "src/pacframework/presentation/interactions/scene_interaction_handler.py": {
       "summary": "Scene Interaction Handler.",
       "layer": "presentation",
-      "hash": "sha256:b448070c49ce7e9b2e05b1f3195868ee632a876a721c309a848eb74f7607670a",
+      "hash": "sha256:889c9087535bbe5b102f442952cefe2b9cde35fb74fad153f579f50d87055479",
       "symbols": [
         "SceneInteractionHandler"
       ]
@@ -1185,7 +1209,7 @@
     "src/pacframework/presentation/ui/scene_debug_renderer.py": {
       "summary": "Debug visualization renderer for scenes (walkboxes, hotspots, obstacles).",
       "layer": "presentation",
-      "hash": "sha256:297f618baece5c949c4c868555d442b674a5c5f7b17e488a3fabf2b764e7182a",
+      "hash": "sha256:9ddfb18c8a9bd0180f6c8813b7bbce7fad34651a4422c5ed7e57b148689864f4",
       "symbols": [
         "SceneDebugRenderer"
       ]
@@ -1193,7 +1217,7 @@
     "src/pacframework/presentation/ui/scene_section.py": {
       "summary": "Scene Section — Manages scene rendering and interaction within an Arcade View.",
       "layer": "presentation",
-      "hash": "sha256:c02146312dcab337ef49783eff2c6b92a3cbe2047f72e097e03458bd89550649",
+      "hash": "sha256:df57a2b25282a293e9ce2e714ed159e39e01ac6b45e0e68743833b9daef3a886",
       "symbols": [
         "SceneSection"
       ]
@@ -1539,7 +1563,7 @@
     "src/pacdesigner/app/workspace_coordinator.py": {
       "summary": "Coordinator managing workspace persistence, scene configuration, and preview lifecycle.",
       "layer": "designer.app",
-      "hash": "sha256:a834d7f01bff294d213e6c9cc76fbbf3b54242bbe889a35c4713070791e2aabc",
+      "hash": "sha256:1b0cfd781d06761471a45d84d560361909c6d3ae5a4e3012a7e3dad7258f1952",
       "symbols": [
         "WorkspaceCoordinator"
       ]
@@ -1613,7 +1637,7 @@
     "src/pacdesigner/canvaspane/elements/__init__.py": {
       "summary": "Concrete canvas elements for the scene designer canvas.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:f41c2608c73e3cca141b9a964d1d8b2e1810177a5dfc11b8e3e6b6d50604f688",
+      "hash": "sha256:727a14620e846c77ba60524d3d974384567a73fa8d42032fe25b5807b0d9e686",
       "symbols": [
         "BackgroundElement",
         "DrawableElement",
@@ -1622,6 +1646,7 @@
         "NavigationPointElement",
         "PlayerCharacterElement",
         "StaticAudioEmitterElement",
+        "WalkboxConnectivityElement",
         "WalkboxElement",
         "calculate_perspective_scale"
       ]
@@ -1709,8 +1734,9 @@
     "src/pacdesigner/canvaspane/elements/walkbox_element.py": {
       "summary": "Walkbox canvas element rendering passive reference boundary polygons on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:8c0bbbeaa62c2df97934b1e53a9c088b3751d0ef9ff52ff918baa2e3872daf42",
+      "hash": "sha256:9dcc61e33c352de498027aaae961aad9811d24e3aab622a6a86cf863c091ad90",
       "symbols": [
+        "WalkboxConnectivityElement",
         "WalkboxElement"
       ]
     },
@@ -1809,7 +1835,7 @@
     "src/pacdesigner/canvaspane/projection/geometry_projection.py": {
       "summary": "Geometry projection functions for walkboxes, hotspots, and navigation markers.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:64ca02f0203f07c086ddbdaf14d751b5363e84143bf2825fb0e860c5fe9102d4",
+      "hash": "sha256:4028024a1ec405b8d3849d727b753ae885d5b68cff25d646a61234bebc850b37",
       "symbols": [
         "project_geometry_elements"
       ]
@@ -1817,7 +1843,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:eb2f5eb3e8947a41cc31eaaa34d62694c71b90785e55835774adda16cb02909b",
+      "hash": "sha256:5614d5ad8d874498f770bd434f04d93887670c87b6b2493831eeb81b8a91dd9a",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1898,13 +1924,15 @@
     "src/pacdesigner/commands/__init__.py": {
       "summary": "",
       "layer": "designer.commands",
-      "hash": "sha256:7e9895bad9a63f8d2bffec1fa2389c383acaf4a3b72770a448b8b260e96d3f4e",
+      "hash": "sha256:6b3854970f09cdf4a75254882802f4132f44568e71d131f198429a1cf72025db",
       "symbols": [
         "AddHotspotCommand",
         "AddStaticAudioEmitterCommand",
+        "AddWalkboxCommand",
         "BaseCommand",
         "DeleteStaticAudioEmitterCommand",
         "DeleteVertexCommand",
+        "DeleteWalkboxCommand",
         "InsertVertexCommand",
         "ModifyEllipseGeometryCommand",
         "ModifyPatrolModeCommand",
@@ -1918,7 +1946,8 @@
         "UpdateDrawingAssetCommand",
         "UpdateDrawingAudioCommand",
         "UpdateHotspotPropertyCommand",
-        "UpdateStaticAudioEmitterCommand"
+        "UpdateStaticAudioEmitterCommand",
+        "UpdateWalkboxPropertyCommand"
       ]
     },
     "src/pacdesigner/commands/base_command.py": {
@@ -2030,7 +2059,7 @@
     "src/pacdesigner/commands/vertex_commands.py": {
       "summary": "Reversible commands for walkbox and hotspot vertex and polygon manipulations.",
       "layer": "designer.commands",
-      "hash": "sha256:d9c460c62ae4db2092a4030003d45547bdf97f7a75d04cf44232a65aa3b044b1",
+      "hash": "sha256:5194157936c599b50467008f3a8edd2b95414b88f2f39e84696c4384a36c0e5b",
       "symbols": [
         "DeleteVertexCommand",
         "InsertVertexCommand",
@@ -2038,6 +2067,16 @@
         "MoveMultipleVerticesCommand",
         "MoveWalkboxVertexCommand",
         "ReorderVertexCommand"
+      ]
+    },
+    "src/pacdesigner/commands/walkbox_commands.py": {
+      "summary": "Reversible QUndoCommands for creating, updating, and deleting scene walkboxes.",
+      "layer": "designer.commands",
+      "hash": "sha256:e58cd535a5d2545c5723bb5c70d67e3c0c9681763ac2f7bcc12cdd4d62639aac",
+      "symbols": [
+        "AddWalkboxCommand",
+        "DeleteWalkboxCommand",
+        "UpdateWalkboxPropertyCommand"
       ]
     },
     "src/pacdesigner/cutscene/__init__.py": {
@@ -2060,7 +2099,7 @@
     "src/pacdesigner/cutscene/preview_player.py": {
       "summary": "Lightweight non-mutating in-editor choreography preview player for pacdesigner.",
       "layer": "designer.cutscene",
-      "hash": "sha256:e8081467e1c3926eaf3ee6274115b1082b2d612581eb206aed218ba45fbe4a1e",
+      "hash": "sha256:11ef30a161c94b4584aa2eafcea259d90f4150cf6c96aa949b4624eea55a0faf",
       "symbols": [
         "CutscenePreviewPlayer",
         "DialogCallout",
@@ -2070,7 +2109,7 @@
     "src/pacdesigner/cutscene/sequencer_model.py": {
       "summary": "Sequencer tree projection, step factories, and inline validation for pacdesigner cutscenes.",
       "layer": "designer.cutscene",
-      "hash": "sha256:7dc290359b28e76d948c51c678b80006b39848858f2b52f27bed7aa48c6db4f3",
+      "hash": "sha256:d10758dbded306b8f305d55644aa96be4febf3902a52da21b7fdd89e785f65d3",
       "symbols": [
         "CutsceneSequencerModel",
         "SequencerNode",
@@ -2174,7 +2213,7 @@
     "src/pacdesigner/hierarchy/scene_tree_view.py": {
       "summary": "Tree view displaying scene component hierarchy with dual-column visibility toggles and selection sync.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:ffcc2cf397bae3e70bdb60c603de90de61f67eed5dcedb181017c51f1603fbdb",
+      "hash": "sha256:7ec7a907a3a0df4e9e89e3d15fb087374830b5da306e3d084782a17ac6dadba0",
       "symbols": [
         "SceneTreeView"
       ]
@@ -2182,7 +2221,7 @@
     "src/pacdesigner/hierarchy/tree_builder.py": {
       "summary": "Builder service for constructing SceneTreeModel hierarchy according to 3-pillar taxonomy.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:b4a35e7726d8e6274d8620112b81ff7b446362b7c1cabac5d7bcafb57f1a5e91",
+      "hash": "sha256:b7c442f2f63a701bf9ffd0cc3ece7f062ec3f256d2579ccc01df73d6e0263011",
       "symbols": [
         "TreeBuilder"
       ]
@@ -2198,7 +2237,7 @@
     "src/pacdesigner/hierarchy/tree_visibility_helper.py": {
       "summary": "Helper classes and logic for SceneTreeModel visibility toggles and state resolution.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:1d11b14654aa1402d7fad08cef399ce8f251137b42c9277f6b6756c168b07e6b",
+      "hash": "sha256:67cf7404e6fccbc050fc81f501a08c38a554cdeae37526101d83aa14cbc754ca",
       "symbols": [
         "TreeVisibilityHelper"
       ]
@@ -2320,7 +2359,7 @@
     "src/pacdesigner/inspector/inspector_panel.py": {
       "summary": "InspectorPanel hosting dynamic property forms based on active selection.",
       "layer": "designer.inspector",
-      "hash": "sha256:b966fb161d4c4b31aae9d6e3d762ce588749b24dd253c6ebbc4e68184e0dd95c",
+      "hash": "sha256:50a9f52ee28d456521663ea9659f9ae24ac1adf2e396a851407366fc8c286e86",
       "symbols": [
         "InspectorPanel",
         "InspectorWidgetProtocol"
@@ -2422,16 +2461,16 @@
     "src/pacdesigner/inspector/polygon_adapters.py": {
       "summary": "Adapters for adapting DocumentContext scene entities to CoordinateListAdapterProtocol.",
       "layer": "designer.inspector",
-      "hash": "sha256:0d5dd514f20371deb7907336721e6d6f55136b75bca6d4849ee3ca81cdf6a8bd",
+      "hash": "sha256:2894428cedc8ab910f5f0ee14bacbbf69f5f6615e7b7ab5e9349f251397b4742",
       "symbols": [
         "HotspotPolygonAdapter",
         "WalkboxPolygonAdapter"
       ]
     },
     "src/pacdesigner/inspector/walkbox_inspector.py": {
-      "summary": "WalkboxInspector providing numeric coordinate editors for walkbox polygon.",
+      "summary": "WalkboxInspector providing ID, enabled_if, and numeric coordinate editors for a walkbox polygon.",
       "layer": "designer.inspector",
-      "hash": "sha256:aab0608f179d253770773af8d3aba193f84b8c94d88343968da78bf6bd0fcf05",
+      "hash": "sha256:2ea8631230d9d6c73239c28ebe4580339afd02290c14beab60cf27fd90ae2d75",
       "symbols": [
         "WalkboxInspector"
       ]
@@ -2592,7 +2631,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:0d0ef64b11be1d24175098d9ee8f948bf8198eddc6aafa03ec2e3ad23be21387",
+      "hash": "sha256:4da3677a148befe5bb1a9c471c7f1b3e239319e97dc7b07788d0e58f6b4e6500",
       "symbols": [
         "DocumentContext"
       ]
@@ -2608,7 +2647,7 @@
     "src/pacdesigner/state/geometry_mutator.py": {
       "summary": "Mutators for modifying scene geometry (walkbox vertices and hotspots).",
       "layer": "designer.state",
-      "hash": "sha256:42b05b889d4589967e16c4e59745712e365978be14b508fb3d2515b518bd0648",
+      "hash": "sha256:ca4b5e3acdb9189135629c58e4bf9644400b73fb23b5fe362f0c8de3545ce897",
       "symbols": [
         "GeometryMutator"
       ]
@@ -2624,7 +2663,7 @@
     "src/pacdesigner/state/scene_io.py": {
       "summary": "Deterministic YAML serialization for scene models preserving coordinate flow sequences.",
       "layer": "designer.state",
-      "hash": "sha256:74bba9fd797bff09bab6dad2f2bb1693ca8ccc371917d1ab355955ea985c92c7",
+      "hash": "sha256:e0b3743607b06d55efc85bfee1e7b65de92d564b9d97ff72cc5ee325fc927b8f",
       "symbols": [
         "CustomYamlDumper",
         "FlowSequence",

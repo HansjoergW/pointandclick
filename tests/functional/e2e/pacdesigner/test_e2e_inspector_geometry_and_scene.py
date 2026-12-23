@@ -22,7 +22,7 @@ def test_inspector_context_switching_walkbox_and_polygon_detail(designer_driver:
 
     driver.step("Step 1: Verify empty placeholder and dynamic form mounting across selections")
     assert "Select an entity" in driver.get_empty_inspector_placeholder_text()
-    driver.select_tree_item(item_id="walkbox")
+    driver.select_tree_item(item_id="walkbox:main")
     assert driver.get_active_inspector_class_name() == "WalkboxInspector"
     walkbox_inspector_ref = driver.get_active_inspector_widget()
 

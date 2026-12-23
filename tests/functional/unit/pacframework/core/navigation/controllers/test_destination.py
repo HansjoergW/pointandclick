@@ -19,7 +19,7 @@ def test_destination_movement_controller():
         arrival_called = True
 
     walkbox = Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=200), Point(x=0, y=200)])
-    player.set_destination(target=Point(x=110, y=10), walkbox=walkbox, on_arrival=on_arrival)
+    player.set_destination(target=Point(x=110, y=10), walkboxes=[walkbox], on_arrival=on_arrival)
 
     assert player.is_moving
     assert len(player.waypoints) > 0
@@ -42,7 +42,7 @@ def test_swapping_controllers():
 
     # Move player
     walkbox = Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=200), Point(x=0, y=200)])
-    player.set_destination(target=Point(x=110, y=10), walkbox=walkbox)
+    player.set_destination(target=Point(x=110, y=10), walkboxes=[walkbox])
     assert player.is_moving
 
     # Temporarily freeze player by swapping controller
@@ -54,7 +54,7 @@ def test_swapping_controllers():
     # Swap back
     dest_controller = DestinationMovementController()
     player.movement_controller = dest_controller
-    dest_controller.set_destination(entity=player, target=Point(x=110, y=10), walkbox=walkbox)
+    dest_controller.set_destination(entity=player, target=Point(x=110, y=10), walkboxes=[walkbox])
     assert player.is_moving
     player.update(delta_time=1.0)
     assert player.x == 110.0

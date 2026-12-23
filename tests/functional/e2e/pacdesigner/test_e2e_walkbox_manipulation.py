@@ -21,7 +21,7 @@ def test_walkbox_multi_vertex_drag_and_undo(designer_driver: DesignerAppDriver) 
 
     # Step 1: Select walkbox
     driver.step("Step 1: Select walkbox entity and inspect initial coordinates")
-    driver.select_tree_item(item_id="walkbox")
+    driver.select_tree_item(item_id="walkbox:main")
     initial_coords = driver.get_walkbox_coordinates()
     assert len(initial_coords) == 4, f"Expected 4 initial vertices, got {len(initial_coords)}"
     assert not driver.is_dirty(), "Document should be clean initially."
@@ -70,3 +70,84 @@ def test_walkbox_multi_vertex_drag_and_undo(designer_driver: DesignerAppDriver) 
     redone_coords = driver.get_walkbox_coordinates()
     assert redone_coords == moved_coords, f"Expected redone coords {moved_coords}, got {redone_coords}"
     assert driver.is_dirty(), "Document should be dirty after redoing displacement."
+
+
+def _verify_walkbox_inspector_rename_and_condition(*, driver: DesignerAppDriver) -> None:
+    """Verify duplicate ID rejection, valid rename, and enabled_if trimming via QLineEdit signals."""
+    from PySide6.QtWidgets import QApplication
+
+    from pacdesigner.inspector.walkbox_inspector import WalkboxInspector
+
+    insp = driver.window.inspector_panel._current_widget
+    assert isinstance(insp, WalkboxInspector)
+    insp.id_edit.setText("main")
+    insp.id_edit.editingFinished.emit()
+    QApplication.processEvents()
+    assert insp.id_edit.text() == "walkbox_1"
+
+    insp.id_edit.setText("alcove")
+    insp.id_edit.editingFinished.emit()
+    QApplication.processEvents()
+    assert driver.context.selected_item_id == "walkbox:alcove"
+    insp = driver.window.inspector_panel._current_widget
+    assert isinstance(insp, WalkboxInspector)
+
+    insp.enabled_if_edit.setText("  bridge_open  ")
+    insp.enabled_if_edit.editingFinished.emit()
+    QApplication.processEvents()
+    alcove_wb = driver.context.get_walkbox(walkbox_id="alcove")
+    assert alcove_wb is not None
+    assert alcove_wb.enabled_if == "bridge_open"
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-DSN-001")
+def test_multi_walkbox_lifecycle_connectivity_and_inspector(designer_driver: DesignerAppDriver) -> None:
+    """UC-DSN-001: Multi-walkbox creation, WalkboxInspector ID/enabled_if, connectivity highlights, and delete/undo."""
+    from PySide6.QtWidgets import QLabel
+
+    from pacdesigner.canvaspane.elements.walkbox_element import WalkboxConnectivityElement, WalkboxElement
+    from pacdesigner.inspector.walkbox_inspector import WalkboxInspector
+
+    driver = designer_driver
+
+    driver.step("Step 1: Verify Walkboxes group node mounts empty placeholder and activates no edit handles")
+    driver.select_tree_item(item_id="walkboxes")
+    assert isinstance(driver.window.inspector_panel._current_widget, QLabel)
+    assert driver.scene_model is not None
+    assert driver.scene_model.selected_id is None
+
+    driver.step("Step 2: Add a second walkbox via hierarchy context menu QAction and verify auto-selection")
+    driver.add_walkbox_via_tree_context_menu()
+    assert [wb.id for wb in driver.context.scene.player.walkboxes] == ["main", "walkbox_1"]
+    assert driver.context.selected_item_id == "walkbox:walkbox_1"
+    assert isinstance(driver.window.inspector_panel._current_widget, WalkboxInspector)
+
+    driver.step("Step 3: Rename walkbox_1 to alcove and set enabled_if via QLineEdit signals, rejecting duplicate IDs")
+    _verify_walkbox_inspector_rename_and_condition(driver=driver)
+
+    driver.step("Step 4: Verify GuidePane conditional outline and connectivity highlight between overlapping walkboxes")
+    alcove_elem = driver.scene_model.get_element(entity_id="walkbox:alcove")
+    assert isinstance(alcove_elem, WalkboxElement)
+    assert alcove_elem.is_conditional is True
+    driver.context.update_walkbox_vertices(
+        walkbox_id="alcove",
+        vertices=[(60, 40), (140, 40), (140, 90), (60, 90)],
+    )
+    conn_elem = driver.scene_model.get_element(entity_id="walkbox_connectivity")
+    assert isinstance(conn_elem, WalkboxConnectivityElement)
+    assert len(conn_elem.overlap_polygons) >= 1
+
+    driver.step("Step 5: Delete alcove walkbox via Del key and verify undo restores it at exact index")
+    driver.select_tree_item(item_id="walkbox:alcove")
+    driver.press_delete_on_tree()
+    assert [wb.id for wb in driver.context.scene.player.walkboxes] == ["main"]
+    assert driver.context.selected_item_id is None
+
+    driver.select_tree_item(item_id="walkbox:main")
+    driver.press_delete_on_tree()
+    assert [wb.id for wb in driver.context.scene.player.walkboxes] == ["main"]
+
+    driver.undo()
+    assert [wb.id for wb in driver.context.scene.player.walkboxes] == ["main", "alcove"]
+    assert driver.context.scene.player.walkboxes[1].enabled_if == "bridge_open"

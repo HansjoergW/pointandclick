@@ -140,6 +140,9 @@ class SceneTreeView(QTreeView):
             del_emitter_act = menu.addAction(f"Delete Audio Emitter '{emitter_id}'")
             del_emitter_act.triggered.connect(lambda: self._delete_static_audio_emitter(emitter_id=emitter_id))
             return
+        if item_id == "walkboxes" or (item_id and item_id.startswith("walkbox:")):
+            self._populate_walkbox_menu(menu=menu, item_id=item_id)
+            return
         if item_id == "drawings":
             add_act = menu.addAction("Add Drawing...")
             add_act.triggered.connect(self._prompt_add_drawing)
@@ -171,6 +174,17 @@ class SceneTreeView(QTreeView):
         elif item_id and self._context.get_drawing(drawing_id=item_id):
             del_act = menu.addAction(f"Delete Drawing '{item_id}'")
             del_act.triggered.connect(lambda: self._delete_drawing(drawing_id=item_id))
+
+    def _populate_walkbox_menu(self, *, menu: QMenu, item_id: str) -> None:
+        """Populate context menu actions for the Walkboxes group or individual walkbox nodes."""
+        if item_id == "walkboxes":
+            add_wb_act = menu.addAction("Add Walkbox")
+            add_wb_act.triggered.connect(self._create_walkbox)
+            return
+        wb_id = item_id.removeprefix("walkbox:")
+        del_wb_act = menu.addAction(f"Delete Walkbox '{wb_id}'")
+        del_wb_act.setEnabled(len(self._context.scene.player.walkboxes) > 1)
+        del_wb_act.triggered.connect(lambda: self._delete_walkbox(walkbox_id=wb_id))
 
     def _exec_menu(self, *, menu: QMenu, pos: QPoint) -> None:
         """Display popup context menu at global coordinate."""
@@ -314,6 +328,11 @@ class SceneTreeView(QTreeView):
                 self._delete_static_audio_emitter(emitter_id=selected_id.removeprefix("audio_emitter:"))
                 event.accept()
                 return
+            if selected_id and selected_id.startswith("walkbox:"):
+                if len(self._context.scene.player.walkboxes) > 1:
+                    self._delete_walkbox(walkbox_id=selected_id.removeprefix("walkbox:"))
+                event.accept()
+                return
         super().keyPressEvent(event)
 
     def _create_static_audio_emitter(self) -> None:
@@ -337,6 +356,36 @@ class SceneTreeView(QTreeView):
         """Delete a static positional audio emitter via undo stack."""
         cmd = DeleteStaticAudioEmitterCommand(context=self._context, emitter_id=emitter_id)
         self._context.push_command(command=cmd)
+
+    def _create_walkbox(self) -> None:
+        """Create a new viewport-centered 4-vertex walkbox via undo stack and select it."""
+        from pacdesigner.commands.walkbox_commands import AddWalkboxCommand
+        from pacframework.core.scene.models import WalkboxModel
+
+        width, height = self._context.target_dimensions
+        cx = width / 2.0
+        cy = height / 2.0
+        half_w = 100.0
+        half_h = 50.0
+        new_id = self._context.generate_unique_walkbox_id()
+        polygon = PixelPolygon(
+            vertices=[
+                PixelPoint(x=round(cx - half_w), y=round(cy - half_h)),
+                PixelPoint(x=round(cx + half_w), y=round(cy - half_h)),
+                PixelPoint(x=round(cx + half_w), y=round(cy + half_h)),
+                PixelPoint(x=round(cx - half_w), y=round(cy + half_h)),
+            ]
+        )
+        wb = WalkboxModel(id=new_id, polygon=polygon, enabled_if=None)
+        self._context.push_command(command=AddWalkboxCommand(context=self._context, walkbox=wb))
+
+    def _delete_walkbox(self, *, walkbox_id: str) -> None:
+        """Delete a walkbox via undo stack when more than one walkbox exists."""
+        from pacdesigner.commands.walkbox_commands import DeleteWalkboxCommand
+
+        if len(self._context.scene.player.walkboxes) <= 1:
+            return
+        self._context.push_command(command=DeleteWalkboxCommand(context=self._context, walkbox_id=walkbox_id))
 
     def _add_layer(self) -> None:
         """Create and append a default parallax layer via undo stack."""

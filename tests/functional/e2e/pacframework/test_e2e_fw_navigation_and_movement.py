@@ -125,3 +125,40 @@ def test_autonomous_controllers_and_scene_entrance(
     assert driver.current_scene_id == "scene_secondary"
     assert abs(driver.player_position.x - 520.0) <= 5.0
     assert abs(driver.player_position.y - 75.0) <= 5.0
+
+
+def _inject_multi_walkbox_bridge(scene_data: dict[str, Any]) -> None:
+    """Replace scene_primary walkboxes with a main street + conditional bridge + far island."""
+    player = scene_data.setdefault("player", {})
+    player["start_point"] = [100, 50]
+    player["walkboxes"] = [
+        {"id": "west_bank", "polygon": [[40, 30], [200, 30], [200, 80], [40, 80]]},
+        {
+            "id": "drawbridge",
+            "polygon": [[200, 40], [320, 40], [320, 70], [200, 70]],
+            "enabled_if": "door_unlocked",
+        },
+        {"id": "east_bank", "polygon": [[320, 30], [500, 30], [500, 80], [320, 80]]},
+    ]
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-FW-006")
+def test_multi_walkbox_overlap_connectivity_and_conditional_toggling(
+    gameplay_driver_factory: tuple[Path, Callable[..., GameplayAppDriver]],
+) -> None:
+    """UC-FW-006: Multi-walkbox island clamping when bridge disabled and seamless routing when enabled_if activates."""
+    assets_dir, make_driver = gameplay_driver_factory
+    patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_inject_multi_walkbox_bridge)
+    driver = make_driver(starting_scene="scene_primary")
+
+    driver.step("Step 1: With bridge disabled, clicking east_bank clamps player to west_bank edge (x <= 200)")
+    driver.click_world(x=420.0, y=55.0)
+    driver.advance_until(predicate=lambda d: not d.is_player_moving, timeout_s=6.0)
+    assert driver.player_position.x <= 202.0
+
+    driver.step("Step 2: Enable bridge via Ink flag and verify player routes across bridge to east_bank")
+    driver.set_story_variable(var_name="door_unlocked", value=True)
+    driver.click_world(x=420.0, y=55.0)
+    driver.advance_until(predicate=lambda d: not d.is_player_moving, timeout_s=8.0)
+    assert abs(driver.player_position.x - 420.0) <= 5.0

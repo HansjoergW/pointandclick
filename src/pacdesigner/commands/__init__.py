@@ -25,13 +25,20 @@ from pacdesigner.commands.vertex_commands import (
     MoveWalkboxVertexCommand,
     ReorderVertexCommand,
 )
+from pacdesigner.commands.walkbox_commands import (
+    AddWalkboxCommand,
+    DeleteWalkboxCommand,
+    UpdateWalkboxPropertyCommand,
+)
 
 __all__ = [
     "AddHotspotCommand",
     "AddStaticAudioEmitterCommand",
+    "AddWalkboxCommand",
     "BaseCommand",
     "DeleteStaticAudioEmitterCommand",
     "DeleteVertexCommand",
+    "DeleteWalkboxCommand",
     "InsertVertexCommand",
     "ModifyEllipseGeometryCommand",
     "ModifyPatrolModeCommand",
@@ -46,4 +53,5 @@ __all__ = [
     "UpdateDrawingAudioCommand",
     "UpdateHotspotPropertyCommand",
     "UpdateStaticAudioEmitterCommand",
+    "UpdateWalkboxPropertyCommand",
 ]

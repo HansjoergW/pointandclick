@@ -194,14 +194,21 @@ class TreeBuilder:
             )
         nav_node.add_child(child=entrances_group)
 
-        # Walkbox
-        nav_node.add_child(
-            child=TreeNode(
-                title="Walkbox",
-                item_id="walkbox",
-                category="player_navigation",
-            )
+        # Walkboxes
+        walkboxes_group = TreeNode(
+            title="Walkboxes",
+            item_id="walkboxes",
+            category="player_navigation",
         )
+        for wb in scene.player.walkboxes:
+            walkboxes_group.add_child(
+                child=TreeNode(
+                    title=wb.id,
+                    item_id=f"walkbox:{wb.id}",
+                    category="player_navigation",
+                )
+            )
+        nav_node.add_child(child=walkboxes_group)
 
         # Static Obstacles
         nav_node.add_child(

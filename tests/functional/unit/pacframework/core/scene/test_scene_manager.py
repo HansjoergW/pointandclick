@@ -4,7 +4,9 @@ import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.entities import Entity
+from pacframework.core.scene.models import WalkboxModel
 from pacframework.core.scene.scene_manager import SceneManager
 
 SCENES_PATH = SUPPORT_RESOURCES_DIR / "data" / "scenes"
@@ -35,11 +37,47 @@ class TestSceneManager:
     def test_point_in_walkbox(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         scene = sm.load_scene(scene_id="scene_primary")
-        walkbox = scene.player.walkbox
+        walkbox = scene.player.walkboxes[0].polygon
         cx = sum(p.x for p in walkbox.vertices) / len(walkbox.vertices)
         cy = sum(p.y for p in walkbox.vertices) / len(walkbox.vertices)
         assert sm.is_walkable(position=Point(x=cx, y=cy)) is True
         assert sm.is_walkable(position=Point(x=cx, y=cy + 300)) is False
+
+    @pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-001-C-004", hash="64889")
+    def test_get_active_walkboxes_filters_by_enabled_if(self) -> None:
+        """SceneManager.get_active_walkboxes evaluates enabled_if via condition_evaluator."""
+        flags = {"bridge_open": False}
+        sm = SceneManager(
+            scenes_path=SCENES_PATH,
+            assets_path=ASSETS_PATH,
+            condition_evaluator=lambda name: flags.get(name, False),
+        )
+        scene = sm.load_scene(scene_id="scene_primary")
+        scene.player.walkboxes.append(
+            WalkboxModel(
+                id="bridge",
+                polygon=PixelPolygon(
+                    vertices=[
+                        PixelPoint(x=700, y=30),
+                        PixelPoint(x=800, y=30),
+                        PixelPoint(x=800, y=80),
+                        PixelPoint(x=700, y=80),
+                    ]
+                ),
+                enabled_if="bridge_open",
+            )
+        )
+
+        active_before = sm.get_active_walkboxes()
+        assert active_before is not None
+        assert len(active_before) == 1
+        assert sm.is_walkable(position=Point(x=750, y=50)) is False
+
+        flags["bridge_open"] = True
+        active_after = sm.get_active_walkboxes()
+        assert active_after is not None
+        assert len(active_after) == 2
+        assert sm.is_walkable(position=Point(x=750, y=50)) is True
 
     @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-001-C-002", hash="06a9f")
     def test_hotspot_detection(self):
@@ -62,7 +100,7 @@ class TestSceneManager:
         assert hotspot is not None
         assert hotspot.id == "npc_character"
 
-        walkbox = scene.player.walkbox
+        walkbox = scene.player.walkboxes[0].polygon
         w_cx = sum(p.x for p in walkbox.vertices) / len(walkbox.vertices)
         w_cy = sum(p.y for p in walkbox.vertices) / len(walkbox.vertices)
         assert sm.get_hotspot_at(position=Point(x=w_cx, y=w_cy)) is None

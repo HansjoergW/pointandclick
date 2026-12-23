@@ -82,7 +82,7 @@ class SceneSection(arcade.Section):
             scene_manager=self.scene_manager,
             player=self.player,
             event_bus=self.event_bus,
-            walkbox_provider=self._get_walkbox_data,
+            walkboxes_provider=self._get_walkboxes_data,
             selected_item_id_provider=lambda: self.selected_item_id,
         )
         self.debug_mode: bool = False
@@ -257,11 +257,9 @@ class SceneSection(arcade.Section):
         # 6. Debug outlines
         self.draw_debug()
 
-    def _get_walkbox_data(self) -> Polygon | None:
-        """Extract walkbox polygon from current scene definition."""
-        if self.scene_manager.current_scene:
-            return self.scene_manager.current_scene.player.walkbox.to_polygon()
-        return None
+    def _get_walkboxes_data(self) -> list[Polygon] | None:
+        """Extract active walkbox polygons from current scene definition."""
+        return self.scene_manager.get_active_walkboxes()
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Handle click events: hotspot activation or player pathfinding walk.

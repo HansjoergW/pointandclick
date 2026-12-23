@@ -16,7 +16,7 @@ from pacframework.core.audio.models import AudioEmitterModel
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.core.scene.drawings import DrawingBaseModel
-from pacframework.core.scene.models import SceneModel
+from pacframework.core.scene.models import SceneModel, WalkboxModel
 
 
 class DocumentContext(QObject):
@@ -255,9 +255,12 @@ class DocumentContext(QObject):
         self._set_dirty(is_dirty=False)
         self.scene_saved.emit()
 
-    def update_walkbox_vertices(self, *, vertices: list[tuple[int, int]]) -> None:
-        """Update the walkbox polygon vertices."""
-        if GeometryMutator.update_walkbox_vertices(scene=self._scene, vertices=vertices):
+    def update_walkbox_vertices(self, *, vertices: list[tuple[int, int]], walkbox_id: str | None = None) -> None:
+        """Update the polygon vertices of a named walkbox (defaulting to the first walkbox)."""
+        target_id = walkbox_id or (self._scene.player.walkboxes[0].id if self._scene.player.walkboxes else "")
+        if target_id and GeometryMutator.update_walkbox_vertices(
+            scene=self._scene, walkbox_id=target_id, vertices=vertices
+        ):
             self._set_dirty(is_dirty=True)
             self.walkbox_changed.emit()
 
@@ -531,6 +534,78 @@ class DocumentContext(QObject):
         self.scene_structure_changed.emit()
         self.environment_changed.emit()
         return removed
+
+    def get_walkbox(self, *, walkbox_id: str) -> WalkboxModel | None:
+        """Look up a WalkboxModel by ID in the active scene."""
+        return next((wb for wb in self._scene.player.walkboxes if wb.id == walkbox_id), None)
+
+    def is_walkbox_id_unique(self, *, candidate_id: str, exclude_id: str | None = None) -> bool:
+        """Check whether candidate_id is non-empty and unique across player.walkboxes."""
+        trimmed = candidate_id.strip()
+        if not trimmed:
+            return False
+        return all(wb.id != trimmed or wb.id == exclude_id for wb in self._scene.player.walkboxes)
+
+    def generate_unique_walkbox_id(self, *, prefix: str = "walkbox") -> str:
+        """Generate the lowest unused sequential walkbox ID (walkbox_1, walkbox_2, ...)."""
+        existing = {wb.id for wb in self._scene.player.walkboxes}
+        idx = 1
+        while f"{prefix}_{idx}" in existing:
+            idx += 1
+        return f"{prefix}_{idx}"
+
+    def add_walkbox(self, *, walkbox: WalkboxModel, index: int | None = None) -> None:
+        """Insert a WalkboxModel into player.walkboxes and emit structural and walkbox signals."""
+        copy = walkbox.model_copy(deep=True)
+        if index is None or index >= len(self._scene.player.walkboxes):
+            self._scene.player.walkboxes.append(copy)
+        else:
+            self._scene.player.walkboxes.insert(max(0, index), copy)
+        self._set_dirty(is_dirty=True)
+        self.scene_structure_changed.emit()
+        self.walkbox_changed.emit()
+
+    def update_walkbox_properties(
+        self,
+        *,
+        walkbox_id: str,
+        new_id: str,
+        enabled_if: str | None,
+    ) -> bool:
+        """Update a WalkboxModel's id and enabled_if, preserving selection and visibility on rename."""
+        wb = self.get_walkbox(walkbox_id=walkbox_id)
+        if wb is None:
+            return False
+        old_key = f"walkbox:{wb.id}"
+        new_key = f"walkbox:{new_id}"
+        renamed = wb.id != new_id
+        wb.id = new_id
+        wb.enabled_if = enabled_if
+        if renamed:
+            self._visibility.rename_item(old_entity_id=old_key, new_entity_id=new_key)
+        self._set_dirty(is_dirty=True)
+        if renamed:
+            self.scene_structure_changed.emit()
+            if self._selected_item_id == old_key:
+                self.set_selection(item_id=new_key)
+        self.walkbox_changed.emit()
+        return True
+
+    def remove_walkbox(self, *, walkbox_id: str) -> tuple[int, WalkboxModel] | None:
+        """Remove a WalkboxModel by ID (enforcing min_length=1) and clear dangling selection."""
+        walkboxes = self._scene.player.walkboxes
+        if len(walkboxes) <= 1:
+            return None
+        for idx, wb in enumerate(walkboxes):
+            if wb.id == walkbox_id:
+                removed = walkboxes.pop(idx)
+                if self._selected_item_id == f"walkbox:{walkbox_id}":
+                    self.set_selection(item_id=None)
+                self._set_dirty(is_dirty=True)
+                self.scene_structure_changed.emit()
+                self.walkbox_changed.emit()
+                return (idx, removed)
+        return None
 
     def _set_dirty(self, *, is_dirty: bool) -> None:
         """Set dirty flag and emit dirty_changed if state changed."""

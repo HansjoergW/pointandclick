@@ -29,9 +29,9 @@ class CanvasDriverMixin:
 
     def select_walkbox(self) -> None:
         """Select the walkbox item in context and sync canvas pane selection."""
-        self._context.set_selection(item_id="walkbox")
+        self._context.set_selection(item_id="walkbox:main")
         if self._scene_model is not None:
-            self._scene_model.set_selection(entity_id="walkbox_main")
+            self._scene_model.set_selection(entity_id="walkbox:main")
         self._pace("Selected Walkbox entity")
 
     def select_vertices(self, *, indices: list[int]) -> None:
@@ -42,7 +42,7 @@ class CanvasDriverMixin:
         """
         if self._scene_model is None or not indices:
             return
-        walkbox_elem = self._scene_model.get_element(entity_id="walkbox_main")
+        walkbox_elem = self._scene_model.get_element(entity_id="walkbox:main")
         assert isinstance(walkbox_elem, WalkboxElement), "WalkboxElement not found in CanvasSceneModel."
         canvas = self._window.canvas_view
         for i, idx in enumerate(indices):
@@ -88,7 +88,7 @@ class CanvasDriverMixin:
         """
         if self._scene_model is None:
             return
-        walkbox_elem = self._scene_model.get_element(entity_id="walkbox_main")
+        walkbox_elem = self._scene_model.get_element(entity_id="walkbox:main")
         assert isinstance(walkbox_elem, WalkboxElement), "WalkboxElement not found in CanvasSceneModel."
         pt = walkbox_elem.polygon.at(primary_index)
         start = Point(x=float(pt.x()), y=float(pt.y()))
@@ -99,9 +99,9 @@ class CanvasDriverMixin:
     def get_walkbox_coordinates(self) -> list[tuple[float, float]]:
         """Get the current walkbox coordinates from DocumentContext in game coordinates."""
         scene = self._context.scene
-        if scene.player is None or scene.player.walkbox is None:
+        if scene.player is None or not scene.player.walkboxes:
             return []
-        return [(float(pt.x), float(pt.y)) for pt in scene.player.walkbox.vertices]
+        return [(float(pt.x), float(pt.y)) for pt in scene.player.walkboxes[0].polygon.vertices]
 
     def toggle_main_pane(self, *, pane: Literal["game", "guide", "edit"], visible: bool) -> None:
         """Toggle master pane visibility action.

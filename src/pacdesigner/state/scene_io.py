@@ -199,9 +199,11 @@ class SceneIO:
                 PixelPoint(x=100, y=150),
             ]
         )
+        from pacframework.core.scene.models import WalkboxModel
+
         player = PlayerSceneModel(
             start_point=PixelPoint(x=400, y=100),
-            walkbox=default_walkbox,
+            walkboxes=[WalkboxModel(id="main", polygon=default_walkbox)],
             initial_action="wait",
             entrances={"default": EntranceModel(position=PixelPoint(x=400, y=100), direction="down")},
         )

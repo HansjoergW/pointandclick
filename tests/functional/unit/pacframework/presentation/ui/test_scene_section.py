@@ -6,7 +6,7 @@ from pacframework.core.events.bus import EventBus
 from pacframework.core.navigation.geometry import Dimension, Point
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
-from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
+from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel, WalkboxModel
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.ui.scene_section import SceneSection
@@ -52,14 +52,19 @@ class TestSceneSection:
             id="mock_street",
             player=PlayerSceneModel(
                 start_point=PixelPoint(x=100, y=50),
-                walkbox=PixelPolygon(
-                    vertices=[
-                        PixelPoint(x=0, y=0),
-                        PixelPoint(x=500, y=0),
-                        PixelPoint(x=500, y=200),
-                        PixelPoint(x=0, y=200),
-                    ]
-                ),
+                walkboxes=[
+                    WalkboxModel(
+                        id="main",
+                        polygon=PixelPolygon(
+                            vertices=[
+                                PixelPoint(x=0, y=0),
+                                PixelPoint(x=500, y=0),
+                                PixelPoint(x=500, y=200),
+                                PixelPoint(x=0, y=200),
+                            ]
+                        ),
+                    )
+                ],
                 initial_action="wait",
             ),
             scenery=SceneryModel(

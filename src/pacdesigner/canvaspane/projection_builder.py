@@ -80,10 +80,10 @@ class SceneProjectionBuilder(QObject):
 
     def _resolve_selection(self, *, item_id: str | None) -> tuple[str | None, str]:
         """Resolves DocumentContext item_id to (element_id, edit_mode)."""
-        if item_id is None:
+        if item_id is None or item_id == "walkboxes":
             return None, "anchor"
-        if item_id == "walkbox":
-            return "walkbox_main", "anchor"
+        if item_id.startswith("walkbox:"):
+            return item_id, "anchor"
         if ":" in item_id:
             parent_id, aspect = item_id.split(":", 1)
             if aspect == "movement":
@@ -291,14 +291,20 @@ class SceneProjectionBuilder(QObject):
         self._rebuild_geometry()
 
     def _rebuild_geometry(self) -> None:
-        """Projects walkbox, hotspots, and navigation points into CanvasSceneModel, preserving selection."""
+        """Projects walkboxes, hotspots, and navigation points into CanvasSceneModel, preserving selection."""
+        from pacdesigner.canvaspane.elements.walkbox_element import WalkboxConnectivityElement, WalkboxElement
+
         prev_selected_id = self._scene_model.selected_id or self._context.selected_item_id
-        if prev_selected_id == "walkbox":
-            prev_selected_id = "walkbox_main"
+        if prev_selected_id == "walkboxes":
+            prev_selected_id = None
         prev_elem = self._scene_model.get_element(entity_id=prev_selected_id) if prev_selected_id else None
         prev_indices: set[int] = set()
         if isinstance(prev_elem, VertexSelectableElement):
             prev_indices = set(prev_elem.selected_vertex_indices)
+
+        for existing in list(self._scene_model.elements):
+            if isinstance(existing, (WalkboxElement, WalkboxConnectivityElement)):
+                self._scene_model.remove_element(entity_id=existing.id)
 
         _, target_h = self._context.target_dimensions
         project_geometry_elements(
@@ -306,21 +312,37 @@ class SceneProjectionBuilder(QObject):
             scene_model=self._scene_model,
             scene_height=float(target_h),
         )
-        if prev_selected_id:
+        if prev_selected_id and self._scene_model.get_element(entity_id=prev_selected_id) is not None:
             self._scene_model.set_selection(entity_id=prev_selected_id)
             if prev_indices:
                 new_elem = self._scene_model.get_element(entity_id=prev_selected_id)
                 if isinstance(new_elem, VertexSelectableElement):
                     new_elem.restore_selected_vertex_indices(indices=prev_indices)
 
+    def _rebuild_walkbox_connectivity(self) -> None:
+        """Refresh only the WalkboxConnectivityElement overlay without replacing WalkboxElements."""
+        from pacdesigner.canvaspane.elements.walkbox_element import WalkboxConnectivityElement
+        from pacdesigner.canvaspane.projection.geometry_projection import _project_walkbox_connectivity_elements
+
+        for existing in list(self._scene_model.elements):
+            if isinstance(existing, WalkboxConnectivityElement):
+                self._scene_model.remove_element(entity_id=existing.id)
+        _, target_h = self._context.target_dimensions
+        _project_walkbox_connectivity_elements(
+            context=self._context,
+            scene_model=self._scene_model,
+            scene_height=float(target_h),
+        )
+
     def _on_layer_visibility_changed(self, *, layer_name: str, visible: bool) -> None:
         """Updates visibility of elements on layer visibility change."""
         if layer_name in ("background", "foreground"):
             self._update_scenery_surface_visibility(layer_name=layer_name, visible=visible)
         elif layer_name == "walkbox":
-            wb = self._scene_model.get_element(entity_id="walkbox_main")
-            if wb is not None:
-                wb.set_visible_in_guide_pane(visible=visible)
+            for wb in self._context.scene.player.walkboxes:
+                elem = self._scene_model.get_element(entity_id=f"walkbox:{wb.id}")
+                if elem is not None:
+                    elem.set_visible_in_guide_pane(visible=visible)
         elif layer_name == "hotspots":
             self._update_hotspots_layer_visibility(visible=visible)
         elif layer_name == "drawings":
@@ -379,8 +401,20 @@ class SceneProjectionBuilder(QObject):
                 drawing_elem.set_audio_guide_visible(visible=visible)
             return
 
-        target_id = "walkbox_main" if entity_id == "walkbox" else entity_id
-        elem = self._scene_model.get_element(entity_id=target_id)
+        if (entity_id.startswith("walkbox:") or entity_id == "walkboxes") and pane == "guide":
+            if entity_id == "walkboxes":
+                for wb in self._context.scene.player.walkboxes:
+                    wb_elem = self._scene_model.get_element(entity_id=f"walkbox:{wb.id}")
+                    if wb_elem is not None:
+                        wb_elem.set_visible_in_guide_pane(visible=visible)
+            else:
+                wb_elem = self._scene_model.get_element(entity_id=entity_id)
+                if wb_elem is not None:
+                    wb_elem.set_visible_in_guide_pane(visible=visible)
+            self._rebuild_walkbox_connectivity()
+            return
+
+        elem = self._scene_model.get_element(entity_id=entity_id)
         if elem is None and not entity_id.startswith("hotspot:"):
             elem = self._scene_model.get_element(entity_id=f"hotspot:{entity_id}")
 

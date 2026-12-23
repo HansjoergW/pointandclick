@@ -4,7 +4,7 @@ Encapsulates mouse click dispatching, hotspot hit detection, and player walk-to 
 """
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 from pacframework.core.events import HotspotClickedEvent
 from pacframework.core.events.bus import EventBus
@@ -24,7 +24,7 @@ class SceneInteractionHandler:
         scene_manager: SceneManager,
         player: PlayerCharacterEntity,
         event_bus: EventBus,
-        walkbox_provider: Callable[[], Polygon | None],
+        walkboxes_provider: Callable[[], Sequence[Polygon] | None],
         selected_item_id_provider: Callable[[], str | None],
     ) -> None:
         """Initialize SceneInteractionHandler.
@@ -33,13 +33,13 @@ class SceneInteractionHandler:
             scene_manager: SceneManager instance for hotspot and walkability checks.
             player: PlayerCharacterEntity instance for navigation dispatching.
             event_bus: EventBus for publishing hotspot events.
-            walkbox_provider: Callback providing the active scene walkbox.
+            walkboxes_provider: Callback providing the active scene walkbox polygons.
             selected_item_id_provider: Callback providing the currently selected inventory item ID.
         """
         self.scene_manager = scene_manager
         self.player = player
         self.event_bus = event_bus
-        self._walkbox_provider = walkbox_provider
+        self._walkboxes_provider = walkboxes_provider
         self._selected_item_id_provider = selected_item_id_provider
 
     def handle_mouse_press(
@@ -66,7 +66,7 @@ class SceneInteractionHandler:
         if hotspot:
             logger.info("Clicked hotspot: %s (%s)", hotspot.id, hotspot.name)
             walk_to = self.scene_manager.get_resolved_walk_to(hotspot=hotspot)
-            walkbox = self._walkbox_provider()
+            walkboxes = self._walkboxes_provider()
             selected_item_id = self._selected_item_id_provider()
 
             def execute_action() -> None:
@@ -81,7 +81,7 @@ class SceneInteractionHandler:
             if walk_to:
                 self.player.set_destination(
                     target=walk_to,
-                    walkbox=walkbox,
+                    walkboxes=walkboxes,
                     on_arrival=execute_action,
                     obstacles=obstacles,
                 )
@@ -91,11 +91,11 @@ class SceneInteractionHandler:
 
         if self.scene_manager.is_walkable(position=click_pos):
             logger.info("Clicked walkable area at (%s, %s)", click_pos.x, click_pos.y)
-            walkbox = self._walkbox_provider()
+            walkboxes = self._walkboxes_provider()
             obstacles = self.scene_manager.get_active_obstacles()
             self.player.set_destination(
                 target=click_pos,
-                walkbox=walkbox,
+                walkboxes=walkboxes,
                 obstacles=obstacles,
             )
             return True

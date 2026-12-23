@@ -65,7 +65,7 @@ def _verify_walkbox_visibility(*, driver: DesignerAppDriver, model: CanvasSceneM
     """Verify walkbox guide visibility toggle and repaint triggering (Steps 7-8)."""
     window = driver.window
     context = driver.context
-    walkbox_element = model.get_element(entity_id="walkbox_main")
+    walkbox_element = model.get_element(entity_id="walkbox:main")
     barrel_element = model.get_element(entity_id="barrel_1")
     assert walkbox_element is not None
     assert barrel_element is not None
@@ -82,13 +82,13 @@ def _verify_walkbox_visibility(*, driver: DesignerAppDriver, model: CanvasSceneM
 
     window._canvas_view.update = tracked_update
     try:
-        driver.toggle_hierarchy_visibility(item_id="walkbox", column="guide", checked=False)
+        driver.toggle_hierarchy_visibility(item_id="walkbox:main", column="guide", checked=False)
         assert update_count > 0, "CanvasPaneWidget.update() must be triggered on hierarchy visibility change"
     finally:
         window._canvas_view.update = original_update
 
-    assert context.get_item_visible(entity_id="walkbox", pane="guide") is False
-    assert context.get_item_visible(entity_id="walkbox", pane="game") is True
+    assert context.get_item_visible(entity_id="walkbox:main", pane="guide") is False
+    assert context.get_item_visible(entity_id="walkbox:main", pane="game") is True
     assert context.game_pane_visible is True
     assert context.guide_pane_visible is True
     assert walkbox_element.is_visible_in_guide_pane is False
@@ -96,8 +96,8 @@ def _verify_walkbox_visibility(*, driver: DesignerAppDriver, model: CanvasSceneM
 
     # Step 8: Re-check Walkbox in Guide column
     driver.step("Step 8: Re-check Walkbox guide checkbox in hierarchy")
-    driver.toggle_hierarchy_visibility(item_id="walkbox", column="guide", checked=True)
-    assert context.get_item_visible(entity_id="walkbox", pane="guide") is True
+    driver.toggle_hierarchy_visibility(item_id="walkbox:main", column="guide", checked=True)
+    assert context.get_item_visible(entity_id="walkbox:main", pane="guide") is True
     assert walkbox_element.is_visible_in_guide_pane is True
 
 

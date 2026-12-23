@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from pacframework.core.audio.models import AudioEmitterModel
 from pacframework.core.interactions.models import EntranceModel, HotspotModel
@@ -76,11 +76,37 @@ class SceneryModel(BaseModel):
     )
 
 
+class WalkboxModel(BaseModel):
+    """Named walkable polygon with optional narrative condition gating."""
+
+    id: str = Field(description="Unique non-empty identifier for the walkbox within a scene.")
+    polygon: PixelPolygon = Field(description="Polygon defining the walkable area in integer virtual pixels.")
+    enabled_if: str | None = Field(
+        default=None,
+        description="Optional Ink condition variable expression enabling or disabling this walkbox at runtime.",
+    )
+
+    @model_validator(mode="after")
+    def _normalize_fields(self) -> "WalkboxModel":
+        """Trim whitespace on id/enabled_if, rejecting empty ids and normalizing blank conditions to None."""
+        trimmed_id = self.id.strip()
+        if not trimmed_id:
+            raise ValueError("Walkbox id must be a non-empty string.")
+        self.id = trimmed_id
+        if self.enabled_if is not None:
+            trimmed_cond = self.enabled_if.strip()
+            self.enabled_if = trimmed_cond if trimmed_cond else None
+        return self
+
+
 class PlayerSceneModel(BaseModel):
     """Sub-model for player-related settings in a scene."""
 
     start_point: PixelPoint | None = Field(default=None, description="Default spawn position for the player.")
-    walkbox: PixelPolygon = Field(description="Polygon defining the walkable area.")
+    walkboxes: list[WalkboxModel] = Field(
+        min_length=1,
+        description="List of one or more named walkbox polygons defining the scene's walkable area.",
+    )
     initial_action: str | None = Field(default="wait", description="Starting action/state of the player character.")
     entrances: dict[str, EntranceModel] | None = Field(
         default=None, description="Spawn coordinates for the player when transitioning from specific scenes."
@@ -92,6 +118,16 @@ class PlayerSceneModel(BaseModel):
         default=True,
         description="Whether to inherit scene.scenery.perspective_scaling when player perspective_scaling is unset.",
     )
+
+    @model_validator(mode="after")
+    def _validate_unique_walkbox_ids(self) -> "PlayerSceneModel":
+        """Ensure all walkbox IDs within player.walkboxes are unique."""
+        seen: set[str] = set()
+        for wb in self.walkboxes:
+            if wb.id in seen:
+                raise ValueError(f"Duplicate walkbox id '{wb.id}' in player.walkboxes.")
+            seen.add(wb.id)
+        return self
 
 
 class SceneAudioTrackModel(BaseModel):
@@ -143,5 +179,6 @@ __all__ = [
     "SceneModel",
     "SceneryLayerModel",
     "SceneryModel",
+    "WalkboxModel",
     "WorldBoundsModel",
 ]

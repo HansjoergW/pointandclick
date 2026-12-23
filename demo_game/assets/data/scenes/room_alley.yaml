@@ -29,11 +29,13 @@ scenery:
       mode: pingpong
 player:
   start_point: [520, 50]
-  walkbox:
-  - [100, 10]
-  - [580, 10]
-  - [550, 65]
-  - [315, 65]
+  walkboxes:
+  - id: main
+    polygon:
+      - [100, 10]
+      - [580, 10]
+      - [550, 65]
+      - [315, 65]
   initial_action: wait
   entrances:
     room_street:

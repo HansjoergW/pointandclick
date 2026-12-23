@@ -15,7 +15,7 @@ The **Scene Hierarchy** dock (`SceneTreeView`) is the single source of truth for
 
 ## 1. Canonical Tree Structure & Selection Rules
 
-Every loaded Scene is organized into clear structural groups (`F-DSN-HIERARCHY-001`, `F-DSN-HIERARCHY-006`, `F-DSN-HIERARCHY-007`):
+Every loaded Scene is organized into clear structural groups (`F-DSN-HIERARCHY-001`, `F-DSN-HIERARCHY-006`, `F-DSN-HIERARCHY-007`, `F-DSN-HIERARCHY-008`):
 
 ```text
 Scene: <scene_name>                                    [Game]   [Guide]
@@ -73,6 +73,7 @@ All creation and deletion actions execute as atomic `QUndoCommand`s supporting f
 - **Scenery Hotspots (`F-DSN-HIERARCHY-001`):** Right-click **Environment → Scenery Hotspots** and choose **Add Hotspot**. Scene Designer assigns a unique ID, creates a 4-vertex rectangular polygon centered in the viewport with a default `walk_to` target, and selects it immediately.
 - **Drawings (`F-DSN-HIERARCHY-005`):** Right-click **Drawings** to open the **Add Drawing** type-selection dialog (`static_image`, `animated_sprite`, etc.). Right-click an existing drawing (or press `Del`) to delete it atomically.
 - **Parallax Scenery Layers (`F-DSN-HIERARCHY-006`):** `Environment → Layers` lists all `scenery.layers` sorted by `z_index`. Add or delete parallax layers via the context menu or `Del` key with full undo/redo.
+- **Multiple Walkboxes (`F-DSN-HIERARCHY-008`):** `Player & Navigation → Walkboxes` lists all `player.walkboxes` entries as bare `<walkbox_id>` child nodes with individual `GuidePane` visibility toggles. Right-click **Walkboxes** → **Add Walkbox** to append a viewport-centered 4-vertex walkbox, or delete any walkbox (when more than one exists) via context menu / `Del` key with full undo/redo.
 - **Static Positional Audio Emitters (`F-DSN-HIERARCHY-007`):**
   - `Environment → Audio` lists all `scene.audio.emitters` where `target_entity_id` is `None` (entity-attached emitters live strictly under their target `<drawing_id>` node).
   - Right-click **Environment → Audio** and select **Add Audio Emitter** to create a static emitter with a unique default ID (`emitter_N`), empty `file: ""`, viewport-centered `PixelPoint` position, `min_distance: 100`, `max_distance: 600`, and `bus: ambience`, immediately selecting the new node.
@@ -90,3 +91,4 @@ All creation and deletion actions execute as atomic `QUndoCommand`s supporting f
 | `F-DSN-HIERARCHY-005` | [DSN-HIERARCHY](../../product/specs/dsn/DSN-HIERARCHY.md) | Drawing creation dialog and atomic `QUndoCommand` deletion lifecycle |
 | `F-DSN-HIERARCHY-006` | [DSN-HIERARCHY](../../product/specs/dsn/DSN-HIERARCHY.md) | `Layers` node sorted by `z_index` with `GamePane` toggles and Add/Delete commands |
 | `F-DSN-HIERARCHY-007` | [DSN-HIERARCHY](../../product/specs/dsn/DSN-HIERARCHY.md) | Static positional audio emitters under `Environment → Audio` with Guide toggles and Add/Delete |
+| `F-DSN-HIERARCHY-008` | [DSN-HIERARCHY](../../product/specs/dsn/DSN-HIERARCHY.md) | Multiple named `Walkbox` polygons under `Player & Navigation → Walkboxes` with Guide toggles and Add/Delete |

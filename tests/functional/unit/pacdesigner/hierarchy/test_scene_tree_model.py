@@ -109,8 +109,10 @@ def test_scene_tree_model_structure(qapp: object) -> None:
     assert model.data(entrances_idx, Qt.ItemDataRole.DisplayRole) == "Entrances"
     ent_door_idx = model.find_index_by_id(item_id="entrance:door_tavern")
     assert model.data(ent_door_idx, Qt.ItemDataRole.DisplayRole) == "door_tavern"
-    walkbox_idx = model.find_index_by_id(item_id="walkbox")
-    assert model.data(walkbox_idx, Qt.ItemDataRole.DisplayRole) == "Walkbox"
+    walkboxes_idx = model.find_index_by_id(item_id="walkboxes")
+    assert model.data(walkboxes_idx, Qt.ItemDataRole.DisplayRole) == "Walkboxes"
+    walkbox_child_idx = model.find_index_by_id(item_id="walkbox:main")
+    assert model.data(walkbox_child_idx, Qt.ItemDataRole.DisplayRole) == "main"
 
     # Drawings clean title
     drawings_idx = model.index(2, 0, root_idx)
@@ -241,12 +243,12 @@ def test_scene_tree_model_dual_column_visibility_toggles(qapp: object) -> None:
     assert model.data(d_guide_idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.PartiallyChecked
 
     # 5. Navigation items: only Guide column checkable
-    wb_game_idx = model.find_index_by_id(item_id="walkbox", column=SceneTreeModel.COL_GAME)
-    wb_guide_idx = model.find_index_by_id(item_id="walkbox", column=SceneTreeModel.COL_GUIDE)
+    wb_game_idx = model.find_index_by_id(item_id="walkbox:main", column=SceneTreeModel.COL_GAME)
+    wb_guide_idx = model.find_index_by_id(item_id="walkbox:main", column=SceneTreeModel.COL_GUIDE)
     assert bool(model.flags(wb_game_idx) & Qt.ItemFlag.ItemIsUserCheckable) is False
     assert bool(model.flags(wb_guide_idx) & Qt.ItemFlag.ItemIsUserCheckable) is True
     model.setData(wb_guide_idx, Qt.CheckState.Unchecked, Qt.ItemDataRole.CheckStateRole)
-    assert ctx.get_item_visible(entity_id="walkbox", pane="guide") is False
+    assert ctx.get_item_visible(entity_id="walkbox:main", pane="guide") is False
 
     # 6. Signals triggering granular model refresh
     ctx.set_layer_visible(layer="background", visible=True)
@@ -280,15 +282,15 @@ def test_scene_tree_view_sync_and_deselection(qapp: object) -> None:
     assert header.sectionSize(SceneTreeModel.COL_GAME) == 50
     assert header.sectionSize(SceneTreeModel.COL_GUIDE) == 50
 
-    ctx.set_selection(item_id="walkbox")
+    ctx.set_selection(item_id="walkbox:main")
     assert view.currentIndex().isValid()
 
     ctx.set_selection(item_id=None)
     assert not view.currentIndex().isValid()
 
     # Click empty space clears selection
-    ctx.set_selection(item_id="walkbox")
-    assert ctx.selected_item_id == "walkbox"
+    ctx.set_selection(item_id="walkbox:main")
+    assert ctx.selected_item_id == "walkbox:main"
 
     event = QMouseEvent(
         QMouseEvent.Type.MouseButtonPress,

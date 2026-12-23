@@ -17,7 +17,7 @@ from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EntranceModel, HotspotModel
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
-from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
+from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel, WalkboxModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
@@ -45,7 +45,12 @@ def sample_scene_with_drawings(tmp_path: Path) -> tuple[DocumentContext, Path]:
 
     player = PlayerSceneModel(
         start_point=PixelPoint(x=50, y=50),
-        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0), PixelPoint(x=100, y=100)]),
+        walkboxes=[
+            WalkboxModel(
+                id="main",
+                polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0), PixelPoint(x=100, y=100)]),
+            )
+        ],
     )
 
     scenery = SceneryModel(
@@ -98,7 +103,7 @@ def test_scene_projection_builder_initial_population(
     # Canvas uses inverted-Y coordinates: scene_height (720 default) - start_y (50) = 670
     assert player.ground_y == 670.0
 
-    wb = scene_model.get_element(entity_id="walkbox_main")
+    wb = scene_model.get_element(entity_id="walkbox:main")
     assert isinstance(wb, WalkboxElement)
     assert wb.is_visible_in_guide_pane is True
 
@@ -175,7 +180,12 @@ def test_scene_projection_builder_animated_sprite_and_drawing_changed(qapp: obje
 
     player = PlayerSceneModel(
         start_point=PixelPoint(x=0, y=0),
-        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
+        walkboxes=[
+            WalkboxModel(
+                id="main",
+                polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
+            )
+        ],
     )
     scene = SceneModel(
         id="anim_scene",
@@ -240,7 +250,12 @@ def test_scene_projection_builder_animated_sprite_movement_spawn(qapp: object, t
 
     player = PlayerSceneModel(
         start_point=PixelPoint(x=0, y=0),
-        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
+        walkboxes=[
+            WalkboxModel(
+                id="main",
+                polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
+            )
+        ],
     )
     scene = SceneModel(
         id="patrol_scene",
@@ -299,7 +314,12 @@ def test_scene_projection_builder_movement_effective_render_y_offset(qapp: objec
 
     player = PlayerSceneModel(
         start_point=PixelPoint(x=540, y=50),
-        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
+        walkboxes=[
+            WalkboxModel(
+                id="main",
+                polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
+            )
+        ],
         perspective_scaling=PerspectiveScalingModel(
             y_near=80,
             scale_near=1.5,
@@ -334,7 +354,12 @@ def test_scene_projection_builder_geometry_elements(qapp: object, tmp_path: Path
     """Verifies that walkbox, hotspots, and entrance navigation elements are projected for GuidePane."""
     player = PlayerSceneModel(
         start_point=PixelPoint(x=100, y=100),
-        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=200, y=0), PixelPoint(x=200, y=100)]),
+        walkboxes=[
+            WalkboxModel(
+                id="main",
+                polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=200, y=0), PixelPoint(x=200, y=100)]),
+            )
+        ],
         entrances={
             "door_main": EntranceModel(position=PixelPoint(x=150, y=80), direction="up"),
         },
@@ -358,7 +383,7 @@ def test_scene_projection_builder_geometry_elements(qapp: object, tmp_path: Path
     _builder = SceneProjectionBuilder(context=context, scene_model=scene_model)
 
     # Walkbox
-    wb = scene_model.get_element(entity_id="walkbox_main")
+    wb = scene_model.get_element(entity_id="walkbox:main")
     assert isinstance(wb, WalkboxElement)
     assert wb.is_visible_in_guide_pane is True
     assert wb.is_visible_in_game_pane is False
@@ -401,14 +426,19 @@ def test_sync_player_preview_for_entrance_selection_and_deselection(qapp: object
         hotspots=[],
         player=PlayerSceneModel(
             start_point=PixelPoint(x=100, y=150),
-            walkbox=PixelPolygon(
-                vertices=[
-                    PixelPoint(x=0, y=0),
-                    PixelPoint(x=500, y=0),
-                    PixelPoint(x=500, y=500),
-                    PixelPoint(x=0, y=500),
-                ]
-            ),
+            walkboxes=[
+                WalkboxModel(
+                    id="main",
+                    polygon=PixelPolygon(
+                        vertices=[
+                            PixelPoint(x=0, y=0),
+                            PixelPoint(x=500, y=0),
+                            PixelPoint(x=500, y=500),
+                            PixelPoint(x=0, y=500),
+                        ]
+                    ),
+                )
+            ],
             entrances={"door": EntranceModel(position=PixelPoint(x=300, y=400), direction="left")},
         ),
     )

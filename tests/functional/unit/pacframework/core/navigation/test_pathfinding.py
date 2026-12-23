@@ -38,7 +38,7 @@ class TestPathfinding:
 
     def test_find_path_direct_line_of_sight(self):
         box = Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=200), Point(x=0, y=200)])
-        path = find_path(start=Point(x=10, y=10), end=Point(x=300, y=50), walkbox=box)
+        path = find_path(start=Point(x=10, y=10), end=Point(x=300, y=50), walkboxes=[box])
         assert len(path) == 2
         assert path[0].x == 10
         assert path[0].y == 10
@@ -69,7 +69,7 @@ class TestPathfinding:
         start = Point(x=20, y=80)
         end = Point(x=80, y=20)
 
-        path = find_path(start=start, end=end, walkbox=l_walkbox)
+        path = find_path(start=start, end=end, walkboxes=[l_walkbox])
         assert len(path) >= 3
         # Ensure all waypoints and intermediate segments remain inside the walkbox
         for p in path:
@@ -90,7 +90,7 @@ class TestPathfinding:
         start = Point(x=20, y=100)
         end = Point(x=180, y=100)
 
-        path = find_path(start=start, end=end, walkbox=box, obstacles=[obstacle])
+        path = find_path(start=start, end=end, walkboxes=[box], obstacles=[obstacle])
         assert len(path) >= 3
         assert path[0] == start
         assert path[-1] == end
@@ -109,8 +109,8 @@ class TestPathfinding:
         start = Point(x=50, y=150)
         end = Point(x=250, y=150)
 
-        small_path = find_path(start=start, end=end, walkbox=box, obstacles=[obstacle], character_radius=4.0)
-        large_path = find_path(start=start, end=end, walkbox=box, obstacles=[obstacle], character_radius=25.0)
+        small_path = find_path(start=start, end=end, walkboxes=[box], obstacles=[obstacle], character_radius=4.0)
+        large_path = find_path(start=start, end=end, walkboxes=[box], obstacles=[obstacle], character_radius=25.0)
 
         # Both must avoid obstacle
         assert len(small_path) >= 3
@@ -178,14 +178,14 @@ class TestPathfinding:
         end = Point(x=1175, y=48)
 
         t0 = time.perf_counter()
-        path = find_path(start=start, end=end, walkbox=walkbox)
+        path = find_path(start=start, end=end, walkboxes=[walkbox])
         cold_ms = (time.perf_counter() - t0) * 1000.0
 
         warm_samples: list[float] = []
         cached_path: list[Point] = []
         for _ in range(3):
             t1 = time.perf_counter()
-            cached_path = find_path(start=start, end=Point(x=835, y=45), walkbox=walkbox)
+            cached_path = find_path(start=start, end=Point(x=835, y=45), walkboxes=[walkbox])
             warm_samples.append((time.perf_counter() - t1) * 1000.0)
         warm_ms = min(warm_samples)
 
@@ -195,3 +195,39 @@ class TestPathfinding:
             assert walkbox.inside(target_point=p)
         assert cold_ms < 250.0, f"Cold pathfinding took {cold_ms:.1f}ms (budget: <250ms)"
         assert warm_ms < 50.0, f"Warm cached pathfinding took {warm_ms:.1f}ms (budget: <50ms)"
+
+    @pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-002-C-004", hash="2ade9")
+    def test_find_path_multi_walkbox_overlap_l_shape_and_shared_edge_portal(self) -> None:
+        """Routes smoothly across overlapping L-shape rectangles and edge-touching portals."""
+        horiz = Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=60), Point(x=0, y=60)])
+        vert = Polygon(vertices=[Point(x=0, y=40), Point(x=60, y=40), Point(x=60, y=180), Point(x=0, y=180)])
+        alcove = Polygon(vertices=[Point(x=200, y=10), Point(x=260, y=10), Point(x=260, y=50), Point(x=200, y=50)])
+
+        # L-turn across overlap (horiz + vert)
+        path_l = find_path(start=Point(x=30, y=160), end=Point(x=180, y=30), walkboxes=[horiz, vert, alcove])
+        assert len(path_l) >= 3
+        assert path_l[0] == Point(x=30, y=160)
+        assert path_l[-1] == Point(x=180, y=30)
+
+        # Straight-line fast path across shared edge into alcove
+        path_alcove = find_path(start=Point(x=100, y=30), end=Point(x=240, y=30), walkboxes=[horiz, vert, alcove])
+        assert path_alcove == [Point(x=100, y=30), Point(x=240, y=30)]
+
+    @pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-002-C-004", hash="2ade9")
+    def test_find_path_empty_walkboxes_and_portal_straddling_obstacle(self) -> None:
+        """Empty active walkboxes block movement ([start]); obstacle blocking portal prevents passage."""
+        start = Point(x=30, y=30)
+        assert find_path(start=start, end=Point(x=100, y=30), walkboxes=[]) == [start]
+
+        left = Polygon(vertices=[Point(x=0, y=0), Point(x=100, y=0), Point(x=100, y=60), Point(x=0, y=60)])
+        right = Polygon(vertices=[Point(x=100, y=0), Point(x=200, y=0), Point(x=200, y=60), Point(x=100, y=60)])
+        # Obstacle completely seals the shared edge x=100 from y=-5 to y=65
+        wall = Polygon(vertices=[Point(x=90, y=-5), Point(x=110, y=-5), Point(x=110, y=65), Point(x=90, y=65)])
+
+        blocked_path = find_path(
+            start=Point(x=30, y=30),
+            end=Point(x=170, y=30),
+            walkboxes=[left, right],
+            obstacles=[wall],
+        )
+        assert blocked_path == [Point(x=30, y=30)]

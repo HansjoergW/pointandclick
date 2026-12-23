@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-288
+last_audited_task: TASK-314
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -30,8 +30,8 @@ last_audited_task: TASK-288
 
 ### LL-IMP-026: Self-Contained Registry Fixtures for `pytest-xdist` Worker Isolation
 
-- **Status:** [ESCALATE] | **Occurrences:** 4 | **Last Seen:** TASK-216
-- **Tasks:** TASK-275, TASK-302, TASK-313, TASK-216
+- **Status:** [ESCALATE] | **Occurrences:** 5 | **Last Seen:** TASK-314
+- **Tasks:** TASK-275, TASK-302, TASK-313, TASK-216, TASK-314
 - **Summary:** Enabling multi-process parallel execution (`pytest-xdist -n 4 --dist loadscope`) exposed a hidden test-order dependency in `test_drawable_projection.py`, which passed sequentially only because an earlier test module had called `register_default_canvas_projectors()` in the shared Python process.
 - **Actionable Rule:** Any unit test module invoking code backed by a global registry (e.g. canvas drawing/movement projectors, component registries) must declare a module-scoped or `autouse=True` fixture that explicitly initializes/resets that registry rather than relying on pytest collection order.
 - **Examples:**
@@ -63,8 +63,8 @@ last_audited_task: TASK-288
 
 ### LL-IMP-021: Ephemeral Canvas Element Recreation Requires State Preservation Protocol
 
-- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-235
-- **Tasks:** TASK-234, TASK-235
+- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-314
+- **Tasks:** TASK-234, TASK-235, TASK-314
 - **Summary:** When canvas projection builders reconstruct visual elements on domain change signals (e.g. after moving a vertex handle via nudge or drag), sub-entity interaction state such as selected vertex handle indices is lost if new element instances are created with clean state.
 - **Actionable Rule:** When a projection builder performs geometry or element reconstruction, extract sub-entity selection states (e.g. active vertex handle indices) prior to rebuild using an explicit protocol (e.g. `VertexSelectableElement`), and restore the selection on the newly instantiated element immediately after re-selecting it in the scene model.
 - **Examples:**

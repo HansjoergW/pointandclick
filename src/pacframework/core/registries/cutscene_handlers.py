@@ -122,7 +122,7 @@ def handle_walk_to(*, step: CutsceneStepWalkTo, context: "CutsceneContext") -> "
         logger.warning("Could not resolve walk_to target for entity '%s'.", step.entity_id)
         return StepExecutionResultModel(is_complete=True)
 
-    walkbox = context.entity_resolver.get_walkbox()
+    walkboxes = context.entity_resolver.get_active_walkboxes()
     arrived = False
 
     def on_arrival() -> None:
@@ -131,7 +131,7 @@ def handle_walk_to(*, step: CutsceneStepWalkTo, context: "CutsceneContext") -> "
         context.notify_step_finished()
 
     if entity is not None:
-        navigated = entity.navigate_to(target=target_pos, walkbox=walkbox, on_arrival=on_arrival)
+        navigated = entity.navigate_to(target=target_pos, walkboxes=walkboxes, on_arrival=on_arrival)
         if navigated:
             return StepExecutionResultModel(is_complete=False, wait_condition=lambda: arrived)
 
@@ -162,7 +162,7 @@ def handle_return_to_origin(
         logger.warning("No origin recorded for entity '%s' in cutscene context.", step.entity_id)
         return StepExecutionResultModel(is_complete=True)
 
-    walkbox = context.entity_resolver.get_walkbox()
+    walkboxes = context.entity_resolver.get_active_walkboxes()
     arrived = False
 
     def on_arrival() -> None:
@@ -172,7 +172,7 @@ def handle_return_to_origin(
         entity.pop_movement_controller()
         context.notify_step_finished()
 
-    navigated = entity.navigate_to(target=origin, walkbox=walkbox, on_arrival=on_arrival)
+    navigated = entity.navigate_to(target=origin, walkboxes=walkboxes, on_arrival=on_arrival)
     if navigated:
         return StepExecutionResultModel(is_complete=False, wait_condition=lambda: arrived)
 

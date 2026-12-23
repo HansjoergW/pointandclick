@@ -15,7 +15,7 @@ from pacdesigner.canvaspane.registries import reset_canvas_projector_registries
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
 from pacframework.core.scene.drawings import PerspectiveScalingModel
-from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
+from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel, WalkboxModel
 from pacframework.rendering.animation.models import AnimationConfigModel, FrameSizeModel, SpriteManifestModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
@@ -47,7 +47,8 @@ def test_create_drawable_element_static_image(qapp: object, tmp_path: Path) -> N
         id="test_scene",
         scenery=SceneryModel(drawings=[drawing_model]),
         player=PlayerSceneModel(
-            start_point=PixelPoint(x=0, y=0), walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0)])
+            start_point=PixelPoint(x=0, y=0),
+            walkboxes=[WalkboxModel(id="main", polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0)]))],
         ),
         hotspots=[],
     )
@@ -98,7 +99,8 @@ def test_create_drawable_element_animated_patrol_spawn(qapp: object, tmp_path: P
         id="patrol_scene",
         scenery=SceneryModel(drawings=[anim_drawing]),
         player=PlayerSceneModel(
-            start_point=PixelPoint(x=0, y=0), walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0)])
+            start_point=PixelPoint(x=0, y=0),
+            walkboxes=[WalkboxModel(id="main", polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0)]))],
         ),
         hotspots=[],
     )
@@ -155,7 +157,8 @@ def test_create_drawable_element_ellipse_and_obstacle(qapp: object, tmp_path: Pa
         id="bat_scene",
         scenery=SceneryModel(drawings=[bat_drawing]),
         player=PlayerSceneModel(
-            start_point=PixelPoint(x=0, y=0), walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0)])
+            start_point=PixelPoint(x=0, y=0),
+            walkboxes=[WalkboxModel(id="main", polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0)]))],
         ),
         hotspots=[],
     )
@@ -180,7 +183,12 @@ def test_create_player_element(qapp: object, tmp_path: Path) -> None:
     """Verifies player preview character creation and perspective scaling."""
     player_config = PlayerSceneModel(
         start_point=PixelPoint(x=540, y=50),
-        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
+        walkboxes=[
+            WalkboxModel(
+                id="main",
+                polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
+            )
+        ],
         perspective_scaling=PerspectiveScalingModel(
             y_near=80,
             scale_near=1.5,
@@ -214,7 +222,12 @@ def test_create_player_element_without_perspective_defaults_to_canonical_base_sc
     """Verifies player character element defaults to canonical base_scale=1.5 when perspective scaling is None."""
     player_config = PlayerSceneModel(
         start_point=PixelPoint(x=320, y=90),
-        walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
+        walkboxes=[
+            WalkboxModel(
+                id="main",
+                polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
+            )
+        ],
         perspective_scaling=None,
     )
     scene = SceneModel(
@@ -264,7 +277,14 @@ def test_create_drawable_element_attaches_audio_emitter_and_visibility(qapp: obj
         audio=SceneAudioConfig(emitters=[emitter]),
         player=PlayerSceneModel(
             start_point=PixelPoint(x=100, y=100),
-            walkbox=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
+            walkboxes=[
+                WalkboxModel(
+                    id="main",
+                    polygon=PixelPolygon(
+                        vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]
+                    ),
+                )
+            ],
         ),
         hotspots=[],
     )

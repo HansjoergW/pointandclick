@@ -14,32 +14,36 @@ from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 
 
 class WalkboxPolygonAdapter:
-    """Polygon adapter for the active scene walkbox conforming to CoordinateListAdapterProtocol."""
+    """Polygon adapter for a named scene walkbox conforming to CoordinateListAdapterProtocol."""
 
-    def __init__(self, *, context: DocumentContext) -> None:
+    def __init__(self, *, context: DocumentContext, walkbox_id: str | None = None) -> None:
         """Initialize WalkboxPolygonAdapter.
 
         Args:
             context: Document state manager.
+            walkbox_id: Identifier of the target WalkboxModel (defaults to first walkbox if omitted).
         """
         self._context: DocumentContext = context
+        self.walkbox_id: str = walkbox_id or (
+            context.scene.player.walkboxes[0].id if context.scene.player.walkboxes else ""
+        )
 
     def get_coordinates(self) -> list[tuple[int, int]]:
         """Get list of walkbox vertex coordinates."""
-        wb = self._context.scene.player.walkbox
-        if not wb or not wb.vertices:
+        wb = self._context.get_walkbox(walkbox_id=self.walkbox_id)
+        if not wb or not wb.polygon.vertices:
             return []
-        return [(v.x, v.y) for v in wb.vertices]
+        return [(v.x, v.y) for v in wb.polygon.vertices]
 
     def update_coordinate(self, *, index: int, coord: tuple[int, int]) -> None:
         """Update walkbox vertex in-memory and emit change."""
-        wb = self._context.scene.player.walkbox
-        if not wb or not wb.vertices:
+        wb = self._context.get_walkbox(walkbox_id=self.walkbox_id)
+        if not wb or not wb.polygon.vertices:
             return
-        verts = list(wb.vertices)
+        verts = list(wb.polygon.vertices)
         if 0 <= index < len(verts):
             verts[index] = PixelPoint(x=coord[0], y=coord[1])
-            self._context.scene.player.walkbox = PixelPolygon(vertices=verts)
+            wb.polygon = PixelPolygon(vertices=verts)
             self._context.walkbox_changed.emit()
 
     def min_coordinates(self) -> int:
@@ -60,6 +64,7 @@ class WalkboxPolygonAdapter:
         """Create and commit a reversible command to move a walkbox vertex."""
         cmd = MoveWalkboxVertexCommand(
             context=self._context,
+            walkbox_id=self.walkbox_id,
             index=index,
             old_coord=old_coord,
             new_coord=new_coord,
@@ -76,6 +81,7 @@ class WalkboxPolygonAdapter:
         cmd = InsertVertexCommand(
             context=self._context,
             target_type="walkbox",
+            target_id=self.walkbox_id,
             index=index,
             coord=coord,
         )
@@ -91,6 +97,7 @@ class WalkboxPolygonAdapter:
         cmd = DeleteVertexCommand(
             context=self._context,
             target_type="walkbox",
+            target_id=self.walkbox_id,
             index=index,
             deleted_coord=deleted_coord,
         )
@@ -106,6 +113,7 @@ class WalkboxPolygonAdapter:
         cmd = ReorderVertexCommand(
             context=self._context,
             target_type="walkbox",
+            target_id=self.walkbox_id,
             from_index=from_index,
             to_index=to_index,
         )

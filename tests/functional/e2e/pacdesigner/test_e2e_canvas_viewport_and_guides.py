@@ -14,20 +14,20 @@ from pacframework.core.navigation.geometry import Point
 
 def _verify_zoom_invariant_handle_hit(*, driver: DesignerAppDriver) -> None:
     """Verify clicking a walkbox vertex succeeds at both zoomed-in and zoomed-out scales."""
-    driver.select_tree_item(item_id="walkbox")
+    driver.select_tree_item(item_id="walkbox:main")
     coords = driver.get_walkbox_coordinates()
     v0 = driver.game_to_canvas_point(game_x=coords[0][0], game_y=coords[0][1])
 
     driver.zoom_canvas_at(pos=QPointF(250.0, 200.0), delta=240)
     driver.click_canvas_at(scene_pos=Point(x=v0.x + 2.0, y=v0.y), shift=False)
     assert driver._scene_model is not None
-    wb_in = driver._scene_model.get_element(entity_id="walkbox_main")
+    wb_in = driver._scene_model.get_element(entity_id="walkbox:main")
     assert isinstance(wb_in, WalkboxElement)
     assert 0 in wb_in.selected_vertex_indices
 
     driver.zoom_canvas_at(pos=QPointF(250.0, 200.0), delta=-360)
     driver.click_canvas_at(scene_pos=Point(x=v0.x + 2.0, y=v0.y), shift=False)
-    wb_out = driver._scene_model.get_element(entity_id="walkbox_main")
+    wb_out = driver._scene_model.get_element(entity_id="walkbox:main")
     assert isinstance(wb_out, WalkboxElement)
     assert 0 in wb_out.selected_vertex_indices
 
@@ -45,20 +45,20 @@ def test_canvas_viewport_navigation_panes_and_y_parity(designer_driver: Designer
     assert states["game_pane"] == (1, True)
     assert states["guide_pane"] == (2, True)
     assert states["editor_pane"] == (3, True)
-    driver.toggle_hierarchy_visibility(item_id="walkbox", column="guide", checked=False)
+    driver.toggle_hierarchy_visibility(item_id="walkbox:main", column="guide", checked=False)
     driver.toggle_main_pane(pane="guide", visible=False)
     assert driver.get_pane_states()["guide_pane"][1] is False
     driver.toggle_main_pane(pane="guide", visible=True)
     assert driver.get_pane_states()["guide_pane"][1] is True
-    assert driver.get_tree_checkbox_state(item_id="walkbox", column="guide") is False
-    driver.toggle_hierarchy_visibility(item_id="walkbox", column="guide", checked=True)
+    assert driver.get_tree_checkbox_state(item_id="walkbox:main", column="guide") is False
+    driver.toggle_hierarchy_visibility(item_id="walkbox:main", column="guide", checked=True)
 
     driver.step("Step 2: Verify polymorphic CanvasElement, Strategy Registries, and Y-axis parity")
     scene_model = driver._scene_model
     assert scene_model is not None
     assert len(drawing_projector_registry._registry) >= 2
     assert len(movement_trajectory_registry._registry) >= 2
-    walkbox_elem = scene_model.get_element(entity_id="walkbox_main")
+    walkbox_elem = scene_model.get_element(entity_id="walkbox:main")
     assert isinstance(walkbox_elem, WalkboxElement)
     assert isinstance(walkbox_elem, CanvasElement)
     _, bg_h = driver.context.target_dimensions
@@ -86,11 +86,11 @@ def test_canvas_viewport_navigation_panes_and_y_parity(designer_driver: Designer
     _verify_zoom_invariant_handle_hit(driver=driver)
 
     driver.step("Step 4: Verify clicking another entity or empty canvas never steals/clears hierarchy selection")
-    driver.select_tree_item(item_id="walkbox")
+    driver.select_tree_item(item_id="walkbox:main")
     driver.click_canvas_world(world_x=50.0, world_y=50.0)
-    assert driver.context.selected_item_id == "walkbox"
+    assert driver.context.selected_item_id == "walkbox:main"
     driver.click_canvas_at(scene_pos=Point(x=-500.0, y=-500.0))
-    assert driver.context.selected_item_id == "walkbox"
+    assert driver.context.selected_item_id == "walkbox:main"
 
 
 def _verify_global_perspective_horizon_and_player_parity(*, driver: DesignerAppDriver) -> None:

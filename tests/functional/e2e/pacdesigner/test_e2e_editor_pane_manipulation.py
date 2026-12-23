@@ -16,17 +16,17 @@ def test_editor_pane_direct_manipulation_e2e(designer_driver: DesignerAppDriver)
     driver.window.canvas_view.resize(800, 600)
 
     driver.step("Step 1: Select walkbox via tree and verify EditorPane activation")
-    driver.select_tree_item(item_id="walkbox")
+    driver.select_tree_item(item_id="walkbox:main")
     assert driver.scene_model is not None
-    walkbox_elem = driver.scene_model.get_element(entity_id="walkbox_main")
+    walkbox_elem = driver.scene_model.get_element(entity_id="walkbox:main")
     assert walkbox_elem is not None
-    assert driver.scene_model.selected_id == "walkbox_main"
+    assert driver.scene_model.selected_id == "walkbox:main"
 
     driver.step("Step 2: Click walkbox vertex 0, nudge via keyboard, and verify coordinate delta & selection")
     coords_before = driver.get_walkbox_coordinates()
     driver.select_vertices(indices=[0])
     driver.nudge_canvas(key=Qt.Key.Key_Right, shift=True)
-    assert driver.scene_model.selected_id == "walkbox_main"
+    assert driver.scene_model.selected_id == "walkbox:main"
     assert driver.get_walkbox_coordinates()[0][0] == pytest.approx(coords_before[0][0] + 5.0, abs=0.5)
     driver.undo()
     assert driver.get_walkbox_coordinates()[0][0] == pytest.approx(coords_before[0][0], abs=0.5)

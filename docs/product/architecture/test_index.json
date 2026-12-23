@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T09:58:07.781414+00:00",
+  "generated_at": "2026-12-23T15:53:12.167147+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -54,7 +54,7 @@
     "tests/functional/e2e/pacdesigner/support/canvas_driver.py": {
       "summary": "3-Pane Canvas viewport, selection, and direct manipulation driver mixin.",
       "category": "e2e",
-      "hash": "sha256:aeccda88cf731bbd9f66e7241d7f14fb87e345419f9a3cae28e83fc6988146c5",
+      "hash": "sha256:c41be4d53a33433b0af99709d980860fd0948ff60b8b2e644d4f533c53e7e1ff",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -68,7 +68,7 @@
     "tests/functional/e2e/pacdesigner/support/hierarchy_driver.py": {
       "summary": "Scene Hierarchy tree driver mixin.",
       "category": "e2e",
-      "hash": "sha256:73a2c6d9eb5597c690c65b31877355981d2f06775de047634a35f30f8297ac4e",
+      "hash": "sha256:614163fdbd4dc09be6a3976c740c8fcd6a09c4b5e1b1ee548a0567121a0561bd",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -96,7 +96,7 @@
     "tests/functional/e2e/pacdesigner/support/sandbox_fixture.py": {
       "summary": "Synthetic project builder and fixtures for pacdesigner E2E testing.",
       "category": "e2e",
-      "hash": "sha256:179397abff7e5df2a8610bc4c682b3da0f5c9965e5163031357cbc8ffb7d0f47",
+      "hash": "sha256:804d279f282ccfc9aa709935d9e518a042e8d120be62e307841dab636176956b",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -110,7 +110,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py": {
       "summary": "End-to-End tests for DSN-CANVAS Part B: direct manipulation gizmos and pins in EditorPane.",
       "category": "e2e",
-      "hash": "sha256:6e4c3adf329bf7a2b4484a2059e09903277608bdc07b2256f6311724370c9c3c",
+      "hash": "sha256:8e6b5171f27003de893076e533dcf7840e7d700b52f9190c93532e3ceee252d3",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_drawable_anchor_patrol_and_ellipse_gizmos",
@@ -133,7 +133,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_viewport_and_guides.py": {
       "summary": "End-to-End tests for DSN-CANVAS Part A: viewport, 3-pane autonomy, Y-parity, clipping & parallax.",
       "category": "e2e",
-      "hash": "sha256:d9d728ce34e022227abdec825badf37f6fd3c9852fe4bedcd03671432cb42fc3",
+      "hash": "sha256:083280a1d2893372eb10582490e307eb41b2f8b1e5b68a918722a85494c82510",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_viewport_clipping_parallax_scrollbars_and_pin_mode",
@@ -143,7 +143,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_command_undo_and_forwarding.py": {
       "summary": "End-to-End tests for DSN-COMMAND-UNDO: hotspot lifecycle, vertex delete/undo, and shortcut forwarding.",
       "category": "e2e",
-      "hash": "sha256:8158489aa98136c4fe63f76e7fa968cce95eb08987b6b038862b7bcef2259dad",
+      "hash": "sha256:79f9acff53fa1aa57f1180bafebd863a4a32bbe4b177a1a6fe9fb1b5f59dc636",
       "compliance_rules": [],
       "test_cases": [
         "test_command_undo_forwarding_from_focused_inspector_editor",
@@ -175,7 +175,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py": {
       "summary": "End-to-End test for direct manipulation of walkbox and hotspots in EditorPane (UC-DSN-004).",
       "category": "e2e",
-      "hash": "sha256:9db7090468c15a4c04b928c722aafb7512937dca77edcecfc76d7366ccf3ac09",
+      "hash": "sha256:7334addf8d45c8251beb696313ff52a239105e4ee434a6bcd736fff6f8e7c27a",
       "compliance_rules": [],
       "test_cases": [
         "test_editor_pane_direct_manipulation_e2e"
@@ -184,7 +184,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py": {
       "summary": "End-to-End tests for DSN-HIERARCHY: navigation, visibility columns, entity lifecycle, and parallax.",
       "category": "e2e",
-      "hash": "sha256:69ec79a1162fbd2aed43715e0c29fb20e7ee34c9d538c4bef468c5773940bd59",
+      "hash": "sha256:128669cedd9824bc9685a509dd0384c384da23c9e84bf26f587268b419ca1be6",
       "compliance_rules": [],
       "test_cases": [
         "test_hierarchy_entity_creation_deletion_and_parallax_layers",
@@ -195,7 +195,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part B: drawables, drawbox, components, movement sections, and audio.",
       "category": "e2e",
-      "hash": "sha256:8d7d1a81a3a37f3baed2405c7b24a4d0a94860ca3a7dcdd269a01d8126c52045",
+      "hash": "sha256:f685d693e8f090eae256a26bd58b67204255c6011ef3eae5da0f1188b4318a82",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_drawing_audio_emitter_and_movement_sections",
@@ -205,7 +205,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part A: context switching, polygon table, environment, entrances, and layers.",
       "category": "e2e",
-      "hash": "sha256:33d7d0ef9c04203b5be493b5ebea3b2b8fc892b5285f3785fc755b9b2a03dffb",
+      "hash": "sha256:60acb33ba09cc6dca9aa25294b368586cda249bc98941c31dd49362bd5bf584f",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_context_switching_walkbox_and_polygon_detail",
@@ -245,7 +245,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py": {
       "summary": "End-to-End test for independent 3-pane toggles and selective guide/game hierarchy visibility.",
       "category": "e2e",
-      "hash": "sha256:a23ece6b5aca1df1d62050708b1c40af4c85ee533662f664bc07dca032e9b12c",
+      "hash": "sha256:39cc14bb86604477f1e1510b41b7aa791a8c9b40694bfb9c2f2a34dcaf30c320",
       "compliance_rules": [],
       "test_cases": [
         "test_pane_and_hierarchy_visibility_toggles"
@@ -264,7 +264,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py": {
       "summary": "End-to-End tests for DSN-PROJECT-IO: CLI discovery, YAML schema/flow, session restore, and staging.",
       "category": "e2e",
-      "hash": "sha256:e7b90e64713968593bba068c58396cd1e5f8e3dc728379acc6d2eea3a3bfdf6a",
+      "hash": "sha256:7b1db76a9ab077af9dd2d5492d932687bde44407feb7ed4bc83609dd309ba993",
       "compliance_rules": [],
       "test_cases": [
         "test_project_io_cli_cwd_discovery_yaml_schema_and_transient_undo",
@@ -275,7 +275,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_shell_menus_and_toolbar.py": {
       "summary": "End-to-End tests for DSN-SHELL: menu hierarchy, toolbar zones, scene combobox, pane sync, and status bar.",
       "category": "e2e",
-      "hash": "sha256:35ac3ff72221a96e7012b7307e676a9f2222a490c2c3cb4a1e6d231aecb2f305",
+      "hash": "sha256:4c8b05b5088efd552996a6e962ec27b55733e7b1479fa63f7320ee7f1d796e5d",
       "compliance_rules": [],
       "test_cases": [
         "test_shell_empty_state_menu_hierarchy_and_shortcuts",
@@ -297,9 +297,10 @@
     "tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py": {
       "summary": "End-to-End test for walkbox multi-vertex manipulation and undo/redo.",
       "category": "e2e",
-      "hash": "sha256:f263a91d93150ed08d098e3a12f7e522dbe406bb2730eb1fc1aa1302cebd3738",
+      "hash": "sha256:be2da7a75df4a588fff23bc13b218ed318f274e75fa6a892afd76dc9c6a90fed",
       "compliance_rules": [],
       "test_cases": [
+        "test_multi_walkbox_lifecycle_connectivity_and_inspector",
         "test_walkbox_multi_vertex_drag_and_undo"
       ]
     },
@@ -324,7 +325,7 @@
     "tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py": {
       "summary": "End-to-end tests for pacdesigner workspace lifecycle and preview staging.",
       "category": "e2e",
-      "hash": "sha256:25b31ddacd41912da1022c70d201c3ada99fdf83fb7fa5f607246edcfa1cd1f9",
+      "hash": "sha256:0c22aa779a30fe316d7ea5f830252b595b97cd6ab31f6bb3bf8871e17d07d196",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_workspace_session_and_staging"
@@ -361,7 +362,7 @@
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:9f946196e6405a417615f56772b71c407558b9e6fa04f332fbc4b0fbfe979aa8",
+      "hash": "sha256:04530b154684983c8a9ce1ad9dc49b6ac1964ba1246281fbb33e013047720866",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -439,10 +440,11 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py": {
       "summary": "End-to-End tests for UC-FW-006: Walkbox Clamping, Obstacle Detour Pathfinding & Autonomous Movement.",
       "category": "e2e",
-      "hash": "sha256:2e2b992efc7494063cc058faf525e144eaaa4cc41cc97213b8c9df3b7642bb72",
+      "hash": "sha256:203d001a42fe24b99344e943506ed7f1379a103546c5bfb9e021c301be527122",
       "compliance_rules": [],
       "test_cases": [
         "test_autonomous_controllers_and_scene_entrance",
+        "test_multi_walkbox_overlap_connectivity_and_conditional_toggling",
         "test_walkbox_clamping_obstacle_detour_and_path_replacement"
       ]
     },
@@ -522,7 +524,7 @@
     "tests/functional/integration/pacframework/core/narrative/test_cutscene_orchestration_flow.py": {
       "summary": "Integration tests for Cutscene orchestration with entity movements, dialogues, and story flags.",
       "category": "integration",
-      "hash": "sha256:8d9a3732ab2d2d652705aeb233365132314c0f9900215c701459c47822ca8969",
+      "hash": "sha256:62cf045255baec112ef15eb329ea62cc28e4ebcd2c5ce7771ff904de3b7b5af0",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_orchestration_flow"
@@ -531,7 +533,7 @@
     "tests/functional/integration/pacframework/core/navigation/test_navigation_walkbox_arrival_flow.py": {
       "summary": "Integration tests for Walkbox Pathfinding navigation and Arrival callbacks.",
       "category": "integration",
-      "hash": "sha256:cfad0ed1834a7f61178635da8a383c3d285b876626e8c25fda5021d737729818",
+      "hash": "sha256:4c5b115c8e1f2bd5f1958e97222474f3da974d05bc021d788f99246b853d2285",
       "compliance_rules": [],
       "test_cases": [
         "test_navigation_walkbox_arrival_flow"
@@ -765,7 +767,7 @@
     "tests/functional/unit/pacdesigner/app/test_undo_shortcut_filter.py": {
       "summary": "Unit tests for UndoRedoShortcutFilter.",
       "category": "unit",
-      "hash": "sha256:28f8d83bd431ce352cca9b04f57a4a96e3d00ef96676ce71a0f8eac8395364b9",
+      "hash": "sha256:f06be097e1f69fd38079502a32a812166ae58d89cfd35e5849a5db26f5fd8fba",
       "compliance_rules": [],
       "test_cases": [
         "test_ctrl_z_undoes_spinner_edit_while_vertex_spinbox_focused",
@@ -961,9 +963,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py": {
       "summary": "Unit tests for WalkboxElement.",
       "category": "unit",
-      "hash": "sha256:2f2a273a0c6dd50f2659382db0824d447f6dc22f3f4b6dc2f2bd1a526df3cdd3",
+      "hash": "sha256:6fd65daf6d53d92cac0678c1c7ef9537fd2477ba725b08c1426369e54032095c",
       "compliance_rules": [],
       "test_cases": [
+        "test_conditional_walkbox_and_connectivity_overlay_draw_guide_pane",
         "test_walkbox_element_draw_guide_pane",
         "test_walkbox_element_manipulation",
         "test_walkbox_element_mouse_events_noop",
@@ -982,7 +985,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane_interactions.py": {
       "summary": "Unit reproduction tests isolating regressions in EditorPane interactions and selection lifecycle.",
       "category": "unit",
-      "hash": "sha256:44860c0a16e07bc9a427e238a2b303e009262735fb6b4f4b5163faaba4098578",
+      "hash": "sha256:08c5629525315e840c289dab31f629c315ef016400061262a51838896cea46e2",
       "compliance_rules": [],
       "test_cases": [
         "test_reproduce_hotspot_geometry_update_clears_selection",
@@ -994,7 +997,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane_movement.py": {
       "summary": "Tests reproducing movement selection, persistence, and wireframe bugs in EditorPane.",
       "category": "unit",
-      "hash": "sha256:78ba7a8702cfa38e6304d270b64f994a93ba268139d0651cd0026a4b432f33af",
+      "hash": "sha256:91eeeb8e6a31a20cfef9592e1d1b2ad18b475e9e559eea7261bd5a55db58cd61",
       "compliance_rules": [],
       "test_cases": [
         "test_reproduce_movement_subnode_selection_activation",
@@ -1027,7 +1030,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py": {
       "summary": "Tests for drawable and player character projection functions.",
       "category": "unit",
-      "hash": "sha256:82b448f28cdb6caee9e23f1e8a978fb347a3565b748b35de6aad28bf92d7c3ad",
+      "hash": "sha256:92a31f75bfeaa0ff94f6589fdec0c3890459cca533bc036d8040592c87ed07c3",
       "compliance_rules": [],
       "test_cases": [
         "test_create_drawable_element_animated_patrol_spawn",
@@ -1041,7 +1044,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py": {
       "summary": "Tests for geometry projection functions.",
       "category": "unit",
-      "hash": "sha256:92bc54dd11effd917e62a554b23fb3e25259d4b38e341311e45dda5733b889dc",
+      "hash": "sha256:ced5597f73c37e3c18ff4c9bb4b9627ef3f8a14975c569686f224996d08134ff",
       "compliance_rules": [],
       "test_cases": [
         "test_project_geometry_elements",
@@ -1183,7 +1186,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py": {
       "summary": "Tests for SceneProjectionBuilder.",
       "category": "unit",
-      "hash": "sha256:1443243e504accca3f3f747ac53298b123f45fd2c1e7e6fe87ed4657938161cc",
+      "hash": "sha256:53b66a9a6695eb9fdce2cb474091ce19cd7b4fc22d8a2f9297dbf05496aa1936",
       "compliance_rules": [],
       "test_cases": [
         "test_projection_builder_passes_layer_scale_to_parallax_element",
@@ -1337,7 +1340,7 @@
     "tests/functional/unit/pacdesigner/commands/test_vertex_commands.py": {
       "summary": "Tests for pacdesigner vertex and polygon commands.",
       "category": "unit",
-      "hash": "sha256:0fef68ef0a8952c41e9bf7673a81dd05dba32060a50e7618febc3db323bba905",
+      "hash": "sha256:f79b6666c5c328b385350e4fae355caf3886c9815b28b0ccf8097df41a0519fc",
       "compliance_rules": [],
       "test_cases": [
         "test_insert_and_delete_vertex_commands",
@@ -1347,10 +1350,25 @@
         "test_reorder_vertex_command"
       ]
     },
+    "tests/functional/unit/pacdesigner/commands/test_walkbox_commands.py": {
+      "summary": "Unit tests for reversible Walkbox lifecycle and property QUndoCommands.",
+      "category": "unit",
+      "hash": "sha256:9029125f2c71963f2cbb94528295b4569bbce1e982c04d4c32bf61bc2ecc73d8",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestWalkboxCommands",
+        "TestWalkboxCommands.test_add_walkbox_command_redo_and_undo",
+        "TestWalkboxCommands.test_delete_walkbox_command_preserves_index_and_blocks_last_walkbox",
+        "TestWalkboxCommands.test_update_walkbox_property_command_rename_preserves_selection_and_visibility",
+        "test_add_walkbox_command_redo_and_undo",
+        "test_delete_walkbox_command_preserves_index_and_blocks_last_walkbox",
+        "test_update_walkbox_property_command_rename_preserves_selection_and_visibility"
+      ]
+    },
     "tests/functional/unit/pacdesigner/cutscene/test_preview_player.py": {
       "summary": "Unit tests for CutscenePreviewPlayer and runtime preview cutscene override.",
       "category": "unit",
-      "hash": "sha256:6e8d3ecdffec30c5a56fe35cc74fa75e11b73287d709995b22dd5d3ab3980165",
+      "hash": "sha256:d57659b21d2f5e1f9555920e1e38101387a60c7918478503bc4faea87c720c59",
       "compliance_rules": [],
       "test_cases": [
         "test_preview_player_walk_dialog_callout_parallel_and_clean_restore",
@@ -1361,7 +1379,7 @@
     "tests/functional/unit/pacdesigner/cutscene/test_sequencer_model.py": {
       "summary": "Unit tests for CutsceneSequencerModel tree projection, step factories, and validation.",
       "category": "unit",
-      "hash": "sha256:297fcf1e1047775e9d872dc0f3076d9a7943ad9e270167e3acd27f6cfa66eadb",
+      "hash": "sha256:6064cf929c70d07e870e5bc322ddf356f90fde015121321ecfe7e9df6b9dd7aa",
       "compliance_rules": [],
       "test_cases": [
         "test_sequencer_model_nested_projection_and_step_factories",
@@ -1447,7 +1465,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:a0f5ce0639cfbb80eabe46427f4d1649639a38e1118a84121392d49c91a756cc",
+      "hash": "sha256:93015ea794a8835900c73a77fab0c0090820e1474415cf0f92aab17c86fc4979",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings_composite_nodes",
@@ -1489,7 +1507,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_tree_node_label_integrity.py": {
       "summary": "Unit reproduction tests isolating SceneTreeModel node label corruption.",
       "category": "unit",
-      "hash": "sha256:047218a31787ba9ca5d4661d3aae80b1c4b59176c166b752d6d093431658cd1c",
+      "hash": "sha256:0b91b2b9cef2dc776d705cf583b4b0ba5c6b14e2f594a88ed4792f5cbb4dfcd4",
       "compliance_rules": [],
       "test_cases": [
         "test_reproduce_hotspot_tree_node_title_does_not_mutate_format"
@@ -1546,7 +1564,7 @@
     "tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py": {
       "summary": "Unit tests for EmbeddedHotspotSection property inspector widget.",
       "category": "unit",
-      "hash": "sha256:1ce3d403c40286fc1255a93a56616674642894b46ef65a5b35baf58b6db85e12",
+      "hash": "sha256:c169238ae2b49d7ef1faaf52f06e84f33abe5db4d716560d1aa1f6c2bb403650",
       "compliance_rules": [],
       "test_cases": [
         "test_embedded_hotspot_section_commits",
@@ -1628,7 +1646,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py": {
       "summary": "Unit tests for CoordinateListWidget.",
       "category": "unit",
-      "hash": "sha256:9c44e2442e4180e89dd9e5026856e07cdfedae7ea7cf3fb0d82559ce02af9df3",
+      "hash": "sha256:95b5217ef34abf1559ad18c1c64ed319badfa9e1394a6d62004f717f1e0816bc",
       "compliance_rules": [],
       "test_cases": [
         "test_coordinate_list_widget_initialization_and_refresh",
@@ -1666,7 +1684,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py": {
       "summary": "Unit tests for DrawingInspector and InspectorPanel integration.",
       "category": "unit",
-      "hash": "sha256:95abddffd34a273237750744dba81e3cc7fc4fedb701e8135d3587c651d950aa",
+      "hash": "sha256:00beccbe2b38b47c2111d3c68ef81adc055431e98d5969ffe6dce206e5ab950a",
       "compliance_rules": [],
       "test_cases": [
         "test_drawing_inspector_audio_component_lifecycle_and_focus",
@@ -1711,7 +1729,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py": {
       "summary": "Unit tests for InspectorPanel, WalkboxInspector, and HotspotInspector.",
       "category": "unit",
-      "hash": "sha256:bc9e3c75d9e39d2c26ecb41d3973e26f1122464db7a293db8b20c52fe9d49589",
+      "hash": "sha256:c2c3faf723f37a515e08b5156d6a846e00e185ec977c49054d8618fd761511a1",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_inspector_fields",
@@ -1737,10 +1755,11 @@
     "tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py": {
       "summary": "Unit tests for WalkboxInspector.",
       "category": "unit",
-      "hash": "sha256:3702552b92b483587c1578992749a4052edad9aee8b5682f31be8b681af9b036",
+      "hash": "sha256:152d6aba3e17e8faa1fe88566ca8a4b07b77fa9ab0a74b215c78407457645002",
       "compliance_rules": [],
       "test_cases": [
         "test_vertex_selection_sync_from_canvas_to_inspector",
+        "test_walkbox_inspector_id_rename_validation_and_enabled_if",
         "test_walkbox_inspector_initialization_and_refresh"
       ]
     },
@@ -1904,7 +1923,7 @@
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
       "summary": "Tests for DocumentContext state management and native Qt Signals.",
       "category": "unit",
-      "hash": "sha256:aaa5b42a030ec185f7cd82ec7ca2cae70718d86285a4f830af2e49bdd2a3b61b",
+      "hash": "sha256:1f9cdfc9beb3c32ab37fca5623dec6077739d0bca3186fd37708aa9e923735ab",
       "compliance_rules": [],
       "test_cases": [
         "test_document_context_initialization",
@@ -1918,10 +1937,21 @@
         "test_viewport_dimensions_remains_virtual_resolution_with_world_bounds"
       ]
     },
+    "tests/functional/unit/pacdesigner/state/test_geometry_mutator.py": {
+      "summary": "Unit tests for GeometryMutator walkbox and hotspot mutations.",
+      "category": "unit",
+      "hash": "sha256:dabf1dc9bd1075becb89829d6afdbc202663faaba875c909e97f48d62d0d9ec0",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestGeometryMutator",
+        "TestGeometryMutator.test_update_walkbox_vertices_targets_specific_walkbox_id",
+        "test_update_walkbox_vertices_targets_specific_walkbox_id"
+      ]
+    },
     "tests/functional/unit/pacdesigner/state/test_scene_io.py": {
       "summary": "Tests for SceneIO YAML serialization and coordinate formatting.",
       "category": "unit",
-      "hash": "sha256:f48b52345ab0008a641cccd4f57e3ed12447fb5c245178cc1c0c49618ec8aeff",
+      "hash": "sha256:fb372bbc5de4b04888a660be9e25482428d9c83b67429c93d014585b0bfe5470",
       "compliance_rules": [],
       "test_cases": [
         "test_create_empty_scene",
@@ -2328,7 +2358,7 @@
     "tests/functional/unit/pacframework/core/json/test_loader.py": {
       "summary": "Unit tests for universal data loading and SceneLoader (JSON and YAML).",
       "category": "unit",
-      "hash": "sha256:1fd50bfcd0255064a7d7a44a0d98fd4c68d12a375d9dfa260de27e62e48b7b0c",
+      "hash": "sha256:dd9bb2aec176693a5ba760e3c2754d336d4075c316e8e65b7d54ef5a25124797",
       "compliance_rules": [],
       "test_cases": [
         "test_load_data_file_errors",
@@ -2427,7 +2457,7 @@
     "tests/functional/unit/pacframework/core/navigation/controllers/test_destination.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:802a1d46710bc70cbaee2e18e205f94b8147621d5409f33ba227c7bbbfe5432f",
+      "hash": "sha256:c2456cf12ef229968146a5cae8bd55d558cf6a2f42bb67e8c115f4bb447984ee",
       "compliance_rules": [],
       "test_cases": [
         "test_destination_movement_controller",
@@ -2506,7 +2536,7 @@
     "tests/functional/unit/pacframework/core/navigation/test_pathfinding.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:aa279e50b37dc6664e43f645d7e45acee128947b638fed122e18d5b15faafc32",
+      "hash": "sha256:0492110911e5b0c70d9a4935e32bfdf57ec01a9aa09fa04a821da8313289b9a7",
       "compliance_rules": [],
       "test_cases": [
         "TestPathfinding",
@@ -2517,7 +2547,9 @@
         "TestPathfinding.test_find_path_around_obstacle",
         "TestPathfinding.test_find_path_direct_line_of_sight",
         "TestPathfinding.test_find_path_dynamic_character_radius_clearance",
+        "TestPathfinding.test_find_path_empty_walkboxes_and_portal_straddling_obstacle",
         "TestPathfinding.test_find_path_large_multi_alcove_walkbox_performance_and_validity",
+        "TestPathfinding.test_find_path_multi_walkbox_overlap_l_shape_and_shared_edge_portal",
         "test_clamp_point_inside",
         "test_clamp_point_outside",
         "test_clamp_point_outside_obstacles",
@@ -2525,13 +2557,15 @@
         "test_find_path_around_obstacle",
         "test_find_path_direct_line_of_sight",
         "test_find_path_dynamic_character_radius_clearance",
-        "test_find_path_large_multi_alcove_walkbox_performance_and_validity"
+        "test_find_path_empty_walkboxes_and_portal_straddling_obstacle",
+        "test_find_path_large_multi_alcove_walkbox_performance_and_validity",
+        "test_find_path_multi_walkbox_overlap_l_shape_and_shared_edge_portal"
       ]
     },
     "tests/functional/unit/pacframework/core/navigation/test_pathfinding_edge_cases.py": {
       "summary": "Tests for pathfinding edge cases, including degenerate start == end scenarios.",
       "category": "unit",
-      "hash": "sha256:140b1f4ec2c840eb4dcecb8c6e5844d8b281d487fb9990cd563d192a79a1a76e",
+      "hash": "sha256:67a7d45cb123ef3a3be00ced48657e79de92c3dd051540d8187b63be7c8198e7",
       "compliance_rules": [],
       "test_cases": [
         "TestPathfindingEdgeCases",
@@ -2593,10 +2627,25 @@
         "test_walkbox_nav_nodes_bounded_to_reflex_vertices"
       ]
     },
+    "tests/functional/unit/pacframework/core/navigation/test_walkbox_graph.py": {
+      "summary": "Unit tests for multi-walkbox connectivity, connected components, clamping, and union LOS.",
+      "category": "unit",
+      "hash": "sha256:56fdab928d1f98f6550f92144843617f4bf492713ab26318b4d81b4971bf4832",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestWalkboxGraph",
+        "TestWalkboxGraph.test_connected_component_snaps_out_of_bounds_start_and_clamps_disconnected_island_target",
+        "TestWalkboxGraph.test_is_segment_in_walkbox_union_across_shared_edge_and_gap",
+        "TestWalkboxGraph.test_overlapping_and_edge_touching_polygons_connect_while_vertex_kissing_does_not",
+        "test_connected_component_snaps_out_of_bounds_start_and_clamps_disconnected_island_target",
+        "test_is_segment_in_walkbox_union_across_shared_edge_and_gap",
+        "test_overlapping_and_edge_touching_polygons_connect_while_vertex_kissing_does_not"
+      ]
+    },
     "tests/functional/unit/pacframework/core/registries/test_cutscene.py": {
       "summary": "Unit tests for CutsceneStepRegistry, built-in handlers, and Cutscenes 2.0 execution.",
       "category": "unit",
-      "hash": "sha256:46fc5d5703fe691b4154b9b144587a46cc76d20052af660afd8e2e531e4e51f7",
+      "hash": "sha256:7adc4a65064f3a6e8e13ecf65e71da4f95cae4c3585dc41ea5af08e4d7692c57",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_context_protocol_conformance",
@@ -2608,7 +2657,7 @@
     "tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py": {
       "summary": "Unit tests for built-in cutscene step handlers.",
       "category": "unit",
-      "hash": "sha256:5e8ad71cdfbb9a6ecd2b5c2968de963852c4150ea53c8aa50a57a2cac71660c7",
+      "hash": "sha256:f183e5fede9e1c96d102bc033f4714733ed19c0dc281e9b51d9c327402e2bccf",
       "compliance_rules": [],
       "test_cases": [
         "test_handle_camera_zoom_and_reset",
@@ -2815,7 +2864,7 @@
     "tests/functional/unit/pacframework/core/scene/test_entities_perspective_scaling.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:654a08140e900012c58fc8a9a672f3a8e3d8e540e35711b8a40cad973e9187e4",
+      "hash": "sha256:18079b1420c35f6b5d93a620315c2b48e4e83989898114469dfe3f64b2c4c064",
       "compliance_rules": [],
       "test_cases": [
         "test_player_no_perspective_scaling_uses_base_scale",
@@ -2839,9 +2888,10 @@
     "tests/functional/unit/pacframework/core/scene/test_models.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:a2b88b4384b373b4aa3c774aa2cb8fd7ae85684ec4fde846e8239ee13c9a6160",
+      "hash": "sha256:f9b6abfaf0e38aec4e7eacac72cfa9a8a09ac3c398697222ef989acc5682711a",
       "compliance_rules": [],
       "test_cases": [
+        "test_player_scene_model_walkboxes_validation",
         "test_scene_audio_config_parsing",
         "test_scene_model_instantiation",
         "test_scenery_layer_model_scale_defaults_and_validation",
@@ -2851,15 +2901,17 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:b22552f89eb79434a351558ee3f44cd8a6b729247971e7b6ebb2fe8a081bc71f",
+      "hash": "sha256:c199fd026ef9d01df891d362aa262ef8d1554b2aa86d5d809a66148a1c6bc41d",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneManager",
         "TestSceneManager.test_get_active_obstacles",
+        "TestSceneManager.test_get_active_walkboxes_filters_by_enabled_if",
         "TestSceneManager.test_hotspot_detection",
         "TestSceneManager.test_load_scene",
         "TestSceneManager.test_point_in_walkbox",
         "test_get_active_obstacles",
+        "test_get_active_walkboxes_filters_by_enabled_if",
         "test_hotspot_detection",
         "test_load_scene",
         "test_point_in_walkbox"
@@ -2880,7 +2932,7 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager_dynamic_hotspots.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:de73e96009efcff259460df413b285df21ba7fed6d4a39bcf1b7b4615cde1079",
+      "hash": "sha256:a6ac3247814009d823882ec87f16fa3f813d55d20cf45814ac0f9fd364dc0472",
       "compliance_rules": [],
       "test_cases": [
         "test_dynamic_hotspot_default_bounding_box",
@@ -3036,7 +3088,7 @@
     "tests/functional/unit/pacframework/presentation/interactions/test_scene_interaction_handler.py": {
       "summary": "Unit tests for SceneInteractionHandler.",
       "category": "unit",
-      "hash": "sha256:a508360e362cbedd46e6ec4e676fb40170dd237a7c9e12e8fae9df8bf505763d",
+      "hash": "sha256:efba5f33e2521502ce2902b84df8ef4fc8f1f6db9ca7cd9d48380a8a30ef97be",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneInteractionHandler",
@@ -3051,7 +3103,7 @@
     "tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py": {
       "summary": "Unit tests for ParallaxSceneryRenderer.",
       "category": "unit",
-      "hash": "sha256:8d0108b2346446fc307afd7aafd506c1121ef47d05e872c1deed1d68f6b1ef87",
+      "hash": "sha256:8157fec96f7270eda4ac775a8ba60a06835e10f0fd7d303a7d1d1f5ed231cdab",
       "compliance_rules": [],
       "test_cases": [
         "TestParallaxSceneryRenderer",
@@ -3108,7 +3160,7 @@
     "tests/functional/unit/pacframework/presentation/test_camera_controller_zoom.py": {
       "summary": "Functional tests for camera zoom effects, cutscene steps, and narrative events.",
       "category": "unit",
-      "hash": "sha256:0efc42ce3a005eebe545ca0e2e8c1320a929bafa8ab0314a43df24d29b91a450",
+      "hash": "sha256:7392d0c39fabea1008b3cccf73a60953ca99e9120c4353b4e5fcf9b71988ca02",
       "compliance_rules": [],
       "test_cases": [
         "TestCameraZoomEffects",
@@ -3134,7 +3186,7 @@
     "tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py": {
       "summary": "Unit tests for scene preview isolation and exit suppression.",
       "category": "unit",
-      "hash": "sha256:04fe1c81bcca21b2b7931c433d52989b01609d9971f25a82fc5a2b546a23066a",
+      "hash": "sha256:547e88e379fd7c727db6fdac28c625474a9310eac2fc5058caae40b90ef7fc57",
       "compliance_rules": [],
       "test_cases": [
         "test_preview_disable_menu_suppresses_menu_ui_and_modals",
@@ -3410,7 +3462,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_debug_renderer.py": {
       "summary": "Tests for SceneDebugRenderer.",
       "category": "unit",
-      "hash": "sha256:a314f2894c391052fa4ec638f8b9f8a4a309f342fb2a581ba8fb1f41ae90b745",
+      "hash": "sha256:7baa398b1ca0371945dfdb190545f64834b68b4addfce60933ccac41e2691018",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneDebugRenderer",
@@ -3423,7 +3475,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:076d8eb1a2effe70961e0e4adc5ee85e4100a8862b5973beff6d9bd2d8bbffe6",
+      "hash": "sha256:5b9dd2d60556c61b0e1a0cb4805475af7c0609bcbc7c83ed4706557f9b017534",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneSection",
@@ -3456,7 +3508,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section_parallax.py": {
       "summary": "Unit and integration tests for parallax layering in pacframework.",
       "category": "unit",
-      "hash": "sha256:b43fd85ae8ce998ee61a95f3e9f7a804f6498ab2fb26f70acb496e4344dac0c2",
+      "hash": "sha256:615d5d19cc17230df799f7e79c34d8a5167481fd95575086de6bb958e4007737",
       "compliance_rules": [],
       "test_cases": [
         "TestParallaxLayering",
