@@ -2,7 +2,7 @@
 id: TASK-216
 title: Support Global Scene Perspective Scaling with Entity Overrides
 type: task
-status: in_progress
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Allow defining a global default perspective_scaling in scene.scenery that Player and moving/animated Drawings inherit by default, with explicit Custom Override and Disabled modes, GuidePane horizon lines, and Designer override notices."
 tags: [task, feature_implementation, scene, perspective_scaling, environment, drawings, player]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, scene, perspective_scaling, environment, dr
 # TASK-216: Support Global Scene Perspective Scaling with Entity Overrides
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specifications:
@@ -33,15 +33,15 @@ tags: [task, feature_implementation, scene, perspective_scaling, environment, dr
 Define a single room-level `perspective_scaling` (`y_near`, `scale_near`, `y_far`, `scale_far`) on `scene.scenery` so `Player` and moving/animated `Drawings` (`animated_sprite`, `moving_image`) automatically inherit the room's optical depth horizon by default based on their ground projection (`self.y`), while allowing any entity (including `Player`) to define a **Custom Override** or explicitly **Disable** perspective scaling. In `pacdesigner`, expose global perspective scaling in `SceneEnvironmentInspector`, render dashed `y_near`/`y_far` reference lines on `GuidePane`, provide a 3-mode selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`) with non-blocking informational notices in `PlayerInspector` and `DrawingPerspectiveSection`, and keep `GamePane` in 1:1 parity with `pacframework`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Scene & Entity Models (`pacframework.core.scene`):** `SceneryModel` supports optional `perspective_scaling: PerspectiveScalingModel | None = None`; `PlayerSceneModel`, `AnimatedSpriteDrawingModel`, and `MovingImageDrawingModel` each declare `is_inheriting_perspective: bool = True`. Exported JSON schemas (`pac schema export`) reflect the new fields.
-- [ ] **Canonical Resolution Hierarchy (`resolve_perspective_scaling`):** All `MovingEntity`-backed entities (`PlayerCharacterEntity`, `AnimatedSpriteDrawable`, `MovingImageDrawable`) resolve effective scaling uniformly using absolute `[scale_near .. scale_far]` semantics:
+- [x] **Scene & Entity Models (`pacframework.core.scene`):** `SceneryModel` supports optional `perspective_scaling: PerspectiveScalingModel | None = None`; `PlayerSceneModel`, `AnimatedSpriteDrawingModel`, and `MovingImageDrawingModel` each declare `is_inheriting_perspective: bool = True`. Exported JSON schemas (`pac schema export`) reflect the new fields.
+- [x] **Canonical Resolution Hierarchy (`resolve_perspective_scaling`):** All `MovingEntity`-backed entities (`PlayerCharacterEntity`, `AnimatedSpriteDrawable`, `MovingImageDrawable`) resolve effective scaling uniformly using absolute `[scale_near .. scale_far]` semantics:
   1. Explicit entity `perspective_scaling != None` → **Custom Override** (overrides scene global).
   2. `perspective_scaling is None` and `is_inheriting_perspective is True` → **Inherit** `scene.scenery.perspective_scaling` (or fall back to `entity.scale` if scene global is unset).
   3. `perspective_scaling is None` and `is_inheriting_perspective is False` → **Disabled** (always use `entity.scale`).
-- [ ] **Scene Environment Inspector (`SceneEnvironmentInspector`):** Exposes a checkable Scene Global Perspective Scaling section (`y_near`, `scale_near`, `y_far`, `scale_far`) using two-tier spinner dispatch (`P-CDE-QT6-013`) and committing changes via atomic `UpdateScenePerspectiveScalingCommand` (`QUndoCommand`).
-- [ ] **Entity & Player 3-Mode Inspectors (`PlayerInspector`, `DrawingPerspectiveSection`):** Expose a 3-mode selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`) with atomic undo/redo, displaying inherited scene values in `Inherit` mode and a non-blocking informational notice when overriding or disabling a configured scene global perspective scaling.
-- [ ] **Canvas Parity & `GuidePane` Horizon Lines (`pacdesigner.canvaspane`):** `GamePane` renders `PlayerCharacterElement` and `DrawableElement` using `resolve_perspective_scaling` (refreshing live on `environment_changed`), and `GuidePane` renders two non-interactive horizontal dashed reference lines across scene width at `y_near` and `y_far` (zero text labels, per `F-DSN-CANVAS-009-C-003`) whenever `scene.scenery.perspective_scaling` is set.
-- [ ] **Documentation & E2E Coverage Synchronization:** Specs (`FW-SCENE-RENDERING`, `DSN-CANVAS`, `DSN-INSPECTOR`), Use Cases + `e2e_coverage.yaml`, architecture subsystem docs, and user documentation (`docs/user/framework/`, `docs/user/designer/`) are updated and pass all compliance checks.
+- [x] **Scene Environment Inspector (`SceneEnvironmentInspector`):** Exposes a checkable Scene Global Perspective Scaling section (`y_near`, `scale_near`, `y_far`, `scale_far`) using two-tier spinner dispatch (`P-CDE-QT6-013`) and committing changes via atomic `UpdateScenePerspectiveScalingCommand` (`QUndoCommand`).
+- [x] **Entity & Player 3-Mode Inspectors (`PlayerInspector`, `DrawingPerspectiveSection`):** Expose a 3-mode selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`) with atomic undo/redo, displaying inherited scene values in `Inherit` mode and a non-blocking informational notice when overriding or disabling a configured scene global perspective scaling.
+- [x] **Canvas Parity & `GuidePane` Horizon Lines (`pacdesigner.canvaspane`):** `GamePane` renders `PlayerCharacterElement` and `DrawableElement` using `resolve_perspective_scaling` (refreshing live on `environment_changed`), and `GuidePane` renders two non-interactive horizontal dashed reference lines across scene width at `y_near` and `y_far` (zero text labels, per `F-DSN-CANVAS-009-C-003`) whenever `scene.scenery.perspective_scaling` is set.
+- [x] **Documentation & E2E Coverage Synchronization:** Specs (`FW-SCENE-RENDERING`, `DSN-CANVAS`, `DSN-INSPECTOR`), Use Cases + `e2e_coverage.yaml`, architecture subsystem docs, and user documentation (`docs/user/framework/`, `docs/user/designer/`) are updated and pass all compliance checks.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -185,11 +185,40 @@ Define a single room-level `perspective_scaling` (`y_near`, `scale_near`, `y_far
 - **WP2 Complete:** 17/17 targeted pytest tests passed; `run_qa.py --preflight` passed (0 errors). Fixed `UpdatePlayerPropertyCommand` undo restoration when reverting custom override to `None`.
 - **WP3 Complete:** 9/9 targeted pytest tests passed; `run_qa.py --preflight` passed (0 errors).
 - **WP4 Complete:** 10/10 targeted E2E tests passed (2 FW + 8 Designer); specs, `e2e_coverage.yaml`, architecture docs, and user docs synchronized.
+- **WP5 Independent Audit & Resolution:** Independent read-only `research` subagent (`4dac2753-2ba1-4333-aadb-78ed16efddf3`) identified 2 defects: (1) `project_static_image_drawing` used raw `base_scale` instead of `calculate_perspective_scale` when constructing `MovingImageDrawingModel` drawboxes on `GamePane`; (2) `PlayerInspector` perspective spinboxes lacked two-tier `valueChanged` live preview + `editingFinished` atomic commit with no-op guard (`P-CDE-QT6-013`). Both defects were fixed in `drawing_strategies.py` and `player_inspector.py` with strengthened assertions in `test_projection_builder_perspective.py` and `test_player_inspector.py` (8/8 targeted tests passed).
 
 ---
 
 ## III. QA (Validation & Quality Gate)
-*(To be executed upon implementation)*
+
+### 1. Automated Quality Gate (`run_qa.py`)
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Full `poetry run python run_qa.py` passed cleanly (Ruff, Pyright, Pytest >= 90% coverage, Compliance)
+
+### 2. QA Execution Summary
+```text
+========================================================================
+  SUMMARY (86.19s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.42s)
+  [PASS]  Ruff Lint Check (Framework) (0.35s)
+  [PASS]  Pyright Type Check (Framework) (44.49s)
+  [PASS]  ASE Static Compliance Check (43.70s)
+  [PASS]  Pytest Functional (Framework) (55.19s)
+  [PASS]  Pytest E2E (Scene Designer) (16.63s)
+  [PASS]  Pytest E2E (Framework) (11.79s)
+  [PASS]  Pytest Tools (45.80s)
+  [PASS]  Pytest Repository Scripts (13.75s)
+  [PASS]  Pytest Agent Skills (48.43s)
+  [PASS]  Ruff Format Check (Demo Game) (0.30s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.32s)
+  [PASS]  Pyright Type Check (Demo Game) (7.30s)
+  [PASS]  Pytest Functional (Demo Game) (16.34s)
+  [PASS]  Pytest Compliance (Demo Game) (12.14s)
+========================================================================
+  All checks passed!
+========================================================================
+```
 
 ---
 

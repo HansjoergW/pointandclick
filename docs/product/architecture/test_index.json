@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T08:57:36.553234+00:00",
+  "generated_at": "2026-12-23T09:03:45.027581+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1201,7 +1201,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_projection_builder_perspective.py": {
       "summary": "Unit tests for global scene perspective scaling projection in SceneProjectionBuilder.",
       "category": "unit",
-      "hash": "sha256:31de2a85e7bd0396af4ee0d9d59aae0e2aad317244e9ab177bc3dfcdb11a7380",
+      "hash": "sha256:1195e69e33fe830b8b53ee6a1c8d32190a04946e945ec6c3ba428d91debe38d0",
       "compliance_rules": [],
       "test_cases": [
         "test_projection_builder_global_perspective_horizon_and_live_entity_parity"
@@ -1618,7 +1618,7 @@
     "tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py": {
       "summary": "Unit tests for PlayerInspector.",
       "category": "unit",
-      "hash": "sha256:ccd929e5e92c66cf721af35f2ff83c82447988eb1c3d56115bc1aa8235233425",
+      "hash": "sha256:5bf83c0e1968a8df7ef2422c03cf96b19804df6bea91317cabe5a0f2ebee9003",
       "compliance_rules": [],
       "test_cases": [
         "test_player_inspector_refresh",
@@ -3573,7 +3573,7 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py": {
       "summary": "Functional tests for MovingImageDrawable.",
       "category": "unit",
-      "hash": "sha256:4d9065d03931a4d6cd29ba72fb39286d4974df518903d5b46efa2f356eb20633",
+      "hash": "sha256:16e3698d4071fb8d33aa3817d026f933be4639585f9d8a9084ae340214b9e2a2",
       "compliance_rules": [],
       "test_cases": [
         "test_moving_image_drawable_draw_with_texture",

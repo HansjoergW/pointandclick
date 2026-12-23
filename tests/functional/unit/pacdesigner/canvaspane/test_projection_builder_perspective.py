@@ -88,10 +88,18 @@ def test_projection_builder_global_perspective_horizon_and_live_entity_parity(qa
     bird_elem = scene_model.get_element(entity_id="bird_override")
     assert isinstance(bird_elem, DrawableElement)
     assert bird_elem._perspective_scaling == custom_ps
+    # At y=200 (y_far), custom_ps scale is 0.3 -> width=32*0.3=9.6 (~10), height=32*0.3=9.6 (~10)
+    assert bird_elem._drawbox_rect is not None
+    assert bird_elem._drawbox_rect.width() == pytest.approx(10.0, abs=1.0)
+    assert bird_elem._drawbox_rect.height() == pytest.approx(10.0, abs=1.0)
 
     smoke_elem = scene_model.get_element(entity_id="smoke_disabled")
     assert isinstance(smoke_elem, DrawableElement)
     assert smoke_elem._perspective_scaling is None
+    # Disabled -> uses base_scale=0.9 -> width=32*0.9=28.8 (~29), height=32*0.9=28.8 (~29)
+    assert smoke_elem._drawbox_rect is not None
+    assert smoke_elem._drawbox_rect.width() == pytest.approx(29.0, abs=1.0)
+    assert smoke_elem._drawbox_rect.height() == pytest.approx(29.0, abs=1.0)
 
     # Updating world_bounds updates horizon scene width
     context.push_command(command=UpdateWorldBoundsCommand(context=context, width=2560, height=720))

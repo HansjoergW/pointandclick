@@ -8,6 +8,7 @@ from PySide6.QtGui import QPolygonF
 
 from pacdesigner.canvaspane.drawing import AnimatedDrawing, StaticDrawing
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
+from pacdesigner.canvaspane.elements.perspective_scaling import calculate_perspective_scale
 from pacdesigner.canvaspane.registries.registries import create_projected_movement_gizmo
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
@@ -98,12 +99,17 @@ def project_static_image_drawing(
             if isinstance(config.movement, BaseMovementConfig)
             else Point(x=0.0, y=0.0)
         )
-        half_w = config.width * base_scale / 2.0
+        effective_scale = calculate_perspective_scale(
+            ground_y=spawn.y,
+            base_scale=base_scale,
+            perspective=perspective_scaling,
+        )
+        half_w = config.width * effective_scale / 2.0
         drawbox = PixelBoundingBox(
             bottom_left=PixelPoint(x=round(spawn.x - half_w), y=round(spawn.y + render_y_offset)),
             top_right=PixelPoint(
                 x=round(spawn.x + half_w),
-                y=round(spawn.y + render_y_offset + config.height * base_scale),
+                y=round(spawn.y + render_y_offset + config.height * effective_scale),
             ),
         )
         if config.movement is not None:

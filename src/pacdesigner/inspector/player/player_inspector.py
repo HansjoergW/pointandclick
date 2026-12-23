@@ -36,6 +36,9 @@ class PlayerInspector(QWidget):
         """
         super().__init__(parent)
         self._context: DocumentContext = context
+        self._is_previewing: bool = False
+        self._has_ps_preview_baseline: bool = False
+        self._ps_preview_baseline: PerspectiveScalingModel | None = None
 
         self._layout = QVBoxLayout(self)
         self._form = QFormLayout()
@@ -92,23 +95,27 @@ class PlayerInspector(QWidget):
 
         self._y_near_spin = QSpinBox(self._scaling_box)
         self._y_near_spin.setRange(-5000, 5000)
+        self._y_near_spin.valueChanged.connect(lambda _: self._on_perspective_preview())
         self._y_near_spin.editingFinished.connect(self._on_values_committed)
         scale_form.addRow("Y Near (Foreground):", self._y_near_spin)
 
         self._scale_near_spin = QDoubleSpinBox(self._scaling_box)
         self._scale_near_spin.setRange(0.01, 10.0)
         self._scale_near_spin.setSingleStep(0.05)
+        self._scale_near_spin.valueChanged.connect(lambda _: self._on_perspective_preview())
         self._scale_near_spin.editingFinished.connect(self._on_values_committed)
         scale_form.addRow("Scale Near:", self._scale_near_spin)
 
         self._y_far_spin = QSpinBox(self._scaling_box)
         self._y_far_spin.setRange(-5000, 5000)
+        self._y_far_spin.valueChanged.connect(lambda _: self._on_perspective_preview())
         self._y_far_spin.editingFinished.connect(self._on_values_committed)
         scale_form.addRow("Y Far (Background):", self._y_far_spin)
 
         self._scale_far_spin = QDoubleSpinBox(self._scaling_box)
         self._scale_far_spin.setRange(0.01, 10.0)
         self._scale_far_spin.setSingleStep(0.05)
+        self._scale_far_spin.valueChanged.connect(lambda _: self._on_perspective_preview())
         self._scale_far_spin.editingFinished.connect(self._on_values_committed)
         scale_form.addRow("Scale Far:", self._scale_far_spin)
 
@@ -116,7 +123,7 @@ class PlayerInspector(QWidget):
 
     def refresh(self) -> None:
         """Update fields from player scene model."""
-        if not shiboken6.isValid(self):
+        if not shiboken6.isValid(self) or self._is_previewing:
             return
         self._refresh_spawn_and_actions()
         self._refresh_perspective_section()
@@ -219,8 +226,31 @@ class PlayerInspector(QWidget):
         self._perspective_info_label.setText(text)
         self._perspective_info_label.setVisible(bool(text))
 
+    def _on_perspective_preview(self) -> None:
+        """Live-preview custom player perspective scaling without pushing an undo command."""
+        if str(self._perspective_mode_combo.currentData()) != _MODE_CUSTOM:
+            return
+        player = self._context.scene.player
+        if not self._has_ps_preview_baseline:
+            current = player.perspective_scaling
+            self._ps_preview_baseline = current.model_copy(deep=True) if current is not None else None
+            self._has_ps_preview_baseline = True
+        self._is_previewing = True
+        try:
+            player.perspective_scaling = PerspectiveScalingModel(
+                y_near=self._y_near_spin.value(),
+                scale_near=self._scale_near_spin.value(),
+                y_far=self._y_far_spin.value(),
+                scale_far=self._scale_far_spin.value(),
+            )
+            self._context.environment_changed.emit()
+        finally:
+            self._is_previewing = False
+
     def _on_perspective_mode_changed(self) -> None:
         """Commit 3-mode perspective scaling transition via atomic UpdatePlayerPropertyCommand."""
+        self._has_ps_preview_baseline = False
+        self._ps_preview_baseline = None
         mode = str(self._perspective_mode_combo.currentData())
         if mode == _MODE_CUSTOM:
             scene_ps = self._context.scene.scenery.perspective_scaling
@@ -272,13 +302,30 @@ class PlayerInspector(QWidget):
                 scale_far=self._scale_far_spin.value(),
             )
 
+        player = self._context.scene.player
+        if self._has_ps_preview_baseline:
+            player.perspective_scaling = (
+                self._ps_preview_baseline.model_copy(deep=True) if self._ps_preview_baseline is not None else None
+            )
+            self._has_ps_preview_baseline = False
+            self._ps_preview_baseline = None
+
+        target_inherit = mode != _MODE_DISABLED
+        if (
+            player.start_point == new_start
+            and (player.initial_action or "wait") == new_action
+            and player.perspective_scaling == new_scaling
+            and player.is_inheriting_perspective == target_inherit
+        ):
+            return
+
         cmd = UpdatePlayerPropertyCommand(
             context=self._context,
             start_point=new_start,
             initial_action=new_action,
             perspective_scaling=new_scaling,
             clear_perspective_scaling=mode != _MODE_CUSTOM,
-            is_inheriting_perspective=mode != _MODE_DISABLED,
+            is_inheriting_perspective=target_inherit,
         )
         self._context.push_command(command=cmd)
         self.refresh()

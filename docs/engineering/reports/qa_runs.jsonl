@@ -32,3 +32,5 @@
 {"timestamp": "2026-12-22T14:30:31Z", "duration_s": 82.6, "passed": true, "test_count": 1475, "git_branch": "feat/task-313-object-sheet-manifests", "git_sha": "021964a0"}
 {"timestamp": "2026-12-23T07:14:05Z", "duration_s": 87.0, "passed": true, "test_count": 1479, "git_branch": "fix/task-315-walkbox-pathfinding-perf", "git_sha": "98dda352"}
 {"timestamp": "2026-12-23T08:08:46Z", "duration_s": 86.74, "passed": true, "test_count": 1483, "git_branch": "refactor/task-316-decompose-transcript-analyzer", "git_sha": "02984009"}
+{"timestamp": "2026-12-23T09:03:20Z", "duration_s": 87.58, "passed": false, "test_count": 1496, "git_branch": "feat/task-216-global-scene-perspective-scaling", "git_sha": "8e60d0c4"}
+{"timestamp": "2026-12-23T09:05:08Z", "duration_s": 86.19, "passed": true, "test_count": 1496, "git_branch": "feat/task-216-global-scene-perspective-scaling", "git_sha": "8e60d0c4"}

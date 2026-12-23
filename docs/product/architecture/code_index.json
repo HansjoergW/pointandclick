@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T08:51:13.231990+00:00",
+  "generated_at": "2026-12-23T09:01:54.452828+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1858,7 +1858,7 @@
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:108c2faf43a7dfb30080851a5d62d68e402962bf2ad2c7a78edbe6c4f8a8f9d0",
+      "hash": "sha256:3b7bae9a567d364393a8a9389fd7a0be227739c48a940b03510ecd1994d0be16",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"
@@ -2414,7 +2414,7 @@
     "src/pacdesigner/inspector/player/player_inspector.py": {
       "summary": "PlayerInspector configuring player start position, state, and perspective scaling.",
       "layer": "designer.inspector",
-      "hash": "sha256:f06f9ea2243d58de3bfc190e6f0d77b3b3976d9977f8c51bd72988f17e28029f",
+      "hash": "sha256:99f9ac7aba6bc27b76853e3c68c244fd2c864418dcddafaa72b2437d9fbfb3b8",
       "symbols": [
         "PlayerInspector"
       ]

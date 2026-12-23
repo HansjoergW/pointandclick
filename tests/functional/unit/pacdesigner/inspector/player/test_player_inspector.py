@@ -63,6 +63,20 @@ def test_player_inspector_three_mode_perspective_and_info_notice(qapp: QApplicat
     assert inspector._y_near_spin.isEnabled() is True
     assert "Overrides scene global" in inspector._perspective_info_label.text()
     assert not inspector._perspective_info_label.isHidden()
+    assert context.undo_stack.count() == 1
+
+    # Two-tier spinner dispatch: valueChanged previews without pushing undo; editingFinished commits once
+    inspector._y_near_spin.setValue(120)
+    assert context.scene.player.perspective_scaling.y_near == 120
+    assert context.undo_stack.count() == 1
+    inspector._y_near_spin.editingFinished.emit()
+    assert context.undo_stack.count() == 2
+    # No-op re-commit does not push a duplicate command
+    inspector._y_near_spin.editingFinished.emit()
+    assert context.undo_stack.count() == 2
+    context.undo_stack.undo()
+    inspector.refresh()
+    assert context.scene.player.perspective_scaling.y_near == 100
 
     # Switch to Disabled -> clears perspective_scaling and sets is_inheriting_perspective=False
     disabled_idx = inspector._perspective_mode_combo.findData("disabled")
