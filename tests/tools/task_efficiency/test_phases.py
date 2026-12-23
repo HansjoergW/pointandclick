@@ -14,6 +14,11 @@ def test_is_source_or_test_file() -> None:
     game_prefix = "demo" + "_game"
     assert is_source_or_test_file(path="src/pacframework/core/scene/scene_manager.py") is True
     assert is_source_or_test_file(path="tests/skills/test_log_parser.py") is True
+    assert is_source_or_test_file(path="tools/runqa/runner.py") is True
+    assert (
+        is_source_or_test_file(path="c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/event_stream.py")
+        is True
+    )
     assert is_source_or_test_file(path=f"{game_prefix}/src/game/main.py") is True
     assert is_source_or_test_file(path=f"{game_prefix}/tests/test_game.py") is True
     assert is_source_or_test_file(path="docs/engineering/tasks/active/TASK-175.md") is False

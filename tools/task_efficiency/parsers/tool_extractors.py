@@ -51,17 +51,18 @@ def clean_arg_value(*, value: Any) -> str:
 
 
 def is_source_or_test_file(*, path: str) -> bool:
-    """Check if target path represents a code source, game source, or test file.
+    """Check if target path represents a code source, tooling, game source, or test file.
 
     Args:
         path: Path string from tool call argument.
 
     Returns:
-        True if the file is part of src, tests, or demo_game source directories.
+        True if the file is part of src, tests, tools, or demo_game source directories.
     """
     clean_p = clean_arg_value(value=path).replace("\\", "/").lower()
     return any(
-        clean_p.startswith(p) or f"/{p}" in clean_p for p in ("src/", "tests/", "demo_game/src/", "demo_game/tests/")
+        clean_p.startswith(p) or f"/{p}" in clean_p
+        for p in ("src/", "tests/", "tools/", "demo_game/src/", "demo_game/tests/")
     )
 
 

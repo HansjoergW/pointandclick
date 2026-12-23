@@ -87,7 +87,7 @@ show_missing = true
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-src = ["src", "tests"]
+src = ["src", "tests", "tools"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -150,6 +150,11 @@ known-first-party = ["pacframework", "pacdesigner", "paccli", "game", "tools"]
 "src/pacframework/testing/pytest_plugin.py" = ["too-many-positional-arguments"]  # Pytest hooks and fixtures enforce fixed positional signatures
 "src/pacdesigner/hierarchy/scene_tree_model.py" = ["too-many-positional-arguments"]  # QAbstractItemModel overrides enforce fixed C++ Qt positional signatures
 "src/pacdesigner/hierarchy/scene_tree_view.py" = ["too-many-positional-arguments"]  # QTreeView overrides enforce fixed C++ Qt positional signatures
+"tools/task_efficiency/dashboard/scripts.py" = ["E501"]  # Embedded HTML/JS template literals
+"tools/task_efficiency/dashboard/sections.py" = ["E501"]  # Embedded HTML/JS template literals
+"tools/task_efficiency/dashboard/chart_scripts.py" = ["E501"]  # Embedded HTML/JS template literals
+"tools/task_efficiency/dashboard/styles.py" = ["E501"]  # Embedded CSS template literals
+"tools/arch_graph/html_templates.py" = ["E501"]  # Embedded HTML/JS/CSS template literals
 
 # ---------- compliance configuration ----------
 [tool.compliance.keyword_only_calls]

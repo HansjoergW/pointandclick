@@ -2,7 +2,7 @@
 id: TASK-317
 title: Include tools in Ruff QA checks and orientation file classification
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-317: Include tools in Ruff QA checks and orientation file classification."
 tags: [task, harness_optimization]
@@ -11,14 +11,14 @@ tags: [task, harness_optimization]
 # TASK-317: Include tools in Ruff QA checks and orientation file classification
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Trigger Retrospective: [TASK-316](../archive/TASK-316-decompose-transcriptanalyzer-and-fix-batched-edit-file-churn-counting.md)
   - Active Guidelines: [architecture.md](../../guidelines/architecture.md), [code.md](../../guidelines/code.md) (`CDE-PYT-018`), [tests.md](../../guidelines/tests.md) (`CDE-TST-011`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `8a3cf584-89b9-41cf-8d33-d589fdd49339`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `c3e7c155-1d4c-4203-b1a3-d66c985c69ae`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-317-thoughts.md](../../../scratch/TASK-317-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -51,9 +51,9 @@ No modifications allowed during implementation without moving the task back to U
 Extend `run_qa.py` (`tools/runqa/runner.py`) to include `tools/` in both Ruff formatting and Ruff linting checks (resolving or scoping the 236 pre-existing Ruff violations across `tools/`), and include `tools/` in `is_source_or_test_file()` (`tools/task_efficiency/parsers/tool_extractors.py`) so `HARNESS_OPTIMIZATION` tasks accurately terminate `impl_orientation_calls` on the first tooling edit.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `is_source_or_test_file()` returns `True` for paths under `tools/` (e.g. `tools/runqa/runner.py`, `c:/.../tools/task_efficiency/parsers/event_stream.py`) while preserving exact behavior for `src/`, `tests/`, `demo_game/src/`, `demo_game/tests/`, and non-code paths (`docs/`, `README.md`).
+- [x] `is_source_or_test_file()` returns `True` for paths under `tools/` (e.g. `tools/runqa/runner.py`, `c:/.../tools/task_efficiency/parsers/event_stream.py`) while preserving exact behavior for `src/`, `tests/`, `demo_game/src/`, `demo_game/tests/`, and non-code paths (`docs/`, `README.md`).
 - [ ] `poetry run ruff check tools/` and `poetry run ruff format --check tools/` exit with code `0` and `0` errors across all Python modules in `tools/`.
-- [ ] `pyproject.toml` includes `"tools"` in `[tool.ruff].src` and declares narrow `E501` per-file ignores solely for embedded HTML/JS/CSS template-string modules (`tools/task_efficiency/dashboard/{scripts,sections,chart_scripts,styles}.py`, `tools/arch_graph/html_templates.py`).
+- [x] `pyproject.toml` includes `"tools"` in `[tool.ruff].src` and declares narrow `E501` per-file ignores solely for embedded HTML/JS/CSS template-string modules (`tools/task_efficiency/dashboard/{scripts,sections,chart_scripts,styles}.py`, `tools/arch_graph/html_templates.py`).
 - [ ] `tools/runqa/runner.py` includes `"tools/"` in both `Ruff Format Check (Framework)` and `Ruff Lint Check (Framework)` commands so both `run_qa.py --preflight` and full `run_qa.py` enforce Ruff on `tools/`.
 - [ ] Unit tests in `tests/tools/task_efficiency/test_phases.py` and `tests/tools/runqa/test_runner.py` verify `tools/` classification and `run_qa.py` Ruff command targets, and all existing `tests/tools/` suites pass with zero regressions.
 
@@ -82,7 +82,7 @@ If a decision affects the global architecture, write an ADR first or update the 
   - Fix all real Python Ruff violations (`E501`, `PLR0917`, `C901`, `PLR0912`, `PLR0915`, `PLR1702`, `SIM*`, `RUF*`, `W291`) via targeted helper extraction and clean formatting rather than broad rule suppression; use `per-file-ignores` strictly for inline HTML/JS/CSS template literals.
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Orientation File Classification (`tools/`) & Ruff Configuration**
+  - [x] **WP1: Orientation File Classification (`tools/`) & Ruff Configuration**
     - Source: `tools/task_efficiency/parsers/tool_extractors.py`, `pyproject.toml`
     - Tests: `tests/tools/task_efficiency/test_phases.py`
     - Gate: `poetry run pytest tests/tools/task_efficiency/ -q` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -133,17 +133,16 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1: Orientation File Classification & Ruff Config**
+  - [MODIFY] [tool_extractors.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/parsers/tool_extractors.py) — added `"tools/"` to `is_source_or_test_file()`.
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) — added `"tools"` to `[tool.ruff].src` and narrow `E501` per-file ignores for embedded HTML/JS/CSS template modules.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests (WP1)**
+  - [MODIFY] [test_phases.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_phases.py) — added assertions for `tools/` paths in `test_is_source_or_test_file()`.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Complete:** Updated `is_source_or_test_file()` and `pyproject.toml`. Targeted tests and preflight verified.
 
 ---
 

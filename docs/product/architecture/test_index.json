@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T09:03:45.027581+00:00",
+  "generated_at": "2026-12-23T09:18:26.860979+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4885,7 +4885,7 @@
     "tests/tools/task_efficiency/test_phases.py": {
       "summary": "Unit tests for preparation vs. implementation phase detection in TranscriptAnalyzer.",
       "category": "tools",
-      "hash": "sha256:93462e17802f64b60b87bd3c69e7d0d9e9ba49970f0961d8b5e15022e6a196a3",
+      "hash": "sha256:a13e5a47b61ec06fe64b3682ef323f310ad140cc1b6a8d12188d4041799e1bc3",
       "compliance_rules": [],
       "test_cases": [
         "test_all_in_one_phase_transition",
