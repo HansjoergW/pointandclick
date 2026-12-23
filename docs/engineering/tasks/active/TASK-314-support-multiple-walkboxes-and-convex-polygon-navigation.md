@@ -2,7 +2,7 @@
 id: TASK-314
 title: Support Multiple Walkboxes and Convex Polygon Navigation
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-314: Support Multiple Walkboxes and Convex Polygon Navigation."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-314: Support Multiple Walkboxes and Convex Polygon Navigation
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Spec Session: [SPEC-SESSION-020](../../specs/archive/SPEC-SESSION-020-multiple-walkboxes.md)
@@ -25,7 +25,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [architecture.md](../../guidelines/architecture.md) (`DES-ARC-004`, `P-DES-ARC-005`), [code.md](../../guidelines/code.md) (`CDE-PYT-018`, `CDE-PYT-021`, `P-CDE-PYT-007`, `P-CDE-QT6-001..003`), [tests.md](../../guidelines/tests.md) (`CDE-TST-001`, `CDE-TST-011`), [spec.md](../../guidelines/spec.md) (`DOC-SPC-002`, `DOC-SPC-003`, `DOC-SPC-006`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `56da570b-7205-499b-8654-3c6d6eb450d3`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `56da570b-7205-499b-8654-3c6d6eb450d3`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-314-thoughts.md](../../../scratch/TASK-314-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -115,7 +115,7 @@ Authoring complex scenes (such as `room_wild_west.yaml` with 48 vertices and ~10
   - **Clean Architecture Layers:** `pacframework.core.navigation` has zero upward imports; `pacdesigner` consumes `pacframework.core` strictly downward.
 - **Declarative Overrides & Behavior Suppression:** None required (walkbox activation is modeled declaratively via `WalkboxModel.enabled_if`).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Core Schema (`WalkboxModel`), Multi-Walkbox Connectivity & Composite Pathfinding**
+  - [x] **WP1: Core Schema (`WalkboxModel`), Multi-Walkbox Connectivity & Composite Pathfinding**
     - Source: `src/pacframework/core/scene/models.py`, `src/pacframework/core/navigation/walkbox_graph.py` (NEW), `src/pacframework/core/navigation/pathfinding.py`, `src/pacframework/core/navigation/visibility_graph.py`, `src/pacframework/core/navigation/__init__.py`
     - Tests: `tests/functional/unit/pacframework/core/scene/test_models.py`, `tests/functional/unit/pacframework/core/navigation/test_walkbox_graph.py` (NEW), `tests/functional/unit/pacframework/core/navigation/test_pathfinding.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -207,7 +207,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `WalkboxModel` (`id`, `polygon`, `enabled_if`) and `PlayerSceneModel.walkboxes` (`min_length=1`, unique trimmed IDs), new `src/pacframework/core/navigation/walkbox_graph.py` (overlap/shared-edge connectivity, connected-component lookup with out-of-bounds `start` snapping, `clamp_point_to_walkboxes`, segment-in-union LOS, cached composite visibility graph), and multi-walkbox `find_path`. Ruff + Pyright + 18/18 unit tests passed.
 
 ---
 
