@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-314: Support Multiple Walkboxes and Convex Polygon Navigation
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Spec Session: [SPEC-SESSION-020](../../specs/archive/SPEC-SESSION-020-multiple-walkboxes.md)
@@ -190,21 +190,37 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Core Navigation & Scene Models (`pacframework.core`)**
+  - [MODIFY] `src/pacframework/core/scene/models.py` (`WalkboxModel`, `PlayerSceneModel.walkboxes`)
+  - [NEW] `src/pacframework/core/navigation/walkbox_graph.py`
+  - [MODIFY] `src/pacframework/core/navigation/pathfinding.py`, `src/pacframework/core/navigation/__init__.py`
+  - [MODIFY] `src/pacframework/core/scene/scene_manager.py`, `src/pacframework/core/scene/entities.py`, `src/pacframework/core/navigation/controllers/base.py`, `src/pacframework/core/navigation/controllers/destination.py`, `src/pacframework/core/registries/cutscene.py`, `src/pacframework/core/registries/cutscene_handlers.py`
+- [x] **Presentation & Demo Game (`pacframework.presentation`, `demo_game`)**
+  - [MODIFY] `src/pacframework/presentation/interactions/scene_interaction_handler.py`, `src/pacframework/presentation/ui/scene_section.py`, `src/pacframework/presentation/ui/scene_debug_renderer.py`
+  - [MODIFY] `demo_game/assets/data/scenes/*.yaml` (5 scenes migrated to `player.walkboxes`)
+- [x] **Scene Designer (`pacdesigner`)**
+  - [NEW] `src/pacdesigner/commands/walkbox_commands.py`
+  - [MODIFY] `src/pacdesigner/commands/__init__.py`, `src/pacdesigner/commands/vertex_commands.py`, `src/pacdesigner/state/document_context.py`, `src/pacdesigner/state/geometry_mutator.py`, `src/pacdesigner/state/scene_io.py`, `src/pacdesigner/app/workspace_coordinator.py`
+  - [MODIFY] `src/pacdesigner/hierarchy/tree_builder.py`, `src/pacdesigner/hierarchy/tree_visibility_helper.py`, `src/pacdesigner/hierarchy/scene_tree_view.py`
+  - [MODIFY] `src/pacdesigner/canvaspane/elements/walkbox_element.py`, `src/pacdesigner/canvaspane/elements/__init__.py`, `src/pacdesigner/canvaspane/projection/geometry_projection.py`, `src/pacdesigner/canvaspane/projection_builder.py`
+  - [MODIFY] `src/pacdesigner/inspector/inspector_panel.py`, `src/pacdesigner/inspector/walkbox_inspector.py`, `src/pacdesigner/inspector/polygon_adapters.py`
+  - [MODIFY] `src/pacdesigner/cutscene/preview_player.py`, `src/pacdesigner/cutscene/sequencer_model.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] `tests/functional/unit/pacframework/core/navigation/test_walkbox_graph.py`
+  - [NEW] `tests/functional/unit/pacdesigner/commands/test_walkbox_commands.py`
+  - [NEW] `tests/functional/unit/pacdesigner/state/test_geometry_mutator.py`
+  - [MODIFY] `tests/functional/unit/pacframework/core/scene/test_models.py`, `test_scene_manager.py`, `tests/functional/unit/pacframework/core/navigation/test_pathfinding.py`, `tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py`, `tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py`, `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
+- [x] **E2E & Integration Tests**
+  - [MODIFY] `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py`, `tests/functional/e2e/pacdesigner/support/hierarchy_driver.py`
+  - [MODIFY] `tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py`, `tests/functional/e2e/pacframework/support/gameplay_driver.py`
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `WalkboxModel` (`id`, `polygon`, `enabled_if`) and `PlayerSceneModel.walkboxes` (`min_length=1`, unique trimmed IDs), new `src/pacframework/core/navigation/walkbox_graph.py`, and multi-walkbox `find_path`. Ruff + Pyright + 18/18 unit tests passed.
@@ -231,37 +247,56 @@ Executed after implementation is complete to demonstrate compliance with quality
 - [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  SUMMARY (84.37s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.31s)
+  [PASS]  Ruff Lint Check (Framework) (0.31s)
+  [PASS]  Pyright Type Check (Framework) (42.98s)
+  [PASS]  ASE Static Compliance Check (42.15s)
+  [PASS]  Pytest Functional (Framework) (52.45s)
+  [PASS]  Pytest E2E (Scene Designer) (17.47s)
+  [PASS]  Pytest E2E (Framework) (11.76s)
+  [PASS]  Pytest Tools (44.06s)
+  [PASS]  Pytest Repository Scripts (14.09s)
+  [PASS]  Pytest Agent Skills (46.38s)
+  [PASS]  Ruff Format Check (Demo Game) (0.23s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.23s)
+  [PASS]  Pyright Type Check (Demo Game) (7.37s)
+  [PASS]  Pytest Functional (Demo Game) (17.48s)
+  [PASS]  Pytest Compliance (Demo Game) (12.05s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 10 user turns / 176 agent steps
+- **Phases (Tools & Turns):** Prep: 104 tools (8 user turns) | Impl: 339 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 16 calls (before first code edit) | Prep Orient: 104 calls
+- **Total Tool Invocations:** 443
+- **Top Tools:** `edit_file`: 156 (35.2%), `read_file`: 106 (23.9%), `run_command`: 73 (16.5%), `update_focus`: 58 (13.1%), `call_mcp_tool`: 35 (7.9%)
+- **Code Churn:** +4269 / -1957 lines (Net: +2312, Total: 6226 across 86 files)
+- **Read-to-Write Ratio:** 1.30 | **AST-to-View Ratio:** 0.33 | **Targeted Inspection Ratio:** 0.34
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (16 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (8 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (35 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - When replacing a single-entity canvas element with multiple named elements (`WalkboxElement`), update `GuidePane` visibility in-place on existing elements and rebuild only auxiliary overlays (`WalkboxConnectivityElement`) rather than replacing elements during visibility toggle callbacks, preserving element object identity and active edit handles (`LL-IMP-021`).
 - Keep `SceneManager.get_active_walkboxes()` distinguishing `None` (no scene loaded / unconstrained) from `[]` (scene loaded with zero enabled walkboxes -> movement blocked) so headless cutscene resolvers and runtime `enabled_if` gating both behave deterministically.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
