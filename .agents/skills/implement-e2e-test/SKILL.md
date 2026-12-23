@@ -10,7 +10,7 @@ This skill guides the implementation of high-quality, maintainable, and complian
 ## 1. Architectural Principles & Guidelines
 
 E2E tests must strictly follow `GDL-PYTHON-PYSIDE6-E2E` (`docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md`):
-- **Page Object Facade Exclusivity (`P-CDE-E2E-001`):** Tests interact with the application *only* through `designer_driver` (`DesignerAppDriver`). Never import or call `PySide6.QtTest.QTest` directly inside test files.
+- **Page Object Facade Exclusivity (`P-CDE-E2E-001`):** Tests interact with the application *only* through `designer_driver` (`DesignerAppDriver`). Never import or call `PySide6.QtTest.QTest` directly inside test files — always route `QTest.keyClick` (e.g., `press_delete_on_tree()`) and tree context-menu `QMenu`/`QAction` triggers (e.g., `add_walkbox_via_tree_context_menu()`) through `DesignerAppDriver` / `HierarchyDriverMixin` helpers so `P-CDE-E2E-001` and `P-CDE-E2E-007` pass on the first attempt.
 - **Mandatory Step Announcements (`P-CDE-E2E-002`):** Every scenario step must begin with `driver.step("Step X: <action & expected intent>")`. In `--slowmo` mode, this streams live progress to the console.
 - **Traceability Markers (`P-CDE-E2E-003`):** Every test function must be decorated with `@pytest.mark.e2e` and `@pytest.mark.usecase("UC-DSN-XXX")`.
 - **E2E Fidelity & Anti-Bypass Discipline (`P-CDE-E2E-007`):** Both E2E tests and shared drivers under `tests/functional/e2e/` must drive real UI actions, shortcuts, and input events:
@@ -111,7 +111,7 @@ Framework E2E tests under `tests/functional/e2e/pacframework/` follow the same A
   - Never import `arcade` directly inside `tests/functional/e2e/pacframework/test_*.py`.
   - Never bypass drivers to call `view.scene_section.on_mouse_press(...)` or `view.on_update(...)`; always use `driver.click_world(...)`, `driver.click_hotspot(...)`, `driver.advance_frames(...)`, and `driver.advance_until(...)`.
   - Never reference `demo_game/` or `localtools/` paths; clone `tests/functional/support/resources/` into `tmp_path` via `create_synthetic_game_sandbox`.
-- **Verification Commands:**
+- **Verification Commands (run in separate processes from `pacdesigner` Qt E2E tests to avoid Pyglet/Qt OpenGL conflicts on Windows):**
   ```powershell
   poetry run pytest tests/functional/e2e/pacframework/ -v
   poetry run pytest tests/functional/e2e/pacframework/ -v --game-headed --slowmo 500
