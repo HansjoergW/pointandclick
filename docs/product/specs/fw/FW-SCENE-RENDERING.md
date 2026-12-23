@@ -5,7 +5,7 @@ title: "Framework Scene Structure, Layered Rendering & Sprite Animation"
 type: specification
 status: ACTIVE
 description: "Defines declarative scenes, backgrounds/foregrounds, parallax layers, entrances, Y-depth sorting, perspective scaling, static and animated drawables, Sprite-Sheet Manifests, and canonical layout/shadow rendering."
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 tags: [specification, framework, scene, rendering, drawables, animation, parallax, perspective]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -50,6 +50,7 @@ Each Room / Scene is defined declaratively via `SceneModel` with a unique ID, sc
 | `F-FW-SCENE-RENDERING-001-C-003` | `SceneManager` manages scene transitions by unloading previous scene drawables, initializing the target scene's scenery and entities, and placing the player at the resolved entrance or default `start_point`. | `IMPLEMENTED` | `true` | `fdfaf` |
 | `F-FW-SCENE-RENDERING-001-C-004` | `SceneModel` supports declarative `cutscenes` and optional `initial_cutscene` auto-started on entry by `SceneTransitionCoordinator`, which enforces `config.gameplay.allow_scene_transitions` / `scene_file_override` preview isolation and binds camera world bounds on transition. | `IMPLEMENTED` | `true` | `0277e` |
 | `F-FW-SCENE-RENDERING-001-C-005` | Missing scene definitions raise `SceneNotFoundError(EngineError)` and unavailable scene/entity actions raise `ActionNotAvailableError(EngineError)`. | `IMPLEMENTED` | `true` | `7a283` |
+| `F-FW-SCENE-RENDERING-001-C-006` | `PlayerSceneModel` declares `walkboxes: list[WalkboxModel]` (`min_length=1`, replacing the legacy single `walkbox` field) where each `WalkboxModel` specifies a non-empty, whitespace-trimmed `id: str` (enforced unique across `player.walkboxes` by model validator), a `polygon: PixelPolygon` (`>= 3` integer vertices per `DR-007`), and an optional `enabled_if` (`str` or `None`, default `None`) Ink condition evaluated via `evaluate_condition` against `GameContext.evaluate_condition_variable`. | `DEFINED` | `false` | `ec02c` |
 
 ---
 

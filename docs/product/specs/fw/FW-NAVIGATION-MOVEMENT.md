@@ -5,7 +5,7 @@ title: "Framework Walkbox Navigation, A* Pathfinding & Movement Controllers"
 type: specification
 status: ACTIVE
 description: "Defines walkbox geometry Value Objects, visibility-graph A* pathfinding with obstacle avoidance, point-and-click destination walking with entrance transitions, and autonomous movement controllers (patrol, ellipse/orbit, stationary)."
-last_updated: 2026-11-29
+last_updated: 2026-12-23
 tags: [specification, framework, navigation, walkbox, pathfinding, astar, movement, controllers]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -48,6 +48,7 @@ Navigation operates headlessly on strongly-typed 2D geometric Value Objects, sep
 | `F-FW-NAVIGATION-MOVEMENT-001-C-001` | Runtime simulation uses continuous Value Objects (`Point`, `Dimension`, `Polygon`, `BoundingBox`), while declarative scene definitions use discrete integer virtual-pixel Value Objects (`PixelPoint`, `PixelPolygon`, `PixelBoundingBox`). | `IMPLEMENTED` | `true` | `dad1f` |
 | `F-FW-NAVIGATION-MOVEMENT-001-C-002` | Point-in-polygon containment and nearest-boundary projection clamp out-of-bounds target clicks (`clamp_point_to_walkbox`) onto the closest reachable edge of the scene's `Walkbox`. | `IMPLEMENTED` | `true` | `e95eb` |
 | `F-FW-NAVIGATION-MOVEMENT-001-C-003` | `Direction` resolves 4-way cardinal orientations (`NORTH`, `SOUTH`, `EAST`, `WEST`) deterministically from movement vectors and angles to drive character animation facing. | `IMPLEMENTED` | `true` | `5661e` |
+| `F-FW-NAVIGATION-MOVEMENT-001-C-004` | Multi-walkbox containment and clamping (`clamp_point_to_walkboxes`) evaluate the active subset of `player.walkboxes` (those with `enabled_if is None` or evaluating to `True`), determining connected walkbox components automatically whenever two polygons overlap in interior area or share a positive-length boundary edge (excluding single-vertex point touches); if `start` lies outside all active walkboxes it snaps to the nearest active walkbox to establish the reachable connected component, and targets outside all active walkboxes or inside a disconnected island are clamped onto the nearest boundary point of that reachable component. | `DEFINED` | `false` | `64889` |
 
 ---
 
@@ -64,6 +65,7 @@ Navigation operates headlessly on strongly-typed 2D geometric Value Objects, sep
 | `F-FW-NAVIGATION-MOVEMENT-002-C-001` | `find_path` builds a visibility graph over walkbox vertices and obstacle boundaries and executes `Pathfinding (A*)` with a Euclidean distance heuristic to find shortest collision-free routes. | `IMPLEMENTED` | `true` | `d7c10` |
 | `F-FW-NAVIGATION-MOVEMENT-002-C-002` | Scene drawables marked `blocks_movement: true` contribute blocking footprints (`obstacle_width`, `obstacle_depth_y`); targets falling inside an obstacle are clamped outside (`clamp_point_outside_obstacles`) prior to routing. | `IMPLEMENTED` | `true` | `e6883` |
 | `F-FW-NAVIGATION-MOVEMENT-002-C-003` | Visibility-graph line-of-sight smoothing eliminates redundant intermediate waypoints when an unobstructed straight segment connects non-adjacent path nodes. | `IMPLEMENTED` | `true` | `aa733` |
+| `F-FW-NAVIGATION-MOVEMENT-002-C-004` | `find_path` accepts a sequence of active walkbox polygons (`walkboxes: Sequence[Polygon]`), routing across overlapping or edge-touching convex and non-convex polygons in the player's reachable connected component via straight-line-in-union fast path and composite visibility-graph `Pathfinding (A*)` (incorporating walkbox vertices, polygon boundary intersection/portal vertices, and obstacle footprints including obstacles straddling portals) with line-of-sight smoothing; when zero active walkboxes are enabled or no unobstructed route exists, `find_path` blocks movement and returns `[start]`. | `DEFINED` | `false` | `2ade9` |
 
 ---
 

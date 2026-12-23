@@ -5,7 +5,7 @@ title: "Scene Designer Property Inspectors and Contextual Panels"
 type: specification
 status: ACTIVE
 description: "Context-sensitive property inspectors for modifying selected scene entities, hotspots, walkboxes, and movement trajectories."
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 tags: [specification, designer, inspector, properties, panels]
 related_specs:
   - SPEC-DSN-CANVAS
@@ -68,6 +68,7 @@ Provides a specialized property editor for walkbox polygon metadata and vertex c
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-INSPECTOR-002-C-001` | Displays total vertex count and embeds a polygon detail widget bound to WalkboxPolygonAdapter. | `IMPLEMENTED` | `true` | `a9db5` |
 | `F-DSN-INSPECTOR-002-C-002` | Numeric vertex coordinates update the active walkbox model dynamically via undo commands. | `IMPLEMENTED` | `true` | `7ce80` |
+| `F-DSN-INSPECTOR-002-C-003` | Selecting a `<walkbox_id>` child node mounts `WalkboxInspector` bound to that specific `WalkboxModel` (selecting the `Walkboxes` group node mounts the empty placeholder), exposing an editable `ID` field (rejecting empty, whitespace-only, or duplicate IDs without mutating the model, and preserving tree selection and visibility state on rename), an optional `Enabled If` Ink condition field (trimming empty input to `None`), total vertex count, and the `CoordinateListWidget` bound to the selected walkbox's polygon, committing all property and vertex edits via atomic `QUndoCommand`s. | `DEFINED` | `false` | `a5b86` |
 
 ### F-DSN-INSPECTOR-003: Hotspot Property and Interaction Inspector
 - **Status:** IMPLEMENTED
