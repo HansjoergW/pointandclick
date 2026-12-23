@@ -5,7 +5,7 @@ title: "Scene Designer Hierarchy Tree View and Entity Organization"
 type: specification
 status: ACTIVE
 description: "Interactive tree view reflecting entity layers, walkboxes, and hotspots with bidirectional canvas selection synchronization."
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 tags: [specification, designer, hierarchy, tree_view, entities]
 related_specs:
   - SPEC-DSN-CANVAS
@@ -153,6 +153,23 @@ Displays static positional audio emitters (target_entity_id is None) as child no
 
 ---
 
+### F-DSN-HIERARCHY-008: Multiple Walkboxes Group and Lifecycle in Hierarchy
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `e4699`
+- **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
+
+Displays all `player.walkboxes` entries as child nodes under `Player & Navigation -> Walkboxes` with individual GuidePane visibility toggles and atomic Add/Delete lifecycle commands.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-HIERARCHY-008-C-001` | `Player & Navigation` displays a `Walkboxes` group node (replacing the legacy single `Walkbox` leaf, with empty `[-]` GamePane toggle and master GuidePane toggle `COL_GUIDE`) listing all `player.walkboxes` entries as bare `<walkbox_id>` child nodes, each displaying a toggle strictly in the GuidePane column (`COL_GUIDE`). | `DEFINED` | `false` | `d9224` |
+| `F-DSN-HIERARCHY-008-C-002` | Context menu on `Walkboxes` provides an `Add Walkbox` action dispatching an atomic `QUndoCommand` (`AddWalkboxCommand`) that creates a new `WalkboxModel` with the lowest unused `walkbox_<N>` ID, a 4-vertex integer-snapped rectangular `PixelPolygon` (`DR-007`) centered on the current viewport, and `enabled_if=None`, immediately selecting the new node. | `DEFINED` | `false` | `a33ab` |
+| `F-DSN-HIERARCHY-008-C-003` | `<walkbox_id>` child nodes support deletion via tree context menu and `Del` key dispatching an atomic `QUndoCommand` (`DeleteWalkboxCommand`) that clears any dangling selection on delete and restores the walkbox at its original index with exact `id`, `polygon`, and `enabled_if` on undo; deletion is disabled when only one walkbox remains in `player.walkboxes`. | `DEFINED` | `false` | `b33e0` |
+
+---
+
 ## References
 
 ### Ref: Hierarchy Architecture
@@ -177,7 +194,8 @@ Scene: <scene_name>
 │   │   └── 📈 Perspective Scaling                             [-]         [👁️]
 │   ├── 🚪 Entrances                                           [-]         [👁️]
 │   │   ├── <entrance_id>                                      [-]         [👁️]
-│   ├── 📐 Walkbox                                             [-]         [👁️]
+│   ├── 📐 Walkboxes                                           [-]         [👁️]
+│   │   └── <walkbox_id>                                       [-]         [👁️]
 │   └── 🚧 Static Obstacles                                    [-]         [👁️]
 │
 └── 🎨 Drawings

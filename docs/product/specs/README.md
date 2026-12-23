@@ -154,7 +154,7 @@ graph TD
 | `dsn` | `[DSN-CANVAS](./dsn/DSN-CANVAS.md)` | Scene Designer Canvas Viewport, Visual Tools, and Interactive Guides | `ACTIVE` | 17 | [DSN-CANVAS.md](./dsn/DSN-CANVAS.md) |
 | `dsn` | `[DSN-COMMAND-UNDO](./dsn/DSN-COMMAND-UNDO.md)` | Scene Designer Command History, Atomic Undo/Redo, and Dirty Tracking | `ACTIVE` | 4 | [DSN-COMMAND-UNDO.md](./dsn/DSN-COMMAND-UNDO.md) |
 | `dsn` | `[DSN-CUTSCENE-EDITOR](./dsn/DSN-CUTSCENE-EDITOR.md)` | Scene Designer Cutscene Sequencer, Choreography Visualization & In-Editor Preview | `ACTIVE` | 6 | [DSN-CUTSCENE-EDITOR.md](./dsn/DSN-CUTSCENE-EDITOR.md) |
-| `dsn` | `[DSN-HIERARCHY](./dsn/DSN-HIERARCHY.md)` | Scene Designer Hierarchy Tree View and Entity Organization | `ACTIVE` | 6 | [DSN-HIERARCHY.md](./dsn/DSN-HIERARCHY.md) |
+| `dsn` | `[DSN-HIERARCHY](./dsn/DSN-HIERARCHY.md)` | Scene Designer Hierarchy Tree View and Entity Organization | `ACTIVE` | 7 | [DSN-HIERARCHY.md](./dsn/DSN-HIERARCHY.md) |
 | `dsn` | `[DSN-INSPECTOR](./dsn/DSN-INSPECTOR.md)` | Scene Designer Property Inspectors and Contextual Panels | `ACTIVE` | 14 | [DSN-INSPECTOR.md](./dsn/DSN-INSPECTOR.md) |
 | `dsn` | `[DSN-LPC-SPRITE-CREATOR](./dsn/DSN-LPC-SPRITE-CREATOR.md)` | LPC Sprite Creator UI & PacDesigner Integration | `ACTIVE` | 5 | [DSN-LPC-SPRITE-CREATOR.md](./dsn/DSN-LPC-SPRITE-CREATOR.md) |
 | `dsn` | `[DSN-PREVIEW-RUNNER](./dsn/DSN-PREVIEW-RUNNER.md)` | Scene Designer Gameplay Preview Subprocess and Debug Configuration | `ACTIVE` | 5 | [DSN-PREVIEW-RUNNER.md](./dsn/DSN-PREVIEW-RUNNER.md) |
