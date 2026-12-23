@@ -143,25 +143,26 @@ Define a single room-level `perspective_scaling` (`y_near`, `scale_near`, `y_far
 ## II. HOW (Implementation Log)
 
 ### 1. Source Code Changes
-- **WP1 (Framework Core & Runtime):**
+- [x] **WP1 (Framework Core & Runtime):**
   - `src/pacframework/core/scene/drawings.py`: Added canonical `resolve_perspective_scaling(*, entity_scaling, is_inheriting_scene_scaling, scene_scaling)`.
   - `src/pacframework/core/scene/models.py`: Added `SceneryModel.perspective_scaling` and `PlayerSceneModel.is_inheriting_perspective` (renamed from `inherit_perspective_scaling` to comply with `CDE-PYT-016`).
   - `src/pacframework/rendering/drawables/animated_sprite.py`: Added `AnimatedSpriteDrawingModel.is_inheriting_perspective` and wired `resolve_perspective_scaling` in `_ensure_entity()`.
   - `src/pacframework/rendering/drawables/moving_image.py`: Added `MovingImageDrawingModel.is_inheriting_perspective` and wired `resolve_perspective_scaling` in `_ensure_entity()`.
   - `src/pacframework/presentation/coordinators/scene_coordinator.py`: Wired `resolve_perspective_scaling` for `self.player.perspective_scaling` in `change_scene()`.
-- **WP2 (Designer Commands & Property Inspectors):**
+- [x] **WP2 (Designer Commands & Property Inspectors):**
   - `src/pacdesigner/commands/scene_property_commands.py`: Added `UpdateScenePerspectiveScalingCommand` and extended `UpdatePlayerPropertyCommand` with `is_inheriting_perspective` and `_update_scaling` undo guard.
   - `src/pacdesigner/commands/drawing_perspective_commands.py`: Extended `UpdateDrawingPerspectiveScalingCommand` with `is_inheriting_perspective`.
   - `src/pacdesigner/inspector/environment/scene_environment_inspector.py`: Added checkable Scene Global Perspective Scaling section with two-tier spinner dispatch (`P-CDE-QT6-013`) and atomic `UpdateScenePerspectiveScalingCommand`.
-  - `src/pacdesigner/inspector/player/player_inspector.py`: Upgraded to 3-mode selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`), inherited readout, and non-blocking override/disabled info notice (`F-DSN-INSPECTOR-009-C-004`).
+  - `src/pacdesigner/inspector/player/player_inspector.py`: Upgraded to 3-mode selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`), two-tier spinner dispatch, inherited readout, and non-blocking override/disabled info notice (`F-DSN-INSPECTOR-009-C-004`).
   - `src/pacdesigner/inspector/drawing_perspective_section.py`: Upgraded to 3-mode selector, two-tier spinner dispatch, `environment_changed` refresh, inherited readout, and non-blocking info notice (`F-DSN-INSPECTOR-011-C-003`).
-- **WP3 (Canvas GamePane Parity & GuidePane Horizon Lines):**
+- [x] **WP3 (Canvas GamePane Parity & GuidePane Horizon Lines):**
   - `src/pacdesigner/canvaspane/elements/perspective_horizon_element.py`: Created `PerspectiveHorizonElement` rendering non-interactive dashed `y_near`/`y_far` reference lines strictly on `GuidePane` (`F-DSN-CANVAS-009-C-016`).
   - `src/pacdesigner/canvaspane/projection/drawable_projection.py`: Wired `resolve_perspective_scaling` in `create_player_element` (`F-DSN-CANVAS-008-C-015`).
-  - `src/pacdesigner/canvaspane/registries/drawing_strategies.py`: Wired `resolve_perspective_scaling` for `MovingImageDrawingModel` and `AnimatedSpriteDrawingModel` (`F-DSN-CANVAS-008-C-015`).
+  - `src/pacdesigner/canvaspane/registries/drawing_strategies.py`: Wired `resolve_perspective_scaling` and `calculate_perspective_scale` for `MovingImageDrawingModel` and `AnimatedSpriteDrawingModel` (`F-DSN-CANVAS-008-C-015`).
   - `src/pacdesigner/canvaspane/projection_builder.py`: Projected `PerspectiveHorizonElement` in `_rebuild_all()` whenever `scene.scenery.perspective_scaling` is configured (`F-DSN-CANVAS-009-C-016`).
 
 ### 2. Test Code Changes
+- [x] **WP1–WP4 Unit & E2E Tests:**
 - **WP1:**
   - `tests/functional/unit/pacframework/core/scene/test_drawings_perspective_scaling.py`: Added `test_resolve_perspective_scaling_hierarchy` and `test_drawables_inherit_override_and_disable_scene_perspective_scaling` (`F-FW-SCENE-RENDERING-003-C-004`).
   - `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py`: Added `test_scene_coordinator_resolves_player_perspective_scaling` (`F-FW-SCENE-RENDERING-003-C-004`).
@@ -195,7 +196,7 @@ Define a single room-level `perspective_scaling` (`y_near`, `scale_near`, `y_far
 - [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 - [x] Full `poetry run python run_qa.py` passed cleanly (Ruff, Pyright, Pytest >= 90% coverage, Compliance)
 
-### 2. QA Execution Summary
+### 3. Test & Verification Output
 ```text
 ========================================================================
   SUMMARY (86.19s elapsed)
@@ -223,7 +224,11 @@ Define a single room-level `perspective_scaling` (`y_near`, `scale_near`, `y_far
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-- None
+
+### 4. Actionable Lessons Learned for Repository
+- **Upfront Boolean Predicate Naming (`CDE-PYT-016`):** Check predicate prefixes (`is_`, `has_`, `can_`) on new Pydantic boolean fields during Design-Freeze (`is_inheriting_perspective` vs `inherit_perspective_scaling`) to avoid cross-layer spec/model/test renames during WP1.
+- **Value of Independent Read-Only Audit (`HRN-TSK-001`):** The independent `research` subagent caught two real defects before QA: (1) `project_static_image_drawing` using raw `base_scale` instead of `calculate_perspective_scale` for `MovingImageDrawingModel` drawboxes on `GamePane`, and (2) missing two-tier spinner dispatch (`P-CDE-QT6-013`) in `PlayerInspector`.
+- **User Documentation Traceability (`P-DOC-SPC-008` / `P-DOC-SPC-009`):** Always cite Feature IDs (`F-*`) rather than Constraint IDs (`F-*-C-*`) in `docs/user/` guides.
 
 ---
 
