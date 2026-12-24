@@ -2,7 +2,7 @@
 id: TASK-318
 title: Graduate LL-IMP-026 and LL-IMP-021 into Compliance Guidelines
 type: task
-status: ready
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-318: Graduate LL-IMP-026 and LL-IMP-021 into Compliance Guidelines."
 tags: [task, harness_optimization]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-318: Graduate LL-IMP-026 and LL-IMP-021 into Compliance Guidelines
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Trigger Retrospective: [TASK-314](../archive/TASK-314-support-multiple-walkboxes-and-convex-polygon-navigation.md)
@@ -20,7 +20,7 @@ tags: [task, harness_optimization]
   - Skills: `create-guideline-rule`, `create-compliance-test`, `manage-lessons-learned`
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `cb44d492-c9d7-40f8-8c9d-b7ca81f7dadc`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `cb44d492-c9d7-40f8-8c9d-b7ca81f7dadc`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-318-thoughts.md](../../../scratch/TASK-318-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -101,7 +101,7 @@ Graduate two escalated operational lessons learned from [lessons_learned.md](../
   - **Naming Hygiene (`LL-IMP-022`):** Rule classes avoid the `Test*` prefix (`RegistryFixtureIsolationRule`, `CanvasStatePreservationRule`), and unit tests live under whitelisted `tests/tools/compliance_rules/`.
 - **Declarative Overrides & Behavior Suppression:** None (static AST analysis rules only; no runtime engine or designer behavior changes).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Implement `P-CDE-TST-001` (`RegistryFixtureIsolationRule`) & Unit Tests**
+  - [x] **WP1: Implement `P-CDE-TST-001` (`RegistryFixtureIsolationRule`) & Unit Tests**
     - Source: `rules/compliance/framework/registry_fixture_rule.py` (NEW)
     - Tests: `tests/tools/compliance_rules/test_registry_fixture_rule.py` (NEW)
     - Gate: `poetry run pytest tests/tools/compliance_rules/test_registry_fixture_rule.py -v` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-CDE-TST-001` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -138,17 +138,16 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Compliance Rules (`rules/compliance/`)**
+  - [NEW] [registry_fixture_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/framework/registry_fixture_rule.py) (`P-CDE-TST-001`, `RegistryFixtureIsolationRule`)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Compliance Rule & Registry Unit Tests**
+  - [NEW] [test_registry_fixture_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_registry_fixture_rule.py)
+  - [MODIFY] [test_registries.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py) (added module-level `@pytest.fixture(autouse=True)` calling `reset_canvas_projector_registries()` after `P-CDE-TST-001` caught 3 unisolated registry tests)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `P-CDE-TST-001` (`RegistryFixtureIsolationRule`) and 5 isolated synthetic unit tests. Running `P-CDE-TST-001` against the live repository immediately surfaced 3 unisolated tests in `test_registries.py`; added an `autouse=True` reset fixture so all 14 tests and `P-CDE-TST-001` pass with 0 violations. Ruff format/lint, Pyright, and Docstring checks all pass in `--preflight` (only expected `DOC-GDL-001` pending WP3 guideline regeneration).
 
 ---
 
