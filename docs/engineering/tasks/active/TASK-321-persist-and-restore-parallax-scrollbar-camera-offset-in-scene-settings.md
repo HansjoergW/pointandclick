@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-321: Persist and Restore Parallax Scrollbar Camera Offset in Scene Settings
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** BUG_FIX
 - **References:**
   - Specifications: [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md), [DSN-PROJECT-IO.md](../../../product/specs/dsn/DSN-PROJECT-IO.md)
@@ -56,7 +56,7 @@ Fix a PACDesigner canvas rendering bug where wide parallax-scrolling scenes (e.g
 - [x] Reopening or switching back to that scene restores both the canvas pan/zoom and the parallax scrollbar / `GamePane` virtual camera offset (`camera_x`, `camera_y`) without double-shifting `_pan_offset` when `Pin GamePane` is enabled, so `GamePane` renders visible scene art inside the viewport.
 - [x] Switching from a scrolled wide parallax scene to a different scene without saved settings resets the parallax scrollbars and `GamePane` camera offset to `(0.0, 0.0)` without leaking the previous scene's scroll position or corrupting `_pan_offset`.
 - [x] Opening a scene whose existing pre-fix `.pac/scenes/<scene_id>.json` lacks `camera_x`/`camera_y` (or stores a stale `pan_offset` that has zero overlap with the restored `GamePane` viewport rectangle) automatically recovers by falling back to `zoom_to_fit()` instead of rendering a black canvas.
-- [ ] All unit tests, compliance checks, Pyright type checks, and Ruff checks pass via `poetry run python run_qa.py` with >=90% coverage.
+- [x] All unit tests, compliance checks, Pyright type checks, and Ruff checks pass via `poetry run python run_qa.py` with >=90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -111,7 +111,7 @@ If a decision affects the global architecture, write an ADR first or update the 
       - `tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py`
       - `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py`
     - Gate: Targeted pytest passes all reproduction and existing tests + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP3: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -153,6 +153,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1:** Added 6 unit reproduction tests across `test_workspace_manager.py`, `test_canvas_pane_widget.py`, and `test_workspace_coordinator.py`. Targeted pytest confirmed all 6 new reproduction tests fail against pre-fix code (6 failed, 18 passed).
 - **WP2:** Added `camera_x`/`camera_y` persistence to `CameraConfigModel`, added `camera_offset`, signal-blocked `set_viewport_state(..., camera_offset=...)`, `_reset_parallax_scrollbars()`, and `is_game_pane_in_view()` to `CanvasPaneWidget`, and wired persist/restore + stale-viewport `zoom_to_fit()` fallback in `WorkspaceCoordinator`. Verified `room_wild_west.yaml` renders 570 unique colors (vs 7 black/grey pre-fix) even with the existing stale `.pac/scenes/room_wild_west.json`.
+- **WP3:** Executed full QA gate (`poetry run python run_qa.py`): 15/15 checks passed in 94.29s (Ruff, Pyright, ASE Static Compliance, Framework/Designer/Tools/Scripts/Skills/Demo Game Pytest + E2E).
 
 ---
 
@@ -162,17 +163,41 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted reproduction & regression suite (`24 passed in 1.82s`) -> `poetry run pytest tests/functional/unit/pacdesigner/state/test_workspace_manager.py tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (15/15 checks PASS in 94.29s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (94.29s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.31s)
+  [PASS]  Ruff Lint Check (Framework) (0.31s)
+  [PASS]  Pyright Type Check (Framework) (45.97s)
+  [PASS]  ASE Static Compliance Check (51.16s)
+  [PASS]  Pytest Functional (Framework) (59.69s)
+  [PASS]  Pytest E2E (Scene Designer) (17.73s)
+  [PASS]  Pytest E2E (Framework) (14.34s)
+  [PASS]  Pytest Tools (51.43s)
+  [PASS]  Pytest Repository Scripts (14.90s)
+  [PASS]  Pytest Agent Skills (50.52s)
+  [PASS]  Ruff Format Check (Demo Game) (0.24s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.23s)
+  [PASS]  Pyright Type Check (Demo Game) (6.32s)
+  [PASS]  Pytest Functional (Demo Game) (16.19s)
+  [PASS]  Pytest Compliance (Demo Game) (12.42s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
