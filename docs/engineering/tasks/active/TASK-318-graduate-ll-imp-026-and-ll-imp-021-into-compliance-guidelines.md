@@ -109,7 +109,7 @@ Graduate two escalated operational lessons learned from [lessons_learned.md](../
     - Source: `rules/compliance/designer/canvas_state_preservation_rule.py` (NEW)
     - Tests: `tests/tools/compliance_rules/test_canvas_state_preservation_rule.py` (NEW)
     - Gate: `poetry run pytest tests/tools/compliance_rules/test_canvas_state_preservation_rule.py -v` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-CDE-QT6-016` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Regenerate Guidelines & Graduate Lessons Learned**
+  - [x] **WP3: Regenerate Guidelines & Graduate Lessons Learned**
     - Docs: `docs/engineering/guidelines/tests.md`, `docs/engineering/guidelines/designer.md` (regenerated via `ase_compliance docs --split-categories`), `docs/engineering/lessons_learned.md` (updated via `manage_lessons.py graduate`)
     - Gate: `poetry run python -m tools.ase_compliance list-rules` + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GDL-001` -> `git commit`
   - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
@@ -151,6 +151,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `P-CDE-TST-001` (`RegistryFixtureIsolationRule`) and 5 isolated synthetic unit tests. Running `P-CDE-TST-001` against the live repository immediately surfaced 3 unisolated tests in `test_registries.py`; added an `autouse=True` reset fixture so all 14 tests and `P-CDE-TST-001` pass with 0 violations. Ruff format/lint, Pyright, and Docstring checks all pass in `--preflight` (only expected `DOC-GDL-001` pending WP3 guideline regeneration).
 - **WP2:** Implemented `P-CDE-QT6-016` (`CanvasStatePreservationRule`) and 5 isolated synthetic unit tests covering both `P-CDE-QT6-016-C-01` (geometry rebuild selection preservation) and `P-CDE-QT6-016-C-02` (in-place visibility toggle mutation). Live repo check passes with 0 violations.
+- **WP3:** Regenerated `docs/engineering/guidelines/{tests,designer}.md` via `ase_compliance docs --split-categories`, graduated `LL-IMP-026 -> P-CDE-TST-001` and `LL-IMP-021 -> P-CDE-QT6-016` in `docs/engineering/lessons_learned.md`, verified `list-rules` shows both rules, and confirmed `run_qa.py --preflight` passes all 8 static checks (including `ASE Static Compliance Check` and `DOC-GDL-001`).
 
 ---
 

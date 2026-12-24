@@ -284,3 +284,28 @@ def test_walk(gameplay_driver):
     gameplay_driver.click_hotspot(hotspot_id="npc_character")
     gameplay_driver.advance_until(predicate=lambda d: d.is_dialog_active)
 ```
+
+---
+
+### P-CDE-TST-001 Self-Contained Registry Fixtures for pytest-xdist Worker Isolation
+**Description:** Unit test modules invoking global-registry-backed canvas projector helpers must explicitly initialize or reset registries via an autouse/module fixture or per-test call.
+
+**Rationale:** Under pytest-xdist parallel workers, tests relying on collection-order side effects fail when executed in an isolated worker with an empty global projector registry.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-CDE-TST-001-C-01 | Test files under tests/functional/ calling canvas projector helpers declare an autouse/module fixture or explicit per-test registry reset/registration call. | Static | RegistryFixtureIsolationRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+def test_proj() -> None:
+    elem = create_drawable_element(...)  # relies on prior module
+```
+✅ **Correct:**
+```python
+@pytest.fixture(autouse=True)
+def _ensure_projectors() -> None:
+    reset_canvas_projector_registries()
+```

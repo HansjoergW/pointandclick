@@ -28,17 +28,6 @@ last_audited_task: TASK-314
 
 ## 3. Implementation & Verification
 
-### LL-IMP-026: Self-Contained Registry Fixtures for `pytest-xdist` Worker Isolation
-
-- **Status:** [ESCALATE] | **Occurrences:** 5 | **Last Seen:** TASK-314
-- **Tasks:** TASK-275, TASK-302, TASK-313, TASK-216, TASK-314
-- **Summary:** Enabling multi-process parallel execution (`pytest-xdist -n 4 --dist loadscope`) exposed a hidden test-order dependency in `test_drawable_projection.py`, which passed sequentially only because an earlier test module had called `register_default_canvas_projectors()` in the shared Python process.
-- **Actionable Rule:** Any unit test module invoking code backed by a global registry (e.g. canvas drawing/movement projectors, component registries) must declare a module-scoped or `autouse=True` fixture that explicitly initializes/resets that registry rather than relying on pytest collection order.
-- **Examples:**
-  - ❌ Bad: Calling `create_drawable_element(...)` directly in a unit test module without ensuring `reset_canvas_projector_registries()` has run in the current worker process.
-  - ✅ Good: Adding `@pytest.fixture(autouse=True) def _ensure_canvas_projectors_registered() -> None: reset_canvas_projector_registries()` at the top of the test module.
-
-
 ### LL-IMP-023: Dynamic Documentation Generator Frontmatter Synchronization
 
 - **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-239
@@ -48,7 +37,6 @@ last_audited_task: TASK-314
 - **Examples:**
   - ❌ Bad: Outputting raw Markdown headers without frontmatter directly into `docs/engineering/guidelines/*.md`.
   - ✅ Good: Prepending standard YAML frontmatter blocks (`id: GDL-<CAT>`, `type: guideline`, `status: active`, etc.) in the generator output.
-
 
 ### LL-IMP-022: Rule and Test Suite Class Naming Conventions & Root Directory Whitelisting
 
@@ -60,18 +48,6 @@ last_audited_task: TASK-314
   - ❌ Bad: Naming a rule `class TestModuleSizeRule(BaseRule):` and creating tests in `tests/rules/test_module_size.py`.
   - ✅ Good: Naming the rule `class TestSuiteModuleSizeRule(BaseRule): __test__ = False` and placing its tests under `tests/tools/compliance_rules/test_module_size.py`.
 
-
-### LL-IMP-021: Ephemeral Canvas Element Recreation Requires State Preservation Protocol
-
-- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-314
-- **Tasks:** TASK-234, TASK-235, TASK-314
-- **Summary:** When canvas projection builders reconstruct visual elements on domain change signals (e.g. after moving a vertex handle via nudge or drag), sub-entity interaction state such as selected vertex handle indices is lost if new element instances are created with clean state.
-- **Actionable Rule:** When a projection builder performs geometry or element reconstruction, extract sub-entity selection states (e.g. active vertex handle indices) prior to rebuild using an explicit protocol (e.g. `VertexSelectableElement`), and restore the selection on the newly instantiated element immediately after re-selecting it in the scene model.
-- **Examples:**
-  - ❌ Bad: Re-instantiating `WalkboxElement` or `HotspotElement` on `hotspot_changed`/`walkbox_changed` signals without capturing or restoring `selected_vertex_indices`, causing the vertex handle to immediately deselect after a single arrow key nudge.
-  - ✅ Good: Introducing `VertexSelectableElement` protocol with `selected_vertex_indices` and `restore_selected_vertex_indices(indices=...)`, and having `SceneProjectionBuilder._rebuild_geometry` restore the handle selection upon reconstruction.
-
-
 ### LL-IMP-020: Phase-Aware Environmental Guardrails & IDE Hook Protobuf Schema Compliance
 
 - **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-271
@@ -81,7 +57,6 @@ last_audited_task: TASK-314
 - **Examples:**
   - ❌ Bad: Enforcing a flat 10-call non-edit limit across all sessions including onboarding and scoping, or returning `{"decision": "allow", "advisory": "..."}` which fails protobuf parsing.
   - ✅ Good: Checking `_has_active_implementation_task()`, exempting safe inspection tools, and returning advisories via `{"decision": "allow", "reason": "..."}`.
-
 
 ### LL-IMP-006: Comprehensive Primitive Mocking for Headless Arcade Tests
 
@@ -199,3 +174,5 @@ The following items have graduated into formal engineering guidelines or archite
 | `LL-IMP-025` | Deferred Host/Config Binding & Headless Arcade Window Isolation | `P-CDE-FW-001` (`P-CDE-FW-001-C-01..02`) | Enforces `visible=False` and `try/finally` `.close()` teardown for `arcade.Window` in tests. |
 | `LL-IMP-027` | Headless Qt Widget Visibility & Ephemeral Rebuild State | `P-CDE-QT6-015` (`P-CDE-QT6-015-C-01`) | Forbids `.isVisible()` assertions in headless `pacdesigner` tests (use `not isHidden()`). |
 | `LL-IMP-028` | UI-Wiring Completeness & E2E Driver Verification | `P-DES-ARC-005` (`P-DES-ARC-005-C-01`) | Verifies all concrete `BaseCommand` subclasses have at least one live UI caller in `src/pacdesigner/`. |
+| `LL-IMP-026` | Self-Contained Registry Fixtures for `pytest-xdist` Worker Isolation | `P-CDE-TST-001` | Any unit test module invoking code backed by a global registry (e.g. canvas drawing/movement projectors, component registries) must declare a module-scoped or `autouse=True` fixture that explicitly initializes/resets that registry rather than relying on pytest collection order. |
+| `LL-IMP-021` | Ephemeral Canvas Element Recreation Requires State Preservation Protocol | `P-CDE-QT6-016` | When a projection builder performs geometry or element reconstruction, extract sub-entity selection states (e.g. active vertex handle indices) prior to rebuild using an explicit protocol (e.g. `VertexSelectableElement`), and restore the selection on the newly instantiated element immediately after re-selecting it in the scene model. |
