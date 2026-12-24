@@ -3,9 +3,9 @@ id: SPEC-FW-LPC-CLI
 context_id: FW-LPC-CLI
 title: "LPC Sprite Creator CLI & Asset Setup"
 type: specification
-status: DRAFT
+status: DEFINED
 description: "Defines the pacframework CLI commands for automated LPC spritesheet asset setup into localtools/lpc-spritesheets/ and standalone launching of the LPC Sprite Creator UI."
-last_updated: 2026-11-13
+last_updated: 2026-12-24
 tags: [specification, framework, cli, lpc, asset-setup]
 related_specs:
   - SPEC-DSN-LPC-SPRITE-CREATOR
@@ -34,19 +34,20 @@ related_specs:
 ## Features
 
 ### F-FW-LPC-CLI-001: Automated LPC Asset Setup Command
-- **Status:** DRAFT
+- **Status:** DEFINED
 - **Tested:** false
-- **Hash:** `22b03`
+- **Hash:** `71adc`
 
-The CLI provides a setup command (e.g., `pac lpc setup`) that automates the manual installation steps documented in `localtools/README.md` to populate `localtools/lpc-spritesheets/`.
+The CLI provides `pac lpc setup` to automate downloading, flattening, licensing, and verifying Universal LPC spritesheet assets into a configurable `--assets-dir` (default: `localtools/lpc-spritesheets/`) and generating initial example character spritesheets.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-LPC-CLI-001-C-001` | Clones `lpcg` and `Universal-LPC-Spritesheet-Character-Generator` into a temporary directory, runs `import_from_ulpcscg.py` targeting `localtools/lpc-spritesheets/`, and cleans up temporary checkouts afterward. | `DRAFT` | `false` | `552c6` |
-| `F-FW-LPC-CLI-001-C-002` | Handles Python 3.13+ compatibility (e.g., `standard-imghdr` requirement) and skips failing `CREDITS.csv` / size-check entries gracefully without aborting the import. | `DRAFT` | `false` | `a5e40` |
-| `F-FW-LPC-CLI-001-C-003` | Verifies that the target assets directory contains the expected category folders and `CREDITS.csv` upon completion, reporting clear status output. | `DRAFT` | `false` | `6f9e9` |
-| `F-FW-LPC-CLI-001-C-004` | Supports an optional `--assets-dir <path>` argument (defaulting to `localtools/lpc-spritesheets/`) to configure where the converted LPC spritesheets are stored. | `DRAFT` | `false` | `532e1` |
+| `F-FW-LPC-CLI-001-C-001` | Shallow-clones `Universal-LPC-Spritesheet-Character-Generator` into a temporary directory, flattens `universal/` subdirectories (`<folder>/universal/*.png` to `<folder>/*.png`), imports all PNGs without size filtering, and removes temporary checkouts unconditionally on completion or failure. | `DEFINED` | `false` | `1fd5d` |
+| `F-FW-LPC-CLI-001-C-002` | Copies upstream `CREDITS.csv` and license files (`LICENSE`, `cc-by-sa-3_0.txt`, `gpl-3_0.txt`) into `<assets-dir>/` and generates a transparent `832x1344` RGBA `background.png` required by `lpcg-build`, without requiring `buxx/lpcg` or `standard-imghdr`. | `DEFINED` | `false` | `22db5` |
+| `F-FW-LPC-CLI-001-C-003` | Verifies that `<assets-dir>/` contains `background.png`, a non-empty `CREDITS.csv` with valid CSV headers and attribution rows, and expected non-empty category folders (`body`, `head`, `torso`, `legs`, `hair`), reporting clear status output. | `DEFINED` | `false` | `aeade` |
+| `F-FW-LPC-CLI-001-C-004` | Supports `--assets-dir <path>` (default: `localtools/lpc-spritesheets/`), `--force` to overwrite an existing non-empty target directory (aborting cleanly otherwise), and `--skip-examples` to bypass example generation. | `DEFINED` | `false` | `ac486` |
+| `F-FW-LPC-CLI-001-C-005` | Generates initial example character spritesheets (`example_detective`, `example_elder`) with definition YAML, composited `832x1344` RGBA PNG, and companion `SpriteManifestModel` YAML under `<assets-dir>/examples/` by default. | `DEFINED` | `false` | `cceeb` |
 
 ---
 

@@ -562,19 +562,22 @@ skipped:
   F-FW-CLI-004-C-003:
     hash: "a6298"
     reason: "Companion SpriteManifestModel YAML generation after lpcg-build is verified by unit tests."
-  # --- FW-LPC-CLI (explicitly out of scope until TASK-249) ---
+  # --- FW-LPC-CLI (unit-tested CLI setup & standalone GUI launcher; network clone out of E2E scope) ---
   F-FW-LPC-CLI-001-C-001:
-    hash: "552c6"
-    reason: "Deferred to TASK-249 (pac lpc setup not yet implemented)."
+    hash: "1fd5d"
+    reason: "Shallow git clone, universal/ flattening, and temp cleanup are verified by mocked unit tests in test_lpc_setup.py (no live GitHub network in E2E)."
   F-FW-LPC-CLI-001-C-002:
-    hash: "a5e40"
-    reason: "Deferred to TASK-249 (pac lpc setup not yet implemented)."
+    hash: "22db5"
+    reason: "CREDITS.csv/license copying and Pillow background.png generation are verified by unit tests in test_lpc_setup.py."
   F-FW-LPC-CLI-001-C-003:
-    hash: "6f9e9"
-    reason: "Deferred to TASK-249 (pac lpc setup not yet implemented)."
+    hash: "aeade"
+    reason: "Target assets directory validation (background.png, non-empty CREDITS.csv, category folders) is verified by unit tests in test_lpc_setup.py."
   F-FW-LPC-CLI-001-C-004:
-    hash: "532e1"
-    reason: "Deferred to TASK-249 (pac lpc setup not yet implemented)."
+    hash: "ac486"
+    reason: "CLI options (--assets-dir, --force, --skip-examples) and non-empty directory guard are verified by Click runner unit tests in test_lpc.py."
+  F-FW-LPC-CLI-001-C-005:
+    hash: "cceeb"
+    reason: "Example character spritesheet compositing and SpriteManifestModel YAML generation are verified by unit tests in test_lpc_setup.py."
   F-FW-LPC-CLI-002-C-001:
     hash: "e9d96"
     reason: "Deferred to TASK-249 (standalone LPC Sprite Creator CLI E2E out of scope)."
