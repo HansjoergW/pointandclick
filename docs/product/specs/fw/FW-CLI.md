@@ -101,6 +101,7 @@ The `pac` CLI provides a unified Click root command group with version/help insp
 | `F-FW-CLI-004-C-001` | `pac sprite build -c/--config <path>` parses a YAML or JSON character definition (`character_id`, `output_path`, optional `assets_dir` and `layers`) and aborts with an error message if `character_id` or `output_path` is missing. | `IMPLEMENTED` | `true` | `c356f` |
 | `F-FW-CLI-004-C-002` | Invokes `lpcg-build` to compile the target PNG spritesheet, emitting a warning and continuing to manifest generation if `lpcg-build` is not found on PATH, or aborting on non-zero exit status. | `IMPLEMENTED` | `true` | `78f58` |
 | `F-FW-CLI-004-C-003` | Writes a companion `<character_id>.yaml` `SpriteManifestModel` (`64x64` frame size) alongside the output PNG defining standard LPC animations (`idle_*`, `wait_*`, `loop` 360-degree turntable, `walk_*`, `cast_*`, `thrust_*`, `slash_*`, `shoot_*`, `hurt`, `die`). | `IMPLEMENTED` | `true` | `a6298` |
+| `F-FW-CLI-004-C-004` | Resolves selected `::` layer paths (normalized to POSIX `/` with parent-folder prefix fallback) against `<assets_dir>/CREDITS.csv` and writes per-character `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside the manifest; warns and skips if `CREDITS.csv` is missing/invalid, and warns while listing unmatched layers in `<character_id>_credits.txt`. | `DEFINED` | `false` | `b1e71` |
 
 ---
 

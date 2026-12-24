@@ -109,6 +109,7 @@ Exporting generates the composited PNG spritesheet, the layer recipe YAML, and t
 | `F-DSN-LPC-SPRITE-CREATOR-005-C-001` | Export produces three files: `<id>_sheet.png` (composited via `lpcg-build`), `<id>_definition.yaml` (`character_id`, `assets_dir`, `output_path`, ordered `layers` list), and `<id>.yaml` (`sprite_id`, `image`, `frame_size: 64x64`, `animations`). | `IMPLEMENTED` | `true` | `4fe1e` |
 | `F-DSN-LPC-SPRITE-CREATOR-005-C-002` | `<id>.yaml` must define `idle_north/west/south/east`, `walk_north/west/south/east`, `wait_north/west/south/east`, and `loop` using canonical LPC row/column coordinates. | `IMPLEMENTED` | `true` | `a3262` |
 | `F-DSN-LPC-SPRITE-CREATOR-005-C-003` | `Export Sprite` opens a target directory dialog (supporting directory navigation and creation) defaulting to `<project>/assets/sprites/` in PacDesigner or the current working directory in CLI mode (unless `--output` is given). | `IMPLEMENTED` | `true` | `d6ace` |
+| `F-DSN-LPC-SPRITE-CREATOR-005-C-004` | Export resolves selected `::` layer paths against `<assets_dir>/CREDITS.csv` and writes `<id>_credits.csv` and `<id>_credits.txt` in the target directory (warning and skipping if `CREDITS.csv` is missing/invalid, and listing any unmatched layers in `<id>_credits.txt`), reporting exported credit files in the completion dialog. | `DEFINED` | `false` | `4723e` |
 
 ---
 
