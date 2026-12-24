@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-322: Implement Designer New Scene Dialog, Unsaved-Changes Exit Guard, and Load-Time Static Object Mirroring
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - SpecSession: [SPEC-SESSION-021](../../specs/archive/SPEC-SESSION-021-designer-new-scene-and-exit-guard.md)
@@ -73,7 +73,7 @@ Implement all three `SPEC-SESSION-021` features end-to-end across `pacframework`
   - `load_static_image_texture(*, image, object_id=None, assets_path=None, flip_x=False, flip_y=False)` applies horizontal/vertical mirroring strictly at texture load time for both standalone images and `Object-Sheet Manifest` regions, caching by `(resolved_path, object_id, flip_x, flip_y)` (cleared by `clear_object_sheet_texture_cache`), without changing `drawbox`, `ground_offset`, obstacle geometry, or per-frame renderer math.
   - `DrawingVisualSection` / `DrawingInspector` exposes `Flip Horizontal` (`flip_x`) and `Flip Vertical` (`flip_y`) checkboxes for `static_img_object` and `moving_image` drawings (hidden for `animated_sprite`), dispatching atomic `QUndoCommand`s and immediately refreshing the canvas.
   - `StaticDrawing` applies `flip_x` and `flip_y` strictly during `QPixmap` loading for both standalone images and cropped `Object-Sheet Manifest` regions, rendering mirrored objects on `GamePane` in 1:1 parity with `pacframework`.
-- [ ] **E2E Coverage & Quality Gate:**
+- [x] **E2E Coverage & Quality Gate:**
   - All new spec constraints are covered by unit tests (mirrored 1:1 under `tests/functional/unit/`), E2E tests, Use Case docs, and hash-verified `e2e_coverage.yaml` entries; target specs updated to `IMPLEMENTED` / `tested: true`.
   - Full `poetry run python run_qa.py` passes with >90% coverage and zero compliance violations.
 
@@ -123,7 +123,7 @@ Implement all three `SPEC-SESSION-021` features end-to-end across `pacframework`
     - E2E Tests: `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py` (extend for `F-DSN-PROJECT-IO-007`, `F-DSN-PROJECT-IO-008`, `F-DSN-SHELL-005`), `tests/functional/e2e/pacdesigner/test_e2e_static_object_flip.py` (NEW for `F-DSN-INSPECTOR-004-C-010`, `F-DSN-CANVAS-005-C-003`), `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py` (extend for `F-FW-SCENE-RENDERING-004-C-005`).
     - Docs & Traceability: update `docs/product/usecases/dsn/UC-DSN-006-workspace-lifecycle-and-preview-staging.md`, `UC-DSN-008-shell-menus-toolbar-and-dock-layout.md`, `UC-DSN-003-property-inspector-editing-and-component-lifecycle.md`, `docs/product/usecases/fw/UC-FW-004-scene-rendering-parallax-and-sprites.md`, register hash-verified entries in `docs/product/usecases/dsn/e2e_coverage.yaml` & `docs/product/usecases/fw/e2e_coverage.yaml`, promote implemented spec items from `DEFINED`/`false` to `IMPLEMENTED`/`true`, and update `docs/user/designer/` & `docs/user/framework/`.
     - Gate: Targeted E2E pytest + `poetry run python -m tools.ase_compliance e2e-coverage --context dsn --only-uncovered` + `poetry run python -m tools.ase_compliance e2e-coverage --context fw --only-uncovered` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP5: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (full monolithic QA gate) + independent read-only subagent audit against target specs, invariants, and guidelines -> final atomic commit.
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -162,8 +162,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -230,45 +230,66 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** All Framework, Designer, Tools, Scripts, Skills & Demo Game suites -> `poetry run python run_qa.py` (15/15 PASS)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (Ruff Format, Ruff Lint, Pyright, ASE Static Compliance — 100% PASS)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 - [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  SUMMARY (95.07s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.42s)
+  [PASS]  Ruff Lint Check (Framework) (0.41s)
+  [PASS]  Pyright Type Check (Framework) (45.64s)
+  [PASS]  ASE Static Compliance Check (48.00s)
+  [PASS]  Pytest Functional (Framework) (59.92s)
+  [PASS]  Pytest E2E (Scene Designer) (18.02s)
+  [PASS]  Pytest E2E (Framework) (14.20s)
+  [PASS]  Pytest Tools (49.46s)
+  [PASS]  Pytest Repository Scripts (12.71s)
+  [PASS]  Pytest Agent Skills (50.10s)
+  [PASS]  Ruff Format Check (Demo Game) (0.30s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.28s)
+  [PASS]  Pyright Type Check (Demo Game) (6.96s)
+  [PASS]  Pytest Functional (Demo Game) (15.94s)
+  [PASS]  Pytest Compliance (Demo Game) (12.31s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 11 user turns / 188 agent steps
+- **Phases (Tools & Turns):** Prep: 112 tools (8 user turns) | Impl: 270 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 17 calls (before first code edit) | Prep Orient: 112 calls
+- **Total Tool Invocations:** 382
+- **Top Tools:** `edit_file`: 90 (23.6%), `read_file`: 72 (18.8%), `call_mcp_tool`: 69 (18.1%), `run_command`: 66 (17.3%), `update_focus`: 48 (12.6%)
+- **Code Churn:** +2805 / -1019 lines (Net: +1786, Total: 3824 across 46 files)
+- **Read-to-Write Ratio:** 0.90 | **AST-to-View Ratio:** 0.96 | **Targeted Inspection Ratio:** 0.97
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (17 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (13 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (19 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Headless Qt `closeEvent` Modal Dialog Guard:** When adding a modal `QMessageBox` confirmation to `MainWindow.closeEvent`, audit all existing tests that call `window.close()` or `qtbot.addWidget(window)` on a dirty `DocumentContext` (e.g., `test_undo_shortcut_filter.py`, `test_e2e_project_io_persistence.py`, `conftest.py`) and ensure teardown clears dirty state or mocks `QMessageBox.question` to prevent silent headless hangs.
+- **Arcade 3.3.3 `Texture.flip_left_right()` / `flip_top_bottom()`:** These methods apply a zero-copy GPU-side UV `_vertex_order` transform rather than mutating the underlying `texture.image` PIL buffer; unit/E2E assertions should inspect `_vertex_order`.
+- **Pydantic YAML Aliases vs `CDE-PYT-016`:** Use predicate-prefixed Python attributes (`is_flipped_x`, `is_flipped_y`) with `alias="flip_x"` / `alias="flip_y"` on `populate_by_name=True` models to preserve clean YAML keys while satisfying `CDE-PYT-016`.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

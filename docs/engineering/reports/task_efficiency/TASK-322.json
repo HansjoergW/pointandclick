@@ -1,0 +1,125 @@
+{
+  "ast_inspection_count": 69,
+  "ast_to_view_ratio": 0.96,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 84755,
+    "src_avg_lines_per_module": 163.2,
+    "src_files": 288,
+    "src_lines": 46990,
+    "test_avg_lines_per_module": 130.6,
+    "test_files": 315,
+    "test_lines": 41128,
+    "test_to_code_ratio": 0.88,
+    "tools_lines": 17526,
+    "total_code_lines": 88118
+  },
+  "commit_hash": "a94799723168c84020384b63bebc9b538efd97b0",
+  "commit_timestamp": "2026-12-24T11:11:07+01:00",
+  "effort_to_churn_ratio": 10.0,
+  "failed_commands_count": 13,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 3335.0,
+  "impl_cache_read_tokens": 39793482,
+  "impl_failed_commands_count": 8,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 616772,
+  "impl_orientation_calls": 17,
+  "impl_output_tokens": 147852,
+  "impl_tokens_per_100_churn": 19995.4,
+  "impl_tool_calls": 270,
+  "impl_user_turns": 3,
+  "inspected_lines_count": 3405,
+  "inspection_loops": [],
+  "lines_added": 2805,
+  "lines_deleted": 1019,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 46,
+  "module_map_inspections": 1,
+  "net_lines_changed": 1786,
+  "orientation_tool_calls_before_first_edit": 17,
+  "planner_turns": 188,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 5,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 112,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 112,
+  "prep_user_turns": 8,
+  "re_edited_files_count": 19,
+  "read_to_write_ratio": 0.9,
+  "recommendations": [
+    "High orientation overhead (17 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (13 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (19 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.97,
+  "task_id": "TASK-322",
+  "task_title": "Implement Designer New Scene Dialog, Unsaved-Changes Exit Guard, and Load-Time Static Object Mirroring",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 2,
+    "call_mcp_tool": 69,
+    "edit_file": 90,
+    "invoke_subagent": 1,
+    "manage_task": 21,
+    "read_file": 72,
+    "run_command": 66,
+    "update_focus": 48,
+    "update_steps": 7,
+    "write_file": 6
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_visual_section.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/gameplay_driver.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_undo_shortcut_filter.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 608,
+  "total_tokens_per_100_churn": 19995.4,
+  "total_tool_calls": 382,
+  "user_turns": 11
+}

@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **292** (Chronologically sorted by completion date)
+Total Tasks Tracked: **293** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-24 | `TASK-322` | Implement Designer New Scene Dialog, ... | 608 (11/188) | 382 (112/270) | 17 | +2805 | -1019 | +1786 | 0.9:1 | 19 | 288 (46990) | 315 (41128) | `a947997` |
 | 2026-12-24 | `TASK-321` | Persist and Restore Parallax Scrollba... | 261 (9/77) | 171 (106/65) | 13 | +562 | -262 | +300 | 1.9:1 | 6 | 287 (46452) | 313 (40573) | `bae9209` |
 | 2026-12-24 | `TASK-320` | Fix Inspector SpinBox Manual Editing,... | 267 (8/80) | 173 (59/114) | 14 | +1218 | -389 | +829 | 1.7:1 | 5 | 287 (46371) | 313 (40422) | `f729139` |
 | 2026-12-24 | `TASK-249` | Implement pac lpc setup CLI Command f... | 276 (13/97) | 152 (88/64) | 9 | +1324 | -140 | +1184 | 1.4:1 | 5 | 286 (46148) | 312 (40125) | `0ded629` |
