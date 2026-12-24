@@ -88,7 +88,7 @@ def main():
     )
     # 6. Companion YAML Manifest generieren
     try:
-        from pacframework.cli.commands.sprite import generate_lpc_manifest_dict
+        from paccli.commands.sprite import generate_lpc_manifest_dict
         import yaml
         character_id = config.get("character_id", os.path.splitext(os.path.basename(output_path))[0])
         manifest_path = os.path.join(os.path.dirname(output_path), f"{character_id}.yaml")

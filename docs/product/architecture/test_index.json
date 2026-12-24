@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T07:17:38.445794+00:00",
+  "generated_at": "2026-12-24T08:01:34.173042+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -626,6 +626,50 @@
         "test_cli_info_command"
       ]
     },
+    "tests/functional/unit/paccli/commands/test_lpc.py": {
+      "summary": "Unit tests for the pac lpc setup Click command group.",
+      "category": "unit",
+      "hash": "sha256:3d459625740eb9b44ca286516fe2d97567e60d195b02d84033e696331ef7b7e6",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcCli",
+        "TestLpcCli.test_lpc_setup_defaults_and_output",
+        "TestLpcCli.test_lpc_setup_forwards_custom_flags",
+        "TestLpcCli.test_lpc_setup_translates_runtime_error_to_click_exception",
+        "test_lpc_setup_defaults_and_output",
+        "test_lpc_setup_forwards_custom_flags",
+        "test_lpc_setup_translates_runtime_error_to_click_exception"
+      ]
+    },
+    "tests/functional/unit/paccli/commands/test_lpc_setup.py": {
+      "summary": "Unit tests for the pure-Python Universal LPC spritesheet setup service.",
+      "category": "unit",
+      "hash": "sha256:2fce2e1b1068c4540662b4078a80485b2948c3c2a8ad36a29ea2cb4cdb84138b",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcSetupService",
+        "TestLpcSetupService.test_clone_ulpc_repository_handles_missing_git_and_failure",
+        "TestLpcSetupService.test_composite_crops_extended_height_layer",
+        "TestLpcSetupService.test_copy_license_and_generate_background_png",
+        "TestLpcSetupService.test_flatten_missing_source_raises",
+        "TestLpcSetupService.test_flatten_ulpc_spritesheets_flattens_universal_and_keeps_extended",
+        "TestLpcSetupService.test_generate_example_spritesheets_and_missing_layer_error",
+        "TestLpcSetupService.test_setup_lpc_assets_cleans_temp_dir_on_clone_failure",
+        "TestLpcSetupService.test_setup_lpc_assets_end_to_end_and_force_guard",
+        "TestLpcSetupService.test_verify_lpc_assets_dir_detects_missing_and_valid_states",
+        "TestLpcSetupService.test_verify_rejects_empty_invalid_credits_and_setup_raises_on_incomplete",
+        "test_clone_ulpc_repository_handles_missing_git_and_failure",
+        "test_composite_crops_extended_height_layer",
+        "test_copy_license_and_generate_background_png",
+        "test_flatten_missing_source_raises",
+        "test_flatten_ulpc_spritesheets_flattens_universal_and_keeps_extended",
+        "test_generate_example_spritesheets_and_missing_layer_error",
+        "test_setup_lpc_assets_cleans_temp_dir_on_clone_failure",
+        "test_setup_lpc_assets_end_to_end_and_force_guard",
+        "test_verify_lpc_assets_dir_detects_missing_and_valid_states",
+        "test_verify_rejects_empty_invalid_credits_and_setup_raises_on_incomplete"
+      ]
+    },
     "tests/functional/unit/paccli/commands/test_preview.py": {
       "summary": "Unit tests for 'pac preview' CLI command.",
       "category": "unit",
@@ -675,7 +719,7 @@
     "tests/functional/unit/paccli/test_lpc_creator.py": {
       "summary": "Unit tests for the pac lpc-creator CLI command.",
       "category": "unit",
-      "hash": "sha256:85a0010bc74217c83193643dd813b36ee82231120ace3898e2678bd18d075378",
+      "hash": "sha256:e3e00b2d07d0e56278757c850eb4dab3e08be624670043e55179cd2821dae334",
       "compliance_rules": [],
       "test_cases": [
         "TestLpcCreatorCli",
@@ -688,7 +732,7 @@
     "tests/functional/unit/paccli/test_main.py": {
       "summary": "Unit tests for PACFramework CLI entry point and root command group.",
       "category": "unit",
-      "hash": "sha256:5f20c90188514cd191c0bd3c17b614ed226cffdd39ef57b3b992ac32a434a35e",
+      "hash": "sha256:086f0b6f79c835300d1479ca5c88a1c7e217e2db10e33c215a3d7ddb126bd770",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_help",

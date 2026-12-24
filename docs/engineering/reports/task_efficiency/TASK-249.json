@@ -1,0 +1,122 @@
+{
+  "ast_inspection_count": 3,
+  "ast_to_view_ratio": 0.07,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 83522,
+    "src_avg_lines_per_module": 161.4,
+    "src_files": 286,
+    "src_lines": 46148,
+    "test_avg_lines_per_module": 128.6,
+    "test_files": 312,
+    "test_lines": 40125,
+    "test_to_code_ratio": 0.87,
+    "tools_lines": 17526,
+    "total_code_lines": 86273
+  },
+  "commit_hash": "0ded629ad4f589d76a37a0e7731de59aceb96c51",
+  "commit_timestamp": "2026-12-24T08:52:03+01:00",
+  "effort_to_churn_ratio": 10.4,
+  "failed_commands_count": 0,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2402.0,
+  "impl_cache_read_tokens": 10856650,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 320133,
+  "impl_orientation_calls": 9,
+  "impl_output_tokens": 78670,
+  "impl_tokens_per_100_churn": 27240.6,
+  "impl_tool_calls": 64,
+  "impl_user_turns": 3,
+  "inspected_lines_count": 2092,
+  "inspection_loops": [],
+  "lines_added": 1324,
+  "lines_deleted": 140,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 20,
+  "module_map_inspections": 1,
+  "net_lines_changed": 1184,
+  "orientation_tool_calls_before_first_edit": 9,
+  "planner_turns": 97,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 88,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 88,
+  "prep_user_turns": 10,
+  "re_edited_files_count": 5,
+  "read_to_write_ratio": 1.4,
+  "recommendations": [
+    "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.1,
+  "task_id": "TASK-249",
+  "task_title": "Implement pac lpc setup CLI Command for LPC Asset Download",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 3,
+    "edit_file": 27,
+    "invoke_subagent": 1,
+    "manage_task": 2,
+    "read_file": 40,
+    "run_command": 39,
+    "update_focus": 27,
+    "update_steps": 6,
+    "write_file": 7
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-249-implement-pac-lpc-setup-cli-command.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/user/framework/cli-reference.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-316-decompose-transcriptanalyzer-and-fix-batched-edit-file-churn-counting.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-317-include-tools-in-ruff-qa-checks-and-orientation-file-classification.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-318-graduate-ll-imp-026-and-ll-imp-021-into-compliance-guidelines.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 276,
+  "total_tokens_per_100_churn": 27240.6,
+  "total_tool_calls": 152,
+  "user_turns": 13
+}
