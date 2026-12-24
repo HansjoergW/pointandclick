@@ -5,7 +5,7 @@ title: "Scene Designer Canvas Viewport, Visual Tools, and Interactive Guides"
 type: specification
 status: ACTIVE
 description: "Interactive canvas viewport, layered scene rendering, coordinate transformation, pan and zoom navigation, and direct manipulation tools."
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 tags: [specification, designer, canvas, viewport, tools, gizmos]
 related_specs:
   - SPEC-DSN-COMMAND-UNDO
@@ -119,6 +119,7 @@ Renders static image objects, animated sprites, draggable ground pivot crosshair
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-CANVAS-005-C-001` | Every drawing possesses a unique identifier, with stable default IDs auto-assigned upon loading legacy scenes. | `IMPLEMENTED` | `true` | `793b8` |
 | `F-DSN-CANVAS-005-C-002` | When blocks_movement is true, a hatched obstacle footprint is rendered to visualize pathfinding collision. | `IMPLEMENTED` | `true` | `553e6` |
+| `F-DSN-CANVAS-005-C-003` | `StaticDrawing` applies `flip_x` and `flip_y` strictly during pixmap loading (for both standalone images and cropped `Object-Sheet Manifest` sub-regions) so `GamePane` renders mirrored static and moving image drawables in 1:1 visual parity with `pacframework` without per-frame canvas transform overhead. | `DEFINED` | `false` | `edcac` |
 
 ### F-DSN-CANVAS-006: Movement Trajectory Gizmo Registry and Visual Guides
 - **Status:** IMPLEMENTED

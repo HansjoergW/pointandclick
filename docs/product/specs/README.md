@@ -158,8 +158,8 @@ graph TD
 | `dsn` | `[DSN-INSPECTOR](./dsn/DSN-INSPECTOR.md)` | Scene Designer Property Inspectors and Contextual Panels | `ACTIVE` | 14 | [DSN-INSPECTOR.md](./dsn/DSN-INSPECTOR.md) |
 | `dsn` | `[DSN-LPC-SPRITE-CREATOR](./dsn/DSN-LPC-SPRITE-CREATOR.md)` | LPC Sprite Creator UI & PacDesigner Integration | `ACTIVE` | 5 | [DSN-LPC-SPRITE-CREATOR.md](./dsn/DSN-LPC-SPRITE-CREATOR.md) |
 | `dsn` | `[DSN-PREVIEW-RUNNER](./dsn/DSN-PREVIEW-RUNNER.md)` | Scene Designer Gameplay Preview Subprocess and Debug Configuration | `ACTIVE` | 5 | [DSN-PREVIEW-RUNNER.md](./dsn/DSN-PREVIEW-RUNNER.md) |
-| `dsn` | `[DSN-PROJECT-IO](./dsn/DSN-PROJECT-IO.md)` | Scene Designer Workspace Project Resolution, Document Context, and YAML I/O | `ACTIVE` | 6 | [DSN-PROJECT-IO.md](./dsn/DSN-PROJECT-IO.md) |
-| `dsn` | `[DSN-SHELL](./dsn/DSN-SHELL.md)` | Scene Designer Application Shell, Window Layout, and Action Dispatch | `ACTIVE` | 4 | [DSN-SHELL.md](./dsn/DSN-SHELL.md) |
+| `dsn` | `[DSN-PROJECT-IO](./dsn/DSN-PROJECT-IO.md)` | Scene Designer Workspace Project Resolution, Document Context, and YAML I/O | `ACTIVE` | 8 | [DSN-PROJECT-IO.md](./dsn/DSN-PROJECT-IO.md) |
+| `dsn` | `[DSN-SHELL](./dsn/DSN-SHELL.md)` | Scene Designer Application Shell, Window Layout, and Action Dispatch | `ACTIVE` | 5 | [DSN-SHELL.md](./dsn/DSN-SHELL.md) |
 | `fw` | `[FW-AUDIO](./fw/FW-AUDIO.md)` | Framework Audio Mixer, Scene Transitions & Positional Emitters | `ACTIVE` | 4 | [FW-AUDIO.md](./fw/FW-AUDIO.md) |
 | `fw` | `[FW-CLI](./fw/FW-CLI.md)` | Framework Developer CLI Tooling (info, schema, preview, sprite) | `ACTIVE` | 4 | [FW-CLI.md](./fw/FW-CLI.md) |
 | `fw` | `[FW-ENGINE-BOOTSTRAP](./fw/FW-ENGINE-BOOTSTRAP.md)` | Framework Engine Bootstrap, Configuration, Registries & Event Bus | `ACTIVE` | 8 | [FW-ENGINE-BOOTSTRAP.md](./fw/FW-ENGINE-BOOTSTRAP.md) |
