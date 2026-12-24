@@ -11,6 +11,11 @@ editieren der werte mit floats ist ziemlich mühsam. was ist punkt, was ist komm
 das fühlt sich nicht gut an. auch integer werte können nicht einfach so sauber manuell eingegeben werdne.
 nur über die spinner scheint das vernünftig zu gehen.
 
+beim setzen von statischen objekten sollte man die objekte auch spiegeln können. oder evtl. auch drehen?
+Das sollte nur das laden beinflussen. 
+
+
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.
