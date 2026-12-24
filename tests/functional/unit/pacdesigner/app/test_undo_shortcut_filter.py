@@ -79,7 +79,7 @@ def _create_walkbox_main_window(*, qtbot: QtBot) -> tuple[DocumentContext, MainW
         ]
     )
     window = MainWindow(context=ctx)
-    qtbot.addWidget(window)
+    qtbot.addWidget(window, before_close_func=lambda w: w._context._set_dirty(is_dirty=False))
     window.show()
     ctx.set_selection(item_id="walkbox:main")
     QApplication.processEvents()
@@ -130,6 +130,7 @@ def test_ctrl_z_undoes_spinner_edit_while_vertex_spinbox_focused(qtbot: QtBot) -
         assert not ctx.undo_stack.canUndo()
         assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 10.0
     finally:
+        ctx._set_dirty(is_dirty=False)
         window.close()
 
 
@@ -156,6 +157,7 @@ def test_ctrl_z_undoes_typed_number_while_vertex_spinbox_focused(qtbot: QtBot) -
         assert ctx.scene.player.walkboxes[0].polygon.vertices[0].x == 10.0
         assert x_spin.value() == 10.0
     finally:
+        ctx._set_dirty(is_dirty=False)
         window.close()
 
 
@@ -188,4 +190,5 @@ def test_undo_filter_ignores_events_from_other_top_level_window(qtbot: QtBot) ->
         assert log == ["redo"]
     finally:
         dialog.close()
+        ctx._set_dirty(is_dirty=False)
         window.close()
