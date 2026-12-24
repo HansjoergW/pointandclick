@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T10:30:45.921373+00:00",
+  "generated_at": "2026-12-24T10:38:25.140280+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4319,7 +4319,7 @@
     "tests/tools/ase_compliance/test_hasher.py": {
       "summary": "Unit tests for specification text normalization and hashing (ase_compliance.governance.spec.hasher).",
       "category": "tools",
-      "hash": "sha256:5be7e127f01c474c0e981adf99f7a6786fdc3126ee4c0ea04f400fcb3743c03d",
+      "hash": "sha256:7ff29e19183b29b60f5026cf0161338173f19baa5f45f36014d497965828ffd0",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_sync_spec_hashes_end_to_end",
@@ -4327,6 +4327,7 @@
         "test_compute_spec_hash_length_and_determinism",
         "test_normalize_spec_text_lowercasing_and_whitespace",
         "test_normalize_spec_text_removes_punctuation",
+        "test_sync_spec_file_hashes_accepts_empty_backticks_placeholder",
         "test_sync_spec_file_hashes_updates_feature_and_constraints"
       ]
     },

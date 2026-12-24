@@ -12,9 +12,9 @@ from pathlib import Path
 PUNCTUATION_TABLE = str.maketrans("", "", string.punctuation)
 WHITESPACE_PATTERN = re.compile(r"\s+")
 FEATURE_HEADER_RE = re.compile(r"^###\s+(F-[A-Z0-9-]+)\b", re.MULTILINE)
-FEATURE_HASH_RE = re.compile(r"(-\s+\*\*Hash:\*\*\s*`?)([A-Za-z0-9_-]+)(`?)", re.IGNORECASE)
+FEATURE_HASH_RE = re.compile(r"(-\s+\*\*Hash:\*\*\s*`?)([A-Za-z0-9_-]*)(`?)", re.IGNORECASE)
 CONSTRAINT_ROW_RE = re.compile(
-    r"^(\|\s*`?(F-[A-Z0-9-]+-C-\d+)`?\s*\|\s*(.*?)\s*\|\s*[^|]+\|\s*[^|]+\|\s*`?)([A-Za-z0-9_-]+)(`?\s*\|)",
+    r"^(\|\s*`?(F-[A-Z0-9-]+-C-\d+)`?\s*\|\s*(.*?)\s*\|\s*[^|]+\|\s*[^|]+\|\s*`?)([A-Za-z0-9_-]*)(`?\s*\|)",
     re.MULTILINE,
 )
 
