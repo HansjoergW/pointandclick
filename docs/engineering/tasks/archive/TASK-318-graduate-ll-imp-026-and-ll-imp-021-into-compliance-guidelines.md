@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-318: Graduate LL-IMP-026 and LL-IMP-021 into Compliance Guidelines
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Trigger Retrospective: [TASK-314](../archive/TASK-314-support-multiple-walkboxes-and-convex-polygon-navigation.md)
@@ -203,29 +203,27 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 6 user turns / 60 agent steps
+- **Phases (Tools & Turns):** Prep: 60 tools (4 user turns) | Impl: 50 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 6 calls (before first code edit) | Prep Orient: 60 calls
+- **Total Tool Invocations:** 110
+- **Top Tools:** `read_file`: 29 (26.4%), `run_command`: 24 (21.8%), `call_mcp_tool`: 18 (16.4%), `update_focus`: 13 (11.8%), `edit_file`: 13 (11.8%)
+- **Code Churn:** +869 / -145 lines (Net: +724, Total: 1014 across 7 files)
+- **Read-to-Write Ratio:** 1.50 | **AST-to-View Ratio:** 0.62 | **Targeted Inspection Ratio:** 0.66
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Graduated `LL-IMP-026` (`P-CDE-TST-001`) and `LL-IMP-021` (`P-CDE-QT6-016`); `P-CDE-TST-001` immediately caught 3 unisolated registry tests in `test_registries.py` during live verification.
+- Minor skill doc drift noted: `.agents/skills/create-compliance-test/SKILL.md` example references `ASTContext.from_file(file_path=...)`, whereas the canonical signature in `tools/ase_compliance/core/context.py` is `ASTContext.from_file(path=...) -> ASTContext | None`.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

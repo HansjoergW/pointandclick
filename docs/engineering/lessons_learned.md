@@ -40,8 +40,8 @@ last_audited_task: TASK-318
 
 ### LL-IMP-022: Rule and Test Suite Class Naming Conventions & Root Directory Whitelisting
 
-- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-239
-- **Tasks:** TASK-238, TASK-239
+- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-318
+- **Tasks:** TASK-238, TASK-239, TASK-318
 - **Summary:** Authoring static compliance rule classes with names starting with `Test*` (e.g. `TestModuleSizeRule`) triggers unintended pytest discovery warnings (`cannot collect test class because it has an __init__ constructor`). In addition, placing custom rule tests under new root directories like `tests/rules/` violates root directory whitelist compliance (`test_root_test_directory_whitelist`).
 - **Actionable Rule:** Compliance rule classes evaluating test suites must avoid the `Test*` prefix (use `TestSuite*` or explicitly set `__test__ = False`). Unit tests for static compliance rules must be placed under existing whitelisted root directories, specifically `tests/tools/ase_compliance/` (for built-in rules) and `tests/tools/compliance_rules/` (for custom project rules).
 - **Examples:**
