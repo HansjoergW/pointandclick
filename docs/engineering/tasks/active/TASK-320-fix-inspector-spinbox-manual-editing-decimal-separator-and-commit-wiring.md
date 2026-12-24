@@ -11,14 +11,14 @@ tags: [task, bug_fix]
 # TASK-320: Fix Inspector SpinBox Manual Editing, Decimal Separator, and Commit Wiring
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:** 
   - Specifications: [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md)
   - Active Guidelines: [docs/engineering/guidelines/designer.md](../../guidelines/designer.md) (`P-CDE-QT6-001`, `P-CDE-QT6-010`, `P-CDE-QT6-013`, `P-CDE-QT6-014`), [docs/engineering/guidelines/code.md](../../guidelines/code.md) (`CDE-PYT-018`), [docs/engineering/guidelines/tests.md](../../guidelines/tests.md) (`CDE-TST-001`, `CDE-TST-011`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `94fabac3-fe8d-448a-8e03-cf050a81c505`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `94fabac3-fe8d-448a-8e03-cf050a81c505`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-320-thoughts.md](../../../scratch/TASK-320-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -102,7 +102,7 @@ Eliminate erratic manual keyboard editing across all Scene Designer (`pacdesigne
     - Whitelist any required Qt C++ method names (`c`, `textFromValue`, `valueFromText`, `fixup`, `validate`) in `[tool.compliance.keyword_only_calls.allowed_methods] pyside6_qt` if invoked positionally.
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
+  - [x] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
     - Source: None
     - Tests:
       - `[NEW]` `tests/functional/unit/pacdesigner/inspector/test_numeric_spinbox.py` (reproducing `.`/`,` decimal input, extra-decimal insertion, `Backspace`/empty clearing, and `keyboardTracking=False` behavior)
@@ -203,7 +203,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Added 5 reproduction tests across `test_layer_inspector.py`, `test_drawing_visual_section.py`, `test_drawing_inspector.py`, `test_ellipse_section.py`, and `test_entrance_detail_inspector.py`. Confirmed all 5 fail against current production code (`5 failed` in 1.33s).
 
 ---
 

@@ -76,3 +76,22 @@ def test_entrance_detail_inspector_refresh_updates_fields_without_command(qapp: 
     assert inspector._y_spin.value() == 420
     assert inspector._direction_combo.currentText() == "left"
     assert not mock_context.push_command.called
+
+
+def test_entrance_detail_inspector_spinboxes_defer_commit_to_editing_finished(qapp: object) -> None:
+    """Reproduce TASK-320: entrance X/Y spinboxes disable keyboardTracking and commit on editingFinished."""
+    entrance = EntranceModel(position=PixelPoint(x=100, y=200), direction="right")
+    mock_context = MagicMock()
+    mock_scene = MagicMock()
+    mock_scene.player.entrances = {"door_entrance": entrance}
+    mock_context.scene = mock_scene
+
+    inspector = EntranceDetailInspector(context=mock_context, entrance_name="door_entrance")
+
+    assert inspector._x_spin.keyboardTracking() is False
+    assert inspector._y_spin.keyboardTracking() is False
+
+    inspector._x_spin.setValue(180)
+    assert not mock_context.push_command.called
+    inspector._x_spin.editingFinished.emit()
+    assert mock_context.push_command.called

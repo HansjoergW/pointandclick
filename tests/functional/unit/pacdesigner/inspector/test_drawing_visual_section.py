@@ -226,3 +226,32 @@ def test_drawing_visual_section_object_sheet_display_aspect_and_atomic_commit(qt
     assert isinstance(reverted, StaticImageDrawingModel)
     assert reverted.image == "assets/objects/lantern.png"
     assert reverted.object_id is None
+
+
+def test_drawing_visual_section_spinboxes_defer_commit_to_editing_finished(qtbot: QtBot) -> None:
+    """Reproduce TASK-320: spinboxes disable keyboardTracking and do not push undo commands on valueChanged."""
+    context = DocumentContext()
+    drawing = StaticImageDrawingModel(
+        id="crate",
+        image="assets/objects/crate.png",
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=20), top_right=PixelPoint(x=50, y=60)),
+    )
+    context.scene.scenery.drawings.append(drawing)
+
+    section = DrawingVisualSection(context=context, drawing_id="crate")
+    qtbot.addWidget(section)
+    section.refresh(
+        image_text="assets/objects/crate.png",
+        is_static=True,
+        drawbox=[10, 20, 50, 60],
+        ground_offset=0,
+    )
+
+    assert section._x1_spin.keyboardTracking() is False
+    assert section._ground_offset_spin.keyboardTracking() is False
+    assert section._scale_spin.keyboardTracking() is False
+
+    section._x1_spin.setValue(25)
+    assert context.undo_stack.count() == 0
+    section._x1_spin.editingFinished.emit()
+    assert context.undo_stack.count() == 1
