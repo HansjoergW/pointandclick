@@ -56,19 +56,36 @@ def test_ellipse_section_mutations_and_undo(qapp: object) -> None:
     section = EllipseMovementSection(drawing_id="owl_prop", context=ctx)
 
     section._center_x_spin.setValue(240)
+    section._center_x_spin.editingFinished.emit()
     assert isinstance(drawing.movement, EllipseMovementConfig)
     assert drawing.movement.center == PixelPoint(x=240, y=150)
 
     section._radius_x_spin.setValue(110)
+    section._radius_x_spin.editingFinished.emit()
     section._radius_y_spin.setValue(55)
+    section._radius_y_spin.editingFinished.emit()
     assert drawing.movement.radius_x == 110
     assert drawing.movement.radius_y == 55
 
     section._altitude_spin.setValue(35)
+    section._altitude_spin.editingFinished.emit()
     assert drawing.movement.render_y_offset == 35
 
     ctx.undo_stack.undo()
     assert drawing.movement.render_y_offset == 25
 
     section._drift_spin.setValue(18)
+    section._drift_spin.editingFinished.emit()
     assert drawing.movement.render_y_offset_random == 18
+
+
+def test_ellipse_section_spinboxes_defer_commit_to_editing_finished(qapp: object) -> None:
+    """Reproduce TASK-320: ellipse spinboxes disable keyboardTracking and commit on editingFinished."""
+    ctx, _ = _create_ellipse_context()
+    section = EllipseMovementSection(drawing_id="owl_prop", context=ctx)
+
+    assert section._center_x_spin.keyboardTracking() is False
+    section._center_x_spin.setValue(260)
+    assert ctx.undo_stack.count() == 0
+    section._center_x_spin.editingFinished.emit()
+    assert ctx.undo_stack.count() == 1

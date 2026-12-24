@@ -150,6 +150,7 @@ known-first-party = ["pacframework", "pacdesigner", "paccli", "game", "tools"]
 "src/pacframework/testing/pytest_plugin.py" = ["too-many-positional-arguments"]  # Pytest hooks and fixtures enforce fixed positional signatures
 "src/pacdesigner/hierarchy/scene_tree_model.py" = ["too-many-positional-arguments"]  # QAbstractItemModel overrides enforce fixed C++ Qt positional signatures
 "src/pacdesigner/hierarchy/scene_tree_view.py" = ["too-many-positional-arguments"]  # QTreeView overrides enforce fixed C++ Qt positional signatures
+"src/pacdesigner/inspector/numeric_spinbox.py" = ["too-many-positional-arguments"]  # QSpinBox/QDoubleSpinBox overrides enforce fixed C++ Qt positional signatures
 "tools/task_efficiency/dashboard/scripts.py" = ["E501"]  # Embedded HTML/JS template literals
 "tools/task_efficiency/dashboard/sections.py" = ["E501"]  # Embedded HTML/JS template literals
 "tools/task_efficiency/dashboard/chart_scripts.py" = ["E501"]  # Embedded HTML/JS template literals
@@ -223,7 +224,7 @@ pyside6_qt = [
     "addStretch", "addLayout", "indexAt", "fillRect", "translate", "drawPolygon", "setPen", "setBrush",
     "drawPath", "setSectionResizeMode", "resizeSection", "restoreGeometry", "removePath", "value",
     "itemText", "entryList", "installEventFilter", "removeEventFilter", "eventFilter", "standardIcon",
-    "information", "about"
+    "information", "about", "c", "validate", "fixup", "valueFromText", "textFromValue"
 ]
 
 

@@ -100,3 +100,28 @@ def test_layer_inspector_non_uniform_scale_and_ratio_preservation_with_clamping(
     inspector._scale_y_spin.editingFinished.emit()
     assert ctx.scene.scenery.layers[0].scale_x == pytest.approx(100.0)
     assert ctx.scene.scenery.layers[0].scale_y == pytest.approx(50.0)
+
+
+def test_layer_inspector_spinboxes_manual_editing_and_dual_decimal_separator(qapp: QCoreApplication) -> None:
+    """Reproduce TASK-320: spinboxes disable keyboardTracking, accept '.' and ',', allow extra decimals and clearing."""
+    from PySide6.QtGui import QValidator
+
+    _ = qapp
+    ctx = DocumentContext()
+    ctx.scene.scenery.layers = [SceneryLayerModel(id="hills", image="assets/backgrounds/hills.png", z_index=-10)]
+    inspector = LayerInspector(layer_id="hills", context=ctx)
+
+    assert inspector._z_index_spin.keyboardTracking() is False
+    assert inspector._scale_x_spin.keyboardTracking() is False
+
+    # Dual decimal separator ('.' and ',')
+    assert inspector._scale_x_spin.validate("1.25", 4)[0] != QValidator.State.Invalid
+    assert inspector._scale_x_spin.validate("1,25", 4)[0] != QValidator.State.Invalid
+    assert inspector._scale_x_spin.valueFromText("1,75") == pytest.approx(1.75)
+    assert inspector._scale_x_spin.valueFromText("1.75") == pytest.approx(1.75)
+
+    # Extra decimal digits beyond decimals() permitted as intermediate while typing
+    assert inspector._scale_x_spin.validate("1.255", 5)[0] == QValidator.State.Intermediate
+    # Clearing with Backspace/Delete permitted as intermediate
+    assert inspector._scale_x_spin.validate("", 0)[0] == QValidator.State.Intermediate
+    assert inspector._z_index_spin.validate("", 0)[0] == QValidator.State.Intermediate

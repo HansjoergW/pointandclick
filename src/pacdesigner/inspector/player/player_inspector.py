@@ -3,18 +3,17 @@
 import shiboken6
 from PySide6.QtWidgets import (
     QComboBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
 from pacdesigner.commands.cutscene_commands import UpdateInitialCutsceneCommand
 from pacdesigner.commands.scene_property_commands import UpdatePlayerPropertyCommand
+from pacdesigner.inspector.numeric_spinbox import InspectorDoubleSpinBox, InspectorSpinBox
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.drawings import PerspectiveScalingModel
@@ -48,12 +47,12 @@ class PlayerInspector(QWidget):
         self._form.addRow(header)
 
         pos_layout = QHBoxLayout()
-        self._x_spin = QSpinBox(self)
+        self._x_spin = InspectorSpinBox(parent=self)
         self._x_spin.setRange(-10000, 10000)
         self._x_spin.setPrefix("X: ")
         self._x_spin.editingFinished.connect(self._on_values_committed)
 
-        self._y_spin = QSpinBox(self)
+        self._y_spin = InspectorSpinBox(parent=self)
         self._y_spin.setRange(-10000, 10000)
         self._y_spin.setPrefix("Y: ")
         self._y_spin.editingFinished.connect(self._on_values_committed)
@@ -93,26 +92,26 @@ class PlayerInspector(QWidget):
         self._perspective_info_label.setStyleSheet("color: #6b7280; font-style: italic;")
         scale_form.addRow(self._perspective_info_label)
 
-        self._y_near_spin = QSpinBox(self._scaling_box)
+        self._y_near_spin = InspectorSpinBox(parent=self._scaling_box)
         self._y_near_spin.setRange(-5000, 5000)
         self._y_near_spin.valueChanged.connect(lambda _: self._on_perspective_preview())
         self._y_near_spin.editingFinished.connect(self._on_values_committed)
         scale_form.addRow("Y Near (Foreground):", self._y_near_spin)
 
-        self._scale_near_spin = QDoubleSpinBox(self._scaling_box)
+        self._scale_near_spin = InspectorDoubleSpinBox(parent=self._scaling_box)
         self._scale_near_spin.setRange(0.01, 10.0)
         self._scale_near_spin.setSingleStep(0.05)
         self._scale_near_spin.valueChanged.connect(lambda _: self._on_perspective_preview())
         self._scale_near_spin.editingFinished.connect(self._on_values_committed)
         scale_form.addRow("Scale Near:", self._scale_near_spin)
 
-        self._y_far_spin = QSpinBox(self._scaling_box)
+        self._y_far_spin = InspectorSpinBox(parent=self._scaling_box)
         self._y_far_spin.setRange(-5000, 5000)
         self._y_far_spin.valueChanged.connect(lambda _: self._on_perspective_preview())
         self._y_far_spin.editingFinished.connect(self._on_values_committed)
         scale_form.addRow("Y Far (Background):", self._y_far_spin)
 
-        self._scale_far_spin = QDoubleSpinBox(self._scaling_box)
+        self._scale_far_spin = InspectorDoubleSpinBox(parent=self._scaling_box)
         self._scale_far_spin.setRange(0.01, 10.0)
         self._scale_far_spin.setSingleStep(0.05)
         self._scale_far_spin.valueChanged.connect(lambda _: self._on_perspective_preview())

@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 
 from pacdesigner.commands.layer_commands import UpdateLayerPropertyCommand
 from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
+from pacdesigner.inspector.numeric_spinbox import InspectorDoubleSpinBox, InspectorSpinBox
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.models import SceneryLayerModel
 
@@ -64,7 +65,7 @@ class LayerInspector(QWidget):
         img_layout.addWidget(browse_btn)
         self._form.addRow("Image:", img_layout)
 
-        self._z_index_spin = QSpinBox(self)
+        self._z_index_spin = InspectorSpinBox(parent=self)
         self._z_index_spin.setRange(-1000, 1000)
         self._z_index_spin.valueChanged.connect(lambda val: self._on_field_preview(field_name="z_index", new_value=val))
         self._z_index_spin.editingFinished.connect(
@@ -125,14 +126,14 @@ class LayerInspector(QWidget):
         self._form.addRow("Offset Y:", self._offset_y_spin)
 
     def _make_double_spin(self, *, min_val: float, max_val: float, step: float) -> QDoubleSpinBox:
-        spin = QDoubleSpinBox(self)
+        spin = InspectorDoubleSpinBox(parent=self)
         spin.setRange(min_val, max_val)
         spin.setSingleStep(step)
         spin.setDecimals(2)
         return spin
 
     def _make_int_spin(self, *, min_val: int, max_val: int) -> QSpinBox:
-        spin = QSpinBox(self)
+        spin = InspectorSpinBox(parent=self)
         spin.setRange(min_val, max_val)
         spin.setSingleStep(1)
         return spin

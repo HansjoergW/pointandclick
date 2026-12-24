@@ -7,20 +7,19 @@ import shiboken6
 from PySide6.QtGui import QImageReader
 from PySide6.QtWidgets import (
     QCheckBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QPushButton,
-    QSpinBox,
     QWidget,
 )
 
 from pacdesigner.commands.drawing_commands import UpdateDrawingAssetCommand
 from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
 from pacdesigner.dialogs.spritesheet_picker import SpriteSheetPicker
+from pacdesigner.inspector.numeric_spinbox import InspectorDoubleSpinBox, InspectorSpinBox
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.exceptions import EngineError
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
@@ -81,20 +80,20 @@ class DrawingVisualSection(QGroupBox):
         self._drawbox_group = QGroupBox("Drawbox Coordinates", self)
         db_form = QFormLayout(self._drawbox_group)
 
-        self._x1_spin = QSpinBox(self._drawbox_group)
+        self._x1_spin = InspectorSpinBox(parent=self._drawbox_group)
         self._x1_spin.setRange(-9999, 9999)
-        self._x1_spin.valueChanged.connect(lambda _: self._on_drawbox_x_changed())
-        self._y1_spin = QSpinBox(self._drawbox_group)
+        self._x1_spin.editingFinished.connect(self._on_drawbox_x_changed)
+        self._y1_spin = InspectorSpinBox(parent=self._drawbox_group)
         self._y1_spin.setRange(-9999, 9999)
-        self._y1_spin.valueChanged.connect(lambda _: self._on_drawbox_y_changed())
+        self._y1_spin.editingFinished.connect(self._on_drawbox_y_changed)
         db_form.addRow("Bottom-Left (X1, Y1):", self._make_pair_row(w1=self._x1_spin, w2=self._y1_spin))
 
-        self._x2_spin = QSpinBox(self._drawbox_group)
+        self._x2_spin = InspectorSpinBox(parent=self._drawbox_group)
         self._x2_spin.setRange(-9999, 9999)
-        self._x2_spin.valueChanged.connect(lambda _: self._on_drawbox_x_changed())
-        self._y2_spin = QSpinBox(self._drawbox_group)
+        self._x2_spin.editingFinished.connect(self._on_drawbox_x_changed)
+        self._y2_spin = InspectorSpinBox(parent=self._drawbox_group)
         self._y2_spin.setRange(-9999, 9999)
-        self._y2_spin.valueChanged.connect(lambda _: self._on_drawbox_y_changed())
+        self._y2_spin.editingFinished.connect(self._on_drawbox_y_changed)
         db_form.addRow("Top-Right (X2, Y2):", self._make_pair_row(w1=self._x2_spin, w2=self._y2_spin))
 
         self._aspect_lock_chk = QCheckBox("Lock aspect ratio", self._drawbox_group)
@@ -104,27 +103,29 @@ class DrawingVisualSection(QGroupBox):
     def _init_entity_properties(self, *, form: QFormLayout) -> None:
         """Initialize ground offset, scale, speed, and shadow controls."""
         # Ground offset
-        self._ground_offset_spin = QSpinBox(self)
+        self._ground_offset_spin = InspectorSpinBox(parent=self)
         self._ground_offset_spin.setRange(-9999, 9999)
         self._ground_offset_spin.setSingleStep(1)
         self._ground_offset_spin.setToolTip("Vertical visual offset for ground alignment and depth sorting")
-        self._ground_offset_spin.valueChanged.connect(lambda val: self._on_ground_offset_changed(value=val))
+        self._ground_offset_spin.editingFinished.connect(
+            lambda: self._on_ground_offset_changed(value=self._ground_offset_spin.value())
+        )
         form.addRow("Ground Offset:", self._ground_offset_spin)
 
         # Scale factor
-        self._scale_spin = QDoubleSpinBox(self)
+        self._scale_spin = InspectorDoubleSpinBox(parent=self)
         self._scale_spin.setRange(0.01, 50.0)
         self._scale_spin.setSingleStep(0.1)
         self._scale_spin.setValue(1.0)
-        self._scale_spin.valueChanged.connect(lambda val: self._on_scale_changed(value=val))
+        self._scale_spin.editingFinished.connect(lambda: self._on_scale_changed(value=self._scale_spin.value()))
         form.addRow("Scale Factor:", self._scale_spin)
 
         # Speed
-        self._speed_spin = QDoubleSpinBox(self)
+        self._speed_spin = InspectorDoubleSpinBox(parent=self)
         self._speed_spin.setRange(0.0, 5000.0)
         self._speed_spin.setSingleStep(5.0)
         self._speed_spin.setValue(0.0)
-        self._speed_spin.valueChanged.connect(lambda val: self._on_speed_changed(value=val))
+        self._speed_spin.editingFinished.connect(lambda: self._on_speed_changed(value=self._speed_spin.value()))
         form.addRow("Speed (px/s):", self._speed_spin)
 
         # Draw shadow

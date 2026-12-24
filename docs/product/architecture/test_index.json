@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T08:01:34.173042+00:00",
+  "generated_at": "2026-12-24T08:50:09.096634+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -75,7 +75,7 @@
     "tests/functional/e2e/pacdesigner/support/inspector_driver.py": {
       "summary": "Property Inspector driver mixin.",
       "category": "e2e",
-      "hash": "sha256:ba39cf01c9e6dc0ffc229a53dca227149628116cee45d17bb294bf98337ba987",
+      "hash": "sha256:65c0d03d39325d47e8f18c25a6fc9bb7d29c8af535244c579cfefcb2e21a2eea",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -1618,10 +1618,11 @@
     "tests/functional/unit/pacdesigner/inspector/movement/test_ellipse_section.py": {
       "summary": "Unit tests for EllipseMovementSection integer pixel controls and undoable commands.",
       "category": "unit",
-      "hash": "sha256:30045d0cce82a90b994b3c04d7e21cff8189c605752eff7eb55203345e682a19",
+      "hash": "sha256:8ab82caf947798983c7f78acaaac4f8a6f6b7ba6f8a3aee8f7c8a9108dd0e683",
       "compliance_rules": [],
       "test_cases": [
         "test_ellipse_section_mutations_and_undo",
+        "test_ellipse_section_spinboxes_defer_commit_to_editing_finished",
         "test_ellipse_section_uses_integer_spinboxes"
       ]
     },
@@ -1660,11 +1661,12 @@
     "tests/functional/unit/pacdesigner/inspector/player/test_entrance_detail_inspector.py": {
       "summary": "Unit tests for EntranceDetailInspector.",
       "category": "unit",
-      "hash": "sha256:64fcdf839a6f758c3c05e95734101486e0f56370f1c852f70dca92c730f12211",
+      "hash": "sha256:73e4ff05098e8214550f397c8a0c44e743863db001af1ab2019146e64a5ce5e5",
       "compliance_rules": [],
       "test_cases": [
         "test_entrance_detail_inspector_initialization_and_field_changes",
-        "test_entrance_detail_inspector_refresh_updates_fields_without_command"
+        "test_entrance_detail_inspector_refresh_updates_fields_without_command",
+        "test_entrance_detail_inspector_spinboxes_defer_commit_to_editing_finished"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/player/test_entrances_inspector.py": {
@@ -1728,10 +1730,11 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py": {
       "summary": "Unit tests for DrawingInspector and InspectorPanel integration.",
       "category": "unit",
-      "hash": "sha256:00beccbe2b38b47c2111d3c68ef81adc055431e98d5969ffe6dce206e5ab950a",
+      "hash": "sha256:9946c3742a22a8d62c1bceffeb937659d6208ccc378900ac3cb53cf5ec7de645",
       "compliance_rules": [],
       "test_cases": [
         "test_drawing_inspector_audio_component_lifecycle_and_focus",
+        "test_drawing_inspector_obstacle_spinboxes_defer_commit_to_editing_finished",
         "test_drawing_inspector_recreates_movement_section_on_type_change",
         "test_drawing_inspector_refresh_and_mutations",
         "test_inspector_panel_drawing_switching"
@@ -1751,13 +1754,14 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Targeted unit tests for DrawingVisualSection.",
       "category": "unit",
-      "hash": "sha256:d00044243ea9720b120283d6936c989335e4d84671ff3a86dca076642c9b8418",
+      "hash": "sha256:224a200a7d4509b24c4083d3135f422bdcf1517b76d787f2ccdf615dbf3ef1d9",
       "compliance_rules": [],
       "test_cases": [
         "test_create_sprite_button_visibility_and_auto_assign",
         "test_drawing_visual_section_drawbox_and_aspect",
         "test_drawing_visual_section_dynamic_properties",
-        "test_drawing_visual_section_object_sheet_display_aspect_and_atomic_commit"
+        "test_drawing_visual_section_object_sheet_display_aspect_and_atomic_commit",
+        "test_drawing_visual_section_spinboxes_defer_commit_to_editing_finished"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py": {
@@ -1788,12 +1792,37 @@
     "tests/functional/unit/pacdesigner/inspector/test_layer_inspector.py": {
       "summary": "Unit tests for LayerInspector.",
       "category": "unit",
-      "hash": "sha256:16ab1c56b14c6dad35e6b1e8f15a52d3cb7bfa6ed5be47d5d0bc35112d0af833",
+      "hash": "sha256:a5d5367a99c6c8c46fdefd481a31e7cefab187c2167f12913fbf8c2027956cd1",
       "compliance_rules": [],
       "test_cases": [
         "test_layer_inspector_edits_and_undo",
         "test_layer_inspector_non_uniform_scale_and_ratio_preservation_with_clamping",
-        "test_layer_inspector_scale_controls_keep_aspect_ratio_and_atomic_undo"
+        "test_layer_inspector_scale_controls_keep_aspect_ratio_and_atomic_undo",
+        "test_layer_inspector_spinboxes_manual_editing_and_dual_decimal_separator"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/test_numeric_spinbox.py": {
+      "summary": "Unit tests for InspectorSpinBox and InspectorDoubleSpinBox manual editing behavior.",
+      "category": "unit",
+      "hash": "sha256:4cf19f533cc599190d0604532f3a32500af98ac06f6fbaa2dfe80bb0221b3b76",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestInspectorDoubleSpinBox",
+        "TestInspectorDoubleSpinBox.test_accepts_both_dot_and_comma_and_commits_on_enter",
+        "TestInspectorDoubleSpinBox.test_allows_inserting_digits_when_decimals_already_full",
+        "TestInspectorDoubleSpinBox.test_clearing_trailing_dot_and_invalid_inputs",
+        "TestInspectorDoubleSpinBox.test_spinner_step_up_updates_immediately",
+        "TestInspectorSpinBox",
+        "TestInspectorSpinBox.test_backspace_clearing_and_negative_intermediate_states",
+        "TestInspectorSpinBox.test_defaults_disable_keyboard_tracking",
+        "TestInspectorSpinBox.test_non_negative_range_rejects_minus_sign",
+        "test_accepts_both_dot_and_comma_and_commits_on_enter",
+        "test_allows_inserting_digits_when_decimals_already_full",
+        "test_backspace_clearing_and_negative_intermediate_states",
+        "test_clearing_trailing_dot_and_invalid_inputs",
+        "test_defaults_disable_keyboard_tracking",
+        "test_non_negative_range_rejects_minus_sign",
+        "test_spinner_step_up_updates_immediately"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py": {

@@ -10,20 +10,19 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
     QLineEdit,
     QPushButton,
     QSlider,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
 from pacdesigner.commands.drawing_audio_commands import UpdateDrawingAudioCommand
 from pacdesigner.dialogs.audio_preview_picker import AudioPreviewPicker
+from pacdesigner.inspector.numeric_spinbox import InspectorDoubleSpinBox, InspectorSpinBox
 from pacframework.core.audio.models import AudioBus, AudioEmitterModel
 
 if TYPE_CHECKING:
@@ -106,7 +105,7 @@ class DrawingAudioSection(QWidget):
         vol_layout = QHBoxLayout()
         self._volume_slider = QSlider(Qt.Orientation.Horizontal, self._group_box)
         self._volume_slider.setRange(0, 100)
-        self._volume_spin = QDoubleSpinBox(self._group_box)
+        self._volume_spin = InspectorDoubleSpinBox(parent=self._group_box)
         self._volume_spin.setRange(0.0, 1.0)
         self._volume_spin.setSingleStep(0.05)
 
@@ -119,7 +118,7 @@ class DrawingAudioSection(QWidget):
         vol_layout.addWidget(self._volume_spin)
         self._form.addRow("Volume:", vol_layout)
 
-        self._min_distance_spin = QSpinBox(self._group_box)
+        self._min_distance_spin = InspectorSpinBox(parent=self._group_box)
         self._min_distance_spin.setRange(0, 10000)
         self._min_distance_spin.setSingleStep(10)
         self._min_distance_spin.setSuffix(" px")
@@ -127,7 +126,7 @@ class DrawingAudioSection(QWidget):
         self._min_distance_spin.editingFinished.connect(self._commit_current_state)
         self._form.addRow("Min Distance:", self._min_distance_spin)
 
-        self._max_distance_spin = QSpinBox(self._group_box)
+        self._max_distance_spin = InspectorSpinBox(parent=self._group_box)
         self._max_distance_spin.setRange(1, 10000)
         self._max_distance_spin.setSingleStep(10)
         self._max_distance_spin.setSuffix(" px")

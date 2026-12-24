@@ -58,6 +58,7 @@ hotspots: []
 
     # Test spinbox changes propagate to context
     inspector._ground_offset_spin.setValue(10)
+    inspector._ground_offset_spin.editingFinished.emit()
     drawing = ctx.get_drawing(drawing_id="lantern_main")
     assert drawing is not None
     assert drawing.ground_offset == 10
@@ -66,6 +67,7 @@ hotspots: []
     assert not drawing.blocks_movement
 
     inspector._obstacle_depth_spin.setValue(18)
+    inspector._obstacle_depth_spin.editingFinished.emit()
     assert drawing.obstacle_depth_y == 18
 
 
@@ -188,3 +190,24 @@ def test_drawing_inspector_audio_component_lifecycle_and_focus(qapp: object) -> 
     inspector.refresh()
     assert ctx.get_drawing_audio_emitter(drawing_id="fountain") is not None
     assert inspector._audio_section.isHidden() is False
+
+
+def test_drawing_inspector_obstacle_spinboxes_defer_commit_to_editing_finished(qapp: object) -> None:
+    """Reproduce TASK-320: obstacle spinboxes disable keyboardTracking and commit on editingFinished."""
+    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+    ctx = DocumentContext()
+    ctx.scene.scenery.drawings = [StaticImageDrawingModel(id="bench", image="bench.png", obstacle_depth_y=12)]
+    inspector = DrawingInspector(drawing_id="bench", context=ctx)
+
+    assert inspector._obstacle_depth_spin.keyboardTracking() is False
+    assert inspector._obstacle_width_spin.keyboardTracking() is False
+
+    inspector._obstacle_depth_spin.setValue(24)
+    drawing = ctx.get_drawing(drawing_id="bench")
+    assert drawing is not None
+    assert drawing.obstacle_depth_y == 12
+    assert ctx.is_dirty is False
+    inspector._obstacle_depth_spin.editingFinished.emit()
+    assert drawing.obstacle_depth_y == 24
+    assert ctx.is_dirty is True

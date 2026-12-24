@@ -1,0 +1,123 @@
+{
+  "ast_inspection_count": 15,
+  "ast_to_view_ratio": 0.38,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 84033,
+    "src_avg_lines_per_module": 161.6,
+    "src_files": 287,
+    "src_lines": 46371,
+    "test_avg_lines_per_module": 129.1,
+    "test_files": 313,
+    "test_lines": 40422,
+    "test_to_code_ratio": 0.87,
+    "tools_lines": 17526,
+    "total_code_lines": 86793
+  },
+  "commit_hash": "f729139257f113ce11c789a3b9382e71a5b5458f",
+  "commit_timestamp": "2026-12-24T09:41:26+01:00",
+  "effort_to_churn_ratio": 10.8,
+  "failed_commands_count": 4,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1907.0,
+  "impl_cache_read_tokens": 9708457,
+  "impl_failed_commands_count": 2,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 411802,
+  "impl_orientation_calls": 14,
+  "impl_output_tokens": 64913,
+  "impl_tokens_per_100_churn": 29664.9,
+  "impl_tool_calls": 114,
+  "impl_user_turns": 3,
+  "inspected_lines_count": 2738,
+  "inspection_loops": [],
+  "lines_added": 1218,
+  "lines_deleted": 389,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 16,
+  "module_map_inspections": 1,
+  "net_lines_changed": 829,
+  "orientation_tool_calls_before_first_edit": 14,
+  "planner_turns": 80,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 2,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 59,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 59,
+  "prep_user_turns": 5,
+  "re_edited_files_count": 5,
+  "read_to_write_ratio": 1.7,
+  "recommendations": [
+    "High orientation overhead (14 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.4,
+  "task_id": "TASK-320",
+  "task_title": "Fix Inspector SpinBox Manual Editing, Decimal Separator, and Commit Wiring",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 15,
+    "edit_file": 32,
+    "manage_task": 2,
+    "read_file": 40,
+    "run_command": 47,
+    "update_focus": 27,
+    "update_steps": 6,
+    "write_file": 4
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_driver.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/designer.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_visual_section.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/ellipse_section.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 267,
+  "total_tokens_per_100_churn": 29664.9,
+  "total_tool_calls": 173,
+  "user_turns": 8
+}

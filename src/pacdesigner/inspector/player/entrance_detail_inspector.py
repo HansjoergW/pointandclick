@@ -7,12 +7,12 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QLabel,
     QLineEdit,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
 from pacdesigner.commands.scene_property_commands import SetEntranceCommand
+from pacdesigner.inspector.numeric_spinbox import InspectorSpinBox
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EntranceModel
 from pacframework.core.navigation.pixel_geometry import PixelPoint
@@ -45,14 +45,14 @@ class EntranceDetailInspector(QWidget):
         self._initial_action_edit.editingFinished.connect(self._on_property_changed)
         form.addRow("Initial Action:", self._initial_action_edit)
 
-        self._x_spin = QSpinBox()
+        self._x_spin = InspectorSpinBox()
         self._x_spin.setRange(-9999, 9999)
-        self._x_spin.valueChanged.connect(self._on_property_changed)
+        self._x_spin.editingFinished.connect(self._on_property_changed)
         form.addRow("Position X:", self._x_spin)
 
-        self._y_spin = QSpinBox()
+        self._y_spin = InspectorSpinBox()
         self._y_spin.setRange(-9999, 9999)
-        self._y_spin.valueChanged.connect(self._on_property_changed)
+        self._y_spin.editingFinished.connect(self._on_property_changed)
         form.addRow("Position Y:", self._y_spin)
 
         self._direction_combo = QComboBox()
