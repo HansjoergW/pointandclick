@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T08:50:08.117069+00:00",
+  "generated_at": "2026-12-24T09:31:41.100322+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1563,7 +1563,7 @@
     "src/pacdesigner/app/workspace_coordinator.py": {
       "summary": "Coordinator managing workspace persistence, scene configuration, and preview lifecycle.",
       "layer": "designer.app",
-      "hash": "sha256:1b0cfd781d06761471a45d84d560361909c6d3ae5a4e3012a7e3dad7258f1952",
+      "hash": "sha256:4a37790da1d38e00614f3a1c0f23373707db33112472149489125046a2ba7965",
       "symbols": [
         "WorkspaceCoordinator"
       ]
@@ -1577,7 +1577,7 @@
     "src/pacdesigner/canvaspane/canvas_pane_widget.py": {
       "summary": "CanvasPaneWidget embedding CanvasPaneManager rendering and view navigation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:e6fad66fdbe409cbf63bce0e64f0170643299aa7fdcef4f7189395d1815ccaa9",
+      "hash": "sha256:5cb9a7c7ea4ea9e3039132b76f348c31e2ff0f0e81aea33b5ef39fac938d81eb",
       "symbols": [
         "CanvasPaneWidget"
       ]
@@ -2717,7 +2717,7 @@
     "src/pacdesigner/state/workspace_models.py": {
       "summary": "Data models for pacdesigner workspace configuration and per-scene editor state.",
       "layer": "designer.state",
-      "hash": "sha256:358166c7df73cb44b3cab7e85936ef585b9396a4b4a6102b72582a270668afca",
+      "hash": "sha256:dbfe6871581d85bf93cc8c7cd356fdca8dbf881da01e90f4557bccdb806e6311",
       "symbols": [
         "CameraConfigModel",
         "GuidesConfigModel",

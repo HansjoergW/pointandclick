@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T09:12:45.625516+00:00",
+  "generated_at": "2026-12-24T09:31:42.110874+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -824,7 +824,7 @@
     "tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py": {
       "summary": "Unit tests for WorkspaceCoordinator.",
       "category": "unit",
-      "hash": "sha256:ae80fb47d27ddc995d8f77541602388ccdc6c07d34b1d7afd676cd4c27510f79",
+      "hash": "sha256:6a0850d465a1dea13f692b67eae755aa01c87d96ecc45a19d89f9e8dc56cd922",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_spritesheets_dir_persistence",
@@ -834,8 +834,10 @@
         "test_prepare_scene_switch_dirty_cancel",
         "test_prepare_scene_switch_dirty_discard",
         "test_prepare_scene_switch_dirty_save",
+        "test_restore_stale_scene_settings_without_camera_offset_falls_back_to_zoom_to_fit",
         "test_restore_workspace_state",
         "test_scene_settings_persist_and_restore",
+        "test_scene_settings_persist_and_restore_parallax_camera_offset",
         "test_shutdown_lifecycle",
         "test_workspace_coordinator_initialization"
       ]
@@ -1128,12 +1130,15 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py": {
       "summary": "Unit tests for CanvasPaneWidget viewport and interaction.",
       "category": "unit",
-      "hash": "sha256:9ec55cd7411e4beb332aba0d2a4391c98ac2a32aa751eeabbe921167ce59f96e",
+      "hash": "sha256:7386ec1df618baf3037d077a59e68c0bd12b95ddf7fc09a647d33e7084b1a202",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_pane_widget_updates_on_scene_signals",
         "test_canvas_pane_widget_zoom_and_pan",
+        "test_is_game_pane_in_view_detects_clipped_out_wide_scene",
         "test_pin_game_pane_compensates_pan_offset_on_scroll",
+        "test_scene_loaded_resets_parallax_scrollbars_without_shifting_pan",
+        "test_set_viewport_state_restores_camera_offset_without_double_shifting_pan",
         "test_unpinned_game_pane_preserves_pan_offset_on_scroll"
       ]
     },
@@ -2057,9 +2062,10 @@
     "tests/functional/unit/pacdesigner/state/test_workspace_manager.py": {
       "summary": "Unit tests for pacdesigner workspace configuration and manager.",
       "category": "unit",
-      "hash": "sha256:fe7967f85e6597d8e272e7d22864c008f2225e763d7a5f2fb31f0212ab343521",
+      "hash": "sha256:d02429720a4bf1af1c84152a1fd01fff04c14cf3dc6bdae76c07731453d81139",
       "compliance_rules": [],
       "test_cases": [
+        "test_camera_config_model_parallax_camera_roundtrip_and_defaults",
         "test_workspace_manager_corrupted_file",
         "test_workspace_manager_lifecycle",
         "test_workspace_models_roundtrip"
