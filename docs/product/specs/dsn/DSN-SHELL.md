@@ -5,7 +5,7 @@ title: "Scene Designer Application Shell, Window Layout, and Action Dispatch"
 type: specification
 status: ACTIVE
 description: "Application window shell, dockable workspace layout management, menu bar hierarchy, toolbar action dispatch, and status bar coordinate feedback."
-last_updated: 2026-12-22
+last_updated: 2026-12-24
 tags: [specification, designer, shell, window, actions]
 related_specs:
   - SPEC-DSN-CANVAS
@@ -105,6 +105,21 @@ Provides a menu-launched visual Object Sheet Slicer dialog for interactively def
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-SHELL-004-C-001` | The `Tools` menu exposes an `Object Sheet Slicer...` action that opens a dedicated dialog for loading an `Object Sheet` image, visually drawing and editing named rectangular regions (`x`, `y`, `width`, `height`), and saving or updating its companion `Object-Sheet Manifest` YAML file. | `DRAFT` | `false` | `31957` |
 
+### F-DSN-SHELL-005: New Scene Shell Entry Points and Dirty-State Exit Wiring
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `7304e`
+- **References:** [Ref: Shell Architecture](#ref-shell-architecture), [Ref: Menu Hierarchy Specification](#ref-menu-hierarchy-specification), [Ref: Toolbar Icon Specification](#ref-toolbar-icon-specification)
+
+Exposes the New Scene workflow in the File menu (`Ctrl+N`) and main toolbar (Zone 1: Project) and routes application Exit through the unsaved-changes confirmation guard.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-SHELL-005-C-001` | The `File` menu exposes `New Scene...` (`Ctrl+N`) directly above `Open Scene...` and enables it whenever an active project root is loaded. | `DEFINED` | `false` | `d12f5` |
+| `F-DSN-SHELL-005-C-002` | Main toolbar Zone 1 (Project) exposes a `New Scene` icon button (`file-plus.svg` / `QStyle.StandardPixmap.SP_FileIcon`, tooltip `New Scene... (Ctrl+N)`) alongside `Open Project` and `Save Scene`. | `DEFINED` | `false` | `924c6` |
+| `F-DSN-SHELL-005-C-003` | Window title and status bar display the active scene ID with a dirty marker (`*`) for unsaved newly initialized scenes (`file_path=None`) and clear it upon first save. | `DEFINED` | `false` | `a4f61` |
+
 ---
 
 ## References
@@ -120,6 +135,7 @@ Provides a menu-launched visual Object Sheet Slicer dialog for interactively def
   File (&File)
   ├── Open Project...            (Ctrl+Shift+O)
   ├── --------------------
+  ├── New Scene...               (Ctrl+N)
   ├── Open Scene...              (Ctrl+O)
   ├── Save Scene                 (Ctrl+S)
   ├── Save Scene As...           (Ctrl+Shift+S)
@@ -169,7 +185,7 @@ Provides a menu-launched visual Object Sheet Slicer dialog for interactively def
 ### Ref: Toolbar Icon Specification
 - Icon Asset Path: `src/pacdesigner/assets/icons/`
 - Strict 5-zone sequence separated by `QToolBar.addSeparator()`:
-  - **Zone 1 (Project):** `Open Project`, `Save Scene`
+  - **Zone 1 (Project):** `Open Project`, `New Scene`, `Save Scene`
   - **Zone 2 (History):** `Undo`, `Redo`
   - **Zone 3 (Scene):** `QLabel(" Scene: ")`, `QComboBox`
   - **Zone 4 (View/Panes):** `Zoom to Fit`, `Game Pane` (checkable), `Pin GamePane` (checkable), `Guide Pane` (checkable), `Edit Pane` (checkable)
@@ -179,6 +195,7 @@ Provides a menu-launched visual Object Sheet Slicer dialog for interactively def
   | Action | Toolbar Zone | SVG Asset Candidate | `QStyle` Standard Fallback | Tooltip / Shortcut |
   | :--- | :--- | :--- | :--- | :--- |
   | **Open Project** | Zone 1: Project | `folder-open.svg` | `QStyle.StandardPixmap.SP_DialogOpenButton` | `Open Project... (Ctrl+Shift+O)` |
+  | **New Scene** | Zone 1: Project | `file-plus.svg` | `QStyle.StandardPixmap.SP_FileIcon` | `New Scene... (Ctrl+N)` |
   | **Save Scene** | Zone 1: Project | `save.svg` | `QStyle.StandardPixmap.SP_DialogSaveButton` | `Save Scene (Ctrl+S)` |
   | **Undo** | Zone 2: History | `undo.svg` | `QStyle.StandardPixmap.SP_ArrowBack` | `Undo (Ctrl+Z)` |
   | **Redo** | Zone 2: History | `redo.svg` | `QStyle.StandardPixmap.SP_ArrowForward` | `Redo (Ctrl+Y)` |

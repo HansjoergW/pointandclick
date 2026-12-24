@@ -5,7 +5,7 @@ title: "Scene Designer Property Inspectors and Contextual Panels"
 type: specification
 status: ACTIVE
 description: "Context-sensitive property inspectors for modifying selected scene entities, hotspots, walkboxes, and movement trajectories."
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 tags: [specification, designer, inspector, properties, panels]
 related_specs:
   - SPEC-DSN-CANVAS
@@ -105,6 +105,7 @@ Provides a unified, card-based drawing inspector displaying all entity component
 | `F-DSN-INSPECTOR-004-C-007` | Provides explicit action controls to dynamically add or remove movement, hotspot, obstacle, and audio components on a drawing entity. | `IMPLEMENTED` | `true` | `b7d1a` |
 | `F-DSN-INSPECTOR-004-C-008` | Hotspot component on drawings exposes localized name key and action verbs without requiring polygon boundary definition. | `IMPLEMENTED` | `true` | `4c83f` |
 | `F-DSN-INSPECTOR-004-C-009` | For `static_img_object` and `moving_image` drawings, `DrawingInspector` displays both the asset path and optional `object_id` (when referencing an `Object-Sheet Manifest`), auto-computes aspect ratio from the cropped region dimensions (`width`, `height`) rather than the full sheet dimensions, and commits `(image, object_id)` transitions (including clearing `object_id` to `None` when switching from a sheet object to a standalone image, or setting both when switching to a sheet object) in a single atomic `QUndoCommand` without intermediate validation errors. | `IMPLEMENTED` | `true` | `3717f` |
+| `F-DSN-INSPECTOR-004-C-010` | For `static_img_object` and `moving_image` drawings, `DrawingInspector` exposes `Flip Horizontal` (`flip_x`) and `Flip Vertical` (`flip_y`) checkboxes bound to the drawing model, committing each toggle via an atomic `QUndoCommand` and immediately refreshing the canvas drawing. | `DEFINED` | `false` | `d85ae` |
 
 ### F-DSN-INSPECTOR-005: Extensible Movement Trajectory Inspector Registry
 - **Status:** IMPLEMENTED
