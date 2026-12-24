@@ -11,14 +11,14 @@ tags: [task, feature_implementation]
 # TASK-319: Export Per-Character LPC Credits in pac sprite build and LPC Sprite Creator
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Parent / Deferred From: [TASK-249](../archive/TASK-249-implement-pac-lpc-setup-cli-command.md)
   - Specifications: [FW-LPC-CLI.md](../../../product/specs/fw/FW-LPC-CLI.md), [FW-CLI.md](../../../product/specs/fw/FW-CLI.md), [DSN-LPC-SPRITE-CREATOR.md](../../../product/specs/dsn/DSN-LPC-SPRITE-CREATOR.md)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `fcea7ab1-d5d6-44dc-aa41-1570409a9779`
+  - **Preparation Conversation ID:** `a1fdfd79-e15e-432b-9824-b943b65ce60b`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-319-thoughts.md](../../../scratch/TASK-319-thoughts.md) (Optional)
@@ -49,53 +49,109 @@ No modifications allowed during implementation without moving the task back to U
 -->
 
 ### 1. Goal
-Resolve and export per-character LPC attribution credits (`<character_id>_credits.csv` and/or `<character_id>_credits.txt`) whenever a character spritesheet is generated via `pac sprite build`, `pac lpc-creator` / Scene Designer `LPC Sprite Creator`, or `pac lpc setup` example generation. By matching each selected `::` layer path (including parent folder prefix fallback with POSIX `/` normalization) against `<assets-dir>/CREDITS.csv`, exported characters automatically carry the required CC-BY-SA 3.0 / GPL 3.0 author, license, and source URL attributions for compliant redistribution.
+Resolve and export per-character LPC attribution credits (`<character_id>_credits.csv` and `<character_id>_credits.txt`) whenever a character spritesheet is generated via `pac sprite build`, `pac lpc-creator` / Scene Designer `LPC Sprite Creator`, or `pac lpc setup` example generation. By matching each selected `::` layer path (normalized to POSIX `/` with parent-folder prefix fallback) against `<assets-dir>/CREDITS.csv`, exported characters automatically carry the required CC-BY-SA 3.0 / GPL 3.0 author, license, and source URL attributions for compliant redistribution.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Criterion 1 (e.g., "The CLI command `payment refund <id>` exists")
-- [ ] Criterion 2 (e.g., "Invalid input raises a PaymentValidationError")
-*Note: Focus purely on observable behavior and requirements, not on implementation details.*
+- [ ] A shared pure-Python resolver (`src/pacframework/core/assets/lpc_credits.py`) normalizes `::` layer paths (and backslash/POSIX variants) to POSIX `/` relative paths and resolves matching rows in `<assets_dir>/CREDITS.csv` using exact path match first, then stem without `.png`, then parent-folder prefix fallback (`a/b/c` → `a/b` → `a`), deduplicating matched entries while preserving layer order.
+- [ ] Exporting character credits writes both `<character_id>_credits.csv` (canonical columns `filename,notes,authors,licenses,urls` with LF line endings) and `<character_id>_credits.txt` (human-readable attribution summary with character ID, matched attributions, and an explicit `Unmatched Layers` section when any layers had no match).
+- [ ] When `<assets_dir>/CREDITS.csv` is missing, empty, or lacks required headers (`filename`, `authors`), export emits a clear warning, skips writing credit files, and allows spritesheet/manifest export to succeed.
+- [ ] When one or more selected layers cannot be matched in `CREDITS.csv`, export emits a warning listing the unmatched layers, writes `<character_id>_credits.csv` (with all matched entries) and `<character_id>_credits.txt` (including the `Unmatched Layers` section), and succeeds.
+- [ ] `pac sprite build -c <config>` exports `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside `<character_id>.yaml` in `output_png.parent`, printing exported paths to stdout and any missing-CSV or unmatched-layer warnings to stderr.
+- [ ] `pac lpc setup` example generation (`example_detective`, `example_elder`) exports `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside each example's spritesheet and manifest under `<assets_dir>/examples/<character_id>/`.
+- [ ] Scene Designer `LPC Sprite Creator` (`export_sprite` and `LpcSpriteCreatorDialog`) exports `<character_id>_credits.csv` and `<character_id>_credits.txt` into `output_dir`, exposes `credits_csv_path`, `credits_txt_path`, `unmatched_credit_layers`, and `credits_skipped_reason` on `ExportResult`, and reports exported credit files (or skip/unmatched warnings) in the completion dialog.
+- [ ] Layer isolation (`P-DES-ARC-001-C-02`, `P-ARC-LAY-005`, `P-ARC-LAY-008`) is strictly preserved: `pacdesigner` imports `pacframework.core.assets.lpc_credits` and never imports `paccli`.
+- [ ] E2E test `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py`, Use Case `UC-DSN-007-lpc-sprite-creator-export-and-assignment.md`, `docs/product/usecases/dsn/e2e_coverage.yaml`, `docs/product/usecases/fw/e2e_coverage.yaml`, and user docs (`cli-reference.md`, `lpc-sprite-creator.md`) are updated and synchronized.
+- [ ] All unit and E2E tests pass offline/headless and `poetry run python run_qa.py` passes with ≥90% coverage and zero compliance violations.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-<!-- 
-Architecture and design decisions must be clarified during the review phase. 
-This prevents the agent or developer from making ad-hoc structural decisions during implementation.
-If a decision affects the global architecture, write an ADR first or update the global Guidelines.
--->
+
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `<SPEC-ID>` | Feature / Constraint | <Concise summary> | [ ] | [ ] | [ ] |
+| `F-FW-CLI-004-C-004` | Constraint | `pac sprite build` resolves `::` layers against `CREDITS.csv` and writes `<id>_credits.csv` & `<id>_credits.txt` (warn+skip if missing CSV, warn+list unmatched) | [ ] | [ ] | [ ] |
+| `F-FW-LPC-CLI-001-C-006` | Constraint | `pac lpc setup` example generation writes `<id>_credits.csv` & `<id>_credits.txt` for `example_detective` & `example_elder` | [ ] | [ ] | [ ] |
+| `F-DSN-LPC-SPRITE-CREATOR-005-C-004` | Constraint | `LPC Sprite Creator` export writes `<id>_credits.csv` & `<id>_credits.txt` and reports them in completion dialog | [ ] | [ ] | [ ] |
 
-- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
-- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
-- **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
-      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
-      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/...`
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
-- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
-  | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
-  | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+#### Layer Allocation & Boundaries (`P-ARC-LAY-005`, `P-ARC-LAY-008`, `P-DES-ARC-001`)
+- **Core Assets Layer (`src/pacframework/core/assets/lpc_credits.py`):** Pure-Python stdlib module (`csv`, `dataclasses`, `logging`, `pathlib`, `collections.abc`). Zero Arcade, PySide6, or Click dependencies. Serves as the Single Source of Truth (`P-DES-ARC-004`) shared by both `paccli` and `pacdesigner`.
+- **CLI Layer (`src/paccli/commands/sprite.py`, `src/paccli/commands/lpc_setup.py`):** Calls `pacframework.core.assets.lpc_credits.export_lpc_character_credits(...)`.
+- **Designer Layer (`src/pacdesigner/sprite_creator/exporter.py`, `src/pacdesigner/sprite_creator/dialog.py`):** Calls `pacframework.core.assets.lpc_credits.export_lpc_character_credits(...)` — zero imports from `paccli` (`P-DES-ARC-001-C-02`).
+- **Surface Ownership:** Update `docs/product/specs/fw/surface_ownership.yaml` so `src/pacframework/core/assets` maps to `[FW-ENGINE-BOOTSTRAP, FW-LPC-CLI]`.
+
+#### Data Model & Interface Specification
+1. **`src/pacframework/core/assets/lpc_credits.py`** (exported via `src/pacframework/core/assets/__init__.py`):
+   - Constants:
+     - `LPC_CREDITS_CSV_FIELDNAMES: tuple[str, ...] = ("filename", "notes", "authors", "licenses", "urls")`
+   - Frozen Keyword-Only Dataclasses (`@dataclass(frozen=True, kw_only=True)`):
+     - `LpcCreditEntry(filename: str, notes: str, authors: str, licenses: str, urls: str)`
+     - `LpcCreditsResolution(matched_entries: tuple[LpcCreditEntry, ...], unmatched_layers: tuple[str, ...])`
+     - `LpcCreditsExportResult(csv_path: Path | None, txt_path: Path | None, matched_count: int, unmatched_layers: tuple[str, ...], skipped_reason: str | None = None)`
+   - Public Functions (strictly keyword-only `*`):
+     - `normalize_lpc_layer_path(*, layer_path: str) -> str` — converts `::` separators and Windows `\` to POSIX `/`, strips leading/trailing `/`, appends `.png` if no `.png` suffix.
+     - `load_lpc_credits_index(*, credits_csv_path: Path) -> dict[str, LpcCreditEntry]` — reads `CREDITS.csv` via `csv.DictReader(f=handle)`, validates non-empty file and required headers (`filename`, `authors`), normalizes `filename` keys to POSIX `/` (stripped of leading/trailing `/`). Raises `ValueError` if missing, empty, or malformed.
+     - `resolve_lpc_credits(*, layers: Sequence[str], credits_index: Mapping[str, LpcCreditEntry]) -> LpcCreditsResolution` — resolves each layer by checking in order: (1) normalized full path `a/b/c.png`, (2) path without `.png` (`a/b/c`), (3) parent folder prefixes (`a/b`, `a`). Deduplicates matched `LpcCreditEntry` by `entry.filename` preserving first-seen order; collects unmatched normalized layer paths.
+     - `format_lpc_credits_txt(*, character_id: str, resolution: LpcCreditsResolution) -> str` — formats deterministic LF-terminated text containing header (`LPC Credits for <character_id>`), matched entries (`File`, `Authors`, `Licenses`, optional `URLs`/`Notes`), and an `Unmatched Layers` section if `resolution.unmatched_layers` is non-empty.
+     - `export_lpc_character_credits(*, character_id: str, assets_dir: Path, layers: Sequence[str], output_dir: Path) -> LpcCreditsExportResult` — resolves `<assets_dir>/CREDITS.csv`; on missing/invalid CSV, logs warning and returns `LpcCreditsExportResult(csv_path=None, txt_path=None, matched_count=0, unmatched_layers=(), skipped_reason=...)`. Otherwise resolves layers, logs warning for unmatched layers, writes `<character_id>_credits.csv` (`csv.DictWriter(f=handle, fieldnames=LPC_CREDITS_CSV_FIELDNAMES, lineterminator="\n")`) and `<character_id>_credits.txt` (`encoding="utf-8", newline="\n"`), and returns `LpcCreditsExportResult`.
+2. **`src/paccli/commands/sprite.py`**:
+   - In `build_cmd(*, config_path: Path) -> None`: invoke `export_lpc_character_credits(character_id=character_id, assets_dir=Path(assets_dir), layers=[str(layer) for layer in layers], output_dir=output_png.parent)`. Echo warnings to stderr when `skipped_reason is not None` or `unmatched_layers` is non-empty; echo exported credit file paths to stdout when written.
+3. **`src/paccli/commands/lpc_setup.py`**:
+   - In `generate_example_spritesheets(...)`: invoke `export_lpc_character_credits(character_id=spec.character_id, assets_dir=assets_dir, layers=spec.layers, output_dir=char_dir)` after writing the manifest for each example character.
+4. **`src/pacdesigner/sprite_creator/exporter.py`**:
+   - Extend `ExportResult` (`@dataclass(frozen=True, kw_only=True)`):
+     - `sheet_path: Path`
+     - `definition_path: Path`
+     - `manifest_path: Path`
+     - `credits_csv_path: Path | None = None`
+     - `credits_txt_path: Path | None = None`
+     - `unmatched_credit_layers: tuple[str, ...] = ()`
+     - `credits_skipped_reason: str | None = None`
+   - In `export_sprite(...)`: call `export_lpc_character_credits(character_id=character_id, assets_dir=assets_dir, layers=layers, output_dir=output_dir)` and return populated `ExportResult`.
+5. **`src/pacdesigner/sprite_creator/dialog.py`**:
+   - Extract small helper `_format_export_summary(self, *, result: ExportResult) -> str` (per `CDE-PYT-021`) used by `_on_export_clicked` to list exported files including `credits_csv_path` / `credits_txt_path` and any skip/unmatched warnings.
+
+#### Design Decisions & Patterns
+- **Single Source of Truth (`P-DES-ARC-004`):** Centralizing credits parsing, prefix matching, and CSV/TXT formatting in `pacframework.core.assets.lpc_credits` prevents logic duplication across CLI and Designer while respecting `P-DES-ARC-001-C-02`.
+- **Best-Effort Graceful Degradation:** Missing/invalid `CREDITS.csv` or custom unmatched layers never break spritesheet generation; warnings are logged/surfaced explicitly.
+- **Keyword-Only & Builtin Compliance (`P-CDE-PYT-007`):** All public APIs use `*` keyword-only arguments; stdlib CSV calls use keyword arguments (`csv.DictReader(f=...)`, `csv.DictWriter(f=..., fieldnames=..., lineterminator="\n")`, `writer.writerow(rowdict=...)`); no `pyproject.toml` whitelist changes required.
+- **Declarative Overrides & Behavior Suppression:** None required.
+
+#### Target Files & Work Packages
+- [ ] **WP1: Core LPC Credits Resolver & Exporter Service + Mirrored Unit Tests**
+  - Source: `src/pacframework/core/assets/lpc_credits.py` (NEW), `src/pacframework/core/assets/__init__.py` (MODIFY), `docs/product/specs/fw/surface_ownership.yaml` (MODIFY)
+  - Tests: `tests/functional/unit/pacframework/core/assets/test_lpc_credits.py` (NEW — exact match, stem match, parent-folder prefix fallback, POSIX normalization, deduplication, missing/invalid CSV warn+skip, unmatched layers warn+list, CSV/TXT output format)
+  - Gate: `poetry run pytest tests/functional/unit/pacframework/core/assets/test_lpc_credits.py` + `poetry run python run_qa.py --preflight` -> `git commit`
+- [ ] **WP2: CLI Integrations (`pac sprite build` & `pac lpc setup`) + Mirrored Unit Tests**
+  - Source: `src/paccli/commands/sprite.py` (MODIFY), `src/paccli/commands/lpc_setup.py` (MODIFY)
+  - Tests: `tests/functional/unit/paccli/commands/test_sprite.py` (MODIFY — `@pytest.mark.constraint("F-FW-CLI-004-C-004")`), `tests/functional/unit/paccli/commands/test_lpc_setup.py` (MODIFY — `@pytest.mark.constraint("F-FW-LPC-CLI-001-C-006")`)
+  - Gate: `poetry run pytest tests/functional/unit/paccli/commands/test_sprite.py tests/functional/unit/paccli/commands/test_lpc_setup.py` + `poetry run python run_qa.py --preflight` -> `git commit`
+- [ ] **WP3: Scene Designer LPC Sprite Creator Integration + Mirrored Unit Tests**
+  - Source: `src/pacdesigner/sprite_creator/exporter.py` (MODIFY), `src/pacdesigner/sprite_creator/dialog.py` (MODIFY)
+  - Tests: `tests/functional/unit/pacdesigner/sprite_creator/test_exporter.py` (MODIFY), `tests/functional/unit/pacdesigner/sprite_creator/test_dialog.py` (MODIFY — `@pytest.mark.constraint("F-DSN-LPC-SPRITE-CREATOR-005-C-004")`)
+  - Gate: `poetry run pytest tests/functional/unit/pacdesigner/sprite_creator/` + `poetry run python run_qa.py --preflight` -> `git commit`
+- [ ] **WP4: E2E Test, Use Cases, Spec Sync & User Documentation (`DOC-SPC-006`, `P-DOC-SPC-008`)**
+  - Tests: `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py` (MODIFY — verify `<id>_credits.csv` & `<id>_credits.txt` generation on export)
+  - Docs/Specs: `docs/product/specs/fw/FW-CLI.md`, `docs/product/specs/fw/FW-LPC-CLI.md`, `docs/product/specs/dsn/DSN-LPC-SPRITE-CREATOR.md` (mark `IMPLEMENTED` / `tested: true` and sync hashes), `docs/product/usecases/dsn/UC-DSN-007-lpc-sprite-creator-export-and-assignment.md`, `docs/product/usecases/dsn/e2e_coverage.yaml`, `docs/product/usecases/fw/e2e_coverage.yaml`, `docs/user/framework/cli-reference.md`, `docs/user/designer/lpc-sprite-creator.md`
+  - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py` + `poetry run python -m tools.indexing` + `poetry run python run_qa.py --preflight` -> `git commit`
+- [ ] **WP5: Compliance, Independent Audit & Full Quality Gate**
+  - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit against target specs/invariants/guidelines -> final atomic commit
+
+#### Module Size Pre-Flight Check (`CDE-PYT-018` & `CDE-TST-011`)
+| Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
+| :--- | :--- | :---: | :---: | :--- |
+| `src/pacframework/core/assets/lpc_credits.py` | Source | 0 (NEW) | +180 | Keep (≤500 LOC, Green Zone) |
+| `src/pacframework/core/assets/__init__.py` | Source | 5 | +15 | Keep (≤500 LOC, Green Zone) |
+| `src/paccli/commands/sprite.py` | Source | 137 | +25 | Keep (≤500 LOC, Green Zone) |
+| `src/paccli/commands/lpc_setup.py` | Source | 391 | +10 | Keep (≤500 LOC, Green Zone) |
+| `src/pacdesigner/sprite_creator/exporter.py` | Source | 171 | +20 | Keep (≤500 LOC, Green Zone) |
+| `src/pacdesigner/sprite_creator/dialog.py` | Source | 285 | +25 | Keep (≤500 LOC, Green Zone; extract `_format_export_summary`) |
+| `tests/functional/unit/pacframework/core/assets/test_lpc_credits.py` | Test | 0 (NEW) | +200 | Keep (≤500 LOC, Green Zone) |
+| `tests/functional/unit/paccli/commands/test_sprite.py` | Test | 78 | +80 | Keep (≤500 LOC, Green Zone) |
+| `tests/functional/unit/paccli/commands/test_lpc_setup.py` | Test | 271 | +35 | Keep (≤500 LOC, Green Zone) |
+| `tests/functional/unit/pacdesigner/sprite_creator/test_exporter.py` | Test | 54 | +60 | Keep (≤500 LOC, Green Zone) |
+| `tests/functional/unit/pacdesigner/sprite_creator/test_dialog.py` | Test | 29 | +45 | Keep (≤500 LOC, Green Zone) |
+| `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py` | Test (E2E) | 87 | +25 | Keep (≤500 LOC, Green Zone) |
+
+- **ADR Reference:** None required (reuses established `core/assets` layer and pure-Python service pattern from `TASK-249`).
 
 ---
 
