@@ -142,7 +142,7 @@ Eliminate erratic manual keyboard editing across all Scene Designer (`pacdesigne
       - All `tests/functional/unit/pacdesigner/inspector/` and `tests/functional/unit/pacdesigner/preview/` tests (adapting existing `setValue(...)` calls in `test_drawing_visual_section.py`, `test_drawing_inspector.py`, `test_ellipse_section.py`, and `test_entrance_detail_inspector.py` to emit `editingFinished.emit()` for two-tier commit compliance)
       - `[MODIFY]` `tests/functional/e2e/pacdesigner/support/inspector_driver.py` (emit `editingFinished.emit()` on Entrance, Obstacle, Drawbox, and Ellipse spinboxes in E2E driver helper; verify `tests/functional/e2e/pacdesigner/`)
     - Gate: Targeted pytest (unit + E2E) + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP4: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only audit -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -231,6 +231,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP1:** Added 5 reproduction tests across `test_layer_inspector.py`, `test_drawing_visual_section.py`, `test_drawing_inspector.py`, `test_ellipse_section.py`, and `test_entrance_detail_inspector.py`. Confirmed all 5 fail against current production code (`5 failed` in 1.33s).
 - **WP2:** Implemented `InspectorSpinBox` and `InspectorDoubleSpinBox` in `src/pacdesigner/inspector/numeric_spinbox.py`, exported from `src/pacdesigner/inspector/__init__.py`, updated `pyproject.toml` Qt override/whitelist entries and docstring audit cache. Verified `test_numeric_spinbox.py` (`7 passed`) and full `--preflight` (`8/8 PASS`).
 - **WP3:** Migrated all 18 `pacdesigner` files to `InspectorSpinBox`/`InspectorDoubleSpinBox`, switched `DrawingVisualSection`, `DrawingInspector`, `EllipseMovementSection`, and `EntranceDetailInspector` spinboxes to `editingFinished` commits, and updated unit tests + `inspector_driver.py`. Verified `147 passed` across all inspector/preview unit + E2E tests and full `--preflight` (`8/8 PASS`).
+- **WP4:** Synchronized indexes (`tools.indexing`) and executed full monolithic QA gate (`poetry run python run_qa.py`): 15/15 checks passed (`89.74s`). Ready for user review and `/finalize-task`.
 
 ---
 
@@ -240,17 +241,37 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit & E2E Tests:** `poetry run pytest tests/functional/unit/pacdesigner/inspector/ tests/functional/unit/pacdesigner/preview/ tests/functional/e2e/pacdesigner/` (`147 passed`)
+- [x] **Static Code Analysis & Full QA Gate:** `poetry run python run_qa.py` (`15/15 PASS`)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (89.74s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.34s)
+  [PASS]  Ruff Lint Check (Framework) (0.33s)
+  [PASS]  Pyright Type Check (Framework) (43.26s)
+  [PASS]  ASE Static Compliance Check (46.60s)
+  [PASS]  Pytest Functional (Framework) (57.10s)
+  [PASS]  Pytest E2E (Scene Designer) (16.83s)
+  [PASS]  Pytest E2E (Framework) (13.07s)
+  [PASS]  Pytest Tools (47.61s)
+  [PASS]  Pytest Repository Scripts (16.45s)
+  [PASS]  Pytest Agent Skills (48.64s)
+  [PASS]  Ruff Format Check (Demo Game) (0.23s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.26s)
+  [PASS]  Pyright Type Check (Demo Game) (6.75s)
+  [PASS]  Pytest Functional (Demo Game) (16.96s)
+  [PASS]  Pytest Compliance (Demo Game) (12.29s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
