@@ -33,6 +33,12 @@ class MovingImageDrawingModel(DrawingBaseModel):
     object_id: str | None = Field(
         default=None, description="Optional object identifier within an Object-Sheet Manifest."
     )
+    is_flipped_x: bool = Field(
+        default=False, alias="flip_x", description="Whether to mirror the image horizontally at load time."
+    )
+    is_flipped_y: bool = Field(
+        default=False, alias="flip_y", description="Whether to mirror the image vertically at load time."
+    )
     width: int = Field(default=32, description="Width of the drawn image in virtual pixels.")
     height: int = Field(default=32, description="Height of the drawn image in virtual pixels.")
     scale: float = Field(default=1.0, description="Visual scale factor of the image.")
@@ -202,6 +208,8 @@ class MovingImageDrawable(BaseDrawable):
                     image=self.model.image,
                     object_id=self.model.object_id,
                     assets_path=assets_path,
+                    flip_x=self.model.is_flipped_x,
+                    flip_y=self.model.is_flipped_y,
                 )
             except Exception as e:
                 logger.debug("Failed to load texture for %s: %s", self.model.image, e)

@@ -138,5 +138,41 @@ def test_moving_image_object_id_validation_and_delegation(tmp_path: Path) -> Non
             image="assets/objects/shop.yaml",
             object_id="barrel",
             assets_path=tmp_path / "assets",
+            flip_x=False,
+            flip_y=False,
+        )
+        m_draw.assert_called_once()
+
+
+@pytest.mark.spec("F-FW-SCENE-RENDERING-004-C-005")
+def test_moving_image_model_flip_defaults_and_delegation(tmp_path: Path) -> None:
+    """Verify MovingImageDrawingModel flip_x/flip_y defaults and delegation to load_static_image_texture."""
+    patrol = PatrolMovementConfig(waypoints=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0)])
+    default_model = MovingImageDrawingModel(type="moving_image", image="assets/objects/cloud.png", movement=patrol)
+    assert default_model.is_flipped_x is False
+    assert default_model.is_flipped_y is False
+
+    flipped_model = MovingImageDrawingModel(
+        id="flipped_cloud",
+        type="moving_image",
+        image="assets/objects/cloud.png",
+        flip_x=True,
+        flip_y=False,
+        movement=patrol,
+    )
+    scene_mgr = SimpleNamespace(assets_path=tmp_path / "assets", register_entity=MagicMock(), current_scene=None)
+    drawable = MovingImageDrawable(model=flipped_model, scene_manager=scene_mgr)  # type: ignore[arg-type]
+    mock_tex = MagicMock()
+    with (
+        patch("pacframework.rendering.drawables.moving_image.load_static_image_texture", return_value=mock_tex) as m_ld,
+        patch("pacframework.rendering.static_image_renderer.StaticImageRenderer.draw_texture") as m_draw,
+    ):
+        drawable.draw()
+        m_ld.assert_called_once_with(
+            image="assets/objects/cloud.png",
+            object_id=None,
+            assets_path=tmp_path / "assets",
+            flip_x=True,
+            flip_y=False,
         )
         m_draw.assert_called_once()

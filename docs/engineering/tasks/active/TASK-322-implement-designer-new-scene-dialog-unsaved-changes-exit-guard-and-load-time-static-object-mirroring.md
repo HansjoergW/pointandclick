@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-322: Implement Designer New Scene Dialog, Unsaved-Changes Exit Guard, and Load-Time Static Object Mirroring
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - SpecSession: [SPEC-SESSION-021](../../specs/archive/SPEC-SESSION-021-designer-new-scene-and-exit-guard.md)
@@ -20,7 +20,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`, `P-CDE-QT6-001`..`014`, `DOC-SPC-006`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `892ee6bc-313c-4785-9b64-79560e19922a`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `892ee6bc-313c-4785-9b64-79560e19922a`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-322-thoughts.md](../../../scratch/TASK-322-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -85,7 +85,7 @@ Implement all three `SPEC-SESSION-021` features end-to-end across `pacframework`
 | `F-DSN-PROJECT-IO-007` | Feature | New Scene Initialization and First-Save Persistence (`C-001`..`C-004`) | [ ] | [ ] | [ ] |
 | `F-DSN-PROJECT-IO-008` | Feature | Unsaved Changes Guard on Application Exit and Destructive Transitions (`C-001`..`C-005`) | [ ] | [ ] | [ ] |
 | `F-DSN-SHELL-005` | Feature | New Scene Shell Entry Points and Dirty-State Exit Wiring (`C-001`..`C-003`) | [ ] | [ ] | [ ] |
-| `F-FW-SCENE-RENDERING-004-C-005` | Constraint | `flip_x`/`flip_y` on `StaticImageDrawingModel` & `MovingImageDrawingModel` + load-time cached `load_static_image_texture` | [ ] | [ ] | [ ] |
+| `F-FW-SCENE-RENDERING-004-C-005` | Constraint | `flip_x`/`flip_y` on `StaticImageDrawingModel` & `MovingImageDrawingModel` + load-time cached `load_static_image_texture` | [x] | [x] | [ ] |
 | `F-DSN-INSPECTOR-004-C-010` | Constraint | `Flip Horizontal` / `Flip Vertical` checkboxes in `DrawingVisualSection` via atomic `QUndoCommand` | [ ] | [ ] | [ ] |
 | `F-DSN-CANVAS-005-C-003` | Constraint | Load-time pixmap mirroring in `StaticDrawing` for 1:1 `GamePane` parity | [ ] | [ ] | [ ] |
 
@@ -107,7 +107,7 @@ Implement all three `SPEC-SESSION-021` features end-to-end across `pacframework`
   - **PySide6 Signal Hygiene (`P-CDE-QT6-001`) & C++ Whitelist (`P-CDE-PYT-007`):** `DrawingVisualSection` decomposes flip UI into `_build_flip_controls()`, `_sync_flip_controls()`, and `_on_flip_toggled(...)`, blocking signals when syncing from model state and dispatching atomic `QUndoCommand`s on user toggle. If `QPixmap.transformed(...)` or `QImage.flipped(...)` is called positionally, add `"transformed"` / `"flipped"` to `[tool.compliance.keyword_only_calls]` `pyside6_qt` in `pyproject.toml` upfront in WP2.
 - **Declarative Overrides & Behavior Suppression:** None required (no runtime engine behavior suppression or monkey-patching).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Framework Load-Time Static & Moving Object Mirroring (`FW-SCENE-RENDERING`)**
+  - [x] **WP1: Framework Load-Time Static & Moving Object Mirroring (`FW-SCENE-RENDERING`)**
     - Source: `src/pacframework/rendering/object_sheet.py`, `src/pacframework/rendering/drawables/static_image.py`, `src/pacframework/rendering/drawables/moving_image.py`
     - Tests: `tests/functional/unit/pacframework/rendering/test_object_sheet.py`, `tests/functional/unit/pacframework/rendering/drawables/test_static_image.py`, `tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -169,17 +169,19 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1: Framework Load-Time Mirroring (`pacframework.rendering`)**
+  - [MODIFY] `src/pacframework/rendering/object_sheet.py` (`_apply_texture_flip`, `load_static_image_texture` with `flip_x`/`flip_y` and `(resolved_path, object_id, flip_x, flip_y)` cache key for both standalone and Object-Sheet textures)
+  - [MODIFY] `src/pacframework/rendering/drawables/static_image.py` (`is_flipped_x` alias `flip_x`, `is_flipped_y` alias `flip_y`, passed to `load_static_image_texture`)
+  - [MODIFY] `src/pacframework/rendering/drawables/moving_image.py` (`is_flipped_x` alias `flip_x`, `is_flipped_y` alias `flip_y`, passed to `load_static_image_texture`)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 Unit Tests**
+  - [MODIFY] `tests/functional/unit/pacframework/rendering/test_object_sheet.py`
+  - [MODIFY] `tests/functional/unit/pacframework/rendering/drawables/test_static_image.py`
+  - [MODIFY] `tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py`
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Implemented `is_flipped_x` (`alias="flip_x"`) and `is_flipped_y` (`alias="flip_y"`) on `StaticImageDrawingModel` and `MovingImageDrawingModel` (satisfying `CDE-PYT-016` while preserving `flip_x`/`flip_y` YAML serialization via `populate_by_name=True` and `by_alias=True`) and load-time Arcade 3.3.3 UV-order flipping (`flip_left_right()` / `flip_top_bottom()`) in `load_static_image_texture` with unified cache keys. 13/13 targeted unit tests and `run_qa.py --preflight` passed.
 
 ---
 

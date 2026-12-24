@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T09:31:42.110874+00:00",
+  "generated_at": "2026-12-24T10:15:21.312611+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3704,11 +3704,12 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py": {
       "summary": "Functional tests for MovingImageDrawable.",
       "category": "unit",
-      "hash": "sha256:16e3698d4071fb8d33aa3817d026f933be4639585f9d8a9084ae340214b9e2a2",
+      "hash": "sha256:fd351aa9ca75ddd059abb6e70918012474bf5be913f53f259b641028a36f4b19",
       "compliance_rules": [],
       "test_cases": [
         "test_moving_image_drawable_draw_with_texture",
         "test_moving_image_drawable_movement_and_rendering",
+        "test_moving_image_model_flip_defaults_and_delegation",
         "test_moving_image_object_id_validation_and_delegation",
         "test_static_image_drawable_has_static_scenery_entity"
       ]
@@ -3725,10 +3726,11 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_static_image.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:bd542c41390e9d323235f3d22b2a25c2cbeeb05f38b735a5d5ad85394c5acc11",
+      "hash": "sha256:87ccf3ca1aaec925384e15b5aa3487b43c6001e20c34b1e2b28b2bb05c54de31",
       "compliance_rules": [],
       "test_cases": [
         "test_static_image_drawable",
+        "test_static_image_model_flip_defaults_and_delegation",
         "test_static_image_model_object_id_validation_and_delegation"
       ]
     },
@@ -3779,10 +3781,11 @@
     "tests/functional/unit/pacframework/rendering/test_object_sheet.py": {
       "summary": "Unit tests for Object-Sheet Manifest models, region resolution, and sub-region texture loading.",
       "category": "unit",
-      "hash": "sha256:6f8ac603bb557fbd2b6b4e02830e164f56957bbeb73ad41b713449504d20a799",
+      "hash": "sha256:768f286b60c43ac287e550f9232de90be38f51b34c289a8f6237275411e5de64",
       "compliance_rules": [],
       "test_cases": [
         "test_load_static_image_texture_crops_and_caches",
+        "test_load_static_image_texture_flip_x_flip_y_and_cache",
         "test_object_sheet_errors_raise_explicit_engine_exceptions",
         "test_object_sheet_manifest_and_region_validation",
         "test_resolve_object_sheet_region_assets_path_fallback"

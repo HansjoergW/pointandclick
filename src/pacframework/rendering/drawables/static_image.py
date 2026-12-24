@@ -27,6 +27,12 @@ class StaticImageDrawingModel(DrawingBaseModel):
     object_id: str | None = Field(
         default=None, description="Optional object identifier within an Object-Sheet Manifest."
     )
+    is_flipped_x: bool = Field(
+        default=False, alias="flip_x", description="Whether to mirror the image horizontally at load time."
+    )
+    is_flipped_y: bool = Field(
+        default=False, alias="flip_y", description="Whether to mirror the image vertically at load time."
+    )
     drawbox: PixelBoundingBox | None = Field(
         default=None, description="Bounding box coordinates to draw the image inside."
     )
@@ -124,6 +130,8 @@ class StaticImageDrawable(BaseDrawable):
                     image=self.model.image,
                     object_id=self.model.object_id,
                     assets_path=assets_path,
+                    flip_x=self.model.is_flipped_x,
+                    flip_y=self.model.is_flipped_y,
                 )
             except Exception as e:
                 logger.debug("Failed to load texture for %s: %s", self.model.image, e)
