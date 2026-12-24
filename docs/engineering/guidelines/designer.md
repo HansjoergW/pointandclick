@@ -332,6 +332,31 @@ assert not section.isHidden()
 
 ---
 
+### P-CDE-QT6-016 Canvas Element State Preservation and In-Place Visibility Updates
+**Description:** Geometry rebuild methods under src/pacdesigner/canvaspane/ must preserve sub-entity vertex selection via VertexSelectableElement, and visibility callbacks must mutate visibility in-place.
+
+**Rationale:** Rebuilding canvas elements without restoring VertexSelectableElement indices drops active handle selection after a single nudge, and replacing elements on visibility toggles destroys state.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-CDE-QT6-016-C-01 | Geometry rebuild methods (_rebuild_geometry or _rebuild_* invoking project_geometry_elements) capture VertexSelectableElement / selected_vertex_indices and call restore_selected_vertex_indices. | Static | CanvasStatePreservationRule |
+| P-CDE-QT6-016-C-02 | Visibility callbacks (_on_*visibility*, _update_*visibility*) under src/pacdesigner/canvaspane/ mutate visibility in-place without calling _rebuild_all, _rebuild_geometry, remove_element, add_element, or clear. | Static | CanvasStatePreservationRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+def _on_layer_visibility_changed(self, *, layer_name: str, visible: bool) -> None:
+    self._rebuild_all()  # tears down existing elements and selection
+```
+✅ **Correct:**
+```python
+def _on_layer_visibility_changed(self, *, layer_name: str, visible: bool) -> None:
+    elem.set_visible_in_guide_pane(visible=visible)
+```
+
+---
+
 ### P-DES-ARC-001 Standalone Scene Designer Layer & Package Isolation
 **Description:** The pacdesigner package must remain strictly isolated from pacframework and demo_game.
 

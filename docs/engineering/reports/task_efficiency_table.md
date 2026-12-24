@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **288** (Chronologically sorted by completion date)
+Total Tasks Tracked: **289** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-24 | `TASK-318` | Graduate LL-IMP-026 and LL-IMP-021 in... | 184 (6/60) | 110 (60/50) | 6 | +869 | -145 | +724 | 1.5:1 | 3 | 284 (45677) | 310 (39759) | `0823634` |
 | 2026-12-23 | `TASK-314` | Support Multiple Walkboxes and Convex... | 652 (10/176) | 443 (104/339) | 16 | +4269 | -1957 | +2312 | 1.3:1 | 35 | 284 (45677) | 310 (39753) | `c0ad6fb` |
 | 2026-12-23 | `TASK-288` | Make Worktree Setup and Efficiency DB... | 206 (13/70) | 115 (47/68) | 20 | +1796 | -703 | +1093 | 0.6:1 | 5 | 282 (44299) | 307 (39061) | `0b1424f` |
 | 2026-12-23 | `TASK-317` | Include tools in Ruff QA checks and o... | 261 (4/66) | 186 (13/173) | 12 | +1858 | -1544 | +314 | 1.2:1 | 6 | 282 (44299) | 307 (39061) | `be22575` |

@@ -2,7 +2,7 @@
 id: TASK-318
 title: Graduate LL-IMP-026 and LL-IMP-021 into Compliance Guidelines
 type: task
-status: ready
+status: validating
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-318: Graduate LL-IMP-026 and LL-IMP-021 into Compliance Guidelines."
 tags: [task, harness_optimization]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-318: Graduate LL-IMP-026 and LL-IMP-021 into Compliance Guidelines
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Trigger Retrospective: [TASK-314](../archive/TASK-314-support-multiple-walkboxes-and-convex-polygon-navigation.md)
@@ -20,7 +20,7 @@ tags: [task, harness_optimization]
   - Skills: `create-guideline-rule`, `create-compliance-test`, `manage-lessons-learned`
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `cb44d492-c9d7-40f8-8c9d-b7ca81f7dadc`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `cb44d492-c9d7-40f8-8c9d-b7ca81f7dadc`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-318-thoughts.md](../../../scratch/TASK-318-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -56,15 +56,15 @@ Graduate two escalated operational lessons learned from [lessons_learned.md](../
 2. **`LL-IMP-021` (Count: 3, `[ESCALATE]`):** Graduate *Canvas Element State Preservation and In-Place Visibility Updates* into **`P-CDE-QT6-016`** (`category="designer"` -> `docs/engineering/guidelines/designer.md`, consistent with `P-CDE-QT6-001..015`), enforcing both sub-entity vertex selection preservation (`VertexSelectableElement` + `restore_selected_vertex_indices`) across ephemeral geometry rebuilds and in-place visibility mutation (forbidding destructive rebuild/replacement calls inside visibility toggle callbacks) under `src/pacdesigner/canvaspane/`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Rule `P-CDE-TST-001` (`RegistryFixtureIsolationRule`) is registered under `rules/compliance/framework/registry_fixture_rule.py` with `category="tests"`, obeys the `P-` project-specific namespace contract, and flags any test file under `tests/functional/` that invokes global-registry-backed canvas projector helpers (`create_drawable_element`, `create_projected_drawing`, `create_projected_movement_gizmo`) without a module-level `@pytest.fixture(autouse=True)` / `scope="module"` (or per-test) call to `reset_canvas_projector_registries` or `register_default_canvas_projectors`.
-- [ ] Rule `P-CDE-QT6-016` (`CanvasStatePreservationRule`) is registered under `rules/compliance/designer/canvas_state_preservation_rule.py` with `category="designer"`, obeys the `P-` project-specific namespace contract, and enforces:
+- [x] Rule `P-CDE-TST-001` (`RegistryFixtureIsolationRule`) is registered under `rules/compliance/framework/registry_fixture_rule.py` with `category="tests"`, obeys the `P-` project-specific namespace contract, and flags any test file under `tests/functional/` that invokes global-registry-backed canvas projector helpers (`create_drawable_element`, `create_projected_drawing`, `create_projected_movement_gizmo`) without a module-level `@pytest.fixture(autouse=True)` / `scope="module"` (or per-test) call to `reset_canvas_projector_registries` or `register_default_canvas_projectors`.
+- [x] Rule `P-CDE-QT6-016` (`CanvasStatePreservationRule`) is registered under `rules/compliance/designer/canvas_state_preservation_rule.py` with `category="designer"`, obeys the `P-` project-specific namespace contract, and enforces:
   - `P-CDE-QT6-016-C-01`: Geometry rebuild methods (`_rebuild_geometry` or `_rebuild_*` methods calling `project_geometry_elements`) under `src/pacdesigner/canvaspane/` reference `VertexSelectableElement` / `selected_vertex_indices` and call `restore_selected_vertex_indices`.
   - `P-CDE-QT6-016-C-02`: Visibility callback methods (`_on_*visibility*`, `_update_*visibility*`) under `src/pacdesigner/canvaspane/` mutate visibility in-place and do not call destructive rebuild/replacement methods (`_rebuild_all`, `_rebuild_geometry`, `remove_element`, `add_element`, `clear`).
-- [ ] Isolated synthetic unit tests in `tests/tools/compliance_rules/test_registry_fixture_rule.py` and `tests/tools/compliance_rules/test_canvas_state_preservation_rule.py` verify namespace registration, positive violation detection (exact `rule_id`, line number, message), and negative compliant cases (zero false positives).
-- [ ] `poetry run python -m tools.ase_compliance list-rules` lists both `P-CDE-TST-001` and `P-CDE-QT6-016` with zero namespace or duplicate-ID errors.
-- [ ] `docs/engineering/guidelines/tests.md` and `docs/engineering/guidelines/designer.md` are regenerated via `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories` and pass `DOC-GDL-001`.
-- [ ] Both `P-CDE-TST-001` and `P-CDE-QT6-016` report zero violations across the live repository during `poetry run python run_qa.py`.
-- [ ] `LL-IMP-026` and `LL-IMP-021` are graduated in `docs/engineering/lessons_learned.md` via `manage_lessons.py graduate` referencing `P-CDE-TST-001` and `P-CDE-QT6-016`.
+- [x] Isolated synthetic unit tests in `tests/tools/compliance_rules/test_registry_fixture_rule.py` and `tests/tools/compliance_rules/test_canvas_state_preservation_rule.py` verify namespace registration, positive violation detection (exact `rule_id`, line number, message), and negative compliant cases (zero false positives).
+- [x] `poetry run python -m tools.ase_compliance list-rules` lists both `P-CDE-TST-001` and `P-CDE-QT6-016` with zero namespace or duplicate-ID errors.
+- [x] `docs/engineering/guidelines/tests.md` and `docs/engineering/guidelines/designer.md` are regenerated via `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories` and pass `DOC-GDL-001`.
+- [x] Both `P-CDE-TST-001` and `P-CDE-QT6-016` report zero violations across the live repository during `poetry run python run_qa.py`.
+- [x] `LL-IMP-026` and `LL-IMP-021` are graduated in `docs/engineering/lessons_learned.md` via `manage_lessons.py graduate` referencing `P-CDE-TST-001` and `P-CDE-QT6-016`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -101,18 +101,18 @@ Graduate two escalated operational lessons learned from [lessons_learned.md](../
   - **Naming Hygiene (`LL-IMP-022`):** Rule classes avoid the `Test*` prefix (`RegistryFixtureIsolationRule`, `CanvasStatePreservationRule`), and unit tests live under whitelisted `tests/tools/compliance_rules/`.
 - **Declarative Overrides & Behavior Suppression:** None (static AST analysis rules only; no runtime engine or designer behavior changes).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Implement `P-CDE-TST-001` (`RegistryFixtureIsolationRule`) & Unit Tests**
+  - [x] **WP1: Implement `P-CDE-TST-001` (`RegistryFixtureIsolationRule`) & Unit Tests**
     - Source: `rules/compliance/framework/registry_fixture_rule.py` (NEW)
     - Tests: `tests/tools/compliance_rules/test_registry_fixture_rule.py` (NEW)
     - Gate: `poetry run pytest tests/tools/compliance_rules/test_registry_fixture_rule.py -v` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-CDE-TST-001` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Implement `P-CDE-QT6-016` (`CanvasStatePreservationRule`) & Unit Tests**
+  - [x] **WP2: Implement `P-CDE-QT6-016` (`CanvasStatePreservationRule`) & Unit Tests**
     - Source: `rules/compliance/designer/canvas_state_preservation_rule.py` (NEW)
     - Tests: `tests/tools/compliance_rules/test_canvas_state_preservation_rule.py` (NEW)
     - Gate: `poetry run pytest tests/tools/compliance_rules/test_canvas_state_preservation_rule.py -v` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-CDE-QT6-016` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Regenerate Guidelines & Graduate Lessons Learned**
+  - [x] **WP3: Regenerate Guidelines & Graduate Lessons Learned**
     - Docs: `docs/engineering/guidelines/tests.md`, `docs/engineering/guidelines/designer.md` (regenerated via `ase_compliance docs --split-categories`), `docs/engineering/lessons_learned.md` (updated via `manage_lessons.py graduate`)
     - Gate: `poetry run python -m tools.ase_compliance list-rules` + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-GDL-001` -> `git commit`
-  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP4: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit against `create-guideline-rule`, `create-compliance-test`, and `TASK-318` ACs -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -131,24 +131,28 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/tests.md).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Compliance Rules (`rules/compliance/`)**
+  - [NEW] [registry_fixture_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/framework/registry_fixture_rule.py) (`P-CDE-TST-001`, `RegistryFixtureIsolationRule`)
+  - [NEW] [canvas_state_preservation_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/designer/canvas_state_preservation_rule.py) (`P-CDE-QT6-016`, `CanvasStatePreservationRule`)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Compliance Rule & Registry Unit Tests**
+  - [NEW] [test_registry_fixture_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_registry_fixture_rule.py)
+  - [NEW] [test_canvas_state_preservation_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_canvas_state_preservation_rule.py)
+  - [MODIFY] [test_registries.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py) (added module-level `@pytest.fixture(autouse=True)` calling `reset_canvas_projector_registries()` after `P-CDE-TST-001` caught 3 unisolated registry tests)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `P-CDE-TST-001` (`RegistryFixtureIsolationRule`) and 5 isolated synthetic unit tests. Running `P-CDE-TST-001` against the live repository immediately surfaced 3 unisolated tests in `test_registries.py`; added an `autouse=True` reset fixture so all 14 tests and `P-CDE-TST-001` pass with 0 violations. Ruff format/lint, Pyright, and Docstring checks all pass in `--preflight` (only expected `DOC-GDL-001` pending WP3 guideline regeneration).
+- **WP2:** Implemented `P-CDE-QT6-016` (`CanvasStatePreservationRule`) and 5 isolated synthetic unit tests covering both `P-CDE-QT6-016-C-01` (geometry rebuild selection preservation) and `P-CDE-QT6-016-C-02` (in-place visibility toggle mutation). Live repo check passes with 0 violations.
+- **WP3:** Regenerated `docs/engineering/guidelines/{tests,designer}.md` via `ase_compliance docs --split-categories`, graduated `LL-IMP-026 -> P-CDE-TST-001` and `LL-IMP-021 -> P-CDE-QT6-016` in `docs/engineering/lessons_learned.md`, verified `list-rules` shows both rules, and confirmed `run_qa.py --preflight` passes all 8 static checks (including `ASE Static Compliance Check` and `DOC-GDL-001`).
+- **WP4 (Independent Audit):** Fresh read-only `research` subagent (`Compliance Rule Auditor`, conversation `4f42c691-14aa-4fa3-892c-f969d8d98355`) audited all 9 changed files across namespace contract, code hygiene, deterministic AST logic, synthetic test quality, and guidelines/lessons sync. Verdict: **PASS** (0 defects).
 
 ---
 
@@ -158,46 +162,68 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/tools/compliance_rules/test_registry_fixture_rule.py tests/tools/compliance_rules/test_canvas_state_preservation_rule.py tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py -v` (all passed)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (all 15/15 checks passed)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (93.74s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.37s)
+  [PASS]  Ruff Lint Check (Framework) (0.30s)
+  [PASS]  Pyright Type Check (Framework) (43.37s)
+  [PASS]  ASE Static Compliance Check (47.83s)
+  [PASS]  Pytest Functional (Framework) (58.18s)
+  [PASS]  Pytest E2E (Scene Designer) (18.23s)
+  [PASS]  Pytest E2E (Framework) (14.90s)
+  [PASS]  Pytest Tools (56.00s)
+  [PASS]  Pytest Repository Scripts (14.60s)
+  [PASS]  Pytest Agent Skills (73.88s)
+  [PASS]  Ruff Format Check (Demo Game) (0.23s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.23s)
+  [PASS]  Pyright Type Check (Demo Game) (6.81s)
+  [PASS]  Pytest Functional (Demo Game) (16.01s)
+  [PASS]  Pytest Compliance (Demo Game) (12.10s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 6 user turns / 60 agent steps
+- **Phases (Tools & Turns):** Prep: 60 tools (4 user turns) | Impl: 50 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 6 calls (before first code edit) | Prep Orient: 60 calls
+- **Total Tool Invocations:** 110
+- **Top Tools:** `read_file`: 29 (26.4%), `run_command`: 24 (21.8%), `call_mcp_tool`: 18 (16.4%), `update_focus`: 13 (11.8%), `edit_file`: 13 (11.8%)
+- **Code Churn:** +869 / -145 lines (Net: +724, Total: 1014 across 7 files)
+- **Read-to-Write Ratio:** 1.50 | **AST-to-View Ratio:** 0.62 | **Targeted Inspection Ratio:** 0.66
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Graduated `LL-IMP-026` (`P-CDE-TST-001`) and `LL-IMP-021` (`P-CDE-QT6-016`); `P-CDE-TST-001` immediately caught 3 unisolated registry tests in `test_registries.py` during live verification.
+- Minor skill doc drift noted: `.agents/skills/create-compliance-test/SKILL.md` example references `ASTContext.from_file(file_path=...)`, whereas the canonical signature in `tools/ase_compliance/core/context.py` is `ASTContext.from_file(path=...) -> ASTContext | None`.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

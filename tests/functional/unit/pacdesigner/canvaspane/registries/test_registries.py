@@ -24,6 +24,12 @@ from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawi
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
+@pytest.fixture(autouse=True)
+def _ensure_canvas_projectors_registered() -> None:
+    """Guarantee isolated canvas projector registries under pytest-xdist workers."""
+    reset_canvas_projector_registries()
+
+
 class DummyDrawingModel(DrawingBaseModel):
     """Dummy drawing model for registry testing."""
 
