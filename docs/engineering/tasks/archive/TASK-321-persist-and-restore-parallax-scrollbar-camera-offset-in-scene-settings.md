@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-321: Persist and Restore Parallax Scrollbar Camera Offset in Scene Settings
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:**
   - Specifications: [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md), [DSN-PROJECT-IO.md](../../../product/specs/dsn/DSN-PROJECT-IO.md)
@@ -203,29 +203,29 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 9 user turns / 77 agent steps
+- **Phases (Tools & Turns):** Prep: 106 tools (7 user turns) | Impl: 65 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 13 calls (before first code edit) | Prep Orient: 106 calls
+- **Total Tool Invocations:** 171
+- **Top Tools:** `call_mcp_tool`: 41 (24.0%), `run_command`: 38 (22.2%), `update_focus`: 35 (20.5%), `read_file`: 28 (16.4%), `edit_file`: 22 (12.9%)
+- **Code Churn:** +562 / -262 lines (Net: +300, Total: 824 across 8 files)
+- **Read-to-Write Ratio:** 1.90 | **AST-to-View Ratio:** 1.46 | **Targeted Inspection Ratio:** 1.50
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (9 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited `docs/engineering/lessons_learned.md` for `TASK-321` (no recurring active `LL-*` pattern triggered).
+- Minor note: Prefer pure-Python AABB boundary comparisons over Qt `QRectF.intersects(...)` C++ bindings to stay naturally compliant with `CDE-PYT-001` without expanding `pyproject.toml` `pyside6_qt` whitelists; always verify `pacframework` model import paths (e.g. `WorldBoundsModel`) via `ast_find_symbol` before authoring test imports.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

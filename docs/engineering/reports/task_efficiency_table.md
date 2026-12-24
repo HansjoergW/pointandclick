@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **291** (Chronologically sorted by completion date)
+Total Tasks Tracked: **292** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-24 | `TASK-321` | Persist and Restore Parallax Scrollba... | 261 (9/77) | 171 (106/65) | 13 | +562 | -262 | +300 | 1.9:1 | 6 | 287 (46452) | 313 (40573) | `bae9209` |
 | 2026-12-24 | `TASK-320` | Fix Inspector SpinBox Manual Editing,... | 267 (8/80) | 173 (59/114) | 14 | +1218 | -389 | +829 | 1.7:1 | 5 | 287 (46371) | 313 (40422) | `f729139` |
 | 2026-12-24 | `TASK-249` | Implement pac lpc setup CLI Command f... | 276 (13/97) | 152 (88/64) | 9 | +1324 | -140 | +1184 | 1.4:1 | 5 | 286 (46148) | 312 (40125) | `0ded629` |
 | 2026-12-24 | `TASK-318` | Graduate LL-IMP-026 and LL-IMP-021 in... | 184 (6/60) | 110 (60/50) | 6 | +869 | -145 | +724 | 1.5:1 | 3 | 284 (45677) | 310 (39759) | `0823634` |
