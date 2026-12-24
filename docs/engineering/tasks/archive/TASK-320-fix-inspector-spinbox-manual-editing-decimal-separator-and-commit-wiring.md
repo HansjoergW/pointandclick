@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-320: Fix Inspector SpinBox Manual Editing, Decimal Separator, and Commit Wiring
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Specifications: [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md)
@@ -277,29 +277,29 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 8 user turns / 80 agent steps
+- **Phases (Tools & Turns):** Prep: 59 tools (5 user turns) | Impl: 114 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 14 calls (before first code edit) | Prep Orient: 59 calls
+- **Total Tool Invocations:** 173
+- **Top Tools:** `run_command`: 47 (27.2%), `read_file`: 40 (23.1%), `edit_file`: 32 (18.5%), `update_focus`: 27 (15.6%), `call_mcp_tool`: 15 (8.7%)
+- **Code Churn:** +1218 / -389 lines (Net: +829, Total: 1607 across 16 files)
+- **Read-to-Write Ratio:** 1.70 | **AST-to-View Ratio:** 0.38 | **Targeted Inspection Ratio:** 0.40
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (14 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Auditing existing unit tests and `tests/functional/e2e/pacdesigner/support/inspector_driver.py` during `/review-task` caught all missing `editingFinished.emit()` calls upfront before implementation, keeping WP3 E2E runs green on the first pass.
+- PySide6 `QSpinBox.validate` / `QDoubleSpinBox.validate` virtual overrides must be annotated as returning `tuple[QValidator.State, str, int]` (not `object`) for Pyright compatibility, and complex validation logic should be decomposed into private helpers upfront to satisfy `CDE-PYT-021` and Ruff's 12-branch ceiling.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
