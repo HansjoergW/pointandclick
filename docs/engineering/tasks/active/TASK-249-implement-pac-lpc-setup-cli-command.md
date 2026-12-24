@@ -2,7 +2,7 @@
 id: TASK-249
 title: Implement pac lpc setup CLI Command for LPC Asset Download
 type: task
-status: in_progress
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-249: Implement the pac lpc setup CLI command automating Universal LPC spritesheet download, flattening, licensing, verification, and example character generation."
 tags: [task, feature_implementation, cli, lpc, asset-setup]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, cli, lpc, asset-setup]
 # TASK-249: Implement pac lpc setup CLI Command for LPC Asset Download
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specification: [FW-LPC-CLI.md](../../../product/specs/fw/FW-LPC-CLI.md) (`F-FW-LPC-CLI-001`, `F-FW-LPC-CLI-001-C-001..005`, `F-FW-LPC-CLI-002-C-002`)
@@ -163,12 +163,53 @@ Implement the `pac lpc setup` CLI command (per `F-FW-LPC-CLI-001`) using the liv
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `lpc_setup.py` + `test_lpc_setup.py`; fixed `FW-LPC-CLI.md` frontmatter status (`active`), `joinpath` -> `/` path composition (`CDE-PYT-001`), and Ruff `SIM117` combined `with` statements. Committed `703850c8`.
 - **WP2:** Implemented `lpc.py`, wired `lpc_group` in `main.py`, updated `lpc_creator.py` error message, and added unit tests. Committed `0407af5f`.
-- **WP3:** Promoted `F-FW-LPC-CLI-001` (`C-001..C-005`) to `IMPLEMENTED` / `tested: true` in `FW-LPC-CLI.md`; updated `docs/user/framework/cli-reference.md`, `docs/user/framework/README.md`, `docs/user/designer/lpc-sprite-creator.md`, `docs/user/designer/README.md`, `README.md`, `localtools/README.md`, and `.agents/skills/lpcg-builder/scripts/build_lpc_character.py`; removed legacy `localtools/import_from_ulpcscg.py` and 0-byte root `CREDITS.csv` if tracked.
+- **WP3:** Promoted `F-FW-LPC-CLI-001` (`C-001..C-005`) to `IMPLEMENTED` / `tested: true` in `FW-LPC-CLI.md`; updated `docs/user/framework/cli-reference.md`, `docs/user/framework/README.md`, `docs/user/designer/lpc-sprite-creator.md`, `docs/user/designer/README.md`, `README.md`, `localtools/README.md`, and `.agents/skills/lpcg-builder/scripts/build_lpc_character.py`; removed legacy `localtools/import_from_ulpcscg.py` and 0-byte root `CREDITS.csv`. Committed `43a194ef`.
+- **WP4 (Independent Subagent Audit):** Audited by fresh read-only `research` subagent (`5efc2b1f-4835-4602-bf8f-7271b48488a9`). Production code, CLI wiring, docs, spec hashes, and guardrails passed 100%; 2 edge-case test coverage gaps were flagged (temp cleanup on clone failure, and 0-byte/header-only/invalid-header `CREDITS.csv` + failed verification path in `setup_lpc_assets`). Added both tests in `tests/functional/unit/paccli/commands/test_lpc_setup.py`.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
-*(To be executed upon implementation)*
+
+### 1. Acceptance Criteria Verification
+- [x] `pac lpc setup` registered under `pac lpc` Click group with `--assets-dir`, `--force`, `--skip-examples`.
+- [x] Non-empty target directory guard without `--force`; refreshes with `--force`.
+- [x] Missing `git` / clone failure exits cleanly and removes temporary directory.
+- [x] `universal/` flattening preserves extended (>1344px) sheets and skips sibling animation folders.
+- [x] Upstream `CREDITS.csv` + license files copied and `832x1344` transparent `background.png` generated.
+- [x] Verification checks `background.png`, non-empty valid `CREDITS.csv`, and core category folders.
+- [x] Initial example spritesheets (`example_detective`, `example_elder`) generated with definition, PNG, and validated `SpriteManifestModel` YAML.
+- [x] `pac lpc-creator` missing-assets error directs users to `pac lpc setup`.
+- [x] All `docs/user/`, `README.md`, `localtools/README.md`, and `build_lpc_character.py` updated.
+- [x] Offline/headless unit tests pass full QA gate with ≥90% coverage.
+
+### 2. Compliance & Audit Checklist
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] `DOC-SPC-002` / `DOC-SPC-006` / `P-DOC-SPC-007` / `P-DOC-SPC-008` verified with 0 drift.
+
+### 3. Automated QA Gate Output (`poetry run python run_qa.py`)
+```text
+========================================================================
+  SUMMARY (92.39s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.34s)
+  [PASS]  Ruff Lint Check (Framework) (0.34s)
+  [PASS]  Pyright Type Check (Framework) (44.44s)
+  [PASS]  ASE Static Compliance Check (48.90s)
+  [PASS]  Pytest Functional (Framework) (58.73s)
+  [PASS]  Pytest E2E (Scene Designer) (17.16s)
+  [PASS]  Pytest E2E (Framework) (14.00s)
+  [PASS]  Pytest Tools (50.69s)
+  [PASS]  Pytest Repository Scripts (16.71s)
+  [PASS]  Pytest Agent Skills (50.79s)
+  [PASS]  Ruff Format Check (Demo Game) (0.26s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.25s)
+  [PASS]  Pyright Type Check (Demo Game) (7.44s)
+  [PASS]  Pytest Functional (Demo Game) (16.40s)
+  [PASS]  Pytest Compliance (Demo Game) (12.84s)
+========================================================================
+  All checks passed!
+========================================================================
+```
 
 ---
 

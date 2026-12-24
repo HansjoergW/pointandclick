@@ -165,7 +165,7 @@ graph TD
 | `fw` | `[FW-ENGINE-BOOTSTRAP](./fw/FW-ENGINE-BOOTSTRAP.md)` | Framework Engine Bootstrap, Configuration, Registries & Event Bus | `ACTIVE` | 8 | [FW-ENGINE-BOOTSTRAP.md](./fw/FW-ENGINE-BOOTSTRAP.md) |
 | `fw` | `[FW-I18N](./fw/FW-I18N.md)` | Framework Internationalization, Localization & Catalog Validation | `ACTIVE` | 4 | [FW-I18N.md](./fw/FW-I18N.md) |
 | `fw` | `[FW-INTERACTION-INVENTORY](./fw/FW-INTERACTION-INVENTORY.md)` | Framework Interactions, Hotspots, Inventory & Command Dispatch | `ACTIVE` | 6 | [FW-INTERACTION-INVENTORY.md](./fw/FW-INTERACTION-INVENTORY.md) |
-| `fw` | `[FW-LPC-CLI](./fw/FW-LPC-CLI.md)` | LPC Sprite Creator CLI & Asset Setup | `DRAFT` | 2 | [FW-LPC-CLI.md](./fw/FW-LPC-CLI.md) |
+| `fw` | `[FW-LPC-CLI](./fw/FW-LPC-CLI.md)` | LPC Sprite Creator CLI & Asset Setup | `active` | 2 | [FW-LPC-CLI.md](./fw/FW-LPC-CLI.md) |
 | `fw` | `[FW-NARRATIVE-CUTSCENES](./fw/FW-NARRATIVE-CUTSCENES.md)` | Framework Narrative Execution, Ink Events & Cutscene ActionLists | `ACTIVE` | 5 | [FW-NARRATIVE-CUTSCENES.md](./fw/FW-NARRATIVE-CUTSCENES.md) |
 | `fw` | `[FW-NAVIGATION-MOVEMENT](./fw/FW-NAVIGATION-MOVEMENT.md)` | Framework Walkbox Navigation, A* Pathfinding & Movement Controllers | `ACTIVE` | 4 | [FW-NAVIGATION-MOVEMENT.md](./fw/FW-NAVIGATION-MOVEMENT.md) |
 | `fw` | `[FW-SAVEGAME](./fw/FW-SAVEGAME.md)` | Framework Savegame Persistence, Slots & State Restoration | `ACTIVE` | 4 | [FW-SAVEGAME.md](./fw/FW-SAVEGAME.md) |

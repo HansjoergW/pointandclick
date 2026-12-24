@@ -221,3 +221,51 @@ class TestLpcSetupService:
         specs = (ExampleCharacterSpec(character_id="custom", layers=("body::extended",)),)
         generated = generate_example_spritesheets(assets_dir=assets, examples_dir=tmp_path / "ex", specs=specs)
         assert len(generated) == 1
+
+    @pytest.mark.constraint("F-FW-LPC-CLI-001-C-001", hash="1fd5d")
+    def test_setup_lpc_assets_cleans_temp_dir_on_clone_failure(self, tmp_path: Path) -> None:
+        """Temporary directory is removed even when cloning raises RuntimeError."""
+        captured_temp_dirs: list[Path] = []
+
+        def failing_clone(*, target_dir: Path, repo_url: str) -> Path:
+            captured_temp_dirs.append(target_dir.parent)
+            target_dir.mkdir(parents=True, exist_ok=True)
+            raise RuntimeError("simulated clone failure")
+
+        with (
+            patch("paccli.commands.lpc_setup.clone_ulpc_repository", side_effect=failing_clone),
+            pytest.raises(RuntimeError, match="simulated clone failure"),
+        ):
+            setup_lpc_assets(assets_dir=tmp_path / "target")
+
+        assert len(captured_temp_dirs) == 1
+        assert not captured_temp_dirs[0].exists()
+
+    @pytest.mark.constraint("F-FW-LPC-CLI-001-C-003", hash="aeade")
+    def test_verify_rejects_empty_invalid_credits_and_setup_raises_on_incomplete(self, tmp_path: Path) -> None:
+        """Detects 0-byte, header-only, and wrong-header CREDITS.csv, and fails setup on missing items."""
+        assets = tmp_path / "assets"
+        assets.mkdir()
+
+        # 0-byte CREDITS.csv
+        (assets / "CREDITS.csv").write_text(data="", encoding="utf-8")
+        assert verify_lpc_assets_dir(assets_dir=assets).credits_rows == 0
+
+        # Invalid header CREDITS.csv
+        (assets / "CREDITS.csv").write_text(data="col_a,col_b\nfoo,bar\n", encoding="utf-8")
+        assert verify_lpc_assets_dir(assets_dir=assets).credits_rows == 0
+
+        # Header-only CREDITS.csv (0 attribution rows)
+        (assets / "CREDITS.csv").write_text(data="filename,notes,authors,licenses\n", encoding="utf-8")
+        assert verify_lpc_assets_dir(assets_dir=assets).credits_rows == 0
+
+        # setup_lpc_assets raises RuntimeError when verification reports missing items
+        def incomplete_clone(*, target_dir: Path, repo_url: str) -> Path:
+            _write_png(target_dir / "spritesheets" / "body" / "only.png")
+            return target_dir
+
+        with (
+            patch("paccli.commands.lpc_setup.clone_ulpc_repository", side_effect=incomplete_clone),
+            pytest.raises(RuntimeError, match="LPC assets verification failed"),
+        ):
+            setup_lpc_assets(assets_dir=tmp_path / "incomplete_out")
