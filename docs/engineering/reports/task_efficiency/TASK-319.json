@@ -1,0 +1,123 @@
+{
+  "ast_inspection_count": 16,
+  "ast_to_view_ratio": 0.47,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 84789,
+    "src_avg_lines_per_module": 162.6,
+    "src_files": 288,
+    "src_lines": 46815,
+    "test_avg_lines_per_module": 130.6,
+    "test_files": 314,
+    "test_lines": 41001,
+    "test_to_code_ratio": 0.88,
+    "tools_lines": 17526,
+    "total_code_lines": 87816
+  },
+  "commit_hash": "96b5e1ca2e605f8a04dd519bc8f3e9717146d5ea",
+  "commit_timestamp": "2026-12-24T11:20:08+01:00",
+  "effort_to_churn_ratio": 10.6,
+  "failed_commands_count": 2,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1296.0,
+  "impl_cache_read_tokens": 9675413,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 285322,
+  "impl_orientation_calls": 7,
+  "impl_output_tokens": 67999,
+  "impl_tokens_per_100_churn": 23696.9,
+  "impl_tool_calls": 84,
+  "impl_user_turns": 2,
+  "inspected_lines_count": 1951,
+  "inspection_loops": [],
+  "lines_added": 1213,
+  "lines_deleted": 278,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 23,
+  "module_map_inspections": 1,
+  "net_lines_changed": 935,
+  "orientation_tool_calls_before_first_edit": 7,
+  "planner_turns": 79,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 1,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 74,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 74,
+  "prep_user_turns": 4,
+  "re_edited_files_count": 6,
+  "read_to_write_ratio": 1.3,
+  "recommendations": [
+    "Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.5,
+  "task_id": "TASK-319",
+  "task_title": "Export Per-Character LPC Credits in pac sprite build and LPC Sprite Creator",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 1,
+    "call_mcp_tool": 16,
+    "edit_file": 40,
+    "invoke_subagent": 1,
+    "manage_task": 8,
+    "read_file": 34,
+    "run_command": 31,
+    "update_focus": 18,
+    "update_steps": 7,
+    "write_file": 2
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/engineering/guidelines/architecture.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/engineering/tasks/planned/TASK-319-export-per-character-lpc-credits-in-pac-sprite-build-and-lpc-sprite-creator.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/src/pacdesigner/sprite_creator/dialog.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/engineering/lessons_learned.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/engineering/tasks/archive/TASK-321-persist-and-restore-parallax-scrollbar-camera-offset-in-scene-settings.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/product/architecture/module_map.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/product/architecture/tech_stack.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 253,
+  "total_tokens_per_100_churn": 23696.9,
+  "total_tool_calls": 158,
+  "user_turns": 6
+}

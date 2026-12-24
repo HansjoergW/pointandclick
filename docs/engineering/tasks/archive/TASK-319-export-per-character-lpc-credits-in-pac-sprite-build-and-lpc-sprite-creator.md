@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-319: Export Per-Character LPC Credits in pac sprite build and LPC Sprite Creator
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Parent / Deferred From: [TASK-249](../archive/TASK-249-implement-pac-lpc-setup-cli-command.md)
@@ -248,29 +248,28 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 6 user turns / 79 agent steps
+- **Phases (Tools & Turns):** Prep: 74 tools (4 user turns) | Impl: 84 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 7 calls (before first code edit) | Prep Orient: 74 calls
+- **Total Tool Invocations:** 158
+- **Top Tools:** `edit_file`: 40 (25.3%), `read_file`: 34 (21.5%), `run_command`: 31 (19.6%), `update_focus`: 18 (11.4%), `call_mcp_tool`: 16 (10.1%)
+- **Code Churn:** +1213 / -278 lines (Net: +935, Total: 1491 across 23 files)
+- **Read-to-Write Ratio:** 1.30 | **AST-to-View Ratio:** 0.47 | **Targeted Inspection Ratio:** 0.50
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- When adding new `DEFINED` constraints to spec tables before running `ase_compliance sync-spec-hashes`, use a non-empty 5-char placeholder (e.g. `00000`) in the `Hash` column rather than empty backticks `` `` `` so the parser matches on the first pass.
+- In a fresh Windows git worktree, run `python tools/worktree_setup.py` before invoking `poetry run` so Poetry does not auto-create an empty `.venv`.
+- Audited `docs/engineering/lessons_learned.md` for `TASK-319` (`last_audited_task: TASK-319`).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
