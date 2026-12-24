@@ -68,13 +68,13 @@ Implement the `pac lpc setup` CLI command (per `F-FW-LPC-CLI-001`) using the liv
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-LPC-CLI-001` | Feature | `pac lpc setup` CLI command for automated LPC asset setup & examples | [ ] | [ ] | [ ] |
-| `F-FW-LPC-CLI-001-C-001` | Constraint | Shallow clone ULPC, flatten `universal/`, no size filter, unconditional temp cleanup | [ ] | [ ] | [ ] |
-| `F-FW-LPC-CLI-001-C-002` | Constraint | Copy `CREDITS.csv` + license files, generate `832x1344` `background.png`, no `buxx/lpcg`/`imghdr` | [ ] | [ ] | [ ] |
-| `F-FW-LPC-CLI-001-C-003` | Constraint | Verify `background.png`, non-empty `CREDITS.csv`, and expected category folders | [ ] | [ ] | [ ] |
-| `F-FW-LPC-CLI-001-C-004` | Constraint | Support `--assets-dir`, `--force`, and `--skip-examples` CLI flags | [ ] | [ ] | [ ] |
-| `F-FW-LPC-CLI-001-C-005` | Constraint | Generate `example_detective` & `example_elder` (definition, PNG, manifest) in `<assets-dir>/examples/` | [ ] | [ ] | [ ] |
-| `F-FW-LPC-CLI-002-C-002` | Constraint | Update `pac lpc-creator` missing-assets message to reference `pac lpc setup` | [ ] | [ ] | [ ] |
+| `F-FW-LPC-CLI-001` | Feature | `pac lpc setup` CLI command for automated LPC asset setup & examples | [x] | [x] | [x] |
+| `F-FW-LPC-CLI-001-C-001` | Constraint | Shallow clone ULPC, flatten `universal/`, no size filter, unconditional temp cleanup | [x] | [x] | [x] |
+| `F-FW-LPC-CLI-001-C-002` | Constraint | Copy `CREDITS.csv` + license files, generate `832x1344` `background.png`, no `buxx/lpcg`/`imghdr` | [x] | [x] | [x] |
+| `F-FW-LPC-CLI-001-C-003` | Constraint | Verify `background.png`, non-empty `CREDITS.csv`, and expected category folders | [x] | [x] | [x] |
+| `F-FW-LPC-CLI-001-C-004` | Constraint | Support `--assets-dir`, `--force`, and `--skip-examples` CLI flags | [x] | [x] | [x] |
+| `F-FW-LPC-CLI-001-C-005` | Constraint | Generate `example_detective` & `example_elder` (definition, PNG, manifest) in `<assets-dir>/examples/` | [x] | [x] | [x] |
+| `F-FW-LPC-CLI-002-C-002` | Constraint | Update `pac lpc-creator` missing-assets message to reference `pac lpc setup` | [x] | [x] | [x] |
 
 #### Layer Allocation & Boundaries
 - **CLI Layer (`src/paccli/commands/`):** All new modules live under `src/paccli/commands/` (already mapped to `[FW-CLI, FW-LPC-CLI]` in `surface_ownership.yaml`). No `src/pacframework/core/` changes required.
@@ -162,7 +162,8 @@ Implement the `pac lpc setup` CLI command (per `F-FW-LPC-CLI-001`) using the liv
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `lpc_setup.py` + `test_lpc_setup.py`; fixed `FW-LPC-CLI.md` frontmatter status (`active`), `joinpath` -> `/` path composition (`CDE-PYT-001`), and Ruff `SIM117` combined `with` statements. Committed `703850c8`.
-- **WP2:** Implemented `lpc.py`, wired `lpc_group` in `main.py`, updated `lpc_creator.py` error message, and added unit tests.
+- **WP2:** Implemented `lpc.py`, wired `lpc_group` in `main.py`, updated `lpc_creator.py` error message, and added unit tests. Committed `0407af5f`.
+- **WP3:** Promoted `F-FW-LPC-CLI-001` (`C-001..C-005`) to `IMPLEMENTED` / `tested: true` in `FW-LPC-CLI.md`; updated `docs/user/framework/cli-reference.md`, `docs/user/framework/README.md`, `docs/user/designer/lpc-sprite-creator.md`, `docs/user/designer/README.md`, `README.md`, `localtools/README.md`, and `.agents/skills/lpcg-builder/scripts/build_lpc_character.py`; removed legacy `localtools/import_from_ulpcscg.py` and 0-byte root `CREDITS.csv` if tracked.
 
 ---
 

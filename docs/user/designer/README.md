@@ -47,6 +47,9 @@ poetry run pac-designer
 # Explicit project root and initial Scene
 poetry run pac-designer -p demo_game -s demo_game/assets/data/scenes/room_street.yaml
 
+# Automated Universal LPC asset library setup
+poetry run pac lpc setup
+
 # Standalone LPC Sprite Creator launch
 poetry run pac lpc-creator
 ```

@@ -34,8 +34,8 @@ related_specs:
 ## Features
 
 ### F-FW-LPC-CLI-001: Automated LPC Asset Setup Command
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `71adc`
 
 The CLI provides `pac lpc setup` to automate downloading, flattening, licensing, and verifying Universal LPC spritesheet assets into a configurable `--assets-dir` (default: `localtools/lpc-spritesheets/`) and generating initial example character spritesheets.
@@ -43,11 +43,11 @@ The CLI provides `pac lpc setup` to automate downloading, flattening, licensing,
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-LPC-CLI-001-C-001` | Shallow-clones `Universal-LPC-Spritesheet-Character-Generator` into a temporary directory, flattens `universal/` subdirectories (`<folder>/universal/*.png` to `<folder>/*.png`), imports all PNGs without size filtering, and removes temporary checkouts unconditionally on completion or failure. | `DEFINED` | `false` | `1fd5d` |
-| `F-FW-LPC-CLI-001-C-002` | Copies upstream `CREDITS.csv` and license files (`LICENSE`, `cc-by-sa-3_0.txt`, `gpl-3_0.txt`) into `<assets-dir>/` and generates a transparent `832x1344` RGBA `background.png` required by `lpcg-build`, without requiring `buxx/lpcg` or `standard-imghdr`. | `DEFINED` | `false` | `22db5` |
-| `F-FW-LPC-CLI-001-C-003` | Verifies that `<assets-dir>/` contains `background.png`, a non-empty `CREDITS.csv` with valid CSV headers and attribution rows, and expected non-empty category folders (`body`, `head`, `torso`, `legs`, `hair`), reporting clear status output. | `DEFINED` | `false` | `aeade` |
-| `F-FW-LPC-CLI-001-C-004` | Supports `--assets-dir <path>` (default: `localtools/lpc-spritesheets/`), `--force` to overwrite an existing non-empty target directory (aborting cleanly otherwise), and `--skip-examples` to bypass example generation. | `DEFINED` | `false` | `ac486` |
-| `F-FW-LPC-CLI-001-C-005` | Generates initial example character spritesheets (`example_detective`, `example_elder`) with definition YAML, composited `832x1344` RGBA PNG, and companion `SpriteManifestModel` YAML under `<assets-dir>/examples/` by default. | `DEFINED` | `false` | `cceeb` |
+| `F-FW-LPC-CLI-001-C-001` | Shallow-clones `Universal-LPC-Spritesheet-Character-Generator` into a temporary directory, flattens `universal/` subdirectories (`<folder>/universal/*.png` to `<folder>/*.png`), imports all PNGs without size filtering, and removes temporary checkouts unconditionally on completion or failure. | `IMPLEMENTED` | `true` | `1fd5d` |
+| `F-FW-LPC-CLI-001-C-002` | Copies upstream `CREDITS.csv` and license files (`LICENSE`, `cc-by-sa-3_0.txt`, `gpl-3_0.txt`) into `<assets-dir>/` and generates a transparent `832x1344` RGBA `background.png` required by `lpcg-build`, without requiring `buxx/lpcg` or `standard-imghdr`. | `IMPLEMENTED` | `true` | `22db5` |
+| `F-FW-LPC-CLI-001-C-003` | Verifies that `<assets-dir>/` contains `background.png`, a non-empty `CREDITS.csv` with valid CSV headers and attribution rows, and expected non-empty category folders (`body`, `head`, `torso`, `legs`, `hair`), reporting clear status output. | `IMPLEMENTED` | `true` | `aeade` |
+| `F-FW-LPC-CLI-001-C-004` | Supports `--assets-dir <path>` (default: `localtools/lpc-spritesheets/`), `--force` to overwrite an existing non-empty target directory (aborting cleanly otherwise), and `--skip-examples` to bypass example generation. | `IMPLEMENTED` | `true` | `ac486` |
+| `F-FW-LPC-CLI-001-C-005` | Generates initial example character spritesheets (`example_detective`, `example_elder`) with definition YAML, composited `832x1344` RGBA PNG, and companion `SpriteManifestModel` YAML under `<assets-dir>/examples/` by default. | `IMPLEMENTED` | `true` | `cceeb` |
 
 ---
 

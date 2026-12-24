@@ -1,41 +1,45 @@
 # Local Tools Spritesheet Setup
 
-To generate spritesheets using the `lpcg-builder` skill, you need to populate the `localtools/lpc-spritesheets` folder with the base assets.
+To generate LPC character spritesheets with `pac lpc-creator`, Scene Designer, or `pac sprite build`, populate `localtools/lpc-spritesheets/` using the automated CLI command:
 
-## Installation Steps
+```powershell
+poetry run pac lpc setup
+```
 
-1. **Clone the Universal LPC Character Generator** repository to a temporary location:
+## What `pac lpc setup` Automates
 
-   ```bash
-   git clone https://github.com/buxx/lpcg.git temp-lpcg
-   ```
+1. Shallow-clones `sanderfrenken/Universal-LPC-Spritesheet-Character-Generator` into a temporary directory.
+2. Flattens `universal/` subdirectories and imports all PNGs into `localtools/lpc-spritesheets/` (preserving extended >1344px animation sheets).
+3. Copies upstream `CREDITS.csv` and license files (`LICENSE`, `cc-by-sa-3_0.txt`, `gpl-3_0.txt`) into `localtools/lpc-spritesheets/`.
+4. Generates a transparent `832x1344` RGBA `background.png` required by `lpcg-build`.
+5. Verifies directory integrity and generates initial example character spritesheets under `localtools/lpc-spritesheets/examples/`.
+6. Cleans up temporary checkouts unconditionally.
 
-2. **Clone the officzal LPC Asset Repository**
+### Useful Options
 
-   ```bash
-   git clone https://github.com/sanderfrenken/Universal-LPC-Spritesheet-Character-Generator.git
-   ```
+```powershell
+# Install into a custom directory
+poetry run pac lpc setup --assets-dir path/to/lpc-spritesheets
 
-3. **Convert the official LPC Asset Repository**
+# Overwrite an existing populated directory
+poetry run pac lpc setup --force
 
-   ```python
-   poetry run python localtools/lpcg/import_from_ulpcscg.py --ulpcscg-spritesheets-path localtools/Universal-LPC-Spritesheet-Character-Generator/spritesheets --lpcg-spritesheets-path localtools/lpc-spritesheets
-   ```
+# Skip generating initial example character spritesheets
+poetry run pac lpc setup --skip-examples
+```
 
-Attention: python 3.13 and higher need to install  "pip install standard-imghdr"
-Attention: size check in the file was deacivated, failing credits entry was skipped
-
-There needs to be a CREDITS.csv file
-
-4. **Clean the checkout directories**
-
-After these steps, the directory structure should look like this:
+After running setup, the directory structure looks like:
 
 ```text
 localtools/
 ├── lpc-spritesheets/
+│   ├── background.png
+│   ├── CREDITS.csv
+│   ├── LICENSE
 │   ├── body/
+│   ├── head/
 │   ├── torso/
+│   ├── examples/
 │   └── ...
 └── README.md
 ```

@@ -18,7 +18,7 @@ This documentation is organized by **user role** and maps directly to the author
 ## Start Here
 
 - **[Quickstart: Your First Point & Click Game](./quickstart.md)** — End-to-end walkthrough anchored to the standalone `demo_game/` reference project: project layout, configuration, first Scene, running, and content validation.
-- **[`pac` CLI Reference](./cli-reference.md)** — Command-line tooling for environment inspection (`pac info`), Pydantic schema export (`pac schema export`), isolated scene previews (`pac preview`), LPC sprite builds (`pac sprite build`), and the standalone LPC Sprite Creator (`pac lpc-creator`).
+- **[`pac` CLI Reference](./cli-reference.md)** — Command-line tooling for environment inspection (`pac info`), Pydantic schema export (`pac schema export`), isolated scene previews (`pac preview`), LPC asset setup (`pac lpc setup`), LPC sprite builds (`pac sprite build`), and the standalone LPC Sprite Creator (`pac lpc-creator`).
 
 ---
 

@@ -22,6 +22,7 @@ Open the LPC Sprite Creator from any of three entry points:
 3. **Standalone CLI:** `poetry run pac lpc-creator` (see [`pac` CLI Reference](../framework/cli-reference.md)).
 
 ### Spritesheet Resources Directory & Reloading Definitions
+- **Automated Asset Setup (`pac lpc setup`):** Before first use, run `poetry run pac lpc setup` to download, flatten, verify, and license the Universal LPC spritesheet catalog into `localtools/lpc-spritesheets/` (including `CREDITS.csv`, license files, `background.png`, and initial example spritesheets).
 - **Configure LPC Asset Library:** Set the local LPC spritesheet catalog directory via **Tools → Set LPC Spritesheets Directory...** (persisted in Scene Designer configuration; defaults to `localtools/lpc-spritesheets/`).
 - **Edit Existing Characters (`Load Definition...`):** Opens a file dialog (defaulting to `<project>/assets/sprites/` inside Scene Designer, or the current working directory in CLI mode), loads any previously exported `<id>_definition.yaml`, and restores the character ID and all layer/sub-layer selections.
 

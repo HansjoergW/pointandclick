@@ -3,7 +3,7 @@ id: UG-FW-CLI
 title: "`pac` Developer CLI Reference"
 type: userguide
 status: active
-description: Reference for all implemented pac CLI commands including pac info, pac schema export, pac preview, pac sprite build, and pac lpc-creator.
+description: Reference for all implemented pac CLI commands including pac info, pac schema export, pac preview, pac sprite build, pac lpc setup, and pac lpc-creator.
 tags: [userguide, framework, cli, schema, preview, sprite, lpc]
 ---
 
@@ -21,7 +21,7 @@ poetry run pac --version
 poetry run python -m paccli --help
 ```
 
-Registered subcommands: `info`, `schema`, `preview`, `sprite`, and `lpc-creator`.
+Registered subcommands: `info`, `schema`, `preview`, `sprite`, `lpc`, and `lpc-creator`.
 
 ---
 
@@ -124,6 +124,35 @@ poetry run pac sprite build --config data/characters/hero.yaml
 
 ---
 
+## `pac lpc setup`
+
+Automates downloading, flattening, licensing, and verifying the Universal LPC spritesheet asset library into a local directory (default: `localtools/lpc-spritesheets/`) and generates initial example character spritesheets.
+
+### Options
+
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| `--assets-dir <path>` | `localtools/lpc-spritesheets` | Target directory for converted LPC spritesheets, `CREDITS.csv`, licenses, and `background.png`. |
+| `--force` | `False` | Overwrite an existing non-empty target directory (otherwise aborts cleanly). |
+| `--skip-examples` | `False` | Skip generating initial example character spritesheets under `<assets-dir>/examples/`. |
+
+### Behavior
+
+- Shallow-clones `sanderfrenken/Universal-LPC-Spritesheet-Character-Generator` into a temporary directory, flattens `universal/` folders, preserves extended (>1344px) sheets, and cleans up temporary checkouts unconditionally.
+- Copies upstream `CREDITS.csv` and license files (`LICENSE`, `cc-by-sa-3_0.txt`, `gpl-3_0.txt`) into `<assets-dir>/` and generates a transparent `832x1344` RGBA `background.png` for `lpcg-build` compatibility.
+- Verifies `background.png`, non-empty `CREDITS.csv` attribution rows, and core category folders (`body`, `head`, `torso`, `legs`, `hair`).
+- Generates `example_detective` and `example_elder` (definition YAML, Pillow-composited `832x1344` PNG, and companion `SpriteManifestModel` YAML) under `<assets-dir>/examples/` unless `--skip-examples` is passed.
+
+```powershell
+# Populate localtools/lpc-spritesheets/ and build initial example characters
+poetry run pac lpc setup
+
+# Refresh an existing directory without generating examples
+poetry run pac lpc setup --force --skip-examples
+```
+
+---
+
 ## `pac lpc-creator`
 
 Launches the LPC Sprite Creator GUI as a standalone window without opening the full PacDesigner scene editor.
@@ -142,4 +171,5 @@ poetry run pac lpc-creator
 | `F-FW-CLI-002` | [FW-CLI](../../product/specs/fw/FW-CLI.md) | `pac schema export` Draft-07 JSON/YAML export for all 7 registered Pydantic models (including `object_sheet`). |
 | `F-FW-CLI-003` | [FW-CLI](../../product/specs/fw/FW-CLI.md) | `pac preview` isolated scene preview launcher and scene ID precedence. |
 | `F-FW-CLI-004` | [FW-CLI](../../product/specs/fw/FW-CLI.md) | `pac sprite build` LPC spritesheet compilation and companion `SpriteManifestModel` export. |
+| `F-FW-LPC-CLI-001` | [FW-LPC-CLI](../../product/specs/fw/FW-LPC-CLI.md) | `pac lpc setup` automated Universal LPC spritesheet download, flattening, licensing, verification, and example generation. |
 | `F-FW-LPC-CLI-002` | [FW-LPC-CLI](../../product/specs/fw/FW-LPC-CLI.md) | `pac lpc-creator` standalone LPC Sprite Creator GUI launcher. |
