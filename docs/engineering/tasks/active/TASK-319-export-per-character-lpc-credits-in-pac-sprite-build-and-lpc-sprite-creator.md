@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-319: Export Per-Character LPC Credits in pac sprite build and LPC Sprite Creator
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Parent / Deferred From: [TASK-249](../archive/TASK-249-implement-pac-lpc-setup-cli-command.md)
@@ -19,7 +19,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `a1fdfd79-e15e-432b-9824-b943b65ce60b`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `a1fdfd79-e15e-432b-9824-b943b65ce60b`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-319-thoughts.md](../../../scratch/TASK-319-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -52,10 +52,10 @@ No modifications allowed during implementation without moving the task back to U
 Resolve and export per-character LPC attribution credits (`<character_id>_credits.csv` and `<character_id>_credits.txt`) whenever a character spritesheet is generated via `pac sprite build`, `pac lpc-creator` / Scene Designer `LPC Sprite Creator`, or `pac lpc setup` example generation. By matching each selected `::` layer path (normalized to POSIX `/` with parent-folder prefix fallback) against `<assets-dir>/CREDITS.csv`, exported characters automatically carry the required CC-BY-SA 3.0 / GPL 3.0 author, license, and source URL attributions for compliant redistribution.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] A shared pure-Python resolver (`src/pacframework/core/assets/lpc_credits.py`) normalizes `::` layer paths (and backslash/POSIX variants) to POSIX `/` relative paths and resolves matching rows in `<assets_dir>/CREDITS.csv` using exact path match first, then stem without `.png`, then parent-folder prefix fallback (`a/b/c` → `a/b` → `a`), deduplicating matched entries while preserving layer order.
-- [ ] Exporting character credits writes both `<character_id>_credits.csv` (canonical columns `filename,notes,authors,licenses,urls` with LF line endings) and `<character_id>_credits.txt` (human-readable attribution summary with character ID, matched attributions, and an explicit `Unmatched Layers` section when any layers had no match).
-- [ ] When `<assets_dir>/CREDITS.csv` is missing, empty, or lacks required headers (`filename`, `authors`), export emits a clear warning, skips writing credit files, and allows spritesheet/manifest export to succeed.
-- [ ] When one or more selected layers cannot be matched in `CREDITS.csv`, export emits a warning listing the unmatched layers, writes `<character_id>_credits.csv` (with all matched entries) and `<character_id>_credits.txt` (including the `Unmatched Layers` section), and succeeds.
+- [x] A shared pure-Python resolver (`src/pacframework/core/assets/lpc_credits.py`) normalizes `::` layer paths (and backslash/POSIX variants) to POSIX `/` relative paths and resolves matching rows in `<assets_dir>/CREDITS.csv` using exact path match first, then stem without `.png`, then parent-folder prefix fallback (`a/b/c` → `a/b` → `a`), deduplicating matched entries while preserving layer order.
+- [x] Exporting character credits writes both `<character_id>_credits.csv` (canonical columns `filename,notes,authors,licenses,urls` with LF line endings) and `<character_id>_credits.txt` (human-readable attribution summary with character ID, matched attributions, and an explicit `Unmatched Layers` section when any layers had no match).
+- [x] When `<assets_dir>/CREDITS.csv` is missing, empty, or lacks required headers (`filename`, `authors`), export emits a clear warning, skips writing credit files, and allows spritesheet/manifest export to succeed.
+- [x] When one or more selected layers cannot be matched in `CREDITS.csv`, export emits a warning listing the unmatched layers, writes `<character_id>_credits.csv` (with all matched entries) and `<character_id>_credits.txt` (including the `Unmatched Layers` section), and succeeds.
 - [ ] `pac sprite build -c <config>` exports `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside `<character_id>.yaml` in `output_png.parent`, printing exported paths to stdout and any missing-CSV or unmatched-layer warnings to stderr.
 - [ ] `pac lpc setup` example generation (`example_detective`, `example_elder`) exports `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside each example's spritesheet and manifest under `<assets_dir>/examples/<character_id>/`.
 - [ ] Scene Designer `LPC Sprite Creator` (`export_sprite` and `LpcSpriteCreatorDialog`) exports `<character_id>_credits.csv` and `<character_id>_credits.txt` into `output_dir`, exposes `credits_csv_path`, `credits_txt_path`, `unmatched_credit_layers`, and `credits_skipped_reason` on `ExportResult`, and reports exported credit files (or skip/unmatched warnings) in the completion dialog.
@@ -116,7 +116,7 @@ Resolve and export per-character LPC attribution credits (`<character_id>_credit
 - **Declarative Overrides & Behavior Suppression:** None required.
 
 #### Target Files & Work Packages
-- [ ] **WP1: Core LPC Credits Resolver & Exporter Service + Mirrored Unit Tests**
+- [x] **WP1: Core LPC Credits Resolver & Exporter Service + Mirrored Unit Tests**
   - Source: `src/pacframework/core/assets/lpc_credits.py` (NEW), `src/pacframework/core/assets/__init__.py` (MODIFY), `docs/product/specs/fw/surface_ownership.yaml` (MODIFY)
   - Tests: `tests/functional/unit/pacframework/core/assets/test_lpc_credits.py` (NEW — exact match, stem match, parent-folder prefix fallback, POSIX normalization, deduplication, missing/invalid CSV warn+skip, unmatched layers warn+list, CSV/TXT output format)
   - Gate: `poetry run pytest tests/functional/unit/pacframework/core/assets/test_lpc_credits.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -168,17 +168,17 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Core Assets LPC Credits (`src/pacframework/core/assets/`)**
+  - [NEW] [lpc_credits.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/src/pacframework/core/assets/lpc_credits.py)
+  - [MODIFY] [__init__.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/src/pacframework/core/assets/__init__.py)
+  - [MODIFY] [surface_ownership.yaml](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/product/specs/fw/surface_ownership.yaml)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [test_lpc_credits.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/tests/functional/unit/pacframework/core/assets/test_lpc_credits.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented pure-Python LPC credits resolver and CSV/TXT exporter in `src/pacframework/core/assets/lpc_credits.py` with mirrored unit tests (`6 passed`), updated `surface_ownership.yaml`, synced docstring audit cache and indices.
 
 ---
 

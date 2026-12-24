@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-24T09:31:29.658201+00:00",
-  "total_symbols": 1155,
+  "last_updated": "2026-12-24T10:22:50.741876+00:00",
+  "total_symbols": 1160,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -670,6 +670,11 @@
     "pacframework.builder.environment_builder.GameEnvironmentBuilder.with_ui": "3252d0c043683e330430ec6e7aec8825117518beb2c01e9fa4b35da6577f5113",
     "pacframework.builder.environment_builder.GameEnvironmentBuilder.with_ui_manager": "04aa5381c9a184b09840c75901a73f11dd4e36fc747be4df1e2bd23eca6b5299",
     "pacframework.builder.ui_builder.GameUIBuilder.build_ui": "023972571b6547c3cbaa54a50fc82c5ddcfe094950cdbf3b814222f9318ea7ce",
+    "pacframework.core.assets.lpc_credits.export_lpc_character_credits": "590498e6c5abd1cdb48a021b8bff52493752db01aff000f1aca127d244f26720",
+    "pacframework.core.assets.lpc_credits.format_lpc_credits_txt": "9c0c732ea454bc161ac14d41c883bf7f14d9854d2cb757e940ba4834ab455cb8",
+    "pacframework.core.assets.lpc_credits.load_lpc_credits_index": "954e8bc0b9fb6b1f49f583c1a1ba80954342622490862b3079d51a93c2ae99aa",
+    "pacframework.core.assets.lpc_credits.normalize_lpc_layer_path": "a98434fccd75f78be9b08411c1ae45efdd43ac3633a44ed745be8337d145f27f",
+    "pacframework.core.assets.lpc_credits.resolve_lpc_credits": "063fc1cf87819d4f1d6ce6413de010b4d929d155dec69281271624277da2fd75",
     "pacframework.core.audio.audio_manager.AudioManager.calculate_bus_volume": "8912e5641623f5e1c1ba10a7a839cdefab1181d522fff12098406ffaeaa85336",
     "pacframework.core.audio.audio_manager.AudioManager.clear_emitters": "bea550a7c8320b031854f4a3abd04a7f5b8b816d85c6ccbf5c582c1d6a1fd8e6",
     "pacframework.core.audio.audio_manager.AudioManager.get_all_emitters": "a4c745b33d7ad537e7f32ef63c314c0636374b0e5563493e1a9e96fe7e2f48c5",

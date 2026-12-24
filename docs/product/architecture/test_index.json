@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T09:31:42.110874+00:00",
+  "generated_at": "2026-12-24T10:22:55.293959+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2113,6 +2113,27 @@
         "test_game_ui_builder",
         "test_game_ui_builder_disables_menu_when_allow_menu_false",
         "test_game_ui_builder_with_preassembled_ui"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/assets/test_lpc_credits.py": {
+      "summary": "Unit tests for per-character Universal LPC credits resolver and exporter.",
+      "category": "unit",
+      "hash": "sha256:2dc36473f38c00ba670c272dededcc9ffad77676281d62903b7ba12bf0e8819a",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcCredits",
+        "TestLpcCredits.test_export_lpc_character_credits_warns_and_skips_when_credits_missing",
+        "TestLpcCredits.test_export_lpc_character_credits_writes_csv_and_txt",
+        "TestLpcCredits.test_format_lpc_credits_txt_renders_matched_and_unmatched_sections",
+        "TestLpcCredits.test_load_lpc_credits_index_validates_and_normalizes_keys",
+        "TestLpcCredits.test_normalize_lpc_layer_path_handles_colons_backslashes_and_png_suffix",
+        "TestLpcCredits.test_resolve_lpc_credits_exact_stem_parent_fallback_and_deduplication",
+        "test_export_lpc_character_credits_warns_and_skips_when_credits_missing",
+        "test_export_lpc_character_credits_writes_csv_and_txt",
+        "test_format_lpc_credits_txt_renders_matched_and_unmatched_sections",
+        "test_load_lpc_credits_index_validates_and_normalizes_keys",
+        "test_normalize_lpc_layer_path_handles_colons_backslashes_and_png_suffix",
+        "test_resolve_lpc_credits_exact_stem_parent_fallback_and_deduplication"
       ]
     },
     "tests/functional/unit/pacframework/core/assets/test_models.py": {
