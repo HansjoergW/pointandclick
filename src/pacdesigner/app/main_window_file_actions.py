@@ -140,6 +140,10 @@ class MainWindowFileActions:
             str(window._context.project_root) if window._context.project_root else "",
         )
         if dir_path:
+            window._preview_coordinator.action_stop_preview()
+            staging_mgr = window._workspace_coordinator.staging_manager
+            if staging_mgr is not None:
+                staging_mgr.clean_all()
             window._context.set_project_root(project_root=dir_path)
             window._workspace_coordinator.restore_workspace_state()
 

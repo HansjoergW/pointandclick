@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-322: Implement Designer New Scene Dialog, Unsaved-Changes Exit Guard, and Load-Time Static Object Mirroring
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - SpecSession: [SPEC-SESSION-021](../../specs/archive/SPEC-SESSION-021-designer-new-scene-and-exit-guard.md)
@@ -220,6 +220,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP2 Completed:** Implemented load-time `QPixmap` mirroring in `StaticDrawing` (`_apply_pixmap_flip`), `UpdateDrawingFlipCommand`, and `Flip Horizontal`/`Flip Vertical` checkboxes in `DrawingVisualSection` / `DrawingInspector` (visible for static/moving, hidden for animated). 18/18 targeted unit tests and `run_qa.py --preflight` passed.
 - **WP3 Completed:** Implemented `NewSceneDialog`, `DocumentContext.create_new_scene`, `MainWindowFileActions.action_new_scene`, pre-filled `Save Scene As...` path, boolean save return values, `WorkspaceCoordinator.prepare_scene_switch` save-cancel abort, and `MainWindow` menu/toolbar/`closeEvent` guard wiring. 50/50 targeted unit tests and `run_qa.py --preflight` passed.
 - **WP4 Completed:** Added Designer & Framework E2E tests (`test_workspace_lifecycle_e2e.py`, `test_e2e_static_object_flip.py`, `test_e2e_fw_scene_rendering.py`), hash-verified `e2e_coverage.yaml` entries (0 uncovered `TASK-322` items across `dsn` & `fw`), promoted all 6 spec items to `IMPLEMENTED`/`true`, and updated Designer user guides (`workspace-and-shell.md`, `property-inspectors.md`). 6/6 targeted E2E tests and `run_qa.py --preflight` passed.
+- **Independent Read-Only Subagent Audit (`2f4648ad-1c80-4f47-909a-bf1c87a49955`):** Reported 2 concrete defects: (1) `DrawingVisualSection._on_browse_asset` omitted `is_flippable`/`is_flipped_x`/`is_flipped_y` when calling `self.refresh(...)`, which would hide flip checkboxes after browsing for a new asset; (2) `MainWindowFileActions.action_open_project` did not stop running preview or clean old project `.pac/staging/` before switching project root. Both defects fixed and verified via targeted unit tests prior to running the final monolithic QA gate.
 
 ---
 
@@ -235,7 +236,7 @@ Executed after implementation is complete to demonstrate compliance with quality
 ### 2. Compliance Check
 - [ ] Layer boundaries are respected.
 - [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash

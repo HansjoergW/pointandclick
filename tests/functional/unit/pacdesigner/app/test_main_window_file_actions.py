@@ -74,7 +74,7 @@ class TestMainWindowFileActions:
         assert created.hotspots == []
 
     def test_action_open_project_respects_unsaved_changes_guard(self, tmp_path: Path) -> None:
-        """Cancelling unsaved-changes guard aborts Open Project before folder selection."""
+        """Cancelling unsaved-changes guard aborts Open Project; confirming stops preview and cleans staging."""
         mock_window = MagicMock()
         mock_window._workspace_coordinator.prepare_scene_switch.return_value = False
 
@@ -82,3 +82,11 @@ class TestMainWindowFileActions:
             MainWindowFileActions.action_open_project(window=mock_window)
 
         mock_dir.assert_not_called()
+
+        mock_window._workspace_coordinator.prepare_scene_switch.return_value = True
+        with patch("PySide6.QtWidgets.QFileDialog.getExistingDirectory", return_value=str(tmp_path)):
+            MainWindowFileActions.action_open_project(window=mock_window)
+
+        mock_window._preview_coordinator.action_stop_preview.assert_called_once()
+        mock_window._workspace_coordinator.staging_manager.clean_all.assert_called_once()
+        mock_window._context.set_project_root.assert_called_once_with(project_root=str(tmp_path))

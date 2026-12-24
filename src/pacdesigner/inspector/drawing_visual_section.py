@@ -333,6 +333,9 @@ class DrawingVisualSection(QGroupBox):
                         if updated_drawing.drawbox
                         else None,
                         ground_offset=updated_drawing.ground_offset,
+                        is_flippable=True,
+                        is_flipped_x=updated_drawing.is_flipped_x,
+                        is_flipped_y=updated_drawing.is_flipped_y,
                     )
                 elif updated_drawing and isinstance(updated_drawing, MovingImageDrawingModel):
                     self.refresh(
@@ -344,6 +347,9 @@ class DrawingVisualSection(QGroupBox):
                         scale=updated_drawing.scale,
                         speed=updated_drawing.speed,
                         draw_shadow=updated_drawing.draw_shadow,
+                        is_flippable=True,
+                        is_flipped_x=updated_drawing.is_flipped_x,
+                        is_flipped_y=updated_drawing.is_flipped_y,
                     )
 
     def _on_drawbox_x_changed(self) -> None:
