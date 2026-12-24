@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from pacdesigner.commands.drawing_commands import UpdateDrawingAssetCommand
+from pacdesigner.commands.drawing_commands import UpdateDrawingAssetCommand, UpdateDrawingFlipCommand
 from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
 from pacdesigner.dialogs.spritesheet_picker import SpriteSheetPicker
 from pacdesigner.inspector.numeric_spinbox import InspectorDoubleSpinBox, InspectorSpinBox
@@ -133,6 +133,41 @@ class DrawingVisualSection(QGroupBox):
         self._draw_shadow_chk.toggled.connect(lambda val: self._on_draw_shadow_toggled(checked=val))
         form.addRow("Shadow:", self._draw_shadow_chk)
 
+        # Load-time orientation mirroring (static & moving images only)
+        self._build_flip_controls(form=form)
+
+    def _build_flip_controls(self, *, form: QFormLayout) -> None:
+        """Initialize horizontal and vertical load-time mirror checkboxes."""
+        self._flip_label = QLabel("Mirror:", self)
+        self._flip_row_widget = QWidget(self)
+        flip_layout = QHBoxLayout(self._flip_row_widget)
+        flip_layout.setContentsMargins(0, 0, 0, 0)
+        self._flip_x_chk = QCheckBox("Flip Horizontal", self._flip_row_widget)
+        self._flip_y_chk = QCheckBox("Flip Vertical", self._flip_row_widget)
+        self._flip_x_chk.toggled.connect(
+            lambda val: self._on_flip_toggled(is_flipped_x=bool(val), is_flipped_y=self._flip_y_chk.isChecked())
+        )
+        self._flip_y_chk.toggled.connect(
+            lambda val: self._on_flip_toggled(is_flipped_x=self._flip_x_chk.isChecked(), is_flipped_y=bool(val))
+        )
+        flip_layout.addWidget(self._flip_x_chk)
+        flip_layout.addWidget(self._flip_y_chk)
+        flip_layout.addStretch()
+        form.addRow(self._flip_label, self._flip_row_widget)
+
+    def _sync_flip_controls(self, *, is_flippable: bool, is_flipped_x: bool, is_flipped_y: bool) -> None:
+        """Synchronize flip checkbox visibility and checked state without re-emitting signals."""
+        self._flip_label.setVisible(is_flippable)
+        self._flip_row_widget.setVisible(is_flippable)
+        if is_flippable:
+            self._flip_x_chk.blockSignals(True)
+            self._flip_x_chk.setChecked(is_flipped_x)
+            self._flip_x_chk.blockSignals(False)
+
+            self._flip_y_chk.blockSignals(True)
+            self._flip_y_chk.setChecked(is_flipped_y)
+            self._flip_y_chk.blockSignals(False)
+
     @staticmethod
     def _make_pair_row(*, w1: QWidget, w2: QWidget) -> QHBoxLayout:
         row = QHBoxLayout()
@@ -151,6 +186,9 @@ class DrawingVisualSection(QGroupBox):
         scale: float | None = None,
         speed: float | None = None,
         draw_shadow: bool | None = None,
+        is_flippable: bool = False,
+        is_flipped_x: bool = False,
+        is_flipped_y: bool = False,
     ) -> None:
         """Update fields from drawing model."""
         if not shiboken6.isValid(self):
@@ -201,6 +239,12 @@ class DrawingVisualSection(QGroupBox):
             self._draw_shadow_chk.blockSignals(True)
             self._draw_shadow_chk.setChecked(bool(draw_shadow) if draw_shadow is not None else True)
             self._draw_shadow_chk.blockSignals(False)
+
+        self._sync_flip_controls(
+            is_flippable=is_flippable,
+            is_flipped_x=is_flipped_x,
+            is_flipped_y=is_flipped_y,
+        )
 
     def _on_create_sprite(self) -> None:
         """Open LPC Sprite Creator dialog and auto-assign exported manifest."""
@@ -372,3 +416,13 @@ class DrawingVisualSection(QGroupBox):
     def _on_draw_shadow_toggled(self, *, checked: bool) -> None:
         """Update drop shadow rendering."""
         self._context.update_drawing_properties(drawing_id=self._drawing_id, draw_shadow=bool(checked))
+
+    def _on_flip_toggled(self, *, is_flipped_x: bool, is_flipped_y: bool) -> None:
+        """Dispatch an atomic undo command to update load-time flip_x and flip_y flags."""
+        cmd = UpdateDrawingFlipCommand(
+            context=self._context,
+            drawing_id=self._drawing_id,
+            new_flip_x=is_flipped_x,
+            new_flip_y=is_flipped_y,
+        )
+        self._context.undo_stack.push(cmd)

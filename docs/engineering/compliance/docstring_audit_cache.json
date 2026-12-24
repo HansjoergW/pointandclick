@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-24T10:15:08.042592+00:00",
-  "total_symbols": 1155,
+  "last_updated": "2026-12-24T10:17:24.155599+00:00",
+  "total_symbols": 1157,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -59,7 +59,7 @@
     "pacdesigner.canvaspane.drawing.fallback_drawing.FallbackBoundingBoxDrawable.draw": "c81d8c58df05cd7c8b505750436a76067bb7bd2b2d53799966011ec3baa5d018",
     "pacdesigner.canvaspane.drawing.static_drawing.StaticDrawing.compute_ground_position": "0a34e51b06bbff2670f4f7df5274b4ebbb1bbde2c8f225c9f7bc3659f46f21b9",
     "pacdesigner.canvaspane.drawing.static_drawing.StaticDrawing.get_bounding_rect": "eb0113ef40daefca46a8af1486db5c3d579bce1cddc8935d96077e72a663de71",
-    "pacdesigner.canvaspane.drawing.static_drawing.StaticDrawing.get_pixmap": "106ac9fb4b34d5345a3122018ed702e8dac14e87954ee520e94db88b330bba73",
+    "pacdesigner.canvaspane.drawing.static_drawing.StaticDrawing.get_pixmap": "209211b2ee884ea332eb7b59bcb3afc2100e6a26667add0b99df639e6ad1f693",
     "pacdesigner.canvaspane.elements.background_element.BackgroundElement.draw_edit_pane": "a6b863d66d8f2c786e3bee846b258f3fb9b9efa941d83c1c4a3e26b3e1294b5b",
     "pacdesigner.canvaspane.elements.background_element.BackgroundElement.draw_game_pane": "cce54b2e5947e2373747247257b3e21912a9a44bd2699bc63ef0ece9ff820298",
     "pacdesigner.canvaspane.elements.background_element.BackgroundElement.draw_guide_pane": "09d733722bc911f206c76bbe2c88f963374191d69b369a4b8637c460ee5684b3",
@@ -309,6 +309,8 @@
     "pacdesigner.commands.drawing_commands.MoveDrawingCommand.undo": "43faa3d09e3f8323f5c6db311439c143facf466883fad4bf373d0f005302e141",
     "pacdesigner.commands.drawing_commands.UpdateDrawingAssetCommand.redo": "1febbb3c402ef7aa9e2bc94fea7f660ababbec457329538d1709af51e4a10cf2",
     "pacdesigner.commands.drawing_commands.UpdateDrawingAssetCommand.undo": "e374b4ef684255df901ea4e065f4b6a21f3bae75147c3ae3a358acb14661ad75",
+    "pacdesigner.commands.drawing_commands.UpdateDrawingFlipCommand.redo": "5bb580d9624d17a2afc7203b26e3ffee6e136a80ce4cdcbd1e353f93c6b79fc7",
+    "pacdesigner.commands.drawing_commands.UpdateDrawingFlipCommand.undo": "5327638858738c2e944aced1684e15f52cfc319109a3d45ff4785d7cd6276365",
     "pacdesigner.commands.drawing_perspective_commands.UpdateDrawingPerspectiveScalingCommand.redo": "53891b549a98e456635034f555b4a259a95701352b6ec5ab66b967480a373cf9",
     "pacdesigner.commands.drawing_perspective_commands.UpdateDrawingPerspectiveScalingCommand.undo": "2663735375db2322de82d12d44b7a5a42a7250f4c3ce2b10c3e7e879153ffc7f",
     "pacdesigner.commands.hotspot_commands.AddHotspotCommand.redo": "52d11ff0ee6b83691f12ff2e3aba36b8c1d7d10c028ebfc224fecc67ea7c9ef8",

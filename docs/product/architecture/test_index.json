@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T10:15:21.312611+00:00",
+  "generated_at": "2026-12-24T10:19:35.256143+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -868,9 +868,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py": {
       "summary": "Tests for StaticDrawing strategy.",
       "category": "unit",
-      "hash": "sha256:1e549de302fa5cdd3190ed91e63627dd13dd161f74aaa7f6de58bdbf28e3fc47",
+      "hash": "sha256:7643d4acfc06443d809192cb98c2e087b9296fd04dcfe6aa435589bbdaf49ec4",
       "compliance_rules": [],
       "test_cases": [
+        "test_static_drawing_applies_load_time_flip_for_standalone_and_cropped",
         "test_static_drawing_crops_source_rect_and_caches",
         "test_static_drawing_drawbox_property",
         "test_static_drawing_framework_parity_math",
@@ -1757,16 +1758,12 @@
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
-      "summary": "Targeted unit tests for DrawingVisualSection.",
+      "summary": "Unit tests for DrawingVisualSection flip controls and signal hygiene.",
       "category": "unit",
-      "hash": "sha256:224a200a7d4509b24c4083d3135f422bdcf1517b76d787f2ccdf615dbf3ef1d9",
+      "hash": "sha256:bef97c58a36ad6806ffef20a70a886ba7a56ab0b626cd8a41928a3f6b2b80999",
       "compliance_rules": [],
       "test_cases": [
-        "test_create_sprite_button_visibility_and_auto_assign",
-        "test_drawing_visual_section_drawbox_and_aspect",
-        "test_drawing_visual_section_dynamic_properties",
-        "test_drawing_visual_section_object_sheet_display_aspect_and_atomic_commit",
-        "test_drawing_visual_section_spinboxes_defer_commit_to_editing_finished"
+        "test_flip_controls_visibility_and_undo_redo_on_static_and_moving"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py": {

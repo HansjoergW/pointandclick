@@ -451,3 +451,56 @@ class UpdateDrawingAssetCommand(BaseCommand):
     def undo(self) -> None:
         """Restore the previous (image, object_id) pair atomically."""
         self._apply_asset(image=self._old_image, object_id=self._old_object_id)
+
+
+class UpdateDrawingFlipCommand(BaseCommand):
+    """Reversible command updating load-time horizontal/vertical flip flags on a drawing."""
+
+    def __init__(
+        self,
+        *,
+        context: "DocumentContext",
+        drawing_id: str,
+        new_flip_x: bool,
+        new_flip_y: bool,
+        text: str = "Update Drawing Flip",
+    ) -> None:
+        """Initialize UpdateDrawingFlipCommand.
+
+        Args:
+            context: Reference to DocumentContext.
+            drawing_id: Identifier of the target drawing.
+            new_flip_x: New horizontal flip flag.
+            new_flip_y: New vertical flip flag.
+            text: Human-readable command description.
+        """
+        super().__init__(context=context, text=text)
+        self._drawing_id: str = drawing_id
+        self._new_flip_x: bool = bool(new_flip_x)
+        self._new_flip_y: bool = bool(new_flip_y)
+        self._old_flip_x: bool = False
+        self._old_flip_y: bool = False
+
+        drawing = self._context.get_drawing(drawing_id=drawing_id)
+        if isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel)):
+            self._old_flip_x = drawing.is_flipped_x
+            self._old_flip_y = drawing.is_flipped_y
+
+    def _apply_flip(self, *, flip_x: bool, flip_y: bool) -> None:
+        """Apply flip flags to the target drawing and emit drawing_changed."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel)):
+            drawing.is_flipped_x = flip_x
+            drawing.is_flipped_y = flip_y
+            self._context._set_dirty(is_dirty=True)
+            self._context.drawing_changed.emit(self._drawing_id)
+
+    @override
+    def redo(self) -> None:
+        """Apply the new flip_x and flip_y flags."""
+        self._apply_flip(flip_x=self._new_flip_x, flip_y=self._new_flip_y)
+
+    @override
+    def undo(self) -> None:
+        """Restore the previous flip_x and flip_y flags."""
+        self._apply_flip(flip_x=self._old_flip_x, flip_y=self._old_flip_y)

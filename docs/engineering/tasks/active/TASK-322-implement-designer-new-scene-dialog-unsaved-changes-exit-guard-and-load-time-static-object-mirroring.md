@@ -68,7 +68,7 @@ Implement all three `SPEC-SESSION-021` features end-to-end across `pacframework`
   - Choosing `Save` triggers Save / Save As and aborts the transition (`event.ignore()` on exit) if the user cancels the save dialog or saving fails.
   - Choosing `Discard` stops any preview subprocess, persists workspace/scene UI settings, cleans `.pac/staging/`, and completes exit/transition; choosing `Cancel` aborts with the dirty scene intact.
   - When no scene is loaded or `is_dirty=False`, exit and transitions proceed immediately without prompting.
-- [ ] **Load-Time Mirroring for Static & Moving Drawables (`F-FW-SCENE-RENDERING-004-C-005`, `F-DSN-INSPECTOR-004-C-010`, `F-DSN-CANVAS-005-C-003`):**
+- [x] **Load-Time Mirroring for Static & Moving Drawables (`F-FW-SCENE-RENDERING-004-C-005`, `F-DSN-INSPECTOR-004-C-010`, `F-DSN-CANVAS-005-C-003`):**
   - `StaticImageDrawingModel` and `MovingImageDrawingModel` declare `flip_x: bool = False` and `flip_y: bool = False`, defaulting to `False` when omitted in YAML.
   - `load_static_image_texture(*, image, object_id=None, assets_path=None, flip_x=False, flip_y=False)` applies horizontal/vertical mirroring strictly at texture load time for both standalone images and `Object-Sheet Manifest` regions, caching by `(resolved_path, object_id, flip_x, flip_y)` (cleared by `clear_object_sheet_texture_cache`), without changing `drawbox`, `ground_offset`, obstacle geometry, or per-frame renderer math.
   - `DrawingVisualSection` / `DrawingInspector` exposes `Flip Horizontal` (`flip_x`) and `Flip Vertical` (`flip_y`) checkboxes for `static_img_object` and `moving_image` drawings (hidden for `animated_sprite`), dispatching atomic `QUndoCommand`s and immediately refreshing the canvas.
@@ -86,8 +86,8 @@ Implement all three `SPEC-SESSION-021` features end-to-end across `pacframework`
 | `F-DSN-PROJECT-IO-008` | Feature | Unsaved Changes Guard on Application Exit and Destructive Transitions (`C-001`..`C-005`) | [ ] | [ ] | [ ] |
 | `F-DSN-SHELL-005` | Feature | New Scene Shell Entry Points and Dirty-State Exit Wiring (`C-001`..`C-003`) | [ ] | [ ] | [ ] |
 | `F-FW-SCENE-RENDERING-004-C-005` | Constraint | `flip_x`/`flip_y` on `StaticImageDrawingModel` & `MovingImageDrawingModel` + load-time cached `load_static_image_texture` | [x] | [x] | [ ] |
-| `F-DSN-INSPECTOR-004-C-010` | Constraint | `Flip Horizontal` / `Flip Vertical` checkboxes in `DrawingVisualSection` via atomic `QUndoCommand` | [ ] | [ ] | [ ] |
-| `F-DSN-CANVAS-005-C-003` | Constraint | Load-time pixmap mirroring in `StaticDrawing` for 1:1 `GamePane` parity | [ ] | [ ] | [ ] |
+| `F-DSN-INSPECTOR-004-C-010` | Constraint | `Flip Horizontal` / `Flip Vertical` checkboxes in `DrawingVisualSection` via atomic `QUndoCommand` | [x] | [x] | [ ] |
+| `F-DSN-CANVAS-005-C-003` | Constraint | Load-time pixmap mirroring in `StaticDrawing` for 1:1 `GamePane` parity | [x] | [x] | [ ] |
 
 - **Data Model Changes:**
   - `StaticImageDrawingModel` (`src/pacframework/rendering/drawables/static_image.py`) and `MovingImageDrawingModel` (`src/pacframework/rendering/drawables/moving_image.py`): add `flip_x: bool = Field(default=False, ...)` and `flip_y: bool = Field(default=False, ...)`.
@@ -111,7 +111,7 @@ Implement all three `SPEC-SESSION-021` features end-to-end across `pacframework`
     - Source: `src/pacframework/rendering/object_sheet.py`, `src/pacframework/rendering/drawables/static_image.py`, `src/pacframework/rendering/drawables/moving_image.py`
     - Tests: `tests/functional/unit/pacframework/rendering/test_object_sheet.py`, `tests/functional/unit/pacframework/rendering/drawables/test_static_image.py`, `tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Designer Load-Time Mirroring in Canvas & Inspector (`DSN-CANVAS`, `DSN-INSPECTOR`)**
+  - [x] **WP2: Designer Load-Time Mirroring in Canvas & Inspector (`DSN-CANVAS`, `DSN-INSPECTOR`)**
     - Source: `src/pacdesigner/canvaspane/drawing/static_drawing.py`, `src/pacdesigner/inspector/drawing_visual_section.py`, `pyproject.toml` (whitelist `"transformed"` / `"flipped"` under `pyside6_qt` if needed)
     - Tests: `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py`, `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py` (NEW), `tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -174,14 +174,26 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] `src/pacframework/rendering/drawables/static_image.py` (`is_flipped_x` alias `flip_x`, `is_flipped_y` alias `flip_y`, passed to `load_static_image_texture`)
   - [MODIFY] `src/pacframework/rendering/drawables/moving_image.py` (`is_flipped_x` alias `flip_x`, `is_flipped_y` alias `flip_y`, passed to `load_static_image_texture`)
 
+- [x] **WP2: Designer Canvas & Inspector Load-Time Mirroring (`pacdesigner`)**
+  - [MODIFY] `src/pacdesigner/canvaspane/drawing/static_drawing.py` (`flip_x`/`flip_y`, `is_flipped_x`/`is_flipped_y`, `_apply_pixmap_flip` in `get_pixmap`)
+  - [MODIFY] `src/pacdesigner/canvaspane/registries/drawing_strategies.py` (pass `config.is_flipped_x`/`config.is_flipped_y` into `StaticDrawing`)
+  - [MODIFY] `src/pacdesigner/commands/drawing_commands.py` & `src/pacdesigner/commands/__init__.py` (`UpdateDrawingFlipCommand`)
+  - [MODIFY] `src/pacdesigner/inspector/drawing_visual_section.py` & `src/pacdesigner/inspector/drawing_inspector.py` (`_build_flip_controls`, `_sync_flip_controls`, `_on_flip_toggled`)
+  - [MODIFY] `pyproject.toml` (whitelisted `"transformed"` under `pyside6_qt`)
+
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/rendering/test_object_sheet.py`
   - [MODIFY] `tests/functional/unit/pacframework/rendering/drawables/test_static_image.py`
   - [MODIFY] `tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py`
 
+- [x] **WP2 Unit Tests**
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py`
+  - [NEW] `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py`
+
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `is_flipped_x` (`alias="flip_x"`) and `is_flipped_y` (`alias="flip_y"`) on `StaticImageDrawingModel` and `MovingImageDrawingModel` (satisfying `CDE-PYT-016` while preserving `flip_x`/`flip_y` YAML serialization via `populate_by_name=True` and `by_alias=True`) and load-time Arcade 3.3.3 UV-order flipping (`flip_left_right()` / `flip_top_bottom()`) in `load_static_image_texture` with unified cache keys. 13/13 targeted unit tests and `run_qa.py --preflight` passed.
+- **WP2 Completed:** Implemented load-time `QPixmap` mirroring in `StaticDrawing` (`_apply_pixmap_flip`), `UpdateDrawingFlipCommand`, and `Flip Horizontal`/`Flip Vertical` checkboxes in `DrawingVisualSection` / `DrawingInspector` (visible for static/moving, hidden for animated). 18/18 targeted unit tests and `run_qa.py --preflight` passed.
 
 ---
 

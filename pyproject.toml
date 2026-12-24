@@ -219,7 +219,7 @@ pyside6_qt = [
     "ensureWidgetVisible", "fromImage", "fromLocalFile", "getText", "question",
     "getExistingDirectory", "findData", "findText", "cellWidget", "mapToScene", "itemAt",
     "createUndoAction", "createRedoAction", "push", "isValid", "selectRow",
-    "drawLine", "drawEllipse", "drawRect", "drawPixmap", "united", "adjusted", "translated", "at",
+    "drawLine", "drawEllipse", "drawRect", "drawPixmap", "united", "adjusted", "translated", "transformed", "at",
     "removeWidget", "takeAt", "removeFromGroup", "moveTo", "lineTo", "drawText",
     "addStretch", "addLayout", "indexAt", "fillRect", "translate", "drawPolygon", "setPen", "setBrush",
     "drawPath", "setSectionResizeMode", "resizeSection", "restoreGeometry", "removePath", "value",

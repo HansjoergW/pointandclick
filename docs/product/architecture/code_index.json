@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T10:15:19.860461+00:00",
+  "generated_at": "2026-12-24T10:18:35.822048+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1629,7 +1629,7 @@
     "src/pacdesigner/canvaspane/drawing/static_drawing.py": {
       "summary": "Static drawing strategy for scenery images with canonical framework math parity.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:9e050faaa2c90f8e88fd07c3e877d41e5d0ad7297ca6bc66692700504c2d660b",
+      "hash": "sha256:677d07629cb5c18ac13fd6ed2be4520e76c9a41d66dde22c5628798f739e8148",
       "symbols": [
         "StaticDrawing"
       ]
@@ -1884,7 +1884,7 @@
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:3b7bae9a567d364393a8a9389fd7a0be227739c48a940b03510ecd1994d0be16",
+      "hash": "sha256:7b02fc585f3131e3401ab930704aaacad31181457af67b2e9f357a659407d4b6",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"
@@ -1924,7 +1924,7 @@
     "src/pacdesigner/commands/__init__.py": {
       "summary": "",
       "layer": "designer.commands",
-      "hash": "sha256:6b3854970f09cdf4a75254882802f4132f44568e71d131f198429a1cf72025db",
+      "hash": "sha256:33ad605e14c53092b819042e22139eb62590670828cb361c46f9e1a357a85d5f",
       "symbols": [
         "AddHotspotCommand",
         "AddStaticAudioEmitterCommand",
@@ -1945,6 +1945,7 @@
         "ReorderVertexCommand",
         "UpdateDrawingAssetCommand",
         "UpdateDrawingAudioCommand",
+        "UpdateDrawingFlipCommand",
         "UpdateHotspotPropertyCommand",
         "UpdateStaticAudioEmitterCommand",
         "UpdateWalkboxPropertyCommand"
@@ -1983,14 +1984,15 @@
     "src/pacdesigner/commands/drawing_commands.py": {
       "summary": "Reversible commands for scene drawing manipulations and dynamic component lifecycle.",
       "layer": "designer.commands",
-      "hash": "sha256:9ff1c1b322bb43b6c54f657cbe7b8d4cee31c8e7989c3532ab0f0e5a48542540",
+      "hash": "sha256:ee519c4c84837419c2fca46c579591cf8c2e669c77e40a80690af284940afb10",
       "symbols": [
         "AddDrawingCommand",
         "AttachEntityComponentCommand",
         "DeleteDrawingCommand",
         "DetachEntityComponentCommand",
         "MoveDrawingCommand",
-        "UpdateDrawingAssetCommand"
+        "UpdateDrawingAssetCommand",
+        "UpdateDrawingFlipCommand"
       ]
     },
     "src/pacdesigner/commands/drawing_perspective_commands.py": {
@@ -2279,7 +2281,7 @@
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "Composite drawing inspector hosting collapsible component cards with focus anchors.",
       "layer": "designer.inspector",
-      "hash": "sha256:f7016407475170a9a77a3c66367799acbbe9711c63ce3728dd2b85311c5f17c3",
+      "hash": "sha256:e9905f534f831cfc7d4ba676531df05c11f2255949a0ca8bd0a68a7a44913ba3",
       "symbols": [
         "DrawingInspector"
       ]
@@ -2295,7 +2297,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:ffc955ff1826a9b13a32f931bda06ecc09a250352aa03bd99f3f335a63890128",
+      "hash": "sha256:e852d7896c6ce2a6f50296ce9ea05ed234a024bfe54e7096d85a66977319d91f",
       "symbols": [
         "DrawingVisualSection"
       ]
