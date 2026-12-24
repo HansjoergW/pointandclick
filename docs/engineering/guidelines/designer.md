@@ -357,6 +357,28 @@ def _on_layer_visibility_changed(self, *, layer_name: str, visible: bool) -> Non
 
 ---
 
+### P-CDE-QT6-017 Unified Inspector SpinBox Usage in Scene Designer
+**Description:** Modules under src/pacdesigner/ must instantiate InspectorSpinBox or InspectorDoubleSpinBox instead of raw QSpinBox or QDoubleSpinBox (except inside numeric_spinbox.py).
+
+**Rationale:** Raw Qt spinboxes enable keyboardTracking by default and enforce OS-locale decimal parsing, causing mid-typing canvas overwrites and broken float editing.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-CDE-QT6-017-C-01 | No direct QSpinBox(...) or QDoubleSpinBox(...) instantiation under src/pacdesigner/ outside src/pacdesigner/inspector/numeric_spinbox.py. | Static | InspectorSpinBoxUsageRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+spin = QDoubleSpinBox(self)
+```
+✅ **Correct:**
+```python
+spin = InspectorDoubleSpinBox(parent=self)
+```
+
+---
+
 ### P-DES-ARC-001 Standalone Scene Designer Layer & Package Isolation
 **Description:** The pacdesigner package must remain strictly isolated from pacframework and demo_game.
 
