@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **293** (Chronologically sorted by completion date)
+Total Tasks Tracked: **294** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-24 | `TASK-319` | Export Per-Character LPC Credits in p... | 253 (6/79) | 158 (74/84) | 7 | +1213 | -278 | +935 | 1.3:1 | 6 | 288 (46815) | 314 (41001) | `96b5e1c` |
 | 2026-12-24 | `TASK-322` | Implement Designer New Scene Dialog, ... | 608 (11/188) | 382 (112/270) | 17 | +2805 | -1019 | +1786 | 0.9:1 | 19 | 288 (46990) | 315 (41128) | `a947997` |
 | 2026-12-24 | `TASK-321` | Persist and Restore Parallax Scrollba... | 261 (9/77) | 171 (106/65) | 13 | +562 | -262 | +300 | 1.9:1 | 6 | 287 (46452) | 313 (40573) | `bae9209` |
 | 2026-12-24 | `TASK-320` | Fix Inspector SpinBox Manual Editing,... | 267 (8/80) | 173 (59/114) | 14 | +1218 | -389 | +829 | 1.7:1 | 5 | 287 (46371) | 313 (40422) | `f729139` |
