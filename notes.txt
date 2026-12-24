@@ -7,9 +7,7 @@ next steps:
 sollten review skills so etwas enthalten, wie prüfe mit einem subagent, ob alle relevanten informationen aus dem chatverlauf auch wirklich
 in referenzierten dokumenten vorhanden sind, so dass keine wichtige information und entscheidung verloren geht.
 
-editieren der werte mit floats ist ziemlich mühsam. was ist punkt, was ist komma.
-das fühlt sich nicht gut an. auch integer werte können nicht einfach so sauber manuell eingegeben werdne.
-nur über die spinner scheint das vernünftig zu gehen.
+
 
 beim setzen von statischen objekten sollte man die objekte auch spiegeln können. oder evtl. auch drehen?
 Das sollte nur das laden beinflussen. 
