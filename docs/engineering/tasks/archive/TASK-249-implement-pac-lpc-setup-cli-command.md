@@ -11,7 +11,7 @@ tags: [task, feature_implementation, cli, lpc, asset-setup]
 # TASK-249: Implement pac lpc setup CLI Command for LPC Asset Download
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specification: [FW-LPC-CLI.md](../../../product/specs/fw/FW-LPC-CLI.md) (`F-FW-LPC-CLI-001`, `F-FW-LPC-CLI-001-C-001..005`, `F-FW-LPC-CLI-002-C-002`)
@@ -52,16 +52,16 @@ Implement the `pac lpc setup` CLI command (per `F-FW-LPC-CLI-001`) using the liv
 *Explicitly Out of Scope (Follow-Up Task):* Per-character credit extraction (`<character_id>_credits.csv` / `.txt` during `pac sprite build` and `pac lpc-creator` exports).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `pac lpc setup` is registered under a new `pac lpc` Click group in `src/paccli/main.py` and accepts `--assets-dir <path>` (default: `localtools/lpc-spritesheets/`), `--force`, and `--skip-examples`.
-- [ ] Running `pac lpc setup` against an already non-empty target directory without `--force` aborts cleanly with an actionable `click.ClickException` message; with `--force`, it refreshes the target directory.
-- [ ] If `git` is missing from `PATH` or `git clone` fails, `pac lpc setup` exits with a clear `click.ClickException` and cleans up the temporary directory.
-- [ ] `universal/` subdirectories are flattened (`<folder>/universal/*.png` → `<folder>/*.png`) and sibling per-animation subfolders under a `universal/`-containing parent are skipped; all other PNGs are imported preserving relative paths with no 832×1344 size filter.
-- [ ] Upstream `CREDITS.csv` and available license files (`LICENSE`, `cc-by-sa-3_0.txt`, `gpl-3_0.txt`) are copied into `<assets-dir>/`, and a transparent `832x1344` RGBA `background.png` is generated in `<assets-dir>/`.
-- [ ] Post-import verification confirms `background.png`, non-empty `CREDITS.csv` (header + ≥1 row), and expected category folders (`body`, `head`, `torso`, `legs`, `hair`) exist and contain PNGs, printing a structured summary.
-- [ ] Unless `--skip-examples` is set, `example_detective` and `example_elder` are generated under `<assets-dir>/examples/<character_id>/` with `<id>_definition.yaml`, `<id>_sheet.png` (`832x1344` RGBA), and `<id>.yaml` (validated `SpriteManifestModel`).
-- [ ] `pac lpc-creator` missing-assets error message directs users to run `pac lpc setup`.
-- [ ] User & project docs are updated: [cli-reference.md](../../../user/framework/cli-reference.md) (`pac lpc setup` section + `F-FW-LPC-CLI-001` traceability row per `P-DOC-SPC-008`), [docs/user/framework/README.md](../../../user/framework/README.md), [lpc-sprite-creator.md](../../../user/designer/lpc-sprite-creator.md) (setup prerequisite note), [docs/user/designer/README.md](../../../user/designer/README.md), [README.md](../../../../README.md), [localtools/README.md](../../../../localtools/README.md), and `.agents/skills/lpcg-builder/scripts/build_lpc_character.py` (fix stale `pacframework.cli.commands.sprite` import).
-- [ ] All unit tests run completely offline/headless (mocking `git clone` with synthetic local fixtures) and pass `poetry run python run_qa.py` with ≥90% coverage.
+- [x] `pac lpc setup` is registered under a new `pac lpc` Click group in `src/paccli/main.py` and accepts `--assets-dir <path>` (default: `localtools/lpc-spritesheets/`), `--force`, and `--skip-examples`.
+- [x] Running `pac lpc setup` against an already non-empty target directory without `--force` aborts cleanly with an actionable `click.ClickException` message; with `--force`, it refreshes the target directory.
+- [x] If `git` is missing from `PATH` or `git clone` fails, `pac lpc setup` exits with a clear `click.ClickException` and cleans up the temporary directory.
+- [x] `universal/` subdirectories are flattened (`<folder>/universal/*.png` → `<folder>/*.png`) and sibling per-animation subfolders under a `universal/`-containing parent are skipped; all other PNGs are imported preserving relative paths with no 832×1344 size filter.
+- [x] Upstream `CREDITS.csv` and available license files (`LICENSE`, `cc-by-sa-3_0.txt`, `gpl-3_0.txt`) are copied into `<assets-dir>/`, and a transparent `832x1344` RGBA `background.png` is generated in `<assets-dir>/`.
+- [x] Post-import verification confirms `background.png`, non-empty `CREDITS.csv` (header + ≥1 row), and expected category folders (`body`, `head`, `torso`, `legs`, `hair`) exist and contain PNGs, printing a structured summary.
+- [x] Unless `--skip-examples` is set, `example_detective` and `example_elder` are generated under `<assets-dir>/examples/<character_id>/` with `<id>_definition.yaml`, `<id>_sheet.png` (`832x1344` RGBA), and `<id>.yaml` (validated `SpriteManifestModel`).
+- [x] `pac lpc-creator` missing-assets error message directs users to run `pac lpc setup`.
+- [x] User & project docs are updated: [cli-reference.md](../../../user/framework/cli-reference.md) (`pac lpc setup` section + `F-FW-LPC-CLI-001` traceability row per `P-DOC-SPC-008`), [docs/user/framework/README.md](../../../user/framework/README.md), [lpc-sprite-creator.md](../../../user/designer/lpc-sprite-creator.md) (setup prerequisite note), [docs/user/designer/README.md](../../../user/designer/README.md), [README.md](../../../../README.md), [localtools/README.md](../../../../localtools/README.md), and `.agents/skills/lpcg-builder/scripts/build_lpc_character.py` (fix stale `pacframework.cli.commands.sprite` import).
+- [x] All unit tests run completely offline/headless (mocking `git clone` with synthetic local fixtures) and pass `poetry run python run_qa.py` with ≥90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -183,10 +183,11 @@ Implement the `pac lpc setup` CLI command (per `F-FW-LPC-CLI-001`) using the liv
 - [x] Offline/headless unit tests pass full QA gate with ≥90% coverage.
 
 ### 2. Compliance & Audit Checklist
+- [x] Full QA gate passed (`poetry run python run_qa.py`)
 - [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 - [x] `DOC-SPC-002` / `DOC-SPC-006` / `P-DOC-SPC-007` / `P-DOC-SPC-008` verified with 0 drift.
 
-### 3. Automated QA Gate Output (`poetry run python run_qa.py`)
+### 3. Test & Verification Output
 ```text
 ========================================================================
   SUMMARY (92.39s elapsed)
@@ -214,9 +215,28 @@ Implement the `pac lpc setup` CLI command (per `F-FW-LPC-CLI-001`) using the liv
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-- None
 
----
+### 1. Quantitative Metrics
+- **User Turns / Agent Steps:** 13 user turns / 97 agent steps
+- **Phases (Tools & Turns):** Prep: 88 tools (10 user turns) | Impl: 64 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 9 calls (before first code edit) | Prep Orient: 88 calls
+- **Total Tool Invocations:** 152
+- **Top Tools:** `read_file`: 40 (26.3%), `run_command`: 39 (25.7%), `update_focus`: 27 (17.8%), `edit_file`: 27 (17.8%), `write_file`: 7 (4.6%)
+- **Code Churn:** +1324 / -140 lines (Net: +1184, Total: 1464 across 20 files)
+- **Read-to-Write Ratio:** 1.40 | **AST-to-View Ratio:** 0.07 | **Targeted Inspection Ratio:** 0.10
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
+
+### 3. Detected Recurrences & Lessons Evaluated
+- 💡 Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+
+### 4. Actionable Lessons Learned for Repository
+- Proving external upstream workflows live in an isolated temp directory before design-freeze caught two critical hidden constraints early (`lpcg-build` requires `background.png`, and the legacy `import_from_ulpcscg.py` left `CREDITS.csv` empty on Windows due to backslash path keys), eliminating both `buxx/lpcg` and `standard-imghdr` dependencies.
+- Pre-checking `[tool.compliance.keyword_only_calls]` in `pyproject.toml` during `/review-task` prevented late `P-CDE-PYT-007` failures on Pillow, `csv.DictReader`, and builtin exceptions.
+- The independent read-only audit subagent effectively surfaced two edge-case test coverage gaps (temp dir cleanup on failure and empty/invalid `CREDITS.csv` verification) prior to the final `run_qa.py` run.
+
 
 ## V. Post-Implementation & Archiving
 - [ ] Archive session logs and move task to `docs/engineering/tasks/archive/`.
