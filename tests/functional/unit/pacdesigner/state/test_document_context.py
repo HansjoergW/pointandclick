@@ -311,3 +311,43 @@ def test_static_audio_emitter_facade_and_visibility_rename() -> None:
     assert removed is not None
     assert ctx.selected_item_id is None
     assert ctx.remove_static_audio_emitter(emitter_id="wind_loop") is None
+
+
+@pytest.mark.spec("F-DSN-PROJECT-IO-007-C-003")
+def test_create_new_scene_sets_dirty_clears_path_and_undo_stack() -> None:
+    """Verify create_new_scene initializes an unsaved dirty scene, clears undo stack, and emits scene_loaded."""
+    from pacframework.core.navigation import PixelPoint, PixelPolygon
+    from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel, WalkboxModel
+
+    ctx = DocumentContext()
+    loaded_events: list[bool] = []
+    ctx.scene_loaded.connect(lambda: loaded_events.append(True))
+
+    new_scene = SceneModel(
+        id="room_fresh",
+        player=PlayerSceneModel(
+            start_point=PixelPoint(x=100, y=100),
+            walkboxes=[
+                WalkboxModel(
+                    id="walkbox_1",
+                    polygon=PixelPolygon(
+                        vertices=[
+                            PixelPoint(x=0, y=0),
+                            PixelPoint(x=200, y=0),
+                            PixelPoint(x=200, y=200),
+                            PixelPoint(x=0, y=200),
+                        ]
+                    ),
+                )
+            ],
+        ),
+        scenery=SceneryModel(),
+        hotspots=[],
+    )
+    ctx.create_new_scene(scene=new_scene)
+
+    assert ctx.scene.id == "room_fresh"
+    assert ctx.file_path is None
+    assert ctx.is_dirty is True
+    assert ctx.undo_stack.count() == 0
+    assert len(loaded_events) == 1

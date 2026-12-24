@@ -240,6 +240,20 @@ class DocumentContext(QObject):
         self.set_selection(item_id=None)
         self.scene_loaded.emit()
 
+    def create_new_scene(self, *, scene: SceneModel) -> None:
+        """Initialize a brand-new scene in memory without writing to disk.
+
+        Args:
+            scene: Schema-valid initial SceneModel.
+        """
+        self._scene = scene
+        self._file_path = None
+        self._visibility.reset_for_scene()
+        self._undo_stack.clear()
+        self._set_dirty(is_dirty=True)
+        self.set_selection(item_id=None)
+        self.scene_loaded.emit()
+
     def save(self, *, path: Path | str | None = None) -> None:
         """Save active scene to file.
 

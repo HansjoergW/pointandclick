@@ -92,7 +92,12 @@ def designer_app(
 
     yield window
 
-    window.close()
+    from unittest.mock import patch
+
+    from PySide6.QtWidgets import QMessageBox
+
+    with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Discard):
+        window.close()
 
 
 @pytest.fixture

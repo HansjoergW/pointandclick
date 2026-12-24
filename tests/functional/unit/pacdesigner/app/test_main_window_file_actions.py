@@ -20,12 +20,65 @@ class TestMainWindowFileActions:
         mock_window._context.save.assert_called_once()
 
     def test_action_save_as_scene_suppresses_disk_watcher(self, tmp_path: Path) -> None:
-        """Saving as a new path suppresses the next disk watcher notification."""
+        """Saving as a new path suppresses the next disk watcher notification and pre-fills scenes path."""
         mock_window = MagicMock()
-        target_path = str(tmp_path / "room_new.yaml")
+        mock_window._context.project_root = tmp_path
+        mock_window._context.scene.id = "room_new"
+        target_path = str(tmp_path / "assets" / "data" / "scenes" / "room_new.yaml")
 
-        with patch("PySide6.QtWidgets.QFileDialog.getSaveFileName", return_value=(target_path, "YAML")):
-            MainWindowFileActions.action_save_as_scene(window=mock_window)
+        with patch("PySide6.QtWidgets.QFileDialog.getSaveFileName", return_value=(target_path, "YAML")) as mock_dlg:
+            saved = MainWindowFileActions.action_save_as_scene(window=mock_window)
 
+        assert saved is True
+        assert (tmp_path / "assets" / "data" / "scenes").is_dir()
+        assert mock_dlg.call_args.args[2] == target_path
         mock_window._workspace_coordinator.suppress_next_disk_change.assert_called_once()
         mock_window._context.save.assert_called_once_with(path=target_path)
+
+    def test_action_save_as_scene_returns_false_when_cancelled(self, tmp_path: Path) -> None:
+        """Cancelling Save Scene As returns False without calling context.save."""
+        mock_window = MagicMock()
+        mock_window._context.project_root = tmp_path
+        mock_window._context.scene.id = "room_new"
+
+        with patch("PySide6.QtWidgets.QFileDialog.getSaveFileName", return_value=("", "")):
+            saved = MainWindowFileActions.action_save_as_scene(window=mock_window)
+
+        assert saved is False
+        mock_window._context.save.assert_not_called()
+
+    def test_action_new_scene_creates_default_model_and_stops_preview(self, tmp_path: Path) -> None:
+        """Confirming NewSceneDialog stops preview and initializes a valid in-memory SceneModel."""
+        from PySide6.QtWidgets import QDialog
+
+        mock_window = MagicMock()
+        mock_window._context.project_root = tmp_path
+        mock_window._context.discover_scenes.return_value = []
+        mock_window._workspace_coordinator.prepare_scene_switch.return_value = True
+
+        with patch("pacdesigner.app.main_window_file_actions.NewSceneDialog") as mock_dlg_cls:
+            mock_dlg = mock_dlg_cls.return_value
+            mock_dlg.exec.return_value = QDialog.DialogCode.Accepted
+            mock_dlg.scene_id = "room_cellar"
+            mock_dlg.background_image = None
+
+            MainWindowFileActions.action_new_scene(window=mock_window)
+
+        mock_window._preview_coordinator.action_stop_preview.assert_called_once()
+        mock_window._context.create_new_scene.assert_called_once()
+        created = mock_window._context.create_new_scene.call_args.kwargs["scene"]
+        assert created.id == "room_cellar"
+        assert len(created.player.walkboxes) == 1
+        assert created.player.walkboxes[0].id == "walkbox_1"
+        assert created.player.start_point is not None
+        assert created.hotspots == []
+
+    def test_action_open_project_respects_unsaved_changes_guard(self, tmp_path: Path) -> None:
+        """Cancelling unsaved-changes guard aborts Open Project before folder selection."""
+        mock_window = MagicMock()
+        mock_window._workspace_coordinator.prepare_scene_switch.return_value = False
+
+        with patch("PySide6.QtWidgets.QFileDialog.getExistingDirectory") as mock_dir:
+            MainWindowFileActions.action_open_project(window=mock_window)
+
+        mock_dir.assert_not_called()

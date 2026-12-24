@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T10:19:35.256143+00:00",
+  "generated_at": "2026-12-24T10:26:08.674923+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -40,7 +40,7 @@
     "tests/functional/e2e/pacdesigner/conftest.py": {
       "summary": "Pytest fixtures and configuration for pacdesigner End-to-End (E2E) tests.",
       "category": "e2e",
-      "hash": "sha256:5006b0ffb749556b61ba0f8151138921d992723462f8ef3025d7271d7db0d59b",
+      "hash": "sha256:48dbf670c43c95fd86cf7b8a96ccc639a10685355e9beb2ece9b270f2606b543",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -755,10 +755,11 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:7551483dba963b98a3710828f4f513b62716f778c46608c56db8cb5e048bac69",
+      "hash": "sha256:b64ed84a4a6512ebbb6651f6efee8c8ee4e3fda000902d2fe968ffb9de5747ae",
       "compliance_rules": [],
       "test_cases": [
         "test_actions_disable_gracefully_without_active_scene",
+        "test_close_event_guards_unsaved_changes",
         "test_lpc_sprite_creator_menu_and_toolbar_actions",
         "test_main_window_close_event_stops_preview",
         "test_main_window_initialization",
@@ -772,6 +773,7 @@
         "test_main_window_tool_actions",
         "test_menu_actions_bind_standard_keyboard_shortcuts",
         "test_menu_bar_hierarchy_and_tools_menu_cleanup",
+        "test_new_scene_shell_entry_points_and_dirty_title_status",
         "test_pacdesigner_main_cli",
         "test_pin_game_pane_action_toggles_canvas_and_persists_settings",
         "test_status_bar_updates_coordinates_on_canvas_cursor_move"
@@ -780,12 +782,18 @@
     "tests/functional/unit/pacdesigner/app/test_main_window_file_actions.py": {
       "summary": "Unit tests for MainWindowFileActions disk-watcher suppression on save.",
       "category": "unit",
-      "hash": "sha256:3a1188586902ce7829e6da2a4f2b8ba1c7ba5e51e2b05d0f6a91b255ebae7c0e",
+      "hash": "sha256:f4f1dd762b2f429d020b9978fad6a587aa868b3c1fe5fe656fdd6d19f88762d3",
       "compliance_rules": [],
       "test_cases": [
         "TestMainWindowFileActions",
+        "TestMainWindowFileActions.test_action_new_scene_creates_default_model_and_stops_preview",
+        "TestMainWindowFileActions.test_action_open_project_respects_unsaved_changes_guard",
+        "TestMainWindowFileActions.test_action_save_as_scene_returns_false_when_cancelled",
         "TestMainWindowFileActions.test_action_save_as_scene_suppresses_disk_watcher",
         "TestMainWindowFileActions.test_action_save_scene_suppresses_disk_watcher",
+        "test_action_new_scene_creates_default_model_and_stops_preview",
+        "test_action_open_project_respects_unsaved_changes_guard",
+        "test_action_save_as_scene_returns_false_when_cancelled",
         "test_action_save_as_scene_suppresses_disk_watcher",
         "test_action_save_scene_suppresses_disk_watcher"
       ]
@@ -824,12 +832,13 @@
     "tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py": {
       "summary": "Unit tests for WorkspaceCoordinator.",
       "category": "unit",
-      "hash": "sha256:6a0850d465a1dea13f692b67eae755aa01c87d96ecc45a19d89f9e8dc56cd922",
+      "hash": "sha256:eea5d1ba46c02ad9faefd945b07e982777c5e2fd8078978d8cfaf988348dbd2e",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_spritesheets_dir_persistence",
         "test_on_external_file_modified",
         "test_on_project_root_changed_none",
+        "test_prepare_scene_switch_aborts_when_save_cancelled_and_handles_clean",
         "test_prepare_scene_switch_clean",
         "test_prepare_scene_switch_dirty_cancel",
         "test_prepare_scene_switch_dirty_discard",
@@ -868,7 +877,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py": {
       "summary": "Tests for StaticDrawing strategy.",
       "category": "unit",
-      "hash": "sha256:7643d4acfc06443d809192cb98c2e087b9296fd04dcfe6aa435589bbdaf49ec4",
+      "hash": "sha256:37abdb63d6b3eaa665e10c85f43a3ce589ba0772949f5669f415de55301642c5",
       "compliance_rules": [],
       "test_cases": [
         "test_static_drawing_applies_load_time_flip_for_standalone_and_cropped",
@@ -1466,6 +1475,16 @@
         "test_audio_preview_picker_lists_and_selects"
       ]
     },
+    "tests/functional/unit/pacdesigner/dialogs/test_new_scene_dialog.py": {
+      "summary": "Unit tests for NewSceneDialog validation and optional background selection.",
+      "category": "unit",
+      "hash": "sha256:5e4f2b4b8b7664698624b14193b854c1a56f6c799b22eb3c6ae06c61b7407126",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_new_scene_dialog_optional_background_picker_and_clear",
+        "test_new_scene_dialog_validates_scene_id_and_uniqueness"
+      ]
+    },
     "tests/functional/unit/pacdesigner/dialogs/test_scoped_asset_picker.py": {
       "summary": "Unit tests for ScopedAssetPicker and ThumbnailCache.",
       "category": "unit",
@@ -1998,9 +2017,10 @@
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
       "summary": "Tests for DocumentContext state management and native Qt Signals.",
       "category": "unit",
-      "hash": "sha256:1f9cdfc9beb3c32ab37fca5623dec6077739d0bca3186fd37708aa9e923735ab",
+      "hash": "sha256:3dc1dafb0fea12130126d3dc8cab3e2a84e7ed26967cacedd7b5646a5a9277b7",
       "compliance_rules": [],
       "test_cases": [
+        "test_create_new_scene_sets_dirty_clears_path_and_undo_stack",
         "test_document_context_initialization",
         "test_document_context_master_pane_and_entity_visibility",
         "test_document_context_mutations",

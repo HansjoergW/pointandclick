@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T10:18:35.822048+00:00",
+  "generated_at": "2026-12-24T10:26:07.409760+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1531,7 +1531,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:ecab1ea6f45f2fd911b460360dc4fcc9718bf8b7b6996cf6c52597b10627ab30",
+      "hash": "sha256:103d06db70ed4c30327c28d20c342579f1ddcb11f975b07c6a44bcee4ae377b8",
       "symbols": [
         "MainWindow"
       ]
@@ -1539,7 +1539,7 @@
     "src/pacdesigner/app/main_window_file_actions.py": {
       "summary": "File dialog and scene IO action handlers for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:4cf3e05877b09e7340c0c2a9225c9cdccbbf94e31a3661c927f78439bdcdf2f2",
+      "hash": "sha256:042b8bc5ebb60f46276f402cc04e82ce7fd2576d8208caf36c5b090276336ac2",
       "symbols": [
         "MainWindowFileActions"
       ]
@@ -1563,7 +1563,7 @@
     "src/pacdesigner/app/workspace_coordinator.py": {
       "summary": "Coordinator managing workspace persistence, scene configuration, and preview lifecycle.",
       "layer": "designer.app",
-      "hash": "sha256:4a37790da1d38e00614f3a1c0f23373707db33112472149489125046a2ba7965",
+      "hash": "sha256:092aa5b4517932e1eaca6599410595cc3e81ca0f94ec0aa6d66bacfd2bfb46b1",
       "symbols": [
         "WorkspaceCoordinator"
       ]
@@ -2131,10 +2131,11 @@
     "src/pacdesigner/dialogs/__init__.py": {
       "summary": "Package exports for scoped asset picker dialogs.",
       "layer": "designer.dialogs",
-      "hash": "sha256:2c92e31a45e13735949e6a4fc1aa2ce127ff957c8db96b539f2d5e0a82011b65",
+      "hash": "sha256:c2e71096e95a119a4ab99efd488bb52db1050d321d3981af2e4efaba4c449b65",
       "symbols": [
         "AssetSelection",
         "AudioPreviewPicker",
+        "NewSceneDialog",
         "ScopedAssetPicker",
         "ThumbnailCache"
       ]
@@ -2153,6 +2154,14 @@
       "hash": "sha256:cf24ebecbbb7fb6b11be4244c3ce8fccf2e09aacbcfb23b93367025be577d260",
       "symbols": [
         "AudioPreviewPicker"
+      ]
+    },
+    "src/pacdesigner/dialogs/new_scene_dialog.py": {
+      "summary": "Lightweight modal dialog for initializing a brand-new scene in pacdesigner.",
+      "layer": "designer.dialogs",
+      "hash": "sha256:e97a4a3060f5cb66ab7539e26b0cfebe6ea0a29c385d7141b1219165ef885c22",
+      "symbols": [
+        "NewSceneDialog"
       ]
     },
     "src/pacdesigner/dialogs/scoped_asset_picker.py": {
@@ -2645,7 +2654,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:4da3677a148befe5bb1a9c471c7f1b3e239319e97dc7b07788d0e58f6b4e6500",
+      "hash": "sha256:3879152342e2a9e24c707fa2615b0ffdbc0c2f99e66c3ce8fc3f184f3028b811",
       "symbols": [
         "DocumentContext"
       ]

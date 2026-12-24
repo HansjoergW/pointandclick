@@ -222,7 +222,7 @@ pyside6_qt = [
     "drawLine", "drawEllipse", "drawRect", "drawPixmap", "united", "adjusted", "translated", "transformed", "at",
     "removeWidget", "takeAt", "removeFromGroup", "moveTo", "lineTo", "drawText",
     "addStretch", "addLayout", "indexAt", "fillRect", "translate", "drawPolygon", "setPen", "setBrush",
-    "drawPath", "setSectionResizeMode", "resizeSection", "restoreGeometry", "removePath", "value",
+    "drawPath", "setSectionResizeMode", "resizeSection", "restoreGeometry", "removePath", "value", "button",
     "itemText", "entryList", "installEventFilter", "removeEventFilter", "eventFilter", "standardIcon",
     "information", "about", "c", "validate", "fixup", "valueFromText", "textFromValue"
 ]

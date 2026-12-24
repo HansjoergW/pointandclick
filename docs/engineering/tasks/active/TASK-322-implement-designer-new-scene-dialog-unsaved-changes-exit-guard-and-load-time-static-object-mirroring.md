@@ -56,13 +56,13 @@ Implement all three `SPEC-SESSION-021` features end-to-end across `pacframework`
 3. **Load-Time Horizontal/Vertical Mirroring (`F-FW-SCENE-RENDERING-004-C-005`, `F-DSN-INSPECTOR-004-C-010`, `F-DSN-CANVAS-005-C-003`):** Add `flip_x: bool = False` and `flip_y: bool = False` to `StaticImageDrawingModel` and `MovingImageDrawingModel`, applying mirroring strictly at texture/pixmap load time (both standalone PNGs and `Object-Sheet Manifest` regions) with `DrawingInspector` checkboxes and 1:1 `GamePane` parity.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **New Scene Dialog & Entry Points (`F-DSN-PROJECT-IO-007`, `F-DSN-SHELL-005`):**
+- [x] **New Scene Dialog & Entry Points (`F-DSN-PROJECT-IO-007`, `F-DSN-SHELL-005`):**
   - `File -> New Scene...` (`Ctrl+N`, directly above `Open Scene...`) and Toolbar Zone 1 `New Scene` (`file-plus.svg` / `SP_FileIcon`) are enabled whenever a project root is loaded.
   - `NewSceneDialog` validates trimmed non-empty `Scene ID` matching `^[A-Za-z0-9_-]+$` unique across project scene IDs and scene filenames, and provides an optional `background_image` picker via `ScopedAssetPicker`; cancelling leaves the active scene unchanged.
   - Confirming initializes a schema-valid `SceneModel` in memory with default 4-vertex `walkbox_1` (`PixelPolygon` per `DR-007`, sized to selected background or virtual resolution fallback `1920x1080`), centered `player.start_point` (`PixelPoint` inside `walkbox_1` per `DR-001`), empty `hotspots`, and optional `background_image`.
   - Newly initialized scene starts dirty (`file_path=None`, `is_dirty=True`), clears the undo stack, stops any active preview subprocess, and displays `<scene_id>*` in window title and status bar.
   - First `Save Scene` (`Ctrl+S`) opens `Save Scene As...` pre-populated with `<project_root>/assets/data/scenes/<scene_id>.yaml` (creating `assets/data/scenes/` if absent), updates `file_path`, clears dirty state, refreshes the toolbar scene list, and selects the saved scene.
-- [ ] **Unsaved-Changes Exit & Transition Guard (`F-DSN-PROJECT-IO-008`):**
+- [x] **Unsaved-Changes Exit & Transition Guard (`F-DSN-PROJECT-IO-008`):**
   - Closing the window (`closeEvent`, `File -> Exit`, `Ctrl+Q`, close button) when `is_dirty=True` prompts `Save` / `Discard` / `Cancel`.
   - The same guard runs before `New Scene...`, `Open Scene...`, toolbar scene combobox selection (reverting combobox selection on cancel/abort), and `Open Project...`.
   - Choosing `Save` triggers Save / Save As and aborts the transition (`event.ignore()` on exit) if the user cancels the save dialog or saving fails.
@@ -82,9 +82,9 @@ Implement all three `SPEC-SESSION-021` features end-to-end across `pacframework`
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-DSN-PROJECT-IO-007` | Feature | New Scene Initialization and First-Save Persistence (`C-001`..`C-004`) | [ ] | [ ] | [ ] |
-| `F-DSN-PROJECT-IO-008` | Feature | Unsaved Changes Guard on Application Exit and Destructive Transitions (`C-001`..`C-005`) | [ ] | [ ] | [ ] |
-| `F-DSN-SHELL-005` | Feature | New Scene Shell Entry Points and Dirty-State Exit Wiring (`C-001`..`C-003`) | [ ] | [ ] | [ ] |
+| `F-DSN-PROJECT-IO-007` | Feature | New Scene Initialization and First-Save Persistence (`C-001`..`C-004`) | [x] | [x] | [ ] |
+| `F-DSN-PROJECT-IO-008` | Feature | Unsaved Changes Guard on Application Exit and Destructive Transitions (`C-001`..`C-005`) | [x] | [x] | [ ] |
+| `F-DSN-SHELL-005` | Feature | New Scene Shell Entry Points and Dirty-State Exit Wiring (`C-001`..`C-003`) | [x] | [x] | [ ] |
 | `F-FW-SCENE-RENDERING-004-C-005` | Constraint | `flip_x`/`flip_y` on `StaticImageDrawingModel` & `MovingImageDrawingModel` + load-time cached `load_static_image_texture` | [x] | [x] | [ ] |
 | `F-DSN-INSPECTOR-004-C-010` | Constraint | `Flip Horizontal` / `Flip Vertical` checkboxes in `DrawingVisualSection` via atomic `QUndoCommand` | [x] | [x] | [ ] |
 | `F-DSN-CANVAS-005-C-003` | Constraint | Load-time pixmap mirroring in `StaticDrawing` for 1:1 `GamePane` parity | [x] | [x] | [ ] |
@@ -115,7 +115,7 @@ Implement all three `SPEC-SESSION-021` features end-to-end across `pacframework`
     - Source: `src/pacdesigner/canvaspane/drawing/static_drawing.py`, `src/pacdesigner/inspector/drawing_visual_section.py`, `pyproject.toml` (whitelist `"transformed"` / `"flipped"` under `pyside6_qt` if needed)
     - Tests: `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py`, `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py` (NEW), `tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Designer New Scene Dialog, Shell Entry Points & Unified Unsaved-Changes Guard (`DSN-PROJECT-IO`, `DSN-SHELL`)**
+  - [x] **WP3: Designer New Scene Dialog, Shell Entry Points & Unified Unsaved-Changes Guard (`DSN-PROJECT-IO`, `DSN-SHELL`)**
     - Source: `src/pacdesigner/dialogs/new_scene_dialog.py` (NEW), `src/pacdesigner/dialogs/__init__.py`, `src/pacdesigner/state/document_context.py`, `src/pacdesigner/app/workspace_coordinator.py`, `src/pacdesigner/app/main_window_file_actions.py`, `src/pacdesigner/app/main_window.py`
     - Tests: `tests/functional/unit/pacdesigner/dialogs/test_new_scene_dialog.py` (NEW), `tests/functional/unit/pacdesigner/state/test_document_context.py`, `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py`, `tests/functional/unit/pacdesigner/app/test_main_window_file_actions.py`, `tests/functional/unit/pacdesigner/app/test_main_window.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -181,6 +181,14 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] `src/pacdesigner/inspector/drawing_visual_section.py` & `src/pacdesigner/inspector/drawing_inspector.py` (`_build_flip_controls`, `_sync_flip_controls`, `_on_flip_toggled`)
   - [MODIFY] `pyproject.toml` (whitelisted `"transformed"` under `pyside6_qt`)
 
+- [x] **WP3: Designer New Scene Dialog, Shell Entry Points & Unsaved-Changes Exit Guard (`pacdesigner`)**
+  - [NEW] `src/pacdesigner/dialogs/new_scene_dialog.py` & [MODIFY] `src/pacdesigner/dialogs/__init__.py` (`NewSceneDialog`)
+  - [MODIFY] `src/pacdesigner/state/document_context.py` (`create_new_scene`)
+  - [MODIFY] `src/pacdesigner/app/workspace_coordinator.py` (`prepare_scene_switch` with `persist_settings` and save-cancel abort)
+  - [MODIFY] `src/pacdesigner/app/main_window_file_actions.py` (`action_new_scene`, `_build_new_scene_model`, `_resolve_initial_scene_dimensions`, pre-filled `action_save_as_scene`, boolean return values, guarded `action_open_project`)
+  - [MODIFY] `src/pacdesigner/app/main_window.py` (`New Scene...` menu/toolbar action, `closeEvent` guard, `_connect_context_signals`, unsaved combobox/title/status feedback)
+  - [MODIFY] `pyproject.toml` (whitelisted `"button"` under `pyside6_qt`)
+
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/rendering/test_object_sheet.py`
@@ -191,9 +199,18 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py`
   - [NEW] `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py`
 
+- [x] **WP3 Unit Tests**
+  - [NEW] `tests/functional/unit/pacdesigner/dialogs/test_new_scene_dialog.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/state/test_document_context.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/app/test_main_window_file_actions.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/app/test_main_window.py`
+  - [MODIFY] `tests/functional/e2e/pacdesigner/conftest.py` (clean Discard teardown patch)
+
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `is_flipped_x` (`alias="flip_x"`) and `is_flipped_y` (`alias="flip_y"`) on `StaticImageDrawingModel` and `MovingImageDrawingModel` (satisfying `CDE-PYT-016` while preserving `flip_x`/`flip_y` YAML serialization via `populate_by_name=True` and `by_alias=True`) and load-time Arcade 3.3.3 UV-order flipping (`flip_left_right()` / `flip_top_bottom()`) in `load_static_image_texture` with unified cache keys. 13/13 targeted unit tests and `run_qa.py --preflight` passed.
 - **WP2 Completed:** Implemented load-time `QPixmap` mirroring in `StaticDrawing` (`_apply_pixmap_flip`), `UpdateDrawingFlipCommand`, and `Flip Horizontal`/`Flip Vertical` checkboxes in `DrawingVisualSection` / `DrawingInspector` (visible for static/moving, hidden for animated). 18/18 targeted unit tests and `run_qa.py --preflight` passed.
+- **WP3 Completed:** Implemented `NewSceneDialog`, `DocumentContext.create_new_scene`, `MainWindowFileActions.action_new_scene`, pre-filled `Save Scene As...` path, boolean save return values, `WorkspaceCoordinator.prepare_scene_switch` save-cancel abort, and `MainWindow` menu/toolbar/`closeEvent` guard wiring. 50/50 targeted unit tests and `run_qa.py --preflight` passed.
 
 ---
 

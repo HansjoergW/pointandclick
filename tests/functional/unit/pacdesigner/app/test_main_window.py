@@ -428,4 +428,90 @@ def test_main_window_syncs_scrollbars_on_environment_changed(qapp: object, tmp_p
 
     ctx.push_command(command=UpdateWorldBoundsCommand(context=ctx, width=None, height=None))
     assert window._canvas_view._h_scrollbar.maximum() == 0
+    ctx._set_dirty(is_dirty=False)
     window.close()
+
+
+@pytest.mark.spec("F-DSN-SHELL-005-C-001", "F-DSN-SHELL-005-C-002", "F-DSN-SHELL-005-C-003")
+def test_new_scene_shell_entry_points_and_dirty_title_status(qapp: object, tmp_path: Path) -> None:
+    """Verify New Scene menu/toolbar placement, enabled state, and dirty title/status for unsaved new scenes."""
+    from pacframework.core.navigation import PixelPoint, PixelPolygon
+    from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel, WalkboxModel
+
+    ctx = DocumentContext()
+    window = MainWindow(context=ctx)
+
+    # Disabled when no project root is loaded
+    assert not window._new_scene_action.isEnabled()
+
+    # Present in File menu directly above Open Scene...
+    file_menu = window.menuBar().actions()[0].menu()
+    assert file_menu is not None
+    file_items = [act.text().replace("&", "") for act in file_menu.actions() if not act.isSeparator()]
+    assert file_items.index("New Scene...") + 1 == file_items.index("Open Scene...")
+
+    # Enabled once project root is set
+    ctx.set_project_root(project_root=tmp_path)
+    assert window._new_scene_action.isEnabled()
+
+    # Creating a new in-memory scene shows <scene_id> * in title and status bar
+    new_scene = SceneModel(
+        id="room_brand_new",
+        player=PlayerSceneModel(
+            start_point=PixelPoint(x=200, y=100),
+            walkboxes=[
+                WalkboxModel(
+                    id="walkbox_1",
+                    polygon=PixelPolygon(
+                        vertices=[
+                            PixelPoint(x=50, y=50),
+                            PixelPoint(x=350, y=50),
+                            PixelPoint(x=350, y=150),
+                            PixelPoint(x=50, y=150),
+                        ]
+                    ),
+                )
+            ],
+        ),
+        scenery=SceneryModel(),
+        hotspots=[],
+    )
+    ctx.create_new_scene(scene=new_scene)
+    assert "room_brand_new *" in window.windowTitle()
+    assert "room_brand_new*" in window._status_label.text()
+
+    ctx._set_dirty(is_dirty=False)
+    window.close()
+
+
+@pytest.mark.spec("F-DSN-PROJECT-IO-008-C-001", "F-DSN-PROJECT-IO-008-C-003", "F-DSN-PROJECT-IO-008-C-004")
+def test_close_event_guards_unsaved_changes(qapp: object, tmp_path: Path) -> None:
+    """Verify MainWindow.closeEvent ignores close on Cancel/Save-cancel and accepts on Discard."""
+    from PySide6.QtGui import QCloseEvent
+    from PySide6.QtWidgets import QMessageBox
+
+    ctx = DocumentContext()
+    ctx.set_project_root(project_root=tmp_path)
+    window = MainWindow(context=ctx)
+    ctx._set_dirty(is_dirty=True)
+
+    # Cancel aborts close
+    ev_cancel = QCloseEvent()
+    with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Cancel):
+        window.closeEvent(ev_cancel)
+    assert not ev_cancel.isAccepted()
+
+    # Save chosen but Save-As cancelled aborts close
+    ev_save_cancel = QCloseEvent()
+    with (
+        patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Save),
+        patch.object(window, "action_save_scene", return_value=False),
+    ):
+        window.closeEvent(ev_save_cancel)
+    assert not ev_save_cancel.isAccepted()
+
+    # Discard accepts close
+    ev_discard = QCloseEvent()
+    with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Discard):
+        window.closeEvent(ev_discard)
+    assert ev_discard.isAccepted()
