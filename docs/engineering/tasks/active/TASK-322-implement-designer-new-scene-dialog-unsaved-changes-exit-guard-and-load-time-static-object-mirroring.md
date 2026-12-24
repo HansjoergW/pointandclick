@@ -82,12 +82,12 @@ Implement all three `SPEC-SESSION-021` features end-to-end across `pacframework`
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-DSN-PROJECT-IO-007` | Feature | New Scene Initialization and First-Save Persistence (`C-001`..`C-004`) | [x] | [x] | [ ] |
-| `F-DSN-PROJECT-IO-008` | Feature | Unsaved Changes Guard on Application Exit and Destructive Transitions (`C-001`..`C-005`) | [x] | [x] | [ ] |
-| `F-DSN-SHELL-005` | Feature | New Scene Shell Entry Points and Dirty-State Exit Wiring (`C-001`..`C-003`) | [x] | [x] | [ ] |
-| `F-FW-SCENE-RENDERING-004-C-005` | Constraint | `flip_x`/`flip_y` on `StaticImageDrawingModel` & `MovingImageDrawingModel` + load-time cached `load_static_image_texture` | [x] | [x] | [ ] |
-| `F-DSN-INSPECTOR-004-C-010` | Constraint | `Flip Horizontal` / `Flip Vertical` checkboxes in `DrawingVisualSection` via atomic `QUndoCommand` | [x] | [x] | [ ] |
-| `F-DSN-CANVAS-005-C-003` | Constraint | Load-time pixmap mirroring in `StaticDrawing` for 1:1 `GamePane` parity | [x] | [x] | [ ] |
+| `F-DSN-PROJECT-IO-007` | Feature | New Scene Initialization and First-Save Persistence (`C-001`..`C-004`) | [x] | [x] | [x] |
+| `F-DSN-PROJECT-IO-008` | Feature | Unsaved Changes Guard on Application Exit and Destructive Transitions (`C-001`..`C-005`) | [x] | [x] | [x] |
+| `F-DSN-SHELL-005` | Feature | New Scene Shell Entry Points and Dirty-State Exit Wiring (`C-001`..`C-003`) | [x] | [x] | [x] |
+| `F-FW-SCENE-RENDERING-004-C-005` | Constraint | `flip_x`/`flip_y` on `StaticImageDrawingModel` & `MovingImageDrawingModel` + load-time cached `load_static_image_texture` | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-004-C-010` | Constraint | `Flip Horizontal` / `Flip Vertical` checkboxes in `DrawingVisualSection` via atomic `QUndoCommand` | [x] | [x] | [x] |
+| `F-DSN-CANVAS-005-C-003` | Constraint | Load-time pixmap mirroring in `StaticDrawing` for 1:1 `GamePane` parity | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - `StaticImageDrawingModel` (`src/pacframework/rendering/drawables/static_image.py`) and `MovingImageDrawingModel` (`src/pacframework/rendering/drawables/moving_image.py`): add `flip_x: bool = Field(default=False, ...)` and `flip_y: bool = Field(default=False, ...)`.
@@ -119,7 +119,7 @@ Implement all three `SPEC-SESSION-021` features end-to-end across `pacframework`
     - Source: `src/pacdesigner/dialogs/new_scene_dialog.py` (NEW), `src/pacdesigner/dialogs/__init__.py`, `src/pacdesigner/state/document_context.py`, `src/pacdesigner/app/workspace_coordinator.py`, `src/pacdesigner/app/main_window_file_actions.py`, `src/pacdesigner/app/main_window.py`
     - Tests: `tests/functional/unit/pacdesigner/dialogs/test_new_scene_dialog.py` (NEW), `tests/functional/unit/pacdesigner/state/test_document_context.py`, `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py`, `tests/functional/unit/pacdesigner/app/test_main_window_file_actions.py`, `tests/functional/unit/pacdesigner/app/test_main_window.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: E2E Tests, Use Cases, `e2e_coverage.yaml`, Spec Status Sync & User Docs (`DOC-SPC-006`)**
+  - [x] **WP4: E2E Tests, Use Cases, `e2e_coverage.yaml`, Spec Status Sync & User Docs (`DOC-SPC-006`)**
     - E2E Tests: `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py` (extend for `F-DSN-PROJECT-IO-007`, `F-DSN-PROJECT-IO-008`, `F-DSN-SHELL-005`), `tests/functional/e2e/pacdesigner/test_e2e_static_object_flip.py` (NEW for `F-DSN-INSPECTOR-004-C-010`, `F-DSN-CANVAS-005-C-003`), `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py` (extend for `F-FW-SCENE-RENDERING-004-C-005`).
     - Docs & Traceability: update `docs/product/usecases/dsn/UC-DSN-006-workspace-lifecycle-and-preview-staging.md`, `UC-DSN-008-shell-menus-toolbar-and-dock-layout.md`, `UC-DSN-003-property-inspector-editing-and-component-lifecycle.md`, `docs/product/usecases/fw/UC-FW-004-scene-rendering-parallax-and-sprites.md`, register hash-verified entries in `docs/product/usecases/dsn/e2e_coverage.yaml` & `docs/product/usecases/fw/e2e_coverage.yaml`, promote implemented spec items from `DEFINED`/`false` to `IMPLEMENTED`/`true`, and update `docs/user/designer/` & `docs/user/framework/`.
     - Gate: Targeted E2E pytest + `poetry run python -m tools.ase_compliance e2e-coverage --context dsn --only-uncovered` + `poetry run python -m tools.ase_compliance e2e-coverage --context fw --only-uncovered` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -207,10 +207,19 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] `tests/functional/unit/pacdesigner/app/test_main_window.py`
   - [MODIFY] `tests/functional/e2e/pacdesigner/conftest.py` (clean Discard teardown patch)
 
+- [x] **WP4 E2E Tests, Coverage & Documentation**
+  - [MODIFY] `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py`
+  - [NEW] `tests/functional/e2e/pacdesigner/test_e2e_static_object_flip.py`
+  - [MODIFY] `tests/functional/e2e/pacframework/support/gameplay_driver.py` & `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py`
+  - [MODIFY] `docs/product/usecases/dsn/e2e_coverage.yaml` & `docs/product/usecases/fw/e2e_coverage.yaml`
+  - [MODIFY] `docs/product/specs/dsn/DSN-PROJECT-IO.md`, `DSN-SHELL.md`, `DSN-INSPECTOR.md`, `DSN-CANVAS.md`, `docs/product/specs/fw/FW-SCENE-RENDERING.md` (promoted to `IMPLEMENTED` / `tested: true`)
+  - [MODIFY] `docs/user/designer/workspace-and-shell.md`, `docs/user/designer/property-inspectors.md`
+
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `is_flipped_x` (`alias="flip_x"`) and `is_flipped_y` (`alias="flip_y"`) on `StaticImageDrawingModel` and `MovingImageDrawingModel` (satisfying `CDE-PYT-016` while preserving `flip_x`/`flip_y` YAML serialization via `populate_by_name=True` and `by_alias=True`) and load-time Arcade 3.3.3 UV-order flipping (`flip_left_right()` / `flip_top_bottom()`) in `load_static_image_texture` with unified cache keys. 13/13 targeted unit tests and `run_qa.py --preflight` passed.
 - **WP2 Completed:** Implemented load-time `QPixmap` mirroring in `StaticDrawing` (`_apply_pixmap_flip`), `UpdateDrawingFlipCommand`, and `Flip Horizontal`/`Flip Vertical` checkboxes in `DrawingVisualSection` / `DrawingInspector` (visible for static/moving, hidden for animated). 18/18 targeted unit tests and `run_qa.py --preflight` passed.
 - **WP3 Completed:** Implemented `NewSceneDialog`, `DocumentContext.create_new_scene`, `MainWindowFileActions.action_new_scene`, pre-filled `Save Scene As...` path, boolean save return values, `WorkspaceCoordinator.prepare_scene_switch` save-cancel abort, and `MainWindow` menu/toolbar/`closeEvent` guard wiring. 50/50 targeted unit tests and `run_qa.py --preflight` passed.
+- **WP4 Completed:** Added Designer & Framework E2E tests (`test_workspace_lifecycle_e2e.py`, `test_e2e_static_object_flip.py`, `test_e2e_fw_scene_rendering.py`), hash-verified `e2e_coverage.yaml` entries (0 uncovered `TASK-322` items across `dsn` & `fw`), promoted all 6 spec items to `IMPLEMENTED`/`true`, and updated Designer user guides (`workspace-and-shell.md`, `property-inspectors.md`). 6/6 targeted E2E tests and `run_qa.py --preflight` passed.
 
 ---
 

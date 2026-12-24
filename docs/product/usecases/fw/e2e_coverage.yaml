@@ -269,6 +269,10 @@ covered:
   F-FW-UI-HUD-005-C-001:
     hash: "bc1b3"
     by: [UC-FW-009]
+  # --- SPEC-SESSION-021 / TASK-322 ---
+  F-FW-SCENE-RENDERING-004-C-005:
+    hash: "9a056"
+    by: [UC-FW-004]
 
   # --- UC-FW-010 (FW-AUDIO) ---
   F-FW-AUDIO-001-C-001:

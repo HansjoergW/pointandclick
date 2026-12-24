@@ -980,6 +980,58 @@ covered:
   F-DSN-CANVAS-017-C-004:
     hash: "459f5"
     by: [UC-DSN-016]
+  # --- SPEC-SESSION-021 / TASK-322 ---
+  F-DSN-PROJECT-IO-007:
+    hash: "4aa76"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-007-C-001:
+    hash: "5f22c"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-007-C-002:
+    hash: "af641"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-007-C-003:
+    hash: "b8c85"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-007-C-004:
+    hash: "0ebb5"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-008:
+    hash: "aa163"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-008-C-001:
+    hash: "3b0e5"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-008-C-002:
+    hash: "89999"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-008-C-003:
+    hash: "95765"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-008-C-004:
+    hash: "6b014"
+    by: [UC-DSN-006]
+  F-DSN-PROJECT-IO-008-C-005:
+    hash: "b4d7c"
+    by: [UC-DSN-006]
+  F-DSN-SHELL-005:
+    hash: "7304e"
+    by: [UC-DSN-008]
+  F-DSN-SHELL-005-C-001:
+    hash: "d12f5"
+    by: [UC-DSN-008]
+  F-DSN-SHELL-005-C-002:
+    hash: "924c6"
+    by: [UC-DSN-008]
+  F-DSN-SHELL-005-C-003:
+    hash: "a4f61"
+    by: [UC-DSN-008]
+  F-DSN-INSPECTOR-004-C-010:
+    hash: "d85ae"
+    by: [UC-DSN-003]
+  F-DSN-CANVAS-005-C-003:
+    hash: "edcac"
+    by: [UC-DSN-003]
 
 implicit: {}
 

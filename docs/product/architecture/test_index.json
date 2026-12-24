@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T10:26:08.674923+00:00",
+  "generated_at": "2026-12-24T10:32:55.043223+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -294,6 +294,15 @@
         "test_e2e_static_audio_emitter_inspector_validation_and_editing"
       ]
     },
+    "tests/functional/e2e/pacdesigner/test_e2e_static_object_flip.py": {
+      "summary": "End-to-end tests for load-time horizontal/vertical static object mirroring in pacdesigner.",
+      "category": "e2e",
+      "hash": "sha256:73caedab6e182677f803e0b82a94dd253da1084db245de9815f1afec9c1ce862",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_e2e_static_object_flip_inspector_and_canvas"
+      ]
+    },
     "tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py": {
       "summary": "End-to-End test for walkbox multi-vertex manipulation and undo/redo.",
       "category": "e2e",
@@ -325,9 +334,10 @@
     "tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py": {
       "summary": "End-to-end tests for pacdesigner workspace lifecycle and preview staging.",
       "category": "e2e",
-      "hash": "sha256:0c22aa779a30fe316d7ea5f830252b595b97cd6ab31f6bb3bf8871e17d07d196",
+      "hash": "sha256:b7ced4d9b112f1c4f62702180cafad42c8e8cb6209d001799cf5db236f4fb2e3",
       "compliance_rules": [],
       "test_cases": [
+        "test_e2e_new_scene_initialization_first_save_and_exit_guard",
         "test_e2e_workspace_session_and_staging"
       ]
     },
@@ -362,7 +372,7 @@
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:04530b154684983c8a9ce1ad9dc49b6ac1964ba1246281fbb33e013047720866",
+      "hash": "sha256:0f74505766ab9b70d504bfad9301bae9cb4a9f90aa801b163a726aacb495e92b",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -461,9 +471,10 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py": {
       "summary": "End-to-End tests for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites.",
       "category": "e2e",
-      "hash": "sha256:85f735b7404360f04d10de691505d5a7ee862d3a55076ae43b915338073b12ca",
+      "hash": "sha256:641ae0e244ea2229ecca1c54c28e9700c5c5cb4500e2bf8ca5f14241c185504c",
       "compliance_rules": [],
       "test_cases": [
+        "test_e2e_fw_static_and_moving_drawable_load_time_flip",
         "test_scene_global_perspective_scaling_inheritance_override_and_disable",
         "test_scene_rendering_parallax_perspective_and_sprites"
       ]

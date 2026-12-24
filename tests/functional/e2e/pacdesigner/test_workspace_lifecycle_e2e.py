@@ -55,3 +55,82 @@ def test_e2e_workspace_session_and_staging(
     driver.step(description="Step 5: Close MainWindow cleanly and verify .pac/scenes/<id>.json persisted")
     driver.close_window()
     assert (designer_sandbox / ".pac" / "scenes" / f"{context.scene.id}.json").exists()
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-DSN-006")
+@pytest.mark.usecase("UC-DSN-008")
+@pytest.mark.feature("F-DSN-PROJECT-IO-007", hash="4aa76")
+@pytest.mark.feature("F-DSN-PROJECT-IO-008", hash="aa163")
+@pytest.mark.feature("F-DSN-SHELL-005", hash="7304e")
+@pytest.mark.constraint("F-DSN-PROJECT-IO-007-C-001", hash="5f22c")
+@pytest.mark.constraint("F-DSN-PROJECT-IO-007-C-002", hash="af641")
+@pytest.mark.constraint("F-DSN-PROJECT-IO-007-C-003", hash="b8c85")
+@pytest.mark.constraint("F-DSN-PROJECT-IO-007-C-004", hash="0ebb5")
+@pytest.mark.constraint("F-DSN-PROJECT-IO-008-C-001", hash="3b0e5")
+@pytest.mark.constraint("F-DSN-PROJECT-IO-008-C-002", hash="89999")
+@pytest.mark.constraint("F-DSN-PROJECT-IO-008-C-003", hash="95765")
+@pytest.mark.constraint("F-DSN-PROJECT-IO-008-C-004", hash="6b014")
+@pytest.mark.constraint("F-DSN-PROJECT-IO-008-C-005", hash="b4d7c")
+@pytest.mark.constraint("F-DSN-SHELL-005-C-001", hash="d12f5")
+@pytest.mark.constraint("F-DSN-SHELL-005-C-002", hash="924c6")
+@pytest.mark.constraint("F-DSN-SHELL-005-C-003", hash="a4f61")
+def test_e2e_new_scene_initialization_first_save_and_exit_guard(
+    designer_driver: DesignerAppDriver,
+    designer_sandbox: Path,
+) -> None:
+    """Verify New Scene creation via shell action, pre-filled first save, and unsaved-changes exit guard."""
+    from unittest.mock import patch
+
+    from PySide6.QtGui import QCloseEvent
+    from PySide6.QtWidgets import QDialog, QMessageBox
+
+    driver = designer_driver
+    window = driver.window
+    context = driver.context
+
+    # Step 1: Verify New Scene action is present in File menu & toolbar and enabled for active project
+    driver.step(description="Step 1: Verify New Scene action is enabled in File menu and Toolbar Zone 1")
+    assert window._new_scene_action.isEnabled()
+
+    # Step 2: Trigger New Scene action and confirm dialog with unique Scene ID
+    driver.step(description="Step 2: Trigger New Scene action and initialize room_harbor in memory")
+    with patch("pacdesigner.app.main_window_file_actions.NewSceneDialog") as mock_dlg_cls:
+        mock_dlg = mock_dlg_cls.return_value
+        mock_dlg.exec.return_value = QDialog.DialogCode.Accepted
+        mock_dlg.scene_id = "room_harbor"
+        mock_dlg.background_image = None
+        window._new_scene_action.trigger()
+
+    assert context.scene.id == "room_harbor"
+    assert context.file_path is None
+    assert driver.is_dirty()
+    assert len(context.scene.player.walkboxes) == 1
+    assert context.scene.player.walkboxes[0].id == "walkbox_1"
+    assert "room_harbor *" in window.windowTitle()
+
+    # Step 3: Attempt to close window while dirty -> Cancel aborts exit
+    driver.step(description="Step 3: Attempt window close while dirty and verify Cancel aborts exit")
+    cancel_ev = QCloseEvent()
+    with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Cancel):
+        window.closeEvent(cancel_ev)
+    assert not cancel_ev.isAccepted()
+    assert context.scene.id == "room_harbor"
+
+    # Step 4: Save newly initialized scene via pre-populated Save Scene As path
+    driver.step(description="Step 4: Save new scene via Save Scene action and verify scenes list refresh")
+    expected_path = str(designer_sandbox / "assets" / "data" / "scenes" / "room_harbor.yaml")
+    with patch("PySide6.QtWidgets.QFileDialog.getSaveFileName", return_value=(expected_path, "YAML")) as mock_save:
+        driver.save_scene()
+    assert mock_save.call_args.args[2] == expected_path
+    assert not driver.is_dirty()
+    assert (designer_sandbox / "assets" / "data" / "scenes" / "room_harbor.yaml").is_file()
+    assert "room_harbor.yaml" in window.windowTitle()
+
+    # Step 5: Clean exit proceeds immediately without prompting
+    driver.step(description="Step 5: Verify clean window close proceeds immediately without confirmation prompt")
+    clean_ev = QCloseEvent()
+    with patch.object(QMessageBox, "question") as mock_q:
+        window.closeEvent(clean_ev)
+    mock_q.assert_not_called()
+    assert clean_ev.isAccepted()

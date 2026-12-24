@@ -34,7 +34,7 @@ The menu bar (`F-DSN-SHELL-002`) strictly follows six top-level menus. Actions t
 
 | Menu | Actions & Shortcuts |
 | :--- | :--- |
-| **File** | `Open Project...` (`Ctrl+Shift+O`), `Open Scene...` (`Ctrl+O`), `Save Scene` (`Ctrl+S`), `Save Scene As...` (`Ctrl+Shift+S`), `Exit` (`Ctrl+Q`) |
+| **File** | `Open Project...` (`Ctrl+Shift+O`), `New Scene...` (`Ctrl+N`), `Open Scene...` (`Ctrl+O`), `Save Scene` (`Ctrl+S`), `Save Scene As...` (`Ctrl+Shift+S`), `Exit` (`Ctrl+Q`) |
 | **Edit** | `Undo` (`Ctrl+Z`), `Redo` (`Ctrl+Y` / `Ctrl+Shift+Z`), `Delete` (`Del`) |
 | **View** | `Zoom to Fit` (`Ctrl+0`), `Zoom In` (`Ctrl++`), `Zoom Out` (`Ctrl+-`), `Reset Zoom (100%)` (`Ctrl+1`), **Panes →** `Game Pane` (`Ctrl+1`), `Guide Pane` (`Ctrl+2`), `Edit Pane` (`Ctrl+3`), `Reset Window Layout` |
 | **Tools** | `Select / Move` (`S`), `Add Vertex` (`A`), `Create Hotspot` (`H`), `LPC Sprite Creator...`, `Set LPC Spritesheets Directory...` |
@@ -47,7 +47,7 @@ The menu bar (`F-DSN-SHELL-002`) strictly follows six top-level menus. Actions t
 
 The main toolbar (`F-DSN-SHELL-003`) uses vector icons (with `QStyle` fallbacks) and descriptive tooltips, organized into six sequential zones separated by visual dividers. Geometry editing toggles and redundant file-open buttons are intentionally omitted to keep the toolbar uncluttered.
 
-1. **Zone 1 (Project):** `Open Project`, `Save Scene`.
+1. **Zone 1 (Project):** `Open Project`, `New Scene`, `Save Scene`.
 2. **Zone 2 (History):** `Undo`, `Redo` (enabled state automatically synchronized with `QUndoStack`).
 3. **Zone 3 (Scene):** `Scene:` label + scene selector dropdown populated automatically with all Scenes detected in the active project; selecting a Scene loads it immediately.
 4. **Zone 4 (View / Panes):** `Zoom to Fit`, `Game Pane` (checkable), `Pin GamePane` (checkable), `Guide Pane` (checkable), `Edit Pane` (checkable).
@@ -57,6 +57,16 @@ The main toolbar (`F-DSN-SHELL-003`) uses vector icons (with `QStyle` fallbacks)
 ---
 
 ## 4. Project Workspace Discovery & Universal YAML I/O
+
+### Creating a New Scene (`F-DSN-PROJECT-IO-007`, `F-DSN-SHELL-005`)
+- Trigger **File → New Scene...** (`Ctrl+N`) or click **New Scene** in Toolbar Zone 1 (enabled whenever an active project root is loaded).
+- The **New Scene** dialog validates a non-empty, project-unique `Scene ID` (`A-Z`, `a-z`, `0-9`, `_`, `-`) and optionally lets you pick a background image via `ScopedAssetPicker`.
+- Confirming initializes a schema-valid in-memory `SceneModel` with a default 4-vertex `Walkbox` (`walkbox_1`) and centered `Player` `start_point` without writing to disk immediately (`file_path=None`, `is_dirty=True`, window title and status bar show `<scene_id>*`).
+- First **Save Scene** (`Ctrl+S`) opens **Save Scene As...** pre-populated with `<project_root>/assets/data/scenes/<scene_id>.yaml`, saves the file, clears the dirty indicator, and refreshes/selects the scene in the toolbar dropdown.
+
+### Unsaved-Changes Exit & Transition Guard (`F-DSN-PROJECT-IO-008`)
+- Closing the application (`File → Exit`, `Ctrl+Q`, window close button), creating a new scene, opening another scene, switching scenes via the toolbar dropdown, or opening another project while `is_dirty=True` prompts with **Save**, **Discard**, or **Cancel**.
+- Choosing **Save** triggers Save / Save As and aborts the transition/exit if Save As is cancelled or saving fails; **Discard** cleans up `.pac/staging/`, persists UI preferences, and proceeds; **Cancel** returns to the editor with unsaved changes intact (reverting any toolbar combobox selection). Clean scenes exit or switch immediately without prompting.
 
 ### Project Root & Relative Assets (`F-DSN-PROJECT-IO-001`)
 - Launch with `poetry run pac-designer -p <project_root> [-s <scene_path>]`, or let `pac-designer` auto-detect a project root containing `assets/` (or `demo_game/assets/`) from the current working directory.
