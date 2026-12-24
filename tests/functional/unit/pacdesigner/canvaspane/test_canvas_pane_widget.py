@@ -254,3 +254,80 @@ def test_unpinned_game_pane_preserves_pan_offset_on_scroll(qapp: object) -> None
 
     assert widget.pan_offset == QPointF(100.0, 50.0)
     mgr.set_camera_offset.assert_called_with(offset=Point(x=200.0, y=100.0))
+
+
+def test_set_viewport_state_restores_camera_offset_without_double_shifting_pan(qapp: object) -> None:
+    """Restoring viewport state with camera_offset syncs scrollbars and GamePane without double-shifting pan_offset."""
+    from unittest.mock import MagicMock
+
+    from pacdesigner.canvaspane.canvas_pane_widget import CanvasPaneWidget
+    from pacdesigner.canvaspane.pane_manager import CanvasPaneManager
+    from pacdesigner.state.document_context import DocumentContext
+    from pacframework.core.navigation.geometry import Point
+
+    ctx = DocumentContext()
+    mgr = MagicMock(spec=CanvasPaneManager)
+    mgr.get_pane.return_value = None
+    widget = CanvasPaneWidget(pane_manager=mgr, context=ctx)
+    widget._h_scrollbar.setRange(0, 860)
+    widget._v_scrollbar.setRange(0, 0)
+
+    target_pan = QPointF(-1580.84, 254.9)
+    widget.set_viewport_state(zoom=1.92, pan_offset=target_pan, camera_offset=Point(x=800.0, y=0.0))
+
+    assert widget.pan_offset == target_pan
+    assert widget.camera_offset == Point(x=800.0, y=0.0)
+    assert widget._h_scrollbar.value() == 800
+    mgr.set_camera_offset.assert_called_with(offset=Point(x=800.0, y=0.0))
+
+
+def test_scene_loaded_resets_parallax_scrollbars_without_shifting_pan(qapp: object) -> None:
+    """Loading a new scene resets parallax scrollbars and camera_offset to (0, 0)."""
+    from unittest.mock import MagicMock
+
+    from pacdesigner.canvaspane.canvas_pane_widget import CanvasPaneWidget
+    from pacdesigner.canvaspane.pane_manager import CanvasPaneManager
+    from pacdesigner.state.document_context import DocumentContext
+    from pacframework.core.navigation.geometry import Point
+
+    ctx = DocumentContext()
+    mgr = MagicMock(spec=CanvasPaneManager)
+    mgr.get_pane.return_value = None
+    widget = CanvasPaneWidget(pane_manager=mgr, context=ctx)
+    widget.resize(800, 600)
+    widget._h_scrollbar.setRange(0, 860)
+    widget._h_scrollbar.setValue(600)
+    assert widget.camera_offset == Point(x=600.0, y=0.0)
+
+    ctx.scene_loaded.emit()
+
+    assert widget.camera_offset == Point(x=0.0, y=0.0)
+    assert widget._h_scrollbar.value() == 0
+    mgr.set_camera_offset.assert_called_with(offset=Point(x=0.0, y=0.0))
+
+
+def test_is_game_pane_in_view_detects_clipped_out_wide_scene(qapp: object) -> None:
+    """Verify is_game_pane_in_view detects when GamePane [0..640] is outside visible canvas X=[823..1080]."""
+    from pacdesigner.canvaspane.canvas_pane_widget import CanvasPaneWidget
+    from pacdesigner.canvaspane.pane_manager import CanvasPaneManager
+    from pacdesigner.canvaspane.panes.game_pane import GamePane
+    from pacdesigner.canvaspane.scene_model import CanvasSceneModel
+    from pacdesigner.state.document_context import DocumentContext
+    from pacframework.core.navigation.geometry import Dimension, Point
+
+    ctx = DocumentContext()
+    model = CanvasSceneModel()
+    game_pane = GamePane(model=model)
+    game_pane.set_viewport_size(size=Dimension(width=640, height=360))
+    mgr = CanvasPaneManager(panes=[game_pane])
+    widget = CanvasPaneWidget(pane_manager=mgr, context=ctx)
+    widget.resize(493, 724)
+    widget._h_scrollbar.setRange(0, 860)
+
+    # Exact room_wild_west failure state: pan shows world X~823..1080 while GamePane clips [0..640]
+    widget.set_viewport_state(zoom=1.92, pan_offset=QPointF(-1580.84, 254.9), camera_offset=Point(x=0.0, y=0.0))
+    assert widget.is_game_pane_in_view() is False
+
+    # Restored with matching camera_offset=800 -> GamePane clips [800..1440], intersecting [823..1080]
+    widget.set_viewport_state(zoom=1.92, pan_offset=QPointF(-1580.84, 254.9), camera_offset=Point(x=800.0, y=0.0))
+    assert widget.is_game_pane_in_view() is True

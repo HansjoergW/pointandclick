@@ -6,6 +6,7 @@ import pytest
 
 from pacdesigner.state.workspace_manager import WorkspaceManager
 from pacdesigner.state.workspace_models import (
+    CameraConfigModel,
     PaneVisibilityModel,
     WindowStateModel,
     WorkspaceConfigModel,
@@ -83,3 +84,19 @@ def test_workspace_manager_corrupted_file(temp_project_root: Path) -> None:
     loaded = wm.load_config()
     assert loaded.version == 1
     assert loaded.last_opened_scene is None
+
+
+def test_camera_config_model_parallax_camera_roundtrip_and_defaults() -> None:
+    """Verify CameraConfigModel persists parallax camera_x/camera_y and defaults legacy configs to 0.0."""
+    cam = CameraConfigModel(center_x=-1580.84, center_y=254.9, zoom=1.92, camera_x=800.0, camera_y=25.0)
+    data = cam.to_dict()
+    assert data["camera_x"] == 800.0
+    assert data["camera_y"] == 25.0
+
+    restored = CameraConfigModel.from_dict(data=data)
+    assert restored.camera_x == 800.0
+    assert restored.camera_y == 25.0
+
+    legacy = CameraConfigModel.from_dict(data={"center_x": -1580.84, "center_y": 254.9, "zoom": 1.92})
+    assert legacy.camera_x == 0.0
+    assert legacy.camera_y == 0.0

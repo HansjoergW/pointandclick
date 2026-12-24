@@ -170,3 +170,60 @@ def test_lpc_spritesheets_dir_persistence(mock_window: MainWindow, tmp_path: Pat
     assert coord.get_lpc_spritesheets_dir() == custom_dir
     assert coord.workspace_manager is not None
     assert coord.workspace_manager.config.lpc_spritesheets_dir == str(custom_dir)
+
+
+def test_scene_settings_persist_and_restore_parallax_camera_offset(mock_window: MainWindow) -> None:
+    """Persist and restore parallax camera_x alongside pan_offset and zoom on a wide scene."""
+    from PySide6.QtCore import QPointF
+
+    from pacframework.core.navigation.geometry import Dimension, Point
+    from pacframework.core.scene.models import WorldBoundsModel
+
+    coord = mock_window.workspace_coordinator
+    mock_window._context.scene.scenery.world_bounds = WorldBoundsModel(width=1500, height=360)
+    mock_window._game_pane.set_viewport_size(size=Dimension(width=640, height=360))
+    mock_window.canvas_view.resize(493, 724)
+    mock_window.canvas_view.refresh_parallax_scrollbars()
+
+    mock_window.canvas_view.set_viewport_state(zoom=1.92, pan_offset=QPointF(0.0, 254.9))
+    mock_window.canvas_view._h_scrollbar.setValue(700)
+    saved_pan = QPointF(mock_window.canvas_view.pan_offset)
+
+    coord.persist_current_scene_settings()
+
+    # Simulate reload where viewport and scrollbars reset to defaults
+    mock_window.canvas_view.set_viewport_state(zoom=1.0, pan_offset=QPointF(0.0, 0.0))
+    mock_window.canvas_view._h_scrollbar.setValue(0)
+
+    coord.restore_current_scene_settings()
+
+    assert mock_window.canvas_view.camera_offset == Point(x=700.0, y=0.0)
+    assert mock_window.canvas_view.pan_offset == saved_pan
+    assert mock_window.canvas_view.is_game_pane_in_view() is True
+
+
+def test_restore_stale_scene_settings_without_camera_offset_falls_back_to_zoom_to_fit(
+    mock_window: MainWindow,
+) -> None:
+    """Pre-fix scene settings with out-of-view pan_offset and camera_x=0 recover via zoom_to_fit."""
+    from pacdesigner.state.workspace_models import CameraConfigModel
+    from pacframework.core.navigation.geometry import Dimension
+    from pacframework.core.scene.models import WorldBoundsModel
+
+    coord = mock_window.workspace_coordinator
+    assert coord.scene_settings_manager is not None
+    mock_window._context.scene.scenery.world_bounds = WorldBoundsModel(width=1500, height=360)
+    mock_window._game_pane.set_viewport_size(size=Dimension(width=640, height=360))
+    mock_window.canvas_view.resize(493, 724)
+    mock_window.canvas_view.refresh_parallax_scrollbars()
+
+    # Write a legacy/stale config matching the reported room_wild_west.json state (no camera_x)
+    stale_cam = CameraConfigModel(center_x=-1580.84, center_y=254.9, zoom=1.92)
+    coord.scene_settings_manager.update_and_save(
+        scene_id=mock_window._context.scene.id,
+        camera=stale_cam,
+    )
+
+    coord.restore_current_scene_settings()
+
+    assert mock_window.canvas_view.is_game_pane_in_view() is True

@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-321: Persist and Restore Parallax Scrollbar Camera Offset in Scene Settings
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:**
   - Specifications: [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md), [DSN-PROJECT-IO.md](../../../product/specs/dsn/DSN-PROJECT-IO.md)
@@ -19,7 +19,7 @@ tags: [task, bug_fix]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `9b989458-6509-4696-a388-7b9907fca21b`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `9b989458-6509-4696-a388-7b9907fca21b`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-321-thoughts.md](../../../scratch/TASK-321-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -52,11 +52,11 @@ No modifications allowed during implementation without moving the task back to U
 Fix a PACDesigner canvas rendering bug where wide parallax-scrolling scenes (e.g., `room_wild_west.yaml`, `1500x360` with `640x360` viewport) appear completely black on `GamePane` after reopening or switching scenes while `Walkbox` guides remain visible on `GuidePane`/`EditorPane`. Persist and restore the parallax scrollbar / `GamePane` virtual camera offset alongside `pan_offset` and `zoom` in `.pac/scenes/<scene_id>.json` so the restored viewport window and `GamePane` clipping rectangle always remain synchronized.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Closing or switching away from a wide parallax scene (e.g. `room_wild_west.yaml`, `1500x360` with `640x360` viewport) after scrubbing the parallax scrollbar persists `camera_x` and `camera_y` alongside `center_x`, `center_y`, and `zoom` in `.pac/scenes/<scene_id>.json`.
-- [ ] Reopening or switching back to that scene restores both the canvas pan/zoom and the parallax scrollbar / `GamePane` virtual camera offset (`camera_x`, `camera_y`) without double-shifting `_pan_offset` when `Pin GamePane` is enabled, so `GamePane` renders visible scene art inside the viewport.
-- [ ] Switching from a scrolled wide parallax scene to a different scene without saved settings resets the parallax scrollbars and `GamePane` camera offset to `(0.0, 0.0)` without leaking the previous scene's scroll position or corrupting `_pan_offset`.
-- [ ] Opening a scene whose existing pre-fix `.pac/scenes/<scene_id>.json` lacks `camera_x`/`camera_y` (or stores a stale `pan_offset` that has zero overlap with the restored `GamePane` viewport rectangle) automatically recovers by falling back to `zoom_to_fit()` instead of rendering a black canvas.
-- [ ] All unit tests, compliance checks, Pyright type checks, and Ruff checks pass via `poetry run python run_qa.py` with >=90% coverage.
+- [x] Closing or switching away from a wide parallax scene (e.g. `room_wild_west.yaml`, `1500x360` with `640x360` viewport) after scrubbing the parallax scrollbar persists `camera_x` and `camera_y` alongside `center_x`, `center_y`, and `zoom` in `.pac/scenes/<scene_id>.json`.
+- [x] Reopening or switching back to that scene restores both the canvas pan/zoom and the parallax scrollbar / `GamePane` virtual camera offset (`camera_x`, `camera_y`) without double-shifting `_pan_offset` when `Pin GamePane` is enabled, so `GamePane` renders visible scene art inside the viewport.
+- [x] Switching from a scrolled wide parallax scene to a different scene without saved settings resets the parallax scrollbars and `GamePane` camera offset to `(0.0, 0.0)` without leaking the previous scene's scroll position or corrupting `_pan_offset`.
+- [x] Opening a scene whose existing pre-fix `.pac/scenes/<scene_id>.json` lacks `camera_x`/`camera_y` (or stores a stale `pan_offset` that has zero overlap with the restored `GamePane` viewport rectangle) automatically recovers by falling back to `zoom_to_fit()` instead of rendering a black canvas.
+- [x] All unit tests, compliance checks, Pyright type checks, and Ruff checks pass via `poetry run python run_qa.py` with >=90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -94,14 +94,14 @@ If a decision affects the global architecture, write an ADR first or update the 
   - **E2E Coverage (`DOC-SPC-006`):** `DSN-CANVAS` (17/17 features, 110/110 constraints) and `DSN-PROJECT-IO` (6/6 features, 22/24 covered, 0 uncovered) have zero uncovered items and zero spec drift (`DOC-SPC-002` clean). Bug fix is fully verifiable via headless unit tests mirroring the three affected modules.
 - **Declarative Overrides & Behavior Suppression:** Not applicable (no engine behavior suppression).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
+  - [x] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
     - Source: None (reproduction tests must fail before implementation)
     - Tests:
       - `tests/functional/unit/pacdesigner/state/test_workspace_manager.py` (add `CameraConfigModel` `camera_x`/`camera_y` roundtrip and default deserialization test)
       - `tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py` (add tests reproducing: (a) `set_viewport_state` restoring `camera_offset` without double-shifting `_pan_offset` when `pin_game_pane=True`, (b) scene load resetting stale parallax scrollbar offset to `(0, 0)`, (c) `is_game_pane_in_view()` detecting completely clipped-out `GamePane` matching `room_wild_west` coordinates)
       - `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py` (add tests reproducing: (a) `persist_current_scene_settings` / `restore_current_scene_settings` roundtripping `camera_x`/`camera_y`, (b) stale/pre-fix config with out-of-view `pan_offset` falling back to `zoom_to_fit()`)
     - Gate: Targeted pytest confirms new reproduction tests fail before fix; `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Implement Parallax Camera Offset Persistence, Restore & Stale-State Guard**
+  - [x] **WP2: Implement Parallax Camera Offset Persistence, Restore & Stale-State Guard**
     - Source:
       - `src/pacdesigner/state/workspace_models.py` (`CameraConfigModel`)
       - `src/pacdesigner/canvaspane/canvas_pane_widget.py` (`camera_offset`, `set_viewport_state`, `_apply_camera_offset`, `_reset_parallax_scrollbars`, `is_game_pane_in_view`)
@@ -111,7 +111,7 @@ If a decision affects the global architecture, write an ADR first or update the 
       - `tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py`
       - `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py`
     - Gate: Targeted pytest passes all reproduction and existing tests + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP3: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -132,24 +132,28 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Scene Designer Workspace State & Canvas**
+  - [MODIFY] [workspace_models.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/workspace_models.py)
+  - [MODIFY] [canvas_pane_widget.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/canvas_pane_widget.py)
+  - [MODIFY] [workspace_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/workspace_coordinator.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_workspace_manager.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/state/test_workspace_manager.py)
+  - [MODIFY] [test_canvas_pane_widget.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py)
+  - [MODIFY] [test_workspace_coordinator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Added 6 unit reproduction tests across `test_workspace_manager.py`, `test_canvas_pane_widget.py`, and `test_workspace_coordinator.py`. Targeted pytest confirmed all 6 new reproduction tests fail against pre-fix code (6 failed, 18 passed).
+- **WP2:** Added `camera_x`/`camera_y` persistence to `CameraConfigModel`, added `camera_offset`, signal-blocked `set_viewport_state(..., camera_offset=...)`, `_reset_parallax_scrollbars()`, and `is_game_pane_in_view()` to `CanvasPaneWidget`, and wired persist/restore + stale-viewport `zoom_to_fit()` fallback in `WorkspaceCoordinator`. Verified `room_wild_west.yaml` renders 570 unique colors (vs 7 black/grey pre-fix) even with the existing stale `.pac/scenes/room_wild_west.json`.
+- **WP3:** Executed full QA gate (`poetry run python run_qa.py`): 15/15 checks passed in 94.29s (Ruff, Pyright, ASE Static Compliance, Framework/Designer/Tools/Scripts/Skills/Demo Game Pytest + E2E).
 
 ---
 
@@ -159,45 +163,69 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted reproduction & regression suite (`24 passed in 1.82s`) -> `poetry run pytest tests/functional/unit/pacdesigner/state/test_workspace_manager.py tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (15/15 checks PASS in 94.29s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (94.29s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.31s)
+  [PASS]  Ruff Lint Check (Framework) (0.31s)
+  [PASS]  Pyright Type Check (Framework) (45.97s)
+  [PASS]  ASE Static Compliance Check (51.16s)
+  [PASS]  Pytest Functional (Framework) (59.69s)
+  [PASS]  Pytest E2E (Scene Designer) (17.73s)
+  [PASS]  Pytest E2E (Framework) (14.34s)
+  [PASS]  Pytest Tools (51.43s)
+  [PASS]  Pytest Repository Scripts (14.90s)
+  [PASS]  Pytest Agent Skills (50.52s)
+  [PASS]  Ruff Format Check (Demo Game) (0.24s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.23s)
+  [PASS]  Pyright Type Check (Demo Game) (6.32s)
+  [PASS]  Pytest Functional (Demo Game) (16.19s)
+  [PASS]  Pytest Compliance (Demo Game) (12.42s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 9 user turns / 77 agent steps
+- **Phases (Tools & Turns):** Prep: 106 tools (7 user turns) | Impl: 65 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 13 calls (before first code edit) | Prep Orient: 106 calls
+- **Total Tool Invocations:** 171
+- **Top Tools:** `call_mcp_tool`: 41 (24.0%), `run_command`: 38 (22.2%), `update_focus`: 35 (20.5%), `read_file`: 28 (16.4%), `edit_file`: 22 (12.9%)
+- **Code Churn:** +562 / -262 lines (Net: +300, Total: 824 across 8 files)
+- **Read-to-Write Ratio:** 1.90 | **AST-to-View Ratio:** 1.46 | **Targeted Inspection Ratio:** 1.50
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (9 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited `docs/engineering/lessons_learned.md` for `TASK-321` (no recurring active `LL-*` pattern triggered).
+- Minor note: Prefer pure-Python AABB boundary comparisons over Qt `QRectF.intersects(...)` C++ bindings to stay naturally compliant with `CDE-PYT-001` without expanding `pyproject.toml` `pyside6_qt` whitelists; always verify `pacframework` model import paths (e.g. `WorldBoundsModel`) via `ast_find_symbol` before authoring test imports.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

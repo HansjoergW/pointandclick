@@ -96,6 +96,8 @@ class CameraConfigModel:
     center_x: float = 0.0
     center_y: float = 0.0
     zoom: float = 1.0
+    camera_x: float = 0.0
+    camera_y: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize camera config to dictionary."""
@@ -108,6 +110,8 @@ class CameraConfigModel:
             center_x=float(data.get("center_x", 0.0)),
             center_y=float(data.get("center_y", 0.0)),
             zoom=float(data.get("zoom", 1.0)),
+            camera_x=float(data.get("camera_x", 0.0)),
+            camera_y=float(data.get("camera_y", 0.0)),
         )
 
 

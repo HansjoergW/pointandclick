@@ -43,3 +43,4 @@
 {"timestamp": "2026-12-24T07:20:51Z", "duration_s": 93.74, "passed": true, "test_count": 1536, "git_branch": "feat/task-318-graduate-compliance-rules", "git_sha": "0f46d642"}
 {"timestamp": "2026-12-24T08:03:04Z", "duration_s": 92.39, "passed": true, "test_count": 1549, "git_branch": "feat/task-249-pac-lpc-setup", "git_sha": "43a194ef"}
 {"timestamp": "2026-12-24T08:52:47Z", "duration_s": 89.74, "passed": true, "test_count": 1561, "git_branch": "fix/task-320-inspector-spinbox-editing", "git_sha": "67aad218"}
+{"timestamp": "2026-12-24T09:33:57Z", "duration_s": 94.29, "passed": true, "test_count": 1571, "git_branch": "fix/task-321-persist-parallax-camera-offset", "git_sha": "e29d8650"}

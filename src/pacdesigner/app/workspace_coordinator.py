@@ -19,6 +19,7 @@ from pacdesigner.state.workspace_models import (
     PaneVisibilityModel,
     WindowStateModel,
 )
+from pacframework.core.navigation.geometry import Point
 
 if TYPE_CHECKING:
     from pacdesigner.app.main_window import MainWindow
@@ -163,6 +164,8 @@ class WorkspaceCoordinator(QObject):
             center_x=self._window.canvas_view.pan_offset.x(),
             center_y=self._window.canvas_view.pan_offset.y(),
             zoom=self._window.canvas_view.current_zoom,
+            camera_x=self._window.canvas_view.camera_offset.x,
+            camera_y=self._window.canvas_view.camera_offset.y,
         )
         walkbox_visible = self._context.get_layer_visible(layer="walkbox") and all(
             self._context.get_item_visible(entity_id=f"walkbox:{wb.id}", pane="guide")
@@ -201,10 +204,18 @@ class WorkspaceCoordinator(QObject):
         has_saved_cfg = cfg_path.is_file()
         cfg = self._scene_settings_manager.load_scene_config(scene_id=self._context.scene.id)
         if has_saved_cfg and cfg.camera.zoom > 0:
+            self._window.canvas_view.refresh_parallax_scrollbars()
             self._window.canvas_view.set_viewport_state(
                 zoom=cfg.camera.zoom,
                 pan_offset=QPointF(cfg.camera.center_x, cfg.camera.center_y),
+                camera_offset=Point(x=cfg.camera.camera_x, y=cfg.camera.camera_y),
             )
+            if not self._window.canvas_view.is_game_pane_in_view():
+                logger.warning(
+                    "Restored viewport for scene '%s' left GamePane out of view; falling back to zoom_to_fit.",
+                    self._context.scene.id,
+                )
+                self._window.canvas_view.zoom_to_fit()
         self._context.set_layer_visible(layer="background", visible=cfg.guides.background_visible)
         self._context.set_layer_visible(layer="foreground", visible=cfg.guides.foreground_visible)
         self._context.set_layer_visible(layer="walkbox", visible=cfg.guides.walkbox_visible)
