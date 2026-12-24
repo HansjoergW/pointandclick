@@ -23,6 +23,7 @@ class TestLpcCreatorCli:
         result = runner.invoke(cli, ["lpc-creator", "--assets-dir", str(missing)])
         assert result.exit_code != 0
         assert "LPC assets directory not found" in result.output
+        assert "pac lpc setup" in result.output
 
     def test_launches_dialog_when_assets_dir_exists(self, tmp_path: Path) -> None:
         """Command instantiates and executes LpcSpriteCreatorDialog in-process when assets exist."""

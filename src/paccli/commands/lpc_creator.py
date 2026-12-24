@@ -42,8 +42,7 @@ def lpc_creator_cmd(
     if not resolved_assets.is_dir():
         raise click.ClickException(
             message=(
-                f"LPC assets directory not found: {resolved_assets}. "
-                "Provide --assets-dir or populate localtools/lpc-spritesheets/."
+                f"LPC assets directory not found: {resolved_assets}. Run 'pac lpc setup' first or provide --assets-dir."
             )
         )
 

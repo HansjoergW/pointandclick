@@ -151,12 +151,18 @@ Implement the `pac lpc setup` CLI command (per `F-FW-LPC-CLI-001`) using the liv
 
 ### 1. Source Code Changes
 - [x] `src/paccli/commands/lpc_setup.py`: Implemented pure-Python ULPC shallow clone, `universal/` flattening, `CREDITS.csv` + license copying, transparent `832x1344` `background.png` generation, directory verification, Pillow layer compositing, and example character generation (`example_detective`, `example_elder`).
+- [x] `src/paccli/commands/lpc.py`: Added `pac lpc` Click group and `setup` subcommand (`--assets-dir`, `--force`, `--skip-examples`).
+- [x] `src/paccli/main.py`: Registered `lpc_group` on root `pac` CLI.
+- [x] `src/paccli/commands/lpc_creator.py`: Updated missing-assets error message to direct users to `pac lpc setup`.
 
 ### 2. Test Code Changes
 - [x] `tests/functional/unit/paccli/commands/test_lpc_setup.py`: Added 8 offline unit tests covering `F-FW-LPC-CLI-001` and `C-001..C-005`.
+- [x] `tests/functional/unit/paccli/commands/test_lpc.py`: Added 3 Click runner unit tests for `pac lpc setup` defaults, custom flags, and error handling.
+- [x] `tests/functional/unit/paccli/test_main.py` & `tests/functional/unit/paccli/test_lpc_creator.py`: Verified `lpc` registration in root `--help` and `pac lpc setup` guidance in `pac lpc-creator`.
 
 ### 3. Execution Log / Notes
-- **WP1:** Implemented `lpc_setup.py` + `test_lpc_setup.py`; fixed `FW-LPC-CLI.md` frontmatter status (`active`), `joinpath` -> `/` path composition (`CDE-PYT-001`), and Ruff `SIM117` combined `with` statements.
+- **WP1:** Implemented `lpc_setup.py` + `test_lpc_setup.py`; fixed `FW-LPC-CLI.md` frontmatter status (`active`), `joinpath` -> `/` path composition (`CDE-PYT-001`), and Ruff `SIM117` combined `with` statements. Committed `703850c8`.
+- **WP2:** Implemented `lpc.py`, wired `lpc_group` in `main.py`, updated `lpc_creator.py` error message, and added unit tests.
 
 ---
 
