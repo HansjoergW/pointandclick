@@ -15,6 +15,7 @@ import yaml
 from PIL import Image
 
 from paccli.commands.sprite import generate_lpc_manifest_dict
+from pacframework.core.assets.lpc_credits import export_lpc_character_credits
 
 logger = logging.getLogger(__name__)
 
@@ -331,6 +332,12 @@ def generate_example_spritesheets(
         manifest_path.write_text(
             data=yaml.safe_dump(manifest_payload, sort_keys=False),
             encoding="utf-8",
+        )
+        export_lpc_character_credits(
+            character_id=spec.character_id,
+            assets_dir=assets_dir,
+            layers=spec.layers,
+            output_dir=char_dir,
         )
         generated.append(sheet_path)
 

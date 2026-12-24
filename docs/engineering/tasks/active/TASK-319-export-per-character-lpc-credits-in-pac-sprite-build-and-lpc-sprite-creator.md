@@ -56,8 +56,8 @@ Resolve and export per-character LPC attribution credits (`<character_id>_credit
 - [x] Exporting character credits writes both `<character_id>_credits.csv` (canonical columns `filename,notes,authors,licenses,urls` with LF line endings) and `<character_id>_credits.txt` (human-readable attribution summary with character ID, matched attributions, and an explicit `Unmatched Layers` section when any layers had no match).
 - [x] When `<assets_dir>/CREDITS.csv` is missing, empty, or lacks required headers (`filename`, `authors`), export emits a clear warning, skips writing credit files, and allows spritesheet/manifest export to succeed.
 - [x] When one or more selected layers cannot be matched in `CREDITS.csv`, export emits a warning listing the unmatched layers, writes `<character_id>_credits.csv` (with all matched entries) and `<character_id>_credits.txt` (including the `Unmatched Layers` section), and succeeds.
-- [ ] `pac sprite build -c <config>` exports `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside `<character_id>.yaml` in `output_png.parent`, printing exported paths to stdout and any missing-CSV or unmatched-layer warnings to stderr.
-- [ ] `pac lpc setup` example generation (`example_detective`, `example_elder`) exports `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside each example's spritesheet and manifest under `<assets_dir>/examples/<character_id>/`.
+- [x] `pac sprite build -c <config>` exports `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside `<character_id>.yaml` in `output_png.parent`, printing exported paths to stdout and any missing-CSV or unmatched-layer warnings to stderr.
+- [x] `pac lpc setup` example generation (`example_detective`, `example_elder`) exports `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside each example's spritesheet and manifest under `<assets_dir>/examples/<character_id>/`.
 - [ ] Scene Designer `LPC Sprite Creator` (`export_sprite` and `LpcSpriteCreatorDialog`) exports `<character_id>_credits.csv` and `<character_id>_credits.txt` into `output_dir`, exposes `credits_csv_path`, `credits_txt_path`, `unmatched_credit_layers`, and `credits_skipped_reason` on `ExportResult`, and reports exported credit files (or skip/unmatched warnings) in the completion dialog.
 - [ ] Layer isolation (`P-DES-ARC-001-C-02`, `P-ARC-LAY-005`, `P-ARC-LAY-008`) is strictly preserved: `pacdesigner` imports `pacframework.core.assets.lpc_credits` and never imports `paccli`.
 - [ ] E2E test `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py`, Use Case `UC-DSN-007-lpc-sprite-creator-export-and-assignment.md`, `docs/product/usecases/dsn/e2e_coverage.yaml`, `docs/product/usecases/fw/e2e_coverage.yaml`, and user docs (`cli-reference.md`, `lpc-sprite-creator.md`) are updated and synchronized.
@@ -120,7 +120,7 @@ Resolve and export per-character LPC attribution credits (`<character_id>_credit
   - Source: `src/pacframework/core/assets/lpc_credits.py` (NEW), `src/pacframework/core/assets/__init__.py` (MODIFY), `docs/product/specs/fw/surface_ownership.yaml` (MODIFY)
   - Tests: `tests/functional/unit/pacframework/core/assets/test_lpc_credits.py` (NEW — exact match, stem match, parent-folder prefix fallback, POSIX normalization, deduplication, missing/invalid CSV warn+skip, unmatched layers warn+list, CSV/TXT output format)
   - Gate: `poetry run pytest tests/functional/unit/pacframework/core/assets/test_lpc_credits.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-- [ ] **WP2: CLI Integrations (`pac sprite build` & `pac lpc setup`) + Mirrored Unit Tests**
+- [x] **WP2: CLI Integrations (`pac sprite build` & `pac lpc setup`) + Mirrored Unit Tests**
   - Source: `src/paccli/commands/sprite.py` (MODIFY), `src/paccli/commands/lpc_setup.py` (MODIFY)
   - Tests: `tests/functional/unit/paccli/commands/test_sprite.py` (MODIFY — `@pytest.mark.constraint("F-FW-CLI-004-C-004")`), `tests/functional/unit/paccli/commands/test_lpc_setup.py` (MODIFY — `@pytest.mark.constraint("F-FW-LPC-CLI-001-C-006")`)
   - Gate: `poetry run pytest tests/functional/unit/paccli/commands/test_sprite.py tests/functional/unit/paccli/commands/test_lpc_setup.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -172,13 +172,19 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [lpc_credits.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/src/pacframework/core/assets/lpc_credits.py)
   - [MODIFY] [__init__.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/src/pacframework/core/assets/__init__.py)
   - [MODIFY] [surface_ownership.yaml](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/product/specs/fw/surface_ownership.yaml)
+- [x] **Component: CLI Commands (`src/paccli/commands/`)**
+  - [MODIFY] [sprite.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/src/paccli/commands/sprite.py)
+  - [MODIFY] [lpc_setup.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/src/paccli/commands/lpc_setup.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
   - [NEW] [test_lpc_credits.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/tests/functional/unit/pacframework/core/assets/test_lpc_credits.py)
+  - [MODIFY] [test_sprite.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/tests/functional/unit/paccli/commands/test_sprite.py)
+  - [MODIFY] [test_lpc_setup.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/tests/functional/unit/paccli/commands/test_lpc_setup.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented pure-Python LPC credits resolver and CSV/TXT exporter in `src/pacframework/core/assets/lpc_credits.py` with mirrored unit tests (`6 passed`), updated `surface_ownership.yaml`, synced docstring audit cache and indices.
+- **WP2:** Wired `export_lpc_character_credits` into `pac sprite build` (`src/paccli/commands/sprite.py`) and `pac lpc setup` example generation (`src/paccli/commands/lpc_setup.py`) with mirrored unit tests (`F-FW-CLI-004-C-004`, `F-FW-LPC-CLI-001-C-006`).
 
 ---
 
