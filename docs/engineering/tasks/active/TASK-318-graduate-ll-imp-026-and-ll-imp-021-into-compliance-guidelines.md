@@ -105,7 +105,7 @@ Graduate two escalated operational lessons learned from [lessons_learned.md](../
     - Source: `rules/compliance/framework/registry_fixture_rule.py` (NEW)
     - Tests: `tests/tools/compliance_rules/test_registry_fixture_rule.py` (NEW)
     - Gate: `poetry run pytest tests/tools/compliance_rules/test_registry_fixture_rule.py -v` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-CDE-TST-001` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Implement `P-CDE-QT6-016` (`CanvasStatePreservationRule`) & Unit Tests**
+  - [x] **WP2: Implement `P-CDE-QT6-016` (`CanvasStatePreservationRule`) & Unit Tests**
     - Source: `rules/compliance/designer/canvas_state_preservation_rule.py` (NEW)
     - Tests: `tests/tools/compliance_rules/test_canvas_state_preservation_rule.py` (NEW)
     - Gate: `poetry run pytest tests/tools/compliance_rules/test_canvas_state_preservation_rule.py -v` + `poetry run python -m tools.ase_compliance check --stage qa --rule P-CDE-QT6-016` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -140,14 +140,17 @@ To be filled out continuously by the executing Agent / Developer during implemen
 #### Source Code Changes
 - [x] **Component: Compliance Rules (`rules/compliance/`)**
   - [NEW] [registry_fixture_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/framework/registry_fixture_rule.py) (`P-CDE-TST-001`, `RegistryFixtureIsolationRule`)
+  - [NEW] [canvas_state_preservation_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/designer/canvas_state_preservation_rule.py) (`P-CDE-QT6-016`, `CanvasStatePreservationRule`)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Compliance Rule & Registry Unit Tests**
   - [NEW] [test_registry_fixture_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_registry_fixture_rule.py)
+  - [NEW] [test_canvas_state_preservation_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_canvas_state_preservation_rule.py)
   - [MODIFY] [test_registries.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py) (added module-level `@pytest.fixture(autouse=True)` calling `reset_canvas_projector_registries()` after `P-CDE-TST-001` caught 3 unisolated registry tests)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `P-CDE-TST-001` (`RegistryFixtureIsolationRule`) and 5 isolated synthetic unit tests. Running `P-CDE-TST-001` against the live repository immediately surfaced 3 unisolated tests in `test_registries.py`; added an `autouse=True` reset fixture so all 14 tests and `P-CDE-TST-001` pass with 0 violations. Ruff format/lint, Pyright, and Docstring checks all pass in `--preflight` (only expected `DOC-GDL-001` pending WP3 guideline regeneration).
+- **WP2:** Implemented `P-CDE-QT6-016` (`CanvasStatePreservationRule`) and 5 isolated synthetic unit tests covering both `P-CDE-QT6-016-C-01` (geometry rebuild selection preservation) and `P-CDE-QT6-016-C-02` (in-place visibility toggle mutation). Live repo check passes with 0 violations.
 
 ---
 
