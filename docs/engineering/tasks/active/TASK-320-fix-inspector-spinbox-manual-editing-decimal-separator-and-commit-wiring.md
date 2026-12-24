@@ -53,9 +53,9 @@ Eliminate erratic manual keyboard editing across all Scene Designer (`pacdesigne
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] Typing into any integer or float inspector spinbox does not trigger mid-typing canvas refreshes, `setValue()` overwrites, or cursor jumps; values commit on `Enter`/`Return`, `Tab`, or focus-out (`editingFinished`).
 - [ ] Clicking spinner up/down buttons, pressing Up/Down arrows, or using the mouse wheel continues to update values immediately (live preview where wired, atomic `QUndoCommand` on `editingFinished`).
-- [ ] Float inspector spinboxes accept both `.` and `,` as the decimal separator regardless of OS locale, normalizing display to canonical `.` formatting (`QLocale.c()`).
-- [ ] `Backspace` and `Delete` cleanly remove characters (including clearing the field to an empty string or lone `-` when negative values are allowed) without snapping or rejecting intermediate states.
-- [ ] Typing/inserting additional digits into a float spinbox that already has `decimals()` fractional digits (e.g., typing `5` into `1.00`) is permitted as an intermediate state and rounded/clamped cleanly on commit.
+- [x] Float inspector spinboxes accept both `.` and `,` as the decimal separator regardless of OS locale, normalizing display to canonical `.` formatting (`QLocale.c()`).
+- [x] `Backspace` and `Delete` cleanly remove characters (including clearing the field to an empty string or lone `-` when negative values are allowed) without snapping or rejecting intermediate states.
+- [x] Typing/inserting additional digits into a float spinbox that already has `decimals()` fractional digits (e.g., typing `5` into `1.00`) is permitted as an intermediate state and rounded/clamped cleanly on commit.
 - [ ] All `QSpinBox` / `QDoubleSpinBox` instances across `src/pacdesigner/inspector/` and `src/pacdesigner/preview/run_dialog.py` use `InspectorSpinBox` / `InspectorDoubleSpinBox`.
 - [ ] Remaining single-tier `valueChanged` direct-commit handlers (`DrawingVisualSection`, `DrawingInspector`, `EllipseMovementSection`, `EntranceDetailInspector`) commit via `editingFinished` (and do not push `QUndoCommand`s per keystroke).
 
@@ -111,7 +111,7 @@ Eliminate erratic manual keyboard editing across all Scene Designer (`pacdesigne
       - `[MODIFY]` `tests/functional/unit/pacdesigner/inspector/movement/test_ellipse_section.py` (reproducing ellipse spinbox `editingFinished` commit discipline)
       - `[MODIFY]` `tests/functional/unit/pacdesigner/inspector/player/test_entrance_detail_inspector.py` (reproducing entrance spinbox `editingFinished` commit discipline)
     - Gate: Confirm new reproduction tests fail before fix (`poetry run pytest ...`) -> `git commit`
-  - [ ] **WP2: Implement `InspectorSpinBox` & `InspectorDoubleSpinBox`**
+  - [x] **WP2: Implement `InspectorSpinBox` & `InspectorDoubleSpinBox`**
     - Source:
       - `[NEW]` `src/pacdesigner/inspector/numeric_spinbox.py`
       - `[MODIFY]` `src/pacdesigner/inspector/__init__.py`
@@ -204,6 +204,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1:** Added 5 reproduction tests across `test_layer_inspector.py`, `test_drawing_visual_section.py`, `test_drawing_inspector.py`, `test_ellipse_section.py`, and `test_entrance_detail_inspector.py`. Confirmed all 5 fail against current production code (`5 failed` in 1.33s).
+- **WP2:** Implemented `InspectorSpinBox` and `InspectorDoubleSpinBox` in `src/pacdesigner/inspector/numeric_spinbox.py`, exported from `src/pacdesigner/inspector/__init__.py`, updated `pyproject.toml` Qt override/whitelist entries and docstring audit cache. Verified `test_numeric_spinbox.py` (`7 passed`) and full `--preflight` (`8/8 PASS`).
 
 ---
 
