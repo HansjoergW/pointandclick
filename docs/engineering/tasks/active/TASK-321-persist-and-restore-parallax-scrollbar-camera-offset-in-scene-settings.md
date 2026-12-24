@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-321: Persist and Restore Parallax Scrollbar Camera Offset in Scene Settings
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:**
   - Specifications: [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md), [DSN-PROJECT-IO.md](../../../product/specs/dsn/DSN-PROJECT-IO.md)
@@ -19,7 +19,7 @@ tags: [task, bug_fix]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `9b989458-6509-4696-a388-7b9907fca21b`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `9b989458-6509-4696-a388-7b9907fca21b`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-321-thoughts.md](../../../scratch/TASK-321-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -94,7 +94,7 @@ If a decision affects the global architecture, write an ADR first or update the 
   - **E2E Coverage (`DOC-SPC-006`):** `DSN-CANVAS` (17/17 features, 110/110 constraints) and `DSN-PROJECT-IO` (6/6 features, 22/24 covered, 0 uncovered) have zero uncovered items and zero spec drift (`DOC-SPC-002` clean). Bug fix is fully verifiable via headless unit tests mirroring the three affected modules.
 - **Declarative Overrides & Behavior Suppression:** Not applicable (no engine behavior suppression).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
+  - [x] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
     - Source: None (reproduction tests must fail before implementation)
     - Tests:
       - `tests/functional/unit/pacdesigner/state/test_workspace_manager.py` (add `CameraConfigModel` `camera_x`/`camera_y` roundtrip and default deserialization test)
@@ -143,13 +143,13 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_workspace_manager.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/state/test_workspace_manager.py)
+  - [MODIFY] [test_canvas_pane_widget.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py)
+  - [MODIFY] [test_workspace_coordinator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Added 6 unit reproduction tests across `test_workspace_manager.py`, `test_canvas_pane_widget.py`, and `test_workspace_coordinator.py`. Targeted pytest confirmed all 6 new reproduction tests fail against pre-fix code (6 failed, 18 passed).
 
 ---
 
