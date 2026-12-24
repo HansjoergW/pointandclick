@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T10:26:18.335923+00:00",
+  "generated_at": "2026-12-24T10:30:44.056596+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -75,7 +75,7 @@
     "src/pacframework/core/assets/lpc_credits.py": {
       "summary": "Per-character Universal LPC attribution credits resolver and exporter.",
       "layer": "core",
-      "hash": "sha256:3f7c1368fa348d880611b59b110880c4692b9d7fd61a13e73c0eb3eb9310e982",
+      "hash": "sha256:e9bb9e8d59446199a50ec7e5d7ea4b7f6dbdff73005152170388454db852dfda",
       "symbols": [
         "LpcCreditEntry",
         "LpcCreditsExportResult",

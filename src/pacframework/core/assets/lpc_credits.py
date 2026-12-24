@@ -83,7 +83,7 @@ def load_lpc_credits_index(*, credits_csv_path: Path) -> dict[str, LpcCreditEntr
         raise ValueError(f"CREDITS.csv not found or empty: {credits_csv_path}")
 
     index: dict[str, LpcCreditEntry] = {}
-    with credits_csv_path.open("r", encoding="utf-8", newline="") as handle:
+    with credits_csv_path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(f=handle)
         fieldnames = reader.fieldnames or []
         if "filename" not in fieldnames or "authors" not in fieldnames:
@@ -227,7 +227,7 @@ def export_lpc_character_credits(
     credits_csv_source = assets_dir / "CREDITS.csv"
     try:
         credits_index = load_lpc_credits_index(credits_csv_path=credits_csv_source)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, csv.Error) as exc:
         reason = f"Skipping per-character LPC credits export: {exc}"
         logger.warning(reason)
         return LpcCreditsExportResult(

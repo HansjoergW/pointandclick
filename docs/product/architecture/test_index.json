@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T10:28:01.776660+00:00",
+  "generated_at": "2026-12-24T10:30:45.921373+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1911,7 +1911,7 @@
     "tests/functional/unit/pacdesigner/sprite_creator/test_dialog.py": {
       "summary": "Unit tests for LpcSpriteCreatorDialog.",
       "category": "unit",
-      "hash": "sha256:08e0542e54c38bd6c984ba2eb466e3d17513c8b55f9356e5ec6c14ba5560081b",
+      "hash": "sha256:cd85d15d13e8ee6b6571c6f1f83f2f583ff04f84daf405cc270d2ce31282238a",
       "compliance_rules": [],
       "test_cases": [
         "TestLpcSpriteCreatorDialog",
@@ -2125,7 +2125,7 @@
     "tests/functional/unit/pacframework/core/assets/test_lpc_credits.py": {
       "summary": "Unit tests for per-character Universal LPC credits resolver and exporter.",
       "category": "unit",
-      "hash": "sha256:2dc36473f38c00ba670c272dededcc9ffad77676281d62903b7ba12bf0e8819a",
+      "hash": "sha256:81fa4a867ae3c709caa02e881c852514c39f4884a45ce4cfba7f34d9497ebcd3",
       "compliance_rules": [],
       "test_cases": [
         "TestLpcCredits",

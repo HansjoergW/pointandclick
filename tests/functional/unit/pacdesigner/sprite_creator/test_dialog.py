@@ -75,3 +75,27 @@ class TestLpcSpriteCreatorDialog:
         assert len(captured_messages) == 1
         assert "hero_credits.csv" in captured_messages[0]
         assert "hero_credits.txt" in captured_messages[0]
+
+        from pacdesigner.sprite_creator.exporter import ExportResult
+
+        skipped_summary = dialog._format_export_summary(
+            result=ExportResult(
+                sheet_path=out_dir / "hero_sheet.png",
+                definition_path=out_dir / "hero_definition.yaml",
+                manifest_path=out_dir / "hero.yaml",
+                credits_skipped_reason="CREDITS.csv not found",
+            )
+        )
+        assert "Warning: CREDITS.csv not found" in skipped_summary
+
+        unmatched_summary = dialog._format_export_summary(
+            result=ExportResult(
+                sheet_path=out_dir / "hero_sheet.png",
+                definition_path=out_dir / "hero_definition.yaml",
+                manifest_path=out_dir / "hero.yaml",
+                credits_csv_path=out_dir / "hero_credits.csv",
+                credits_txt_path=out_dir / "hero_credits.txt",
+                unmatched_credit_layers=("custom/coat.png",),
+            )
+        )
+        assert "Warning: Unmatched layers in CREDITS.csv: custom/coat.png" in unmatched_summary

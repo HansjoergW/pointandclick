@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-319: Export Per-Character LPC Credits in pac sprite build and LPC Sprite Creator
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Parent / Deferred From: [TASK-249](../archive/TASK-249-implement-pac-lpc-setup-cli-command.md)
@@ -61,7 +61,7 @@ Resolve and export per-character LPC attribution credits (`<character_id>_credit
 - [x] Scene Designer `LPC Sprite Creator` (`export_sprite` and `LpcSpriteCreatorDialog`) exports `<character_id>_credits.csv` and `<character_id>_credits.txt` into `output_dir`, exposes `credits_csv_path`, `credits_txt_path`, `unmatched_credit_layers`, and `credits_skipped_reason` on `ExportResult`, and reports exported credit files (or skip/unmatched warnings) in the completion dialog.
 - [x] Layer isolation (`P-DES-ARC-001-C-02`, `P-ARC-LAY-005`, `P-ARC-LAY-008`) is strictly preserved: `pacdesigner` imports `pacframework.core.assets.lpc_credits` and never imports `paccli`.
 - [x] E2E test `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py`, Use Case `UC-DSN-007-lpc-sprite-creator-export-and-assignment.md`, `docs/product/usecases/dsn/e2e_coverage.yaml`, `docs/product/usecases/fw/e2e_coverage.yaml`, and user docs (`cli-reference.md`, `lpc-sprite-creator.md`) are updated and synchronized.
-- [ ] All unit and E2E tests pass offline/headless and `poetry run python run_qa.py` passes with ≥90% coverage and zero compliance violations.
+- [x] All unit and E2E tests pass offline/headless and `poetry run python run_qa.py` passes with ≥90% coverage and zero compliance violations.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -132,7 +132,7 @@ Resolve and export per-character LPC attribution credits (`<character_id>_credit
   - Tests: `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py` (MODIFY — verify `<id>_credits.csv` & `<id>_credits.txt` generation on export)
   - Docs/Specs: `docs/product/specs/fw/FW-CLI.md`, `docs/product/specs/fw/FW-LPC-CLI.md`, `docs/product/specs/dsn/DSN-LPC-SPRITE-CREATOR.md` (mark `IMPLEMENTED` / `tested: true` and sync hashes), `docs/product/usecases/dsn/UC-DSN-007-lpc-sprite-creator-export-and-assignment.md`, `docs/product/usecases/dsn/e2e_coverage.yaml`, `docs/product/usecases/fw/e2e_coverage.yaml`, `docs/user/framework/cli-reference.md`, `docs/user/designer/lpc-sprite-creator.md`
   - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py` + `poetry run python -m tools.indexing` + `poetry run python run_qa.py --preflight` -> `git commit`
-- [ ] **WP5: Compliance, Independent Audit & Full Quality Gate**
+- [x] **WP5: Compliance, Independent Audit & Full Quality Gate**
   - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit against target specs/invariants/guidelines -> final atomic commit
 
 #### Module Size Pre-Flight Check (`CDE-PYT-018` & `CDE-TST-011`)
@@ -161,8 +161,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -200,6 +200,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP2:** Wired `export_lpc_character_credits` into `pac sprite build` (`src/paccli/commands/sprite.py`) and `pac lpc setup` example generation (`src/paccli/commands/lpc_setup.py`) with mirrored unit tests (`F-FW-CLI-004-C-004`, `F-FW-LPC-CLI-001-C-006`).
 - **WP3:** Extended `ExportResult` and `export_sprite` (`src/pacdesigner/sprite_creator/exporter.py`) and extracted `_format_export_summary` in `LpcSpriteCreatorDialog` (`src/pacdesigner/sprite_creator/dialog.py`) with mirrored unit tests (`F-DSN-LPC-SPRITE-CREATOR-005-C-004`).
 - **WP4:** Extended E2E test (`test_lpc_sprite_creator_e2e.py`) and `UC-DSN-007` to assert per-character credits generation, updated `e2e_coverage.yaml` (`dsn` & `fw`), synced all 3 specs (`IMPLEMENTED` / `tested: true`), and updated user docs (`cli-reference.md`, `lpc-sprite-creator.md`).
+- **WP5 (Independent Audit):** Read-only `research` subagent (`5ddb6ce0-8f24-4771-86fa-f5f77f25ac29`) returned **PASS** across all 3 spec constraints, layer isolation (`P-DES-ARC-001-C-02`, `P-ARC-LAY-005`/`008`), and guardrails. Incorporated all 3 minor hardening suggestions: catch `csv.Error` + `utf-8-sig` BOM handling in `lpc_credits.py`, byte-level LF assertions in `test_lpc_credits.py`, and warning summary assertions in `test_dialog.py`.
 
 ---
 
@@ -209,17 +210,39 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted unit & E2E suites + full `poetry run pytest tests/` -> PASS
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` -> PASS (15/15 checks)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (118.04s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.63s)
+  [PASS]  Ruff Lint Check (Framework) (0.65s)
+  [PASS]  Pyright Type Check (Framework) (56.48s)
+  [PASS]  ASE Static Compliance Check (51.86s)
+  [PASS]  Pytest Functional (Framework) (81.13s)
+  [PASS]  Pytest E2E (Scene Designer) (17.84s)
+  [PASS]  Pytest E2E (Framework) (15.61s)
+  [PASS]  Pytest Tools (75.34s)
+  [PASS]  Pytest Repository Scripts (22.03s)
+  [PASS]  Pytest Agent Skills (67.27s)
+  [PASS]  Ruff Format Check (Demo Game) (0.47s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.52s)
+  [PASS]  Pyright Type Check (Demo Game) (9.37s)
+  [PASS]  Pytest Functional (Demo Game) (20.99s)
+  [PASS]  Pytest Compliance (Demo Game) (17.48s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

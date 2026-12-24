@@ -174,6 +174,8 @@ class TestLpcCredits:
         assert result.csv_path.is_file()
         assert result.txt_path is not None
         assert result.txt_path.is_file()
+        assert b"\r\n" not in result.csv_path.read_bytes()
+        assert b"\r\n" not in result.txt_path.read_bytes()
 
         with result.csv_path.open("r", encoding="utf-8", newline="") as handle:
             reader = csv.DictReader(f=handle)
