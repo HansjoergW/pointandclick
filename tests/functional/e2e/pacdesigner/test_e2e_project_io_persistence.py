@@ -326,6 +326,7 @@ def test_project_io_dirty_switch_external_change_and_preview_cleanup(
     _dirty_walkbox(driver=driver, dx=6.0)
     driver.launch_preview_mocked()
     assert staged_file.exists()
-    driver.close_window()
+    with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Discard):
+        driver.close_window()
     assert not driver.is_stop_preview_enabled()
     assert not staged_file.exists()
