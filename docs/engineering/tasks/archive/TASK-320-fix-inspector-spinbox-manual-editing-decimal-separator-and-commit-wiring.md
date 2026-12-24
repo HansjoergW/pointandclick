@@ -19,7 +19,7 @@ tags: [task, bug_fix]
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `94fabac3-fe8d-448a-8e03-cf050a81c505`
   - **Implementation Conversation ID:** `94fabac3-fe8d-448a-8e03-cf050a81c505`
-  - **Retrospective Conversation ID:** `None`
+  - **Retrospective Conversation ID:** `94fabac3-fe8d-448a-8e03-cf050a81c505`
   - **Design & Thought Log:** [TASK-320-thoughts.md](../../../scratch/TASK-320-thoughts.md) (Optional)
   - **Execution Logs Archive:**
     - Preparation Logs: [TASK-320-preparation-logs.zip](./TASK-320-preparation-logs.zip) (Optional)
