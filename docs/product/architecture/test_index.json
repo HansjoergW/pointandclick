@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-23T15:53:12.167147+00:00",
+  "generated_at": "2026-12-24T07:17:38.445794+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1067,7 +1067,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py": {
       "summary": "Consolidated unit tests for PacDesigner canvaspane registries.",
       "category": "unit",
-      "hash": "sha256:b458fa7371279c786d1c1d14284dad5ec6d4768e403823603b2afe5c251c409b",
+      "hash": "sha256:ffb9b87b8008d7c3a7e8586eb706a02ddc320a11da6c6296766f94f58db3b9b5",
       "compliance_rules": [],
       "test_cases": [
         "test_custom_movement_registration",
@@ -4472,6 +4472,19 @@
         "test_submodule_encapsulation_rule"
       ]
     },
+    "tests/tools/compliance_rules/test_canvas_state_preservation_rule.py": {
+      "summary": "Unit tests for P-CDE-QT6-016 (CanvasStatePreservationRule).",
+      "category": "tools",
+      "hash": "sha256:fdd930d75a3b701159b9e4070282ffb7236b0e4c2bf2c48946b0c9d0378680d2",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_accepts_geometry_rebuild_preserving_vertex_selection",
+        "test_accepts_in_place_visibility_mutation_and_ignores_outside_canvaspane",
+        "test_canvas_state_preservation_rule_metadata_and_namespace",
+        "test_flags_destructive_calls_in_visibility_callback",
+        "test_flags_geometry_rebuild_missing_selection_preservation"
+      ]
+    },
     "tests/tools/compliance_rules/test_designer_isolation_rule.py": {
       "summary": "Unit tests for DesignerLayerIsolationRule (P-DES-ARC-001).",
       "category": "tools",
@@ -4587,6 +4600,19 @@
         "test_pyside6_desktop_rule_clean_passes",
         "test_pyside6_desktop_rule_detects_callback_lists_in_doc_context",
         "test_pyside6_desktop_rule_detects_positional_lambda"
+      ]
+    },
+    "tests/tools/compliance_rules/test_registry_fixture_rule.py": {
+      "summary": "Unit tests for P-CDE-TST-001 (RegistryFixtureIsolationRule).",
+      "category": "tools",
+      "hash": "sha256:8abf91baec97c2ba7e393d48ed3955d085b558cf66f7caa4864aa247fe353c1b",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_registry_fixture_rule_accepts_autouse_fixture",
+        "test_registry_fixture_rule_accepts_module_scoped_fixture_and_explicit_call",
+        "test_registry_fixture_rule_flags_unisolated_helper_call",
+        "test_registry_fixture_rule_ignores_non_test_files",
+        "test_registry_fixture_rule_metadata_and_namespace"
       ]
     },
     "tests/tools/compliance_rules/test_scene_persistence_rule.py": {
