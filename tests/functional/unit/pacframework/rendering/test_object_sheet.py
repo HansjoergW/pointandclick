@@ -200,3 +200,54 @@ def test_resolve_object_sheet_region_assets_path_fallback(tmp_path: Path) -> Non
     )
     assert resolved_img == shared_png
     assert region.width == 8
+
+
+@pytest.mark.spec("F-FW-SCENE-RENDERING-004-C-005")
+def test_load_static_image_texture_flip_x_flip_y_and_cache(tmp_path: Path) -> None:
+    """Verify load-time horizontal/vertical mirroring for standalone and Object-Sheet textures with cache isolation."""
+    clear_object_sheet_texture_cache()
+    # Create an asymmetric 4x4 PNG (red top-left, green top-right, blue bottom-left, yellow bottom-right)
+    img = Image.new("RGBA", (4, 4), (0, 0, 0, 255))
+    img.putpixel((0, 0), (255, 0, 0, 255))
+    img.putpixel((3, 0), (0, 255, 0, 255))
+    img.putpixel((0, 3), (0, 0, 255, 255))
+    img.putpixel((3, 3), (255, 255, 0, 255))
+    png_path = tmp_path / "asym.png"
+    img.save(png_path)
+
+    tex_normal = load_static_image_texture(image=str(png_path))
+    tex_flip_x = load_static_image_texture(image=str(png_path), flip_x=True)
+    tex_flip_y = load_static_image_texture(image=str(png_path), flip_y=True)
+    tex_flip_xy = load_static_image_texture(image=str(png_path), flip_x=True, flip_y=True)
+
+    # Distinct cached instances per flip combination
+    assert tex_normal is not tex_flip_x
+    assert tex_normal is not tex_flip_y
+    assert tex_flip_x is not tex_flip_xy
+    assert load_static_image_texture(image=str(png_path), flip_x=True) is tex_flip_x
+
+    # Verify Arcade 3.x UV vertex_order transform on each flipped Texture
+    assert tex_normal._vertex_order == (0, 1, 2, 3)
+    assert tex_flip_x._vertex_order == (1, 0, 3, 2)
+    assert tex_flip_y._vertex_order == (2, 3, 0, 1)
+    assert tex_flip_xy._vertex_order == (3, 2, 1, 0)
+
+    # Also verify Object-Sheet Manifest sub-region mirroring + cache clearing
+    manifest_path = _write_manifest(
+        path=tmp_path / "asym.yaml",
+        payload={
+            "sheet_id": "asym",
+            "image": "asym.png",
+            "objects": {"tile": {"x": 0, "y": 0, "width": 4, "height": 4}},
+        },
+    )
+    sheet_normal = load_static_image_texture(image=str(manifest_path), object_id="tile")
+    sheet_flip_x = load_static_image_texture(image=str(manifest_path), object_id="tile", flip_x=True)
+    assert sheet_normal is not sheet_flip_x
+    assert sheet_normal._vertex_order == (0, 1, 2, 3)
+    assert sheet_flip_x._vertex_order == (1, 0, 3, 2)
+    assert load_static_image_texture(image=str(manifest_path), object_id="tile", flip_x=True) is sheet_flip_x
+
+    clear_object_sheet_texture_cache()
+    assert load_static_image_texture(image=str(png_path), flip_x=True) is not tex_flip_x
+    assert load_static_image_texture(image=str(manifest_path), object_id="tile", flip_x=True) is not sheet_flip_x

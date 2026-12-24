@@ -63,5 +63,39 @@ def test_static_image_model_object_id_validation_and_delegation(tmp_path: Path) 
             image="assets/objects/shop.yaml",
             object_id="barrel",
             assets_path=tmp_path / "assets",
+            flip_x=False,
+            flip_y=False,
+        )
+        m_draw.assert_called_once()
+
+
+@pytest.mark.spec("F-FW-SCENE-RENDERING-004-C-005")
+def test_static_image_model_flip_defaults_and_delegation(tmp_path: Path) -> None:
+    """Verify StaticImageDrawingModel flip_x/flip_y defaults and delegation to load_static_image_texture."""
+    default_model = StaticImageDrawingModel(type="static_img_object", image="assets/objects/lantern.png")
+    assert default_model.is_flipped_x is False
+    assert default_model.is_flipped_y is False
+
+    flipped_model = StaticImageDrawingModel(
+        type="static_img_object",
+        image="assets/objects/lantern.png",
+        flip_x=True,
+        flip_y=True,
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=20), top_right=PixelPoint(x=42, y=52)),
+    )
+    scene_mgr = SimpleNamespace(assets_path=tmp_path / "assets", register_entity=MagicMock())
+    drawable = StaticImageDrawable(model=flipped_model, scene_manager=scene_mgr)
+    mock_tex = MagicMock()
+    with (
+        patch("pacframework.rendering.drawables.static_image.load_static_image_texture", return_value=mock_tex) as m_ld,
+        patch("pacframework.rendering.static_image_renderer.StaticImageRenderer.draw_texture") as m_draw,
+    ):
+        drawable.draw()
+        m_ld.assert_called_once_with(
+            image="assets/objects/lantern.png",
+            object_id=None,
+            assets_path=tmp_path / "assets",
+            flip_x=True,
+            flip_y=True,
         )
         m_draw.assert_called_once()

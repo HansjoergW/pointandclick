@@ -78,6 +78,8 @@ class DrawingInspector(QWidget):
         self._x2_spin = self._visual_section._x2_spin
         self._y2_spin = self._visual_section._y2_spin
         self._aspect_lock_chk = self._visual_section._aspect_lock_chk
+        self._flip_x_chk = self._visual_section._flip_x_chk
+        self._flip_y_chk = self._visual_section._flip_y_chk
 
         # Movement section
         self._setup_movement_section()
@@ -284,6 +286,14 @@ class DrawingInspector(QWidget):
             if drawing.drawbox
             else None
         )
+        is_flippable = isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel))
+        is_flipped_x = (
+            drawing.is_flipped_x if isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel)) else False
+        )
+        is_flipped_y = (
+            drawing.is_flipped_y if isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel)) else False
+        )
+
         self._visual_section.refresh(
             image_text=img_val,
             is_static=is_static,
@@ -293,6 +303,9 @@ class DrawingInspector(QWidget):
             scale=scale_val,
             speed=speed_val,
             draw_shadow=shadow_val,
+            is_flippable=is_flippable,
+            is_flipped_x=is_flipped_x,
+            is_flipped_y=is_flipped_y,
         )
 
         # Movement section

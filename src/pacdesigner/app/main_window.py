@@ -101,17 +101,7 @@ class MainWindow(QMainWindow):
         self._setup_menus()
         self._setup_toolbar()
 
-        self._context.dirty_changed.connect(lambda is_dirty: self._update_title(is_dirty=is_dirty))
-        self._context.scene_loaded.connect(self._update_status)
-        self._context.scene_loaded.connect(self._refresh_scene_selector)
-        self._context.scene_loaded.connect(self._sync_game_pane_viewport)
-        self._context.scene_saved.connect(self._update_status)
-        self._context.project_root_changed.connect(lambda _: self._refresh_scene_selector())
-        self._context.project_root_changed.connect(lambda _: self._sync_game_pane_viewport())
-        self._context.environment_changed.connect(self._sync_game_pane_viewport)
-        self._context.pane_visibility_changed.connect(self._on_pane_visibility_changed)
-        self._canvas_view.cursor_moved.connect(self._update_cursor_coords)
-        self._canvas_view.cursor_left.connect(self._coords_label.clear)
+        self._connect_context_signals()
         self._sync_game_pane_viewport()
         self._update_title(is_dirty=self._context.is_dirty)
         self._update_status()
@@ -126,6 +116,23 @@ class MainWindow(QMainWindow):
         # Restore workspace geometry and panes if project root already active
         if self._context.project_root:
             self._workspace_coordinator.restore_workspace_state()
+
+    def _connect_context_signals(self) -> None:
+        """Connect DocumentContext and canvas signals to MainWindow UI update slots."""
+        self._context.dirty_changed.connect(lambda is_dirty: self._update_title(is_dirty=is_dirty))
+        self._context.dirty_changed.connect(lambda _: self._update_status())
+        self._context.scene_loaded.connect(lambda: self._update_title(is_dirty=self._context.is_dirty))
+        self._context.scene_loaded.connect(self._update_status)
+        self._context.scene_loaded.connect(self._refresh_scene_selector)
+        self._context.scene_loaded.connect(self._sync_game_pane_viewport)
+        self._context.scene_saved.connect(self._update_status)
+        self._context.scene_saved.connect(self._refresh_scene_selector)
+        self._context.project_root_changed.connect(lambda _: self._refresh_scene_selector())
+        self._context.project_root_changed.connect(lambda _: self._sync_game_pane_viewport())
+        self._context.environment_changed.connect(self._sync_game_pane_viewport)
+        self._context.pane_visibility_changed.connect(self._on_pane_visibility_changed)
+        self._canvas_view.cursor_moved.connect(self._update_cursor_coords)
+        self._canvas_view.cursor_left.connect(self._coords_label.clear)
 
     def _setup_cutscene_dock(self) -> None:
         """Create and wire the dockable Cutscene Sequencer panel and preview player."""
@@ -193,6 +200,14 @@ class MainWindow(QMainWindow):
         self._open_project_action.setToolTip("Open Project... (Ctrl+Shift+O)")
         self._open_project_action.setShortcut(QKeySequence("Ctrl+Shift+O"))
         self._open_project_action.triggered.connect(self.action_open_project)
+
+        self._new_scene_action = QAction("&New Scene...", self)
+        self._new_scene_action.setIcon(
+            IconProvider.get_icon(name="file-plus", fallback=QStyle.StandardPixmap.SP_FileIcon)
+        )
+        self._new_scene_action.setToolTip("New Scene... (Ctrl+N)")
+        self._new_scene_action.setShortcut(QKeySequence.StandardKey.New)
+        self._new_scene_action.triggered.connect(self.action_new_scene)
 
         self._open_action = QAction("&Open Scene...", self)
         self._open_action.setShortcut(QKeySequence.StandardKey.Open)
@@ -340,6 +355,7 @@ class MainWindow(QMainWindow):
         for act in (
             self._open_project_action,
             None,
+            self._new_scene_action,
             self._open_action,
             self._save_action,
             self._save_as_action,
@@ -411,6 +427,7 @@ class MainWindow(QMainWindow):
     def _build_project_zone(self, *, toolbar: QToolBar) -> None:
         """Build Zone 1: Project & Document Operations."""
         toolbar.addAction(self._open_project_action)
+        toolbar.addAction(self._new_scene_action)
         toolbar.addAction(self._save_action)
 
     def _build_history_zone(self, *, toolbar: QToolBar) -> None:
@@ -489,7 +506,10 @@ class MainWindow(QMainWindow):
         self._coords_label.setText(f"X: {round(x)}, Y: {round(y)}")
 
     def closeEvent(self, event: QCloseEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
-        """Ensure preview child process is terminated on window exit and workspace saved."""
+        """Guard unsaved changes, terminate preview child process, and persist workspace on exit."""
+        if not self._workspace_coordinator.prepare_scene_switch(persist_settings=False):
+            event.ignore()
+            return
         app = QApplication.instance()
         if app is not None:
             app.removeEventFilter(self._undo_filter)
@@ -501,17 +521,21 @@ class MainWindow(QMainWindow):
         """Prompt user with folder dialog to set game project root."""
         MainWindowFileActions.action_open_project(window=self)
 
+    def action_new_scene(self) -> None:
+        """Prompt user to create and initialize a new scene in memory."""
+        MainWindowFileActions.action_new_scene(window=self)
+
     def action_open_scene(self) -> None:
         """Prompt user with file dialog to open scene YAML/JSON."""
         MainWindowFileActions.action_open_scene(window=self)
 
-    def action_save_scene(self) -> None:
-        """Save active scene back to file."""
-        MainWindowFileActions.action_save_scene(window=self)
+    def action_save_scene(self) -> bool:
+        """Save active scene back to file, returning True when saved."""
+        return MainWindowFileActions.action_save_scene(window=self)
 
-    def action_save_as_scene(self) -> None:
-        """Prompt user to choose destination path and save scene."""
-        MainWindowFileActions.action_save_as_scene(window=self)
+    def action_save_as_scene(self) -> bool:
+        """Prompt user to choose destination path and save scene, returning True when saved."""
+        return MainWindowFileActions.action_save_as_scene(window=self)
 
     def _refresh_scene_selector(self) -> None:
         """Refresh items in the toolbar scene combobox."""
@@ -521,17 +545,22 @@ class MainWindow(QMainWindow):
         self._scene_selector.clear()
 
         scenes = self._context.discover_scenes()
-        if not scenes:
+        is_unsaved_new = self._context.file_path is None and self._context.is_dirty
+        if not scenes and not is_unsaved_new:
             self._scene_selector.addItem("(No scenes found)", None)
             self._scene_selector.setEnabled(False)
         else:
             self._scene_selector.setEnabled(True)
+            offset = 0
+            if is_unsaved_new:
+                self._scene_selector.addItem(f"{self._context.scene.id} (unsaved)", None)
+                offset = 1
             current_active = self._context.file_path.resolve() if self._context.file_path else None
-            active_index = -1
+            active_index = 0 if is_unsaved_new else -1
             for i, p in enumerate(scenes):
                 self._scene_selector.addItem(p.name, str(p))
                 if current_active and p == current_active:
-                    active_index = i
+                    active_index = i + offset
             if active_index >= 0:
                 self._scene_selector.setCurrentIndex(active_index)
             else:
@@ -539,6 +568,7 @@ class MainWindow(QMainWindow):
         self._scene_selector.blockSignals(False)
 
         has_workspace = self._context.file_path is not None or self._context.project_root is not None
+        self._new_scene_action.setEnabled(self._context.project_root is not None)
         self._save_action.setEnabled(has_workspace)
         self._save_as_action.setEnabled(has_workspace)
         self._zoom_fit_action.setEnabled(has_workspace)
@@ -574,8 +604,8 @@ class MainWindow(QMainWindow):
         self._canvas_view.update()
 
     def _update_title(self, *, is_dirty: bool) -> None:
-        """Update window title with filename and dirty indicator."""
-        doc_name = self._context.file_path.name if self._context.file_path else "Untitled"
+        """Update window title with filename or scene ID and dirty indicator."""
+        doc_name = self._context.file_path.name if self._context.file_path else (self._context.scene.id or "Untitled")
         dirty_flag = " *" if is_dirty else ""
         self.setWindowTitle(f"pacdesigner — {doc_name}{dirty_flag}")
 
@@ -621,7 +651,8 @@ class MainWindow(QMainWindow):
 
     def _update_status(self) -> None:
         """Update status bar information."""
-        scene_id = self._context.scene.id
+        dirty_marker = "*" if self._context.is_dirty else ""
+        scene_id = f"{self._context.scene.id}{dirty_marker}"
         hotspots_cnt = len(self._context.scene.hotspots)
         proj_name = self._context.project_root.name if self._context.project_root else "None"
         self._status_label.setText(f"Project: {proj_name} | Scene: {scene_id} | Hotspots: {hotspots_cnt}")

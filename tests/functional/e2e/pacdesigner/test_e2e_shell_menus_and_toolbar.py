@@ -12,7 +12,7 @@ def _assert_toolbar_zones_and_icons(*, driver: DesignerAppDriver) -> None:
     """Assert toolbar zone structure, omitted geometry actions, and icon/tooltip metadata."""
     zones = driver.get_toolbar_zones()
     assert len(zones) == 7  # Project | History | Scene | Zoom | Panes | Preview | Tools
-    assert zones[0] == ["Open Project...", "Save Scene"]
+    assert zones[0] == ["Open Project...", "New Scene...", "Save Scene"]
     assert zones[1] == ["Undo", "Redo"]
     assert "<widget>" in zones[2]
     assert "Zoom to Fit" in zones[3]
@@ -51,6 +51,7 @@ def test_shell_empty_state_menu_hierarchy_and_shortcuts(designer_driver: Designe
         assert empty_driver.get_menu_structure(menu_title="File") == [
             "Open Project...",
             "---",
+            "New Scene...",
             "Open Scene...",
             "Save Scene",
             "Save Scene As...",

@@ -18,7 +18,7 @@ def mock_window(qtbot, tmp_path: Path) -> MainWindow:
     context = DocumentContext()
     context.set_project_root(project_root=tmp_path)
     window = MainWindow(context=context)
-    qtbot.addWidget(window)
+    qtbot.addWidget(window, before_close_func=lambda w: w._context._set_dirty(is_dirty=False))
     return window
 
 
@@ -227,3 +227,38 @@ def test_restore_stale_scene_settings_without_camera_offset_falls_back_to_zoom_t
     coord.restore_current_scene_settings()
 
     assert mock_window.canvas_view.is_game_pane_in_view() is True
+
+
+@pytest.mark.spec("F-DSN-PROJECT-IO-008-C-003", "F-DSN-PROJECT-IO-008-C-004", "F-DSN-PROJECT-IO-008-C-005")
+def test_prepare_scene_switch_aborts_when_save_cancelled_and_handles_clean(mock_window: MainWindow) -> None:
+    """Verify prepare_scene_switch aborts if Save is cancelled/fails and passes immediately when clean."""
+    coord = mock_window.workspace_coordinator
+
+    # Clean scene proceeds without prompting
+    mock_window._context._set_dirty(is_dirty=False)
+    with patch.object(QMessageBox, "question") as mock_q:
+        assert coord.prepare_scene_switch() is True
+        mock_q.assert_not_called()
+
+    # Dirty scene + Save chosen + Save-As cancelled -> must abort (return False)
+    mock_window._context._set_dirty(is_dirty=True)
+    with (
+        patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Save),
+        patch.object(mock_window, "action_save_scene", return_value=False),
+    ):
+        assert coord.prepare_scene_switch() is False
+
+    # Dirty scene + Save chosen + Save succeeds -> proceeds (return True)
+    with (
+        patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Save),
+        patch.object(mock_window, "action_save_scene", return_value=True),
+    ):
+        assert coord.prepare_scene_switch() is True
+
+    # Dirty scene + Discard -> proceeds (return True)
+    with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Discard):
+        assert coord.prepare_scene_switch() is True
+
+    # Dirty scene + Cancel -> aborts (return False)
+    with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Cancel):
+        assert coord.prepare_scene_switch() is False

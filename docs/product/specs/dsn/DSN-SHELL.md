@@ -106,8 +106,8 @@ Provides a menu-launched visual Object Sheet Slicer dialog for interactively def
 | `F-DSN-SHELL-004-C-001` | The `Tools` menu exposes an `Object Sheet Slicer...` action that opens a dedicated dialog for loading an `Object Sheet` image, visually drawing and editing named rectangular regions (`x`, `y`, `width`, `height`), and saving or updating its companion `Object-Sheet Manifest` YAML file. | `DRAFT` | `false` | `31957` |
 
 ### F-DSN-SHELL-005: New Scene Shell Entry Points and Dirty-State Exit Wiring
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `7304e`
 - **References:** [Ref: Shell Architecture](#ref-shell-architecture), [Ref: Menu Hierarchy Specification](#ref-menu-hierarchy-specification), [Ref: Toolbar Icon Specification](#ref-toolbar-icon-specification)
 
@@ -116,9 +116,9 @@ Exposes the New Scene workflow in the File menu (`Ctrl+N`) and main toolbar (Zon
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-SHELL-005-C-001` | The `File` menu exposes `New Scene...` (`Ctrl+N`) directly above `Open Scene...` and enables it whenever an active project root is loaded. | `DEFINED` | `false` | `d12f5` |
-| `F-DSN-SHELL-005-C-002` | Main toolbar Zone 1 (Project) exposes a `New Scene` icon button (`file-plus.svg` / `QStyle.StandardPixmap.SP_FileIcon`, tooltip `New Scene... (Ctrl+N)`) alongside `Open Project` and `Save Scene`. | `DEFINED` | `false` | `924c6` |
-| `F-DSN-SHELL-005-C-003` | Window title and status bar display the active scene ID with a dirty marker (`*`) for unsaved newly initialized scenes (`file_path=None`) and clear it upon first save. | `DEFINED` | `false` | `a4f61` |
+| `F-DSN-SHELL-005-C-001` | The `File` menu exposes `New Scene...` (`Ctrl+N`) directly above `Open Scene...` and enables it whenever an active project root is loaded. | `IMPLEMENTED` | `true` | `d12f5` |
+| `F-DSN-SHELL-005-C-002` | Main toolbar Zone 1 (Project) exposes a `New Scene` icon button (`file-plus.svg` / `QStyle.StandardPixmap.SP_FileIcon`, tooltip `New Scene... (Ctrl+N)`) alongside `Open Project` and `Save Scene`. | `IMPLEMENTED` | `true` | `924c6` |
+| `F-DSN-SHELL-005-C-003` | Window title and status bar display the active scene ID with a dirty marker (`*`) for unsaved newly initialized scenes (`file_path=None`) and clear it upon first save. | `IMPLEMENTED` | `true` | `a4f61` |
 
 ---
 

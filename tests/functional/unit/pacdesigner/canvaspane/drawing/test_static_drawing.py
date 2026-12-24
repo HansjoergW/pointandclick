@@ -111,3 +111,43 @@ def test_static_drawing_crops_source_rect_and_caches(qapp: object, tmp_path: Pat
     # Out-of-bounds source_rect gracefully returns None
     oob_drawing = StaticDrawing(image_path=img_path, source_rect=(50, 40, 30, 20))
     assert oob_drawing.get_pixmap() is None
+
+
+@pytest.mark.spec("F-DSN-CANVAS-005-C-003")
+def test_static_drawing_applies_load_time_flip_for_standalone_and_cropped(qapp: object, tmp_path: Path) -> None:
+    """Verify StaticDrawing mirrors QPixmap at load time for both standalone and cropped Object-Sheet regions."""
+    img_path = tmp_path / "asym_qt.png"
+    img = QImage(4, 4, QImage.Format.Format_ARGB32)
+    img.fill(QColor(0, 0, 0))
+    img.setPixelColor(0, 0, QColor(255, 0, 0))
+    img.setPixelColor(3, 0, QColor(0, 255, 0))
+    img.setPixelColor(0, 3, QColor(0, 0, 255))
+    img.setPixelColor(3, 3, QColor(255, 255, 0))
+    img.save(str(img_path))
+
+    d_normal = StaticDrawing(image_path=img_path)
+    d_fx = StaticDrawing(image_path=img_path, flip_x=True)
+    d_fy = StaticDrawing(image_path=img_path, flip_y=True)
+    d_fxy = StaticDrawing(image_path=img_path, flip_x=True, flip_y=True)
+    d_crop_fx = StaticDrawing(image_path=img_path, source_rect=(0, 0, 4, 4), flip_x=True)
+
+    assert d_fx.is_flipped_x is True
+    assert d_fx.is_flipped_y is False
+    pix_n = d_normal.get_pixmap()
+    pix_fx = d_fx.get_pixmap()
+    pix_fy = d_fy.get_pixmap()
+    pix_fxy = d_fxy.get_pixmap()
+    pix_cfx = d_crop_fx.get_pixmap()
+
+    assert pix_n is not None
+    assert pix_fx is not None
+    assert pix_fy is not None
+    assert pix_fxy is not None
+    assert pix_cfx is not None
+    assert pix_n.toImage().pixelColor(0, 0) == QColor(255, 0, 0)
+    assert pix_fx.toImage().pixelColor(0, 0) == QColor(0, 255, 0)
+    assert pix_fy.toImage().pixelColor(0, 0) == QColor(0, 0, 255)
+    assert pix_fxy.toImage().pixelColor(0, 0) == QColor(255, 255, 0)
+    assert pix_cfx.toImage().pixelColor(0, 0) == QColor(0, 255, 0)
+    # Cached on subsequent calls
+    assert d_fx.get_pixmap() is pix_fx

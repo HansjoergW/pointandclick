@@ -279,3 +279,61 @@ def test_scene_global_perspective_scaling_inheritance_override_and_disable(
     assert driver.get_entity_scale(entity_id="mover_inherit") == pytest.approx(1.1, abs=0.05)
     assert driver.get_entity_scale(entity_id="mover_override") == pytest.approx(0.6, abs=0.05)
     assert driver.get_entity_scale(entity_id="mover_disabled") == pytest.approx(0.75, abs=0.01)
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-FW-004")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-005", hash="9a056")
+def test_e2e_fw_static_and_moving_drawable_load_time_flip(
+    gameplay_driver_factory: tuple[Path, Callable[..., GameplayAppDriver]],
+) -> None:
+    """Verify static and moving drawables load flipped Arcade textures strictly at load time."""
+    from pacframework.rendering.object_sheet import clear_object_sheet_texture_cache
+
+    clear_object_sheet_texture_cache()
+    assets_dir, make_driver = gameplay_driver_factory
+
+    def _patch_flipped_drawables(scene_data: dict[str, Any]) -> None:
+        scene_data["scenery"].setdefault("drawings", []).extend(
+            [
+                {
+                    "id": "flipped_crate",
+                    "type": "static_img_object",
+                    "image": "objects/static_box.png",
+                    "flip_x": True,
+                    "flip_y": False,
+                    "drawbox": {"bottom_left": [40, 40], "top_right": [80, 80]},
+                },
+                {
+                    "id": "flipped_mover",
+                    "type": "moving_image",
+                    "image": "objects/static_box.png",
+                    "flip_x": False,
+                    "flip_y": True,
+                    "width": 20,
+                    "height": 20,
+                    "scale": 1.0,
+                    "speed": 10.0,
+                    "movement": {"type": "patrol", "waypoints": [[100, 120], [160, 120]], "mode": "loop"},
+                },
+            ]
+        )
+
+    patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_patch_flipped_drawables)
+    driver = make_driver(starting_scene="scene_primary")
+
+    driver.step("Step 1: Render scene frame to trigger load-time texture loading for flipped drawables")
+    driver.advance_frames(count=1)
+    driver.render_frame()
+
+    driver.step("Step 2: Verify static and moving drawables hold UV-mirrored Arcade textures")
+    sx, sy, s_order = driver.get_drawable_flip_state(drawing_id="flipped_crate")
+    mx, my, m_order = driver.get_drawable_flip_state(drawing_id="flipped_mover")
+
+    assert sx is True
+    assert sy is False
+    assert s_order == (1, 0, 3, 2)
+
+    assert mx is False
+    assert my is True
+    assert m_order == (2, 3, 0, 1)

@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from PySide6.QtCore import QRectF
-from PySide6.QtGui import QPixmap
+from PySide6.QtGui import QPixmap, QTransform
 
 from pacframework.core.navigation.geometry import BoundingBox, Point
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
@@ -21,6 +21,8 @@ class StaticDrawing:
         draw_shadow: bool = False,
         render_y_offset: float = 0.0,
         ground_offset: float = 0.0,
+        flip_x: bool = False,
+        flip_y: bool = False,
     ) -> None:
         """Initialize StaticDrawing.
 
@@ -31,6 +33,8 @@ class StaticDrawing:
             draw_shadow: Whether to render ground drop shadow.
             render_y_offset: Visual vertical elevation offset.
             ground_offset: Ground offset for anchor positioning.
+            flip_x: Whether to mirror the loaded pixmap horizontally at load time.
+            flip_y: Whether to mirror the loaded pixmap vertically at load time.
         """
         self._image_path: Path | None = Path(image_path) if image_path is not None else None
         self._source_rect: tuple[int, int, int, int] | None = source_rect
@@ -40,7 +44,19 @@ class StaticDrawing:
         self._draw_shadow: bool = draw_shadow
         self._render_y_offset: float = float(render_y_offset)
         self._ground_offset: float = float(ground_offset)
+        self._is_flipped_x: bool = bool(flip_x)
+        self._is_flipped_y: bool = bool(flip_y)
         self._pixmap_cache: QPixmap | None = None
+
+    @property
+    def is_flipped_x(self) -> bool:
+        """Whether the static drawing pixmap is mirrored horizontally at load time."""
+        return self._is_flipped_x
+
+    @property
+    def is_flipped_y(self) -> bool:
+        """Whether the static drawing pixmap is mirrored vertically at load time."""
+        return self._is_flipped_y
 
     @property
     def draw_shadow(self) -> bool:
@@ -108,8 +124,17 @@ class StaticDrawing:
             return QRectF(0.0, 0.0, float(pix.width()), float(pix.height()))
         return QRectF(0.0, 0.0, 0.0, 0.0)
 
+    @staticmethod
+    def _apply_pixmap_flip(*, pixmap: QPixmap, flip_x: bool, flip_y: bool) -> QPixmap:
+        """Mirror a QPixmap horizontally and/or vertically strictly at load time."""
+        if not flip_x and not flip_y:
+            return pixmap
+        transform = QTransform()
+        transform.scale(-1.0 if flip_x else 1.0, -1.0 if flip_y else 1.0)
+        return pixmap.transformed(transform)
+
     def get_pixmap(self) -> QPixmap | None:
-        """Returns the loaded (and optionally cropped) QPixmap for this static drawing.
+        """Returns the loaded (and optionally cropped/mirrored) QPixmap for this static drawing.
 
         Returns:
             Cached QPixmap or None if image path is missing, invalid, or source_rect is out of bounds.
@@ -127,9 +152,17 @@ class StaticDrawing:
                     cropped = pix.copy(rx, ry, rw, rh)
                     if cropped.isNull():
                         return None
-                    self._pixmap_cache = cropped
+                    self._pixmap_cache = self._apply_pixmap_flip(
+                        pixmap=cropped,
+                        flip_x=self._is_flipped_x,
+                        flip_y=self._is_flipped_y,
+                    )
                     return self._pixmap_cache
-                self._pixmap_cache = pix
+                self._pixmap_cache = self._apply_pixmap_flip(
+                    pixmap=pix,
+                    flip_x=self._is_flipped_x,
+                    flip_y=self._is_flipped_y,
+                )
                 return self._pixmap_cache
 
         return None

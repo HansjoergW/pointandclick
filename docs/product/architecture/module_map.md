@@ -69,7 +69,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`registries`](file:///src/pacdesigner/canvaspane/registries) | Canvas projection strategies and registries package. | `DrawingProjectorCallable`, `MovementTrajectoryProjectorCallable`, `create_projected_drawing`, `create_projected_movement_gizmo` |
 | [`commands`](file:///src/pacdesigner/commands) | Base command wrapper inheriting from PySide6 QUndoCommand. | `AddHotspotCommand`, `AddStaticAudioEmitterCommand`, `AddWalkboxCommand`, `BaseCommand` |
 | [`cutscene`](file:///src/pacdesigner/cutscene) | Cutscene authoring and choreography preview subsystem for pacdesigner. | `CutscenePreviewPlayer`, `CutsceneSequencerModel`, `CutsceneSequencerPanel`, `DialogCallout` |
-| [`dialogs`](file:///src/pacdesigner/dialogs) | Package exports for scoped asset picker dialogs. | `AssetSelection`, `AudioPreviewPicker`, `ScopedAssetPicker`, `ThumbnailCache` |
+| [`dialogs`](file:///src/pacdesigner/dialogs) | Package exports for scoped asset picker dialogs. | `AssetSelection`, `AudioPreviewPicker`, `NewSceneDialog`, `ScopedAssetPicker` |
 | [`hierarchy`](file:///src/pacdesigner/hierarchy) | Hierarchy tree components for pacdesigner. | `AddDrawingDialog`, `SceneTreeModel`, `SceneTreeView`, `TreeBuilder` |
 | [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `InspectorDoubleSpinBox`, `InspectorSpinBox` |
 | [`environment`](file:///src/pacdesigner/inspector/environment) | Package exports for environment property inspectors. | `AudioInspector`, `EnvironmentInspector`, `SceneEnvironmentInspector`, `StaticAudioEmitterInspector` |

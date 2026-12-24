@@ -174,6 +174,8 @@ def project_static_image_drawing(
         draw_shadow=draw_shadow,
         render_y_offset=render_y_offset,
         ground_offset=float(config.ground_offset),
+        flip_x=config.is_flipped_x,
+        flip_y=config.is_flipped_y,
     )
     obstacle_poly = _calculate_obstacle_polygon(
         model=config,

@@ -17,7 +17,7 @@ from pacframework.exceptions import AssetNotFoundError, InvalidAssetManifestErro
 
 MANIFEST_EXTENSIONS: frozenset[str] = frozenset({".yaml", ".yml"})
 
-_OBJECT_SHEET_TEXTURE_CACHE: dict[tuple[Path, str], arcade.Texture] = {}
+_OBJECT_SHEET_TEXTURE_CACHE: dict[tuple[Path, str | None, bool, bool], arcade.Texture] = {}
 
 
 class ObjectRegionModel(BaseModel):
@@ -131,8 +131,18 @@ def resolve_object_sheet_region(
 
 
 def clear_object_sheet_texture_cache() -> None:
-    """Clear the cached cropped Object-Sheet Arcade textures."""
+    """Clear the cached static and cropped Object-Sheet Arcade textures."""
     _OBJECT_SHEET_TEXTURE_CACHE.clear()
+
+
+def _apply_texture_flip(*, texture: arcade.Texture, flip_x: bool, flip_y: bool) -> arcade.Texture:
+    """Apply horizontal and/or vertical mirroring to an Arcade texture at load time."""
+    result = texture
+    if flip_x:
+        result = result.flip_left_right()
+    if flip_y:
+        result = result.flip_top_bottom()
+    return result
 
 
 def load_static_image_texture(
@@ -140,6 +150,8 @@ def load_static_image_texture(
     image: str,
     object_id: str | None = None,
     assets_path: Path | None = None,
+    flip_x: bool = False,
+    flip_y: bool = False,
 ) -> arcade.Texture:
     """Load a standalone image texture or a cropped Object-Sheet sub-region texture.
 
@@ -147,9 +159,11 @@ def load_static_image_texture(
         image: Relative or absolute path to a standalone image or Object-Sheet Manifest.
         object_id: Optional named object identifier when image references an Object-Sheet Manifest.
         assets_path: Optional assets root directory for path resolution.
+        flip_x: Whether to mirror the loaded texture horizontally at load time.
+        flip_y: Whether to mirror the loaded texture vertically at load time.
 
     Returns:
-        Loaded (and cropped, when object_id is provided) arcade.Texture instance.
+        Loaded (and cropped/mirrored, when configured) arcade.Texture instance.
 
     Raises:
         AssetNotFoundError: If the manifest or backing image cannot be found.
@@ -164,8 +178,14 @@ def load_static_image_texture(
                 message="Object-Sheet Manifest requires a non-empty object_id.",
             )
         resolved = _resolve_asset_path(raw_path=image, assets_path=assets_path)
+        cache_key = (resolved.resolve(), None, flip_x, flip_y)
+        cached_texture = _OBJECT_SHEET_TEXTURE_CACHE.get(cache_key)
+        if cached_texture is not None:
+            return cached_texture
         target: Path | str = resolved if resolved.exists() else image
-        return arcade.load_texture(target)
+        loaded = _apply_texture_flip(texture=arcade.load_texture(target), flip_x=flip_x, flip_y=flip_y)
+        _OBJECT_SHEET_TEXTURE_CACHE[cache_key] = loaded
+        return loaded
 
     if not object_id.strip():
         raise InvalidAssetManifestError(
@@ -174,7 +194,7 @@ def load_static_image_texture(
         )
 
     resolved_manifest = _resolve_asset_path(raw_path=image, assets_path=assets_path)
-    cache_key = (resolved_manifest.resolve(), object_id)
+    cache_key = (resolved_manifest.resolve(), object_id, flip_x, flip_y)
     cached_texture = _OBJECT_SHEET_TEXTURE_CACHE.get(cache_key)
     if cached_texture is not None:
         return cached_texture
@@ -195,8 +215,9 @@ def load_static_image_texture(
         )
 
     cropped_texture = full_texture.crop(region.x, region.y, region.width, region.height)
-    _OBJECT_SHEET_TEXTURE_CACHE[cache_key] = cropped_texture
-    return cropped_texture
+    final_texture = _apply_texture_flip(texture=cropped_texture, flip_x=flip_x, flip_y=flip_y)
+    _OBJECT_SHEET_TEXTURE_CACHE[cache_key] = final_texture
+    return final_texture
 
 
 __all__ = [

@@ -135,8 +135,8 @@ Manages in-memory document staging, transient undo/redo lifecycle, and shadow pr
 | `F-DSN-PROJECT-IO-006-C-008` | Terminates active preview subprocesses gracefully when closing the designer or switching between scenes before staging files are deleted. | `IMPLEMENTED` | `true` | `91a36` |
 
 ### F-DSN-PROJECT-IO-007: New Scene Initialization and First-Save Persistence
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `4aa76`
 - **References:** [Ref: Project IO Architecture](#ref-project-io-architecture)
 
@@ -145,14 +145,14 @@ Initializes a brand-new schema-valid `SceneModel` in memory via a lightweight cr
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-PROJECT-IO-007-C-001` | Prompts the user with a New Scene dialog accepting a non-empty, trimmed `Scene ID` matching `^[A-Za-z0-9_-]+$` that is unique across existing project scene IDs and scene filenames, plus an optional `background_image` selected via `ScopedAssetPicker`; cancelling the dialog leaves the active scene unchanged. | `DEFINED` | `false` | `5f22c` |
-| `F-DSN-PROJECT-IO-007-C-002` | Initializes the new `SceneModel` in memory with a default 4-vertex `Walkbox` (`walkbox_1`, integer `PixelPolygon` per `DR-007` sized to the selected background or project virtual resolution fallback `1920x1080`), a `Player` `start_point` (`PixelPoint`) inside `walkbox_1` per `DR-001`, empty `hotspots`, and the selected optional `background_image` without writing to disk until the first explicit save. | `DEFINED` | `false` | `af641` |
-| `F-DSN-PROJECT-IO-007-C-003` | Marks the newly initialized in-memory scene as dirty (`file_path=None`, `is_dirty=True`), clears the undo stack, and stops any running preview subprocess prior to switching into the new scene. | `DEFINED` | `false` | `b8c85` |
-| `F-DSN-PROJECT-IO-007-C-004` | Invoking Save (`Ctrl+S`) on an unsaved new scene (`file_path=None`) opens the Save Scene As dialog pre-populated with `<project_root>/assets/data/scenes/<scene_id>.yaml` (creating the scenes directory if absent), and upon successful save updates `file_path`, clears the dirty state, refreshes the project scene list, and selects the saved scene. | `DEFINED` | `false` | `0ebb5` |
+| `F-DSN-PROJECT-IO-007-C-001` | Prompts the user with a New Scene dialog accepting a non-empty, trimmed `Scene ID` matching `^[A-Za-z0-9_-]+$` that is unique across existing project scene IDs and scene filenames, plus an optional `background_image` selected via `ScopedAssetPicker`; cancelling the dialog leaves the active scene unchanged. | `IMPLEMENTED` | `true` | `5f22c` |
+| `F-DSN-PROJECT-IO-007-C-002` | Initializes the new `SceneModel` in memory with a default 4-vertex `Walkbox` (`walkbox_1`, integer `PixelPolygon` per `DR-007` sized to the selected background or project virtual resolution fallback `1920x1080`), a `Player` `start_point` (`PixelPoint`) inside `walkbox_1` per `DR-001`, empty `hotspots`, and the selected optional `background_image` without writing to disk until the first explicit save. | `IMPLEMENTED` | `true` | `af641` |
+| `F-DSN-PROJECT-IO-007-C-003` | Marks the newly initialized in-memory scene as dirty (`file_path=None`, `is_dirty=True`), clears the undo stack, and stops any running preview subprocess prior to switching into the new scene. | `IMPLEMENTED` | `true` | `b8c85` |
+| `F-DSN-PROJECT-IO-007-C-004` | Invoking Save (`Ctrl+S`) on an unsaved new scene (`file_path=None`) opens the Save Scene As dialog pre-populated with `<project_root>/assets/data/scenes/<scene_id>.yaml` (creating the scenes directory if absent), and upon successful save updates `file_path`, clears the dirty state, refreshes the project scene list, and selects the saved scene. | `IMPLEMENTED` | `true` | `0ebb5` |
 
 ### F-DSN-PROJECT-IO-008: Unsaved Changes Guard on Application Exit and Destructive Transitions
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `aa163`
 - **References:** [Ref: Project IO Architecture](#ref-project-io-architecture)
 
@@ -161,11 +161,11 @@ Guards all destructive document-exit transitions - including application shutdow
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-PROJECT-IO-008-C-001` | Intercepts window close events (`closeEvent`, `File -> Exit`, `Ctrl+Q`, window close button) and prompts with a `Save`, `Discard`, or `Cancel` confirmation dialog whenever the active scene has unsaved modifications (`is_dirty=True`). | `DEFINED` | `false` | `3b0e5` |
-| `F-DSN-PROJECT-IO-008-C-002` | Applies the same `Save`, `Discard`, or `Cancel` unsaved-changes guard consistently before replacing the active scene via `New Scene...`, `Open Scene...`, toolbar scene combobox selection (reverting the combobox selection on cancel/abort), or `Open Project...`. | `DEFINED` | `false` | `89999` |
-| `F-DSN-PROJECT-IO-008-C-003` | Choosing `Save` triggers `Save Scene` (or `Save Scene As...` when `file_path` is unset) and aborts the transition (`event.ignore()` on exit) if the user cancels the save dialog or if saving fails. | `DEFINED` | `false` | `95765` |
-| `F-DSN-PROJECT-IO-008-C-004` | Choosing `Discard` discards in-memory modifications, stops any active preview subprocess, persists workspace/scene UI settings, cleans up `.pac/staging/`, and completes the exit or transition; choosing `Cancel` aborts the exit or transition with the dirty scene intact. | `DEFINED` | `false` | `6b014` |
-| `F-DSN-PROJECT-IO-008-C-005` | Allows application exit and document transitions to proceed immediately without prompting when no scene is loaded or the active scene has no unsaved modifications (`is_dirty=False`). | `DEFINED` | `false` | `b4d7c` |
+| `F-DSN-PROJECT-IO-008-C-001` | Intercepts window close events (`closeEvent`, `File -> Exit`, `Ctrl+Q`, window close button) and prompts with a `Save`, `Discard`, or `Cancel` confirmation dialog whenever the active scene has unsaved modifications (`is_dirty=True`). | `IMPLEMENTED` | `true` | `3b0e5` |
+| `F-DSN-PROJECT-IO-008-C-002` | Applies the same `Save`, `Discard`, or `Cancel` unsaved-changes guard consistently before replacing the active scene via `New Scene...`, `Open Scene...`, toolbar scene combobox selection (reverting the combobox selection on cancel/abort), or `Open Project...`. | `IMPLEMENTED` | `true` | `89999` |
+| `F-DSN-PROJECT-IO-008-C-003` | Choosing `Save` triggers `Save Scene` (or `Save Scene As...` when `file_path` is unset) and aborts the transition (`event.ignore()` on exit) if the user cancels the save dialog or if saving fails. | `IMPLEMENTED` | `true` | `95765` |
+| `F-DSN-PROJECT-IO-008-C-004` | Choosing `Discard` discards in-memory modifications, stops any active preview subprocess, persists workspace/scene UI settings, cleans up `.pac/staging/`, and completes the exit or transition; choosing `Cancel` aborts the exit or transition with the dirty scene intact. | `IMPLEMENTED` | `true` | `6b014` |
+| `F-DSN-PROJECT-IO-008-C-005` | Allows application exit and document transitions to proceed immediately without prompting when no scene is loaded or the active scene has no unsaved modifications (`is_dirty=False`). | `IMPLEMENTED` | `true` | `b4d7c` |
 
 ---
 

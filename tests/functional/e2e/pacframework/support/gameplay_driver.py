@@ -358,6 +358,22 @@ class GameplayAppDriver:
         visible_items.sort(key=lambda pair: pair[0], reverse=True)
         return [item_id for _, item_id in visible_items]
 
+    def get_drawable_flip_state(
+        self,
+        *,
+        drawing_id: str,
+    ) -> tuple[bool, bool, tuple[int, int, int, int] | None]:
+        """Return (is_flipped_x, is_flipped_y, texture_vertex_order) for a static or moving drawable."""
+        from pacframework.rendering.drawables.moving_image import MovingImageDrawable
+        from pacframework.rendering.drawables.static_image import StaticImageDrawable
+
+        for model, renderer in self._view.scene_section._scenery_renderers:
+            if model.id == drawing_id and isinstance(renderer, (StaticImageDrawable, MovingImageDrawable)):
+                tex = renderer._texture
+                vertex_order = tex._vertex_order if tex is not None else None
+                return (renderer.model.is_flipped_x, renderer.model.is_flipped_y, vertex_order)
+        raise AssertionError(f"Static/Moving drawable '{drawing_id}' not found in active scene")
+
     def _render_if_headed(self) -> None:
         if self._headed and self._window is not None:
             self._window.dispatch_events()

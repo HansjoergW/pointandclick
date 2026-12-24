@@ -239,10 +239,18 @@ class WorkspaceCoordinator(QObject):
                     6000,
                 )
 
-    def prepare_scene_switch(self) -> bool:
-        """Check for unsaved changes before switching scene. Returns True if switch can proceed."""
-        if not self._context.is_dirty:
-            self.persist_current_scene_settings()
+    def prepare_scene_switch(self, *, persist_settings: bool = True) -> bool:
+        """Check for unsaved changes before switching scenes, projects, or exiting.
+
+        Args:
+            persist_settings: Whether to persist current scene settings before proceeding.
+
+        Returns:
+            True if the transition or exit can proceed, False if cancelled or save failed.
+        """
+        if self._context.scene is None or not self._context.is_dirty:
+            if persist_settings:
+                self.persist_current_scene_settings()
             return True
 
         res = QMessageBox.question(
@@ -255,14 +263,16 @@ class WorkspaceCoordinator(QObject):
 
         if res == QMessageBox.StandardButton.Save:
             self._disk_watcher.suppress_next_change()
-            self._window.action_save_scene()
-            self.persist_current_scene_settings()
+            if not self._window.action_save_scene():
+                return False
+            if persist_settings:
+                self.persist_current_scene_settings()
             return True
-        elif res == QMessageBox.StandardButton.Discard:
-            self.persist_current_scene_settings()
+        if res == QMessageBox.StandardButton.Discard:
+            if persist_settings:
+                self.persist_current_scene_settings()
             return True
-        else:
-            return False
+        return False
 
     def _on_scene_loaded(self) -> None:
         """Handle scene loaded: watch file, update recent list, and restore scene settings."""

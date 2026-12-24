@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T09:31:41.100322+00:00",
+  "generated_at": "2026-12-24T10:36:10.010871+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1323,7 +1323,7 @@
     "src/pacframework/rendering/drawables/moving_image.py": {
       "summary": "Moving image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:bdbb8adb189611a703cf26011c6bca0b1050a3ead77c6c811705525038a44ce5",
+      "hash": "sha256:9e59ec6b9dcd5b47b229434f11fe94617a1c25ee1df09d855592e1fe272b0d97",
       "symbols": [
         "MovingImageDrawable",
         "MovingImageDrawingModel"
@@ -1340,7 +1340,7 @@
     "src/pacframework/rendering/drawables/static_image.py": {
       "summary": "Static image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:be8d1133becc4ba6add59a2b8e426e9ee36ccfcc47320a07de4418fc295bd00d",
+      "hash": "sha256:4f84bbb2a53501bed1a371c848b24c9ccbde4b7b0d2eaf3d096515e2e971a11f",
       "symbols": [
         "StaticImageDrawable",
         "StaticImageDrawingModel"
@@ -1369,7 +1369,7 @@
     "src/pacframework/rendering/object_sheet.py": {
       "summary": "Object-Sheet Manifest models, region resolution, and sub-region texture loader.",
       "layer": "rendering",
-      "hash": "sha256:bd8b0658c0fb596b3747addb87b73365145392ac6eb03187cfb2b514cab29635",
+      "hash": "sha256:38a948896ac9bdfd6cbe3577b161303e441d6902df63a8aaef86763a03675b35",
       "symbols": [
         "MANIFEST_EXTENSIONS",
         "ObjectRegionModel",
@@ -1531,7 +1531,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:ecab1ea6f45f2fd911b460360dc4fcc9718bf8b7b6996cf6c52597b10627ab30",
+      "hash": "sha256:103d06db70ed4c30327c28d20c342579f1ddcb11f975b07c6a44bcee4ae377b8",
       "symbols": [
         "MainWindow"
       ]
@@ -1539,7 +1539,7 @@
     "src/pacdesigner/app/main_window_file_actions.py": {
       "summary": "File dialog and scene IO action handlers for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:4cf3e05877b09e7340c0c2a9225c9cdccbbf94e31a3661c927f78439bdcdf2f2",
+      "hash": "sha256:cd37412b24c9cbaf5a536e79d79420a1a1213252e5d83cd4a5cbfc041c8e25e2",
       "symbols": [
         "MainWindowFileActions"
       ]
@@ -1563,7 +1563,7 @@
     "src/pacdesigner/app/workspace_coordinator.py": {
       "summary": "Coordinator managing workspace persistence, scene configuration, and preview lifecycle.",
       "layer": "designer.app",
-      "hash": "sha256:4a37790da1d38e00614f3a1c0f23373707db33112472149489125046a2ba7965",
+      "hash": "sha256:092aa5b4517932e1eaca6599410595cc3e81ca0f94ec0aa6d66bacfd2bfb46b1",
       "symbols": [
         "WorkspaceCoordinator"
       ]
@@ -1629,7 +1629,7 @@
     "src/pacdesigner/canvaspane/drawing/static_drawing.py": {
       "summary": "Static drawing strategy for scenery images with canonical framework math parity.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:9e050faaa2c90f8e88fd07c3e877d41e5d0ad7297ca6bc66692700504c2d660b",
+      "hash": "sha256:677d07629cb5c18ac13fd6ed2be4520e76c9a41d66dde22c5628798f739e8148",
       "symbols": [
         "StaticDrawing"
       ]
@@ -1884,7 +1884,7 @@
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:3b7bae9a567d364393a8a9389fd7a0be227739c48a940b03510ecd1994d0be16",
+      "hash": "sha256:7b02fc585f3131e3401ab930704aaacad31181457af67b2e9f357a659407d4b6",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"
@@ -1924,7 +1924,7 @@
     "src/pacdesigner/commands/__init__.py": {
       "summary": "",
       "layer": "designer.commands",
-      "hash": "sha256:6b3854970f09cdf4a75254882802f4132f44568e71d131f198429a1cf72025db",
+      "hash": "sha256:33ad605e14c53092b819042e22139eb62590670828cb361c46f9e1a357a85d5f",
       "symbols": [
         "AddHotspotCommand",
         "AddStaticAudioEmitterCommand",
@@ -1945,6 +1945,7 @@
         "ReorderVertexCommand",
         "UpdateDrawingAssetCommand",
         "UpdateDrawingAudioCommand",
+        "UpdateDrawingFlipCommand",
         "UpdateHotspotPropertyCommand",
         "UpdateStaticAudioEmitterCommand",
         "UpdateWalkboxPropertyCommand"
@@ -1983,14 +1984,15 @@
     "src/pacdesigner/commands/drawing_commands.py": {
       "summary": "Reversible commands for scene drawing manipulations and dynamic component lifecycle.",
       "layer": "designer.commands",
-      "hash": "sha256:9ff1c1b322bb43b6c54f657cbe7b8d4cee31c8e7989c3532ab0f0e5a48542540",
+      "hash": "sha256:ee519c4c84837419c2fca46c579591cf8c2e669c77e40a80690af284940afb10",
       "symbols": [
         "AddDrawingCommand",
         "AttachEntityComponentCommand",
         "DeleteDrawingCommand",
         "DetachEntityComponentCommand",
         "MoveDrawingCommand",
-        "UpdateDrawingAssetCommand"
+        "UpdateDrawingAssetCommand",
+        "UpdateDrawingFlipCommand"
       ]
     },
     "src/pacdesigner/commands/drawing_perspective_commands.py": {
@@ -2129,10 +2131,11 @@
     "src/pacdesigner/dialogs/__init__.py": {
       "summary": "Package exports for scoped asset picker dialogs.",
       "layer": "designer.dialogs",
-      "hash": "sha256:2c92e31a45e13735949e6a4fc1aa2ce127ff957c8db96b539f2d5e0a82011b65",
+      "hash": "sha256:c2e71096e95a119a4ab99efd488bb52db1050d321d3981af2e4efaba4c449b65",
       "symbols": [
         "AssetSelection",
         "AudioPreviewPicker",
+        "NewSceneDialog",
         "ScopedAssetPicker",
         "ThumbnailCache"
       ]
@@ -2151,6 +2154,14 @@
       "hash": "sha256:cf24ebecbbb7fb6b11be4244c3ce8fccf2e09aacbcfb23b93367025be577d260",
       "symbols": [
         "AudioPreviewPicker"
+      ]
+    },
+    "src/pacdesigner/dialogs/new_scene_dialog.py": {
+      "summary": "Lightweight modal dialog for initializing a brand-new scene in pacdesigner.",
+      "layer": "designer.dialogs",
+      "hash": "sha256:e97a4a3060f5cb66ab7539e26b0cfebe6ea0a29c385d7141b1219165ef885c22",
+      "symbols": [
+        "NewSceneDialog"
       ]
     },
     "src/pacdesigner/dialogs/scoped_asset_picker.py": {
@@ -2279,7 +2290,7 @@
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "Composite drawing inspector hosting collapsible component cards with focus anchors.",
       "layer": "designer.inspector",
-      "hash": "sha256:f7016407475170a9a77a3c66367799acbbe9711c63ce3728dd2b85311c5f17c3",
+      "hash": "sha256:e9905f534f831cfc7d4ba676531df05c11f2255949a0ca8bd0a68a7a44913ba3",
       "symbols": [
         "DrawingInspector"
       ]
@@ -2295,7 +2306,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:ffc955ff1826a9b13a32f931bda06ecc09a250352aa03bd99f3f335a63890128",
+      "hash": "sha256:436b2ffe45e06df38a49aecf2377dabc79901d8e6f42042554e0d6fae4963384",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2643,7 +2654,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:4da3677a148befe5bb1a9c471c7f1b3e239319e97dc7b07788d0e58f6b4e6500",
+      "hash": "sha256:3879152342e2a9e24c707fa2615b0ffdbc0c2f99e66c3ce8fc3f184f3028b811",
       "symbols": [
         "DocumentContext"
       ]

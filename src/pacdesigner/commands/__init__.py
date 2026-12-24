@@ -1,6 +1,6 @@
 from pacdesigner.commands.base_command import BaseCommand
 from pacdesigner.commands.drawing_audio_commands import UpdateDrawingAudioCommand
-from pacdesigner.commands.drawing_commands import UpdateDrawingAssetCommand
+from pacdesigner.commands.drawing_commands import UpdateDrawingAssetCommand, UpdateDrawingFlipCommand
 from pacdesigner.commands.hotspot_commands import (
     AddHotspotCommand,
     RemoveHotspotCommand,
@@ -51,6 +51,7 @@ __all__ = [
     "ReorderVertexCommand",
     "UpdateDrawingAssetCommand",
     "UpdateDrawingAudioCommand",
+    "UpdateDrawingFlipCommand",
     "UpdateHotspotPropertyCommand",
     "UpdateStaticAudioEmitterCommand",
     "UpdateWalkboxPropertyCommand",
