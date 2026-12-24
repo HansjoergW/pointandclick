@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 from pacdesigner.sprite_creator.asset_catalog import LpcAssetCatalog
-from pacdesigner.sprite_creator.exporter import export_sprite, load_definition
+from pacdesigner.sprite_creator.exporter import ExportResult, export_sprite, load_definition
 from pacdesigner.sprite_creator.layer_model import BODY_TYPES, LPC_Z_ORDER_LAYERS, LpcLayerModel, MainLayerSpec
 from pacdesigner.sprite_creator.preview_widget import LpcPreviewWidget
 
@@ -259,8 +259,27 @@ class LpcSpriteCreatorDialog(QDialog):
         self._refresh_main_layers()
         self._update_preview()
 
+    def _format_export_summary(self, *, result: ExportResult) -> str:
+        """Build the completion dialog message listing exported artifacts and credit warnings."""
+        lines = [
+            "Exported:",
+            f"- {result.sheet_path}",
+            f"- {result.definition_path}",
+            f"- {result.manifest_path}",
+        ]
+        if result.credits_csv_path is not None:
+            lines.append(f"- {result.credits_csv_path}")
+        if result.credits_txt_path is not None:
+            lines.append(f"- {result.credits_txt_path}")
+        if result.credits_skipped_reason is not None:
+            lines.append(f"\nWarning: {result.credits_skipped_reason}")
+        elif result.unmatched_credit_layers:
+            unmatched = ", ".join(result.unmatched_credit_layers)
+            lines.append(f"\nWarning: Unmatched layers in CREDITS.csv: {unmatched}")
+        return "\n".join(lines)
+
     def _on_export_clicked(self) -> None:
-        """Open a directory chooser and export the spritesheet and YAML manifests."""
+        """Open a directory chooser and export the spritesheet, YAML manifests, and credits."""
         target_dir = QFileDialog.getExistingDirectory(
             self,
             "Select Export Directory",
@@ -281,5 +300,5 @@ class LpcSpriteCreatorDialog(QDialog):
         QMessageBox.information(
             self,
             "Export Complete",
-            f"Exported:\n- {result.sheet_path}\n- {result.definition_path}\n- {result.manifest_path}",
+            self._format_export_summary(result=result),
         )

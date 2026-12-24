@@ -58,8 +58,8 @@ Resolve and export per-character LPC attribution credits (`<character_id>_credit
 - [x] When one or more selected layers cannot be matched in `CREDITS.csv`, export emits a warning listing the unmatched layers, writes `<character_id>_credits.csv` (with all matched entries) and `<character_id>_credits.txt` (including the `Unmatched Layers` section), and succeeds.
 - [x] `pac sprite build -c <config>` exports `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside `<character_id>.yaml` in `output_png.parent`, printing exported paths to stdout and any missing-CSV or unmatched-layer warnings to stderr.
 - [x] `pac lpc setup` example generation (`example_detective`, `example_elder`) exports `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside each example's spritesheet and manifest under `<assets_dir>/examples/<character_id>/`.
-- [ ] Scene Designer `LPC Sprite Creator` (`export_sprite` and `LpcSpriteCreatorDialog`) exports `<character_id>_credits.csv` and `<character_id>_credits.txt` into `output_dir`, exposes `credits_csv_path`, `credits_txt_path`, `unmatched_credit_layers`, and `credits_skipped_reason` on `ExportResult`, and reports exported credit files (or skip/unmatched warnings) in the completion dialog.
-- [ ] Layer isolation (`P-DES-ARC-001-C-02`, `P-ARC-LAY-005`, `P-ARC-LAY-008`) is strictly preserved: `pacdesigner` imports `pacframework.core.assets.lpc_credits` and never imports `paccli`.
+- [x] Scene Designer `LPC Sprite Creator` (`export_sprite` and `LpcSpriteCreatorDialog`) exports `<character_id>_credits.csv` and `<character_id>_credits.txt` into `output_dir`, exposes `credits_csv_path`, `credits_txt_path`, `unmatched_credit_layers`, and `credits_skipped_reason` on `ExportResult`, and reports exported credit files (or skip/unmatched warnings) in the completion dialog.
+- [x] Layer isolation (`P-DES-ARC-001-C-02`, `P-ARC-LAY-005`, `P-ARC-LAY-008`) is strictly preserved: `pacdesigner` imports `pacframework.core.assets.lpc_credits` and never imports `paccli`.
 - [ ] E2E test `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py`, Use Case `UC-DSN-007-lpc-sprite-creator-export-and-assignment.md`, `docs/product/usecases/dsn/e2e_coverage.yaml`, `docs/product/usecases/fw/e2e_coverage.yaml`, and user docs (`cli-reference.md`, `lpc-sprite-creator.md`) are updated and synchronized.
 - [ ] All unit and E2E tests pass offline/headless and `poetry run python run_qa.py` passes with ≥90% coverage and zero compliance violations.
 
@@ -124,7 +124,7 @@ Resolve and export per-character LPC attribution credits (`<character_id>_credit
   - Source: `src/paccli/commands/sprite.py` (MODIFY), `src/paccli/commands/lpc_setup.py` (MODIFY)
   - Tests: `tests/functional/unit/paccli/commands/test_sprite.py` (MODIFY — `@pytest.mark.constraint("F-FW-CLI-004-C-004")`), `tests/functional/unit/paccli/commands/test_lpc_setup.py` (MODIFY — `@pytest.mark.constraint("F-FW-LPC-CLI-001-C-006")`)
   - Gate: `poetry run pytest tests/functional/unit/paccli/commands/test_sprite.py tests/functional/unit/paccli/commands/test_lpc_setup.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-- [ ] **WP3: Scene Designer LPC Sprite Creator Integration + Mirrored Unit Tests**
+- [x] **WP3: Scene Designer LPC Sprite Creator Integration + Mirrored Unit Tests**
   - Source: `src/pacdesigner/sprite_creator/exporter.py` (MODIFY), `src/pacdesigner/sprite_creator/dialog.py` (MODIFY)
   - Tests: `tests/functional/unit/pacdesigner/sprite_creator/test_exporter.py` (MODIFY), `tests/functional/unit/pacdesigner/sprite_creator/test_dialog.py` (MODIFY — `@pytest.mark.constraint("F-DSN-LPC-SPRITE-CREATOR-005-C-004")`)
   - Gate: `poetry run pytest tests/functional/unit/pacdesigner/sprite_creator/` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -175,16 +175,22 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **Component: CLI Commands (`src/paccli/commands/`)**
   - [MODIFY] [sprite.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/src/paccli/commands/sprite.py)
   - [MODIFY] [lpc_setup.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/src/paccli/commands/lpc_setup.py)
+- [x] **Component: Scene Designer LPC Sprite Creator (`src/pacdesigner/sprite_creator/`)**
+  - [MODIFY] [exporter.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/src/pacdesigner/sprite_creator/exporter.py)
+  - [MODIFY] [dialog.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/src/pacdesigner/sprite_creator/dialog.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
   - [NEW] [test_lpc_credits.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/tests/functional/unit/pacframework/core/assets/test_lpc_credits.py)
   - [MODIFY] [test_sprite.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/tests/functional/unit/paccli/commands/test_sprite.py)
   - [MODIFY] [test_lpc_setup.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/tests/functional/unit/paccli/commands/test_lpc_setup.py)
+  - [MODIFY] [test_exporter.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/tests/functional/unit/pacdesigner/sprite_creator/test_exporter.py)
+  - [MODIFY] [test_dialog.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/tests/functional/unit/pacdesigner/sprite_creator/test_dialog.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented pure-Python LPC credits resolver and CSV/TXT exporter in `src/pacframework/core/assets/lpc_credits.py` with mirrored unit tests (`6 passed`), updated `surface_ownership.yaml`, synced docstring audit cache and indices.
 - **WP2:** Wired `export_lpc_character_credits` into `pac sprite build` (`src/paccli/commands/sprite.py`) and `pac lpc setup` example generation (`src/paccli/commands/lpc_setup.py`) with mirrored unit tests (`F-FW-CLI-004-C-004`, `F-FW-LPC-CLI-001-C-006`).
+- **WP3:** Extended `ExportResult` and `export_sprite` (`src/pacdesigner/sprite_creator/exporter.py`) and extracted `_format_export_summary` in `LpcSpriteCreatorDialog` (`src/pacdesigner/sprite_creator/dialog.py`) with mirrored unit tests (`F-DSN-LPC-SPRITE-CREATOR-005-C-004`).
 
 ---
 
