@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T08:50:09.096634+00:00",
+  "generated_at": "2026-12-24T09:12:45.625516+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4715,6 +4715,18 @@
         "test_spec_test_coverage_rule_clean_passes",
         "test_spec_test_coverage_rule_detects_untested_implemented_constraint_row",
         "test_spec_test_coverage_rule_detects_untested_implemented_feature"
+      ]
+    },
+    "tests/tools/compliance_rules/test_spinbox_usage_rule.py": {
+      "summary": "Unit tests for P-CDE-QT6-017 (InspectorSpinBoxUsageRule).",
+      "category": "tools",
+      "hash": "sha256:a6c3d597ca670eff9394ca151e4973ad58172ff0467e5b08b8f4678d371f5836",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_accepts_inspector_spinboxes_and_type_checks",
+        "test_exempts_numeric_spinbox_module_and_non_designer_paths",
+        "test_flags_raw_qspinbox_and_qdoublespinbox_instantiation",
+        "test_spinbox_usage_rule_metadata_and_namespace"
       ]
     },
     "tests/tools/compliance_rules/test_surface_ownership_rule.py": {
