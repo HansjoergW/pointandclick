@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T10:26:07.409760+00:00",
+  "generated_at": "2026-12-24T10:36:10.010871+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1539,7 +1539,7 @@
     "src/pacdesigner/app/main_window_file_actions.py": {
       "summary": "File dialog and scene IO action handlers for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:042b8bc5ebb60f46276f402cc04e82ce7fd2576d8208caf36c5b090276336ac2",
+      "hash": "sha256:cd37412b24c9cbaf5a536e79d79420a1a1213252e5d83cd4a5cbfc041c8e25e2",
       "symbols": [
         "MainWindowFileActions"
       ]
@@ -2306,7 +2306,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:e852d7896c6ce2a6f50296ce9ea05ed234a024bfe54e7096d85a66977319d91f",
+      "hash": "sha256:436b2ffe45e06df38a49aecf2377dabc79901d8e6f42042554e0d6fae4963384",
       "symbols": [
         "DrawingVisualSection"
       ]

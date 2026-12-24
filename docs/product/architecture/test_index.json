@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T10:32:55.043223+00:00",
+  "generated_at": "2026-12-24T10:50:52.064148+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -264,7 +264,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py": {
       "summary": "End-to-End tests for DSN-PROJECT-IO: CLI discovery, YAML schema/flow, session restore, and staging.",
       "category": "e2e",
-      "hash": "sha256:7b1db76a9ab077af9dd2d5492d932687bde44407feb7ed4bc83609dd309ba993",
+      "hash": "sha256:5a8af9bc44f80c6a9a32824dbfe93ec4bcdb292f5b083326d327ccec43798265",
       "compliance_rules": [],
       "test_cases": [
         "test_project_io_cli_cwd_discovery_yaml_schema_and_transient_undo",
@@ -275,7 +275,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_shell_menus_and_toolbar.py": {
       "summary": "End-to-End tests for DSN-SHELL: menu hierarchy, toolbar zones, scene combobox, pane sync, and status bar.",
       "category": "e2e",
-      "hash": "sha256:4c8b05b5088efd552996a6e962ec27b55733e7b1479fa63f7320ee7f1d796e5d",
+      "hash": "sha256:a05310e126727749da3f41944f3600669fbbbf6df9beefdf5296fd1aa88566cc",
       "compliance_rules": [],
       "test_cases": [
         "test_shell_empty_state_menu_hierarchy_and_shortcuts",
@@ -793,7 +793,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window_file_actions.py": {
       "summary": "Unit tests for MainWindowFileActions disk-watcher suppression on save.",
       "category": "unit",
-      "hash": "sha256:f4f1dd762b2f429d020b9978fad6a587aa868b3c1fe5fe656fdd6d19f88762d3",
+      "hash": "sha256:a7a8393cb34cfeb0f24ffd9416f06c47f03b25c4c398564ceca26c05d4201b55",
       "compliance_rules": [],
       "test_cases": [
         "TestMainWindowFileActions",
@@ -830,7 +830,7 @@
     "tests/functional/unit/pacdesigner/app/test_undo_shortcut_filter.py": {
       "summary": "Unit tests for UndoRedoShortcutFilter.",
       "category": "unit",
-      "hash": "sha256:f06be097e1f69fd38079502a32a812166ae58d89cfd35e5849a5db26f5fd8fba",
+      "hash": "sha256:171c7910f33e5f4f3a7cf33b886d3b7c9656aadfdb4a066c19ec411aee122137",
       "compliance_rules": [],
       "test_cases": [
         "test_ctrl_z_undoes_spinner_edit_while_vertex_spinbox_focused",
