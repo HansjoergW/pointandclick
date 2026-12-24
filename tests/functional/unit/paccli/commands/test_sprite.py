@@ -76,3 +76,72 @@ def test_sprite_build_command(tmp_path: Path) -> None:
         manifest_data = yaml.safe_load(f)
     assert manifest_data["sprite_id"] == "hero"
     assert manifest_data["image"] == "hero_sheet.png"
+
+
+@pytest.mark.constraint("F-FW-CLI-004-C-004", hash="b1e71")
+def test_sprite_build_exports_per_character_credits_and_warns_unmatched(tmp_path: Path) -> None:
+    """Verify 'pac sprite build' exports CSV/TXT credits and warns on missing CSV or unmatched layers."""
+    from unittest.mock import patch
+
+    assets_dir = tmp_path / "lpc_assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    (assets_dir / "CREDITS.csv").write_text(
+        data=(
+            "filename,notes,authors,licenses,urls\n"
+            "body/bodies/male/light.png,,Stephen Challener,CC-BY-SA 3.0,https://example.org/body\n"
+            "hair/short,,Manuel Riecke,CC-BY-SA 3.0,https://example.org/hair\n"
+        ),
+        encoding="utf-8",
+    )
+
+    out_dir = tmp_path / "sprites" / "hero"
+    config_file = tmp_path / "char_def.yaml"
+    config_content = {
+        "character_id": "hero",
+        "output_path": str(out_dir / "hero_sheet.png"),
+        "assets_dir": str(assets_dir),
+        "layers": ["body::bodies::male::light", "hair::short::adult::black", "custom::scarf"],
+    }
+    config_file.write_text(data=yaml.safe_dump(config_content), encoding="utf-8")
+
+    runner = CliRunner()
+    with patch("subprocess.run", side_effect=FileNotFoundError):
+        result = runner.invoke(sprite_group, ["build", "--config", str(config_file)])
+
+    assert result.exit_code == 0
+    assert "Successfully generated per-character credits" in result.output
+    assert "Unmatched LPC layers in CREDITS.csv: custom/scarf.png" in result.output
+
+    csv_file = out_dir / "hero_credits.csv"
+    txt_file = out_dir / "hero_credits.txt"
+    assert csv_file.is_file()
+    assert txt_file.is_file()
+    assert "Stephen Challener" in csv_file.read_text(encoding="utf-8")
+    txt_content = txt_file.read_text(encoding="utf-8")
+    assert "Unmatched Layers:" in txt_content
+    assert "- custom/scarf.png" in txt_content
+
+    # Missing CREDITS.csv warns and skips without failing build
+    empty_assets = tmp_path / "empty_assets"
+    empty_assets.mkdir(parents=True, exist_ok=True)
+    skip_out_dir = tmp_path / "sprites" / "skip_hero"
+    skip_config = tmp_path / "skip_def.yaml"
+    skip_config.write_text(
+        data=yaml.safe_dump(
+            {
+                "character_id": "skip_hero",
+                "output_path": str(skip_out_dir / "skip_hero_sheet.png"),
+                "assets_dir": str(empty_assets),
+                "layers": ["body::bodies::male::light"],
+            }
+        ),
+        encoding="utf-8",
+    )
+    with patch("subprocess.run", side_effect=FileNotFoundError):
+        skip_result = runner.invoke(sprite_group, ["build", "--config", str(skip_config)])
+
+    assert skip_result.exit_code == 0
+    assert "Skipping per-character LPC credits export" in skip_result.output
+    assert (skip_out_dir / "skip_hero.yaml").is_file()
+    assert not (skip_out_dir / "skip_hero_credits.csv").exists()
+    assert not (skip_out_dir / "skip_hero_credits.txt").exists()

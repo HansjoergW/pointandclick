@@ -13,6 +13,8 @@ from typing import Any
 
 import yaml
 
+from pacframework.core.assets.lpc_credits import export_lpc_character_credits
+
 logger = logging.getLogger(__name__)
 
 _DIRECTIONS: tuple[tuple[str, int], ...] = (
@@ -25,11 +27,15 @@ _DIRECTIONS: tuple[tuple[str, int], ...] = (
 
 @dataclass(frozen=True, kw_only=True)
 class ExportResult:
-    """Paths to the three artifacts produced by exporting an LPC sprite."""
+    """Paths and credit attribution metadata produced by exporting an LPC sprite."""
 
     sheet_path: Path
     definition_path: Path
     manifest_path: Path
+    credits_csv_path: Path | None = None
+    credits_txt_path: Path | None = None
+    unmatched_credit_layers: tuple[str, ...] = ()
+    credits_skipped_reason: str | None = None
 
 
 def load_definition(*, path: Path) -> tuple[str, list[str]]:
@@ -138,7 +144,21 @@ def export_sprite(
         sheet_path=sheet_path,
         layers=layers,
     )
-    return ExportResult(sheet_path=sheet_path, definition_path=definition_path, manifest_path=manifest_path)
+    credits_result = export_lpc_character_credits(
+        character_id=character_id,
+        assets_dir=assets_dir,
+        layers=layers,
+        output_dir=output_dir,
+    )
+    return ExportResult(
+        sheet_path=sheet_path,
+        definition_path=definition_path,
+        manifest_path=manifest_path,
+        credits_csv_path=credits_result.csv_path,
+        credits_txt_path=credits_result.txt_path,
+        unmatched_credit_layers=credits_result.unmatched_layers,
+        credits_skipped_reason=credits_result.skipped_reason,
+    )
 
 
 def _run_lpcg_build(

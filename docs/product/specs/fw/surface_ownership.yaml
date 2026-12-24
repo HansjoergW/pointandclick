@@ -8,7 +8,7 @@ packages:
   src/pacframework: [FW-ENGINE-BOOTSTRAP]
   src/pacframework/builder: [FW-ENGINE-BOOTSTRAP, FW-UI-HUD]
   src/pacframework/core: [FW-ENGINE-BOOTSTRAP, FW-SCENE-RENDERING]
-  src/pacframework/core/assets: [FW-ENGINE-BOOTSTRAP]
+  src/pacframework/core/assets: [FW-ENGINE-BOOTSTRAP, FW-LPC-CLI]
   src/pacframework/core/audio: [FW-AUDIO]
   src/pacframework/core/engine: [FW-ENGINE-BOOTSTRAP, FW-I18N]
   src/pacframework/core/events: [FW-ENGINE-BOOTSTRAP]

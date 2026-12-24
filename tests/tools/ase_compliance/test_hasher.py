@@ -92,6 +92,41 @@ def test_sync_spec_file_hashes_updates_feature_and_constraints(tmp_path: Path) -
     assert sync_spec_file_hashes(file_path=spec_file, dry_run=False) == []
 
 
+def test_sync_spec_file_hashes_accepts_empty_backticks_placeholder(tmp_path: Path) -> None:
+    """Verify sync_spec_file_hashes populates empty backtick `` placeholders on features and constraints."""
+    spec_file = tmp_path / "FW-EMPTY.md"
+    feature_desc = "Newly authored feature awaiting hash sync."
+    c1_desc = "Newly authored constraint with empty backticks."
+    expected_f = compute_spec_hash(text=feature_desc)
+    expected_c1 = compute_spec_hash(text=c1_desc)
+
+    spec_file.write_text(
+        (
+            "### F-FW-EMPTY-001: Empty Backticks Feature\n"
+            "- **Status:** DEFINED\n"
+            "- **Tested:** false\n"
+            "- **Hash:** ``\n\n"
+            f"{feature_desc}\n\n"
+            "#### Constraints\n"
+            "| Constraint ID | Description | Status | Tested | Hash |\n"
+            "| :--- | :--- | :--- | :--- | :--- |\n"
+            f"| `F-FW-EMPTY-001-C-001` | {c1_desc} | `DEFINED` | `false` | `` |\n"
+        ),
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    updates = sync_spec_file_hashes(file_path=spec_file, dry_run=False)
+    assert [(u.spec_id, u.old_hash, u.new_hash) for u in updates] == [
+        ("F-FW-EMPTY-001", "", expected_f),
+        ("F-FW-EMPTY-001-C-001", "", expected_c1),
+    ]
+    updated_text = spec_file.read_text(encoding="utf-8")
+    assert f"- **Hash:** `{expected_f}`" in updated_text
+    assert f"| `F-FW-EMPTY-001-C-001` | {c1_desc} | `DEFINED` | `false` | `{expected_c1}` |" in updated_text
+    assert sync_spec_file_hashes(file_path=spec_file, dry_run=False) == []
+
+
 def test_cli_sync_spec_hashes_end_to_end(tmp_path: Path) -> None:
     """Verify `ase-compliance sync-spec-hashes` CLI subcommand updates specs in workspace."""
     specs_dir = tmp_path / "docs" / "product" / "specs" / "fw"

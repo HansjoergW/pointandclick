@@ -34,7 +34,8 @@ Execute the following steps sequentially:
    - **Standalone Demo Game:** Implementation in `demo_game/` with `demo_game/src/game/main.py`.
    - **JSON Schemas:** Validation schemas in `data/schemas/`.
    - **Test Suite:** Engine tests in `tests/` (compliance + functional).
-3. **Synchronize & Consult Architectural Module Map and Indizes:**
+3. **Verify Worktree `.venv` & Synchronize Architectural Module Map and Indizes:**
+   - **Windows Linked Git Worktree Guard:** Before invoking `poetry run`, verify `.venv` exists as a directory junction in linked worktrees (`Get-Item .venv -ErrorAction SilentlyContinue | Select-Object LinkType`). If missing (or an unpopulated directory), run `python tools/worktree_setup.py` first so Poetry does not auto-create an empty `.venv`.
    - Run index synchronizers to ensure orientation data is fresh:
      ```powershell
      poetry run python -m tools.indexing

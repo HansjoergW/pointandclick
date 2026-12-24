@@ -6,6 +6,7 @@ from typing import Any
 import click
 import yaml
 
+from pacframework.core.assets.lpc_credits import export_lpc_character_credits
 from pacframework.rendering.animation.models import (
     AnimationConfigModel,
     FrameSizeModel,
@@ -135,3 +136,20 @@ def build_cmd(*, config_path: Path) -> None:
         yaml.safe_dump(manifest_data, f, sort_keys=False)
 
     click.echo(f"Successfully generated companion manifest: {manifest_path}")
+
+    # 3. Resolve and export per-character LPC credits
+    credits_result = export_lpc_character_credits(
+        character_id=character_id,
+        assets_dir=Path(assets_dir),
+        layers=[str(layer) for layer in layers],
+        output_dir=output_png.parent,
+    )
+    if credits_result.skipped_reason is not None:
+        click.echo(f"Warning: {credits_result.skipped_reason}", err=True)
+    else:
+        if credits_result.unmatched_layers:
+            unmatched_str = ", ".join(credits_result.unmatched_layers)
+            click.echo(f"Warning: Unmatched LPC layers in CREDITS.csv: {unmatched_str}", err=True)
+        click.echo(
+            f"Successfully generated per-character credits: {credits_result.csv_path}, {credits_result.txt_path}"
+        )

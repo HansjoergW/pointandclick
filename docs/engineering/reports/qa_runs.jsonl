@@ -45,3 +45,4 @@
 {"timestamp": "2026-12-24T08:52:47Z", "duration_s": 89.74, "passed": true, "test_count": 1561, "git_branch": "fix/task-320-inspector-spinbox-editing", "git_sha": "67aad218"}
 {"timestamp": "2026-12-24T09:33:57Z", "duration_s": 94.29, "passed": true, "test_count": 1571, "git_branch": "fix/task-321-persist-parallax-camera-offset", "git_sha": "e29d8650"}
 {"timestamp": "2026-12-24T10:52:24Z", "duration_s": 95.07, "passed": true, "test_count": 1583, "git_branch": "feat/task-322-new-scene-exit-guard-and-static-flip", "git_sha": "ce1f82c9"}
+{"timestamp": "2026-12-24T10:32:54Z", "duration_s": 118.04, "passed": true, "test_count": 1581, "git_branch": "feat/task-319-export-per-character-lpc-credits", "git_sha": "838643c7"}

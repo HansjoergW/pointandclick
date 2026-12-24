@@ -177,6 +177,26 @@ class TestLpcSetupService:
                 output_png=tmp_path / "fail.png",
             )
 
+    @pytest.mark.constraint("F-FW-LPC-CLI-001-C-006", hash="77fa7")
+    def test_generate_example_spritesheets_exports_per_character_credits(self, tmp_path: Path) -> None:
+        """Example generation writes <id>_credits.csv and <id>_credits.txt when CREDITS.csv exists."""
+        repo = tmp_path / "repo"
+        _populate_fake_ulpc_repo(repo)
+        out = tmp_path / "assets"
+        flatten_ulpc_spritesheets(source_spritesheets_dir=repo / "spritesheets", target_assets_dir=out)
+        copy_license_and_credits(repo_root=repo, target_assets_dir=out)
+
+        generated = generate_example_spritesheets(assets_dir=out)
+        assert len(generated) == len(DEFAULT_EXAMPLE_CHARACTERS)
+
+        for spec, sheet_path in zip(DEFAULT_EXAMPLE_CHARACTERS, generated, strict=True):
+            csv_path = sheet_path.parent / f"{spec.character_id}_credits.csv"
+            txt_path = sheet_path.parent / f"{spec.character_id}_credits.txt"
+            assert csv_path.is_file()
+            assert txt_path.is_file()
+            assert "Stephen Challener" in csv_path.read_text(encoding="utf-8")
+            assert f"LPC Credits for {spec.character_id}" in txt_path.read_text(encoding="utf-8")
+
     @pytest.mark.feature("F-FW-LPC-CLI-001", hash="71adc")
     @pytest.mark.constraint("F-FW-LPC-CLI-001-C-001", hash="1fd5d")
     @pytest.mark.constraint("F-FW-LPC-CLI-001-C-004", hash="ac486")

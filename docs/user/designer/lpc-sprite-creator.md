@@ -63,13 +63,15 @@ Column 4 displays your composited character immediately:
 
 ## 5. Exporting Spritesheet & Manifest Artifacts (`F-DSN-LPC-SPRITE-CREATOR-005`)
 
-Click **Export Sprite** to choose a target directory (defaulting to `<project>/assets/sprites/` in Scene Designer, or the current working directory / `--output` in CLI mode). Export writes three synchronized artifacts:
+Click **Export Sprite** to choose a target directory (defaulting to `<project>/assets/sprites/` in Scene Designer, or the current working directory / `--output` in CLI mode). Export writes synchronized character and attribution artifacts:
 
 | File | Contents |
 | :--- | :--- |
 | `<id>_sheet.png` | Final composited LPC spritesheet rendered via `lpcg-build`. |
 | `<id>_definition.yaml` | Reproducible layer recipe (`character_id`, `assets_dir`, `output_path`, ordered `layers` list) that can be reopened later via `Load Definition...`. |
 | `<id>.yaml` | Framework `Sprite-Sheet Manifest` (`sprite_id`, `image`, `frame_size: 64×64`, `animations`) defining `idle_north/west/south/east`, `walk_north/west/south/east`, `wait_north/west/south/east`, and `loop` using canonical LPC row/column coordinates. |
+| `<id>_credits.csv` | Per-character LPC attribution rows (`filename,notes,authors,licenses,urls`) matched from `<assets_dir>/CREDITS.csv` (skipped with a warning if `CREDITS.csv` is missing/invalid). |
+| `<id>_credits.txt` | Human-readable attribution summary for the character, including an `Unmatched Layers` section if any selected layers had no match in `CREDITS.csv`. |
 
 ---
 

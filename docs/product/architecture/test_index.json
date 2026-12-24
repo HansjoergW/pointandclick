@@ -325,7 +325,7 @@
     "tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py": {
       "summary": "E2E tests for LPC Sprite Creator integration in PacDesigner via live Inspector & Toolbar.",
       "category": "e2e",
-      "hash": "sha256:1f5a0f10e89a7a5ee4328d70da1d721d1a200196aaf623dacba187df6a8c7a30",
+      "hash": "sha256:da950528a44df6bfc0c5c2d1e1b701e73aba66fda06bbe4b0cccea321cffde9c",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_sprite_creator_e2e_export_and_assign"
@@ -655,7 +655,7 @@
     "tests/functional/unit/paccli/commands/test_lpc_setup.py": {
       "summary": "Unit tests for the pure-Python Universal LPC spritesheet setup service.",
       "category": "unit",
-      "hash": "sha256:2fce2e1b1068c4540662b4078a80485b2948c3c2a8ad36a29ea2cb4cdb84138b",
+      "hash": "sha256:00dec823c836fd4ae6e0c62b4da4b33d52ce9dbe27c93ffc9bce0ac7fe7aa899",
       "compliance_rules": [],
       "test_cases": [
         "TestLpcSetupService",
@@ -665,6 +665,7 @@
         "TestLpcSetupService.test_flatten_missing_source_raises",
         "TestLpcSetupService.test_flatten_ulpc_spritesheets_flattens_universal_and_keeps_extended",
         "TestLpcSetupService.test_generate_example_spritesheets_and_missing_layer_error",
+        "TestLpcSetupService.test_generate_example_spritesheets_exports_per_character_credits",
         "TestLpcSetupService.test_setup_lpc_assets_cleans_temp_dir_on_clone_failure",
         "TestLpcSetupService.test_setup_lpc_assets_end_to_end_and_force_guard",
         "TestLpcSetupService.test_verify_lpc_assets_dir_detects_missing_and_valid_states",
@@ -675,6 +676,7 @@
         "test_flatten_missing_source_raises",
         "test_flatten_ulpc_spritesheets_flattens_universal_and_keeps_extended",
         "test_generate_example_spritesheets_and_missing_layer_error",
+        "test_generate_example_spritesheets_exports_per_character_credits",
         "test_setup_lpc_assets_cleans_temp_dir_on_clone_failure",
         "test_setup_lpc_assets_end_to_end_and_force_guard",
         "test_verify_lpc_assets_dir_detects_missing_and_valid_states",
@@ -710,11 +712,12 @@
     "tests/functional/unit/paccli/commands/test_sprite.py": {
       "summary": "Unit tests for 'pac sprite' CLI command group.",
       "category": "unit",
-      "hash": "sha256:cb4da384d842b243725fe9b42eba529325a6643fa73cc4f0c99bb80bd565ed89",
+      "hash": "sha256:301c0b400b2d364a40fab2439755cf6875d388fa94f673d1f794586a4e9ece2d",
       "compliance_rules": [],
       "test_cases": [
         "test_generate_lpc_manifest_dict",
         "test_sprite_build_command",
+        "test_sprite_build_exports_per_character_credits_and_warns_unmatched",
         "test_sprite_group_help"
       ]
     },
@@ -1935,25 +1938,29 @@
     "tests/functional/unit/pacdesigner/sprite_creator/test_dialog.py": {
       "summary": "Unit tests for LpcSpriteCreatorDialog.",
       "category": "unit",
-      "hash": "sha256:dfedb47df072b08ed4f5b362814a3003a30d4fb53bf0c0770223d9651123303d",
+      "hash": "sha256:cd85d15d13e8ee6b6571c6f1f83f2f583ff04f84daf405cc270d2ce31282238a",
       "compliance_rules": [],
       "test_cases": [
         "TestLpcSpriteCreatorDialog",
+        "TestLpcSpriteCreatorDialog.test_dialog_export_reports_credits_and_warnings_in_completion_box",
         "TestLpcSpriteCreatorDialog.test_dialog_loads_definition_and_populates_columns",
+        "test_dialog_export_reports_credits_and_warnings_in_completion_box",
         "test_dialog_loads_definition_and_populates_columns"
       ]
     },
     "tests/functional/unit/pacdesigner/sprite_creator/test_exporter.py": {
       "summary": "Unit tests for LPC definition loader and spritesheet/manifest exporter.",
       "category": "unit",
-      "hash": "sha256:948bd881764ce6650c2925700e8ef1694dd553bedc55d14deaa3bf63bc101666",
+      "hash": "sha256:60f407b4a9f558b247f0648d8360a690747ad8638e3e005c1983868040bb0361",
       "compliance_rules": [],
       "test_cases": [
         "TestLpcExporter",
         "TestLpcExporter.test_build_sprite_manifest_standard_vs_extended",
+        "TestLpcExporter.test_export_sprite_writes_per_character_credits_and_unmatched_layers",
         "TestLpcExporter.test_export_sprite_writes_yaml_and_invokes_builder",
         "TestLpcExporter.test_load_definition_parses_character_and_layers",
         "test_build_sprite_manifest_standard_vs_extended",
+        "test_export_sprite_writes_per_character_credits_and_unmatched_layers",
         "test_export_sprite_writes_yaml_and_invokes_builder",
         "test_load_definition_parses_character_and_layers"
       ]
@@ -2141,6 +2148,27 @@
         "test_game_ui_builder",
         "test_game_ui_builder_disables_menu_when_allow_menu_false",
         "test_game_ui_builder_with_preassembled_ui"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/assets/test_lpc_credits.py": {
+      "summary": "Unit tests for per-character Universal LPC credits resolver and exporter.",
+      "category": "unit",
+      "hash": "sha256:81fa4a867ae3c709caa02e881c852514c39f4884a45ce4cfba7f34d9497ebcd3",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcCredits",
+        "TestLpcCredits.test_export_lpc_character_credits_warns_and_skips_when_credits_missing",
+        "TestLpcCredits.test_export_lpc_character_credits_writes_csv_and_txt",
+        "TestLpcCredits.test_format_lpc_credits_txt_renders_matched_and_unmatched_sections",
+        "TestLpcCredits.test_load_lpc_credits_index_validates_and_normalizes_keys",
+        "TestLpcCredits.test_normalize_lpc_layer_path_handles_colons_backslashes_and_png_suffix",
+        "TestLpcCredits.test_resolve_lpc_credits_exact_stem_parent_fallback_and_deduplication",
+        "test_export_lpc_character_credits_warns_and_skips_when_credits_missing",
+        "test_export_lpc_character_credits_writes_csv_and_txt",
+        "test_format_lpc_credits_txt_renders_matched_and_unmatched_sections",
+        "test_load_lpc_credits_index_validates_and_normalizes_keys",
+        "test_normalize_lpc_layer_path_handles_colons_backslashes_and_png_suffix",
+        "test_resolve_lpc_credits_exact_stem_parent_fallback_and_deduplication"
       ]
     },
     "tests/functional/unit/pacframework/core/assets/test_models.py": {
@@ -4322,7 +4350,7 @@
     "tests/tools/ase_compliance/test_hasher.py": {
       "summary": "Unit tests for specification text normalization and hashing (ase_compliance.governance.spec.hasher).",
       "category": "tools",
-      "hash": "sha256:5be7e127f01c474c0e981adf99f7a6786fdc3126ee4c0ea04f400fcb3743c03d",
+      "hash": "sha256:7ff29e19183b29b60f5026cf0161338173f19baa5f45f36014d497965828ffd0",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_sync_spec_hashes_end_to_end",
@@ -4330,6 +4358,7 @@
         "test_compute_spec_hash_length_and_determinism",
         "test_normalize_spec_text_lowercasing_and_whitespace",
         "test_normalize_spec_text_removes_punctuation",
+        "test_sync_spec_file_hashes_accepts_empty_backticks_placeholder",
         "test_sync_spec_file_hashes_updates_feature_and_constraints"
       ]
     },
