@@ -2,7 +2,7 @@
 id: TASK-249
 title: Implement pac lpc setup CLI Command for LPC Asset Download
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-249: Implement the pac lpc setup CLI command automating Universal LPC spritesheet download, flattening, licensing, verification, and example character generation."
 tags: [task, feature_implementation, cli, lpc, asset-setup]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, cli, lpc, asset-setup]
 # TASK-249: Implement pac lpc setup CLI Command for LPC Asset Download
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specification: [FW-LPC-CLI.md](../../../product/specs/fw/FW-LPC-CLI.md) (`F-FW-LPC-CLI-001`, `F-FW-LPC-CLI-001-C-001..005`, `F-FW-LPC-CLI-002-C-002`)
@@ -22,7 +22,7 @@ tags: [task, feature_implementation, cli, lpc, asset-setup]
   - Active Guidelines: [architecture.md](../../guidelines/architecture.md), [code.md](../../guidelines/code.md) (`CDE-PYT-018`), [tests.md](../../guidelines/tests.md) (`CDE-TST-001`, `CDE-TST-011`), [spec.md](../../guidelines/spec.md) (`DOC-SPC-002`, `DOC-SPC-006`, `P-DOC-SPC-007`, `P-DOC-SPC-008`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `fcea7ab1-d5d6-44dc-aa41-1570409a9779`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `fcea7ab1-d5d6-44dc-aa41-1570409a9779`
   - **Retrospective Conversation ID:** `None`
   - **Execution Logs Archive:**
     - Preparation Logs: [TASK-249-preparation-logs.zip](./TASK-249-preparation-logs.zip) (Optional)
@@ -148,7 +148,15 @@ Implement the `pac lpc setup` CLI command (per `F-FW-LPC-CLI-001`) using the liv
 ---
 
 ## II. HOW (Implementation Log)
-*(To be populated during implementation)*
+
+### 1. Source Code Changes
+- [x] `src/paccli/commands/lpc_setup.py`: Implemented pure-Python ULPC shallow clone, `universal/` flattening, `CREDITS.csv` + license copying, transparent `832x1344` `background.png` generation, directory verification, Pillow layer compositing, and example character generation (`example_detective`, `example_elder`).
+
+### 2. Test Code Changes
+- [x] `tests/functional/unit/paccli/commands/test_lpc_setup.py`: Added 8 offline unit tests covering `F-FW-LPC-CLI-001` and `C-001..C-005`.
+
+### 3. Execution Log / Notes
+- **WP1:** Implemented `lpc_setup.py` + `test_lpc_setup.py`; fixed `FW-LPC-CLI.md` frontmatter status (`active`), `joinpath` -> `/` path composition (`CDE-PYT-001`), and Ruff `SIM117` combined `with` statements.
 
 ---
 

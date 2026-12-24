@@ -3,7 +3,7 @@ id: SPEC-FW-LPC-CLI
 context_id: FW-LPC-CLI
 title: "LPC Sprite Creator CLI & Asset Setup"
 type: specification
-status: DEFINED
+status: active
 description: "Defines the pacframework CLI commands for automated LPC spritesheet asset setup into localtools/lpc-spritesheets/ and standalone launching of the LPC Sprite Creator UI."
 last_updated: 2026-12-24
 tags: [specification, framework, cli, lpc, asset-setup]
