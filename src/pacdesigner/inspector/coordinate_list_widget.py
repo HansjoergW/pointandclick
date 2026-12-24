@@ -14,6 +14,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from pacdesigner.inspector.numeric_spinbox import InspectorSpinBox
+
 
 @runtime_checkable
 class CoordinateListAdapterProtocol(Protocol):
@@ -190,7 +192,7 @@ class CoordinateListWidget(QWidget):
 
     def _create_row_spinbox(self, *, value: int, index: int) -> QSpinBox:
         """Create and configure an integer virtual-pixel coordinate spinbox."""
-        spin = QSpinBox(self)
+        spin = InspectorSpinBox(parent=self)
         spin.setKeyboardTracking(False)
         spin.setRange(-9999, 9999)
         spin.setValue(value)

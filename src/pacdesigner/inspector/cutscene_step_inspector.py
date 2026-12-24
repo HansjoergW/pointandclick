@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from pacdesigner.commands.cutscene_commands import UpdateCutsceneStepsCommand
+from pacdesigner.inspector.numeric_spinbox import InspectorDoubleSpinBox, InspectorSpinBox
 from pacdesigner.state.cutscene_mutator import CutsceneMutator, StepPath
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.json.loader import load_data_file
@@ -157,10 +158,10 @@ class CutsceneStepInspector(QWidget):
             self._target_entity_label = QLabel("Target Entity:", self)
             self._form.addRow(self._target_entity_label, self._target_entity_combo)
 
-            self._pos_x_spin = QSpinBox(self)
+            self._pos_x_spin = InspectorSpinBox(parent=self)
             self._pos_x_spin.setRange(-10000, 10000)
             self._pos_x_spin.editingFinished.connect(self._commit_changes)
-            self._pos_y_spin = QSpinBox(self)
+            self._pos_y_spin = InspectorSpinBox(parent=self)
             self._pos_y_spin.setRange(-10000, 10000)
             self._pos_y_spin.editingFinished.connect(self._commit_changes)
             self._pos_row_label = QLabel("Position X:", self)
@@ -202,7 +203,7 @@ class CutsceneStepInspector(QWidget):
     def _build_camera_section(self, *, step: CutsceneStepCameraZoom | CutsceneStepCameraReset) -> None:
         """Build camera_zoom and camera_reset parameter controls."""
         if isinstance(step, CutsceneStepCameraZoom):
-            self._zoom_spin = QDoubleSpinBox(self)
+            self._zoom_spin = InspectorDoubleSpinBox(parent=self)
             self._zoom_spin.setRange(0.1, 10.0)
             self._zoom_spin.setSingleStep(0.1)
             self._zoom_spin.editingFinished.connect(self._commit_changes)
@@ -212,7 +213,7 @@ class CutsceneStepInspector(QWidget):
             self._target_entity_combo.currentIndexChanged.connect(lambda _: self._commit_changes())
             self._form.addRow("Target Entity:", self._target_entity_combo)
 
-        self._duration_spin = QDoubleSpinBox(self)
+        self._duration_spin = InspectorDoubleSpinBox(parent=self)
         self._duration_spin.setRange(0.0, 60.0)
         self._duration_spin.setSingleStep(0.1)
         self._duration_spin.editingFinished.connect(self._commit_changes)
@@ -236,7 +237,7 @@ class CutsceneStepInspector(QWidget):
 
     def _build_timing_section(self) -> None:
         """Build wait duration control."""
-        self._duration_spin = QDoubleSpinBox(self)
+        self._duration_spin = InspectorDoubleSpinBox(parent=self)
         self._duration_spin.setRange(0.0, 600.0)
         self._duration_spin.setSingleStep(0.25)
         self._duration_spin.editingFinished.connect(self._commit_changes)

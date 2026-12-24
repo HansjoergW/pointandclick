@@ -12,7 +12,6 @@ from PySide6.QtWidgets import (
     QMenu,
     QPushButton,
     QScrollArea,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -25,6 +24,7 @@ from pacdesigner.inspector.drawing_audio_section import DrawingAudioSection
 from pacdesigner.inspector.drawing_perspective_section import DrawingPerspectiveSection
 from pacdesigner.inspector.drawing_visual_section import DrawingVisualSection
 from pacdesigner.inspector.hotspot.embedded_hotspot_section import EmbeddedHotspotSection
+from pacdesigner.inspector.numeric_spinbox import InspectorSpinBox
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
@@ -160,17 +160,21 @@ class DrawingInspector(QWidget):
         self._blocks_movement_check.toggled.connect(lambda chk: self._on_blocks_movement_toggled(checked=chk))
         form.addRow("", self._blocks_movement_check)
 
-        self._obstacle_depth_spin = QSpinBox(self._obstacle_box)
+        self._obstacle_depth_spin = InspectorSpinBox(parent=self._obstacle_box)
         self._obstacle_depth_spin.setRange(0, 999)
         self._obstacle_depth_spin.setSingleStep(1)
-        self._obstacle_depth_spin.valueChanged.connect(lambda val: self._on_obstacle_depth_changed(value=val))
+        self._obstacle_depth_spin.editingFinished.connect(
+            lambda: self._on_obstacle_depth_changed(value=self._obstacle_depth_spin.value())
+        )
         form.addRow("Depth (Y):", self._obstacle_depth_spin)
 
-        self._obstacle_width_spin = QSpinBox(self._obstacle_box)
+        self._obstacle_width_spin = InspectorSpinBox(parent=self._obstacle_box)
         self._obstacle_width_spin.setRange(0, 999)
         self._obstacle_width_spin.setSingleStep(1)
         self._obstacle_width_spin.setSpecialValueText("Auto (Drawbox Width)")
-        self._obstacle_width_spin.valueChanged.connect(lambda val: self._on_obstacle_width_changed(value=val))
+        self._obstacle_width_spin.editingFinished.connect(
+            lambda: self._on_obstacle_width_changed(value=self._obstacle_width_spin.value())
+        )
         form.addRow("Width (X):", self._obstacle_width_spin)
 
         remove_btn = QPushButton("Remove Obstacle Component", self._obstacle_box)

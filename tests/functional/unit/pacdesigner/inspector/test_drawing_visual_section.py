@@ -46,9 +46,13 @@ def test_drawing_visual_section_drawbox_and_aspect(tmp_path: Path, qapp: QApplic
 
     # Change X and Y values
     section._x1_spin.setValue(15)
+    section._x1_spin.editingFinished.emit()
     section._y1_spin.setValue(25)
+    section._y1_spin.editingFinished.emit()
     section._x2_spin.setValue(60)
+    section._x2_spin.editingFinished.emit()
     section._y2_spin.setValue(110)
+    section._y2_spin.editingFinished.emit()
     assert context.is_dirty
 
     # Lock aspect ratio and change
@@ -58,6 +62,7 @@ def test_drawing_visual_section_drawbox_and_aspect(tmp_path: Path, qapp: QApplic
 
     # Ground offset
     section._ground_offset_spin.setValue(12)
+    section._ground_offset_spin.editingFinished.emit()
     assert drawing.ground_offset == 12
 
     # Browse asset
@@ -109,7 +114,9 @@ def test_drawing_visual_section_dynamic_properties(tmp_path: Path, qapp: QApplic
 
     # Mutate values
     section._scale_spin.setValue(2.0)
+    section._scale_spin.editingFinished.emit()
     section._speed_spin.setValue(80.0)
+    section._speed_spin.editingFinished.emit()
     section._draw_shadow_chk.setChecked(False)
 
     assert drawing.scale == 2.0
@@ -252,6 +259,9 @@ def test_drawing_visual_section_spinboxes_defer_commit_to_editing_finished(qtbot
     assert section._scale_spin.keyboardTracking() is False
 
     section._x1_spin.setValue(25)
-    assert context.undo_stack.count() == 0
+    assert drawing.drawbox is not None
+    assert drawing.drawbox.bottom_left.x == 10
+    assert context.is_dirty is False
     section._x1_spin.editingFinished.emit()
-    assert context.undo_stack.count() == 1
+    assert drawing.drawbox.bottom_left.x == 25
+    assert context.is_dirty is True

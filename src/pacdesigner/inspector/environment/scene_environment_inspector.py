@@ -3,11 +3,9 @@
 import shiboken6
 from PySide6.QtWidgets import (
     QCheckBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QLabel,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -16,6 +14,7 @@ from pacdesigner.commands.scene_property_commands import (
     UpdateScenePerspectiveScalingCommand,
     UpdateWorldBoundsCommand,
 )
+from pacdesigner.inspector.numeric_spinbox import InspectorDoubleSpinBox, InspectorSpinBox
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.core.scene.models import WorldBoundsModel
@@ -63,14 +62,14 @@ class SceneEnvironmentInspector(QWidget):
         self._custom_bounds_chk.toggled.connect(lambda checked: self._on_custom_bounds_toggled(checked=checked))
         self._form.addRow(self._custom_bounds_chk)
 
-        self._wb_width_spin = QSpinBox(self)
+        self._wb_width_spin = InspectorSpinBox(parent=self)
         self._wb_width_spin.setRange(1, 32768)
         self._wb_width_spin.setSingleStep(10)
         self._wb_width_spin.valueChanged.connect(lambda _: self._on_world_bounds_preview())
         self._wb_width_spin.editingFinished.connect(self._on_world_bounds_committed)
         self._form.addRow("World Width:", self._wb_width_spin)
 
-        self._wb_height_spin = QSpinBox(self)
+        self._wb_height_spin = InspectorSpinBox(parent=self)
         self._wb_height_spin.setRange(1, 32768)
         self._wb_height_spin.setSingleStep(10)
         self._wb_height_spin.valueChanged.connect(lambda _: self._on_world_bounds_preview())
@@ -86,28 +85,28 @@ class SceneEnvironmentInspector(QWidget):
 
         ps_form = QFormLayout(self._perspective_group)
 
-        self._y_near_spin = QSpinBox(self._perspective_group)
+        self._y_near_spin = InspectorSpinBox(parent=self._perspective_group)
         self._y_near_spin.setRange(-5000, 5000)
         self._y_near_spin.setSingleStep(5)
         self._y_near_spin.valueChanged.connect(lambda _: self._on_perspective_preview())
         self._y_near_spin.editingFinished.connect(self._on_perspective_committed)
         ps_form.addRow("Y Near (Foreground):", self._y_near_spin)
 
-        self._scale_near_spin = QDoubleSpinBox(self._perspective_group)
+        self._scale_near_spin = InspectorDoubleSpinBox(parent=self._perspective_group)
         self._scale_near_spin.setRange(0.01, 10.0)
         self._scale_near_spin.setSingleStep(0.05)
         self._scale_near_spin.valueChanged.connect(lambda _: self._on_perspective_preview())
         self._scale_near_spin.editingFinished.connect(self._on_perspective_committed)
         ps_form.addRow("Scale Near:", self._scale_near_spin)
 
-        self._y_far_spin = QSpinBox(self._perspective_group)
+        self._y_far_spin = InspectorSpinBox(parent=self._perspective_group)
         self._y_far_spin.setRange(-5000, 5000)
         self._y_far_spin.setSingleStep(5)
         self._y_far_spin.valueChanged.connect(lambda _: self._on_perspective_preview())
         self._y_far_spin.editingFinished.connect(self._on_perspective_committed)
         ps_form.addRow("Y Far (Background):", self._y_far_spin)
 
-        self._scale_far_spin = QDoubleSpinBox(self._perspective_group)
+        self._scale_far_spin = InspectorDoubleSpinBox(parent=self._perspective_group)
         self._scale_far_spin.setRange(0.01, 10.0)
         self._scale_far_spin.setSingleStep(0.05)
         self._scale_far_spin.valueChanged.connect(lambda _: self._on_perspective_preview())

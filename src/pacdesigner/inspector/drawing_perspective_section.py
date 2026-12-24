@@ -8,16 +8,15 @@ import shiboken6
 from PySide6.QtCore import Slot
 from PySide6.QtWidgets import (
     QComboBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QLabel,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
 from pacdesigner.commands.drawing_perspective_commands import UpdateDrawingPerspectiveScalingCommand
+from pacdesigner.inspector.numeric_spinbox import InspectorDoubleSpinBox, InspectorSpinBox
 from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
@@ -66,28 +65,28 @@ class DrawingPerspectiveSection(QWidget):
         self._info_label.setStyleSheet("color: #6b7280; font-style: italic;")
         form_layout.addRow(self._info_label)
 
-        self._y_near_spin = QSpinBox(self._group_box)
+        self._y_near_spin = InspectorSpinBox(parent=self._group_box)
         self._y_near_spin.setRange(0, 5000)
         self._y_near_spin.setSingleStep(5)
         self._y_near_spin.valueChanged.connect(lambda _: self._on_value_preview())
         self._y_near_spin.editingFinished.connect(self._on_value_committed)
         form_layout.addRow("Y Near:", self._y_near_spin)
 
-        self._scale_near_spin = QDoubleSpinBox(self._group_box)
+        self._scale_near_spin = InspectorDoubleSpinBox(parent=self._group_box)
         self._scale_near_spin.setRange(0.01, 10.0)
         self._scale_near_spin.setSingleStep(0.05)
         self._scale_near_spin.valueChanged.connect(lambda _: self._on_value_preview())
         self._scale_near_spin.editingFinished.connect(self._on_value_committed)
         form_layout.addRow("Scale Near:", self._scale_near_spin)
 
-        self._y_far_spin = QSpinBox(self._group_box)
+        self._y_far_spin = InspectorSpinBox(parent=self._group_box)
         self._y_far_spin.setRange(0, 5000)
         self._y_far_spin.setSingleStep(5)
         self._y_far_spin.valueChanged.connect(lambda _: self._on_value_preview())
         self._y_far_spin.editingFinished.connect(self._on_value_committed)
         form_layout.addRow("Y Far:", self._y_far_spin)
 
-        self._scale_far_spin = QDoubleSpinBox(self._group_box)
+        self._scale_far_spin = InspectorDoubleSpinBox(parent=self._group_box)
         self._scale_far_spin.setRange(0.01, 10.0)
         self._scale_far_spin.setSingleStep(0.05)
         self._scale_far_spin.valueChanged.connect(lambda _: self._on_value_preview())

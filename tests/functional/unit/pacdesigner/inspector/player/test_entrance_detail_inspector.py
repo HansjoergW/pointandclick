@@ -33,6 +33,7 @@ def test_entrance_detail_inspector_initialization_and_field_changes(qapp: object
 
     # Test coordinate modification
     inspector._x_spin.setValue(150)
+    inspector._x_spin.editingFinished.emit()
     assert mock_context.push_command.called
 
     # Test direction change

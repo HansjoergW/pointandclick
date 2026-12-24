@@ -276,7 +276,9 @@ class InspectorDriverMixin:
         w = self._window.inspector_panel._current_widget
         assert isinstance(w, EntranceDetailInspector)
         w._x_spin.setValue(x)
+        w._x_spin.editingFinished.emit()
         w._y_spin.setValue(y)
+        w._y_spin.editingFinished.emit()
         w._direction_combo.setCurrentText(direction)
         self._pace(f"Edited EntranceDetailInspector to ({x}, {y}), dir='{direction}'")
         label = w.findChild(QLabel)
@@ -390,7 +392,9 @@ class InspectorDriverMixin:
         w._visual_section._ground_offset_spin.editingFinished.emit()
         w._blocks_movement_check.setChecked(blocks_movement)
         w._obstacle_depth_spin.setValue(obstacle_depth)
+        w._obstacle_depth_spin.editingFinished.emit()
         w._obstacle_width_spin.setValue(obstacle_width)
+        w._obstacle_width_spin.editingFinished.emit()
         self._pace("Edited DrawingInspector visual ground_offset & obstacle")
         return {"id": w._id_label.text(), "type": w._type_label.text()}
 
@@ -509,12 +513,16 @@ class InspectorDriverMixin:
             w._aspect_lock_chk.setChecked(lock_aspect)
         if x1 is not None:
             w._x1_spin.setValue(x1)
+            w._x1_spin.editingFinished.emit()
         if y1 is not None:
             w._y1_spin.setValue(y1)
+            w._y1_spin.editingFinished.emit()
         if x2 is not None:
             w._x2_spin.setValue(x2)
+            w._x2_spin.editingFinished.emit()
         if y2 is not None:
             w._y2_spin.setValue(y2)
+            w._y2_spin.editingFinished.emit()
         self._pace("Edited DrawingInspector drawbox coordinates")
 
     def edit_patrol_movement_in_inspector(self, *, mode: str | None = None, add_waypoint: bool = False) -> None:
@@ -549,11 +557,17 @@ class InspectorDriverMixin:
         sec = w.findChild(EllipseMovementSection)
         assert sec is not None, "EllipseMovementSection not mounted in DrawingInspector."
         sec._center_x_spin.setValue(center_x)
+        sec._center_x_spin.editingFinished.emit()
         sec._center_y_spin.setValue(center_y)
+        sec._center_y_spin.editingFinished.emit()
         sec._radius_x_spin.setValue(radius_x)
+        sec._radius_x_spin.editingFinished.emit()
         sec._radius_y_spin.setValue(radius_y)
+        sec._radius_y_spin.editingFinished.emit()
         sec._altitude_spin.setValue(altitude)
+        sec._altitude_spin.editingFinished.emit()
         sec._drift_spin.setValue(drift)
+        sec._drift_spin.editingFinished.emit()
         self._pace("Edited EllipseMovementSection")
 
     def browse_scoped_asset_from_inspector(self, *, select_contains: str) -> dict[str, object]:

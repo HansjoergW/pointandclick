@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 
 from pacdesigner.commands.scene_property_commands import UpdateEnvironmentPropertyCommand
 from pacdesigner.dialogs.audio_preview_picker import AudioPreviewPicker
+from pacdesigner.inspector.numeric_spinbox import InspectorDoubleSpinBox
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.models import SceneAudioConfig, SceneAudioTrackModel
 
@@ -87,7 +88,7 @@ class AudioInspector(QWidget):
         vol_layout = QHBoxLayout()
         slider = QSlider(Qt.Orientation.Horizontal, box)
         slider.setRange(0, 100)
-        spin = QDoubleSpinBox(box)
+        spin = InspectorDoubleSpinBox(parent=box)
         spin.setRange(0.0, 1.0)
         spin.setSingleStep(0.05)
 
@@ -109,7 +110,7 @@ class AudioInspector(QWidget):
         form.addRow("Looping:", loop_chk)
 
         # Fade in spinbox
-        fade_spin = QDoubleSpinBox(box)
+        fade_spin = InspectorDoubleSpinBox(parent=box)
         fade_spin.setRange(0.0, 30.0)
         fade_spin.setSingleStep(0.5)
         fade_spin.setSuffix(" s")

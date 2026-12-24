@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from pacdesigner.commands.scene_property_commands import RemoveEntranceCommand, SetEntranceCommand
+from pacdesigner.inspector.numeric_spinbox import InspectorSpinBox
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EntranceModel
 from pacframework.core.navigation.pixel_geometry import PixelPoint
@@ -80,14 +81,14 @@ class EntrancesInspector(QWidget):
             self._table.setItem(row, 0, id_item)
 
             # X Coordinate Spinbox
-            x_spin = QSpinBox(self._table)
+            x_spin = InspectorSpinBox(parent=self._table)
             x_spin.setRange(-10000, 10000)
             x_spin.setValue(ent_model.position.x)
             x_spin.editingFinished.connect(lambda r=row: self._on_row_edited(row_idx=r))
             self._table.setCellWidget(row, 1, x_spin)
 
             # Y Coordinate Spinbox
-            y_spin = QSpinBox(self._table)
+            y_spin = InspectorSpinBox(parent=self._table)
             y_spin.setRange(-10000, 10000)
             y_spin.setValue(ent_model.position.y)
             y_spin.editingFinished.connect(lambda r=row: self._on_row_edited(row_idx=r))

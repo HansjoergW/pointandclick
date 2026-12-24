@@ -4,12 +4,12 @@ import shiboken6
 from PySide6.QtWidgets import (
     QFormLayout,
     QHBoxLayout,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
 from pacdesigner.commands.movement_commands import ModifyEllipseGeometryCommand
+from pacdesigner.inspector.numeric_spinbox import InspectorSpinBox
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
 from pacframework.core.navigation.pixel_geometry import PixelPoint
@@ -44,41 +44,51 @@ class EllipseMovementSection(QWidget):
 
         # Center X / Y
         center_row = QHBoxLayout()
-        self._center_x_spin = QSpinBox(self)
+        self._center_x_spin = InspectorSpinBox(parent=self)
         self._center_x_spin.setRange(-9999, 9999)
-        self._center_y_spin = QSpinBox(self)
+        self._center_y_spin = InspectorSpinBox(parent=self)
         self._center_y_spin.setRange(-9999, 9999)
         center_row.addWidget(self._center_x_spin)
         center_row.addWidget(self._center_y_spin)
         self._form.addRow("Center [X, Y]:", center_row)
 
-        self._center_x_spin.valueChanged.connect(lambda val: self._on_center_changed(x=val, y=None))
-        self._center_y_spin.valueChanged.connect(lambda val: self._on_center_changed(x=None, y=val))
+        self._center_x_spin.editingFinished.connect(
+            lambda: self._on_center_changed(x=self._center_x_spin.value(), y=None)
+        )
+        self._center_y_spin.editingFinished.connect(
+            lambda: self._on_center_changed(x=None, y=self._center_y_spin.value())
+        )
 
         # Radius X / Y
         radii_row = QHBoxLayout()
-        self._radius_x_spin = QSpinBox(self)
+        self._radius_x_spin = InspectorSpinBox(parent=self)
         self._radius_x_spin.setRange(1, 9999)
-        self._radius_y_spin = QSpinBox(self)
+        self._radius_y_spin = InspectorSpinBox(parent=self)
         self._radius_y_spin.setRange(1, 9999)
         radii_row.addWidget(self._radius_x_spin)
         radii_row.addWidget(self._radius_y_spin)
         self._form.addRow("Radii [X, Y]:", radii_row)
 
-        self._radius_x_spin.valueChanged.connect(lambda val: self._on_radii_changed(rx=val, ry=None))
-        self._radius_y_spin.valueChanged.connect(lambda val: self._on_radii_changed(rx=None, ry=val))
+        self._radius_x_spin.editingFinished.connect(
+            lambda: self._on_radii_changed(rx=self._radius_x_spin.value(), ry=None)
+        )
+        self._radius_y_spin.editingFinished.connect(
+            lambda: self._on_radii_changed(rx=None, ry=self._radius_y_spin.value())
+        )
 
         # Altitude (render_y_offset)
-        self._altitude_spin = QSpinBox(self)
+        self._altitude_spin = InspectorSpinBox(parent=self)
         self._altitude_spin.setRange(0, 9999)
         self._form.addRow("Altitude (Y Offset):", self._altitude_spin)
-        self._altitude_spin.valueChanged.connect(lambda val: self._on_altitude_changed(value=val))
+        self._altitude_spin.editingFinished.connect(
+            lambda: self._on_altitude_changed(value=self._altitude_spin.value())
+        )
 
         # Drift envelope (render_y_offset_random)
-        self._drift_spin = QSpinBox(self)
+        self._drift_spin = InspectorSpinBox(parent=self)
         self._drift_spin.setRange(0, 9999)
         self._form.addRow("Random Drift ±:", self._drift_spin)
-        self._drift_spin.valueChanged.connect(lambda val: self._on_drift_changed(value=val))
+        self._drift_spin.editingFinished.connect(lambda: self._on_drift_changed(value=self._drift_spin.value()))
 
         self.refresh()
 

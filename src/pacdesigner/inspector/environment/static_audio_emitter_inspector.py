@@ -9,14 +9,12 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QDoubleSpinBox,
     QFormLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QPushButton,
     QSlider,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -26,6 +24,7 @@ from pacdesigner.commands.static_audio_commands import (
     UpdateStaticAudioEmitterCommand,
 )
 from pacdesigner.dialogs.audio_preview_picker import AudioPreviewPicker
+from pacdesigner.inspector.numeric_spinbox import InspectorDoubleSpinBox, InspectorSpinBox
 from pacdesigner.state.audio_emitter_mutator import clamp_emitter_distances
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.audio.models import AudioBus, AudioEmitterModel
@@ -89,14 +88,14 @@ class StaticAudioEmitterInspector(QWidget):
         self._form.addRow("Emitter ID:", self._id_edit)
 
         pos_row = QHBoxLayout()
-        self._pos_x_spin = QSpinBox(self)
+        self._pos_x_spin = InspectorSpinBox(parent=self)
         self._pos_x_spin.setObjectName("static_emitter_pos_x_spin")
         self._pos_x_spin.setRange(-10000, 10000)
         self._pos_x_spin.setPrefix("X: ")
         self._pos_x_spin.valueChanged.connect(lambda _: self._preview_spinner_change())
         self._pos_x_spin.editingFinished.connect(self._commit_current_state)
 
-        self._pos_y_spin = QSpinBox(self)
+        self._pos_y_spin = InspectorSpinBox(parent=self)
         self._pos_y_spin.setObjectName("static_emitter_pos_y_spin")
         self._pos_y_spin.setRange(-10000, 10000)
         self._pos_y_spin.setPrefix("Y: ")
@@ -135,7 +134,7 @@ class StaticAudioEmitterInspector(QWidget):
         self._volume_slider.valueChanged.connect(lambda val: self._on_volume_slider_changed(value=val))
         self._volume_slider.sliderReleased.connect(self._commit_current_state)
 
-        self._volume_spin = QDoubleSpinBox(self)
+        self._volume_spin = InspectorDoubleSpinBox(parent=self)
         self._volume_spin.setObjectName("static_emitter_volume_spin")
         self._volume_spin.setRange(0.0, 1.0)
         self._volume_spin.setSingleStep(0.05)
@@ -149,7 +148,7 @@ class StaticAudioEmitterInspector(QWidget):
 
     def _build_distance_and_playback_rows(self) -> None:
         """Construct attenuation distance spinboxes, falloff curve, loop, and panning controls."""
-        self._min_dist_spin = QSpinBox(self)
+        self._min_dist_spin = InspectorSpinBox(parent=self)
         self._min_dist_spin.setObjectName("static_emitter_min_dist_spin")
         self._min_dist_spin.setRange(0, 10000)
         self._min_dist_spin.setSuffix(" px")
@@ -157,7 +156,7 @@ class StaticAudioEmitterInspector(QWidget):
         self._min_dist_spin.editingFinished.connect(self._commit_current_state)
         self._form.addRow("Min Distance:", self._min_dist_spin)
 
-        self._max_dist_spin = QSpinBox(self)
+        self._max_dist_spin = InspectorSpinBox(parent=self)
         self._max_dist_spin.setObjectName("static_emitter_max_dist_spin")
         self._max_dist_spin.setRange(1, 10000)
         self._max_dist_spin.setSuffix(" px")

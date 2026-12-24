@@ -58,6 +58,7 @@ hotspots: []
 
     # Test spinbox changes propagate to context
     inspector._ground_offset_spin.setValue(10)
+    inspector._ground_offset_spin.editingFinished.emit()
     drawing = ctx.get_drawing(drawing_id="lantern_main")
     assert drawing is not None
     assert drawing.ground_offset == 10
@@ -66,6 +67,7 @@ hotspots: []
     assert not drawing.blocks_movement
 
     inspector._obstacle_depth_spin.setValue(18)
+    inspector._obstacle_depth_spin.editingFinished.emit()
     assert drawing.obstacle_depth_y == 18
 
 
@@ -202,6 +204,10 @@ def test_drawing_inspector_obstacle_spinboxes_defer_commit_to_editing_finished(q
     assert inspector._obstacle_width_spin.keyboardTracking() is False
 
     inspector._obstacle_depth_spin.setValue(24)
-    assert ctx.undo_stack.count() == 0
+    drawing = ctx.get_drawing(drawing_id="bench")
+    assert drawing is not None
+    assert drawing.obstacle_depth_y == 12
+    assert ctx.is_dirty is False
     inspector._obstacle_depth_spin.editingFinished.emit()
-    assert ctx.undo_stack.count() == 1
+    assert drawing.obstacle_depth_y == 24
+    assert ctx.is_dirty is True

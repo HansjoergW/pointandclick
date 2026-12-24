@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-320: Fix Inspector SpinBox Manual Editing, Decimal Separator, and Commit Wiring
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** BUG_FIX
 - **References:** 
   - Specifications: [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md)
@@ -51,13 +51,13 @@ No modifications allowed during implementation without moving the task back to U
 Eliminate erratic manual keyboard editing across all Scene Designer (`pacdesigner`) inspector spinboxes by introducing unified `InspectorSpinBox` and `InspectorDoubleSpinBox` widgets with `keyboardTracking=False`, dual decimal separator support (`.` and `,`), permissive intermediate editing (`Backspace`/`Delete`, clearing, and inserting digits beyond `decimals()`), and clean commit-on-`Enter`/focus-out wiring compliant with `P-CDE-QT6-013`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Typing into any integer or float inspector spinbox does not trigger mid-typing canvas refreshes, `setValue()` overwrites, or cursor jumps; values commit on `Enter`/`Return`, `Tab`, or focus-out (`editingFinished`).
-- [ ] Clicking spinner up/down buttons, pressing Up/Down arrows, or using the mouse wheel continues to update values immediately (live preview where wired, atomic `QUndoCommand` on `editingFinished`).
+- [x] Typing into any integer or float inspector spinbox does not trigger mid-typing canvas refreshes, `setValue()` overwrites, or cursor jumps; values commit on `Enter`/`Return`, `Tab`, or focus-out (`editingFinished`).
+- [x] Clicking spinner up/down buttons, pressing Up/Down arrows, or using the mouse wheel continues to update values immediately (live preview where wired, atomic `QUndoCommand` on `editingFinished`).
 - [x] Float inspector spinboxes accept both `.` and `,` as the decimal separator regardless of OS locale, normalizing display to canonical `.` formatting (`QLocale.c()`).
 - [x] `Backspace` and `Delete` cleanly remove characters (including clearing the field to an empty string or lone `-` when negative values are allowed) without snapping or rejecting intermediate states.
 - [x] Typing/inserting additional digits into a float spinbox that already has `decimals()` fractional digits (e.g., typing `5` into `1.00`) is permitted as an intermediate state and rounded/clamped cleanly on commit.
-- [ ] All `QSpinBox` / `QDoubleSpinBox` instances across `src/pacdesigner/inspector/` and `src/pacdesigner/preview/run_dialog.py` use `InspectorSpinBox` / `InspectorDoubleSpinBox`.
-- [ ] Remaining single-tier `valueChanged` direct-commit handlers (`DrawingVisualSection`, `DrawingInspector`, `EllipseMovementSection`, `EntranceDetailInspector`) commit via `editingFinished` (and do not push `QUndoCommand`s per keystroke).
+- [x] All `QSpinBox` / `QDoubleSpinBox` instances across `src/pacdesigner/inspector/` and `src/pacdesigner/preview/run_dialog.py` use `InspectorSpinBox` / `InspectorDoubleSpinBox`.
+- [x] Remaining single-tier `valueChanged` direct-commit handlers (`DrawingVisualSection`, `DrawingInspector`, `EllipseMovementSection`, `EntranceDetailInspector`) commit via `editingFinished` (and do not push `QUndoCommand`s per keystroke).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -118,7 +118,7 @@ Eliminate erratic manual keyboard editing across all Scene Designer (`pacdesigne
       - `[MODIFY]` `pyproject.toml` (Ruff per-file-ignores + PySide6 whitelist if needed)
     - Tests: `tests/functional/unit/pacdesigner/inspector/test_numeric_spinbox.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Migrate All Inspector SpinBoxes & Fix Single-Tier Commit Wiring**
+  - [x] **WP3: Migrate All Inspector SpinBoxes & Fix Single-Tier Commit Wiring**
     - Source:
       - `[MODIFY]` `src/pacdesigner/inspector/coordinate_list_widget.py`
       - `[MODIFY]` `src/pacdesigner/inspector/cutscene_step_inspector.py`
@@ -186,25 +186,51 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/designer.md).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Reusable Numeric SpinBoxes (`pacdesigner.inspector`)**
+  - [NEW] [numeric_spinbox.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/numeric_spinbox.py)
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/__init__.py)
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml)
+- [x] **Component: Inspector & Preview SpinBox Migration + Two-Tier Commit Wiring**
+  - [MODIFY] [coordinate_list_widget.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/coordinate_list_widget.py)
+  - [MODIFY] [cutscene_step_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/cutscene_step_inspector.py)
+  - [MODIFY] [drawing_audio_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_audio_section.py)
+  - [MODIFY] [drawing_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py)
+  - [MODIFY] [drawing_perspective_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_perspective_section.py)
+  - [MODIFY] [drawing_visual_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_visual_section.py)
+  - [MODIFY] [hotspot_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot_inspector.py)
+  - [MODIFY] [layer_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/layer_inspector.py)
+  - [MODIFY] [audio_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/environment/audio_inspector.py)
+  - [MODIFY] [scene_environment_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/environment/scene_environment_inspector.py)
+  - [MODIFY] [static_audio_emitter_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/environment/static_audio_emitter_inspector.py)
+  - [MODIFY] [embedded_hotspot_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py)
+  - [MODIFY] [ellipse_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/ellipse_section.py)
+  - [MODIFY] [stationary_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/stationary_section.py)
+  - [MODIFY] [entrances_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/player/entrances_inspector.py)
+  - [MODIFY] [entrance_detail_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/player/entrance_detail_inspector.py)
+  - [MODIFY] [player_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/player/player_inspector.py)
+  - [MODIFY] [run_dialog.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/preview/run_dialog.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [test_numeric_spinbox.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_numeric_spinbox.py)
+  - [MODIFY] [test_layer_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_layer_inspector.py)
+  - [MODIFY] [test_drawing_visual_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py)
+  - [MODIFY] [test_drawing_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py)
+  - [MODIFY] [test_ellipse_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/movement/test_ellipse_section.py)
+  - [MODIFY] [test_entrance_detail_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/player/test_entrance_detail_inspector.py)
+- [x] **E2E Test Support**
+  - [MODIFY] [inspector_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_driver.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Added 5 reproduction tests across `test_layer_inspector.py`, `test_drawing_visual_section.py`, `test_drawing_inspector.py`, `test_ellipse_section.py`, and `test_entrance_detail_inspector.py`. Confirmed all 5 fail against current production code (`5 failed` in 1.33s).
 - **WP2:** Implemented `InspectorSpinBox` and `InspectorDoubleSpinBox` in `src/pacdesigner/inspector/numeric_spinbox.py`, exported from `src/pacdesigner/inspector/__init__.py`, updated `pyproject.toml` Qt override/whitelist entries and docstring audit cache. Verified `test_numeric_spinbox.py` (`7 passed`) and full `--preflight` (`8/8 PASS`).
+- **WP3:** Migrated all 18 `pacdesigner` files to `InspectorSpinBox`/`InspectorDoubleSpinBox`, switched `DrawingVisualSection`, `DrawingInspector`, `EllipseMovementSection`, and `EntranceDetailInspector` spinboxes to `editingFinished` commits, and updated unit tests + `inspector_driver.py`. Verified `147 passed` across all inspector/preview unit + E2E tests and full `--preflight` (`8/8 PASS`).
 
 ---
 

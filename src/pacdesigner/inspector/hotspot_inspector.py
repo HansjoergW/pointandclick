@@ -9,13 +9,13 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
 from pacdesigner.commands.cutscene_commands import UpdateHotspotActionCommand
 from pacdesigner.inspector.coordinate_list_widget import CoordinateListWidget
+from pacdesigner.inspector.numeric_spinbox import InspectorSpinBox
 from pacdesigner.inspector.polygon_adapters import HotspotPolygonAdapter
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.pixel_geometry import PixelPoint
@@ -59,9 +59,9 @@ class HotspotInspector(QWidget):
         walk_to_layout = QHBoxLayout(walk_to_widget)
         walk_to_layout.setContentsMargins(0, 0, 0, 0)
 
-        self._walk_x_spin = QSpinBox(walk_to_widget)
+        self._walk_x_spin = InspectorSpinBox(parent=walk_to_widget)
         self._walk_x_spin.setRange(-9999, 9999)
-        self._walk_y_spin = QSpinBox(walk_to_widget)
+        self._walk_y_spin = InspectorSpinBox(parent=walk_to_widget)
         self._walk_y_spin.setRange(-9999, 9999)
 
         self._walk_x_spin.editingFinished.connect(self._on_walk_to_committed)

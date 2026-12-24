@@ -2,15 +2,14 @@
 
 import shiboken6
 from PySide6.QtWidgets import (
-    QDoubleSpinBox,
     QFormLayout,
     QHBoxLayout,
     QLineEdit,
-    QSpinBox,
     QWidget,
 )
 
 from pacdesigner.commands.movement_commands import ModifyStationaryMovementCommand
+from pacdesigner.inspector.numeric_spinbox import InspectorDoubleSpinBox, InspectorSpinBox
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
 from pacframework.core.navigation.pixel_geometry import PixelPoint
@@ -43,11 +42,11 @@ class StationaryMovementSection(QWidget):
         form.setContentsMargins(0, 0, 0, 0)
 
         # Position X and Y
-        self._x_spin = QSpinBox(self)
+        self._x_spin = InspectorSpinBox(parent=self)
         self._x_spin.setRange(-9999, 9999)
         self._x_spin.editingFinished.connect(self._on_values_committed)
 
-        self._y_spin = QSpinBox(self)
+        self._y_spin = InspectorSpinBox(parent=self)
         self._y_spin.setRange(-9999, 9999)
         self._y_spin.editingFinished.connect(self._on_values_committed)
 
@@ -62,7 +61,7 @@ class StationaryMovementSection(QWidget):
         form.addRow("Action Name:", self._action_edit)
 
         # Optional playback FPS
-        self._fps_spin = QDoubleSpinBox(self)
+        self._fps_spin = InspectorDoubleSpinBox(parent=self)
         self._fps_spin.setRange(0.0, 120.0)
         self._fps_spin.setSingleStep(1.0)
         self._fps_spin.setSpecialValueText("Default")

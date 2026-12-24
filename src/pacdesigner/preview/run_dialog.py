@@ -17,13 +17,13 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
-    QSpinBox,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
+from pacdesigner.inspector.numeric_spinbox import InspectorSpinBox
 from pacdesigner.preview.models import PreviewConfigModel
 from pacdesigner.state.document_context import DocumentContext
 
@@ -78,9 +78,9 @@ class RunConfigurationDialog(QDialog):
             self._entrance_combo.addItem(f"Entrance: {ent_id} [{pos.x}, {pos.y}]", ent_id)
         self._entrance_combo.addItem("(Custom Coordinates)", "__custom__")
 
-        self._custom_x_spin = QSpinBox(self)
+        self._custom_x_spin = InspectorSpinBox(parent=self)
         self._custom_x_spin.setRange(0, 10000)
-        self._custom_y_spin = QSpinBox(self)
+        self._custom_y_spin = InspectorSpinBox(parent=self)
         self._custom_y_spin.setRange(0, 10000)
         if self._context.scene.player.start_point is not None:
             self._custom_x_spin.setValue(int(self._context.scene.player.start_point.x))
