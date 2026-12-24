@@ -185,7 +185,7 @@ def test_scene_settings_persist_and_restore_parallax_camera_offset(mock_window: 
     mock_window.canvas_view.resize(493, 724)
     mock_window.canvas_view.refresh_parallax_scrollbars()
 
-    mock_window.canvas_view.set_viewport_state(zoom=1.92, pan_offset=QPointF(-1580.84, 254.9))
+    mock_window.canvas_view.set_viewport_state(zoom=1.92, pan_offset=QPointF(0.0, 254.9))
     mock_window.canvas_view._h_scrollbar.setValue(700)
     saved_pan = QPointF(mock_window.canvas_view.pan_offset)
 

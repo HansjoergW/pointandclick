@@ -52,10 +52,10 @@ No modifications allowed during implementation without moving the task back to U
 Fix a PACDesigner canvas rendering bug where wide parallax-scrolling scenes (e.g., `room_wild_west.yaml`, `1500x360` with `640x360` viewport) appear completely black on `GamePane` after reopening or switching scenes while `Walkbox` guides remain visible on `GuidePane`/`EditorPane`. Persist and restore the parallax scrollbar / `GamePane` virtual camera offset alongside `pan_offset` and `zoom` in `.pac/scenes/<scene_id>.json` so the restored viewport window and `GamePane` clipping rectangle always remain synchronized.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Closing or switching away from a wide parallax scene (e.g. `room_wild_west.yaml`, `1500x360` with `640x360` viewport) after scrubbing the parallax scrollbar persists `camera_x` and `camera_y` alongside `center_x`, `center_y`, and `zoom` in `.pac/scenes/<scene_id>.json`.
-- [ ] Reopening or switching back to that scene restores both the canvas pan/zoom and the parallax scrollbar / `GamePane` virtual camera offset (`camera_x`, `camera_y`) without double-shifting `_pan_offset` when `Pin GamePane` is enabled, so `GamePane` renders visible scene art inside the viewport.
-- [ ] Switching from a scrolled wide parallax scene to a different scene without saved settings resets the parallax scrollbars and `GamePane` camera offset to `(0.0, 0.0)` without leaking the previous scene's scroll position or corrupting `_pan_offset`.
-- [ ] Opening a scene whose existing pre-fix `.pac/scenes/<scene_id>.json` lacks `camera_x`/`camera_y` (or stores a stale `pan_offset` that has zero overlap with the restored `GamePane` viewport rectangle) automatically recovers by falling back to `zoom_to_fit()` instead of rendering a black canvas.
+- [x] Closing or switching away from a wide parallax scene (e.g. `room_wild_west.yaml`, `1500x360` with `640x360` viewport) after scrubbing the parallax scrollbar persists `camera_x` and `camera_y` alongside `center_x`, `center_y`, and `zoom` in `.pac/scenes/<scene_id>.json`.
+- [x] Reopening or switching back to that scene restores both the canvas pan/zoom and the parallax scrollbar / `GamePane` virtual camera offset (`camera_x`, `camera_y`) without double-shifting `_pan_offset` when `Pin GamePane` is enabled, so `GamePane` renders visible scene art inside the viewport.
+- [x] Switching from a scrolled wide parallax scene to a different scene without saved settings resets the parallax scrollbars and `GamePane` camera offset to `(0.0, 0.0)` without leaking the previous scene's scroll position or corrupting `_pan_offset`.
+- [x] Opening a scene whose existing pre-fix `.pac/scenes/<scene_id>.json` lacks `camera_x`/`camera_y` (or stores a stale `pan_offset` that has zero overlap with the restored `GamePane` viewport rectangle) automatically recovers by falling back to `zoom_to_fit()` instead of rendering a black canvas.
 - [ ] All unit tests, compliance checks, Pyright type checks, and Ruff checks pass via `poetry run python run_qa.py` with >=90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -101,7 +101,7 @@ If a decision affects the global architecture, write an ADR first or update the 
       - `tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py` (add tests reproducing: (a) `set_viewport_state` restoring `camera_offset` without double-shifting `_pan_offset` when `pin_game_pane=True`, (b) scene load resetting stale parallax scrollbar offset to `(0, 0)`, (c) `is_game_pane_in_view()` detecting completely clipped-out `GamePane` matching `room_wild_west` coordinates)
       - `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py` (add tests reproducing: (a) `persist_current_scene_settings` / `restore_current_scene_settings` roundtripping `camera_x`/`camera_y`, (b) stale/pre-fix config with out-of-view `pan_offset` falling back to `zoom_to_fit()`)
     - Gate: Targeted pytest confirms new reproduction tests fail before fix; `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Implement Parallax Camera Offset Persistence, Restore & Stale-State Guard**
+  - [x] **WP2: Implement Parallax Camera Offset Persistence, Restore & Stale-State Guard**
     - Source:
       - `src/pacdesigner/state/workspace_models.py` (`CameraConfigModel`)
       - `src/pacdesigner/canvaspane/canvas_pane_widget.py` (`camera_offset`, `set_viewport_state`, `_apply_camera_offset`, `_reset_parallax_scrollbars`, `is_game_pane_in_view`)
@@ -132,15 +132,17 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Scene Designer Workspace State & Canvas**
+  - [MODIFY] [workspace_models.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/workspace_models.py)
+  - [MODIFY] [canvas_pane_widget.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/canvas_pane_widget.py)
+  - [MODIFY] [workspace_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/workspace_coordinator.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -150,6 +152,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1:** Added 6 unit reproduction tests across `test_workspace_manager.py`, `test_canvas_pane_widget.py`, and `test_workspace_coordinator.py`. Targeted pytest confirmed all 6 new reproduction tests fail against pre-fix code (6 failed, 18 passed).
+- **WP2:** Added `camera_x`/`camera_y` persistence to `CameraConfigModel`, added `camera_offset`, signal-blocked `set_viewport_state(..., camera_offset=...)`, `_reset_parallax_scrollbars()`, and `is_game_pane_in_view()` to `CanvasPaneWidget`, and wired persist/restore + stale-viewport `zoom_to_fit()` fallback in `WorkspaceCoordinator`. Verified `room_wild_west.yaml` renders 570 unique colors (vs 7 black/grey pre-fix) even with the existing stale `.pac/scenes/room_wild_west.json`.
 
 ---
 

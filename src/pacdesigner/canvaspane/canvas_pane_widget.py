@@ -88,6 +88,11 @@ class CanvasPaneWidget(QWidget):
         """Whether GamePane remains stationary on screen during parallax scrollbar scrubbing."""
         return self._pin_game_pane
 
+    @property
+    def camera_offset(self) -> Point:
+        """Return the current virtual GamePane parallax camera offset."""
+        return self._last_camera_offset
+
     def set_pin_game_pane(self, *, pinned: bool) -> None:
         """Sets whether GamePane remains stationary during parallax scrollbar scrubbing.
 
@@ -96,11 +101,70 @@ class CanvasPaneWidget(QWidget):
         """
         self._pin_game_pane = pinned
 
-    def set_viewport_state(self, *, zoom: float, pan_offset: QPointF) -> None:
-        """Set zoom factor and pan offset directly, clamping zoom."""
+    def set_viewport_state(
+        self,
+        *,
+        zoom: float,
+        pan_offset: QPointF,
+        camera_offset: Point | None = None,
+    ) -> None:
+        """Set zoom factor, pan offset, and optional parallax camera offset directly.
+
+        Args:
+            zoom: Target zoom factor (clamped to ``[MIN_ZOOM, MAX_ZOOM]``).
+            pan_offset: Target canvas pan offset in viewport pixels.
+            camera_offset: Optional virtual GamePane camera offset to restore without shifting ``pan_offset``.
+        """
         self._zoom = max(self.MIN_ZOOM, min(zoom, self.MAX_ZOOM))
         self._pan_offset = pan_offset
+        if camera_offset is not None:
+            self._apply_camera_offset(offset=camera_offset)
         self.update()
+
+    def is_game_pane_in_view(self) -> bool:
+        """Return True if the GamePane clipping viewport intersects the visible canvas area."""
+        if self.width() <= 0 or self.height() <= 0:
+            return True
+
+        top_left = self._viewport_to_scene(pt=QPointF(0.0, 0.0))
+        bottom_right = self._viewport_to_scene(pt=QPointF(float(self.width()), float(self.height())))
+
+        game_pane = self._pane_manager.get_pane(name="game_pane")
+        vp_w = (
+            float(game_pane.viewport_width)
+            if isinstance(game_pane, GamePane)
+            else float(GamePane.DEFAULT_VIEWPORT_WIDTH)
+        )
+        vp_h = (
+            float(game_pane.viewport_height)
+            if isinstance(game_pane, GamePane)
+            else float(GamePane.DEFAULT_VIEWPORT_HEIGHT)
+        )
+        return (
+            top_left.x < self._last_camera_offset.x + vp_w
+            and bottom_right.x > self._last_camera_offset.x
+            and top_left.y < self._last_camera_offset.y + vp_h
+            and bottom_right.y > self._last_camera_offset.y
+        )
+
+    def _apply_camera_offset(self, *, offset: Point) -> None:
+        """Apply virtual camera offset to scrollbars and GamePane with signals blocked."""
+        clamped_x = max(0, min(round(offset.x), self._h_scrollbar.maximum()))
+        clamped_y = max(0, min(round(offset.y), self._v_scrollbar.maximum()))
+        self._h_scrollbar.blockSignals(True)
+        self._v_scrollbar.blockSignals(True)
+        try:
+            self._h_scrollbar.setValue(clamped_x)
+            self._v_scrollbar.setValue(clamped_y)
+        finally:
+            self._h_scrollbar.blockSignals(False)
+            self._v_scrollbar.blockSignals(False)
+        self._last_camera_offset = Point(x=float(clamped_x), y=float(clamped_y))
+        self._pane_manager.set_camera_offset(offset=self._last_camera_offset)
+
+    def _reset_parallax_scrollbars(self) -> None:
+        """Reset parallax scrollbars and virtual camera offset to (0, 0) without shifting pan_offset."""
+        self._apply_camera_offset(offset=Point(x=0.0, y=0.0))
 
     def zoom_to_fit(self) -> None:
         """Fit scene dimensions within viewport."""
@@ -122,7 +186,9 @@ class CanvasPaneWidget(QWidget):
         self.update()
 
     def _on_scene_loaded(self) -> None:
-        """Handle scene loaded signal by centering and repainting."""
+        """Handle scene loaded signal by resetting parallax scrollbars, centering, and repainting."""
+        self._reset_parallax_scrollbars()
+        self._update_parallax_scrollbars()
         self.zoom_to_fit()
         self.update()
 
