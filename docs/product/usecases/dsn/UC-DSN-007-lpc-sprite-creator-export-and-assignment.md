@@ -38,7 +38,7 @@ traceability:
 | 1 | `configure_lpc_assets_dir` | `path=lpc_assets` | `WorkspaceCoordinator` stores the LPC spritesheets directory for the workspace. |
 | 2 | `open_lpc_sprite_creator` | `drawing_id="hero"` | `LpcSpriteCreatorDialog` opens bound to the configured assets tree and `DrawingVisualSection` export slot. |
 | 3 | `select_lpc_layer` | `char_id="hero_lpc"`, `layer="body/bodies/male/light.png"` | Layer selection updates the character composition model. |
-| 4 | `export_lpc_character` | `export_dir="assets/sprites"` | Exporter writes `hero_lpc.yaml`, `hero_lpc_sheet.png`, and `hero_lpc_definition.yaml`. |
+| 4 | `export_lpc_character` | `export_dir="assets/sprites"` | Exporter writes `hero_lpc.yaml`, `hero_lpc_sheet.png`, `hero_lpc_definition.yaml`, `hero_lpc_credits.csv`, and `hero_lpc_credits.txt`. |
 | 5 | `verify_drawable_auto_assigned` | `drawing_id="hero"` | `drawing.image` and `DrawingVisualSection` image field update automatically to `assets/sprites/hero_lpc.yaml`. |
 
 ### Scenario B: 4-Column Layer Stack, Body-Type & Animation-Mode Filtering, and Live Preview
@@ -52,5 +52,5 @@ traceability:
 ---
 
 ## 3. Boundary & Error Scenarios
-- Exporting overwrites or creates all three companion artifacts (`<id>.yaml`, `<id>_sheet.png`, `<id>_definition.yaml`) atomically relative to the project root.
+- Exporting overwrites or creates the synchronized artifacts (`<id>.yaml`, `<id>_sheet.png`, `<id>_definition.yaml`, and per-character `<id>_credits.csv` / `<id>_credits.txt` when `<assets_dir>/CREDITS.csv` is present) relative to the project root.
 - Exported paths assigned to the drawable are stored as project-relative POSIX paths (`assets/sprites/...`).

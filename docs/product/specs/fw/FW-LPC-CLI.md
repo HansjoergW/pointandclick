@@ -48,7 +48,7 @@ The CLI provides `pac lpc setup` to automate downloading, flattening, licensing,
 | `F-FW-LPC-CLI-001-C-003` | Verifies that `<assets-dir>/` contains `background.png`, a non-empty `CREDITS.csv` with valid CSV headers and attribution rows, and expected non-empty category folders (`body`, `head`, `torso`, `legs`, `hair`), reporting clear status output. | `IMPLEMENTED` | `true` | `aeade` |
 | `F-FW-LPC-CLI-001-C-004` | Supports `--assets-dir <path>` (default: `localtools/lpc-spritesheets/`), `--force` to overwrite an existing non-empty target directory (aborting cleanly otherwise), and `--skip-examples` to bypass example generation. | `IMPLEMENTED` | `true` | `ac486` |
 | `F-FW-LPC-CLI-001-C-005` | Generates initial example character spritesheets (`example_detective`, `example_elder`) with definition YAML, composited `832x1344` RGBA PNG, and companion `SpriteManifestModel` YAML under `<assets-dir>/examples/` by default. | `IMPLEMENTED` | `true` | `cceeb` |
-| `F-FW-LPC-CLI-001-C-006` | Example character generation (`example_detective`, `example_elder`) also exports per-character `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside each example's spritesheet and manifest under `<assets-dir>/examples/<character_id>/`. | `DEFINED` | `false` | `77fa7` |
+| `F-FW-LPC-CLI-001-C-006` | Example character generation (`example_detective`, `example_elder`) also exports per-character `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside each example's spritesheet and manifest under `<assets-dir>/examples/<character_id>/`. | `IMPLEMENTED` | `true` | `77fa7` |
 
 ---
 

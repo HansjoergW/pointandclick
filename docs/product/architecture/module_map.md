@@ -18,7 +18,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | Package / Subsystem | Primary Responsibility | Key Entrypoint Symbols |
 | :--- | :--- | :--- |
 | [`core`](file:///src/pacframework/core) | Core GameContext runtime container. | `GameContext` |
-| [`assets`](file:///src/pacframework/core/assets) | Asset models and database management for pacframework. | `AssetCatalogModel`, `AssetItemModel` |
+| [`assets`](file:///src/pacframework/core/assets) | Asset models and database management for pacframework. | `AssetCatalogModel`, `AssetItemModel`, `LPC_CREDITS_CSV_FIELDNAMES`, `LpcCreditEntry` |
 | [`audio`](file:///src/pacframework/core/audio) | Audio subsystem package exports. | `ActiveTrackModel`, `ArcadeAudioDriver`, `AttenuationModel`, `AudioBus` |
 | [`engine`](file:///src/pacframework/core/engine) | Engine bootstrapping and configuration package. | `AssetConfig`, `AudioConfig`, `ControlsConfig`, `GameplayConfig` |
 | [`events`](file:///src/pacframework/core/events) | Synchronous, strongly-typed publish/subscribe event bus. | `CameraResetRequestedEvent`, `CameraZoomRequestedEvent`, `ClearSelectedItemRequestedEvent`, `CloseDialogRequestedEvent` |

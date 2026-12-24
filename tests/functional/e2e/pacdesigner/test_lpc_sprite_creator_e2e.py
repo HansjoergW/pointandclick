@@ -21,6 +21,13 @@ def _create_synthetic_lpc_assets(*, root: Path) -> Path:
     body_dir = assets_dir / "body" / "bodies" / "male"
     body_dir.mkdir(parents=True, exist_ok=True)
     Image.new("RGBA", (832, 1344), (255, 0, 0, 255)).save(body_dir / "light.png")
+    (assets_dir / "CREDITS.csv").write_text(
+        data=(
+            "filename,notes,authors,licenses,urls\n"
+            "body/bodies/male/light.png,,Stephen Challener,CC-BY-SA 3.0,https://example.org/body\n"
+        ),
+        encoding="utf-8",
+    )
     return assets_dir
 
 
@@ -78,6 +85,12 @@ def test_lpc_sprite_creator_e2e_export_and_assign(
     assert (export_dir / "hero_lpc.yaml").exists()
     assert (export_dir / "hero_lpc_sheet.png").exists()
     assert (export_dir / "hero_lpc_definition.yaml").exists()
+    credits_csv = export_dir / "hero_lpc_credits.csv"
+    credits_txt = export_dir / "hero_lpc_credits.txt"
+    assert credits_csv.is_file()
+    assert credits_txt.is_file()
+    assert "Stephen Challener" in credits_csv.read_text(encoding="utf-8")
+    assert "LPC Credits for hero_lpc" in credits_txt.read_text(encoding="utf-8")
     assert drawing.image == "assets/sprites/hero_lpc.yaml"
     assert inspector_image_text == "assets/sprites/hero_lpc.yaml"
 

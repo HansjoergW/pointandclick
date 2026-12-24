@@ -862,6 +862,9 @@ covered:
   F-DSN-LPC-SPRITE-CREATOR-005-C-003:
     hash: "d6ace"
     by: [UC-DSN-007]
+  F-DSN-LPC-SPRITE-CREATOR-005-C-004:
+    hash: "4723e"
+    by: [UC-DSN-007]
 
   # UC-DSN-015: Cutscene Authoring, Sequencer, Gizmos & In-Editor Preview
   F-DSN-CUTSCENE-EDITOR-001:

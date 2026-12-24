@@ -562,6 +562,9 @@ skipped:
   F-FW-CLI-004-C-003:
     hash: "a6298"
     reason: "Companion SpriteManifestModel YAML generation after lpcg-build is verified by unit tests."
+  F-FW-CLI-004-C-004:
+    hash: "b1e71"
+    reason: "Per-character LPC credits CSV/TXT export and warning behavior in pac sprite build are verified by unit tests in test_sprite.py and test_lpc_credits.py."
   # --- FW-LPC-CLI (unit-tested CLI setup & standalone GUI launcher; network clone out of E2E scope) ---
   F-FW-LPC-CLI-001-C-001:
     hash: "1fd5d"
@@ -578,6 +581,9 @@ skipped:
   F-FW-LPC-CLI-001-C-005:
     hash: "cceeb"
     reason: "Example character spritesheet compositing and SpriteManifestModel YAML generation are verified by unit tests in test_lpc_setup.py."
+  F-FW-LPC-CLI-001-C-006:
+    hash: "77fa7"
+    reason: "Per-character LPC credits CSV/TXT export for example characters is verified by unit tests in test_lpc_setup.py."
   F-FW-LPC-CLI-002-C-001:
     hash: "e9d96"
     reason: "Deferred to TASK-249 (standalone LPC Sprite Creator CLI E2E out of scope)."

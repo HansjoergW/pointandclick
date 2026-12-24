@@ -60,7 +60,7 @@ Resolve and export per-character LPC attribution credits (`<character_id>_credit
 - [x] `pac lpc setup` example generation (`example_detective`, `example_elder`) exports `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside each example's spritesheet and manifest under `<assets_dir>/examples/<character_id>/`.
 - [x] Scene Designer `LPC Sprite Creator` (`export_sprite` and `LpcSpriteCreatorDialog`) exports `<character_id>_credits.csv` and `<character_id>_credits.txt` into `output_dir`, exposes `credits_csv_path`, `credits_txt_path`, `unmatched_credit_layers`, and `credits_skipped_reason` on `ExportResult`, and reports exported credit files (or skip/unmatched warnings) in the completion dialog.
 - [x] Layer isolation (`P-DES-ARC-001-C-02`, `P-ARC-LAY-005`, `P-ARC-LAY-008`) is strictly preserved: `pacdesigner` imports `pacframework.core.assets.lpc_credits` and never imports `paccli`.
-- [ ] E2E test `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py`, Use Case `UC-DSN-007-lpc-sprite-creator-export-and-assignment.md`, `docs/product/usecases/dsn/e2e_coverage.yaml`, `docs/product/usecases/fw/e2e_coverage.yaml`, and user docs (`cli-reference.md`, `lpc-sprite-creator.md`) are updated and synchronized.
+- [x] E2E test `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py`, Use Case `UC-DSN-007-lpc-sprite-creator-export-and-assignment.md`, `docs/product/usecases/dsn/e2e_coverage.yaml`, `docs/product/usecases/fw/e2e_coverage.yaml`, and user docs (`cli-reference.md`, `lpc-sprite-creator.md`) are updated and synchronized.
 - [ ] All unit and E2E tests pass offline/headless and `poetry run python run_qa.py` passes with ≥90% coverage and zero compliance violations.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -68,9 +68,9 @@ Resolve and export per-character LPC attribution credits (`<character_id>_credit
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-CLI-004-C-004` | Constraint | `pac sprite build` resolves `::` layers against `CREDITS.csv` and writes `<id>_credits.csv` & `<id>_credits.txt` (warn+skip if missing CSV, warn+list unmatched) | [ ] | [ ] | [ ] |
-| `F-FW-LPC-CLI-001-C-006` | Constraint | `pac lpc setup` example generation writes `<id>_credits.csv` & `<id>_credits.txt` for `example_detective` & `example_elder` | [ ] | [ ] | [ ] |
-| `F-DSN-LPC-SPRITE-CREATOR-005-C-004` | Constraint | `LPC Sprite Creator` export writes `<id>_credits.csv` & `<id>_credits.txt` and reports them in completion dialog | [ ] | [ ] | [ ] |
+| `F-FW-CLI-004-C-004` | Constraint | `pac sprite build` resolves `::` layers against `CREDITS.csv` and writes `<id>_credits.csv` & `<id>_credits.txt` (warn+skip if missing CSV, warn+list unmatched) | [x] | [x] | [x] |
+| `F-FW-LPC-CLI-001-C-006` | Constraint | `pac lpc setup` example generation writes `<id>_credits.csv` & `<id>_credits.txt` for `example_detective` & `example_elder` | [x] | [x] | [x] |
+| `F-DSN-LPC-SPRITE-CREATOR-005-C-004` | Constraint | `LPC Sprite Creator` export writes `<id>_credits.csv` & `<id>_credits.txt` and reports them in completion dialog | [x] | [x] | [x] |
 
 #### Layer Allocation & Boundaries (`P-ARC-LAY-005`, `P-ARC-LAY-008`, `P-DES-ARC-001`)
 - **Core Assets Layer (`src/pacframework/core/assets/lpc_credits.py`):** Pure-Python stdlib module (`csv`, `dataclasses`, `logging`, `pathlib`, `collections.abc`). Zero Arcade, PySide6, or Click dependencies. Serves as the Single Source of Truth (`P-DES-ARC-004`) shared by both `paccli` and `pacdesigner`.
@@ -128,7 +128,7 @@ Resolve and export per-character LPC attribution credits (`<character_id>_credit
   - Source: `src/pacdesigner/sprite_creator/exporter.py` (MODIFY), `src/pacdesigner/sprite_creator/dialog.py` (MODIFY)
   - Tests: `tests/functional/unit/pacdesigner/sprite_creator/test_exporter.py` (MODIFY), `tests/functional/unit/pacdesigner/sprite_creator/test_dialog.py` (MODIFY — `@pytest.mark.constraint("F-DSN-LPC-SPRITE-CREATOR-005-C-004")`)
   - Gate: `poetry run pytest tests/functional/unit/pacdesigner/sprite_creator/` + `poetry run python run_qa.py --preflight` -> `git commit`
-- [ ] **WP4: E2E Test, Use Cases, Spec Sync & User Documentation (`DOC-SPC-006`, `P-DOC-SPC-008`)**
+- [x] **WP4: E2E Test, Use Cases, Spec Sync & User Documentation (`DOC-SPC-006`, `P-DOC-SPC-008`)**
   - Tests: `tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py` (MODIFY — verify `<id>_credits.csv` & `<id>_credits.txt` generation on export)
   - Docs/Specs: `docs/product/specs/fw/FW-CLI.md`, `docs/product/specs/fw/FW-LPC-CLI.md`, `docs/product/specs/dsn/DSN-LPC-SPRITE-CREATOR.md` (mark `IMPLEMENTED` / `tested: true` and sync hashes), `docs/product/usecases/dsn/UC-DSN-007-lpc-sprite-creator-export-and-assignment.md`, `docs/product/usecases/dsn/e2e_coverage.yaml`, `docs/product/usecases/fw/e2e_coverage.yaml`, `docs/user/framework/cli-reference.md`, `docs/user/designer/lpc-sprite-creator.md`
   - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py` + `poetry run python -m tools.indexing` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -187,10 +187,19 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_exporter.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/tests/functional/unit/pacdesigner/sprite_creator/test_exporter.py)
   - [MODIFY] [test_dialog.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/tests/functional/unit/pacdesigner/sprite_creator/test_dialog.py)
 
+- [x] **E2E Tests & Documentation**
+  - [MODIFY] [test_lpc_sprite_creator_e2e.py](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py)
+  - [MODIFY] [UC-DSN-007-lpc-sprite-creator-export-and-assignment.md](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/product/usecases/dsn/UC-DSN-007-lpc-sprite-creator-export-and-assignment.md)
+  - [MODIFY] [e2e_coverage.yaml (dsn)](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/product/usecases/dsn/e2e_coverage.yaml)
+  - [MODIFY] [e2e_coverage.yaml (fw)](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/product/usecases/fw/e2e_coverage.yaml)
+  - [MODIFY] [FW-CLI.md](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/product/specs/fw/FW-CLI.md), [FW-LPC-CLI.md](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/product/specs/fw/FW-LPC-CLI.md), [DSN-LPC-SPRITE-CREATOR.md](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/product/specs/dsn/DSN-LPC-SPRITE-CREATOR.md)
+  - [MODIFY] [cli-reference.md](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/user/framework/cli-reference.md), [lpc-sprite-creator.md](file:///C:/Users/hansj/.gemini/antigravity/worktrees/pointAndClick/start_session_endpoint/docs/user/designer/lpc-sprite-creator.md)
+
 ### 3. Execution Log / Notes
 - **WP1:** Implemented pure-Python LPC credits resolver and CSV/TXT exporter in `src/pacframework/core/assets/lpc_credits.py` with mirrored unit tests (`6 passed`), updated `surface_ownership.yaml`, synced docstring audit cache and indices.
 - **WP2:** Wired `export_lpc_character_credits` into `pac sprite build` (`src/paccli/commands/sprite.py`) and `pac lpc setup` example generation (`src/paccli/commands/lpc_setup.py`) with mirrored unit tests (`F-FW-CLI-004-C-004`, `F-FW-LPC-CLI-001-C-006`).
 - **WP3:** Extended `ExportResult` and `export_sprite` (`src/pacdesigner/sprite_creator/exporter.py`) and extracted `_format_export_summary` in `LpcSpriteCreatorDialog` (`src/pacdesigner/sprite_creator/dialog.py`) with mirrored unit tests (`F-DSN-LPC-SPRITE-CREATOR-005-C-004`).
+- **WP4:** Extended E2E test (`test_lpc_sprite_creator_e2e.py`) and `UC-DSN-007` to assert per-character credits generation, updated `e2e_coverage.yaml` (`dsn` & `fw`), synced all 3 specs (`IMPLEMENTED` / `tested: true`), and updated user docs (`cli-reference.md`, `lpc-sprite-creator.md`).
 
 ---
 

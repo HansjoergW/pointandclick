@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T09:31:41.100322+00:00",
+  "generated_at": "2026-12-24T10:26:18.335923+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -57,10 +57,34 @@
     "src/pacframework/core/assets/__init__.py": {
       "summary": "Asset models and database management for pacframework.",
       "layer": "core",
-      "hash": "sha256:85fdf1b8a9024e48a608db12cf93ade4ca433aff4bd7c8bd02a0f90d3673ff00",
+      "hash": "sha256:feb56d77295515731eebe3fadb358dbc2223ca14d120f8bbdbe8e37d0da850d9",
       "symbols": [
         "AssetCatalogModel",
-        "AssetItemModel"
+        "AssetItemModel",
+        "LPC_CREDITS_CSV_FIELDNAMES",
+        "LpcCreditEntry",
+        "LpcCreditsExportResult",
+        "LpcCreditsResolution",
+        "export_lpc_character_credits",
+        "format_lpc_credits_txt",
+        "load_lpc_credits_index",
+        "normalize_lpc_layer_path",
+        "resolve_lpc_credits"
+      ]
+    },
+    "src/pacframework/core/assets/lpc_credits.py": {
+      "summary": "Per-character Universal LPC attribution credits resolver and exporter.",
+      "layer": "core",
+      "hash": "sha256:3f7c1368fa348d880611b59b110880c4692b9d7fd61a13e73c0eb3eb9310e982",
+      "symbols": [
+        "LpcCreditEntry",
+        "LpcCreditsExportResult",
+        "LpcCreditsResolution",
+        "export_lpc_character_credits",
+        "format_lpc_credits_txt",
+        "load_lpc_credits_index",
+        "normalize_lpc_layer_path",
+        "resolve_lpc_credits"
       ]
     },
     "src/pacframework/core/assets/models.py": {
@@ -2570,7 +2594,7 @@
     "src/pacdesigner/sprite_creator/dialog.py": {
       "summary": "4-column PySide6 dialog for assembling and exporting LPC character spritesheets.",
       "layer": "designer.sprite_creator",
-      "hash": "sha256:efa56a41eec579ef82c5362211e340f369937c27b8c07a82d0c70f34323e06ac",
+      "hash": "sha256:06991683faeaaa16ce645a03481c1bb06e39ced112419a6a6418e5409a8b3905",
       "symbols": [
         "LpcSpriteCreatorDialog"
       ]
@@ -2578,7 +2602,7 @@
     "src/pacdesigner/sprite_creator/exporter.py": {
       "summary": "Definition loader and spritesheet/manifest exporter for the LPC Sprite Creator.",
       "layer": "designer.sprite_creator",
-      "hash": "sha256:1f277bb32a210cbd0ce2e967a2477e2e2b501f134fe4ff4d6092650f92ecaee9",
+      "hash": "sha256:0bcd56f305a4d3cfb20936b0af118326d495a4fae7a5759074a5ec34cb236476",
       "symbols": [
         "ExportResult",
         "build_sprite_manifest",

@@ -104,7 +104,7 @@ poetry run pac preview --project demo_game --scene-file tmp/room_tavern.yaml --s
 
 ## `pac sprite build`
 
-Compiles an LPC character spritesheet via `lpcg-build` and writes a standardized `64x64` companion `SpriteManifestModel` (`<character_id>.yaml`) alongside the output PNG.
+Compiles an LPC character spritesheet via `lpcg-build`, writes a standardized `64x64` companion `SpriteManifestModel` (`<character_id>.yaml`), and resolves per-character LPC attributions from `<assets_dir>/CREDITS.csv` into `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside the output PNG (warning and skipping if `CREDITS.csv` is missing/invalid, and listing any unmatched layers in `<character_id>_credits.txt`).
 
 ### Options
 
@@ -126,7 +126,7 @@ poetry run pac sprite build --config data/characters/hero.yaml
 
 ## `pac lpc setup`
 
-Automates downloading, flattening, licensing, and verifying the Universal LPC spritesheet asset library into a local directory (default: `localtools/lpc-spritesheets/`) and generates initial example character spritesheets.
+Automates downloading, flattening, licensing, and verifying the Universal LPC spritesheet asset library into a local directory (default: `localtools/lpc-spritesheets/`) and generates initial example character spritesheets (including per-character `<character_id>_credits.csv` and `<character_id>_credits.txt`).
 
 ### Options
 
