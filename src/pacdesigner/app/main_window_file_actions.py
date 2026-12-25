@@ -9,6 +9,7 @@ from PySide6.QtGui import QImageReader
 from PySide6.QtWidgets import QDialog, QFileDialog, QMessageBox
 
 from pacdesigner.dialogs.new_scene_dialog import NewSceneDialog
+from pacdesigner.state.project_resolver import ProjectResolver
 from pacdesigner.state.scene_io import SceneIO
 from pacframework.core.json.loader import load_data_file
 from pacframework.core.navigation import PixelPoint, PixelPolygon
@@ -30,7 +31,8 @@ class MainWindowFileActions:
         if background_image:
             bg_path = Path(background_image)
             if not bg_path.is_absolute():
-                bg_path = project_root / background_image
+                assets_candidate = project_root / "assets" / background_image
+                bg_path = assets_candidate if assets_candidate.is_file() else project_root / background_image
             if bg_path.is_file():
                 reader = QImageReader(str(bg_path))
                 size = reader.size()
@@ -99,12 +101,12 @@ class MainWindowFileActions:
         if project_root is None:
             return
 
-        discovered = window._context.discover_scenes()
-        existing_stems = {p.stem for p in discovered}
-        existing_ids: set[str] = set()
-        for scene_path in discovered:
+        bundles = window._context.discover_scene_bundles()
+        existing_stems = {b.scene_id for b in bundles}
+        existing_ids: set[str] = {b.scene_id for b in bundles}
+        for bundle in bundles:
             try:
-                loaded = SceneIO.load_scene(path=scene_path)
+                loaded = SceneIO.load_scene(path=bundle.scene_file)
                 existing_ids.add(loaded.id)
             except Exception:
                 continue
@@ -112,6 +114,7 @@ class MainWindowFileActions:
         dialog = NewSceneDialog(
             existing_scene_ids=existing_ids,
             existing_file_stems=existing_stems,
+            existing_zones=ProjectResolver.list_zones(project_root=project_root),
             context=window._context,
             parent=window,
         )
@@ -127,7 +130,7 @@ class MainWindowFileActions:
             project_root=project_root,
         )
         window._preview_coordinator.action_stop_preview()
-        window._context.create_new_scene(scene=new_scene)
+        window._context.create_new_scene(scene=new_scene, zone=dialog.zone)
 
     @staticmethod
     def action_open_project(*, window: MainWindow) -> None:
@@ -154,7 +157,7 @@ class MainWindowFileActions:
             return
         start_dir = ""
         if window._context.project_root:
-            scenes_dir = window._context.project_root / "assets" / "data" / "scenes"
+            scenes_dir = window._context.project_root / "assets" / "scenes"
             start_dir = str(scenes_dir if scenes_dir.exists() else window._context.project_root)
 
         file_path, _ = QFileDialog.getOpenFileName(
@@ -196,10 +199,11 @@ class MainWindowFileActions:
         """
         default_path = ""
         if window._context.project_root is not None:
-            scenes_dir = window._context.project_root / "assets" / "data" / "scenes"
-            scenes_dir.mkdir(parents=True, exist_ok=True)
             scene_id = window._context.scene.id or "new_scene"
-            default_path = str(scenes_dir / f"{scene_id}.yaml")
+            zone = window._context.pending_zone
+            base_scenes = window._context.project_root / "assets" / "scenes"
+            bundle_dir = base_scenes / zone / scene_id if zone else base_scenes / scene_id
+            default_path = str(bundle_dir / "scene.yaml")
 
         file_path, _ = QFileDialog.getSaveFileName(
             window,
@@ -210,8 +214,12 @@ class MainWindowFileActions:
         if not file_path:
             return False
         try:
+            target = Path(file_path).resolve()
+            target.parent.mkdir(parents=True, exist_ok=True)
+            (target.parent / "backgrounds").mkdir(exist_ok=True)
+            (target.parent / "objects").mkdir(exist_ok=True)
             window._workspace_coordinator.suppress_next_disk_change()
-            window._context.save(path=file_path)
+            window._context.save(path=target)
             return True
         except Exception as exc:
             QMessageBox.critical(window, "Error Saving Scene", f"Failed to save scene:\n{exc}")

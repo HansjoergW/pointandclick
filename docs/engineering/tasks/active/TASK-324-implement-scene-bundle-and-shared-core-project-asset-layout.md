@@ -68,7 +68,7 @@ Replace the legacy flat `assets/data/scenes/` directory convention across `pacfr
 - [x] **Distributed i18n, Ink Composition & Content Validation (`F-FW-PROJECT-LAYOUT-005`):**
   - `LocalizationManager` loads `assets/shared/i18n/<lang>/` and merges `assets/scenes/[<zone>/]<scene_id>/i18n/<lang>.{yaml,yml,json}`.
   - `pacframework.testing.pytest_plugin` validates Scene Bundles, `scene.id == bundle_dir.name`, global uniqueness, single-format integrity, scene-local/shared asset paths, and distributed i18n catalogs.
-- [ ] **Scene Designer Bundle Discovery, Grouped Switcher & Scaffolding (`F-FW-PROJECT-LAYOUT-006`):**
+- [x] **Scene Designer Bundle Discovery, Grouped Switcher & Scaffolding (`F-FW-PROJECT-LAYOUT-006`):**
   - `DocumentContext` and toolbar scene switcher list all Scene Bundles sorted and labeled with optional Zone prefix (`town / saloon_int` or `saloon_int`).
   - `NewSceneDialog` exposes an optional `Zone` editable combobox (`^[A-Za-z0-9_-]+$` when non-empty) and validates global `Scene ID` uniqueness across all Zones.
   - First `Save Scene` / `Save Scene As...` pre-populates `<project_root>/assets/scenes/[<zone>/]<scene_id>/scene.yaml` and creates `backgrounds/` and `objects/` subdirectories on save.
@@ -123,7 +123,7 @@ Replace the legacy flat `assets/data/scenes/` directory convention across `pacfr
     - Source: `src/pacframework/core/i18n/localization_manager.py`, `src/pacframework/testing/pytest_plugin.py`
     - Tests: `tests/functional/unit/pacframework/core/i18n/test_localization_manager.py`, `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Scene Designer Bundle Discovery, Grouped Switcher & New Scene Scaffolding (`F-FW-PROJECT-LAYOUT-006`)**
+  - [x] **WP3: Scene Designer Bundle Discovery, Grouped Switcher & New Scene Scaffolding (`F-FW-PROJECT-LAYOUT-006`)**
     - Source: `src/pacdesigner/state/project_resolver.py`, `src/pacdesigner/state/document_context.py`, `src/pacdesigner/app/workspace_coordinator.py`, `src/pacdesigner/app/main_window_file_actions.py`, `src/pacdesigner/dialogs/new_scene_dialog.py`, `src/pacdesigner/preview/subprocess_runner.py`, `docs/product/specs/dsn/DSN-PROJECT-IO.md`
     - Tests: `tests/functional/unit/pacdesigner/state/test_project_resolver.py` (NEW), `tests/functional/unit/pacdesigner/state/test_document_context.py`, `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py`, `tests/functional/unit/pacdesigner/app/test_main_window_file_actions.py`, `tests/functional/unit/pacdesigner/dialogs/test_new_scene_dialog.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -219,7 +219,9 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
+- **WP1 Completed:** Updated `AssetConfig`, `PACGameConfig`, `SceneLoader`, `SceneManager`, `object_sheet.py`, `manifest.py`, `parallax_scenery_renderer.py`, `scene_section.py`, drawables, `audio_coordinator.py`, `scene_coordinator.py`, `preview_bootstrap.py`, `paccli/commands/preview.py`, and `FW-ENGINE-BOOTSTRAP.md` (`F-FW-ENGINE-BOOTSTRAP-002-C-001` hash `7a350`). Targeted WP1 tests (52 passed) + preflight passed.
 - **WP2 Completed:** Added distributed scene-local i18n loading to `LocalizationManager` and `GameContextBuilder`, updated `validators_i18n.py`, `validators_scenes.py` (`validate_scene_bundles`), `validators_story.py`, `validators_advisories.py`, and `pytest_plugin.py` (`test_scene_bundles`, `main.ink` root discovery). Targeted WP2 unit tests (18 passed) and static checks passed.
+- **WP3 Completed:** Added `discover_scene_bundles`, `list_zones`, `format_bundle_label`, `format_asset_path`, and Scene-Local-First `resolve_asset_path` in `ProjectResolver`; added `scene_bundle_dir`/`pending_zone`/`discover_scene_bundles` to `DocumentContext`; updated `MainWindow` toolbar scene switcher to `zone / scene_id` labels; added optional `Zone` editable combobox & validation to `NewSceneDialog`; updated `MainWindowFileActions` Save-As bundle scaffolding (`backgrounds/` & `objects/`); wired `scene_bundle_dir` into `PreviewConfigModel`/`SubprocessPreviewRunner`/`PreviewActionsCoordinator`; synced `DSN-PROJECT-IO.md` (`F-DSN-PROJECT-IO-007-C-004` hash `69c55`). Targeted WP3 tests (34 passed) + static checks passed.
 
 ---
 

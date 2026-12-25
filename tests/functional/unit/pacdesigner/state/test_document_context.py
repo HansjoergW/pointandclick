@@ -109,19 +109,20 @@ def test_document_context_project_root_and_scene_discovery(qapp: QApplication, t
     root_events: list[Path | None] = []
     ctx.project_root_changed.connect(lambda r: root_events.append(r))
 
-    # Create dummy project structure
+    # Create dummy Scene-Bundle project structure
     project_root = tmp_path / "my_game"
-    scenes_dir = project_root / "assets" / "data" / "scenes"
-    scenes_dir.mkdir(parents=True)
-    bg_dir = project_root / "assets" / "backgrounds"
+    scenes_dir = project_root / "assets" / "scenes"
+    (scenes_dir / "room_intro").mkdir(parents=True)
+    (scenes_dir / "noir" / "room_street").mkdir(parents=True)
+    bg_dir = project_root / "assets" / "shared" / "backgrounds"
     bg_dir.mkdir(parents=True)
     dummy_bg = bg_dir / "test_bg.png"
     dummy_bg.write_bytes(b"dummy")
 
-    scene_1 = scenes_dir / "room_intro.yaml"
-    scene_2 = scenes_dir / "room_street.yaml"
-    scene_1.write_text("id: room_intro\n")
-    scene_2.write_text("id: room_street\n")
+    scene_1 = scenes_dir / "room_intro" / "scene.yaml"
+    scene_2 = scenes_dir / "noir" / "room_street" / "scene.yaml"
+    scene_1.write_text("id: room_intro\n", encoding="utf-8")
+    scene_2.write_text("id: room_street\n", encoding="utf-8")
 
     # Set root
     ctx.set_project_root(project_root=project_root)
@@ -129,7 +130,7 @@ def test_document_context_project_root_and_scene_discovery(qapp: QApplication, t
     assert len(root_events) == 1
 
     # Asset resolution against project root
-    resolved_bg = ctx.resolve_asset_path(relative_path="assets/backgrounds/test_bg.png")
+    resolved_bg = ctx.resolve_asset_path(relative_path="shared/backgrounds/test_bg.png")
     assert resolved_bg is not None
     assert resolved_bg.exists()
     assert resolved_bg == dummy_bg.resolve()
@@ -137,7 +138,7 @@ def test_document_context_project_root_and_scene_discovery(qapp: QApplication, t
     # Discover scenes
     discovered = ctx.discover_scenes()
     assert len(discovered) == 2
-    assert [p.name for p in discovered] == ["room_intro.yaml", "room_street.yaml"]
+    assert [b.scene_id for b in ctx.discover_scene_bundles()] == ["room_intro", "room_street"]
 
 
 def test_document_context_master_pane_and_entity_visibility(qapp: QApplication) -> None:

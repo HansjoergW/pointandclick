@@ -63,7 +63,7 @@ def create_player_element(
     if player_config is None or player_config.start_point is None:
         return None
 
-    player_manifest = context.resolve_asset_path(relative_path="assets/sprites/player/player.yaml")
+    player_manifest = context.resolve_asset_path(relative_path="shared/sprites/player/player.yaml")
     drawing = AnimatedDrawing(
         manifest_path=player_manifest,
         draw_shadow=True,

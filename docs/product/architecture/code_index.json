@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-25T16:46:22.294126+00:00",
+  "generated_at": "2026-12-25T16:50:17.736714+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1510,7 +1510,7 @@
     "src/pacframework/testing/validators_scenes.py": {
       "summary": "Validation helpers for Scene Bundles, scene-local asset paths, and unique drawing identifiers.",
       "layer": "testing",
-      "hash": "sha256:89f34f2dca1eb2e99cb33e0bc0942668673c980b919374b050bbb864fe64c436",
+      "hash": "sha256:b68d395c4ecfb3a74e1e6f3c63816a896b173c9c439da3db26f0daaa9a08d579",
       "symbols": [
         "validate_scene_bundles",
         "validate_scene_drawing_ids"
@@ -1559,7 +1559,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:103d06db70ed4c30327c28d20c342579f1ddcb11f975b07c6a44bcee4ae377b8",
+      "hash": "sha256:5c6755b8a04e214c015a2f2dfc9fef402d906df8690c1564048931d060e97e52",
       "symbols": [
         "MainWindow"
       ]
@@ -1567,7 +1567,7 @@
     "src/pacdesigner/app/main_window_file_actions.py": {
       "summary": "File dialog and scene IO action handlers for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:cd37412b24c9cbaf5a536e79d79420a1a1213252e5d83cd4a5cbfc041c8e25e2",
+      "hash": "sha256:3bccd38e8837ac705e16d24875088be7a03b10d4b2bea6ef2441e5fa2290308e",
       "symbols": [
         "MainWindowFileActions"
       ]
@@ -1575,7 +1575,7 @@
     "src/pacdesigner/app/preview_actions_coordinator.py": {
       "summary": "Coordinator managing preview actions, toolbar triggers, and runner lifecycle for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:2f3c56d65fa77b073e59a5c1bdced2099f168407b172d2cb2dcf287d01e4248e",
+      "hash": "sha256:112702c611a9938bfcd468d8400475733372d58ddc3adf85ad465ff4336a1cdb",
       "symbols": [
         "PreviewActionsCoordinator"
       ]
@@ -1854,7 +1854,7 @@
     "src/pacdesigner/canvaspane/projection/drawable_projection.py": {
       "summary": "Drawable projection functions for static images, animated sprites, and player character.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:5373f7b805d79f77b1e60e17854c501d95a7ef816b378f71346616e8cc3ac305",
+      "hash": "sha256:6ac9b28c6a10125278a3e843d098cbd05882dada13a449d0402b7bfbb5287544",
       "symbols": [
         "create_drawable_element",
         "create_player_element"
@@ -2185,9 +2185,9 @@
       ]
     },
     "src/pacdesigner/dialogs/new_scene_dialog.py": {
-      "summary": "Lightweight modal dialog for initializing a brand-new scene in pacdesigner.",
+      "summary": "Lightweight modal dialog for initializing a brand-new Scene Bundle in pacdesigner.",
       "layer": "designer.dialogs",
-      "hash": "sha256:e97a4a3060f5cb66ab7539e26b0cfebe6ea0a29c385d7141b1219165ef885c22",
+      "hash": "sha256:17e31fed1d21eefdce3f9f8d867cc63a6a389edff99662238d533c0da5229844",
       "symbols": [
         "NewSceneDialog"
       ]
@@ -2543,7 +2543,7 @@
     "src/pacdesigner/preview/models.py": {
       "summary": "Data models for scene designer preview configuration.",
       "layer": "designer.preview",
-      "hash": "sha256:a2d671cf88ad8428a64fc9d56d857d1cfeacca523b92cfd49e6c8f5f05822bcd",
+      "hash": "sha256:ffb26ca892a46316aa830217ca51a424e04830fbdd1d146fa4687b63a13d5570",
       "symbols": [
         "PreviewConfigModel"
       ]
@@ -2567,7 +2567,7 @@
     "src/pacdesigner/preview/subprocess_runner.py": {
       "summary": "Subprocess runner managing QProcess lifecycle for scene preview.",
       "layer": "designer.preview",
-      "hash": "sha256:76bba9168c463bb8f5920eabc264ce22722614d2055209c2a000046dbdff1881",
+      "hash": "sha256:e24ef91e5d784ec47dd4a29713e1302de2bcf7a79f7fcf7f2014892410396653",
       "symbols": [
         "SubprocessPreviewRunner"
       ]
@@ -2682,7 +2682,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:3879152342e2a9e24c707fa2615b0ffdbc0c2f99e66c3ce8fc3f184f3028b811",
+      "hash": "sha256:8d4b30101a8eab879445eabacc15684a184d9388b26362bbb4a90b70dc183c16",
       "symbols": [
         "DocumentContext"
       ]
@@ -2704,9 +2704,9 @@
       ]
     },
     "src/pacdesigner/state/project_resolver.py": {
-      "summary": "Project asset resolver and scene discovery utilities for pacdesigner.",
+      "summary": "Project asset resolver and Scene Bundle discovery utilities for pacdesigner.",
       "layer": "designer.state",
-      "hash": "sha256:6cde01ea2e282c73e3514f9e5848860a5ef0dc134d033ea981a8f3f4b96f6979",
+      "hash": "sha256:b67e77b674918a18e0385e5325013d256ba2c64092b6d96e7834598735577abb",
       "symbols": [
         "ProjectResolver"
       ]

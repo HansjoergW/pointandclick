@@ -71,3 +71,40 @@ def test_new_scene_dialog_optional_background_picker_and_clear(qtbot: QtBot, tmp
     dlg._on_clear_background()
     assert dlg.background_image is None
     assert not dlg._clear_bg_btn.isEnabled()
+
+
+@pytest.mark.constraint("F-FW-PROJECT-LAYOUT-006-C-002", hash="7ccdd")
+@pytest.mark.constraint("F-FW-PROJECT-LAYOUT-006-C-004", hash="cdb6e")
+def test_new_scene_dialog_zone_combobox_and_validation(qtbot: QtBot, tmp_path: Path) -> None:
+    """Verify NewSceneDialog exposes optional Zone combobox with existing zones and regex validation."""
+    ctx = DocumentContext()
+    ctx.set_project_root(project_root=tmp_path)
+    dlg = NewSceneDialog(
+        existing_scene_ids={"saloon_int"},
+        existing_file_stems={"saloon_int"},
+        existing_zones=["town", "desert"],
+        context=ctx,
+    )
+    qtbot.addWidget(dlg)
+    ok_btn = dlg._button_box.button(QDialogButtonBox.StandardButton.Ok)
+    assert ok_btn is not None
+
+    # Pre-populated sorted zones with empty default
+    items = [dlg._zone_combo.itemText(i) for i in range(dlg._zone_combo.count())]
+    assert items == ["", "desert", "town"]
+    assert dlg.zone is None
+
+    dlg._scene_id_edit.setText("saloon_int")
+    assert not ok_btn.isEnabled()  # Globally duplicate across Zones
+
+    dlg._scene_id_edit.setText("jail_int")
+    assert ok_btn.isEnabled()
+
+    # Invalid Zone name disables OK
+    dlg._zone_combo.setCurrentText("bad zone!")
+    assert not ok_btn.isEnabled()
+
+    # Valid Zone name enables OK and exposes trimmed zone
+    dlg._zone_combo.setCurrentText("  town  ")
+    assert ok_btn.isEnabled()
+    assert dlg.zone == "town"

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-25T16:46:24.064751+00:00",
+  "generated_at": "2026-12-25T16:50:18.771403+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -815,7 +815,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window_file_actions.py": {
       "summary": "Unit tests for MainWindowFileActions disk-watcher suppression on save.",
       "category": "unit",
-      "hash": "sha256:a7a8393cb34cfeb0f24ffd9416f06c47f03b25c4c398564ceca26c05d4201b55",
+      "hash": "sha256:6885d025effb42dedefd837d811adf9bad9e77c786f32213b4dc4c1cae06710f",
       "compliance_rules": [],
       "test_cases": [
         "TestMainWindowFileActions",
@@ -1511,11 +1511,12 @@
     "tests/functional/unit/pacdesigner/dialogs/test_new_scene_dialog.py": {
       "summary": "Unit tests for NewSceneDialog validation and optional background selection.",
       "category": "unit",
-      "hash": "sha256:5e4f2b4b8b7664698624b14193b854c1a56f6c799b22eb3c6ae06c61b7407126",
+      "hash": "sha256:41f780ccad62a8eb67860bb27b0ee95b1ebac4e1574158f5ddadf9ab5d9df049",
       "compliance_rules": [],
       "test_cases": [
         "test_new_scene_dialog_optional_background_picker_and_clear",
-        "test_new_scene_dialog_validates_scene_id_and_uniqueness"
+        "test_new_scene_dialog_validates_scene_id_and_uniqueness",
+        "test_new_scene_dialog_zone_combobox_and_validation"
       ]
     },
     "tests/functional/unit/pacdesigner/dialogs/test_scoped_asset_picker.py": {
@@ -2054,7 +2055,7 @@
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
       "summary": "Tests for DocumentContext state management and native Qt Signals.",
       "category": "unit",
-      "hash": "sha256:3dc1dafb0fea12130126d3dc8cab3e2a84e7ed26967cacedd7b5646a5a9277b7",
+      "hash": "sha256:89dc58290575700119cfc122d94665218f2f4ab145dba401a65c88a26fc5bb81",
       "compliance_rules": [],
       "test_cases": [
         "test_create_new_scene_sets_dirty_clears_path_and_undo_stack",
@@ -2078,6 +2079,16 @@
         "TestGeometryMutator",
         "TestGeometryMutator.test_update_walkbox_vertices_targets_specific_walkbox_id",
         "test_update_walkbox_vertices_targets_specific_walkbox_id"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/state/test_project_resolver.py": {
+      "summary": "Unit tests for ProjectResolver Scene-Bundle discovery, zone listing, and path formatting.",
+      "category": "unit",
+      "hash": "sha256:b35c2782554b5a144f18a8ea77bd229e066c338ef9f9c813eb1f99f332f969ce",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_discover_scene_bundles_zones_and_labels",
+        "test_resolve_and_format_asset_paths_scene_local_and_shared"
       ]
     },
     "tests/functional/unit/pacdesigner/state/test_scene_io.py": {

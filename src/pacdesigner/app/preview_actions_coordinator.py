@@ -120,6 +120,8 @@ class PreviewActionsCoordinator:
                 scene_file_path=scene_file_to_run,
             )
         self._preview_config.scene_file_path = scene_file_to_run
+        bundle_dir = self._context.scene_bundle_dir
+        self._preview_config.scene_bundle_dir = str(bundle_dir) if bundle_dir is not None else None
 
         self._runner.launch(
             project_root=self._context.project_root,

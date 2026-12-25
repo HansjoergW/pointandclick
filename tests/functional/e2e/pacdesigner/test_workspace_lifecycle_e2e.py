@@ -66,7 +66,7 @@ def test_e2e_workspace_session_and_staging(
 @pytest.mark.constraint("F-DSN-PROJECT-IO-007-C-001", hash="5f22c")
 @pytest.mark.constraint("F-DSN-PROJECT-IO-007-C-002", hash="af641")
 @pytest.mark.constraint("F-DSN-PROJECT-IO-007-C-003", hash="b8c85")
-@pytest.mark.constraint("F-DSN-PROJECT-IO-007-C-004", hash="0ebb5")
+@pytest.mark.constraint("F-DSN-PROJECT-IO-007-C-004", hash="69c55")
 @pytest.mark.constraint("F-DSN-PROJECT-IO-008-C-001", hash="3b0e5")
 @pytest.mark.constraint("F-DSN-PROJECT-IO-008-C-002", hash="89999")
 @pytest.mark.constraint("F-DSN-PROJECT-IO-008-C-003", hash="95765")
