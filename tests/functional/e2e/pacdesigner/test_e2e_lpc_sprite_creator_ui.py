@@ -119,7 +119,7 @@ def test_lpc_tools_config_definition_reload_and_manifest(
     """UC-DSN-007 Scenario C: Tools dir persistence, UI Export canonical LPC coords, and UI Load Definition."""
     driver = designer_driver
     assets_dir = _create_rich_lpc_assets(root=designer_sandbox)
-    export_dir = designer_sandbox / "assets" / "sprites"
+    export_dir = designer_sandbox / "assets" / "shared" / "sprites"
     export_dir.mkdir(parents=True, exist_ok=True)
 
     driver.step("Step 1: Configure LPC spritesheets dir via Tools action and verify persistence across sessions")
