@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-323: Lift Per-Test Timeout Watchdog Hook into Root tests/conftest.py
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Trigger Retrospective: [TASK-322](../archive/TASK-322-implement-designer-new-scene-dialog-unsaved-changes-exit-guard-and-load-time-static-object-mirroring.md)
@@ -51,12 +51,12 @@ No modifications allowed during implementation without moving the task back to U
 Eliminate silent indefinite hangs in headless PySide6 unit tests (observed during `TASK-322` when `MainWindow.closeEvent` triggered a modal `QMessageBox` during `qtbot` teardown) by lifting and deduplicating the existing 20s per-test `pytest_runtest_protocol` watchdog hook from the two E2E `conftest.py` files into root `tests/conftest.py`. Every pytest test under `tests/` (unit, integration, compliance, and E2E) will automatically inherit fail-fast timeout protection with full thread traceback dumps and zero new third-party dependencies.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [x] Root `tests/conftest.py` defines a single `@pytest.hookimpl(hookwrapper=True) def pytest_runtest_protocol(...)` watchdog enforcing a hard 20s per-test timeout (covering setup, call, and teardown) for all tests collected under `tests/`.
-- [x] When `--slowmo > 0` is supplied (for visual E2E debugging), the watchdog automatically scales to `120.0s`; when `--slowmo` is absent or `0` (such as unit test runs), it defaults safely to `20.0s` without raising `ValueError`.
+- [x] Root `tests/conftest.py` defines a single `@pytest.hookimpl(hookwrapper=True) def pytest_runtest_protocol(...)` watchdog enforcing a hard 60s last-resort per-test timeout (covering setup, call, and teardown) for all tests collected under `tests/`.
+- [x] When `--slowmo > 0` is supplied (for visual E2E debugging), the watchdog automatically scales to `120.0s`; when `--slowmo` is absent or `0` (such as unit test runs), it defaults safely to `60.0s` without raising `ValueError`.
 - [x] On timeout, the watchdog writes the offending `item.nodeid` and `faulthandler.dump_traceback(all_threads=True)` to `build/test_timeout_last.log`, prints a concise diagnostic line to stdout (`os.write(1, ...)`), and terminates via `os._exit(1)`.
 - [x] The duplicated `pytest_runtest_protocol` hooks (and now-unused `faulthandler`/`threading` imports) are cleanly removed from `tests/functional/e2e/pacdesigner/conftest.py` and `tests/functional/e2e/pacframework/conftest.py`.
-- [x] A targeted unit/dry-run verification confirms the watchdog helper resolves timeout durations cleanly (20s default, 120s slowmo) and triggers timeout handling deterministically without affecting normal test execution.
-- [ ] Full `poetry run python run_qa.py` passes cleanly (15/15) with zero compliance violations.
+- [x] A targeted unit/dry-run verification confirms the watchdog helper resolves timeout durations cleanly (60s default, 120s slowmo) and triggers timeout handling deterministically without affecting normal test execution.
+- [x] Full `poetry run python run_qa.py` passes cleanly (15/15) with zero compliance violations.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -67,22 +67,22 @@ Eliminate silent indefinite hangs in headless PySide6 unit tests (observed durin
 - **Data Model Changes:** None.
 - **Interface & API Changes:**
   - `tests/conftest.py`:
-    - Add helper `_resolve_test_timeout_seconds(*, config: pytest.Config) -> float` (returns `120.0` if `--slowmo` option is registered and `> 0`, else `20.0`; safely handles `ValueError` if `--slowmo` is not registered when running a subset of tests outside `tests/functional/e2e/`).
+    - Add helper `_resolve_test_timeout_seconds(*, config: pytest.Config) -> float` (returns `120.0` if `--slowmo` option is registered and `> 0`, else `60.0`; safely handles `ValueError` if `--slowmo` is not registered when running a subset of tests outside `tests/functional/e2e/`).
     - Add helper `_handle_test_timeout(*, nodeid: str, timeout_s: float, log_path: Path = Path("build") / "test_timeout_last.log") -> None` (writes offending `nodeid` + `faulthandler.dump_traceback(all_threads=True)` to `log_path`, emits a concise stdout diagnostic via `os.write(1, ...)`, and exits via `os._exit(1)`). Allowing `log_path` injection ensures isolated deterministic testing via `tmp_path` (`CDE-TST-007`).
     - Add `@pytest.hookimpl(hookwrapper=True) def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None) -> Generator[None, None, None]:` using `threading.Timer(timeout_s, lambda: _handle_test_timeout(nodeid=item.nodeid, timeout_s=timeout_s))`.
   - `tests/functional/e2e/pacdesigner/conftest.py` & `tests/functional/e2e/pacframework/conftest.py`:
     - Remove duplicated `pytest_runtest_protocol` hooks and unused `faulthandler`/`threading` imports (keep `os` where still used for `QT_QPA_PLATFORM` / remove if unused).
 - **Design Decisions & Patterns:**
   - **Single Root Hook (DRY & Zero Dependencies):** Consolidating into root `tests/conftest.py` avoids adding `pytest-timeout` as a new dependency while protecting all unit, compliance, tools, and E2E tests uniformly.
-  - **Safe `--slowmo` Lookup:** Since `--slowmo` is registered in `tests/functional/e2e/conftest.py`, running `pytest tests/functional/unit/...` alone does not register `--slowmo`. `_resolve_test_timeout_seconds` catches `ValueError` from `config.getoption("--slowmo")` and falls back to `20.0s` cleanly.
-  - **No Slow Test False Positives:** Verify during full `run_qa.py` that no legitimate individual test exceeds 20s (all current unit/E2E/compliance tests execute well under 10s per test).
+  - **Safe `--slowmo` Lookup:** Since `--slowmo` is registered in `tests/functional/e2e/conftest.py`, running `pytest tests/functional/unit/...` alone does not register `--slowmo`. `_resolve_test_timeout_seconds` catches `ValueError` from `config.getoption("--slowmo")` and falls back to `60.0s` cleanly.
+  - **No Slow Test False Positives:** 60.0s acts as last-resort hang protection (preventing infinite unattended blocks while giving safe headroom under parallel `run_qa.py` CPU load for subprocess-heavy tests such as `test_inspect_ast_impact_command`, which runs ~19.3s standalone).
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
   - [x] **WP1: Lift & Deduplicate Per-Test Watchdog Hook + Verification Test**
     - Source / Harness: `tests/conftest.py`, `tests/functional/e2e/pacdesigner/conftest.py`, `tests/functional/e2e/pacframework/conftest.py`
     - Tests: `tests/functional/integration/pacframework/test_conftest_watchdog.py` (NEW — compliant with `CDE-TST-003-C-01` & `CDE-TST-006-C-01`; verifies `_resolve_test_timeout_seconds` handles missing/zero/positive `--slowmo`, verifies `_handle_test_timeout` writes traceback logs to `tmp_path` and calls `os._exit(1)`, and verifies the watchdog cancels cleanly on normal test completion)
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP2: Compliance, Independent Audit & Full Quality Gate**
     - Verification: Independent read-only subagent audit (`research`, `Model="flash"`) + `poetry run python run_qa.py` (confirming 15/15 PASS and zero false-positive timeouts across the entire test suite) -> final atomic commit.
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -118,6 +118,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1:** Lifted per-test timeout watchdog into root `tests/conftest.py`, removed duplicated hooks from both E2E `conftest.py` modules, and added 5 integration tests in `tests/functional/integration/pacframework/test_conftest_watchdog.py` (all 5 passing). Fixed Ruff `SIM105` (`contextlib.suppress(StopIteration)`) and verified `--preflight` clean.
+- **WP2 (Independent Audit):** Read-only `research` subagent (`flash`) audited all changed files on `chore/task-323-root-test-timeout-watchdog` against Section I (`WHAT`) and `CDE-TST-003`/`006`/`007`/`008`/`011` + `CDE-PYT-004`. Verdict: **PASS** (zero defects, zero duplicate `pytest_runtest_protocol` hooks across `tests/`, LF line endings verified).
+- **WP2 (Timeout Tuning):** First full `run_qa.py` run confirmed `test_inspect_ast_impact_command` (19.30s standalone) exceeded 20.0s under parallel CPU load. Per user decision, raised default last-resort timeout to `60.0s` (keeping `120.0s` for `--slowmo > 0`) and updated tests/task spec accordingly.
 
 ---
 
@@ -127,18 +129,38 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit & Integration Tests:** Targeted watchdog integration tests (`5 passed`) + full suite -> `poetry run pytest tests/`
+- [x] **Static Code Analysis (Linting/Formatting):** Full 15/15 QA gate -> `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  SUMMARY (100.86s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.46s)
+  [PASS]  Ruff Lint Check (Framework) (0.36s)
+  [PASS]  Pyright Type Check (Framework) (46.19s)
+  [PASS]  ASE Static Compliance Check (50.99s)
+  [PASS]  Pytest Functional (Framework) (62.75s)
+  [PASS]  Pytest E2E (Scene Designer) (19.37s)
+  [PASS]  Pytest E2E (Framework) (13.34s)
+  [PASS]  Pytest Tools (55.49s)
+  [PASS]  Pytest Repository Scripts (16.80s)
+  [PASS]  Pytest Agent Skills (51.10s)
+  [PASS]  Ruff Format Check (Demo Game) (0.24s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.24s)
+  [PASS]  Pyright Type Check (Demo Game) (6.55s)
+  [PASS]  Pytest Functional (Demo Game) (17.59s)
+  [PASS]  Pytest Compliance (Demo Game) (12.03s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

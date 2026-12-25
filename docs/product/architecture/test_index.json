@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-25T05:18:52.300633+00:00",
+  "generated_at": "2026-12-25T07:16:57.190353+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -12,7 +12,7 @@
     "tests/conftest.py": {
       "summary": "Root pytest configuration and shared test fixtures.",
       "category": "conftest.py",
-      "hash": "sha256:6b17b821412c7167baafba2357f65bbe91e76a75abccfc8396ece9eb05bc975c",
+      "hash": "sha256:c9a6ef19f58c8796d55aa9f2c0f8e441d431545c74def830f342ffe00dd06f9e",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -596,7 +596,7 @@
     "tests/functional/integration/pacframework/test_conftest_watchdog.py": {
       "summary": "Integration tests for the root pytest per-test timeout watchdog in tests/conftest.py.",
       "category": "integration",
-      "hash": "sha256:13f254f6128df451a8bf16872b10f09173a618d71429b7ea9ed55cbe235579e9",
+      "hash": "sha256:8e2f15c860b85aaf66dbc589a76e92d6b0c4da3827b50a58b303413a7861b5fc",
       "compliance_rules": [],
       "test_cases": [
         "TestRootConftestWatchdog",

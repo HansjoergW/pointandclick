@@ -14,7 +14,7 @@ import arcade
 import arcade.gui
 import pytest
 
-_DEFAULT_TEST_TIMEOUT_SECONDS = 20.0
+_DEFAULT_TEST_TIMEOUT_SECONDS = 60.0
 _SLOWMO_TEST_TIMEOUT_SECONDS = 120.0
 _DEFAULT_TIMEOUT_LOG_PATH = Path("build") / "test_timeout_last.log"
 
@@ -28,7 +28,7 @@ def _resolve_test_timeout_seconds(*, config: pytest.Config) -> float:
     """Resolve the per-test watchdog timeout duration from pytest configuration.
 
     Returns 120.0s when ``--slowmo`` is registered and positive (visual E2E pacing),
-    otherwise defaults safely to 20.0s even when ``--slowmo`` is not registered.
+    otherwise defaults safely to 60.0s even when ``--slowmo`` is not registered.
 
     Args:
         config: Active pytest configuration object.

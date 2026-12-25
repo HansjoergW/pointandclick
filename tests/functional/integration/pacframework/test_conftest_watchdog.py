@@ -17,23 +17,23 @@ class TestRootConftestWatchdog:
     """Verify timeout resolution, traceback dumping, and timer lifecycle in root conftest."""
 
     def test_resolve_timeout_returns_default_when_slowmo_not_registered(self) -> None:
-        """Verify 20s default timeout when --slowmo option is absent and raises ValueError."""
+        """Verify 60s default timeout when --slowmo option is absent and raises ValueError."""
         config = MagicMock()
         config.getoption.side_effect = ValueError("no option named '--slowmo'")
 
         result = _resolve_test_timeout_seconds(config=config)
 
-        assert result == 20.0
+        assert result == 60.0
 
     def test_resolve_timeout_returns_default_when_slowmo_zero_or_none(self) -> None:
-        """Verify 20s default timeout when --slowmo is zero or None."""
+        """Verify 60s default timeout when --slowmo is zero or None."""
         config_zero = MagicMock()
         config_zero.getoption.return_value = 0
         config_none = MagicMock()
         config_none.getoption.return_value = None
 
-        assert _resolve_test_timeout_seconds(config=config_zero) == 20.0
-        assert _resolve_test_timeout_seconds(config=config_none) == 20.0
+        assert _resolve_test_timeout_seconds(config=config_zero) == 60.0
+        assert _resolve_test_timeout_seconds(config=config_none) == 60.0
 
     def test_resolve_timeout_scales_to_120s_when_slowmo_positive(self) -> None:
         """Verify timeout scales to 120s when --slowmo pacing is positive."""
@@ -53,11 +53,11 @@ class TestRootConftestWatchdog:
             patch("tests.conftest.os.write") as mock_write,
             patch("tests.conftest.os._exit") as mock_exit,
         ):
-            _handle_test_timeout(nodeid=nodeid, timeout_s=20.0, log_path=log_path)
+            _handle_test_timeout(nodeid=nodeid, timeout_s=60.0, log_path=log_path)
 
         assert log_path.exists()
         content = log_path.read_text(encoding="utf-8")
-        assert f"[TEST TIMEOUT] Test '{nodeid}' exceeded 20s!" in content
+        assert f"[TEST TIMEOUT] Test '{nodeid}' exceeded 60s!" in content
         assert "Thread" in content
         mock_write.assert_called_once()
         assert mock_write.call_args[0][0] == 1
@@ -76,9 +76,9 @@ class TestRootConftestWatchdog:
             next(hook_gen)
 
             mock_timer_cls.assert_called_once_with(
-                20.0,
+                60.0,
                 _handle_test_timeout,
-                kwargs={"nodeid": item.nodeid, "timeout_s": 20.0},
+                kwargs={"nodeid": item.nodeid, "timeout_s": 60.0},
             )
             assert fake_timer.daemon is True
             fake_timer.start.assert_called_once_with()

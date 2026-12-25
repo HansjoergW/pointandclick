@@ -46,3 +46,5 @@
 {"timestamp": "2026-12-24T09:33:57Z", "duration_s": 94.29, "passed": true, "test_count": 1571, "git_branch": "fix/task-321-persist-parallax-camera-offset", "git_sha": "e29d8650"}
 {"timestamp": "2026-12-24T10:52:24Z", "duration_s": 95.07, "passed": true, "test_count": 1583, "git_branch": "feat/task-322-new-scene-exit-guard-and-static-flip", "git_sha": "ce1f82c9"}
 {"timestamp": "2026-12-24T10:32:54Z", "duration_s": 118.04, "passed": true, "test_count": 1581, "git_branch": "feat/task-319-export-per-character-lpc-credits", "git_sha": "838643c7"}
+{"timestamp": "2026-12-25T05:21:50Z", "duration_s": 94.45, "passed": false, "test_count": 1549, "git_branch": "chore/task-323-root-test-timeout-watchdog", "git_sha": "7466287f"}
+{"timestamp": "2026-12-25T07:18:32Z", "duration_s": 100.86, "passed": true, "test_count": 1599, "git_branch": "chore/task-323-root-test-timeout-watchdog", "git_sha": "7466287f"}
