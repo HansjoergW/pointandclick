@@ -136,6 +136,7 @@ class NewSceneDialog(QDialog):
             context=self._context,
             scope_dir="assets/scenes",
             current_asset=self._background_image,
+            inherit_context_bundle=False,
             parent=self,
         )
         if picker.exec() == QDialog.DialogCode.Accepted:

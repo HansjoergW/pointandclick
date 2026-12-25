@@ -22,6 +22,7 @@ class TestMainWindowFileActions:
     def test_action_save_as_scene_suppresses_disk_watcher(self, tmp_path: Path) -> None:
         """Saving as a new path pre-fills Scene Bundle path and scaffolds backgrounds/ and objects/."""
         mock_window = MagicMock()
+        mock_window._context.file_path = None
         mock_window._context.project_root = tmp_path
         mock_window._context.scene.id = "room_new"
         mock_window._context.pending_zone = "town"

@@ -198,7 +198,9 @@ class MainWindowFileActions:
             True if saved successfully, False if cancelled or failed.
         """
         default_path = ""
-        if window._context.project_root is not None:
+        if window._context.file_path is not None:
+            default_path = str(window._context.file_path)
+        elif window._context.project_root is not None:
             scene_id = window._context.scene.id or "new_scene"
             zone = window._context.pending_zone
             base_scenes = window._context.project_root / "assets" / "scenes"

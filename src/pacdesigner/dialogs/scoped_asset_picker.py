@@ -59,6 +59,7 @@ class ScopedAssetPicker(QDialog):
         current_asset: str | None = None,
         current_object_id: str | None = None,
         scene_bundle_dir: Path | None = None,
+        inherit_context_bundle: bool = True,
         parent: QWidget | None = None,
     ) -> None:
         """Initialize ScopedAssetPicker.
@@ -68,14 +69,18 @@ class ScopedAssetPicker(QDialog):
             scope_dir: Relative asset directory scope (e.g. 'assets/backgrounds', 'assets/objects').
             current_asset: Currently assigned asset path if any.
             current_object_id: Currently assigned Object Sheet object_id if any.
-            scene_bundle_dir: Optional active Scene Bundle directory (defaults to context.scene_bundle_dir).
+            scene_bundle_dir: Optional active Scene Bundle directory.
+            inherit_context_bundle: When True and scene_bundle_dir is None, inherits context.scene_bundle_dir.
             parent: Parent widget.
         """
         super().__init__(parent)
         self._context: DocumentContext = context
-        self._scene_bundle_dir: Path | None = (
-            scene_bundle_dir.resolve() if scene_bundle_dir is not None else context.scene_bundle_dir
-        )
+        if scene_bundle_dir is not None:
+            self._scene_bundle_dir: Path | None = scene_bundle_dir.resolve()
+        elif inherit_context_bundle:
+            self._scene_bundle_dir = context.scene_bundle_dir
+        else:
+            self._scene_bundle_dir = None
         self._scope_dir: str = self._resolve_initial_scope_dir(requested_scope=scope_dir)
         self.setWindowTitle(f"Select Asset — {self._scope_dir}")
         self.resize(760, 520)

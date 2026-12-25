@@ -241,3 +241,14 @@ def test_scoped_asset_picker_scene_bundle_scope_shortcuts_and_serialization(tmp_
     picker._shared_obj_btn.click()
     assert picker.current_scope_dir == "assets/shared/objects"
     assert picker.get_selected_asset() == "shared/objects/barrel.png"
+
+    # Explicit inherit_context_bundle=False suppresses active scene bundle even when context has a loaded scene
+    (bundle / "scene.yaml").write_text("id: saloon_int\n", encoding="utf-8")
+    context._file_path = bundle / "scene.yaml"
+    bundleless = ScopedAssetPicker(
+        context=context,
+        scope_dir="assets/scenes/town/saloon_int/backgrounds",
+        inherit_context_bundle=False,
+    )
+    assert not bundleless._scene_bg_btn.isEnabled()
+    assert bundleless.get_selected_asset() == "scenes/town/saloon_int/backgrounds/l1_sky.png"

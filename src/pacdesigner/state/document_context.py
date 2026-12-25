@@ -286,8 +286,8 @@ class DocumentContext(QObject):
         target = Path(path).resolve() if path else self._file_path
         if not target:
             raise ValueError("Cannot save without specifying a file path.")
-        self._pending_zone = None
         SceneIO.save_scene(scene=self._scene, target_path=target)
+        self._pending_zone = None
         self._file_path = target
         self._undo_stack.clear()
         self._set_dirty(is_dirty=False)

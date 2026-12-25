@@ -636,7 +636,9 @@ class MainWindow(QMainWindow):
 
         assets_dir = self._workspace_coordinator.get_lpc_spritesheets_dir()
         default_dir = (
-            self._context.project_root / "assets" / "sprites" if self._context.project_root is not None else None
+            self._context.project_root / "assets" / "shared" / "sprites"
+            if self._context.project_root is not None
+            else None
         )
         dialog = LpcSpriteCreatorDialog(assets_dir=assets_dir, default_dir=default_dir, parent=self)
         dialog.exec()
