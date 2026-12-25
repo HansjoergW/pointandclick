@@ -159,6 +159,21 @@ This glossary defines the single source of truth for all domain terms used in pr
 - **Synonyms / Forbidden Terms:** Depth Scaling, Y-Scaling, Distance Shrink.
 - **Example:** The player character sprite on GamePane uses perspective scaling to shrink as it walks towards the top of the street.
 
+### Scene Bundle
+- **Definition:** A self-contained directory (`assets/scenes/[<zone>/]<scene_id>/`) co-locating a Scene's declarative definition (`scene.yaml`) together with its scene-exclusive media (`backgrounds/`, `objects/`, `sprites/`, optional `audio/`, `story.ink`, and `i18n/`).
+- **Synonyms / Forbidden Terms:** Room Package, Level Folder, Scene Pack.
+- **Example:** Moving the `saloon_int` Scene Bundle into the `town` Zone preserves all scene-local background and object references without editing `scene.yaml`.
+
+### Shared Core
+- **Definition:** The centralized directory (`assets/shared/`) holding game-wide, cross-scene runtime assets reused across two or more Scenes (inventory items and icons, player and recurring NPC sprites, shared Object Sheets, shared music/ambience/UI audio, global UI art, global i18n catalogs, and the root Ink story entrypoint).
+- **Synonyms / Forbidden Terms:** Global Dump, Common Assets, Root Resources.
+- **Example:** The player spritesheet and global inventory database live in the Shared Core under `assets/shared/`.
+
+### Zone
+- **Definition:** An optional single-level organizational grouping folder (`assets/scenes/<zone>/<scene_id>/`) used to cluster related Scene Bundles by location, region, or chapter for filesystem and Scene Designer navigation without altering runtime `scene_id` lookup.
+- **Synonyms / Forbidden Terms:** Act Folder, World Bucket, Map Group.
+- **Example:** `town_street_west` and `town_saloon_int` are grouped under the `town` Zone so the Scene Designer toolbar displays `town / town_saloon_int`.
+
 
 
 
