@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-25T16:50:17.736714+00:00",
+  "generated_at": "2026-12-25T16:52:49.841613+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2179,7 +2179,7 @@
     "src/pacdesigner/dialogs/audio_preview_picker.py": {
       "summary": "Scoped audio picker dialog with play/stop pre-play preview auditioning.",
       "layer": "designer.dialogs",
-      "hash": "sha256:cf24ebecbbb7fb6b11be4244c3ce8fccf2e09aacbcfb23b93367025be577d260",
+      "hash": "sha256:5178bc4fc7648401ddb3401c9482292110c80dbe0305c7ab3405c61ff43a0fd9",
       "symbols": [
         "AudioPreviewPicker"
       ]
@@ -2195,7 +2195,7 @@
     "src/pacdesigner/dialogs/scoped_asset_picker.py": {
       "summary": "Scoped visual asset picker dialog for selecting project images and Object-Sheet items with preview.",
       "layer": "designer.dialogs",
-      "hash": "sha256:3a2ec81f3a8fed4de029c180f0cab305968101764ca9350803fc7524161b10cb",
+      "hash": "sha256:347ebac44f57463d86e2cfd850b47f806641eee5d0037aa559bb33258c142b78",
       "symbols": [
         "AssetSelection",
         "ScopedAssetPicker"
@@ -2236,7 +2236,7 @@
     "src/pacdesigner/hierarchy/add_drawing_dialog.py": {
       "summary": "Dialog for creating and adding a new scenery drawing to the scene.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:7b76ed52f2cb15d04a57eb2b3afd56568acecc892c375ed62455dc9008eb5b12",
+      "hash": "sha256:90fce5625e1f6669393e024128522d0e0aa78bfb16d495d5ec4b23433909beae",
       "symbols": [
         "AddDrawingDialog"
       ]
@@ -2310,7 +2310,7 @@
     "src/pacdesigner/inspector/drawing_audio_section.py": {
       "summary": "DrawingAudioSection providing collapsible positional audio emitter controls for drawing models.",
       "layer": "designer.inspector",
-      "hash": "sha256:28758b3cb327c245c1ba4c91b918749bfdcc8045c7ac375d54b9b09d6ae3e01e",
+      "hash": "sha256:eea95cdf4b81787f1e2bd7d8a5c8198cd279c5a6e3c8d4e5a22c2185f5bc0a0e",
       "symbols": [
         "DrawingAudioSection"
       ]
@@ -2334,7 +2334,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:436b2ffe45e06df38a49aecf2377dabc79901d8e6f42042554e0d6fae4963384",
+      "hash": "sha256:4e1d9f7f82a59f556184832d457e83d5187a9afc7b6150c1197e879be0da0578",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2353,7 +2353,7 @@
     "src/pacdesigner/inspector/environment/audio_inspector.py": {
       "summary": "AudioInspector configuring background music and ambience audio channels.",
       "layer": "designer.inspector",
-      "hash": "sha256:afc86e95482a75df14d5f88588194a73d90eeab228bafd504f0ef6b3534ee470",
+      "hash": "sha256:d0037ee4b83fa0423e8859b50ff676a4427a6d8e29267761f7f1987b15d01738",
       "symbols": [
         "AudioInspector"
       ]
@@ -2361,7 +2361,7 @@
     "src/pacdesigner/inspector/environment/environment_inspector.py": {
       "summary": "EnvironmentInspector editing background and foreground image layers.",
       "layer": "designer.inspector",
-      "hash": "sha256:3b8c4066e1c190cc3dc27f18ff9e3c9aefe03d5ed0888281707ddc4579ec4bb7",
+      "hash": "sha256:a52657337b921f2aebde1ee81caa9d895fed1472ee4ea66f6961b8b1048e6199",
       "symbols": [
         "EnvironmentInspector"
       ]
@@ -2377,7 +2377,7 @@
     "src/pacdesigner/inspector/environment/static_audio_emitter_inspector.py": {
       "summary": "Property inspector for editing static positional audio emitters in Scene Designer.",
       "layer": "designer.inspector",
-      "hash": "sha256:8a3916245dec9a4cf45add983baebd350af8c9e0116342271393ceff0ca2a11c",
+      "hash": "sha256:0a9f35fac7f65a267855f1dd61870414cbdbcd385e0289fe0ebb472a1f865fa2",
       "symbols": [
         "StaticAudioEmitterInspector"
       ]
@@ -2410,7 +2410,7 @@
     "src/pacdesigner/inspector/layer_inspector.py": {
       "summary": "LayerInspector for editing parallax SceneryLayerModel properties.",
       "layer": "designer.inspector",
-      "hash": "sha256:6fd571690c8a8a0e753889ce616dd856ba90bf253bfd389de28c279566ceb568",
+      "hash": "sha256:0b06cb4b9f2476971e65ce10ab1d988288f6587861d951e8b2cfb1f55b3d553b",
       "symbols": [
         "LayerInspector"
       ]

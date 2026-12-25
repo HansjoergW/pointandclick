@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-25T16:50:18.771403+00:00",
+  "generated_at": "2026-12-25T16:52:50.993973+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -334,7 +334,7 @@
     "tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py": {
       "summary": "End-to-end tests for pacdesigner workspace lifecycle and preview staging.",
       "category": "e2e",
-      "hash": "sha256:b7ced4d9b112f1c4f62702180cafad42c8e8cb6209d001799cf5db236f4fb2e3",
+      "hash": "sha256:e3a7d5122d1eaa2ee756c989afec48758363508a925c99c1f9ded0977fb932b8",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_new_scene_initialization_first_save_and_exit_guard",
@@ -1501,11 +1501,12 @@
     "tests/functional/unit/pacdesigner/dialogs/test_audio_preview_picker.py": {
       "summary": "Unit tests for AudioPreviewPicker dialog.",
       "category": "unit",
-      "hash": "sha256:0223e8613407293199ea2e880e2dcd116e1d1f465199cb6b9861f98c4c7c317f",
+      "hash": "sha256:41ca60c67e705e738e57b05e9f7e277c737d6d273d8133ceb089d35774efd8ea",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_preview_picker_audition_and_import",
-        "test_audio_preview_picker_lists_and_selects"
+        "test_audio_preview_picker_lists_and_selects",
+        "test_audio_preview_picker_scene_audio_default_and_shared_toggle"
       ]
     },
     "tests/functional/unit/pacdesigner/dialogs/test_new_scene_dialog.py": {
@@ -1522,13 +1523,14 @@
     "tests/functional/unit/pacdesigner/dialogs/test_scoped_asset_picker.py": {
       "summary": "Unit tests for ScopedAssetPicker and ThumbnailCache.",
       "category": "unit",
-      "hash": "sha256:e2516dd2ed18065bb1ac48c480807f119c65893c9fed447719e097365835233c",
+      "hash": "sha256:d885182e94aa6995faf2263d554d063a6a84fdde58f928957163a1893f91964b",
       "compliance_rules": [],
       "test_cases": [
         "test_scoped_asset_picker_directory_switching",
         "test_scoped_asset_picker_expands_object_sheets_suppresses_backing_and_searches",
         "test_scoped_asset_picker_import_action",
         "test_scoped_asset_picker_lists_and_selects",
+        "test_scoped_asset_picker_scene_bundle_scope_shortcuts_and_serialization",
         "test_thumbnail_cache_generation"
       ]
     },

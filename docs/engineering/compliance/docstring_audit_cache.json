@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-25T16:50:13.480151+00:00",
-  "total_symbols": 1174,
+  "last_updated": "2026-12-25T16:52:45.663837+00:00",
+  "total_symbols": 1175,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -398,6 +398,7 @@
     "pacdesigner.dialogs.animation_preview_widget.AnimationPreviewWidget.load_manifest": "615e3d360c7f107e28e8b3d4c064dec0d9a5c8c4827dddedbd18cca60446e111",
     "pacdesigner.dialogs.animation_preview_widget.AnimationPreviewWidget.stop": "54bee558d11c13607557e98f230f7cbdd26b4ffedb422b9e472f09c44c7bf483",
     "pacdesigner.dialogs.audio_preview_picker.AudioPreviewPicker.get_selected_asset": "a0a422c1fb3cc5a492dfb9d44652e33d666f8b3ca8316340ab7126202b46b48b",
+    "pacdesigner.dialogs.audio_preview_picker.AudioPreviewPicker.set_scope_dir": "2d08bd4ce7e79dd02eed8d1ad0753d1c8baae8f7eb43a0d4f5b1603eb43550b4",
     "pacdesigner.dialogs.scoped_asset_picker.ScopedAssetPicker.get_selected_asset": "9d3da580c49b174d430efba5be05da29278a2e86a02e6116c573d3007b6b2301",
     "pacdesigner.dialogs.scoped_asset_picker.ScopedAssetPicker.get_selected_asset_selection": "5a2f8565f63bda4cda28e914e8bd1257b27899c0a2968eed8fc258eba48501c1",
     "pacdesigner.dialogs.scoped_asset_picker.ScopedAssetPicker.get_selected_object_id": "a055c071019a937f8e099d64f20d838be7dcc4a34322cd6e3cd0a094f6233baf",

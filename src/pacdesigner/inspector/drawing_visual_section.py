@@ -306,6 +306,7 @@ class DrawingVisualSection(QGroupBox):
             scope_dir="assets/objects",
             current_asset=current_val,
             current_object_id=self._current_object_id,
+            scene_bundle_dir=self._context.scene_bundle_dir,
             parent=self,
         )
         if dlg.exec() == ScopedAssetPicker.DialogCode.Accepted:
