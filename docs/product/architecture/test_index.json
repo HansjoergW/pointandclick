@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-25T17:01:54.771759+00:00",
+  "generated_at": "2026-12-25T17:12:45.421217+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -96,7 +96,7 @@
     "tests/functional/e2e/pacdesigner/support/sandbox_fixture.py": {
       "summary": "Synthetic project builder and fixtures for pacdesigner E2E testing.",
       "category": "e2e",
-      "hash": "sha256:3c56d5b51400a78861c8b251c910f5b244f786039fa722e02594cf14be9ea738",
+      "hash": "sha256:bc613866f4618875dc174fb3721440e6c2a9d7eaec2943e655a63437d22c8e76",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -110,7 +110,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py": {
       "summary": "End-to-End tests for DSN-CANVAS Part B: direct manipulation gizmos and pins in EditorPane.",
       "category": "e2e",
-      "hash": "sha256:8e6b5171f27003de893076e533dcf7840e7d700b52f9190c93532e3ceee252d3",
+      "hash": "sha256:247aa9ae9847a88f95aa90ce14aa0b0a3b6b9f2c1e687bb061b5b90738ff4f4b",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_drawable_anchor_patrol_and_ellipse_gizmos",
@@ -195,7 +195,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part B: drawables, drawbox, components, movement sections, and audio.",
       "category": "e2e",
-      "hash": "sha256:f685d693e8f090eae256a26bd58b67204255c6011ef3eae5da0f1188b4318a82",
+      "hash": "sha256:bf6e677e8add414787a00525fa4122cd392d074cdb64a9d027ddbd678bce6a56",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_drawing_audio_emitter_and_movement_sections",
@@ -216,7 +216,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_pickers.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR pickers: ScopedAssetPicker, AudioPreviewPicker, SpriteSheetPicker, LPC.",
       "category": "e2e",
-      "hash": "sha256:fa8c745ee92dea212f209004756fdc7c57411d2c53c29ae955c5621ce52757cc",
+      "hash": "sha256:faa1420b6491125183caf1843b7896fa0548940951caa62879390f7527b68891",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_live_scoped_asset_audio_and_spritesheet_pickers",
@@ -226,7 +226,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_lpc_sprite_creator_ui.py": {
       "summary": "End-to-End tests for DSN-LPC-SPRITE-CREATOR 4-column UI, filtering, preview, and definition loading.",
       "category": "e2e",
-      "hash": "sha256:abe46ff93b5ce8c3f179e8aca7aad1d180adcfa4a92f003024a23ed5f4b1b2de",
+      "hash": "sha256:c7980ba74a13fa193b8767763cd6ba8c7a3337b5cb31f10903bd1e2caf150c4b",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_4column_ui_filtering_and_live_preview",
@@ -264,7 +264,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py": {
       "summary": "End-to-End tests for DSN-PROJECT-IO: CLI discovery, YAML schema/flow, session restore, and staging.",
       "category": "e2e",
-      "hash": "sha256:5a8af9bc44f80c6a9a32824dbfe93ec4bcdb292f5b083326d327ccec43798265",
+      "hash": "sha256:73c2671c0d5ba76b256aef7521e99c441c68c058dd1b5ea92eab8c316e447667",
       "compliance_rules": [],
       "test_cases": [
         "test_project_io_cli_cwd_discovery_yaml_schema_and_transient_undo",
@@ -275,7 +275,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_shell_menus_and_toolbar.py": {
       "summary": "End-to-End tests for DSN-SHELL: menu hierarchy, toolbar zones, scene combobox, pane sync, and status bar.",
       "category": "e2e",
-      "hash": "sha256:a05310e126727749da3f41944f3600669fbbbf6df9beefdf5296fd1aa88566cc",
+      "hash": "sha256:7494221478d7fefcf2080acd611341159b61b3db28ae013f4d4a01a674b1b87f",
       "compliance_rules": [],
       "test_cases": [
         "test_shell_empty_state_menu_hierarchy_and_shortcuts",
@@ -411,7 +411,7 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py": {
       "summary": "End-to-End tests for UC-FW-003: Declarative Config, Asset Conventions & Custom Component Registry.",
       "category": "e2e",
-      "hash": "sha256:0867cdbe152fbcb7474e972fac7fac2aec535a11a32ca84f33e705c276ac6e54",
+      "hash": "sha256:dea77705bd48c350bd1f71a18a1d86c863590e1c868cfa8975ae612cf35bdbbf",
       "compliance_rules": [],
       "test_cases": [
         "test_declarative_config_conventions_and_registry"
@@ -420,7 +420,7 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_cli.py": {
       "summary": "End-to-End tests for UC-FW-012: Developer CLI Workflows (info, schema, preview, sprite).",
       "category": "e2e",
-      "hash": "sha256:a35512510843fcb31aa4d860075474dfef2544276a8152da5369504ccf76c9bf",
+      "hash": "sha256:c1ccc76cf28971631f565fc4239509501e34488bd66ae438d7e77af74a8c769e",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_info_and_schema_export",
@@ -535,7 +535,7 @@
     "tests/functional/integration/pacframework/core/components/test_dynamic_scenery_pipeline_flow.py": {
       "summary": "",
       "category": "integration",
-      "hash": "sha256:3a75eaf47f4ec96cc536131d9a615998618794052d580cf2ea367d73ae49a574",
+      "hash": "sha256:563fab3b76487daee79183f07e8d0ba4d99594bdb58d71a7566a1e49f03a2260",
       "compliance_rules": [],
       "test_cases": [
         "test_dynamic_scenery_pipeline_flow"
@@ -562,7 +562,7 @@
     "tests/functional/integration/pacframework/core/scene/test_dynamic_hotspot_condition_flow.py": {
       "summary": "Integration tests for dynamic hotspot conditions, story flags, and visibility reactivity.",
       "category": "integration",
-      "hash": "sha256:d5d7ed11463716dfb8c89d46f372923ae16229675d91fd935240c0eb76f9311d",
+      "hash": "sha256:e5987ef1d6585a01c50053ad74629ec39581d8671e6da2f4f195f5187d9bbb41",
       "compliance_rules": [],
       "test_cases": [
         "test_dynamic_hotspot_and_scenery_condition_flow"
@@ -571,7 +571,7 @@
     "tests/functional/integration/pacframework/core/scene/test_scene_transition_flow.py": {
       "summary": "",
       "category": "integration",
-      "hash": "sha256:ab51d0c3c68787c79a4d957ed2934922438bde3076e5f8ce21ce27e37cb860d9",
+      "hash": "sha256:453516e4fd46019f809697f05254f58dc52e0c1ebd744aa37c2d6f33797b042c",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_transition_flow"
@@ -797,7 +797,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:b64ed84a4a6512ebbb6651f6efee8c8ee4e3fda000902d2fe968ffb9de5747ae",
+      "hash": "sha256:27fddae68a4679f6d898c73aab373e2985754fdf267f5bbebd0ab67a7505c7a9",
       "compliance_rules": [],
       "test_cases": [
         "test_actions_disable_gracefully_without_active_scene",
@@ -824,7 +824,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window_file_actions.py": {
       "summary": "Unit tests for MainWindowFileActions disk-watcher suppression on save.",
       "category": "unit",
-      "hash": "sha256:6885d025effb42dedefd837d811adf9bad9e77c786f32213b4dc4c1cae06710f",
+      "hash": "sha256:2f42098f91c03720d8dfbbd9e4ab03cf96358901d57d8bb689964fcd33f12c35",
       "compliance_rules": [],
       "test_cases": [
         "TestMainWindowFileActions",
@@ -1532,7 +1532,7 @@
     "tests/functional/unit/pacdesigner/dialogs/test_scoped_asset_picker.py": {
       "summary": "Unit tests for ScopedAssetPicker and ThumbnailCache.",
       "category": "unit",
-      "hash": "sha256:d885182e94aa6995faf2263d554d063a6a84fdde58f928957163a1893f91964b",
+      "hash": "sha256:9a8d0819f69c1cfc7f2cecba886338bc7cbe7a4318b0fa8cffbacda8b4b13e70",
       "compliance_rules": [],
       "test_cases": [
         "test_scoped_asset_picker_directory_switching",
@@ -2577,7 +2577,7 @@
     "tests/functional/unit/pacframework/core/narrative/test_cutscene_runner.py": {
       "summary": "Unit tests for CutsceneRunner and declarative action sequences.",
       "category": "unit",
-      "hash": "sha256:d4a75cb7d8932ee68cfe6bd1c61596336efe45e5f0c4ba6b57536c6f7e81b233",
+      "hash": "sha256:238d49df082394b2eb1a9a09f5d6f6925387a5fc156722dcda66109052908bd2",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_runner_play_animation_and_wait",
@@ -3104,7 +3104,7 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager_conditions.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:c84db59a6568d9560d2952ca152acf0e568590fb55a2e4eccf77b8be97d8c6a2",
+      "hash": "sha256:657bbc27455c878b4504b490abf46d40f30d523794ddcc640edbeb80453259be",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_logic",
@@ -3184,7 +3184,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_audio_coordinator.py": {
       "summary": "Unit tests for GameplayAudioCoordinator.",
       "category": "unit",
-      "hash": "sha256:6913c37c85f923bb6e7ab5573083bc8593c7a57d3533a7a77866e460cc35c599",
+      "hash": "sha256:92c9b6c67954aae00bd2beb18f5f4932d3323571b1048c74ca9a99293c135438",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_coordinator_apply_scene_audio_with_music_and_ambience",
@@ -3235,7 +3235,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py": {
       "summary": "Unit tests for SceneTransitionCoordinator.",
       "category": "unit",
-      "hash": "sha256:d62ab55a8c8b8017374aa624351e2264eab7360c6268ae4c5c11f9304073c830",
+      "hash": "sha256:12293e19510498a808f64ccb4b9c3d5868dbd77a6a6b45ec9a938e2f0efbfdfa",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_coordinator_change_scene_with_explicit_pos",
@@ -3272,7 +3272,7 @@
     "tests/functional/unit/pacframework/presentation/interactions/test_scene_interaction_handler.py": {
       "summary": "Unit tests for SceneInteractionHandler.",
       "category": "unit",
-      "hash": "sha256:efba5f33e2521502ce2902b84df8ef4fc8f1f6db9ca7cd9d48380a8a30ef97be",
+      "hash": "sha256:40c01b780bf798558a3c8c46532b43920b518271db8c890edce137df0bebed58",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneInteractionHandler",
@@ -3647,7 +3647,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_debug_renderer.py": {
       "summary": "Tests for SceneDebugRenderer.",
       "category": "unit",
-      "hash": "sha256:7baa398b1ca0371945dfdb190545f64834b68b4addfce60933ccac41e2691018",
+      "hash": "sha256:f1871600145bf00582984c93ed6863858a910577c74375bbdc480009a6fc2603",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneDebugRenderer",
@@ -3660,7 +3660,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:5b9dd2d60556c61b0e1a0cb4805475af7c0609bcbc7c83ed4706557f9b017534",
+      "hash": "sha256:62336b43650a1d441d049e2b213cc7be56b4b803c00e95c4eba2edefbf77ce15",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneSection",
@@ -3712,7 +3712,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:1a7f34b52091a24513ba0da005a59ddfe3a15aaaabdfcad59ed18de41b5ac9d7",
+      "hash": "sha256:e057c7eda194694537f83cb8394a4a297f87c94055af0352ac6e55c8c32ac3da",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
@@ -3732,7 +3732,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_audio.py": {
       "summary": "Unit tests for audio handling in PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:95dba0aae3039047023ff01209d022fbae1da41716a2ae91d9d2a31db6bed1a1",
+      "hash": "sha256:ea8660f57d7495b9957a34cec2943c6aa58a5fa81d4aa7f1cfa824c19db43f4d",
       "compliance_rules": [],
       "test_cases": [
         "test_gameplay_view_audio_preload_on_setup",
@@ -3811,7 +3811,7 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py": {
       "summary": "Functional tests for MovingImageDrawable.",
       "category": "unit",
-      "hash": "sha256:fd351aa9ca75ddd059abb6e70918012474bf5be913f53f259b641028a36f4b19",
+      "hash": "sha256:8d3ecf7da2c8b94d2fecbb0a1c5d55ddef558bacf09ecd9851ce9eaba2193d71",
       "compliance_rules": [],
       "test_cases": [
         "test_moving_image_drawable_draw_with_texture",
@@ -3833,7 +3833,7 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_static_image.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:87ccf3ca1aaec925384e15b5aa3487b43c6001e20c34b1e2b28b2bb05c54de31",
+      "hash": "sha256:71d1177e8296f79b2c2c485854850af41a772b47f22639e6ce84151cc8edf96a",
       "compliance_rules": [],
       "test_cases": [
         "test_static_image_drawable",
@@ -3949,7 +3949,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_advisories.py": {
       "summary": "Unit tests for pacframework.testing advisory content validation utilities.",
       "category": "unit",
-      "hash": "sha256:c9e49339b7f3c33304a95a7002b39c4e0d1a8dcdbfa43588f7d2294ac3560743",
+      "hash": "sha256:7f295856bb452229fa6cc4c7e02d4b1c13c3ca3eb24d18c23929cf047e589ba1",
       "compliance_rules": [],
       "test_cases": [
         "test_check_content_file_size_advisories",
@@ -4002,7 +4002,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_scenes.py": {
       "summary": "Unit tests for scene drawing validation helpers (ARC-GAM-005).",
       "category": "unit",
-      "hash": "sha256:a5e8458fdad2db8697c380218971128a1ef83e5be9acdb7d016f643374fe21c4",
+      "hash": "sha256:d895617a50818a8151b9a920662f6c144f0805510a4476ecd7db6528d9e9efd8",
       "compliance_rules": [],
       "test_cases": [
         "test_validate_scene_drawing_ids_fails_on_duplicate_ids",
@@ -4019,7 +4019,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_story.py": {
       "summary": "Unit tests for pacframework.testing story and knot validation utilities.",
       "category": "unit",
-      "hash": "sha256:418d20a9853457968162de7650a50f52dda4ee3dc566dff9e32c9035ddb10f92",
+      "hash": "sha256:af3e7e848b5b1289eb6aebb847c19660ae5e44f68e926d05b39eb821d6285827",
       "compliance_rules": [],
       "test_cases": [
         "test_collect_ink_source_files_recursive_and_cycle_safe",

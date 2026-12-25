@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-25T16:52:49.841613+00:00",
+  "generated_at": "2026-12-25T17:10:39.522784+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1559,7 +1559,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:5c6755b8a04e214c015a2f2dfc9fef402d906df8690c1564048931d060e97e52",
+      "hash": "sha256:3a5b138dd6a4d6802d539a70fb2f49f2ead5787c05a46fe9ce1a8f6ca08ffb7e",
       "symbols": [
         "MainWindow"
       ]
@@ -1567,7 +1567,7 @@
     "src/pacdesigner/app/main_window_file_actions.py": {
       "summary": "File dialog and scene IO action handlers for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:3bccd38e8837ac705e16d24875088be7a03b10d4b2bea6ef2441e5fa2290308e",
+      "hash": "sha256:e7a681de7aa81f89a4baea1f8a1b81618bf33cac7829a098eb52fc0d67a7d716",
       "symbols": [
         "MainWindowFileActions"
       ]
@@ -2187,7 +2187,7 @@
     "src/pacdesigner/dialogs/new_scene_dialog.py": {
       "summary": "Lightweight modal dialog for initializing a brand-new Scene Bundle in pacdesigner.",
       "layer": "designer.dialogs",
-      "hash": "sha256:17e31fed1d21eefdce3f9f8d867cc63a6a389edff99662238d533c0da5229844",
+      "hash": "sha256:f7c3dbfe8fd237c56cde6a9031596264d86fb0a5d777a04cc37e517727c2965e",
       "symbols": [
         "NewSceneDialog"
       ]
@@ -2195,7 +2195,7 @@
     "src/pacdesigner/dialogs/scoped_asset_picker.py": {
       "summary": "Scoped visual asset picker dialog for selecting project images and Object-Sheet items with preview.",
       "layer": "designer.dialogs",
-      "hash": "sha256:347ebac44f57463d86e2cfd850b47f806641eee5d0037aa559bb33258c142b78",
+      "hash": "sha256:c63bcb39cfe0e6bcefbb06a21c48fa2700172027ffa5af8776a1a42933ae4a8f",
       "symbols": [
         "AssetSelection",
         "ScopedAssetPicker"
@@ -2682,7 +2682,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:8d4b30101a8eab879445eabacc15684a184d9388b26362bbb4a90b70dc183c16",
+      "hash": "sha256:f3229650b66bd3db2364ed6ae4501c8665bfe37bd79f0a31f511c13f0dccee7b",
       "symbols": [
         "DocumentContext"
       ]
