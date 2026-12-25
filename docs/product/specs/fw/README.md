@@ -24,6 +24,7 @@ graph TD
         FW-LPC-CLI["<b>FW-LPC-CLI</b><br>LPC Sprite Creator CLI & Asset Setup"]
         FW-NARRATIVE-CUTSCENES["<b>FW-NARRATIVE-CUTSCENES</b><br>Framework Narrative Execution, Ink Events & Cutscene ActionLists"]
         FW-NAVIGATION-MOVEMENT["<b>FW-NAVIGATION-MOVEMENT</b><br>Framework Walkbox Navigation, A* Pathfinding & Movement Controllers"]
+        FW-PROJECT-LAYOUT["<b>FW-PROJECT-LAYOUT</b><br>Framework Project Structure, Scene-Bundle Asset Layout & Designer Ergonomics"]
         FW-SAVEGAME["<b>FW-SAVEGAME</b><br>Framework Savegame Persistence, Slots & State Restoration"]
         FW-SCENE-RENDERING["<b>FW-SCENE-RENDERING</b><br>Framework Scene Structure, Layered Rendering & Sprite Animation"]
         FW-TESTING["<b>FW-TESTING</b><br>Framework Content Validation, Pytest Plugin & Hygiene Advisories"]
@@ -57,6 +58,10 @@ graph TD
     FW-NAVIGATION-MOVEMENT --> FW-ENGINE-BOOTSTRAP
     FW-NAVIGATION-MOVEMENT --> FW-SCENE-RENDERING
     FW-NAVIGATION-MOVEMENT --> FW-VIEWPORT-CAMERA
+    FW-PROJECT-LAYOUT --> FW-ENGINE-BOOTSTRAP
+    FW-PROJECT-LAYOUT --> FW-SCENE-RENDERING
+    FW-PROJECT-LAYOUT --> FW-I18N
+    FW-PROJECT-LAYOUT --> FW-TESTING
     FW-SAVEGAME --> FW-ENGINE-BOOTSTRAP
     FW-SAVEGAME --> FW-AUDIO
     FW-SAVEGAME --> FW-SCENE-RENDERING
@@ -89,6 +94,7 @@ graph TD
 | `[FW-LPC-CLI](./FW-LPC-CLI.md)` | LPC Sprite Creator CLI & Asset Setup | `active` | 2 | Defines the pacframework CLI commands for automated LPC spritesheet asset setup into localtools/lpc-spritesheets/ and standalone launching of the LPC Sprite Creator UI. |
 | `[FW-NARRATIVE-CUTSCENES](./FW-NARRATIVE-CUTSCENES.md)` | Framework Narrative Execution, Ink Events & Cutscene ActionLists | `ACTIVE` | 5 | Defines compiled Ink story execution via bink, narrative variable state and save/load serialization, extensible Ink event dispatching with deferred scene transitions, localized dialogue coordination, and declarative Cutscene ActionList sequencing. |
 | `[FW-NAVIGATION-MOVEMENT](./FW-NAVIGATION-MOVEMENT.md)` | Framework Walkbox Navigation, A* Pathfinding & Movement Controllers | `ACTIVE` | 4 | Defines walkbox geometry Value Objects, visibility-graph A* pathfinding with obstacle avoidance, point-and-click destination walking with entrance transitions, and autonomous movement controllers (patrol, ellipse/orbit, stationary). |
+| `[FW-PROJECT-LAYOUT](./FW-PROJECT-LAYOUT.md)` | Framework Project Structure, Scene-Bundle Asset Layout & Designer Ergonomics | `ACTIVE` | 7 | Defines the canonical Scene-Bundle and Shared-Core project layout for scalable Point & Click Adventure games, including AssetConfig defaults, recursive scene discovery, scene-local-first path resolution, and Scene Designer integration. |
 | `[FW-SAVEGAME](./FW-SAVEGAME.md)` | Framework Savegame Persistence, Slots & State Restoration | `ACTIVE` | 4 | Defines strongly-typed savegame and slot metadata models, headless atomic YAML/JSON persistence, runtime gameplay state capture and restoration, and companion screenshot thumbnails. |
 | `[FW-SCENE-RENDERING](./FW-SCENE-RENDERING.md)` | Framework Scene Structure, Layered Rendering & Sprite Animation | `ACTIVE` | 7 | Defines declarative scenes, backgrounds/foregrounds, parallax layers, entrances, Y-depth sorting, perspective scaling, static and animated drawables, Sprite-Sheet Manifests, and canonical layout/shadow rendering. |
 | `[FW-TESTING](./FW-TESTING.md)` | Framework Content Validation, Pytest Plugin & Hygiene Advisories | `ACTIVE` | 4 | Defines the zero-boilerplate pytest plugin (CLI options, fixtures, and auto-discovery), 11 hard content integrity validators (config, assets, scenes, items, Ink story, and extended i18n), and 5 non-blocking PACContentAdvisoryWarning hygiene checks in pacframework.testing. |
