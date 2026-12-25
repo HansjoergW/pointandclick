@@ -56,9 +56,9 @@ def test_scoped_asset_picker_lists_and_selects(tmp_path: Path, qapp: QApplicatio
     picker = ScopedAssetPicker(
         context=context,
         scope_dir="assets/backgrounds",
-        current_asset="assets/backgrounds/bg2.png",
+        current_asset="backgrounds/bg2.png",
     )
-    assert picker.get_selected_asset() == "assets/backgrounds/bg2.png"
+    assert picker.get_selected_asset() == "backgrounds/bg2.png"
 
 
 def test_scoped_asset_picker_directory_switching(tmp_path: Path, qapp: QApplication) -> None:
@@ -83,7 +83,7 @@ def test_scoped_asset_picker_directory_switching(tmp_path: Path, qapp: QApplicat
     # Check directory dropdown allows navigating across asset folders
     assert picker.current_scope_dir == "assets/backgrounds"
     picker.set_scope_dir(scope_dir="assets/sprites")
-    assert picker.get_selected_asset() == "assets/sprites/anim.png"
+    assert picker.get_selected_asset() == "sprites/anim.png"
 
 
 @pytest.mark.feature("F-DSN-INSPECTOR-007", hash="e864e")
@@ -150,7 +150,7 @@ def test_scoped_asset_picker_expands_object_sheets_suppresses_backing_and_search
         picker = ScopedAssetPicker(
             context=context,
             scope_dir="assets/objects",
-            current_asset="assets/objects/shop_sheet.yaml",
+            current_asset="objects/shop_sheet.yaml",
             current_object_id="crate",
         )
 
@@ -166,7 +166,7 @@ def test_scoped_asset_picker_expands_object_sheets_suppresses_backing_and_search
 
     # Pre-selection restored (asset_path, object_id)
     assert picker.get_selected_asset_selection() == AssetSelection(
-        asset_path="assets/objects/shop_sheet.yaml",
+        asset_path="objects/shop_sheet.yaml",
         object_id="crate",
     )
     assert picker.get_selected_object_id() == "crate"
@@ -198,6 +198,57 @@ def test_scoped_asset_picker_expands_object_sheets_suppresses_backing_and_search
             picker._asset_list.setCurrentItem(item)
             break
     assert picker.get_selected_asset_selection() == AssetSelection(
-        asset_path="assets/objects/lantern.png",
+        asset_path="objects/lantern.png",
         object_id=None,
     )
+
+
+@pytest.mark.feature("F-FW-PROJECT-LAYOUT-007", hash="02c72")
+@pytest.mark.constraint("F-FW-PROJECT-LAYOUT-007-C-001", hash="dfcb7")
+@pytest.mark.constraint("F-FW-PROJECT-LAYOUT-007-C-002", hash="a0275")
+@pytest.mark.constraint("F-FW-PROJECT-LAYOUT-007-C-003", hash="e5720")
+def test_scoped_asset_picker_scene_bundle_scope_shortcuts_and_serialization(tmp_path: Path, qapp: QApplication) -> None:
+    """Verify Scene-Bundle default scope, one-click Scene/Shared toggle, and local vs shared serialization."""
+    bundle = tmp_path / "assets" / "scenes" / "town" / "saloon_int"
+    (bundle / "backgrounds").mkdir(parents=True)
+    (bundle / "objects").mkdir(parents=True)
+    shared_objs = tmp_path / "assets" / "shared" / "objects"
+    shared_objs.mkdir(parents=True)
+
+    im = QImage(32, 32, QImage.Format.Format_RGB32)
+    im.fill(0x112233)
+    im.save(str(bundle / "backgrounds" / "l1_sky.png"))
+    im.save(str(bundle / "objects" / "stool.png"))
+    im.save(str(shared_objs / "barrel.png"))
+
+    context = DocumentContext()
+    context.set_project_root(project_root=tmp_path)
+
+    picker = ScopedAssetPicker(
+        context=context,
+        scope_dir="assets/backgrounds",
+        scene_bundle_dir=bundle,
+    )
+    assert picker.current_scope_dir == "assets/scenes/town/saloon_int/backgrounds"
+    assert picker.get_selected_asset() == "backgrounds/l1_sky.png"
+
+    # Quick-switch to Scene: Objects
+    picker._scene_obj_btn.click()
+    assert picker.current_scope_dir == "assets/scenes/town/saloon_int/objects"
+    assert picker.get_selected_asset() == "objects/stool.png"
+
+    # Quick-switch to Shared: Objects -> serialized as shared/objects/barrel.png
+    picker._shared_obj_btn.click()
+    assert picker.current_scope_dir == "assets/shared/objects"
+    assert picker.get_selected_asset() == "shared/objects/barrel.png"
+
+    # Explicit inherit_context_bundle=False suppresses active scene bundle even when context has a loaded scene
+    (bundle / "scene.yaml").write_text("id: saloon_int\n", encoding="utf-8")
+    context._file_path = bundle / "scene.yaml"
+    bundleless = ScopedAssetPicker(
+        context=context,
+        scope_dir="assets/scenes/town/saloon_int/backgrounds",
+        inherit_context_bundle=False,
+    )
+    assert not bundleless._scene_bg_btn.isEnabled()
+    assert bundleless.get_selected_asset() == "scenes/town/saloon_int/backgrounds/l1_sky.png"

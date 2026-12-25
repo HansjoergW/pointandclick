@@ -325,6 +325,7 @@ class LayerInspector(QWidget):
             context=self._context,
             scope_dir="assets/backgrounds",
             current_asset=current,
+            scene_bundle_dir=self._context.scene_bundle_dir,
             parent=self,
         )
         if dlg.exec() == ScopedAssetPicker.DialogCode.Accepted:

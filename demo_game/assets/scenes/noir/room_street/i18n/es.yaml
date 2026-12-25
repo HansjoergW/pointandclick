@@ -1,0 +1,19 @@
+scene.street.hotspot.door.name: Puerta de la taberna
+scene.street.hotspot.door.look: Una puerta de madera maciza con cerradura de hierro.
+  Conduce a la taberna.
+scene.street.hotspot.old_man.name: Anciano
+scene.street.hotspot.old_man.look: Un anciano que camina nervioso por la calle.
+scene.street.hotspot.gem_ring.name: Anillo brillante
+scene.street.hotspot.gem_ring.look: Un hermoso anillo con una piedra verde brillante
+  yace en el pavimento.
+scene.street.hotspot.exit_alley.name: Al callejón
+scene.street.hotspot.exit_wide_street.name: Al paseo
+dialogue.street.pickup_ring.success: Recoges el brillante anillo de esmeralda. Brilla con
+  un verde intenso.
+dialogue.street.pickup_ring.already_taken: Ya no hay ningún anillo aquí.
+dialogue.street.npc_talk.hint: 'Anciano: "¿La llave? Vi cómo se perdió en el callejón junto
+  al cubo de basura."'
+dialogue.street.npc_talk.repeat: 'Anciano: "¿Tuviste suerte en el callejón?"'
+dialogue.street.unlock_door.success: La cerradura chasquea con fuerza. ¡La puerta está abierta!
+dialogue.street.enter_door.success: Entras en la taberna.
+dialogue.street.enter_door.locked: La puerta está bien cerrada. Necesitas la llave correspondiente.

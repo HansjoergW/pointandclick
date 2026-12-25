@@ -201,8 +201,9 @@ class AudioInspector(QWidget):
         current = path_edit.text() if path_edit.text() != "(None)" else None
         dlg = AudioPreviewPicker(
             context=self._context,
-            scope_dir="assets/audio",
+            scope_dir=f"assets/shared/audio/{channel}",
             current_asset=current,
+            scene_bundle_dir=self._context.scene_bundle_dir,
             parent=self,
         )
         if dlg.exec() == AudioPreviewPicker.DialogCode.Accepted:

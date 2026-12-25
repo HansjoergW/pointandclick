@@ -251,3 +251,33 @@ def test_load_static_image_texture_flip_x_flip_y_and_cache(tmp_path: Path) -> No
     clear_object_sheet_texture_cache()
     assert load_static_image_texture(image=str(png_path), flip_x=True) is not tex_flip_x
     assert load_static_image_texture(image=str(manifest_path), object_id="tile", flip_x=True) is not sheet_flip_x
+
+
+@pytest.mark.constraint("F-FW-PROJECT-LAYOUT-004-C-002", hash="6b9c2")
+def test_resolve_object_sheet_region_scene_local_first(tmp_path: Path) -> None:
+    """Verify Object-Sheet Manifest resolves scene-local manifests first and manifest-relative images."""
+    assets_dir = tmp_path / "assets"
+    bundle_dir = assets_dir / "scenes" / "town" / "saloon"
+    objects_dir = bundle_dir / "objects"
+    objects_dir.mkdir(parents=True)
+
+    img = Image.new("RGBA", (16, 16), (255, 0, 0, 255))
+    local_png = objects_dir / "props.png"
+    img.save(local_png)
+    _write_manifest(
+        path=objects_dir / "props.yaml",
+        payload={
+            "sheet_id": "saloon_props",
+            "image": "props.png",
+            "objects": {"stool": {"x": 0, "y": 0, "width": 8, "height": 8}},
+        },
+    )
+
+    resolved_img, region = resolve_object_sheet_region(
+        manifest_path=Path("objects/props.yaml"),
+        object_id="stool",
+        assets_path=assets_dir,
+        scene_bundle_dir=bundle_dir,
+    )
+    assert resolved_img == local_png
+    assert region.width == 8

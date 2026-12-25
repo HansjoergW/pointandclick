@@ -22,6 +22,10 @@ def mock_context(tmp_path: Path) -> MagicMock:
     ctx.config.audio.puzzle_solved_sound = None
     ctx.config.audio.action_failed_sound = None
     ctx.config.resolve_asset_path.side_effect = lambda *, path_str: tmp_path / path_str
+    ctx.config.resolve_scene_asset_path.side_effect = lambda *, asset_path, scene_bundle_dir=None: (
+        tmp_path / str(asset_path)
+    )
+    ctx.scene_manager.current_scene_bundle_dir = None
     ctx.player.position = Point(x=100.0, y=100.0)
     ctx.scene_manager.entities = {"npc": MagicMock(position=Point(x=200.0, y=100.0))}
     return ctx

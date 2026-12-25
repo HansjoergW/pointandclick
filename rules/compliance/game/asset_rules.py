@@ -12,7 +12,7 @@ from tools.ase_compliance.core.rule import (
 )
 
 ALLOWED_ASSET_SUBDIRS: frozenset[str] = frozenset(
-    {"audio", "backgrounds", "config", "data", "fonts", "i18n", "objects", "sprites", "story", "ui"}
+    {"audio", "backgrounds", "config", "data", "fonts", "i18n", "objects", "scenes", "shared", "sprites", "story", "ui"}
 )
 
 
@@ -35,7 +35,7 @@ class ResourceDirectoryOrganizationRule(ProjectRule):
         ],
         rationale="Predictable asset folder structure enables convention-over-configuration loading.",
         bad_example="demo_game/assets/helper.py or demo_game/assets/misc_dump/",
-        good_example="demo_game/assets/backgrounds/, demo_game/assets/data/scenes/, demo_game/assets/sprites/",
+        good_example="demo_game/assets/config/, demo_game/assets/scenes/, demo_game/assets/shared/",
     )
 
     def check_project(self, *, context: ProjectContext) -> list[Violation]:

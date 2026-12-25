@@ -11,10 +11,11 @@ from pathlib import Path
 from typing import Any
 
 from pacframework.core.interactions.models import HotspotModel
-from pacframework.core.json.loader import SceneLoader
+from pacframework.core.json.loader import SCENE_FILE_NAMES, SceneLoader
 from pacframework.core.navigation.geometry import Point, Polygon, create_ground_obstacle
 from pacframework.core.scene.entities import Entity
 from pacframework.core.scene.models import SceneModel
+from pacframework.exceptions import SceneNotFoundError
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +67,7 @@ class SceneManager:
         condition_evaluator: Callable[[str], Any] | None = None,
     ) -> None:
         self.current_scene: SceneModel | None = None
+        self.current_scene_bundle_dir: Path | None = None
         self.scenes_path: Path = Path(scenes_path)
         self.assets_path: Path = Path(assets_path)
         self.entities: dict[str, Entity] = {}
@@ -89,24 +91,46 @@ class SceneManager:
             SceneNotFoundError: If the scene file does not exist.
         """
         self.entities.clear()
-        scene = SceneLoader.load_scene(scenes_path=self.scenes_path, scene_id=scene_id)
+        bundle = SceneLoader.find_scene_bundle(scenes_path=self.scenes_path, scene_id=scene_id)
+        scene = SceneLoader.load_scene_from_file(path=bundle.scene_file)
+        if scene.id != bundle.bundle_dir.name:
+            msg = (
+                f"Scene ID mismatch in '{bundle.scene_file}': "
+                f"scene.id='{scene.id}' does not match Scene Bundle directory '{bundle.bundle_dir.name}'."
+            )
+            raise ValueError(msg)
         self.current_scene = scene
-        logger.info("Activated scene: %s", scene_id)
+        self.current_scene_bundle_dir = bundle.bundle_dir.resolve()
+        logger.info("Activated scene: %s (bundle: %s)", scene_id, self.current_scene_bundle_dir)
         return scene
 
-    def load_scene_from_file(self, *, path: Path | str) -> SceneModel:
+    def load_scene_from_file(self, *, path: Path | str, bundle_dir: Path | None = None) -> SceneModel:
         """Load and activate a scene directly from an explicit file path.
 
         Args:
             path: Target file path to JSON or YAML scene definition.
+            bundle_dir: Optional explicit Scene Bundle directory (used for staged previews).
 
         Returns:
             The parsed SceneModel.
         """
         self.entities.clear()
-        scene = SceneLoader.load_scene_from_file(path=path)
+        target = Path(path).resolve()
+        scene = SceneLoader.load_scene_from_file(path=target)
         self.current_scene = scene
-        logger.info("Activated scene from file: %s (id: %s)", path, scene.id)
+
+        if bundle_dir is not None:
+            self.current_scene_bundle_dir = Path(bundle_dir).resolve()
+        elif target.name in SCENE_FILE_NAMES:
+            self.current_scene_bundle_dir = target.parent
+        else:
+            try:
+                discovered = SceneLoader.find_scene_bundle(scenes_path=self.scenes_path, scene_id=scene.id)
+                self.current_scene_bundle_dir = discovered.bundle_dir.resolve()
+            except SceneNotFoundError:
+                self.current_scene_bundle_dir = None
+
+        logger.info("Activated scene from file: %s (id: %s, bundle: %s)", path, scene.id, self.current_scene_bundle_dir)
         return scene
 
     def activate_scene_model(self, *, scene: SceneModel) -> None:

@@ -125,9 +125,9 @@ All puzzle state and branching dialogue reside in `assets/story/main_story.ink` 
 ## References
 
 ### Ref: Playflow Showcase Sources
-- Narrative & Inventory: [main_story.ink](../../../../demo_game/assets/story/main_story.ink), [items.yaml](../../../../demo_game/assets/data/items.yaml)
-- Cutscenes & Hotspots: [room_street.yaml](../../../../demo_game/assets/data/scenes/room_street.yaml), [room_alley.yaml](../../../../demo_game/assets/data/scenes/room_alley.yaml), [room_wide_street.yaml](../../../../demo_game/assets/data/scenes/room_wide_street.yaml), [room_inside.yaml](../../../../demo_game/assets/data/scenes/room_inside.yaml)
-- Localization & Compliance: [i18n_manifest.yaml](../../../../demo_game/assets/data/i18n/i18n_manifest.yaml), [en/ui.yaml](../../../../demo_game/assets/data/i18n/en/ui.yaml), [test_game_compliance.py](../../../../demo_game/tests/compliance/test_game_compliance.py)
+- Narrative & Inventory: [main.ink](../../../../demo_game/assets/shared/story/main.ink), [items.yaml](../../../../demo_game/assets/shared/inventory/items.yaml)
+- Cutscenes & Hotspots: [room_street/scene.yaml](../../../../demo_game/assets/scenes/noir/room_street/scene.yaml), [room_alley/scene.yaml](../../../../demo_game/assets/scenes/noir/room_alley/scene.yaml), [room_wide_street/scene.yaml](../../../../demo_game/assets/scenes/noir/room_wide_street/scene.yaml), [room_inside/scene.yaml](../../../../demo_game/assets/scenes/noir/room_inside/scene.yaml)
+- Localization & Compliance: [i18n_manifest.yaml](../../../../demo_game/assets/shared/i18n/i18n_manifest.yaml), [en/ui.yaml](../../../../demo_game/assets/shared/i18n/en/ui.yaml), [test_game_compliance.py](../../../../demo_game/tests/compliance/test_game_compliance.py)
 
 ### Ref: Framework Showcase Gap Summary (Not Yet Showcased in `demo_game`)
 The following `FW-*` capabilities exist in `pacframework` but are not yet demonstrated in `demo_game/`:

@@ -123,18 +123,20 @@ def test_shell_toolbar_zones_and_scene_combobox(
     driver = designer_driver
 
     driver.step("Step 1: Add second scene to sandbox and verify toolbar scene combobox populates and syncs")
-    scenes_dir = designer_sandbox / "assets" / "data" / "scenes"
-    alt_scene = scenes_dir / "room_alt.yaml"
+    scenes_dir = designer_sandbox / "assets" / "scenes"
+    alt_bundle = scenes_dir / "room_alt"
+    alt_bundle.mkdir(parents=True, exist_ok=True)
+    alt_scene = alt_bundle / "scene.yaml"
     alt_scene.write_text(
-        (scenes_dir / "room_test.yaml").read_text(encoding="utf-8").replace("room_test", "room_alt"),
+        (scenes_dir / "room_test" / "scene.yaml").read_text(encoding="utf-8").replace("room_test", "room_alt"),
         encoding="utf-8",
         newline="\n",
     )
     driver.reload_project(project_root=designer_sandbox)
     items = driver.get_scene_selector_items()
-    assert "room_test.yaml" in items
-    assert "room_alt.yaml" in items
-    assert driver.get_selected_scene_name() == "room_test.yaml"
+    assert "room_test" in items
+    assert "room_alt" in items
+    assert driver.get_selected_scene_name() == "room_test"
     assert driver.is_action_enabled(action_attr="_save_action")
     assert driver.is_action_enabled(action_attr="_save_as_action")
     assert driver.is_action_enabled(action_attr="_zoom_fit_action")
@@ -144,10 +146,10 @@ def test_shell_toolbar_zones_and_scene_combobox(
     _assert_toolbar_zones_and_icons(driver=driver)
 
     driver.step("Step 3: Switch active scene via toolbar combobox")
-    driver.select_scene_from_toolbar(scene_name="room_alt.yaml")
+    driver.select_scene_from_toolbar(scene_name="room_alt")
     assert driver.context.file_path is not None
-    assert driver.context.file_path.name == "room_alt.yaml"
-    assert driver.get_selected_scene_name() == "room_alt.yaml"
+    assert driver.context.file_path.parent.name == "room_alt"
+    assert driver.get_selected_scene_name() == "room_alt"
 
     driver.step("Step 4: Verify live Undo and Redo toolbar actions synchronize and revert/reapply geometry")
     assert not driver.is_undo_enabled()

@@ -14,6 +14,7 @@ from pacdesigner.state.scene_io import SceneIO
 from pacdesigner.state.visibility_manager import VisibilityManager
 from pacframework.core.audio.models import AudioEmitterModel
 from pacframework.core.interactions.models import HotspotModel
+from pacframework.core.json.loader import SceneBundleInfo
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.models import SceneModel, WalkboxModel
@@ -56,6 +57,7 @@ class DocumentContext(QObject):
         super().__init__()
         self._scene: SceneModel = scene or SceneIO.create_empty_scene(scene_id="new_scene")
         self._file_path: Path | None = Path(file_path).resolve() if file_path else None
+        self._pending_zone: str | None = None
         self._project_root: Path | None = None
         self._is_dirty: bool = False
         self._undo_stack: QUndoStack = QUndoStack(self)
@@ -162,6 +164,24 @@ class DocumentContext(QObject):
             file_path=self._file_path,
         )
 
+    @property
+    def scene_bundle_dir(self) -> Path | None:
+        """Return the active Scene Bundle directory when the scene is backed by a file on disk."""
+        return self._file_path.parent.resolve() if self._file_path is not None else None
+
+    @property
+    def pending_zone(self) -> str | None:
+        """Return the optional Zone chosen for an unsaved newly initialized scene."""
+        return self._pending_zone
+
+    def discover_scene_bundles(self) -> list[SceneBundleInfo]:
+        """Discover all Scene Bundles in the active project root.
+
+        Returns:
+            Sorted list of SceneBundleInfo instances.
+        """
+        return ProjectResolver.discover_scene_bundles(project_root=self._project_root)
+
     def discover_scenes(self) -> list[Path]:
         """Scan active project root for available scene YAML files.
 
@@ -234,20 +254,23 @@ class DocumentContext(QObject):
         """
         self._scene = SceneIO.load_scene(path=path)
         self._file_path = Path(path).resolve()
+        self._pending_zone = None
         self._visibility.reset_for_scene()
         self._undo_stack.clear()
         self._set_dirty(is_dirty=False)
         self.set_selection(item_id=None)
         self.scene_loaded.emit()
 
-    def create_new_scene(self, *, scene: SceneModel) -> None:
+    def create_new_scene(self, *, scene: SceneModel, zone: str | None = None) -> None:
         """Initialize a brand-new scene in memory without writing to disk.
 
         Args:
             scene: Schema-valid initial SceneModel.
+            zone: Optional target Zone directory name for first-save scaffolding.
         """
         self._scene = scene
         self._file_path = None
+        self._pending_zone = zone
         self._visibility.reset_for_scene()
         self._undo_stack.clear()
         self._set_dirty(is_dirty=True)
@@ -264,6 +287,7 @@ class DocumentContext(QObject):
         if not target:
             raise ValueError("Cannot save without specifying a file path.")
         SceneIO.save_scene(scene=self._scene, target_path=target)
+        self._pending_zone = None
         self._file_path = target
         self._undo_stack.clear()
         self._set_dirty(is_dirty=False)

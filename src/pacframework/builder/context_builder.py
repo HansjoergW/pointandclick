@@ -152,7 +152,11 @@ class GameContextBuilder:
         if loc is not None:
             return loc
         if config.i18n_dir is not None:
-            return LocalizationManager(i18n_dir=config.i18n_dir, default_language=config.default_language)
+            return LocalizationManager(
+                i18n_dir=config.i18n_dir,
+                default_language=config.default_language,
+                scenes_dir=config.scenes_dir,
+            )
         return None
 
     @classmethod

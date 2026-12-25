@@ -126,10 +126,14 @@ class StaticImageDrawable(BaseDrawable):
         if not self._texture:
             try:
                 assets_path = Path(self.scene_manager.assets_path) if self.scene_manager is not None else None
+                scene_bundle_dir = (
+                    self.scene_manager.current_scene_bundle_dir if self.scene_manager is not None else None
+                )
                 self._texture = load_static_image_texture(
                     image=self.model.image,
                     object_id=self.model.object_id,
                     assets_path=assets_path,
+                    scene_bundle_dir=scene_bundle_dir,
                     flip_x=self.model.is_flipped_x,
                     flip_y=self.model.is_flipped_y,
                 )

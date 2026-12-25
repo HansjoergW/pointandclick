@@ -68,7 +68,7 @@ def build_synthetic_game_config(
     return PACGameConfig(
         assets=AssetConfig(
             assets_dir=assets_dir,
-            scenes_dir=assets_dir / "data" / "scenes",
+            scenes_dir=assets_dir / "scenes",
             items_file=assets_dir / "data" / "items.json",
             player_sprite=assets_dir / "sprites" / "player" / "player.yaml",
             ink_story_file=assets_dir / "story" / "main_story.json",
@@ -97,7 +97,7 @@ def patch_scene_in_sandbox(
         scene_id: Scene identifier matching ``<scene_id>.json``.
         patcher: Callback receiving the parsed scene dictionary to mutate in-place.
     """
-    scene_path = assets_dir / "data" / "scenes" / f"{scene_id}.json"
+    scene_path = assets_dir / "scenes" / scene_id / "scene.json"
     data: dict[str, Any] = json.loads(scene_path.read_text(encoding="utf-8"))
     patcher(data)
     scene_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")

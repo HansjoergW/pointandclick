@@ -32,6 +32,7 @@ from pacdesigner.cutscene.sequencer_panel import CutsceneSequencerPanel
 from pacdesigner.hierarchy.scene_tree_view import SceneTreeView
 from pacdesigner.inspector.inspector_panel import InspectorPanel
 from pacdesigner.state.document_context import DocumentContext
+from pacdesigner.state.project_resolver import ProjectResolver
 from pacframework.core.navigation.geometry import Dimension
 
 
@@ -544,22 +545,26 @@ class MainWindow(QMainWindow):
         self._scene_selector.blockSignals(True)
         self._scene_selector.clear()
 
-        scenes = self._context.discover_scenes()
+        bundles = self._context.discover_scene_bundles()
         is_unsaved_new = self._context.file_path is None and self._context.is_dirty
-        if not scenes and not is_unsaved_new:
+        if not bundles and not is_unsaved_new:
             self._scene_selector.addItem("(No scenes found)", None)
             self._scene_selector.setEnabled(False)
         else:
             self._scene_selector.setEnabled(True)
             offset = 0
             if is_unsaved_new:
-                self._scene_selector.addItem(f"{self._context.scene.id} (unsaved)", None)
+                pending_zone = self._context.pending_zone
+                prefix = f"{pending_zone} / " if pending_zone else ""
+                self._scene_selector.addItem(f"{prefix}{self._context.scene.id} (unsaved)", None)
                 offset = 1
             current_active = self._context.file_path.resolve() if self._context.file_path else None
             active_index = 0 if is_unsaved_new else -1
-            for i, p in enumerate(scenes):
-                self._scene_selector.addItem(p.name, str(p))
-                if current_active and p == current_active:
+            for i, bundle in enumerate(bundles):
+                label = ProjectResolver.format_bundle_label(bundle=bundle)
+                resolved_file = bundle.scene_file.resolve()
+                self._scene_selector.addItem(label, str(resolved_file))
+                if current_active and resolved_file == current_active:
                     active_index = i + offset
             if active_index >= 0:
                 self._scene_selector.setCurrentIndex(active_index)
@@ -631,7 +636,9 @@ class MainWindow(QMainWindow):
 
         assets_dir = self._workspace_coordinator.get_lpc_spritesheets_dir()
         default_dir = (
-            self._context.project_root / "assets" / "sprites" if self._context.project_root is not None else None
+            self._context.project_root / "assets" / "shared" / "sprites"
+            if self._context.project_root is not None
+            else None
         )
         dialog = LpcSpriteCreatorDialog(assets_dir=assets_dir, default_dir=default_dir, parent=self)
         dialog.exec()

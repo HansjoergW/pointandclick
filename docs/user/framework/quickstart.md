@@ -27,7 +27,7 @@ This prints the installed `PACFramework` version, Python executable, OS platform
 
 ## 2. Project Directory Layout
 
-PACFramework resolves assets automatically relative to a single `assets_dir`:
+PACFramework uses the canonical **Scene-Bundle + Shared-Core** layout resolved relative to a single `assets_dir`:
 
 ```text
 my_game/
@@ -38,20 +38,30 @@ my_game/
 ├── assets/
 │   ├── config/
 │   │   └── game_config.yaml
-│   ├── backgrounds/
-│   │   └── room_street.png
-│   ├── data/
-│   │   ├── items.yaml
-│   │   └── scenes/
-│   │       └── room_street.yaml
-│   ├── i18n/
-│   │   └── i18n_manifest.yaml
-│   ├── sprites/
-│   │   └── player/
-│   │       ├── player.png
-│   │       └── player.yaml
-│   └── story/
-│       └── main_story.json
+│   ├── shared/
+│   │   ├── inventory/
+│   │   │   ├── items.yaml
+│   │   │   └── icons/
+│   │   ├── sprites/
+│   │   │   └── player/
+│   │   │       ├── player.png
+│   │   │       └── player.yaml
+│   │   ├── objects/
+│   │   ├── audio/
+│   │   ├── i18n/
+│   │   │   └── i18n_manifest.yaml
+│   │   └── story/
+│   │       ├── main.ink
+│   │       └── main_story.json
+│   └── scenes/
+│       └── [<zone>/]
+│           └── room_street/
+│               ├── scene.yaml
+│               ├── backgrounds/
+│               │   └── room_street.png
+│               ├── objects/
+│               ├── story.ink
+│               └── i18n/
 └── tests/
     └── conftest.py
 ```
@@ -85,13 +95,13 @@ gameplay:
   starting_scene: "room_street"
 ```
 
-PACFramework automatically discovers `data/scenes/`, `data/items.yaml`, `sprites/player/player.yaml`, and `story/main_story.json` inside `assets_dir`.
+PACFramework automatically discovers `scenes/`, `shared/inventory/items.yaml`, `shared/sprites/player/player.yaml`, `shared/story/main_story.json`, and `shared/i18n/i18n_manifest.yaml` inside `assets_dir`.
 
 ---
 
-## 4. Author Your First Scene (`room_street.yaml`)
+## 4. Author Your First Scene Bundle (`room_street/scene.yaml`)
 
-Create `assets/data/scenes/room_street.yaml`:
+Create `assets/scenes/room_street/scene.yaml`:
 
 ```yaml
 id: "room_street"

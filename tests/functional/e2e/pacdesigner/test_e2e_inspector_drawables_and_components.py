@@ -143,7 +143,9 @@ def test_inspector_drawing_audio_emitter_and_movement_sections(designer_driver: 
 def _verify_ellipse_movement_section(*, driver: DesignerAppDriver) -> None:
     """Load an ellipse-movement scene and edit EllipseMovementSection via live Qt spinners."""
     assert driver.context.project_root is not None
-    ellipse_scene = driver.context.project_root / "assets" / "data" / "scenes" / "room_ellipse.yaml"
+    ellipse_bundle = driver.context.project_root / "assets" / "scenes" / "room_ellipse"
+    ellipse_bundle.mkdir(parents=True, exist_ok=True)
+    ellipse_scene = ellipse_bundle / "scene.yaml"
     ellipse_scene.write_text(
         "id: room_ellipse\n"
         "name: Ellipse Room\n"

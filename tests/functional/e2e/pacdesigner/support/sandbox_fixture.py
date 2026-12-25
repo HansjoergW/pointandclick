@@ -23,7 +23,7 @@ def designer_sandbox(tmp_path: Path) -> Path:
     """
     project_root = tmp_path / "sandbox_game"
     config_dir = project_root / "assets" / "config"
-    scenes_dir = project_root / "assets" / "data" / "scenes"
+    scenes_dir = project_root / "assets" / "scenes" / "room_test"
     bg_dir = project_root / "assets" / "backgrounds"
     config_dir.mkdir(parents=True, exist_ok=True)
     scenes_dir.mkdir(parents=True, exist_ok=True)
@@ -64,15 +64,17 @@ def designer_sandbox(tmp_path: Path) -> Path:
     # 3. assets/sprites/manifests/barrel_manifest.yaml conforming to SpriteManifestModel
     manifests_dir = project_root / "assets" / "sprites" / "manifests"
     manifests_dir.mkdir(parents=True, exist_ok=True)
-    audio_dir = project_root / "assets" / "audio"
-    audio_dir.mkdir(parents=True, exist_ok=True)
+    audio_music_dir = project_root / "assets" / "shared" / "audio" / "music"
+    audio_amb_dir = project_root / "assets" / "shared" / "audio" / "ambience"
+    audio_music_dir.mkdir(parents=True, exist_ok=True)
+    audio_amb_dir.mkdir(parents=True, exist_ok=True)
     # Minimal valid 44-byte PCM WAV header (0 samples)
     wav_bytes = (
         b"RIFF$\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00"
         b"\x44\xac\x00\x00\x88X\x01\x00\x02\x00\x10\x00data\x00\x00\x00\x00"
     )
-    (audio_dir / "bgm_test.wav").write_bytes(wav_bytes)
-    (audio_dir / "ambience_test.wav").write_bytes(wav_bytes)
+    (audio_music_dir / "bgm_test.wav").write_bytes(wav_bytes)
+    (audio_amb_dir / "ambience_test.wav").write_bytes(wav_bytes)
     manifest_data = {
         "sprite_id": "barrel",
         "image": "../../backgrounds/room_test.png",
@@ -158,7 +160,7 @@ def designer_sandbox(tmp_path: Path) -> Path:
             }
         ],
     }
-    with (scenes_dir / "room_test.yaml").open("w", encoding="utf-8") as f:
+    with (scenes_dir / "scene.yaml").open("w", encoding="utf-8") as f:
         yaml.safe_dump(scene_data, f, sort_keys=False)
 
     return project_root

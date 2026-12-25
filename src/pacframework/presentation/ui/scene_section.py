@@ -131,7 +131,10 @@ class SceneSection(arcade.Section):
 
     def _load_new_scene_assets(self, *, scene: Any) -> None:
         """Load and cache textures and renderers for a newly visited scene."""
-        self._parallax_renderer.load_scene_textures(scene=scene)
+        self._parallax_renderer.load_scene_textures(
+            scene=scene,
+            scene_bundle_dir=self.scene_manager.current_scene_bundle_dir,
+        )
 
         self._scenery_renderers = []
         for d in scene.scenery.drawings:

@@ -1,0 +1,7 @@
+scene.alley.hotspot.trash_can.name: Cubo de basura
+scene.alley.hotspot.trash_can.look: Un cubo de basura abollado. No huele agradable.
+scene.alley.hotspot.exit_street.name: Volver a la calle
+dialogue.alley.search_alley.found: Buscas por el rincón... ¡Encontrada! Una llave oxidada
+  yace en la tierra.
+dialogue.alley.search_alley.nothing: No hay nada interesante aquí excepto basura.
+dialogue.alley.search_alley.already_found: Ya encontraste la llave aquí.

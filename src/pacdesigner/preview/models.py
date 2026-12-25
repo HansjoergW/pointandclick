@@ -13,6 +13,10 @@ class PreviewConfigModel(BaseModel):
         default=None,
         description="Optional absolute or project-relative path to scene file.",
     )
+    scene_bundle_dir: str | None = Field(
+        default=None,
+        description="Optional absolute path to the owning Scene Bundle directory for staged preview resolution.",
+    )
     entrance_id: str | None = Field(
         default=None,
         description="Optional entrance ID to spawn player at.",

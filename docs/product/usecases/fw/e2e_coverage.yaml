@@ -2,6 +2,89 @@
 # Validated by: poetry run python -m tools.ase_compliance e2e-coverage --context fw
 
 covered:
+  # --- UC-FW-013 (FW-PROJECT-LAYOUT) ---
+  F-FW-PROJECT-LAYOUT-001-C-001:
+    hash: "b0008"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-001-C-002:
+    hash: "e0bd7"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-001-C-003:
+    hash: "0d8bb"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-001-C-004:
+    hash: "b30e5"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-002-C-001:
+    hash: "6f97a"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-002-C-002:
+    hash: "7bf0c"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-002-C-003:
+    hash: "ae4b6"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-003-C-001:
+    hash: "b5bdd"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-003-C-002:
+    hash: "e316c"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-003-C-003:
+    hash: "d446b"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-003-C-004:
+    hash: "4b446"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-004-C-001:
+    hash: "83af6"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-004-C-002:
+    hash: "6b9c2"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-004-C-003:
+    hash: "fbcd3"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-004-C-004:
+    hash: "2826d"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-004-C-005:
+    hash: "35e3f"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-005-C-001:
+    hash: "a74e6"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-005-C-002:
+    hash: "3f2e8"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-005-C-003:
+    hash: "8c8cb"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-006-C-001:
+    hash: "fae46"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-006-C-002:
+    hash: "7ccdd"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-006-C-003:
+    hash: "35c2f"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-006-C-004:
+    hash: "cdb6e"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-007-C-001:
+    hash: "dfcb7"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-007-C-002:
+    hash: "a0275"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-007-C-003:
+    hash: "e5720"
+    by: [UC-FW-013]
+  F-FW-PROJECT-LAYOUT-007-C-004:
+    hash: "b38aa"
+    by: [UC-FW-013]
+
   # --- UC-FW-001 ---
   F-FW-NAVIGATION-MOVEMENT-002-C-001:
     hash: "d7c10"
@@ -27,7 +110,7 @@ covered:
     hash: "48750"
     by: [UC-FW-003]
   F-FW-ENGINE-BOOTSTRAP-002-C-001:
-    hash: "27108"
+    hash: "7a350"
     by: [UC-FW-003]
   F-FW-ENGINE-BOOTSTRAP-002-C-002:
     hash: "6278e"

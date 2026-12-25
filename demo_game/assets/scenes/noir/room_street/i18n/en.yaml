@@ -1,0 +1,19 @@
+scene.street.hotspot.door.name: Tavern Door
+scene.street.hotspot.door.look: A massive wooden door with an iron lock. It leads
+  into the tavern.
+scene.street.hotspot.old_man.name: Old Man
+scene.street.hotspot.old_man.look: An old man pacing nervously on the street.
+scene.street.hotspot.gem_ring.name: Sparkling Ring
+scene.street.hotspot.gem_ring.look: A beautiful ring with a sparkling green stone
+  lies on the pavement.
+scene.street.hotspot.exit_alley.name: To the Alley
+scene.street.hotspot.exit_wide_street.name: To the Promenade
+dialogue.street.pickup_ring.success: You pick up the sparkling emerald ring. It shines in
+  a deep, rich green.
+dialogue.street.pickup_ring.already_taken: There is no ring here anymore.
+dialogue.street.npc_talk.hint: 'Old Man: "The key? I saw it being lost in the alley next
+  to the trash can."'
+dialogue.street.npc_talk.repeat: 'Old Man: "Did you have any luck in the alley yet?"'
+dialogue.street.unlock_door.success: The lock clicks loudly. The door is unlocked!
+dialogue.street.enter_door.success: You enter the tavern.
+dialogue.street.enter_door.locked: The door is locked tight. You need the matching key.

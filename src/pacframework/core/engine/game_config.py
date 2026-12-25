@@ -62,6 +62,10 @@ class GameplayConfig(BaseModel):
     scene_file_override: Path | None = Field(
         default=None, description="Optional explicit scene file path overriding initial scene lookup."
     )
+    scene_bundle_dir: Path | None = Field(
+        default=None,
+        description="Optional explicit Scene Bundle directory for staged scene_file_override resolution.",
+    )
 
 
 class I18nConfig(BaseModel):
@@ -124,11 +128,25 @@ class PACGameConfig(BaseModel):
         default_factory=ControlsConfig, description="Input controls and shortcut keybindings."
     )
 
+    @model_validator(mode="after")
+    def _apply_default_i18n_dir(self) -> "PACGameConfig":
+        """Default i18n_dir to <shared_dir>/i18n when omitted and a manifest exists there."""
+        if self.i18n.i18n_dir is None:
+            candidate_dir = (self.assets.shared_dir / "i18n").resolve()
+            if any((candidate_dir / f"i18n_manifest.{ext}").is_file() for ext in ("yaml", "yml", "json")):
+                self.i18n.i18n_dir = candidate_dir
+        return self
+
     # Forwarding properties for clean, boilerplate-free access
     @property
     def assets_dir(self) -> Path:
         """Root directory for assets."""
         return self.assets.assets_dir
+
+    @property
+    def shared_dir(self) -> Path:
+        """Directory containing cross-scene Shared Core assets."""
+        return self.assets.shared_dir
 
     @property
     def scenes_dir(self) -> Path:
@@ -243,6 +261,62 @@ class PACGameConfig(BaseModel):
             if candidate.exists():
                 return candidate
         return self.assets_dir / p
+
+    def resolve_scene_asset_path(
+        self,
+        *,
+        asset_path: str | Path,
+        scene_bundle_dir: Path | None = None,
+    ) -> Path:
+        """Resolve a scene-declared asset path using Scene-Local-First semantics.
+
+        Checks `<scene_bundle_dir>/<asset_path>` first (unless prefixed with `shared/`),
+        then falls back to `<assets_dir>/<asset_path>`. Rejects relative paths that
+        escape `assets_dir` via `..`.
+
+        Args:
+            asset_path: Relative or absolute asset path declared inside a scene.
+            scene_bundle_dir: Optional owning Scene Bundle directory.
+
+        Returns:
+            Resolved Path to the target asset.
+
+        Raises:
+            ValueError: If a relative path escapes `assets_dir` via `..` traversal.
+        """
+        p = Path(asset_path)
+        if p.is_absolute():
+            return p
+
+        assets_root = self.assets_dir.resolve()
+        is_shared_prefixed = bool(p.parts) and p.parts[0] == "shared"
+
+        def _within_assets(*, candidate: Path) -> bool:
+            return candidate == assets_root or assets_root in candidate.parents
+
+        if not is_shared_prefixed and scene_bundle_dir is not None:
+            bundle_root = Path(scene_bundle_dir).resolve()
+            local_candidate = (bundle_root / p).resolve()
+            if ".." in p.parts and not _within_assets(candidate=local_candidate):
+                msg = f"Asset path '{asset_path}' escapes assets_dir '{assets_root}'."
+                raise ValueError(msg)
+            if local_candidate.exists():
+                return local_candidate
+
+        root_name = assets_root.name
+        if p.parts and p.parts[0] == root_name:
+            prefixed = (assets_root.parent / p).resolve()
+            if not _within_assets(candidate=prefixed):
+                msg = f"Asset path '{asset_path}' escapes assets_dir '{assets_root}'."
+                raise ValueError(msg)
+            if prefixed.exists():
+                return prefixed
+
+        fallback = (assets_root / p).resolve()
+        if not _within_assets(candidate=fallback):
+            msg = f"Asset path '{asset_path}' escapes assets_dir '{assets_root}'."
+            raise ValueError(msg)
+        return fallback
 
     def get_window_config(self) -> WindowConfig:
         """Extract WindowConfig subset.

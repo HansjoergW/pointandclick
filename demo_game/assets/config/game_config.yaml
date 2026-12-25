@@ -10,7 +10,6 @@ resolution:
   virtual_height: 360
   pixel_perfect_filter: true
 i18n:
-  i18n_dir: data/i18n
   default_language: en
 audio:
   master_volume: 1.0
@@ -19,13 +18,13 @@ audio:
   sfx_volume: 0.9
   ui_volume: 0.8
   voice_volume: 1.0
-  ui_click_sound: audio/ui/click.wav
-  puzzle_solved_sound: audio/jingles/puzzle_solved.wav
-  action_failed_sound: audio/jingles/cannot_do.wav
+  ui_click_sound: shared/audio/ui/click.wav
+  puzzle_solved_sound: shared/audio/jingles/puzzle_solved.wav
+  action_failed_sound: shared/audio/jingles/cannot_do.wav
   preload_sounds:
-  - audio/ui/click.wav
-  - audio/jingles/puzzle_solved.wav
-  - audio/jingles/cannot_do.wav
+  - shared/audio/ui/click.wav
+  - shared/audio/jingles/puzzle_solved.wav
+  - shared/audio/jingles/cannot_do.wav
   mute: false
 gameplay:
   starting_scene: room_street

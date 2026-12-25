@@ -52,7 +52,7 @@ def designer_app(
     window = MainWindow(context=context)
 
     # Set project root and load scene
-    scene_file = designer_sandbox / "assets" / "data" / "scenes" / "room_test.yaml"
+    scene_file = designer_sandbox / "assets" / "scenes" / "room_test" / "scene.yaml"
     context.set_project_root(project_root=str(designer_sandbox))
     context.load_scene(path=str(scene_file))
 

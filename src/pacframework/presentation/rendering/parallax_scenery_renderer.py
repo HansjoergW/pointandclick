@@ -70,11 +70,17 @@ class ParallaxSceneryRenderer:
         """Set the cached parallax layer models and textures."""
         self._layer_textures = layers
 
-    def resolve_texture(self, *, rel_path: str | None) -> arcade.Texture | None:
-        """Resolve a relative image path against assets_path and load Texture.
+    def resolve_texture(
+        self,
+        *,
+        rel_path: str | None,
+        scene_bundle_dir: Path | None = None,
+    ) -> arcade.Texture | None:
+        """Resolve a relative image path using Scene-Local-First semantics and load Texture.
 
         Args:
             rel_path: Relative path to the image asset.
+            scene_bundle_dir: Optional owning Scene Bundle directory checked first.
 
         Returns:
             Loaded Texture or None if unresolved.
@@ -84,22 +90,35 @@ class ParallaxSceneryRenderer:
 
         p = Path(rel_path)
         base = self.assets_path
-        candidates = [p, base / p] + ([base / Path(*p.parts[1:])] if len(p.parts) > 1 else [])
+        candidates: list[Path] = []
+        is_shared_prefixed = bool(p.parts) and p.parts[0] == "shared"
+        if not p.is_absolute() and not is_shared_prefixed and scene_bundle_dir is not None:
+            candidates.append(scene_bundle_dir / p)
+        candidates.extend([p, base / p])
+        if len(p.parts) > 1:
+            candidates.append(base / Path(*p.parts[1:]))
         img_path = next((c for c in candidates if c.exists()), candidates[0])
         return arcade.load_texture(img_path) if img_path.exists() else None
 
-    def load_scene_textures(self, *, scene: SceneModel) -> None:
+    def load_scene_textures(self, *, scene: SceneModel, scene_bundle_dir: Path | None = None) -> None:
         """Load background, foreground, and parallax layer textures for a scene.
 
         Args:
             scene: The scene model containing scenery definition.
+            scene_bundle_dir: Optional owning Scene Bundle directory for scene-local resolution.
         """
-        self._background_texture = self.resolve_texture(rel_path=scene.scenery.background_image)
-        self._foreground_texture = self.resolve_texture(rel_path=scene.scenery.foreground_image)
+        self._background_texture = self.resolve_texture(
+            rel_path=scene.scenery.background_image,
+            scene_bundle_dir=scene_bundle_dir,
+        )
+        self._foreground_texture = self.resolve_texture(
+            rel_path=scene.scenery.foreground_image,
+            scene_bundle_dir=scene_bundle_dir,
+        )
 
         self._layer_textures = []
         for layer_model in scene.scenery.layers:
-            tex = self.resolve_texture(rel_path=layer_model.image)
+            tex = self.resolve_texture(rel_path=layer_model.image, scene_bundle_dir=scene_bundle_dir)
             if tex:
                 self._layer_textures.append((layer_model, tex))
 

@@ -94,7 +94,7 @@ def test_inspector_object_sheet_picker_and_atomic_undo(designer_driver: Designer
     )
     created = driver.context.get_drawing(drawing_id="shop_barrel")
     assert isinstance(created, StaticImageDrawingModel)
-    assert created.image == "assets/objects/shop_sheet.yaml"
+    assert created.image == "objects/shop_sheet.yaml"
     assert created.object_id == "barrel"
 
     driver.step("Step 2: Select drawing and switch to standalone image via ScopedAssetPicker, verifying suppression")
@@ -111,18 +111,18 @@ def test_inspector_object_sheet_picker_and_atomic_undo(designer_driver: Designer
 
     updated = driver.context.get_drawing(drawing_id="shop_barrel")
     assert isinstance(updated, StaticImageDrawingModel)
-    assert updated.image == "assets/objects/standalone_prop.png"
+    assert updated.image == "objects/standalone_prop.png"
     assert updated.object_id is None
 
     driver.step("Step 3: Undo & Redo atomic (image, object_id) transition via live Undo/Redo actions")
     driver.undo()
     reverted = driver.context.get_drawing(drawing_id="shop_barrel")
     assert isinstance(reverted, StaticImageDrawingModel)
-    assert reverted.image == "assets/objects/shop_sheet.yaml"
+    assert reverted.image == "objects/shop_sheet.yaml"
     assert reverted.object_id == "barrel"
 
     driver.redo()
     redone = driver.context.get_drawing(drawing_id="shop_barrel")
     assert isinstance(redone, StaticImageDrawingModel)
-    assert redone.image == "assets/objects/standalone_prop.png"
+    assert redone.image == "objects/standalone_prop.png"
     assert redone.object_id is None

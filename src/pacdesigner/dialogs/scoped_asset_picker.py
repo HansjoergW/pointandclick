@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 
 from pacdesigner.dialogs.thumbnail_cache import ThumbnailCache
 from pacdesigner.state.document_context import DocumentContext
+from pacdesigner.state.project_resolver import ProjectResolver
 from pacframework.core.json.loader import load_data_file
 from pacframework.exceptions import EngineError
 from pacframework.rendering.object_sheet import MANIFEST_EXTENSIONS, ObjectSheetManifestModel
@@ -57,6 +58,8 @@ class ScopedAssetPicker(QDialog):
         scope_dir: str = "assets/backgrounds",
         current_asset: str | None = None,
         current_object_id: str | None = None,
+        scene_bundle_dir: Path | None = None,
+        inherit_context_bundle: bool = True,
         parent: QWidget | None = None,
     ) -> None:
         """Initialize ScopedAssetPicker.
@@ -66,14 +69,22 @@ class ScopedAssetPicker(QDialog):
             scope_dir: Relative asset directory scope (e.g. 'assets/backgrounds', 'assets/objects').
             current_asset: Currently assigned asset path if any.
             current_object_id: Currently assigned Object Sheet object_id if any.
+            scene_bundle_dir: Optional active Scene Bundle directory.
+            inherit_context_bundle: When True and scene_bundle_dir is None, inherits context.scene_bundle_dir.
             parent: Parent widget.
         """
         super().__init__(parent)
-        self.setWindowTitle(f"Select Asset — {scope_dir}")
-        self.resize(760, 500)
-
         self._context: DocumentContext = context
-        self._scope_dir: str = scope_dir
+        if scene_bundle_dir is not None:
+            self._scene_bundle_dir: Path | None = scene_bundle_dir.resolve()
+        elif inherit_context_bundle:
+            self._scene_bundle_dir = context.scene_bundle_dir
+        else:
+            self._scene_bundle_dir = None
+        self._scope_dir: str = self._resolve_initial_scope_dir(requested_scope=scope_dir)
+        self.setWindowTitle(f"Select Asset — {self._scope_dir}")
+        self.resize(760, 520)
+
         self._selected_relative_path: str | None = current_asset
         self._selected_object_id: str | None = current_object_id
         self._cache = ThumbnailCache(max_size=96)
@@ -82,6 +93,76 @@ class ScopedAssetPicker(QDialog):
         self._init_ui()
         self._populate_folder_options()
         self._populate_assets()
+
+    def _to_project_rel(self, *, path: Path) -> str:
+        """Convert an absolute directory path to a project-root-relative POSIX string."""
+        root = (self._context.project_root or Path.cwd()).resolve()
+        resolved = path.resolve()
+        if resolved == root:
+            return "."
+        if root in resolved.parents:
+            return resolved.relative_to(root).as_posix()
+        return resolved.as_posix()
+
+    def _resolve_initial_scope_dir(self, *, requested_scope: str) -> str:
+        """Resolve the default scope directory using Scene-Bundle-first rules with Shared Core fallbacks."""
+        root = (self._context.project_root or Path.cwd()).resolve()
+        norm = requested_scope.strip().rstrip("/")
+        leaf = Path(norm).name
+        bundle = self._scene_bundle_dir
+
+        if leaf in ("backgrounds", "objects", "sprites"):
+            if bundle is not None:
+                local_dir = bundle / leaf
+                if local_dir.is_dir():
+                    return self._to_project_rel(path=local_dir)
+            shared_dir = root / "assets" / "shared" / leaf
+            if shared_dir.is_dir():
+                return self._to_project_rel(path=shared_dir)
+            if leaf == "backgrounds" and not (root / norm).is_dir() and (root / "assets" / "scenes").is_dir():
+                return "assets/scenes"
+        return norm
+
+    def _init_scope_shortcuts(self) -> None:
+        """Build one-click shortcut buttons toggling between active Scene Bundle and Shared Core scopes."""
+        shortcut_layout = QHBoxLayout()
+        shortcut_layout.addWidget(QLabel("Quick Scope:", self))
+        bundle = self._scene_bundle_dir
+
+        self._scene_bg_btn = QPushButton("Scene: Backgrounds", self)
+        self._scene_obj_btn = QPushButton("Scene: Objects", self)
+        self._scene_spr_btn = QPushButton("Scene: Sprites", self)
+        self._shared_obj_btn = QPushButton("Shared: Objects", self)
+        self._shared_spr_btn = QPushButton("Shared: Sprites", self)
+
+        if bundle is not None:
+            self._scene_bg_btn.clicked.connect(
+                lambda: self.set_scope_dir(scope_dir=self._to_project_rel(path=bundle / "backgrounds"))
+            )
+            self._scene_obj_btn.clicked.connect(
+                lambda: self.set_scope_dir(scope_dir=self._to_project_rel(path=bundle / "objects"))
+            )
+            self._scene_spr_btn.clicked.connect(
+                lambda: self.set_scope_dir(scope_dir=self._to_project_rel(path=bundle / "sprites"))
+            )
+        else:
+            self._scene_bg_btn.setEnabled(False)
+            self._scene_obj_btn.setEnabled(False)
+            self._scene_spr_btn.setEnabled(False)
+
+        self._shared_obj_btn.clicked.connect(lambda: self.set_scope_dir(scope_dir="assets/shared/objects"))
+        self._shared_spr_btn.clicked.connect(lambda: self.set_scope_dir(scope_dir="assets/shared/sprites"))
+
+        for btn in (
+            self._scene_bg_btn,
+            self._scene_obj_btn,
+            self._scene_spr_btn,
+            self._shared_obj_btn,
+            self._shared_spr_btn,
+        ):
+            shortcut_layout.addWidget(btn)
+        shortcut_layout.addStretch()
+        self._layout.addLayout(shortcut_layout)
 
     @property
     def current_scope_dir(self) -> str:
@@ -107,6 +188,7 @@ class ScopedAssetPicker(QDialog):
         self._dir_combo.currentTextChanged.connect(lambda txt: self._on_dir_changed(text=txt))
         top_layout.addWidget(self._dir_combo, stretch=1)
         self._layout.addLayout(top_layout)
+        self._init_scope_shortcuts()
 
         search_layout = QHBoxLayout()
         search_layout.addWidget(QLabel("Search:", self))
@@ -240,7 +322,11 @@ class ScopedAssetPicker(QDialog):
                 continue
 
             suppressed_images.add(backing_image.resolve())
-            rel_path = item_path.relative_to(root).as_posix()
+            rel_path = ProjectResolver.format_asset_path(
+                target_path=item_path,
+                project_root=root,
+                scene_bundle_dir=self._scene_bundle_dir,
+            )
             manifests.append((item_path, rel_path, manifest, backing_image))
 
         return manifests, suppressed_images
@@ -303,7 +389,11 @@ class ScopedAssetPicker(QDialog):
             if item_path.resolve() in suppressed_images:
                 continue
 
-            rel_path = item_path.relative_to(root).as_posix()
+            rel_path = ProjectResolver.format_asset_path(
+                target_path=item_path,
+                project_root=root,
+                scene_bundle_dir=self._scene_bundle_dir,
+            )
             item = QListWidgetItem(item_path.name, self._asset_list)
             item.setIcon(self._cache.get_icon(file_path=item_path))
             item.setToolTip(rel_path)
@@ -376,7 +466,12 @@ class ScopedAssetPicker(QDialog):
                 return
 
         root = self._context.project_root or Path.cwd()
-        abs_path = root / self._selected_relative_path
+        resolved = ProjectResolver.resolve_asset_path(
+            relative_path=self._selected_relative_path,
+            project_root=root,
+            file_path=(self._scene_bundle_dir / "scene.yaml") if self._scene_bundle_dir else self._context.file_path,
+        )
+        abs_path = resolved if resolved is not None else (root / self._selected_relative_path)
 
         reader = QImageReader(str(abs_path))
         size = reader.size()
@@ -426,7 +521,11 @@ class ScopedAssetPicker(QDialog):
 
         shutil.copy2(src, dest)
         root = self._context.project_root or Path.cwd()
-        self._selected_relative_path = dest.relative_to(root).as_posix()
+        self._selected_relative_path = ProjectResolver.format_asset_path(
+            target_path=dest,
+            project_root=root,
+            scene_bundle_dir=self._scene_bundle_dir,
+        )
         self._selected_object_id = None
         self._populate_assets()
 

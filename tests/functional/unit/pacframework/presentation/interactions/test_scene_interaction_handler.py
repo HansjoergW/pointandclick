@@ -10,7 +10,7 @@ from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.interactions.scene_interaction_handler import SceneInteractionHandler
 
-SCENES_PATH = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+SCENES_PATH = SUPPORT_RESOURCES_DIR / "scenes"
 ASSETS_PATH = SUPPORT_RESOURCES_DIR
 
 

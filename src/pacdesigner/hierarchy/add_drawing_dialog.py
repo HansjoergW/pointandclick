@@ -103,12 +103,13 @@ class AddDrawingDialog(QDialog):
                     self._object_id_edit.setText("")
             return
 
-        scope = "assets/objects" if drawing_type == "static_img_object" else "assets/sprites"
+        scope = "assets/objects" if drawing_type in ("static_img_object", "moving_img_object") else "assets/sprites"
         dlg = ScopedAssetPicker(
             context=self._context,
             scope_dir=scope,
             current_asset=current,
             current_object_id=self._selected_object_id,
+            scene_bundle_dir=self._context.scene_bundle_dir,
             parent=self,
         )
         if dlg.exec() == dlg.DialogCode.Accepted:

@@ -281,8 +281,9 @@ class DrawingAudioSection(QWidget):
         current_asset = None if current_text in ("", "(None)") else current_text
         dlg = AudioPreviewPicker(
             context=self._context,
-            scope_dir="assets/audio",
+            scope_dir="assets/shared/audio/sfx",
             current_asset=current_asset,
+            scene_bundle_dir=self._context.scene_bundle_dir,
             parent=self,
         )
         if dlg.exec() == AudioPreviewPicker.DialogCode.Accepted:

@@ -18,27 +18,31 @@ class AssetConfig(BaseModel):
     """Configuration for game asset directories and key asset files."""
 
     assets_dir: Path = Field(description="Root directory for all game assets.")
+    shared_dir: Path = Field(
+        default_factory=lambda: Path("shared"),
+        description="Directory containing cross-scene Shared Core assets.",
+    )
     scenes_dir: Path = Field(
-        default_factory=lambda: Path("data") / "scenes",
-        description="Directory containing scene JSON files.",
+        default_factory=lambda: Path("scenes"),
+        description="Directory containing Scene Bundles.",
     )
     items_file: Path = Field(
-        default_factory=lambda: Path("data") / "items.json",
-        description="JSON file containing item definitions.",
+        default_factory=lambda: Path("shared") / "inventory" / "items.yaml",
+        description="YAML or JSON file containing item definitions.",
     )
     player_sprite: Path = Field(
-        default_factory=lambda: Path("sprites") / "player" / "player.yaml",
+        default_factory=lambda: Path("shared") / "sprites" / "player" / "player.yaml",
         description="Main player sprite manifest YAML or JSON.",
     )
     ink_story_file: Path | None = Field(
         default=None,
-        description="Compiled Ink story JSON file (defaults to story/main_story.json if present).",
+        description="Compiled Ink story JSON file (defaults to shared/story/main_story.json if present).",
     )
 
     @model_validator(mode="before")
     @classmethod
     def _resolve_paths(cls, data: Any) -> Any:  # ruff: ignore[too-many-positional-arguments]
-        """Resolve all paths relative to assets_dir and apply standard conventions.
+        """Resolve all paths relative to assets_dir and apply Scene-Bundle + Shared-Core conventions.
 
         Raises:
             ValueError: If 'assets_dir' is missing in the data dict.
@@ -61,16 +65,9 @@ class AssetConfig(BaseModel):
                 return (assets_path / default_relative).resolve()
             return None
 
-        # Resolve scenes_dir
-        scenes_val = data.get("scenes_dir")
-        if scenes_val is None:
-            resolved_scenes = (
-                (assets_path / "scenes").resolve()
-                if (assets_path / "scenes").is_dir()
-                else (assets_path / "data" / "scenes").resolve()
-            )
-        else:
-            resolved_scenes = resolve(val=scenes_val)
+        # Resolve shared_dir and scenes_dir
+        resolved_shared = resolve(val=data.get("shared_dir"), default_relative=Path("shared"))
+        resolved_scenes = resolve(val=data.get("scenes_dir"), default_relative=Path("scenes"))
 
         # Resolve items_file
         items_val = data.get("items_file")
@@ -78,25 +75,25 @@ class AssetConfig(BaseModel):
             resolved_items = _resolve_candidate_file(
                 base_path=assets_path,
                 candidates=[
-                    Path("items.yaml"),
-                    Path("items.yml"),
-                    Path("items.json"),
-                    Path("data") / "items.yaml",
-                    Path("data") / "items.yml",
-                    Path("data") / "items.json",
+                    Path("shared") / "inventory" / "items.yaml",
+                    Path("shared") / "inventory" / "items.yml",
+                    Path("shared") / "inventory" / "items.json",
                 ],
-                fallback=Path("data") / "items.json",
+                fallback=Path("shared") / "inventory" / "items.yaml",
             )
         else:
             resolved_items = resolve(val=items_val)
 
         # Resolve player_sprite and story
         sprite_val = data.get("player_sprite") or data.get("player_spritesheet")
-        resolved_sprite = resolve(val=sprite_val, default_relative=Path("sprites/player/player.yaml"))
+        resolved_sprite = resolve(
+            val=sprite_val,
+            default_relative=Path("shared") / "sprites" / "player" / "player.yaml",
+        )
 
         story_val = data.get("ink_story_file")
         if story_val is None:
-            candidate = (assets_path / "story" / "main_story.json").resolve()
+            candidate = (assets_path / "shared" / "story" / "main_story.json").resolve()
             resolved_story = candidate if candidate.is_file() else None
         else:
             resolved_story = resolve(val=story_val)
@@ -104,6 +101,7 @@ class AssetConfig(BaseModel):
         return {
             **data,
             "assets_dir": assets_path.resolve(),
+            "shared_dir": resolved_shared,
             "scenes_dir": resolved_scenes,
             "items_file": resolved_items,
             "player_sprite": resolved_sprite,

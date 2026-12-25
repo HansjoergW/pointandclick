@@ -9,7 +9,7 @@ from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.ui.scene_debug_renderer import SceneDebugRenderer
 
-SCENES_PATH = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+SCENES_PATH = SUPPORT_RESOURCES_DIR / "scenes"
 ASSETS_PATH = SUPPORT_RESOURCES_DIR
 
 

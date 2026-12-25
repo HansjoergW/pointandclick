@@ -66,7 +66,7 @@ def test_e2e_workspace_session_and_staging(
 @pytest.mark.constraint("F-DSN-PROJECT-IO-007-C-001", hash="5f22c")
 @pytest.mark.constraint("F-DSN-PROJECT-IO-007-C-002", hash="af641")
 @pytest.mark.constraint("F-DSN-PROJECT-IO-007-C-003", hash="b8c85")
-@pytest.mark.constraint("F-DSN-PROJECT-IO-007-C-004", hash="0ebb5")
+@pytest.mark.constraint("F-DSN-PROJECT-IO-007-C-004", hash="69c55")
 @pytest.mark.constraint("F-DSN-PROJECT-IO-008-C-001", hash="3b0e5")
 @pytest.mark.constraint("F-DSN-PROJECT-IO-008-C-002", hash="89999")
 @pytest.mark.constraint("F-DSN-PROJECT-IO-008-C-003", hash="95765")
@@ -99,6 +99,7 @@ def test_e2e_new_scene_initialization_first_save_and_exit_guard(
         mock_dlg = mock_dlg_cls.return_value
         mock_dlg.exec.return_value = QDialog.DialogCode.Accepted
         mock_dlg.scene_id = "room_harbor"
+        mock_dlg.zone = None
         mock_dlg.background_image = None
         window._new_scene_action.trigger()
 
@@ -118,14 +119,17 @@ def test_e2e_new_scene_initialization_first_save_and_exit_guard(
     assert context.scene.id == "room_harbor"
 
     # Step 4: Save newly initialized scene via pre-populated Save Scene As path
-    driver.step(description="Step 4: Save new scene via Save Scene action and verify scenes list refresh")
-    expected_path = str(designer_sandbox / "assets" / "data" / "scenes" / "room_harbor.yaml")
+    driver.step(description="Step 4: Save new scene via Save Scene action and verify Scene Bundle scaffolding")
+    expected_bundle = designer_sandbox / "assets" / "scenes" / "room_harbor"
+    expected_path = str(expected_bundle / "scene.yaml")
     with patch("PySide6.QtWidgets.QFileDialog.getSaveFileName", return_value=(expected_path, "YAML")) as mock_save:
         driver.save_scene()
     assert mock_save.call_args.args[2] == expected_path
     assert not driver.is_dirty()
-    assert (designer_sandbox / "assets" / "data" / "scenes" / "room_harbor.yaml").is_file()
-    assert "room_harbor.yaml" in window.windowTitle()
+    assert (expected_bundle / "scene.yaml").is_file()
+    assert (expected_bundle / "backgrounds").is_dir()
+    assert (expected_bundle / "objects").is_dir()
+    assert "scene.yaml" in window.windowTitle()
 
     # Step 5: Clean exit proceeds immediately without prompting
     driver.step(description="Step 5: Verify clean window close proceeds immediately without confirmation prompt")

@@ -62,7 +62,7 @@ Asset paths resolve automatically against a single `assets_dir` root using conve
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-ENGINE-BOOTSTRAP-002-C-001` | `AssetConfig` requires `assets_dir` and automatically resolves relative paths for `scenes_dir` (`scenes/` or `data/scenes/`), `items_file` (`items.{yaml,yml,json}` or `data/items.{yaml,yml,json}`), `player_sprite` (`sprites/player/player.yaml`), and optional `ink_story_file` (`story/main_story.json` if present). | `IMPLEMENTED` | `true` | `27108` |
+| `F-FW-ENGINE-BOOTSTRAP-002-C-001` | `AssetConfig` requires `assets_dir` and automatically resolves canonical Scene-Bundle and Shared-Core relative paths for `scenes_dir` (`scenes/`), `shared_dir` (`shared/`), `items_file` (`shared/inventory/items.{yaml,yml,json}`), `player_sprite` (`shared/sprites/player/player.yaml`), optional `ink_story_file` (`shared/story/main_story.json` if present), and optional `i18n` manifest (`shared/i18n/i18n_manifest.{yaml,yml,json}` if present), per `SPEC-FW-PROJECT-LAYOUT`. | `IMPLEMENTED` | `true` | `7a350` |
 | `F-FW-ENGINE-BOOTSTRAP-002-C-002` | Explicit absolute or relative path overrides in `AssetConfig` take precedence over convention defaults. | `IMPLEMENTED` | `true` | `6278e` |
 | `F-FW-ENGINE-BOOTSTRAP-002-C-003` | Asset catalog definitions (`AssetCatalogModel` and `AssetItemModel`) validate structured asset metadata entries via Pydantic. | `IMPLEMENTED` | `true` | `856b0` |
 

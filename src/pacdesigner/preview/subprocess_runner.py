@@ -82,6 +82,8 @@ class SubprocessPreviewRunner(QObject):
         ]
         if config.scene_file_path:
             args.extend(["--scene-file", str(Path(config.scene_file_path).resolve())])
+        if config.scene_bundle_dir:
+            args.extend(["--scene-bundle-dir", str(Path(config.scene_bundle_dir).resolve())])
 
         if config.isolate_scene:
             args.append("--isolate-scene")

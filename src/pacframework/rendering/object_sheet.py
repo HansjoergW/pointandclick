@@ -50,18 +50,28 @@ class ObjectSheetManifestModel(BaseModel):
     )
 
 
-def _resolve_asset_path(*, raw_path: str, assets_path: Path | None = None) -> Path:
-    """Resolve a raw asset path against an optional assets root directory.
+def _resolve_asset_path(
+    *,
+    raw_path: str,
+    assets_path: Path | None = None,
+    scene_bundle_dir: Path | None = None,
+) -> Path:
+    """Resolve a raw asset path using Scene-Local-First semantics with optional assets root fallback.
 
     Args:
         raw_path: Relative or absolute asset path string.
         assets_path: Optional assets root directory for fallback resolution.
+        scene_bundle_dir: Optional owning Scene Bundle directory checked before assets_path.
 
     Returns:
         First existing candidate Path, or Path(raw_path) if none exists.
     """
     path = Path(raw_path)
-    candidates: list[Path] = [path]
+    candidates: list[Path] = []
+    is_shared_prefixed = bool(path.parts) and path.parts[0] == "shared"
+    if not path.is_absolute() and not is_shared_prefixed and scene_bundle_dir is not None:
+        candidates.append(scene_bundle_dir / path)
+    candidates.append(path)
     if assets_path is not None:
         candidates.append(assets_path / path)
         if len(path.parts) > 1:
@@ -74,6 +84,7 @@ def resolve_object_sheet_region(
     manifest_path: Path,
     object_id: str,
     assets_path: Path | None = None,
+    scene_bundle_dir: Path | None = None,
 ) -> tuple[Path, ObjectRegionModel]:
     """Parse an Object-Sheet Manifest and resolve the backing image path and region for an object ID.
 
@@ -93,7 +104,11 @@ def resolve_object_sheet_region(
         InvalidAssetManifestError: If the manifest is malformed, invalid against schema,
             or does not contain the requested object_id.
     """
-    resolved_manifest = _resolve_asset_path(raw_path=str(manifest_path), assets_path=assets_path)
+    resolved_manifest = _resolve_asset_path(
+        raw_path=str(manifest_path),
+        assets_path=assets_path,
+        scene_bundle_dir=scene_bundle_dir,
+    )
     if not resolved_manifest.is_file():
         raise AssetNotFoundError(asset_path=str(manifest_path))
 
@@ -150,6 +165,7 @@ def load_static_image_texture(
     image: str,
     object_id: str | None = None,
     assets_path: Path | None = None,
+    scene_bundle_dir: Path | None = None,
     flip_x: bool = False,
     flip_y: bool = False,
 ) -> arcade.Texture:
@@ -177,7 +193,11 @@ def load_static_image_texture(
                 file_path=image,
                 message="Object-Sheet Manifest requires a non-empty object_id.",
             )
-        resolved = _resolve_asset_path(raw_path=image, assets_path=assets_path)
+        resolved = _resolve_asset_path(
+            raw_path=image,
+            assets_path=assets_path,
+            scene_bundle_dir=scene_bundle_dir,
+        )
         cache_key = (resolved.resolve(), None, flip_x, flip_y)
         cached_texture = _OBJECT_SHEET_TEXTURE_CACHE.get(cache_key)
         if cached_texture is not None:
@@ -193,7 +213,11 @@ def load_static_image_texture(
             message="object_id must be a non-empty string.",
         )
 
-    resolved_manifest = _resolve_asset_path(raw_path=image, assets_path=assets_path)
+    resolved_manifest = _resolve_asset_path(
+        raw_path=image,
+        assets_path=assets_path,
+        scene_bundle_dir=scene_bundle_dir,
+    )
     cache_key = (resolved_manifest.resolve(), object_id, flip_x, flip_y)
     cached_texture = _OBJECT_SHEET_TEXTURE_CACHE.get(cache_key)
     if cached_texture is not None:
@@ -203,6 +227,7 @@ def load_static_image_texture(
         manifest_path=resolved_manifest,
         object_id=object_id,
         assets_path=assets_path,
+        scene_bundle_dir=scene_bundle_dir,
     )
     full_texture = arcade.load_texture(backing_image_path)
     if region.x + region.width > full_texture.width or region.y + region.height > full_texture.height:

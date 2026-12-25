@@ -121,10 +121,11 @@ def test_main_window_project_and_scene_selector(qapp: object, tmp_path: object, 
     window = MainWindow(context=ctx)
 
     project_root = Path(str(tmp_path)) / "game_proj"
-    scenes_dir = project_root / "assets" / "data" / "scenes"
-    scenes_dir.mkdir(parents=True)
-    scene_file = scenes_dir / "room_diner.yaml"
-    scene_file_2 = scenes_dir / "room_kitchen.yaml"
+    scenes_dir = project_root / "assets" / "scenes"
+    (scenes_dir / "room_diner").mkdir(parents=True)
+    (scenes_dir / "room_kitchen").mkdir(parents=True)
+    scene_file = scenes_dir / "room_diner" / "scene.yaml"
+    scene_file_2 = scenes_dir / "room_kitchen" / "scene.yaml"
     from pacdesigner.state.scene_io import SceneIO
 
     SceneIO.save_scene(scene=SceneIO.create_empty_scene(scene_id="room_diner"), target_path=scene_file)
@@ -136,8 +137,8 @@ def test_main_window_project_and_scene_selector(qapp: object, tmp_path: object, 
 
     assert ctx.project_root == project_root.resolve()
     assert window._scene_selector.count() == 2
-    assert window._scene_selector.itemText(0) == "room_diner.yaml"
-    assert window._scene_selector.itemText(1) == "room_kitchen.yaml"
+    assert window._scene_selector.itemText(0) == "room_diner"
+    assert window._scene_selector.itemText(1) == "room_kitchen"
 
     # Verify Zoom to Fit action is bound and triggers
     window._zoom_fit_action.trigger()
@@ -149,7 +150,7 @@ def test_main_window_project_and_scene_selector(qapp: object, tmp_path: object, 
     # Verify that external/auto scene_load updates combobox index (combobox sync on scene_loaded)
     ctx.load_scene(path=scene_file)
     assert window._scene_selector.currentIndex() == 0
-    assert window._scene_selector.currentText() == "room_diner.yaml"
+    assert window._scene_selector.currentText() == "room_diner"
 
 
 def test_main_window_open_and_save_as_dialogs(qapp: object, tmp_path: object, monkeypatch: object) -> None:

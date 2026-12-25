@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T10:36:10.010871+00:00",
+  "generated_at": "2026-12-25T17:10:39.522784+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -27,7 +27,7 @@
     "src/pacframework/builder/context_builder.py": {
       "summary": "Context Builder assembling core engine subsystems into a strongly-typed GameContext.",
       "layer": "builder",
-      "hash": "sha256:1f6d2fbfd45051a35c120b0575f82aedcd859696c13e2f33c40b9c9c0b893cce",
+      "hash": "sha256:31421ccb8650d5ebe3302c0d9042d596a9ca9686d9cb3ee92dd177a56c54517e",
       "symbols": [
         "GameContextBuilder"
       ]
@@ -199,7 +199,7 @@
     "src/pacframework/core/engine/asset_config.py": {
       "summary": "Asset path configuration model with automatic relative resolution and default paths.",
       "layer": "core",
-      "hash": "sha256:19f2d03acafc92dede54a1dd55d3a94c86c1dfbb03b268a79708d004a16ad03b",
+      "hash": "sha256:a3d0050119590eb8e1fc70166eddde8d91f0c6a7732ea6e2198da7290589c7f5",
       "symbols": [
         "AssetConfig"
       ]
@@ -207,7 +207,7 @@
     "src/pacframework/core/engine/game_config.py": {
       "summary": "Top-level game configuration model compositing modular sub-configurations.",
       "layer": "core",
-      "hash": "sha256:fd36331f0af4c09c5a5cd664ea46cc3a1ab1567bc39ddac1eeb3441c5b7d0fb3",
+      "hash": "sha256:42373a06a5cacce592178eaea31741d0a21b341cd4d8be7809834585bdaca8a7",
       "symbols": [
         "AudioConfig",
         "ControlsConfig",
@@ -341,7 +341,7 @@
     "src/pacframework/core/i18n/localization_manager.py": {
       "summary": "Localization Manager — Handles loading and resolving translation keys across languages.",
       "layer": "core",
-      "hash": "sha256:aa60a6a89709a5585d24af732d1f0f5685b7b8d50ce76220162d589a872804db",
+      "hash": "sha256:624a313d640c74ce190497bec99cb14f872662d3c1873c088a503d6cef2b5b1d",
       "symbols": [
         "LocalizationManager"
       ]
@@ -411,10 +411,13 @@
     "src/pacframework/core/json/loader.py": {
       "summary": "Universal data file loader (JSON & YAML) and SceneLoader.",
       "layer": "core",
-      "hash": "sha256:a99e6c9d1953ae0831c38493c4a84d0cb60b42c994488475673621ff499039a2",
+      "hash": "sha256:5efb09d9c3d3eb83c58bfdbeddf309f222cf82783b38403c2d611326b3cf76f8",
       "symbols": [
         "BINARY_IMAGE_EXTENSIONS",
+        "SCENE_FILE_NAMES",
+        "SceneBundleInfo",
         "SceneLoader",
+        "ZONE_NAME_PATTERN",
         "load_data_file"
       ]
     },
@@ -885,7 +888,7 @@
     "src/pacframework/core/scene/scene_manager.py": {
       "summary": "Scene Manager — Manages the state of the active gameplay scene.",
       "layer": "core",
-      "hash": "sha256:48c91dbb74c9c391a30c5eb0d1df82d0b3aa2ea851df2ca3423edc39567c92ae",
+      "hash": "sha256:adc2d7319a1a0c0ef623a913b1a1416fe085541c56055d59eca0228d1ddd6c07",
       "symbols": [
         "SceneManager",
         "evaluate_condition"
@@ -1022,7 +1025,7 @@
     "src/pacframework/presentation/coordinators/audio_coordinator.py": {
       "summary": "Coordinator for gameplay audio tracks, crossfading, preloading and spatial audio emitters.",
       "layer": "presentation",
-      "hash": "sha256:4a6e2a51f9eda4e1130e28dbd118f6485bb5efc73b7b370728f3a5ab21a2a40e",
+      "hash": "sha256:f8831ed498881f18da7d849bcca00a51c10e820f37bb18d0b9aed86af31d7730",
       "symbols": [
         "GameplayAudioCoordinator"
       ]
@@ -1054,7 +1057,7 @@
     "src/pacframework/presentation/coordinators/scene_coordinator.py": {
       "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
       "layer": "presentation",
-      "hash": "sha256:2059f7a3ab551c9d4c0fab655c3b18bf84675799abf7bb468552653a6a0c867a",
+      "hash": "sha256:c83ff0abde98b06fc093abfb4a4a18069b868b9f14ccc033fe19cbba9f32528f",
       "symbols": [
         "SceneTransitionCoordinator"
       ]
@@ -1086,7 +1089,7 @@
     "src/pacframework/presentation/preview_bootstrap.py": {
       "summary": "Preview bootstrap helper configuring and launching Arcade window for preview mode.",
       "layer": "presentation",
-      "hash": "sha256:710e58bcec1c952aa8a1bf3bff217bdaa8f58bec80fa44c4460cf534391b0115",
+      "hash": "sha256:6ef29947e8ba09ce54e87f7a13f484c3b09c4028ec919769d66c034de1871726",
       "symbols": [
         "create_preview_environment",
         "launch_preview_window"
@@ -1095,7 +1098,7 @@
     "src/pacframework/presentation/rendering/parallax_scenery_renderer.py": {
       "summary": "Parallax Scenery Renderer.",
       "layer": "presentation",
-      "hash": "sha256:db38a43fe8a204f803fb7f0e3c3a03808c27aa54d2d1e76a064cd316c404b57a",
+      "hash": "sha256:812d2f39893057a40ef67dfe8eabb669a5c1420217556f09488e505d0681899a",
       "symbols": [
         "ParallaxSceneryRenderer"
       ]
@@ -1241,7 +1244,7 @@
     "src/pacframework/presentation/ui/scene_section.py": {
       "summary": "Scene Section — Manages scene rendering and interaction within an Arcade View.",
       "layer": "presentation",
-      "hash": "sha256:df57a2b25282a293e9ce2e714ed159e39e01ac6b45e0e68743833b9daef3a886",
+      "hash": "sha256:7ab5386b5f319cb1d3c3557c4509f09f207d4ec7de5816f71992fb444e97c7be",
       "symbols": [
         "SceneSection"
       ]
@@ -1297,7 +1300,7 @@
     "src/pacframework/rendering/animation/manifest.py": {
       "summary": "Manifest-based Sprite Sheet — Parser and texture supplier for custom JSON-defined layout spritesheets.",
       "layer": "rendering",
-      "hash": "sha256:16e8da90af56321426948f3dd3320bbb72496cdb8a55a584848571221c8a1f39",
+      "hash": "sha256:dd069e653f4a1230604dca03afeae27c0cae6b1a82fe4bd14813450fecc38af5",
       "symbols": [
         "ManifestSpriteSheet"
       ]
@@ -1330,7 +1333,7 @@
     "src/pacframework/rendering/drawables/animated_sprite.py": {
       "summary": "Animated sprite scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:8adcb3b8eef3bd72c6869681ec9ea5f162eeed008c94a1ac7c8007374dfdfd59",
+      "hash": "sha256:c5d33f062c72abd76bdff48c46068d56ab8d611a59732ffed3e0f2cb78d1de88",
       "symbols": [
         "AnimatedSpriteDrawable",
         "AnimatedSpriteDrawingModel"
@@ -1347,7 +1350,7 @@
     "src/pacframework/rendering/drawables/moving_image.py": {
       "summary": "Moving image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:9e59ec6b9dcd5b47b229434f11fe94617a1c25ee1df09d855592e1fe272b0d97",
+      "hash": "sha256:f76734d378d53e76fceee7732c20e8880502d35f28432bb8ca9ef512f60ba8f3",
       "symbols": [
         "MovingImageDrawable",
         "MovingImageDrawingModel"
@@ -1364,7 +1367,7 @@
     "src/pacframework/rendering/drawables/static_image.py": {
       "summary": "Static image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:4f84bbb2a53501bed1a371c848b24c9ccbde4b7b0d2eaf3d096515e2e971a11f",
+      "hash": "sha256:81237dd1cb76c77e89296125ee2f35fe19ccb3bd6b0bec0540e4b62a1507d5b8",
       "symbols": [
         "StaticImageDrawable",
         "StaticImageDrawingModel"
@@ -1393,7 +1396,7 @@
     "src/pacframework/rendering/object_sheet.py": {
       "summary": "Object-Sheet Manifest models, region resolution, and sub-region texture loader.",
       "layer": "rendering",
-      "hash": "sha256:38a948896ac9bdfd6cbe3577b161303e441d6902df63a8aaef86763a03675b35",
+      "hash": "sha256:bf2dc16005a2ce9a43df06341e2f828750e9bf9779df353d80fec6bc426d972f",
       "symbols": [
         "MANIFEST_EXTENSIONS",
         "ObjectRegionModel",
@@ -1449,7 +1452,7 @@
     "src/pacframework/testing/pytest_plugin.py": {
       "summary": "Pytest plugin providing automated zero-boilerplate compliance checks for PAC games.",
       "layer": "testing",
-      "hash": "sha256:22d5e59d9a8eb6091e325b5849cac05c03877b304e5b2a0e13ee1219d93e8bc5",
+      "hash": "sha256:4bb0fac5a651e2dadc34a2c8d6604240d06c8ba35c1ddfe1b831bea184390ea4",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
@@ -1463,7 +1466,7 @@
     "src/pacframework/testing/validators_advisories.py": {
       "summary": "Advisory content validation helpers emitting non-blocking PACContentAdvisoryWarning alerts.",
       "layer": "testing",
-      "hash": "sha256:42eb80d2c0be64fbc1b1167f57cbdadc35f5efbc75afb98f9f325023ab8bb0d5",
+      "hash": "sha256:b2f9fe595675c1527635f0d86e8768f5954e664e417fa6fd9415ca3e99505341",
       "symbols": [
         "PACContentAdvisoryWarning",
         "check_content_file_size_advisories",
@@ -1485,7 +1488,7 @@
     "src/pacframework/testing/validators_i18n.py": {
       "summary": "Validation helpers for internationalization (i18n) catalogs.",
       "layer": "testing",
-      "hash": "sha256:0c956124cb89cb084fa9287ca386199f616a2b304b220c9910d46f70fbb0fe00",
+      "hash": "sha256:7ee35d59b5db25d4a6e96c93942a2da50574ed6420d7b64dc172fe8fed7d5eff",
       "symbols": [
         "collect_referenced_i18n_keys",
         "flatten_translation_dict",
@@ -1505,17 +1508,18 @@
       ]
     },
     "src/pacframework/testing/validators_scenes.py": {
-      "summary": "Validation helpers for scene definitions and unique drawing identifiers (ARC-GAM-005).",
+      "summary": "Validation helpers for Scene Bundles, scene-local asset paths, and unique drawing identifiers.",
       "layer": "testing",
-      "hash": "sha256:5daec8fd020ce04374252ec2fadb687c1170455feafdc42eaef69daeaa5572a4",
+      "hash": "sha256:b68d395c4ecfb3a74e1e6f3c63816a896b173c9c439da3db26f0daaa9a08d579",
       "symbols": [
+        "validate_scene_bundles",
         "validate_scene_drawing_ids"
       ]
     },
     "src/pacframework/testing/validators_story.py": {
       "summary": "Validation helpers for Ink narrative story knots and visible_if variables referenced across scenes.",
       "layer": "testing",
-      "hash": "sha256:b09f4d737319bfad243127fcc62def9510634254fe69b243141f109ba23e9472",
+      "hash": "sha256:7a1b95aa70fbaf07ffe9383bcb1eae0449e231ed4f7c533d123dc217250bc111",
       "symbols": [
         "collect_ink_source_files",
         "extract_ink_dialogue_keys",
@@ -1555,7 +1559,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:103d06db70ed4c30327c28d20c342579f1ddcb11f975b07c6a44bcee4ae377b8",
+      "hash": "sha256:3a5b138dd6a4d6802d539a70fb2f49f2ead5787c05a46fe9ce1a8f6ca08ffb7e",
       "symbols": [
         "MainWindow"
       ]
@@ -1563,7 +1567,7 @@
     "src/pacdesigner/app/main_window_file_actions.py": {
       "summary": "File dialog and scene IO action handlers for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:cd37412b24c9cbaf5a536e79d79420a1a1213252e5d83cd4a5cbfc041c8e25e2",
+      "hash": "sha256:e7a681de7aa81f89a4baea1f8a1b81618bf33cac7829a098eb52fc0d67a7d716",
       "symbols": [
         "MainWindowFileActions"
       ]
@@ -1571,7 +1575,7 @@
     "src/pacdesigner/app/preview_actions_coordinator.py": {
       "summary": "Coordinator managing preview actions, toolbar triggers, and runner lifecycle for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:2f3c56d65fa77b073e59a5c1bdced2099f168407b172d2cb2dcf287d01e4248e",
+      "hash": "sha256:112702c611a9938bfcd468d8400475733372d58ddc3adf85ad465ff4336a1cdb",
       "symbols": [
         "PreviewActionsCoordinator"
       ]
@@ -1850,7 +1854,7 @@
     "src/pacdesigner/canvaspane/projection/drawable_projection.py": {
       "summary": "Drawable projection functions for static images, animated sprites, and player character.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:5373f7b805d79f77b1e60e17854c501d95a7ef816b378f71346616e8cc3ac305",
+      "hash": "sha256:6ac9b28c6a10125278a3e843d098cbd05882dada13a449d0402b7bfbb5287544",
       "symbols": [
         "create_drawable_element",
         "create_player_element"
@@ -2175,15 +2179,15 @@
     "src/pacdesigner/dialogs/audio_preview_picker.py": {
       "summary": "Scoped audio picker dialog with play/stop pre-play preview auditioning.",
       "layer": "designer.dialogs",
-      "hash": "sha256:cf24ebecbbb7fb6b11be4244c3ce8fccf2e09aacbcfb23b93367025be577d260",
+      "hash": "sha256:5178bc4fc7648401ddb3401c9482292110c80dbe0305c7ab3405c61ff43a0fd9",
       "symbols": [
         "AudioPreviewPicker"
       ]
     },
     "src/pacdesigner/dialogs/new_scene_dialog.py": {
-      "summary": "Lightweight modal dialog for initializing a brand-new scene in pacdesigner.",
+      "summary": "Lightweight modal dialog for initializing a brand-new Scene Bundle in pacdesigner.",
       "layer": "designer.dialogs",
-      "hash": "sha256:e97a4a3060f5cb66ab7539e26b0cfebe6ea0a29c385d7141b1219165ef885c22",
+      "hash": "sha256:f7c3dbfe8fd237c56cde6a9031596264d86fb0a5d777a04cc37e517727c2965e",
       "symbols": [
         "NewSceneDialog"
       ]
@@ -2191,7 +2195,7 @@
     "src/pacdesigner/dialogs/scoped_asset_picker.py": {
       "summary": "Scoped visual asset picker dialog for selecting project images and Object-Sheet items with preview.",
       "layer": "designer.dialogs",
-      "hash": "sha256:3a2ec81f3a8fed4de029c180f0cab305968101764ca9350803fc7524161b10cb",
+      "hash": "sha256:c63bcb39cfe0e6bcefbb06a21c48fa2700172027ffa5af8776a1a42933ae4a8f",
       "symbols": [
         "AssetSelection",
         "ScopedAssetPicker"
@@ -2232,7 +2236,7 @@
     "src/pacdesigner/hierarchy/add_drawing_dialog.py": {
       "summary": "Dialog for creating and adding a new scenery drawing to the scene.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:7b76ed52f2cb15d04a57eb2b3afd56568acecc892c375ed62455dc9008eb5b12",
+      "hash": "sha256:90fce5625e1f6669393e024128522d0e0aa78bfb16d495d5ec4b23433909beae",
       "symbols": [
         "AddDrawingDialog"
       ]
@@ -2306,7 +2310,7 @@
     "src/pacdesigner/inspector/drawing_audio_section.py": {
       "summary": "DrawingAudioSection providing collapsible positional audio emitter controls for drawing models.",
       "layer": "designer.inspector",
-      "hash": "sha256:28758b3cb327c245c1ba4c91b918749bfdcc8045c7ac375d54b9b09d6ae3e01e",
+      "hash": "sha256:eea95cdf4b81787f1e2bd7d8a5c8198cd279c5a6e3c8d4e5a22c2185f5bc0a0e",
       "symbols": [
         "DrawingAudioSection"
       ]
@@ -2330,7 +2334,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:436b2ffe45e06df38a49aecf2377dabc79901d8e6f42042554e0d6fae4963384",
+      "hash": "sha256:4e1d9f7f82a59f556184832d457e83d5187a9afc7b6150c1197e879be0da0578",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2349,7 +2353,7 @@
     "src/pacdesigner/inspector/environment/audio_inspector.py": {
       "summary": "AudioInspector configuring background music and ambience audio channels.",
       "layer": "designer.inspector",
-      "hash": "sha256:afc86e95482a75df14d5f88588194a73d90eeab228bafd504f0ef6b3534ee470",
+      "hash": "sha256:d0037ee4b83fa0423e8859b50ff676a4427a6d8e29267761f7f1987b15d01738",
       "symbols": [
         "AudioInspector"
       ]
@@ -2357,7 +2361,7 @@
     "src/pacdesigner/inspector/environment/environment_inspector.py": {
       "summary": "EnvironmentInspector editing background and foreground image layers.",
       "layer": "designer.inspector",
-      "hash": "sha256:3b8c4066e1c190cc3dc27f18ff9e3c9aefe03d5ed0888281707ddc4579ec4bb7",
+      "hash": "sha256:a52657337b921f2aebde1ee81caa9d895fed1472ee4ea66f6961b8b1048e6199",
       "symbols": [
         "EnvironmentInspector"
       ]
@@ -2373,7 +2377,7 @@
     "src/pacdesigner/inspector/environment/static_audio_emitter_inspector.py": {
       "summary": "Property inspector for editing static positional audio emitters in Scene Designer.",
       "layer": "designer.inspector",
-      "hash": "sha256:8a3916245dec9a4cf45add983baebd350af8c9e0116342271393ceff0ca2a11c",
+      "hash": "sha256:0a9f35fac7f65a267855f1dd61870414cbdbcd385e0289fe0ebb472a1f865fa2",
       "symbols": [
         "StaticAudioEmitterInspector"
       ]
@@ -2406,7 +2410,7 @@
     "src/pacdesigner/inspector/layer_inspector.py": {
       "summary": "LayerInspector for editing parallax SceneryLayerModel properties.",
       "layer": "designer.inspector",
-      "hash": "sha256:6fd571690c8a8a0e753889ce616dd856ba90bf253bfd389de28c279566ceb568",
+      "hash": "sha256:0b06cb4b9f2476971e65ce10ab1d988288f6587861d951e8b2cfb1f55b3d553b",
       "symbols": [
         "LayerInspector"
       ]
@@ -2539,7 +2543,7 @@
     "src/pacdesigner/preview/models.py": {
       "summary": "Data models for scene designer preview configuration.",
       "layer": "designer.preview",
-      "hash": "sha256:a2d671cf88ad8428a64fc9d56d857d1cfeacca523b92cfd49e6c8f5f05822bcd",
+      "hash": "sha256:ffb26ca892a46316aa830217ca51a424e04830fbdd1d146fa4687b63a13d5570",
       "symbols": [
         "PreviewConfigModel"
       ]
@@ -2563,7 +2567,7 @@
     "src/pacdesigner/preview/subprocess_runner.py": {
       "summary": "Subprocess runner managing QProcess lifecycle for scene preview.",
       "layer": "designer.preview",
-      "hash": "sha256:76bba9168c463bb8f5920eabc264ce22722614d2055209c2a000046dbdff1881",
+      "hash": "sha256:e24ef91e5d784ec47dd4a29713e1302de2bcf7a79f7fcf7f2014892410396653",
       "symbols": [
         "SubprocessPreviewRunner"
       ]
@@ -2678,7 +2682,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:3879152342e2a9e24c707fa2615b0ffdbc0c2f99e66c3ce8fc3f184f3028b811",
+      "hash": "sha256:f3229650b66bd3db2364ed6ae4501c8665bfe37bd79f0a31f511c13f0dccee7b",
       "symbols": [
         "DocumentContext"
       ]
@@ -2700,9 +2704,9 @@
       ]
     },
     "src/pacdesigner/state/project_resolver.py": {
-      "summary": "Project asset resolver and scene discovery utilities for pacdesigner.",
+      "summary": "Project asset resolver and Scene Bundle discovery utilities for pacdesigner.",
       "layer": "designer.state",
-      "hash": "sha256:6cde01ea2e282c73e3514f9e5848860a5ef0dc134d033ea981a8f3f4b96f6979",
+      "hash": "sha256:b67e77b674918a18e0385e5325013d256ba2c64092b6d96e7834598735577abb",
       "symbols": [
         "ProjectResolver"
       ]

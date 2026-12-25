@@ -41,14 +41,15 @@ def test_scene_change_suppression_when_isolated(tmp_path: Path) -> None:
     (sprites_dir / "player.png").write_bytes(b"")
 
     scenes_dir = data_dir / "scenes"
-    scenes_dir.mkdir(parents=True, exist_ok=True)
     for r in ["room_a", "room_b"]:
         scene_content = (
             f'{{"id": "{r}", "player": {{"walkboxes": [{{"id": "main", '
             f'"polygon": [[0,0],[100,0],[100,100],[0,100]]}}]}}, '
             f'"scenery": {{}}, "hotspots": []}}'
         )
-        (scenes_dir / f"{r}.json").write_text(scene_content, encoding="utf-8")
+        bundle = scenes_dir / r
+        bundle.mkdir(parents=True, exist_ok=True)
+        (bundle / "scene.json").write_text(scene_content, encoding="utf-8")
 
     _, gameplay_view = create_preview_environment(
         project_root=tmp_path,
@@ -93,13 +94,13 @@ def test_preview_state_payload_restoration(tmp_path: Path) -> None:
     sprites_dir.mkdir(parents=True, exist_ok=True)
     (sprites_dir / "player.png").write_bytes(b"")
 
-    scenes_dir = data_dir / "scenes"
+    scenes_dir = data_dir / "scenes" / "room_a"
     scenes_dir.mkdir(parents=True, exist_ok=True)
     scene_json = (
         '{"id": "room_a", "player": {"walkboxes": [{"id": "main", '
         '"polygon": [[0,0],[100,0],[100,100],[0,100]]}]}, "scenery": {}, "hotspots": []}'
     )
-    (scenes_dir / "room_a.json").write_text(scene_json, encoding="utf-8")
+    (scenes_dir / "scene.json").write_text(scene_json, encoding="utf-8")
 
     state_payload = SaveGameDataModel(
         metadata=SaveMetadataModel(
@@ -177,14 +178,14 @@ def test_preview_environment_with_explicit_scene_file(tmp_path: Path) -> None:
     sprites_dir.mkdir(parents=True, exist_ok=True)
     (sprites_dir / "player.png").write_bytes(b"")
 
-    scenes_dir = data_dir / "scenes"
+    scenes_dir = data_dir / "scenes" / "original_room"
     scenes_dir.mkdir(parents=True, exist_ok=True)
     orig_json = (
         '{"id": "original_room", "player": {"walkboxes": [{"id": "main", '
         '"polygon": [[0,0],[100,0],[100,100],[0,100]]}]}, '
         '"scenery": {}, "hotspots": []}'
     )
-    (scenes_dir / "original_room.json").write_text(orig_json, encoding="utf-8")
+    (scenes_dir / "scene.json").write_text(orig_json, encoding="utf-8")
 
     staged_scene = SceneIO.create_empty_scene(scene_id="staged_room")
     staged_file = tmp_path / "staged.yaml"
@@ -273,9 +274,9 @@ def test_preview_disable_menu_suppresses_menu_ui_and_modals(tmp_path: Path) -> N
     sprites_dir = tmp_path / "assets" / "sprites"
     sprites_dir.mkdir(parents=True, exist_ok=True)
     (sprites_dir / "player.png").write_bytes(b"")
-    scenes_dir = data_dir / "scenes"
+    scenes_dir = data_dir / "scenes" / "room_a"
     scenes_dir.mkdir(parents=True, exist_ok=True)
-    (scenes_dir / "room_a.json").write_text(
+    (scenes_dir / "scene.json").write_text(
         '{"id": "room_a", "player": {"walkboxes": [{"id": "main", '
         '"polygon": [[0,0],[100,0],[100,100],[0,100]]}]}, "scenery": {}, "hotspots": []}',
         encoding="utf-8",
@@ -324,9 +325,9 @@ def test_preview_window_initializes_world_camera_for_scrolling(tmp_path: Path) -
     sprites_dir = tmp_path / "assets" / "sprites"
     sprites_dir.mkdir(parents=True, exist_ok=True)
     (sprites_dir / "player.png").write_bytes(b"")
-    scenes_dir = data_dir / "scenes"
+    scenes_dir = data_dir / "scenes" / "room_wide"
     scenes_dir.mkdir(parents=True, exist_ok=True)
-    (scenes_dir / "room_wide.json").write_text(
+    (scenes_dir / "scene.json").write_text(
         '{"id": "room_wide", "player": {"start_point": [100, 40], '
         '"walkboxes": [{"id": "main", "polygon": [[0,0],[1920,0],[1920,100],[0,100]]}]}, '
         '"scenery": {"world_bounds": {"width": 1920, "height": 360}}, "hotspots": []}',
@@ -352,3 +353,53 @@ def test_preview_window_initializes_world_camera_for_scrolling(tmp_path: Path) -
         assert gameplay_view.viewport_coordinator.world_camera.position.x > 320.0
     finally:
         window.close()
+
+
+@pytest.mark.constraint("F-FW-PROJECT-LAYOUT-004-C-005", hash="35e3f")
+def test_preview_staged_scene_resolves_scene_local_assets_via_bundle_dir(tmp_path: Path) -> None:
+    """Verify staged Scene Debug View resolves scene-local paths against real bundle_dir, not .pac/staging."""
+    from pacdesigner.state.scene_io import SceneIO
+
+    config_dir = tmp_path / "assets" / "config"
+    config_dir.mkdir(parents=True)
+    (config_dir / "game_config.json").write_text(
+        '{"assets": {"assets_dir": "assets"}, "gameplay": {"starting_scene": "saloon_int"}}',
+        encoding="utf-8",
+    )
+    inv_dir = tmp_path / "assets" / "shared" / "inventory"
+    inv_dir.mkdir(parents=True)
+    (inv_dir / "items.yaml").write_text("items: []\n", encoding="utf-8")
+    player_dir = tmp_path / "assets" / "shared" / "sprites" / "player"
+    player_dir.mkdir(parents=True)
+    (player_dir / "player.yaml").write_text("image: player.png\n", encoding="utf-8")
+
+    bundle_dir = tmp_path / "assets" / "scenes" / "town" / "saloon_int"
+    (bundle_dir / "backgrounds").mkdir(parents=True)
+    (bundle_dir / "backgrounds" / "bg.png").write_bytes(b"png")
+    (bundle_dir / "scene.yaml").write_text(
+        "id: saloon_int\ntitle: Saloon\nplayer:\n  walkboxes: []\n"
+        "scenery:\n  background_image: backgrounds/bg.png\nhotspots: []\n",
+        encoding="utf-8",
+    )
+
+    staged_file = tmp_path / ".pac" / "staging" / "staged_scene.yaml"
+    staged_file.parent.mkdir(parents=True)
+    staged_scene = SceneIO.create_empty_scene(scene_id="saloon_int")
+    staged_scene.scenery.background_image = "backgrounds/bg.png"
+    SceneIO.save_scene(scene=staged_scene, target_path=staged_file)
+
+    config, gameplay_view = create_preview_environment(
+        project_root=tmp_path,
+        scene_id="saloon_int",
+        scene_file=staged_file,
+        scene_bundle_dir=bundle_dir,
+    )
+    gameplay_view.setup()
+
+    assert config.gameplay.scene_bundle_dir == bundle_dir
+    assert gameplay_view.context.scene_manager.current_scene_bundle_dir == bundle_dir.resolve()
+    resolved_bg = config.resolve_scene_asset_path(
+        asset_path="backgrounds/bg.png",
+        scene_bundle_dir=gameplay_view.context.scene_manager.current_scene_bundle_dir,
+    )
+    assert resolved_bg == (bundle_dir / "backgrounds" / "bg.png").resolve()
