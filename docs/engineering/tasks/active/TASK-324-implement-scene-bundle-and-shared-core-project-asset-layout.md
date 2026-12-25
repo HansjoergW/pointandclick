@@ -77,7 +77,7 @@ Replace the legacy flat `assets/data/scenes/` directory convention across `pacfr
   - `AudioPreviewPicker` defaults to `<scene_bundle_dir>/audio` when non-empty (else `assets/shared/audio/<bus>`), provides Scene/Shared quick-switch, and uses the same serialization rule.
 - [x] **`demo_game/assets/` Migration & Documentation Sync:**
   - `demo_game/assets/` is fully migrated to `config/`, `shared/`, and `scenes/<zone>/<scene_id>/` (with recompiled `shared/story/main_story.json`), `pyproject.toml` compliance paths updated (`P-DES-ARC-003`), all `demo_game/tests/` passing, and user docs updated.
-- [ ] **E2E Coverage & Full Quality Gate:**
+- [x] **E2E Coverage & Full Quality Gate:**
   - All `FW-PROJECT-LAYOUT` features/constraints are covered by unit & E2E tests, registered in `docs/product/usecases/fw/e2e_coverage.yaml`, synced to `IMPLEMENTED` / `tested: true` in `FW-PROJECT-LAYOUT.md`, and `poetry run python run_qa.py` passes cleanly (>=90% coverage).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -85,15 +85,15 @@ Replace the legacy flat `assets/data/scenes/` directory convention across `pacfr
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-PROJECT-LAYOUT-001` | Feature | Canonical Scene-Bundle + Shared-Core layout (`C-001..C-004`) | [ ] | [ ] | [ ] |
-| `F-FW-PROJECT-LAYOUT-002` | Feature | `AssetConfig` Shared-Core & Scene-Bundle defaults (`C-001..C-003`) | [ ] | [ ] | [ ] |
-| `F-FW-PROJECT-LAYOUT-003` | Feature | 0..1 Zone discovery, `id == dir`, uniqueness, single format (`C-001..C-004`) | [ ] | [ ] | [ ] |
-| `F-FW-PROJECT-LAYOUT-004` | Feature | Scene-local-first path resolution, manifests, staged preview (`C-001..C-005`) | [ ] | [ ] | [ ] |
-| `F-FW-PROJECT-LAYOUT-005` | Feature | Distributed scene i18n, Ink `story.ink`, pytest plugin (`C-001..C-003`) | [ ] | [ ] | [ ] |
-| `F-FW-PROJECT-LAYOUT-006` | Feature | Designer bundle discovery, grouped switcher, `NewSceneDialog` (`C-001..C-004`) | [ ] | [ ] | [ ] |
-| `F-FW-PROJECT-LAYOUT-007` | Feature | Scene-scoped `ScopedAssetPicker` & `AudioPreviewPicker` (`C-001..C-004`) | [ ] | [ ] | [ ] |
-| `F-FW-ENGINE-BOOTSTRAP-002-C-001` | Constraint | Update superseded flat `data/scenes/` default to Scene-Bundle + Shared-Core | [ ] | [ ] | [ ] |
-| `F-DSN-PROJECT-IO-007-C-004` | Constraint | Update superseded Save-As default path to `assets/scenes/[<zone>/]<scene_id>/scene.yaml` | [ ] | [ ] | [ ] |
+| `F-FW-PROJECT-LAYOUT-001` | Feature | Canonical Scene-Bundle + Shared-Core layout (`C-001..C-004`) | [x] | [x] | [x] |
+| `F-FW-PROJECT-LAYOUT-002` | Feature | `AssetConfig` Shared-Core & Scene-Bundle defaults (`C-001..C-003`) | [x] | [x] | [x] |
+| `F-FW-PROJECT-LAYOUT-003` | Feature | 0..1 Zone discovery, `id == dir`, uniqueness, single format (`C-001..C-004`) | [x] | [x] | [x] |
+| `F-FW-PROJECT-LAYOUT-004` | Feature | Scene-local-first path resolution, manifests, staged preview (`C-001..C-005`) | [x] | [x] | [x] |
+| `F-FW-PROJECT-LAYOUT-005` | Feature | Distributed scene i18n, Ink `story.ink`, pytest plugin (`C-001..C-003`) | [x] | [x] | [x] |
+| `F-FW-PROJECT-LAYOUT-006` | Feature | Designer bundle discovery, grouped switcher, `NewSceneDialog` (`C-001..C-004`) | [x] | [x] | [x] |
+| `F-FW-PROJECT-LAYOUT-007` | Feature | Scene-scoped `ScopedAssetPicker` & `AudioPreviewPicker` (`C-001..C-004`) | [x] | [x] | [x] |
+| `F-FW-ENGINE-BOOTSTRAP-002-C-001` | Constraint | Update superseded flat `data/scenes/` default to Scene-Bundle + Shared-Core | [x] | [x] | [x] |
+| `F-DSN-PROJECT-IO-007-C-004` | Constraint | Update superseded Save-As default path to `assets/scenes/[<zone>/]<scene_id>/scene.yaml` | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - `AssetConfig`: add `shared_dir: Path` (derived default `<assets_dir>/shared`), update default derivations (`scenes_dir = <assets_dir>/scenes`, `items_file = <assets_dir>/shared/inventory/items.{yaml,yml,json}`, `player_sprite = <assets_dir>/shared/sprites/player/player.yaml`, `ink_story_file = <assets_dir>/shared/story/main_story.json`, `i18n` manifest = `<assets_dir>/shared/i18n/i18n_manifest.{yaml,yml,json}`). Clean replacement (no legacy `data/scenes/` shims).
@@ -135,7 +135,7 @@ Replace the legacy flat `assets/data/scenes/` directory convention across `pacfr
     - Source: `demo_game/assets/**` (restructured into `config/game_config.yaml`, `shared/{inventory,sprites,objects,audio,i18n,story}/`, `scenes/noir/{room_street,room_alley,room_inside,room_wide_street}/scene.yaml`, and `scenes/wild_west/room_wild_west/scene.yaml` with local `backgrounds/`, `objects/`, `story.ink`, `i18n/`, plus recompiled `shared/story/main_story.json` via `localtools/inklecate/`), `pyproject.toml` (`P-DES-ARC-003` `scenes_dir = "demo_game/assets/scenes"`, `DOC-AST-003` `yaml_globs` adding `"*assets/scenes/*"`), `docs/user/framework/quickstart.md`, `docs/user/framework/content-author/project-and-config.md`, `docs/user/designer/`
     - Tests: `demo_game/tests/test_main.py`, `demo_game/tests/compliance/test_game_compliance.py`, `demo_game/tests/compliance/test_world_showcase_specs.py`, `demo_game/tests/integration/views/test_gameplay_camera.py`, `demo_game/tests/integration/views/test_gameplay_loop.py` + `poetry run pytest -p pacframework.testing.pytest_plugin --pac-game-root=demo_game`
     - Gate: Targeted pytest (`demo_game/tests/`) + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP6: E2E Tests, Use Cases & Spec Synchronization (`DOC-SPC-006`)**
+  - [x] **WP6: E2E Tests, Use Cases & Spec Synchronization (`DOC-SPC-006`)**
     - Source: `docs/product/specs/fw/FW-PROJECT-LAYOUT.md` (`IMPLEMENTED` / `tested: true` + synced hashes), `docs/product/usecases/fw/UC-FW-*.md`, `docs/product/usecases/fw/e2e_coverage.yaml`
     - Tests: `tests/functional/e2e/pacframework/test_project_layout_e2e.py` (NEW), `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py`
     - Gate: Targeted E2E pytest + `poetry run python -m tools.ase_compliance e2e-coverage --context fw --only-uncovered` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -224,6 +224,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP3 Completed:** Added `discover_scene_bundles`, `list_zones`, `format_bundle_label`, `format_asset_path`, and Scene-Local-First `resolve_asset_path` in `ProjectResolver`; added `scene_bundle_dir`/`pending_zone`/`discover_scene_bundles` to `DocumentContext`; updated `MainWindow` toolbar scene switcher to `zone / scene_id` labels; added optional `Zone` editable combobox & validation to `NewSceneDialog`; updated `MainWindowFileActions` Save-As bundle scaffolding (`backgrounds/` & `objects/`); wired `scene_bundle_dir` into `PreviewConfigModel`/`SubprocessPreviewRunner`/`PreviewActionsCoordinator`; synced `DSN-PROJECT-IO.md` (`F-DSN-PROJECT-IO-007-C-004` hash `69c55`). Targeted WP3 tests (34 passed) + static checks passed.
 - **WP4 Completed:** Updated `ScopedAssetPicker` and `AudioPreviewPicker` with Scene-Bundle-first default scope, one-click Scene/Shared quick-switch shortcuts, and `ProjectResolver.format_asset_path` serialization (scene-local inside bundle, `shared/...` outside); wired `scene_bundle_dir` across all 7 inspector/dialog callers. Targeted WP4 tests (9 passed) + full preflight (8/8) passed.
 - **WP5 Completed:** Migrated `demo_game/assets/` into `config/`, `shared/`, `scenes/noir/{room_street,room_alley,room_inside,room_wide_street}/`, and `scenes/wild_west/room_wild_west/` (with distributed `i18n/<lang>.yaml`, `story.ink`, and recompiled `shared/story/main_story.json` via `inklecate.exe`); moved `generate_sample_audio.py` to `demo_game/scripts/`; updated `pyproject.toml`, `rules/compliance/game/asset_rules.py`, `GAME-*-SHOWCASE.md`, `demo_game/tests/`, and framework user docs. All 22 `demo_game` compliance tests pass.
+- **WP6 Completed:** Added `UC-FW-013-scene-bundle-and-shared-core-project-layout.md` and `tests/functional/e2e/pacframework/test_project_layout_e2e.py`, updated `sandbox_fixture.py`, `synthetic_game_fixture.py`, `conftest.py`, and `test_workspace_lifecycle_e2e.py`, registered all 27 `F-FW-PROJECT-LAYOUT-*` constraints in `docs/product/usecases/fw/e2e_coverage.yaml`, and synced `FW-PROJECT-LAYOUT.md` to `IMPLEMENTED` / `tested: true`.
 
 ---
 

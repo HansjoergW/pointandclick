@@ -23,7 +23,7 @@ def designer_sandbox(tmp_path: Path) -> Path:
     """
     project_root = tmp_path / "sandbox_game"
     config_dir = project_root / "assets" / "config"
-    scenes_dir = project_root / "assets" / "data" / "scenes"
+    scenes_dir = project_root / "assets" / "scenes" / "room_test"
     bg_dir = project_root / "assets" / "backgrounds"
     config_dir.mkdir(parents=True, exist_ok=True)
     scenes_dir.mkdir(parents=True, exist_ok=True)
@@ -158,7 +158,7 @@ def designer_sandbox(tmp_path: Path) -> Path:
             }
         ],
     }
-    with (scenes_dir / "room_test.yaml").open("w", encoding="utf-8") as f:
+    with (scenes_dir / "scene.yaml").open("w", encoding="utf-8") as f:
         yaml.safe_dump(scene_data, f, sort_keys=False)
 
     return project_root

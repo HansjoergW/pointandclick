@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-25T16:52:50.993973+00:00",
+  "generated_at": "2026-12-25T17:01:54.771759+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -40,7 +40,7 @@
     "tests/functional/e2e/pacdesigner/conftest.py": {
       "summary": "Pytest fixtures and configuration for pacdesigner End-to-End (E2E) tests.",
       "category": "e2e",
-      "hash": "sha256:5854b305d3bdb06b5a90fc8c61668b58d7a0b38ec17b1a87ab6e28764d4ed8ed",
+      "hash": "sha256:a6020e8a13bbc4637476c724386cbb5835e63367e00a22ff91ccf25a6b75b8fc",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -96,7 +96,7 @@
     "tests/functional/e2e/pacdesigner/support/sandbox_fixture.py": {
       "summary": "Synthetic project builder and fixtures for pacdesigner E2E testing.",
       "category": "e2e",
-      "hash": "sha256:804d279f282ccfc9aa709935d9e518a042e8d120be62e307841dab636176956b",
+      "hash": "sha256:3c56d5b51400a78861c8b251c910f5b244f786039fa722e02594cf14be9ea738",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -334,7 +334,7 @@
     "tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py": {
       "summary": "End-to-end tests for pacdesigner workspace lifecycle and preview staging.",
       "category": "e2e",
-      "hash": "sha256:e3a7d5122d1eaa2ee756c989afec48758363508a925c99c1f9ded0977fb932b8",
+      "hash": "sha256:934c6681cc2490bc6478dc523c9ad33f073c6570f1f53bfd02702ad58f842f62",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_new_scene_initialization_first_save_and_exit_guard",
@@ -386,7 +386,7 @@
     "tests/functional/e2e/pacframework/support/synthetic_game_fixture.py": {
       "summary": "Synthetic game sandbox fixture cloning tests/functional/support/resources into tmp_path.",
       "category": "e2e",
-      "hash": "sha256:c2097e03e101f34ac9d3384d8b72530b02717603dd964ea46c5f2c1d1e080fa3",
+      "hash": "sha256:00f8ef54a2d1cf7fe52e223829bfb3d4ed266719e126c66c32f43bb29c03ad76",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -514,6 +514,15 @@
       "compliance_rules": [],
       "test_cases": [
         "test_walk_interact_and_dialogue"
+      ]
+    },
+    "tests/functional/e2e/pacframework/test_project_layout_e2e.py": {
+      "summary": "End-to-End tests for UC-FW-013: Scene-Bundle and Shared-Core Project Asset Layout.",
+      "category": "e2e",
+      "hash": "sha256:836e4f534973f50d84fc1a645109f1f6984df4a10192f263cdf962e59fdb1036",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_e2e_scene_bundle_and_shared_core_project_layout"
       ]
     },
     "tests/functional/integration/__init__.py": {
