@@ -40,6 +40,7 @@ graph TD
         FW-LPC-CLI["<b>FW-LPC-CLI</b><br>LPC Sprite Creator CLI & Asset Setup"]
         FW-NARRATIVE-CUTSCENES["<b>FW-NARRATIVE-CUTSCENES</b><br>Framework Narrative Execution, Ink Events & Cutscene ActionLists"]
         FW-NAVIGATION-MOVEMENT["<b>FW-NAVIGATION-MOVEMENT</b><br>Framework Walkbox Navigation, A* Pathfinding & Movement Controllers"]
+        FW-PROJECT-LAYOUT["<b>FW-PROJECT-LAYOUT</b><br>Framework Project Structure, Scene-Bundle Asset Layout & Designer Ergonomics"]
         FW-SAVEGAME["<b>FW-SAVEGAME</b><br>Framework Savegame Persistence, Slots & State Restoration"]
         FW-SCENE-RENDERING["<b>FW-SCENE-RENDERING</b><br>Framework Scene Structure, Layered Rendering & Sprite Animation"]
         FW-TESTING["<b>FW-TESTING</b><br>Framework Content Validation, Pytest Plugin & Hygiene Advisories"]
@@ -114,6 +115,12 @@ graph TD
     FW-NAVIGATION-MOVEMENT --> FW-ENGINE-BOOTSTRAP
     FW-NAVIGATION-MOVEMENT --> FW-SCENE-RENDERING
     FW-NAVIGATION-MOVEMENT --> FW-VIEWPORT-CAMERA
+    FW-PROJECT-LAYOUT --> FW-ENGINE-BOOTSTRAP
+    FW-PROJECT-LAYOUT --> FW-SCENE-RENDERING
+    FW-PROJECT-LAYOUT --> FW-I18N
+    FW-PROJECT-LAYOUT --> FW-TESTING
+    FW-PROJECT-LAYOUT --> DSN-PROJECT-IO
+    FW-PROJECT-LAYOUT --> DSN-SHELL
     FW-SAVEGAME --> FW-ENGINE-BOOTSTRAP
     FW-SAVEGAME --> FW-AUDIO
     FW-SAVEGAME --> FW-SCENE-RENDERING
@@ -168,6 +175,7 @@ graph TD
 | `fw` | `[FW-LPC-CLI](./fw/FW-LPC-CLI.md)` | LPC Sprite Creator CLI & Asset Setup | `active` | 2 | [FW-LPC-CLI.md](./fw/FW-LPC-CLI.md) |
 | `fw` | `[FW-NARRATIVE-CUTSCENES](./fw/FW-NARRATIVE-CUTSCENES.md)` | Framework Narrative Execution, Ink Events & Cutscene ActionLists | `ACTIVE` | 5 | [FW-NARRATIVE-CUTSCENES.md](./fw/FW-NARRATIVE-CUTSCENES.md) |
 | `fw` | `[FW-NAVIGATION-MOVEMENT](./fw/FW-NAVIGATION-MOVEMENT.md)` | Framework Walkbox Navigation, A* Pathfinding & Movement Controllers | `ACTIVE` | 4 | [FW-NAVIGATION-MOVEMENT.md](./fw/FW-NAVIGATION-MOVEMENT.md) |
+| `fw` | `[FW-PROJECT-LAYOUT](./fw/FW-PROJECT-LAYOUT.md)` | Framework Project Structure, Scene-Bundle Asset Layout & Designer Ergonomics | `ACTIVE` | 7 | [FW-PROJECT-LAYOUT.md](./fw/FW-PROJECT-LAYOUT.md) |
 | `fw` | `[FW-SAVEGAME](./fw/FW-SAVEGAME.md)` | Framework Savegame Persistence, Slots & State Restoration | `ACTIVE` | 4 | [FW-SAVEGAME.md](./fw/FW-SAVEGAME.md) |
 | `fw` | `[FW-SCENE-RENDERING](./fw/FW-SCENE-RENDERING.md)` | Framework Scene Structure, Layered Rendering & Sprite Animation | `ACTIVE` | 7 | [FW-SCENE-RENDERING.md](./fw/FW-SCENE-RENDERING.md) |
 | `fw` | `[FW-TESTING](./fw/FW-TESTING.md)` | Framework Content Validation, Pytest Plugin & Hygiene Advisories | `ACTIVE` | 4 | [FW-TESTING.md](./fw/FW-TESTING.md) |
