@@ -21,11 +21,12 @@ logger = logging.getLogger(__name__)
 class ManifestSpriteSheet(SpriteSheetAnimationProvider):
     """Parser and loader for YAML/JSON manifest-defined custom spritesheets."""
 
-    def __init__(self, *, manifest_path: Path | str) -> None:
+    def __init__(self, *, manifest_path: Path | str, assets_path: Path | None = None) -> None:
         """Initialize the manifest sprite sheet.
 
         Args:
             manifest_path: Path to the YAML or JSON manifest file.
+            assets_path: Optional assets root directory fallback for manifest image resolution.
         """
         path = Path(manifest_path)
         if not path.is_file() or path.suffix.lower() in BINARY_IMAGE_EXTENSIONS:
@@ -36,6 +37,7 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
                     path = candidate
                     break
         self.manifest_path = path
+        self.assets_path = assets_path
         self._textures_loaded = False
         self.full_sheet: arcade.Texture | None = None
         self.frame_width = 0
@@ -60,9 +62,13 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
             raw_data = load_data_file(path=self.manifest_path)
             manifest = SpriteManifestModel.model_validate(raw_data)
 
-            # Resolve image path relative to the manifest file's directory
+            # Resolve image path relative to the manifest file's directory first, then assets_path
             image_rel_path = manifest.image
             image_path = self.manifest_path.parent / image_rel_path
+            if not image_path.exists() and self.assets_path is not None:
+                fallback_image = self.assets_path / image_rel_path
+                if fallback_image.exists():
+                    image_path = fallback_image
 
             if not image_path.exists():
                 raise FileNotFoundError(f"Sprite sheet image not found at: {image_path}")

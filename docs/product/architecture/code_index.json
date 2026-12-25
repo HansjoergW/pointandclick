@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T10:36:10.010871+00:00",
+  "generated_at": "2026-12-25T16:42:55.675034+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -199,7 +199,7 @@
     "src/pacframework/core/engine/asset_config.py": {
       "summary": "Asset path configuration model with automatic relative resolution and default paths.",
       "layer": "core",
-      "hash": "sha256:19f2d03acafc92dede54a1dd55d3a94c86c1dfbb03b268a79708d004a16ad03b",
+      "hash": "sha256:a3d0050119590eb8e1fc70166eddde8d91f0c6a7732ea6e2198da7290589c7f5",
       "symbols": [
         "AssetConfig"
       ]
@@ -207,7 +207,7 @@
     "src/pacframework/core/engine/game_config.py": {
       "summary": "Top-level game configuration model compositing modular sub-configurations.",
       "layer": "core",
-      "hash": "sha256:fd36331f0af4c09c5a5cd664ea46cc3a1ab1567bc39ddac1eeb3441c5b7d0fb3",
+      "hash": "sha256:42373a06a5cacce592178eaea31741d0a21b341cd4d8be7809834585bdaca8a7",
       "symbols": [
         "AudioConfig",
         "ControlsConfig",
@@ -411,10 +411,13 @@
     "src/pacframework/core/json/loader.py": {
       "summary": "Universal data file loader (JSON & YAML) and SceneLoader.",
       "layer": "core",
-      "hash": "sha256:a99e6c9d1953ae0831c38493c4a84d0cb60b42c994488475673621ff499039a2",
+      "hash": "sha256:5efb09d9c3d3eb83c58bfdbeddf309f222cf82783b38403c2d611326b3cf76f8",
       "symbols": [
         "BINARY_IMAGE_EXTENSIONS",
+        "SCENE_FILE_NAMES",
+        "SceneBundleInfo",
         "SceneLoader",
+        "ZONE_NAME_PATTERN",
         "load_data_file"
       ]
     },
@@ -885,7 +888,7 @@
     "src/pacframework/core/scene/scene_manager.py": {
       "summary": "Scene Manager — Manages the state of the active gameplay scene.",
       "layer": "core",
-      "hash": "sha256:48c91dbb74c9c391a30c5eb0d1df82d0b3aa2ea851df2ca3423edc39567c92ae",
+      "hash": "sha256:adc2d7319a1a0c0ef623a913b1a1416fe085541c56055d59eca0228d1ddd6c07",
       "symbols": [
         "SceneManager",
         "evaluate_condition"
@@ -1022,7 +1025,7 @@
     "src/pacframework/presentation/coordinators/audio_coordinator.py": {
       "summary": "Coordinator for gameplay audio tracks, crossfading, preloading and spatial audio emitters.",
       "layer": "presentation",
-      "hash": "sha256:4a6e2a51f9eda4e1130e28dbd118f6485bb5efc73b7b370728f3a5ab21a2a40e",
+      "hash": "sha256:f8831ed498881f18da7d849bcca00a51c10e820f37bb18d0b9aed86af31d7730",
       "symbols": [
         "GameplayAudioCoordinator"
       ]
@@ -1054,7 +1057,7 @@
     "src/pacframework/presentation/coordinators/scene_coordinator.py": {
       "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
       "layer": "presentation",
-      "hash": "sha256:2059f7a3ab551c9d4c0fab655c3b18bf84675799abf7bb468552653a6a0c867a",
+      "hash": "sha256:c83ff0abde98b06fc093abfb4a4a18069b868b9f14ccc033fe19cbba9f32528f",
       "symbols": [
         "SceneTransitionCoordinator"
       ]
@@ -1086,7 +1089,7 @@
     "src/pacframework/presentation/preview_bootstrap.py": {
       "summary": "Preview bootstrap helper configuring and launching Arcade window for preview mode.",
       "layer": "presentation",
-      "hash": "sha256:710e58bcec1c952aa8a1bf3bff217bdaa8f58bec80fa44c4460cf534391b0115",
+      "hash": "sha256:6ef29947e8ba09ce54e87f7a13f484c3b09c4028ec919769d66c034de1871726",
       "symbols": [
         "create_preview_environment",
         "launch_preview_window"
@@ -1095,7 +1098,7 @@
     "src/pacframework/presentation/rendering/parallax_scenery_renderer.py": {
       "summary": "Parallax Scenery Renderer.",
       "layer": "presentation",
-      "hash": "sha256:db38a43fe8a204f803fb7f0e3c3a03808c27aa54d2d1e76a064cd316c404b57a",
+      "hash": "sha256:812d2f39893057a40ef67dfe8eabb669a5c1420217556f09488e505d0681899a",
       "symbols": [
         "ParallaxSceneryRenderer"
       ]
@@ -1241,7 +1244,7 @@
     "src/pacframework/presentation/ui/scene_section.py": {
       "summary": "Scene Section — Manages scene rendering and interaction within an Arcade View.",
       "layer": "presentation",
-      "hash": "sha256:df57a2b25282a293e9ce2e714ed159e39e01ac6b45e0e68743833b9daef3a886",
+      "hash": "sha256:7ab5386b5f319cb1d3c3557c4509f09f207d4ec7de5816f71992fb444e97c7be",
       "symbols": [
         "SceneSection"
       ]
@@ -1297,7 +1300,7 @@
     "src/pacframework/rendering/animation/manifest.py": {
       "summary": "Manifest-based Sprite Sheet — Parser and texture supplier for custom JSON-defined layout spritesheets.",
       "layer": "rendering",
-      "hash": "sha256:16e8da90af56321426948f3dd3320bbb72496cdb8a55a584848571221c8a1f39",
+      "hash": "sha256:dd069e653f4a1230604dca03afeae27c0cae6b1a82fe4bd14813450fecc38af5",
       "symbols": [
         "ManifestSpriteSheet"
       ]
@@ -1330,7 +1333,7 @@
     "src/pacframework/rendering/drawables/animated_sprite.py": {
       "summary": "Animated sprite scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:8adcb3b8eef3bd72c6869681ec9ea5f162eeed008c94a1ac7c8007374dfdfd59",
+      "hash": "sha256:c5d33f062c72abd76bdff48c46068d56ab8d611a59732ffed3e0f2cb78d1de88",
       "symbols": [
         "AnimatedSpriteDrawable",
         "AnimatedSpriteDrawingModel"
@@ -1347,7 +1350,7 @@
     "src/pacframework/rendering/drawables/moving_image.py": {
       "summary": "Moving image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:9e59ec6b9dcd5b47b229434f11fe94617a1c25ee1df09d855592e1fe272b0d97",
+      "hash": "sha256:f76734d378d53e76fceee7732c20e8880502d35f28432bb8ca9ef512f60ba8f3",
       "symbols": [
         "MovingImageDrawable",
         "MovingImageDrawingModel"
@@ -1364,7 +1367,7 @@
     "src/pacframework/rendering/drawables/static_image.py": {
       "summary": "Static image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:4f84bbb2a53501bed1a371c848b24c9ccbde4b7b0d2eaf3d096515e2e971a11f",
+      "hash": "sha256:81237dd1cb76c77e89296125ee2f35fe19ccb3bd6b0bec0540e4b62a1507d5b8",
       "symbols": [
         "StaticImageDrawable",
         "StaticImageDrawingModel"
@@ -1393,7 +1396,7 @@
     "src/pacframework/rendering/object_sheet.py": {
       "summary": "Object-Sheet Manifest models, region resolution, and sub-region texture loader.",
       "layer": "rendering",
-      "hash": "sha256:38a948896ac9bdfd6cbe3577b161303e441d6902df63a8aaef86763a03675b35",
+      "hash": "sha256:bf2dc16005a2ce9a43df06341e2f828750e9bf9779df353d80fec6bc426d972f",
       "symbols": [
         "MANIFEST_EXTENSIONS",
         "ObjectRegionModel",

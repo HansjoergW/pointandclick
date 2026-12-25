@@ -124,7 +124,10 @@ class SceneTransitionCoordinator:
         previous_scene = self.scene_manager.current_scene.id if self.scene_manager.current_scene else None
 
         if previous_scene is None and self.config.gameplay.scene_file_override is not None:
-            scene = self.scene_manager.load_scene_from_file(path=self.config.gameplay.scene_file_override)
+            scene = self.scene_manager.load_scene_from_file(
+                path=self.config.gameplay.scene_file_override,
+                bundle_dir=self.config.gameplay.scene_bundle_dir,
+            )
         else:
             scene = self.scene_manager.load_scene(scene_id=target_scene)
         self.player.perspective_scaling = resolve_perspective_scaling(

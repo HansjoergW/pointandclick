@@ -91,14 +91,22 @@ class GameplayAudioCoordinator:
         Args:
             scene: The SceneModel containing audio configurations.
         """
+        bundle_dir = self.context.scene_manager.current_scene_bundle_dir
+
         # 1. Music (Declarative audio.music or legacy bgm)
         music_config = scene.audio.music if scene.audio is not None else None
         if music_config:
             if isinstance(music_config, str):
-                music_path = self.config.resolve_asset_path(path_str=music_config)
+                music_path = self.config.resolve_scene_asset_path(
+                    asset_path=music_config,
+                    scene_bundle_dir=bundle_dir,
+                )
                 self.audio.play_music(file_path=music_path, loop=True, crossfade_sec=1.0)
             else:
-                music_path = self.config.resolve_asset_path(path_str=music_config.file)
+                music_path = self.config.resolve_scene_asset_path(
+                    asset_path=music_config.file,
+                    scene_bundle_dir=bundle_dir,
+                )
                 self.audio.play_music(
                     file_path=music_path,
                     loop=music_config.loop,
@@ -107,7 +115,10 @@ class GameplayAudioCoordinator:
                     crossfade_sec=max(music_config.fade_in_sec, 1.0),
                 )
         elif scene.bgm:
-            music_path = self.config.resolve_asset_path(path_str=scene.bgm)
+            music_path = self.config.resolve_scene_asset_path(
+                asset_path=scene.bgm,
+                scene_bundle_dir=bundle_dir,
+            )
             self.audio.play_music(file_path=music_path, loop=True, crossfade_sec=1.0)
         else:
             self.audio.stop_music(fade_out_sec=1.0)
@@ -116,10 +127,16 @@ class GameplayAudioCoordinator:
         ambience_config = scene.audio.ambience if scene.audio is not None else None
         if ambience_config:
             if isinstance(ambience_config, str):
-                amb_path = self.config.resolve_asset_path(path_str=ambience_config)
+                amb_path = self.config.resolve_scene_asset_path(
+                    asset_path=ambience_config,
+                    scene_bundle_dir=bundle_dir,
+                )
                 self.audio.play_ambience(file_path=amb_path, loop=True, fade_in_sec=1.0)
             else:
-                amb_path = self.config.resolve_asset_path(path_str=ambience_config.file)
+                amb_path = self.config.resolve_scene_asset_path(
+                    asset_path=ambience_config.file,
+                    scene_bundle_dir=bundle_dir,
+                )
                 self.audio.play_ambience(
                     file_path=amb_path,
                     loop=ambience_config.loop,
@@ -133,7 +150,12 @@ class GameplayAudioCoordinator:
         self.audio.clear_emitters()
         emitters_config = scene.audio.emitters if scene.audio is not None else []
         for em in emitters_config:
-            resolved_file = str(self.config.resolve_asset_path(path_str=em.file))
+            resolved_file = str(
+                self.config.resolve_scene_asset_path(
+                    asset_path=em.file,
+                    scene_bundle_dir=bundle_dir,
+                )
+            )
             em_resolved = em.model_copy(update={"file": resolved_file})
             self.audio.register_emitter(emitter=em_resolved)
 

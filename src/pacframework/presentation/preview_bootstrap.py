@@ -68,6 +68,7 @@ def create_preview_environment(
     project_root: Path,
     scene_id: str,
     scene_file: Path | None = None,
+    scene_bundle_dir: Path | None = None,
     state_payload: SaveGameDataModel | None = None,
     isolate_scene: bool = True,
     disable_menu: bool = True,
@@ -78,6 +79,7 @@ def create_preview_environment(
         project_root: Project root containing assets/config.
         scene_id: Scene ID to load.
         scene_file: Optional explicit file path to scene definition (e.g. staged scene).
+        scene_bundle_dir: Optional explicit Scene Bundle directory for staged scene asset resolution.
         state_payload: Optional serialized state payload to restore.
         isolate_scene: Whether to suppress scene exit transitions.
         disable_menu: Whether to disable in-game menu chrome.
@@ -91,6 +93,7 @@ def create_preview_environment(
     # Override starting scene and configure preview flags declaratively via GameplayConfig
     config.gameplay.starting_scene = scene_id
     config.gameplay.scene_file_override = scene_file
+    config.gameplay.scene_bundle_dir = scene_bundle_dir
     config.gameplay.allow_scene_transitions = not isolate_scene
     config.gameplay.allow_menu = not disable_menu
 
@@ -114,6 +117,7 @@ def launch_preview_window(
     project_root: Path,
     scene_id: str,
     scene_file: Path | None = None,
+    scene_bundle_dir: Path | None = None,
     state_payload: SaveGameDataModel | None = None,
     isolate_scene: bool = True,
     disable_menu: bool = True,
@@ -125,6 +129,7 @@ def launch_preview_window(
         project_root: Project root directory.
         scene_id: Scene ID to preview.
         scene_file: Optional explicit file path to scene definition (e.g. staged scene).
+        scene_bundle_dir: Optional explicit Scene Bundle directory for staged scene asset resolution.
         state_payload: Optional SaveGameDataModel payload.
         isolate_scene: Whether to suppress scene exits.
         disable_menu: Whether to disable in-game menus.
@@ -134,6 +139,7 @@ def launch_preview_window(
         project_root=project_root,
         scene_id=scene_id,
         scene_file=scene_file,
+        scene_bundle_dir=scene_bundle_dir,
         state_payload=state_payload,
         isolate_scene=isolate_scene,
         disable_menu=disable_menu,

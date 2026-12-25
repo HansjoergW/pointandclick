@@ -94,3 +94,32 @@ def test_manifest_spritesheet_raises_invalid_manifest_for_orphan_png(tmp_path: P
     sheet = ManifestSpriteSheet(manifest_path=png_path)
     with pytest.raises(InvalidAssetManifestError):
         sheet.get_animation_textures(action=AnimationAction.WALK, direction=Direction.NORTH)
+
+
+@pytest.mark.constraint("F-FW-PROJECT-LAYOUT-004-C-002", hash="6b9c2")
+def test_manifest_spritesheet_falls_back_to_assets_path_for_image(tmp_path: Path) -> None:
+    """Verify ManifestSpriteSheet resolves image relative to manifest dir first, then assets_path."""
+    from PIL import Image
+
+    assets_dir = tmp_path / "assets"
+    shared_img = assets_dir / "shared" / "sprites" / "shared_sheet.png"
+    shared_img.parent.mkdir(parents=True)
+    Image.new("RGBA", (32, 32), (255, 255, 255, 255)).save(shared_img)
+
+    bundle_sprites = assets_dir / "scenes" / "room_a" / "sprites"
+    bundle_sprites.mkdir(parents=True)
+    manifest_file = bundle_sprites / "npc.yaml"
+    manifest_file.write_text(
+        "sprite_id: npc\nimage: shared/sprites/shared_sheet.png\n"
+        "frame_size:\n  width: 16\n  height: 16\n"
+        "animations:\n  loop:\n    fps: 4\n    frames: [0]\n",
+        encoding="utf-8",
+    )
+
+    win = arcade.Window(width=200, height=200, visible=False)
+    try:
+        sheet = ManifestSpriteSheet(manifest_path=manifest_file, assets_path=assets_dir)
+        frames = sheet.get_animation_textures(action="loop")
+        assert len(frames) == 1
+    finally:
+        win.close()

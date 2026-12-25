@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-324: Implement Scene-Bundle and Shared-Core Project Asset Layout
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - SpecSession: [SPEC-SESSION-022](../../specs/archive/SPEC-SESSION-022-project-asset-layout.md)
@@ -20,7 +20,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`, `P-CDE-QT6-001`..`016`, `DOC-SPC-006`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `29676cfd-c720-431b-a45a-1e53bd714e8d`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `192de921-bfdb-4d24-ac6f-74de02a08676`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-324-thoughts.md](../../../scratch/TASK-324-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -53,14 +53,14 @@ No modifications allowed during implementation without moving the task back to U
 Replace the legacy flat `assets/data/scenes/` directory convention across `pacframework`, `pacdesigner`, `pacframework.testing`, and `demo_game/` with the canonical **Scene-Bundle + Shared-Core** project asset layout defined in [FW-PROJECT-LAYOUT.md](../../../product/specs/fw/FW-PROJECT-LAYOUT.md). Every Scene becomes a self-contained bundle (`assets/scenes/[<zone>/]<scene_id>/scene.yaml` + local `backgrounds/`, `objects/`, optional `sprites/`, `audio/`, `story.ink`, `i18n/`) with scene-local-first path resolution, while reusable game-wide resources live in `assets/shared/` and `pacdesigner` surfaces the active Scene Bundle's assets first.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Canonical Layout & `AssetConfig` Defaults (`F-FW-PROJECT-LAYOUT-001`, `002`):**
+- [x] **Canonical Layout & `AssetConfig` Defaults (`F-FW-PROJECT-LAYOUT-001`, `002`):**
   - `AssetConfig` defaults `scenes_dir` to `<assets_dir>/scenes`, `shared_dir` to `<assets_dir>/shared`, `items_file` to `<assets_dir>/shared/inventory/items.{yaml,yml,json}`, `player_sprite` to `<assets_dir>/shared/sprites/player/player.yaml`, `ink_story_file` to `<assets_dir>/shared/story/main_story.json` (optional), and `i18n` manifest to `<assets_dir>/shared/i18n/i18n_manifest.{yaml,yml,json}` (optional).
   - Explicit path overrides in `game_config` take precedence without silently falling back on missing explicit paths.
-- [ ] **Scene-Bundle Discovery & Uniqueness (`F-FW-PROJECT-LAYOUT-003`):**
+- [x] **Scene-Bundle Discovery & Uniqueness (`F-FW-PROJECT-LAYOUT-003`):**
   - `SceneLoader` discovers `scene.{yaml,yml,json}` strictly at 0 or 1 `<zone>` level beneath `scenes_dir` (`^[A-Za-z0-9_-]+$`), ignoring deeper subfolders (`objects/`, `sprites/`, `i18n/`).
   - Mismatched `scene.id != bundle_dir.name`, duplicate `scene_id` across Zones, or multiple `scene.{yaml,yml,json}` files in one bundle raise deterministic validation errors.
   - Discovery exposes optional `zone: str | None` metadata while runtime scene lookup/transitions address scenes strictly by `scene_id`.
-- [ ] **Scene-Local-First Asset Path Resolution (`F-FW-PROJECT-LAYOUT-004`):**
+- [x] **Scene-Local-First Asset Path Resolution (`F-FW-PROJECT-LAYOUT-004`):**
   - Relative asset paths in `scene.yaml` resolve against `<scene_bundle_dir>/<path>` first, falling back to `<assets_dir>/<path>`; `shared/...` resolves directly against `<assets_dir>/shared/...`; companion manifests (`Object-Sheet Manifest`, `Sprite-Sheet Manifest`) resolve internal `image` paths relative to the manifest directory first, then `<assets_dir>`.
   - Relative paths escaping `assets_dir` via `..` raise a deterministic validation error.
   - Moving a Scene Bundle between Zones preserves all internal and `shared/` references without editing `scene.yaml`.
@@ -115,7 +115,7 @@ Replace the legacy flat `assets/data/scenes/` directory convention across `pacfr
 - **Declarative Overrides & Behavior Suppression:**
   - Staged preview resolution uses declarative `GameplayConfig.scene_bundle_dir: Path | None = None` passed via CLI/config rather than runtime monkey-patching of `SceneLoader` or `PACGameConfig`.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Framework Core — `AssetConfig`, Scene-Bundle Discovery & Scene-Local Path Resolution (`F-FW-PROJECT-LAYOUT-001..004`)**
+  - [x] **WP1: Framework Core — `AssetConfig`, Scene-Bundle Discovery & Scene-Local Path Resolution (`F-FW-PROJECT-LAYOUT-001..004`)**
     - Source: `src/pacframework/core/engine/asset_config.py`, `src/pacframework/core/engine/game_config.py`, `src/pacframework/core/json/loader.py`, `src/pacframework/core/scene/scene_manager.py`, `src/pacframework/rendering/object_sheet.py`, `src/pacframework/rendering/animation/manifest.py`, `src/pacframework/presentation/preview_bootstrap.py`, `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`
     - Tests: `tests/functional/unit/pacframework/core/engine/test_asset_config.py`, `tests/functional/unit/pacframework/core/engine/test_game_config.py`, `tests/functional/unit/pacframework/core/json/test_loader.py`, `tests/functional/unit/pacframework/core/scene/test_scene_manager.py`, `tests/functional/unit/pacframework/rendering/test_object_sheet.py`, `tests/functional/unit/pacframework/rendering/animation/test_manifest.py`, `tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -219,7 +219,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Updated `AssetConfig` (`shared_dir` + Scene-Bundle/Shared-Core defaults), `PACGameConfig` (`shared_dir`, default `shared/i18n` discovery, `resolve_scene_asset_path` with traversal guard, `GameplayConfig.scene_bundle_dir`), `SceneLoader` (`SceneBundleInfo`, `discover_scene_bundles`, `find_scene_bundle`, ID/uniqueness/format/zone validation), `SceneManager.current_scene_bundle_dir`, `object_sheet.py`, `manifest.py`, `parallax_scenery_renderer.py`, `scene_section.py`, drawables, `audio_coordinator.py`, `scene_coordinator.py`, `preview_bootstrap.py`, `paccli/commands/preview.py`, and `FW-ENGINE-BOOTSTRAP.md` (`F-FW-ENGINE-BOOTSTRAP-002-C-001` hash `7a350`). Migrated synthetic support scenes in `tests/functional/support/resources/scenes/` to Scene Bundles. Targeted WP1 unit tests (52 passed) and `run_qa.py --preflight` passed.
 
 ---
 

@@ -302,3 +302,58 @@ def test_audio_config_defaults_bounds_and_validation() -> None:
         AudioConfig(master_volume=-0.1)
     with pytest.raises(ValidationError):
         AudioConfig(music_volume=1.1)
+
+
+@pytest.mark.feature("F-FW-PROJECT-LAYOUT-004", hash="aff8c")
+@pytest.mark.constraint("F-FW-PROJECT-LAYOUT-004-C-001", hash="83af6")
+@pytest.mark.constraint("F-FW-PROJECT-LAYOUT-004-C-002", hash="6b9c2")
+@pytest.mark.constraint("F-FW-PROJECT-LAYOUT-004-C-003", hash="fbcd3")
+@pytest.mark.constraint("F-FW-PROJECT-LAYOUT-004-C-004", hash="2826d")
+def test_resolve_scene_asset_path_local_first_shared_and_traversal_guard(tmp_path: Path) -> None:
+    """Verify Scene-Local-First resolution, shared/ direct lookup, Zone move invariance, and '..' guard."""
+    assets = tmp_path / "assets"
+    bundle = assets / "scenes" / "town" / "saloon_int"
+    (bundle / "backgrounds").mkdir(parents=True)
+    local_bg = bundle / "backgrounds" / "bg.png"
+    local_bg.write_bytes(b"png")
+
+    shared_obj = assets / "shared" / "objects" / "barrel.yaml"
+    shared_obj.parent.mkdir(parents=True)
+    shared_obj.write_text("sheet_id: barrel\n", encoding="utf-8")
+
+    # Also place a same-named file under shared/backgrounds to prove local wins over shared fallback
+    (assets / "backgrounds").mkdir(parents=True)
+    (assets / "backgrounds" / "bg.png").write_bytes(b"global")
+
+    # Default i18n manifest under shared/i18n auto-discovered
+    i18n_dir = assets / "shared" / "i18n"
+    i18n_dir.mkdir(parents=True)
+    (i18n_dir / "i18n_manifest.yaml").write_text("default_language: en\n", encoding="utf-8")
+
+    cfg = PACGameConfig(assets=AssetConfig(assets_dir=assets))
+    assert cfg.shared_dir == (assets / "shared").resolve()
+    assert cfg.i18n_dir == i18n_dir.resolve()
+
+    # Local wins
+    assert cfg.resolve_scene_asset_path(asset_path="backgrounds/bg.png", scene_bundle_dir=bundle) == local_bg.resolve()
+    # Shared prefix resolves directly to assets/shared/...
+    assert (
+        cfg.resolve_scene_asset_path(asset_path="shared/objects/barrel.yaml", scene_bundle_dir=bundle)
+        == shared_obj.resolve()
+    )
+    # Traversal escaping assets_dir raises ValueError
+    with pytest.raises(ValueError, match="escapes assets_dir"):
+        cfg.resolve_scene_asset_path(asset_path="../../../../etc/passwd", scene_bundle_dir=bundle)
+
+    # Moving bundle to a different Zone preserves resolution without editing paths
+    moved_bundle = assets / "scenes" / "frontier" / "saloon_int"
+    moved_bundle.parent.mkdir(parents=True)
+    bundle.rename(moved_bundle)
+    assert (
+        cfg.resolve_scene_asset_path(asset_path="backgrounds/bg.png", scene_bundle_dir=moved_bundle)
+        == (moved_bundle / "backgrounds" / "bg.png").resolve()
+    )
+    assert (
+        cfg.resolve_scene_asset_path(asset_path="shared/objects/barrel.yaml", scene_bundle_dir=moved_bundle)
+        == shared_obj.resolve()
+    )

@@ -12,7 +12,7 @@ REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[2]
 SUPPORT_RESOURCES_DIR: Final[Path] = REPO_ROOT / "tests" / "functional" / "support" / "resources"
 """Synthetic test resources used by functional tests (CDE-TST-007)."""
 
-SUPPORT_SCENES_DIR: Final[Path] = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+SUPPORT_SCENES_DIR: Final[Path] = SUPPORT_RESOURCES_DIR / "scenes"
 """Synthetic scene definitions."""
 
 SUPPORT_ITEMS_FILE: Final[Path] = SUPPORT_RESOURCES_DIR / "data" / "items.json"

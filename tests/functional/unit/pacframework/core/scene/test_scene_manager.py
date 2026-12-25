@@ -1,7 +1,8 @@
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
-from tests.support.paths import SUPPORT_RESOURCES_DIR
+from tests.support.paths import SUPPORT_RESOURCES_DIR, SUPPORT_SCENES_DIR
 
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
@@ -9,7 +10,7 @@ from pacframework.core.scene.entities import Entity
 from pacframework.core.scene.models import WalkboxModel
 from pacframework.core.scene.scene_manager import SceneManager
 
-SCENES_PATH = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+SCENES_PATH = SUPPORT_SCENES_DIR
 ASSETS_PATH = SUPPORT_RESOURCES_DIR
 
 
@@ -126,3 +127,33 @@ class TestSceneManager:
         scene.scenery.drawings[1].drawbox = None
         obstacles2 = sm.get_active_obstacles()
         assert len(obstacles2) == 2
+
+    def test_load_scene_tracks_current_scene_bundle_dir(self, tmp_path: Path) -> None:
+        """SceneManager stores current_scene_bundle_dir for both bundle loads and staged overrides."""
+        scenes_dir = tmp_path / "assets" / "scenes"
+        bundle_dir = scenes_dir / "noir" / "room_a"
+        bundle_dir.mkdir(parents=True)
+        scene_file = bundle_dir / "scene.yaml"
+        scene_file.write_text(
+            "id: room_a\ntitle: Room A\nplayer:\n  start_point: [10, 10]\n"
+            "  walkboxes:\n    - id: main\n      polygon: [[0, 0], [100, 0], [100, 100], [0, 100]]\n"
+            "scenery: {}\nhotspots: []\n",
+            encoding="utf-8",
+        )
+
+        sm = SceneManager(scenes_path=scenes_dir, assets_path=tmp_path / "assets")
+        sm.load_scene(scene_id="room_a")
+        assert sm.current_scene_bundle_dir == bundle_dir.resolve()
+
+        # Staged file outside scenes_dir resolves bundle_dir by scene.id when explicit bundle_dir is omitted
+        staged = tmp_path / ".pac" / "staging" / "staged_scene.yaml"
+        staged.parent.mkdir(parents=True)
+        staged.write_text(scene_file.read_text(encoding="utf-8"), encoding="utf-8")
+        sm.load_scene_from_file(path=staged)
+        assert sm.current_scene_bundle_dir == bundle_dir.resolve()
+
+        # Explicit bundle_dir override takes precedence
+        explicit_bundle = tmp_path / "custom_bundle"
+        explicit_bundle.mkdir()
+        sm.load_scene_from_file(path=staged, bundle_dir=explicit_bundle)
+        assert sm.current_scene_bundle_dir == explicit_bundle.resolve()

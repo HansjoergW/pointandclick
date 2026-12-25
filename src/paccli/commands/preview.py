@@ -42,6 +42,12 @@ logger = logging.getLogger(__name__)
     help="Optional path to a specific scene YAML/JSON file (e.g. staged scene).",
 )
 @click.option(
+    "--scene-bundle-dir",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    default=None,
+    help="Optional Scene Bundle directory for resolving scene-local assets when --scene-file is staged.",
+)
+@click.option(
     "--isolate-scene/--no-isolate-scene",
     default=True,
     help="Suppress scene change transitions to stay inside the previewed scene.",
@@ -57,6 +63,7 @@ def preview_cmd(
     scene: str | None,
     state_file: Path | None,
     scene_file: Path | None = None,
+    scene_bundle_dir: Path | None = None,
     isolate_scene: bool,
     disable_menu: bool,
 ) -> None:
@@ -96,6 +103,7 @@ def preview_cmd(
         project_root=project,
         scene_id=target_scene,
         scene_file=scene_file,
+        scene_bundle_dir=scene_bundle_dir,
         state_payload=state_payload,
         isolate_scene=isolate_scene,
         disable_menu=disable_menu,

@@ -95,7 +95,14 @@ class AnimatedSpriteDrawable(BaseDrawable):
             from pathlib import Path
 
             raw_path = Path(str(self.model.image))
-            base_candidates = [raw_path]
+            base_candidates: list[Path] = []
+            assets_path: Path | None = None
+            is_shared_prefixed = bool(raw_path.parts) and raw_path.parts[0] == "shared"
+            if self.scene_manager is not None:
+                bundle_dir = self.scene_manager.current_scene_bundle_dir
+                if not raw_path.is_absolute() and not is_shared_prefixed and bundle_dir is not None:
+                    base_candidates.append(bundle_dir / raw_path)
+            base_candidates.append(raw_path)
             if self.scene_manager is not None:
                 assets_path = self.scene_manager.assets_path
                 base_candidates.append(assets_path / raw_path)
@@ -115,7 +122,7 @@ class AnimatedSpriteDrawable(BaseDrawable):
             resolved_path = next((c for c in manifest_candidates if c.exists()), raw_path)
             from pacframework.rendering.animation.manifest import ManifestSpriteSheet
 
-            return ManifestSpriteSheet(manifest_path=resolved_path)
+            return ManifestSpriteSheet(manifest_path=resolved_path, assets_path=assets_path)
         except Exception as e:
             logger.debug("Failed to load animator for %s: %s", self.model.image, e)
             return None

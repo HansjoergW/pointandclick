@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-25T07:16:57.190353+00:00",
+  "generated_at": "2026-12-25T16:42:56.838315+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2332,18 +2332,19 @@
     "tests/functional/unit/pacframework/core/engine/test_asset_config.py": {
       "summary": "Unit tests for AssetConfig path resolution, defaults, and overrides.",
       "category": "unit",
-      "hash": "sha256:cad76cc0bc1c4ed373f873c580ffe44de6a4d2fcfc480e5d45f770ce91324eee",
+      "hash": "sha256:548e022edd53e41e873118cd49285fee57f827a2194e76e64839ec80b0c9c70c",
       "compliance_rules": [],
       "test_cases": [
         "test_asset_config_defaults",
         "test_asset_config_explicit_overrides",
-        "test_asset_config_missing_assets_dir"
+        "test_asset_config_missing_assets_dir",
+        "test_asset_config_optional_ink_story_absent"
       ]
     },
     "tests/functional/unit/pacframework/core/engine/test_game_config.py": {
       "summary": "Unit tests for top-level PACGameConfig parsing, file loading, and sub-config extraction.",
       "category": "unit",
-      "hash": "sha256:727ce9082efb017120d82dec7dcd87df8c162157fa9c92d5f190c67817daff01",
+      "hash": "sha256:cd295e1f3dde55598e22f5cb12922f899996020054ce77e4da153fdeaadd0cab",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_config_defaults_bounds_and_validation",
@@ -2358,6 +2359,7 @@
         "test_pac_game_config_rejects_flat_dict",
         "test_pac_game_config_resolve_asset_path",
         "test_resolution_config_defaults_and_custom",
+        "test_resolve_scene_asset_path_local_first_shared_and_traversal_guard",
         "test_window_config_defaults_and_custom"
       ]
     },
@@ -2512,7 +2514,7 @@
     "tests/functional/unit/pacframework/core/json/test_loader.py": {
       "summary": "Unit tests for universal data loading and SceneLoader (JSON and YAML).",
       "category": "unit",
-      "hash": "sha256:dd9bb2aec176693a5ba760e3c2754d336d4075c316e8e65b7d54ef5a25124797",
+      "hash": "sha256:0eb9b199a5661959792628f868535dedc2b5102c7858996aa03f6dae77928b6f",
       "compliance_rules": [],
       "test_cases": [
         "test_load_data_file_errors",
@@ -2520,6 +2522,9 @@
         "test_load_data_file_rejects_binary_image_with_domain_error",
         "test_scene_loader_discovers_yaml_and_json",
         "test_scene_loader_not_found",
+        "test_scene_loader_rejects_duplicate_ids_and_multi_format_conflicts",
+        "test_scene_loader_rejects_invalid_zone_name",
+        "test_scene_loader_rejects_mismatched_bundle_dir_id",
         "test_scene_loader_valid_scene"
       ]
     },
@@ -3055,7 +3060,7 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:c199fd026ef9d01df891d362aa262ef8d1554b2aa86d5d809a66148a1c6bc41d",
+      "hash": "sha256:b628adb0338c6a9fa201f4117ff5a9cbee69d7e44e8ef09499311c369f90aab9",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneManager",
@@ -3063,11 +3068,13 @@
         "TestSceneManager.test_get_active_walkboxes_filters_by_enabled_if",
         "TestSceneManager.test_hotspot_detection",
         "TestSceneManager.test_load_scene",
+        "TestSceneManager.test_load_scene_tracks_current_scene_bundle_dir",
         "TestSceneManager.test_point_in_walkbox",
         "test_get_active_obstacles",
         "test_get_active_walkboxes_filters_by_enabled_if",
         "test_hotspot_detection",
         "test_load_scene",
+        "test_load_scene_tracks_current_scene_bundle_dir",
         "test_point_in_walkbox"
       ]
     },
@@ -3340,12 +3347,13 @@
     "tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py": {
       "summary": "Unit tests for scene preview isolation and exit suppression.",
       "category": "unit",
-      "hash": "sha256:547e88e379fd7c727db6fdac28c625474a9310eac2fc5058caae40b90ef7fc57",
+      "hash": "sha256:441612c0a120020f42e0fe562da4cc2e36e15d14ea4fc66b6225d826b07a5957",
       "compliance_rules": [],
       "test_cases": [
         "test_preview_disable_menu_suppresses_menu_ui_and_modals",
         "test_preview_environment_with_explicit_scene_file",
         "test_preview_staged_scene_loads_ink_story_and_configures_camera",
+        "test_preview_staged_scene_resolves_scene_local_assets_via_bundle_dir",
         "test_preview_state_payload_restoration",
         "test_preview_window_initializes_world_camera_for_scrolling",
         "test_scene_change_suppression_when_isolated"
@@ -3727,9 +3735,10 @@
     "tests/functional/unit/pacframework/rendering/animation/test_manifest.py": {
       "summary": "Headless tests for the ManifestSpriteSheet loader and parser.",
       "category": "unit",
-      "hash": "sha256:dae17202b539d28e5ac9b9627a8886eb0e5070b379b516eacc7c3a38aafd050a",
+      "hash": "sha256:5e8960f30ea7e971f350d57619285ad4ec24dce221437bb90290540eb1e8a18b",
       "compliance_rules": [],
       "test_cases": [
+        "test_manifest_spritesheet_falls_back_to_assets_path_for_image",
         "test_manifest_spritesheet_invalid_action",
         "test_manifest_spritesheet_not_found",
         "test_manifest_spritesheet_parsing",
@@ -3856,14 +3865,15 @@
     "tests/functional/unit/pacframework/rendering/test_object_sheet.py": {
       "summary": "Unit tests for Object-Sheet Manifest models, region resolution, and sub-region texture loading.",
       "category": "unit",
-      "hash": "sha256:768f286b60c43ac287e550f9232de90be38f51b34c289a8f6237275411e5de64",
+      "hash": "sha256:b25f510ea0fd50d1ba997a86f2aa0a6ee199a86d1bb5b7182fa81980982e9426",
       "compliance_rules": [],
       "test_cases": [
         "test_load_static_image_texture_crops_and_caches",
         "test_load_static_image_texture_flip_x_flip_y_and_cache",
         "test_object_sheet_errors_raise_explicit_engine_exceptions",
         "test_object_sheet_manifest_and_region_validation",
-        "test_resolve_object_sheet_region_assets_path_fallback"
+        "test_resolve_object_sheet_region_assets_path_fallback",
+        "test_resolve_object_sheet_region_scene_local_first"
       ]
     },
     "tests/functional/unit/pacframework/rendering/test_static_image_renderer.py": {
@@ -4192,7 +4202,7 @@
     "tests/support/paths.py": {
       "summary": "Canonical path constants shared by all test categories (CDE-TST-014).",
       "category": "support",
-      "hash": "sha256:f2a52003339edf9db256385514be2643df4ca10f435334bf5db4f0346b0317c3",
+      "hash": "sha256:4026eda9088299ea5bf38b19b785bfab8f3e9cf203c0becf46dd15fa396c917b",
       "compliance_rules": [],
       "test_cases": []
     },
