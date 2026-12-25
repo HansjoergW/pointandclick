@@ -1,0 +1,124 @@
+{
+  "ast_inspection_count": 69,
+  "ast_to_view_ratio": 0.61,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 85710,
+    "src_avg_lines_per_module": 166.9,
+    "src_files": 289,
+    "src_lines": 48231,
+    "test_avg_lines_per_module": 133.3,
+    "test_files": 319,
+    "test_lines": 42532,
+    "test_to_code_ratio": 0.88,
+    "tools_lines": 17526,
+    "total_code_lines": 90763
+  },
+  "commit_hash": "e9a9e7a3928964d0a5b48c32fa5ffcc3596793b2",
+  "commit_timestamp": "2026-12-25T17:33:31+01:00",
+  "effort_to_churn_ratio": 5.6,
+  "failed_commands_count": 14,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2534.0,
+  "impl_cache_read_tokens": 39057152,
+  "impl_failed_commands_count": 14,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 854720,
+  "impl_orientation_calls": 42,
+  "impl_output_tokens": 174706,
+  "impl_tokens_per_100_churn": 13433.7,
+  "impl_tool_calls": 414,
+  "impl_user_turns": 2,
+  "inspected_lines_count": 7250,
+  "inspection_loops": [],
+  "lines_added": 4894,
+  "lines_deleted": 2769,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 111,
+  "module_map_inspections": 1,
+  "net_lines_changed": 2125,
+  "orientation_tool_calls_before_first_edit": 42,
+  "planner_turns": 146,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 15,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 15,
+  "prep_user_turns": 2,
+  "re_edited_files_count": 19,
+  "read_to_write_ratio": 0.9,
+  "recommendations": [
+    "High orientation overhead (42 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (14 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (19 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.62,
+  "task_id": "TASK-324",
+  "task_title": "Implement Scene-Bundle and Shared-Core Project Asset Layout",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 69,
+    "edit_file": 156,
+    "invoke_subagent": 1,
+    "manage_task": 4,
+    "read_file": 113,
+    "run_command": 60,
+    "update_focus": 14,
+    "update_steps": 9,
+    "write_file": 3
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_i18n.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_project_io_persistence.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/tests/integration/views/test_gameplay_camera.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-324-implement-scene-bundle-and-shared-core-project-asset-layout.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/dialogs/scoped_asset_picker.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/testing/pytest_plugin.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 602,
+  "total_tokens_per_100_churn": 13433.7,
+  "total_tool_calls": 429,
+  "user_turns": 4
+}

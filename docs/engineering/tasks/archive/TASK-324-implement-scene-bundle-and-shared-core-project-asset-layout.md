@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-324: Implement Scene-Bundle and Shared-Core Project Asset Layout
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - SpecSession: [SPEC-SESSION-022](../../specs/archive/SPEC-SESSION-022-project-asset-layout.md)
@@ -202,21 +202,22 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1 — Framework Core & Path Resolution:** `asset_config.py`, `game_config.py`, `loader.py`, `scene_manager.py`, `object_sheet.py`, `manifest.py`, `parallax_scenery_renderer.py`, `scene_section.py`, `static_image.py`, `moving_image.py`, `animated_sprite.py`, `scene_coordinator.py`, `audio_coordinator.py`, `preview_bootstrap.py`, `paccli/commands/preview.py`
+- [x] **WP2 — Distributed i18n & Pytest Plugin:** `localization_manager.py`, `context_builder.py`, `pytest_plugin.py`, `validators_scenes.py`, `validators_i18n.py`, `validators_story.py`, `validators_advisories.py`
+- [x] **WP3 — Scene Designer Discovery, Switcher & Scaffolding:** `project_resolver.py`, `document_context.py`, `main_window.py`, `main_window_file_actions.py`, `new_scene_dialog.py`, `preview/models.py`, `subprocess_runner.py`, `preview_actions_coordinator.py`, `drawable_projection.py`
+- [x] **WP4 — Scene-Scoped Asset & Audio Pickers:** `scoped_asset_picker.py`, `audio_preview_picker.py`, `add_drawing_dialog.py`, `drawing_visual_section.py`, `environment_inspector.py`, `layer_inspector.py`, `drawing_audio_section.py`, `audio_inspector.py`, `static_audio_emitter_inspector.py`
+- [x] **WP5 — `demo_game/assets/` Migration, Compliance Rules & User Docs:** `demo_game/assets/**`, `pyproject.toml`, `rules/compliance/game/asset_rules.py`, `docs/engineering/guidelines/game.md`, `docs/user/framework/quickstart.md`, `docs/user/framework/content-author/project-and-config.md`, `GAME-*-SHOWCASE.md`
+- [x] **WP6 — Spec & Use Case Sync:** `FW-PROJECT-LAYOUT.md`, `FW-ENGINE-BOOTSTRAP.md`, `DSN-PROJECT-IO.md`, `UC-FW-013-scene-bundle-and-shared-core-project-layout.md`, `docs/product/usecases/fw/e2e_coverage.yaml`, `docs/product/usecases/dsn/e2e_coverage.yaml`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests:** `test_asset_config.py`, `test_game_config.py`, `test_loader.py`, `test_scene_manager.py`, `test_object_sheet.py`, `test_manifest.py`, `test_preview_bootstrap.py`, `test_localization_manager.py`, `test_pytest_plugin.py`, `test_project_resolver.py` (NEW), `test_document_context.py`, `test_main_window.py`, `test_main_window_file_actions.py`, `test_new_scene_dialog.py`, `test_scoped_asset_picker.py`, `test_audio_preview_picker.py`, plus aligned unit/validator test fixtures.
+- [x] **Integration & E2E Tests:** `test_project_layout_e2e.py` (NEW), `test_workspace_lifecycle_e2e.py`, `demo_game/tests/**`, plus aligned framework & designer E2E sandboxes.
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Updated `AssetConfig`, `PACGameConfig`, `SceneLoader`, `SceneManager`, `object_sheet.py`, `manifest.py`, `parallax_scenery_renderer.py`, `scene_section.py`, drawables, `audio_coordinator.py`, `scene_coordinator.py`, `preview_bootstrap.py`, `paccli/commands/preview.py`, and `FW-ENGINE-BOOTSTRAP.md` (`F-FW-ENGINE-BOOTSTRAP-002-C-001` hash `7a350`). Targeted WP1 tests (52 passed) + preflight passed.
@@ -245,35 +246,50 @@ Executed after implementation is complete to demonstrate compliance with quality
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.32s)
+  [PASS]  Pyright Type Check (Framework) (45.50s)
+  [PASS]  ASE Static Compliance Check (47.59s)
+  [PASS]  Pytest Functional (Framework) (61.19s)
+  [PASS]  Pytest E2E (Scene Designer) (18.66s)
+  [PASS]  Pytest E2E (Framework) (15.57s)
+  [PASS]  Pytest Tools (51.11s)
+  [PASS]  Pytest Repository Scripts (16.12s)
+  [PASS]  Pytest Agent Skills (50.77s)
+  [PASS]  Ruff Format Check (Demo Game) (0.25s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.25s)
+  [PASS]  Pyright Type Check (Demo Game) (6.94s)
+  [PASS]  Pytest Functional (Demo Game) (16.18s)
+  [PASS]  Pytest Compliance (Demo Game) (13.12s)
+  All checks passed! (98.31s elapsed)
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 146 agent steps
+- **Phases (Tools & Turns):** Prep: 15 tools (2 user turns) | Impl: 414 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 42 calls (before first code edit) | Prep Orient: 15 calls
+- **Total Tool Invocations:** 429
+- **Top Tools:** `edit_file`: 156 (36.4%), `read_file`: 113 (26.3%), `call_mcp_tool`: 69 (16.1%), `run_command`: 60 (14.0%), `update_focus`: 14 (3.3%)
+- **Code Churn:** +4894 / -2769 lines (Net: +2125, Total: 7663 across 111 files)
+- **Read-to-Write Ratio:** 0.90 | **AST-to-View Ratio:** 0.61 | **Targeted Inspection Ratio:** 0.62
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (42 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (14 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (19 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- On Windows PowerShell 5.1, avoid `Get-Content -Raw` when merging UTF-8 localization files (such as `ja.yaml`) because PowerShell 5.1 defaults to Windows-1252 and corrupts multibyte characters; use Python `Path.read_text(encoding="utf-8")` / `write_text(..., encoding="utf-8", newline="\n")` instead.
+- When adding `scene_bundle_dir` inheritance defaults to asset pickers (`ScopedAssetPicker`), explicitly provide an opt-out (`inherit_context_bundle=False`) for dialogs creating brand-new unsaved scenes (`NewSceneDialog`) so they do not inherit the previously open scene's bundle directory.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
