@@ -187,3 +187,36 @@ languages:
     loc.set_language(lang_code="de")
     assert loc.t(key="item.key.name") == "Rostiger Schlüssel"
     assert loc.t(key="ui.inventory.title") == "Inventar"
+
+
+@pytest.mark.feature("F-FW-PROJECT-LAYOUT-005", hash="44c42")
+@pytest.mark.constraint("F-FW-PROJECT-LAYOUT-005-C-001", hash="a74e6")
+def test_localization_manager_merges_distributed_scene_catalogs(tmp_path: Path) -> None:
+    """Verify LocalizationManager merges global shared/i18n with scene-local bundle i18n catalogs."""
+    assets = tmp_path / "assets"
+    i18n_dir = assets / "shared" / "i18n"
+    (i18n_dir / "en").mkdir(parents=True)
+    (i18n_dir / "de").mkdir(parents=True)
+    (i18n_dir / "i18n_manifest.yaml").write_text(
+        "default_language: en\nlanguages:\n"
+        "  - {code: en, name: English, english_name: English}\n"
+        "  - {code: de, name: Deutsch, english_name: German}\n",
+        encoding="utf-8",
+    )
+    (i18n_dir / "en" / "common.yaml").write_text("ui.menu.title: Menu\n", encoding="utf-8")
+    (i18n_dir / "de" / "common.yaml").write_text("ui.menu.title: Menü\n", encoding="utf-8")
+
+    scenes_dir = assets / "scenes"
+    bundle = scenes_dir / "town" / "saloon_int"
+    (bundle / "i18n").mkdir(parents=True)
+    (bundle / "scene.yaml").write_text("id: saloon_int\n", encoding="utf-8")
+    (bundle / "i18n" / "en.yaml").write_text("scene.saloon.title: The Saloon\n", encoding="utf-8")
+    (bundle / "i18n" / "de.yaml").write_text("scene.saloon.title: Der Saloon\n", encoding="utf-8")
+
+    loc = LocalizationManager(i18n_dir=i18n_dir, default_language="en", scenes_dir=scenes_dir)
+    assert loc.t(key="ui.menu.title") == "Menu"
+    assert loc.t(key="scene.saloon.title") == "The Saloon"
+
+    loc.set_language(lang_code="de")
+    assert loc.t(key="ui.menu.title") == "Menü"
+    assert loc.t(key="scene.saloon.title") == "Der Saloon"

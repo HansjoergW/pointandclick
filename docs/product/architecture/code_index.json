@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-25T16:42:55.675034+00:00",
+  "generated_at": "2026-12-25T16:46:22.294126+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -27,7 +27,7 @@
     "src/pacframework/builder/context_builder.py": {
       "summary": "Context Builder assembling core engine subsystems into a strongly-typed GameContext.",
       "layer": "builder",
-      "hash": "sha256:1f6d2fbfd45051a35c120b0575f82aedcd859696c13e2f33c40b9c9c0b893cce",
+      "hash": "sha256:31421ccb8650d5ebe3302c0d9042d596a9ca9686d9cb3ee92dd177a56c54517e",
       "symbols": [
         "GameContextBuilder"
       ]
@@ -341,7 +341,7 @@
     "src/pacframework/core/i18n/localization_manager.py": {
       "summary": "Localization Manager — Handles loading and resolving translation keys across languages.",
       "layer": "core",
-      "hash": "sha256:aa60a6a89709a5585d24af732d1f0f5685b7b8d50ce76220162d589a872804db",
+      "hash": "sha256:624a313d640c74ce190497bec99cb14f872662d3c1873c088a503d6cef2b5b1d",
       "symbols": [
         "LocalizationManager"
       ]
@@ -1452,7 +1452,7 @@
     "src/pacframework/testing/pytest_plugin.py": {
       "summary": "Pytest plugin providing automated zero-boilerplate compliance checks for PAC games.",
       "layer": "testing",
-      "hash": "sha256:22d5e59d9a8eb6091e325b5849cac05c03877b304e5b2a0e13ee1219d93e8bc5",
+      "hash": "sha256:4bb0fac5a651e2dadc34a2c8d6604240d06c8ba35c1ddfe1b831bea184390ea4",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
@@ -1466,7 +1466,7 @@
     "src/pacframework/testing/validators_advisories.py": {
       "summary": "Advisory content validation helpers emitting non-blocking PACContentAdvisoryWarning alerts.",
       "layer": "testing",
-      "hash": "sha256:42eb80d2c0be64fbc1b1167f57cbdadc35f5efbc75afb98f9f325023ab8bb0d5",
+      "hash": "sha256:b2f9fe595675c1527635f0d86e8768f5954e664e417fa6fd9415ca3e99505341",
       "symbols": [
         "PACContentAdvisoryWarning",
         "check_content_file_size_advisories",
@@ -1488,7 +1488,7 @@
     "src/pacframework/testing/validators_i18n.py": {
       "summary": "Validation helpers for internationalization (i18n) catalogs.",
       "layer": "testing",
-      "hash": "sha256:0c956124cb89cb084fa9287ca386199f616a2b304b220c9910d46f70fbb0fe00",
+      "hash": "sha256:7ee35d59b5db25d4a6e96c93942a2da50574ed6420d7b64dc172fe8fed7d5eff",
       "symbols": [
         "collect_referenced_i18n_keys",
         "flatten_translation_dict",
@@ -1508,17 +1508,18 @@
       ]
     },
     "src/pacframework/testing/validators_scenes.py": {
-      "summary": "Validation helpers for scene definitions and unique drawing identifiers (ARC-GAM-005).",
+      "summary": "Validation helpers for Scene Bundles, scene-local asset paths, and unique drawing identifiers.",
       "layer": "testing",
-      "hash": "sha256:5daec8fd020ce04374252ec2fadb687c1170455feafdc42eaef69daeaa5572a4",
+      "hash": "sha256:89f34f2dca1eb2e99cb33e0bc0942668673c980b919374b050bbb864fe64c436",
       "symbols": [
+        "validate_scene_bundles",
         "validate_scene_drawing_ids"
       ]
     },
     "src/pacframework/testing/validators_story.py": {
       "summary": "Validation helpers for Ink narrative story knots and visible_if variables referenced across scenes.",
       "layer": "testing",
-      "hash": "sha256:b09f4d737319bfad243127fcc62def9510634254fe69b243141f109ba23e9472",
+      "hash": "sha256:7a1b95aa70fbaf07ffe9383bcb1eae0449e231ed4f7c533d123dc217250bc111",
       "symbols": [
         "collect_ink_source_files",
         "extract_ink_dialogue_keys",

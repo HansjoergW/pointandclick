@@ -11,11 +11,32 @@ _DOTTED_I18N_KEY_PATTERN = re.compile(r"^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+$")
 _NON_I18N_ACTION_PREFIXES = ("ink:", "ink_knot:", "cutscene:", "change_scene:")
 
 
-def _iter_language_files(*, lang_dir: Path) -> list[Path]:
-    """Return sorted YAML/JSON catalog files under a language directory."""
+def _iter_scene_i18n_files(*, scenes_dir: Path | None, lang_code: str) -> list[Path]:
+    """Return sorted scene-local translation files at `<scene_bundle>/i18n/<lang>.{yaml,yml,json}`."""
+    if scenes_dir is None or not scenes_dir.is_dir():
+        return []
+    from pacframework.core.json.loader import SceneLoader
+
+    files: list[Path] = []
+    for bundle in SceneLoader.discover_scene_bundles(scenes_path=scenes_dir):
+        scene_i18n_dir = bundle.bundle_dir / "i18n"
+        if not scene_i18n_dir.is_dir():
+            continue
+        for ext in ("yaml", "yml", "json"):
+            candidate = scene_i18n_dir / f"{lang_code}.{ext}"
+            if candidate.is_file():
+                files.append(candidate)
+    return files
+
+
+def _iter_language_files(*, lang_dir: Path, scenes_dir: Path | None = None, lang_code: str | None = None) -> list[Path]:
+    """Return sorted YAML/JSON catalog files under a language directory plus distributed scene catalogs."""
     file_paths: list[Path] = []
-    for ext in ("*.yaml", "*.yml", "*.json"):
-        file_paths.extend(lang_dir.rglob(ext))
+    if lang_dir.is_dir():
+        for ext in ("*.yaml", "*.yml", "*.json"):
+            file_paths.extend(lang_dir.rglob(ext))
+    effective_lang = lang_code or lang_dir.name
+    file_paths.extend(_iter_scene_i18n_files(scenes_dir=scenes_dir, lang_code=effective_lang))
     return sorted(file_paths)
 
 
@@ -57,26 +78,23 @@ def flatten_translation_dict(*, data: dict[str, Any], prefix: str = "") -> dict[
     return keys
 
 
-def load_language_keys(*, lang_dir: Path) -> dict[str, str]:
-    """Recursively collect all translation keys from YAML and JSON files in a language directory.
+def load_language_keys(*, lang_dir: Path, scenes_dir: Path | None = None) -> dict[str, str]:
+    """Recursively collect all translation keys from global and optional scene-local catalogs.
 
     Args:
         lang_dir: Path to the language root directory.
+        scenes_dir: Optional root scenes directory for distributed scene-local i18n catalogs.
 
     Returns:
         Dictionary mapping all collected keys to translation values.
     """
     keys: dict[str, str] = {}
-    if not lang_dir.is_dir():
+    if not lang_dir.is_dir() and scenes_dir is None:
         return keys
 
     from pacframework.core.json.loader import load_data_file
 
-    file_paths: list[Path] = []
-    for ext in ("*.yaml", "*.yml", "*.json"):
-        file_paths.extend(lang_dir.rglob(ext))
-
-    for file_path in sorted(file_paths):
+    for file_path in _iter_language_files(lang_dir=lang_dir, scenes_dir=scenes_dir, lang_code=lang_dir.name):
         try:
             data = load_data_file(path=file_path)
             if isinstance(data, dict):
@@ -110,12 +128,18 @@ def _resolve_target_languages(*, i18n_dir: Path, default_language: str) -> list[
     ]
 
 
-def validate_i18n_parity(*, i18n_dir: Path, default_language: str = "en") -> None:
+def validate_i18n_parity(
+    *,
+    i18n_dir: Path,
+    default_language: str = "en",
+    scenes_dir: Path | None = None,
+) -> None:
     """Verify that all target language directories contain 100% key parity with the default language.
 
     Args:
         i18n_dir: Directory containing translation catalogs.
         default_language: The default canonical language code (e.g. 'en').
+        scenes_dir: Optional root scenes directory for distributed scene-local i18n catalogs.
 
     Raises:
         FileNotFoundError: If the i18n directory or language directories are missing.
@@ -131,7 +155,7 @@ def validate_i18n_parity(*, i18n_dir: Path, default_language: str = "en") -> Non
         msg = f"Default translation directory not found: {default_dir}"
         raise FileNotFoundError(msg)
 
-    default_keys = set(load_language_keys(lang_dir=default_dir).keys())
+    default_keys = set(load_language_keys(lang_dir=default_dir, scenes_dir=scenes_dir).keys())
     if not default_keys:
         msg = f"Default language '{default_language}' translation catalogue is empty in {default_dir}"
         raise ValueError(msg)
@@ -144,7 +168,7 @@ def validate_i18n_parity(*, i18n_dir: Path, default_language: str = "en") -> Non
             msg = f"Target language directory missing: {lang_dir}"
             raise FileNotFoundError(msg)
 
-        lang_keys = set(load_language_keys(lang_dir=lang_dir).keys())
+        lang_keys = set(load_language_keys(lang_dir=lang_dir, scenes_dir=scenes_dir).keys())
         missing = default_keys - lang_keys
         extra = lang_keys - default_keys
 
@@ -156,12 +180,18 @@ def validate_i18n_parity(*, i18n_dir: Path, default_language: str = "en") -> Non
             raise AssertionError(msg)
 
 
-def validate_i18n_no_duplicate_keys(*, i18n_dir: Path, default_language: str = "en") -> None:
+def validate_i18n_no_duplicate_keys(
+    *,
+    i18n_dir: Path,
+    default_language: str = "en",
+    scenes_dir: Path | None = None,
+) -> None:
     """Verify that no translation key is defined in multiple files within the same language.
 
     Args:
         i18n_dir: Directory containing translation catalogs.
         default_language: The default canonical language code (e.g. 'en').
+        scenes_dir: Optional root scenes directory for distributed scene-local i18n catalogs.
 
     Raises:
         FileNotFoundError: If i18n_dir or any language directory is missing.
@@ -182,29 +212,29 @@ def validate_i18n_no_duplicate_keys(*, i18n_dir: Path, default_language: str = "
             msg = f"Language directory not found: {lang_dir}"
             raise FileNotFoundError(msg)
 
-        seen: dict[str, Path] = {}
-        for file_path in _iter_language_files(lang_dir=lang_dir):
+        seen: dict[str, str] = {}
+        for file_path in _iter_language_files(lang_dir=lang_dir, scenes_dir=scenes_dir, lang_code=lang):
             data = load_data_file(path=file_path)
             if not isinstance(data, dict):
                 continue
             for key in sorted(_flatten_raw_entries(data=data).keys()):
-                rel_path = file_path.relative_to(lang_dir)
+                label = str(file_path.relative_to(lang_dir)) if lang_dir in file_path.parents else str(file_path)
                 if key in seen:
-                    duplicates.append(f"[{lang}] Duplicate key '{key}' in {rel_path} (first defined in {seen[key]})")
+                    duplicates.append(f"[{lang}] Duplicate key '{key}' in {label} (first defined in {seen[key]})")
                 else:
-                    seen[key] = rel_path
+                    seen[key] = label
 
     if duplicates:
         msg = "Duplicate i18n keys detected across catalog files:\n" + "\n".join(duplicates)
         raise AssertionError(msg)
 
 
-def _load_raw_language_entries(*, lang_dir: Path) -> dict[str, Any]:
-    """Load and merge raw flattened entries from all catalog files in a language directory."""
+def _load_raw_language_entries(*, lang_dir: Path, scenes_dir: Path | None = None) -> dict[str, Any]:
+    """Load and merge raw flattened entries from global and optional scene-local catalog files."""
     from pacframework.core.json.loader import load_data_file
 
     merged: dict[str, Any] = {}
-    for file_path in _iter_language_files(lang_dir=lang_dir):
+    for file_path in _iter_language_files(lang_dir=lang_dir, scenes_dir=scenes_dir, lang_code=lang_dir.name):
         data = load_data_file(path=file_path)
         if isinstance(data, dict):
             merged.update(_flatten_raw_entries(data=data))
@@ -234,12 +264,18 @@ def _check_placeholder_parity(
     return errors
 
 
-def validate_i18n_values_and_placeholders(*, i18n_dir: Path, default_language: str = "en") -> None:
+def validate_i18n_values_and_placeholders(
+    *,
+    i18n_dir: Path,
+    default_language: str = "en",
+    scenes_dir: Path | None = None,
+) -> None:
     """Verify that all translation values are non-empty strings with matching {placeholder} tokens.
 
     Args:
         i18n_dir: Directory containing translation catalogs.
         default_language: The default canonical language code (e.g. 'en').
+        scenes_dir: Optional root scenes directory for distributed scene-local i18n catalogs.
 
     Raises:
         FileNotFoundError: If i18n_dir or any language directory is missing.
@@ -258,7 +294,7 @@ def validate_i18n_values_and_placeholders(*, i18n_dir: Path, default_language: s
         if not lang_dir.is_dir():
             msg = f"Language directory not found: {lang_dir}"
             raise FileNotFoundError(msg)
-        merged = _load_raw_language_entries(lang_dir=lang_dir)
+        merged = _load_raw_language_entries(lang_dir=lang_dir, scenes_dir=scenes_dir)
         raw_by_lang[lang] = merged
 
         for key, val in sorted(merged.items()):
@@ -374,9 +410,10 @@ def collect_referenced_i18n_keys(
     refs: dict[str, set[str]] = {}
 
     if scenes_dir is not None and scenes_dir.is_dir():
-        for ext in ("*.yaml", "*.yml", "*.json"):
-            for scene_file in sorted(scenes_dir.glob(ext)):
-                _collect_scene_file_refs(scene_file=scene_file, refs=refs)
+        from pacframework.core.json.loader import SceneLoader
+
+        for bundle in SceneLoader.discover_scene_bundles(scenes_path=scenes_dir):
+            _collect_scene_file_refs(scene_file=bundle.scene_file, refs=refs)
 
     if items_path is not None and items_path.is_file():
         _collect_items_file_refs(items_path=items_path, refs=refs)
@@ -418,7 +455,7 @@ def validate_i18n_key_references(
         msg = f"Default translation directory not found: {default_dir}"
         raise FileNotFoundError(msg)
 
-    default_keys = set(load_language_keys(lang_dir=default_dir).keys())
+    default_keys = set(load_language_keys(lang_dir=default_dir, scenes_dir=scenes_dir).keys())
     referenced = collect_referenced_i18n_keys(
         scenes_dir=scenes_dir,
         items_path=items_path,

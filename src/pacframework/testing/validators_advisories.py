@@ -97,7 +97,7 @@ def check_orphan_i18n_keys(
     if not default_dir.is_dir():
         return []
 
-    default_keys = set(load_language_keys(lang_dir=default_dir).keys())
+    default_keys = set(load_language_keys(lang_dir=default_dir, scenes_dir=scenes_dir).keys())
     referenced = set(
         collect_referenced_i18n_keys(
             scenes_dir=scenes_dir,
@@ -141,13 +141,14 @@ def _collect_cutscene_knots(*, steps: list[Any], refs: set[str]) -> None:
 
 def _collect_scene_knots(*, scenes_dir: Path) -> set[str]:
     """Collect all Ink knots referenced by hotspots, drawing hotspots, and cutscenes."""
+    from pacframework.core.json.loader import SceneLoader
+
     refs: set[str] = set()
-    for ext in ("*.yaml", "*.yml", "*.json"):
-        for scene_file in sorted(scenes_dir.glob(ext)):
-            data = load_data_file(path=scene_file)
-            if not isinstance(data, dict):
-                continue
-            _collect_scene_dict_knots(data=data, refs=refs)
+    for bundle in SceneLoader.discover_scene_bundles(scenes_path=scenes_dir):
+        data = load_data_file(path=bundle.scene_file)
+        if not isinstance(data, dict):
+            continue
+        _collect_scene_dict_knots(data=data, refs=refs)
     return refs
 
 

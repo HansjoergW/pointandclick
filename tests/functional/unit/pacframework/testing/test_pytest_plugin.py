@@ -396,3 +396,63 @@ def test_pac_fixtures(tmp_path: Path) -> None:
     request_none.config.getoption.side_effect = lambda opt, default=None: default
     request_none.path = tmp_path / "non_game_dir" / "test_file.py"
     assert root_fn(request=request_none) == Path.cwd()
+
+
+@pytest.mark.constraint("F-FW-PROJECT-LAYOUT-005-C-003", hash="8c8cb")
+def test_validate_scene_bundles_and_distributed_i18n(tmp_path: Path) -> None:
+    """Verify validate_scene_bundles and distributed i18n parity/reference checks in pytest plugin."""
+    from pacframework.core.engine.game_config import PACGameConfig
+    from pacframework.testing.validators_i18n import validate_i18n_key_references, validate_i18n_parity
+    from pacframework.testing.validators_scenes import validate_scene_bundles
+
+    assets = tmp_path / "assets"
+    (assets / "config").mkdir(parents=True)
+    (assets / "shared" / "inventory").mkdir(parents=True)
+    (assets / "shared" / "inventory" / "items.yaml").write_text("items: []\n", encoding="utf-8")
+    (assets / "shared" / "sprites" / "player").mkdir(parents=True)
+    (assets / "shared" / "sprites" / "player" / "player.yaml").write_text("sprite_id: player\n", encoding="utf-8")
+    (assets / "shared" / "objects").mkdir(parents=True)
+    (assets / "shared" / "objects" / "crate.png").write_bytes(b"png")
+
+    i18n_dir = assets / "shared" / "i18n"
+    (i18n_dir / "en").mkdir(parents=True)
+    (i18n_dir / "de").mkdir(parents=True)
+    (i18n_dir / "i18n_manifest.yaml").write_text(
+        "default_language: en\nlanguages:\n"
+        "  - {code: en, name: English, english_name: English}\n"
+        "  - {code: de, name: Deutsch, english_name: German}\n",
+        encoding="utf-8",
+    )
+    (i18n_dir / "en" / "common.yaml").write_text("ui.ok: OK\n", encoding="utf-8")
+    (i18n_dir / "de" / "common.yaml").write_text("ui.ok: OK\n", encoding="utf-8")
+
+    bundle = assets / "scenes" / "town" / "saloon"
+    (bundle / "backgrounds").mkdir(parents=True)
+    (bundle / "backgrounds" / "bg.png").write_bytes(b"png")
+    (bundle / "i18n").mkdir(parents=True)
+    (bundle / "i18n" / "en.yaml").write_text("scene.saloon.title: Saloon\n", encoding="utf-8")
+    (bundle / "i18n" / "de.yaml").write_text("scene.saloon.title: Saloon DE\n", encoding="utf-8")
+    (bundle / "scene.yaml").write_text(
+        "id: saloon\ntitle: scene.saloon.title\n"
+        "player:\n  start_point: [10, 10]\n"
+        "  walkboxes:\n    - id: main\n      polygon: [[0, 0], [100, 0], [100, 100], [0, 100]]\n"
+        "scenery:\n  background_image: backgrounds/bg.png\n"
+        "  drawings:\n    - id: crate\n      type: static_img_object\n      image: shared/objects/crate.png\n"
+        "      drawbox:\n        bottom_left: [0, 0]\n        top_right: [10, 10]\n"
+        "hotspots: []\n",
+        encoding="utf-8",
+    )
+
+    cfg_file = assets / "config" / "game_config.yaml"
+    cfg_file.write_text("assets:\n  assets_dir: assets\n", encoding="utf-8")
+    cfg = PACGameConfig.from_file(path=cfg_file, base_dir=tmp_path)
+
+    # Valid bundle + distributed i18n passes
+    validate_scene_bundles(config=cfg)
+    validate_i18n_parity(i18n_dir=i18n_dir, default_language="en", scenes_dir=cfg.scenes_dir)
+    validate_i18n_key_references(i18n_dir=i18n_dir, default_language="en", scenes_dir=cfg.scenes_dir)
+
+    # Missing scene asset triggers AssertionError
+    (bundle / "backgrounds" / "bg.png").unlink()
+    with pytest.raises(AssertionError, match="missing scene asset"):
+        validate_scene_bundles(config=cfg)

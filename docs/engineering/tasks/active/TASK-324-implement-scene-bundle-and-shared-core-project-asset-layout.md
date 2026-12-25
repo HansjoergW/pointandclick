@@ -65,7 +65,7 @@ Replace the legacy flat `assets/data/scenes/` directory convention across `pacfr
   - Relative paths escaping `assets_dir` via `..` raise a deterministic validation error.
   - Moving a Scene Bundle between Zones preserves all internal and `shared/` references without editing `scene.yaml`.
   - Staged `Scene Debug View` previews (`.pac/staging/staged_scene.yaml`) resolve scene-local paths against the real `<scene_bundle_dir>` rather than `.pac/staging/`.
-- [ ] **Distributed i18n, Ink Composition & Content Validation (`F-FW-PROJECT-LAYOUT-005`):**
+- [x] **Distributed i18n, Ink Composition & Content Validation (`F-FW-PROJECT-LAYOUT-005`):**
   - `LocalizationManager` loads `assets/shared/i18n/<lang>/` and merges `assets/scenes/[<zone>/]<scene_id>/i18n/<lang>.{yaml,yml,json}`.
   - `pacframework.testing.pytest_plugin` validates Scene Bundles, `scene.id == bundle_dir.name`, global uniqueness, single-format integrity, scene-local/shared asset paths, and distributed i18n catalogs.
 - [ ] **Scene Designer Bundle Discovery, Grouped Switcher & Scaffolding (`F-FW-PROJECT-LAYOUT-006`):**
@@ -119,7 +119,7 @@ Replace the legacy flat `assets/data/scenes/` directory convention across `pacfr
     - Source: `src/pacframework/core/engine/asset_config.py`, `src/pacframework/core/engine/game_config.py`, `src/pacframework/core/json/loader.py`, `src/pacframework/core/scene/scene_manager.py`, `src/pacframework/rendering/object_sheet.py`, `src/pacframework/rendering/animation/manifest.py`, `src/pacframework/presentation/preview_bootstrap.py`, `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`
     - Tests: `tests/functional/unit/pacframework/core/engine/test_asset_config.py`, `tests/functional/unit/pacframework/core/engine/test_game_config.py`, `tests/functional/unit/pacframework/core/json/test_loader.py`, `tests/functional/unit/pacframework/core/scene/test_scene_manager.py`, `tests/functional/unit/pacframework/rendering/test_object_sheet.py`, `tests/functional/unit/pacframework/rendering/animation/test_manifest.py`, `tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Distributed Scene Localization & Pytest Content Validation Plugin (`F-FW-PROJECT-LAYOUT-005`)**
+  - [x] **WP2: Distributed Scene Localization & Pytest Content Validation Plugin (`F-FW-PROJECT-LAYOUT-005`)**
     - Source: `src/pacframework/core/i18n/localization_manager.py`, `src/pacframework/testing/pytest_plugin.py`
     - Tests: `tests/functional/unit/pacframework/core/i18n/test_localization_manager.py`, `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -219,7 +219,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-- **WP1 Completed:** Updated `AssetConfig` (`shared_dir` + Scene-Bundle/Shared-Core defaults), `PACGameConfig` (`shared_dir`, default `shared/i18n` discovery, `resolve_scene_asset_path` with traversal guard, `GameplayConfig.scene_bundle_dir`), `SceneLoader` (`SceneBundleInfo`, `discover_scene_bundles`, `find_scene_bundle`, ID/uniqueness/format/zone validation), `SceneManager.current_scene_bundle_dir`, `object_sheet.py`, `manifest.py`, `parallax_scenery_renderer.py`, `scene_section.py`, drawables, `audio_coordinator.py`, `scene_coordinator.py`, `preview_bootstrap.py`, `paccli/commands/preview.py`, and `FW-ENGINE-BOOTSTRAP.md` (`F-FW-ENGINE-BOOTSTRAP-002-C-001` hash `7a350`). Migrated synthetic support scenes in `tests/functional/support/resources/scenes/` to Scene Bundles. Targeted WP1 unit tests (52 passed) and `run_qa.py --preflight` passed.
+- **WP2 Completed:** Added distributed scene-local i18n loading to `LocalizationManager` and `GameContextBuilder`, updated `validators_i18n.py`, `validators_scenes.py` (`validate_scene_bundles`), `validators_story.py`, `validators_advisories.py`, and `pytest_plugin.py` (`test_scene_bundles`, `main.ink` root discovery). Targeted WP2 unit tests (18 passed) and static checks passed.
 
 ---
 

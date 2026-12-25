@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-25T16:42:56.838315+00:00",
+  "generated_at": "2026-12-25T16:46:24.064751+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2442,14 +2442,15 @@
     "tests/functional/unit/pacframework/core/i18n/test_localization_manager.py": {
       "summary": "Unit tests for LocalizationManager and i18n data models.",
       "category": "unit",
-      "hash": "sha256:969a68566e1702dbecd6335921d968b91833ea35b03b210e076f2261b01dcabd",
+      "hash": "sha256:3512a9a39ae7226a8fdd0cfd65a7874c56bf075451e3fc1eba7e95f0a9e720ce",
       "compliance_rules": [],
       "test_cases": [
         "test_i18n_manifest_model",
         "test_localization_manager_fallback",
         "test_localization_manager_listener_callback",
         "test_localization_manager_loads_manifest_and_resolves_keys",
-        "test_localization_manager_loads_yaml_manifest_and_files"
+        "test_localization_manager_loads_yaml_manifest_and_files",
+        "test_localization_manager_merges_distributed_scene_catalogs"
       ]
     },
     "tests/functional/unit/pacframework/core/i18n/test_models.py": {
@@ -3906,7 +3907,7 @@
     "tests/functional/unit/pacframework/testing/test_pytest_plugin.py": {
       "summary": "Unit tests for pacframework.testing pytest plugin.",
       "category": "unit",
-      "hash": "sha256:025b13aba93dcedaee749bdcebc22e0fd4aa2ba744d798d337b53479c97976b8",
+      "hash": "sha256:35ffb25ceca77ddc7280fdf38708d4a662144257e6171d4044464ab2fcb7762c",
       "compliance_rules": [],
       "test_cases": [
         "test_find_pac_game_root",
@@ -3919,7 +3920,8 @@
         "test_pytest_collect_file_disabled",
         "test_pytest_collect_file_with_explicit_root",
         "test_pytest_collection_modifyitems",
-        "test_resolve_game_config_file"
+        "test_resolve_game_config_file",
+        "test_validate_scene_bundles_and_distributed_i18n"
       ]
     },
     "tests/functional/unit/pacframework/testing/test_validators_advisories.py": {

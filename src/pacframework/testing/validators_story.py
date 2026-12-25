@@ -189,10 +189,11 @@ def validate_ink_knots(*, story_json_path: Path, scenes_dir: Path) -> None:
         msg = f"Scenes directory not found at {scenes_dir}"
         raise FileNotFoundError(msg)
 
+    from pacframework.core.json.loader import SceneLoader
+
     referenced_knots: set[str] = set()
-    for ext in ("*.yaml", "*.yml", "*.json"):
-        for scene_file in sorted(scenes_dir.glob(ext)):
-            _extract_knots_from_file(file_path=scene_file, referenced_knots=referenced_knots)
+    for bundle in SceneLoader.discover_scene_bundles(scenes_path=scenes_dir):
+        _extract_knots_from_file(file_path=bundle.scene_file, referenced_knots=referenced_knots)
 
     story_content = story_json_path.read_text(encoding="utf-8")
     story = Story(story_content)
@@ -287,12 +288,13 @@ def validate_scene_visible_if_variables(*, story_json_path: Path, scenes_dir: Pa
         msg = f"Scenes directory not found at {scenes_dir}"
         raise FileNotFoundError(msg)
 
+    from pacframework.core.json.loader import SceneLoader
+
     declared_vars = _extract_declared_ink_vars(story_json_path=story_json_path)
     unknown_refs: list[str] = []
 
-    for ext in ("*.yaml", "*.yml", "*.json"):
-        for scene_file in sorted(scenes_dir.glob(ext)):
-            unknown_refs.extend(_find_unknown_vars_in_file(scene_file=scene_file, declared_vars=declared_vars))
+    for bundle in SceneLoader.discover_scene_bundles(scenes_path=scenes_dir):
+        unknown_refs.extend(_find_unknown_vars_in_file(scene_file=bundle.scene_file, declared_vars=declared_vars))
 
     if unknown_refs:
         msg = "Scene visible_if references undeclared Ink variables:\n" + "\n".join(unknown_refs)

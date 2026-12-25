@@ -28,6 +28,7 @@ from pacframework.testing.validators_items import (
     validate_item_narrative_duality,
 )
 from pacframework.testing.validators_scenes import (
+    validate_scene_bundles,
     validate_scene_drawing_ids,
 )
 from pacframework.testing.validators_story import (
@@ -144,8 +145,10 @@ class PACComplianceFile(pytest.File):
         """Resolve the optional .ink source path paired with the configured compiled story JSON."""
         if config.ink_story_file is None:
             return None
-        candidate = config.ink_story_file.with_suffix(".ink")
-        return candidate if candidate.is_file() else None
+        for candidate in (config.ink_story_file.with_suffix(".ink"), config.ink_story_file.parent / "main.ink"):
+            if candidate.is_file():
+                return candidate
+        return None
 
     def _collect_i18n_items(self, *, config: PACGameConfig, story_ink_path: Path | None) -> list[pytest.Item]:
         """Collect hard i18n compliance checks."""
@@ -161,20 +164,22 @@ class PACComplianceFile(pytest.File):
             self._make_item(
                 name="test_i18n_parity",
                 compliance_id="I18N-PAR-001",
-                validator_func=lambda: validate_i18n_parity(i18n_dir=i18n_dir, default_language=default_lang),
+                validator_func=lambda: validate_i18n_parity(
+                    i18n_dir=i18n_dir, default_language=default_lang, scenes_dir=scenes_dir
+                ),
             ),
             self._make_item(
                 name="test_i18n_no_duplicate_keys",
                 compliance_id="I18N-DUP-001",
                 validator_func=lambda: validate_i18n_no_duplicate_keys(
-                    i18n_dir=i18n_dir, default_language=default_lang
+                    i18n_dir=i18n_dir, default_language=default_lang, scenes_dir=scenes_dir
                 ),
             ),
             self._make_item(
                 name="test_i18n_values_and_placeholders",
                 compliance_id="I18N-VAL-001",
                 validator_func=lambda: validate_i18n_values_and_placeholders(
-                    i18n_dir=i18n_dir, default_language=default_lang
+                    i18n_dir=i18n_dir, default_language=default_lang, scenes_dir=scenes_dir
                 ),
             ),
             self._make_item(
@@ -328,8 +333,15 @@ class PACComplianceFile(pytest.File):
                 )
             )
 
-        # Scene drawing identifiers uniqueness (ARC-GAM-005-C-01)
+        # Scene Bundle & drawing identifiers validation
         if config.scenes_dir is not None and config.scenes_dir.is_dir():
+            items.append(
+                self._make_item(
+                    name="test_scene_bundles",
+                    compliance_id="F-FW-PROJECT-LAYOUT-005-C-003",
+                    validator_func=lambda: validate_scene_bundles(config=config),
+                )
+            )
             items.append(
                 self._make_item(
                     name="test_scene_drawing_ids",

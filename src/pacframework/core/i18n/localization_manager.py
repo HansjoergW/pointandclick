@@ -8,7 +8,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from pacframework.core.i18n.models import I18nManifest, LanguageInfo
-from pacframework.core.json.loader import load_data_file
+from pacframework.core.json.loader import SceneLoader, load_data_file
 
 logger = logging.getLogger(__name__)
 
@@ -16,14 +16,22 @@ logger = logging.getLogger(__name__)
 class LocalizationManager:
     """Centralized i18n service resolving translation keys to localized strings."""
 
-    def __init__(self, *, i18n_dir: Path | str, default_language: str = "en") -> None:
-        """Initialize LocalizationManager with root i18n directory path.
+    def __init__(
+        self,
+        *,
+        i18n_dir: Path | str,
+        default_language: str = "en",
+        scenes_dir: Path | str | None = None,
+    ) -> None:
+        """Initialize LocalizationManager with root i18n directory path and optional scenes directory.
 
         Args:
-            i18n_dir: Directory containing i18n manifest and language directories.
+            i18n_dir: Directory containing global i18n manifest and language directories.
             default_language: Fallback language code if manifest is missing or key is absent.
+            scenes_dir: Optional root scenes directory for discovering distributed scene-local i18n catalogs.
         """
         self.i18n_dir: Path = Path(i18n_dir).resolve()
+        self.scenes_dir: Path | None = Path(scenes_dir).resolve() if scenes_dir is not None else None
         self.default_language: str = default_language
         self.current_language: str = default_language
         self._manifest: I18nManifest = I18nManifest(default_language=default_language)
@@ -88,10 +96,36 @@ class LocalizationManager:
             elif isinstance(value, str):
                 target_dict[full_key] = value
 
+    def _iter_scene_i18n_files(self, *, lang_code: str) -> list[Path]:
+        """Discover scene-local translation catalogs at `<scene_bundle>/i18n/<lang>.{yaml,yml,json}`."""
+        if self.scenes_dir is None or not self.scenes_dir.is_dir():
+            return []
+        files: list[Path] = []
+        for bundle in SceneLoader.discover_scene_bundles(scenes_path=self.scenes_dir):
+            scene_i18n_dir = bundle.bundle_dir / "i18n"
+            if not scene_i18n_dir.is_dir():
+                continue
+            for ext in ("yaml", "yml", "json"):
+                candidate = scene_i18n_dir / f"{lang_code}.{ext}"
+                if candidate.is_file():
+                    files.append(candidate)
+        return files
+
+    def _load_language_strings(self, *, lang_code: str) -> dict[str, str]:
+        """Load global language strings merged with distributed scene-local catalogs."""
+        strings = self._load_domain_strings_from_dir(lang_dir=self.i18n_dir / lang_code)
+        for file_path in self._iter_scene_i18n_files(lang_code=lang_code):
+            try:
+                data = load_data_file(path=file_path)
+                if isinstance(data, dict):
+                    self._flatten_json_dict(data=data, target_dict=strings)
+            except Exception:
+                logger.exception("Error reading scene translation file %s", file_path)
+        return strings
+
     def _load_default_strings(self) -> None:
         """Load default language strings used for fallback resolution."""
-        default_dir = self.i18n_dir / self.default_language
-        self._default_strings = self._load_domain_strings_from_dir(lang_dir=default_dir)
+        self._default_strings = self._load_language_strings(lang_code=self.default_language)
 
     def set_language(self, *, lang_code: str, notify: bool = True) -> None:
         """Switch the active language and reload active translation strings.
@@ -101,11 +135,10 @@ class LocalizationManager:
             notify: If True, invokes all registered language change listeners.
         """
         self.current_language = lang_code
-        lang_dir = self.i18n_dir / lang_code
         if lang_code == self.default_language:
             self._current_strings = self._default_strings
         else:
-            self._current_strings = self._load_domain_strings_from_dir(lang_dir=lang_dir)
+            self._current_strings = self._load_language_strings(lang_code=lang_code)
 
         logger.info("Switched language to '%s' (%d active strings)", lang_code, len(self._current_strings))
 
