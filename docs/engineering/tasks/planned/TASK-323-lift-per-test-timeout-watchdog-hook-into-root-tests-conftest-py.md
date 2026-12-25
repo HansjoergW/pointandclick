@@ -1,0 +1,179 @@
+---
+id: TASK-323
+title: Lift Per-Test Timeout Watchdog Hook into Root tests/conftest.py
+type: task
+status: planned
+task_type: HARNESS_OPTIMIZATION
+description: "Task TASK-323: Lift Per-Test Timeout Watchdog Hook into Root tests/conftest.py."
+tags: [task, harness_optimization]
+---
+
+# TASK-323: Lift Per-Test Timeout Watchdog Hook into Root tests/conftest.py
+
+## metadata
+- **Status:** READY_TO_IMPLEMENT
+- **Task Type:** HARNESS_OPTIMIZATION
+- **References:**
+  - Trigger Retrospective: [TASK-322](../archive/TASK-322-implement-designer-new-scene-dialog-unsaved-changes-exit-guard-and-load-time-static-object-mirroring.md)
+  - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-TST-003`, `CDE-TST-006`, `CDE-TST-007`, `CDE-TST-011`, `CDE-PYT-004`)
+- **Traceability & History (For Analysis):**
+  - **Preparation Conversation ID:** `9ff9c84e-9c4d-459b-afc1-7dbae7c187b4`
+  - **Implementation Conversation ID:** `None`
+  - **Retrospective Conversation ID:** `None`
+  - **Design & Thought Log:** [TASK-323-thoughts.md](../../../scratch/TASK-323-thoughts.md) (Optional)
+  - **Execution Logs Archive:**
+    - Preparation Logs: [TASK-323-preparation-logs.zip](./TASK-323-preparation-logs.zip) (Optional)
+    - Implementation Logs: [TASK-323-logs.zip](./TASK-323-logs.zip) (Created during implementation archiving)
+    - Retrospective Logs: [TASK-323-retro-logs.zip](./TASK-323-retro-logs.zip) (Optional)
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **Strict 3-Stage Orientation Funnel (Module-Map -> AST MCP -> Targeted View):**
+  1. **Bird's Eye:** Consult `docs/product/architecture/module_map.md` or call `call_mcp_tool(ServerName="ast-inspector", ToolName="ast_get_map", Arguments={})` to identify subsystem responsibilities and package entrypoints before touching unfamiliar modules.
+  2. **AST Navigation (MCP Primary):** Explore package inventories, symbol signatures, methods, docstrings, dependencies, refactoring impact, class hierarchies, and test suites directly via `call_mcp_tool(ServerName="ast-inspector", ...)` (`ast_get_map`, `ast_get_modules`, `ast_find_symbol`, `ast_get_outline`, `ast_get_imports`, `ast_get_signature`, `ast_get_body`, `ast_get_callers`, `ast_get_subclasses`, `ast_get_impact`, `ast_find_tests`, `ast_get_test_func`). Fall back to `inspect_ast.py` CLI only if the MCP server is unavailable.
+  3. **Targeted View Only:** Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited. `view_file` is reserved exclusively for pinpointing exact line ranges immediately before applying edits with `replace_file_content`.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+<!--
+To be filled out during the task planning phase and frozen after review. 
+No modifications allowed during implementation without moving the task back to UNDER_REVIEW.
+-->
+
+### 1. Goal
+Eliminate silent indefinite hangs in headless PySide6 unit tests (observed during `TASK-322` when `MainWindow.closeEvent` triggered a modal `QMessageBox` during `qtbot` teardown) by lifting and deduplicating the existing 20s per-test `pytest_runtest_protocol` watchdog hook from the two E2E `conftest.py` files into root `tests/conftest.py`. Every pytest test under `tests/` (unit, integration, compliance, and E2E) will automatically inherit fail-fast timeout protection with full thread traceback dumps and zero new third-party dependencies.
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] Root `tests/conftest.py` defines a single `@pytest.hookimpl(hookwrapper=True) def pytest_runtest_protocol(...)` watchdog enforcing a hard 20s per-test timeout (covering setup, call, and teardown) for all tests collected under `tests/`.
+- [ ] When `--slowmo > 0` is supplied (for visual E2E debugging), the watchdog automatically scales to `120.0s`; when `--slowmo` is absent or `0` (such as unit test runs), it defaults safely to `20.0s` without raising `ValueError`.
+- [ ] On timeout, the watchdog writes the offending `item.nodeid` and `faulthandler.dump_traceback(all_threads=True)` to `build/test_timeout_last.log`, prints a concise diagnostic line to stdout (`os.write(1, ...)`), and terminates via `os._exit(1)`.
+- [ ] The duplicated `pytest_runtest_protocol` hooks (and now-unused `faulthandler`/`threading` imports) are cleanly removed from `tests/functional/e2e/pacdesigner/conftest.py` and `tests/functional/e2e/pacframework/conftest.py`.
+- [ ] A targeted unit/dry-run verification confirms the watchdog helper resolves timeout durations cleanly (20s default, 120s slowmo) and triggers timeout handling deterministically without affecting normal test execution.
+- [ ] Full `poetry run python run_qa.py` passes cleanly (15/15) with zero compliance violations.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+
+#### Target Friction / Governance Scope
+- **Source / Trigger:** `TASK-322` Retrospective — headless Qt `MainWindow.closeEvent` modal dialog caused `test_undo_shortcut_filter.py` (under `tests/functional/unit/pacdesigner/app/`) to hang indefinitely (>6 min) because the existing 20s `pytest_runtest_protocol` watchdog only existed inside `tests/functional/e2e/*/conftest.py`.
+- **Affected Skills / Scripts / Rules:** `tests/conftest.py`, `tests/functional/e2e/pacdesigner/conftest.py`, `tests/functional/e2e/pacframework/conftest.py`.
+
+- **Data Model Changes:** None.
+- **Interface & API Changes:**
+  - `tests/conftest.py`:
+    - Add helper `_resolve_test_timeout_seconds(*, config: pytest.Config) -> float` (returns `120.0` if `--slowmo` option is registered and `> 0`, else `20.0`; safely handles `ValueError` if `--slowmo` is not registered when running a subset of tests outside `tests/functional/e2e/`).
+    - Add helper `_handle_test_timeout(*, nodeid: str, timeout_s: float, log_path: Path = Path("build") / "test_timeout_last.log") -> None` (writes offending `nodeid` + `faulthandler.dump_traceback(all_threads=True)` to `log_path`, emits a concise stdout diagnostic via `os.write(1, ...)`, and exits via `os._exit(1)`). Allowing `log_path` injection ensures isolated deterministic testing via `tmp_path` (`CDE-TST-007`).
+    - Add `@pytest.hookimpl(hookwrapper=True) def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None) -> Generator[None, None, None]:` using `threading.Timer(timeout_s, lambda: _handle_test_timeout(nodeid=item.nodeid, timeout_s=timeout_s))`.
+  - `tests/functional/e2e/pacdesigner/conftest.py` & `tests/functional/e2e/pacframework/conftest.py`:
+    - Remove duplicated `pytest_runtest_protocol` hooks and unused `faulthandler`/`threading` imports (keep `os` where still used for `QT_QPA_PLATFORM` / remove if unused).
+- **Design Decisions & Patterns:**
+  - **Single Root Hook (DRY & Zero Dependencies):** Consolidating into root `tests/conftest.py` avoids adding `pytest-timeout` as a new dependency while protecting all unit, compliance, tools, and E2E tests uniformly.
+  - **Safe `--slowmo` Lookup:** Since `--slowmo` is registered in `tests/functional/e2e/conftest.py`, running `pytest tests/functional/unit/...` alone does not register `--slowmo`. `_resolve_test_timeout_seconds` catches `ValueError` from `config.getoption("--slowmo")` and falls back to `20.0s` cleanly.
+  - **No Slow Test False Positives:** Verify during full `run_qa.py` that no legitimate individual test exceeds 20s (all current unit/E2E/compliance tests execute well under 10s per test).
+- **Declarative Overrides & Behavior Suppression:** None.
+- **Target Files & Work Packages:**
+  - [ ] **WP1: Lift & Deduplicate Per-Test Watchdog Hook + Verification Test**
+    - Source / Harness: `tests/conftest.py`, `tests/functional/e2e/pacdesigner/conftest.py`, `tests/functional/e2e/pacframework/conftest.py`
+    - Tests: `tests/functional/integration/pacframework/test_conftest_watchdog.py` (NEW — compliant with `CDE-TST-003-C-01` & `CDE-TST-006-C-01`; verifies `_resolve_test_timeout_seconds` handles missing/zero/positive `--slowmo`, verifies `_handle_test_timeout` writes traceback logs to `tmp_path` and calls `os._exit(1)`, and verifies the watchdog cancels cleanly on normal test completion)
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP2: Compliance, Independent Audit & Full Quality Gate**
+    - Verification: Independent read-only subagent audit (`research`, `Model="flash"`) + `poetry run python run_qa.py` (confirming 15/15 PASS and zero false-positive timeouts across the entire test suite) -> final atomic commit.
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
+  | :--- | :--- | :--- | :--- | :--- |
+  | `tests/conftest.py` | Test | 56 | +35 | Keep (green zone, ~91 LOC) |
+  | `tests/functional/e2e/pacdesigner/conftest.py` | Test | 136 | -25 | Keep (green zone, ~111 LOC) |
+  | `tests/functional/e2e/pacframework/conftest.py` | Test | 127 | -30 | Keep (green zone, ~97 LOC) |
+  | `tests/functional/integration/pacframework/test_conftest_watchdog.py` | Test | 0 (NEW) | +60 | New focused integration test |
+- **ADR Reference:** None required (internal pytest harness deduplication).
+
+---
+
+## II. HOW (Implementation Log)
+<!--
+To be filled out continuously by the executing Agent / Developer during implementation.
+-->
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+*(If deviations were necessary, document them here explicitly with justification)*
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [ ] **Component: [Component Name]**
+  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+
+#### Test Code Changes (New & Modified Tests)
+- [ ] **Unit Tests**
+  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
+- [ ] **Integration & Smoke Tests**
+  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+
+### 3. Execution Log / Notes
+[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+
+---
+
+## III. QA (Validation & Quality Gate)
+<!--
+Executed after implementation is complete to demonstrate compliance with quality standards.
+-->
+
+### 1. Automated Verification
+- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
+- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected.
+- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [ ] Modified skill, rule, or governance script verified via test or dry-run
+- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+
+### 3. Test & Verification Output
+```bash
+# Copy and paste the terminal output of the successful test runs here
+```
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+<!--
+Automatically populated by finalize-task or filled out during task closing.
+Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
+-->
+
+### 1. Quantitative Metrics
+<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
+- **Turns & Steps:** [Turns / Tool Calls]
+- **Tool Distribution:** [Tool Percentages]
+- **Code Churn:** [Lines added/deleted/net]
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:** [Files inspected >= 4 times]
+- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+
+### 3. Detected Recurrences & Lessons Evaluated
+- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+
+### 4. Actionable Lessons Learned for Repository
+<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+<!--
+Steps to execute when closing the task.
+-->
+- [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-323-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+
