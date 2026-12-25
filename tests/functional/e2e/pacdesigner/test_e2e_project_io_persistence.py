@@ -35,10 +35,12 @@ def _assert_all_2d_coords_use_flow_sequences(*, saved_text: str) -> None:
 
 
 def _create_second_scene(*, designer_sandbox: Path) -> Path:
-    """Create a second valid scene YAML file in the sandbox scenes directory."""
-    scenes_dir = designer_sandbox / "assets" / "data" / "scenes"
-    src_scene = scenes_dir / "room_test.yaml"
-    second_scene = scenes_dir / "room_second.yaml"
+    """Create a second valid Scene Bundle YAML file in the sandbox scenes directory."""
+    scenes_dir = designer_sandbox / "assets" / "scenes"
+    src_scene = scenes_dir / "room_test" / "scene.yaml"
+    second_bundle = scenes_dir / "room_second"
+    second_bundle.mkdir(parents=True, exist_ok=True)
+    second_scene = second_bundle / "scene.yaml"
     shutil.copy2(src_scene, second_scene)
     data = yaml.safe_load(second_scene.read_text(encoding="utf-8"))
     data["id"] = "room_second"
@@ -190,7 +192,7 @@ def _assert_restored_two_scenes(
     restored_driver = driver.create_window_for_project(project_root=designer_sandbox)
     try:
         assert restored_driver.context.file_path is not None
-        assert restored_driver.context.file_path.name == "room_second.yaml"
+        assert restored_driver.context.file_path.parent.name == "room_second"
         assert not restored_driver.is_pane_checked(pane="guide")
         assert restored_driver.get_canvas_zoom() == pytest.approx(scene2_state[0], abs=0.05)
         assert restored_driver.get_canvas_pan() == pytest.approx(scene2_state[1], abs=1.0)
@@ -248,7 +250,7 @@ def test_project_io_session_restore_and_per_scene_settings(
 
     driver.step("Step 4: Verify graceful fallback when last_opened_scene is missing on disk")
     ws_data = json.loads(ws_file.read_text(encoding="utf-8"))
-    ws_data["last_opened_scene"] = "assets/data/scenes/missing_scene.yaml"
+    ws_data["last_opened_scene"] = "assets/scenes/missing_scene/scene.yaml"
     ws_file.write_text(json.dumps(ws_data), encoding="utf-8", newline="\n")
 
     fallback_driver = driver.create_window_for_project(project_root=designer_sandbox)
@@ -305,7 +307,7 @@ def test_project_io_dirty_switch_external_change_and_preview_cleanup(
     with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Save):
         driver.select_scene_in_toolbar(name_contains="room_test")
     assert driver.context.scene.id == "room_test"
-    assert (designer_sandbox / "assets" / "data" / "scenes" / "room_second.yaml").read_text(
+    assert (designer_sandbox / "assets" / "scenes" / "room_second" / "scene.yaml").read_text(
         encoding="utf-8"
     ) != room_second_before
 
@@ -313,12 +315,12 @@ def test_project_io_dirty_switch_external_change_and_preview_cleanup(
     _verify_external_disk_watcher(driver=driver)
 
     driver.step("Step 5: Fresh MainWindow initializes default in-memory scene without writing YAML to disk")
-    scenes_before = set((designer_sandbox / "assets" / "data" / "scenes").glob("*.yaml"))
+    scenes_before = set((designer_sandbox / "assets" / "scenes").rglob("scene.yaml"))
     empty_driver = driver.create_empty_shell_driver()
     try:
         assert empty_driver.context.scene.id != ""
         assert empty_driver.context.file_path is None
-        assert set((designer_sandbox / "assets" / "data" / "scenes").glob("*.yaml")) == scenes_before
+        assert set((designer_sandbox / "assets" / "scenes").rglob("scene.yaml")) == scenes_before
     finally:
         empty_driver.close_window()
 

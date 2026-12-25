@@ -23,6 +23,15 @@ def test_declarative_config_conventions_and_registry(
 
     driver.step("Step 1: Write declarative game_config.yaml with convention defaults and load it")
     config_path = driver.write_config_file(filename="game_config.yaml", fmt="yaml", starting_scene="scene_primary")
+    synth_assets = tmp_path / "synthetic_assets"
+    (synth_assets / "shared" / "inventory").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(synth_assets / "data" / "items.json", synth_assets / "shared" / "inventory" / "items.json")
+    (synth_assets / "shared" / "sprites" / "player").mkdir(parents=True, exist_ok=True)
+    shutil.copytree(
+        synth_assets / "sprites" / "player", synth_assets / "shared" / "sprites" / "player", dirs_exist_ok=True
+    )
+    (synth_assets / "shared" / "story").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(synth_assets / "story" / "main_story.json", synth_assets / "shared" / "story" / "main_story.json")
     loaded = driver.load_config_from_file(path=config_path)
     assert loaded.assets.scenes_dir is not None
     assert loaded.assets.scenes_dir.name == "scenes"
@@ -39,7 +48,7 @@ def test_declarative_config_conventions_and_registry(
 
     driver.step("Step 3: Copy scenes to genuinely non-default custom_rooms/ dir, boot via fluent builder & registry")
     custom_scenes_dir = tmp_path / "custom_rooms"
-    shutil.copytree(tmp_path / "synthetic_assets" / "data" / "scenes", custom_scenes_dir)
+    shutil.copytree(tmp_path / "synthetic_assets" / "scenes", custom_scenes_dir)
     override_path = driver.write_config_file(
         filename="override_config.json",
         fmt="json",

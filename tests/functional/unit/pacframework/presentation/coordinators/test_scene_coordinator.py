@@ -139,6 +139,7 @@ def test_scene_coordinator_loads_scene_file_override_on_initial_load(coordinator
     mock_bus = MagicMock(spec=EventBus)
     staged_path = Path("staged_room.yaml")
     coordinator_deps["config"].gameplay.scene_file_override = staged_path
+    coordinator_deps["config"].gameplay.scene_bundle_dir = None
     coordinator_deps["scene_manager"].current_scene = None
 
     coord = SceneTransitionCoordinator(
@@ -160,7 +161,10 @@ def test_scene_coordinator_loads_scene_file_override_on_initial_load(coordinator
 
     coord.change_scene(target_scene="staged_room")
 
-    coordinator_deps["scene_manager"].load_scene_from_file.assert_called_once_with(path=staged_path)
+    coordinator_deps["scene_manager"].load_scene_from_file.assert_called_once_with(
+        path=staged_path,
+        bundle_dir=None,
+    )
     coordinator_deps["scene_manager"].load_scene.assert_not_called()
     coordinator_deps["camera_controller"].set_bounds.assert_called_once()
     mock_bus.publish.assert_called_once_with(

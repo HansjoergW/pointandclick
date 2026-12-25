@@ -44,7 +44,8 @@ def test_validate_ink_knots_success_and_failure(tmp_path: Path) -> None:
     story_path.write_text(json.dumps(story_data), encoding="utf-8")
 
     scenes_dir = tmp_path / "scenes"
-    scenes_dir.mkdir()
+    (scenes_dir / "room_1").mkdir(parents=True)
+    (scenes_dir / "invalid").mkdir(parents=True)
 
     # Add scene with valid knot
     scene_valid = {
@@ -53,8 +54,8 @@ def test_validate_ink_knots_success_and_failure(tmp_path: Path) -> None:
             {"id": "npc", "actions": {"talk": "ink_knot:intro_knot"}},
         ],
     }
-    (scenes_dir / "room_1.json").write_text(json.dumps(scene_valid), encoding="utf-8")
-    (scenes_dir / "invalid.json").write_text("invalid json", encoding="utf-8")
+    (scenes_dir / "room_1" / "scene.json").write_text(json.dumps(scene_valid), encoding="utf-8")
+    (scenes_dir / "invalid" / "scene.json").write_text("invalid json", encoding="utf-8")
 
     validate_ink_knots(story_json_path=story_path, scenes_dir=scenes_dir)
 
@@ -65,7 +66,8 @@ def test_validate_ink_knots_success_and_failure(tmp_path: Path) -> None:
             {"id": "door", "actions": {"open": "ink_knot:missing_knot"}},
         ],
     }
-    (scenes_dir / "room_2.json").write_text(json.dumps(scene_invalid), encoding="utf-8")
+    (scenes_dir / "room_2").mkdir(parents=True)
+    (scenes_dir / "room_2" / "scene.json").write_text(json.dumps(scene_invalid), encoding="utf-8")
 
     with pytest.raises(AssertionError, match="does not exist in story"):
         validate_ink_knots(story_json_path=story_path, scenes_dir=scenes_dir)
@@ -102,7 +104,8 @@ def test_validate_scene_visible_if_variables_success_and_failure(tmp_path: Path)
         },
         "hotspots": [{"id": "door", "visible_if": "not has_item_gem_ring"}],
     }
-    (scenes_dir / "room_street.json").write_text(json.dumps(valid_scene), encoding="utf-8")
+    (scenes_dir / "room_street").mkdir(parents=True)
+    (scenes_dir / "room_street" / "scene.json").write_text(json.dumps(valid_scene), encoding="utf-8")
 
     validate_scene_visible_if_variables(story_json_path=story_path, scenes_dir=scenes_dir)
 
@@ -111,7 +114,8 @@ def test_validate_scene_visible_if_variables_success_and_failure(tmp_path: Path)
         "id": "room_broken",
         "scenery": {"drawings": [{"id": "gem_ring", "visible_if": "!has_gem_ring"}]},
     }
-    (scenes_dir / "room_broken.json").write_text(json.dumps(invalid_scene), encoding="utf-8")
+    (scenes_dir / "room_broken").mkdir(parents=True)
+    (scenes_dir / "room_broken" / "scene.json").write_text(json.dumps(invalid_scene), encoding="utf-8")
 
     with pytest.raises(AssertionError, match="has_gem_ring"):
         validate_scene_visible_if_variables(story_json_path=story_path, scenes_dir=scenes_dir)

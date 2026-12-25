@@ -51,7 +51,11 @@ def test_static_image_model_object_id_validation_and_delegation(tmp_path: Path) 
     with pytest.raises(ValidationError):
         StaticImageDrawingModel(type="static_img_object", image="assets/objects/lantern.png", object_id="barrel")
 
-    scene_mgr = SimpleNamespace(assets_path=tmp_path / "assets", register_entity=MagicMock())
+    scene_mgr = SimpleNamespace(
+        assets_path=tmp_path / "assets",
+        current_scene_bundle_dir=None,
+        register_entity=MagicMock(),
+    )
     drawable = StaticImageDrawable(model=valid_sheet_model, scene_manager=scene_mgr)
     mock_tex = MagicMock()
     with (
@@ -63,6 +67,7 @@ def test_static_image_model_object_id_validation_and_delegation(tmp_path: Path) 
             image="assets/objects/shop.yaml",
             object_id="barrel",
             assets_path=tmp_path / "assets",
+            scene_bundle_dir=None,
             flip_x=False,
             flip_y=False,
         )
@@ -83,7 +88,11 @@ def test_static_image_model_flip_defaults_and_delegation(tmp_path: Path) -> None
         flip_y=True,
         drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=20), top_right=PixelPoint(x=42, y=52)),
     )
-    scene_mgr = SimpleNamespace(assets_path=tmp_path / "assets", register_entity=MagicMock())
+    scene_mgr = SimpleNamespace(
+        assets_path=tmp_path / "assets",
+        current_scene_bundle_dir=None,
+        register_entity=MagicMock(),
+    )
     drawable = StaticImageDrawable(model=flipped_model, scene_manager=scene_mgr)
     mock_tex = MagicMock()
     with (
@@ -95,6 +104,7 @@ def test_static_image_model_flip_defaults_and_delegation(tmp_path: Path) -> None
             image="assets/objects/lantern.png",
             object_id=None,
             assets_path=tmp_path / "assets",
+            scene_bundle_dir=None,
             flip_x=True,
             flip_y=True,
         )

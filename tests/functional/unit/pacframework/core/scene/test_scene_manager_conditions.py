@@ -10,7 +10,7 @@ from pacframework.core.scene.scene_manager import SceneManager, evaluate_conditi
 from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.ui.scene_section import SceneSection
 
-SCENES_PATH = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+SCENES_PATH = SUPPORT_RESOURCES_DIR / "scenes"
 ASSETS_PATH = SUPPORT_RESOURCES_DIR
 ITEMS_FILE = SUPPORT_RESOURCES_DIR / "data" / "items.json"
 STORY_FILE = SUPPORT_RESOURCES_DIR / "story" / "main_story.json"

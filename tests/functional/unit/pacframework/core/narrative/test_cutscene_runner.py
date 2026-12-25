@@ -28,7 +28,7 @@ from pacframework.core.scene.scene_manager import SceneManager
 @pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-005-C-001", hash="87a21")
 def test_cutscene_runner_step_execution():
     """Test step execution sequence (pause, face, walk, dialog, resume)."""
-    scenes_path = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+    scenes_path = SUPPORT_RESOURCES_DIR / "scenes"
     assets_path = SUPPORT_RESOURCES_DIR
     scene_manager = SceneManager(scenes_path=scenes_path, assets_path=assets_path)
     scene_manager.load_scene(scene_id="scene_primary")
@@ -108,7 +108,7 @@ def test_cutscene_runner_step_execution():
 @pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-005-C-007", hash="a6fa7")
 def test_cutscene_runner_subscribes_to_cutscene_start_requested_event() -> None:
     """Verifies that CutsceneRunner handles CutsceneStartRequestedEvent directly from EventBus."""
-    scenes_path = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+    scenes_path = SUPPORT_RESOURCES_DIR / "scenes"
     assets_path = SUPPORT_RESOURCES_DIR
     scene_manager = SceneManager(scenes_path=scenes_path, assets_path=assets_path)
     scene_manager.load_scene(scene_id="scene_primary")
@@ -144,7 +144,7 @@ def test_cutscene_runner_subscribes_to_cutscene_start_requested_event() -> None:
 @pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-005-C-006", hash="1de63")
 def test_cutscene_runner_play_animation_and_wait() -> None:
     """Verifies CutsceneRunner executes wait and play_animation steps deterministically."""
-    scenes_path = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+    scenes_path = SUPPORT_RESOURCES_DIR / "scenes"
     scene_manager = SceneManager(scenes_path=scenes_path, assets_path=SUPPORT_RESOURCES_DIR)
     scene_manager.load_scene(scene_id="scene_primary")
 

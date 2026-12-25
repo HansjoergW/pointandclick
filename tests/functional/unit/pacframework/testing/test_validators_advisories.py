@@ -56,8 +56,8 @@ def test_check_orphan_i18n_keys(tmp_path: Path) -> None:
     )
 
     scenes_dir = tmp_path / "scenes"
-    scenes_dir.mkdir()
-    (scenes_dir / "room_street.json").write_text(
+    (scenes_dir / "room_street").mkdir(parents=True)
+    (scenes_dir / "room_street" / "scene.json").write_text(
         json.dumps({"id": "room_street", "hotspots": [{"id": "door", "name": "scene.street.door.name"}]}),
         encoding="utf-8",
     )
@@ -95,8 +95,8 @@ def test_check_unreferenced_ink_knots(tmp_path: Path) -> None:
     )
 
     scenes_dir = tmp_path / "scenes"
-    scenes_dir.mkdir()
-    (scenes_dir / "room.json").write_text(
+    (scenes_dir / "room").mkdir(parents=True)
+    (scenes_dir / "room" / "scene.json").write_text(
         json.dumps(
             {
                 "id": "room",

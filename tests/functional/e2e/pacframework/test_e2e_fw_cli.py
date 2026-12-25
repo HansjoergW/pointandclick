@@ -75,7 +75,7 @@ def test_cli_preview_precedence_and_valid_sprite_build(
     """UC-FW-012 Scenario B: pac preview 3-tier scene precedence + malformed state, and valid YAML/JSON sprite build."""
     driver = cli_driver
     assets_dir = create_synthetic_game_sandbox(tmp_path=driver.sandbox_root)
-    scene_file = assets_dir / "data" / "scenes" / "scene_primary.json"
+    scene_file = assets_dir / "scenes" / "scene_primary" / "scene.json"
     launched_calls: list[dict[str, Any]] = []
 
     def _fake_launch_preview_window(**kwargs: Any) -> None:

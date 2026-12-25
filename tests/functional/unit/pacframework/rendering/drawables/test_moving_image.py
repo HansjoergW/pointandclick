@@ -126,7 +126,12 @@ def test_moving_image_object_id_validation_and_delegation(tmp_path: Path) -> Non
             movement=patrol,
         )
 
-    scene_mgr = SimpleNamespace(assets_path=tmp_path / "assets", register_entity=MagicMock(), current_scene=None)
+    scene_mgr = SimpleNamespace(
+        assets_path=tmp_path / "assets",
+        current_scene_bundle_dir=None,
+        register_entity=MagicMock(),
+        current_scene=None,
+    )
     drawable = MovingImageDrawable(model=model, scene_manager=scene_mgr)  # type: ignore[arg-type]
     mock_tex = MagicMock()
     with (
@@ -138,6 +143,7 @@ def test_moving_image_object_id_validation_and_delegation(tmp_path: Path) -> Non
             image="assets/objects/shop.yaml",
             object_id="barrel",
             assets_path=tmp_path / "assets",
+            scene_bundle_dir=None,
             flip_x=False,
             flip_y=False,
         )
@@ -160,7 +166,12 @@ def test_moving_image_model_flip_defaults_and_delegation(tmp_path: Path) -> None
         flip_y=False,
         movement=patrol,
     )
-    scene_mgr = SimpleNamespace(assets_path=tmp_path / "assets", register_entity=MagicMock(), current_scene=None)
+    scene_mgr = SimpleNamespace(
+        assets_path=tmp_path / "assets",
+        current_scene_bundle_dir=None,
+        register_entity=MagicMock(),
+        current_scene=None,
+    )
     drawable = MovingImageDrawable(model=flipped_model, scene_manager=scene_mgr)  # type: ignore[arg-type]
     mock_tex = MagicMock()
     with (
@@ -172,6 +183,7 @@ def test_moving_image_model_flip_defaults_and_delegation(tmp_path: Path) -> None
             image="assets/objects/cloud.png",
             object_id=None,
             assets_path=tmp_path / "assets",
+            scene_bundle_dir=None,
             flip_x=True,
             flip_y=False,
         )

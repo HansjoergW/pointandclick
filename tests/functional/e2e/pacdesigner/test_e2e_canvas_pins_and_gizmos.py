@@ -20,7 +20,9 @@ from pacframework.rendering.drawables.static_image import StaticImageDrawingMode
 def _load_ellipse_scene(*, driver: DesignerAppDriver) -> None:
     """Write and load a clean ellipse-movement scene into the sandbox."""
     assert driver.context.project_root is not None
-    ellipse_scene = driver.context.project_root / "assets" / "data" / "scenes" / "room_ellipse_canvas.yaml"
+    ellipse_bundle = driver.context.project_root / "assets" / "scenes" / "room_ellipse_canvas"
+    ellipse_bundle.mkdir(parents=True, exist_ok=True)
+    ellipse_scene = ellipse_bundle / "scene.yaml"
     ellipse_scene.write_text(
         "id: room_ellipse_canvas\n"
         "name: Ellipse Canvas Room\n"

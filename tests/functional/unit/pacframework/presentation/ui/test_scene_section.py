@@ -14,7 +14,7 @@ from pacframework.rendering.drawables.base import BaseDrawable
 from pacframework.rendering.drawables.player import PlayerDrawable
 from pacframework.rendering.drawables.static_image import StaticImageDrawable, StaticImageDrawingModel
 
-SCENES_PATH = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+SCENES_PATH = SUPPORT_RESOURCES_DIR / "scenes"
 ASSETS_PATH = SUPPORT_RESOURCES_DIR
 
 
