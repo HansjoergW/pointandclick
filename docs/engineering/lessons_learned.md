@@ -149,7 +149,15 @@ last_audited_task: TASK-324
 
 ## 4. Tooling & Agent Execution
 
-*(No active items in buffer)*
+### LL-TOL-001: Windows PowerShell 5.1 UTF-8 File I/O Corruption
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-324
+- **Tasks:** TASK-324
+- **Summary:** Windows PowerShell 5.1 `Get-Content` / `Set-Content` defaults to the legacy Windows-1252 codepage when reading or writing UTF-8 files without BOM, silently corrupting multibyte characters (e.g. Japanese localization YAML files producing invalid `#x0081` YAML tokens).
+- **Actionable Rule:** Never use PowerShell 5.1 `Get-Content` / `Set-Content` to read, merge, or rewrite UTF-8 text, YAML, or localization files. Always use Python (`Path.read_text(encoding="utf-8")` / `Path.write_text(..., encoding="utf-8", newline="\n")`) or dedicated file tools for deterministic UTF-8 and LF preservation.
+- **Examples:**
+  - ❌ Bad: `(Get-Content "ja.yaml" -Raw) + (Get-Content "extra.yaml" -Raw)` in Windows PowerShell 5.1.
+  - ✅ Good: `Path("ja.yaml").write_text(src_a.read_text(encoding="utf-8") + src_b.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")`.
 
 ---
 
