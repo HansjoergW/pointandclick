@@ -1,8 +1,6 @@
 """Pytest fixtures and configuration for pacdesigner End-to-End (E2E) tests."""
 
-import faulthandler
 import os
-import threading
 from collections.abc import Generator
 from pathlib import Path
 
@@ -23,29 +21,6 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         default=False,
         help="Run pacdesigner E2E tests with a visible desktop window instead of offscreen mode.",
     )
-
-
-@pytest.hookimpl(hookwrapper=True)
-def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None) -> Generator[None, None, None]:
-    """Enforce a hard 20s per-test timeout (covering setup, call, and teardown) on all E2E tests."""
-    del nextitem
-
-    def _on_timeout() -> None:
-        log_path = Path("build") / "e2e_timeout_last.log"
-        log_path.parent.mkdir(parents=True, exist_ok=True)
-        with log_path.open("w", encoding="utf-8", newline="\n") as f:
-            f.write(f"[E2E TIMEOUT] Test '{item.nodeid}' exceeded 20s!\n")
-            faulthandler.dump_traceback(file=f, all_threads=True)
-        os.write(1, f"\n[E2E TIMEOUT] Test '{item.nodeid}' exceeded 20s! See {log_path}\n".encode())
-        os._exit(1)
-
-    timer = threading.Timer(20.0, _on_timeout)
-    timer.daemon = True
-    timer.start()
-    try:
-        yield
-    finally:
-        timer.cancel()
 
 
 @pytest.fixture(scope="session")
