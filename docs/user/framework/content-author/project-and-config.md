@@ -68,18 +68,20 @@ audio:
 
 ---
 
-## 2. Convention-over-Configuration Asset Layout
+## 2. Convention-over-Configuration Asset Layout (Scene-Bundle + Shared-Core)
 
-Specify `assets.assets_dir` once and `AssetConfig` automatically resolves standard paths relative to `assets_dir` (and `config.resolve_asset_path(...)` resolves any relative asset path consistently):
+Specify `assets.assets_dir` once and `AssetConfig` automatically resolves standard paths relative to `assets_dir` (and `config.resolve_scene_asset_path(...)` resolves scene-local paths first, falling back to `assets_dir`):
 
-| Resource | Automatic Resolution Order |
+| Resource | Automatic Resolution Default |
 | :--- | :--- |
-| `scenes_dir` | `<assets_dir>/scenes/` or `<assets_dir>/data/scenes/` |
-| `items_file` | `<assets_dir>/items.{yaml,yml,json}` or `<assets_dir>/data/items.{yaml,yml,json}` |
-| `player_sprite` | `<assets_dir>/sprites/player/player.yaml` |
-| `ink_story_file` | `<assets_dir>/story/main_story.json` (optional; omitted if absent) |
+| `scenes_dir` | `<assets_dir>/scenes/` (0 or 1 optional `<zone>` folder per Scene Bundle) |
+| `shared_dir` | `<assets_dir>/shared/` |
+| `items_file` | `<assets_dir>/shared/inventory/items.{yaml,yml,json}` |
+| `player_sprite` | `<assets_dir>/shared/sprites/player/player.yaml` |
+| `ink_story_file` | `<assets_dir>/shared/story/main_story.json` (optional; omitted if absent) |
+| `i18n_dir` | `<assets_dir>/shared/i18n/` when `i18n_manifest.{yaml,yml,json}` is present (merges scene-local `i18n/<lang>.yaml`) |
 
-Any explicit absolute or relative path set in `AssetConfig` takes precedence over these defaults.
+Any explicit absolute or relative path set in `AssetConfig` takes precedence over these defaults without silently falling back.
 
 ### Structured Asset Catalogs (`AssetCatalogModel`)
 

@@ -203,7 +203,7 @@ demo_game/assets/helper.py or demo_game/assets/misc_dump/
 ```
 ✅ **Correct:**
 ```python
-demo_game/assets/backgrounds/, demo_game/assets/data/scenes/, demo_game/assets/sprites/
+demo_game/assets/config/, demo_game/assets/scenes/, demo_game/assets/shared/
 ```
 
 ---

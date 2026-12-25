@@ -1,9 +1,0 @@
-dialogue.street.pickup_ring.success: You pick up the sparkling emerald ring. It shines in
-  a deep, rich green.
-dialogue.street.pickup_ring.already_taken: There is no ring here anymore.
-dialogue.street.npc_talk.hint: 'Old Man: "The key? I saw it being lost in the alley next
-  to the trash can."'
-dialogue.street.npc_talk.repeat: 'Old Man: "Did you have any luck in the alley yet?"'
-dialogue.street.unlock_door.success: The lock clicks loudly. The door is unlocked!
-dialogue.street.enter_door.success: You enter the tavern.
-dialogue.street.enter_door.locked: The door is locked tight. You need the matching key.

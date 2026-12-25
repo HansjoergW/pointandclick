@@ -53,7 +53,7 @@ def test_showcase_animated_drawables_controllers_and_entity_hotspots(pac_game_co
     street = SceneLoader.load_scene(scenes_path=pac_game_config.scenes_dir, scene_id="room_street")
     alley = SceneLoader.load_scene(scenes_path=pac_game_config.scenes_dir, scene_id="room_alley")
 
-    assert (pac_game_config.assets_dir / "sprites" / "player" / "player.yaml").is_file()
+    assert pac_game_config.player_sprite.is_file()
     drawing_by_id = {d.id: d for d in street.scenery.drawings if d.id is not None}
     assert "old_man" in drawing_by_id
     assert "bat" in drawing_by_id

@@ -22,7 +22,7 @@ def game_config() -> PACGameConfig:
     return PACGameConfig(
         assets=AssetConfig(
             assets_dir=assets_path,
-            scenes_dir=assets_path / "data" / "scenes",
+            scenes_dir=assets_path / "scenes",
             items_file=assets_path / "data" / "items.json",
             player_sprite=assets_path / "sprites" / "player" / "player.yaml",
             ink_story_file=assets_path / "story" / "main_story.json",

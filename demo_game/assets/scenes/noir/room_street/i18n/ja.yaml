@@ -1,0 +1,15 @@
+scene.street.hotspot.door.name: 酒場の扉
+scene.street.hotspot.door.look: 鉄の錠前がついた重厚な木の扉。酒場へと通じている。
+scene.street.hotspot.old_man.name: 老人
+scene.street.hotspot.old_man.look: 通りを行ったり来たりしている落ち着かない様子の老人。
+scene.street.hotspot.gem_ring.name: 輝く指輪
+scene.street.hotspot.gem_ring.look: 緑色に輝く石がついた美しい指輪が石畳の上に落ちている。
+scene.street.hotspot.exit_alley.name: 路地へ
+scene.street.hotspot.exit_wide_street.name: 大通りへ
+dialogue.street.pickup_ring.success: 輝くエメラルドの指輪を拾い上げた。深い緑の輝きを放っている。
+dialogue.street.pickup_ring.already_taken: ここにはもう指輪はない。
+dialogue.street.npc_talk.hint: '老人: 「鍵かね？ ゴミ箱の隣の路地で落とされたのを見かけたよ。」'
+dialogue.street.npc_talk.repeat: '老人: 「路地で何か見つかったかね？」'
+dialogue.street.unlock_door.success: 鍵が大きな音を立てて外れた。扉が開いた！
+dialogue.street.enter_door.success: 酒場に入った。
+dialogue.street.enter_door.locked: 扉は固く閉ざされている。合う鍵が必要だ。

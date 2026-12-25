@@ -1,0 +1,21 @@
+scene.street.hotspot.door.name: Tavernentür
+scene.street.hotspot.door.look: Eine massive Holztür mit einem eisernen Schloss. Sie
+  führt in die Taverne.
+scene.street.hotspot.old_man.name: Alter Mann
+scene.street.hotspot.old_man.look: Ein alter Mann, der nervös auf der Straße auf und
+  ab geht.
+scene.street.hotspot.gem_ring.name: Funkelnder Ring
+scene.street.hotspot.gem_ring.look: Ein wunderschöner Ring mit einem funkelnden grünen
+  Stein liegt auf dem Pflaster.
+scene.street.hotspot.exit_alley.name: Zur Gasse
+scene.street.hotspot.exit_wide_street.name: Zur Promenade
+dialogue.street.pickup_ring.success: Du hebst den funkelnden Smaragd-Ring auf. Er strahlt
+  in einem satten Grün.
+dialogue.street.pickup_ring.already_taken: Hier liegt kein Ring mehr.
+dialogue.street.npc_talk.hint: 'Alter Mann: "Der Schlüssel? Ich habe gesehen, wie er in der
+  Gasse neben der Mülltonne verloren wurde."'
+dialogue.street.npc_talk.repeat: 'Alter Mann: "Hattest du schon Erfolg in der Gasse?"'
+dialogue.street.unlock_door.success: Das Schloss knackt laut. Die Tür ist offen!
+dialogue.street.enter_door.success: Du betrittst die Taverne.
+dialogue.street.enter_door.locked: Die Tür ist fest verschlossen. Du benötigst den passenden
+  Schlüssel.
