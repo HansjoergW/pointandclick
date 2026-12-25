@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-24T10:50:52.064148+00:00",
+  "generated_at": "2026-12-25T05:18:52.300633+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -12,7 +12,7 @@
     "tests/conftest.py": {
       "summary": "Root pytest configuration and shared test fixtures.",
       "category": "conftest.py",
-      "hash": "sha256:0e9e0f8fcad6c22d05ea7da7b7d73ff536bc508070756433d262100228c7ab26",
+      "hash": "sha256:6b17b821412c7167baafba2357f65bbe91e76a75abccfc8396ece9eb05bc975c",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -40,7 +40,7 @@
     "tests/functional/e2e/pacdesigner/conftest.py": {
       "summary": "Pytest fixtures and configuration for pacdesigner End-to-End (E2E) tests.",
       "category": "e2e",
-      "hash": "sha256:48dbf670c43c95fd86cf7b8a96ccc639a10685355e9beb2ece9b270f2606b543",
+      "hash": "sha256:5854b305d3bdb06b5a90fc8c61668b58d7a0b38ec17b1a87ab6e28764d4ed8ed",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -344,7 +344,7 @@
     "tests/functional/e2e/pacframework/conftest.py": {
       "summary": "Pytest fixtures and configuration for pacframework End-to-End (E2E) tests.",
       "category": "e2e",
-      "hash": "sha256:5b1d45def924c8fc43dae263f3a77e4790366ca9ad09a68735137821c9928472",
+      "hash": "sha256:57e54f2d56875cfa9ae0bf492063cd2389672dc145ef4586bf71826c3c3d2369",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -591,6 +591,25 @@
         "test_lpc_color_encoding_and_math_prediction",
         "test_manifest_spritesheet_generation",
         "test_solid_image_and_cutouts"
+      ]
+    },
+    "tests/functional/integration/pacframework/test_conftest_watchdog.py": {
+      "summary": "Integration tests for the root pytest per-test timeout watchdog in tests/conftest.py.",
+      "category": "integration",
+      "hash": "sha256:13f254f6128df451a8bf16872b10f09173a618d71429b7ea9ed55cbe235579e9",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestRootConftestWatchdog",
+        "TestRootConftestWatchdog.test_handle_test_timeout_writes_traceback_log_and_force_exits",
+        "TestRootConftestWatchdog.test_pytest_runtest_protocol_starts_daemon_timer_and_cancels_on_completion",
+        "TestRootConftestWatchdog.test_resolve_timeout_returns_default_when_slowmo_not_registered",
+        "TestRootConftestWatchdog.test_resolve_timeout_returns_default_when_slowmo_zero_or_none",
+        "TestRootConftestWatchdog.test_resolve_timeout_scales_to_120s_when_slowmo_positive",
+        "test_handle_test_timeout_writes_traceback_log_and_force_exits",
+        "test_pytest_runtest_protocol_starts_daemon_timer_and_cancels_on_completion",
+        "test_resolve_timeout_returns_default_when_slowmo_not_registered",
+        "test_resolve_timeout_returns_default_when_slowmo_zero_or_none",
+        "test_resolve_timeout_scales_to_120s_when_slowmo_positive"
       ]
     },
     "tests/functional/support/fixtures/designer_fixtures.py": {
