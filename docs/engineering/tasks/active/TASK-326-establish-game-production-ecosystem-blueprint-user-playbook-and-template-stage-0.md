@@ -56,7 +56,7 @@ Promote the Point & Click Game Production Ecosystem concept from an informal bac
 - [x] **Official Ecosystem Architecture Blueprint (`docs/product/architecture/game_production_ecosystem.md`):**
   - Authored with valid YAML frontmatter (`id: ARC-GAME-PROD-ECOSYSTEM`, `type: architecture`, `status: approved`), Mermaid ecosystem flow diagram, 2-repo responsibility split, 7-Phase Production Lifecycle (+ Vertical Slice strategy), canonical `doc/00_concept`..`06_production` layout (including Two-Tier Cutscene placement), and Ownership Matrix (`pac` CLI vs. Game-Dev Skill Pack vs. Project Template).
   - Linked from `docs/product/architecture/README.md` and `docs/IdeasGathering/game_production_ecosystem_backlog.md`.
-- [ ] **Official Game-Production User Playbook (`docs/user/gamedev/`):**
+- [x] **Official Game-Production User Playbook (`docs/user/gamedev/`):**
   - Six user-guide documents with compliant YAML frontmatter (`type: userguide`, `status: active`, IDs `UG-GD-*`):
     - `docs/user/gamedev/README.md` (Lifecycle overview, Vertical Slice workflow & Skill Map)
     - `docs/user/gamedev/project-setup.md` (Standalone repo, Poetry `.venv`, `doc/` vs. `assets/` Scene-Bundle + Shared-Core)
@@ -89,7 +89,7 @@ Promote the Point & Click Game Production Ecosystem concept from an informal bac
     - Source: `docs/product/architecture/game_production_ecosystem.md` (NEW), `docs/product/architecture/README.md`, `docs/IdeasGathering/game_production_ecosystem_backlog.md` (stage & link to official blueprint/playbook)
     - Tests: `poetry run python -m tools.ase_compliance check docs/product/architecture/game_production_ecosystem.md docs/product/architecture/README.md`
     - Gate: Compliance check + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Official Game-Production User Playbook (`pointAndClick/docs/user/gamedev/`)**
+  - [x] **WP2: Official Game-Production User Playbook (`pointAndClick/docs/user/gamedev/`)**
     - Source: `docs/user/gamedev/README.md` (NEW), `docs/user/gamedev/project-setup.md` (NEW), `docs/user/gamedev/story-and-puzzles.md` (NEW), `docs/user/gamedev/storyboard-and-cutscenes.md` (NEW), `docs/user/gamedev/art-bible-and-assets.md` (NEW), `docs/user/gamedev/narrative-assembly-and-qa.md` (NEW), `README.md`
     - Tests: `poetry run python -m tools.ase_compliance check docs/user/gamedev/`
     - Gate: Compliance check + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -134,6 +134,14 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [game_production_ecosystem.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/game_production_ecosystem.md)
   - [MODIFY] [README.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/README.md)
   - [MODIFY] [game_production_ecosystem_backlog.md](file:///c:/ieu/projects/pointAndClick/docs/IdeasGathering/game_production_ecosystem_backlog.md)
+- [x] **WP2 — Official Game-Production User Playbook**
+  - [NEW] [README.md](file:///c:/ieu/projects/pointAndClick/docs/user/gamedev/README.md)
+  - [NEW] [project-setup.md](file:///c:/ieu/projects/pointAndClick/docs/user/gamedev/project-setup.md)
+  - [NEW] [story-and-puzzles.md](file:///c:/ieu/projects/pointAndClick/docs/user/gamedev/story-and-puzzles.md)
+  - [NEW] [storyboard-and-cutscenes.md](file:///c:/ieu/projects/pointAndClick/docs/user/gamedev/storyboard-and-cutscenes.md)
+  - [NEW] [art-bible-and-assets.md](file:///c:/ieu/projects/pointAndClick/docs/user/gamedev/art-bible-and-assets.md)
+  - [NEW] [narrative-assembly-and-qa.md](file:///c:/ieu/projects/pointAndClick/docs/user/gamedev/narrative-assembly-and-qa.md)
+  - [MODIFY] [README.md](file:///c:/ieu/projects/pointAndClick/README.md)
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **WP3 — `pac-demo-project` Validation Suite**
@@ -141,6 +149,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1:** Authored `docs/product/architecture/game_production_ecosystem.md` (`ARC-GAME-PROD-ECOSYSTEM`), linked from `docs/product/architecture/README.md` and `docs/IdeasGathering/game_production_ecosystem_backlog.md`. Verified via `ase-compliance check` (0 errors) and `run_qa.py --preflight` (8/8 PASS).
+- **WP2:** Authored 6 user guides under `docs/user/gamedev/` (`UG-GD-*`), linked from root `README.md` and `game_production_ecosystem.md`. Verified via `ase-compliance check` (0 errors) and `run_qa.py --preflight` (8/8 PASS).
 
 ---
 

@@ -11,7 +11,7 @@ tags: [architecture, gamedev, ecosystem, project-layout, workflow, skills]
 
 This document defines the official end-to-end production architecture for building standalone Point & Click Adventure games (scaling to 50–100+ Scenes) on top of **PACFramework** (`SPEC-FW-PROJECT-LAYOUT`) and **PAC Scene Designer** (`pacdesigner`).
 
-For runtime directory and loader contracts, see [SPEC-FW-PROJECT-LAYOUT](../specs/fw/FW-PROJECT-LAYOUT.md).
+For practical step-by-step guides, see the [Game Production Playbook](../../user/gamedev/README.md). For runtime directory and loader contracts, see [SPEC-FW-PROJECT-LAYOUT](../specs/fw/FW-PROJECT-LAYOUT.md).
 
 ---
 
