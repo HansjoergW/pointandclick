@@ -1,0 +1,156 @@
+---
+id: IDEA-GAME-PROD-BACKLOG
+title: "Point & Click Game Production Ecosystem & Template Backlog"
+type: general
+status: draft
+description: "Phased roadmap and complete artifact inventory (skills, pac CLI commands, project template components, and user documentation) for establishing the end-to-end game production workflow via pac-demo-project."
+tags: [ideas, backlog, gamedev, template, skills, cli]
+---
+
+# Point & Click Game Production Ecosystem & Template Backlog
+
+> **Purpose:** Captures the ordered roadmap and complete artifact inventory (Game-Dev Skills, `pac` CLI commands, Project Template components, and `docs/user/gamedev/` Playbook) to be developed and battle-tested while building `pac-demo-project` (`C:\ieu\projects\pac-demo-project`) on top of `PACFramework` (`SPEC-FW-PROJECT-LAYOUT`).
+
+---
+
+## 1. Strategic Split Across Repositories
+
+| Repository | Role | Owns |
+| :--- | :--- | :--- |
+| **`pointAndClick`** (`PACFramework`) | Reusable Engine, Visual Editor, CLI & Generic Methodology | `src/pacframework/`, `src/pacdesigner/`, `src/paccli/`, `demo_game/` (minimal engine testbed), `docs/user/gamedev/` (generic game-production playbook) |
+| **`pac-demo-project`** | Living Reference Game & Future Starter Template | Concrete `doc/00_concept`..`06_production`, `assets/` (`config/`, `shared/`, `scenes/`), game-authoring `.agents/AGENTS.md` & `.agents/skills/` (battle-tested on a real Vertical Slice, later packaged as template/plugin) |
+
+---
+
+## 2. Canonical `doc/` Pre-Production Structure (Including Cutscenes)
+
+```text
+doc/
+├── 00_concept/                         # Phase 1: Vision & Technical Scope
+│   ├── pitch.md                        # Logline, genre/tone, pillars, playtime, inspirations
+│   └── game_scope.md                   # Target acts, zones, scene count, virtual resolution, languages
+│
+├── 01_story/                           # Phase 1: Plot, World & Characters
+│   ├── story_overview.md               # 3-act synopsis, dramatic arc, twists, endings
+│   ├── world_bible.md                  # Setting, lore, rules, timeline, Zone overview
+│   ├── characters/                     # One sheet per character (voice, bio, relationships, visual traits)
+│   │   ├── player.md
+│   │   └── <npc_id>.md
+│   └── acts/                           # Dramatic beat sheets per Act/Chapter (flags major story cutscenes)
+│       └── act_01_<slug>.md
+│
+├── 02_puzzles/                         # Phase 2: Puzzle Dependency Graphs & State SSOT
+│   ├── puzzle_overview.md              # Master Mermaid Puzzle Dependency Graph (backward from goals)
+│   ├── items_design.md                 # Master Inventory Item catalog (`item.<id>`, origin, uses, `has_item_*`)
+│   ├── state_flags.md                  # Master Ink global `VAR` registry (SSOT before Ink scripting)
+│   └── chains/                         # Detailed per-act / per-zone puzzle DAGs & anti-softlock checks
+│       └── act_01_<chain>.md
+│
+├── 03_art_bible/                       # Phase 3: Technical Art Bible & Visual Consistency
+│   ├── style_bible.md                  # 6-block Art Manifest (pixel style, resolution, hex palette, lighting, 2D camera lock)
+│   ├── parallax_matrix.md              # 5-layer Z-order, scroll factors, PNG alpha & negative constraints
+│   ├── anchors/                        # Locked master & exterior/interior Anchor Images
+│   └── palettes/                       # Zone & time-of-day hex palettes
+│
+├── 04_storyboard/                      # Phase 4: World Map, Scene Breakdowns & Cutscene Scripts
+│   ├── world_map.md                    # Zone & Scene transition graph (Mermaid)
+│   ├── cutscenes/                      # Multi-scene / major story-beat cutscenes (Intro, Act finales, Ending)
+│   │   └── <cutscene_id>.md            # Trigger, participating scenes/actors, camera/walk/dialog/SFX beat table
+│   └── zones/                          # Mirrors `assets/scenes/<zone>/<scene_id>/` 1:1
+│       └── <zone>/
+│           ├── zone_overview.md        # Zone mood, spatial continuum (West->East), shared props
+│           └── <scene_id>/
+│               ├── scene_brief.md      # Entrances, walkbox plan, hotspots, layers, objects, sprites, audio, Ink knots, in-scene cutscenes
+│               ├── cutscenes.md        # (Optional) Detailed choreography beat tables when a scene has complex in-scene cutscenes
+│               └── sketches/           # (Optional) Rough layout sketches, walkbox mockups, prompt logs
+│
+├── 05_audio/                           # Phase 5: Audio Direction & Cue Sheet
+│   ├── audio_bible.md                  # Musical themes, leitmotifs, ambience layers, SFX style
+│   └── audio_cue_sheet.md              # Maps cues -> `assets/shared/audio/` vs. `<scene_id>/audio/`
+│
+└── 06_production/                      # Tracking & Playtest Verification
+    ├── asset_tracker.md                # Per-Scene status matrix (Brief -> Art -> Scene YAML -> Ink -> Cutscenes -> i18n -> QA)
+    └── playtest_walkthrough.md         # Golden-path walkthrough & softlock regression checklist
+```
+
+### Cutscene Design Rule (Two-Tier Placement)
+- **In-Scene Cutscenes** (single-scene `ActionList` choreography triggered by hotspot, Ink event, or scene entry — e.g., NPC enters saloon, door unlocks & swings open): defined in `doc/04_storyboard/zones/<zone>/<scene_id>/scene_brief.md` (or sibling `cutscenes.md` if complex) as a step-by-step beat table (Trigger, Actors, Camera, Walk-To, Animation, Dialogue/Ink Knot, SFX, Parallel/Wait), then authored directly in `scene.yaml` and refined in `pacdesigner`'s **Cutscene Sequencer**.
+- **Multi-Scene / Major Story Cutscenes** (Intro, Act transitions, Climax, Ending): flagged in `doc/01_story/acts/act_XX_<slug>.md` and choreographed in `doc/04_storyboard/cutscenes/<cutscene_id>.md` referencing the participating `scene_id`s and transitions.
+
+---
+
+## 3. Complete Artifact Inventory
+
+### A. Project Template Components (`pac-demo-project` → future `pac init`)
+| ID | Artifact | Purpose | Status |
+| :--- | :--- | :--- | :--- |
+| `TPL-01` | `pyproject.toml`, `poetry.toml`, `.gitignore` | Standalone Python 3.12+ / Poetry `.venv` setup with `pacframework` & `pyside6` | Done (`pac-demo-project`) |
+| `TPL-02` | `src/game/main.py`, `run_game.{cmd,ps1}`, `run_designer.{cmd,ps1}` | Minimal `GameWindow` bootstrap and Windows launchers | Done (`pac-demo-project`) |
+| `TPL-03` | Canonical `assets/` skeleton + starter `assets/config/game_config.yaml` | `SPEC-FW-PROJECT-LAYOUT` Scene-Bundle + Shared-Core layout | Done (`pac-demo-project`) |
+| `TPL-04` | `doc/00_concept` .. `doc/06_production` folder skeleton + Markdown templates | Standardized chapter structures for pitch, story, characters, puzzles, art bible, scene briefs, cutscenes, audio, tracker | Planned |
+| `TPL-05` | `.agents/AGENTS.md` (Game-Production Persona) | Lightweight game-authoring agent directives (points to `style_bible.md`, `state_flags.md`, `SPEC-FW-PROJECT-LAYOUT`, and game-dev skills) | Planned |
+| `TPL-06` | `tests/test_content_validation.py` | Pre-wired pytest suite running `pacframework.testing.pytest_plugin` against the game project | Planned |
+
+### B. Game-Authoring Agent Skills (`.agents/skills/` → future Reusable Plugin)
+Each skill bundles its own Markdown/YAML templates under `resources/` and deterministic helper scripts under `scripts/` where applicable.
+
+| ID | Skill Name | Phase | Core Responsibility & Outputs | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `SKL-01` | `story-architect` | Phase 1 | Interactive authoring of `pitch.md`, `game_scope.md`, `story_overview.md`, `world_bible.md`, `characters/*.md`, `acts/*.md` | Planned |
+| `SKL-02` | `puzzle-designer` | Phase 2 | Backward-designed Mermaid Puzzle Dependency Graphs (`02_puzzles/`), anti-softlock audit, `DR-006` sync to `items.yaml` & `common.ink` | Planned |
+| `SKL-03` | `art-bible-designer` | Phase 3 | Authors `style_bible.md`, `parallax_matrix.md`, hex palettes, and generates/locks master **Anchor Images** via `image-generator` | Planned |
+| `SKL-04` | `scene-storyboarder` | Phase 4 | Builds `world_map.md`, `zone_overview.md`, per-scene `scene_brief.md`, and cutscene beat tables (`cutscenes.md` / `04_storyboard/cutscenes/`) | Planned |
+| `SKL-05` | `scene-parallax-generator` | Phase 5 | Generates L1 opaque + L2–L4 transparent PNGs from `style_bible.md` + `anchors/` + `scene_brief.md` + Pillow crop/alpha post-processing → `<scene_id>/backgrounds/` | Planned |
+| `SKL-06` | `object-sheet-builder` | Phase 5 | Generates/crops static props, packs composite `Object Sheet` PNG via Pillow, writes `Object-Sheet Manifest` YAML → `<scene_id>/objects/` or `shared/objects/` | Planned |
+| `SKL-07` | `lpc-character-builder` | Phase 5 | Translates `characters/<npc_id>.md` into LPC config and runs `pac sprite build` → `shared/sprites/` (or `<scene_id>/sprites/`) + LPC credits | Planned |
+| `SKL-08` | `scene-assembler` | Phase 6 | Scaffolds schema-valid `scene.yaml` (layers, drawables, hotspots, entrances, audio, initial `cutscenes` ActionLists) from `scene_brief.md` + assets for fine-tuning in `pacdesigner` | Planned |
+| `SKL-09` | `ink-narrative-writer` | Phase 6 | Authors `<scene_id>/story.ink` from `scene_brief.md` + `characters/*.md` + `state_flags.md`, registers `INCLUDE` in `shared/story/main.ink`, compiles & checks vars | Planned |
+| `SKL-10` | `game-qa-validator` | Phase 7 | Checks `i18n` catalog completeness (`shared/i18n/` + `<scene_id>/i18n/`), runs `pytest --pac-game-root=.`, updates `asset_tracker.md` & playtest walkthrough | Planned |
+
+### C. `pac` CLI Commands & Deterministic Framework Tools (`pointAndClick/src/paccli/`)
+| ID | CLI Command / Tool | Phase | Purpose | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `CLI-01` | `pac init <project_name>` | Phase 0 | Scaffolds complete standalone game project (`pyproject.toml`, `assets/`, `doc/` templates, `src/game/main.py`, launchers, `tests/`) | Planned (after Vertical Slice) |
+| `CLI-02` | `pac story compile` | Phase 6 | Compiles `assets/shared/story/main.ink` → `assets/shared/story/main_story.json` via `inklecate` with clear error diagnostics | Planned |
+| `CLI-03` | `pac object-sheet pack` | Phase 5 | Packs a directory of transparent prop PNGs into a single `Object Sheet` PNG + auto-generates `Object-Sheet Manifest` YAML | Planned |
+| `CLI-04` | `pac image process` | Phase 5 | Deterministic Pillow utility for parallax strip cropping, target-height resizing, PNG alpha verification, and pixel-grid checks | Planned |
+
+### D. User Documentation (`pointAndClick/docs/user/gamedev/`)
+| ID | Document Path | Purpose | Status |
+| :--- | :--- | :--- | :--- |
+| `DOC-01` | `docs/user/gamedev/README.md` | End-to-end 7-Phase Game Production Playbook overview, Vertical-Slice strategy & Skill Map | Planned |
+| `DOC-02` | `docs/user/gamedev/project-setup.md` | Standalone repo setup, Poetry `.venv`, `doc/` vs. `assets/` Scene-Bundle + Shared-Core conventions | Planned |
+| `DOC-03` | `docs/user/gamedev/story-and-puzzles.md` | Authoring Pitch, Story Overview, Characters, Puzzle Dependency Graphs (Mermaid), `items_design.md` & `state_flags.md` (`DR-006`) | Planned |
+| `DOC-04` | `docs/user/gamedev/storyboard-and-cutscenes.md` | World Map, Zone Continuums, `scene_brief.md` breakdowns, and Two-Tier Cutscene choreography (in-scene vs. multi-scene) | Planned |
+| `DOC-05` | `docs/user/gamedev/art-bible-and-assets.md` | Technical Art Bible (`style_bible.md` + Anchor Images), 5-Layer Parallax Matrix, Pillow post-processing, Object Sheets, LPC Sprites & Audio | Planned |
+| `DOC-06` | `docs/user/gamedev/narrative-assembly-and-qa.md` | Assembling `scene.yaml` & Cutscene Sequencer in `pacdesigner`, Ink `story.ink` composition, distributed `i18n`, and automated content validation | Planned |
+
+---
+
+## 4. Phased Execution Backlog (Recommended Order)
+
+> **Guiding Principle:** Build skills and CLI helpers **just-in-time** while executing a real **2–3 Scene Vertical Slice** in `pac-demo-project`, so every template, prompt, and tool is validated against real production friction before being generalized.
+
+### Stage 0: Foundation & Playbook Documentation *(Ready Now)*
+- [ ] **B-01:** Author `pointAndClick/docs/user/gamedev/` (`DOC-01`..`DOC-06`) and link it from root `README.md`.
+- [ ] **B-02:** Scaffold `pac-demo-project/doc/00_concept` .. `doc/06_production` with clean starter Markdown templates (`TPL-04`), `pac-demo-project/.agents/AGENTS.md` (`TPL-05`), and `pac-demo-project/tests/test_content_validation.py` (`TPL-06`).
+
+### Stage 1: Concept, Story, Puzzles & Art Bible *(Vertical Slice Pre-Production)*
+- [ ] **B-03:** Build `story-architect` (`SKL-01`) and author `pac-demo-project`'s Concept, Story Overview, World Bible, and initial Character sheets (`doc/00_concept/`, `doc/01_story/`).
+- [ ] **B-04:** Build `puzzle-designer` (`SKL-02`) and design the Vertical Slice Puzzle Dependency Graph (`doc/02_puzzles/`), syncing `assets/shared/inventory/items.yaml` and `assets/shared/story/common.ink`.
+- [ ] **B-05:** Build `art-bible-designer` (`SKL-03`) and lock `doc/03_art_bible/style_bible.md`, `parallax_matrix.md`, palettes, and approved master **Anchor Images**.
+
+### Stage 2: Storyboard, Cutscenes & Asset Production *(Vertical Slice Media)*
+- [ ] **B-06:** Build `scene-storyboarder` (`SKL-04`) and author `world_map.md`, `zone_overview.md`, `scene_brief.md` for the 2–3 Vertical Slice scenes, plus 1 sample in-scene cutscene choreography.
+- [ ] **B-07:** Build `scene-parallax-generator` (`SKL-05`) + Pillow post-processing helper (prototyping `CLI-04`) and generate parallax layers into `assets/scenes/<zone>/<scene_id>/backgrounds/`.
+- [ ] **B-08:** Build `object-sheet-builder` (`SKL-06`, prototyping `CLI-03`) and `lpc-character-builder` (`SKL-07`) to produce scene props (`Object Sheet` + manifest) and player/NPC sprites + LPC credits.
+
+### Stage 3: Scene Assembly, Cutscenes, Ink & QA *(Playable Vertical Slice)*
+- [ ] **B-09:** Implement `pac story compile` (`CLI-02`) in `pointAndClick` (`src/paccli/`) so any game project compiles Ink in one command.
+- [ ] **B-10:** Build `scene-assembler` (`SKL-08`) and `ink-narrative-writer` (`SKL-09`); assemble the 2–3 Vertical Slice scenes (`scene.yaml` + `story.ink` + cutscene), refine visually in `pacdesigner`, and playtest via `run_game`.
+- [ ] **B-11:** Build `game-qa-validator` (`SKL-10`); add `shared/i18n/` + `<scene_id>/i18n/`, verify `pytest --pac-game-root=.`, and complete `doc/06_production/playtest_walkthrough.md`.
+
+### Stage 4: Productization *(Promote Proven Tools into `PACFramework` & Reusable Template)*
+- [ ] **B-12:** Promote proven Pillow utilities into `pac image process` (`CLI-04`) and `pac object-sheet pack` (`CLI-03`) in `pointAndClick`.
+- [ ] **B-13:** Implement `pac init <project_name>` (`CLI-01`) in `pointAndClick` generating the proven `TPL-01`..`TPL-06` layout directly.
+- [ ] **B-14:** Package the proven `SKL-01`..`SKL-10` skills into a reusable Antigravity Game-Dev Plugin (or synced template pack) and update `docs/user/gamedev/` with final lessons learned.
