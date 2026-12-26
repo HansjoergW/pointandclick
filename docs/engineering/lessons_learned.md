@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-324
+last_audited_task: TASK-325
 ---
 
 # Repository Lessons Learned & Operational Knowledge

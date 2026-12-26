@@ -51,3 +51,9 @@
 {"timestamp": "2026-12-25T07:22:40Z", "duration_s": 94.72, "passed": true, "test_count": 1599, "git_branch": "chore/task-323-root-test-timeout-watchdog", "git_sha": "5c4af7d8"}
 {"timestamp": "2026-12-25T17:12:17Z", "duration_s": 99.41, "passed": false, "test_count": 1616, "git_branch": "feat/task-324-scene-bundle-layout", "git_sha": "747525cf"}
 {"timestamp": "2026-12-25T17:14:20Z", "duration_s": 98.31, "passed": true, "test_count": 1616, "git_branch": "feat/task-324-scene-bundle-layout", "git_sha": "a5d0afc0"}
+{"timestamp": "2026-12-26T06:15:51Z", "duration_s": 119.13, "passed": false, "test_count": 1566, "git_branch": "main", "git_sha": "75890fe8"}
+{"timestamp": "2026-12-26T06:18:10Z", "duration_s": 89.51, "passed": false, "test_count": 1616, "git_branch": "main", "git_sha": "75890fe8"}
+{"timestamp": "2026-12-26T06:19:44Z", "duration_s": 83.54, "passed": false, "test_count": 1616, "git_branch": "main", "git_sha": "75890fe8"}
+{"timestamp": "2026-12-26T07:43:49Z", "duration_s": 140.23, "passed": false, "test_count": 1566, "git_branch": "main", "git_sha": "75890fe8"}
+{"timestamp": "2026-12-26T07:45:36Z", "duration_s": 95.68, "passed": true, "test_count": 1616, "git_branch": "main", "git_sha": "75890fe8"}
+{"timestamp": "2026-12-26T07:48:02Z", "duration_s": 96.94, "passed": true, "test_count": 1616, "git_branch": "main", "git_sha": "75890fe8"}
