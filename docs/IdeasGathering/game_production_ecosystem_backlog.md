@@ -89,9 +89,9 @@ doc/
 | `TPL-01` | `pyproject.toml`, `poetry.toml`, `.gitignore` | Standalone Python 3.12+ / Poetry `.venv` setup with `pacframework` & `pyside6` | Done (`pac-demo-project`) |
 | `TPL-02` | `src/game/main.py`, `run_game.{cmd,ps1}`, `run_designer.{cmd,ps1}` | Minimal `GameWindow` bootstrap and Windows launchers | Done (`pac-demo-project`) |
 | `TPL-03` | Canonical `assets/` skeleton + starter `assets/config/game_config.yaml` | `SPEC-FW-PROJECT-LAYOUT` Scene-Bundle + Shared-Core layout | Done (`pac-demo-project`) |
-| `TPL-04` | `doc/00_concept` .. `doc/06_production` folder skeleton + Markdown templates | Standardized chapter structures for pitch, story, characters, puzzles, art bible, scene briefs, cutscenes, audio, tracker | Planned |
-| `TPL-05` | `.agents/AGENTS.md` (Game-Production Persona) | Lightweight game-authoring agent directives (points to `style_bible.md`, `state_flags.md`, `SPEC-FW-PROJECT-LAYOUT`, and game-dev skills) | Planned |
-| `TPL-06` | `tests/test_content_validation.py` | Pre-wired pytest suite running `pacframework.testing.pytest_plugin` against the game project | Planned |
+| `TPL-04` | `doc/00_concept` .. `doc/06_production` folder skeleton + Markdown templates | Standardized chapter structures for pitch, story, characters, puzzles, art bible, scene briefs, cutscenes, audio, tracker | Done (`pac-demo-project`, `5d2d318`) |
+| `TPL-05` | `.agents/AGENTS.md` (Game-Production Persona) | Lightweight game-authoring agent directives (points to `style_bible.md`, `state_flags.md`, `SPEC-FW-PROJECT-LAYOUT`, and game-dev skills) | Done (`pac-demo-project`, `5d2d318`) |
+| `TPL-06` | `tests/test_content_validation.py` | Pre-wired pytest suite running `pacframework.testing.pytest_plugin` against the game project | Done (`pac-demo-project`, `5d2d318`) |
 
 ### B. Game-Authoring Agent Skills (`.agents/skills/` → future Reusable Plugin)
 Each skill bundles its own Markdown/YAML templates under `resources/` and deterministic helper scripts under `scripts/` where applicable.
@@ -120,12 +120,12 @@ Each skill bundles its own Markdown/YAML templates under `resources/` and determ
 ### D. User Documentation (`pointAndClick/docs/user/gamedev/`)
 | ID | Document Path | Purpose | Status |
 | :--- | :--- | :--- | :--- |
-| `DOC-01` | `docs/user/gamedev/README.md` | End-to-end 7-Phase Game Production Playbook overview, Vertical-Slice strategy & Skill Map | Planned |
-| `DOC-02` | `docs/user/gamedev/project-setup.md` | Standalone repo setup, Poetry `.venv`, `doc/` vs. `assets/` Scene-Bundle + Shared-Core conventions | Planned |
-| `DOC-03` | `docs/user/gamedev/story-and-puzzles.md` | Authoring Pitch, Story Overview, Characters, Puzzle Dependency Graphs (Mermaid), `items_design.md` & `state_flags.md` (`DR-006`) | Planned |
-| `DOC-04` | `docs/user/gamedev/storyboard-and-cutscenes.md` | World Map, Zone Continuums, `scene_brief.md` breakdowns, and Two-Tier Cutscene choreography (in-scene vs. multi-scene) | Planned |
-| `DOC-05` | `docs/user/gamedev/art-bible-and-assets.md` | Technical Art Bible (`style_bible.md` + Anchor Images), 5-Layer Parallax Matrix, Pillow post-processing, Object Sheets, LPC Sprites & Audio | Planned |
-| `DOC-06` | `docs/user/gamedev/narrative-assembly-and-qa.md` | Assembling `scene.yaml` & Cutscene Sequencer in `pacdesigner`, Ink `story.ink` composition, distributed `i18n`, and automated content validation | Planned |
+| `DOC-01` | `docs/user/gamedev/README.md` | End-to-end 7-Phase Game Production Playbook overview, Vertical-Slice strategy & Skill Map | Done (`TASK-326`) |
+| `DOC-02` | `docs/user/gamedev/project-setup.md` | Standalone repo setup, Poetry `.venv`, `doc/` vs. `assets/` Scene-Bundle + Shared-Core conventions | Done (`TASK-326`) |
+| `DOC-03` | `docs/user/gamedev/story-and-puzzles.md` | Authoring Pitch, Story Overview, Characters, Puzzle Dependency Graphs (Mermaid), `items_design.md` & `state_flags.md` (`DR-006`) | Done (`TASK-326`) |
+| `DOC-04` | `docs/user/gamedev/storyboard-and-cutscenes.md` | World Map, Zone Continuums, `scene_brief.md` breakdowns, and Two-Tier Cutscene choreography (in-scene vs. multi-scene) | Done (`TASK-326`) |
+| `DOC-05` | `docs/user/gamedev/art-bible-and-assets.md` | Technical Art Bible (`style_bible.md` + Anchor Images), 5-Layer Parallax Matrix, Pillow post-processing, Object Sheets, LPC Sprites & Audio | Done (`TASK-326`) |
+| `DOC-06` | `docs/user/gamedev/narrative-assembly-and-qa.md` | Assembling `scene.yaml` & Cutscene Sequencer in `pacdesigner`, Ink `story.ink` composition, distributed `i18n`, and automated content validation | Done (`TASK-326`) |
 
 ---
 
@@ -133,9 +133,9 @@ Each skill bundles its own Markdown/YAML templates under `resources/` and determ
 
 > **Guiding Principle:** Build skills and CLI helpers **just-in-time** while executing a real **2–3 Scene Vertical Slice** in `pac-demo-project`, so every template, prompt, and tool is validated against real production friction before being generalized.
 
-### Stage 0: Foundation & Playbook Documentation *(Ready Now)*
-- [ ] **B-01:** Author `pointAndClick/docs/user/gamedev/` (`DOC-01`..`DOC-06`) and link it from root `README.md`.
-- [ ] **B-02:** Scaffold `pac-demo-project/doc/00_concept` .. `doc/06_production` with clean starter Markdown templates (`TPL-04`), `pac-demo-project/.agents/AGENTS.md` (`TPL-05`), and `pac-demo-project/tests/test_content_validation.py` (`TPL-06`).
+### Stage 0: Foundation & Playbook Documentation *(Completed in `TASK-326`)*
+- [x] **B-01:** Author `pointAndClick/docs/user/gamedev/` (`DOC-01`..`DOC-06`) and link it from root `README.md`.
+- [x] **B-02:** Scaffold `pac-demo-project/doc/00_concept` .. `doc/06_production` with clean starter Markdown templates (`TPL-04`), `pac-demo-project/.agents/AGENTS.md` (`TPL-05`), and `pac-demo-project/tests/test_content_validation.py` (`TPL-06`).
 
 ### Stage 1: Concept, Story, Puzzles & Art Bible *(Vertical Slice Pre-Production)*
 - [ ] **B-03:** Build `story-architect` (`SKL-01`) and author `pac-demo-project`'s Concept, Story Overview, World Bible, and initial Character sheets (`doc/00_concept/`, `doc/01_story/`).

@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-326: Establish Game Production Ecosystem Blueprint, User Playbook, and Template Stage 0
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** GENERAL
 - **References:**
   - Specification: [FW-PROJECT-LAYOUT.md](../../../product/specs/fw/FW-PROJECT-LAYOUT.md)
@@ -65,7 +65,7 @@ Promote the Point & Click Game Production Ecosystem concept from an informal bac
     - `docs/user/gamedev/art-bible-and-assets.md` (Technical Art Bible `style_bible.md` + Anchor Images, 5-Layer Parallax Matrix, Pillow post-processing, Object Sheets, LPC Sprites & Audio)
     - `docs/user/gamedev/narrative-assembly-and-qa.md` (Assembling `scene.yaml` & Cutscene Sequencer in `pacdesigner`, Ink `story.ink` composition, distributed `i18n`, automated QA)
   - Linked from root `README.md` alongside Framework and Scene Designer user documentation.
-- [ ] **Stage 0 Scaffolding in `C:\ieu\projects\pac-demo-project`:**
+- [x] **Stage 0 Scaffolding in `C:\ieu\projects\pac-demo-project`:**
   - `doc/00_concept/` .. `doc/06_production/` populated with clean, chapter-structured starter Markdown templates (including `doc/04_storyboard/cutscenes/` and `doc/04_storyboard/zones/`).
   - `.agents/AGENTS.md` authored as a concise, game-production-focused agent persona referencing `doc/03_art_bible/style_bible.md`, `doc/02_puzzles/state_flags.md`, `SPEC-FW-PROJECT-LAYOUT`, and the 7-phase workflow (without framework ASE engineering overhead).
   - `tests/test_content_validation.py` created and verified via `poetry run pytest` inside `pac-demo-project` (verifying `PACGameConfig.from_file`, canonical `assets_dir`/`scenes_dir`/`shared_dir` resolution, and `ProjectResolver` discovery cleanly on an empty Stage 0 project, with a documented hook to run `pytest -p pacframework.testing.pytest_plugin --pac-game-root=.` once `items.yaml` and the first Scene Bundle exist).
@@ -93,7 +93,7 @@ Promote the Point & Click Game Production Ecosystem concept from an informal bac
     - Source: `docs/user/gamedev/README.md` (NEW), `docs/user/gamedev/project-setup.md` (NEW), `docs/user/gamedev/story-and-puzzles.md` (NEW), `docs/user/gamedev/storyboard-and-cutscenes.md` (NEW), `docs/user/gamedev/art-bible-and-assets.md` (NEW), `docs/user/gamedev/narrative-assembly-and-qa.md` (NEW), `README.md`
     - Tests: `poetry run python -m tools.ase_compliance check docs/user/gamedev/`
     - Gate: Compliance check + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Stage 0 Template Scaffolding in Sibling Repo (`C:\ieu\projects\pac-demo-project`)**
+  - [x] **WP3: Stage 0 Template Scaffolding in Sibling Repo (`C:\ieu\projects\pac-demo-project`)**
     - Source: `C:\ieu\projects\pac-demo-project\doc\00_concept\{pitch,game_scope}.md`, `doc\01_story\{story_overview,world_bible}.md`, `doc\01_story\characters\player.md`, `doc\02_puzzles\{puzzle_overview,items_design,state_flags}.md`, `doc\03_art_bible\{style_bible,parallax_matrix}.md`, `doc\04_storyboard\world_map.md`, `doc\04_storyboard\{cutscenes,zones}\.gitkeep`, `doc\05_audio\{audio_bible,audio_cue_sheet}.md`, `doc\06_production\{asset_tracker,playtest_walkthrough}.md`, `.agents\AGENTS.md`
     - Tests: `C:\ieu\projects\pac-demo-project\tests\test_content_validation.py` (NEW) -> `poetry run pytest` inside `pac-demo-project`
     - Gate: `poetry run pytest` + `poetry run ruff check src/ tests/` inside `pac-demo-project` -> commit & push in `pac-demo-project`
@@ -123,8 +123,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -142,14 +142,17 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [art-bible-and-assets.md](file:///c:/ieu/projects/pointAndClick/docs/user/gamedev/art-bible-and-assets.md)
   - [NEW] [narrative-assembly-and-qa.md](file:///c:/ieu/projects/pointAndClick/docs/user/gamedev/narrative-assembly-and-qa.md)
   - [MODIFY] [README.md](file:///c:/ieu/projects/pointAndClick/README.md)
+- [x] **WP3 — Stage 0 Template Scaffolding (`C:\ieu\projects\pac-demo-project`, commit `5d2d318`)**
+  - [NEW] `doc/00_concept/{pitch,game_scope}.md`, `doc/01_story/{story_overview,world_bible}.md`, `doc/01_story/characters/player.md`, `doc/02_puzzles/{puzzle_overview,items_design,state_flags}.md`, `doc/03_art_bible/{style_bible,parallax_matrix}.md`, `doc/04_storyboard/world_map.md`, `doc/05_audio/{audio_bible,audio_cue_sheet}.md`, `doc/06_production/{asset_tracker,playtest_walkthrough}.md`, `.agents/AGENTS.md`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **WP3 — `pac-demo-project` Validation Suite**
+- [x] **WP3 — `pac-demo-project` Validation Suite**
   - [NEW] [test_content_validation.py](file:///C:/ieu/projects/pac-demo-project/tests/test_content_validation.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Authored `docs/product/architecture/game_production_ecosystem.md` (`ARC-GAME-PROD-ECOSYSTEM`), linked from `docs/product/architecture/README.md` and `docs/IdeasGathering/game_production_ecosystem_backlog.md`. Verified via `ase-compliance check` (0 errors) and `run_qa.py --preflight` (8/8 PASS).
 - **WP2:** Authored 6 user guides under `docs/user/gamedev/` (`UG-GD-*`), linked from root `README.md` and `game_production_ecosystem.md`. Verified via `ase-compliance check` (0 errors) and `run_qa.py --preflight` (8/8 PASS).
+- **WP3:** Scaffolded Stage 0 templates (`doc/00_concept`..`06_production`), `.agents/AGENTS.md`, and `tests/test_content_validation.py` in `C:\ieu\projects\pac-demo-project`. Verified `poetry run pytest` (2 passed), `ruff check` & `ruff format --check` (clean), and `pyright` (0 errors). Committed (`5d2d318`) and pushed to `pac-demo-project` `origin/main`.
 
 ---
 
