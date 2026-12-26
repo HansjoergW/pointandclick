@@ -11,7 +11,7 @@ tags: [task, general]
 # TASK-326: Establish Game Production Ecosystem Blueprint, User Playbook, and Template Stage 0
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** GENERAL
 - **References:**
   - Specification: [FW-PROJECT-LAYOUT.md](../../../product/specs/fw/FW-PROJECT-LAYOUT.md)
@@ -20,7 +20,7 @@ tags: [task, general]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`DOC-GEN-002`, `CDE-PYT-018`, `CDE-TST-011`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `29676cfd-c720-431b-a45a-1e53bd714e8d`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `29676cfd-c720-431b-a45a-1e53bd714e8d`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-326-thoughts.md](../../../scratch/TASK-326-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -53,7 +53,7 @@ No modifications allowed during implementation without moving the task back to U
 Promote the Point & Click Game Production Ecosystem concept from an informal backlog draft into official repository documentation (`docs/product/architecture/game_production_ecosystem.md` + `docs/user/gamedev/` Playbook), and execute Stage 0 template scaffolding in the sibling standalone repository `C:\ieu\projects\pac-demo-project` (`doc/00_concept`..`06_production` starter Markdown templates, game-production `.agents/AGENTS.md`, and `tests/test_content_validation.py`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Official Ecosystem Architecture Blueprint (`docs/product/architecture/game_production_ecosystem.md`):**
+- [x] **Official Ecosystem Architecture Blueprint (`docs/product/architecture/game_production_ecosystem.md`):**
   - Authored with valid YAML frontmatter (`id: ARC-GAME-PROD-ECOSYSTEM`, `type: architecture`, `status: approved`), Mermaid ecosystem flow diagram, 2-repo responsibility split, 7-Phase Production Lifecycle (+ Vertical Slice strategy), canonical `doc/00_concept`..`06_production` layout (including Two-Tier Cutscene placement), and Ownership Matrix (`pac` CLI vs. Game-Dev Skill Pack vs. Project Template).
   - Linked from `docs/product/architecture/README.md` and `docs/IdeasGathering/game_production_ecosystem_backlog.md`.
 - [ ] **Official Game-Production User Playbook (`docs/user/gamedev/`):**
@@ -85,7 +85,7 @@ Promote the Point & Click Game Production Ecosystem concept from an informal bac
   - **Frontmatter Compliance (`DOC-GEN-002`):** Every new Markdown file under `pointAndClick/docs/` MUST include valid YAML frontmatter (`id`, `title`, `type`, `status`, `description`, `tags`) and LF line endings (`CDE-PYT-022`).
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Official Ecosystem Architecture Blueprint (`pointAndClick`)**
+  - [x] **WP1: Official Ecosystem Architecture Blueprint (`pointAndClick`)**
     - Source: `docs/product/architecture/game_production_ecosystem.md` (NEW), `docs/product/architecture/README.md`, `docs/IdeasGathering/game_production_ecosystem_backlog.md` (stage & link to official blueprint/playbook)
     - Tests: `poetry run python -m tools.ase_compliance check docs/product/architecture/game_production_ecosystem.md docs/product/architecture/README.md`
     - Gate: Compliance check + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -130,17 +130,17 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1 — Official Ecosystem Architecture Blueprint**
+  - [NEW] [game_production_ecosystem.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/game_production_ecosystem.md)
+  - [MODIFY] [README.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/README.md)
+  - [MODIFY] [game_production_ecosystem_backlog.md](file:///c:/ieu/projects/pointAndClick/docs/IdeasGathering/game_production_ecosystem_backlog.md)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [ ] **WP3 — `pac-demo-project` Validation Suite**
+  - [NEW] [test_content_validation.py](file:///C:/ieu/projects/pac-demo-project/tests/test_content_validation.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Authored `docs/product/architecture/game_production_ecosystem.md` (`ARC-GAME-PROD-ECOSYSTEM`), linked from `docs/product/architecture/README.md` and `docs/IdeasGathering/game_production_ecosystem_backlog.md`. Verified via `ase-compliance check` (0 errors) and `run_qa.py --preflight` (8/8 PASS).
 
 ---
 

@@ -10,6 +10,8 @@ tags: [ideas, backlog, gamedev, template, skills, cli]
 # Point & Click Game Production Ecosystem & Template Backlog
 
 > **Purpose:** Captures the ordered roadmap and complete artifact inventory (Game-Dev Skills, `pac` CLI commands, Project Template components, and `docs/user/gamedev/` Playbook) to be developed and battle-tested while building `pac-demo-project` (`C:\ieu\projects\pac-demo-project`) on top of `PACFramework` (`SPEC-FW-PROJECT-LAYOUT`).
+>
+> **Official Architecture & Playbook:** See [Game Production Ecosystem Architecture](../product/architecture/game_production_ecosystem.md) and [Game Production Playbook](../user/gamedev/README.md).
 
 ---
 

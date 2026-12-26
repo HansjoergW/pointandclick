@@ -186,6 +186,7 @@ To avoid ambiguity, consistent rules apply across the entire framework for all c
 ## 3. Subsystem Specifications
 
 Detailed specifications for individual subsystems are located under `subsystems/`:
+* [Game Production Ecosystem Architecture](game_production_ecosystem.md) — End-to-end 7-phase game production lifecycle, canonical `doc/` layout, and CLI/Skill/Template ownership.
 * [Scene & Scenery](subsystems/scene_and_scenery.md)
 * [Drawables & Rendering](subsystems/drawables_and_rendering.md)
 * [Navigation & Movement](subsystems/navigation_and_movement.md)
