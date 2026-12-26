@@ -70,7 +70,7 @@ Promote the Point & Click Game Production Ecosystem concept from an informal bac
   - `.agents/AGENTS.md` authored as a concise, game-production-focused agent persona referencing `doc/03_art_bible/style_bible.md`, `doc/02_puzzles/state_flags.md`, `SPEC-FW-PROJECT-LAYOUT`, and the 7-phase workflow (without framework ASE engineering overhead).
   - `tests/test_content_validation.py` created and verified via `poetry run pytest` inside `pac-demo-project` (verifying `PACGameConfig.from_file`, canonical `assets_dir`/`scenes_dir`/`shared_dir` resolution, and `ProjectResolver` discovery cleanly on an empty Stage 0 project, with a documented hook to run `pytest -p pacframework.testing.pytest_plugin --pac-game-root=.` once `items.yaml` and the first Scene Bundle exist).
   - Changes in `pac-demo-project` committed and pushed cleanly to `origin/main`.
-- [ ] **Compliance & Full QA Gate (`pointAndClick`):**
+- [x] **Compliance & Full QA Gate (`pointAndClick`):**
   - `poetry run python run_qa.py` passes cleanly with 0 compliance errors (`DOC-GEN-002` frontmatter, links, Ruff, Pyright, Pytest).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -97,7 +97,7 @@ Promote the Point & Click Game Production Ecosystem concept from an informal bac
     - Source: `C:\ieu\projects\pac-demo-project\doc\00_concept\{pitch,game_scope}.md`, `doc\01_story\{story_overview,world_bible}.md`, `doc\01_story\characters\player.md`, `doc\02_puzzles\{puzzle_overview,items_design,state_flags}.md`, `doc\03_art_bible\{style_bible,parallax_matrix}.md`, `doc\04_storyboard\world_map.md`, `doc\04_storyboard\{cutscenes,zones}\.gitkeep`, `doc\05_audio\{audio_bible,audio_cue_sheet}.md`, `doc\06_production\{asset_tracker,playtest_walkthrough}.md`, `.agents\AGENTS.md`
     - Tests: `C:\ieu\projects\pac-demo-project\tests\test_content_validation.py` (NEW) -> `poetry run pytest` inside `pac-demo-project`
     - Gate: `poetry run pytest` + `poetry run ruff check src/ tests/` inside `pac-demo-project` -> commit & push in `pac-demo-project`
-  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate (`pointAndClick`)**
+  - [x] **WP4: Compliance, Independent Audit & Full Quality Gate (`pointAndClick`)**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -153,6 +153,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP1:** Authored `docs/product/architecture/game_production_ecosystem.md` (`ARC-GAME-PROD-ECOSYSTEM`), linked from `docs/product/architecture/README.md` and `docs/IdeasGathering/game_production_ecosystem_backlog.md`. Verified via `ase-compliance check` (0 errors) and `run_qa.py --preflight` (8/8 PASS).
 - **WP2:** Authored 6 user guides under `docs/user/gamedev/` (`UG-GD-*`), linked from root `README.md` and `game_production_ecosystem.md`. Verified via `ase-compliance check` (0 errors) and `run_qa.py --preflight` (8/8 PASS).
 - **WP3:** Scaffolded Stage 0 templates (`doc/00_concept`..`06_production`), `.agents/AGENTS.md`, and `tests/test_content_validation.py` in `C:\ieu\projects\pac-demo-project`. Verified `poetry run pytest` (2 passed), `ruff check` & `ruff format --check` (clean), and `pyright` (0 errors). Committed (`5d2d318`) and pushed to `pac-demo-project` `origin/main`.
+- **WP4:** Executed full `poetry run python run_qa.py` — 15/15 checks passed in 96.19s (`GENERAL` task exempt from independent subagent audit per `HRN-TSK-001`).
 
 ---
 
@@ -162,16 +163,36 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `pac-demo-project` `poetry run pytest -v` (2/2 passed) & `pointAndClick` full test suites via `run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (15/15 PASS)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (96.19s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.31s)
+  [PASS]  Ruff Lint Check (Framework) (0.32s)
+  [PASS]  Pyright Type Check (Framework) (45.41s)
+  [PASS]  ASE Static Compliance Check (48.06s)
+  [PASS]  Pytest Functional (Framework) (61.69s)
+  [PASS]  Pytest E2E (Scene Designer) (18.92s)
+  [PASS]  Pytest E2E (Framework) (13.16s)
+  [PASS]  Pytest Tools (58.75s)
+  [PASS]  Pytest Repository Scripts (19.97s)
+  [PASS]  Pytest Agent Skills (74.05s)
+  [PASS]  Ruff Format Check (Demo Game) (0.23s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.22s)
+  [PASS]  Pyright Type Check (Demo Game) (6.50s)
+  [PASS]  Pytest Functional (Demo Game) (18.51s)
+  [PASS]  Pytest Compliance (Demo Game) (14.02s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
