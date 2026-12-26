@@ -1,0 +1,117 @@
+{
+  "ast_inspection_count": 0,
+  "ast_to_view_ratio": 0.0,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 84665,
+    "src_avg_lines_per_module": 166.9,
+    "src_files": 289,
+    "src_lines": 48231,
+    "test_avg_lines_per_module": 133.3,
+    "test_files": 319,
+    "test_lines": 42532,
+    "test_to_code_ratio": 0.88,
+    "tools_lines": 17526,
+    "total_code_lines": 90763
+  },
+  "commit_hash": "d7087fcda1927123c8e692a41a60db1153a51bea",
+  "commit_timestamp": "2026-12-26T08:48:06+01:00",
+  "effort_to_churn_ratio": 27.3,
+  "failed_commands_count": 0,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1952.0,
+  "impl_cache_read_tokens": 6209984,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 509253,
+  "impl_orientation_calls": 0,
+  "impl_output_tokens": 32478,
+  "impl_tokens_per_100_churn": 171978.1,
+  "impl_tool_calls": 86,
+  "impl_user_turns": 7,
+  "inspected_lines_count": 1866,
+  "inspection_loops": [],
+  "lines_added": 231,
+  "lines_deleted": 84,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 7,
+  "module_map_inspections": 1,
+  "net_lines_changed": 147,
+  "orientation_tool_calls_before_first_edit": 0,
+  "planner_turns": 55,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 86,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 86,
+  "prep_user_turns": 7,
+  "re_edited_files_count": 2,
+  "read_to_write_ratio": 5.9,
+  "recommendations": [],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.03,
+  "task_id": "TASK-325",
+  "task_title": "Clean Up Legacy Product Docs and Add Draft Canvas Animation Preview Spec",
+  "task_type": "GENERAL",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "edit_file": 8,
+    "read_file": 36,
+    "run_command": 29,
+    "update_focus": 5,
+    "update_steps": 7,
+    "write_file": 1
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/brain/20ee7a8f-836c-4f7e-8747-f90f6a5e52cd/.system_generated/tasks/task-10.log",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/lessons_learned.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-322-implement-designer-new-scene-dialog-unsaved-changes-exit-guard-and-load-time-static-object-mirroring.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-323-lift-per-test-timeout-watchdog-hook-into-root-tests-conftest-py.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-324-implement-scene-bundle-and-shared-core-project-asset-layout.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 158,
+  "total_tokens_per_100_churn": 171978.1,
+  "total_tool_calls": 86,
+  "user_turns": 7
+}

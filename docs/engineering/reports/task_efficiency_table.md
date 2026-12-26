@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **296** (Chronologically sorted by completion date)
+Total Tasks Tracked: **297** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-26 | `TASK-325` | Clean Up Legacy Product Docs and Add ... | 158 (7/55) | 86 (86/86) | 0 | +231 | -84 | +147 | 5.9:1 | 2 | 289 (48231) | 319 (42532) | `d7087fc` |
 | 2026-12-25 | `TASK-324` | Implement Scene-Bundle and Shared-Cor... | 602 (4/146) | 429 (15/414) | 42 | +4894 | -2769 | +2125 | 0.9:1 | 19 | 289 (48231) | 319 (42532) | `e9a9e7a` |
 | 2026-12-25 | `TASK-323` | Lift Per-Test Timeout Watchdog Hook i... | 137 (7/49) | 73 (33/40) | 7 | +320 | -197 | +123 | 2.7:1 | 3 | 289 (47353) | 317 (41591) | `605f0ef` |
 | 2026-12-24 | `TASK-319` | Export Per-Character LPC Credits in p... | 253 (6/79) | 158 (74/84) | 7 | +1213 | -278 | +935 | 1.3:1 | 6 | 288 (46815) | 314 (41001) | `96b5e1c` |
