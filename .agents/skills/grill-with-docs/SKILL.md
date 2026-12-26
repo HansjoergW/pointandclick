@@ -41,7 +41,7 @@ Repos use the following documentation structure:
 │   │   ├── glossary.md         ← Ubiquitous Language according to domain driven design
 │   │   └── domain_rules.md     ← basic domain rules and principles that need to be followed
 │   ├── product/                ← what we are building
-│   │   └── requirements/
+│   │   ├── specs/              ← context-bounded specifications
 │   │   └── architecture/
 │   │       └── adr/            ← Architecture Decision Records (ADRs)
 │   └── engineering/            ← how we build and verify

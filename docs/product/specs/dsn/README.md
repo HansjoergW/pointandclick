@@ -66,7 +66,7 @@ graph TD
 
 | Context ID | Title | Status | Features | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `[DSN-CANVAS](./DSN-CANVAS.md)` | Scene Designer Canvas Viewport, Visual Tools, and Interactive Guides | `ACTIVE` | 17 | Interactive canvas viewport, layered scene rendering, coordinate transformation, pan and zoom navigation, and direct manipulation tools. |
+| `[DSN-CANVAS](./DSN-CANVAS.md)` | Scene Designer Canvas Viewport, Visual Tools, and Interactive Guides | `ACTIVE` | 18 | Interactive canvas viewport, layered scene rendering, coordinate transformation, pan and zoom navigation, and direct manipulation tools. |
 | `[DSN-COMMAND-UNDO](./DSN-COMMAND-UNDO.md)` | Scene Designer Command History, Atomic Undo/Redo, and Dirty Tracking | `ACTIVE` | 4 | Command history lifecycle via QUndoStack, batching atomic actions such as vertex drags and transformations with dirty state tracking. |
 | `[DSN-CUTSCENE-EDITOR](./DSN-CUTSCENE-EDITOR.md)` | Scene Designer Cutscene Sequencer, Choreography Visualization & In-Editor Preview | `ACTIVE` | 6 | Defines scene-scoped cutscene authoring in pacdesigner, including Hierarchy integration, nested parallel/sequential ActionList editing, contextual step parameter forms, canvas choreography gizmos, and in-editor preview. |
 | `[DSN-HIERARCHY](./DSN-HIERARCHY.md)` | Scene Designer Hierarchy Tree View and Entity Organization | `ACTIVE` | 7 | Interactive tree view reflecting entity layers, walkboxes, and hotspots with bidirectional canvas selection synchronization. |

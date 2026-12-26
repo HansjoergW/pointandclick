@@ -368,6 +368,24 @@ Renders passive spatial attenuation guides on GuidePane and a selection-exclusiv
 
 ---
 
+### F-DSN-CANVAS-018: In-Canvas Live Entity Animation & Movement Preview
+- **Status:** DRAFT
+- **Tested:** false
+- **Hash:** `8ddd9`
+- **References:** [Ref: Canvas Architecture](#ref-canvas-architecture), [Ref: Scenery Drawables Architecture](#ref-scenery-drawables-architecture)
+
+Allows authors to play, pause, and reset live sprite-sheet animations and autonomous movement trajectories directly on `GamePane` (globally or isolated to a single selected entity) to inspect motion, Z-order depth sorting, and wide-scene framing without launching a full game preview subprocess.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-CANVAS-018-C-001` | Transport controls (`Play`, `Pause`, `Reset`, plus a single-entity `Solo Preview` toggle) drive live `Sprite-Sheet Manifest` frame advancement and movement controller trajectory stepping directly on `GamePane`. | `DRAFT` | `false` | `5a77f` |
+| `F-DSN-CANVAS-018-C-002` | While live canvas playback is active, all scene-editing interactions on `EditorPane` and mutating canvas gestures are blocked/locked to prevent model edits during simulation; stopping or resetting restores the exact authored rest pose and coordinates without marking the document dirty. | `DRAFT` | `false` | `ee321` |
+| `F-DSN-CANVAS-018-C-003` | During live playback, `GamePane` dynamically recalculates ground-pivot Z-order sorting and `Perspective Scaling` per tick with 1:1 parity against `pacframework` rendering order so moving entities weave accurately behind and in front of scenery drawables. | `DRAFT` | `false` | `b5488` |
+| `F-DSN-CANVAS-018-C-004` | In wide/parallax scenes (`world_bounds` exceeding the `GamePane` viewport), authors can still scrub parallax scrollbars (and pan/zoom the canvas viewport) while live animation playback is running to inspect moving entities across the full scene extent. *(Open design detail: optional follow-entity camera toggle during solo playback.)* | `DRAFT` | `false` | `c3342` |
+
+---
+
 ## References
 
 ### Ref: Canvas Architecture

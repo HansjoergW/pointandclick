@@ -48,7 +48,6 @@ To locate information and resources quickly, refer to this mapping:
 - **Specifications & Documentation:**
   - *Context Specifications:* `docs/product/specs/` (`dsn/`, `fw/`, `game/`)
   - *Subsystem Specifications:* `docs/product/architecture/subsystems/`
-  - *Requirements Specifications:* `docs/product/requirements/`
   - *System Architecture:* `docs/product/architecture/`
   - *Asset Directory:* [asset_directory.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/asset_directory.md)
   - *Domain Glossary:* [glossary.md](file:///c:/ieu/projects/pointAndClick/docs/domain/glossary.md)
@@ -106,10 +105,9 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 - **Local Skills:**
   - Always use the `init-session` skill when starting a new session or onboarding into the current project state.
   - Always use the `create-task` skill to initialize new tasks.
-  - Always use `create-prd` to create new PRD entries.
-  - Always use `create-requirement` to create new requirements.
+  - Always use `create-spec-doc` and `review-spec` to create and refine context specifications under `docs/product/specs/`.
   - Always run the `compliance-check` skill to run quality gates and populate Section 3 of active tasks.
-- **Constraint:** Do not create or modify project tasks, guidelines, requirements, or PRDs manually if a specialized skill exists for that purpose.
+- **Constraint:** Do not create or modify project tasks, guidelines, or specifications manually if a specialized skill exists for that purpose.
 
 ### 3.1 Guideline- & Skill-First Assurance
 - **Artifact Protection:** Every created or modified artifact (regardless of whether it is code, JSON schemas, tests, or documentation) must be backed and validated by corresponding guidelines and skills.

@@ -158,7 +158,7 @@ graph TD
 
 | Domain | Context ID | Specification Title | Status | Features | Path |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `dsn` | `[DSN-CANVAS](./dsn/DSN-CANVAS.md)` | Scene Designer Canvas Viewport, Visual Tools, and Interactive Guides | `ACTIVE` | 17 | [DSN-CANVAS.md](./dsn/DSN-CANVAS.md) |
+| `dsn` | `[DSN-CANVAS](./dsn/DSN-CANVAS.md)` | Scene Designer Canvas Viewport, Visual Tools, and Interactive Guides | `ACTIVE` | 18 | [DSN-CANVAS.md](./dsn/DSN-CANVAS.md) |
 | `dsn` | `[DSN-COMMAND-UNDO](./dsn/DSN-COMMAND-UNDO.md)` | Scene Designer Command History, Atomic Undo/Redo, and Dirty Tracking | `ACTIVE` | 4 | [DSN-COMMAND-UNDO.md](./dsn/DSN-COMMAND-UNDO.md) |
 | `dsn` | `[DSN-CUTSCENE-EDITOR](./dsn/DSN-CUTSCENE-EDITOR.md)` | Scene Designer Cutscene Sequencer, Choreography Visualization & In-Editor Preview | `ACTIVE` | 6 | [DSN-CUTSCENE-EDITOR.md](./dsn/DSN-CUTSCENE-EDITOR.md) |
 | `dsn` | `[DSN-HIERARCHY](./dsn/DSN-HIERARCHY.md)` | Scene Designer Hierarchy Tree View and Entity Organization | `ACTIVE` | 7 | [DSN-HIERARCHY.md](./dsn/DSN-HIERARCHY.md) |

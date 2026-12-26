@@ -218,34 +218,6 @@ def migrate_file(file_path: Path) -> None:
             "description": desc,
             "tags": list(dict.fromkeys(tags))[:6],
         }
-    elif "docs/product/requirements" in rel_path:
-        sub_slug = stem.replace("_", "-").upper()
-        doc_id = f"REQ-{sub_slug}"
-        title = stem.replace("_", " ").title()
-        desc = f"Requirements specification for {title}."
-        tags = ["requirements", "product"] + [w.lower() for w in stem.split("_")]
-        new_fm = {
-            "id": doc_id,
-            "title": title,
-            "type": "requirement",
-            "status": "approved",
-            "description": desc,
-            "tags": list(dict.fromkeys(tags))[:6],
-        }
-    elif "docs/product/design" in rel_path or "docs/product/feature" in rel_path:
-        sub_slug = stem.replace("_", "-").upper()
-        doc_id = f"PRD-{sub_slug}"
-        title = stem.replace("_", " ").title()
-        desc = f"Product design and feature specification for {title}."
-        tags = ["product", "feature", "design"] + [w.lower() for w in stem.split("_")]
-        new_fm = {
-            "id": doc_id,
-            "title": title,
-            "type": "prd",
-            "status": "approved",
-            "description": desc,
-            "tags": list(dict.fromkeys(tags))[:6],
-        }
     elif stem == "userguide":
         new_fm = {
             "id": "DOC-USERGUIDE",

@@ -14,9 +14,9 @@ tags: [task, feature_implementation, template]
 - **Status:** PLANNED | UNDER_REVIEW | READY_TO_IMPLEMENT | IN_PROGRESS | VALIDATING | COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION | BUG_FIX | REFACTORING | HARNESS_OPTIMIZATION | GENERAL
 - **References:** 
-  - Requirement: [Link to docs/product/requirements/...] (Optional, e.g., empty for pure refactorings)
+  - Specification: [Link to docs/product/specs/...] (Optional, e.g., empty for pure refactorings)
   - Bug Report: [Link to bug description / issue] (Optional)
-  - ADR (Architecture Decision Record): [Link to docs/engineering/adr/...] (Optional)
+  - ADR (Architecture Decision Record): [Link to docs/product/architecture/adr/...] (Optional)
   - Active Guidelines: [Link to docs/engineering/guidelines/...] (Always linked, applies implicitly)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `[Insert Preparation Conversation ID here]`

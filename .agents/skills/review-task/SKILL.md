@@ -14,9 +14,9 @@ This skill ensures that tasks are fully refined, designed, and frozen before the
 
 ## Steps for Reviewing a Task
 
-### 1. Verify Requirements Alignment & Specification Drift
-- Ensure the task's Section I (WHAT) clearly points to a specific requirement file, bug report, or refactoring rationale.
-- If requirements are refined or changed during review, update the original requirements file (`doc/product/requirements/`) *first*. Do not keep updated requirements solely inside the task document.
+### 1. Verify Specification Alignment & Drift
+- Ensure the task's Section I (WHAT) clearly points to a specific context specification (`docs/product/specs/`), bug report, or refactoring rationale.
+- If specifications are refined or changed during review, update the authoritative specification document (`docs/product/specs/`) *first*. Do not keep updated requirements solely inside the task document.
 - **Run Passive Specification Drift Audit:** Run `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002 --format json`. If drift is detected for specifications or test markers relevant to this task, query the user via `ask_question` whether adapting those test markers should be included in the task scope.
 
 ### 2. Verify Acceptance Criteria Completeness
