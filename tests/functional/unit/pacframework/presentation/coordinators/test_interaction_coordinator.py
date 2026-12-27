@@ -112,6 +112,7 @@ def test_interaction_coordinator_subscribes_to_hotspot_clicked_event(mock_contex
     )
 
 
+@pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-007-C-003", hash="534ac")
 def test_interaction_coordinator_handles_matched_item_combination(mock_context: MagicMock) -> None:
     """Verify matched ItemCombinedEvent clears selection and dispatches action with speaker_name=None."""
     event_bus = EventBus()
@@ -134,6 +135,7 @@ def test_interaction_coordinator_handles_matched_item_combination(mock_context: 
     )
 
 
+@pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-007-C-004", hash="a068b")
 def test_interaction_coordinator_handles_unmatched_combine_with_custom_fallback_and_audio(
     mock_context: MagicMock,
 ) -> None:

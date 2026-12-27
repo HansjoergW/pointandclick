@@ -97,7 +97,7 @@ The framework ships ready-to-use default HUD components for inventory slots, top
 | `F-FW-UI-HUD-004-C-001` | `DefaultInventoryUI` computes slot bounds and hit-testing via `InventoryLayout`, renders collected item icons and hover tooltips, publishes `ItemSelectedEvent` on slot click, and clears active selection on `ClearSelectedItemRequestedEvent`. | `IMPLEMENTED` | `true` | `f3a4f` |
 | `F-FW-UI-HUD-004-C-002` | `DefaultMenuUI` renders configurable top-bar menu actions and dispatches decoupled `GameCommand` objects through `CommandDispatcher` without referencing `PACGameplayView`. | `IMPLEMENTED` | `true` | `1fb97` |
 | `F-FW-UI-HUD-004-C-003` | `DefaultDialogUI` renders speaker names and dialogue text overlays above the scene and invokes registered `on_advance` callbacks when the player advances or dismisses dialogue. | `IMPLEMENTED` | `true` | `70245` |
-| `F-FW-UI-HUD-004-C-004` | When an Inventory Item (`A`) is already selected in `DefaultInventoryUI` and the player left-clicks a different Inventory Item (`B != A`), `DefaultInventoryUI` publishes `ItemCombinedEvent(source_item_id=A, target_item_id=B)` instead of switching selection; clicking `A` again, right-clicking, or clicking empty bar space deselects `A`. | `DEFINED` | `false` | `8e9de` |
+| `F-FW-UI-HUD-004-C-004` | When an Inventory Item (`A`) is already selected in `DefaultInventoryUI` and the player left-clicks a different Inventory Item (`B != A`), `DefaultInventoryUI` publishes `ItemCombinedEvent(source_item_id=A, target_item_id=B)` instead of switching selection; clicking `A` again, right-clicking, or clicking empty bar space deselects `A`. | `IMPLEMENTED` | `true` | `8e9de` |
 
 ---
 

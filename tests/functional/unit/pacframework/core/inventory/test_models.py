@@ -55,6 +55,8 @@ def test_item_combination_model_validation() -> None:
         ItemCombinationModel(items=("", "item.tinder"), action="ink:make_fire")
 
 
+@pytest.mark.feature("F-FW-INTERACTION-INVENTORY-007", hash="3667e")
+@pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-007-C-001", hash="77785")
 def test_inventory_database_combinations_validation() -> None:
     """Verifies InventoryDatabaseModel validates known item IDs and rejects duplicate unordered pairs."""
     items = [

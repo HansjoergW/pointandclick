@@ -84,7 +84,7 @@ Narrative events embedded in Ink scripts dispatch through `InkEventRegistry` to 
 | :--- | :--- | :--- | :--- | :--- |
 | `F-FW-NARRATIVE-CUTSCENES-003-C-001` | `InkEventRegistry` provides built-in handlers for inventory (`ADD_ITEM`), scene navigation (`CHANGE_SCENE`), camera control (`CAMERA_ZOOM`, `CAMERA_RESET`), and audio (`PLAY_SFX`, `PLAY_MUSIC`, `STOP_MUSIC`, `PLAY_UI`, `PLAY_JINGLE`, `PLAY_AMBIENCE`, `STOP_AMBIENCE`, `START_EMITTER`, `STOP_EMITTER`). | `IMPLEMENTED` | `true` | `cc392` |
 | `F-FW-NARRATIVE-CUTSCENES-003-C-002` | Game developers can register custom Ink event handlers via `register_ink_event` receiving an `InkEventContext` without modifying framework source code. | `IMPLEMENTED` | `true` | `f05ab` |
-| `F-FW-NARRATIVE-CUTSCENES-003-C-003` | Built-in `REMOVE_ITEM` handler calls `InventoryManager.remove_item`, sets the corresponding `item_id_to_var_name` narrative variable to `False` in `InkRunner` (if declared), and publishes `ClearSelectedItemRequestedEvent`; removing an unowned item is an idempotent no-op that still syncs the variable to `False`. | `DEFINED` | `false` | `943d5` |
+| `F-FW-NARRATIVE-CUTSCENES-003-C-003` | Built-in `REMOVE_ITEM` handler calls `InventoryManager.remove_item`, sets the corresponding `item_id_to_var_name` narrative variable to `False` in `InkRunner` (if declared), and publishes `ClearSelectedItemRequestedEvent`; removing an unowned item is an idempotent no-op that still syncs the variable to `False`. | `IMPLEMENTED` | `true` | `943d5` |
 
 ---
 

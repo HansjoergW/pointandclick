@@ -46,6 +46,7 @@ traceability:
 | :--- | :--- | :--- | :--- |
 | 1 | `trigger_ink_knot` | Branching choice knot | `DefaultDialogUI` displays dialogue text and selectable choice options. |
 | 2 | `choose_dialog_option` | `index=0` | Selected branch executes, `#` tag event dispatches through `InkEventRegistry`, and Ink story state updates. |
+| 3 | `trigger_ink_knot` | `remove_collectible_knot` (`REMOVE_ITEM`) | Built-in `REMOVE_ITEM` handler removes `item_collectible`, synchronizes `has_item_collectible = False`, and publishes `ClearSelectedItemRequestedEvent`. |
 
 ---
 

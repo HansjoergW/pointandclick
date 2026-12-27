@@ -50,6 +50,7 @@ class TestInventoryUI:
         inv_ui.on_mouse_press(x=130.0, y=20.0, button=arcade.MOUSE_BUTTON_RIGHT, modifiers=0)
         assert inv_ui.get_selected_item() is None
 
+    @pytest.mark.constraint("F-FW-UI-HUD-004-C-004", hash="8e9de")
     def test_click_second_item_publishes_item_combined_event(self) -> None:
         """Verify clicking a second item while one is selected emits ItemCombinedEvent."""
         from pacframework.core.events import EventBus, ItemCombinedEvent

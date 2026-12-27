@@ -68,15 +68,15 @@ Implement the built-in `REMOVE_ITEM` Ink event handler and end-to-end runtime In
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-NARRATIVE-CUTSCENES-003-C-003` | Constraint | Built-in `REMOVE_ITEM` Ink event handler removes item, syncs `has_item_<id> = False`, clears selection | [ ] | [ ] | [ ] |
-| `F-FW-INTERACTION-INVENTORY-004-C-005` | Constraint | Update in lockstep with removal of unused `ItemModel.combinable_with` | [ ] | [ ] | [ ] |
-| `F-FW-INTERACTION-INVENTORY-007` | Feature | Item-on-Item Combination Resolution & Fallback Feedback | [ ] | [ ] | [ ] |
-| `F-FW-INTERACTION-INVENTORY-007-C-001` | Constraint | `InventoryDatabaseModel.combinations: list[ItemCombinationModel]` validation, replacing `combinable_with` | [ ] | [ ] | [ ] |
-| `F-FW-INTERACTION-INVENTORY-007-C-002` | Constraint | `InventoryManager.get_combination_action(item_a, item_b)` order-independent lookup | [ ] | [ ] | [ ] |
-| `F-FW-INTERACTION-INVENTORY-007-C-003` | Constraint | `InteractionCoordinator` handles `ItemCombinedEvent`, dispatches via `HotspotActionRegistry`, clears selection | [ ] | [ ] | [ ] |
-| `F-FW-INTERACTION-INVENTORY-007-C-004` | Constraint | Unmatched combine plays `action_failed_sound` and triggers `fallback_combine_item_payload` / `fallback_use_item_payload` | [ ] | [ ] | [ ] |
-| `F-FW-UI-HUD-004-C-004` | Constraint | `DefaultInventoryUI` publishes `ItemCombinedEvent` when clicking second item while one is selected | [ ] | [ ] | [ ] |
-| `F-FW-TESTING-002-C-005` | Constraint | `validate_ink_knots` and `check_unreferenced_ink_knots` include `combinations[*].action` `ink:` knots | [ ] | [ ] | [ ] |
+| `F-FW-NARRATIVE-CUTSCENES-003-C-003` | Constraint | Built-in `REMOVE_ITEM` Ink event handler removes item, syncs `has_item_<id> = False`, clears selection | [x] | [x] | [x] |
+| `F-FW-INTERACTION-INVENTORY-004-C-005` | Constraint | Update in lockstep with removal of unused `ItemModel.combinable_with` | [x] | [x] | [x] |
+| `F-FW-INTERACTION-INVENTORY-007` | Feature | Item-on-Item Combination Resolution & Fallback Feedback | [x] | [x] | [x] |
+| `F-FW-INTERACTION-INVENTORY-007-C-001` | Constraint | `InventoryDatabaseModel.combinations: list[ItemCombinationModel]` validation, replacing `combinable_with` | [x] | [x] | [x] |
+| `F-FW-INTERACTION-INVENTORY-007-C-002` | Constraint | `InventoryManager.get_combination_action(item_a, item_b)` order-independent lookup | [x] | [x] | [x] |
+| `F-FW-INTERACTION-INVENTORY-007-C-003` | Constraint | `InteractionCoordinator` handles `ItemCombinedEvent`, dispatches via `HotspotActionRegistry`, clears selection | [x] | [x] | [x] |
+| `F-FW-INTERACTION-INVENTORY-007-C-004` | Constraint | Unmatched combine plays `action_failed_sound` and triggers `fallback_combine_item_payload` / `fallback_use_item_payload` | [x] | [x] | [x] |
+| `F-FW-UI-HUD-004-C-004` | Constraint | `DefaultInventoryUI` publishes `ItemCombinedEvent` when clicking second item while one is selected | [x] | [x] | [x] |
+| `F-FW-TESTING-002-C-005` | Constraint | `validate_ink_knots` and `check_unreferenced_ink_knots` include `combinations[*].action` `ink:` knots | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - `src/pacframework/core/inventory/models.py`:
@@ -128,7 +128,7 @@ Implement the built-in `REMOVE_ITEM` Ink event handler and end-to-end runtime In
     - Docs: `docs/user/framework/content-author/hotspots-and-inventory.md` (replace `combinable_with` with `combinations:`, document Item-on-Item UI combining & `fallback_combine_item_payload`), `docs/user/framework/content-author/narrative-and-cutscenes.md` (document `REMOVE_ITEM` Ink event), `docs/user/gamedev/story-and-puzzles.md` (note `REMOVE_ITEM` & `combinations:` in puzzle authoring)
     - Tests: `tests/functional/unit/pacframework/testing/test_validators_story.py`, `tests/functional/unit/pacframework/testing/test_validators_advisories.py`, `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: E2E Scenarios, Use Cases, Spec Promotion & Coverage Sync**
+  - [x] **WP4: E2E Scenarios, Use Cases, Spec Promotion & Coverage Sync**
     - Tests (E2E): `tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py`, `tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py`
     - Docs & Specs: `docs/product/usecases/fw/UC-FW-007-hotspots-inventory-and-commands.md`, `docs/product/usecases/fw/UC-FW-008-ink-narrative-and-cutscene-actionlists.md`, `docs/product/usecases/fw/UC-FW-009-ui-hud-modals-and-custom-hooks.md`, `docs/product/usecases/fw/e2e_coverage.yaml`, `docs/product/specs/fw/FW-NARRATIVE-CUTSCENES.md`, `docs/product/specs/fw/FW-INTERACTION-INVENTORY.md` (including `F-FW-INTERACTION-INVENTORY-004-C-005` lockstep update), `docs/product/specs/fw/FW-UI-HUD.md`, `docs/product/specs/fw/FW-TESTING.md`
     - Gate: Targeted E2E pytest + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -192,6 +192,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] `src/pacframework/testing/validators_advisories.py` (Extended `check_unreferenced_ink_knots` with optional `items_path` to include `combinations[*].action` Ink knots)
   - [MODIFY] `src/pacframework/testing/pytest_plugin.py` (Passed `items_file`/`items_path` and `fallback_combine_item_payload` into Ink knot compliance & advisory checks)
   - [MODIFY] `docs/user/framework/content-author/hotspots-and-inventory.md`, `docs/user/framework/content-author/narrative-and-cutscenes.md`, `docs/user/gamedev/story-and-puzzles.md`
+- [x] **WP4: E2E Scenarios, Use Cases, Spec Promotion & Coverage Sync**
+  - [MODIFY] `docs/product/specs/fw/FW-NARRATIVE-CUTSCENES.md`, `docs/product/specs/fw/FW-INTERACTION-INVENTORY.md`, `docs/product/specs/fw/FW-UI-HUD.md`, `docs/product/specs/fw/FW-TESTING.md`
+  - [MODIFY] `docs/product/usecases/fw/UC-FW-007-hotspots-inventory-and-commands.md`, `docs/product/usecases/fw/UC-FW-008-ink-narrative-and-cutscene-actionlists.md`, `docs/product/usecases/fw/UC-FW-009-ui-hud-modals-and-custom-hooks.md`, `docs/product/usecases/fw/e2e_coverage.yaml`
+  - [MODIFY] `docs/user/framework/content-author/hotspots-and-inventory.md` (Added `F-FW-INTERACTION-INVENTORY-007` traceability row)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Unit Tests**
@@ -206,11 +210,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] `tests/functional/unit/pacframework/testing/test_validators_story.py`
   - [MODIFY] `tests/functional/unit/pacframework/testing/test_validators_advisories.py`
   - [MODIFY] `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
+- [x] **WP4 E2E Tests**
+  - [MODIFY] `tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py`
+  - [MODIFY] `tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented core inventory combination models/lookup, `ItemCombinedEvent`, `fallback_combine_item_payload`, and `REMOVE_ITEM` Ink event handler; synced `docstring_audit_cache.json`. Targeted unit tests (`34 passed`) and `run_qa.py --preflight` passed.
 - **WP2 Completed:** Wired `ItemCombinedEvent` publishing in `DefaultInventoryUI` and `handle_item_combination` in `InteractionCoordinator`; synced `docstring_audit_cache.json`. Targeted unit tests (`14 passed`) and `run_qa.py --preflight` passed.
 - **WP3 Completed:** Extended `validate_ink_knots`, `check_unreferenced_ink_knots`, and `pytest_plugin.py` for item combination Ink knots and `fallback_combine_item_payload`; updated author/gamedev user docs; synced `docstring_audit_cache.json`. Targeted unit tests (`27 passed`) and `run_qa.py --preflight` passed.
+- **WP4 Completed:** Added E2E scenarios for item-on-item UI combining and `REMOVE_ITEM` Ink event, updated `UC-FW-007`/`008`/`009` and `e2e_coverage.yaml`, promoted all 9 tracked spec items to `IMPLEMENTED` / `tested: true`, synced `F-FW-INTERACTION-INVENTORY-004-C-005` hash (`76f69`), and added `@pytest.mark.feature`/`@pytest.mark.constraint` markers. Targeted E2E tests (`5 passed`) and `run_qa.py --preflight` passed.
 
 ---
 

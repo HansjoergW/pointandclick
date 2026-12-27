@@ -80,6 +80,7 @@ class TestBuiltinInkEventHandlers:
         context.inventory.add_item.assert_called_once_with(item_id="brass_key")
         context.ink_runner.set_variable.assert_called_once_with(var_name="has_brass_key", value=True)
 
+    @pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-003-C-003", hash="943d5")
     def test_builtin_remove_item_event(self) -> None:
         """Verify REMOVE_ITEM removes item, sets has_<id> = False, and clears selection."""
         from pacframework.core.events import ClearSelectedItemRequestedEvent

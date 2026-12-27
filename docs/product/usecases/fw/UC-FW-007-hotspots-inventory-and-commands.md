@@ -47,6 +47,14 @@ traceability:
 | :--- | :--- | :--- | :--- |
 | 1 | `dispatch_command` | `TogglePauseCommand` | Gameplay pause state toggles cleanly without mutating scene state. |
 
+### Scenario C: Inventory Item-on-Item UI Combining & Fallback Feedback
+
+| Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
+| :--- | :--- | :--- | :--- |
+| 1 | `select_inventory_item` | `item_id=key_primary` then `item_id=item.token` | `DefaultInventoryUI` publishes `ItemCombinedEvent`, `InteractionCoordinator` dispatches matched `combinations` payload via `HotspotActionRegistry`, and selection resets (`ClearSelectedItemRequestedEvent`). |
+| 2 | `select_inventory_item` | `item_id=item.token` then `item_id=key_primary` | Order-independent lookup resolves the same combination symmetrically and clears selection. |
+| 3 | `select_inventory_item` | `item_id=key_primary` then `item_id=key_secondary` | Unmatched pair clears selection, plays `action_failed_sound` if configured, and triggers fallback combine/use dialog. |
+
 ---
 
 ## 3. Boundary & Error Scenarios

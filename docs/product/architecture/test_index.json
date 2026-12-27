@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-27T16:42:59.843441+00:00",
+  "generated_at": "2026-12-27T16:46:59.708995+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -430,17 +430,18 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py": {
       "summary": "End-to-End tests for UC-FW-007: Hotspot priority, inventory pickup, item-on-hotspot, and commands.",
       "category": "e2e",
-      "hash": "sha256:d388107a4ef4c099baec1189d677f3c542913d0ba83ebaa4ff72995183ba9f1c",
+      "hash": "sha256:abf13046e3d002cb15fc90f3fba08aab2fa2a4444df31926099113eb0b3fbf78",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_priority_audio_prefix_and_pickup_visibility",
-        "test_item_on_hotspot_resolution_and_builtin_commands"
+        "test_item_on_hotspot_resolution_and_builtin_commands",
+        "test_item_on_item_ui_combining_and_fallback"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py": {
       "summary": "End-to-End tests for UC-FW-008: Ink narrative branching, choices, tag events, and cutscenes.",
       "category": "e2e",
-      "hash": "sha256:46e5b9b8769cdb4c6af4bffeb25e13155296b6bd939e0686fe6d3390e342650e",
+      "hash": "sha256:b4f3114c8351d153329f5e644ef3c9ddd0ec831686c23da07bdad71a7be89400",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_actionlist_and_ink_branching",
@@ -2498,7 +2499,7 @@
     "tests/functional/unit/pacframework/core/inventory/test_inventory_manager.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:a54e432dca21a6d72d4c87f6b774e32e7fba7c66aa1c696c7a3d72193ff4c794",
+      "hash": "sha256:2ddf465fd887bd81f2bd63a4fd5af646d1a2baeb0f88289fded4e4b9c77c5c81",
       "compliance_rules": [],
       "test_cases": [
         "TestInventory",
@@ -2519,7 +2520,7 @@
     "tests/functional/unit/pacframework/core/inventory/test_models.py": {
       "summary": "Unit tests for core.inventory.models ItemModel, ItemCombinationModel, and InventoryStateModel.",
       "category": "unit",
-      "hash": "sha256:475a14713c9de502197a8ec2f429f32ed89f7a74b1c46b7b56680fb4c49831f5",
+      "hash": "sha256:7bde00f26870b9b6a085fef410a4614c3df05cef883728548f6eabe602286f8c",
       "compliance_rules": [],
       "test_cases": [
         "test_inventory_database_and_state_models",
@@ -2885,7 +2886,7 @@
     "tests/functional/unit/pacframework/core/registries/test_ink_event.py": {
       "summary": "Tests for InkEventRegistry and narrative event dispatching.",
       "category": "unit",
-      "hash": "sha256:6800f2aa660eef6e94af71ea93e6337a1995712d9416eb9acdd99d1ddc2af0b0",
+      "hash": "sha256:9db80442a8864f534d11a614d397e33d5cf740828db2fdda24ae21b798a57f22",
       "compliance_rules": [],
       "test_cases": [
         "TestBuiltinInkEventHandlers",
@@ -3204,7 +3205,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py": {
       "summary": "Unit tests for InteractionCoordinator.",
       "category": "unit",
-      "hash": "sha256:14829c70b97d67af93338de8107dc5766cc3e0906994ed2280572cfedf41fbf6",
+      "hash": "sha256:731db0ee087021ae0d89f609b77bd1af097cb53804cbeb9a2d82b949f02ddf0b",
       "compliance_rules": [],
       "test_cases": [
         "test_interaction_coordinator_execute_and_handle",
@@ -3523,7 +3524,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:b77981fe9ab1baa30b7415da54495c7f418fede055910d1e39a031bff36528b0",
+      "hash": "sha256:78978bead3b072b4acad177fbd5467b8bb2cb7f0071e1d63e5ec217d027d8681",
       "compliance_rules": [],
       "test_cases": [
         "TestInventoryUI",
@@ -4067,7 +4068,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_story.py": {
       "summary": "Unit tests for pacframework.testing story and knot validation utilities.",
       "category": "unit",
-      "hash": "sha256:221f9430945e2e06be571f32eec0afd25d14c3caf84a68e0265c6ba1da72d21f",
+      "hash": "sha256:ac2f5b96f654b27cd391df90d23778c5cbe21a4744eb50ee6a5400125a379bc8",
       "compliance_rules": [],
       "test_cases": [
         "test_collect_ink_source_files_recursive_and_cycle_safe",

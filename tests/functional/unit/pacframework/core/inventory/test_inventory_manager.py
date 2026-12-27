@@ -30,7 +30,7 @@ class TestInventory:
         assert inv.has_item(item_id="key_primary") is False
 
     @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-004-C-003", hash="35b45")
-    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-004-C-005", hash="94684")
+    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-004-C-005", hash="76f69")
     def test_item_info(self):
         inv = InventoryManager(items_file=ITEMS_FILE)
         info = inv.get_item_info(item_id="key_primary")
@@ -58,6 +58,7 @@ class TestInventory:
         assert inv.add_item(item_id="brass_key") is True
         assert inv.has_item(item_id="brass_key") is True
 
+    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-007-C-002", hash="477f2")
     def test_get_combination_action_order_independent(self, tmp_path: Path) -> None:
         """Verify get_combination_action resolves unordered pairs and rejects self/unknown pairs."""
         import yaml

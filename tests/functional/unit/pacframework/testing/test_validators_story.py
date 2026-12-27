@@ -206,6 +206,7 @@ def test_extract_ink_dialogue_keys_from_ink_and_json(tmp_path: Path) -> None:
     assert extract_ink_dialogue_keys(story_json_path=story_json) == {"dialogue.alley.found"}
 
 
+@pytest.mark.constraint("F-FW-TESTING-002-C-005", hash="912b0")
 def test_validate_ink_knots_includes_item_combinations(tmp_path: Path) -> None:
     """Verify validate_ink_knots validates ink:/ink_knot: targets from items.yaml combinations."""
     story_data = {

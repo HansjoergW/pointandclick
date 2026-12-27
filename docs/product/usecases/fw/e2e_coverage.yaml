@@ -297,8 +297,23 @@ covered:
   F-FW-INTERACTION-INVENTORY-006-C-002:
     hash: "04539"
     by: [UC-FW-007]
+  F-FW-INTERACTION-INVENTORY-007-C-001:
+    hash: "77785"
+    by: [UC-FW-007]
+  F-FW-INTERACTION-INVENTORY-007-C-002:
+    hash: "477f2"
+    by: [UC-FW-007]
+  F-FW-INTERACTION-INVENTORY-007-C-003:
+    hash: "534ac"
+    by: [UC-FW-007]
+  F-FW-INTERACTION-INVENTORY-007-C-004:
+    hash: "a068b"
+    by: [UC-FW-007]
   F-FW-UI-HUD-004-C-001:
     hash: "f3a4f"
+    by: [UC-FW-007]
+  F-FW-UI-HUD-004-C-004:
+    hash: "8e9de"
     by: [UC-FW-007]
 
   # --- UC-FW-008 (FW-NARRATIVE-CUTSCENES) ---
@@ -307,6 +322,9 @@ covered:
     by: [UC-FW-008]
   F-FW-NARRATIVE-CUTSCENES-003-C-001:
     hash: "cc392"
+    by: [UC-FW-008]
+  F-FW-NARRATIVE-CUTSCENES-003-C-003:
+    hash: "943d5"
     by: [UC-FW-008]
   F-FW-NARRATIVE-CUTSCENES-004-C-001:
     hash: "8a11c"
@@ -727,8 +745,8 @@ skipped:
     hash: "d3bcd"
     reason: "HotspotError exception contract is verified by unit tests."
   F-FW-INTERACTION-INVENTORY-004-C-005:
-    hash: "94684"
-    reason: "ItemModel icon/name_key/combinable_with fields and InventoryError contract are verified by unit tests."
+    hash: "76f69"
+    reason: "ItemModel icon/name_key fields and InventoryError contract are verified by unit tests."
   F-FW-SAVEGAME-002-C-005:
     hash: "952a4"
     reason: "SaveGameError, SaveSlotNotFoundError, and SaveGameCorruptedError hierarchy is verified by unit tests."
@@ -757,6 +775,9 @@ skipped:
   F-FW-TESTING-002-C-004:
     hash: "39889"
     reason: "validate_ink_knots, validate_scene_visible_if_variables, and validate_ink_story_freshness are verified by unit tests."
+  F-FW-TESTING-002-C-005:
+    hash: "912b0"
+    reason: "validate_ink_knots and check_unreferenced_ink_knots item combination Ink knot coverage is verified by unit tests."
   F-FW-TESTING-003-C-001:
     hash: "6d74c"
     reason: "validate_i18n_no_duplicate_keys is verified by unit tests."

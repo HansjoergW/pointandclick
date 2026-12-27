@@ -51,3 +51,4 @@ traceability:
 ## 3. Boundary & Error Scenarios
 - Opening and closing modals repeatedly never leaves `PriorityUIManager` stuck in a gameplay-paused state.
 - High-priority UI overlays consume mouse clicks before lower-priority HUD bars or scene hotspots.
+- In `DefaultInventoryUI`, left-clicking a second Inventory Item while one is already selected publishes `ItemCombinedEvent` instead of switching selection (verified end-to-end in `UC-FW-007`).
