@@ -98,6 +98,8 @@ Each skill bundles its own Markdown/YAML templates under `resources/` and determ
 
 | ID | Skill Name | Phase | Core Responsibility & Outputs | Status |
 | :--- | :--- | :--- | :--- | :--- |
+| `SKL-00a` | `init-session` | All | Fast game-production session onboarding (git, `pac info`, creative SSOT lock status, `asset_tracker.md`, built `Scene Bundle`s) | Done (`pac-demo-project`) |
+| `SKL-00b` | `pacframework-docs` | All | Authoritative lookup of `PACFramework`, `PAC Scene Designer`, and Playbook user docs (temp Option B resolver; upgraded to `pac docs` in `TASK-327`) | Done (Option B; Option A planned in `TASK-327`) |
 | `SKL-01` | `story-architect` | Phase 1 | Interactive authoring of `pitch.md`, `game_scope.md`, `story_overview.md`, `world_bible.md`, `characters/*.md`, `acts/*.md` | Planned |
 | `SKL-02` | `puzzle-designer` | Phase 2 | Backward-designed Mermaid Puzzle Dependency Graphs (`02_puzzles/`), anti-softlock audit, `DR-006` sync to `items.yaml` & `common.ink` | Planned |
 | `SKL-03` | `art-bible-designer` | Phase 3 | Authors `style_bible.md`, `parallax_matrix.md`, hex palettes, and generates/locks master **Anchor Images** via `image-generator` | Planned |
@@ -116,6 +118,7 @@ Each skill bundles its own Markdown/YAML templates under `resources/` and determ
 | `CLI-02` | `pac story compile` | Phase 6 | Compiles `assets/shared/story/main.ink` → `assets/shared/story/main_story.json` via `inklecate` with clear error diagnostics | Planned |
 | `CLI-03` | `pac object-sheet pack` | Phase 5 | Packs a directory of transparent prop PNGs into a single `Object Sheet` PNG + auto-generates `Object-Sheet Manifest` YAML | Planned |
 | `CLI-04` | `pac image process` | Phase 5 | Deterministic Pillow utility for parallax strip cropping, target-height resizing, PNG alpha verification, and pixel-grid checks | Planned |
+| `CLI-05` | `pac docs` (`list` / `read` / `search` / `path`) | All | Resolves and queries package-bundled `docs/user/{framework,designer,gamedev}/` from the installed `pacframework` distribution (editable or wheel) | Planned (`TASK-327`) |
 
 ### D. User Documentation (`pointAndClick/docs/user/gamedev/`)
 | ID | Document Path | Purpose | Status |

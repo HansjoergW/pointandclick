@@ -1,12 +1,12 @@
 ---
 id: SPEC-FW-CLI
 context_id: FW-CLI
-title: "Framework Developer CLI Tooling (info, schema, preview, sprite)"
+title: "Framework Developer CLI Tooling (info, schema, preview, sprite, docs)"
 type: specification
 status: ACTIVE
-description: "Defines the pac developer CLI entrypoint and subcommands for runtime inspection (pac info), Pydantic schema export (pac schema export), isolated scene previewing (pac preview), and LPC spritesheet manifest generation (pac sprite build)."
-last_updated: 2026-12-22
-tags: [specification, framework, cli, tooling, schema, preview, sprite]
+description: "Defines the pac developer CLI entrypoint and subcommands for runtime inspection (pac info), Pydantic schema export (pac schema export), isolated scene previewing (pac preview), LPC spritesheet manifest generation (pac sprite build), and package-bundled user documentation lookup (pac docs)."
+last_updated: 2026-12-27
+tags: [specification, framework, cli, tooling, schema, preview, sprite, docs]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
   - SPEC-FW-SAVEGAME
@@ -102,6 +102,24 @@ The `pac` CLI provides a unified Click root command group with version/help insp
 | `F-FW-CLI-004-C-002` | Invokes `lpcg-build` to compile the target PNG spritesheet, emitting a warning and continuing to manifest generation if `lpcg-build` is not found on PATH, or aborting on non-zero exit status. | `IMPLEMENTED` | `true` | `78f58` |
 | `F-FW-CLI-004-C-003` | Writes a companion `<character_id>.yaml` `SpriteManifestModel` (`64x64` frame size) alongside the output PNG defining standard LPC animations (`idle_*`, `wait_*`, `loop` 360-degree turntable, `walk_*`, `cast_*`, `thrust_*`, `slash_*`, `shoot_*`, `hurt`, `die`). | `IMPLEMENTED` | `true` | `a6298` |
 | `F-FW-CLI-004-C-004` | Resolves selected `::` layer paths (normalized to POSIX `/` with parent-folder prefix fallback) against `<assets_dir>/CREDITS.csv` and writes per-character `<character_id>_credits.csv` and `<character_id>_credits.txt` alongside the manifest; warns and skips if `CREDITS.csv` is missing/invalid, and warns while listing unmatched layers in `<character_id>_credits.txt`. | `IMPLEMENTED` | `true` | `b1e71` |
+
+---
+
+### F-FW-CLI-005: Package-Bundled User Documentation Lookup (`pac docs`)
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `3217d`
+
+`pac docs` resolves and queries the installed `PACFramework`, `PAC Scene Designer`, and `Game Production Playbook` user documentation (`docs/user/{framework,designer,gamedev}/`) directly from the installed `pacframework` distribution so standalone game projects and AI agents can access version-locked documentation without sibling-repo path coupling.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-CLI-005-C-001` | Bundles `docs/user/**/*.md` into the `pacframework` wheel under `paccli/_bundled_docs/user` and resolves the documentation root in strict precedence: explicit `PAC_DOCS_DIR` environment variable override (failing with `click.ClickException` if invalid), bundled package data via `importlib.resources`, and editable-install repository fallback (`<repo_root>/docs/user`); raises `click.ClickException` if no valid root exists. | `DEFINED` | `false` | `5d2c9` |
+| `F-FW-CLI-005-C-002` | Registers the `docs` subcommand group on the root `pac` CLI group, and `pac docs path` prints the resolved absolute path of the documentation root directory. | `DEFINED` | `false` | `18a67` |
+| `F-FW-CLI-005-C-003` | `pac docs list [--section <section>]` lists all available Markdown topics as deterministically sorted POSIX relative paths, optionally filtered by top-level section (`framework`, `designer`, or `gamedev`). | `DEFINED` | `false` | `e5458` |
+| `F-FW-CLI-005-C-004` | `pac docs read <topic>` prints the full UTF-8 content of a topic (accepting with or without `.md` suffix) and rejects path traversal (`..` or paths resolving outside the docs root) or unknown topics with `click.ClickException`. | `DEFINED` | `false` | `0154b` |
+| `F-FW-CLI-005-C-005` | `pac docs search <query> [--section <section>] [--max-results <int>]` performs case-insensitive search across topic paths, titles, and body lines (optionally filtered to `framework`, `designer`, or `gamedev`), printing concise `topic:line: excerpt` matches or a clear no-match message. | `DEFINED` | `false` | `16cfb` |
 
 ---
 
