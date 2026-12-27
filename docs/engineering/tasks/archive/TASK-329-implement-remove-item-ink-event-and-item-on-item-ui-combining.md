@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-329: Implement REMOVE_ITEM Ink Event and Item-on-Item UI Combining
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - SpecSession: [SPEC-SESSION-023](../../specs/archive/SPEC-SESSION-023-inventory-remove-and-item-combining.md)
@@ -267,29 +267,32 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 65 agent steps
+- **Phases (Tools & Turns):** Prep: 15 tools (2 user turns) | Impl: 155 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 26 calls (before first code edit) | Prep Orient: 15 calls
+- **Total Tool Invocations:** 170
+- **Top Tools:** `edit_file`: 57 (33.5%), `read_file`: 56 (32.9%), `run_command`: 19 (11.2%), `call_mcp_tool`: 19 (11.2%), `update_focus`: 10 (5.9%)
+- **Code Churn:** +1384 / -638 lines (Net: +746, Total: 2022 across 35 files)
+- **Read-to-Write Ratio:** 1.90 | **AST-to-View Ratio:** 0.34 | **Targeted Inspection Ratio:** 0.36
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `game_config.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (4x on 'game_config.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (26 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (9 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Pydantic v2 Zero-Positional-Arg Compliance:** Prefer `@model_validator(mode="after")` over `@field_validator` when validating Pydantic v2 models under the repository's zero-positional-argument rule (`PLR0917` / `too-many-positional-arguments`).
+- **Synthetic Ink v21 JSON Fixtures (`bink`):** Omit empty `"global decl": []` arrays in synthetic Ink v21 JSON test fixtures (use `[["done", {"#n": "g-0"}], None]`), as an empty `global decl` list triggers a `bladeink` C FFI panic.
+- **User-Doc Spec Traceability Ordering (`P-DOC-SPC-008-C-02`):** Add `F-*` traceability rows to `docs/user/` only in or after the WP that promotes the referenced feature to `IMPLEMENTED`.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
