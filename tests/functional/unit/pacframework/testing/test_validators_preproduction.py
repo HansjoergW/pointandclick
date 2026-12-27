@@ -158,6 +158,21 @@ class TestValidatePreproductionPuzzleSync:
         with pytest.raises(AssertionError, match="saloon_door_open"):
             validate_preproduction_puzzle_sync(game_root=tmp_path, config=config)
 
+    def test_undocumented_runtime_item_raises_even_when_design_has_only_placeholder(self, tmp_path: Path) -> None:
+        config = _create_minimal_game_config(root=tmp_path)
+        puzzles = tmp_path / "doc" / "02_puzzles"
+        puzzles.mkdir(parents=True)
+        (puzzles / "items_design.md").write_text(
+            "| Item ID | Ink Variable |\n| :--- | :--- |\n| `item.example_key` | `has_item_example_key` |\n",
+            encoding="utf-8",
+        )
+        (tmp_path / "assets" / "shared" / "inventory" / "items.yaml").write_text(
+            "items:\n  - id: item.secret_coin\n    name: Secret Coin\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(AssertionError, match=r"missing from items_design\.md"):
+            validate_preproduction_puzzle_sync(game_root=tmp_path, config=config)
+
 
 @pytest.mark.feature("F-FW-TESTING-005", hash="9b880")
 @pytest.mark.constraint("F-FW-TESTING-005-C-004", hash="b5fce")

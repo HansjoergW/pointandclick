@@ -3,7 +3,7 @@ id: UG-FW-QA-TESTING
 title: Content Validation, Pytest Plugin & Hygiene Advisories
 type: userguide
 status: active
-description: QA and Test Engineer guide for the zero-boilerplate pacframework.testing pytest plugin, 11 hard content validators, 5 PACContentAdvisoryWarning checks, and i18n parity validation.
+description: QA and Test Engineer guide for the zero-boilerplate pacframework.testing pytest plugin, hard content integrity and pre-production lifecycle sync validators, 5 PACContentAdvisoryWarning checks, and i18n parity validation.
 tags: [userguide, framework, qa-engineer, testing, pytest, validation, advisories, i18n]
 ---
 

@@ -9,7 +9,7 @@ from pacframework.core.engine.game_config import PACGameConfig
 from pacframework.core.inventory.naming import item_id_to_var_name
 from pacframework.core.json.loader import SceneLoader, load_data_file
 
-_RESOLUTION_RE = re.compile(r"Virtual\s+Resolution:?\*\*:?\s*`?(\d+)\s*[x\u00d7]\s*(\d+)`?", re.IGNORECASE)
+_RESOLUTION_RE = re.compile(r"Virtual\s+Resolution:?(?:\*\*)?:?\s*`?(\d+)\s*[x\u00d7]\s*(\d+)`?", re.IGNORECASE)
 _PIXEL_FILTER_RE = re.compile(r"pixel_perfect_filter\s*:\s*(true|false)", re.IGNORECASE)
 _INK_VAR_RE = re.compile(r"^\s*VAR\s+([A-Za-z_][A-Za-z0-9_]*)\s*=", re.MULTILINE)
 _PLACEHOLDER_ITEMS = frozenset({"item.example_key"})
@@ -131,9 +131,14 @@ def _collect_documented_flags(*, state_flags_path: Path) -> set[str]:
     return flags
 
 
-def _check_runtime_items_sync(*, documented_items: set[str], items_file: Path | None) -> None:
+def _check_runtime_items_sync(
+    *,
+    documented_items: set[str],
+    items_design_exists: bool,
+    items_file: Path | None,
+) -> None:
     """Verify bidirectional sync between items_design.md and runtime items.{yaml,yml,json}."""
-    if items_file is None or not items_file.is_file() or not documented_items:
+    if not items_design_exists or items_file is None or not items_file.is_file():
         return
 
     items_data: Any = load_data_file(path=items_file)
@@ -165,9 +170,14 @@ def validate_preproduction_puzzle_sync(*, game_root: Path, config: PACGameConfig
     if not puzzles_dir.is_dir():
         return
 
-    documented_items = _collect_documented_items(items_design_path=puzzles_dir / "items_design.md")
+    items_design_path = puzzles_dir / "items_design.md"
+    documented_items = _collect_documented_items(items_design_path=items_design_path)
     documented_flags = _collect_documented_flags(state_flags_path=puzzles_dir / "state_flags.md")
-    _check_runtime_items_sync(documented_items=documented_items, items_file=config.items_file)
+    _check_runtime_items_sync(
+        documented_items=documented_items,
+        items_design_exists=items_design_path.is_file(),
+        items_file=config.items_file,
+    )
 
     shared_root = config.shared_dir if config.shared_dir is not None else game_root / "assets" / "shared"
     common_ink = shared_root / "story" / "common.ink"
@@ -206,7 +216,7 @@ def validate_asset_tracker_scene_coverage(*, game_root: Path, config: PACGameCon
     tracker_content = tracker_path.read_text(encoding="utf-8")
     untracked: list[str] = []
     for bundle in bundles:
-        pattern = re.compile(rf"(?:`|(?<=[\s|])){re.escape(bundle.scene_id)}(?:`|(?=[\s|]))")
+        pattern = re.compile(rf"(?:[`*]|(?<=[\s|])){re.escape(bundle.scene_id)}(?:[`*]|(?=[\s|]))")
         if pattern.search(string=tracker_content) is None:
             untracked.append(bundle.scene_id)
 

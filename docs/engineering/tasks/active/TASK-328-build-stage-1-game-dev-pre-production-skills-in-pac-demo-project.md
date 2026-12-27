@@ -11,7 +11,7 @@ tags: [task, feature_implementation, testing, gamedev]
 # TASK-328: Implement Pre-Production Lifecycle Validators and Stage 1 Game-Dev Skills
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specification: [FW-TESTING.md](../../../product/specs/fw/FW-TESTING.md) (`F-FW-TESTING-005`)
@@ -118,7 +118,7 @@ Deliver Stage 1 pre-production tooling as one cohesive package across `pointAndC
   - [x] **WP3: Spec Sync, `e2e_coverage.yaml` & Backlog Update (`pointAndClick`)**
     - Docs/Spec: `docs/product/specs/fw/FW-TESTING.md` (`F-FW-TESTING-005` -> `IMPLEMENTED` / `Tested: true`), `docs/product/usecases/fw/e2e_coverage.yaml` (register `F-FW-TESTING-005` as `skipped` with unit-tested pytest-plugin rationale), `docs/IdeasGathering/game_production_ecosystem_backlog.md`
     - Gate: `poetry run python -m tools.ase_compliance e2e-coverage --context fw --only-uncovered` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate (`pointAndClick`)**
+  - [x] **WP4: Compliance, Independent Audit & Full Quality Gate (`pointAndClick`)**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit against `SPEC-FW-TESTING`, `UG-GD-STORY-PUZZLES`, `UG-GD-ART-ASSETS`, and `DR-006` -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -179,7 +179,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `validators_preproduction.py` (`validate_game_scope_config_sync`, `validate_preproduction_puzzle_sync`, `validate_asset_tracker_scene_coverage`, `build_preproduction_checks`) and wired auto-detection into `PACComplianceFile.collect()` while keeping `pytest_plugin.py` under 500 LOC. Verified `poetry run pytest tests/functional/unit/pacframework/testing/` (65/65 passed) and `run_qa.py --preflight` (8/8 PASS).
 - **WP2:** Built `story-architect`, `puzzle-designer`, and `art-bible-designer` (with bundled templates, `Status: Draft | Locked` exit gates, `game_config.yaml`/`asset_tracker.md` sync, and Dual-Mode Anchor Image workflow) in `pac-demo-project` (`ef3372d`). Live plugin run (`pytest -p pacframework.testing.pytest_plugin --pac-game-root=.`) confirmed all 3 new `F-FW-TESTING-005` checks auto-detected and passed on Stage 0 `pac-demo-project`.
-- **WP3:** Promoted `F-FW-TESTING-005` (`C-001`..`C-004`) to `IMPLEMENTED` / `Tested: true` in `FW-TESTING.md`, registered hash-verified `skipped` entries in `e2e_coverage.yaml`, and updated `SKL-01`..`SKL-03` status in `game_production_ecosystem_backlog.md`.
+- **WP3:** Promoted `F-FW-TESTING-005` (`C-001`..`C-004`) to `IMPLEMENTED` / `Tested: true` in `FW-TESTING.md`, registered hash-verified `skipped` entries in `e2e_coverage.yaml`, documented Section 5 in `docs/user/framework/qa-engineer/content-validation-and-testing.md`, and updated `SKL-01`..`SKL-03` status in `game_production_ecosystem_backlog.md`.
+- **WP4 (Independent Read-Only Audit):** Subagent verdict **PASS** against `SPEC-FW-TESTING` (`F-FW-TESTING-005`), `TASK-328` Section I, and active guidelines. Applied all 4 polish items flagged by the auditor (reverse-sync check + unit test when `items_design.md` only has placeholders, optional bold markers in `_RESOLUTION_RE`, bold `scene_id` support in `asset_tracker.md`, and updated user guide frontmatter count).
 
 ---
 
@@ -189,14 +190,14 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/testing/` (66/66 passed) + `pac-demo-project` live plugin verification
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
