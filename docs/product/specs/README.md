@@ -33,7 +33,7 @@ graph TD
     end
     subgraph FW["Framework & Engine Runtime (`fw`)"]
         FW-AUDIO["<b>FW-AUDIO</b><br>Framework Audio Mixer, Scene Transitions & Positional Emitters"]
-        FW-CLI["<b>FW-CLI</b><br>Framework Developer CLI Tooling (info, schema, preview, sprite)"]
+        FW-CLI["<b>FW-CLI</b><br>Framework Developer CLI Tooling (info, schema, preview, sprite, docs)"]
         FW-ENGINE-BOOTSTRAP["<b>FW-ENGINE-BOOTSTRAP</b><br>Framework Engine Bootstrap, Configuration, Registries & Event Bus"]
         FW-I18N["<b>FW-I18N</b><br>Framework Internationalization, Localization & Catalog Validation"]
         FW-INTERACTION-INVENTORY["<b>FW-INTERACTION-INVENTORY</b><br>Framework Interactions, Hotspots, Inventory & Command Dispatch"]
@@ -168,7 +168,7 @@ graph TD
 | `dsn` | `[DSN-PROJECT-IO](./dsn/DSN-PROJECT-IO.md)` | Scene Designer Workspace Project Resolution, Document Context, and YAML I/O | `ACTIVE` | 8 | [DSN-PROJECT-IO.md](./dsn/DSN-PROJECT-IO.md) |
 | `dsn` | `[DSN-SHELL](./dsn/DSN-SHELL.md)` | Scene Designer Application Shell, Window Layout, and Action Dispatch | `ACTIVE` | 5 | [DSN-SHELL.md](./dsn/DSN-SHELL.md) |
 | `fw` | `[FW-AUDIO](./fw/FW-AUDIO.md)` | Framework Audio Mixer, Scene Transitions & Positional Emitters | `ACTIVE` | 4 | [FW-AUDIO.md](./fw/FW-AUDIO.md) |
-| `fw` | `[FW-CLI](./fw/FW-CLI.md)` | Framework Developer CLI Tooling (info, schema, preview, sprite) | `ACTIVE` | 4 | [FW-CLI.md](./fw/FW-CLI.md) |
+| `fw` | `[FW-CLI](./fw/FW-CLI.md)` | Framework Developer CLI Tooling (info, schema, preview, sprite, docs) | `ACTIVE` | 5 | [FW-CLI.md](./fw/FW-CLI.md) |
 | `fw` | `[FW-ENGINE-BOOTSTRAP](./fw/FW-ENGINE-BOOTSTRAP.md)` | Framework Engine Bootstrap, Configuration, Registries & Event Bus | `ACTIVE` | 8 | [FW-ENGINE-BOOTSTRAP.md](./fw/FW-ENGINE-BOOTSTRAP.md) |
 | `fw` | `[FW-I18N](./fw/FW-I18N.md)` | Framework Internationalization, Localization & Catalog Validation | `ACTIVE` | 4 | [FW-I18N.md](./fw/FW-I18N.md) |
 | `fw` | `[FW-INTERACTION-INVENTORY](./fw/FW-INTERACTION-INVENTORY.md)` | Framework Interactions, Hotspots, Inventory & Command Dispatch | `ACTIVE` | 6 | [FW-INTERACTION-INVENTORY.md](./fw/FW-INTERACTION-INVENTORY.md) |
@@ -178,7 +178,7 @@ graph TD
 | `fw` | `[FW-PROJECT-LAYOUT](./fw/FW-PROJECT-LAYOUT.md)` | Framework Project Structure, Scene-Bundle Asset Layout & Designer Ergonomics | `ACTIVE` | 7 | [FW-PROJECT-LAYOUT.md](./fw/FW-PROJECT-LAYOUT.md) |
 | `fw` | `[FW-SAVEGAME](./fw/FW-SAVEGAME.md)` | Framework Savegame Persistence, Slots & State Restoration | `ACTIVE` | 4 | [FW-SAVEGAME.md](./fw/FW-SAVEGAME.md) |
 | `fw` | `[FW-SCENE-RENDERING](./fw/FW-SCENE-RENDERING.md)` | Framework Scene Structure, Layered Rendering & Sprite Animation | `ACTIVE` | 7 | [FW-SCENE-RENDERING.md](./fw/FW-SCENE-RENDERING.md) |
-| `fw` | `[FW-TESTING](./fw/FW-TESTING.md)` | Framework Content Validation, Pytest Plugin & Hygiene Advisories | `ACTIVE` | 4 | [FW-TESTING.md](./fw/FW-TESTING.md) |
+| `fw` | `[FW-TESTING](./fw/FW-TESTING.md)` | Framework Content Validation, Pytest Plugin & Hygiene Advisories | `ACTIVE` | 5 | [FW-TESTING.md](./fw/FW-TESTING.md) |
 | `fw` | `[FW-UI-HUD](./fw/FW-UI-HUD.md)` | Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks | `ACTIVE` | 6 | [FW-UI-HUD.md](./fw/FW-UI-HUD.md) |
 | `fw` | `[FW-VIEWPORT-CAMERA](./fw/FW-VIEWPORT-CAMERA.md)` | Framework Virtual Viewport, Letterboxing & 2D Camera System | `ACTIVE` | 4 | [FW-VIEWPORT-CAMERA.md](./fw/FW-VIEWPORT-CAMERA.md) |
 | `game` | `[GAME-PLAYFLOW-SHOWCASE](./game/GAME-PLAYFLOW-SHOWCASE.md)` | Demo Game Interactions, Inventory, Narrative, Cutscenes, UI & i18n Showcase | `ACTIVE` | 5 | [GAME-PLAYFLOW-SHOWCASE.md](./game/GAME-PLAYFLOW-SHOWCASE.md) |

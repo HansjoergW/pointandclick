@@ -32,6 +32,11 @@ from pacframework.testing.validators_i18n import (
 from pacframework.testing.validators_items import (
     validate_item_narrative_duality,
 )
+from pacframework.testing.validators_preproduction import (
+    validate_asset_tracker_scene_coverage,
+    validate_game_scope_config_sync,
+    validate_preproduction_puzzle_sync,
+)
 from pacframework.testing.validators_scenes import (
     validate_scene_drawing_ids,
 )
@@ -62,7 +67,9 @@ __all__ = [
     "pytest_addoption",
     "pytest_collect_file",
     "validate_asset_catalog",
+    "validate_asset_tracker_scene_coverage",
     "validate_game_config_paths",
+    "validate_game_scope_config_sync",
     "validate_i18n_key_references",
     "validate_i18n_no_duplicate_keys",
     "validate_i18n_parity",
@@ -70,6 +77,7 @@ __all__ = [
     "validate_ink_knots",
     "validate_ink_story_freshness",
     "validate_item_narrative_duality",
+    "validate_preproduction_puzzle_sync",
     "validate_scene_drawing_ids",
     "validate_scene_visible_if_variables",
 ]

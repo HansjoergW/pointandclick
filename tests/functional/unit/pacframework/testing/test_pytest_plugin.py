@@ -456,3 +456,38 @@ def test_validate_scene_bundles_and_distributed_i18n(tmp_path: Path) -> None:
     (bundle / "backgrounds" / "bg.png").unlink()
     with pytest.raises(AssertionError, match="missing scene asset"):
         validate_scene_bundles(config=cfg)
+
+
+@pytest.mark.feature("F-FW-TESTING-005", hash="9b880")
+@pytest.mark.constraint("F-FW-TESTING-005-C-001", hash="46a66")
+def test_preproduction_validators_auto_detected_only_when_doc_dir_exists(tmp_path: Path) -> None:
+    """Verify PACComplianceFile registers pre-production items only when <game_root>/doc/ exists."""
+    config_dir = tmp_path / "assets" / "config"
+    config_dir.mkdir(parents=True)
+    config_file = config_dir / "game_config.yaml"
+    config_file.write_text("assets:\n  assets_dir: assets\n", encoding="utf-8")
+
+    parent = MagicMock(spec=pytest.Collector)
+    parent.session = MagicMock()
+    parent.config.getoption.side_effect = lambda opt, default=None: default
+
+    # Without doc/ -> zero pre-production compliance items
+    collector_no_doc = PACComplianceFile.from_parent(parent, path=config_file)
+    names_no_doc = [it.name for it in collector_no_doc.collect()]
+    assert "test_preproduction_game_scope_sync" not in names_no_doc
+    assert "test_preproduction_puzzle_sync" not in names_no_doc
+    assert "test_preproduction_asset_tracker_coverage" not in names_no_doc
+
+    # With doc/ -> all three pre-production compliance items registered and runnable
+    (tmp_path / "doc").mkdir()
+    collector_with_doc = PACComplianceFile.from_parent(parent, path=config_file)
+    items_with_doc = collector_with_doc.collect()
+    names_with_doc = [it.name for it in items_with_doc]
+    assert "test_preproduction_game_scope_sync" in names_with_doc
+    assert "test_preproduction_puzzle_sync" in names_with_doc
+    assert "test_preproduction_asset_tracker_coverage" in names_with_doc
+
+    for it in items_with_doc:
+        if it.name.startswith("test_preproduction_"):
+            assert isinstance(it, PACComplianceItem)
+            it.runtest()
