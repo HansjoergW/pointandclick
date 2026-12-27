@@ -11,7 +11,7 @@ tags: [task, feature_implementation, testing, gamedev]
 # TASK-328: Implement Pre-Production Lifecycle Validators and Stage 1 Game-Dev Skills
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specification: [FW-TESTING.md](../../../product/specs/fw/FW-TESTING.md) (`F-FW-TESTING-005`)
@@ -22,7 +22,7 @@ tags: [task, feature_implementation, testing, gamedev]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`, `DOC-GEN-002`, `DOC-SPC-006`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `3cd1f4d8-18ca-4410-9768-ac96dc14f288`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `3cd1f4d8-18ca-4410-9768-ac96dc14f288`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-328-thoughts.md](../../../scratch/TASK-328-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -57,7 +57,7 @@ Deliver Stage 1 pre-production tooling as one cohesive package across `pointAndC
 2. Build and verify the three Stage 1 Game-Dev Pre-Production Skills (`story-architect` / `SKL-01`, `puzzle-designer` / `SKL-02`, and `art-bible-designer` / `SKL-03`) with bundled templates, cross-skill `Status: Draft | Locked` handoffs, and Dual-Mode Anchor Image generation inside `C:\ieu\projects\pac-demo-project\.agents\skills/`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Pre-Production Lifecycle Validators in `pacframework.testing` (`F-FW-TESTING-005`):**
+- [x] **Pre-Production Lifecycle Validators in `pacframework.testing` (`F-FW-TESTING-005`):**
   - `src/pacframework/testing/validators_preproduction.py` implements:
     - `validate_game_scope_config_sync` (`PRE-CFG-001`): checks non-template `doc/00_concept/game_scope.md` (`Virtual Resolution`, `pixel_perfect_filter`) against `assets/config/game_config.{yaml,json}`.
     - `validate_preproduction_puzzle_sync` (`PRE-PUZ-001`): parses non-placeholder rows in `doc/02_puzzles/items_design.md` and `state_flags.md` and verifies `DR-006` alignment (`item.<id>`, `VAR has_item_<id>`, global `VAR`s) against `assets/shared/inventory/items.{yaml,yml,json}` and `assets/shared/story/common.ink` when those runtime files exist.
@@ -87,11 +87,11 @@ Deliver Stage 1 pre-production tooling as one cohesive package across `pointAndC
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-TESTING-005` | Feature | Optional auto-detected pre-production lifecycle sync validators (`doc/` ↔ `assets/`) | [ ] | [ ] | [ ] |
-| `F-FW-TESTING-005-C-001` | Constraint | `pytest_plugin.py` auto-registers pre-production items when `<game_root>/doc/` exists; silent no-op when absent | [ ] | [ ] | [ ] |
-| `F-FW-TESTING-005-C-002` | Constraint | `validate_game_scope_config_sync` (`PRE-CFG-001`) checks `game_scope.md` virtual resolution & `pixel_perfect_filter` vs `game_config` | [ ] | [ ] | [ ] |
-| `F-FW-TESTING-005-C-003` | Constraint | `validate_preproduction_puzzle_sync` (`PRE-PUZ-001`) checks `items_design.md` & `state_flags.md` vs `items.yaml` & `common.ink` (`DR-006`) | [ ] | [ ] | [ ] |
-| `F-FW-TESTING-005-C-004` | Constraint | `validate_asset_tracker_scene_coverage` (`PRE-TRK-001`) checks all `Scene Bundle`s under `assets/scenes/` appear in `asset_tracker.md` | [ ] | [ ] | [ ] |
+| `F-FW-TESTING-005` | Feature | Optional auto-detected pre-production lifecycle sync validators (`doc/` ↔ `assets/`) | [x] | [x] | [ ] |
+| `F-FW-TESTING-005-C-001` | Constraint | `pytest_plugin.py` auto-registers pre-production items when `<game_root>/doc/` exists; silent no-op when absent | [x] | [x] | [ ] |
+| `F-FW-TESTING-005-C-002` | Constraint | `validate_game_scope_config_sync` (`PRE-CFG-001`) checks `game_scope.md` virtual resolution & `pixel_perfect_filter` vs `game_config` | [x] | [x] | [ ] |
+| `F-FW-TESTING-005-C-003` | Constraint | `validate_preproduction_puzzle_sync` (`PRE-PUZ-001`) checks `items_design.md` & `state_flags.md` vs `items.yaml` & `common.ink` (`DR-006`) | [x] | [x] | [ ] |
+| `F-FW-TESTING-005-C-004` | Constraint | `validate_asset_tracker_scene_coverage` (`PRE-TRK-001`) checks all `Scene Bundle`s under `assets/scenes/` appear in `asset_tracker.md` | [x] | [x] | [ ] |
 
 - **Data Model Changes:** None (pure validation helpers in `pacframework.testing` + Markdown skill/template files in `pac-demo-project`).
 - **Interface & API Changes:**
@@ -108,7 +108,7 @@ Deliver Stage 1 pre-production tooling as one cohesive package across `pointAndC
 - **Declarative Overrides & Behavior Suppression:**
   - Auto-disabled when `<game_root>/doc/` does not exist (zero opt-out boilerplate for `demo_game/` or doc-free projects); also respects existing `--disable-pac-compliance`.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Pre-Production Lifecycle Validators (`pacframework.testing` — `F-FW-TESTING-005`)**
+  - [x] **WP1: Pre-Production Lifecycle Validators (`pacframework.testing` — `F-FW-TESTING-005`)**
     - Source: `src/pacframework/testing/validators_preproduction.py` (NEW), `src/pacframework/testing/pytest_plugin.py` (MODIFY — keep $\le 505$ LOC via concise helper delegation), `src/pacframework/testing/__init__.py` (MODIFY)
     - Tests: `tests/functional/unit/pacframework/testing/test_validators_preproduction.py` (NEW — mirrors `validators_preproduction.py` 1:1), `tests/functional/unit/pacframework/testing/test_pytest_plugin.py` (MODIFY)
     - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -149,24 +149,25 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1 — Pre-Production Lifecycle Validators (`pacframework.testing`)**
+  - [NEW] [validators_preproduction.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_preproduction.py)
+  - [MODIFY] [pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/pytest_plugin.py)
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/__init__.py)
+  - [MODIFY] [docstring_audit_cache.json](file:///c:/ieu/projects/pointAndClick/docs/engineering/compliance/docstring_audit_cache.json)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [test_validators_preproduction.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_preproduction.py)
+  - [MODIFY] [test_pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_pytest_plugin.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `validators_preproduction.py` (`validate_game_scope_config_sync`, `validate_preproduction_puzzle_sync`, `validate_asset_tracker_scene_coverage`, `build_preproduction_checks`) and wired auto-detection into `PACComplianceFile.collect()` while keeping `pytest_plugin.py` under 500 LOC. Verified `poetry run pytest tests/functional/unit/pacframework/testing/` (65/65 passed) and `run_qa.py --preflight` (8/8 PASS).
 
 ---
 

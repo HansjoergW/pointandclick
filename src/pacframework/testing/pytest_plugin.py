@@ -27,6 +27,9 @@ from pacframework.testing.validators_i18n import (
 from pacframework.testing.validators_items import (
     validate_item_narrative_duality,
 )
+from pacframework.testing.validators_preproduction import (
+    build_preproduction_checks,
+)
 from pacframework.testing.validators_scenes import (
     validate_scene_bundles,
     validate_scene_drawing_ids,
@@ -384,6 +387,8 @@ class PACComplianceFile(pytest.File):
             return items
 
         items.extend(self._collect_config_items(config=config))
+        for name, cid, check_fn in build_preproduction_checks(game_root=game_root, config=config):
+            items.append(self._make_item(name=name, compliance_id=cid, validator_func=check_fn))
         return items
 
 
