@@ -64,20 +64,20 @@ Deliver Stage 1 pre-production tooling as one cohesive package across `pointAndC
     - `validate_asset_tracker_scene_coverage` (`PRE-TRK-001`): verifies every discovered `Scene Bundle` (`scene_id`) under `assets/scenes/` is tracked in `doc/06_production/asset_tracker.md` when `asset_tracker.md` exists.
   - `src/pacframework/testing/pytest_plugin.py` auto-registers these compliance items whenever `<game_root>/doc/` exists, and emits zero checks or errors when `<game_root>/doc/` is absent (preserving 100% compatibility with `demo_game/` and doc-free projects).
   - Exported cleanly from `src/pacframework/testing/__init__.py` and covered by mirrored unit tests in `tests/functional/unit/pacframework/testing/test_validators_preproduction.py` and `test_pytest_plugin.py`.
-- [ ] **`story-architect` Skill (`SKL-01`) in `pac-demo-project`:**
+- [x] **`story-architect` Skill (`SKL-01`) in `pac-demo-project`:**
   - `.agents/skills/story-architect/SKILL.md` guides interactive authoring of `doc/00_concept/{pitch,game_scope}.md`, `doc/01_story/{story_overview,world_bible}.md`, `doc/01_story/characters/<char_id>.md`, and `doc/01_story/acts/act_XX_<slug>.md`.
   - Includes `resources/{character_template.md,act_template.md}` with LPC visual traits, `shared/sprites/` vs. scene-local `sprites/` placement, Zone-to-`assets/scenes/<zone>/` mapping, and multi-scene cutscene flags.
   - Exit gate sets `> **Status:** Draft | Locked`, syncs `assets/config/game_config.yaml` (`window.title`, `virtual_resolution`, `pixel_perfect_filter`), seeds Vertical Slice Zone/Scene rows in `doc/06_production/asset_tracker.md`, and verifies via `poetry run pytest`.
-- [ ] **`puzzle-designer` Skill (`SKL-02`) in `pac-demo-project`:**
+- [x] **`puzzle-designer` Skill (`SKL-02`) in `pac-demo-project`:**
   - `.agents/skills/puzzle-designer/SKILL.md` reads `doc/01_story/{story_overview,world_bible}.md` + `acts/` first, guides backward-designed Mermaid Puzzle Dependency Graphs (`doc/02_puzzles/puzzle_overview.md`, `chains/*.md`), anti-softlock & fair-signposting audits, and `DR-006` registration (`items_design.md`, `state_flags.md`).
   - Includes `resources/chain_template.md` and an explicit schema-valid generation/sync procedure (cross-checked against `pacframework-docs` / `pac schema export`) to scaffold/update `assets/shared/inventory/items.yaml` and `assets/shared/story/common.ink`, then validates via `poetry run pytest -p pacframework.testing.pytest_plugin --pac-game-root=.` (powered by `F-FW-TESTING-005`) and sets `> **Status:** Draft | Locked`.
-- [ ] **`art-bible-designer` Skill (`SKL-03`) in `pac-demo-project`:**
+- [x] **`art-bible-designer` Skill (`SKL-03`) in `pac-demo-project`:**
   - `.agents/skills/art-bible-designer/SKILL.md` reads `doc/00_concept/{pitch,game_scope}.md` + `doc/01_story/world_bible.md` first, guides locking the 6-block `style_bible.md` (including explicit LPC `64x64` sprite-to-world scale ratio and a concise UI/HUD/typography tone block), `parallax_matrix.md`, and per-Zone `palettes/`.
   - Implements **Dual-Mode Anchor Image workflow** (no external Gemini API key required):
     - **Mode A (Default — Prompt-Export / External Web-App):** Assembles copy-paste-ready 5-block Nano Banana prompts saved to `doc/03_art_bible/anchors/<anchor_id>_prompt.md` (0 Antigravity image quota; uses existing Gemini web subscription), then inspects the user-dropped Anchor PNG (valid PNG + 16:9 aspect ratio check; kept full-res as style reference while Phase 5 scales runtime layers).
     - **Mode B (Optional — Built-in `image-generator` Subagent):** Invokes Antigravity's native `image-generator` subagent on explicit user request and copies the approved PNG into `doc/03_art_bible/anchors/`.
   - Enforces human visual-approval lock gate (`> **Status:** Locked`) and includes `resources/{palette_template.md,anchor_prompt_template.md}`.
-- [ ] **Agent Discovery, Spec Sync & Verification:**
+- [x] **Agent Discovery, Spec Sync & Verification:**
   - `C:\ieu\projects\pac-demo-project\.agents\AGENTS.md` registers `story-architect`, `puzzle-designer`, and `art-bible-designer`.
   - `docs/product/specs/fw/FW-TESTING.md` promotes `F-FW-TESTING-005` to `IMPLEMENTED` / `Tested: true`, and `docs/product/usecases/fw/e2e_coverage.yaml` records `F-FW-TESTING-005` entries (`skipped` with unit-tested pytest-plugin rationale, matching `F-FW-TESTING-001`..`004`).
   - `docs/IdeasGathering/game_production_ecosystem_backlog.md` updates `SKL-01`..`SKL-03` status.
@@ -87,11 +87,11 @@ Deliver Stage 1 pre-production tooling as one cohesive package across `pointAndC
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-TESTING-005` | Feature | Optional auto-detected pre-production lifecycle sync validators (`doc/` ↔ `assets/`) | [x] | [x] | [ ] |
-| `F-FW-TESTING-005-C-001` | Constraint | `pytest_plugin.py` auto-registers pre-production items when `<game_root>/doc/` exists; silent no-op when absent | [x] | [x] | [ ] |
-| `F-FW-TESTING-005-C-002` | Constraint | `validate_game_scope_config_sync` (`PRE-CFG-001`) checks `game_scope.md` virtual resolution & `pixel_perfect_filter` vs `game_config` | [x] | [x] | [ ] |
-| `F-FW-TESTING-005-C-003` | Constraint | `validate_preproduction_puzzle_sync` (`PRE-PUZ-001`) checks `items_design.md` & `state_flags.md` vs `items.yaml` & `common.ink` (`DR-006`) | [x] | [x] | [ ] |
-| `F-FW-TESTING-005-C-004` | Constraint | `validate_asset_tracker_scene_coverage` (`PRE-TRK-001`) checks all `Scene Bundle`s under `assets/scenes/` appear in `asset_tracker.md` | [x] | [x] | [ ] |
+| `F-FW-TESTING-005` | Feature | Optional auto-detected pre-production lifecycle sync validators (`doc/` ↔ `assets/`) | [x] | [x] | [x] |
+| `F-FW-TESTING-005-C-001` | Constraint | `pytest_plugin.py` auto-registers pre-production items when `<game_root>/doc/` exists; silent no-op when absent | [x] | [x] | [x] |
+| `F-FW-TESTING-005-C-002` | Constraint | `validate_game_scope_config_sync` (`PRE-CFG-001`) checks `game_scope.md` virtual resolution & `pixel_perfect_filter` vs `game_config` | [x] | [x] | [x] |
+| `F-FW-TESTING-005-C-003` | Constraint | `validate_preproduction_puzzle_sync` (`PRE-PUZ-001`) checks `items_design.md` & `state_flags.md` vs `items.yaml` & `common.ink` (`DR-006`) | [x] | [x] | [x] |
+| `F-FW-TESTING-005-C-004` | Constraint | `validate_asset_tracker_scene_coverage` (`PRE-TRK-001`) checks all `Scene Bundle`s under `assets/scenes/` appear in `asset_tracker.md` | [x] | [x] | [x] |
 
 - **Data Model Changes:** None (pure validation helpers in `pacframework.testing` + Markdown skill/template files in `pac-demo-project`).
 - **Interface & API Changes:**
@@ -112,10 +112,10 @@ Deliver Stage 1 pre-production tooling as one cohesive package across `pointAndC
     - Source: `src/pacframework/testing/validators_preproduction.py` (NEW), `src/pacframework/testing/pytest_plugin.py` (MODIFY — keep $\le 505$ LOC via concise helper delegation), `src/pacframework/testing/__init__.py` (MODIFY)
     - Tests: `tests/functional/unit/pacframework/testing/test_validators_preproduction.py` (NEW — mirrors `validators_preproduction.py` 1:1), `tests/functional/unit/pacframework/testing/test_pytest_plugin.py` (MODIFY)
     - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Stage 1 Game-Dev Pre-Production Skills (`SKL-01`, `SKL-02`, `SKL-03`) in `pac-demo-project`**
+  - [x] **WP2: Stage 1 Game-Dev Pre-Production Skills (`SKL-01`, `SKL-02`, `SKL-03`) in `pac-demo-project`**
     - Source: `C:\ieu\projects\pac-demo-project\.agents\skills\story-architect\{SKILL.md,resources/character_template.md,resources/act_template.md}` (NEW), `C:\ieu\projects\pac-demo-project\.agents\skills\puzzle-designer\{SKILL.md,resources/chain_template.md}` (NEW), `C:\ieu\projects\pac-demo-project\.agents\skills\art-bible-designer\{SKILL.md,resources/palette_template.md,resources/anchor_prompt_template.md}` (NEW), `C:\ieu\projects\pac-demo-project\.agents\AGENTS.md` (MODIFY)
     - Verification: `poetry run pytest` and `poetry run pytest -p pacframework.testing.pytest_plugin --pac-game-root=.` inside `pac-demo-project` -> commit in `pac-demo-project`
-  - [ ] **WP3: Spec Sync, `e2e_coverage.yaml` & Backlog Update (`pointAndClick`)**
+  - [x] **WP3: Spec Sync, `e2e_coverage.yaml` & Backlog Update (`pointAndClick`)**
     - Docs/Spec: `docs/product/specs/fw/FW-TESTING.md` (`F-FW-TESTING-005` -> `IMPLEMENTED` / `Tested: true`), `docs/product/usecases/fw/e2e_coverage.yaml` (register `F-FW-TESTING-005` as `skipped` with unit-tested pytest-plugin rationale), `docs/IdeasGathering/game_production_ecosystem_backlog.md`
     - Gate: `poetry run python -m tools.ase_compliance e2e-coverage --context fw --only-uncovered` + `poetry run python run_qa.py --preflight` -> `git commit`
   - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate (`pointAndClick`)**
@@ -160,6 +160,16 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/pytest_plugin.py)
   - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/__init__.py)
   - [MODIFY] [docstring_audit_cache.json](file:///c:/ieu/projects/pointAndClick/docs/engineering/compliance/docstring_audit_cache.json)
+- [x] **WP2 — Stage 1 Game-Dev Skills (`C:\ieu\projects\pac-demo-project`, commit `ef3372d`)**
+  - [NEW] `.agents/skills/story-architect/{SKILL.md,resources/character_template.md,resources/act_template.md}`
+  - [NEW] `.agents/skills/puzzle-designer/{SKILL.md,resources/chain_template.md}`
+  - [NEW] `.agents/skills/art-bible-designer/{SKILL.md,resources/palette_template.md,resources/anchor_prompt_template.md}`
+  - [MODIFY] `.agents/AGENTS.md`
+- [x] **WP3 — Spec Sync, Coverage & Backlog (`pointAndClick`)**
+  - [MODIFY] [FW-TESTING.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-TESTING.md)
+  - [MODIFY] [content-validation-and-testing.md](file:///c:/ieu/projects/pointAndClick/docs/user/framework/qa-engineer/content-validation-and-testing.md)
+  - [MODIFY] [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml)
+  - [MODIFY] [game_production_ecosystem_backlog.md](file:///c:/ieu/projects/pointAndClick/docs/IdeasGathering/game_production_ecosystem_backlog.md)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -168,6 +178,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `validators_preproduction.py` (`validate_game_scope_config_sync`, `validate_preproduction_puzzle_sync`, `validate_asset_tracker_scene_coverage`, `build_preproduction_checks`) and wired auto-detection into `PACComplianceFile.collect()` while keeping `pytest_plugin.py` under 500 LOC. Verified `poetry run pytest tests/functional/unit/pacframework/testing/` (65/65 passed) and `run_qa.py --preflight` (8/8 PASS).
+- **WP2:** Built `story-architect`, `puzzle-designer`, and `art-bible-designer` (with bundled templates, `Status: Draft | Locked` exit gates, `game_config.yaml`/`asset_tracker.md` sync, and Dual-Mode Anchor Image workflow) in `pac-demo-project` (`ef3372d`). Live plugin run (`pytest -p pacframework.testing.pytest_plugin --pac-game-root=.`) confirmed all 3 new `F-FW-TESTING-005` checks auto-detected and passed on Stage 0 `pac-demo-project`.
+- **WP3:** Promoted `F-FW-TESTING-005` (`C-001`..`C-004`) to `IMPLEMENTED` / `Tested: true` in `FW-TESTING.md`, registered hash-verified `skipped` entries in `e2e_coverage.yaml`, and updated `SKL-01`..`SKL-03` status in `game_production_ecosystem_backlog.md`.
 
 ---
 

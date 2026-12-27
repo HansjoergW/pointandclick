@@ -105,8 +105,8 @@ Content hygiene checks emit non-blocking `PACContentAdvisoryWarning` warnings fo
 ---
 
 ### F-FW-TESTING-005: Pre-Production Lifecycle Sync Validators (`doc/` to `assets/`)
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `9b880`
 
 Optional, auto-detected lifecycle validators verify consistency between canonical pre-production design documents (`doc/00_concept/`, `doc/02_puzzles/`, `doc/06_production/`) and runtime project assets (`assets/config/`, `assets/shared/`, `assets/scenes/`) whenever `<game_root>/doc/` is present, acting as a silent no-op for projects without `doc/`.
@@ -114,10 +114,10 @@ Optional, auto-detected lifecycle validators verify consistency between canonica
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-TESTING-005-C-001` | `pytest_plugin.py` automatically registers pre-production lifecycle compliance items when `<game_root>/doc/` exists, and emits zero checks or errors when `<game_root>/doc/` is absent. | `DEFINED` | `false` | `46a66` |
-| `F-FW-TESTING-005-C-002` | `validate_game_scope_config_sync` (`PRE-CFG-001`) parses `doc/00_concept/game_scope.md` (when present and non-template) and fails if its declared `Virtual Resolution` or `pixel_perfect_filter` contradicts `assets/config/game_config.{yaml,json}`. | `DEFINED` | `false` | `efb16` |
-| `F-FW-TESTING-005-C-003` | `validate_preproduction_puzzle_sync` (`PRE-PUZ-001`) parses non-placeholder rows from `doc/02_puzzles/items_design.md` and `doc/02_puzzles/state_flags.md` and verifies `DR-006` consistency (`item.<id>` and `VAR has_item_<id>`) against `assets/shared/inventory/items.{yaml,yml,json}` and `assets/shared/story/common.ink` when those runtime files exist. | `DEFINED` | `false` | `a2d9e` |
-| `F-FW-TESTING-005-C-004` | `validate_asset_tracker_scene_coverage` (`PRE-TRK-001`) verifies that every discovered `Scene Bundle` (`scene_id`) under `assets/scenes/` is listed in `doc/06_production/asset_tracker.md` when `asset_tracker.md` exists. | `DEFINED` | `false` | `b5fce` |
+| `F-FW-TESTING-005-C-001` | `pytest_plugin.py` automatically registers pre-production lifecycle compliance items when `<game_root>/doc/` exists, and emits zero checks or errors when `<game_root>/doc/` is absent. | `IMPLEMENTED` | `true` | `46a66` |
+| `F-FW-TESTING-005-C-002` | `validate_game_scope_config_sync` (`PRE-CFG-001`) parses `doc/00_concept/game_scope.md` (when present and non-template) and fails if its declared `Virtual Resolution` or `pixel_perfect_filter` contradicts `assets/config/game_config.{yaml,json}`. | `IMPLEMENTED` | `true` | `efb16` |
+| `F-FW-TESTING-005-C-003` | `validate_preproduction_puzzle_sync` (`PRE-PUZ-001`) parses non-placeholder rows from `doc/02_puzzles/items_design.md` and `doc/02_puzzles/state_flags.md` and verifies `DR-006` consistency (`item.<id>` and `VAR has_item_<id>`) against `assets/shared/inventory/items.{yaml,yml,json}` and `assets/shared/story/common.ink` when those runtime files exist. | `IMPLEMENTED` | `true` | `a2d9e` |
+| `F-FW-TESTING-005-C-004` | `validate_asset_tracker_scene_coverage` (`PRE-TRK-001`) verifies that every discovered `Scene Bundle` (`scene_id`) under `assets/scenes/` is listed in `doc/06_production/asset_tracker.md` when `asset_tracker.md` exists. | `IMPLEMENTED` | `true` | `b5fce` |
 
 ---
 

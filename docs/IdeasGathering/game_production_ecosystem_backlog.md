@@ -100,9 +100,9 @@ Each skill bundles its own Markdown/YAML templates under `resources/` and determ
 | :--- | :--- | :--- | :--- | :--- |
 | `SKL-00a` | `init-session` | All | Fast game-production session onboarding (git, `pac info`, creative SSOT lock status, `asset_tracker.md`, built `Scene Bundle`s) | Done (`pac-demo-project`) |
 | `SKL-00b` | `pacframework-docs` | All | Authoritative lookup of `PACFramework`, `PAC Scene Designer`, and Playbook user docs (temp Option B resolver; upgraded to `pac docs` in `TASK-327`) | Done (Option B; Option A planned in `TASK-327`) |
-| `SKL-01` | `story-architect` | Phase 1 | Interactive authoring of `pitch.md`, `game_scope.md`, `story_overview.md`, `world_bible.md`, `characters/*.md`, `acts/*.md` | Planned |
-| `SKL-02` | `puzzle-designer` | Phase 2 | Backward-designed Mermaid Puzzle Dependency Graphs (`02_puzzles/`), anti-softlock audit, `DR-006` sync to `items.yaml` & `common.ink` | Planned |
-| `SKL-03` | `art-bible-designer` | Phase 3 | Authors `style_bible.md`, `parallax_matrix.md`, hex palettes, and generates/locks master **Anchor Images** via `image-generator` | Planned |
+| `SKL-01` | `story-architect` | Phase 1 | Interactive authoring of `pitch.md`, `game_scope.md`, `story_overview.md`, `world_bible.md`, `characters/*.md`, `acts/*.md` | Done (`TASK-328`, `pac-demo-project`) |
+| `SKL-02` | `puzzle-designer` | Phase 2 | Backward-designed Mermaid Puzzle Dependency Graphs (`02_puzzles/`), anti-softlock audit, `DR-006` sync to `items.yaml` & `common.ink` | Done (`TASK-328`, `pac-demo-project`) |
+| `SKL-03` | `art-bible-designer` | Phase 3 | Authors `style_bible.md`, `parallax_matrix.md`, hex palettes, and locks master **Anchor Images** (Dual-Mode: Prompt-Export default + optional `image-generator`) | Done (`TASK-328`, `pac-demo-project`) |
 | `SKL-04` | `scene-storyboarder` | Phase 4 | Builds `world_map.md`, `zone_overview.md`, per-scene `scene_brief.md`, and cutscene beat tables (`cutscenes.md` / `04_storyboard/cutscenes/`) | Planned |
 | `SKL-05` | `scene-parallax-generator` | Phase 5 | Generates L1 opaque + L2–L4 transparent PNGs from `style_bible.md` + `anchors/` + `scene_brief.md` + Pillow crop/alpha post-processing → `<scene_id>/backgrounds/` | Planned |
 | `SKL-06` | `object-sheet-builder` | Phase 5 | Generates/crops static props, packs composite `Object Sheet` PNG via Pillow, writes `Object-Sheet Manifest` YAML → `<scene_id>/objects/` or `shared/objects/` | Planned |

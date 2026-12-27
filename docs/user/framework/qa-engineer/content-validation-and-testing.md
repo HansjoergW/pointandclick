@@ -86,6 +86,18 @@ poetry run pytest -p pacframework.testing.pytest_plugin --pac-game-root=demo_gam
 
 ---
 
+## 5. Pre-Production Lifecycle Sync Validators (`doc/` to `assets/`)
+
+When a standalone game project follows the official Game Production Ecosystem layout (`<game_root>/doc/`), `pytest_plugin.py` automatically activates three lifecycle sync validators (remaining a silent no-op when `doc/` is absent):
+
+| Rule ID | Validator Function | What It Enforces |
+| :--- | :--- | :--- |
+| `PRE-CFG-001` | `validate_game_scope_config_sync` | Non-template `doc/00_concept/game_scope.md` (`Virtual Resolution`, `pixel_perfect_filter`) matches `assets/config/game_config.{yaml,json}`. |
+| `PRE-PUZ-001` | `validate_preproduction_puzzle_sync` | Non-placeholder rows in `doc/02_puzzles/items_design.md` and `state_flags.md` match `assets/shared/inventory/items.{yaml,yml,json}` and `assets/shared/story/common.ink` (`DR-006`). |
+| `PRE-TRK-001` | `validate_asset_tracker_scene_coverage` | Every discovered `Scene Bundle` (`scene_id`) under `assets/scenes/` is tracked in `doc/06_production/asset_tracker.md`. |
+
+---
+
 ## Spec Traceability
 
 | Feature ID | Specification | Summary |
@@ -94,4 +106,5 @@ poetry run pytest -p pacframework.testing.pytest_plugin --pac-game-root=demo_gam
 | `F-FW-TESTING-002` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | 7 hard content integrity validators across config, assets, scenes, items, and Ink story. |
 | `F-FW-TESTING-003` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | Extended i18n hard validators (`I18N-DUP-001`, `I18N-VAL-001`, `I18N-REF-001`). |
 | `F-FW-TESTING-004` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | 5 non-blocking `PACContentAdvisoryWarning` hygiene checks (`ADV-SIZE-001`, `ADV-I18N-001..003`, `ADV-INK-001`). |
+| `F-FW-TESTING-005` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | Auto-detected pre-production lifecycle sync validators (`PRE-CFG-001`, `PRE-PUZ-001`, `PRE-TRK-001`) when `<game_root>/doc/` exists. |
 | `F-FW-I18N-004` | [FW-I18N](../../../product/specs/fw/FW-I18N.md) | `validate_i18n_parity` automated translation completeness & parity validation. |

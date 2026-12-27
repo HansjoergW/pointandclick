@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-25T17:12:45.421217+00:00",
+  "generated_at": "2026-12-27T08:26:26.365487+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3929,7 +3929,7 @@
     "tests/functional/unit/pacframework/testing/test_pytest_plugin.py": {
       "summary": "Unit tests for pacframework.testing pytest plugin.",
       "category": "unit",
-      "hash": "sha256:35ffb25ceca77ddc7280fdf38708d4a662144257e6171d4044464ab2fcb7762c",
+      "hash": "sha256:56a7f4a17c576d9a3e213659f7e84a5a4fc52260bb002301b08e8c71011c4180",
       "compliance_rules": [],
       "test_cases": [
         "test_find_pac_game_root",
@@ -3937,6 +3937,7 @@
         "test_pac_compliance_file_with_asset_catalog",
         "test_pac_compliance_item_repr_and_reportinfo",
         "test_pac_fixtures",
+        "test_preproduction_validators_auto_detected_only_when_doc_dir_exists",
         "test_pytest_addoption",
         "test_pytest_collect_file_auto_discovery",
         "test_pytest_collect_file_disabled",
@@ -3997,6 +3998,37 @@
         "test_validate_item_narrative_duality_invalid_story_structure",
         "test_validate_item_narrative_duality_missing_files",
         "test_validate_item_narrative_duality_naming_and_missing_var"
+      ]
+    },
+    "tests/functional/unit/pacframework/testing/test_validators_preproduction.py": {
+      "summary": "Unit tests for pre-production lifecycle sync validators (F-FW-TESTING-005).",
+      "category": "unit",
+      "hash": "sha256:4ef12490227ec150d94d85a925b936df34ae615a5ad27f3f9eea927324f70fdd",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestValidateAssetTrackerSceneCoverage",
+        "TestValidateAssetTrackerSceneCoverage.test_all_scene_bundles_tracked_passes",
+        "TestValidateAssetTrackerSceneCoverage.test_untracked_scene_bundle_raises",
+        "TestValidateGameScopeConfigSync",
+        "TestValidateGameScopeConfigSync.test_matching_resolution_and_filter_passes",
+        "TestValidateGameScopeConfigSync.test_mismatched_pixel_perfect_filter_raises",
+        "TestValidateGameScopeConfigSync.test_mismatched_resolution_raises",
+        "TestValidateGameScopeConfigSync.test_missing_scope_file_is_noop",
+        "TestValidatePreproductionPuzzleSync",
+        "TestValidatePreproductionPuzzleSync.test_bad_item_prefix_or_ink_var_name_raises",
+        "TestValidatePreproductionPuzzleSync.test_missing_item_in_runtime_or_missing_var_in_common_ink_raises",
+        "TestValidatePreproductionPuzzleSync.test_placeholder_stage0_templates_pass_cleanly",
+        "TestValidatePreproductionPuzzleSync.test_valid_sync_with_items_yaml_and_common_ink_passes",
+        "test_all_scene_bundles_tracked_passes",
+        "test_bad_item_prefix_or_ink_var_name_raises",
+        "test_matching_resolution_and_filter_passes",
+        "test_mismatched_pixel_perfect_filter_raises",
+        "test_mismatched_resolution_raises",
+        "test_missing_item_in_runtime_or_missing_var_in_common_ink_raises",
+        "test_missing_scope_file_is_noop",
+        "test_placeholder_stage0_templates_pass_cleanly",
+        "test_untracked_scene_bundle_raises",
+        "test_valid_sync_with_items_yaml_and_common_ink_passes"
       ]
     },
     "tests/functional/unit/pacframework/testing/test_validators_scenes.py": {
