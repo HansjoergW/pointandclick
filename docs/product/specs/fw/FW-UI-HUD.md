@@ -5,7 +5,7 @@ title: "Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks"
 type: specification
 status: ACTIVE
 description: "Defines PriorityUIManager Z-ordering and input routing, modal focus stack with automatic gameplay pause, edge-hover HUD visibility control, built-in inventory/menu/dialogue/pause/save-load UI sections, and dual canvas plus arcade.gui extension hooks."
-last_updated: 2026-11-29
+last_updated: 2026-12-27
 tags: [specification, framework, ui, hud, modals, arcade-gui, protocols]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -30,7 +30,7 @@ related_specs:
 ### Related Specifications
 - [SPEC-FW-ENGINE-BOOTSTRAP](./FW-ENGINE-BOOTSTRAP.md) — Assembles and registers default or custom UI components via `GameUIBuilder` and `GameEnvironmentBuilder`.
 - [SPEC-FW-VIEWPORT-CAMERA](./FW-VIEWPORT-CAMERA.md) — Supplies GUI-space coordinates (`screen_to_virtual`) for UI hit-testing independently of world camera pan and zoom.
-- [SPEC-FW-INTERACTION-INVENTORY](./FW-INTERACTION-INVENTORY.md) — Supplies `InventoryManager` state, receives `ItemSelectedEvent`, publishes `ClearSelectedItemRequestedEvent`, and executes `GameCommand` actions triggered by menu and modal buttons.
+- [SPEC-FW-INTERACTION-INVENTORY](./FW-INTERACTION-INVENTORY.md) — Supplies `InventoryManager` state, receives `ItemSelectedEvent` and `ItemCombinedEvent`, publishes `ClearSelectedItemRequestedEvent`, and executes `GameCommand` actions triggered by menu and modal buttons.
 - [SPEC-FW-NARRATIVE-CUTSCENES](./FW-NARRATIVE-CUTSCENES.md) — Drives `DefaultDialogUI` via `DialogUIProtocol.show_dialog` and `on_advance` callbacks.
 
 ---
@@ -97,6 +97,7 @@ The framework ships ready-to-use default HUD components for inventory slots, top
 | `F-FW-UI-HUD-004-C-001` | `DefaultInventoryUI` computes slot bounds and hit-testing via `InventoryLayout`, renders collected item icons and hover tooltips, publishes `ItemSelectedEvent` on slot click, and clears active selection on `ClearSelectedItemRequestedEvent`. | `IMPLEMENTED` | `true` | `f3a4f` |
 | `F-FW-UI-HUD-004-C-002` | `DefaultMenuUI` renders configurable top-bar menu actions and dispatches decoupled `GameCommand` objects through `CommandDispatcher` without referencing `PACGameplayView`. | `IMPLEMENTED` | `true` | `1fb97` |
 | `F-FW-UI-HUD-004-C-003` | `DefaultDialogUI` renders speaker names and dialogue text overlays above the scene and invokes registered `on_advance` callbacks when the player advances or dismisses dialogue. | `IMPLEMENTED` | `true` | `70245` |
+| `F-FW-UI-HUD-004-C-004` | When an Inventory Item (`A`) is already selected in `DefaultInventoryUI` and the player left-clicks a different Inventory Item (`B != A`), `DefaultInventoryUI` publishes `ItemCombinedEvent(source_item_id=A, target_item_id=B)` instead of switching selection; clicking `A` again, right-clicking, or clicking empty bar space deselects `A`. | `DEFINED` | `false` | `8e9de` |
 
 ---
 

@@ -5,7 +5,7 @@ title: "Framework Interactions, Hotspots, Inventory & Command Dispatch"
 type: specification
 status: ACTIVE
 description: "Defines scene hotspot detection and conditional visibility, walk-to-interact execution, prefix-based hotspot action dispatch, inventory item management and narrative synchronization, item-on-hotspot workflows, and presentation command dispatch."
-last_updated: 2026-11-29
+last_updated: 2026-12-27
 tags: [specification, framework, interactions, hotspots, inventory, commands]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -20,7 +20,7 @@ related_specs:
 ## Context
 
 ### Scope & Boundaries
-- **In Scope:** Declarative `HotspotModel` definitions (static polygon, entity-attached dynamic, and embedded scenery hotspots), conditional interactivity (`enabled`, `visible_if`), walk-to-interact routing (`SceneInteractionHandler`), action payload resolution and prefix-based `HotspotActionRegistry` dispatching (`InteractionCoordinator`), inventory database and runtime state (`InventoryManager`, `ItemModel`, `InventoryStateModel`), canonical `item.<id>` to narrative variable naming, event-driven item selection and item-on-hotspot application, and presentation `CommandDispatcher` with built-in `GameCommand` implementations.
+- **In Scope:** Declarative `HotspotModel` definitions (static polygon, entity-attached dynamic, and embedded scenery hotspots), conditional interactivity (`enabled`, `visible_if`), walk-to-interact routing (`SceneInteractionHandler`), action payload resolution and prefix-based `HotspotActionRegistry` dispatching (`InteractionCoordinator`), inventory database and runtime state (`InventoryManager`, `ItemModel`, `InventoryStateModel`), canonical `item.<id>` to narrative variable naming, event-driven item selection, item-on-hotspot and item-on-item combination workflows, and presentation `CommandDispatcher` with built-in `GameCommand` implementations.
 - **Out of Scope:** Ink dialogue evaluation and Cutscene ActionList sequencing (`SPEC-FW-NARRATIVE-CUTSCENES`), visual HUD bars, tooltips, and modal dialog rendering (`SPEC-FW-UI-HUD`), walkbox A* pathfinding algorithms (`SPEC-FW-NAVIGATION-MOVEMENT`), and scene asset rendering (`SPEC-FW-SCENE-RENDERING`).
 
 ### Narrative Story
@@ -134,6 +134,23 @@ Presentation-layer actions such as scene changes, pause toggling, fullscreen swi
 | :--- | :--- | :--- | :--- | :--- |
 | `F-FW-INTERACTION-INVENTORY-006-C-001` | `CommandDispatcher` executes any object conforming to the `GameCommand` protocol against a typed `CommandContext`, decoupling UI triggers and input shortcuts from view internals. | `IMPLEMENTED` | `true` | `de400` |
 | `F-FW-INTERACTION-INVENTORY-006-C-002` | Built-in presentation commands provide scene navigation (`ChangeSceneCommand`), gameplay control (`TogglePauseCommand`, `ToggleFullscreenCommand`, `QuitGameCommand`), and persistence modal actions (`OpenSaveDialogCommand`, `OpenLoadDialogCommand`, `CloseModalDialogCommand`, `SaveGameCommand`, `LoadGameCommand`). | `IMPLEMENTED` | `true` | `04539` |
+
+---
+
+### F-FW-INTERACTION-INVENTORY-007: Item-on-Item Combination Resolution & Fallback Feedback
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `3667e`
+
+Players combine two owned Inventory Items directly in the inventory bar via `ItemCombinedEvent`, resolving order-independent declarative combination rules through `HotspotActionRegistry` or triggering configurable failure feedback.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-INTERACTION-INVENTORY-007-C-001` | `InventoryDatabaseModel` supports declarative `combinations: list[ItemCombinationModel]` (`items: tuple[str, str]`, non-empty `action: str`) enforcing two distinct known item IDs and unique unordered pairs, replacing the unused `ItemModel.combinable_with` field. | `DEFINED` | `false` | `77785` |
+| `F-FW-INTERACTION-INVENTORY-007-C-002` | `InventoryManager.get_combination_action(item_a=..., item_b=...)` resolves order-independent `InventoryDatabaseModel.combinations` entries (`(a, b)` matches `(b, a)`), returning the configured `action` payload string or `None` when no rule matches. | `DEFINED` | `false` | `477f2` |
+| `F-FW-INTERACTION-INVENTORY-007-C-003` | `InteractionCoordinator` subscribes to `ItemCombinedEvent(source_item_id, target_item_id)`, dispatches a matched combination payload through `HotspotActionRegistry` (`speaker_name=None`), and publishes `ClearSelectedItemRequestedEvent` on every attempt (matched or unmatched). | `DEFINED` | `false` | `534ac` |
+| `F-FW-INTERACTION-INVENTORY-007-C-004` | When no combination rule matches `(source_item_id, target_item_id)`, `InteractionCoordinator` plays `AudioConfig.action_failed_sound` if configured and publishes `TriggerDialogRequestedEvent` (`speaker_name=None`) using `PACGameConfig.fallback_combine_item_payload` (falling back to `PACGameConfig.fallback_use_item_payload` when `None`). | `DEFINED` | `false` | `a068b` |
 
 ---
 
