@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-27T16:38:39.267592+00:00",
+  "generated_at": "2026-12-27T16:40:15.800352+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1036,7 +1036,7 @@
     "src/pacframework/presentation/coordinators/interaction_coordinator.py": {
       "summary": "Coordinator for hotspot action resolution, fallback dialogs and registry dispatching.",
       "layer": "presentation",
-      "hash": "sha256:7344f59ea39fe4e0d71202871f8896cc516eca41a549e0e0d3bda7dabb62ad0c",
+      "hash": "sha256:07955454dbbaac1bb7048326a48ce0b42430bf9c7a54a561aefb8b0d1236f149",
       "symbols": [
         "InteractionCoordinator"
       ]
@@ -1171,7 +1171,7 @@
     "src/pacframework/presentation/ui/inventory_ui.py": {
       "summary": "Inventory UI Bar — Renders player inventory items in a bottom screen overlay.",
       "layer": "presentation",
-      "hash": "sha256:7aa3e226d514ddb3ff35b94defb082967110dcc35f6cada5784f6659fb36b335",
+      "hash": "sha256:2a6b76d39e2dd91d9aa08817b2e4cb75bbcf2b2078cd4df545741ac3f8ee4ee7",
       "symbols": [
         "DefaultInventoryUI"
       ]

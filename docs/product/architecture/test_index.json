@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-27T16:38:40.287624+00:00",
+  "generated_at": "2026-12-27T16:40:17.323099+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3204,11 +3204,14 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py": {
       "summary": "Unit tests for InteractionCoordinator.",
       "category": "unit",
-      "hash": "sha256:22ee282adb15c67f010557f42951671e5127721cc2c8084dec8880af51574cb3",
+      "hash": "sha256:14829c70b97d67af93338de8107dc5766cc3e0906994ed2280572cfedf41fbf6",
       "compliance_rules": [],
       "test_cases": [
         "test_interaction_coordinator_execute_and_handle",
         "test_interaction_coordinator_handles_fallback_item_use",
+        "test_interaction_coordinator_handles_matched_item_combination",
+        "test_interaction_coordinator_handles_unmatched_combine_fallback_to_use_item_payload",
+        "test_interaction_coordinator_handles_unmatched_combine_with_custom_fallback_and_audio",
         "test_interaction_coordinator_resolves_selected_item_action",
         "test_interaction_coordinator_subscribes_to_hotspot_clicked_event"
       ]
@@ -3520,16 +3523,18 @@
     "tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:cf9ae2885985d672f4ecfc23bb7fd03db95e0a3363d10475a8b196bf8043c415",
+      "hash": "sha256:b77981fe9ab1baa30b7415da54495c7f418fede055910d1e39a031bff36528b0",
       "compliance_rules": [],
       "test_cases": [
         "TestInventoryUI",
+        "TestInventoryUI.test_click_second_item_publishes_item_combined_event",
         "TestInventoryUI.test_click_selection_and_toggle",
         "TestInventoryUI.test_draw_headless",
         "TestInventoryUI.test_draw_with_active_tooltip_and_clamps",
         "TestInventoryUI.test_hover_and_tooltip",
         "TestInventoryUI.test_item_selection",
         "TestInventoryUI.test_right_click_deselect",
+        "test_click_second_item_publishes_item_combined_event",
         "test_click_selection_and_toggle",
         "test_draw_headless",
         "test_draw_with_active_tooltip_and_clamps",

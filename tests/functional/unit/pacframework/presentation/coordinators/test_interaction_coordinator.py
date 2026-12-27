@@ -8,6 +8,7 @@ from pacframework.core.events import (
     ClearSelectedItemRequestedEvent,
     EventBus,
     HotspotClickedEvent,
+    ItemCombinedEvent,
     TriggerDialogRequestedEvent,
 )
 from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
@@ -19,6 +20,7 @@ from pacframework.presentation.coordinators.interaction_coordinator import Inter
 def mock_context() -> MagicMock:
     ctx = MagicMock()
     ctx.config.fallback_use_item_payload = "That doesn't work here."
+    ctx.config.fallback_combine_item_payload = None
     ctx.config.audio.action_failed_sound = None
     return ctx
 
@@ -108,3 +110,67 @@ def test_interaction_coordinator_subscribes_to_hotspot_clicked_event(mock_contex
         context=mock_context,
         speaker_name="Rusty Lever",
     )
+
+
+def test_interaction_coordinator_handles_matched_item_combination(mock_context: MagicMock) -> None:
+    """Verify matched ItemCombinedEvent clears selection and dispatches action with speaker_name=None."""
+    event_bus = EventBus()
+    cleared: list[ClearSelectedItemRequestedEvent] = []
+    event_bus.subscribe(event_type=ClearSelectedItemRequestedEvent, handler=lambda *, event: cleared.append(event))
+    mock_context.inventory.get_combination_action.return_value = "ink:combine_flint_tinder"
+
+    _coord = InteractionCoordinator(context=mock_context, event_bus=event_bus)
+    event_bus.publish(event=ItemCombinedEvent(source_item_id="item.flint", target_item_id="item.tinder"))
+
+    mock_context.inventory.get_combination_action.assert_called_once_with(
+        item_a="item.flint",
+        item_b="item.tinder",
+    )
+    assert len(cleared) == 1
+    mock_context.hotspot_action_registry.dispatch.assert_called_once_with(
+        action_payload="ink:combine_flint_tinder",
+        context=mock_context,
+        speaker_name=None,
+    )
+
+
+def test_interaction_coordinator_handles_unmatched_combine_with_custom_fallback_and_audio(
+    mock_context: MagicMock,
+) -> None:
+    """Verify unmatched ItemCombinedEvent plays action_failed_sound and uses fallback_combine_item_payload."""
+    from pathlib import Path
+
+    event_bus = EventBus()
+    dialogs: list[TriggerDialogRequestedEvent] = []
+    cleared: list[ClearSelectedItemRequestedEvent] = []
+    event_bus.subscribe(event_type=TriggerDialogRequestedEvent, handler=lambda *, event: dialogs.append(event))
+    event_bus.subscribe(event_type=ClearSelectedItemRequestedEvent, handler=lambda *, event: cleared.append(event))
+
+    mock_context.inventory.get_combination_action.return_value = None
+    mock_context.config.fallback_combine_item_payload = "ink:cannot_combine_items"
+    mock_context.config.audio.action_failed_sound = "shared/audio/fail.ogg"
+    mock_context.config.resolve_asset_path.return_value = Path("assets/shared/audio/fail.ogg")
+
+    _coord = InteractionCoordinator(context=mock_context, event_bus=event_bus)
+    event_bus.publish(event=ItemCombinedEvent(source_item_id="item.key", target_item_id="item.gem"))
+
+    assert len(cleared) == 1
+    mock_context.audio.play_sfx.assert_called_once_with(file_path=Path("assets/shared/audio/fail.ogg"))
+    assert dialogs == [TriggerDialogRequestedEvent(dialog_payload="ink:cannot_combine_items", speaker_name=None)]
+
+
+def test_interaction_coordinator_handles_unmatched_combine_fallback_to_use_item_payload(
+    mock_context: MagicMock,
+) -> None:
+    """Verify unmatched ItemCombinedEvent falls back to fallback_use_item_payload when combine payload is None."""
+    event_bus = EventBus()
+    dialogs: list[TriggerDialogRequestedEvent] = []
+    event_bus.subscribe(event_type=TriggerDialogRequestedEvent, handler=lambda *, event: dialogs.append(event))
+
+    mock_context.inventory.get_combination_action.return_value = None
+    mock_context.config.fallback_combine_item_payload = None
+
+    _coord = InteractionCoordinator(context=mock_context, event_bus=event_bus)
+    event_bus.publish(event=ItemCombinedEvent(source_item_id="item.key", target_item_id="item.gem"))
+
+    assert dialogs == [TriggerDialogRequestedEvent(dialog_payload="That doesn't work here.", speaker_name=None)]

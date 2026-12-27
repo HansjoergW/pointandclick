@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-27T16:38:28.533609+00:00",
-  "total_symbols": 1180,
+  "last_updated": "2026-12-27T16:40:03.748254+00:00",
+  "total_symbols": 1181,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -1008,6 +1008,7 @@
     "pacframework.presentation.coordinators.audio_coordinator.GameplayAudioCoordinator.update_positional_emitters": "5eca01397dc25006f4d191ff475d73299062c9341ff683b63b37c61eb4c6e51a",
     "pacframework.presentation.coordinators.interaction_coordinator.InteractionCoordinator.execute_hotspot_action": "b177f337edb9ef4247c061f7cca2d75fbf710d441193c44fc5a9fb329e1ecb9f",
     "pacframework.presentation.coordinators.interaction_coordinator.InteractionCoordinator.handle_hotspot_action": "61bd466ba0f2c96c1ce876f714cee0d3430a4e2ab52cf843d65acaeeba06fb56",
+    "pacframework.presentation.coordinators.interaction_coordinator.InteractionCoordinator.handle_item_combination": "033f32ad2faa348ec58ed8fc544546db385b80298397b1faf0bef826d613fb24",
     "pacframework.presentation.coordinators.interaction_coordinator.InteractionCoordinator.resolve_hotspot_action_payload": "1c8ca09e02bae33c206343932d756df0121f8f0cb2e9c2cadf9970dd893a20b4",
     "pacframework.presentation.coordinators.narrative_coordinator.NarrativeCoordinator.choose_dialog_choice": "f696169f3c45928c409254a7c220565bc60ce7864d1b368879b766bcd4775930",
     "pacframework.presentation.coordinators.narrative_coordinator.NarrativeCoordinator.evaluate_ink_dialog": "324e7bb60d69edc586c2ac62345c206246c1eec5b0fe5dc256729a326a235c90",

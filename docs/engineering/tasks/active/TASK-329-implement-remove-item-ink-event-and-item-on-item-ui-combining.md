@@ -57,9 +57,9 @@ Implement the built-in `REMOVE_ITEM` Ink event handler and end-to-end runtime In
 - [x] `# EVENT: REMOVE_ITEM(<item_id>)` invokes `InventoryManager.remove_item(item_id=...)`, sets `has_item_<id> = False` in `InkRunner` (if declared), and publishes `ClearSelectedItemRequestedEvent`; removing an unowned item is an idempotent no-op that still synchronizes `has_item_<id> = False`.
 - [x] `InventoryDatabaseModel` supports declarative top-level `combinations: list[ItemCombinationModel]` (`items: tuple[str, str]`, non-empty `action: str`), validating two distinct known item IDs and rejecting duplicate unordered pairs; unused `ItemModel.combinable_with` is removed cleanly.
 - [x] `InventoryManager.get_combination_action(item_a=..., item_b=...)` resolves combinations order-independently (`(a, b)` matches `(b, a)`), returning the action payload string or `None`.
-- [ ] When Item `A` is selected in `DefaultInventoryUI` and the player left-clicks Item `B != A`, `DefaultInventoryUI` publishes `ItemCombinedEvent(source_item_id=A, target_item_id=B)` instead of switching selection; clicking `A` again, right-clicking, or clicking empty bar space deselects `A`.
-- [ ] `InteractionCoordinator` subscribes to `ItemCombinedEvent`, dispatches matched payloads through `HotspotActionRegistry` (`speaker_name=None`), and publishes `ClearSelectedItemRequestedEvent` on every attempt (matched or unmatched).
-- [ ] Unmatched item-on-item combinations play `AudioConfig.action_failed_sound` (if configured) and publish `TriggerDialogRequestedEvent(speaker_name=None)` using `PACGameConfig.fallback_combine_item_payload` (falling back to `PACGameConfig.fallback_use_item_payload` when `None`).
+- [x] When Item `A` is selected in `DefaultInventoryUI` and the player left-clicks Item `B != A`, `DefaultInventoryUI` publishes `ItemCombinedEvent(source_item_id=A, target_item_id=B)` instead of switching selection; clicking `A` again, right-clicking, or clicking empty bar space deselects `A`.
+- [x] `InteractionCoordinator` subscribes to `ItemCombinedEvent`, dispatches matched payloads through `HotspotActionRegistry` (`speaker_name=None`), and publishes `ClearSelectedItemRequestedEvent` on every attempt (matched or unmatched).
+- [x] Unmatched item-on-item combinations play `AudioConfig.action_failed_sound` (if configured) and publish `TriggerDialogRequestedEvent(speaker_name=None)` using `PACGameConfig.fallback_combine_item_payload` (falling back to `PACGameConfig.fallback_use_item_payload` when `None`).
 - [ ] `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) collect `ink:<knot>` payloads from `InventoryDatabaseModel.combinations[*].action`.
 - [ ] Unit tests, E2E tests, Use Cases (`UC-FW-007`, `UC-FW-008`, `UC-FW-009`), `e2e_coverage.yaml`, and target specifications (`IMPLEMENTED`, `tested: true`, hashes synced) are updated, and `poetry run python run_qa.py` passes with >90% coverage.
 
@@ -119,7 +119,7 @@ Implement the built-in `REMOVE_ITEM` Ink event handler and end-to-end runtime In
     - Demo Data: `demo_game/assets/shared/inventory/items.yaml` (remove stale `combinable_with: []` keys)
     - Tests: `tests/functional/unit/pacframework/core/inventory/test_models.py`, `tests/functional/unit/pacframework/core/inventory/test_inventory_manager.py`, `tests/functional/unit/pacframework/core/engine/test_game_config.py`, `tests/functional/unit/pacframework/core/registries/test_ink_event.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Inventory UI & InteractionCoordinator Combine Wiring**
+  - [x] **WP2: Inventory UI & InteractionCoordinator Combine Wiring**
     - Source: `src/pacframework/presentation/ui/inventory_ui.py`, `src/pacframework/presentation/coordinators/interaction_coordinator.py`
     - Tests: `tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py`, `tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -184,6 +184,9 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] `src/pacframework/core/engine/game_config.py` (Added `fallback_combine_item_payload` on `GameplayConfig` and `PACGameConfig`)
   - [MODIFY] `src/pacframework/core/registries/ink_event.py` (Registered built-in `REMOVE_ITEM` handler)
   - [MODIFY] `demo_game/assets/shared/inventory/items.yaml` (Removed stale `combinable_with: []` keys)
+- [x] **WP2: Inventory UI & InteractionCoordinator Combine Wiring**
+  - [MODIFY] `src/pacframework/presentation/ui/inventory_ui.py` (Published `ItemCombinedEvent` when clicking second item while one is selected)
+  - [MODIFY] `src/pacframework/presentation/coordinators/interaction_coordinator.py` (Subscribed to `ItemCombinedEvent`, added `handle_item_combination` with `HotspotActionRegistry` dispatch, `action_failed_sound`, and `fallback_combine_item_payload` fallback)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Unit Tests**
@@ -191,9 +194,13 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] `tests/functional/unit/pacframework/core/inventory/test_inventory_manager.py`
   - [MODIFY] `tests/functional/unit/pacframework/core/engine/test_game_config.py`
   - [MODIFY] `tests/functional/unit/pacframework/core/registries/test_ink_event.py`
+- [x] **WP2 Unit Tests**
+  - [MODIFY] `tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py`
+  - [MODIFY] `tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented core inventory combination models/lookup, `ItemCombinedEvent`, `fallback_combine_item_payload`, and `REMOVE_ITEM` Ink event handler; synced `docstring_audit_cache.json`. Targeted unit tests (`34 passed`) and `run_qa.py --preflight` passed.
+- **WP2 Completed:** Wired `ItemCombinedEvent` publishing in `DefaultInventoryUI` and `handle_item_combination` in `InteractionCoordinator`; synced `docstring_audit_cache.json`. Targeted unit tests (`14 passed`) and `run_qa.py --preflight` passed.
 
 ---
 

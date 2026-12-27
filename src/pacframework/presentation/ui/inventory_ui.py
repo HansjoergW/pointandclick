@@ -9,7 +9,7 @@ from typing import Any
 
 import arcade
 
-from pacframework.core.events import ClearSelectedItemRequestedEvent, ItemSelectedEvent
+from pacframework.core.events import ClearSelectedItemRequestedEvent, ItemCombinedEvent, ItemSelectedEvent
 from pacframework.core.events.bus import EventBus
 from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.inventory.inventory_manager import InventoryManager
@@ -356,8 +356,16 @@ class DefaultInventoryUI(InventoryUIProtocol):
         )
 
         if clicked_item:
-            if clicked_item == self.selected_item_id:
-                self.select_item(item_id=None)
+            if self.selected_item_id is not None:
+                if clicked_item == self.selected_item_id:
+                    self.select_item(item_id=None)
+                elif self.event_bus is not None:
+                    self.event_bus.publish(
+                        event=ItemCombinedEvent(
+                            source_item_id=self.selected_item_id,
+                            target_item_id=clicked_item,
+                        )
+                    )
             else:
                 self.select_item(item_id=clicked_item)
         else:
