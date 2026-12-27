@@ -38,19 +38,27 @@ Embed directives in Ink tags to trigger gameplay actions without Python glue cod
 
 | Category | Built-In Ink Event Tags |
 | :--- | :--- |
-| **Inventory** | `ADD_ITEM` |
+| **Inventory** | `ADD_ITEM`, `REMOVE_ITEM` |
 | **Scene Navigation** | `CHANGE_SCENE` |
 | **Camera Framing** | `CAMERA_ZOOM`, `CAMERA_RESET` |
 | **Audio** | `PLAY_SFX`, `PLAY_MUSIC`, `STOP_MUSIC`, `PLAY_UI`, `PLAY_JINGLE`, `PLAY_AMBIENCE`, `STOP_AMBIENCE`, `START_EMITTER`, `STOP_EMITTER` |
 
 ```ink
 === signpost_look ===
-# PLAY_SFX sfx/paper_rustle.wav
-# ADD_ITEM item.old_map
+# EVENT: PLAY_SFX(sfx/paper_rustle.wav)
+# EVENT: ADD_ITEM(item.old_map)
 "The tavern is just down the alley."
-# CHANGE_SCENE room_alley
+# EVENT: CHANGE_SCENE(room_alley)
+-> END
+
+=== trade_map_for_key ===
+# EVENT: REMOVE_ITEM(item.old_map)
+# EVENT: ADD_ITEM(item.brass_key)
+"Fair trade — take this brass key."
 -> END
 ```
+
+`REMOVE_ITEM(<item_id>)` removes the item from `InventoryManager`, sets `has_item_<id> = false` in `InkRunner` (if declared), and publishes `ClearSelectedItemRequestedEvent` (idempotent if unowned).
 
 Python game developers can register custom Ink event handlers via `register_ink_event` receiving an `InkEventContext`.
 

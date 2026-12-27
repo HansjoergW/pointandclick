@@ -171,12 +171,42 @@ def _extract_knots_from_file(*, file_path: Path, referenced_knots: set[str]) -> 
                 referenced_knots.add(action_val.split(":", 1)[1])
 
 
-def validate_ink_knots(*, story_json_path: Path, scenes_dir: Path) -> None:
-    """Validate that all Ink knots referenced in scene definitions exist in the compiled story.
+def _extract_knots_from_items_file(*, items_file: Path, referenced_knots: set[str]) -> None:
+    """Extract all ink:/ink_knot: action references from item combinations into referenced_knots."""
+    try:
+        data = load_data_file(path=items_file)
+    except Exception:
+        return
+
+    if not isinstance(data, dict):
+        return
+
+    combinations = data.get("combinations", [])
+    if not isinstance(combinations, list):
+        return
+
+    for combo in combinations:
+        if not isinstance(combo, dict):
+            continue
+        action_val = combo.get("action")
+        if isinstance(action_val, str) and action_val.startswith(("ink:", "ink_knot:")):
+            knot = action_val.split(":", 1)[1].strip()
+            if knot:
+                referenced_knots.add(knot)
+
+
+def validate_ink_knots(
+    *,
+    story_json_path: Path,
+    scenes_dir: Path,
+    items_file: Path | None = None,
+) -> None:
+    """Validate that all Ink knots referenced in scenes and item combinations exist in the compiled story.
 
     Args:
         story_json_path: Path to compiled main_story.json.
         scenes_dir: Directory containing scene YAML/JSON definitions.
+        items_file: Optional path to items YAML/JSON database containing combination recipes.
 
     Raises:
         FileNotFoundError: If the compiled story file or scenes directory is missing.
@@ -194,6 +224,9 @@ def validate_ink_knots(*, story_json_path: Path, scenes_dir: Path) -> None:
     referenced_knots: set[str] = set()
     for bundle in SceneLoader.discover_scene_bundles(scenes_path=scenes_dir):
         _extract_knots_from_file(file_path=bundle.scene_file, referenced_knots=referenced_knots)
+
+    if items_file is not None and items_file.is_file():
+        _extract_knots_from_items_file(items_file=items_file, referenced_knots=referenced_knots)
 
     story_content = story_json_path.read_text(encoding="utf-8")
     story = Story(story_content)

@@ -60,7 +60,7 @@ Implement the built-in `REMOVE_ITEM` Ink event handler and end-to-end runtime In
 - [x] When Item `A` is selected in `DefaultInventoryUI` and the player left-clicks Item `B != A`, `DefaultInventoryUI` publishes `ItemCombinedEvent(source_item_id=A, target_item_id=B)` instead of switching selection; clicking `A` again, right-clicking, or clicking empty bar space deselects `A`.
 - [x] `InteractionCoordinator` subscribes to `ItemCombinedEvent`, dispatches matched payloads through `HotspotActionRegistry` (`speaker_name=None`), and publishes `ClearSelectedItemRequestedEvent` on every attempt (matched or unmatched).
 - [x] Unmatched item-on-item combinations play `AudioConfig.action_failed_sound` (if configured) and publish `TriggerDialogRequestedEvent(speaker_name=None)` using `PACGameConfig.fallback_combine_item_payload` (falling back to `PACGameConfig.fallback_use_item_payload` when `None`).
-- [ ] `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) collect `ink:<knot>` payloads from `InventoryDatabaseModel.combinations[*].action`.
+- [x] `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) collect `ink:<knot>` payloads from `InventoryDatabaseModel.combinations[*].action`.
 - [ ] Unit tests, E2E tests, Use Cases (`UC-FW-007`, `UC-FW-008`, `UC-FW-009`), `e2e_coverage.yaml`, and target specifications (`IMPLEMENTED`, `tested: true`, hashes synced) are updated, and `poetry run python run_qa.py` passes with >90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -123,7 +123,7 @@ Implement the built-in `REMOVE_ITEM` Ink event handler and end-to-end runtime In
     - Source: `src/pacframework/presentation/ui/inventory_ui.py`, `src/pacframework/presentation/coordinators/interaction_coordinator.py`
     - Tests: `tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py`, `tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Content Validators (`FW-TESTING`) & User Documentation (`docs/user/`)**
+  - [x] **WP3: Content Validators (`FW-TESTING`) & User Documentation (`docs/user/`)**
     - Source: `src/pacframework/testing/validators_story.py`, `src/pacframework/testing/validators_advisories.py`, `src/pacframework/testing/pytest_plugin.py`
     - Docs: `docs/user/framework/content-author/hotspots-and-inventory.md` (replace `combinable_with` with `combinations:`, document Item-on-Item UI combining & `fallback_combine_item_payload`), `docs/user/framework/content-author/narrative-and-cutscenes.md` (document `REMOVE_ITEM` Ink event), `docs/user/gamedev/story-and-puzzles.md` (note `REMOVE_ITEM` & `combinations:` in puzzle authoring)
     - Tests: `tests/functional/unit/pacframework/testing/test_validators_story.py`, `tests/functional/unit/pacframework/testing/test_validators_advisories.py`, `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
@@ -187,6 +187,11 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **WP2: Inventory UI & InteractionCoordinator Combine Wiring**
   - [MODIFY] `src/pacframework/presentation/ui/inventory_ui.py` (Published `ItemCombinedEvent` when clicking second item while one is selected)
   - [MODIFY] `src/pacframework/presentation/coordinators/interaction_coordinator.py` (Subscribed to `ItemCombinedEvent`, added `handle_item_combination` with `HotspotActionRegistry` dispatch, `action_failed_sound`, and `fallback_combine_item_payload` fallback)
+- [x] **WP3: Content Validators & User Documentation**
+  - [MODIFY] `src/pacframework/testing/validators_story.py` (Extended `validate_ink_knots` with optional `items_file` to validate `combinations[*].action` Ink knots)
+  - [MODIFY] `src/pacframework/testing/validators_advisories.py` (Extended `check_unreferenced_ink_knots` with optional `items_path` to include `combinations[*].action` Ink knots)
+  - [MODIFY] `src/pacframework/testing/pytest_plugin.py` (Passed `items_file`/`items_path` and `fallback_combine_item_payload` into Ink knot compliance & advisory checks)
+  - [MODIFY] `docs/user/framework/content-author/hotspots-and-inventory.md`, `docs/user/framework/content-author/narrative-and-cutscenes.md`, `docs/user/gamedev/story-and-puzzles.md`
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Unit Tests**
@@ -197,10 +202,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **WP2 Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py`
   - [MODIFY] `tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py`
+- [x] **WP3 Unit Tests**
+  - [MODIFY] `tests/functional/unit/pacframework/testing/test_validators_story.py`
+  - [MODIFY] `tests/functional/unit/pacframework/testing/test_validators_advisories.py`
+  - [MODIFY] `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented core inventory combination models/lookup, `ItemCombinedEvent`, `fallback_combine_item_payload`, and `REMOVE_ITEM` Ink event handler; synced `docstring_audit_cache.json`. Targeted unit tests (`34 passed`) and `run_qa.py --preflight` passed.
 - **WP2 Completed:** Wired `ItemCombinedEvent` publishing in `DefaultInventoryUI` and `handle_item_combination` in `InteractionCoordinator`; synced `docstring_audit_cache.json`. Targeted unit tests (`14 passed`) and `run_qa.py --preflight` passed.
+- **WP3 Completed:** Extended `validate_ink_knots`, `check_unreferenced_ink_knots`, and `pytest_plugin.py` for item combination Ink knots and `fallback_combine_item_payload`; updated author/gamedev user docs; synced `docstring_audit_cache.json`. Targeted unit tests (`27 passed`) and `run_qa.py --preflight` passed.
 
 ---
 

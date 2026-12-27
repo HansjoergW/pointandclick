@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-27T16:40:17.323099+00:00",
+  "generated_at": "2026-12-27T16:42:59.843441+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3942,7 +3942,7 @@
     "tests/functional/unit/pacframework/testing/test_pytest_plugin.py": {
       "summary": "Unit tests for pacframework.testing pytest plugin.",
       "category": "unit",
-      "hash": "sha256:56a7f4a17c576d9a3e213659f7e84a5a4fc52260bb002301b08e8c71011c4180",
+      "hash": "sha256:0714a770fa9c3c9b32b19c99a62445ef5593332e47bdc90801f871291441836f",
       "compliance_rules": [],
       "test_cases": [
         "test_find_pac_game_root",
@@ -3956,6 +3956,7 @@
         "test_pytest_collect_file_disabled",
         "test_pytest_collect_file_with_explicit_root",
         "test_pytest_collection_modifyitems",
+        "test_pytest_plugin_validates_item_combination_knots_and_combine_fallback",
         "test_resolve_game_config_file",
         "test_validate_scene_bundles_and_distributed_i18n"
       ]
@@ -3963,7 +3964,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_advisories.py": {
       "summary": "Unit tests for pacframework.testing advisory content validation utilities.",
       "category": "unit",
-      "hash": "sha256:7f295856bb452229fa6cc4c7e02d4b1c13c3ca3eb24d18c23929cf047e589ba1",
+      "hash": "sha256:bf071a0343c1e06df44e61002e61e89427c9cb1ecd2ae209650568531496c042",
       "compliance_rules": [],
       "test_cases": [
         "test_check_content_file_size_advisories",
@@ -4066,11 +4067,12 @@
     "tests/functional/unit/pacframework/testing/test_validators_story.py": {
       "summary": "Unit tests for pacframework.testing story and knot validation utilities.",
       "category": "unit",
-      "hash": "sha256:af3e7e848b5b1289eb6aebb847c19660ae5e44f68e926d05b39eb821d6285827",
+      "hash": "sha256:221f9430945e2e06be571f32eec0afd25d14c3caf84a68e0265c6ba1da72d21f",
       "compliance_rules": [],
       "test_cases": [
         "test_collect_ink_source_files_recursive_and_cycle_safe",
         "test_extract_ink_dialogue_keys_from_ink_and_json",
+        "test_validate_ink_knots_includes_item_combinations",
         "test_validate_ink_knots_missing_paths",
         "test_validate_ink_knots_success_and_failure",
         "test_validate_ink_story_freshness",

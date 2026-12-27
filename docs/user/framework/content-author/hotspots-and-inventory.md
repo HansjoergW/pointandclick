@@ -90,8 +90,14 @@ items:
     name_key: "items.rusty_key.name"
     description_key: "items.rusty_key.desc"
     icon: "icons/rusty_key.png"
-    combinable_with:
-      - "item.oil_can"
+  - id: "item.oil_can"
+    name_key: "items.oil_can.name"
+    description_key: "items.oil_can.desc"
+    icon: "icons/oil_can.png"
+
+combinations:
+  - items: ["item.rusty_key", "item.oil_can"]
+    action: "ink:oil_the_key"
 ```
 
 `InventoryManager` guarantees:
@@ -113,6 +119,16 @@ When the player selects an `Inventory Item` (`ItemSelectedEvent`) and clicks a `
 
 - After every attempt (matched or unmatched), `ClearSelectedItemRequestedEvent` is published so the HUD clears the active selection.
 - If no key matches, `InteractionCoordinator` plays `AudioConfig.action_failed_sound` (if configured) and publishes `TriggerDialogRequestedEvent` with `PACGameConfig.fallback_use_item_payload`.
+
+---
+
+## 6. Item-on-Item UI Combining & Fallback Feedback
+
+Declare item-on-item recipes under top-level `combinations:` in `items.yaml` (`ItemCombinationModel`: unordered pair of two distinct known item IDs + non-empty `action` payload):
+
+- **Order-Independent Resolution:** `InventoryManager.get_combination_action(item_a=..., item_b=...)` matches `(A, B)` and `(B, A)` symmetrically without duplicate recipes.
+- **Inventory Bar Interaction:** When Item `A` is selected in `DefaultInventoryUI`, left-clicking Item `B != A` publishes `ItemCombinedEvent(source_item_id=A, target_item_id=B)` instead of switching selection. Clicking `A` again, right-clicking, or clicking empty bar space deselects `A`.
+- **Dispatch & Fallback:** `InteractionCoordinator` subscribes to `ItemCombinedEvent`, always publishes `ClearSelectedItemRequestedEvent`, and either dispatches the matched payload through `HotspotActionRegistry` (`speaker_name=None`) or plays `AudioConfig.action_failed_sound` (if configured) and publishes `TriggerDialogRequestedEvent` with `PACGameConfig.fallback_combine_item_payload` (falling back to `PACGameConfig.fallback_use_item_payload` when `None`).
 
 ---
 
