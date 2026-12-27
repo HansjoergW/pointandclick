@@ -141,21 +141,39 @@ Each skill bundles its own Markdown/YAML templates under `resources/` and determ
 - [x] **B-02:** Scaffold `pac-demo-project/doc/00_concept` .. `doc/06_production` with clean starter Markdown templates (`TPL-04`), `pac-demo-project/.agents/AGENTS.md` (`TPL-05`), and `pac-demo-project/tests/test_content_validation.py` (`TPL-06`).
 
 ### Stage 1: Concept, Story, Puzzles & Art Bible *(Vertical Slice Pre-Production)*
-- [ ] **B-03:** Build `story-architect` (`SKL-01`) and author `pac-demo-project`'s Concept, Story Overview, World Bible, and initial Character sheets (`doc/00_concept/`, `doc/01_story/`).
-- [ ] **B-04:** Build `puzzle-designer` (`SKL-02`) and design the Vertical Slice Puzzle Dependency Graph (`doc/02_puzzles/`), syncing `assets/shared/inventory/items.yaml` and `assets/shared/story/common.ink`.
-- [ ] **B-05:** Build `art-bible-designer` (`SKL-03`) and lock `doc/03_art_bible/style_bible.md`, `parallax_matrix.md`, palettes, and approved master **Anchor Images**.
+**Tooling & Skills Provisioning:**
+- [x] **B-03a:** Build `story-architect` (`SKL-01`), `puzzle-designer` (`SKL-02`), and `art-bible-designer` (`SKL-03`, Dual-Mode Anchor workflow) in `pac-demo-project`, plus auto-detected `pacframework.testing` pre-production validators (`F-FW-TESTING-005`) *(Completed in `TASK-328`)*.
+
+**Execution in `pac-demo-project`:**
+- [ ] **B-03b:** Run `/story-architect` to author `pac-demo-project`'s Concept, Story Overview, World Bible, and initial Character sheets (`doc/00_concept/`, `doc/01_story/`).
+- [ ] **B-04b:** Run `/puzzle-designer` to design the Vertical Slice Puzzle Dependency Graph (`doc/02_puzzles/`) and sync `assets/shared/inventory/items.yaml` and `assets/shared/story/common.ink`.
+- [ ] **B-05b:** Run `/art-bible-designer` to lock `doc/03_art_bible/style_bible.md`, `parallax_matrix.md`, palettes, and visually approved master **Anchor Images**.
 
 ### Stage 2: Storyboard, Cutscenes & Asset Production *(Vertical Slice Media)*
-- [ ] **B-06:** Build `scene-storyboarder` (`SKL-04`) and author `world_map.md`, `zone_overview.md`, `scene_brief.md` for the 2–3 Vertical Slice scenes, plus 1 sample in-scene cutscene choreography.
-- [ ] **B-07:** Build `scene-parallax-generator` (`SKL-05`) + Pillow post-processing helper (prototyping `CLI-04`) and generate parallax layers into `assets/scenes/<zone>/<scene_id>/backgrounds/`.
-- [ ] **B-08:** Build `object-sheet-builder` (`SKL-06`, prototyping `CLI-03`) and `lpc-character-builder` (`SKL-07`) to produce scene props (`Object Sheet` + manifest) and player/NPC sprites + LPC credits.
+**Tooling & Skills Provisioning:**
+- [ ] **B-06a:** Build `scene-storyboarder` (`SKL-04`) with `world_map.md`, `zone_overview.md`, `scene_brief.md`, and Two-Tier Cutscene templates.
+- [ ] **B-07a:** Build `scene-parallax-generator` (`SKL-05`, Dual-Mode) + Pillow post-processing helper (prototyping `CLI-04`).
+- [ ] **B-08a:** Build `object-sheet-builder` (`SKL-06`, prototyping `CLI-03`) and `lpc-character-builder` (`SKL-07`).
+
+**Execution in `pac-demo-project`:**
+- [ ] **B-06b:** Author `world_map.md`, `zone_overview.md`, `scene_brief.md` for the 2–3 Vertical Slice scenes, plus 1 sample in-scene cutscene choreography.
+- [ ] **B-07b:** Generate and post-process parallax layers into `assets/scenes/<zone>/<scene_id>/backgrounds/`.
+- [ ] **B-08b:** Produce scene props (`Object Sheet` + manifest) and player/NPC LPC sprites + credits.
 
 ### Stage 3: Scene Assembly, Cutscenes, Ink & QA *(Playable Vertical Slice)*
-- [ ] **B-09:** Implement `pac story compile` (`CLI-02`) in `pointAndClick` (`src/paccli/`) so any game project compiles Ink in one command.
-- [ ] **B-10:** Build `scene-assembler` (`SKL-08`) and `ink-narrative-writer` (`SKL-09`); assemble the 2–3 Vertical Slice scenes (`scene.yaml` + `story.ink` + cutscene), refine visually in `pacdesigner`, and playtest via `run_game`.
-- [ ] **B-11:** Build `game-qa-validator` (`SKL-10`); add `shared/i18n/` + `<scene_id>/i18n/`, verify `pytest --pac-game-root=.`, and complete `doc/06_production/playtest_walkthrough.md`.
+**Tooling & Skills Provisioning:**
+- [ ] **B-09a:** Implement `pac story compile` (`CLI-02`) in `pointAndClick` (`src/paccli/`) and `pac docs` (`CLI-05`, planned in `TASK-327`).
+- [ ] **B-10a:** Build `scene-assembler` (`SKL-08`), `ink-narrative-writer` (`SKL-09`), and `game-qa-validator` (`SKL-10`).
+
+**Execution in `pac-demo-project`:**
+- [ ] **B-10b:** Assemble the 2–3 Vertical Slice scenes (`scene.yaml` + `story.ink` + cutscene), refine visually in `pacdesigner`, and playtest via `run_game`.
+- [ ] **B-11b:** Author `shared/i18n/` + `<scene_id>/i18n/`, verify `pytest -p pacframework.testing.pytest_plugin --pac-game-root=.`, and complete `doc/06_production/playtest_walkthrough.md`.
 
 ### Stage 4: Productization *(Promote Proven Tools into `PACFramework` & Reusable Template)*
-- [ ] **B-12:** Promote proven Pillow utilities into `pac image process` (`CLI-04`) and `pac object-sheet pack` (`CLI-03`) in `pointAndClick`.
-- [ ] **B-13:** Implement `pac init <project_name>` (`CLI-01`) in `pointAndClick` generating the proven `TPL-01`..`TPL-06` layout directly.
-- [ ] **B-14:** Package the proven `SKL-01`..`SKL-10` skills into a reusable Antigravity Game-Dev Plugin (or synced template pack) and update `docs/user/gamedev/` with final lessons learned.
+**Framework CLI & Plugin Provisioning (`pointAndClick`):**
+- [ ] **B-12a:** Promote proven Pillow utilities into `pac image process` (`CLI-04`) and `pac object-sheet pack` (`CLI-03`) in `pointAndClick`.
+- [ ] **B-13a:** Implement `pac init <project_name>` (`CLI-01`) in `pointAndClick` generating the proven `TPL-01`..`TPL-06` layout directly.
+- [ ] **B-14a:** Package the proven `SKL-00a`..`SKL-10` skills into a reusable Antigravity Game-Dev Plugin (or synced template pack) and update `docs/user/gamedev/` with final lessons learned.
+
+**Verification via Fresh Project Bootstrap:**
+- [ ] **B-14b:** Smoke-test `pac init` + Game-Dev Plugin end-to-end on a fresh sandbox project (and verify parity with `pac-demo-project`).
