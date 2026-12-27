@@ -102,7 +102,7 @@ Clicking a scene hotspot routes the player character to the hotspot's resolved w
 | `F-FW-INTERACTION-INVENTORY-004-C-002` | `add_item` enforces uniqueness and database membership (returning `False` for duplicates or unknown IDs), `remove_item` removes owned items, `has_item` queries ownership, and `set_items` replaces current inventory state cleanly. | `IMPLEMENTED` | `true` | `df5f1` |
 | `F-FW-INTERACTION-INVENTORY-004-C-003` | `get_item_info` returns item metadata with localized `name` and `description` resolved through `LocalizationManager` when configured, falling back to raw keys or database strings. | `IMPLEMENTED` | `true` | `35b45` |
 | `F-FW-INTERACTION-INVENTORY-004-C-004` | Naming helpers (`item_id_to_var_name` and `var_name_to_item_id`) convert bidirectionally between canonical `item.<identifier>` IDs and Ink narrative variables (`has_item_<identifier>`). | `IMPLEMENTED` | `true` | `da5f3` |
-| `F-FW-INTERACTION-INVENTORY-004-C-005` | `ItemModel` supports declarative `icon`, `name_key`, and `combinable_with: list[str]` fields, and invalid inventory operations raise `InventoryError(EngineError)`. | `IMPLEMENTED` | `true` | `94684` |
+| `F-FW-INTERACTION-INVENTORY-004-C-005` | `ItemModel` supports declarative `icon` and `name_key` fields, and invalid inventory operations raise `InventoryError(EngineError)`. | `IMPLEMENTED` | `true` | `76f69` |
 
 ---
 
@@ -138,8 +138,8 @@ Presentation-layer actions such as scene changes, pause toggling, fullscreen swi
 ---
 
 ### F-FW-INTERACTION-INVENTORY-007: Item-on-Item Combination Resolution & Fallback Feedback
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `3667e`
 
 Players combine two owned Inventory Items directly in the inventory bar via `ItemCombinedEvent`, resolving order-independent declarative combination rules through `HotspotActionRegistry` or triggering configurable failure feedback.
@@ -147,10 +147,10 @@ Players combine two owned Inventory Items directly in the inventory bar via `Ite
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-INTERACTION-INVENTORY-007-C-001` | `InventoryDatabaseModel` supports declarative `combinations: list[ItemCombinationModel]` (`items: tuple[str, str]`, non-empty `action: str`) enforcing two distinct known item IDs and unique unordered pairs, replacing the unused `ItemModel.combinable_with` field. | `DEFINED` | `false` | `77785` |
-| `F-FW-INTERACTION-INVENTORY-007-C-002` | `InventoryManager.get_combination_action(item_a=..., item_b=...)` resolves order-independent `InventoryDatabaseModel.combinations` entries (`(a, b)` matches `(b, a)`), returning the configured `action` payload string or `None` when no rule matches. | `DEFINED` | `false` | `477f2` |
-| `F-FW-INTERACTION-INVENTORY-007-C-003` | `InteractionCoordinator` subscribes to `ItemCombinedEvent(source_item_id, target_item_id)`, dispatches a matched combination payload through `HotspotActionRegistry` (`speaker_name=None`), and publishes `ClearSelectedItemRequestedEvent` on every attempt (matched or unmatched). | `DEFINED` | `false` | `534ac` |
-| `F-FW-INTERACTION-INVENTORY-007-C-004` | When no combination rule matches `(source_item_id, target_item_id)`, `InteractionCoordinator` plays `AudioConfig.action_failed_sound` if configured and publishes `TriggerDialogRequestedEvent` (`speaker_name=None`) using `PACGameConfig.fallback_combine_item_payload` (falling back to `PACGameConfig.fallback_use_item_payload` when `None`). | `DEFINED` | `false` | `a068b` |
+| `F-FW-INTERACTION-INVENTORY-007-C-001` | `InventoryDatabaseModel` supports declarative `combinations: list[ItemCombinationModel]` (`items: tuple[str, str]`, non-empty `action: str`) enforcing two distinct known item IDs and unique unordered pairs, replacing the unused `ItemModel.combinable_with` field. | `IMPLEMENTED` | `true` | `77785` |
+| `F-FW-INTERACTION-INVENTORY-007-C-002` | `InventoryManager.get_combination_action(item_a=..., item_b=...)` resolves order-independent `InventoryDatabaseModel.combinations` entries (`(a, b)` matches `(b, a)`), returning the configured `action` payload string or `None` when no rule matches. | `IMPLEMENTED` | `true` | `477f2` |
+| `F-FW-INTERACTION-INVENTORY-007-C-003` | `InteractionCoordinator` subscribes to `ItemCombinedEvent(source_item_id, target_item_id)`, dispatches a matched combination payload through `HotspotActionRegistry` (`speaker_name=None`), and publishes `ClearSelectedItemRequestedEvent` on every attempt (matched or unmatched). | `IMPLEMENTED` | `true` | `534ac` |
+| `F-FW-INTERACTION-INVENTORY-007-C-004` | When no combination rule matches `(source_item_id, target_item_id)`, `InteractionCoordinator` plays `AudioConfig.action_failed_sound` if configured and publishes `TriggerDialogRequestedEvent` (`speaker_name=None`) using `PACGameConfig.fallback_combine_item_payload` (falling back to `PACGameConfig.fallback_use_item_payload` when `None`). | `IMPLEMENTED` | `true` | `a068b` |
 
 ---
 

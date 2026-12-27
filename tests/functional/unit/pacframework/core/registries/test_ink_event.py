@@ -80,6 +80,31 @@ class TestBuiltinInkEventHandlers:
         context.inventory.add_item.assert_called_once_with(item_id="brass_key")
         context.ink_runner.set_variable.assert_called_once_with(var_name="has_brass_key", value=True)
 
+    @pytest.mark.constraint("F-FW-NARRATIVE-CUTSCENES-003-C-003", hash="943d5")
+    def test_builtin_remove_item_event(self) -> None:
+        """Verify REMOVE_ITEM removes item, sets has_<id> = False, and clears selection."""
+        from pacframework.core.events import ClearSelectedItemRequestedEvent
+
+        context = MagicMock()
+        context.inventory.remove_item.return_value = True
+        ink_event_registry.dispatch(event_name="REMOVE_ITEM", event_arg="brass_key", context=context)
+        context.inventory.remove_item.assert_called_once_with(item_id="brass_key")
+        context.ink_runner.set_variable.assert_called_once_with(var_name="has_brass_key", value=False)
+        context.event_bus.publish.assert_called_once_with(event=ClearSelectedItemRequestedEvent())
+
+    def test_builtin_remove_item_event_idempotent_and_missing_var(self) -> None:
+        """Verify REMOVE_ITEM is idempotent when unowned and suppresses missing Ink variable errors."""
+        from pacframework.core.events import ClearSelectedItemRequestedEvent
+
+        context = MagicMock()
+        context.inventory.remove_item.return_value = False
+        context.ink_runner.set_variable.side_effect = KeyError("has_missing")
+        dispatched = ink_event_registry.dispatch(event_name="REMOVE_ITEM", event_arg="item.missing", context=context)
+        assert dispatched is True
+        context.inventory.remove_item.assert_called_once_with(item_id="item.missing")
+        context.ink_runner.set_variable.assert_called_once_with(var_name="has_item_missing", value=False)
+        context.event_bus.publish.assert_called_once_with(event=ClearSelectedItemRequestedEvent())
+
     def test_builtin_change_scene_event(self) -> None:
         """Verify CHANGE_SCENE built-in handler publishes SceneChangeRequestedEvent."""
         from pacframework.core.events import SceneChangeRequestedEvent

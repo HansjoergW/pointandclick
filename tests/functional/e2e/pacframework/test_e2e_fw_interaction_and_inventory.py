@@ -93,6 +93,12 @@ def _prepare_interaction_sandbox(*, assets_dir: Path) -> None:
             "icon": "objects/static_box.png",
         }
     )
+    items_data["combinations"] = [
+        {
+            "items": ["key_primary", "item.token"],
+            "action": "Combined key and token!",
+        }
+    ]
     items_path.write_text(json.dumps(items_data, indent=2) + "\n", encoding="utf-8")
 
 
@@ -188,3 +194,41 @@ def test_item_on_hotspot_resolution_and_builtin_commands(
     driver.ui.dispatch_command(command=LoadGameCommand(slot_id="slot_01"))
     driver.advance_frames(count=2)
     assert driver.current_scene_id == "scene_primary"
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-FW-007")
+def test_item_on_item_ui_combining_and_fallback(
+    gameplay_driver_factory: tuple[Path, Callable[..., GameplayAppDriver]],
+) -> None:
+    """UC-FW-007: Order-independent inventory item-on-item combining and unmatched fallback dialog."""
+    assets_dir, create_driver = gameplay_driver_factory
+    _prepare_interaction_sandbox(assets_dir=assets_dir)
+    driver = create_driver(initial_items=["key_primary", "key_secondary", "item.token"])
+
+    driver.step("Step 1: Select key_primary and click item.token to trigger matched combination")
+    driver.ui.select_inventory_item(item_id="key_primary")
+    assert driver.ui.selected_inventory_item == "key_primary"
+    driver.ui.select_inventory_item(item_id="item.token")
+    assert driver.is_dialog_active is True
+    assert "Combined key and token!" in driver.active_dialog_text
+    assert driver.ui.selected_inventory_item is None
+    driver.ui.click_dialog()
+    assert driver.is_dialog_active is False
+
+    driver.step("Step 2: Reverse order (item.token -> key_primary) resolves symmetrically")
+    driver.ui.select_inventory_item(item_id="item.token")
+    driver.ui.select_inventory_item(item_id="key_primary")
+    assert driver.is_dialog_active is True
+    assert "Combined key and token!" in driver.active_dialog_text
+    assert driver.ui.selected_inventory_item is None
+    driver.ui.click_dialog()
+    assert driver.is_dialog_active is False
+
+    driver.step("Step 3: Combine unmatched pair (key_primary -> key_secondary) and verify fallback feedback")
+    driver.ui.select_inventory_item(item_id="key_primary")
+    driver.ui.select_inventory_item(item_id="key_secondary")
+    assert driver.is_dialog_active is True
+    assert driver.ui.selected_inventory_item is None
+    driver.ui.click_dialog()
+    assert driver.is_dialog_active is False

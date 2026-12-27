@@ -52,6 +52,8 @@ Document every `Inventory Item` before creating `assets/shared/inventory/items.y
 - Canonical Item ID: `item.<identifier>` (e.g. `item.brass_key`)
 - Matching Ink boolean variable: `VAR has_item_<identifier> = false` (e.g. `VAR has_item_brass_key = false`)
 - Record: **Item ID**, **Display Name**, **Found In (`scene_id`)**, **Used On (`scene_id` / `hotspot_id`)**, **Consumed?**, **Icon Asset Path**.
+- **Item Consumption & Trades:** Use `# EVENT: REMOVE_ITEM(item.<identifier>)` in Ink to remove consumed/traded items and synchronize `has_item_<identifier> = false` in one line.
+- **Item-on-Item Combining:** Declare symmetric item crafting recipes under top-level `combinations:` in `assets/shared/inventory/items.yaml` (`items: [item.a, item.b]`, `action: "ink:<knot>"`).
 
 ### Master Ink State Flags (`state_flags.md`)
 Maintain a single registry of every global Ink `VAR` (booleans, counters, enums) with initial values, which Scene sets it, and which Scene/Walkbox `enabled_if` reads it. Sync this directly into `assets/shared/story/common.ink` so Scene Ink writers never invent conflicting variable names.

@@ -10,7 +10,12 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
-from pacframework.core.events import CameraResetRequestedEvent, CameraZoomRequestedEvent, SceneChangeRequestedEvent
+from pacframework.core.events import (
+    CameraResetRequestedEvent,
+    CameraZoomRequestedEvent,
+    ClearSelectedItemRequestedEvent,
+    SceneChangeRequestedEvent,
+)
 
 if TYPE_CHECKING:
     from pacframework.core.audio import AudioManager
@@ -192,6 +197,17 @@ def _handle_add_item(*, event_arg: str, context: InkEventContext, **kwargs: Any)
     with contextlib.suppress(Exception):
         var_name = item_id_to_var_name(item_id=event_arg)
         context.ink_runner.set_variable(var_name=var_name, value=True)
+
+
+@register_ink_event(event_name="REMOVE_ITEM")
+def _handle_remove_item(*, event_arg: str, context: InkEventContext, **kwargs: Any) -> None:
+    from pacframework.core.inventory.naming import item_id_to_var_name
+
+    context.inventory.remove_item(item_id=event_arg)
+    with contextlib.suppress(Exception):
+        var_name = item_id_to_var_name(item_id=event_arg)
+        context.ink_runner.set_variable(var_name=var_name, value=False)
+    context.event_bus.publish(event=ClearSelectedItemRequestedEvent())
 
 
 @register_ink_event(event_name="CHANGE_SCENE")

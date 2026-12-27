@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-27T08:33:57.505011+00:00",
+  "generated_at": "2026-12-27T16:42:58.653799+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -207,7 +207,7 @@
     "src/pacframework/core/engine/game_config.py": {
       "summary": "Top-level game configuration model compositing modular sub-configurations.",
       "layer": "core",
-      "hash": "sha256:42373a06a5cacce592178eaea31741d0a21b341cd4d8be7809834585bdaca8a7",
+      "hash": "sha256:55522c3e5f4dc7fa8a96693b982115a82c9e46c63093cbc950d69f4da529c9f0",
       "symbols": [
         "AudioConfig",
         "ControlsConfig",
@@ -221,7 +221,7 @@
     "src/pacframework/core/events/__init__.py": {
       "summary": "Core events package — strongly-typed pub/sub event bus and domain event definitions.",
       "layer": "core",
-      "hash": "sha256:00e2affb0829be793408f593c66c58317dda3b1c6b7cdc730b07390299a93fba",
+      "hash": "sha256:611673f395a1b37463d9a20103c9b4bc8c4705679d45e384c619e8e8e968075d",
       "symbols": [
         "CameraResetRequestedEvent",
         "CameraZoomRequestedEvent",
@@ -235,6 +235,7 @@
         "GameSavedEvent",
         "HotspotClickedEvent",
         "HotspotInteractedEvent",
+        "ItemCombinedEvent",
         "ItemSelectedEvent",
         "LoadGameRequestedEvent",
         "OpenDialogRequestedEvent",
@@ -286,9 +287,10 @@
     "src/pacframework/core/events/inventory.py": {
       "summary": "Inventory and item event definitions.",
       "layer": "core",
-      "hash": "sha256:d1d9bd8042c73865393b73633a93c0470df9f05bba0f01037939c2761e66b273",
+      "hash": "sha256:2a15b79e7820e56392816f3dd47d67636221b079813dce3a6351d36556e25198",
       "symbols": [
         "ClearSelectedItemRequestedEvent",
+        "ItemCombinedEvent",
         "ItemSelectedEvent"
       ]
     },
@@ -378,7 +380,7 @@
     "src/pacframework/core/inventory/inventory_manager.py": {
       "summary": "Inventory — Item management and item-on-hotspot interaction logic.",
       "layer": "core",
-      "hash": "sha256:d6b1b1ab1d4ec8f12645c05438eb71153d3cad03766307ca445afe72ba046c19",
+      "hash": "sha256:fb7b14557944c8940092c28b187879f5648f50c4a91f9c746560b97b3d17a931",
       "symbols": [
         "InventoryManager"
       ]
@@ -386,10 +388,11 @@
     "src/pacframework/core/inventory/models.py": {
       "summary": "Data models for inventory items and player inventory state.",
       "layer": "core",
-      "hash": "sha256:ec8993bdfbe1ec5ea532962bb1c3c5197a30d331c5e249ad95f3a27e61f5a40d",
+      "hash": "sha256:7c44380e167e898dcea8d2917bd14078cdd59d8b42076792af126493b75933d2",
       "symbols": [
         "InventoryDatabaseModel",
         "InventoryStateModel",
+        "ItemCombinationModel",
         "ItemModel"
       ]
     },
@@ -751,7 +754,7 @@
     "src/pacframework/core/registries/ink_event.py": {
       "summary": "Ink Narrative Event Registry and Handlers.",
       "layer": "core",
-      "hash": "sha256:6a8ef9905c1801c493d8b79f969ac795262e163ee97bdea05c4761c58c5459e2",
+      "hash": "sha256:a521140de4cf1ad2c564dcdf9d3181ce89c4a9aa760bac9729709fe65dccc21a",
       "symbols": [
         "InkEventContext",
         "InkEventRegistry",
@@ -1033,7 +1036,7 @@
     "src/pacframework/presentation/coordinators/interaction_coordinator.py": {
       "summary": "Coordinator for hotspot action resolution, fallback dialogs and registry dispatching.",
       "layer": "presentation",
-      "hash": "sha256:7344f59ea39fe4e0d71202871f8896cc516eca41a549e0e0d3bda7dabb62ad0c",
+      "hash": "sha256:07955454dbbaac1bb7048326a48ce0b42430bf9c7a54a561aefb8b0d1236f149",
       "symbols": [
         "InteractionCoordinator"
       ]
@@ -1168,7 +1171,7 @@
     "src/pacframework/presentation/ui/inventory_ui.py": {
       "summary": "Inventory UI Bar — Renders player inventory items in a bottom screen overlay.",
       "layer": "presentation",
-      "hash": "sha256:7aa3e226d514ddb3ff35b94defb082967110dcc35f6cada5784f6659fb36b335",
+      "hash": "sha256:2a6b76d39e2dd91d9aa08817b2e4cb75bbcf2b2078cd4df545741ac3f8ee4ee7",
       "symbols": [
         "DefaultInventoryUI"
       ]
@@ -1455,7 +1458,7 @@
     "src/pacframework/testing/pytest_plugin.py": {
       "summary": "Pytest plugin providing automated zero-boilerplate compliance checks for PAC games.",
       "layer": "testing",
-      "hash": "sha256:2a39db9852e10f7ae7515adaee64cc248d456aa67f2b6dacc84a193ef2b1c7b4",
+      "hash": "sha256:bea0adf6c0c0ab493779ba17352cda4aea2dad3fbcc666cda56f480be781148c",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
@@ -1469,7 +1472,7 @@
     "src/pacframework/testing/validators_advisories.py": {
       "summary": "Advisory content validation helpers emitting non-blocking PACContentAdvisoryWarning alerts.",
       "layer": "testing",
-      "hash": "sha256:b2f9fe595675c1527635f0d86e8768f5954e664e417fa6fd9415ca3e99505341",
+      "hash": "sha256:141a01f3fb17df247272d9be0403b54285f505c6193e56ee13370bb8bd0f22b9",
       "symbols": [
         "PACContentAdvisoryWarning",
         "check_content_file_size_advisories",
@@ -1533,7 +1536,7 @@
     "src/pacframework/testing/validators_story.py": {
       "summary": "Validation helpers for Ink narrative story knots and visible_if variables referenced across scenes.",
       "layer": "testing",
-      "hash": "sha256:7a1b95aa70fbaf07ffe9383bcb1eae0449e231ed4f7c533d123dc217250bc111",
+      "hash": "sha256:8d35b112bf4db80e64da964a4debc366e5bb1950b1ea67be74929113a5c63a51",
       "symbols": [
         "collect_ink_source_files",
         "extract_ink_dialogue_keys",

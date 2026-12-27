@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-27T08:33:58.521756+00:00",
+  "generated_at": "2026-12-27T16:46:59.708995+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -430,17 +430,18 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py": {
       "summary": "End-to-End tests for UC-FW-007: Hotspot priority, inventory pickup, item-on-hotspot, and commands.",
       "category": "e2e",
-      "hash": "sha256:d388107a4ef4c099baec1189d677f3c542913d0ba83ebaa4ff72995183ba9f1c",
+      "hash": "sha256:abf13046e3d002cb15fc90f3fba08aab2fa2a4444df31926099113eb0b3fbf78",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_priority_audio_prefix_and_pickup_visibility",
-        "test_item_on_hotspot_resolution_and_builtin_commands"
+        "test_item_on_hotspot_resolution_and_builtin_commands",
+        "test_item_on_item_ui_combining_and_fallback"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py": {
       "summary": "End-to-End tests for UC-FW-008: Ink narrative branching, choices, tag events, and cutscenes.",
       "category": "e2e",
-      "hash": "sha256:46e5b9b8769cdb4c6af4bffeb25e13155296b6bd939e0686fe6d3390e342650e",
+      "hash": "sha256:b4f3114c8351d153329f5e644ef3c9ddd0ec831686c23da07bdad71a7be89400",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_actionlist_and_ink_branching",
@@ -2366,7 +2367,7 @@
     "tests/functional/unit/pacframework/core/engine/test_game_config.py": {
       "summary": "Unit tests for top-level PACGameConfig parsing, file loading, and sub-config extraction.",
       "category": "unit",
-      "hash": "sha256:cd295e1f3dde55598e22f5cb12922f899996020054ce77e4da153fdeaadd0cab",
+      "hash": "sha256:369a5014cbb30d425e8db8246ccfca4d663df9c07a818ed348779a6eea232ea0",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_config_defaults_bounds_and_validation",
@@ -2498,29 +2499,33 @@
     "tests/functional/unit/pacframework/core/inventory/test_inventory_manager.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:c4f3e5f98637a84106353b240f8b135c0dba649644aaa5624bb07408674f287f",
+      "hash": "sha256:2ddf465fd887bd81f2bd63a4fd5af646d1a2baeb0f88289fded4e4b9c77c5c81",
       "compliance_rules": [],
       "test_cases": [
         "TestInventory",
         "TestInventory.test_add_and_has_item",
         "TestInventory.test_add_duplicate_item",
+        "TestInventory.test_get_combination_action_order_independent",
         "TestInventory.test_inventory_from_yaml",
         "TestInventory.test_item_info",
         "TestInventory.test_remove_item",
         "test_add_and_has_item",
         "test_add_duplicate_item",
+        "test_get_combination_action_order_independent",
         "test_inventory_from_yaml",
         "test_item_info",
         "test_remove_item"
       ]
     },
     "tests/functional/unit/pacframework/core/inventory/test_models.py": {
-      "summary": "Unit tests for core.inventory.models ItemModel and InventoryStateModel.",
+      "summary": "Unit tests for core.inventory.models ItemModel, ItemCombinationModel, and InventoryStateModel.",
       "category": "unit",
-      "hash": "sha256:804fb263ee13aca70a89966a0cf6f97ae1dfd201d6998452e8e008a85d3b727c",
+      "hash": "sha256:7bde00f26870b9b6a085fef410a4614c3df05cef883728548f6eabe602286f8c",
       "compliance_rules": [],
       "test_cases": [
         "test_inventory_database_and_state_models",
+        "test_inventory_database_combinations_validation",
+        "test_item_combination_model_validation",
         "test_item_model_instantiation"
       ]
     },
@@ -2881,7 +2886,7 @@
     "tests/functional/unit/pacframework/core/registries/test_ink_event.py": {
       "summary": "Tests for InkEventRegistry and narrative event dispatching.",
       "category": "unit",
-      "hash": "sha256:aec991b62a3ef0ec1a4e1a834adb7448581f8bddff5255e4af93aded7598703e",
+      "hash": "sha256:9db80442a8864f534d11a614d397e33d5cf740828db2fdda24ae21b798a57f22",
       "compliance_rules": [],
       "test_cases": [
         "TestBuiltinInkEventHandlers",
@@ -2889,6 +2894,8 @@
         "TestBuiltinInkEventHandlers.test_builtin_audio_events",
         "TestBuiltinInkEventHandlers.test_builtin_camera_zoom_and_reset_events",
         "TestBuiltinInkEventHandlers.test_builtin_change_scene_event",
+        "TestBuiltinInkEventHandlers.test_builtin_remove_item_event",
+        "TestBuiltinInkEventHandlers.test_builtin_remove_item_event_idempotent_and_missing_var",
         "TestInkEventRegistry",
         "TestInkEventRegistry.test_direct_registration_method",
         "TestInkEventRegistry.test_dispatch_unregistered_event_returns_false",
@@ -2898,6 +2905,8 @@
         "test_builtin_audio_events",
         "test_builtin_camera_zoom_and_reset_events",
         "test_builtin_change_scene_event",
+        "test_builtin_remove_item_event",
+        "test_builtin_remove_item_event_idempotent_and_missing_var",
         "test_direct_registration_method",
         "test_dispatch_unregistered_event_returns_false",
         "test_global_register_ink_event_decorator",
@@ -3196,11 +3205,14 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py": {
       "summary": "Unit tests for InteractionCoordinator.",
       "category": "unit",
-      "hash": "sha256:22ee282adb15c67f010557f42951671e5127721cc2c8084dec8880af51574cb3",
+      "hash": "sha256:731db0ee087021ae0d89f609b77bd1af097cb53804cbeb9a2d82b949f02ddf0b",
       "compliance_rules": [],
       "test_cases": [
         "test_interaction_coordinator_execute_and_handle",
         "test_interaction_coordinator_handles_fallback_item_use",
+        "test_interaction_coordinator_handles_matched_item_combination",
+        "test_interaction_coordinator_handles_unmatched_combine_fallback_to_use_item_payload",
+        "test_interaction_coordinator_handles_unmatched_combine_with_custom_fallback_and_audio",
         "test_interaction_coordinator_resolves_selected_item_action",
         "test_interaction_coordinator_subscribes_to_hotspot_clicked_event"
       ]
@@ -3512,16 +3524,18 @@
     "tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:cf9ae2885985d672f4ecfc23bb7fd03db95e0a3363d10475a8b196bf8043c415",
+      "hash": "sha256:78978bead3b072b4acad177fbd5467b8bb2cb7f0071e1d63e5ec217d027d8681",
       "compliance_rules": [],
       "test_cases": [
         "TestInventoryUI",
+        "TestInventoryUI.test_click_second_item_publishes_item_combined_event",
         "TestInventoryUI.test_click_selection_and_toggle",
         "TestInventoryUI.test_draw_headless",
         "TestInventoryUI.test_draw_with_active_tooltip_and_clamps",
         "TestInventoryUI.test_hover_and_tooltip",
         "TestInventoryUI.test_item_selection",
         "TestInventoryUI.test_right_click_deselect",
+        "test_click_second_item_publishes_item_combined_event",
         "test_click_selection_and_toggle",
         "test_draw_headless",
         "test_draw_with_active_tooltip_and_clamps",
@@ -3929,7 +3943,7 @@
     "tests/functional/unit/pacframework/testing/test_pytest_plugin.py": {
       "summary": "Unit tests for pacframework.testing pytest plugin.",
       "category": "unit",
-      "hash": "sha256:56a7f4a17c576d9a3e213659f7e84a5a4fc52260bb002301b08e8c71011c4180",
+      "hash": "sha256:0714a770fa9c3c9b32b19c99a62445ef5593332e47bdc90801f871291441836f",
       "compliance_rules": [],
       "test_cases": [
         "test_find_pac_game_root",
@@ -3943,6 +3957,7 @@
         "test_pytest_collect_file_disabled",
         "test_pytest_collect_file_with_explicit_root",
         "test_pytest_collection_modifyitems",
+        "test_pytest_plugin_validates_item_combination_knots_and_combine_fallback",
         "test_resolve_game_config_file",
         "test_validate_scene_bundles_and_distributed_i18n"
       ]
@@ -3950,7 +3965,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_advisories.py": {
       "summary": "Unit tests for pacframework.testing advisory content validation utilities.",
       "category": "unit",
-      "hash": "sha256:7f295856bb452229fa6cc4c7e02d4b1c13c3ca3eb24d18c23929cf047e589ba1",
+      "hash": "sha256:bf071a0343c1e06df44e61002e61e89427c9cb1ecd2ae209650568531496c042",
       "compliance_rules": [],
       "test_cases": [
         "test_check_content_file_size_advisories",
@@ -4053,11 +4068,12 @@
     "tests/functional/unit/pacframework/testing/test_validators_story.py": {
       "summary": "Unit tests for pacframework.testing story and knot validation utilities.",
       "category": "unit",
-      "hash": "sha256:af3e7e848b5b1289eb6aebb847c19660ae5e44f68e926d05b39eb821d6285827",
+      "hash": "sha256:ac2f5b96f654b27cd391df90d23778c5cbe21a4744eb50ee6a5400125a379bc8",
       "compliance_rules": [],
       "test_cases": [
         "test_collect_ink_source_files_recursive_and_cycle_safe",
         "test_extract_ink_dialogue_keys_from_ink_and_json",
+        "test_validate_ink_knots_includes_item_combinations",
         "test_validate_ink_knots_missing_paths",
         "test_validate_ink_knots_success_and_failure",
         "test_validate_ink_story_freshness",

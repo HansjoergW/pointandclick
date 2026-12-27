@@ -215,7 +215,11 @@ class PACComplianceFile(pytest.File):
             self._make_item(
                 name="test_ink_knots",
                 compliance_id="CDE-INK-003-C-01",
-                validator_func=lambda: validate_ink_knots(story_json_path=story_file, scenes_dir=config.scenes_dir),
+                validator_func=lambda: validate_ink_knots(
+                    story_json_path=story_file,
+                    scenes_dir=config.scenes_dir,
+                    items_file=config.items_file,
+                ),
             ),
             self._make_item(
                 name="test_scene_visible_if_variables",
@@ -292,10 +296,13 @@ class PACComplianceFile(pytest.File):
             )
 
         if story_json is not None:
-            fallback_payload = config.gameplay.fallback_use_item_payload
             extra_knots: set[str] = set()
-            if fallback_payload.startswith(("ink:", "ink_knot:")):
-                extra_knots.add(fallback_payload.split(":", 1)[1].strip())
+            for fallback_payload in (
+                config.gameplay.fallback_use_item_payload,
+                config.gameplay.fallback_combine_item_payload,
+            ):
+                if fallback_payload and fallback_payload.startswith(("ink:", "ink_knot:")):
+                    extra_knots.add(fallback_payload.split(":", 1)[1].strip())
             items.append(
                 self._make_item(
                     name="test_advisory_unreferenced_ink_knots",
@@ -305,6 +312,7 @@ class PACComplianceFile(pytest.File):
                             story_json_path=story_json,
                             scenes_dir=scenes_dir,
                             story_ink_path=story_ink_path,
+                            items_path=items_path,
                             extra_referenced_knots=extra_knots,
                         ),
                         None,

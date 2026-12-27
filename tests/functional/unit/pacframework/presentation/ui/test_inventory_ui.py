@@ -50,6 +50,37 @@ class TestInventoryUI:
         inv_ui.on_mouse_press(x=130.0, y=20.0, button=arcade.MOUSE_BUTTON_RIGHT, modifiers=0)
         assert inv_ui.get_selected_item() is None
 
+    @pytest.mark.constraint("F-FW-UI-HUD-004-C-004", hash="8e9de")
+    def test_click_second_item_publishes_item_combined_event(self) -> None:
+        """Verify clicking a second item while one is selected emits ItemCombinedEvent."""
+        from pacframework.core.events import EventBus, ItemCombinedEvent
+
+        event_bus = EventBus()
+        captured: list[ItemCombinedEvent] = []
+        event_bus.subscribe(event_type=ItemCombinedEvent, handler=lambda *, event: captured.append(event))
+
+        inv = InventoryManager(items_file=ITEMS_FILE)
+        inv.item_db["item_second"] = {"id": "item_second", "name": "Second Item"}
+        inv.add_item(item_id="key_primary")
+        inv.add_item(item_id="item_second")
+
+        inv_ui = DefaultInventoryUI(inventory=inv, event_bus=event_bus)
+        inv_ui.enabled = True
+
+        # Select slot 1 (start_x=90, width=110 -> x=130)
+        inv_ui.on_mouse_press(x=130.0, y=20.0, button=arcade.MOUSE_BUTTON_LEFT, modifiers=0)
+        assert inv_ui.get_selected_item() == "key_primary"
+        assert captured == []
+
+        # Click slot 2 (start_x=90 + 110 + 10 = 210 -> x=250) -> publishes ItemCombinedEvent, does not switch selection
+        inv_ui.on_mouse_press(x=250.0, y=20.0, button=arcade.MOUSE_BUTTON_LEFT, modifiers=0)
+        assert captured == [ItemCombinedEvent(source_item_id="key_primary", target_item_id="item_second")]
+        assert inv_ui.get_selected_item() == "key_primary"
+
+        # Click empty bar space (x=20) -> deselects
+        inv_ui.on_mouse_press(x=20.0, y=20.0, button=arcade.MOUSE_BUTTON_LEFT, modifiers=0)
+        assert inv_ui.get_selected_item() is None
+
     def test_draw_headless(self):
         inv = InventoryManager(items_file=ITEMS_FILE)
         inv.add_item(item_id="key_primary")

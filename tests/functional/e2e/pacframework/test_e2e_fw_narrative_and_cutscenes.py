@@ -53,6 +53,15 @@ def _build_branching_ink_story() -> dict[str, Any]:
                     "end",
                     None,
                 ],
+                "remove_collectible_knot": [
+                    "^You handed over the collectible. ",
+                    "#",
+                    "^EVENT: REMOVE_ITEM(item_collectible)",
+                    "/#",
+                    "\n",
+                    "end",
+                    None,
+                ],
                 "branching_choice": [
                     [
                         "^Choose your path:",
@@ -99,6 +108,8 @@ def _build_branching_ink_story() -> dict[str, Any]:
                     "ev",
                     False,
                     {"VAR=": "branch_taken"},
+                    False,
+                    {"VAR=": "has_item_collectible"},
                     "/ev",
                     "end",
                     None,
@@ -203,6 +214,16 @@ def test_ink_branching_tag_events_and_deferred_transition(
     driver.step("Step 7: Choose option 0 through NarrativeCoordinator and verify ADD_ITEM tag event")
     driver.ui.choose_dialog_option(index=0)
     assert "item_collectible" in driver.inventory_items
+    assert driver.is_dialog_active is True
+    driver.ui.click_dialog()
+    assert driver.is_dialog_active is False
+
+    driver.step("Step 7b: Select item_collectible and trigger REMOVE_ITEM knot to verify removal and selection reset")
+    driver.ui.select_inventory_item(item_id="item_collectible")
+    assert driver.ui.selected_inventory_item == "item_collectible"
+    driver.ui.trigger_ink_knot(knot_name="remove_collectible_knot")
+    assert "item_collectible" not in driver.inventory_items
+    assert driver.ui.selected_inventory_item is None
     assert driver.is_dialog_active is True
     driver.ui.click_dialog()
     assert driver.is_dialog_active is False

@@ -120,6 +120,25 @@ def test_check_unreferenced_ink_knots(tmp_path: Path) -> None:
     assert len(findings) == 1
     assert "dead_knot" in findings[0]
 
+    items_path = tmp_path / "items.json"
+    items_path.write_text(
+        json.dumps(
+            {
+                "items": [{"id": "item.a", "name": "A"}, {"id": "item.b", "name": "B"}],
+                "combinations": [{"items": ["item.a", "item.b"], "action": "ink:dead_knot"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    findings_with_combo = check_unreferenced_ink_knots(
+        story_json_path=story_json,
+        scenes_dir=scenes_dir,
+        story_ink_path=root_ink,
+        items_path=items_path,
+        extra_referenced_knots={"fallback_knot"},
+    )
+    assert findings_with_combo == []
+
 
 def test_check_i18n_key_namespace_alignment(tmp_path: Path) -> None:
     """Test namespace alignment advisories for dialogues/<scope>.yaml and scenes/<scope>.yaml."""

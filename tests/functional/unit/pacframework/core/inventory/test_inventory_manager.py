@@ -30,7 +30,7 @@ class TestInventory:
         assert inv.has_item(item_id="key_primary") is False
 
     @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-004-C-003", hash="35b45")
-    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-004-C-005", hash="94684")
+    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-004-C-005", hash="76f69")
     def test_item_info(self):
         inv = InventoryManager(items_file=ITEMS_FILE)
         info = inv.get_item_info(item_id="key_primary")
@@ -57,3 +57,27 @@ class TestInventory:
         inv = InventoryManager(items_file=yaml_path)
         assert inv.add_item(item_id="brass_key") is True
         assert inv.has_item(item_id="brass_key") is True
+
+    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-007-C-002", hash="477f2")
+    def test_get_combination_action_order_independent(self, tmp_path: Path) -> None:
+        """Verify get_combination_action resolves unordered pairs and rejects self/unknown pairs."""
+        import yaml
+
+        items_data = {
+            "items": [
+                {"id": "item.flint", "name": "Flint"},
+                {"id": "item.tinder", "name": "Tinder"},
+                {"id": "item.key", "name": "Key"},
+            ],
+            "combinations": [
+                {"items": ["item.flint", "item.tinder"], "action": "ink:combine_fire"},
+            ],
+        }
+        yaml_path = tmp_path / "items.yaml"
+        yaml_path.write_text(yaml.safe_dump(items_data), encoding="utf-8")
+
+        inv = InventoryManager(items_file=yaml_path)
+        assert inv.get_combination_action(item_a="item.flint", item_b="item.tinder") == "ink:combine_fire"
+        assert inv.get_combination_action(item_a="item.tinder", item_b="item.flint") == "ink:combine_fire"
+        assert inv.get_combination_action(item_a="item.flint", item_b="item.flint") is None
+        assert inv.get_combination_action(item_a="item.flint", item_b="item.key") is None

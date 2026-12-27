@@ -190,19 +190,42 @@ def _collect_ink_internal_diverts(*, story_ink_path: Path) -> set[str]:
     return targets
 
 
+def _collect_item_combination_knots(*, items_path: Path) -> set[str]:
+    """Collect Ink knots referenced by item combination action payloads in items.yaml/json."""
+    try:
+        data = load_data_file(path=items_path)
+    except Exception:
+        return set()
+
+    if not isinstance(data, dict):
+        return set()
+
+    refs: set[str] = set()
+    combinations = data.get("combinations", [])
+    if isinstance(combinations, list):
+        for combo in combinations:
+            if isinstance(combo, dict):
+                knot = _extract_knot_from_payload(payload=combo.get("action"))
+                if knot:
+                    refs.add(knot)
+    return refs
+
+
 def check_unreferenced_ink_knots(
     *,
     story_json_path: Path,
     scenes_dir: Path | None = None,
     story_ink_path: Path | None = None,
+    items_path: Path | None = None,
     extra_referenced_knots: set[str] | None = None,
 ) -> list[str]:
-    """Check for top-level Ink knots that are not referenced by scenes, config, or internal diverts.
+    """Check for top-level Ink knots not referenced by scenes, item combinations, config, or diverts.
 
     Args:
         story_json_path: Path to compiled main_story.json.
         scenes_dir: Optional scenes directory.
         story_ink_path: Optional root .ink source file for internal divert detection.
+        items_path: Optional path to items YAML/JSON database containing combination recipes.
         extra_referenced_knots: Optional additional referenced knot names (e.g. fallback payloads).
 
     Returns:
@@ -221,6 +244,8 @@ def check_unreferenced_ink_knots(
 
     if scenes_dir is not None and scenes_dir.is_dir():
         referenced.update(_collect_scene_knots(scenes_dir=scenes_dir))
+    if items_path is not None and items_path.is_file():
+        referenced.update(_collect_item_combination_knots(items_path=items_path))
     if story_ink_path is not None and story_ink_path.is_file():
         referenced.update(_collect_ink_internal_diverts(story_ink_path=story_ink_path))
 

@@ -69,7 +69,7 @@ Deterministic hard validators verify cross-file structural integrity across game
 | `F-FW-TESTING-002-C-002` | `validate_scene_drawing_ids` (`ARC-GAM-005-C-01`) fails if any scene drawing lacks a non-empty string `id` or duplicates an `id` within the same scene file. | `IMPLEMENTED` | `true` | `c52ea` |
 | `F-FW-TESTING-002-C-003` | `validate_item_narrative_duality` (`CDE-ITM-001-C-01`) enforces `item.<name>` canonical item IDs and requires a corresponding `has_<name>` global `VAR` in the compiled Ink story. | `IMPLEMENTED` | `true` | `b3941` |
 | `F-FW-TESTING-002-C-004` | `validate_ink_knots` (`CDE-INK-003-C-01`), `validate_scene_visible_if_variables` (`CDE-INK-003-C-02`), and `validate_ink_story_freshness` (`CDE-INK-003-C-03`) verify Ink knot references, `visible_if` variable declarations, and compiled `.ink.json` mtime freshness across recursive `INCLUDE` trees. | `IMPLEMENTED` | `true` | `39889` |
-| `F-FW-TESTING-002-C-005` | `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) include `ink:<knot>` payloads declared in `InventoryDatabaseModel.combinations[*].action` so item combination knots are validated for existence and not flagged as unreferenced. | `DEFINED` | `false` | `912b0` |
+| `F-FW-TESTING-002-C-005` | `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) include `ink:<knot>` payloads declared in `InventoryDatabaseModel.combinations[*].action` so item combination knots are validated for existence and not flagged as unreferenced. | `IMPLEMENTED` | `true` | `912b0` |
 
 ---
 

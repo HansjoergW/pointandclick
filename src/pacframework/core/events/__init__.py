@@ -4,7 +4,11 @@ from pacframework.core.events.bus import EventBus, EventHandlerType
 from pacframework.core.events.camera import CameraResetRequestedEvent, CameraZoomRequestedEvent
 from pacframework.core.events.cutscene import CutsceneStartRequestedEvent
 from pacframework.core.events.interaction import HotspotClickedEvent, HotspotInteractedEvent
-from pacframework.core.events.inventory import ClearSelectedItemRequestedEvent, ItemSelectedEvent
+from pacframework.core.events.inventory import (
+    ClearSelectedItemRequestedEvent,
+    ItemCombinedEvent,
+    ItemSelectedEvent,
+)
 from pacframework.core.events.narrative import TriggerDialogRequestedEvent
 from pacframework.core.events.scene import SceneChangedEvent, SceneChangeRequestedEvent
 from pacframework.core.events.system import (
@@ -35,6 +39,7 @@ __all__ = [
     "GameSavedEvent",
     "HotspotClickedEvent",
     "HotspotInteractedEvent",
+    "ItemCombinedEvent",
     "ItemSelectedEvent",
     "LoadGameRequestedEvent",
     "OpenDialogRequestedEvent",

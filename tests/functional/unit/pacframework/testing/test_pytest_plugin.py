@@ -491,3 +491,64 @@ def test_preproduction_validators_auto_detected_only_when_doc_dir_exists(tmp_pat
         if it.name.startswith("test_preproduction_"):
             assert isinstance(it, PACComplianceItem)
             it.runtest()
+
+
+def test_pytest_plugin_validates_item_combination_knots_and_combine_fallback(tmp_path: Path) -> None:
+    """Verify PACComplianceFile passes items_file and fallback_combine_item_payload to Ink knot checks."""
+    assets = tmp_path / "assets"
+    (assets / "config").mkdir(parents=True)
+    (assets / "scenes").mkdir(parents=True)
+    (assets / "shared" / "inventory").mkdir(parents=True)
+    (assets / "shared" / "story").mkdir(parents=True)
+
+    story_json = assets / "shared" / "story" / "main_story.json"
+    story_json.write_text(
+        json.dumps(
+            {
+                "inkVersion": 21,
+                "root": [
+                    [["done", {"#n": "g-0"}], None],
+                    "done",
+                    {
+                        "fallback_use": ["^Cannot use.", "\n", "end", None],
+                        "fallback_combine": ["^Cannot combine.", "\n", "end", None],
+                        "combine_ok": ["^Combined!", "\n", "end", None],
+                    },
+                ],
+                "listDefs": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+    items_file = assets / "shared" / "inventory" / "items.json"
+    items_file.write_text(
+        json.dumps(
+            {
+                "items": [{"id": "item.a", "name": "A"}, {"id": "item.b", "name": "B"}],
+                "combinations": [{"items": ["item.a", "item.b"], "action": "ink:combine_ok"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    config_file = assets / "config" / "game_config.yaml"
+    config_file.write_text(
+        "assets:\n"
+        "  assets_dir: assets\n"
+        "  items_file: shared/inventory/items.json\n"
+        "  ink_story_file: shared/story/main_story.json\n"
+        "gameplay:\n"
+        "  fallback_use_item_payload: ink:fallback_use\n"
+        "  fallback_combine_item_payload: ink:fallback_combine\n",
+        encoding="utf-8",
+    )
+
+    parent = MagicMock(spec=pytest.Collector)
+    parent.session = MagicMock()
+    parent.config.getoption.side_effect = lambda opt, default=None: default
+
+    collector = PACComplianceFile.from_parent(parent, path=config_file)
+    by_name = {it.name: it for it in collector.collect()}
+    assert isinstance(by_name["test_ink_knots"], PACComplianceItem)
+    assert isinstance(by_name["test_advisory_unreferenced_ink_knots"], PACComplianceItem)
+    by_name["test_ink_knots"].runtest()
+    by_name["test_advisory_unreferenced_ink_knots"].runtest()

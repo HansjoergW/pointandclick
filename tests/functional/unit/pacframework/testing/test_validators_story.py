@@ -204,3 +204,46 @@ def test_extract_ink_dialogue_keys_from_ink_and_json(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     assert extract_ink_dialogue_keys(story_json_path=story_json) == {"dialogue.alley.found"}
+
+
+@pytest.mark.constraint("F-FW-TESTING-002-C-005", hash="912b0")
+def test_validate_ink_knots_includes_item_combinations(tmp_path: Path) -> None:
+    """Verify validate_ink_knots validates ink:/ink_knot: targets from items.yaml combinations."""
+    story_data = {
+        "inkVersion": 21,
+        "root": [
+            [["done", {"#n": "g-0"}], None],
+            "done",
+            {"combine_fire": ["^Spark!", "\n", "end", None]},
+        ],
+        "listDefs": {},
+    }
+    story_json = tmp_path / "main_story.json"
+    story_json.write_text(json.dumps(story_data), encoding="utf-8")
+
+    scenes_dir = tmp_path / "scenes"
+    scenes_dir.mkdir()
+
+    items_file = tmp_path / "items.json"
+    items_file.write_text(
+        json.dumps(
+            {
+                "items": [{"id": "item.flint", "name": "Flint"}, {"id": "item.tinder", "name": "Tinder"}],
+                "combinations": [{"items": ["item.flint", "item.tinder"], "action": "ink:combine_fire"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    validate_ink_knots(story_json_path=story_json, scenes_dir=scenes_dir, items_file=items_file)
+
+    items_file.write_text(
+        json.dumps(
+            {
+                "items": [{"id": "item.flint", "name": "Flint"}, {"id": "item.tinder", "name": "Tinder"}],
+                "combinations": [{"items": ["item.flint", "item.tinder"], "action": "ink:missing_combo_knot"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(AssertionError, match="missing_combo_knot"):
+        validate_ink_knots(story_json_path=story_json, scenes_dir=scenes_dir, items_file=items_file)

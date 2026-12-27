@@ -13,3 +13,11 @@ class ItemSelectedEvent:
 @dataclass(frozen=True, kw_only=True)
 class ClearSelectedItemRequestedEvent:
     """Request clearing / deselecting active inventory item."""
+
+
+@dataclass(frozen=True, kw_only=True)
+class ItemCombinedEvent:
+    """Emitted when the player attempts to combine one inventory item with another."""
+
+    source_item_id: str
+    target_item_id: str

@@ -90,8 +90,14 @@ items:
     name_key: "items.rusty_key.name"
     description_key: "items.rusty_key.desc"
     icon: "icons/rusty_key.png"
-    combinable_with:
-      - "item.oil_can"
+  - id: "item.oil_can"
+    name_key: "items.oil_can.name"
+    description_key: "items.oil_can.desc"
+    icon: "icons/oil_can.png"
+
+combinations:
+  - items: ["item.rusty_key", "item.oil_can"]
+    action: "ink:oil_the_key"
 ```
 
 `InventoryManager` guarantees:
@@ -116,6 +122,16 @@ When the player selects an `Inventory Item` (`ItemSelectedEvent`) and clicks a `
 
 ---
 
+## 6. Item-on-Item UI Combining & Fallback Feedback
+
+Declare item-on-item recipes under top-level `combinations:` in `items.yaml` (`ItemCombinationModel`: unordered pair of two distinct known item IDs + non-empty `action` payload):
+
+- **Order-Independent Resolution:** `InventoryManager.get_combination_action(item_a=..., item_b=...)` matches `(A, B)` and `(B, A)` symmetrically without duplicate recipes.
+- **Inventory Bar Interaction:** When Item `A` is selected in `DefaultInventoryUI`, left-clicking Item `B != A` publishes `ItemCombinedEvent(source_item_id=A, target_item_id=B)` instead of switching selection. Clicking `A` again, right-clicking, or clicking empty bar space deselects `A`.
+- **Dispatch & Fallback:** `InteractionCoordinator` subscribes to `ItemCombinedEvent`, always publishes `ClearSelectedItemRequestedEvent`, and either dispatches the matched payload through `HotspotActionRegistry` (`speaker_name=None`) or plays `AudioConfig.action_failed_sound` (if configured) and publishes `TriggerDialogRequestedEvent` with `PACGameConfig.fallback_combine_item_payload` (falling back to `PACGameConfig.fallback_use_item_payload` when `None`).
+
+---
+
 ## Spec Traceability
 
 | Feature ID | Specification | Summary |
@@ -125,3 +141,4 @@ When the player selects an `Inventory Item` (`ItemSelectedEvent`) and clicks a `
 | `F-FW-INTERACTION-INVENTORY-003` | [FW-INTERACTION-INVENTORY](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | Verb priority resolution, `HotspotActionRegistry` prefix dispatch, and `HotspotInteractedEvent`. |
 | `F-FW-INTERACTION-INVENTORY-004` | [FW-INTERACTION-INVENTORY](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | `InventoryManager`, `ItemModel`, localized metadata, and `item.*` ↔ `has_item_*` mapping. |
 | `F-FW-INTERACTION-INVENTORY-005` | [FW-INTERACTION-INVENTORY](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | Item-on-hotspot key resolution, selection clearing, and failure sound/dialog fallback. |
+| `F-FW-INTERACTION-INVENTORY-007` | [FW-INTERACTION-INVENTORY](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | Declarative `combinations:` validation, order-independent lookup, `ItemCombinedEvent` dispatch, and combine fallback feedback. |
