@@ -237,6 +237,7 @@ def test_gameplay_config_defaults_and_custom() -> None:
     assert cfg.player_start_position == (160.0, 90.0)
     assert cfg.initial_items == []
     assert cfg.fallback_use_item_payload == "ink:fallback_use_item"
+    assert cfg.fallback_combine_item_payload is None
     assert cfg.save_directory == "saves"
     assert cfg.max_slots == 10
     assert cfg.allow_scene_transitions is True
@@ -246,6 +247,7 @@ def test_gameplay_config_defaults_and_custom() -> None:
         player_start_position=(300.0, 150.0),
         initial_items=["torch", "key"],
         fallback_use_item_payload="ink:cannot_use",
+        fallback_combine_item_payload="ink:cannot_combine",
         save_directory="user_saves",
         max_slots=5,
         allow_scene_transitions=False,
@@ -254,9 +256,20 @@ def test_gameplay_config_defaults_and_custom() -> None:
     assert custom.player_start_position == (300.0, 150.0)
     assert custom.initial_items == ["torch", "key"]
     assert custom.fallback_use_item_payload == "ink:cannot_use"
+    assert custom.fallback_combine_item_payload == "ink:cannot_combine"
     assert custom.save_directory == "user_saves"
     assert custom.max_slots == 5
     assert custom.allow_scene_transitions is False
+
+    top_cfg = PACGameConfig.model_validate(
+        {
+            "assets": {"assets_dir": "assets"},
+            "gameplay": {"fallback_combine_item_payload": "ink:combine_nope"},
+        }
+    )
+    assert top_cfg.fallback_combine_item_payload == "ink:combine_nope"
+    default_top = PACGameConfig.model_validate({"assets": {"assets_dir": "assets"}})
+    assert default_top.fallback_combine_item_payload is None
 
 
 def test_i18n_config_defaults_and_path_resolution(tmp_path: Path) -> None:

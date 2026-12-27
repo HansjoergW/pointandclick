@@ -51,6 +51,13 @@ class GameplayConfig(BaseModel):
     fallback_use_item_payload: str = Field(
         default="ink:fallback_use_item", description="Fallback narrative payload for unmatched item interactions."
     )
+    fallback_combine_item_payload: str | None = Field(
+        default=None,
+        description=(
+            "Optional fallback narrative payload for unmatched item-on-item combinations "
+            "(falls back to fallback_use_item_payload when None)."
+        ),
+    )
     save_directory: str = Field(default="saves", description="Directory path for storing savegame files.")
     max_slots: int = Field(default=10, description="Maximum number of player savegame slots.")
     allow_scene_transitions: bool = Field(
@@ -242,6 +249,11 @@ class PACGameConfig(BaseModel):
     def fallback_use_item_payload(self) -> str:
         """Fallback action payload for invalid item uses."""
         return self.gameplay.fallback_use_item_payload
+
+    @property
+    def fallback_combine_item_payload(self) -> str | None:
+        """Optional fallback action payload for unmatched item-on-item combinations."""
+        return self.gameplay.fallback_combine_item_payload
 
     def resolve_asset_path(self, *, path_str: str) -> Path:
         """Resolve a relative or absolute asset path against the configured root assets directory.

@@ -2,7 +2,7 @@
 id: TASK-329
 title: Implement REMOVE_ITEM Ink Event and Item-on-Item UI Combining
 type: task
-status: planned
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-329: Implement REMOVE_ITEM Ink Event and Item-on-Item UI Combining."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-329: Implement REMOVE_ITEM Ink Event and Item-on-Item UI Combining
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - SpecSession: [SPEC-SESSION-023](../../specs/archive/SPEC-SESSION-023-inventory-remove-and-item-combining.md)
@@ -21,7 +21,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`, `P-CDE-PYT-007`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `c91837aa-6637-49ba-8157-8423414c438e`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `3354d178-78e1-4893-8fa6-05d638767bf8`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-329-thoughts.md](../../../scratch/TASK-329-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -54,9 +54,9 @@ No modifications allowed during implementation without moving the task back to U
 Implement the built-in `REMOVE_ITEM` Ink event handler and end-to-end runtime Inventory Item-on-Item UI combining as specified in `SPEC-SESSION-023`. This enables one-line Ink item consumption/trades (keeping `DR-006` narrative variables synchronized) and classic point-and-click declarative item combining directly inside the inventory bar, with full content validation and E2E test coverage.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `# EVENT: REMOVE_ITEM(<item_id>)` invokes `InventoryManager.remove_item(item_id=...)`, sets `has_item_<id> = False` in `InkRunner` (if declared), and publishes `ClearSelectedItemRequestedEvent`; removing an unowned item is an idempotent no-op that still synchronizes `has_item_<id> = False`.
-- [ ] `InventoryDatabaseModel` supports declarative top-level `combinations: list[ItemCombinationModel]` (`items: tuple[str, str]`, non-empty `action: str`), validating two distinct known item IDs and rejecting duplicate unordered pairs; unused `ItemModel.combinable_with` is removed cleanly.
-- [ ] `InventoryManager.get_combination_action(item_a=..., item_b=...)` resolves combinations order-independently (`(a, b)` matches `(b, a)`), returning the action payload string or `None`.
+- [x] `# EVENT: REMOVE_ITEM(<item_id>)` invokes `InventoryManager.remove_item(item_id=...)`, sets `has_item_<id> = False` in `InkRunner` (if declared), and publishes `ClearSelectedItemRequestedEvent`; removing an unowned item is an idempotent no-op that still synchronizes `has_item_<id> = False`.
+- [x] `InventoryDatabaseModel` supports declarative top-level `combinations: list[ItemCombinationModel]` (`items: tuple[str, str]`, non-empty `action: str`), validating two distinct known item IDs and rejecting duplicate unordered pairs; unused `ItemModel.combinable_with` is removed cleanly.
+- [x] `InventoryManager.get_combination_action(item_a=..., item_b=...)` resolves combinations order-independently (`(a, b)` matches `(b, a)`), returning the action payload string or `None`.
 - [ ] When Item `A` is selected in `DefaultInventoryUI` and the player left-clicks Item `B != A`, `DefaultInventoryUI` publishes `ItemCombinedEvent(source_item_id=A, target_item_id=B)` instead of switching selection; clicking `A` again, right-clicking, or clicking empty bar space deselects `A`.
 - [ ] `InteractionCoordinator` subscribes to `ItemCombinedEvent`, dispatches matched payloads through `HotspotActionRegistry` (`speaker_name=None`), and publishes `ClearSelectedItemRequestedEvent` on every attempt (matched or unmatched).
 - [ ] Unmatched item-on-item combinations play `AudioConfig.action_failed_sound` (if configured) and publish `TriggerDialogRequestedEvent(speaker_name=None)` using `PACGameConfig.fallback_combine_item_payload` (falling back to `PACGameConfig.fallback_use_item_payload` when `None`).
@@ -114,7 +114,7 @@ Implement the built-in `REMOVE_ITEM` Ink event handler and end-to-end runtime In
   - `PACGameConfig.fallback_combine_item_payload: str | None = None` provides a declarative override for failed item-on-item combine dialog; when `None`, it falls back to `PACGameConfig.fallback_use_item_payload`.
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Core Models, Events, Config & `REMOVE_ITEM` Ink Event**
+  - [x] **WP1: Core Models, Events, Config & `REMOVE_ITEM` Ink Event**
     - Source: `src/pacframework/core/inventory/models.py`, `src/pacframework/core/inventory/inventory_manager.py`, `src/pacframework/core/events/inventory.py`, `src/pacframework/core/events/__init__.py`, `src/pacframework/core/engine/game_config.py`, `src/pacframework/core/registries/ink_event.py`
     - Demo Data: `demo_game/assets/shared/inventory/items.yaml` (remove stale `combinable_with: []` keys)
     - Tests: `tests/functional/unit/pacframework/core/inventory/test_models.py`, `tests/functional/unit/pacframework/core/inventory/test_inventory_manager.py`, `tests/functional/unit/pacframework/core/engine/test_game_config.py`, `tests/functional/unit/pacframework/core/registries/test_ink_event.py`
@@ -177,17 +177,23 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1: Core Inventory Models, Events, Config & `REMOVE_ITEM` Handler**
+  - [MODIFY] `src/pacframework/core/inventory/models.py` (Removed `ItemModel.combinable_with`; added `ItemCombinationModel` and `InventoryDatabaseModel.combinations` with distinct/known-ID and duplicate-pair validators)
+  - [MODIFY] `src/pacframework/core/inventory/inventory_manager.py` (Added `_combinations` map and `get_combination_action(item_a, item_b)`)
+  - [MODIFY] `src/pacframework/core/events/inventory.py` & `src/pacframework/core/events/__init__.py` (Added & exported `ItemCombinedEvent`)
+  - [MODIFY] `src/pacframework/core/engine/game_config.py` (Added `fallback_combine_item_payload` on `GameplayConfig` and `PACGameConfig`)
+  - [MODIFY] `src/pacframework/core/registries/ink_event.py` (Registered built-in `REMOVE_ITEM` handler)
+  - [MODIFY] `demo_game/assets/shared/inventory/items.yaml` (Removed stale `combinable_with: []` keys)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 Unit Tests**
+  - [MODIFY] `tests/functional/unit/pacframework/core/inventory/test_models.py`
+  - [MODIFY] `tests/functional/unit/pacframework/core/inventory/test_inventory_manager.py`
+  - [MODIFY] `tests/functional/unit/pacframework/core/engine/test_game_config.py`
+  - [MODIFY] `tests/functional/unit/pacframework/core/registries/test_ink_event.py`
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Implemented core inventory combination models/lookup, `ItemCombinedEvent`, `fallback_combine_item_payload`, and `REMOVE_ITEM` Ink event handler; synced `docstring_audit_cache.json`. Targeted unit tests (`34 passed`) and `run_qa.py --preflight` passed.
 
 ---
 

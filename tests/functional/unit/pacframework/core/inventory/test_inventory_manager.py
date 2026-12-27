@@ -57,3 +57,26 @@ class TestInventory:
         inv = InventoryManager(items_file=yaml_path)
         assert inv.add_item(item_id="brass_key") is True
         assert inv.has_item(item_id="brass_key") is True
+
+    def test_get_combination_action_order_independent(self, tmp_path: Path) -> None:
+        """Verify get_combination_action resolves unordered pairs and rejects self/unknown pairs."""
+        import yaml
+
+        items_data = {
+            "items": [
+                {"id": "item.flint", "name": "Flint"},
+                {"id": "item.tinder", "name": "Tinder"},
+                {"id": "item.key", "name": "Key"},
+            ],
+            "combinations": [
+                {"items": ["item.flint", "item.tinder"], "action": "ink:combine_fire"},
+            ],
+        }
+        yaml_path = tmp_path / "items.yaml"
+        yaml_path.write_text(yaml.safe_dump(items_data), encoding="utf-8")
+
+        inv = InventoryManager(items_file=yaml_path)
+        assert inv.get_combination_action(item_a="item.flint", item_b="item.tinder") == "ink:combine_fire"
+        assert inv.get_combination_action(item_a="item.tinder", item_b="item.flint") == "ink:combine_fire"
+        assert inv.get_combination_action(item_a="item.flint", item_b="item.flint") is None
+        assert inv.get_combination_action(item_a="item.flint", item_b="item.key") is None

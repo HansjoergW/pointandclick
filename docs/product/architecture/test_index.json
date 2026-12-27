@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-27T08:33:58.521756+00:00",
+  "generated_at": "2026-12-27T16:38:40.287624+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2366,7 +2366,7 @@
     "tests/functional/unit/pacframework/core/engine/test_game_config.py": {
       "summary": "Unit tests for top-level PACGameConfig parsing, file loading, and sub-config extraction.",
       "category": "unit",
-      "hash": "sha256:cd295e1f3dde55598e22f5cb12922f899996020054ce77e4da153fdeaadd0cab",
+      "hash": "sha256:369a5014cbb30d425e8db8246ccfca4d663df9c07a818ed348779a6eea232ea0",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_config_defaults_bounds_and_validation",
@@ -2498,29 +2498,33 @@
     "tests/functional/unit/pacframework/core/inventory/test_inventory_manager.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:c4f3e5f98637a84106353b240f8b135c0dba649644aaa5624bb07408674f287f",
+      "hash": "sha256:a54e432dca21a6d72d4c87f6b774e32e7fba7c66aa1c696c7a3d72193ff4c794",
       "compliance_rules": [],
       "test_cases": [
         "TestInventory",
         "TestInventory.test_add_and_has_item",
         "TestInventory.test_add_duplicate_item",
+        "TestInventory.test_get_combination_action_order_independent",
         "TestInventory.test_inventory_from_yaml",
         "TestInventory.test_item_info",
         "TestInventory.test_remove_item",
         "test_add_and_has_item",
         "test_add_duplicate_item",
+        "test_get_combination_action_order_independent",
         "test_inventory_from_yaml",
         "test_item_info",
         "test_remove_item"
       ]
     },
     "tests/functional/unit/pacframework/core/inventory/test_models.py": {
-      "summary": "Unit tests for core.inventory.models ItemModel and InventoryStateModel.",
+      "summary": "Unit tests for core.inventory.models ItemModel, ItemCombinationModel, and InventoryStateModel.",
       "category": "unit",
-      "hash": "sha256:804fb263ee13aca70a89966a0cf6f97ae1dfd201d6998452e8e008a85d3b727c",
+      "hash": "sha256:475a14713c9de502197a8ec2f429f32ed89f7a74b1c46b7b56680fb4c49831f5",
       "compliance_rules": [],
       "test_cases": [
         "test_inventory_database_and_state_models",
+        "test_inventory_database_combinations_validation",
+        "test_item_combination_model_validation",
         "test_item_model_instantiation"
       ]
     },
@@ -2881,7 +2885,7 @@
     "tests/functional/unit/pacframework/core/registries/test_ink_event.py": {
       "summary": "Tests for InkEventRegistry and narrative event dispatching.",
       "category": "unit",
-      "hash": "sha256:aec991b62a3ef0ec1a4e1a834adb7448581f8bddff5255e4af93aded7598703e",
+      "hash": "sha256:6800f2aa660eef6e94af71ea93e6337a1995712d9416eb9acdd99d1ddc2af0b0",
       "compliance_rules": [],
       "test_cases": [
         "TestBuiltinInkEventHandlers",
@@ -2889,6 +2893,8 @@
         "TestBuiltinInkEventHandlers.test_builtin_audio_events",
         "TestBuiltinInkEventHandlers.test_builtin_camera_zoom_and_reset_events",
         "TestBuiltinInkEventHandlers.test_builtin_change_scene_event",
+        "TestBuiltinInkEventHandlers.test_builtin_remove_item_event",
+        "TestBuiltinInkEventHandlers.test_builtin_remove_item_event_idempotent_and_missing_var",
         "TestInkEventRegistry",
         "TestInkEventRegistry.test_direct_registration_method",
         "TestInkEventRegistry.test_dispatch_unregistered_event_returns_false",
@@ -2898,6 +2904,8 @@
         "test_builtin_audio_events",
         "test_builtin_camera_zoom_and_reset_events",
         "test_builtin_change_scene_event",
+        "test_builtin_remove_item_event",
+        "test_builtin_remove_item_event_idempotent_and_missing_var",
         "test_direct_registration_method",
         "test_dispatch_unregistered_event_returns_false",
         "test_global_register_ink_event_decorator",

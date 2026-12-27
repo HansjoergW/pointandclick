@@ -27,6 +27,7 @@ class InventoryManager:
     ) -> None:
         self.items: list[str] = []
         self.item_db: dict[str, dict[str, Any]] = {}
+        self._combinations: dict[frozenset[str], str] = {}
         self.loc: LocalizationManager | None = loc
         if items_file is not None:
             self._load_item_database(items_file=Path(items_file))
@@ -40,7 +41,9 @@ class InventoryManager:
         model = InventoryDatabaseModel.model_validate(data)
         for item in model.items:
             self.item_db[item.id] = item.model_dump()
-        logger.info("Loaded %d items from database", len(self.item_db))
+        for combo in model.combinations:
+            self._combinations[frozenset(combo.items)] = combo.action
+        logger.info("Loaded %d items and %d combinations from database", len(self.item_db), len(self._combinations))
 
     def add_item(self, *, item_id: str) -> bool:
         """Add an item to the inventory.
@@ -112,3 +115,17 @@ class InventoryManager:
         """
         self.items = [item_id for item_id in item_ids if item_id in self.item_db or not self.item_db]
         logger.debug("Set inventory items: %s", self.items)
+
+    def get_combination_action(self, *, item_a: str, item_b: str) -> str | None:
+        """Resolve an order-independent combination action payload for two items.
+
+        Args:
+            item_a: First item identifier.
+            item_b: Second item identifier.
+
+        Returns:
+            The action payload string if a recipe exists for the unordered pair, else None.
+        """
+        if item_a == item_b:
+            return None
+        return self._combinations.get(frozenset((item_a, item_b)))

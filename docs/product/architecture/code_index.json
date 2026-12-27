@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-27T08:33:57.505011+00:00",
+  "generated_at": "2026-12-27T16:38:39.267592+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -207,7 +207,7 @@
     "src/pacframework/core/engine/game_config.py": {
       "summary": "Top-level game configuration model compositing modular sub-configurations.",
       "layer": "core",
-      "hash": "sha256:42373a06a5cacce592178eaea31741d0a21b341cd4d8be7809834585bdaca8a7",
+      "hash": "sha256:55522c3e5f4dc7fa8a96693b982115a82c9e46c63093cbc950d69f4da529c9f0",
       "symbols": [
         "AudioConfig",
         "ControlsConfig",
@@ -221,7 +221,7 @@
     "src/pacframework/core/events/__init__.py": {
       "summary": "Core events package — strongly-typed pub/sub event bus and domain event definitions.",
       "layer": "core",
-      "hash": "sha256:00e2affb0829be793408f593c66c58317dda3b1c6b7cdc730b07390299a93fba",
+      "hash": "sha256:611673f395a1b37463d9a20103c9b4bc8c4705679d45e384c619e8e8e968075d",
       "symbols": [
         "CameraResetRequestedEvent",
         "CameraZoomRequestedEvent",
@@ -235,6 +235,7 @@
         "GameSavedEvent",
         "HotspotClickedEvent",
         "HotspotInteractedEvent",
+        "ItemCombinedEvent",
         "ItemSelectedEvent",
         "LoadGameRequestedEvent",
         "OpenDialogRequestedEvent",
@@ -286,9 +287,10 @@
     "src/pacframework/core/events/inventory.py": {
       "summary": "Inventory and item event definitions.",
       "layer": "core",
-      "hash": "sha256:d1d9bd8042c73865393b73633a93c0470df9f05bba0f01037939c2761e66b273",
+      "hash": "sha256:2a15b79e7820e56392816f3dd47d67636221b079813dce3a6351d36556e25198",
       "symbols": [
         "ClearSelectedItemRequestedEvent",
+        "ItemCombinedEvent",
         "ItemSelectedEvent"
       ]
     },
@@ -378,7 +380,7 @@
     "src/pacframework/core/inventory/inventory_manager.py": {
       "summary": "Inventory — Item management and item-on-hotspot interaction logic.",
       "layer": "core",
-      "hash": "sha256:d6b1b1ab1d4ec8f12645c05438eb71153d3cad03766307ca445afe72ba046c19",
+      "hash": "sha256:fb7b14557944c8940092c28b187879f5648f50c4a91f9c746560b97b3d17a931",
       "symbols": [
         "InventoryManager"
       ]
@@ -386,10 +388,11 @@
     "src/pacframework/core/inventory/models.py": {
       "summary": "Data models for inventory items and player inventory state.",
       "layer": "core",
-      "hash": "sha256:ec8993bdfbe1ec5ea532962bb1c3c5197a30d331c5e249ad95f3a27e61f5a40d",
+      "hash": "sha256:7c44380e167e898dcea8d2917bd14078cdd59d8b42076792af126493b75933d2",
       "symbols": [
         "InventoryDatabaseModel",
         "InventoryStateModel",
+        "ItemCombinationModel",
         "ItemModel"
       ]
     },
@@ -751,7 +754,7 @@
     "src/pacframework/core/registries/ink_event.py": {
       "summary": "Ink Narrative Event Registry and Handlers.",
       "layer": "core",
-      "hash": "sha256:6a8ef9905c1801c493d8b79f969ac795262e163ee97bdea05c4761c58c5459e2",
+      "hash": "sha256:a521140de4cf1ad2c564dcdf9d3181ce89c4a9aa760bac9729709fe65dccc21a",
       "symbols": [
         "InkEventContext",
         "InkEventRegistry",

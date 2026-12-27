@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-27T08:27:12.263818+00:00",
-  "total_symbols": 1179,
+  "last_updated": "2026-12-27T16:38:28.533609+00:00",
+  "total_symbols": 1180,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -763,6 +763,7 @@
     "pacframework.core.i18n.localization_manager.LocalizationManager.t": "515cfc96b1306f1867b7938847baafbf9b36986a0036b0537a51422c114961d0",
     "pacframework.core.interactions.models.EmbeddedHotspotModel.to_hotspot_model": "ba4190b54f058510ce9f2ee1919675145d3a1c6fbc19666e6e0215de6786d87b",
     "pacframework.core.inventory.inventory_manager.InventoryManager.add_item": "93defaf1429ef69ee4de59b0c48bdf18657bacdbdae773edcd562bb110b19896",
+    "pacframework.core.inventory.inventory_manager.InventoryManager.get_combination_action": "6d2d4ec1666e5e541c12bc11293f7d8c60b209bec9a8afade4ec4c59d436a488",
     "pacframework.core.inventory.inventory_manager.InventoryManager.get_item_info": "cad206db68c98a6c7cfa171b73837f60dba16bd10087ad8b04803762036ab42f",
     "pacframework.core.inventory.inventory_manager.InventoryManager.has_item": "e29de549af497bc20f124c7d47ae2c8158dad0b7acaa1e4e698f12f2d2905355",
     "pacframework.core.inventory.inventory_manager.InventoryManager.remove_item": "ec576a4162d4f8ca66bd816313f214985e32ed409e8be90cf651b4491a80ac13",
