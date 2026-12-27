@@ -2,7 +2,7 @@
 id: TASK-329
 title: Implement REMOVE_ITEM Ink Event and Item-on-Item UI Combining
 type: task
-status: in_progress
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-329: Implement REMOVE_ITEM Ink Event and Item-on-Item UI Combining."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-329: Implement REMOVE_ITEM Ink Event and Item-on-Item UI Combining
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - SpecSession: [SPEC-SESSION-023](../../specs/archive/SPEC-SESSION-023-inventory-remove-and-item-combining.md)
@@ -61,7 +61,7 @@ Implement the built-in `REMOVE_ITEM` Ink event handler and end-to-end runtime In
 - [x] `InteractionCoordinator` subscribes to `ItemCombinedEvent`, dispatches matched payloads through `HotspotActionRegistry` (`speaker_name=None`), and publishes `ClearSelectedItemRequestedEvent` on every attempt (matched or unmatched).
 - [x] Unmatched item-on-item combinations play `AudioConfig.action_failed_sound` (if configured) and publish `TriggerDialogRequestedEvent(speaker_name=None)` using `PACGameConfig.fallback_combine_item_payload` (falling back to `PACGameConfig.fallback_use_item_payload` when `None`).
 - [x] `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) collect `ink:<knot>` payloads from `InventoryDatabaseModel.combinations[*].action`.
-- [ ] Unit tests, E2E tests, Use Cases (`UC-FW-007`, `UC-FW-008`, `UC-FW-009`), `e2e_coverage.yaml`, and target specifications (`IMPLEMENTED`, `tested: true`, hashes synced) are updated, and `poetry run python run_qa.py` passes with >90% coverage.
+- [x] Unit tests, E2E tests, Use Cases (`UC-FW-007`, `UC-FW-008`, `UC-FW-009`), `e2e_coverage.yaml`, and target specifications (`IMPLEMENTED`, `tested: true`, hashes synced) are updated, and `poetry run python run_qa.py` passes with >90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -132,7 +132,7 @@ Implement the built-in `REMOVE_ITEM` Ink event handler and end-to-end runtime In
     - Tests (E2E): `tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py`, `tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py`
     - Docs & Specs: `docs/product/usecases/fw/UC-FW-007-hotspots-inventory-and-commands.md`, `docs/product/usecases/fw/UC-FW-008-ink-narrative-and-cutscene-actionlists.md`, `docs/product/usecases/fw/UC-FW-009-ui-hud-modals-and-custom-hooks.md`, `docs/product/usecases/fw/e2e_coverage.yaml`, `docs/product/specs/fw/FW-NARRATIVE-CUTSCENES.md`, `docs/product/specs/fw/FW-INTERACTION-INVENTORY.md` (including `F-FW-INTERACTION-INVENTORY-004-C-005` lockstep update), `docs/product/specs/fw/FW-UI-HUD.md`, `docs/product/specs/fw/FW-TESTING.md`
     - Gate: Targeted E2E pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP5: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -170,8 +170,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -219,6 +219,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP2 Completed:** Wired `ItemCombinedEvent` publishing in `DefaultInventoryUI` and `handle_item_combination` in `InteractionCoordinator`; synced `docstring_audit_cache.json`. Targeted unit tests (`14 passed`) and `run_qa.py --preflight` passed.
 - **WP3 Completed:** Extended `validate_ink_knots`, `check_unreferenced_ink_knots`, and `pytest_plugin.py` for item combination Ink knots and `fallback_combine_item_payload`; updated author/gamedev user docs; synced `docstring_audit_cache.json`. Targeted unit tests (`27 passed`) and `run_qa.py --preflight` passed.
 - **WP4 Completed:** Added E2E scenarios for item-on-item UI combining and `REMOVE_ITEM` Ink event, updated `UC-FW-007`/`008`/`009` and `e2e_coverage.yaml`, promoted all 9 tracked spec items to `IMPLEMENTED` / `tested: true`, synced `F-FW-INTERACTION-INVENTORY-004-C-005` hash (`76f69`), and added `@pytest.mark.feature`/`@pytest.mark.constraint` markers. Targeted E2E tests (`5 passed`) and `run_qa.py --preflight` passed.
+- **WP5 Independent Audit:** Read-only `research` subagent (`Spec Compliance Auditor`, `a061ad6d-b70c-480b-b2a0-58b2cffb2cd1`) audited all 22 changed source/test files against the 9 Spec Traceability Matrix items and guardrails -> **Verdict: PASS** (zero defects).
 
 ---
 
@@ -228,17 +229,39 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit & E2E Tests:** Targeted unit tests (WP1: 34 passed, WP2: 14 passed, WP3: 27 passed), targeted E2E tests (WP4: 5 passed), and full Pytest suites via `run_qa.py` -> PASS
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` -> PASS (15/15 checks passed)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (93.10s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.32s)
+  [PASS]  Pyright Type Check (Framework) (45.26s)
+  [PASS]  ASE Static Compliance Check (46.43s)
+  [PASS]  Pytest Functional (Framework) (58.29s)
+  [PASS]  Pytest E2E (Scene Designer) (18.35s)
+  [PASS]  Pytest E2E (Framework) (13.91s)
+  [PASS]  Pytest Tools (53.69s)
+  [PASS]  Pytest Repository Scripts (14.85s)
+  [PASS]  Pytest Agent Skills (48.30s)
+  [PASS]  Ruff Format Check (Demo Game) (0.21s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.22s)
+  [PASS]  Pyright Type Check (Demo Game) (6.74s)
+  [PASS]  Pytest Functional (Demo Game) (15.19s)
+  [PASS]  Pytest Compliance (Demo Game) (11.97s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
