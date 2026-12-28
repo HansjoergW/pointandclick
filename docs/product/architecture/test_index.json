@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-27T16:46:59.708995+00:00",
+  "generated_at": "2026-12-28T08:05:10.657431+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -420,9 +420,10 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_cli.py": {
       "summary": "End-to-End tests for UC-FW-012: Developer CLI Workflows (info, schema, preview, sprite).",
       "category": "e2e",
-      "hash": "sha256:c1ccc76cf28971631f565fc4239509501e34488bd66ae438d7e77af74a8c769e",
+      "hash": "sha256:e3a0f0ce965edc32c1e685b3689f3e0556359a06fb4a7c4a773361e36e1ebc3b",
       "compliance_rules": [],
       "test_cases": [
+        "test_cli_docs_lookup_and_guardrails",
         "test_cli_info_and_schema_export",
         "test_cli_preview_precedence_and_valid_sprite_build"
       ]
@@ -657,6 +658,59 @@
       "compliance_rules": [],
       "test_cases": []
     },
+    "tests/functional/unit/paccli/commands/test_docs.py": {
+      "summary": "Unit tests for `pac docs` Click subcommands (`paccli.commands.docs`).",
+      "category": "unit",
+      "hash": "sha256:2e69fbec6ea236b32ae40322349e21272b55051cb021fcb7fb47adf75468581f",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestDocsCliCommands",
+        "TestDocsCliCommands.test_docs_list_all_and_section_filtered",
+        "TestDocsCliCommands.test_docs_path_fails_on_invalid_env_override",
+        "TestDocsCliCommands.test_docs_path_prints_resolved_root",
+        "TestDocsCliCommands.test_docs_read_prints_content_and_rejects_traversal",
+        "TestDocsCliCommands.test_docs_search_prints_matches_and_no_match_message",
+        "test_docs_list_all_and_section_filtered",
+        "test_docs_path_fails_on_invalid_env_override",
+        "test_docs_path_prints_resolved_root",
+        "test_docs_read_prints_content_and_rejects_traversal",
+        "test_docs_search_prints_matches_and_no_match_message"
+      ]
+    },
+    "tests/functional/unit/paccli/commands/test_docs_service.py": {
+      "summary": "Unit tests for pure documentation lookup service (`paccli.commands.docs_service`).",
+      "category": "unit",
+      "hash": "sha256:242e872e72db051031974fa88b7a37f4a6f2bb4b3e534c08108a7e9406394e60",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestListReadAndSearchDocs",
+        "TestListReadAndSearchDocs.test_list_doc_topics_rejects_unknown_section",
+        "TestListReadAndSearchDocs.test_list_doc_topics_sorted_and_filtered",
+        "TestListReadAndSearchDocs.test_read_doc_topic_blocks_path_traversal",
+        "TestListReadAndSearchDocs.test_read_doc_topic_unknown_raises",
+        "TestListReadAndSearchDocs.test_read_doc_topic_with_and_without_md_suffix",
+        "TestListReadAndSearchDocs.test_search_doc_topics_case_insensitive_and_capped",
+        "TestListReadAndSearchDocs.test_search_doc_topics_rejects_empty_query_and_invalid_limit",
+        "TestResolveDocsRoot",
+        "TestResolveDocsRoot.test_bundled_package_data_takes_precedence_over_editable",
+        "TestResolveDocsRoot.test_editable_repo_fallback_resolves_when_unbundled",
+        "TestResolveDocsRoot.test_env_override_takes_precedence",
+        "TestResolveDocsRoot.test_invalid_env_override_fails_fast",
+        "TestResolveDocsRoot.test_raises_when_no_docs_root_exists",
+        "test_bundled_package_data_takes_precedence_over_editable",
+        "test_editable_repo_fallback_resolves_when_unbundled",
+        "test_env_override_takes_precedence",
+        "test_invalid_env_override_fails_fast",
+        "test_list_doc_topics_rejects_unknown_section",
+        "test_list_doc_topics_sorted_and_filtered",
+        "test_raises_when_no_docs_root_exists",
+        "test_read_doc_topic_blocks_path_traversal",
+        "test_read_doc_topic_unknown_raises",
+        "test_read_doc_topic_with_and_without_md_suffix",
+        "test_search_doc_topics_case_insensitive_and_capped",
+        "test_search_doc_topics_rejects_empty_query_and_invalid_limit"
+      ]
+    },
     "tests/functional/unit/paccli/commands/test_info.py": {
       "summary": "Unit tests for 'pac info' command.",
       "category": "unit",
@@ -775,7 +829,7 @@
     "tests/functional/unit/paccli/test_main.py": {
       "summary": "Unit tests for PACFramework CLI entry point and root command group.",
       "category": "unit",
-      "hash": "sha256:086f0b6f79c835300d1479ca5c88a1c7e217e2db10e33c215a3d7ddb126bd770",
+      "hash": "sha256:c43df08cada9f8b4434c5fa5b996760def13a5a5f1e6a9402367e736e42114a4",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_help",
