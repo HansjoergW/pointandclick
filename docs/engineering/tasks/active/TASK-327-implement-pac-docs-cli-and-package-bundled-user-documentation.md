@@ -54,7 +54,7 @@ No modifications allowed during implementation without moving the task back to U
 Provide a release-realistic, version-locked way for standalone game projects (such as `pac-demo-project`) and their AI agents to discover, browse, read, and search `PACFramework`, `PAC Scene Designer`, and `Game Production Playbook` user documentation (`docs/user/`) directly from the installed `pacframework` distribution. Package `docs/user/` into the `pacframework` distribution, expose a `pac docs` CLI command group (`path`, `list`, `read`, `search`) under `src/paccli/`, and upgrade `pac-demo-project/.agents/skills/pacframework-docs/SKILL.md` from the temporary Option B Python one-liner to invoke `poetry run pac docs ...` (Option A).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Specification First (`SPEC-FW-CLI`):**
+- [x] **Specification First (`SPEC-FW-CLI`):**
   - `docs/product/specs/fw/FW-CLI.md` defines `F-FW-CLI-005` (`pac docs` user documentation lookup, constraints `C-001`..`C-005`) as `DEFINED` and is promoted to `IMPLEMENTED` / `Tested: true` upon completion.
 - [x] **Package-Bundled User Docs & Deterministic Root Resolution (`F-FW-CLI-005-C-001`):**
   - `pyproject.toml` includes `docs/user/**/*.md` as package data inside the `pacframework` distribution so wheel/sdist installs ship user documentation alongside the code.
@@ -68,7 +68,7 @@ Provide a release-realistic, version-locked way for standalone game projects (su
   - `pac docs list [--section <framework|designer|gamedev>]` lists available Markdown topics as normalized POSIX relative paths (e.g., `framework/content-author/scenes-and-rendering.md`, `gamedev/art-bible-and-assets.md`) sorted deterministically, optionally showing each document's title/description from YAML frontmatter.
   - `pac docs read <topic>` prints the full UTF-8 content of a topic (accepting with or without `.md` suffix, e.g. `gamedev/story-and-puzzles` or `gamedev/story-and-puzzles.md`). Rejects path traversal (`..` or absolute paths outside the docs root) and unknown topics with a clear `click.ClickException`.
   - `pac docs search <query> [--section <framework|designer|gamedev>] [--max-results <int>]` performs case-insensitive search across filenames, titles, and body lines, printing concise `topic:line: excerpt` matches (or a clean "No matches found" message).
-- [ ] **CLI Reference & E2E Traceability (`DOC-SPC-006`):**
+- [x] **CLI Reference & E2E Traceability (`DOC-SPC-006`):**
   - `docs/user/framework/cli-reference.md` documents `pac docs` (`path`, `list`, `read`, `search`) and `PAC_DOCS_DIR`.
   - `docs/product/usecases/fw/UC-FW-012-developer-cli-workflows.md`, `docs/product/usecases/fw/e2e_coverage.yaml`, and `tests/functional/e2e/pacframework/test_e2e_fw_cli.py` cover `F-FW-CLI-005` end-to-end.
 - [ ] **Sibling Repo Skill Migration (Option B -> Option A in `C:\ieu\projects\pac-demo-project`):**
@@ -81,12 +81,12 @@ Provide a release-realistic, version-locked way for standalone game projects (su
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-CLI-005` | Feature | Package-bundled user documentation lookup via `pac docs` | [x] | [x] | [ ] |
-| `F-FW-CLI-005-C-001` | Constraint | Deterministic docs root resolution (`PAC_DOCS_DIR` -> bundled package data -> editable repo fallback) | [x] | [x] | [ ] |
-| `F-FW-CLI-005-C-002` | Constraint | Registers `docs` group on root `pac` CLI and `pac docs path` prints resolved docs root | [x] | [x] | [ ] |
-| `F-FW-CLI-005-C-003` | Constraint | `pac docs list [--section]` lists sorted relative topics with section filtering | [x] | [x] | [ ] |
-| `F-FW-CLI-005-C-004` | Constraint | `pac docs read <topic>` prints topic content and blocks path traversal / unknown topics | [x] | [x] | [ ] |
-| `F-FW-CLI-005-C-005` | Constraint | `pac docs search <query> [--section] [--max-results]` performs case-insensitive topic/content search | [x] | [x] | [ ] |
+| `F-FW-CLI-005` | Feature | Package-bundled user documentation lookup via `pac docs` | [x] | [x] | [x] |
+| `F-FW-CLI-005-C-001` | Constraint | Deterministic docs root resolution (`PAC_DOCS_DIR` -> bundled package data -> editable repo fallback) | [x] | [x] | [x] |
+| `F-FW-CLI-005-C-002` | Constraint | Registers `docs` group on root `pac` CLI and `pac docs path` prints resolved docs root | [x] | [x] | [x] |
+| `F-FW-CLI-005-C-003` | Constraint | `pac docs list [--section]` lists sorted relative topics with section filtering | [x] | [x] | [x] |
+| `F-FW-CLI-005-C-004` | Constraint | `pac docs read <topic>` prints topic content and blocks path traversal / unknown topics | [x] | [x] | [x] |
+| `F-FW-CLI-005-C-005` | Constraint | `pac docs search <query> [--section] [--max-results]` performs case-insensitive topic/content search | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - Lightweight frozen dataclasses in `src/paccli/commands/docs_service.py`: `DocTopicEntry(topic: str, section: str, title: str, path: Path)` and `DocSearchMatch(topic: str, line_number: int, excerpt: str)`.
@@ -112,7 +112,7 @@ Provide a release-realistic, version-locked way for standalone game projects (su
     - Source: `src/paccli/commands/docs.py` (NEW, `docs_group`), `src/paccli/main.py` (`cli.add_command(docs_group)`)
     - Tests: `tests/functional/unit/paccli/commands/test_docs.py` (NEW — mirrors `src/paccli/commands/docs.py` 1:1), `tests/functional/unit/paccli/test_main.py` (verify `docs` listed in root help)
     - Gate: `poetry run pytest tests/functional/unit/paccli/` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: E2E Coverage, Spec Status Sync, CLI Reference Docs & `pac-demo-project` Skill Upgrade (Option B -> Option A)**
+  - [x] **WP3: E2E Coverage, Spec Status Sync, CLI Reference Docs & `pac-demo-project` Skill Upgrade (Option B -> Option A)** *(Note: `pac-demo-project` sibling repo update deferred per user instruction until parallel work in `pac-demo-project` completes)*
     - Docs/Spec: `docs/product/specs/fw/FW-CLI.md` (promote `F-FW-CLI-005` & `C-001`..`C-005` to `IMPLEMENTED` / `Tested: true`), `docs/user/framework/cli-reference.md`, `docs/product/usecases/fw/UC-FW-012-developer-cli-workflows.md`, `docs/product/usecases/fw/e2e_coverage.yaml`
     - Tests: `tests/functional/e2e/pacframework/test_e2e_fw_cli.py`
     - Sibling Repo (`C:\ieu\projects\pac-demo-project`): `.agents/skills/pacframework-docs/SKILL.md` (replace Option B one-liner with `poetry run pac docs ...` commands & verify from `pac-demo-project`)
@@ -164,10 +164,17 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [tests/functional/unit/paccli/commands/test_docs_service.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/commands/test_docs_service.py) — 16 unit tests verifying precedence, fail-fast `PAC_DOCS_DIR`, sorting/filtering, path-traversal blocking, and search limits.
   - [NEW] [tests/functional/unit/paccli/commands/test_docs.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/commands/test_docs.py) — 5 unit tests verifying `pac docs path|list|read|search` and error handling.
   - [MODIFY] [tests/functional/unit/paccli/test_main.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/test_main.py) — Verified `docs` appears in `pac --help` / `pac -h`.
+- [x] **E2E Tests & Documentation (WP3)**
+  - [MODIFY] [tests/functional/e2e/pacframework/test_e2e_fw_cli.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_cli.py) — Added `test_cli_docs_lookup_and_guardrails` covering `UC-FW-012` Scenario C and verified `docs` in root CLI `--help`.
+  - [MODIFY] [docs/product/specs/fw/FW-CLI.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-CLI.md) — Promoted `F-FW-CLI-005` and `C-001`..`C-005` to `IMPLEMENTED` / `Tested: true`.
+  - [MODIFY] [docs/user/framework/cli-reference.md](file:///c:/ieu/projects/pointAndClick/docs/user/framework/cli-reference.md) — Documented `pac docs` (`path`, `list`, `read`, `search`) and `PAC_DOCS_DIR` precedence.
+  - [MODIFY] [docs/product/usecases/fw/UC-FW-012-developer-cli-workflows.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/UC-FW-012-developer-cli-workflows.md) — Added Scenario C (`pac docs`).
+  - [MODIFY] [docs/product/usecases/fw/e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml) — Registered hash-verified `F-FW-CLI-005-C-001`..`C-005` under `UC-FW-012`.
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Verified `poetry build --format wheel` bundles all 29 `docs/user/**/*.md` files under `paccli/_bundled_docs/user/` (requires `docs/user/__init__.py` for `poetry-core>=2.0` package recognition). Used static `Path(__file__).resolve().parents[1]` resolution to comply with `CDE-PYT-015` (no `importlib` dynamic imports). `test_docs_service.py` (16/16) and `run_qa.py --preflight` passed 100%.
 - **WP2 Completed:** Implemented `pac docs path|list|read|search` in `src/paccli/commands/docs.py`, registered `docs_group` in `src/paccli/main.py`, and verified all 57 CLI unit tests + `run_qa.py --preflight` pass 100%.
+- **WP3 Completed (pointAndClick scope):** Promoted `F-FW-CLI-005` (`C-001`..`C-005`) to `IMPLEMENTED`/`Tested: true` in `FW-CLI.md`, updated `cli-reference.md`, `UC-FW-012`, `e2e_coverage.yaml` (0 uncovered items, 0 `DOC-SPC-002` drift), and added E2E test `test_cli_docs_lookup_and_guardrails` (3/3 passed + `--preflight` 100%). Sibling repo `pac-demo-project` `SKILL.md` migration intentionally deferred until user triggers it after parallel work there.
 
 ---
 
