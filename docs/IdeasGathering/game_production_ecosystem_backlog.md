@@ -156,7 +156,7 @@ Each skill bundles its own Markdown/YAML templates under `resources/` and determ
 - [x] **B-08a:** Build `object-sheet-builder` (`SKL-06`, prototyping `CLI-03`) and upgrade `lpc-sprite-builder` (`SKL-07`) *(Completed in `TASK-330`)*.
 
 **Execution in `pac-demo-project`:**
-- [ ] **B-06b:** Author `world_map.md`, `zone_overview.md`, `scene_brief.md` for the 2–3 Vertical Slice scenes, plus 1 sample in-scene cutscene choreography.
+- [x] **B-06b:** Author `world_map.md`, `zone_overview.md`, `scene_brief.md` for the 2–3 Vertical Slice scenes, plus 1 sample in-scene cutscene choreography *(Completed in `pac-demo-project`)*.
 - [ ] **B-07b:** Generate and post-process parallax layers into `assets/scenes/<zone>/<scene_id>/backgrounds/`.
 - [ ] **B-08b:** Produce scene props (`Object Sheet` + manifest) and player/NPC LPC sprites + credits.
 
