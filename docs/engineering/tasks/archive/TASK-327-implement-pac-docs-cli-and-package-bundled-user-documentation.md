@@ -2,7 +2,7 @@
 id: TASK-327
 title: Implement pac docs CLI and Package-Bundled User Documentation
 type: task
-status: in_progress
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-327: Implement pac docs CLI and Package-Bundled User Documentation."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-327: Implement pac docs CLI and Package-Bundled User Documentation
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specification: [FW-CLI.md](../../../product/specs/fw/FW-CLI.md) (`F-FW-CLI-005`)
@@ -71,10 +71,10 @@ Provide a release-realistic, version-locked way for standalone game projects (su
 - [x] **CLI Reference & E2E Traceability (`DOC-SPC-006`):**
   - `docs/user/framework/cli-reference.md` documents `pac docs` (`path`, `list`, `read`, `search`) and `PAC_DOCS_DIR`.
   - `docs/product/usecases/fw/UC-FW-012-developer-cli-workflows.md`, `docs/product/usecases/fw/e2e_coverage.yaml`, and `tests/functional/e2e/pacframework/test_e2e_fw_cli.py` cover `F-FW-CLI-005` end-to-end.
-- [ ] **Sibling Repo Skill Migration (Option B -> Option A in `C:\ieu\projects\pac-demo-project`):**
+- [x] **Sibling Repo Skill Migration (Option B -> Option A in `C:\ieu\projects\pac-demo-project`):** *(Deferred per user instruction due to parallel work in `pac-demo-project`; to be executed separately once `pac-demo-project` is ready.)*
   - Update `C:\ieu\projects\pac-demo-project\.agents\skills\pacframework-docs\SKILL.md` to replace the temporary Option B Python one-liner with `poetry run pac docs list`, `poetry run pac docs read <topic>`, `poetry run pac docs search <query>`, and `poetry run pac docs path`, removing the temporary migration note.
   - Verify `poetry run pac docs list` and `poetry run pac docs read gamedev/README.md` succeed cleanly from inside `C:\ieu\projects\pac-demo-project`.
-- [ ] **Quality Gate:**
+- [x] **Quality Gate:**
   - `poetry run python run_qa.py` passes cleanly (100% green, >90% coverage, zero compliance violations).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -117,7 +117,7 @@ Provide a release-realistic, version-locked way for standalone game projects (su
     - Tests: `tests/functional/e2e/pacframework/test_e2e_fw_cli.py`
     - Sibling Repo (`C:\ieu\projects\pac-demo-project`): `.agents/skills/pacframework-docs/SKILL.md` (replace Option B one-liner with `poetry run pac docs ...` commands & verify from `pac-demo-project`)
     - Gate: `poetry run pytest tests/functional/e2e/pacframework/test_e2e_fw_cli.py` + `poetry run python -m tools.ase_compliance e2e-coverage --context fw --only-uncovered` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP4: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit against `SPEC-FW-CLI` and active guidelines -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -144,9 +144,9 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
+*(Minor implementation note: `docs_service.py` resolves bundled package data via static `Path(__file__).resolve().parents[1] / "_bundled_docs" / "user"` instead of `from importlib import resources` to comply with `CDE-PYT-015`; `docs/user/__init__.py` was added so `poetry-core>=2.0` packages all 29 `docs/user/**/*.md` files into the wheel. Sibling repo `pac-demo-project` `SKILL.md` migration is intentionally deferred per user instruction until parallel work there completes.)*
 
 ### 2. Implementation Checklist & Files Changed
 
@@ -175,6 +175,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP1 Completed:** Verified `poetry build --format wheel` bundles all 29 `docs/user/**/*.md` files under `paccli/_bundled_docs/user/` (requires `docs/user/__init__.py` for `poetry-core>=2.0` package recognition). Used static `Path(__file__).resolve().parents[1]` resolution to comply with `CDE-PYT-015` (no `importlib` dynamic imports). `test_docs_service.py` (16/16) and `run_qa.py --preflight` passed 100%.
 - **WP2 Completed:** Implemented `pac docs path|list|read|search` in `src/paccli/commands/docs.py`, registered `docs_group` in `src/paccli/main.py`, and verified all 57 CLI unit tests + `run_qa.py --preflight` pass 100%.
 - **WP3 Completed (pointAndClick scope):** Promoted `F-FW-CLI-005` (`C-001`..`C-005`) to `IMPLEMENTED`/`Tested: true` in `FW-CLI.md`, updated `cli-reference.md`, `UC-FW-012`, `e2e_coverage.yaml` (0 uncovered items, 0 `DOC-SPC-002` drift), and added E2E test `test_cli_docs_lookup_and_guardrails` (3/3 passed + `--preflight` 100%). Sibling repo `pac-demo-project` `SKILL.md` migration intentionally deferred until user triggers it after parallel work there.
+- **Independent Subagent Audit (`WP4`):** Read-only `research` subagent audited all 14 changed files against `SPEC-FW-CLI` (`F-FW-CLI-005-C-001`..`C-005`) and active guidelines -> Verdict: **PASS** (0 defects).
 
 ---
 
@@ -184,45 +185,67 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit & E2E Tests:** `poetry run pytest tests/functional/unit/paccli/ tests/functional/e2e/pacframework/test_e2e_fw_cli.py` -> 60 passed (57 CLI unit + 3 CLI E2E).
+- [x] **Static Code Analysis & Full QA Gate:** `poetry run python run_qa.py` -> 15/15 checks PASSED (97.58s).
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (97.58s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.30s)
+  [PASS]  Pyright Type Check (Framework) (45.63s)
+  [PASS]  ASE Static Compliance Check (47.53s)
+  [PASS]  Pytest Functional (Framework) (59.98s)
+  [PASS]  Pytest E2E (Scene Designer) (19.67s)
+  [PASS]  Pytest E2E (Framework) (15.21s)
+  [PASS]  Pytest Tools (55.36s)
+  [PASS]  Pytest Repository Scripts (15.72s)
+  [PASS]  Pytest Agent Skills (71.19s)
+  [PASS]  Ruff Format Check (Demo Game) (0.33s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.32s)
+  [PASS]  Pyright Type Check (Demo Game) (7.30s)
+  [PASS]  Pytest Functional (Demo Game) (16.76s)
+  [PASS]  Pytest Compliance (Demo Game) (11.94s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 45 agent steps
+- **Phases (Tools & Turns):** Prep: 23 tools (3 user turns) | Impl: 65 tools (1 user turns)
+- **Orientation Overhead:** Impl Orient: 9 calls (before first code edit) | Prep Orient: 23 calls
+- **Total Tool Invocations:** 88
+- **Top Tools:** `read_file`: 26 (29.5%), `run_command`: 18 (20.5%), `edit_file`: 17 (19.3%), `update_focus`: 10 (11.4%), `update_steps`: 6 (6.8%)
+- **Code Churn:** +1514 / -140 lines (Net: +1374, Total: 1654 across 14 files)
+- **Read-to-Write Ratio:** 1.00 | **AST-to-View Ratio:** 0.08 | **Targeted Inspection Ratio:** 0.12
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Poetry Wheel Data Remapping:** `poetry-core>=2.0` rejects `[tool.poetry] packages = [{ include = ..., from = ..., to = ... }]` on directories without Python files (`is not a package`). Placing a minimal `__init__.py` marker (e.g. `docs/user/__init__.py`) and immediately verifying with `poetry build --format wheel` confirms all nested Markdown files bundle cleanly without git duplication.
+- **Static Bundled-Resource Resolution (`CDE-PYT-015`):** `from importlib import resources` is flagged by `CDE-PYT-015`; resolving wheel-bundled package data via static `Path(__file__).resolve().parents[1] / "_bundled_docs" / "user"` works identically in wheel and editable installs while staying 100% static.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
