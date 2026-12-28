@@ -52,6 +52,8 @@ These deterministic checks fail the test run with descriptive assertions wheneve
 | `CDE-INK-003-C-01` | `validate_ink_knots` | Every `ink:<knot>` reference in scenes resolves to a real knot/stitch in the compiled story. |
 | `CDE-INK-003-C-02` | `validate_scene_visible_if_variables` | Every `visible_if` variable in scenes is declared in the Ink story (or inventory duality). |
 | `CDE-INK-003-C-03` | `validate_ink_story_freshness` | Compiled `.ink.json` mtime is newer than all `.ink` sources across recursive `INCLUDE` trees. |
+| `DOC-OBJ-001` | `validate_object_sheet_manifests` | Discovers `Object-Sheet Manifest` files (`assets/shared/objects/`, `assets/scenes/**/objects/`), validates `ObjectSheetManifestModel`, verifies backing PNG existence, and checks every `ObjectRegionModel` `(x, y, width, height)` lies strictly within the PNG dimensions. |
+| `DOC-SPR-001` | `validate_sprite_manifests` | Discovers `Sprite-Sheet Manifest` files (`assets/shared/sprites/`, `assets/scenes/**/sprites/`, skipping `*_definition.{yaml,yml,json}`), validates `SpriteManifestModel`, verifies backing PNG existence, and checks frame grid coordinates fit within the PNG dimensions. |
 
 ---
 
@@ -88,13 +90,15 @@ poetry run pytest -p pacframework.testing.pytest_plugin --pac-game-root=demo_gam
 
 ## 5. Pre-Production Lifecycle Sync Validators (`doc/` to `assets/`)
 
-When a standalone game project follows the official Game Production Ecosystem layout (`<game_root>/doc/`), `pytest_plugin.py` automatically activates three lifecycle sync validators (remaining a silent no-op when `doc/` is absent):
+When a standalone game project follows the official Game Production Ecosystem layout (`<game_root>/doc/`), `pytest_plugin.py` automatically activates five lifecycle sync validators (remaining a silent no-op when `doc/` is absent):
 
 | Rule ID | Validator Function | What It Enforces |
 | :--- | :--- | :--- |
 | `PRE-CFG-001` | `validate_game_scope_config_sync` | Non-template `doc/00_concept/game_scope.md` (`Virtual Resolution`, `pixel_perfect_filter`) matches `assets/config/game_config.{yaml,json}`. |
 | `PRE-PUZ-001` | `validate_preproduction_puzzle_sync` | Non-placeholder rows in `doc/02_puzzles/items_design.md` and `state_flags.md` match `assets/shared/inventory/items.{yaml,yml,json}` and `assets/shared/story/common.ink` (`DR-006`). |
 | `PRE-TRK-001` | `validate_asset_tracker_scene_coverage` | Every discovered `Scene Bundle` (`scene_id`) under `assets/scenes/` is tracked in `doc/06_production/asset_tracker.md`. |
+| `PRE-STB-001` | `validate_storyboard_bundle_sync` | Non-placeholder `doc/04_storyboard/zones/<zone>/<scene_id>/scene_brief.md` entries are listed in `doc/06_production/asset_tracker.md` (when present) and match the `<zone>` of any corresponding runtime `Scene Bundle` under `assets/scenes/`. |
+| `PRE-LPC-001` | `validate_lpc_sprite_credits` | Any `Sprite-Sheet Manifest` under `assets/` whose backing PNG is a standard `832x1344` LPC sheet has non-empty companion `<stem>_credits.csv` and `<stem>_credits.txt` files when canonical pre-production directories (`doc/03_art_bible/` or `doc/06_production/`) exist. |
 
 ---
 
@@ -103,8 +107,8 @@ When a standalone game project follows the official Game Production Ecosystem la
 | Feature ID | Specification | Summary |
 | :--- | :--- | :--- |
 | `F-FW-TESTING-001` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | Zero-boilerplate pytest plugin, `--pac-game-root`, `--disable-pac-compliance`, fixtures, and auto-discovery. |
-| `F-FW-TESTING-002` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | 7 hard content integrity validators across config, assets, scenes, items, and Ink story. |
+| `F-FW-TESTING-002` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | 9 hard content integrity validators across config, assets, scenes, items, Ink story, Object Sheets, and Sprite Sheets. |
 | `F-FW-TESTING-003` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | Extended i18n hard validators (`I18N-DUP-001`, `I18N-VAL-001`, `I18N-REF-001`). |
 | `F-FW-TESTING-004` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | 5 non-blocking `PACContentAdvisoryWarning` hygiene checks (`ADV-SIZE-001`, `ADV-I18N-001..003`, `ADV-INK-001`). |
-| `F-FW-TESTING-005` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | Auto-detected pre-production lifecycle sync validators (`PRE-CFG-001`, `PRE-PUZ-001`, `PRE-TRK-001`) when `<game_root>/doc/` exists. |
+| `F-FW-TESTING-005` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | Auto-detected pre-production lifecycle sync validators (`PRE-CFG-001`, `PRE-PUZ-001`, `PRE-TRK-001`, `PRE-STB-001`, `PRE-LPC-001`) when `<game_root>/doc/` exists. |
 | `F-FW-I18N-004` | [FW-I18N](../../../product/specs/fw/FW-I18N.md) | `validate_i18n_parity` automated translation completeness & parity validation. |

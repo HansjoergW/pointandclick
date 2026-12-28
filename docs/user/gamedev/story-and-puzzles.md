@@ -22,7 +22,7 @@ Great Point & Click Adventures lock **story beats**, **puzzle dependencies**, an
 ### Story & World (`doc/01_story/`)
 - **`story_overview.md`:** High-level 3-act synopsis, inciting incident, midpoint turn, climax, and ending(s).
 - **`world_bible.md`:** Setting, lore, world rules, chronology, and a concise table of **Zones** (each mapping to `assets/scenes/<zone>/`).
-- **`characters/<char_id>.md`:** One sheet per major character (`player.md`, `sheriff.md`, etc.) covering role, motivation, speech/voice style, visual appearance (used directly by `lpc-character-builder`), and which Scenes they appear in (`shared/sprites/` vs. scene-local `sprites/`).
+- **`characters/<char_id>.md`:** One sheet per major character (`player.md`, `sheriff.md`, etc.) covering role, motivation, speech/voice style, visual appearance (used directly by `lpc-sprite-builder`), and which Scenes they appear in (`shared/sprites/` vs. scene-local `sprites/`).
 - **`acts/act_XX_<slug>.md`:** Dramatic beat sheet per Act, explicitly flagging any **major multi-scene cutscenes** (Intro, Act transitions, Finale).
 
 ---

@@ -45,7 +45,7 @@ Each phase pairs with dedicated game-authoring skills inside your standalone gam
 | Phase 4 | `scene-storyboarder` | Creates `world_map.md`, `zone_overview.md`, per-Scene `scene_brief.md`, and cutscene beat tables |
 | Phase 5 | `scene-parallax-generator` | Generates L1 opaque + L2–L4 transparent parallax PNGs with Pillow post-processing |
 | Phase 5 | `object-sheet-builder` | Packs static props into `Object Sheet` PNGs and generates `Object-Sheet Manifest` YAML |
-| Phase 5 | `lpc-character-builder` | Builds character spritesheets, manifests, and LPC credits via `pac sprite build` |
+| Phase 5 | `lpc-sprite-builder` | Builds character spritesheets, manifests, and LPC credits via `pac sprite build` |
 | Phase 6 | `scene-assembler` | Scaffolds schema-valid `scene.yaml` (layers, drawables, Hotspots, cutscenes) for `pacdesigner` |
 | Phase 6 | `ink-narrative-writer` | Writes `<scene_id>/story.ink`, registers `INCLUDE` in `main.ink`, and compiles Ink |
 | Phase 7 | `game-qa-validator` | Audits `i18n` catalogs, executes `pacframework.testing.pytest_plugin`, updates `asset_tracker.md` |
