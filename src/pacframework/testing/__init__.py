@@ -32,6 +32,10 @@ from pacframework.testing.validators_i18n import (
 from pacframework.testing.validators_items import (
     validate_item_narrative_duality,
 )
+from pacframework.testing.validators_media import (
+    validate_object_sheet_manifests,
+    validate_sprite_manifests,
+)
 from pacframework.testing.validators_preproduction import (
     validate_asset_tracker_scene_coverage,
     validate_game_scope_config_sync,
@@ -77,7 +81,9 @@ __all__ = [
     "validate_ink_knots",
     "validate_ink_story_freshness",
     "validate_item_narrative_duality",
+    "validate_object_sheet_manifests",
     "validate_preproduction_puzzle_sync",
     "validate_scene_drawing_ids",
     "validate_scene_visible_if_variables",
+    "validate_sprite_manifests",
 ]

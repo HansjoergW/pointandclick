@@ -27,6 +27,10 @@ from pacframework.testing.validators_i18n import (
 from pacframework.testing.validators_items import (
     validate_item_narrative_duality,
 )
+from pacframework.testing.validators_media import (
+    validate_object_sheet_manifests,
+    validate_sprite_manifests,
+)
 from pacframework.testing.validators_preproduction import (
     build_preproduction_checks,
 )
@@ -395,6 +399,20 @@ class PACComplianceFile(pytest.File):
             return items
 
         items.extend(self._collect_config_items(config=config))
+        items.append(
+            self._make_item(
+                name="test_object_sheet_manifests",
+                compliance_id="DOC-OBJ-001",
+                validator_func=lambda: validate_object_sheet_manifests(game_root=game_root),
+            )
+        )
+        items.append(
+            self._make_item(
+                name="test_sprite_manifests",
+                compliance_id="DOC-SPR-001",
+                validator_func=lambda: validate_sprite_manifests(game_root=game_root),
+            )
+        )
         for name, cid, check_fn in build_preproduction_checks(game_root=game_root, config=config):
             items.append(self._make_item(name=name, compliance_id=cid, validator_func=check_fn))
         return items

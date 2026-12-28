@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-27T16:42:58.653799+00:00",
+  "generated_at": "2026-12-28T08:40:05.207886+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1420,7 +1420,7 @@
     "src/pacframework/testing/__init__.py": {
       "summary": "Testing utilities and validation helpers for PACFramework and game implementations.",
       "layer": "testing",
-      "hash": "sha256:405ae22f26f2c15f765b994cf970f8d3001b46923e40d3635587d44f5027593c",
+      "hash": "sha256:c2d903acbf9d94e1e35f81fe919852114fadce3a18e920ba27021618dce3c25a",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
@@ -1450,15 +1450,17 @@
         "validate_ink_knots",
         "validate_ink_story_freshness",
         "validate_item_narrative_duality",
+        "validate_object_sheet_manifests",
         "validate_preproduction_puzzle_sync",
         "validate_scene_drawing_ids",
-        "validate_scene_visible_if_variables"
+        "validate_scene_visible_if_variables",
+        "validate_sprite_manifests"
       ]
     },
     "src/pacframework/testing/pytest_plugin.py": {
       "summary": "Pytest plugin providing automated zero-boilerplate compliance checks for PAC games.",
       "layer": "testing",
-      "hash": "sha256:bea0adf6c0c0ab493779ba17352cda4aea2dad3fbcc666cda56f480be781148c",
+      "hash": "sha256:9d80d7adbb1320dccfaec3bf072300f020fa4d40d1c23eaf82f5e67f4da54e06",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
@@ -1511,6 +1513,15 @@
       "hash": "sha256:5271a773ae9156ee3c67914e2233df6c51195ff46163e79db337820d859928e1",
       "symbols": [
         "validate_item_narrative_duality"
+      ]
+    },
+    "src/pacframework/testing/validators_media.py": {
+      "summary": "Hard media manifest validators (Object-Sheet and Sprite-Sheet) for PAC game projects.",
+      "layer": "testing",
+      "hash": "sha256:02826fbb3f9158f1c21a1d0ecb2b91ebeb6941593144297c64da868eab5f4f1d",
+      "symbols": [
+        "validate_object_sheet_manifests",
+        "validate_sprite_manifests"
       ]
     },
     "src/pacframework/testing/validators_preproduction.py": {

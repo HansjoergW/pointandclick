@@ -57,7 +57,7 @@ Deliver Stage 2 storyboard, cutscene, and asset production tooling as one cohesi
 2. Build and verify the Stage 2 Game-Dev Skills (`scene-storyboarder` / `SKL-04`, `scene-parallax-generator` / `SKL-05` with deterministic Pillow post-processing script, `object-sheet-builder` / `SKL-06` with deterministic Pillow sheet packer) and upgrade the existing `lpc-sprite-builder` (`SKL-07`) inside `C:\ieu\projects\pac-demo-project\.agents\skills/`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Media Manifest Hard Validators (`F-FW-TESTING-002-C-006`, `F-FW-TESTING-002-C-007`):**
+- [x] **Media Manifest Hard Validators (`F-FW-TESTING-002-C-006`, `F-FW-TESTING-002-C-007`):**
   - `validate_object_sheet_manifests` (`DOC-OBJ-001`) discovers all `Object-Sheet Manifest` files under `assets/shared/objects/` and `assets/scenes/**/objects/`, validates schema via `ObjectSheetManifestModel`, verifies backing PNG existence, and verifies via Pillow that every `ObjectRegionModel` `(x, y, width, height)` lies strictly within the backing PNG dimensions.
   - `validate_sprite_manifests` (`DOC-SPR-001`) discovers all `Sprite-Sheet Manifest` files under `assets/shared/sprites/` and `assets/scenes/**/sprites/` (skipping non-manifest build configs such as `*_definition.yaml`), validates schema via `SpriteManifestModel`, verifies backing spritesheet PNG existence, and checks that declared frame grid coordinates fit within the backing PNG dimensions.
   - Both validators are wired into `pytest_plugin.py` and pass cleanly against `demo_game/`.
@@ -80,8 +80,8 @@ Deliver Stage 2 storyboard, cutscene, and asset production tooling as one cohesi
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-TESTING-002-C-006` | Constraint | `validate_object_sheet_manifests` (`DOC-OBJ-001`) validates Object-Sheet Manifest schema, backing PNG existence, and Pillow pixel region bounds. | [ ] | [ ] | [ ] |
-| `F-FW-TESTING-002-C-007` | Constraint | `validate_sprite_manifests` (`DOC-SPR-001`) validates Sprite-Sheet Manifest schema, backing PNG existence, and frame grid bounds (skipping `*_definition.yaml`). | [ ] | [ ] | [ ] |
+| `F-FW-TESTING-002-C-006` | Constraint | `validate_object_sheet_manifests` (`DOC-OBJ-001`) validates Object-Sheet Manifest schema, backing PNG existence, and Pillow pixel region bounds. | [x] | [x] | [ ] |
+| `F-FW-TESTING-002-C-007` | Constraint | `validate_sprite_manifests` (`DOC-SPR-001`) validates Sprite-Sheet Manifest schema, backing PNG existence, and frame grid bounds (skipping `*_definition.yaml`). | [x] | [x] | [ ] |
 | `F-FW-TESTING-005-C-005` | Constraint | `validate_storyboard_bundle_sync` (`PRE-STB-001`) validates `doc/04_storyboard/zones/<zone>/<scene_id>/scene_brief.md` against `asset_tracker.md` and runtime `Scene Bundle` zone placement. | [ ] | [ ] | [ ] |
 | `F-FW-TESTING-005-C-006` | Constraint | `validate_lpc_sprite_credits` (`PRE-LPC-001`) validates companion `*_credits.csv` and `*_credits.txt` attribution files for `832x1344` LPC sheets in `doc/`-enabled projects. | [ ] | [ ] | [ ] |
 
@@ -106,7 +106,7 @@ Deliver Stage 2 storyboard, cutscene, and asset production tooling as one cohesi
     - Source: `docs/product/specs/fw/FW-TESTING.md`, `docs/product/usecases/fw/e2e_coverage.yaml`
     - Tests: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` + `e2e-coverage --context fw --only-uncovered`
     - Gate: Spec hashes regenerated & valid -> `git commit`
-  - [ ] **WP2: Media Manifest Hard Validators (`validators_media.py`) & Pytest Plugin Wiring**
+  - [x] **WP2: Media Manifest Hard Validators (`validators_media.py`) & Pytest Plugin Wiring**
     - Source: `src/pacframework/testing/validators_media.py` (NEW), `src/pacframework/testing/__init__.py`, `src/pacframework/testing/pytest_plugin.py`
     - Tests: `tests/functional/unit/pacframework/testing/test_validators_media.py` (NEW), `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
     - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/ demo_game/tests/` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -154,17 +154,21 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Media Manifest Hard Validators (`pacframework.testing`)**
+  - [NEW] [validators_media.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_media.py)
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/__init__.py)
+  - [MODIFY] [pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/pytest_plugin.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [test_validators_media.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_media.py)
+  - [MODIFY] [test_pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_pytest_plugin.py)
 - [ ] **Integration & Smoke Tests**
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Moved TASK-330 to `active/` (`IN_PROGRESS`) on branch `feat/task-330-stage-2-asset-validators-and-skills`. Added `validators_media.py` to `FW-TESTING.md` scope/references and registered `F-FW-TESTING-002-C-006..007` and `F-FW-TESTING-005-C-005..006` in `docs/product/usecases/fw/e2e_coverage.yaml`. Verified `DOC-SPC-002` (0 violations) and `e2e-coverage --context fw --only-uncovered` (0 uncovered).
+- **WP2:** Implemented `validate_object_sheet_manifests` (`DOC-OBJ-001`) and `validate_sprite_manifests` (`DOC-SPR-001`) in `src/pacframework/testing/validators_media.py`, wired into `PACComplianceFile.collect()` and `__init__.py`, and added unit tests in `test_validators_media.py` and `test_pytest_plugin.py`. Verified 78 unit tests pass + 21 `demo_game` plugin compliance checks pass + `run_qa.py --preflight` pass.
 
 ---
 
