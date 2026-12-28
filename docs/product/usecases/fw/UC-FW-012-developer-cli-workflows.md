@@ -46,6 +46,15 @@ traceability:
 | 1 | `run_pac` | `["preview", "--help"]` / dry validation against missing scene | Help prints cleanly (exit `0`); invalid/missing scene path fails with non-zero exit code and actionable error message. |
 | 2 | `run_pac` | `["sprite", "build", "--help"]` | Command entrypoint is registered and reports expected options cleanly. |
 
+### Scenario C: Bundled User Documentation Lookup (`pac docs`)
+
+| Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
+| :--- | :--- | :--- | :--- |
+| 1 | `run_pac` | `["docs", "path"]` | Exits with code `0` and prints the resolved absolute documentation root (honoring `PAC_DOCS_DIR` when set, failing fast if invalid). |
+| 2 | `run_pac` | `["docs", "list", "--section", "gamedev"]` | Exits with code `0` and prints deterministically sorted POSIX topic paths filtered to `gamedev/`. |
+| 3 | `run_pac` | `["docs", "read", "gamedev/README"]` | Exits with code `0` and prints the topic's full UTF-8 content; rejects path traversal (`../`) and unknown topics with non-zero exit code. |
+| 4 | `run_pac` | `["docs", "search", "<query>", "--section", "framework", "--max-results", "5"]` | Exits with code `0` and prints concise `topic:line: excerpt` matches (or a clean no-match message). |
+
 ---
 
 ## 3. Boundary & Error Scenarios

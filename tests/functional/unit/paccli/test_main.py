@@ -31,6 +31,7 @@ def test_cli_help(help_flag: str) -> None:
     assert "info" in result.output
     assert "schema" in result.output
     assert "lpc" in result.output
+    assert "docs" in result.output
     assert "-h, --help" in result.output
 
 

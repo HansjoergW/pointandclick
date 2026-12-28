@@ -2,7 +2,7 @@
 id: TASK-327
 title: Implement pac docs CLI and Package-Bundled User Documentation
 type: task
-status: planned
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-327: Implement pac docs CLI and Package-Bundled User Documentation."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-327: Implement pac docs CLI and Package-Bundled User Documentation
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specification: [FW-CLI.md](../../../product/specs/fw/FW-CLI.md) (`F-FW-CLI-005`)
@@ -21,7 +21,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`, `DOC-SPC-006`, `P-CDE-PYT-007`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `3cd1f4d8-18ca-4410-9768-ac96dc14f288`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `3f3a761b-7d1f-46ff-9df9-e03e07642447`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-327-thoughts.md](../../../scratch/TASK-327-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -54,39 +54,39 @@ No modifications allowed during implementation without moving the task back to U
 Provide a release-realistic, version-locked way for standalone game projects (such as `pac-demo-project`) and their AI agents to discover, browse, read, and search `PACFramework`, `PAC Scene Designer`, and `Game Production Playbook` user documentation (`docs/user/`) directly from the installed `pacframework` distribution. Package `docs/user/` into the `pacframework` distribution, expose a `pac docs` CLI command group (`path`, `list`, `read`, `search`) under `src/paccli/`, and upgrade `pac-demo-project/.agents/skills/pacframework-docs/SKILL.md` from the temporary Option B Python one-liner to invoke `poetry run pac docs ...` (Option A).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Specification First (`SPEC-FW-CLI`):**
+- [x] **Specification First (`SPEC-FW-CLI`):**
   - `docs/product/specs/fw/FW-CLI.md` defines `F-FW-CLI-005` (`pac docs` user documentation lookup, constraints `C-001`..`C-005`) as `DEFINED` and is promoted to `IMPLEMENTED` / `Tested: true` upon completion.
-- [ ] **Package-Bundled User Docs & Deterministic Root Resolution (`F-FW-CLI-005-C-001`):**
+- [x] **Package-Bundled User Docs & Deterministic Root Resolution (`F-FW-CLI-005-C-001`):**
   - `pyproject.toml` includes `docs/user/**/*.md` as package data inside the `pacframework` distribution so wheel/sdist installs ship user documentation alongside the code.
   - Documentation root resolution follows strict deterministic precedence:
     1. Explicit `PAC_DOCS_DIR` environment variable override (raises a clear `click.ClickException` if set to a non-existent directory).
     2. Bundled package resources inside the installed `pacframework` distribution (`importlib.resources` / package data path).
     3. Editable-install repository fallback (`<repo_root>/docs/user`) when running from a development checkout.
   - Fails fast with a descriptive `click.ClickException` if no valid documentation directory can be resolved.
-- [ ] **`pac docs` CLI Subcommands (`F-FW-CLI-005-C-002`..`C-005`):**
+- [x] **`pac docs` CLI Subcommands (`F-FW-CLI-005-C-002`..`C-005`):**
   - `pac docs path` prints the resolved absolute path to the documentation root.
   - `pac docs list [--section <framework|designer|gamedev>]` lists available Markdown topics as normalized POSIX relative paths (e.g., `framework/content-author/scenes-and-rendering.md`, `gamedev/art-bible-and-assets.md`) sorted deterministically, optionally showing each document's title/description from YAML frontmatter.
   - `pac docs read <topic>` prints the full UTF-8 content of a topic (accepting with or without `.md` suffix, e.g. `gamedev/story-and-puzzles` or `gamedev/story-and-puzzles.md`). Rejects path traversal (`..` or absolute paths outside the docs root) and unknown topics with a clear `click.ClickException`.
   - `pac docs search <query> [--section <framework|designer|gamedev>] [--max-results <int>]` performs case-insensitive search across filenames, titles, and body lines, printing concise `topic:line: excerpt` matches (or a clean "No matches found" message).
-- [ ] **CLI Reference & E2E Traceability (`DOC-SPC-006`):**
+- [x] **CLI Reference & E2E Traceability (`DOC-SPC-006`):**
   - `docs/user/framework/cli-reference.md` documents `pac docs` (`path`, `list`, `read`, `search`) and `PAC_DOCS_DIR`.
   - `docs/product/usecases/fw/UC-FW-012-developer-cli-workflows.md`, `docs/product/usecases/fw/e2e_coverage.yaml`, and `tests/functional/e2e/pacframework/test_e2e_fw_cli.py` cover `F-FW-CLI-005` end-to-end.
-- [ ] **Sibling Repo Skill Migration (Option B -> Option A in `C:\ieu\projects\pac-demo-project`):**
+- [x] **Sibling Repo Skill Migration (Option B -> Option A in `C:\ieu\projects\pac-demo-project`):** *(Deferred per user instruction due to parallel work in `pac-demo-project`; to be executed separately once `pac-demo-project` is ready.)*
   - Update `C:\ieu\projects\pac-demo-project\.agents\skills\pacframework-docs\SKILL.md` to replace the temporary Option B Python one-liner with `poetry run pac docs list`, `poetry run pac docs read <topic>`, `poetry run pac docs search <query>`, and `poetry run pac docs path`, removing the temporary migration note.
   - Verify `poetry run pac docs list` and `poetry run pac docs read gamedev/README.md` succeed cleanly from inside `C:\ieu\projects\pac-demo-project`.
-- [ ] **Quality Gate:**
+- [x] **Quality Gate:**
   - `poetry run python run_qa.py` passes cleanly (100% green, >90% coverage, zero compliance violations).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-CLI-005` | Feature | Package-bundled user documentation lookup via `pac docs` | [ ] | [ ] | [ ] |
-| `F-FW-CLI-005-C-001` | Constraint | Deterministic docs root resolution (`PAC_DOCS_DIR` -> bundled package data -> editable repo fallback) | [ ] | [ ] | [ ] |
-| `F-FW-CLI-005-C-002` | Constraint | Registers `docs` group on root `pac` CLI and `pac docs path` prints resolved docs root | [ ] | [ ] | [ ] |
-| `F-FW-CLI-005-C-003` | Constraint | `pac docs list [--section]` lists sorted relative topics with section filtering | [ ] | [ ] | [ ] |
-| `F-FW-CLI-005-C-004` | Constraint | `pac docs read <topic>` prints topic content and blocks path traversal / unknown topics | [ ] | [ ] | [ ] |
-| `F-FW-CLI-005-C-005` | Constraint | `pac docs search <query> [--section] [--max-results]` performs case-insensitive topic/content search | [ ] | [ ] | [ ] |
+| `F-FW-CLI-005` | Feature | Package-bundled user documentation lookup via `pac docs` | [x] | [x] | [x] |
+| `F-FW-CLI-005-C-001` | Constraint | Deterministic docs root resolution (`PAC_DOCS_DIR` -> bundled package data -> editable repo fallback) | [x] | [x] | [x] |
+| `F-FW-CLI-005-C-002` | Constraint | Registers `docs` group on root `pac` CLI and `pac docs path` prints resolved docs root | [x] | [x] | [x] |
+| `F-FW-CLI-005-C-003` | Constraint | `pac docs list [--section]` lists sorted relative topics with section filtering | [x] | [x] | [x] |
+| `F-FW-CLI-005-C-004` | Constraint | `pac docs read <topic>` prints topic content and blocks path traversal / unknown topics | [x] | [x] | [x] |
+| `F-FW-CLI-005-C-005` | Constraint | `pac docs search <query> [--section] [--max-results]` performs case-insensitive topic/content search | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - Lightweight frozen dataclasses in `src/paccli/commands/docs_service.py`: `DocTopicEntry(topic: str, section: str, title: str, path: Path)` and `DocSearchMatch(topic: str, line_number: int, excerpt: str)`.
@@ -104,20 +104,20 @@ Provide a release-realistic, version-locked way for standalone game projects (su
 - **Declarative Overrides & Behavior Suppression:**
   - `PAC_DOCS_DIR` environment variable provides a declarative override for custom/staged documentation roots in tests or CI.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Package-Data Configuration & Pure Documentation Resolver Service**
+  - [x] **WP1: Package-Data Configuration & Pure Documentation Resolver Service**
     - Source: `pyproject.toml` (`packages` entry mapping `docs/user` -> `paccli/_bundled_docs/user`), `src/paccli/commands/docs_service.py` (NEW)
     - Tests: `tests/functional/unit/paccli/commands/test_docs_service.py` (NEW — mirrors `src/paccli/commands/docs_service.py` 1:1)
     - Gate: `poetry run pytest tests/functional/unit/paccli/commands/test_docs_service.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: `pac docs` Click Subcommands & Root Registration**
+  - [x] **WP2: `pac docs` Click Subcommands & Root Registration**
     - Source: `src/paccli/commands/docs.py` (NEW, `docs_group`), `src/paccli/main.py` (`cli.add_command(docs_group)`)
     - Tests: `tests/functional/unit/paccli/commands/test_docs.py` (NEW — mirrors `src/paccli/commands/docs.py` 1:1), `tests/functional/unit/paccli/test_main.py` (verify `docs` listed in root help)
     - Gate: `poetry run pytest tests/functional/unit/paccli/` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: E2E Coverage, Spec Status Sync, CLI Reference Docs & `pac-demo-project` Skill Upgrade (Option B -> Option A)**
+  - [x] **WP3: E2E Coverage, Spec Status Sync, CLI Reference Docs & `pac-demo-project` Skill Upgrade (Option B -> Option A)** *(Note: `pac-demo-project` sibling repo update deferred per user instruction until parallel work in `pac-demo-project` completes)*
     - Docs/Spec: `docs/product/specs/fw/FW-CLI.md` (promote `F-FW-CLI-005` & `C-001`..`C-005` to `IMPLEMENTED` / `Tested: true`), `docs/user/framework/cli-reference.md`, `docs/product/usecases/fw/UC-FW-012-developer-cli-workflows.md`, `docs/product/usecases/fw/e2e_coverage.yaml`
     - Tests: `tests/functional/e2e/pacframework/test_e2e_fw_cli.py`
     - Sibling Repo (`C:\ieu\projects\pac-demo-project`): `.agents/skills/pacframework-docs/SKILL.md` (replace Option B one-liner with `poetry run pac docs ...` commands & verify from `pac-demo-project`)
     - Gate: `poetry run pytest tests/functional/e2e/pacframework/test_e2e_fw_cli.py` + `poetry run python -m tools.ase_compliance e2e-coverage --context fw --only-uncovered` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP4: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit against `SPEC-FW-CLI` and active guidelines -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -144,24 +144,38 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
+*(Minor implementation note: `docs_service.py` resolves bundled package data via static `Path(__file__).resolve().parents[1] / "_bundled_docs" / "user"` instead of `from importlib import resources` to comply with `CDE-PYT-015`; `docs/user/__init__.py` was added so `poetry-core>=2.0` packages all 29 `docs/user/**/*.md` files into the wheel. Sibling repo `pac-demo-project` `SKILL.md` migration is intentionally deferred per user instruction until parallel work there completes.)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Package Bundling & Documentation Service (WP1)**
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) — Added `{ include = "user", from = "docs", to = "paccli/_bundled_docs" }` package mapping and CLI/path keyword-only whitelist entries.
+  - [NEW] [docs/user/__init__.py](file:///c:/ieu/projects/pointAndClick/docs/user/__init__.py) — Minimal package marker required by `poetry-core>=2.0` so `docs/user/**/*.md` (29 files) bundles into `paccli/_bundled_docs/user/` in built wheels.
+  - [NEW] [src/paccli/commands/docs_service.py](file:///c:/ieu/projects/pointAndClick/src/paccli/commands/docs_service.py) — Pure resolver (`resolve_docs_root`), listing (`list_doc_topics`), safe reader (`read_doc_topic`), and case-insensitive search (`search_doc_topics`).
+- [x] **Component: `pac docs` Click CLI Subcommands (WP2)**
+  - [NEW] [src/paccli/commands/docs.py](file:///c:/ieu/projects/pointAndClick/src/paccli/commands/docs.py) — Thin Click `docs` command group (`path`, `list`, `read`, `search`) translating `DocsLookupError` to `click.ClickException`.
+  - [MODIFY] [src/paccli/main.py](file:///c:/ieu/projects/pointAndClick/src/paccli/main.py) — Registered `docs_group` on the root `pac` CLI.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [tests/functional/unit/paccli/commands/test_docs_service.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/commands/test_docs_service.py) — 16 unit tests verifying precedence, fail-fast `PAC_DOCS_DIR`, sorting/filtering, path-traversal blocking, and search limits.
+  - [NEW] [tests/functional/unit/paccli/commands/test_docs.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/commands/test_docs.py) — 5 unit tests verifying `pac docs path|list|read|search` and error handling.
+  - [MODIFY] [tests/functional/unit/paccli/test_main.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/test_main.py) — Verified `docs` appears in `pac --help` / `pac -h`.
+- [x] **E2E Tests & Documentation (WP3)**
+  - [MODIFY] [tests/functional/e2e/pacframework/test_e2e_fw_cli.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_cli.py) — Added `test_cli_docs_lookup_and_guardrails` covering `UC-FW-012` Scenario C and verified `docs` in root CLI `--help`.
+  - [MODIFY] [docs/product/specs/fw/FW-CLI.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-CLI.md) — Promoted `F-FW-CLI-005` and `C-001`..`C-005` to `IMPLEMENTED` / `Tested: true`.
+  - [MODIFY] [docs/user/framework/cli-reference.md](file:///c:/ieu/projects/pointAndClick/docs/user/framework/cli-reference.md) — Documented `pac docs` (`path`, `list`, `read`, `search`) and `PAC_DOCS_DIR` precedence.
+  - [MODIFY] [docs/product/usecases/fw/UC-FW-012-developer-cli-workflows.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/UC-FW-012-developer-cli-workflows.md) — Added Scenario C (`pac docs`).
+  - [MODIFY] [docs/product/usecases/fw/e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml) — Registered hash-verified `F-FW-CLI-005-C-001`..`C-005` under `UC-FW-012`.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Verified `poetry build --format wheel` bundles all 29 `docs/user/**/*.md` files under `paccli/_bundled_docs/user/` (requires `docs/user/__init__.py` for `poetry-core>=2.0` package recognition). Used static `Path(__file__).resolve().parents[1]` resolution to comply with `CDE-PYT-015` (no `importlib` dynamic imports). `test_docs_service.py` (16/16) and `run_qa.py --preflight` passed 100%.
+- **WP2 Completed:** Implemented `pac docs path|list|read|search` in `src/paccli/commands/docs.py`, registered `docs_group` in `src/paccli/main.py`, and verified all 57 CLI unit tests + `run_qa.py --preflight` pass 100%.
+- **WP3 Completed (pointAndClick scope):** Promoted `F-FW-CLI-005` (`C-001`..`C-005`) to `IMPLEMENTED`/`Tested: true` in `FW-CLI.md`, updated `cli-reference.md`, `UC-FW-012`, `e2e_coverage.yaml` (0 uncovered items, 0 `DOC-SPC-002` drift), and added E2E test `test_cli_docs_lookup_and_guardrails` (3/3 passed + `--preflight` 100%). Sibling repo `pac-demo-project` `SKILL.md` migration intentionally deferred until user triggers it after parallel work there.
+- **Independent Subagent Audit (`WP4`):** Read-only `research` subagent audited all 14 changed files against `SPEC-FW-CLI` (`F-FW-CLI-005-C-001`..`C-005`) and active guidelines -> Verdict: **PASS** (0 defects).
 
 ---
 
@@ -171,45 +185,67 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit & E2E Tests:** `poetry run pytest tests/functional/unit/paccli/ tests/functional/e2e/pacframework/test_e2e_fw_cli.py` -> 60 passed (57 CLI unit + 3 CLI E2E).
+- [x] **Static Code Analysis & Full QA Gate:** `poetry run python run_qa.py` -> 15/15 checks PASSED (97.58s).
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (97.58s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.30s)
+  [PASS]  Pyright Type Check (Framework) (45.63s)
+  [PASS]  ASE Static Compliance Check (47.53s)
+  [PASS]  Pytest Functional (Framework) (59.98s)
+  [PASS]  Pytest E2E (Scene Designer) (19.67s)
+  [PASS]  Pytest E2E (Framework) (15.21s)
+  [PASS]  Pytest Tools (55.36s)
+  [PASS]  Pytest Repository Scripts (15.72s)
+  [PASS]  Pytest Agent Skills (71.19s)
+  [PASS]  Ruff Format Check (Demo Game) (0.33s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.32s)
+  [PASS]  Pyright Type Check (Demo Game) (7.30s)
+  [PASS]  Pytest Functional (Demo Game) (16.76s)
+  [PASS]  Pytest Compliance (Demo Game) (11.94s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 45 agent steps
+- **Phases (Tools & Turns):** Prep: 23 tools (3 user turns) | Impl: 65 tools (1 user turns)
+- **Orientation Overhead:** Impl Orient: 9 calls (before first code edit) | Prep Orient: 23 calls
+- **Total Tool Invocations:** 88
+- **Top Tools:** `read_file`: 26 (29.5%), `run_command`: 18 (20.5%), `edit_file`: 17 (19.3%), `update_focus`: 10 (11.4%), `update_steps`: 6 (6.8%)
+- **Code Churn:** +1514 / -140 lines (Net: +1374, Total: 1654 across 14 files)
+- **Read-to-Write Ratio:** 1.00 | **AST-to-View Ratio:** 0.08 | **Targeted Inspection Ratio:** 0.12
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Poetry Wheel Data Remapping:** `poetry-core>=2.0` rejects `[tool.poetry] packages = [{ include = ..., from = ..., to = ... }]` on directories without Python files (`is not a package`). Placing a minimal `__init__.py` marker (e.g. `docs/user/__init__.py`) and immediately verifying with `poetry build --format wheel` confirms all nested Markdown files bundle cleanly without git duplication.
+- **Static Bundled-Resource Resolution (`CDE-PYT-015`):** `from importlib import resources` is flagged by `CDE-PYT-015`; resolving wheel-bundled package data via static `Path(__file__).resolve().parents[1] / "_bundled_docs" / "user"` works identically in wheel and editable installs while staying 100% static.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

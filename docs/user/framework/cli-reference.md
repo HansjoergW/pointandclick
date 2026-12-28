@@ -3,8 +3,8 @@ id: UG-FW-CLI
 title: "`pac` Developer CLI Reference"
 type: userguide
 status: active
-description: Reference for all implemented pac CLI commands including pac info, pac schema export, pac preview, pac sprite build, pac lpc setup, and pac lpc-creator.
-tags: [userguide, framework, cli, schema, preview, sprite, lpc]
+description: Reference for all implemented pac CLI commands including pac info, pac schema export, pac preview, pac sprite build, pac lpc setup, pac lpc-creator, and pac docs.
+tags: [userguide, framework, cli, schema, preview, sprite, lpc, docs]
 ---
 
 # `pac` Developer CLI Reference
@@ -21,7 +21,7 @@ poetry run pac --version
 poetry run python -m paccli --help
 ```
 
-Registered subcommands: `info`, `schema`, `preview`, `sprite`, `lpc`, and `lpc-creator`.
+Registered subcommands: `info`, `schema`, `preview`, `sprite`, `lpc`, `lpc-creator`, and `docs`.
 
 ---
 
@@ -163,6 +163,41 @@ poetry run pac lpc-creator
 
 ---
 
+## `pac docs`
+
+Resolves, lists, reads, and searches the bundled `PACFramework`, `PAC Scene Designer`, and `Game Production Playbook` user documentation directly from the installed `pacframework` distribution — enabling standalone game projects and AI agents to query version-locked documentation without hardcoded sibling repository paths.
+
+### Documentation Root Resolution Precedence
+
+1. **`PAC_DOCS_DIR` environment variable:** Explicit override directory (fails fast with an error if set to a non-existent path).
+2. **Bundled package data:** `paccli/_bundled_docs/user/` packaged inside the installed `pacframework` wheel.
+3. **Editable-install fallback:** `<repo_root>/docs/user/` when running from a development checkout.
+
+### Subcommands
+
+| Command | Options | Description |
+| :--- | :--- | :--- |
+| `pac docs path` | *(none)* | Prints the resolved absolute path of the documentation root directory. |
+| `pac docs list` | `-s`, `--section <framework\|designer\|gamedev>` | Lists available Markdown topics as sorted POSIX relative paths with titles. |
+| `pac docs read <topic>` | *(none)* | Prints the full UTF-8 content of a topic (accepts with or without `.md`; blocks path traversal). |
+| `pac docs search <query>` | `-s`, `--section <section>`; `-n`, `--max-results <int>` (default `25`) | Performs case-insensitive search across topic paths, titles, and body lines (`topic:line: excerpt`). |
+
+```powershell
+# Inspect resolved documentation root
+poetry run pac docs path
+
+# List all Game Production Playbook topics
+poetry run pac docs list --section gamedev
+
+# Read a specific topic (with or without .md suffix)
+poetry run pac docs read gamedev/story-and-puzzles
+
+# Search across framework docs
+poetry run pac docs search "Walkbox" --section framework --max-results 10
+```
+
+---
+
 ## Spec Traceability
 
 | Feature ID | Specification | Summary |
@@ -171,5 +206,6 @@ poetry run pac lpc-creator
 | `F-FW-CLI-002` | [FW-CLI](../../product/specs/fw/FW-CLI.md) | `pac schema export` Draft-07 JSON/YAML export for all 7 registered Pydantic models (including `object_sheet`). |
 | `F-FW-CLI-003` | [FW-CLI](../../product/specs/fw/FW-CLI.md) | `pac preview` isolated scene preview launcher and scene ID precedence. |
 | `F-FW-CLI-004` | [FW-CLI](../../product/specs/fw/FW-CLI.md) | `pac sprite build` LPC spritesheet compilation and companion `SpriteManifestModel` export. |
+| `F-FW-CLI-005` | [FW-CLI](../../product/specs/fw/FW-CLI.md) | `pac docs` package-bundled user documentation lookup (`path`, `list`, `read`, `search`) and `PAC_DOCS_DIR` precedence. |
 | `F-FW-LPC-CLI-001` | [FW-LPC-CLI](../../product/specs/fw/FW-LPC-CLI.md) | `pac lpc setup` automated Universal LPC spritesheet download, flattening, licensing, verification, and example generation. |
 | `F-FW-LPC-CLI-002` | [FW-LPC-CLI](../../product/specs/fw/FW-LPC-CLI.md) | `pac lpc-creator` standalone LPC Sprite Creator GUI launcher. |

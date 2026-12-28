@@ -1,0 +1,123 @@
+{
+  "ast_inspection_count": 2,
+  "ast_to_view_ratio": 0.08,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 86659,
+    "src_avg_lines_per_module": 168.5,
+    "src_files": 292,
+    "src_lines": 49216,
+    "test_avg_lines_per_module": 135.2,
+    "test_files": 322,
+    "test_lines": 43543,
+    "test_to_code_ratio": 0.88,
+    "tools_lines": 17526,
+    "total_code_lines": 92759
+  },
+  "commit_hash": "ca28719c273418e0a8c925b590aa8fb7cd27b5f4",
+  "commit_timestamp": "2026-12-27T07:17:41+01:00",
+  "effort_to_churn_ratio": 5.3,
+  "failed_commands_count": 0,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1469.0,
+  "impl_cache_read_tokens": 4427856,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 197016,
+  "impl_orientation_calls": 9,
+  "impl_output_tokens": 48562,
+  "impl_tokens_per_100_churn": 14847.5,
+  "impl_tool_calls": 65,
+  "impl_user_turns": 1,
+  "inspected_lines_count": 1664,
+  "inspection_loops": [],
+  "lines_added": 1514,
+  "lines_deleted": 140,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 14,
+  "module_map_inspections": 1,
+  "net_lines_changed": 1374,
+  "orientation_tool_calls_before_first_edit": 9,
+  "planner_turns": 45,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 23,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 23,
+  "prep_user_turns": 3,
+  "re_edited_files_count": 3,
+  "read_to_write_ratio": 1.0,
+  "recommendations": [
+    "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.12,
+  "task_id": "TASK-327",
+  "task_title": "Implement pac docs CLI and Package-Bundled User Documentation",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 2,
+    "edit_file": 17,
+    "invoke_subagent": 1,
+    "manage_task": 1,
+    "read_file": 26,
+    "run_command": 18,
+    "search_web": 1,
+    "update_focus": 10,
+    "update_steps": 6,
+    "write_file": 6
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-327-implement-pac-docs-cli-and-package-bundled-user-documentation.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/lessons_learned.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-328-build-stage-1-game-dev-pre-production-skills-in-pac-demo-project.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-329-implement-remove-item-ink-event-and-item-on-item-ui-combining.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 147,
+  "total_tokens_per_100_churn": 14847.5,
+  "total_tool_calls": 88,
+  "user_turns": 4
+}

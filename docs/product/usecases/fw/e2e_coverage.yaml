@@ -479,6 +479,21 @@ covered:
   F-FW-CLI-004-C-001:
     hash: "c356f"
     by: [UC-FW-012]
+  F-FW-CLI-005-C-001:
+    hash: "5d2c9"
+    by: [UC-FW-012]
+  F-FW-CLI-005-C-002:
+    hash: "18a67"
+    by: [UC-FW-012]
+  F-FW-CLI-005-C-003:
+    hash: "e5458"
+    by: [UC-FW-012]
+  F-FW-CLI-005-C-004:
+    hash: "0154b"
+    by: [UC-FW-012]
+  F-FW-CLI-005-C-005:
+    hash: "16cfb"
+    by: [UC-FW-012]
 
 implicit:
   F-FW-ENGINE-BOOTSTRAP-003-C-003:

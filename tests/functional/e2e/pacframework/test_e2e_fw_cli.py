@@ -22,7 +22,7 @@ def test_cli_info_and_schema_export(cli_driver: CliAppDriver) -> None:
     driver.step("Step 1: Verify root pac CLI subcommands and --version flag")
     driver.run_pac(args=["--help"])
     driver.assert_exit_code(code=0)
-    for subcmd in ("info", "schema", "preview", "sprite", "lpc-creator"):
+    for subcmd in ("info", "schema", "preview", "sprite", "lpc-creator", "docs"):
         assert subcmd in driver.stdout
 
     driver.run_pac(args=["--version"])
@@ -180,3 +180,64 @@ def test_cli_preview_precedence_and_valid_sprite_build(
     driver.run_pac(args=["schema", "export", "--out-dir", str(blocking_file)])
     assert driver.exit_code != 0
     assert blocking_file.read_text(encoding="utf-8") == "occupied"
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-FW-012")
+def test_cli_docs_lookup_and_guardrails(
+    cli_driver: CliAppDriver,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """UC-FW-012 Scenario C: pac docs path, list, read, search, PAC_DOCS_DIR override, and traversal guardrails."""
+    driver = cli_driver
+    monkeypatch.delenv("PAC_DOCS_DIR", raising=False)
+
+    driver.step("Step 1: Verify pac docs path resolves the repository user docs root by default")
+    driver.run_pac(args=["docs", "path"])
+    driver.assert_exit_code(code=0)
+    resolved_root = driver.stdout.strip()
+    assert resolved_root.endswith("user")
+
+    driver.step("Step 2: Verify pac docs list and --section filtering against live docs")
+    driver.run_pac(args=["docs", "list", "--section", "gamedev"])
+    driver.assert_exit_code(code=0)
+    assert "gamedev/README.md" in driver.stdout
+    assert "framework/cli-reference.md" not in driver.stdout
+
+    driver.step("Step 3: Verify pac docs read (with/without .md) and path-traversal / unknown-topic rejection")
+    driver.run_pac(args=["docs", "read", "framework/cli-reference"])
+    driver.assert_exit_code(code=0)
+    assert "pac docs" in driver.stdout
+
+    driver.run_pac(args=["docs", "read", "../README.md"])
+    assert driver.exit_code != 0
+
+    driver.run_pac(args=["docs", "read", "gamedev/does-not-exist"])
+    assert driver.exit_code != 0
+
+    driver.step("Step 4: Verify pac docs search with --section, --max-results, and no-match output")
+    driver.run_pac(args=["docs", "search", "PAC_DOCS_DIR", "--section", "framework", "--max-results", "3"])
+    driver.assert_exit_code(code=0)
+    assert "framework/cli-reference.md:" in driver.stdout
+
+    driver.run_pac(args=["docs", "search", "definitely_unmatched_token_xyz_999"])
+    driver.assert_exit_code(code=0)
+    assert "No matches found" in driver.stdout
+
+    driver.step("Step 5: Verify PAC_DOCS_DIR override precedence and invalid override fail-fast")
+    custom_docs = driver.sandbox_root / "custom_docs"
+    (custom_docs / "gamedev").mkdir(parents=True)
+    (custom_docs / "gamedev" / "custom.md").write_text("# Custom Guide\nCustom body.\n", encoding="utf-8", newline="\n")
+    monkeypatch.setenv("PAC_DOCS_DIR", str(custom_docs))
+
+    driver.run_pac(args=["docs", "path"])
+    driver.assert_exit_code(code=0)
+    assert driver.stdout.strip() == str(custom_docs.resolve())
+
+    driver.run_pac(args=["docs", "read", "gamedev/custom"])
+    driver.assert_exit_code(code=0)
+    assert "Custom body." in driver.stdout
+
+    monkeypatch.setenv("PAC_DOCS_DIR", str(driver.sandbox_root / "missing_docs_dir"))
+    driver.run_pac(args=["docs", "path"])
+    assert driver.exit_code != 0

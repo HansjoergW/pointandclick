@@ -9,12 +9,13 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **300** (Chronologically sorted by completion date)
+Total Tasks Tracked: **301** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | 2026-12-27 | `TASK-329` | Implement REMOVE_ITEM Ink Event and I... | 248 (4/65) | 170 (15/155) | 26 | +1384 | -638 | +746 | 1.9:1 | 9 | 290 (48720) | 320 (43171) | `e432983` |
 | 2026-12-27 | `TASK-328` | Implement Pre-Production Lifecycle Va... | 307 (18/95) | 183 (98/85) | 22 | +1624 | -467 | +1157 | 1.6:1 | 7 | 290 (48500) | 320 (42770) | `6e39c88` |
+| 2026-12-27 | `TASK-327` | Implement pac docs CLI and Package-Bu... | 147 (4/45) | 88 (23/65) | 9 | +1514 | -140 | +1374 | 1.0:1 | 3 | 292 (49216) | 322 (43543) | `ca28719` |
 | 2026-12-26 | `TASK-326` | Establish Game Production Ecosystem B... | 408 (30/141) | 218 (16/202) | 15 | +2578 | -556 | +2022 | 0.7:1 | 7 | 289 (48231) | 319 (42532) | `822eb8a` |
 | 2026-12-26 | `TASK-325` | Clean Up Legacy Product Docs and Add ... | 158 (7/55) | 86 (86/86) | 0 | +231 | -84 | +147 | 5.9:1 | 2 | 289 (48231) | 319 (42532) | `d7087fc` |
 | 2026-12-25 | `TASK-324` | Implement Scene-Bundle and Shared-Cor... | 602 (4/146) | 429 (15/414) | 42 | +4894 | -2769 | +2125 | 0.9:1 | 19 | 289 (48231) | 319 (42532) | `e9a9e7a` |
