@@ -1,0 +1,224 @@
+---
+id: TASK-330
+title: Implement Stage 2 Asset Validators and Game-Dev Storyboard and Asset Skills
+type: task
+status: planned
+task_type: FEATURE_IMPLEMENTATION
+description: "Task TASK-330: Implement Stage 2 Asset Validators and Game-Dev Storyboard and Asset Skills."
+tags: [task, feature_implementation]
+---
+
+# TASK-330: Implement Stage 2 Asset Validators and Game-Dev Storyboard and Asset Skills
+
+## metadata
+- **Status:** READY_TO_IMPLEMENT
+- **Task Type:** FEATURE_IMPLEMENTATION
+- **References:** 
+  - Specification: [FW-TESTING.md](../../../product/specs/fw/FW-TESTING.md) (`F-FW-TESTING-002-C-006..007`, `F-FW-TESTING-005-C-005..006`)
+  - Architecture Blueprint: [game_production_ecosystem.md](../../../product/architecture/game_production_ecosystem.md)
+  - Backlog: [game_production_ecosystem_backlog.md](../../../IdeasGathering/game_production_ecosystem_backlog.md) (`B-06a` / `SKL-04`, `B-07a` / `SKL-05`, `B-08a` / `SKL-06`, `SKL-07`)
+  - User Playbook: [storyboard-and-cutscenes.md](../../../user/gamedev/storyboard-and-cutscenes.md), [art-bible-and-assets.md](../../../user/gamedev/art-bible-and-assets.md)
+  - Domain Rules: [domain_rules.md](../../../domain/domain_rules.md) (`DR-007`)
+  - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`)
+- **Traceability & History (For Analysis):**
+  - **Preparation Conversation ID:** `ca186cae-6a8f-4991-89ec-c6a2a48f0a41`
+  - **Implementation Conversation ID:** `None`
+  - **Retrospective Conversation ID:** `None`
+  - **Design & Thought Log:** [TASK-330-thoughts.md](../../../scratch/TASK-330-thoughts.md) (Optional)
+  - **Execution Logs Archive:**
+    - Preparation Logs: [TASK-330-preparation-logs.zip](./TASK-330-preparation-logs.zip) (Optional)
+    - Implementation Logs: [TASK-330-logs.zip](./TASK-330-logs.zip) (Created during implementation archiving)
+    - Retrospective Logs: [TASK-330-retro-logs.zip](./TASK-330-retro-logs.zip) (Optional)
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **Strict 3-Stage Orientation Funnel (Module-Map -> AST MCP -> Targeted View):**
+  1. **Bird's Eye:** Consult `docs/product/architecture/module_map.md` or call `call_mcp_tool(ServerName="ast-inspector", ToolName="ast_get_map", Arguments={})` to identify subsystem responsibilities and package entrypoints before touching unfamiliar modules.
+  2. **AST Navigation (MCP Primary):** Explore package inventories, symbol signatures, methods, docstrings, dependencies, refactoring impact, class hierarchies, and test suites directly via `call_mcp_tool(ServerName="ast-inspector", ...)` (`ast_get_map`, `ast_get_modules`, `ast_find_symbol`, `ast_get_outline`, `ast_get_imports`, `ast_get_signature`, `ast_get_body`, `ast_get_callers`, `ast_get_subclasses`, `ast_get_impact`, `ast_find_tests`, `ast_get_test_func`). Fall back to `inspect_ast.py` CLI only if the MCP server is unavailable.
+  3. **Targeted View Only:** Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited. `view_file` is reserved exclusively for pinpointing exact line ranges immediately before applying edits with `replace_file_content`.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+<!--
+To be filled out during the task planning phase and frozen after review. 
+No modifications allowed during implementation without moving the task back to UNDER_REVIEW.
+-->
+
+### 1. Goal
+Deliver Stage 2 storyboard, cutscene, and asset production tooling as one cohesive package across `pointAndClick` and `pac-demo-project`:
+1. Extend `pacframework.testing` (`SPEC-FW-TESTING`) with hard media manifest validators (`Object-Sheet Manifest` pixel-bounds checks and `Sprite-Sheet Manifest` image/grid checks) and `doc/`-gated Stage 2 pre-production validators (`doc/04_storyboard/` ↔ `asset_tracker.md` / `assets/scenes/` 1:1 mirror and LPC character credits verification) so every PAC game project catches broken manifests, out-of-bounds prop crops, zone mismatches, and missing attributions automatically via `pytest -p pacframework.testing.pytest_plugin --pac-game-root=.`.
+2. Build and verify the Stage 2 Game-Dev Skills (`scene-storyboarder` / `SKL-04`, `scene-parallax-generator` / `SKL-05` with deterministic Pillow post-processing script, `object-sheet-builder` / `SKL-06` with deterministic Pillow sheet packer) and upgrade the existing `lpc-sprite-builder` (`SKL-07`) inside `C:\ieu\projects\pac-demo-project\.agents\skills/`.
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] **Media Manifest Hard Validators (`F-FW-TESTING-002-C-006`, `F-FW-TESTING-002-C-007`):**
+  - `validate_object_sheet_manifests` (`DOC-OBJ-001`) discovers all `Object-Sheet Manifest` files under `assets/shared/objects/` and `assets/scenes/**/objects/`, validates schema via `ObjectSheetManifestModel`, verifies backing PNG existence, and verifies via Pillow that every `ObjectRegionModel` `(x, y, width, height)` lies strictly within the backing PNG dimensions.
+  - `validate_sprite_manifests` (`DOC-SPR-001`) discovers all `Sprite-Sheet Manifest` files under `assets/shared/sprites/` and `assets/scenes/**/sprites/` (skipping non-manifest build configs such as `*_definition.yaml`), validates schema via `SpriteManifestModel`, verifies backing spritesheet PNG existence, and checks that declared frame grid coordinates fit within the backing PNG dimensions.
+  - Both validators are wired into `pytest_plugin.py` and pass cleanly against `demo_game/`.
+- [ ] **Stage 2 Pre-Production Sync Validators (`F-FW-TESTING-005-C-005`, `F-FW-TESTING-005-C-006`):**
+  - `validate_storyboard_bundle_sync` (`PRE-STB-001`) scans non-placeholder `doc/04_storyboard/zones/<zone>/<scene_id>/scene_brief.md` files (when `doc/04_storyboard/zones/` exists), failing if any documented scene is missing from `doc/06_production/asset_tracker.md` (when present) or if a corresponding runtime `Scene Bundle` under `assets/scenes/` resides in a different `<zone>`.
+  - `validate_lpc_sprite_credits` (`PRE-LPC-001`) scans `Sprite-Sheet Manifest` files under `assets/` (when `<game_root>/doc/` exists) whose backing PNG is a standard `832x1344` LPC sheet and fails if companion `<stem>_credits.csv` or `<stem>_credits.txt` attribution files are missing or empty.
+  - Both validators are wired into `build_preproduction_checks()` and remain silent no-ops when `<game_root>/doc/` is absent.
+- [ ] **Stage 2 Game-Dev Skills in `pac-demo-project` (`SKL-04`..`SKL-07`):**
+  - `scene-storyboarder` (`SKL-04`) provides pre-flight context chaining from `00_concept`..`03_art_bible`, bundled templates (`zone_overview_template.md`, `scene_brief_template.md`, `cutscene_template.md`), and exit-gate checks for `world_map.md` connectivity and Two-Tier Cutscene beat tables.
+  - `scene-parallax-generator` (`SKL-05`) provides Dual-Mode (Mode A Prompt-Export default / Mode B optional `image-generator`) 5-block prompt templates plus deterministic `scripts/process_parallax.py` (Pillow crop, nearest-neighbor/crisp resize to target virtual height, L1 100%-opaque verification, and L2/L3/L5 PNG alpha verification, prototyping `CLI-04`).
+  - `object-sheet-builder` (`SKL-06`) provides Dual-Mode prop prompt templates plus deterministic `scripts/pack_object_sheet.py` (Pillow tight-trim/padding/shelf-pack of transparent prop PNGs into a composite `Object Sheet` PNG + `ObjectSheetManifestModel`-valid YAML manifest, prototyping `CLI-03`).
+  - `lpc-sprite-builder` (`SKL-07`, upgraded in place) adds Phase 1/3 character-sheet context chaining (`doc/01_story/characters/<id>.md` + `style_bible.md` + zone palette), an LPC layer discovery helper command, and `doc/06_production/asset_tracker.md` status sync.
+  - `pac-demo-project/.agents/AGENTS.md` and `pac-demo-project/.agents/skills/init-session/SKILL.md` register `SKL-04`..`SKL-07` and Phase 4/5 onboarding checks; `docs/IdeasGathering/game_production_ecosystem_backlog.md` aligns `SKL-07` naming to `lpc-sprite-builder`.
+- [ ] **Verification & QA:**
+  - All new Pillow helper scripts in `pac-demo-project` are smoke-tested on synthetic PNG inputs (without committing temporary artifacts) and produce manifests validated by `validate_object_sheet_manifests`.
+  - `poetry run python run_qa.py` passes cleanly in `pointAndClick` (≥90% coverage, 0 Ruff/Pyright/compliance errors), and `poetry run pytest` passes in `pac-demo-project`.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+
+#### Spec Traceability Matrix
+| Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| `F-FW-TESTING-002-C-006` | Constraint | `validate_object_sheet_manifests` (`DOC-OBJ-001`) validates Object-Sheet Manifest schema, backing PNG existence, and Pillow pixel region bounds. | [ ] | [ ] | [ ] |
+| `F-FW-TESTING-002-C-007` | Constraint | `validate_sprite_manifests` (`DOC-SPR-001`) validates Sprite-Sheet Manifest schema, backing PNG existence, and frame grid bounds (skipping `*_definition.yaml`). | [ ] | [ ] | [ ] |
+| `F-FW-TESTING-005-C-005` | Constraint | `validate_storyboard_bundle_sync` (`PRE-STB-001`) validates `doc/04_storyboard/zones/<zone>/<scene_id>/scene_brief.md` against `asset_tracker.md` and runtime `Scene Bundle` zone placement. | [ ] | [ ] | [ ] |
+| `F-FW-TESTING-005-C-006` | Constraint | `validate_lpc_sprite_credits` (`PRE-LPC-001`) validates companion `*_credits.csv` and `*_credits.txt` attribution files for `832x1344` LPC sheets in `doc/`-enabled projects. | [ ] | [ ] | [ ] |
+
+- **Data Model Changes:** None. Reuses existing `ObjectSheetManifestModel`, `ObjectRegionModel` (`src/pacframework/rendering/object_sheet.py`), and `SpriteManifestModel` (`src/pacframework/rendering/animation/models.py`).
+- **Interface & API Changes:**
+  - New module `src/pacframework/testing/validators_media.py` exporting keyword-only public functions:
+    - `validate_object_sheet_manifests(*, game_root: Path) -> None`
+    - `validate_sprite_manifests(*, game_root: Path) -> None`
+  - Extended `src/pacframework/testing/validators_preproduction.py` exporting keyword-only public functions:
+    - `validate_storyboard_bundle_sync(*, game_root: Path) -> None`
+    - `validate_lpc_sprite_credits(*, game_root: Path) -> None`
+  - Re-export all four validators in `src/pacframework/testing/__init__.py` (`__all__`).
+  - Register `DOC-OBJ-001` and `DOC-SPR-001` in `PACComplianceFile.collect()` (`src/pacframework/testing/pytest_plugin.py`) and `PRE-STB-001` and `PRE-LPC-001` in `build_preproduction_checks()`.
+- **Design Decisions & Patterns:**
+  - **Decompose Media Validators (`CDE-PYT-018`):** Place Object-Sheet and Sprite-Sheet validators in a dedicated `src/pacframework/testing/validators_media.py` module rather than growing `pytest_plugin.py` (currently 433 LOC) or `validators_scenes.py`.
+  - **Skip Non-Manifest Build Configs:** `validate_sprite_manifests` skips files ending in `_definition.{yaml,yml,json}` (and files lacking `animations`/`spritesheet` keys if they are LPC builder configs) so `demo_game` and standalone projects never trigger false positives on non-runtime definitions.
+  - **Lazy Pillow Header Inspection:** Open PNG headers via `PIL.Image.open(path)` inside `with` context managers to check `.size` without decoding full pixel buffers into memory.
+  - **Prototype Future CLI Tools Inside Skills (`CLI-03`, `CLI-04`):** Implement `process_parallax.py` and `pack_object_sheet.py` as clean, self-contained, CLI-argument-driven Python scripts under `pac-demo-project/.agents/skills/<skill>/scripts/` so Stage 4 (`B-12a`) can promote them directly into `src/paccli/` with minimal refactoring.
+- **Declarative Overrides & Behavior Suppression:** Not applicable (read-only static/content validators and external authoring skills).
+- **Target Files & Work Packages:**
+  - [ ] **WP1: Spec First (`SPEC-FW-TESTING` & `e2e_coverage.yaml`)**
+    - Source: `docs/product/specs/fw/FW-TESTING.md`, `docs/product/usecases/fw/e2e_coverage.yaml`
+    - Tests: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` + `e2e-coverage --context fw --only-uncovered`
+    - Gate: Spec hashes regenerated & valid -> `git commit`
+  - [ ] **WP2: Media Manifest Hard Validators (`validators_media.py`) & Pytest Plugin Wiring**
+    - Source: `src/pacframework/testing/validators_media.py` (NEW), `src/pacframework/testing/__init__.py`, `src/pacframework/testing/pytest_plugin.py`
+    - Tests: `tests/functional/unit/pacframework/testing/test_validators_media.py` (NEW), `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
+    - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/ demo_game/tests/` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Stage 2 Pre-Production Sync Validators (`validators_preproduction.py`)**
+    - Source: `src/pacframework/testing/validators_preproduction.py`, `src/pacframework/testing/__init__.py`
+    - Tests: `tests/functional/unit/pacframework/testing/test_validators_preproduction.py`
+    - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP4: Stage 2 Game-Dev Skills & Pillow Scripts in `pac-demo-project` (`SKL-04`..`SKL-07`)**
+    - Source (`pac-demo-project`):
+      - `.agents/skills/scene-storyboarder/SKILL.md` + `resources/{zone_overview_template.md,scene_brief_template.md,cutscene_template.md}` (NEW)
+      - `.agents/skills/scene-parallax-generator/SKILL.md` + `resources/parallax_prompt_template.md` + `scripts/process_parallax.py` (NEW)
+      - `.agents/skills/object-sheet-builder/SKILL.md` + `resources/prop_prompt_template.md` + `scripts/pack_object_sheet.py` (NEW)
+      - `.agents/skills/lpc-sprite-builder/SKILL.md` (UPGRADE)
+      - `.agents/AGENTS.md`, `.agents/skills/init-session/SKILL.md` (UPDATE)
+    - Source (`pointAndClick`): `docs/IdeasGathering/game_production_ecosystem_backlog.md` (align `SKL-07` naming & mark `B-06a`..`B-08a` done upon completion)
+    - Verification: Synthetic PNG smoke tests for `process_parallax.py` and `pack_object_sheet.py` + `poetry run pytest` in `pac-demo-project` -> commit in `pac-demo-project` and `pointAndClick`
+  - [ ] **WP5: Compliance, Spec Promotion, Independent Audit & Full Quality Gate**
+    - Source: `docs/product/specs/fw/FW-TESTING.md` (promote `C-006..007`, `C-005..006` to `IMPLEMENTED` / `Tested: true`), regenerated spec overview/hashes
+    - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit -> final atomic commit
+
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
+  | :--- | :--- | :---: | :---: | :--- |
+  | `src/pacframework/testing/validators_media.py` | Source (NEW) | 0 | ~180 | Keep (green zone) |
+  | `src/pacframework/testing/validators_preproduction.py` | Source | 214 | ~110 | Keep (~325 LOC, green zone) |
+  | `src/pacframework/testing/pytest_plugin.py` | Source | 433 | ~15 | Keep (~448 LOC, stays <500 LOC) |
+  | `src/pacframework/testing/__init__.py` | Source | 81 | ~10 | Keep (~91 LOC, green zone) |
+  | `tests/functional/unit/pacframework/testing/test_validators_media.py` | Test (NEW) | 0 | ~220 | Keep (green zone, mirrors `validators_media.py`) |
+  | `tests/functional/unit/pacframework/testing/test_validators_preproduction.py` | Test | 177 | ~130 | Keep (~307 LOC, green zone) |
+  | `tests/functional/unit/pacframework/testing/test_pytest_plugin.py` | Test | 459 | ~15 | Keep (~474 LOC, stays <500 LOC) |
+- **ADR Reference:** None (extends existing `SPEC-FW-TESTING` validator architecture and `ARC-GAME-PROD-ECOSYSTEM`).
+
+---
+
+## II. HOW (Implementation Log)
+<!--
+To be filled out continuously by the executing Agent / Developer during implementation.
+-->
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+*(If deviations were necessary, document them here explicitly with justification)*
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [ ] **Component: [Component Name]**
+  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+
+#### Test Code Changes (New & Modified Tests)
+- [ ] **Unit Tests**
+  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
+- [ ] **Integration & Smoke Tests**
+  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+
+### 3. Execution Log / Notes
+[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+
+---
+
+## III. QA (Validation & Quality Gate)
+<!--
+Executed after implementation is complete to demonstrate compliance with quality standards.
+-->
+
+### 1. Automated Verification
+- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
+- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected.
+- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+
+### 3. Test & Verification Output
+```bash
+# Copy and paste the terminal output of the successful test runs here
+```
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+<!--
+Automatically populated by finalize-task or filled out during task closing.
+Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
+-->
+
+### 1. Quantitative Metrics
+<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
+- **Turns & Steps:** [Turns / Tool Calls]
+- **Tool Distribution:** [Tool Percentages]
+- **Code Churn:** [Lines added/deleted/net]
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:** [Files inspected >= 4 times]
+- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+
+### 3. Detected Recurrences & Lessons Evaluated
+- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+
+### 4. Actionable Lessons Learned for Repository
+<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+<!--
+Steps to execute when closing the task.
+-->
+- [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-330-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+
