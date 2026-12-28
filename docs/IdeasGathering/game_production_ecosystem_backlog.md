@@ -103,10 +103,10 @@ Each skill bundles its own Markdown/YAML templates under `resources/` and determ
 | `SKL-01` | `story-architect` | Phase 1 | Interactive authoring of `pitch.md`, `game_scope.md`, `story_overview.md`, `world_bible.md`, `characters/*.md`, `acts/*.md` | Done (`TASK-328`, `pac-demo-project`) |
 | `SKL-02` | `puzzle-designer` | Phase 2 | Backward-designed Mermaid Puzzle Dependency Graphs (`02_puzzles/`), anti-softlock audit, `DR-006` sync to `items.yaml` & `common.ink` | Done (`TASK-328`, `pac-demo-project`) |
 | `SKL-03` | `art-bible-designer` | Phase 3 | Authors `style_bible.md`, `parallax_matrix.md`, hex palettes, and locks master **Anchor Images** (Dual-Mode: Prompt-Export default + optional `image-generator`) | Done (`TASK-328`, `pac-demo-project`) |
-| `SKL-04` | `scene-storyboarder` | Phase 4 | Builds `world_map.md`, `zone_overview.md`, per-scene `scene_brief.md`, and cutscene beat tables (`cutscenes.md` / `04_storyboard/cutscenes/`) | Planned |
-| `SKL-05` | `scene-parallax-generator` | Phase 5 | Generates L1 opaque + L2–L4 transparent PNGs from `style_bible.md` + `anchors/` + `scene_brief.md` + Pillow crop/alpha post-processing → `<scene_id>/backgrounds/` | Planned |
-| `SKL-06` | `object-sheet-builder` | Phase 5 | Generates/crops static props, packs composite `Object Sheet` PNG via Pillow, writes `Object-Sheet Manifest` YAML → `<scene_id>/objects/` or `shared/objects/` | Planned |
-| `SKL-07` | `lpc-character-builder` | Phase 5 | Translates `characters/<npc_id>.md` into LPC config and runs `pac sprite build` → `shared/sprites/` (or `<scene_id>/sprites/`) + LPC credits | Planned |
+| `SKL-04` | `scene-storyboarder` | Phase 4 | Builds `world_map.md`, `zone_overview.md`, per-scene `scene_brief.md`, and cutscene beat tables (`cutscenes.md` / `04_storyboard/cutscenes/`) | Done (`TASK-330`, `pac-demo-project`) |
+| `SKL-05` | `scene-parallax-generator` | Phase 5 | Generates L1 opaque + L2/L3/L5 transparent PNGs from `style_bible.md` + `anchors/` + `scene_brief.md` + Pillow crop/alpha post-processing → `<scene_id>/backgrounds/` | Done (`TASK-330`, `pac-demo-project`) |
+| `SKL-06` | `object-sheet-builder` | Phase 5 | Generates/crops static props, packs composite `Object Sheet` PNG via Pillow, writes `Object-Sheet Manifest` YAML → `<scene_id>/objects/` or `shared/objects/` | Done (`TASK-330`, `pac-demo-project`) |
+| `SKL-07` | `lpc-sprite-builder` | Phase 5 | Translates `characters/<npc_id>.md` into LPC config and runs `pac sprite build` → `shared/sprites/` (or `<scene_id>/sprites/`) + LPC credits | Done (`TASK-330`, `pac-demo-project`) |
 | `SKL-08` | `scene-assembler` | Phase 6 | Scaffolds schema-valid `scene.yaml` (layers, drawables, hotspots, entrances, audio, initial `cutscenes` ActionLists) from `scene_brief.md` + assets for fine-tuning in `pacdesigner` | Planned |
 | `SKL-09` | `ink-narrative-writer` | Phase 6 | Authors `<scene_id>/story.ink` from `scene_brief.md` + `characters/*.md` + `state_flags.md`, registers `INCLUDE` in `shared/story/main.ink`, compiles & checks vars | Planned |
 | `SKL-10` | `game-qa-validator` | Phase 7 | Checks `i18n` catalog completeness (`shared/i18n/` + `<scene_id>/i18n/`), runs `pytest --pac-game-root=.`, updates `asset_tracker.md` & playtest walkthrough | Planned |
@@ -151,9 +151,9 @@ Each skill bundles its own Markdown/YAML templates under `resources/` and determ
 
 ### Stage 2: Storyboard, Cutscenes & Asset Production *(Vertical Slice Media)*
 **Tooling & Skills Provisioning:**
-- [ ] **B-06a:** Build `scene-storyboarder` (`SKL-04`) with `world_map.md`, `zone_overview.md`, `scene_brief.md`, and Two-Tier Cutscene templates.
-- [ ] **B-07a:** Build `scene-parallax-generator` (`SKL-05`, Dual-Mode) + Pillow post-processing helper (prototyping `CLI-04`).
-- [ ] **B-08a:** Build `object-sheet-builder` (`SKL-06`, prototyping `CLI-03`) and `lpc-character-builder` (`SKL-07`).
+- [x] **B-06a:** Build `scene-storyboarder` (`SKL-04`) with `world_map.md`, `zone_overview.md`, `scene_brief.md`, and Two-Tier Cutscene templates *(Completed in `TASK-330`)*.
+- [x] **B-07a:** Build `scene-parallax-generator` (`SKL-05`, Dual-Mode) + Pillow post-processing helper (prototyping `CLI-04`) *(Completed in `TASK-330`)*.
+- [x] **B-08a:** Build `object-sheet-builder` (`SKL-06`, prototyping `CLI-03`) and upgrade `lpc-sprite-builder` (`SKL-07`) *(Completed in `TASK-330`)*.
 
 **Execution in `pac-demo-project`:**
 - [ ] **B-06b:** Author `world_map.md`, `zone_overview.md`, `scene_brief.md` for the 2–3 Vertical Slice scenes, plus 1 sample in-scene cutscene choreography.

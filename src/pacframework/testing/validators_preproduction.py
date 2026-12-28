@@ -5,9 +5,20 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from PIL import Image
+from pydantic import ValidationError
+
 from pacframework.core.engine.game_config import PACGameConfig
 from pacframework.core.inventory.naming import item_id_to_var_name
 from pacframework.core.json.loader import SceneLoader, load_data_file
+from pacframework.rendering.animation.models import SpriteManifestModel
+from pacframework.testing.validators_media import (
+    _discover_manifest_files,
+    _resolve_backing_image,
+)
+
+_LPC_STANDARD_SIZE = (832, 1344)
+_PLACEHOLDER_STORYBOARD_TOKENS = frozenset({"example_zone", "example_scene", "template"})
 
 _RESOLUTION_RE = re.compile(r"Virtual\s+Resolution:?(?:\*\*)?:?\s*`?(\d+)\s*[x\u00d7]\s*(\d+)`?", re.IGNORECASE)
 _PIXEL_FILTER_RE = re.compile(r"pixel_perfect_filter\s*:\s*(true|false)", re.IGNORECASE)
@@ -225,6 +236,134 @@ def validate_asset_tracker_scene_coverage(*, game_root: Path, config: PACGameCon
         raise AssertionError(msg)
 
 
+def _discover_storyboard_briefs(*, zones_dir: Path) -> list[tuple[str, str]]:
+    """Collect non-placeholder (zone, scene_id) pairs from storyboard scene_brief.md files."""
+    briefs: list[tuple[str, str]] = []
+    for brief_path in sorted(zones_dir.glob("*/*/scene_brief.md")):
+        scene_id = brief_path.parent.name
+        zone = brief_path.parent.parent.name
+        if _is_placeholder_token(value=zone, extra_placeholders=_PLACEHOLDER_STORYBOARD_TOKENS):
+            continue
+        if _is_placeholder_token(value=scene_id, extra_placeholders=_PLACEHOLDER_STORYBOARD_TOKENS):
+            continue
+        content = brief_path.read_text(encoding="utf-8")
+        if "Status: Template" in content or "status: template" in content:
+            continue
+        briefs.append((zone, scene_id))
+    return briefs
+
+
+def validate_storyboard_bundle_sync(*, game_root: Path) -> None:
+    """Validate storyboard scene briefs against asset_tracker.md and Scene Bundle zones (PRE-STB-001).
+
+    Args:
+        game_root: Root directory of the game project.
+
+    Raises:
+        AssertionError: If any non-placeholder scene brief is missing from asset_tracker.md
+            or disagrees with the zone of its runtime Scene Bundle under assets/scenes/.
+    """
+    zones_dir = game_root / "doc" / "04_storyboard" / "zones"
+    if not zones_dir.is_dir():
+        return
+
+    briefs = _discover_storyboard_briefs(zones_dir=zones_dir)
+    if not briefs:
+        return
+
+    errors: list[str] = []
+    tracker_path = game_root / "doc" / "06_production" / "asset_tracker.md"
+    if tracker_path.is_file():
+        tracker_content = tracker_path.read_text(encoding="utf-8")
+        for zone, scene_id in briefs:
+            pattern = re.compile(rf"(?:[`*]|(?<=[\s|])){re.escape(scene_id)}(?:[`*]|(?=[\s|]))")
+            if pattern.search(string=tracker_content) is None:
+                errors.append(
+                    f"Storyboard brief '{zone}/{scene_id}/scene_brief.md' is missing from {tracker_path.name}"
+                )
+
+    scenes_dir = game_root / "assets" / "scenes"
+    if scenes_dir.is_dir():
+        bundles = SceneLoader.discover_scene_bundles(scenes_path=scenes_dir)
+        bundle_zones = {bundle.scene_id: bundle.zone for bundle in bundles}
+        for zone, scene_id in briefs:
+            if scene_id in bundle_zones and bundle_zones[scene_id] != zone:
+                errors.append(
+                    f"Storyboard brief '{zone}/{scene_id}' mismatches runtime Scene Bundle zone "
+                    f"'{bundle_zones[scene_id]}'"
+                )
+
+    if errors:
+        raise AssertionError(
+            "[PRE-STB-001] Storyboard-to-Scene-Bundle sync failed:\n" + "\n".join(f"  - {err}" for err in errors)
+        )
+
+
+def validate_lpc_sprite_credits(*, game_root: Path) -> None:
+    """Validate companion LPC attribution files for standard 832x1344 spritesheets (PRE-LPC-001).
+
+    Silent no-op when canonical pre-production directories (``doc/03_art_bible/`` or
+    ``doc/06_production/``) do not exist under ``<game_root>/doc/``.
+
+    Args:
+        game_root: Root directory of the game project.
+
+    Raises:
+        AssertionError: If any standard 832x1344 LPC sprite sheet lacks non-empty
+            ``<stem>_credits.csv`` or ``<stem>_credits.txt`` files in its directory.
+    """
+    doc_dir = game_root / "doc"
+    if not ((doc_dir / "03_art_bible").is_dir() or (doc_dir / "06_production").is_dir()):
+        return
+
+    manifests = _discover_manifest_files(
+        game_root=game_root,
+        subdir_name="sprites",
+        skip_definitions=True,
+    )
+    if not manifests:
+        return
+
+    assets_dir = game_root / "assets"
+    errors: list[str] = []
+
+    for manifest_path in manifests:
+        try:
+            raw_data = load_data_file(path=manifest_path)
+            if "layers" in raw_data and "frame_size" not in raw_data and "animations" not in raw_data:
+                continue
+            manifest = SpriteManifestModel.model_validate(raw_data)
+        except (ValueError, ValidationError, OSError):
+            continue
+
+        image_path = _resolve_backing_image(
+            manifest_path=manifest_path,
+            image_rel_path=manifest.image,
+            assets_dir=assets_dir,
+        )
+        if not image_path.is_file():
+            continue
+
+        try:
+            with Image.open(image_path) as img:
+                if img.size != _LPC_STANDARD_SIZE:
+                    continue
+        except OSError:
+            continue
+
+        rel_manifest = manifest_path.relative_to(game_root).as_posix()
+        stem = manifest_path.stem
+        for suffix in ("_credits.csv", "_credits.txt"):
+            credit_path = manifest_path.parent / f"{stem}{suffix}"
+            if not credit_path.is_file() or not credit_path.read_text(encoding="utf-8").strip():
+                errors.append(f"{rel_manifest}: missing or empty LPC attribution file '{credit_path.name}'")
+
+    if errors:
+        raise AssertionError(
+            "[PRE-LPC-001] LPC sprite attribution validation failed:\n" + "\n".join(f"  - {err}" for err in errors)
+        )
+
+
 def build_preproduction_checks(*, game_root: Path, config: PACGameConfig) -> list[tuple[str, str, Callable[[], None]]]:
     """Build (test_name, compliance_id, check_callable) tuples for pre-production lifecycle validation.
 
@@ -252,5 +391,15 @@ def build_preproduction_checks(*, game_root: Path, config: PACGameConfig) -> lis
             "test_preproduction_asset_tracker_coverage",
             "PRE-TRK-001",
             lambda: validate_asset_tracker_scene_coverage(game_root=game_root, config=config),
+        ),
+        (
+            "test_preproduction_storyboard_bundle_sync",
+            "PRE-STB-001",
+            lambda: validate_storyboard_bundle_sync(game_root=game_root),
+        ),
+        (
+            "test_preproduction_lpc_sprite_credits",
+            "PRE-LPC-001",
+            lambda: validate_lpc_sprite_credits(game_root=game_root),
         ),
     ]

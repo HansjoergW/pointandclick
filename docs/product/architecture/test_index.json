@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-28T08:05:10.657431+00:00",
+  "generated_at": "2026-12-28T08:51:17.118142+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3997,7 +3997,7 @@
     "tests/functional/unit/pacframework/testing/test_pytest_plugin.py": {
       "summary": "Unit tests for pacframework.testing pytest plugin.",
       "category": "unit",
-      "hash": "sha256:0714a770fa9c3c9b32b19c99a62445ef5593332e47bdc90801f871291441836f",
+      "hash": "sha256:e294f2b1b7dd4073233448a089b6e0ca83cb3c08ea47fa73b37c5b82fa5fde52",
       "compliance_rules": [],
       "test_cases": [
         "test_find_pac_game_root",
@@ -4069,10 +4069,38 @@
         "test_validate_item_narrative_duality_naming_and_missing_var"
       ]
     },
+    "tests/functional/unit/pacframework/testing/test_validators_media.py": {
+      "summary": "Unit tests for pacframework.testing.validators_media (DOC-OBJ-001, DOC-SPR-001).",
+      "category": "unit",
+      "hash": "sha256:ecb9e79140d8a24b8ef0efcbadc32266f4a914ed741ea50c494e735b26c2259c",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestValidateObjectSheetManifests",
+        "TestValidateObjectSheetManifests.test_invalid_schema_fails",
+        "TestValidateObjectSheetManifests.test_missing_backing_png_fails",
+        "TestValidateObjectSheetManifests.test_no_assets_dir_is_noop",
+        "TestValidateObjectSheetManifests.test_region_out_of_bounds_fails",
+        "TestValidateObjectSheetManifests.test_valid_shared_and_scene_object_sheets_pass",
+        "TestValidateSpriteManifests",
+        "TestValidateSpriteManifests.test_invalid_schema_fails",
+        "TestValidateSpriteManifests.test_linear_frame_index_out_of_bounds_fails",
+        "TestValidateSpriteManifests.test_missing_backing_png_fails",
+        "TestValidateSpriteManifests.test_scene_sprite_manifest_with_oob_coord_fails",
+        "TestValidateSpriteManifests.test_valid_sprite_manifests_and_definition_skip_pass",
+        "test_invalid_schema_fails",
+        "test_linear_frame_index_out_of_bounds_fails",
+        "test_missing_backing_png_fails",
+        "test_no_assets_dir_is_noop",
+        "test_region_out_of_bounds_fails",
+        "test_scene_sprite_manifest_with_oob_coord_fails",
+        "test_valid_shared_and_scene_object_sheets_pass",
+        "test_valid_sprite_manifests_and_definition_skip_pass"
+      ]
+    },
     "tests/functional/unit/pacframework/testing/test_validators_preproduction.py": {
       "summary": "Unit tests for pre-production lifecycle sync validators (F-FW-TESTING-005).",
       "category": "unit",
-      "hash": "sha256:4fc1d92381b049407b4524fa6d8beb8c6f7e34d0b0de2ae2ca4dfae6117b2e45",
+      "hash": "sha256:b8d6fe32426422ef40f1b27bdb031a6690b7cc56d2b9c005eb499af2647a78f8",
       "compliance_rules": [],
       "test_cases": [
         "TestValidateAssetTrackerSceneCoverage",
@@ -4083,23 +4111,45 @@
         "TestValidateGameScopeConfigSync.test_mismatched_pixel_perfect_filter_raises",
         "TestValidateGameScopeConfigSync.test_mismatched_resolution_raises",
         "TestValidateGameScopeConfigSync.test_missing_scope_file_is_noop",
+        "TestValidateLpcSpriteCredits",
+        "TestValidateLpcSpriteCredits.test_legacy_doc_dir_without_canonical_folders_is_noop",
+        "TestValidateLpcSpriteCredits.test_lpc_sheet_missing_or_empty_credits_raises",
+        "TestValidateLpcSpriteCredits.test_lpc_sheet_with_non_empty_credits_passes",
+        "TestValidateLpcSpriteCredits.test_no_doc_dir_is_noop",
+        "TestValidateLpcSpriteCredits.test_non_lpc_dimensions_do_not_require_credits",
         "TestValidatePreproductionPuzzleSync",
         "TestValidatePreproductionPuzzleSync.test_bad_item_prefix_or_ink_var_name_raises",
         "TestValidatePreproductionPuzzleSync.test_missing_item_in_runtime_or_missing_var_in_common_ink_raises",
         "TestValidatePreproductionPuzzleSync.test_placeholder_stage0_templates_pass_cleanly",
         "TestValidatePreproductionPuzzleSync.test_undocumented_runtime_item_raises_even_when_design_has_only_placeholder",
         "TestValidatePreproductionPuzzleSync.test_valid_sync_with_items_yaml_and_common_ink_passes",
+        "TestValidateStoryboardBundleSync",
+        "TestValidateStoryboardBundleSync.test_brief_missing_from_asset_tracker_raises",
+        "TestValidateStoryboardBundleSync.test_matching_brief_tracker_and_bundle_zone_passes",
+        "TestValidateStoryboardBundleSync.test_missing_storyboard_zones_dir_is_noop",
+        "TestValidateStoryboardBundleSync.test_placeholder_and_template_briefs_are_skipped",
+        "TestValidateStoryboardBundleSync.test_zone_mismatch_against_runtime_bundle_raises",
         "test_all_scene_bundles_tracked_passes",
         "test_bad_item_prefix_or_ink_var_name_raises",
+        "test_brief_missing_from_asset_tracker_raises",
+        "test_legacy_doc_dir_without_canonical_folders_is_noop",
+        "test_lpc_sheet_missing_or_empty_credits_raises",
+        "test_lpc_sheet_with_non_empty_credits_passes",
+        "test_matching_brief_tracker_and_bundle_zone_passes",
         "test_matching_resolution_and_filter_passes",
         "test_mismatched_pixel_perfect_filter_raises",
         "test_mismatched_resolution_raises",
         "test_missing_item_in_runtime_or_missing_var_in_common_ink_raises",
         "test_missing_scope_file_is_noop",
+        "test_missing_storyboard_zones_dir_is_noop",
+        "test_no_doc_dir_is_noop",
+        "test_non_lpc_dimensions_do_not_require_credits",
+        "test_placeholder_and_template_briefs_are_skipped",
         "test_placeholder_stage0_templates_pass_cleanly",
         "test_undocumented_runtime_item_raises_even_when_design_has_only_placeholder",
         "test_untracked_scene_bundle_raises",
-        "test_valid_sync_with_items_yaml_and_common_ink_passes"
+        "test_valid_sync_with_items_yaml_and_common_ink_passes",
+        "test_zone_mismatch_against_runtime_bundle_raises"
       ]
     },
     "tests/functional/unit/pacframework/testing/test_validators_scenes.py": {

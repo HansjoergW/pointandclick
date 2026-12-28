@@ -5,7 +5,7 @@ title: "Framework Content Validation, Pytest Plugin & Hygiene Advisories"
 type: specification
 status: ACTIVE
 description: "Defines the zero-boilerplate pytest plugin (CLI options, fixtures, and auto-discovery), hard content integrity validators (config, assets, scenes, items, Ink story, extended i18n, and optional pre-production doc-to-asset sync), and non-blocking PACContentAdvisoryWarning hygiene checks in pacframework.testing."
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 tags: [specification, framework, testing, pytest, validation, advisories, i18n, ink]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -20,7 +20,7 @@ related_specs:
 ## Context
 
 ### Scope & Boundaries
-- **In Scope:** Zero-boilerplate pytest compliance plugin (`pytest_plugin.py`, CLI options `--pac-game-root` and `--disable-pac-compliance`, `PACComplianceFile`, `PACComplianceItem`, fixtures `pac_game_root` and `pac_game_config`), hard content validators (`validators_config.py`, `validators_scenes.py`, `validators_items.py`, `validators_story.py`, `validators_i18n.py`), and non-blocking content hygiene advisories (`validators_advisories.py`, `PACContentAdvisoryWarning`).
+- **In Scope:** Zero-boilerplate pytest compliance plugin (`pytest_plugin.py`, CLI options `--pac-game-root` and `--disable-pac-compliance`, `PACComplianceFile`, `PACComplianceItem`, fixtures `pac_game_root` and `pac_game_config`), hard content validators (`validators_config.py`, `validators_scenes.py`, `validators_items.py`, `validators_story.py`, `validators_i18n.py`, `validators_media.py`, `validators_preproduction.py`), and non-blocking content hygiene advisories (`validators_advisories.py`, `PACContentAdvisoryWarning`).
 - **Out of Scope:** Core `LocalizationManager` runtime translation and `validate_i18n_parity` contract (`SPEC-FW-I18N`), runtime Ink evaluation (`SPEC-FW-NARRATIVE-CUTSCENES`), and framework-internal `ase_compliance` repository rules.
 
 ### Narrative Story
@@ -70,8 +70,8 @@ Deterministic hard validators verify cross-file structural integrity across game
 | `F-FW-TESTING-002-C-003` | `validate_item_narrative_duality` (`CDE-ITM-001-C-01`) enforces `item.<name>` canonical item IDs and requires a corresponding `has_<name>` global `VAR` in the compiled Ink story. | `IMPLEMENTED` | `true` | `b3941` |
 | `F-FW-TESTING-002-C-004` | `validate_ink_knots` (`CDE-INK-003-C-01`), `validate_scene_visible_if_variables` (`CDE-INK-003-C-02`), and `validate_ink_story_freshness` (`CDE-INK-003-C-03`) verify Ink knot references, `visible_if` variable declarations, and compiled `.ink.json` mtime freshness across recursive `INCLUDE` trees. | `IMPLEMENTED` | `true` | `39889` |
 | `F-FW-TESTING-002-C-005` | `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) include `ink:<knot>` payloads declared in `InventoryDatabaseModel.combinations[*].action` so item combination knots are validated for existence and not flagged as unreferenced. | `IMPLEMENTED` | `true` | `912b0` |
-| `F-FW-TESTING-002-C-006` | `validate_object_sheet_manifests` (`DOC-OBJ-001`) discovers `Object-Sheet Manifest` files under `assets/shared/objects/` and `assets/scenes/**/objects/`, validates `ObjectSheetManifestModel`, verifies backing PNG existence, and verifies via Pillow that every `ObjectRegionModel` `(x, y, width, height)` lies strictly within the backing PNG dimensions. | `DEFINED` | `false` | `102c5` |
-| `F-FW-TESTING-002-C-007` | `validate_sprite_manifests` (`DOC-SPR-001`) discovers `Sprite-Sheet Manifest` files under `assets/shared/sprites/` and `assets/scenes/**/sprites/` (skipping `*_definition.{yaml,yml,json}`), validates `SpriteManifestModel`, verifies backing PNG existence, and checks that all declared frame grid coordinates fit within the backing PNG dimensions. | `DEFINED` | `false` | `5fc2d` |
+| `F-FW-TESTING-002-C-006` | `validate_object_sheet_manifests` (`DOC-OBJ-001`) discovers `Object-Sheet Manifest` files under `assets/shared/objects/` and `assets/scenes/**/objects/`, validates `ObjectSheetManifestModel`, verifies backing PNG existence, and verifies via Pillow that every `ObjectRegionModel` `(x, y, width, height)` lies strictly within the backing PNG dimensions. | `IMPLEMENTED` | `true` | `102c5` |
+| `F-FW-TESTING-002-C-007` | `validate_sprite_manifests` (`DOC-SPR-001`) discovers `Sprite-Sheet Manifest` files under `assets/shared/sprites/` and `assets/scenes/**/sprites/` (skipping `*_definition.{yaml,yml,json}`), validates `SpriteManifestModel`, verifies backing PNG existence, and checks that all declared frame grid coordinates fit within the backing PNG dimensions. | `IMPLEMENTED` | `true` | `5fc2d` |
 
 ---
 
@@ -121,8 +121,8 @@ Optional, auto-detected lifecycle validators verify consistency between canonica
 | `F-FW-TESTING-005-C-002` | `validate_game_scope_config_sync` (`PRE-CFG-001`) parses `doc/00_concept/game_scope.md` (when present and non-template) and fails if its declared `Virtual Resolution` or `pixel_perfect_filter` contradicts `assets/config/game_config.{yaml,json}`. | `IMPLEMENTED` | `true` | `efb16` |
 | `F-FW-TESTING-005-C-003` | `validate_preproduction_puzzle_sync` (`PRE-PUZ-001`) parses non-placeholder rows from `doc/02_puzzles/items_design.md` and `doc/02_puzzles/state_flags.md` and verifies `DR-006` consistency (`item.<id>` and `VAR has_item_<id>`) against `assets/shared/inventory/items.{yaml,yml,json}` and `assets/shared/story/common.ink` when those runtime files exist. | `IMPLEMENTED` | `true` | `a2d9e` |
 | `F-FW-TESTING-005-C-004` | `validate_asset_tracker_scene_coverage` (`PRE-TRK-001`) verifies that every discovered `Scene Bundle` (`scene_id`) under `assets/scenes/` is listed in `doc/06_production/asset_tracker.md` when `asset_tracker.md` exists. | `IMPLEMENTED` | `true` | `b5fce` |
-| `F-FW-TESTING-005-C-005` | `validate_storyboard_bundle_sync` (`PRE-STB-001`) verifies that non-placeholder `doc/04_storyboard/zones/<zone>/<scene_id>/scene_brief.md` entries are listed in `doc/06_production/asset_tracker.md` (when present) and match the `<zone>` of any corresponding runtime `Scene Bundle` under `assets/scenes/`. | `DEFINED` | `false` | `48531` |
-| `F-FW-TESTING-005-C-006` | `validate_lpc_sprite_credits` (`PRE-LPC-001`) verifies that any `Sprite-Sheet Manifest` under `assets/` whose backing PNG is a standard `832x1344` LPC sheet has non-empty companion `<stem>_credits.csv` and `<stem>_credits.txt` attribution files in the same directory when `<game_root>/doc/` exists. | `DEFINED` | `false` | `fc3a3` |
+| `F-FW-TESTING-005-C-005` | `validate_storyboard_bundle_sync` (`PRE-STB-001`) verifies that non-placeholder `doc/04_storyboard/zones/<zone>/<scene_id>/scene_brief.md` entries are listed in `doc/06_production/asset_tracker.md` (when present) and match the `<zone>` of any corresponding runtime `Scene Bundle` under `assets/scenes/`. | `IMPLEMENTED` | `true` | `48531` |
+| `F-FW-TESTING-005-C-006` | `validate_lpc_sprite_credits` (`PRE-LPC-001`) verifies that any `Sprite-Sheet Manifest` under `assets/` whose backing PNG is a standard `832x1344` LPC sheet has non-empty companion `<stem>_credits.csv` and `<stem>_credits.txt` attribution files in the same directory when `<game_root>/doc/` exists. | `IMPLEMENTED` | `true` | `fc3a3` |
 
 ---
 
@@ -137,4 +137,5 @@ Optional, auto-detected lifecycle validators verify consistency between canonica
 - `src/pacframework/testing/validators_story.py`
 - `src/pacframework/testing/validators_i18n.py`
 - `src/pacframework/testing/validators_advisories.py`
+- `src/pacframework/testing/validators_media.py`
 - `src/pacframework/testing/validators_preproduction.py`

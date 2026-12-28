@@ -793,6 +793,12 @@ skipped:
   F-FW-TESTING-002-C-005:
     hash: "912b0"
     reason: "validate_ink_knots and check_unreferenced_ink_knots item combination Ink knot coverage is verified by unit tests."
+  F-FW-TESTING-002-C-006:
+    hash: "102c5"
+    reason: "validate_object_sheet_manifests (DOC-OBJ-001) is verified by unit tests."
+  F-FW-TESTING-002-C-007:
+    hash: "5fc2d"
+    reason: "validate_sprite_manifests (DOC-SPR-001) is verified by unit tests."
   F-FW-TESTING-003-C-001:
     hash: "6d74c"
     reason: "validate_i18n_no_duplicate_keys is verified by unit tests."
@@ -823,3 +829,9 @@ skipped:
   F-FW-TESTING-005-C-004:
     hash: "b5fce"
     reason: "validate_asset_tracker_scene_coverage (PRE-TRK-001) is verified by unit tests."
+  F-FW-TESTING-005-C-005:
+    hash: "48531"
+    reason: "validate_storyboard_bundle_sync (PRE-STB-001) is verified by unit tests."
+  F-FW-TESTING-005-C-006:
+    hash: "fc3a3"
+    reason: "validate_lpc_sprite_credits (PRE-LPC-001) is verified by unit tests."
