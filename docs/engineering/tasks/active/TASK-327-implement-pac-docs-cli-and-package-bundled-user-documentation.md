@@ -2,7 +2,7 @@
 id: TASK-327
 title: Implement pac docs CLI and Package-Bundled User Documentation
 type: task
-status: planned
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-327: Implement pac docs CLI and Package-Bundled User Documentation."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-327: Implement pac docs CLI and Package-Bundled User Documentation
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specification: [FW-CLI.md](../../../product/specs/fw/FW-CLI.md) (`F-FW-CLI-005`)
@@ -21,7 +21,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`, `DOC-SPC-006`, `P-CDE-PYT-007`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `3cd1f4d8-18ca-4410-9768-ac96dc14f288`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `3f3a761b-7d1f-46ff-9df9-e03e07642447`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-327-thoughts.md](../../../scratch/TASK-327-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -56,7 +56,7 @@ Provide a release-realistic, version-locked way for standalone game projects (su
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] **Specification First (`SPEC-FW-CLI`):**
   - `docs/product/specs/fw/FW-CLI.md` defines `F-FW-CLI-005` (`pac docs` user documentation lookup, constraints `C-001`..`C-005`) as `DEFINED` and is promoted to `IMPLEMENTED` / `Tested: true` upon completion.
-- [ ] **Package-Bundled User Docs & Deterministic Root Resolution (`F-FW-CLI-005-C-001`):**
+- [x] **Package-Bundled User Docs & Deterministic Root Resolution (`F-FW-CLI-005-C-001`):**
   - `pyproject.toml` includes `docs/user/**/*.md` as package data inside the `pacframework` distribution so wheel/sdist installs ship user documentation alongside the code.
   - Documentation root resolution follows strict deterministic precedence:
     1. Explicit `PAC_DOCS_DIR` environment variable override (raises a clear `click.ClickException` if set to a non-existent directory).
@@ -82,7 +82,7 @@ Provide a release-realistic, version-locked way for standalone game projects (su
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
 | `F-FW-CLI-005` | Feature | Package-bundled user documentation lookup via `pac docs` | [ ] | [ ] | [ ] |
-| `F-FW-CLI-005-C-001` | Constraint | Deterministic docs root resolution (`PAC_DOCS_DIR` -> bundled package data -> editable repo fallback) | [ ] | [ ] | [ ] |
+| `F-FW-CLI-005-C-001` | Constraint | Deterministic docs root resolution (`PAC_DOCS_DIR` -> bundled package data -> editable repo fallback) | [x] | [x] | [ ] |
 | `F-FW-CLI-005-C-002` | Constraint | Registers `docs` group on root `pac` CLI and `pac docs path` prints resolved docs root | [ ] | [ ] | [ ] |
 | `F-FW-CLI-005-C-003` | Constraint | `pac docs list [--section]` lists sorted relative topics with section filtering | [ ] | [ ] | [ ] |
 | `F-FW-CLI-005-C-004` | Constraint | `pac docs read <topic>` prints topic content and blocks path traversal / unknown topics | [ ] | [ ] | [ ] |
@@ -104,7 +104,7 @@ Provide a release-realistic, version-locked way for standalone game projects (su
 - **Declarative Overrides & Behavior Suppression:**
   - `PAC_DOCS_DIR` environment variable provides a declarative override for custom/staged documentation roots in tests or CI.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Package-Data Configuration & Pure Documentation Resolver Service**
+  - [x] **WP1: Package-Data Configuration & Pure Documentation Resolver Service**
     - Source: `pyproject.toml` (`packages` entry mapping `docs/user` -> `paccli/_bundled_docs/user`), `src/paccli/commands/docs_service.py` (NEW)
     - Tests: `tests/functional/unit/paccli/commands/test_docs_service.py` (NEW — mirrors `src/paccli/commands/docs_service.py` 1:1)
     - Gate: `poetry run pytest tests/functional/unit/paccli/commands/test_docs_service.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -151,17 +151,17 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Package Bundling & Documentation Service (WP1)**
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) — Added `{ include = "user", from = "docs", to = "paccli/_bundled_docs" }` package mapping and CLI/path keyword-only whitelist entries.
+  - [NEW] [docs/user/__init__.py](file:///c:/ieu/projects/pointAndClick/docs/user/__init__.py) — Minimal package marker required by `poetry-core>=2.0` so `docs/user/**/*.md` (29 files) bundles into `paccli/_bundled_docs/user/` in built wheels.
+  - [NEW] [src/paccli/commands/docs_service.py](file:///c:/ieu/projects/pointAndClick/src/paccli/commands/docs_service.py) — Pure resolver (`resolve_docs_root`), listing (`list_doc_topics`), safe reader (`read_doc_topic`), and case-insensitive search (`search_doc_topics`).
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [tests/functional/unit/paccli/commands/test_docs_service.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/commands/test_docs_service.py) — 16 unit tests verifying precedence, fail-fast `PAC_DOCS_DIR`, sorting/filtering, path-traversal blocking, and search limits.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Verified `poetry build --format wheel` bundles all 29 `docs/user/**/*.md` files under `paccli/_bundled_docs/user/` (requires `docs/user/__init__.py` for `poetry-core>=2.0` package recognition). Used static `Path(__file__).resolve().parents[1]` resolution to comply with `CDE-PYT-015` (no `importlib` dynamic imports). `test_docs_service.py` (16/16) and `run_qa.py --preflight` passed 100%.
 
 ---
 

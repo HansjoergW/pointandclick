@@ -24,6 +24,7 @@ packages = [
     { include = "pacframework", from = "src" },
     { include = "pacdesigner", from = "src" },
     { include = "paccli", from = "src" },
+    { include = "user", from = "docs", to = "paccli/_bundled_docs" },
 ]
 
 [tool.poetry.group.tools]
@@ -196,7 +197,8 @@ strings = [
 ]
 io_and_paths = [
     "read_text", "write_text", "read_bytes", "write_bytes", "resolve", "exists",
-    "is_file", "is_dir", "glob", "rglob", "with_suffix", "with_name", "relative_to", "copy2", "rmtree"
+    "is_file", "is_dir", "is_relative_to", "glob", "rglob", "with_suffix", "with_name",
+    "relative_to", "copy2", "rmtree", "files", "joinpath"
 ]
 math_and_heap = [
     "degrees", "radians", "sin", "cos", "atan2", "sqrt", "hypot", "exp", "suppress",
@@ -208,7 +210,7 @@ serialization = [
     "add_representer", "model_validate", "save_state", "load_state", "b64encode", "b64decode"
 ]
 ast_and_typing = ["cast", "generic_visit", "visit"]
-image_and_cli = ["resize", "save", "add_argument", "exit", "UsageError"]
+image_and_cli = ["resize", "save", "add_argument", "exit", "UsageError", "ClickException", "argument"]
 pyside6_qt = [
     "connect", "disconnect", "exec", "show", "hide", "close", "scale",
     "fitInView", "expandAll", "itemData", "data", "findChildren", "scaled",
