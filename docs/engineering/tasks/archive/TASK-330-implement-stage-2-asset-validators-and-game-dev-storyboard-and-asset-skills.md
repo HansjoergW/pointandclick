@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-330: Implement Stage 2 Asset Validators and Game-Dev Storyboard and Asset Skills
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-TESTING.md](../../../product/specs/fw/FW-TESTING.md) (`F-FW-TESTING-002-C-006..007`, `F-FW-TESTING-005-C-005..006`)
@@ -204,35 +204,55 @@ Executed after implementation is complete to demonstrate compliance with quality
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (95.58s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.32s)
+  [PASS]  Pyright Type Check (Framework) (46.25s)
+  [PASS]  ASE Static Compliance Check (47.23s)
+  [PASS]  Pytest Functional (Framework) (58.15s)
+  [PASS]  Pytest E2E (Scene Designer) (18.44s)
+  [PASS]  Pytest E2E (Framework) (16.37s)
+  [PASS]  Pytest Tools (49.07s)
+  [PASS]  Pytest Repository Scripts (16.19s)
+  [PASS]  Pytest Agent Skills (49.36s)
+  [PASS]  Ruff Format Check (Demo Game) (0.23s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.21s)
+  [PASS]  Pyright Type Check (Demo Game) (6.58s)
+  [PASS]  Pytest Functional (Demo Game) (15.33s)
+  [PASS]  Pytest Compliance (Demo Game) (13.91s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 67 agent steps
+- **Phases (Tools & Turns):** Prep: 14 tools (2 user turns) | Impl: 133 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 44 calls (before first code edit) | Prep Orient: 14 calls
+- **Total Tool Invocations:** 147
+- **Top Tools:** `read_file`: 35 (23.8%), `edit_file`: 30 (20.4%), `run_command`: 24 (16.3%), `call_mcp_tool`: 19 (12.9%), `write_file`: 12 (8.2%)
+- **Code Churn:** +1841 / -286 lines (Net: +1555, Total: 2127 across 24 files)
+- **Read-to-Write Ratio:** 1.00 | **AST-to-View Ratio:** 0.54 | **Targeted Inspection Ratio:** 0.57
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (44 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Gate new `doc/`-scoped pre-production validators on canonical pre-production subdirectories (`doc/00_concept/`, `doc/03_art_bible/`, `doc/06_production/`, etc.) rather than bare `doc/` existence so legacy `demo_game/doc/` remains a silent no-op.
+- When trimming RGBA sprite/prop PNGs with Pillow, use `img.getchannel("A").getbbox()` instead of `img.getbbox()` so transparent-white `(255, 255, 255, 0)` margins are trimmed accurately.
+- The mandatory pre-QA independent `research` subagent audit (`HRN-TSK-001`) caught all 4 defects prior to running `run_qa.py`, enabling a clean 15/15 first-pass full QA run.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
