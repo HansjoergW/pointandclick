@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-28T08:40:05.207886+00:00",
+  "generated_at": "2026-12-28T08:44:35.524438+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1420,7 +1420,7 @@
     "src/pacframework/testing/__init__.py": {
       "summary": "Testing utilities and validation helpers for PACFramework and game implementations.",
       "layer": "testing",
-      "hash": "sha256:c2d903acbf9d94e1e35f81fe919852114fadce3a18e920ba27021618dce3c25a",
+      "hash": "sha256:2912f8dce478f9c23faa00719e59a9c9c11939bfb907c8c819cc958361525c33",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
@@ -1450,11 +1450,13 @@
         "validate_ink_knots",
         "validate_ink_story_freshness",
         "validate_item_narrative_duality",
+        "validate_lpc_sprite_credits",
         "validate_object_sheet_manifests",
         "validate_preproduction_puzzle_sync",
         "validate_scene_drawing_ids",
         "validate_scene_visible_if_variables",
-        "validate_sprite_manifests"
+        "validate_sprite_manifests",
+        "validate_storyboard_bundle_sync"
       ]
     },
     "src/pacframework/testing/pytest_plugin.py": {
@@ -1527,12 +1529,14 @@
     "src/pacframework/testing/validators_preproduction.py": {
       "summary": "Pre-production lifecycle sync validators (doc/ to assets/) for PAC game projects.",
       "layer": "testing",
-      "hash": "sha256:7c426c4870375f71ab9573705960ac92a88c8f7916a98de29c7e64ee9cce2edb",
+      "hash": "sha256:1fc8fb27e3e86a855783190d5f100751c832d71f56df096e8d6c352485df0733",
       "symbols": [
         "build_preproduction_checks",
         "validate_asset_tracker_scene_coverage",
         "validate_game_scope_config_sync",
-        "validate_preproduction_puzzle_sync"
+        "validate_lpc_sprite_credits",
+        "validate_preproduction_puzzle_sync",
+        "validate_storyboard_bundle_sync"
       ]
     },
     "src/pacframework/testing/validators_scenes.py": {

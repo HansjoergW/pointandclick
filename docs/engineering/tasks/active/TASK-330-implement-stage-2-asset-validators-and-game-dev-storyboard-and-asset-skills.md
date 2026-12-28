@@ -61,7 +61,7 @@ Deliver Stage 2 storyboard, cutscene, and asset production tooling as one cohesi
   - `validate_object_sheet_manifests` (`DOC-OBJ-001`) discovers all `Object-Sheet Manifest` files under `assets/shared/objects/` and `assets/scenes/**/objects/`, validates schema via `ObjectSheetManifestModel`, verifies backing PNG existence, and verifies via Pillow that every `ObjectRegionModel` `(x, y, width, height)` lies strictly within the backing PNG dimensions.
   - `validate_sprite_manifests` (`DOC-SPR-001`) discovers all `Sprite-Sheet Manifest` files under `assets/shared/sprites/` and `assets/scenes/**/sprites/` (skipping non-manifest build configs such as `*_definition.yaml`), validates schema via `SpriteManifestModel`, verifies backing spritesheet PNG existence, and checks that declared frame grid coordinates fit within the backing PNG dimensions.
   - Both validators are wired into `pytest_plugin.py` and pass cleanly against `demo_game/`.
-- [ ] **Stage 2 Pre-Production Sync Validators (`F-FW-TESTING-005-C-005`, `F-FW-TESTING-005-C-006`):**
+- [x] **Stage 2 Pre-Production Sync Validators (`F-FW-TESTING-005-C-005`, `F-FW-TESTING-005-C-006`):**
   - `validate_storyboard_bundle_sync` (`PRE-STB-001`) scans non-placeholder `doc/04_storyboard/zones/<zone>/<scene_id>/scene_brief.md` files (when `doc/04_storyboard/zones/` exists), failing if any documented scene is missing from `doc/06_production/asset_tracker.md` (when present) or if a corresponding runtime `Scene Bundle` under `assets/scenes/` resides in a different `<zone>`.
   - `validate_lpc_sprite_credits` (`PRE-LPC-001`) scans `Sprite-Sheet Manifest` files under `assets/` (when `<game_root>/doc/` exists) whose backing PNG is a standard `832x1344` LPC sheet and fails if companion `<stem>_credits.csv` or `<stem>_credits.txt` attribution files are missing or empty.
   - Both validators are wired into `build_preproduction_checks()` and remain silent no-ops when `<game_root>/doc/` is absent.
@@ -82,8 +82,8 @@ Deliver Stage 2 storyboard, cutscene, and asset production tooling as one cohesi
 | :--- | :--- | :--- | :---: | :---: | :---: |
 | `F-FW-TESTING-002-C-006` | Constraint | `validate_object_sheet_manifests` (`DOC-OBJ-001`) validates Object-Sheet Manifest schema, backing PNG existence, and Pillow pixel region bounds. | [x] | [x] | [ ] |
 | `F-FW-TESTING-002-C-007` | Constraint | `validate_sprite_manifests` (`DOC-SPR-001`) validates Sprite-Sheet Manifest schema, backing PNG existence, and frame grid bounds (skipping `*_definition.yaml`). | [x] | [x] | [ ] |
-| `F-FW-TESTING-005-C-005` | Constraint | `validate_storyboard_bundle_sync` (`PRE-STB-001`) validates `doc/04_storyboard/zones/<zone>/<scene_id>/scene_brief.md` against `asset_tracker.md` and runtime `Scene Bundle` zone placement. | [ ] | [ ] | [ ] |
-| `F-FW-TESTING-005-C-006` | Constraint | `validate_lpc_sprite_credits` (`PRE-LPC-001`) validates companion `*_credits.csv` and `*_credits.txt` attribution files for `832x1344` LPC sheets in `doc/`-enabled projects. | [ ] | [ ] | [ ] |
+| `F-FW-TESTING-005-C-005` | Constraint | `validate_storyboard_bundle_sync` (`PRE-STB-001`) validates `doc/04_storyboard/zones/<zone>/<scene_id>/scene_brief.md` against `asset_tracker.md` and runtime `Scene Bundle` zone placement. | [x] | [x] | [ ] |
+| `F-FW-TESTING-005-C-006` | Constraint | `validate_lpc_sprite_credits` (`PRE-LPC-001`) validates companion `*_credits.csv` and `*_credits.txt` attribution files for `832x1344` LPC sheets in `doc/`-enabled projects. | [x] | [x] | [ ] |
 
 - **Data Model Changes:** None. Reuses existing `ObjectSheetManifestModel`, `ObjectRegionModel` (`src/pacframework/rendering/object_sheet.py`), and `SpriteManifestModel` (`src/pacframework/rendering/animation/models.py`).
 - **Interface & API Changes:**
@@ -110,7 +110,7 @@ Deliver Stage 2 storyboard, cutscene, and asset production tooling as one cohesi
     - Source: `src/pacframework/testing/validators_media.py` (NEW), `src/pacframework/testing/__init__.py`, `src/pacframework/testing/pytest_plugin.py`
     - Tests: `tests/functional/unit/pacframework/testing/test_validators_media.py` (NEW), `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
     - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/ demo_game/tests/` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Stage 2 Pre-Production Sync Validators (`validators_preproduction.py`)**
+  - [x] **WP3: Stage 2 Pre-Production Sync Validators (`validators_preproduction.py`)**
     - Source: `src/pacframework/testing/validators_preproduction.py`, `src/pacframework/testing/__init__.py`
     - Tests: `tests/functional/unit/pacframework/testing/test_validators_preproduction.py`
     - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -158,10 +158,13 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [validators_media.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_media.py)
   - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/__init__.py)
   - [MODIFY] [pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/pytest_plugin.py)
+- [x] **Component: Stage 2 Pre-Production Sync Validators (`pacframework.testing`)**
+  - [MODIFY] [validators_preproduction.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_preproduction.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
   - [NEW] [test_validators_media.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_media.py)
+  - [MODIFY] [test_validators_preproduction.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_preproduction.py)
   - [MODIFY] [test_pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_pytest_plugin.py)
 - [ ] **Integration & Smoke Tests**
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
@@ -169,6 +172,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1:** Moved TASK-330 to `active/` (`IN_PROGRESS`) on branch `feat/task-330-stage-2-asset-validators-and-skills`. Added `validators_media.py` to `FW-TESTING.md` scope/references and registered `F-FW-TESTING-002-C-006..007` and `F-FW-TESTING-005-C-005..006` in `docs/product/usecases/fw/e2e_coverage.yaml`. Verified `DOC-SPC-002` (0 violations) and `e2e-coverage --context fw --only-uncovered` (0 uncovered).
 - **WP2:** Implemented `validate_object_sheet_manifests` (`DOC-OBJ-001`) and `validate_sprite_manifests` (`DOC-SPR-001`) in `src/pacframework/testing/validators_media.py`, wired into `PACComplianceFile.collect()` and `__init__.py`, and added unit tests in `test_validators_media.py` and `test_pytest_plugin.py`. Verified 78 unit tests pass + 21 `demo_game` plugin compliance checks pass + `run_qa.py --preflight` pass.
+- **WP3:** Implemented `validate_storyboard_bundle_sync` (`PRE-STB-001`) and `validate_lpc_sprite_credits` (`PRE-LPC-001`) in `src/pacframework/testing/validators_preproduction.py`, wired into `build_preproduction_checks()` and `__init__.py`, and added unit tests in `test_validators_preproduction.py` and `test_pytest_plugin.py`. Verified targeted pytest + `run_qa.py --preflight` pass.
 
 ---
 

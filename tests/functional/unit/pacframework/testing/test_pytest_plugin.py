@@ -479,6 +479,8 @@ def test_preproduction_validators_auto_detected_only_when_doc_dir_exists(tmp_pat
     assert "test_preproduction_game_scope_sync" not in names_no_doc
     assert "test_preproduction_puzzle_sync" not in names_no_doc
     assert "test_preproduction_asset_tracker_coverage" not in names_no_doc
+    assert "test_preproduction_storyboard_bundle_sync" not in names_no_doc
+    assert "test_preproduction_lpc_sprite_credits" not in names_no_doc
 
     # With doc/ -> all three pre-production compliance items registered and runnable
     (tmp_path / "doc").mkdir()
@@ -488,6 +490,8 @@ def test_preproduction_validators_auto_detected_only_when_doc_dir_exists(tmp_pat
     assert "test_preproduction_game_scope_sync" in names_with_doc
     assert "test_preproduction_puzzle_sync" in names_with_doc
     assert "test_preproduction_asset_tracker_coverage" in names_with_doc
+    assert "test_preproduction_storyboard_bundle_sync" in names_with_doc
+    assert "test_preproduction_lpc_sprite_credits" in names_with_doc
 
     for it in items_with_doc:
         if it.name.startswith("test_preproduction_"):
