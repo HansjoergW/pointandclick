@@ -99,7 +99,7 @@ Each skill bundles its own Markdown/YAML templates under `resources/` and determ
 | ID | Skill Name | Phase | Core Responsibility & Outputs | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | `SKL-00a` | `init-session` | All | Fast game-production session onboarding (git, `pac info`, creative SSOT lock status, `asset_tracker.md`, built `Scene Bundle`s) | Done (`pac-demo-project`) |
-| `SKL-00b` | `pacframework-docs` | All | Authoritative lookup of `PACFramework`, `PAC Scene Designer`, and Playbook user docs (temp Option B resolver; upgraded to `pac docs` in `TASK-327`) | Done (Option B; Option A planned in `TASK-327`) |
+| `SKL-00b` | `pacframework-docs` | All | Authoritative lookup of `PACFramework`, `PAC Scene Designer`, and Playbook user docs via `pac docs` CLI | Done (`TASK-327`, Option A) |
 | `SKL-01` | `story-architect` | Phase 1 | Interactive authoring of `pitch.md`, `game_scope.md`, `story_overview.md`, `world_bible.md`, `characters/*.md`, `acts/*.md` | Done (`TASK-328`, `pac-demo-project`) |
 | `SKL-02` | `puzzle-designer` | Phase 2 | Backward-designed Mermaid Puzzle Dependency Graphs (`02_puzzles/`), anti-softlock audit, `DR-006` sync to `items.yaml` & `common.ink` | Done (`TASK-328`, `pac-demo-project`) |
 | `SKL-03` | `art-bible-designer` | Phase 3 | Authors `style_bible.md`, `parallax_matrix.md`, hex palettes, and locks master **Anchor Images** (Dual-Mode: Prompt-Export default + optional `image-generator`) | Done (`TASK-328`, `pac-demo-project`) |
@@ -118,7 +118,7 @@ Each skill bundles its own Markdown/YAML templates under `resources/` and determ
 | `CLI-02` | `pac story compile` | Phase 6 | Compiles `assets/shared/story/main.ink` → `assets/shared/story/main_story.json` via `inklecate` with clear error diagnostics | Planned |
 | `CLI-03` | `pac object-sheet pack` | Phase 5 | Packs a directory of transparent prop PNGs into a single `Object Sheet` PNG + auto-generates `Object-Sheet Manifest` YAML | Planned |
 | `CLI-04` | `pac image process` | Phase 5 | Deterministic Pillow utility for parallax strip cropping, target-height resizing, PNG alpha verification, and pixel-grid checks | Planned |
-| `CLI-05` | `pac docs` (`list` / `read` / `search` / `path`) | All | Resolves and queries package-bundled `docs/user/{framework,designer,gamedev}/` from the installed `pacframework` distribution (editable or wheel) | Planned (`TASK-327`) |
+| `CLI-05` | `pac docs` (`list` / `read` / `search` / `path`) | All | Resolves and queries package-bundled `docs/user/{framework,designer,gamedev}/` from the installed `pacframework` distribution (editable or wheel) | Done (`TASK-327`) |
 
 ### D. User Documentation (`pointAndClick/docs/user/gamedev/`)
 | ID | Document Path | Purpose | Status |
@@ -140,14 +140,14 @@ Each skill bundles its own Markdown/YAML templates under `resources/` and determ
 - [x] **B-01:** Author `pointAndClick/docs/user/gamedev/` (`DOC-01`..`DOC-06`) and link it from root `README.md`.
 - [x] **B-02:** Scaffold `pac-demo-project/doc/00_concept` .. `doc/06_production` with clean starter Markdown templates (`TPL-04`), `pac-demo-project/.agents/AGENTS.md` (`TPL-05`), and `pac-demo-project/tests/test_content_validation.py` (`TPL-06`).
 
-### Stage 1: Concept, Story, Puzzles & Art Bible *(Vertical Slice Pre-Production)*
+### Stage 1: Concept, Story, Puzzles & Art Bible *(Vertical Slice Pre-Production — Completed)*
 **Tooling & Skills Provisioning:**
 - [x] **B-03a:** Build `story-architect` (`SKL-01`), `puzzle-designer` (`SKL-02`), and `art-bible-designer` (`SKL-03`, Dual-Mode Anchor workflow) in `pac-demo-project`, plus auto-detected `pacframework.testing` pre-production validators (`F-FW-TESTING-005`) *(Completed in `TASK-328`)*.
 
 **Execution in `pac-demo-project`:**
-- [ ] **B-03b:** Run `/story-architect` to author `pac-demo-project`'s Concept, Story Overview, World Bible, and initial Character sheets (`doc/00_concept/`, `doc/01_story/`).
-- [ ] **B-04b:** Run `/puzzle-designer` to design the Vertical Slice Puzzle Dependency Graph (`doc/02_puzzles/`) and sync `assets/shared/inventory/items.yaml` and `assets/shared/story/common.ink`.
-- [ ] **B-05b:** Run `/art-bible-designer` to lock `doc/03_art_bible/style_bible.md`, `parallax_matrix.md`, palettes, and visually approved master **Anchor Images**.
+- [x] **B-03b:** Run `/story-architect` to author `pac-demo-project`'s Concept, Story Overview, World Bible, and initial Character sheets (`doc/00_concept/`, `doc/01_story/`).
+- [x] **B-04b:** Run `/puzzle-designer` to design the Vertical Slice Puzzle Dependency Graph (`doc/02_puzzles/`) and sync `assets/shared/inventory/items.yaml` and `assets/shared/story/common.ink`.
+- [x] **B-05b:** Run `/art-bible-designer` to lock `doc/03_art_bible/style_bible.md`, `parallax_matrix.md`, palettes, and visually approved master **Anchor Images**.
 
 ### Stage 2: Storyboard, Cutscenes & Asset Production *(Vertical Slice Media)*
 **Tooling & Skills Provisioning:**
@@ -162,7 +162,7 @@ Each skill bundles its own Markdown/YAML templates under `resources/` and determ
 
 ### Stage 3: Scene Assembly, Cutscenes, Ink & QA *(Playable Vertical Slice)*
 **Tooling & Skills Provisioning:**
-- [ ] **B-09a:** Implement `pac story compile` (`CLI-02`) in `pointAndClick` (`src/paccli/`) and `pac docs` (`CLI-05`, planned in `TASK-327`).
+- [ ] **B-09a:** Implement `pac story compile` (`CLI-02`) in `pointAndClick` (`src/paccli/`) *(Note: `pac docs` / `CLI-05` already completed in `TASK-327`)*.
 - [ ] **B-10a:** Build `scene-assembler` (`SKL-08`), `ink-narrative-writer` (`SKL-09`), and `game-qa-validator` (`SKL-10`).
 
 **Execution in `pac-demo-project`:**
