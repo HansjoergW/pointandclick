@@ -63,7 +63,7 @@ Provide a release-realistic, version-locked way for standalone game projects (su
     2. Bundled package resources inside the installed `pacframework` distribution (`importlib.resources` / package data path).
     3. Editable-install repository fallback (`<repo_root>/docs/user`) when running from a development checkout.
   - Fails fast with a descriptive `click.ClickException` if no valid documentation directory can be resolved.
-- [ ] **`pac docs` CLI Subcommands (`F-FW-CLI-005-C-002`..`C-005`):**
+- [x] **`pac docs` CLI Subcommands (`F-FW-CLI-005-C-002`..`C-005`):**
   - `pac docs path` prints the resolved absolute path to the documentation root.
   - `pac docs list [--section <framework|designer|gamedev>]` lists available Markdown topics as normalized POSIX relative paths (e.g., `framework/content-author/scenes-and-rendering.md`, `gamedev/art-bible-and-assets.md`) sorted deterministically, optionally showing each document's title/description from YAML frontmatter.
   - `pac docs read <topic>` prints the full UTF-8 content of a topic (accepting with or without `.md` suffix, e.g. `gamedev/story-and-puzzles` or `gamedev/story-and-puzzles.md`). Rejects path traversal (`..` or absolute paths outside the docs root) and unknown topics with a clear `click.ClickException`.
@@ -81,12 +81,12 @@ Provide a release-realistic, version-locked way for standalone game projects (su
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-CLI-005` | Feature | Package-bundled user documentation lookup via `pac docs` | [ ] | [ ] | [ ] |
+| `F-FW-CLI-005` | Feature | Package-bundled user documentation lookup via `pac docs` | [x] | [x] | [ ] |
 | `F-FW-CLI-005-C-001` | Constraint | Deterministic docs root resolution (`PAC_DOCS_DIR` -> bundled package data -> editable repo fallback) | [x] | [x] | [ ] |
-| `F-FW-CLI-005-C-002` | Constraint | Registers `docs` group on root `pac` CLI and `pac docs path` prints resolved docs root | [ ] | [ ] | [ ] |
-| `F-FW-CLI-005-C-003` | Constraint | `pac docs list [--section]` lists sorted relative topics with section filtering | [ ] | [ ] | [ ] |
-| `F-FW-CLI-005-C-004` | Constraint | `pac docs read <topic>` prints topic content and blocks path traversal / unknown topics | [ ] | [ ] | [ ] |
-| `F-FW-CLI-005-C-005` | Constraint | `pac docs search <query> [--section] [--max-results]` performs case-insensitive topic/content search | [ ] | [ ] | [ ] |
+| `F-FW-CLI-005-C-002` | Constraint | Registers `docs` group on root `pac` CLI and `pac docs path` prints resolved docs root | [x] | [x] | [ ] |
+| `F-FW-CLI-005-C-003` | Constraint | `pac docs list [--section]` lists sorted relative topics with section filtering | [x] | [x] | [ ] |
+| `F-FW-CLI-005-C-004` | Constraint | `pac docs read <topic>` prints topic content and blocks path traversal / unknown topics | [x] | [x] | [ ] |
+| `F-FW-CLI-005-C-005` | Constraint | `pac docs search <query> [--section] [--max-results]` performs case-insensitive topic/content search | [x] | [x] | [ ] |
 
 - **Data Model Changes:**
   - Lightweight frozen dataclasses in `src/paccli/commands/docs_service.py`: `DocTopicEntry(topic: str, section: str, title: str, path: Path)` and `DocSearchMatch(topic: str, line_number: int, excerpt: str)`.
@@ -108,7 +108,7 @@ Provide a release-realistic, version-locked way for standalone game projects (su
     - Source: `pyproject.toml` (`packages` entry mapping `docs/user` -> `paccli/_bundled_docs/user`), `src/paccli/commands/docs_service.py` (NEW)
     - Tests: `tests/functional/unit/paccli/commands/test_docs_service.py` (NEW — mirrors `src/paccli/commands/docs_service.py` 1:1)
     - Gate: `poetry run pytest tests/functional/unit/paccli/commands/test_docs_service.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: `pac docs` Click Subcommands & Root Registration**
+  - [x] **WP2: `pac docs` Click Subcommands & Root Registration**
     - Source: `src/paccli/commands/docs.py` (NEW, `docs_group`), `src/paccli/main.py` (`cli.add_command(docs_group)`)
     - Tests: `tests/functional/unit/paccli/commands/test_docs.py` (NEW — mirrors `src/paccli/commands/docs.py` 1:1), `tests/functional/unit/paccli/test_main.py` (verify `docs` listed in root help)
     - Gate: `poetry run pytest tests/functional/unit/paccli/` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -155,13 +155,19 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) — Added `{ include = "user", from = "docs", to = "paccli/_bundled_docs" }` package mapping and CLI/path keyword-only whitelist entries.
   - [NEW] [docs/user/__init__.py](file:///c:/ieu/projects/pointAndClick/docs/user/__init__.py) — Minimal package marker required by `poetry-core>=2.0` so `docs/user/**/*.md` (29 files) bundles into `paccli/_bundled_docs/user/` in built wheels.
   - [NEW] [src/paccli/commands/docs_service.py](file:///c:/ieu/projects/pointAndClick/src/paccli/commands/docs_service.py) — Pure resolver (`resolve_docs_root`), listing (`list_doc_topics`), safe reader (`read_doc_topic`), and case-insensitive search (`search_doc_topics`).
+- [x] **Component: `pac docs` Click CLI Subcommands (WP2)**
+  - [NEW] [src/paccli/commands/docs.py](file:///c:/ieu/projects/pointAndClick/src/paccli/commands/docs.py) — Thin Click `docs` command group (`path`, `list`, `read`, `search`) translating `DocsLookupError` to `click.ClickException`.
+  - [MODIFY] [src/paccli/main.py](file:///c:/ieu/projects/pointAndClick/src/paccli/main.py) — Registered `docs_group` on the root `pac` CLI.
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
   - [NEW] [tests/functional/unit/paccli/commands/test_docs_service.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/commands/test_docs_service.py) — 16 unit tests verifying precedence, fail-fast `PAC_DOCS_DIR`, sorting/filtering, path-traversal blocking, and search limits.
+  - [NEW] [tests/functional/unit/paccli/commands/test_docs.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/commands/test_docs.py) — 5 unit tests verifying `pac docs path|list|read|search` and error handling.
+  - [MODIFY] [tests/functional/unit/paccli/test_main.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/test_main.py) — Verified `docs` appears in `pac --help` / `pac -h`.
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Verified `poetry build --format wheel` bundles all 29 `docs/user/**/*.md` files under `paccli/_bundled_docs/user/` (requires `docs/user/__init__.py` for `poetry-core>=2.0` package recognition). Used static `Path(__file__).resolve().parents[1]` resolution to comply with `CDE-PYT-015` (no `importlib` dynamic imports). `test_docs_service.py` (16/16) and `run_qa.py --preflight` passed 100%.
+- **WP2 Completed:** Implemented `pac docs path|list|read|search` in `src/paccli/commands/docs.py`, registered `docs_group` in `src/paccli/main.py`, and verified all 57 CLI unit tests + `run_qa.py --preflight` pass 100%.
 
 ---
 

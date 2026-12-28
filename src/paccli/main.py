@@ -3,6 +3,7 @@
 import click
 
 import pacframework
+from paccli.commands.docs import docs_group
 from paccli.commands.info import info_cmd
 from paccli.commands.lpc import lpc_group
 from paccli.commands.lpc_creator import lpc_creator_cmd
@@ -34,6 +35,7 @@ cli.add_command(preview_cmd)
 cli.add_command(sprite_group)
 cli.add_command(lpc_group)
 cli.add_command(lpc_creator_cmd)
+cli.add_command(docs_group)
 
 
 def main() -> None:
