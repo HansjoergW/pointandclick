@@ -302,7 +302,8 @@ def validate_storyboard_bundle_sync(*, game_root: Path) -> None:
 def validate_lpc_sprite_credits(*, game_root: Path) -> None:
     """Validate companion LPC attribution files for standard 832x1344 spritesheets (PRE-LPC-001).
 
-    Silent no-op when ``<game_root>/doc/`` does not exist.
+    Silent no-op when canonical pre-production directories (``doc/03_art_bible/`` or
+    ``doc/06_production/``) do not exist under ``<game_root>/doc/``.
 
     Args:
         game_root: Root directory of the game project.
@@ -311,7 +312,8 @@ def validate_lpc_sprite_credits(*, game_root: Path) -> None:
         AssertionError: If any standard 832x1344 LPC sprite sheet lacks non-empty
             ``<stem>_credits.csv`` or ``<stem>_credits.txt`` files in its directory.
     """
-    if not (game_root / "doc").is_dir():
+    doc_dir = game_root / "doc"
+    if not ((doc_dir / "03_art_bible").is_dir() or (doc_dir / "06_production").is_dir()):
         return
 
     manifests = _discover_manifest_files(

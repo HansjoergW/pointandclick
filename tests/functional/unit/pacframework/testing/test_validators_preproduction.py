@@ -290,13 +290,18 @@ class TestValidateLpcSpriteCredits:
         self._write_sprite(spr_dir=tmp_path / "assets" / "shared" / "sprites" / "hero", stem="hero", size=(832, 1344))
         validate_lpc_sprite_credits(game_root=tmp_path)
 
-    def test_non_lpc_dimensions_do_not_require_credits(self, tmp_path: Path) -> None:
+    def test_legacy_doc_dir_without_canonical_folders_is_noop(self, tmp_path: Path) -> None:
         (tmp_path / "doc").mkdir()
+        self._write_sprite(spr_dir=tmp_path / "assets" / "shared" / "sprites" / "hero", stem="hero", size=(832, 1344))
+        validate_lpc_sprite_credits(game_root=tmp_path)
+
+    def test_non_lpc_dimensions_do_not_require_credits(self, tmp_path: Path) -> None:
+        (tmp_path / "doc" / "03_art_bible").mkdir(parents=True)
         self._write_sprite(spr_dir=tmp_path / "assets" / "shared" / "sprites" / "fx", stem="fx", size=(128, 64))
         validate_lpc_sprite_credits(game_root=tmp_path)
 
     def test_lpc_sheet_with_non_empty_credits_passes(self, tmp_path: Path) -> None:
-        (tmp_path / "doc").mkdir()
+        (tmp_path / "doc" / "03_art_bible").mkdir(parents=True)
         spr_dir = tmp_path / "assets" / "shared" / "sprites" / "detective"
         self._write_sprite(spr_dir=spr_dir, stem="detective", size=(832, 1344))
         (spr_dir / "detective_credits.csv").write_text(
@@ -307,7 +312,7 @@ class TestValidateLpcSpriteCredits:
         validate_lpc_sprite_credits(game_root=tmp_path)
 
     def test_lpc_sheet_missing_or_empty_credits_raises(self, tmp_path: Path) -> None:
-        (tmp_path / "doc").mkdir()
+        (tmp_path / "doc" / "06_production").mkdir(parents=True)
         spr_dir = tmp_path / "assets" / "shared" / "sprites" / "guard"
         self._write_sprite(spr_dir=spr_dir, stem="guard", size=(832, 1344))
         (spr_dir / "guard_credits.csv").write_text("   \n", encoding="utf-8")

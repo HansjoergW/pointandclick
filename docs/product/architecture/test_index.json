@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-28T08:43:17.525335+00:00",
+  "generated_at": "2026-12-28T08:51:17.118142+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4100,7 +4100,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_preproduction.py": {
       "summary": "Unit tests for pre-production lifecycle sync validators (F-FW-TESTING-005).",
       "category": "unit",
-      "hash": "sha256:45ce55bc50fa2cec2540a34a417f43b9755e97c6e17a540e5ef83390666bd0dd",
+      "hash": "sha256:b8d6fe32426422ef40f1b27bdb031a6690b7cc56d2b9c005eb499af2647a78f8",
       "compliance_rules": [],
       "test_cases": [
         "TestValidateAssetTrackerSceneCoverage",
@@ -4112,6 +4112,7 @@
         "TestValidateGameScopeConfigSync.test_mismatched_resolution_raises",
         "TestValidateGameScopeConfigSync.test_missing_scope_file_is_noop",
         "TestValidateLpcSpriteCredits",
+        "TestValidateLpcSpriteCredits.test_legacy_doc_dir_without_canonical_folders_is_noop",
         "TestValidateLpcSpriteCredits.test_lpc_sheet_missing_or_empty_credits_raises",
         "TestValidateLpcSpriteCredits.test_lpc_sheet_with_non_empty_credits_passes",
         "TestValidateLpcSpriteCredits.test_no_doc_dir_is_noop",
@@ -4131,6 +4132,7 @@
         "test_all_scene_bundles_tracked_passes",
         "test_bad_item_prefix_or_ink_var_name_raises",
         "test_brief_missing_from_asset_tracker_raises",
+        "test_legacy_doc_dir_without_canonical_folders_is_noop",
         "test_lpc_sheet_missing_or_empty_credits_raises",
         "test_lpc_sheet_with_non_empty_credits_passes",
         "test_matching_brief_tracker_and_bundle_zone_passes",

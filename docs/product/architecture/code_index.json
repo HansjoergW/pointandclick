@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-28T08:44:35.524438+00:00",
+  "generated_at": "2026-12-28T08:51:15.937363+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1529,7 +1529,7 @@
     "src/pacframework/testing/validators_preproduction.py": {
       "summary": "Pre-production lifecycle sync validators (doc/ to assets/) for PAC game projects.",
       "layer": "testing",
-      "hash": "sha256:1fc8fb27e3e86a855783190d5f100751c832d71f56df096e8d6c352485df0733",
+      "hash": "sha256:0e71e6b4678c6e1a87e95a33b5b7e04d10c02c046083a9cb45dabd5cb31c4034",
       "symbols": [
         "build_preproduction_checks",
         "validate_asset_tracker_scene_coverage",

@@ -2,7 +2,7 @@
 id: TASK-330
 title: Implement Stage 2 Asset Validators and Game-Dev Storyboard and Asset Skills
 type: task
-status: active
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-330: Implement Stage 2 Asset Validators and Game-Dev Storyboard and Asset Skills."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-330: Implement Stage 2 Asset Validators and Game-Dev Storyboard and Asset Skills
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-TESTING.md](../../../product/specs/fw/FW-TESTING.md) (`F-FW-TESTING-002-C-006..007`, `F-FW-TESTING-005-C-005..006`)
@@ -71,7 +71,7 @@ Deliver Stage 2 storyboard, cutscene, and asset production tooling as one cohesi
   - `object-sheet-builder` (`SKL-06`) provides Dual-Mode prop prompt templates plus deterministic `scripts/pack_object_sheet.py` (Pillow tight-trim/padding/shelf-pack of transparent prop PNGs into a composite `Object Sheet` PNG + `ObjectSheetManifestModel`-valid YAML manifest, prototyping `CLI-03`).
   - `lpc-sprite-builder` (`SKL-07`, upgraded in place) adds Phase 1/3 character-sheet context chaining (`doc/01_story/characters/<id>.md` + `style_bible.md` + zone palette), an LPC layer discovery helper command, and `doc/06_production/asset_tracker.md` status sync.
   - `pac-demo-project/.agents/AGENTS.md` and `pac-demo-project/.agents/skills/init-session/SKILL.md` register `SKL-04`..`SKL-07` and Phase 4/5 onboarding checks; `docs/IdeasGathering/game_production_ecosystem_backlog.md` aligns `SKL-07` naming to `lpc-sprite-builder`.
-- [ ] **Verification & QA:**
+- [x] **Verification & QA:**
   - All new Pillow helper scripts in `pac-demo-project` are smoke-tested on synthetic PNG inputs (without committing temporary artifacts) and produce manifests validated by `validate_object_sheet_manifests`.
   - `poetry run python run_qa.py` passes cleanly in `pointAndClick` (≥90% coverage, 0 Ruff/Pyright/compliance errors), and `poetry run pytest` passes in `pac-demo-project`.
 
@@ -80,10 +80,10 @@ Deliver Stage 2 storyboard, cutscene, and asset production tooling as one cohesi
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-TESTING-002-C-006` | Constraint | `validate_object_sheet_manifests` (`DOC-OBJ-001`) validates Object-Sheet Manifest schema, backing PNG existence, and Pillow pixel region bounds. | [x] | [x] | [ ] |
-| `F-FW-TESTING-002-C-007` | Constraint | `validate_sprite_manifests` (`DOC-SPR-001`) validates Sprite-Sheet Manifest schema, backing PNG existence, and frame grid bounds (skipping `*_definition.yaml`). | [x] | [x] | [ ] |
-| `F-FW-TESTING-005-C-005` | Constraint | `validate_storyboard_bundle_sync` (`PRE-STB-001`) validates `doc/04_storyboard/zones/<zone>/<scene_id>/scene_brief.md` against `asset_tracker.md` and runtime `Scene Bundle` zone placement. | [x] | [x] | [ ] |
-| `F-FW-TESTING-005-C-006` | Constraint | `validate_lpc_sprite_credits` (`PRE-LPC-001`) validates companion `*_credits.csv` and `*_credits.txt` attribution files for `832x1344` LPC sheets in `doc/`-enabled projects. | [x] | [x] | [ ] |
+| `F-FW-TESTING-002-C-006` | Constraint | `validate_object_sheet_manifests` (`DOC-OBJ-001`) validates Object-Sheet Manifest schema, backing PNG existence, and Pillow pixel region bounds. | [x] | [x] | [x] |
+| `F-FW-TESTING-002-C-007` | Constraint | `validate_sprite_manifests` (`DOC-SPR-001`) validates Sprite-Sheet Manifest schema, backing PNG existence, and frame grid bounds (skipping `*_definition.yaml`). | [x] | [x] | [x] |
+| `F-FW-TESTING-005-C-005` | Constraint | `validate_storyboard_bundle_sync` (`PRE-STB-001`) validates `doc/04_storyboard/zones/<zone>/<scene_id>/scene_brief.md` against `asset_tracker.md` and runtime `Scene Bundle` zone placement. | [x] | [x] | [x] |
+| `F-FW-TESTING-005-C-006` | Constraint | `validate_lpc_sprite_credits` (`PRE-LPC-001`) validates companion `*_credits.csv` and `*_credits.txt` attribution files for `832x1344` LPC sheets in `doc/`-enabled projects. | [x] | [x] | [x] |
 
 - **Data Model Changes:** None. Reuses existing `ObjectSheetManifestModel`, `ObjectRegionModel` (`src/pacframework/rendering/object_sheet.py`), and `SpriteManifestModel` (`src/pacframework/rendering/animation/models.py`).
 - **Interface & API Changes:**
@@ -123,7 +123,7 @@ Deliver Stage 2 storyboard, cutscene, and asset production tooling as one cohesi
       - `.agents/AGENTS.md`, `.agents/skills/init-session/SKILL.md` (UPDATE)
     - Source (`pointAndClick`): `docs/IdeasGathering/game_production_ecosystem_backlog.md` (align `SKL-07` naming & mark `B-06a`..`B-08a` done upon completion)
     - Verification: Synthetic PNG smoke tests for `process_parallax.py` and `pack_object_sheet.py` + `poetry run pytest` in `pac-demo-project` -> commit in `pac-demo-project` and `pointAndClick`
-  - [ ] **WP5: Compliance, Spec Promotion, Independent Audit & Full Quality Gate**
+  - [x] **WP5: Compliance, Spec Promotion, Independent Audit & Full Quality Gate**
     - Source: `docs/product/specs/fw/FW-TESTING.md` (promote `C-006..007`, `C-005..006` to `IMPLEMENTED` / `Tested: true`), regenerated spec overview/hashes
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit -> final atomic commit
 
@@ -147,8 +147,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -180,6 +180,11 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP2:** Implemented `validate_object_sheet_manifests` (`DOC-OBJ-001`) and `validate_sprite_manifests` (`DOC-SPR-001`) in `src/pacframework/testing/validators_media.py`, wired into `PACComplianceFile.collect()` and `__init__.py`, and added unit tests in `test_validators_media.py` and `test_pytest_plugin.py`. Verified 78 unit tests pass + 21 `demo_game` plugin compliance checks pass + `run_qa.py --preflight` pass.
 - **WP3:** Implemented `validate_storyboard_bundle_sync` (`PRE-STB-001`) and `validate_lpc_sprite_credits` (`PRE-LPC-001`) in `src/pacframework/testing/validators_preproduction.py`, wired into `build_preproduction_checks()` and `__init__.py`, and added unit tests in `test_validators_preproduction.py` and `test_pytest_plugin.py`. Verified targeted pytest + `run_qa.py --preflight` pass.
 - **WP4:** Authored `scene-storyboarder` (`SKL-04`), `scene-parallax-generator` (`SKL-05` + `scripts/process_parallax.py`), `object-sheet-builder` (`SKL-06` + `scripts/pack_object_sheet.py`), upgraded `lpc-sprite-builder` (`SKL-07`), and updated `pac-demo-project/.agents/{AGENTS.md,skills/init-session/SKILL.md}` plus `docs/IdeasGathering/game_production_ecosystem_backlog.md`. Smoke-tested both Pillow scripts on synthetic PNGs (verified `DOC-OBJ-001` pass on packed sheet) and verified `pac-demo-project` pytest passes.
+- **WP5 (Audit & Spec Promotion):** Promoted `F-FW-TESTING-002-C-006..007` and `F-FW-TESTING-005-C-005..006` in `FW-TESTING.md` to `IMPLEMENTED` / `Tested: true` (`0` `DOC-SPC-002` drift). Independent read-only `research` subagent audit (`018282f9-50b2-4f85-90e3-f0a70fedf36f`) returned `DEFECTS_FOUND` (1 blocking, 2 medium, 1 minor), all resolved:
+  1. Gated `validate_lpc_sprite_credits` (`PRE-LPC-001`) on canonical pre-production directories (`doc/03_art_bible/` or `doc/06_production/`) so legacy `demo_game/doc/` remains a silent no-op.
+  2. Updated `process_parallax.py` to center-pad alpha layers (`L2/L3/L5`) and reject narrow opaque `L1` layers instead of horizontally stretching pixel art.
+  3. Updated `pack_object_sheet.py` to trim via `img.getchannel("A").getbbox()` so transparent-white `(255,255,255,0)` borders trim cleanly.
+  4. Aligned `SKL-05` description in `game_production_ecosystem_backlog.md` to `L1 opaque + L2/L3/L5 transparent PNGs`.
 
 ---
 
@@ -189,13 +194,13 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/testing/` + `demo_game` compliance tests + `pac-demo-project` pytest
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
