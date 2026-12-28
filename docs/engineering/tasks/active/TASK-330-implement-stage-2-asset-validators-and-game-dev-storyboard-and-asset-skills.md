@@ -65,7 +65,7 @@ Deliver Stage 2 storyboard, cutscene, and asset production tooling as one cohesi
   - `validate_storyboard_bundle_sync` (`PRE-STB-001`) scans non-placeholder `doc/04_storyboard/zones/<zone>/<scene_id>/scene_brief.md` files (when `doc/04_storyboard/zones/` exists), failing if any documented scene is missing from `doc/06_production/asset_tracker.md` (when present) or if a corresponding runtime `Scene Bundle` under `assets/scenes/` resides in a different `<zone>`.
   - `validate_lpc_sprite_credits` (`PRE-LPC-001`) scans `Sprite-Sheet Manifest` files under `assets/` (when `<game_root>/doc/` exists) whose backing PNG is a standard `832x1344` LPC sheet and fails if companion `<stem>_credits.csv` or `<stem>_credits.txt` attribution files are missing or empty.
   - Both validators are wired into `build_preproduction_checks()` and remain silent no-ops when `<game_root>/doc/` is absent.
-- [ ] **Stage 2 Game-Dev Skills in `pac-demo-project` (`SKL-04`..`SKL-07`):**
+- [x] **Stage 2 Game-Dev Skills in `pac-demo-project` (`SKL-04`..`SKL-07`):**
   - `scene-storyboarder` (`SKL-04`) provides pre-flight context chaining from `00_concept`..`03_art_bible`, bundled templates (`zone_overview_template.md`, `scene_brief_template.md`, `cutscene_template.md`), and exit-gate checks for `world_map.md` connectivity and Two-Tier Cutscene beat tables.
   - `scene-parallax-generator` (`SKL-05`) provides Dual-Mode (Mode A Prompt-Export default / Mode B optional `image-generator`) 5-block prompt templates plus deterministic `scripts/process_parallax.py` (Pillow crop, nearest-neighbor/crisp resize to target virtual height, L1 100%-opaque verification, and L2/L3/L5 PNG alpha verification, prototyping `CLI-04`).
   - `object-sheet-builder` (`SKL-06`) provides Dual-Mode prop prompt templates plus deterministic `scripts/pack_object_sheet.py` (Pillow tight-trim/padding/shelf-pack of transparent prop PNGs into a composite `Object Sheet` PNG + `ObjectSheetManifestModel`-valid YAML manifest, prototyping `CLI-03`).
@@ -114,7 +114,7 @@ Deliver Stage 2 storyboard, cutscene, and asset production tooling as one cohesi
     - Source: `src/pacframework/testing/validators_preproduction.py`, `src/pacframework/testing/__init__.py`
     - Tests: `tests/functional/unit/pacframework/testing/test_validators_preproduction.py`
     - Gate: `poetry run pytest tests/functional/unit/pacframework/testing/` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Stage 2 Game-Dev Skills & Pillow Scripts in `pac-demo-project` (`SKL-04`..`SKL-07`)**
+  - [x] **WP4: Stage 2 Game-Dev Skills & Pillow Scripts in `pac-demo-project` (`SKL-04`..`SKL-07`)**
     - Source (`pac-demo-project`):
       - `.agents/skills/scene-storyboarder/SKILL.md` + `resources/{zone_overview_template.md,scene_brief_template.md,cutscene_template.md}` (NEW)
       - `.agents/skills/scene-parallax-generator/SKILL.md` + `resources/parallax_prompt_template.md` + `scripts/process_parallax.py` (NEW)
@@ -160,6 +160,12 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/pytest_plugin.py)
 - [x] **Component: Stage 2 Pre-Production Sync Validators (`pacframework.testing`)**
   - [MODIFY] [validators_preproduction.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_preproduction.py)
+- [x] **Component: Stage 2 Game-Dev Skills & Pillow Scripts (`pac-demo-project` + backlog)**
+  - [NEW] `C:\ieu\projects\pac-demo-project\.agents\skills\scene-storyboarder\{SKILL.md,resources/*}`
+  - [NEW] `C:\ieu\projects\pac-demo-project\.agents\skills\scene-parallax-generator\{SKILL.md,resources/parallax_prompt_template.md,scripts/process_parallax.py}`
+  - [NEW] `C:\ieu\projects\pac-demo-project\.agents\skills\object-sheet-builder\{SKILL.md,resources/prop_prompt_template.md,scripts/pack_object_sheet.py}`
+  - [MODIFY] `C:\ieu\projects\pac-demo-project\.agents\skills\lpc-sprite-builder\SKILL.md`, `AGENTS.md`, `init-session\SKILL.md`
+  - [MODIFY] [game_production_ecosystem_backlog.md](file:///c:/ieu/projects/pointAndClick/docs/IdeasGathering/game_production_ecosystem_backlog.md)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -173,6 +179,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP1:** Moved TASK-330 to `active/` (`IN_PROGRESS`) on branch `feat/task-330-stage-2-asset-validators-and-skills`. Added `validators_media.py` to `FW-TESTING.md` scope/references and registered `F-FW-TESTING-002-C-006..007` and `F-FW-TESTING-005-C-005..006` in `docs/product/usecases/fw/e2e_coverage.yaml`. Verified `DOC-SPC-002` (0 violations) and `e2e-coverage --context fw --only-uncovered` (0 uncovered).
 - **WP2:** Implemented `validate_object_sheet_manifests` (`DOC-OBJ-001`) and `validate_sprite_manifests` (`DOC-SPR-001`) in `src/pacframework/testing/validators_media.py`, wired into `PACComplianceFile.collect()` and `__init__.py`, and added unit tests in `test_validators_media.py` and `test_pytest_plugin.py`. Verified 78 unit tests pass + 21 `demo_game` plugin compliance checks pass + `run_qa.py --preflight` pass.
 - **WP3:** Implemented `validate_storyboard_bundle_sync` (`PRE-STB-001`) and `validate_lpc_sprite_credits` (`PRE-LPC-001`) in `src/pacframework/testing/validators_preproduction.py`, wired into `build_preproduction_checks()` and `__init__.py`, and added unit tests in `test_validators_preproduction.py` and `test_pytest_plugin.py`. Verified targeted pytest + `run_qa.py --preflight` pass.
+- **WP4:** Authored `scene-storyboarder` (`SKL-04`), `scene-parallax-generator` (`SKL-05` + `scripts/process_parallax.py`), `object-sheet-builder` (`SKL-06` + `scripts/pack_object_sheet.py`), upgraded `lpc-sprite-builder` (`SKL-07`), and updated `pac-demo-project/.agents/{AGENTS.md,skills/init-session/SKILL.md}` plus `docs/IdeasGathering/game_production_ecosystem_backlog.md`. Smoke-tested both Pillow scripts on synthetic PNGs (verified `DOC-OBJ-001` pass on packed sheet) and verified `pac-demo-project` pytest passes.
 
 ---
 
