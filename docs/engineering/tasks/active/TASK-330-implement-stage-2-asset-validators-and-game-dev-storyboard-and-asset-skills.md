@@ -2,7 +2,7 @@
 id: TASK-330
 title: Implement Stage 2 Asset Validators and Game-Dev Storyboard and Asset Skills
 type: task
-status: planned
+status: active
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-330: Implement Stage 2 Asset Validators and Game-Dev Storyboard and Asset Skills."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-330: Implement Stage 2 Asset Validators and Game-Dev Storyboard and Asset Skills
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-TESTING.md](../../../product/specs/fw/FW-TESTING.md) (`F-FW-TESTING-002-C-006..007`, `F-FW-TESTING-005-C-005..006`)
@@ -22,7 +22,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `ca186cae-6a8f-4991-89ec-c6a2a48f0a41`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `20e6f409-9293-4565-a51a-b842ac1fe7ec`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-330-thoughts.md](../../../scratch/TASK-330-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -102,7 +102,7 @@ Deliver Stage 2 storyboard, cutscene, and asset production tooling as one cohesi
   - **Prototype Future CLI Tools Inside Skills (`CLI-03`, `CLI-04`):** Implement `process_parallax.py` and `pack_object_sheet.py` as clean, self-contained, CLI-argument-driven Python scripts under `pac-demo-project/.agents/skills/<skill>/scripts/` so Stage 4 (`B-12a`) can promote them directly into `src/paccli/` with minimal refactoring.
 - **Declarative Overrides & Behavior Suppression:** Not applicable (read-only static/content validators and external authoring skills).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Spec First (`SPEC-FW-TESTING` & `e2e_coverage.yaml`)**
+  - [x] **WP1: Spec First (`SPEC-FW-TESTING` & `e2e_coverage.yaml`)**
     - Source: `docs/product/specs/fw/FW-TESTING.md`, `docs/product/usecases/fw/e2e_coverage.yaml`
     - Tests: `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` + `e2e-coverage --context fw --only-uncovered`
     - Gate: Spec hashes regenerated & valid -> `git commit`
@@ -164,7 +164,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Moved TASK-330 to `active/` (`IN_PROGRESS`) on branch `feat/task-330-stage-2-asset-validators-and-skills`. Added `validators_media.py` to `FW-TESTING.md` scope/references and registered `F-FW-TESTING-002-C-006..007` and `F-FW-TESTING-005-C-005..006` in `docs/product/usecases/fw/e2e_coverage.yaml`. Verified `DOC-SPC-002` (0 violations) and `e2e-coverage --context fw --only-uncovered` (0 uncovered).
 
 ---
 

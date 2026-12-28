@@ -20,7 +20,7 @@ related_specs:
 ## Context
 
 ### Scope & Boundaries
-- **In Scope:** Zero-boilerplate pytest compliance plugin (`pytest_plugin.py`, CLI options `--pac-game-root` and `--disable-pac-compliance`, `PACComplianceFile`, `PACComplianceItem`, fixtures `pac_game_root` and `pac_game_config`), hard content validators (`validators_config.py`, `validators_scenes.py`, `validators_items.py`, `validators_story.py`, `validators_i18n.py`), and non-blocking content hygiene advisories (`validators_advisories.py`, `PACContentAdvisoryWarning`).
+- **In Scope:** Zero-boilerplate pytest compliance plugin (`pytest_plugin.py`, CLI options `--pac-game-root` and `--disable-pac-compliance`, `PACComplianceFile`, `PACComplianceItem`, fixtures `pac_game_root` and `pac_game_config`), hard content validators (`validators_config.py`, `validators_scenes.py`, `validators_items.py`, `validators_story.py`, `validators_i18n.py`, `validators_media.py`, `validators_preproduction.py`), and non-blocking content hygiene advisories (`validators_advisories.py`, `PACContentAdvisoryWarning`).
 - **Out of Scope:** Core `LocalizationManager` runtime translation and `validate_i18n_parity` contract (`SPEC-FW-I18N`), runtime Ink evaluation (`SPEC-FW-NARRATIVE-CUTSCENES`), and framework-internal `ase_compliance` repository rules.
 
 ### Narrative Story
@@ -137,4 +137,5 @@ Optional, auto-detected lifecycle validators verify consistency between canonica
 - `src/pacframework/testing/validators_story.py`
 - `src/pacframework/testing/validators_i18n.py`
 - `src/pacframework/testing/validators_advisories.py`
+- `src/pacframework/testing/validators_media.py`
 - `src/pacframework/testing/validators_preproduction.py`
