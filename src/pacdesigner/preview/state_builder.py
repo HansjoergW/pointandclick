@@ -44,6 +44,7 @@ class PreviewStateBuilder:
             "preview_mode": True,
             "isolate_scene": config.isolate_scene,
             "disable_menu": config.disable_menu,
+            "use_spawn_position": config.spawn_position is not None,
             "narrative_variables": dict(config.narrative_variables),
         }
         if config.entrance_id:

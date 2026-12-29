@@ -66,3 +66,6 @@
 {"timestamp": "2026-12-29T11:56:44Z", "duration_s": 100.73, "passed": false, "test_count": 1710, "git_branch": "feat/task-332-parallax-layer-coverage-validation", "git_sha": "be664a5f"}
 {"timestamp": "2026-12-29T11:59:48Z", "duration_s": 94.77, "passed": true, "test_count": 1710, "git_branch": "feat/task-332-parallax-layer-coverage-validation", "git_sha": "be664a5f"}
 {"timestamp": "2026-12-29T12:06:27Z", "duration_s": 96.43, "passed": true, "test_count": 1710, "git_branch": "feat/task-332-parallax-layer-coverage-validation", "git_sha": "f927f98a"}
+{"timestamp": "2026-12-29T12:18:24Z", "duration_s": 95.19, "passed": false, "test_count": 1716, "git_branch": "fix/task-333-preview-spawn-and-single-walkbox-pathfinding", "git_sha": "30bc9993"}
+{"timestamp": "2026-12-29T12:20:39Z", "duration_s": 96.02, "passed": false, "test_count": 1715, "git_branch": "fix/task-333-preview-spawn-and-single-walkbox-pathfinding", "git_sha": "30bc9993"}
+{"timestamp": "2026-12-29T12:22:41Z", "duration_s": 96.02, "passed": true, "test_count": 1715, "git_branch": "fix/task-333-preview-spawn-and-single-walkbox-pathfinding", "git_sha": "30bc9993"}

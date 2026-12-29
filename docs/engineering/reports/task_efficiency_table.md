@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **304** (Chronologically sorted by completion date)
+Total Tasks Tracked: **305** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-29 | `TASK-333` | Fix Preview Default Spawn Point and S... | 220 (8/71) | 135 (14/121) | 69 | +568 | -266 | +302 | 2.0:1 | 5 | 294 (50028) | 324 (44369) | `9558ca3` |
 | 2026-12-29 | `TASK-332` | Implement Parallax Layer Coverage Val... | 217 (8/69) | 131 (66/65) | 2 | +830 | -210 | +620 | 1.6:1 | 4 | 294 (49975) | 324 (44194) | `3b2d741` |
 | 2026-12-29 | `TASK-331` | Format LPC Sprite-Sheet Manifest Fram... | 114 (4/32) | 74 (13/61) | 18 | +243 | -115 | +128 | 2.8:1 | 2 | 293 (49705) | 323 (43912) | `c643a3f` |
 | 2026-12-28 | `TASK-330` | Implement Stage 2 Asset Validators an... | 228 (4/67) | 147 (14/133) | 44 | +1841 | -286 | +1555 | 1.0:1 | 3 | 293 (49659) | 323 (43871) | `5daecf5` |

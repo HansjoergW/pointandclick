@@ -41,12 +41,15 @@ class SubprocessPreviewRunner(QObject):
         *,
         project_root: Path,
         config: PreviewConfigModel,
+        default_spawn: tuple[float, float] = (100.0, 100.0),
     ) -> bool:
         """Launch the engine preview subprocess with injected simulation state.
 
         Args:
             project_root: Game project root directory.
             config: Preview configuration profile.
+            default_spawn: Fallback spawn coordinates (e.g. scene start_point) when
+                ``config.spawn_position`` is not explicitly overridden.
 
         Returns:
             True if process start was initiated, False if already running.
@@ -61,6 +64,7 @@ class SubprocessPreviewRunner(QObject):
         PreviewStateBuilder.write_state_file(
             config=config,
             destination_path=self._temp_state_file,
+            default_spawn=default_spawn,
         )
 
         process = QProcess(self)

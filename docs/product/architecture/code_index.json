@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-29T11:55:00.283207+00:00",
+  "generated_at": "2026-12-29T12:16:06.831101+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -588,7 +588,7 @@
     "src/pacframework/core/navigation/pathfinding.py": {
       "summary": "Pathfinding orchestrator coordinating walkbox clamping, obstacle avoidance, and A* navigation.",
       "layer": "core",
-      "hash": "sha256:7cf1da5c80eec61a36885f76a9fbb4e2b3007f9f80209ce327ce7c73af3ab246",
+      "hash": "sha256:bff484e84539c0d1a7111597fb16df797d42eb4bc66ad522e9df283ab6301ca6",
       "symbols": [
         "clamp_point_outside_obstacles",
         "clamp_point_to_walkbox",
@@ -1092,7 +1092,7 @@
     "src/pacframework/presentation/preview_bootstrap.py": {
       "summary": "Preview bootstrap helper configuring and launching Arcade window for preview mode.",
       "layer": "presentation",
-      "hash": "sha256:6ef29947e8ba09ce54e87f7a13f484c3b09c4028ec919769d66c034de1871726",
+      "hash": "sha256:8fa667280405280e16789de56004a3c6b5efaf9b48a715d8ea5f6bab29d70e21",
       "symbols": [
         "create_preview_environment",
         "launch_preview_window"
@@ -1620,7 +1620,7 @@
     "src/pacdesigner/app/preview_actions_coordinator.py": {
       "summary": "Coordinator managing preview actions, toolbar triggers, and runner lifecycle for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:112702c611a9938bfcd468d8400475733372d58ddc3adf85ad465ff4336a1cdb",
+      "hash": "sha256:20c9d0014cdaa026c6df1a406961365d1de0be73868d0ce273e2ea3f2a272e55",
       "symbols": [
         "PreviewActionsCoordinator"
       ]
@@ -2604,7 +2604,7 @@
     "src/pacdesigner/preview/state_builder.py": {
       "summary": "Builder transforming PreviewConfigModel into SaveGameDataModel payload.",
       "layer": "designer.preview",
-      "hash": "sha256:c83cb9625f36370b210a24ae562503d63757cca16b7b6f26a182b225783a4263",
+      "hash": "sha256:687f281aa846153145d1b91adeb36fe116ed334e1c9690f619864dd955900051",
       "symbols": [
         "PreviewStateBuilder"
       ]
@@ -2612,7 +2612,7 @@
     "src/pacdesigner/preview/subprocess_runner.py": {
       "summary": "Subprocess runner managing QProcess lifecycle for scene preview.",
       "layer": "designer.preview",
-      "hash": "sha256:e24ef91e5d784ec47dd4a29713e1302de2bcf7a79f7fcf7f2014892410396653",
+      "hash": "sha256:9d96f830bb93d1f8dd93f9b632106ff976e328ae2767fe1c233d401843fa9d32",
       "symbols": [
         "SubprocessPreviewRunner"
       ]

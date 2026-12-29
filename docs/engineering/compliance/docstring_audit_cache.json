@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "last_updated": "2026-12-29T11:54:47.554394+00:00",
+  "last_updated": "2026-12-29T12:14:50.316442+00:00",
   "total_symbols": 1188,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
@@ -509,7 +509,7 @@
     "pacdesigner.preview.run_dialog.RunConfigurationDialog.get_preview_config": "1353e265688118815022528ae9c1e08b1c075311cd9322a75a773eadf75998b0",
     "pacdesigner.preview.state_builder.PreviewStateBuilder.build_savegame_payload": "354540a2dcfa019fa399a8f82d045b96ceb20e2b8da5a977ff8269ea21a2ef57",
     "pacdesigner.preview.state_builder.PreviewStateBuilder.write_state_file": "6a4fe5e5a0ca2923347ee6d6529a734fb42450fdc692301723f8642ab322d0aa",
-    "pacdesigner.preview.subprocess_runner.SubprocessPreviewRunner.launch": "17fdfedb0f96b01dad253def62df5eb829c52e4d0315b11a334950f2d6874fe9",
+    "pacdesigner.preview.subprocess_runner.SubprocessPreviewRunner.launch": "bcbdaba1c1fae3d456344e8fe98af6f9d75e4182da63445b39e48c9627e7daa6",
     "pacdesigner.preview.subprocess_runner.SubprocessPreviewRunner.stop": "374f98853f81ee189d609b9b2c004417f27e53ae5e4fb5a5eac6ccccb0e47722",
     "pacdesigner.preview.variable_extractor.discover_item_catalog": "e91e2e9fbd5ac5850d3b0d2ff58a8c9ef5c450da161556c959551902aa9a3ed0",
     "pacdesigner.preview.variable_extractor.extract_story_variables": "26fe3a51eedb5558f7e203af0d6c7cd230ebdef24d92afa9a5d6d0b26e33a740",

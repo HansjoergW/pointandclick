@@ -18,37 +18,51 @@ from pacframework.presentation.views.gameplay_view import PACGameplayView
 logger = logging.getLogger(__name__)
 
 
+def _apply_preview_player_position(*, gameplay_view: PACGameplayView, state_payload: SaveGameDataModel) -> None:
+    """Apply preview player coordinates and facing direction when spawn override is active."""
+    use_spawn_position = True
+    if state_payload.custom_data and "use_spawn_position" in state_payload.custom_data:
+        use_spawn_position = bool(state_payload.custom_data["use_spawn_position"])
+
+    if use_spawn_position:
+        spawn_x, spawn_y = state_payload.player_position
+        gameplay_view.player.set_position(position=Point(x=float(spawn_x), y=float(spawn_y)))
+    gameplay_view.player.current_direction = str(state_payload.player_facing)
+
+
+def _inject_preview_narrative_variables(*, gameplay_view: PACGameplayView, state_payload: SaveGameDataModel) -> None:
+    """Inject preview Ink narrative variables from state_payload into the Ink runner."""
+    if not gameplay_view.ink_runner.story:
+        return
+
+    narrative_vars: dict[str, Any] = {}
+    if state_payload.custom_data and "narrative_variables" in state_payload.custom_data:
+        raw_vars = state_payload.custom_data["narrative_variables"]
+        if isinstance(raw_vars, dict):
+            narrative_vars = raw_vars
+    elif state_payload.ink_state and isinstance(state_payload.ink_state, str):
+        try:
+            parsed = json.loads(state_payload.ink_state)
+            if isinstance(parsed, dict):
+                narrative_vars = parsed
+        except (json.JSONDecodeError, ValueError) as parse_err:
+            logger.debug("Could not parse ink_state as JSON dictionary: %s", parse_err)
+
+    for var_name, var_val in narrative_vars.items():
+        try:
+            gameplay_view.ink_runner.set_variable(var_name=var_name, value=var_val)
+            logger.info("Injected preview Ink variable '%s' = %s", var_name, var_val)
+        except Exception as err:
+            logger.warning("Could not set preview Ink variable '%s': %s", var_name, err)
+
+
 def _inject_preview_state(*, gameplay_view: PACGameplayView, state_payload: SaveGameDataModel) -> None:
     """Restore coordinates, facing, inventory, and narrative variables for preview simulation."""
     # Publish GameLoadedEvent to restore inventory and facing
     gameplay_view.event_bus.publish(event=GameLoadedEvent(slot_id="preview", state=state_payload))
 
-    # Override player coordinates and facing directly if specified
-    spawn_x, spawn_y = state_payload.player_position
-    gameplay_view.player.set_position(position=Point(x=float(spawn_x), y=float(spawn_y)))
-    gameplay_view.player.current_direction = str(state_payload.player_facing)
-
-    # Explicitly inject narrative variables into Ink story runner
-    if gameplay_view.ink_runner.story:
-        narrative_vars: dict[str, Any] = {}
-        if state_payload.custom_data and "narrative_variables" in state_payload.custom_data:
-            raw_vars = state_payload.custom_data["narrative_variables"]
-            if isinstance(raw_vars, dict):
-                narrative_vars = raw_vars
-        elif state_payload.ink_state and isinstance(state_payload.ink_state, str):
-            try:
-                parsed = json.loads(state_payload.ink_state)
-                if isinstance(parsed, dict):
-                    narrative_vars = parsed
-            except (json.JSONDecodeError, ValueError) as parse_err:
-                logger.debug("Could not parse ink_state as JSON dictionary: %s", parse_err)
-
-        for var_name, var_val in narrative_vars.items():
-            try:
-                gameplay_view.ink_runner.set_variable(var_name=var_name, value=var_val)
-                logger.info("Injected preview Ink variable '%s' = %s", var_name, var_val)
-            except Exception as err:
-                logger.warning("Could not set preview Ink variable '%s': %s", var_name, err)
+    _apply_preview_player_position(gameplay_view=gameplay_view, state_payload=state_payload)
+    _inject_preview_narrative_variables(gameplay_view=gameplay_view, state_payload=state_payload)
 
     # Trigger optional initial cutscene override from preview configuration
     if state_payload.custom_data and "initial_cutscene_override" in state_payload.custom_data:

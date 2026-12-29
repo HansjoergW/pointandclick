@@ -1,0 +1,122 @@
+{
+  "ast_inspection_count": 27,
+  "ast_to_view_ratio": 0.79,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 87629,
+    "src_avg_lines_per_module": 170.2,
+    "src_files": 294,
+    "src_lines": 50028,
+    "test_avg_lines_per_module": 136.9,
+    "test_files": 324,
+    "test_lines": 44369,
+    "test_to_code_ratio": 0.89,
+    "tools_lines": 17555,
+    "total_code_lines": 94397
+  },
+  "commit_hash": "9558ca3a8d7c0d7967a87a39942d9d53d5ad9c44",
+  "commit_timestamp": "2026-12-29T13:11:13+01:00",
+  "effort_to_churn_ratio": 16.2,
+  "failed_commands_count": 4,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1901.0,
+  "impl_cache_read_tokens": 7693467,
+  "impl_failed_commands_count": 4,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 321700,
+  "impl_orientation_calls": 69,
+  "impl_output_tokens": 50482,
+  "impl_tokens_per_100_churn": 44626.1,
+  "impl_tool_calls": 121,
+  "impl_user_turns": 7,
+  "inspected_lines_count": 1666,
+  "inspection_loops": [],
+  "lines_added": 568,
+  "lines_deleted": 266,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 13,
+  "module_map_inspections": 1,
+  "net_lines_changed": 302,
+  "orientation_tool_calls_before_first_edit": 69,
+  "planner_turns": 71,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 14,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 14,
+  "prep_user_turns": 1,
+  "re_edited_files_count": 5,
+  "read_to_write_ratio": 2.0,
+  "recommendations": [
+    "High orientation overhead (69 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.82,
+  "task_id": "TASK-333",
+  "task_title": "Fix Preview Default Spawn Point and Single-Walkbox Out-of-Bounds Pathfinding",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 27,
+    "edit_file": 27,
+    "manage_task": 1,
+    "read_file": 34,
+    "run_command": 30,
+    "update_focus": 10,
+    "update_steps": 6
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/lessons_learned.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-329-implement-remove-item-ink-event-and-item-on-item-ui-combining.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-330-implement-stage-2-asset-validators-and-game-dev-storyboard-and-asset-skills.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-331-format-lpc-sprite-sheet-manifest-frame-coordinates-as-inline-flow-tuples.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-332-implement-parallax-layer-coverage-validator-and-advisory-check.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 220,
+  "total_tokens_per_100_churn": 44626.1,
+  "total_tool_calls": 135,
+  "user_turns": 8
+}

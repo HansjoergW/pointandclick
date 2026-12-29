@@ -122,3 +122,28 @@ def test_runner_launch_with_disable_menu(runner: SubprocessPreviewRunner, tmp_pa
         mock_proc.start.assert_called_once()
         args = mock_proc.start.call_args[0][1]
         assert "--disable-menu" in args
+
+
+@patch("pacdesigner.preview.subprocess_runner.PreviewStateBuilder.write_state_file")
+@patch("pacdesigner.preview.subprocess_runner.QProcess.start")
+def test_runner_launch_forwards_default_spawn(
+    mock_start: MagicMock,
+    mock_write_state: MagicMock,
+    runner: SubprocessPreviewRunner,
+    tmp_path: Path,
+    qtbot,
+) -> None:
+    """Reproduce TASK-333: launch forwards default_spawn to PreviewStateBuilder.write_state_file."""
+    config = PreviewConfigModel(scene_id="jungle_trail")
+
+    with qtbot.waitSignal(runner.started, timeout=1000):
+        launched = runner.launch(
+            project_root=tmp_path,
+            config=config,
+            default_spawn=(187.0, 45.0),
+        )
+
+    assert launched is True
+    mock_start.assert_called_once()
+    mock_write_state.assert_called_once()
+    assert mock_write_state.call_args.kwargs["default_spawn"] == (187.0, 45.0)
