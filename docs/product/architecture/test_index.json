@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-29T10:38:22.073999+00:00",
+  "generated_at": "2026-12-29T10:50:15.164536+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -5410,7 +5410,7 @@
     "tests/tools/test_ast_mcp_server.py": {
       "summary": "Unit tests for AST Inspector MCP Server.",
       "category": "tools",
-      "hash": "sha256:bc2648d2804e76107193b7b7449eb7672ecdd66c365de2af1c2bc99571fc0d78",
+      "hash": "sha256:873e6da5259e13b4d9674765ff327714900bc616a29357bb8929210c57006828",
       "compliance_rules": [],
       "test_cases": [
         "TestAstMcpServerLifecycle",
@@ -5438,6 +5438,7 @@
         "TestAstMcpToolsExecution.test_tool_get_subclasses",
         "TestAstMcpToolsExecution.test_tool_get_test_func",
         "TestAstMcpToolsExecution.test_tool_get_test_func_missing_arg",
+        "TestAstMcpToolsExecution.test_tool_get_test_func_resolves_unqualified_class_method",
         "TestAstMcpToolsExecution.test_tools_call_invalid_params",
         "TestAstMcpToolsExecution.test_tools_call_via_server_request",
         "test_initialize_response",
@@ -5461,6 +5462,7 @@
         "test_tool_get_subclasses",
         "test_tool_get_test_func",
         "test_tool_get_test_func_missing_arg",
+        "test_tool_get_test_func_resolves_unqualified_class_method",
         "test_tools_call_invalid_params",
         "test_tools_call_via_server_request",
         "test_tools_list_schema_validity",
