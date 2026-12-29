@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-29T11:54:17.104392+00:00",
+  "generated_at": "2026-12-29T12:21:08.067982+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -164,7 +164,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_cutscene_inspector_and_preview.py": {
       "summary": "End-to-End tests for DSN-CUTSCENE-EDITOR: Step Inspector forms, Canvas Gizmos & Preview Transport.",
       "category": "e2e",
-      "hash": "sha256:909a63f32811d2af9c5ed1040563877e77d43480a67bd0e4da39ce2af72e3cd2",
+      "hash": "sha256:cadaf6b78624b83d023d5f0da0449cdf8b463ec8e7f29f9f8dc160e5158d846a",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_cutscene_canvas_gizmo_pick_drag_and_selection_sync",
@@ -907,9 +907,10 @@
     "tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py": {
       "summary": "Unit tests for PreviewActionsCoordinator per-scene config persistence.",
       "category": "unit",
-      "hash": "sha256:433ddc0a76c24ca4ca26ecf630d01b1f58ad7d380d74e20e913a3060184a81b0",
+      "hash": "sha256:54a27994a268e481d78db2ee8f6a7a86ec8ab5ac2cd5c23058692d0d48ad80b0",
       "compliance_rules": [],
       "test_cases": [
+        "test_action_run_preview_uses_scene_start_point_as_default_spawn",
         "test_preview_config_persists_per_scene"
       ]
     },
@@ -1971,9 +1972,10 @@
     "tests/functional/unit/pacdesigner/preview/test_state_builder.py": {
       "summary": "Unit tests for pacdesigner PreviewStateBuilder.",
       "category": "unit",
-      "hash": "sha256:a8e686fb1d87064eb979d8265b5e5e94c817e194a9e4f7ae883f9148fdf636cf",
+      "hash": "sha256:741663720fb504f289b832a9e1e4aceb483d7334c10e5b237c7d03b227b2f1f9",
       "compliance_rules": [],
       "test_cases": [
+        "test_build_savegame_payload_sets_use_spawn_position_flag",
         "test_build_savegame_payload_with_custom_values",
         "test_write_state_file"
       ]
@@ -1981,11 +1983,12 @@
     "tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py": {
       "summary": "Unit tests for pacdesigner SubprocessPreviewRunner.",
       "category": "unit",
-      "hash": "sha256:482702091e81f44014c4efe0dc5357bddc3846648e37eb17db1b8f1a4a4097e0",
+      "hash": "sha256:8843f15042de03de63b0ba2cacc898ea9761d064b735d21ac6c092094fd115e4",
       "compliance_rules": [],
       "test_cases": [
         "test_runner_initial_state",
         "test_runner_launch_emits_started",
+        "test_runner_launch_forwards_default_spawn",
         "test_runner_launch_with_disable_menu",
         "test_runner_launch_with_scene_file_arg",
         "test_runner_slots_and_signals",
@@ -2777,7 +2780,7 @@
     "tests/functional/unit/pacframework/core/navigation/test_pathfinding.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:0492110911e5b0c70d9a4935e32bfdf57ec01a9aa09fa04a821da8313289b9a7",
+      "hash": "sha256:d995040beceddae597d492151c789dccaef7e9d0d1718f81afe502da4dc221fb",
       "compliance_rules": [],
       "test_cases": [
         "TestPathfinding",
@@ -2791,6 +2794,7 @@
         "TestPathfinding.test_find_path_empty_walkboxes_and_portal_straddling_obstacle",
         "TestPathfinding.test_find_path_large_multi_alcove_walkbox_performance_and_validity",
         "TestPathfinding.test_find_path_multi_walkbox_overlap_l_shape_and_shared_edge_portal",
+        "TestPathfinding.test_find_path_single_walkbox_start_outside_recovers_into_walkbox",
         "test_clamp_point_inside",
         "test_clamp_point_outside",
         "test_clamp_point_outside_obstacles",
@@ -2800,7 +2804,8 @@
         "test_find_path_dynamic_character_radius_clearance",
         "test_find_path_empty_walkboxes_and_portal_straddling_obstacle",
         "test_find_path_large_multi_alcove_walkbox_performance_and_validity",
-        "test_find_path_multi_walkbox_overlap_l_shape_and_shared_edge_portal"
+        "test_find_path_multi_walkbox_overlap_l_shape_and_shared_edge_portal",
+        "test_find_path_single_walkbox_start_outside_recovers_into_walkbox"
       ]
     },
     "tests/functional/unit/pacframework/core/navigation/test_pathfinding_edge_cases.py": {
@@ -3436,11 +3441,12 @@
     "tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py": {
       "summary": "Unit tests for scene preview isolation and exit suppression.",
       "category": "unit",
-      "hash": "sha256:441612c0a120020f42e0fe562da4cc2e36e15d14ea4fc66b6225d826b07a5957",
+      "hash": "sha256:b59269e02f9a573b834c388d550091bfc4a2549b77afe0c396192b65e6365920",
       "compliance_rules": [],
       "test_cases": [
         "test_preview_disable_menu_suppresses_menu_ui_and_modals",
         "test_preview_environment_with_explicit_scene_file",
+        "test_preview_preserves_scene_start_point_when_use_spawn_position_is_false",
         "test_preview_staged_scene_loads_ink_story_and_configures_camera",
         "test_preview_staged_scene_resolves_scene_local_assets_via_bundle_dir",
         "test_preview_state_payload_restoration",
