@@ -51,10 +51,10 @@ No modifications allowed during implementation without moving the task back to U
 Fix YAML serialization of LPC `Sprite-Sheet Manifest` files (`pac sprite build`, `pac lpc setup`, and `pacdesigner`'s `pac lpc-creator` exporter) so that 2-element `[col, row]` frame coordinates are emitted as compact inline YAML flow sequences (`- [0, 8]`) matching `demo_game/assets/shared/sprites/player/player.yaml` instead of verbose nested block lists (`- - 0` / `  - 8`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `dump_sprite_manifest_yaml(*, manifest_data: Mapping[str, Any]) -> str` serializes 2-element integer `[col, row]` frame coordinate pairs as inline YAML flow sequences (`- [0, 8]`) while preserving block style for top-level keys, `frame_size`, `animations`, and `frames` list items, and round-trips identically through `yaml.safe_load` / `SpriteManifestModel.model_validate`.
-- [ ] `pac sprite build` (`src/paccli/commands/sprite.py`) emits companion `<character_id>.yaml` manifests with inline `[col, row]` frame pairs (e.g. `- [0, 8]`, not `- - 0`).
-- [ ] `pac lpc setup` (`src/paccli/commands/lpc_setup.py`) emits example character `<character_id>.yaml` manifests with inline `[col, row]` frame pairs.
-- [ ] `pacdesigner`'s LPC Sprite Creator exporter (`src/pacdesigner/sprite_creator/exporter.py`) emits `<character_id>.yaml` manifests with inline `[col, row]` frame pairs.
+- [x] `dump_sprite_manifest_yaml(*, manifest_data: Mapping[str, Any]) -> str` serializes 2-element integer `[col, row]` frame coordinate pairs as inline YAML flow sequences (`- [0, 8]`) while preserving block style for top-level keys, `frame_size`, `animations`, and `frames` list items, and round-trips identically through `yaml.safe_load` / `SpriteManifestModel.model_validate`.
+- [x] `pac sprite build` (`src/paccli/commands/sprite.py`) emits companion `<character_id>.yaml` manifests with inline `[col, row]` frame pairs (e.g. `- [0, 8]`, not `- - 0`).
+- [x] `pac lpc setup` (`src/paccli/commands/lpc_setup.py`) emits example character `<character_id>.yaml` manifests with inline `[col, row]` frame pairs.
+- [x] `pacdesigner`'s LPC Sprite Creator exporter (`src/pacdesigner/sprite_creator/exporter.py`) emits `<character_id>.yaml` manifests with inline `[col, row]` frame pairs.
 - [ ] Existing manifest loading (`ManifestSpriteSheet`, `validate_sprite_manifests`) and full QA suite (`poetry run python run_qa.py`) pass cleanly with ≥90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -84,7 +84,7 @@ If a decision affects the global architecture, write an ADR first or update the 
     - Source: None
     - Tests: `tests/functional/unit/paccli/commands/test_sprite.py`, `tests/functional/unit/paccli/commands/test_lpc_setup.py`, `tests/functional/unit/pacdesigner/sprite_creator/test_exporter.py`
     - Gate: Run targeted pytest confirming the new inline `[0, 8]` formatting assertions **fail** against current `yaml.safe_dump` output -> `git commit`
-  - [ ] **WP2: Implement `dump_sprite_manifest_yaml` & Wire All Three Exporters**
+  - [x] **WP2: Implement `dump_sprite_manifest_yaml` & Wire All Three Exporters**
     - Source: `src/pacframework/rendering/animation/models.py`, `src/pacframework/rendering/animation/__init__.py`, `src/paccli/commands/sprite.py`, `src/paccli/commands/lpc_setup.py`, `src/pacdesigner/sprite_creator/exporter.py`
     - Tests: `tests/functional/unit/pacframework/rendering/animation/test_models.py`, `tests/functional/unit/paccli/commands/test_sprite.py`, `tests/functional/unit/paccli/commands/test_lpc_setup.py`, `tests/functional/unit/pacdesigner/sprite_creator/test_exporter.py`
     - Gate: Targeted pytest passes + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -112,24 +112,30 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Framework Animation Manifest Serialization**
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/animation/models.py) — Added `_SpriteManifestYamlDumper`, `_represent_manifest_list`, and `dump_sprite_manifest_yaml(*, manifest_data: Mapping[str, Any]) -> str`.
+  - [MODIFY] [`__init__.py`](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/animation/__init__.py) — Re-exported `dump_sprite_manifest_yaml`.
+- [x] **Component: CLI & Designer LPC Exporters**
+  - [MODIFY] [sprite.py](file:///c:/ieu/projects/pointAndClick/src/paccli/commands/sprite.py) — Wired `dump_sprite_manifest_yaml` into `build_cmd`.
+  - [MODIFY] [lpc_setup.py](file:///c:/ieu/projects/pointAndClick/src/paccli/commands/lpc_setup.py) — Wired `dump_sprite_manifest_yaml` into `generate_example_spritesheets`.
+  - [MODIFY] [exporter.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/sprite_creator/exporter.py) — Wired `dump_sprite_manifest_yaml` into `export_sprite`.
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
+  - [MODIFY] [test_models.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/animation/test_models.py) — Added `test_dump_sprite_manifest_yaml_formats_inline_coord_pairs_and_round_trips`.
   - [MODIFY] [test_sprite.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/commands/test_sprite.py) — Assert inline `- [0, 8]` flow tuple formatting and absence of `- - 0` block lists in `test_sprite_build_command`.
   - [MODIFY] [test_lpc_setup.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/commands/test_lpc_setup.py) — Assert inline `- [0, 8]` flow tuple formatting in `test_generate_example_spritesheets_and_missing_layer_error`.
   - [MODIFY] [test_exporter.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/sprite_creator/test_exporter.py) — Assert inline `- [0, 8]` flow tuple formatting in `test_export_sprite_writes_yaml_and_invokes_builder`.
 
 ### 3. Execution Log / Notes
 - **WP1:** Added inline flow-tuple reproduction assertions to all three exporter unit test suites (`test_sprite.py`, `test_lpc_setup.py`, `test_exporter.py`). Targeted pytest confirmed all 3 tests fail against current `yaml.safe_dump` output (`- - 0\n  - 8` instead of `- [0, 8]`).
+- **WP2:** Implemented `dump_sprite_manifest_yaml` in `pacframework.rendering.animation.models`, re-exported it, wired all three exporters (`sprite.py`, `lpc_setup.py`, `exporter.py`), added unit test in `test_models.py`, and synced docstring audit cache. Targeted pytest (23 passed) and `run_qa.py --preflight` passed.
 
 ---
 

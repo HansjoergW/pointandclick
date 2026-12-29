@@ -14,6 +14,7 @@ from typing import Any
 import yaml
 
 from pacframework.core.assets.lpc_credits import export_lpc_character_credits
+from pacframework.rendering.animation.models import dump_sprite_manifest_yaml
 
 logger = logging.getLogger(__name__)
 
@@ -136,7 +137,7 @@ def export_sprite(
     definition_path.write_text(yaml.safe_dump(definition_data, sort_keys=False), encoding="utf-8")
 
     manifest_data = build_sprite_manifest(character_id=character_id, include_extended=include_extended)
-    manifest_path.write_text(yaml.safe_dump(manifest_data, sort_keys=False), encoding="utf-8")
+    manifest_path.write_text(dump_sprite_manifest_yaml(manifest_data=manifest_data), encoding="utf-8")
 
     _run_lpcg_build(
         character_id=character_id,

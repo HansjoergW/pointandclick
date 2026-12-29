@@ -1,5 +1,9 @@
-"""Pydantic data models for sprite-sheet animation manifests."""
+"""Pydantic data models and YAML serialization helpers for sprite-sheet animation manifests."""
 
+from collections.abc import Mapping
+from typing import Any
+
+import yaml
 from pydantic import BaseModel, Field
 
 
@@ -34,4 +38,42 @@ class SpriteManifestModel(BaseModel):
     )
 
 
-__all__ = ["AnimationConfigModel", "FrameSizeModel", "SpriteManifestModel"]
+class _SpriteManifestYamlDumper(yaml.SafeDumper):
+    """SafeDumper formatting 2-element integer [col, row] frame coordinates as inline flow sequences."""
+
+
+def _represent_manifest_list(  # ruff: ignore[too-many-positional-arguments]
+    dumper: yaml.SafeDumper,
+    data: list[Any],
+) -> yaml.Node:
+    """Serialize 2-element integer coordinate pairs in inline flow style and outer lists in block style."""
+    is_coord_pair = len(data) == 2 and all(isinstance(elem, int) and not isinstance(elem, bool) for elem in data)
+    return dumper.represent_sequence("tag:yaml.org,2002:seq", data, flow_style=is_coord_pair)
+
+
+_SpriteManifestYamlDumper.add_representer(list, _represent_manifest_list)
+
+
+def dump_sprite_manifest_yaml(*, manifest_data: Mapping[str, Any]) -> str:
+    """Serialize a sprite-sheet manifest mapping to readable YAML with inline ``[col, row]`` frame pairs.
+
+    Args:
+        manifest_data: Sprite-sheet manifest dictionary matching ``SpriteManifestModel``.
+
+    Returns:
+        UTF-8 YAML string with block-style sections and inline flow tuples for ``[col, row]`` frames.
+    """
+    return yaml.dump(
+        dict(manifest_data),
+        Dumper=_SpriteManifestYamlDumper,
+        sort_keys=False,
+        default_flow_style=False,
+    )
+
+
+__all__ = [
+    "AnimationConfigModel",
+    "FrameSizeModel",
+    "SpriteManifestModel",
+    "dump_sprite_manifest_yaml",
+]

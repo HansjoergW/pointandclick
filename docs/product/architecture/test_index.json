@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-29T10:37:07.870579+00:00",
+  "generated_at": "2026-12-29T10:38:22.073999+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3840,10 +3840,11 @@
     "tests/functional/unit/pacframework/rendering/animation/test_models.py": {
       "summary": "Unit tests for rendering.animation.models sprite manifest structures.",
       "category": "unit",
-      "hash": "sha256:66886d88353e42da320d41f7f48aac35c4c438c16e3e7ec00780c22a1eb51cb4",
+      "hash": "sha256:559604b9ca84e17303d06124139f5b5ac34ab31566ca4125e95fb772386f2f8a",
       "compliance_rules": [],
       "test_cases": [
         "test_animation_config_model_fields",
+        "test_dump_sprite_manifest_yaml_formats_inline_coord_pairs_and_round_trips",
         "test_frame_size_model_bounds",
         "test_sprite_manifest_model_validation"
       ]
