@@ -36,6 +36,10 @@ from pacframework.testing.validators_media import (
     validate_object_sheet_manifests,
     validate_sprite_manifests,
 )
+from pacframework.testing.validators_parallax import (
+    check_parallax_layer_coverage_advisories,
+    validate_parallax_layer_coverage,
+)
 from pacframework.testing.validators_preproduction import (
     validate_asset_tracker_scene_coverage,
     validate_game_scope_config_sync,
@@ -62,6 +66,7 @@ __all__ = [
     "check_i18n_key_namespace_alignment",
     "check_identical_to_default_translations",
     "check_orphan_i18n_keys",
+    "check_parallax_layer_coverage_advisories",
     "check_unreferenced_ink_knots",
     "collect_ink_source_files",
     "collect_referenced_i18n_keys",
@@ -85,6 +90,7 @@ __all__ = [
     "validate_item_narrative_duality",
     "validate_lpc_sprite_credits",
     "validate_object_sheet_manifests",
+    "validate_parallax_layer_coverage",
     "validate_preproduction_puzzle_sync",
     "validate_scene_drawing_ids",
     "validate_scene_visible_if_variables",

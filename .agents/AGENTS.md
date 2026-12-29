@@ -96,6 +96,7 @@ This workflow is strictly mandatory for any code modifications (except trivial c
      - **Domain (`docs/domain/`):** Do we have new terms in `glossary.md` or updated business/domain rules in `domain_rules.md`?
      - **Engineering (`docs/engineering/`):** Should decisions be documented as an ADR under `docs/product/architecture/adr/`? Are there new technical rules to add to `guidelines/`?
      - **Product (`docs/product/`):** Update architecture specifications (e.g., `tech_stack.md`, `module_dependencies.md`, `asset_directory.md`) if dependencies, core classes, or assets changed.
+     - **User Documentation (`docs/user/`):** Review and update affected user guides under `docs/user/framework/`, `docs/user/designer/`, and `docs/user/gamedev/` whenever user-facing features, constraints, CLI commands, validators, or workflows are added or changed.
 
 ---
 

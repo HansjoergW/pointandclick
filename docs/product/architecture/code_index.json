@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-29T10:39:17.900043+00:00",
+  "generated_at": "2026-12-29T11:55:00.283207+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1422,7 +1422,7 @@
     "src/pacframework/testing/__init__.py": {
       "summary": "Testing utilities and validation helpers for PACFramework and game implementations.",
       "layer": "testing",
-      "hash": "sha256:2912f8dce478f9c23faa00719e59a9c9c11939bfb907c8c819cc958361525c33",
+      "hash": "sha256:37c6eed6a76dc8093cf147c45669c03ea0928a8c861bc96ad8570ae306c4851a",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
@@ -1431,6 +1431,7 @@
         "check_i18n_key_namespace_alignment",
         "check_identical_to_default_translations",
         "check_orphan_i18n_keys",
+        "check_parallax_layer_coverage_advisories",
         "check_unreferenced_ink_knots",
         "collect_ink_source_files",
         "collect_referenced_i18n_keys",
@@ -1454,6 +1455,7 @@
         "validate_item_narrative_duality",
         "validate_lpc_sprite_credits",
         "validate_object_sheet_manifests",
+        "validate_parallax_layer_coverage",
         "validate_preproduction_puzzle_sync",
         "validate_scene_drawing_ids",
         "validate_scene_visible_if_variables",
@@ -1464,7 +1466,7 @@
     "src/pacframework/testing/pytest_plugin.py": {
       "summary": "Pytest plugin providing automated zero-boilerplate compliance checks for PAC games.",
       "layer": "testing",
-      "hash": "sha256:9d80d7adbb1320dccfaec3bf072300f020fa4d40d1c23eaf82f5e67f4da54e06",
+      "hash": "sha256:eef8a0f3189b9d138c5709d21751b40d8763e2594f2f07690c3db1995b25e362",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
@@ -1526,6 +1528,15 @@
       "symbols": [
         "validate_object_sheet_manifests",
         "validate_sprite_manifests"
+      ]
+    },
+    "src/pacframework/testing/validators_parallax.py": {
+      "summary": "Parallax scenery layer coverage validator and advisory check for PAC game projects.",
+      "layer": "testing",
+      "hash": "sha256:f2534947e205a4b8be0ddfbe49ca390a957dbbcd3a6fc7e839f0baa929ca1467",
+      "symbols": [
+        "check_parallax_layer_coverage_advisories",
+        "validate_parallax_layer_coverage"
       ]
     },
     "src/pacframework/testing/validators_preproduction.py": {

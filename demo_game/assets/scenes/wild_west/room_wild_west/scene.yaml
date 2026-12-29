@@ -81,7 +81,7 @@ scenery:
   - id: layer_2
     image: backgrounds/wild_west_med_back_3.png
     z_index: -10
-    scroll_factor_x: 0.6
+    scroll_factor_x: 0.5
     scroll_factor_y: 1.0
     repeat_x: false
     repeat_y: false

@@ -799,6 +799,9 @@ skipped:
   F-FW-TESTING-002-C-007:
     hash: "5fc2d"
     reason: "validate_sprite_manifests (DOC-SPR-001) is verified by unit tests."
+  F-FW-TESTING-002-C-008:
+    hash: "64852"
+    reason: "validate_parallax_layer_coverage (DOC-PRX-001) is verified by unit tests."
   F-FW-TESTING-003-C-001:
     hash: "6d74c"
     reason: "validate_i18n_no_duplicate_keys is verified by unit tests."
@@ -817,6 +820,9 @@ skipped:
   F-FW-TESTING-004-C-003:
     hash: "b1e3b"
     reason: "check_orphan_i18n_keys, namespace alignment, identical-to-default, and unreferenced Ink knot advisories are verified by unit tests."
+  F-FW-TESTING-004-C-004:
+    hash: "c8c3c"
+    reason: "check_parallax_layer_coverage_advisories (ADV-PRX-001) is verified by unit tests."
   F-FW-TESTING-005-C-001:
     hash: "46a66"
     reason: "Auto-detection of pre-production lifecycle compliance items in PACComplianceFile when <game_root>/doc/ exists is verified by unit tests."

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-29T10:39:14.287222+00:00",
-  "total_symbols": 1186,
+  "last_updated": "2026-12-29T11:54:47.554394+00:00",
+  "total_symbols": 1188,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -1176,6 +1176,8 @@
     "pacframework.testing.validators_items.validate_item_narrative_duality": "6fffa9a3c8fa420b55f977dddd4e767fab9efe14aad2aa97f66e381e3a1b0a1a",
     "pacframework.testing.validators_media.validate_object_sheet_manifests": "cb5bfce94bc9d728cd2953ba2628221f420deef3f3799ff65e7d28be4dcbcc22",
     "pacframework.testing.validators_media.validate_sprite_manifests": "4bc2d18ed6cd79d27b41d0ed7cdef14df505abbd104a70d22657b955479b974f",
+    "pacframework.testing.validators_parallax.check_parallax_layer_coverage_advisories": "59982e497de3a29687c21478a17d9a6355038351052916366399a55be35d4436",
+    "pacframework.testing.validators_parallax.validate_parallax_layer_coverage": "67aa39e5def52f3f49fa8c1779ad77284ec5ef4a538fb5bea10bc3c53ada68a9",
     "pacframework.testing.validators_preproduction.build_preproduction_checks": "81de65cb08d98d30f0ef1648a4aa9cd03a23fd5f8177fb38b752bcb9f3d27aa9",
     "pacframework.testing.validators_preproduction.validate_asset_tracker_scene_coverage": "d01f91088f1e34308cde405259dea2cac084fb2313896f5ce7df91ab11d69591",
     "pacframework.testing.validators_preproduction.validate_game_scope_config_sync": "d7adb06ee0efaca3c2d6046690828dd21cebadd210879de97beeec9bea48f827",

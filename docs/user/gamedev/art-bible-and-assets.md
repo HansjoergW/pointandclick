@@ -34,6 +34,8 @@ Define standardized Z-layer rules for wide scrolling Scenes (e.g., `1920×360` o
 | **Layer 4** | Street-level props & depth-sorted objects | `1.00` | Individual transparent props / `Object Sheet` | Placed as drawables with `ground_offset` for Y-sorting |
 | **Layer 5** | Foreground framing overlay (posts, branches) | `1.20 – 1.40` | Isolated foreground elements on **strict PNG alpha** | Never obstructs core `Walkbox` readability |
 
+> **Parallax Width Rule (`DOC-PRX-001` / `ADV-PRX-001`):** For any non-repeating layer (`repeat_x: false`, `offset_x: 0`), its effective scaled width must satisfy `scaled_w >= virtual_width + scroll_factor_x * (world_width - virtual_width)` (e.g., for a `640×360` viewport and `1920×360` world: `960 px` at `0.25`, `1280 px` at `0.50`, `1920 px` at `1.00`, `2240 px` at `1.25`). The `pacframework.testing` pytest plugin enforces this as a hard failure (`DOC-PRX-001`) for full-span background layers (`z_index < 0`) and as a non-blocking advisory (`ADV-PRX-001`) for foreground, offset, or conditional layers.
+
 ---
 
 ## 2. Phase 5 — Asset Production Pipeline

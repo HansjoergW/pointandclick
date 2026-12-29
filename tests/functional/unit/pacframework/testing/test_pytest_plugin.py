@@ -149,8 +149,10 @@ def test_pac_compliance_file_collection(tmp_path: Path) -> None:
     assert "test_advisory_i18n_namespace_alignment" in item_names
     assert "test_advisory_identical_translations" in item_names
     assert "test_advisory_unreferenced_ink_knots" in item_names
+    assert "test_advisory_parallax_layer_coverage" in item_names
     assert "test_object_sheet_manifests" in item_names
     assert "test_sprite_manifests" in item_names
+    assert "test_parallax_layer_coverage" in item_names
 
     # Verify that runtest succeeds on generated items
     for it in items:
