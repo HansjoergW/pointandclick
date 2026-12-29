@@ -167,7 +167,10 @@ class TestLpcSetupService:
             definition_path = sheet_path.parent / f"{spec.character_id}_definition.yaml"
             assert manifest_path.is_file()
             assert definition_path.is_file()
-            manifest = SpriteManifestModel.model_validate(yaml.safe_load(manifest_path.read_text(encoding="utf-8")))
+            raw_manifest = manifest_path.read_text(encoding="utf-8")
+            assert "- [0, 8]" in raw_manifest
+            assert "- - 0" not in raw_manifest
+            manifest = SpriteManifestModel.model_validate(yaml.safe_load(raw_manifest))
             assert manifest.sprite_id == spec.character_id
 
         with pytest.raises(FileNotFoundError, match="LPC layer PNG not found"):

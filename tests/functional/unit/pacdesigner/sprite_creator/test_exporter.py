@@ -51,6 +51,9 @@ class TestLpcExporter:
 
         assert result.definition_path.exists()
         assert result.manifest_path.exists()
+        raw_manifest = result.manifest_path.read_text(encoding="utf-8")
+        assert "- [0, 8]" in raw_manifest
+        assert "- - 0" not in raw_manifest
         assert result.credits_csv_path is None
         assert result.credits_txt_path is None
         assert result.credits_skipped_reason is not None

@@ -2,7 +2,7 @@
 id: TASK-331
 title: Format LPC Sprite-Sheet Manifest Frame Coordinates as Inline Flow Tuples
 type: task
-status: planned
+status: active
 task_type: BUG_FIX
 description: "Task TASK-331: Format LPC Sprite-Sheet Manifest Frame Coordinates as Inline Flow Tuples."
 tags: [task, bug_fix]
@@ -11,14 +11,14 @@ tags: [task, bug_fix]
 # TASK-331: Format LPC Sprite-Sheet Manifest Frame Coordinates as Inline Flow Tuples
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:**
   - Specification: [FW-CLI.md](../../../product/specs/fw/FW-CLI.md) (`F-FW-CLI-004-C-003`), [FW-LPC-CLI.md](../../../product/specs/fw/FW-LPC-CLI.md) (`F-FW-LPC-CLI-001-C-005`), [DSN-LPC-SPRITE-CREATOR.md](../../../product/specs/dsn/DSN-LPC-SPRITE-CREATOR.md)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `20e6f409-9293-4565-a51a-b842ac1fe7ec`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `8f29612f-37e2-43c8-9ce3-fea28c9edc73`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-331-thoughts.md](../../../scratch/TASK-331-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -80,7 +80,7 @@ If a decision affects the global architecture, write an ADR first or update the 
   - Keeping the helper in `pacframework.rendering.animation.models` preserves strict downward layer dependencies (`paccli` and `pacdesigner` both already depend on `pacframework.rendering.animation`).
 - **Declarative Overrides & Behavior Suppression:** Not applicable.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
+  - [x] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
     - Source: None
     - Tests: `tests/functional/unit/paccli/commands/test_sprite.py`, `tests/functional/unit/paccli/commands/test_lpc_setup.py`, `tests/functional/unit/pacdesigner/sprite_creator/test_exporter.py`
     - Gate: Run targeted pytest confirming the new inline `[0, 8]` formatting assertions **fail** against current `yaml.safe_dump` output -> `git commit`
@@ -123,13 +123,13 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_sprite.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/commands/test_sprite.py) — Assert inline `- [0, 8]` flow tuple formatting and absence of `- - 0` block lists in `test_sprite_build_command`.
+  - [MODIFY] [test_lpc_setup.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/paccli/commands/test_lpc_setup.py) — Assert inline `- [0, 8]` flow tuple formatting in `test_generate_example_spritesheets_and_missing_layer_error`.
+  - [MODIFY] [test_exporter.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/sprite_creator/test_exporter.py) — Assert inline `- [0, 8]` flow tuple formatting in `test_export_sprite_writes_yaml_and_invokes_builder`.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Added inline flow-tuple reproduction assertions to all three exporter unit test suites (`test_sprite.py`, `test_lpc_setup.py`, `test_exporter.py`). Targeted pytest confirmed all 3 tests fail against current `yaml.safe_dump` output (`- - 0\n  - 8` instead of `- [0, 8]`).
 
 ---
 

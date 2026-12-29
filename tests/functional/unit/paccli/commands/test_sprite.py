@@ -72,8 +72,10 @@ def test_sprite_build_command(tmp_path: Path) -> None:
 
     manifest_file = tmp_path / "sprites" / "hero" / "hero.yaml"
     assert manifest_file.is_file()
-    with manifest_file.open("r", encoding="utf-8") as f:
-        manifest_data = yaml.safe_load(f)
+    raw_manifest = manifest_file.read_text(encoding="utf-8")
+    assert "- [0, 8]" in raw_manifest
+    assert "- - 0" not in raw_manifest
+    manifest_data = yaml.safe_load(raw_manifest)
     assert manifest_data["sprite_id"] == "hero"
     assert manifest_data["image"] == "hero_sheet.png"
 
