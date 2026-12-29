@@ -330,7 +330,12 @@ def test_e2e_cutscene_preview_transport_and_runtime_runner(
         dialog_self._cutscene_combo.setCurrentIndex(idx)
         return 1
 
-    def _fake_launch(*, project_root: Path, config: PreviewConfigModel) -> None:
+    def _fake_launch(
+        *,
+        project_root: Path,
+        config: PreviewConfigModel,
+        default_spawn: tuple[float, float] = (100.0, 100.0),
+    ) -> None:
         assert project_root == tmp_path
         launched.append(config)
 

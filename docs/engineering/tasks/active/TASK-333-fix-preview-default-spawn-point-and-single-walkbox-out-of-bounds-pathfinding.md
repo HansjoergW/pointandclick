@@ -2,7 +2,7 @@
 id: TASK-333
 title: Fix Preview Default Spawn Point and Single-Walkbox Out-of-Bounds Pathfinding
 type: task
-status: in_progress
+status: validating
 task_type: BUG_FIX
 description: "Task TASK-333: Fix Preview Default Spawn Point and Single-Walkbox Out-of-Bounds Pathfinding."
 tags: [task, bug_fix]
@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-333: Fix Preview Default Spawn Point and Single-Walkbox Out-of-Bounds Pathfinding
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** BUG_FIX
 - **References:** 
   - Specification: [DSN-PREVIEW-RUNNER.md](../../../product/specs/dsn/DSN-PREVIEW-RUNNER.md), [FW-NAVIGATION-MOVEMENT.md](../../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md)
@@ -57,7 +57,7 @@ Fix two related defects surfaced when launching **Run Preview** (`pacdesigner` -
 - [x] **AC-2 (Preview Custom Spawn / Entrance Override Preserved):** When a custom spawn coordinate or entrance is explicitly configured in `PreviewConfigModel` (e.g. via `RunConfigurationDialog`) or a legacy `SaveGameDataModel` state file without `use_spawn_position` is supplied to `pac preview --state-file`, the engine places the player at `state_payload.player_position`.
 - [x] **AC-3 (Single-Walkbox Out-of-Bounds Start Recovery):** Calling `find_path()` on a scene with a single `Walkbox` when `start` lies outside the walkbox computes a valid path from `start` into the walkbox and onward to the clamped `target` (both for direct line-of-sight and around concave corners/obstacles), matching multi-walkbox behavior instead of returning `[start]`.
 - [x] **AC-4 (In-Bounds Single-Walkbox Regression Guard):** Existing in-bounds single-walkbox and multi-walkbox pathfinding behavior remains unchanged.
-- [ ] **AC-5 (Quality Gate):** All unit, integration, E2E, and compliance tests pass via `poetry run python run_qa.py` with >=90% coverage.
+- [x] **AC-5 (Quality Gate):** All unit, integration, E2E, and compliance tests pass via `poetry run python run_qa.py` with >=90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -116,7 +116,7 @@ If a decision affects the global architecture, write an ADR first or update the 
     - Tests:
       - `tests/functional/unit/pacframework/core/navigation/test_pathfinding.py`
     - Gate: Targeted pytest (`tests/functional/unit/pacframework/core/navigation/test_pathfinding.py`) + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP4: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -141,8 +141,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -163,11 +163,14 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_state_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/preview/test_state_builder.py)
   - [MODIFY] [test_preview_bootstrap.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py)
   - [MODIFY] [test_pathfinding.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/navigation/test_pathfinding.py)
+- [x] **E2E Tests**
+  - [MODIFY] [test_e2e_cutscene_inspector_and_preview.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_cutscene_inspector_and_preview.py)
 
 ### 3. Execution Log / Notes
 - **WP1 (Completed):** Added 5 failing reproduction unit tests across `test_preview_actions_coordinator.py`, `test_subprocess_runner.py`, `test_state_builder.py`, `test_preview_bootstrap.py`, and `test_pathfinding.py`. Confirmed all 5 fail against unmodified source code (reproducing both hardcoded `(100.0, 100.0)` preview spawn and single-walkbox out-of-bounds `[start]` pathfinding failure).
 - **WP2 (Completed):** Wired `scene.player.start_point` as `default_spawn` from `PreviewActionsCoordinator` -> `SubprocessPreviewRunner.launch()` -> `PreviewStateBuilder.write_state_file()`, added declarative `custom_data["use_spawn_position"]` flag, and updated `_inject_preview_state()` to preserve `scene.player.start_point` when `use_spawn_position` is `False`. All 4 targeted preview unit test suites and `--preflight` pass.
 - **WP3 (Completed):** Extracted `_find_single_walkbox_path()` in `src/pacframework/core/navigation/pathfinding.py` to clamp out-of-bounds `start` onto `single_wb` before LOS/A* routing and prepend `start` to the resulting path, matching `_find_composite_path()`. All `test_pathfinding.py` tests and `--preflight` pass.
+- **WP4 (Completed):** Updated `_fake_launch` stub in `tests/functional/e2e/pacdesigner/test_e2e_cutscene_inspector_and_preview.py` to accept the new optional `default_spawn` keyword argument. Full `poetry run python run_qa.py` suite passed (all 15 checks green in 96.02s).
 
 ---
 
@@ -177,17 +180,41 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted preview & navigation suites -> `poetry run pytest tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py tests/functional/unit/pacdesigner/preview/test_state_builder.py tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py tests/functional/unit/pacframework/core/navigation/test_pathfinding.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (96.02s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.30s)
+  [PASS]  Ruff Lint Check (Framework) (0.34s)
+  [PASS]  Pyright Type Check (Framework) (47.11s)
+  [PASS]  ASE Static Compliance Check (50.07s)
+  [PASS]  Pytest Functional (Framework) (61.53s)
+  [PASS]  Pytest E2E (Scene Designer) (18.68s)
+  [PASS]  Pytest E2E (Framework) (13.23s)
+  [PASS]  Pytest Tools (50.50s)
+  [PASS]  Pytest Repository Scripts (13.24s)
+  [PASS]  Pytest Agent Skills (49.45s)
+  [PASS]  Ruff Format Check (Demo Game) (0.24s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.22s)
+  [PASS]  Pyright Type Check (Demo Game) (6.69s)
+  [PASS]  Pytest Functional (Demo Game) (15.43s)
+  [PASS]  Pytest Compliance (Demo Game) (13.25s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
