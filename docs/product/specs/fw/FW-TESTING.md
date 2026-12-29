@@ -5,7 +5,7 @@ title: "Framework Content Validation, Pytest Plugin & Hygiene Advisories"
 type: specification
 status: ACTIVE
 description: "Defines the zero-boilerplate pytest plugin (CLI options, fixtures, and auto-discovery), hard content integrity validators (config, assets, scenes, items, Ink story, extended i18n, and optional pre-production doc-to-asset sync), and non-blocking PACContentAdvisoryWarning hygiene checks in pacframework.testing."
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 tags: [specification, framework, testing, pytest, validation, advisories, i18n, ink]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -20,7 +20,7 @@ related_specs:
 ## Context
 
 ### Scope & Boundaries
-- **In Scope:** Zero-boilerplate pytest compliance plugin (`pytest_plugin.py`, CLI options `--pac-game-root` and `--disable-pac-compliance`, `PACComplianceFile`, `PACComplianceItem`, fixtures `pac_game_root` and `pac_game_config`), hard content validators (`validators_config.py`, `validators_scenes.py`, `validators_items.py`, `validators_story.py`, `validators_i18n.py`, `validators_media.py`, `validators_preproduction.py`), and non-blocking content hygiene advisories (`validators_advisories.py`, `PACContentAdvisoryWarning`).
+- **In Scope:** Zero-boilerplate pytest compliance plugin (`pytest_plugin.py`, CLI options `--pac-game-root` and `--disable-pac-compliance`, `PACComplianceFile`, `PACComplianceItem`, fixtures `pac_game_root` and `pac_game_config`), hard content validators (`validators_config.py`, `validators_scenes.py`, `validators_items.py`, `validators_story.py`, `validators_i18n.py`, `validators_media.py`, `validators_parallax.py`, `validators_preproduction.py`), and non-blocking content hygiene advisories (`validators_advisories.py`, `validators_parallax.py`, `PACContentAdvisoryWarning`).
 - **Out of Scope:** Core `LocalizationManager` runtime translation and `validate_i18n_parity` contract (`SPEC-FW-I18N`), runtime Ink evaluation (`SPEC-FW-NARRATIVE-CUTSCENES`), and framework-internal `ase_compliance` repository rules.
 
 ### Narrative Story
@@ -72,6 +72,7 @@ Deterministic hard validators verify cross-file structural integrity across game
 | `F-FW-TESTING-002-C-005` | `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) include `ink:<knot>` payloads declared in `InventoryDatabaseModel.combinations[*].action` so item combination knots are validated for existence and not flagged as unreferenced. | `IMPLEMENTED` | `true` | `912b0` |
 | `F-FW-TESTING-002-C-006` | `validate_object_sheet_manifests` (`DOC-OBJ-001`) discovers `Object-Sheet Manifest` files under `assets/shared/objects/` and `assets/scenes/**/objects/`, validates `ObjectSheetManifestModel`, verifies backing PNG existence, and verifies via Pillow that every `ObjectRegionModel` `(x, y, width, height)` lies strictly within the backing PNG dimensions. | `IMPLEMENTED` | `true` | `102c5` |
 | `F-FW-TESTING-002-C-007` | `validate_sprite_manifests` (`DOC-SPR-001`) discovers `Sprite-Sheet Manifest` files under `assets/shared/sprites/` and `assets/scenes/**/sprites/` (skipping `*_definition.{yaml,yml,json}`), validates `SpriteManifestModel`, verifies backing PNG existence, and checks that all declared frame grid coordinates fit within the backing PNG dimensions. | `IMPLEMENTED` | `true` | `5fc2d` |
+| `F-FW-TESTING-002-C-008` | `validate_parallax_layer_coverage` (`DOC-PRX-001`) inspects every discovered Scene Bundle's `scenery.layers` via Pillow and `calculate_parallax_layer_size` and fails if any non-repeating full-span background layer (`z_index < 0`, `visible_if is None`, zero axis offset) has insufficient world-space coverage for the camera scroll span (`scaled_w < virtual_width + max(0, (world_width - virtual_width) * scroll_factor_x)` for X when `not repeat_x`, and symmetrically for Y when `world_height > virtual_height` and `not repeat_y`). | `DEFINED` | `false` | `64852` |
 
 ---
 
@@ -104,6 +105,7 @@ Content hygiene checks emit non-blocking `PACContentAdvisoryWarning` warnings fo
 | `F-FW-TESTING-004-C-001` | Emits `PACContentAdvisoryWarning(UserWarning)` warnings without failing tests by default, supporting strict promotion via `-W error::pacframework.testing.PACContentAdvisoryWarning`. | `IMPLEMENTED` | `true` | `3661d` |
 | `F-FW-TESTING-004-C-002` | `check_content_file_size_advisories` (`ADV-SIZE-001`) warns when scene, item, localization, or Ink source files exceed recommended authoring size thresholds. | `IMPLEMENTED` | `true` | `c1e6d` |
 | `F-FW-TESTING-004-C-003` | `check_orphan_i18n_keys` (`ADV-I18N-001`), `check_i18n_key_namespace_alignment` (`ADV-I18N-002`), `check_identical_to_default_translations` (`ADV-I18N-003`), and `check_unreferenced_ink_knots` (`ADV-INK-001`) warn on unused keys, misaligned key namespaces, untranslated strings, and dead Ink knots. | `IMPLEMENTED` | `true` | `b1e3b` |
+| `F-FW-TESTING-004-C-004` | `check_parallax_layer_coverage_advisories` (`ADV-PRX-001`) emits a `PACContentAdvisoryWarning` when any non-repeating foreground, offset, or conditional parallax layer (`z_index >= 0`, non-zero axis offset, or `visible_if is not None`) does not cover the full camera scroll span along an unrepeated axis. | `DEFINED` | `false` | `c8c3c` |
 
 ---
 
@@ -138,4 +140,5 @@ Optional, auto-detected lifecycle validators verify consistency between canonica
 - `src/pacframework/testing/validators_i18n.py`
 - `src/pacframework/testing/validators_advisories.py`
 - `src/pacframework/testing/validators_media.py`
+- `src/pacframework/testing/validators_parallax.py`
 - `src/pacframework/testing/validators_preproduction.py`
