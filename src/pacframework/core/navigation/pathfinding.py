@@ -126,6 +126,48 @@ def _find_composite_path(
     return smoothed
 
 
+def _find_single_walkbox_path(
+    *,
+    start: Point,
+    target: Point,
+    p_end: tuple[float, float],
+    single_wb: Polygon | None,
+    obstacles: Sequence[Polygon],
+    character_radius: float,
+) -> list[Point]:
+    """Compute smoothed path inside a single walkbox (or unconstrained space), clamping out-of-bounds start."""
+    clamped_start = clamp_point_to_walkbox(point=start, walkbox=single_wb) if single_wb is not None else start
+    p_walk_start = (float(clamped_start.x), float(clamped_start.y))
+    start_was_outside = clamped_start.x != start.x or clamped_start.y != start.y
+
+    if math.hypot(p_walk_start[0] - p_end[0], p_walk_start[1] - p_end[1]) < 0.5:
+        return [start, target]
+
+    if is_line_of_sight_clear(
+        p1=p_walk_start, p2=p_end, walkbox=single_wb, obstacles=obstacles, character_radius=character_radius
+    ):
+        return [start, clamped_start, target] if start_was_outside else [start, target]
+
+    static_graph = get_or_build_static_visibility_graph(
+        walkbox=single_wb,
+        obstacles=obstacles,
+        character_radius=character_radius,
+    )
+    nodes, adj, start_idx, end_idx = connect_dynamic_endpoints(
+        static_graph=static_graph,
+        start=p_walk_start,
+        end=p_end,
+    )
+    raw_path = run_astar_search(nodes=nodes, adj=adj, start_idx=start_idx, end_idx=end_idx)
+    if not raw_path:
+        return [start]
+
+    smoothed = smooth_path(raw_path=raw_path, walkbox=single_wb, obstacles=obstacles, character_radius=character_radius)
+    if smoothed and (smoothed[0].x != start.x or smoothed[0].y != start.y):
+        smoothed.insert(0, start)
+    return smoothed
+
+
 def find_path(
     *,
     start: Point,
@@ -177,23 +219,11 @@ def find_path(
             character_radius=character_radius,
         )
 
-    single_wb = reachable[0] if reachable else None
-    if is_line_of_sight_clear(
-        p1=p_start, p2=p_end, walkbox=single_wb, obstacles=obs_list, character_radius=character_radius
-    ):
-        return [start, target]
-
-    static_graph = get_or_build_static_visibility_graph(
-        walkbox=single_wb,
+    return _find_single_walkbox_path(
+        start=start,
+        target=target,
+        p_end=p_end,
+        single_wb=reachable[0] if reachable else None,
         obstacles=obs_list,
         character_radius=character_radius,
     )
-    nodes, adj, start_idx, end_idx = connect_dynamic_endpoints(
-        static_graph=static_graph,
-        start=p_start,
-        end=p_end,
-    )
-    raw_path = run_astar_search(nodes=nodes, adj=adj, start_idx=start_idx, end_idx=end_idx)
-    if not raw_path:
-        return [start]
-    return smooth_path(raw_path=raw_path, walkbox=single_wb, obstacles=obs_list, character_radius=character_radius)
