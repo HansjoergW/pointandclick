@@ -2,7 +2,7 @@
 id: TASK-331
 title: Format LPC Sprite-Sheet Manifest Frame Coordinates as Inline Flow Tuples
 type: task
-status: active
+status: validating
 task_type: BUG_FIX
 description: "Task TASK-331: Format LPC Sprite-Sheet Manifest Frame Coordinates as Inline Flow Tuples."
 tags: [task, bug_fix]
@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-331: Format LPC Sprite-Sheet Manifest Frame Coordinates as Inline Flow Tuples
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** BUG_FIX
 - **References:**
   - Specification: [FW-CLI.md](../../../product/specs/fw/FW-CLI.md) (`F-FW-CLI-004-C-003`), [FW-LPC-CLI.md](../../../product/specs/fw/FW-LPC-CLI.md) (`F-FW-LPC-CLI-001-C-005`), [DSN-LPC-SPRITE-CREATOR.md](../../../product/specs/dsn/DSN-LPC-SPRITE-CREATOR.md)
@@ -55,7 +55,7 @@ Fix YAML serialization of LPC `Sprite-Sheet Manifest` files (`pac sprite build`,
 - [x] `pac sprite build` (`src/paccli/commands/sprite.py`) emits companion `<character_id>.yaml` manifests with inline `[col, row]` frame pairs (e.g. `- [0, 8]`, not `- - 0`).
 - [x] `pac lpc setup` (`src/paccli/commands/lpc_setup.py`) emits example character `<character_id>.yaml` manifests with inline `[col, row]` frame pairs.
 - [x] `pacdesigner`'s LPC Sprite Creator exporter (`src/pacdesigner/sprite_creator/exporter.py`) emits `<character_id>.yaml` manifests with inline `[col, row]` frame pairs.
-- [ ] Existing manifest loading (`ManifestSpriteSheet`, `validate_sprite_manifests`) and full QA suite (`poetry run python run_qa.py`) pass cleanly with ≥90% coverage.
+- [x] Existing manifest loading (`ManifestSpriteSheet`, `validate_sprite_manifests`) and full QA suite (`poetry run python run_qa.py`) pass cleanly with ≥90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 <!-- 
@@ -88,7 +88,7 @@ If a decision affects the global architecture, write an ADR first or update the 
     - Source: `src/pacframework/rendering/animation/models.py`, `src/pacframework/rendering/animation/__init__.py`, `src/paccli/commands/sprite.py`, `src/paccli/commands/lpc_setup.py`, `src/pacdesigner/sprite_creator/exporter.py`
     - Tests: `tests/functional/unit/pacframework/rendering/animation/test_models.py`, `tests/functional/unit/paccli/commands/test_sprite.py`, `tests/functional/unit/paccli/commands/test_lpc_setup.py`, `tests/functional/unit/pacdesigner/sprite_creator/test_exporter.py`
     - Gate: Targeted pytest passes + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Compliance & Full Quality Gate**
+  - [x] **WP3: Compliance & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -136,6 +136,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1:** Added inline flow-tuple reproduction assertions to all three exporter unit test suites (`test_sprite.py`, `test_lpc_setup.py`, `test_exporter.py`). Targeted pytest confirmed all 3 tests fail against current `yaml.safe_dump` output (`- - 0\n  - 8` instead of `- [0, 8]`).
 - **WP2:** Implemented `dump_sprite_manifest_yaml` in `pacframework.rendering.animation.models`, re-exported it, wired all three exporters (`sprite.py`, `lpc_setup.py`, `exporter.py`), added unit test in `test_models.py`, and synced docstring audit cache. Targeted pytest (23 passed) and `run_qa.py --preflight` passed.
+- **WP3:** Executed full `poetry run python run_qa.py` quality gate — all 15 checks passed cleanly (115.23s).
 
 ---
 
@@ -145,17 +146,41 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted exporter & model tests (`23 passed`) and full pytest suites -> `poetry run python run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (Ruff Format/Lint, Pyright, ASE Static Compliance)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (115.23s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.33s)
+  [PASS]  Ruff Lint Check (Framework) (0.33s)
+  [PASS]  Pyright Type Check (Framework) (49.82s)
+  [PASS]  ASE Static Compliance Check (53.81s)
+  [PASS]  Pytest Functional (Framework) (73.76s)
+  [PASS]  Pytest E2E (Scene Designer) (24.20s)
+  [PASS]  Pytest E2E (Framework) (14.02s)
+  [PASS]  Pytest Tools (74.63s)
+  [PASS]  Pytest Repository Scripts (21.13s)
+  [PASS]  Pytest Agent Skills (82.42s)
+  [PASS]  Ruff Format Check (Demo Game) (0.25s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.24s)
+  [PASS]  Pyright Type Check (Demo Game) (9.03s)
+  [PASS]  Pytest Functional (Demo Game) (22.74s)
+  [PASS]  Pytest Compliance (Demo Game) (14.71s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
