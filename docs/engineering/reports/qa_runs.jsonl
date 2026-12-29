@@ -63,3 +63,6 @@
 {"timestamp": "2026-12-28T08:10:34Z", "duration_s": 97.58, "passed": true, "test_count": 1668, "git_branch": "feat/task-327-pac-docs-cli", "git_sha": "4c8e6a78"}
 {"timestamp": "2026-12-28T08:53:24Z", "duration_s": 95.58, "passed": true, "test_count": 1696, "git_branch": "feat/task-330-stage-2-asset-validators-and-skills", "git_sha": "7f063a34"}
 {"timestamp": "2026-12-29T10:42:18Z", "duration_s": 115.23, "passed": true, "test_count": 1697, "git_branch": "fix/task-331-lpc-manifest-flow-tuples", "git_sha": "0c7c8569"}
+{"timestamp": "2026-12-29T11:56:44Z", "duration_s": 100.73, "passed": false, "test_count": 1710, "git_branch": "feat/task-332-parallax-layer-coverage-validation", "git_sha": "be664a5f"}
+{"timestamp": "2026-12-29T11:59:48Z", "duration_s": 94.77, "passed": true, "test_count": 1710, "git_branch": "feat/task-332-parallax-layer-coverage-validation", "git_sha": "be664a5f"}
+{"timestamp": "2026-12-29T12:06:27Z", "duration_s": 96.43, "passed": true, "test_count": 1710, "git_branch": "feat/task-332-parallax-layer-coverage-validation", "git_sha": "f927f98a"}
