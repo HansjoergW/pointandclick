@@ -31,6 +31,10 @@ from pacframework.testing.validators_media import (
     validate_object_sheet_manifests,
     validate_sprite_manifests,
 )
+from pacframework.testing.validators_parallax import (
+    check_parallax_layer_coverage_advisories,
+    validate_parallax_layer_coverage,
+)
 from pacframework.testing.validators_preproduction import (
     build_preproduction_checks,
 )
@@ -323,6 +327,18 @@ class PACComplianceFile(pytest.File):
                     )[1],
                 )
             )
+
+        if scenes_dir is not None:
+            items.append(
+                self._make_item(
+                    name="test_advisory_parallax_layer_coverage",
+                    compliance_id="ADV-PRX-001",
+                    validator_func=lambda: (
+                        check_parallax_layer_coverage_advisories(config=config),
+                        None,
+                    )[1],
+                )
+            )
         return items
 
     def _collect_config_items(self, *, config: PACGameConfig) -> list[pytest.Item]:
@@ -362,6 +378,13 @@ class PACComplianceFile(pytest.File):
                     name="test_scene_drawing_ids",
                     compliance_id="ARC-GAM-005-C-01",
                     validator_func=lambda: validate_scene_drawing_ids(scenes_dir=config.scenes_dir),
+                )
+            )
+            items.append(
+                self._make_item(
+                    name="test_parallax_layer_coverage",
+                    compliance_id="DOC-PRX-001",
+                    validator_func=lambda: validate_parallax_layer_coverage(config=config),
                 )
             )
 

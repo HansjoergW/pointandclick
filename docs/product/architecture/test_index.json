@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-29T10:50:15.164536+00:00",
+  "generated_at": "2026-12-29T11:54:17.104392+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3998,7 +3998,7 @@
     "tests/functional/unit/pacframework/testing/test_pytest_plugin.py": {
       "summary": "Unit tests for pacframework.testing pytest plugin.",
       "category": "unit",
-      "hash": "sha256:e294f2b1b7dd4073233448a089b6e0ca83cb3c08ea47fa73b37c5b82fa5fde52",
+      "hash": "sha256:0ad2ee2e33b266288585a2c68b4f7065292c34647345550751c80420dc8aa90e",
       "compliance_rules": [],
       "test_cases": [
         "test_find_pac_game_root",
@@ -4096,6 +4096,22 @@
         "test_scene_sprite_manifest_with_oob_coord_fails",
         "test_valid_shared_and_scene_object_sheets_pass",
         "test_valid_sprite_manifests_and_definition_skip_pass"
+      ]
+    },
+    "tests/functional/unit/pacframework/testing/test_validators_parallax.py": {
+      "summary": "Unit tests for parallax scenery layer coverage validator and advisory check.",
+      "category": "unit",
+      "hash": "sha256:4fc3d5fe8bec3ed4be4be8ab59a029fcb2b5b56990df5d9be12977752998f078",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_advisory_returns_empty_when_all_layers_cover_or_missing_dir",
+        "test_foreground_offset_and_conditional_layers_emit_advisory_not_hard_error",
+        "test_validate_parallax_handles_missing_unreadable_and_empty_layers",
+        "test_validate_parallax_layer_coverage_checks_vertical_scroll",
+        "test_validate_parallax_layer_coverage_fails_for_narrow_background_layer",
+        "test_validate_parallax_layer_coverage_passes_for_sufficient_widths",
+        "test_validate_parallax_layer_coverage_raises_when_scenes_dir_missing",
+        "test_validate_parallax_layer_coverage_respects_repeat_and_scale_x"
       ]
     },
     "tests/functional/unit/pacframework/testing/test_validators_preproduction.py": {

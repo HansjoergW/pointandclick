@@ -51,7 +51,7 @@ This documentation is organized by **user role** and maps directly to the author
 
 | Guide | Topics Covered |
 | :--- | :--- |
-| [Content Validation & Testing Plugin](./qa-engineer/content-validation-and-testing.md) | Zero-boilerplate `pacframework.testing` pytest plugin, CLI options & fixtures, 11 hard content validators, 5 `PACContentAdvisoryWarning` hygiene checks, and i18n catalog parity validation. |
+| [Content Validation & Testing Plugin](./qa-engineer/content-validation-and-testing.md) | Zero-boilerplate `pacframework.testing` pytest plugin, CLI options & fixtures, hard content validators (including parallax layer coverage), 6 `PACContentAdvisoryWarning` hygiene checks, and i18n catalog parity validation. |
 
 ---
 

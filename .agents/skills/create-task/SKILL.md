@@ -74,6 +74,8 @@ When creating a new task from the template below, fill in the following fields i
 - **E2E Test, Use Case & `e2e_coverage.yaml` Completeness Check (`DOC-SPC-006`):**
   - For `FEATURE_IMPLEMENTATION` (and user-facing `BUG_FIX`) tasks touching `FW-*` or `DSN-*` specs, run `poetry run python -m tools.ase_compliance e2e-coverage --context <fw|dsn> --only-uncovered` during detailed elaboration.
   - Explicitly plan required E2E test additions/adaptations (`tests/functional/e2e/`), Use Case description updates (`docs/product/usecases/<context>/UC-*.md`), and hash-verified `e2e_coverage.yaml` entries in a dedicated WP before the standalone final QA WP, and include affected E2E test files in the `Module Size Pre-Flight Check` table.
+- **User Documentation Sync Check (`docs/user/`):**
+  - For `FEATURE_IMPLEMENTATION` (and user-facing `BUG_FIX`) tasks adding or changing features, constraints, CLI commands, validators, or Scene Designer behaviors, inspect `docs/user/` (`framework/`, `designer/`, `gamedev/`) during elaboration and explicitly list affected user guide files in the Work Packages (or record `N/A — internal only` when no user-facing surface changes).
 - **PySide6 C++ Binding Method Whitelisting Check (P-CDE-PYT-007, LL-IMP-014):**
   - If the task creates or modifies Qt visual or layout logic using native C++ methods that do not accept Python keyword arguments (e.g. `QPainterPath.moveTo/lineTo`, `QGraphicsItemGroup.removeFromGroup`, `QBoxLayout.takeAt/removeWidget`, `QPainter.drawText`), verify whether they are listed in `pyproject.toml` under `[tool.compliance.keyword_only_calls]` `pyside6_qt`. If missing, plan the whitelist addition as part of the task design.
 - **UI Method Decomposition Check (CDE-PYT-021):**

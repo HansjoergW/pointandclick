@@ -3,7 +3,7 @@ id: UG-FW-QA-TESTING
 title: Content Validation, Pytest Plugin & Hygiene Advisories
 type: userguide
 status: active
-description: QA and Test Engineer guide for the zero-boilerplate pacframework.testing pytest plugin, hard content integrity and pre-production lifecycle sync validators, 5 PACContentAdvisoryWarning checks, and i18n parity validation.
+description: QA and Test Engineer guide for the zero-boilerplate pacframework.testing pytest plugin, hard content integrity and pre-production lifecycle sync validators, 6 PACContentAdvisoryWarning checks, and i18n parity validation.
 tags: [userguide, framework, qa-engineer, testing, pytest, validation, advisories, i18n]
 ---
 
@@ -54,6 +54,7 @@ These deterministic checks fail the test run with descriptive assertions wheneve
 | `CDE-INK-003-C-03` | `validate_ink_story_freshness` | Compiled `.ink.json` mtime is newer than all `.ink` sources across recursive `INCLUDE` trees. |
 | `DOC-OBJ-001` | `validate_object_sheet_manifests` | Discovers `Object-Sheet Manifest` files (`assets/shared/objects/`, `assets/scenes/**/objects/`), validates `ObjectSheetManifestModel`, verifies backing PNG existence, and checks every `ObjectRegionModel` `(x, y, width, height)` lies strictly within the PNG dimensions. |
 | `DOC-SPR-001` | `validate_sprite_manifests` | Discovers `Sprite-Sheet Manifest` files (`assets/shared/sprites/`, `assets/scenes/**/sprites/`, skipping `*_definition.{yaml,yml,json}`), validates `SpriteManifestModel`, verifies backing PNG existence, and checks frame grid coordinates fit within the PNG dimensions. |
+| `DOC-PRX-001` | `validate_parallax_layer_coverage` | Inspects every Scene Bundle's `scenery.layers` via Pillow and `calculate_parallax_layer_size` and fails if any non-repeating full-span background layer (`z_index < 0`, `visible_if is None`, zero axis offset) is narrower/shorter than `virtual_extent + max(0, (world_extent - virtual_extent) * scroll_factor)`. |
 
 ---
 
@@ -72,7 +73,7 @@ Four complementary validators guarantee multilingual catalog integrity:
 
 ## 4. Non-Blocking Content Hygiene Advisories (`PACContentAdvisoryWarning`)
 
-Five hygiene checks emit `PACContentAdvisoryWarning(UserWarning)` warnings without failing tests by default. Promote them to hard CI failures at any time with:
+Six hygiene checks emit `PACContentAdvisoryWarning(UserWarning)` warnings without failing tests by default. Promote them to hard CI failures at any time with:
 
 ```powershell
 poetry run pytest -p pacframework.testing.pytest_plugin --pac-game-root=demo_game -W error::pacframework.testing.PACContentAdvisoryWarning
@@ -85,6 +86,7 @@ poetry run pytest -p pacframework.testing.pytest_plugin --pac-game-root=demo_gam
 | `ADV-I18N-002` | `check_i18n_key_namespace_alignment` | Translation keys whose prefix does not match their catalog file/domain namespace. |
 | `ADV-I18N-003` | `check_identical_to_default_translations` | Target-language entries left identical to the default language (possible untranslated copy-paste). |
 | `ADV-INK-001` | `check_unreferenced_ink_knots` | Compiled Ink knots never referenced by scenes or other story paths. |
+| `ADV-PRX-001` | `check_parallax_layer_coverage_advisories` | Non-repeating foreground (`z_index >= 0`), offset (`offset_x != 0` / `offset_y != 0`), or conditional (`visible_if`) parallax layers that do not span the full camera scroll range. |
 
 ---
 
@@ -107,8 +109,8 @@ When a standalone game project follows the official Game Production Ecosystem la
 | Feature ID | Specification | Summary |
 | :--- | :--- | :--- |
 | `F-FW-TESTING-001` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | Zero-boilerplate pytest plugin, `--pac-game-root`, `--disable-pac-compliance`, fixtures, and auto-discovery. |
-| `F-FW-TESTING-002` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | 9 hard content integrity validators across config, assets, scenes, items, Ink story, Object Sheets, and Sprite Sheets. |
+| `F-FW-TESTING-002` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | 10 hard content integrity validators across config, assets, scenes, parallax layers, items, Ink story, Object Sheets, and Sprite Sheets. |
 | `F-FW-TESTING-003` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | Extended i18n hard validators (`I18N-DUP-001`, `I18N-VAL-001`, `I18N-REF-001`). |
-| `F-FW-TESTING-004` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | 5 non-blocking `PACContentAdvisoryWarning` hygiene checks (`ADV-SIZE-001`, `ADV-I18N-001..003`, `ADV-INK-001`). |
+| `F-FW-TESTING-004` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | 6 non-blocking `PACContentAdvisoryWarning` hygiene checks (`ADV-SIZE-001`, `ADV-I18N-001..003`, `ADV-INK-001`, `ADV-PRX-001`). |
 | `F-FW-TESTING-005` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | Auto-detected pre-production lifecycle sync validators (`PRE-CFG-001`, `PRE-PUZ-001`, `PRE-TRK-001`, `PRE-STB-001`, `PRE-LPC-001`) when `<game_root>/doc/` exists. |
 | `F-FW-I18N-004` | [FW-I18N](../../../product/specs/fw/FW-I18N.md) | `validate_i18n_parity` automated translation completeness & parity validation. |
