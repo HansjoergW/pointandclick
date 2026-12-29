@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import sys
 from pathlib import Path
 from typing import Any
@@ -380,6 +381,19 @@ def _tool_get_imports(*, arguments: dict[str, Any]) -> tuple[str, bool]:
     return result, result.startswith("Error:")
 
 
+def _resolve_unqualified_class_method(*, file_path: Path, method_name: str) -> list[str]:
+    """Find top-level classes in file_path defining a method named method_name."""
+    tree = ast.parse(file_path.read_text(encoding="utf-8"), filename=str(file_path))
+    matches: list[str] = []
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef):
+            for item in node.body:
+                if isinstance(item, ast.FunctionDef | ast.AsyncFunctionDef) and item.name == method_name:
+                    matches.append(f"{node.name}.{method_name}")
+                    break
+    return matches
+
+
 def _tool_get_test_func(*, arguments: dict[str, Any]) -> tuple[str, bool]:
     path_arg = str(arguments.get("path", "")).strip()
     func_arg = str(arguments.get("func_name", "")).strip()
@@ -391,7 +405,22 @@ def _tool_get_test_func(*, arguments: dict[str, Any]) -> tuple[str, bool]:
         return f"Error: Could not resolve file for '{path_arg}': {err}", True
     if not resolved.exists():
         return f"Error: Could not resolve file for '{path_arg}'.", True
-    result = get_body_markdown(file_path=resolved, symbol_name=func_arg)
+    try:
+        result = get_body_markdown(file_path=resolved, symbol_name=func_arg)
+    except ValueError:
+        if "." in func_arg:
+            raise
+        matches = _resolve_unqualified_class_method(file_path=resolved, method_name=func_arg)
+        if len(matches) == 1:
+            result = get_body_markdown(file_path=resolved, symbol_name=matches[0])
+        elif len(matches) > 1:
+            return (
+                f"Error: Ambiguous test method '{func_arg}' found in multiple classes: "
+                f"{', '.join(matches)}. Qualify as 'ClassName.{func_arg}'.",
+                True,
+            )
+        else:
+            raise
     return result, result.startswith("Error:")
 
 

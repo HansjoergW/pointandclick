@@ -252,6 +252,18 @@ class TestAstMcpToolsExecution:
         assert not is_err
         assert "def test_ping_request" in text
 
+    def test_tool_get_test_func_resolves_unqualified_class_method(self) -> None:
+        text, is_err = execute_ast_tool(
+            name="ast_get_test_func",
+            arguments={
+                "path": "tests/tools/test_ast_mcp_server.py",
+                "func_name": "test_ping_request",
+            },
+        )
+        assert not is_err
+        assert "TestAstMcpServerLifecycle.test_ping_request" in text
+        assert "def test_ping_request" in text
+
     def test_tool_get_test_func_missing_arg(self) -> None:
         text, is_err = execute_ast_tool(
             name="ast_get_test_func",
