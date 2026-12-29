@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-333: Fix Preview Default Spawn Point and Single-Walkbox Out-of-Bounds Pathfinding
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Specification: [DSN-PREVIEW-RUNNER.md](../../../product/specs/dsn/DSN-PREVIEW-RUNNER.md), [FW-NAVIGATION-MOVEMENT.md](../../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md)
@@ -220,29 +220,29 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 8 user turns / 71 agent steps
+- **Phases (Tools & Turns):** Prep: 14 tools (1 user turns) | Impl: 121 tools (7 user turns)
+- **Orientation Overhead:** Impl Orient: 69 calls (before first code edit) | Prep Orient: 14 calls
+- **Total Tool Invocations:** 135
+- **Top Tools:** `read_file`: 34 (25.2%), `run_command`: 30 (22.2%), `call_mcp_tool`: 27 (20.0%), `edit_file`: 27 (20.0%), `update_focus`: 10 (7.4%)
+- **Code Churn:** +568 / -266 lines (Net: +302, Total: 834 across 13 files)
+- **Read-to-Write Ratio:** 2.00 | **AST-to-View Ratio:** 0.79 | **Targeted Inspection Ratio:** 0.82
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (69 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **LL-IMP-020 (Incremented to 3 — `[ESCALATE]`):** `EXPLORATION_GATE_BLOCKED` triggered during pre-task bug investigation and `create_task.py` scaffolding even though `docs/engineering/tasks/active/` had no active implementation task; evaluate graduating/fixing the active-task guard in `scripts/loop_detector.py`.
+- **Monkeypatched E2E Stubs on Signature Extension:** When adding even optional keyword-only parameters (e.g. `default_spawn` on `SubprocessPreviewRunner.launch`), grep for monkeypatched `_fake_*` stubs across `tests/functional/e2e/` during WP implementation before running the full QA gate.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
