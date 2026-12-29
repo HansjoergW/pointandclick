@@ -2,7 +2,7 @@
 id: TASK-332
 title: Implement Parallax Layer Coverage Validator and Advisory Check
 type: task
-status: in_progress
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-332: Implement Parallax Layer Coverage Validator and Advisory Check."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-332: Implement Parallax Layer Coverage Validator and Advisory Check
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-TESTING.md](../../../product/specs/fw/FW-TESTING.md) (`F-FW-TESTING-002-C-008`, `F-FW-TESTING-004-C-004`), [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md) (`F-FW-SCENE-RENDERING-002-C-005`, `F-FW-SCENE-RENDERING-006-C-004`)
@@ -51,18 +51,18 @@ No modifications allowed during implementation without moving the task back to U
 Add automated parallax layer coverage validation to `pacframework.testing` so scrolling Scenes cannot accidentally ship with under-sized non-repeating parallax images that expose blank viewport gaps at camera scroll extremes. Full-span background layers (`z_index < 0`, `visible_if is None`, zero axis offset) fail hard (`DOC-PRX-001`), while foreground, offset, or conditional layers emit a non-blocking `PACContentAdvisoryWarning` (`ADV-PRX-001`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `validate_parallax_layer_coverage(*, config: PACGameConfig) -> None` inspects all discovered Scene Bundles under `config.scenes_dir`, reads each layer image's intrinsic dimensions via Pillow, computes canonical world-space dimensions via `calculate_parallax_layer_size`, and raises `AssertionError` if any non-repeating full-span background layer (`z_index < 0`, `visible_if is None`, zero axis offset) fails to cover the camera scroll span (`scaled_w < virtual_width + max(0.0, (world_width - virtual_width) * scroll_factor_x)` for X when `not repeat_x`, and symmetrically for Y when `world_height > virtual_height` and `not repeat_y`).
-- [ ] `check_parallax_layer_coverage_advisories(*, config: PACGameConfig) -> list[str]` emits `PACContentAdvisoryWarning` (and returns findings) when any non-repeating foreground (`z_index >= 0`), offset (`offset_x != 0` / `offset_y != 0`), or conditional (`visible_if is not None`) parallax layer does not cover the full camera scroll span along an unrepeated axis.
-- [ ] Layers with `repeat_x=True` skip horizontal coverage checks; layers with `repeat_y=True` skip vertical coverage checks. Missing image files are skipped cleanly (already reported by `validate_scene_bundles`).
-- [ ] Both functions are exported from `pacframework.testing` (`__all__`) and auto-collected by `PACComplianceFile` in `pytest_plugin.py` (`test_parallax_layer_coverage` / `DOC-PRX-001` and `test_advisory_parallax_layer_coverage` / `ADV-PRX-001`).
-- [ ] All new/updated constraints (`F-FW-TESTING-002-C-008`, `F-FW-TESTING-004-C-004`) are covered by targeted unit tests with `@pytest.mark.spec(...)` markers, synced to `IMPLEMENTED` / `true` in `FW-TESTING.md`, and pass `poetry run python run_qa.py`.
+- [x] `validate_parallax_layer_coverage(*, config: PACGameConfig) -> None` inspects all discovered Scene Bundles under `config.scenes_dir`, reads each layer image's intrinsic dimensions via Pillow, computes canonical world-space dimensions via `calculate_parallax_layer_size`, and raises `AssertionError` if any non-repeating full-span background layer (`z_index < 0`, `visible_if is None`, zero axis offset) fails to cover the camera scroll span (`scaled_w < virtual_width + max(0.0, (world_width - virtual_width) * scroll_factor_x)` for X when `not repeat_x`, and symmetrically for Y when `world_height > virtual_height` and `not repeat_y`).
+- [x] `check_parallax_layer_coverage_advisories(*, config: PACGameConfig) -> list[str]` emits `PACContentAdvisoryWarning` (and returns findings) when any non-repeating foreground (`z_index >= 0`), offset (`offset_x != 0` / `offset_y != 0`), or conditional (`visible_if is not None`) parallax layer does not cover the full camera scroll span along an unrepeated axis.
+- [x] Layers with `repeat_x=True` skip horizontal coverage checks; layers with `repeat_y=True` skip vertical coverage checks. Missing image files are skipped cleanly (already reported by `validate_scene_bundles`).
+- [x] Both functions are exported from `pacframework.testing` (`__all__`) and auto-collected by `PACComplianceFile` in `pytest_plugin.py` (`test_parallax_layer_coverage` / `DOC-PRX-001` and `test_advisory_parallax_layer_coverage` / `ADV-PRX-001`).
+- [x] All new/updated constraints (`F-FW-TESTING-002-C-008`, `F-FW-TESTING-004-C-004`) are covered by targeted unit tests with `@pytest.mark.spec(...)` markers, synced to `IMPLEMENTED` / `true` in `FW-TESTING.md`, and pass `poetry run python run_qa.py`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-TESTING-002-C-008` | Constraint | Hard validator `validate_parallax_layer_coverage` (`DOC-PRX-001`) for full-span background parallax layers | [ ] | [ ] | [x] |
-| `F-FW-TESTING-004-C-004` | Constraint | Advisory check `check_parallax_layer_coverage_advisories` (`ADV-PRX-001`) for foreground/offset/conditional parallax layers | [ ] | [ ] | [x] |
+| `F-FW-TESTING-002-C-008` | Constraint | Hard validator `validate_parallax_layer_coverage` (`DOC-PRX-001`) for full-span background parallax layers | [x] | [x] | [x] |
+| `F-FW-TESTING-004-C-004` | Constraint | Advisory check `check_parallax_layer_coverage_advisories` (`ADV-PRX-001`) for foreground/offset/conditional parallax layers | [x] | [x] | [x] |
 
 - **Data Model Changes:** None (uses existing `SceneModel`, `SceneryLayerModel`, `WorldBoundsModel`, and `PACGameConfig.resolution`).
 - **Interface & API Changes:**
@@ -79,15 +79,15 @@ Add automated parallax layer coverage validation to `pacframework.testing` so sc
   - Dedicated module `validators_parallax.py` keeps `validators_scenes.py` and `validators_advisories.py` focused and avoids duplication.
 - **Declarative Overrides & Behavior Suppression:** None.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Parallax Coverage Validator & Unit Tests**
+  - [x] **WP1: Parallax Coverage Validator & Unit Tests**
     - Source: `src/pacframework/testing/validators_parallax.py`
     - Tests: `tests/functional/unit/pacframework/testing/test_validators_parallax.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Pytest Plugin Wiring, Package Exports & Plugin Tests**
+  - [x] **WP2: Pytest Plugin Wiring, Package Exports & Plugin Tests**
     - Source: `src/pacframework/testing/__init__.py`, `src/pacframework/testing/pytest_plugin.py`
     - Tests: `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP3: Compliance, Independent Audit & Full Quality Gate**
     - Sync `FW-TESTING.md` constraint statuses (`IMPLEMENTED` / `true`), run independent read-only subagent audit, execute `poetry run python run_qa.py` -> final atomic commit.
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
@@ -107,24 +107,28 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Parallax Coverage Validation (`pacframework.testing`)**
+  - [NEW] [validators_parallax.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_parallax.py)
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/__init__.py)
+  - [MODIFY] [pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/pytest_plugin.py)
+  - [MODIFY] [scene.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/scenes/wild_west/room_wild_west/scene.yaml) (adjusted `layer_2` `scroll_factor_x` from `0.6` to `0.5` to fix real `68.3px` parallax gap caught by `DOC-PRX-001`)
+  - [MODIFY] [content-validation-and-testing.md](file:///c:/ieu/projects/pointAndClick/docs/user/framework/qa-engineer/content-validation-and-testing.md), [README.md](file:///c:/ieu/projects/pointAndClick/docs/user/framework/README.md), [art-bible-and-assets.md](file:///c:/ieu/projects/pointAndClick/docs/user/gamedev/art-bible-and-assets.md) (documented `DOC-PRX-001`, `ADV-PRX-001`, and the parallax width formula)
+  - [MODIFY] [create-task/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md), [implement-task/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/implement-task/SKILL.md), [AGENTS.md](file:///c:/ieu/projects/pointAndClick/.agents/AGENTS.md) (added mandatory `docs/user/` synchronization checks to task planning, implementation, audit, and documentation review)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [test_validators_parallax.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_parallax.py)
+  - [MODIFY] [test_pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_pytest_plugin.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- Implemented `validate_parallax_layer_coverage` (`DOC-PRX-001`) and `check_parallax_layer_coverage_advisories` (`ADV-PRX-001`) sharing `_collect_parallax_coverage_findings` and `calculate_parallax_layer_size` from `pacframework.rendering.layout`.
+- Verified 100% statement coverage (82/82) on `validators_parallax.py` and 22/22 passing unit tests across `test_validators_parallax.py` and `test_pytest_plugin.py`.
 
 ---
 
@@ -134,45 +138,62 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted `test_validators_parallax.py` (8 passed, 100% coverage on `validators_parallax.py`) and `test_pytest_plugin.py` (14 passed) -> `poetry run pytest tests/functional/unit/pacframework/testing/test_validators_parallax.py tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
+- [x] **Static Code Analysis & Full QA Gate:** All 15 checks passed -> `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+; `validators_parallax.py` at 100%).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline (**PASS** across parallax math, `FW-TESTING` spec alignment, and engineering guardrails).
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (94.77s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.36s)
+  [PASS]  Pyright Type Check (Framework) (43.19s)
+  [PASS]  ASE Static Compliance Check (46.48s)
+  [PASS]  Pytest Functional (Framework) (57.36s)
+  [PASS]  Pytest E2E (Scene Designer) (18.73s)
+  [PASS]  Pytest E2E (Framework) (15.72s)
+  [PASS]  Pytest Tools (48.17s)
+  [PASS]  Pytest Repository Scripts (14.78s)
+  [PASS]  Pytest Agent Skills (50.23s)
+  [PASS]  Ruff Format Check (Demo Game) (0.23s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.22s)
+  [PASS]  Pyright Type Check (Demo Game) (6.50s)
+  [PASS]  Pytest Functional (Demo Game) (17.29s)
+  [PASS]  Pytest Compliance (Demo Game) (13.32s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 8 user turns / 69 agent steps
+- **Phases (Tools & Turns):** Prep: 66 tools (3 user turns) | Impl: 65 tools (5 user turns)
+- **Orientation Overhead:** Impl Orient: 2 calls (before first code edit) | Prep Orient: 66 calls
+- **Total Tool Invocations:** 131
+- **Top Tools:** `read_file`: 28 (21.4%), `run_command`: 26 (19.8%), `call_mcp_tool`: 23 (17.6%), `edit_file`: 23 (17.6%), `update_focus`: 20 (15.3%)
+- **Code Churn:** +830 / -210 lines (Net: +620, Total: 1040 across 16 files)
+- **Read-to-Write Ratio:** 1.60 | **AST-to-View Ratio:** 0.82 | **Targeted Inspection Ratio:** 0.86
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- User documentation (`docs/user/`) synchronization was missing from `create-task`, `implement-task`, and `AGENTS.md` Section 2.5; resolved immediately inline during `TASK-332` so future feature/constraint tasks explicitly plan and audit affected user guides.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

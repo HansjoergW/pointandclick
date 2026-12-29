@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **303** (Chronologically sorted by completion date)
+Total Tasks Tracked: **304** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-29 | `TASK-332` | Implement Parallax Layer Coverage Val... | 217 (8/69) | 131 (66/65) | 2 | +830 | -210 | +620 | 1.6:1 | 4 | 294 (49975) | 324 (44194) | `3b2d741` |
 | 2026-12-29 | `TASK-331` | Format LPC Sprite-Sheet Manifest Fram... | 114 (4/32) | 74 (13/61) | 18 | +243 | -115 | +128 | 2.8:1 | 2 | 293 (49705) | 323 (43912) | `c643a3f` |
 | 2026-12-28 | `TASK-330` | Implement Stage 2 Asset Validators an... | 228 (4/67) | 147 (14/133) | 44 | +1841 | -286 | +1555 | 1.0:1 | 3 | 293 (49659) | 323 (43871) | `5daecf5` |
 | 2026-12-27 | `TASK-329` | Implement REMOVE_ITEM Ink Event and I... | 248 (4/65) | 170 (15/155) | 26 | +1384 | -638 | +746 | 1.9:1 | 9 | 290 (48720) | 320 (43171) | `e432983` |
