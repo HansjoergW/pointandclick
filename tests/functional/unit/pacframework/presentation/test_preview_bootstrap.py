@@ -403,3 +403,64 @@ def test_preview_staged_scene_resolves_scene_local_assets_via_bundle_dir(tmp_pat
         scene_bundle_dir=gameplay_view.context.scene_manager.current_scene_bundle_dir,
     )
     assert resolved_bg == (bundle_dir / "backgrounds" / "bg.png").resolve()
+
+
+def test_preview_preserves_scene_start_point_when_use_spawn_position_is_false(tmp_path: Path) -> None:
+    """Reproduce TASK-333: preview with use_spawn_position=False preserves scene.player.start_point."""
+    from datetime import datetime
+    from unittest.mock import MagicMock
+
+    from pacframework.core.savegame.models import SaveGameDataModel, SaveMetadataModel
+
+    config_dir = tmp_path / "assets" / "config"
+    config_dir.mkdir(parents=True, exist_ok=True)
+    config_content = (
+        '{"assets": {"assets_dir": "assets", "scenes_dir": "data/scenes", '
+        '"items_file": "data/items.json", "player_sprite": "sprites/player.png"}, '
+        '"gameplay": {"starting_scene": "jungle_trail"}}'
+    )
+    (config_dir / "game_config.json").write_text(config_content, encoding="utf-8")
+
+    data_dir = tmp_path / "assets" / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    (data_dir / "items.json").write_text('{"items": []}', encoding="utf-8")
+    sprites_dir = tmp_path / "assets" / "sprites"
+    sprites_dir.mkdir(parents=True, exist_ok=True)
+    (sprites_dir / "player.png").write_bytes(b"")
+
+    scenes_dir = data_dir / "scenes" / "jungle_trail"
+    scenes_dir.mkdir(parents=True, exist_ok=True)
+    scene_json = (
+        '{"id": "jungle_trail", "player": {"start_point": [187, 45], "walkboxes": [{"id": "main", '
+        '"polygon": [[15,9],[1209,3],[1200,65],[1070,75],[189,75],[18,55]]}]}, '
+        '"scenery": {}, "hotspots": []}'
+    )
+    (scenes_dir / "scene.json").write_text(scene_json, encoding="utf-8")
+
+    state_payload = SaveGameDataModel(
+        metadata=SaveMetadataModel(
+            slot_id="preview",
+            scene_id="jungle_trail",
+            scene_title="Preview: jungle_trail",
+            timestamp=datetime.now(UTC),
+            thumbnail_file=None,
+            playtime_seconds=0.0,
+        ),
+        scene_id="jungle_trail",
+        player_position=(100.0, 100.0),
+        player_facing="down",
+        inventory=[],
+        ink_state="{}",
+        custom_data={"preview_mode": True, "use_spawn_position": False},
+    )
+
+    _, gameplay_view = create_preview_environment(
+        project_root=tmp_path,
+        scene_id="jungle_trail",
+        state_payload=state_payload,
+    )
+    gameplay_view.ink_runner.story = MagicMock()
+    gameplay_view.setup()
+
+    assert gameplay_view.player.x == 187.0
+    assert gameplay_view.player.y == 45.0

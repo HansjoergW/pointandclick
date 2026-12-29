@@ -231,3 +231,41 @@ class TestPathfinding:
             obstacles=[wall],
         )
         assert blocked_path == [Point(x=30, y=30)]
+
+    def test_find_path_single_walkbox_start_outside_recovers_into_walkbox(self) -> None:
+        """Reproduce TASK-333: single-walkbox find_path routes into walkbox when start is out of bounds."""
+        jungle_wb = Polygon(
+            vertices=[
+                Point(x=15, y=9),
+                Point(x=1209, y=3),
+                Point(x=1200, y=65),
+                Point(x=1070, y=75),
+                Point(x=189, y=75),
+                Point(x=18, y=55),
+            ]
+        )
+        outside_start = Point(x=100, y=100)
+        inside_target = Point(x=300, y=40)
+
+        direct_path = find_path(start=outside_start, end=inside_target, walkboxes=[jungle_wb])
+        assert len(direct_path) >= 2
+        assert direct_path[0] == outside_start
+        assert direct_path[-1] == inside_target
+
+        # Concave L-shaped single walkbox with start outside the top arm
+        l_walkbox = Polygon(
+            vertices=[
+                Point(x=0, y=0),
+                Point(x=200, y=0),
+                Point(x=200, y=50),
+                Point(x=50, y=50),
+                Point(x=50, y=200),
+                Point(x=0, y=200),
+            ]
+        )
+        concave_start = Point(x=25, y=230)
+        concave_target = Point(x=180, y=25)
+        concave_path = find_path(start=concave_start, end=concave_target, walkboxes=[l_walkbox])
+        assert len(concave_path) >= 3
+        assert concave_path[0] == concave_start
+        assert concave_path[-1] == concave_target

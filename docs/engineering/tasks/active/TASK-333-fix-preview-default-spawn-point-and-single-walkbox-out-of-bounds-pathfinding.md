@@ -2,7 +2,7 @@
 id: TASK-333
 title: Fix Preview Default Spawn Point and Single-Walkbox Out-of-Bounds Pathfinding
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: BUG_FIX
 description: "Task TASK-333: Fix Preview Default Spawn Point and Single-Walkbox Out-of-Bounds Pathfinding."
 tags: [task, bug_fix]
@@ -11,14 +11,14 @@ tags: [task, bug_fix]
 # TASK-333: Fix Preview Default Spawn Point and Single-Walkbox Out-of-Bounds Pathfinding
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:** 
   - Specification: [DSN-PREVIEW-RUNNER.md](../../../product/specs/dsn/DSN-PREVIEW-RUNNER.md), [FW-NAVIGATION-MOVEMENT.md](../../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `2bb2fa0d-8430-457f-8e86-d25453cccce2`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `2bb2fa0d-8430-457f-8e86-d25453cccce2`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-333-thoughts.md](../../../scratch/TASK-333-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -89,7 +89,7 @@ If a decision affects the global architecture, write an ADR first or update the 
   - **Layer Compliance (`ARC-LAY`):** `pacdesigner` (`app`, `preview`) continues to depend strictly downward on `pacframework.core`; `pacframework.core.navigation` has zero presentation/designer imports.
 - **Declarative Overrides & Behavior Suppression:** Uses `custom_data["use_spawn_position"]` inside the preview `SaveGameDataModel` payload (declarative state flag) rather than runtime monkey-patching or event mutation.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Unit Tests (`DOC-TSK-005`)**
+  - [x] **WP1: Bug Reproduction & Regression Unit Tests (`DOC-TSK-005`)**
     - Source: None (reproduction tests must fail prior to fix)
     - Tests:
       - `tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py` (repro: `action_run_preview` passes scene `start_point` as `default_spawn`)
@@ -152,13 +152,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] [test_preview_actions_coordinator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py)
+  - [MODIFY] [test_subprocess_runner.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py)
+  - [MODIFY] [test_state_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/preview/test_state_builder.py)
+  - [MODIFY] [test_preview_bootstrap.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py)
+  - [MODIFY] [test_pathfinding.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/navigation/test_pathfinding.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 (Completed):** Added 5 failing reproduction unit tests across `test_preview_actions_coordinator.py`, `test_subprocess_runner.py`, `test_state_builder.py`, `test_preview_bootstrap.py`, and `test_pathfinding.py`. Confirmed all 5 fail against unmodified source code (reproducing both hardcoded `(100.0, 100.0)` preview spawn and single-walkbox out-of-bounds `[start]` pathfinding failure).
 
 ---
 

@@ -57,3 +57,30 @@ def test_preview_config_persists_per_scene(qtbot: object, tmp_path: Path) -> Non
     assert loaded.scene_id == "alley_scene"
     assert loaded.entrance_id == "door_west"
     assert loaded.disable_menu is False
+
+
+def test_action_run_preview_uses_scene_start_point_as_default_spawn(qtbot: object, tmp_path: Path) -> None:
+    """Reproduce TASK-333: launching preview without custom spawn forwards scene start_point."""
+    from pacframework.core.navigation.pixel_geometry import PixelPoint
+
+    context = DocumentContext()
+    context.scene.id = "jungle_trail"
+    context.scene.player.start_point = PixelPoint(x=187, y=45)
+    context.set_project_root(project_root=tmp_path)
+
+    mock_window = QMainWindow()
+    qtbot.addWidget(mock_window)
+    mock_window.workspace_coordinator = MagicMock()
+    mock_window.workspace_coordinator.scene_settings_manager = None
+    mock_window.workspace_coordinator.staging_manager = None
+
+    coordinator = PreviewActionsCoordinator(
+        window=cast("MainWindow", mock_window),
+        context=context,
+    )
+
+    with patch.object(coordinator._runner, "launch", return_value=True) as mock_launch:
+        coordinator.action_run_preview()
+
+    mock_launch.assert_called_once()
+    assert mock_launch.call_args.kwargs["default_spawn"] == (187.0, 45.0)

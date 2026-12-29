@@ -50,3 +50,22 @@ def test_write_state_file(tmp_path: Path) -> None:
     data = json.loads(written_path.read_text(encoding="utf-8"))
     assert data["scene_id"] == "scene_saloon"
     assert data["player_position"] == [50.0, 75.0]
+
+
+def test_build_savegame_payload_sets_use_spawn_position_flag() -> None:
+    """Reproduce TASK-333: use_spawn_position reflects whether an explicit spawn override was configured."""
+    default_cfg = PreviewConfigModel(scene_id="jungle_trail")
+    default_payload = PreviewStateBuilder.build_savegame_payload(
+        config=default_cfg,
+        default_spawn=(187.0, 45.0),
+    )
+    assert default_payload.player_position == (187.0, 45.0)
+    assert default_payload.custom_data["use_spawn_position"] is False
+
+    custom_cfg = PreviewConfigModel(scene_id="jungle_trail", spawn_position=(250.0, 60.0))
+    custom_payload = PreviewStateBuilder.build_savegame_payload(
+        config=custom_cfg,
+        default_spawn=(187.0, 45.0),
+    )
+    assert custom_payload.player_position == (250.0, 60.0)
+    assert custom_payload.custom_data["use_spawn_position"] is True
