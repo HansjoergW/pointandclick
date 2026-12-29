@@ -1,0 +1,119 @@
+{
+  "ast_inspection_count": 10,
+  "ast_to_view_ratio": 0.43,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 87158,
+    "src_avg_lines_per_module": 169.6,
+    "src_files": 293,
+    "src_lines": 49705,
+    "test_avg_lines_per_module": 136.0,
+    "test_files": 323,
+    "test_lines": 43912,
+    "test_to_code_ratio": 0.88,
+    "tools_lines": 17526,
+    "total_code_lines": 93617
+  },
+  "commit_hash": "c643a3fa32ce13e52c85277bdcbb99fcd3da2b10",
+  "commit_timestamp": "2026-12-29T11:33:54+01:00",
+  "effort_to_churn_ratio": 20.7,
+  "failed_commands_count": 1,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 546.0,
+  "impl_cache_read_tokens": 1994910,
+  "impl_failed_commands_count": 1,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 128708,
+  "impl_orientation_calls": 18,
+  "impl_output_tokens": 19416,
+  "impl_tokens_per_100_churn": 41375.4,
+  "impl_tool_calls": 61,
+  "impl_user_turns": 2,
+  "inspected_lines_count": 1017,
+  "inspection_loops": [],
+  "lines_added": 243,
+  "lines_deleted": 115,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 10,
+  "module_map_inspections": 1,
+  "net_lines_changed": 128,
+  "orientation_tool_calls_before_first_edit": 18,
+  "planner_turns": 32,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 13,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 13,
+  "prep_user_turns": 2,
+  "re_edited_files_count": 2,
+  "read_to_write_ratio": 2.8,
+  "recommendations": [
+    "High orientation overhead (18 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.48,
+  "task_id": "TASK-331",
+  "task_title": "Format LPC Sprite-Sheet Manifest Frame Coordinates as Inline Flow Tuples",
+  "task_type": "BUG_FIX",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 10,
+    "edit_file": 16,
+    "read_file": 23,
+    "run_command": 11,
+    "update_focus": 7,
+    "update_steps": 7
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-331-format-lpc-sprite-sheet-manifest-frame-coordinates-as-inline-flow-tuples.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-327-implement-pac-docs-cli-and-package-bundled-user-documentation.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-328-build-stage-1-game-dev-pre-production-skills-in-pac-demo-project.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-329-implement-remove-item-ink-event-and-item-on-item-ui-combining.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-330-implement-stage-2-asset-validators-and-game-dev-storyboard-and-asset-skills.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 114,
+  "total_tokens_per_100_churn": 41375.4,
+  "total_tool_calls": 74,
+  "user_turns": 4
+}

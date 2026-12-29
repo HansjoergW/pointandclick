@@ -11,6 +11,7 @@ from pacframework.rendering.animation.models import (
     AnimationConfigModel,
     FrameSizeModel,
     SpriteManifestModel,
+    dump_sprite_manifest_yaml,
 )
 
 CONTEXT_SETTINGS = {"help_option_names": ["-h", "--help"]}
@@ -132,8 +133,7 @@ def build_cmd(*, config_path: Path) -> None:
     manifest_path = output_png.parent / f"{character_id}.yaml"
     manifest_data = generate_lpc_manifest_dict(character_id=character_id, image_filename=output_png.name)
 
-    with manifest_path.open("w", encoding="utf-8") as f:
-        yaml.safe_dump(manifest_data, f, sort_keys=False)
+    manifest_path.write_text(dump_sprite_manifest_yaml(manifest_data=manifest_data), encoding="utf-8")
 
     click.echo(f"Successfully generated companion manifest: {manifest_path}")
 

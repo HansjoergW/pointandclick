@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-28T08:51:15.937363+00:00",
+  "generated_at": "2026-12-29T10:39:17.900043+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1292,12 +1292,13 @@
     "src/pacframework/rendering/animation/__init__.py": {
       "summary": "",
       "layer": "rendering",
-      "hash": "sha256:df19d6fceb55175d41cd6cc98cb5c5eb456fee2ff8c7cc75c41c267e17a305ec",
+      "hash": "sha256:67be5634367acff1d562a63f5b91b9facd271ee17fe2c8fa5d7f3e833ed7f3eb",
       "symbols": [
         "AnimationAction",
         "Direction",
         "ManifestSpriteSheet",
-        "SpriteSheetAnimationProvider"
+        "SpriteSheetAnimationProvider",
+        "dump_sprite_manifest_yaml"
       ]
     },
     "src/pacframework/rendering/animation/manifest.py": {
@@ -1309,13 +1310,14 @@
       ]
     },
     "src/pacframework/rendering/animation/models.py": {
-      "summary": "Pydantic data models for sprite-sheet animation manifests.",
+      "summary": "Pydantic data models and YAML serialization helpers for sprite-sheet animation manifests.",
       "layer": "rendering",
-      "hash": "sha256:fc66a26ac12a7d8331abc802deaf64ae2a568e899bc0d95268f998547d673973",
+      "hash": "sha256:c8ec2f88a4d7040b5ecb6b0a36b9a074dadc67c9825a626232986e5b616ccb4e",
       "symbols": [
         "AnimationConfigModel",
         "FrameSizeModel",
-        "SpriteManifestModel"
+        "SpriteManifestModel",
+        "dump_sprite_manifest_yaml"
       ]
     },
     "src/pacframework/rendering/animation/provider.py": {
@@ -2649,7 +2651,7 @@
     "src/pacdesigner/sprite_creator/exporter.py": {
       "summary": "Definition loader and spritesheet/manifest exporter for the LPC Sprite Creator.",
       "layer": "designer.sprite_creator",
-      "hash": "sha256:0bcd56f305a4d3cfb20936b0af118326d495a4fae7a5759074a5ec34cb236476",
+      "hash": "sha256:114d4110447c1683153bea36fff0d90d4d895dde7aef429b4ce67ed470018fa5",
       "symbols": [
         "ExportResult",
         "build_sprite_manifest",

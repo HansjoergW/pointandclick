@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **302** (Chronologically sorted by completion date)
+Total Tasks Tracked: **303** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-29 | `TASK-331` | Format LPC Sprite-Sheet Manifest Fram... | 114 (4/32) | 74 (13/61) | 18 | +243 | -115 | +128 | 2.8:1 | 2 | 293 (49705) | 323 (43912) | `c643a3f` |
 | 2026-12-28 | `TASK-330` | Implement Stage 2 Asset Validators an... | 228 (4/67) | 147 (14/133) | 44 | +1841 | -286 | +1555 | 1.0:1 | 3 | 293 (49659) | 323 (43871) | `5daecf5` |
 | 2026-12-27 | `TASK-329` | Implement REMOVE_ITEM Ink Event and I... | 248 (4/65) | 170 (15/155) | 26 | +1384 | -638 | +746 | 1.9:1 | 9 | 290 (48720) | 320 (43171) | `e432983` |
 | 2026-12-27 | `TASK-328` | Implement Pre-Production Lifecycle Va... | 307 (18/95) | 183 (98/85) | 22 | +1624 | -467 | +1157 | 1.6:1 | 7 | 290 (48500) | 320 (42770) | `6e39c88` |
