@@ -123,9 +123,13 @@ class PreviewActionsCoordinator:
         bundle_dir = self._context.scene_bundle_dir
         self._preview_config.scene_bundle_dir = str(bundle_dir) if bundle_dir is not None else None
 
+        start_point = self._context.scene.player.start_point
+        default_spawn = (float(start_point.x), float(start_point.y)) if start_point is not None else (100.0, 100.0)
+
         self._runner.launch(
             project_root=self._context.project_root,
             config=self._preview_config,
+            default_spawn=default_spawn,
         )
 
     def action_stop_preview(self) -> None:

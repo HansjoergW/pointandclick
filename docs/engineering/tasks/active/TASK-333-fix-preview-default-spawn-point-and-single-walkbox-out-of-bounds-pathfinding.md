@@ -53,8 +53,8 @@ Fix two related defects surfaced when launching **Run Preview** (`pacdesigner` -
 2. In scenes with a single `Walkbox`, calling `find_path()` when the player starts outside the walkbox fails to find any path (returning `[start]` with no movement), whereas multi-walkbox scenes clamp the start point onto the walkbox boundary and allow the player to walk into the walkbox.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (Preview Default Spawn Point):** Launching Run Preview from `pacdesigner` on any scene without a custom spawn position or entrance override spawns the player at the scene's configured `player.start_point` instead of `(100.0, 100.0)`.
-- [ ] **AC-2 (Preview Custom Spawn / Entrance Override Preserved):** When a custom spawn coordinate or entrance is explicitly configured in `PreviewConfigModel` (e.g. via `RunConfigurationDialog`) or a legacy `SaveGameDataModel` state file without `use_spawn_position` is supplied to `pac preview --state-file`, the engine places the player at `state_payload.player_position`.
+- [x] **AC-1 (Preview Default Spawn Point):** Launching Run Preview from `pacdesigner` on any scene without a custom spawn position or entrance override spawns the player at the scene's configured `player.start_point` instead of `(100.0, 100.0)`.
+- [x] **AC-2 (Preview Custom Spawn / Entrance Override Preserved):** When a custom spawn coordinate or entrance is explicitly configured in `PreviewConfigModel` (e.g. via `RunConfigurationDialog`) or a legacy `SaveGameDataModel` state file without `use_spawn_position` is supplied to `pac preview --state-file`, the engine places the player at `state_payload.player_position`.
 - [ ] **AC-3 (Single-Walkbox Out-of-Bounds Start Recovery):** Calling `find_path()` on a scene with a single `Walkbox` when `start` lies outside the walkbox computes a valid path from `start` into the walkbox and onward to the clamped `target` (both for direct line-of-sight and around concave corners/obstacles), matching multi-walkbox behavior instead of returning `[start]`.
 - [ ] **AC-4 (In-Bounds Single-Walkbox Regression Guard):** Existing in-bounds single-walkbox and multi-walkbox pathfinding behavior remains unchanged.
 - [ ] **AC-5 (Quality Gate):** All unit, integration, E2E, and compliance tests pass via `poetry run python run_qa.py` with >=90% coverage.
@@ -98,7 +98,7 @@ If a decision affects the global architecture, write an ADR first or update the 
       - `tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py` (repro: `_inject_preview_state` preserves scene `start_point` when `use_spawn_position` is `False`, overrides when `True` or absent)
       - `tests/functional/unit/pacframework/core/navigation/test_pathfinding.py` (repro: single-walkbox `find_path` with out-of-bounds `start` returns valid path into walkbox for direct LOS and around obstacle/concave corner)
     - Gate: Confirm new reproduction tests fail on unmodified source -> `git commit` (or proceed directly to WP2 if keeping green commits per project convention)
-  - [ ] **WP2: Fix Preview Default Spawn Resolution (`pacdesigner` + `pacframework.presentation`)**
+  - [x] **WP2: Fix Preview Default Spawn Resolution (`pacdesigner` + `pacframework.presentation`)**
     - Source:
       - `src/pacdesigner/app/preview_actions_coordinator.py`
       - `src/pacdesigner/preview/subprocess_runner.py`
@@ -148,8 +148,11 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Preview Runner & Bootstrap (`pacdesigner` + `pacframework.presentation`)**
+  - [MODIFY] [preview_actions_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/preview_actions_coordinator.py)
+  - [MODIFY] [subprocess_runner.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/preview/subprocess_runner.py)
+  - [MODIFY] [state_builder.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/preview/state_builder.py)
+  - [MODIFY] [preview_bootstrap.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/preview_bootstrap.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -161,6 +164,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1 (Completed):** Added 5 failing reproduction unit tests across `test_preview_actions_coordinator.py`, `test_subprocess_runner.py`, `test_state_builder.py`, `test_preview_bootstrap.py`, and `test_pathfinding.py`. Confirmed all 5 fail against unmodified source code (reproducing both hardcoded `(100.0, 100.0)` preview spawn and single-walkbox out-of-bounds `[start]` pathfinding failure).
+- **WP2 (Completed):** Wired `scene.player.start_point` as `default_spawn` from `PreviewActionsCoordinator` -> `SubprocessPreviewRunner.launch()` -> `PreviewStateBuilder.write_state_file()`, added declarative `custom_data["use_spawn_position"]` flag, and updated `_inject_preview_state()` to preserve `scene.player.start_point` when `use_spawn_position` is `False`. All 4 targeted preview unit test suites and `--preflight` pass.
 
 ---
 
