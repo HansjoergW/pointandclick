@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-331: Format LPC Sprite-Sheet Manifest Frame Coordinates as Inline Flow Tuples
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:**
   - Specification: [FW-CLI.md](../../../product/specs/fw/FW-CLI.md) (`F-FW-CLI-004-C-003`), [FW-LPC-CLI.md](../../../product/specs/fw/FW-LPC-CLI.md) (`F-FW-LPC-CLI-001-C-005`), [DSN-LPC-SPRITE-CREATOR.md](../../../product/specs/dsn/DSN-LPC-SPRITE-CREATOR.md)
@@ -186,29 +186,26 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 32 agent steps
+- **Phases (Tools & Turns):** Prep: 13 tools (2 user turns) | Impl: 61 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 18 calls (before first code edit) | Prep Orient: 13 calls
+- **Total Tool Invocations:** 74
+- **Top Tools:** `read_file`: 23 (31.1%), `edit_file`: 16 (21.6%), `run_command`: 11 (14.9%), `call_mcp_tool`: 10 (13.5%), `update_focus`: 7 (9.5%)
+- **Code Churn:** +243 / -115 lines (Net: +128, Total: 358 across 10 files)
+- **Read-to-Write Ratio:** 2.80 | **AST-to-View Ratio:** 0.43 | **Targeted Inspection Ratio:** 0.48
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (18 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited `docs/engineering/lessons_learned.md` for `TASK-331`: clean TDD bug-fix execution across WP1–WP3 with zero new operational pitfalls. Reused the existing `# ruff: ignore[too-many-positional-arguments]` convention for PyYAML `SafeDumper.add_representer` callbacks.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
