@@ -10,9 +10,18 @@ import pacframework.rendering.drawables.moving_image as _moving_image  # ruff: i
 import pacframework.rendering.drawables.static_image as _static_image  # ruff: ignore[unused-import]
 from pacframework.builder.environment_builder import GameEnvironmentBuilder
 from pacframework.core.context import GameContext
-from pacframework.core.engine import PACGameConfig
+from pacframework.core.engine import MainMenuConfig, PACGameConfig
 from pacframework.presentation.views.gameplay_view import PACGameplayView
+from pacframework.presentation.views.main_menu_view import PACMainMenuView
 
 __version__ = "0.1.0"
 
-__all__ = ["GameContext", "GameEnvironmentBuilder", "PACGameConfig", "PACGameplayView", "__version__"]
+__all__ = [
+    "GameContext",
+    "GameEnvironmentBuilder",
+    "MainMenuConfig",
+    "PACGameConfig",
+    "PACGameplayView",
+    "PACMainMenuView",
+    "__version__",
+]

@@ -28,6 +28,7 @@ PACFramework is designed around **convention-over-configuration** and **universa
 | `gameplay` | `GameplayConfig` | `starting_scene`, `player_start_position`, `initial_items`, `save_directory`, `max_slots`, `allow_scene_transitions`, `scene_file_override`. |
 | `i18n` | `I18nConfig` | Localization manifest path and default/fallback language settings. |
 | `audio` | `AudioConfig` | Master/bus volumes, mute flags, crossfade durations, `action_failed_sound`. |
+| `main_menu` | `MainMenuConfig` | Startup main menu settings: `enabled` (`true` by default), optional `title` override, and optional `background_image` path under `assets_dir`. |
 
 ### Example `game_config.yaml`
 

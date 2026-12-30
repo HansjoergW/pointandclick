@@ -1,14 +1,17 @@
 """Environment Builder assembling GameContext, UI components, and PACGameplayView."""
 
 import logging
+from collections.abc import Callable
 from typing import Self
+
+import arcade
 
 from pacframework.builder.context_builder import GameContextBuilder
 from pacframework.builder.ui_builder import GameUIBuilder
 from pacframework.core.audio import AudioManager
 from pacframework.core.context import GameContext
 from pacframework.core.engine import PACGameConfig
-from pacframework.core.events import TriggerDialogRequestedEvent
+from pacframework.core.events import LoadGameRequestedEvent, TriggerDialogRequestedEvent
 from pacframework.core.events.bus import EventBus
 from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.inventory import InventoryManager
@@ -32,6 +35,8 @@ from pacframework.presentation.ui.protocols import (
     MenuUIProtocol,
 )
 from pacframework.presentation.views.gameplay_view import PACGameplayView
+from pacframework.presentation.views.main_menu_view import PACMainMenuView
+from pacframework.presentation.views.protocols import LoadSlotCallback, MainMenuViewFactory
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +68,7 @@ class GameEnvironmentBuilder:
         self._dialog_ui: DialogUIProtocol | None = None
         self._inventory_ui: InventoryUIProtocol | None = None
         self._menu_ui: MenuUIProtocol | None = None
+        self._main_menu_factory: MainMenuViewFactory | None = None
 
     @classmethod
     def create(cls, *, config: PACGameConfig) -> Self:
@@ -311,8 +317,6 @@ class GameEnvironmentBuilder:
         Returns:
             Fully assembled and wired PACGameplayView ready to run.
         """
-        from pacframework.presentation.views.gameplay_view import PACGameplayView
-
         config = self._config
         ctx = context or self.build_context()
         resolved_ui_manager = self._ui_manager or PriorityUIManager()
@@ -369,6 +373,95 @@ class GameEnvironmentBuilder:
             context=ctx,
             presentation=presentation_ctx,
         )
+
+    def with_main_menu_view(self, *, main_menu_factory: MainMenuViewFactory) -> Self:
+        """Configure a custom startup main menu view factory.
+
+        Args:
+            main_menu_factory: Callable constructing an Arcade View conforming to MainMenuViewProtocol.
+
+        Returns:
+            Self instance for method chaining.
+        """
+        self._main_menu_factory = main_menu_factory
+        return self
+
+    def build_main_menu(
+        self,
+        *,
+        context: GameContext | None = None,
+        on_play: Callable[[], None] | None = None,
+        on_load_slot: LoadSlotCallback | None = None,
+        on_quit: Callable[[], None] | None = None,
+    ) -> arcade.View:
+        """Assemble the startup main menu view wired to gameplay transition callbacks.
+
+        Args:
+            context: Optional pre-constructed GameContext shared across menu and gameplay views.
+            on_play: Optional custom callback invoked when starting a new game.
+            on_load_slot: Optional custom callback invoked when loading a saved slot.
+            on_quit: Optional custom callback invoked when quitting the game.
+
+        Returns:
+            Configured startup main menu Arcade View (default PACMainMenuView or custom factory output).
+        """
+        ctx = context or self.build_context()
+        view_holder: list[arcade.View] = []
+
+        def _transition_to_gameplay() -> PACGameplayView:
+            gameplay_view = self.build(context=ctx)
+            active_window = view_holder[0].window if view_holder else None
+            if active_window is not None:
+                active_window.show_view(new_view=gameplay_view)
+            gameplay_view.setup()
+            return gameplay_view
+
+        def _default_on_play() -> None:
+            _transition_to_gameplay()
+
+        def _default_on_load_slot(*, slot_id: str) -> None:
+            _transition_to_gameplay()
+            ctx.event_bus.publish(event=LoadGameRequestedEvent(slot_id=slot_id))
+
+        def _default_on_quit() -> None:
+            active_window = view_holder[0].window if view_holder else None
+            if active_window is not None:
+                active_window.close()
+
+        resolved_on_play = on_play if on_play is not None else _default_on_play
+        resolved_on_load = on_load_slot if on_load_slot is not None else _default_on_load_slot
+        resolved_on_quit = on_quit if on_quit is not None else _default_on_quit
+
+        if self._main_menu_factory is not None:
+            menu_view = self._main_menu_factory(
+                context=ctx,
+                on_play=resolved_on_play,
+                on_load_slot=resolved_on_load,
+                on_quit=resolved_on_quit,
+            )
+        else:
+            menu_view = PACMainMenuView(
+                context=ctx,
+                on_play=resolved_on_play,
+                on_load_slot=resolved_on_load,
+                on_quit=resolved_on_quit,
+            )
+
+        view_holder.append(menu_view)
+        return menu_view
+
+    def build_start_view(self, *, context: GameContext | None = None) -> arcade.View:
+        """Build the initial application view respecting config.main_menu.enabled.
+
+        Args:
+            context: Optional pre-constructed GameContext.
+
+        Returns:
+            Startup main menu view when main_menu.enabled is True, otherwise PACGameplayView.
+        """
+        if self._config.main_menu.enabled:
+            return self.build_main_menu(context=context)
+        return self.build(context=context)
 
     @classmethod
     def build_default(cls, *, config: PACGameConfig, context: GameContext | None = None) -> PACGameplayView:

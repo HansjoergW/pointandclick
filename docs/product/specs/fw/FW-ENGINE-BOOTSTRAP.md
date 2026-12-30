@@ -49,7 +49,7 @@ Game projects configure windowing, virtual resolution, asset directories, contro
 | `F-FW-ENGINE-BOOTSTRAP-001-C-002` | Composes modular sub-configurations for `assets` (`AssetConfig`), `window` (`WindowConfig`), `resolution` (`ResolutionConfig`), `controls` (`ControlsConfig`), `gameplay` (`GameplayConfig`), `i18n` (`I18nConfig`), and `audio` (`AudioConfig`) with sensible defaults. | `IMPLEMENTED` | `true` | `3cb44` |
 | `F-FW-ENGINE-BOOTSTRAP-001-C-003` | Missing configuration files raise `FileNotFoundError` and invalid configuration fields raise Pydantic validation errors before game startup. | `IMPLEMENTED` | `true` | `48750` |
 | `F-FW-ENGINE-BOOTSTRAP-001-C-004` | Supports project auto-discovery (`PACGameConfig.find_config_in_project`), dictionary loading (`from_dict`), asset path resolution (`resolve_asset_path`), `AssetConfig.player_spritesheet` alias, and `GameplayConfig` runtime fields (`allow_scene_transitions`, `scene_file_override`, `starting_scene`, `player_start_position`, `initial_items`, `save_directory`, `max_slots`). | `IMPLEMENTED` | `true` | `1ba84` |
-| `F-FW-ENGINE-BOOTSTRAP-001-C-005` | Composes an optional `main_menu` (`MainMenuConfig`) sub-configuration with `enabled: bool = True`, optional `title` (string or `None`), and optional `background_image` (relative path under `assets_dir` or `None`). | `DEFINED` | `false` | `1eca3` |
+| `F-FW-ENGINE-BOOTSTRAP-001-C-005` | Composes an optional `main_menu` (`MainMenuConfig`) sub-configuration with `enabled: bool = True`, optional `title` (string or `None`), and optional `background_image` (relative path under `assets_dir` or `None`). | `IMPLEMENTED` | `true` | `1eca3` |
 
 ---
 
@@ -99,7 +99,7 @@ Fluent builder classes assemble the core `GameContext`, UI components, and `PACG
 | `F-FW-ENGINE-BOOTSTRAP-004-C-001` | `GameEnvironmentBuilder.build_default(config=...)` and fluent `GameEnvironmentBuilder(config=...).build()` assemble a wired `PACGameplayView`, `GameContext`, and default UI components from a `PACGameConfig`. | `IMPLEMENTED` | `true` | `13e65` |
 | `F-FW-ENGINE-BOOTSTRAP-004-C-002` | `GameContextBuilder` assembles core engine subsystems into a strongly-typed `GameContext` while allowing game developers to inject custom subsystem overrides. | `IMPLEMENTED` | `true` | `68678` |
 | `F-FW-ENGINE-BOOTSTRAP-004-C-003` | `GameUIBuilder` assembles and registers default HUD and modal UI components for `PACGameplayView` while supporting custom UI component substitution. | `IMPLEMENTED` | `true` | `01d50` |
-| `F-FW-ENGINE-BOOTSTRAP-004-C-004` | `GameEnvironmentBuilder` supports startup main menu assembly via `build_main_menu(...)`, `build_start_view(...)` (respecting `config.main_menu.enabled`), and custom view substitution via `with_main_menu_view(main_menu_factory=...)`, sharing `GameContext` (including active language) across menu-to-gameplay transitions while keeping `build_default(...)` returning `PACGameplayView`. | `DEFINED` | `false` | `ffc8f` |
+| `F-FW-ENGINE-BOOTSTRAP-004-C-004` | `GameEnvironmentBuilder` supports startup main menu assembly via `build_main_menu(...)`, `build_start_view(...)` (respecting `config.main_menu.enabled`), and custom view substitution via `with_main_menu_view(main_menu_factory=...)`, sharing `GameContext` (including active language) across menu-to-gameplay transitions while keeping `build_default(...)` returning `PACGameplayView`. | `IMPLEMENTED` | `true` | `ffc8f` |
 
 ---
 

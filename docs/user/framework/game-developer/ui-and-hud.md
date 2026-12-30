@@ -66,6 +66,14 @@ Combine custom canvas-drawn panels with `arcade.gui` widget trees or replace any
 
 ---
 
+## 7. Startup Main Menu View & Custom Replacement (`PACMainMenuView`)
+
+- **`PACMainMenuView`:** Standalone `arcade.View` rendered on the fixed virtual canvas (`ViewportManager`) with optional declarative `main_menu.title` and `main_menu.background_image` from `PACGameConfig`.
+- **Built-In Actions:** **Play** (transitions to `PACGameplayView` with the shared `GameContext`), **Load** (opens embedded `SaveLoadModalUI` in `LOAD` mode; `ESCAPE` returns to the menu), **Language** (cycles through `LocalizationManager.get_available_languages()` with live label refresh; hidden when `<= 1` language is configured), and **Quit**.
+- **Full Replacement Hook:** Implement `MainMenuViewProtocol` on any custom `arcade.View` and register a `MainMenuViewFactory` via `GameEnvironmentBuilder.create(config=config).with_main_menu_view(main_menu_factory=...).build_start_view()`.
+
+---
+
 ## Spec Traceability
 
 | Feature ID | Specification | Summary |
@@ -76,3 +84,4 @@ Combine custom canvas-drawn panels with `arcade.gui` widget trees or replace any
 | `F-FW-UI-HUD-004` | [FW-UI-HUD](../../../product/specs/fw/FW-UI-HUD.md) | Built-in `DefaultInventoryUI`, `DefaultMenuUI`, and `DefaultDialogUI` reactive sections. |
 | `F-FW-UI-HUD-005` | [FW-UI-HUD](../../../product/specs/fw/FW-UI-HUD.md) | `ArcadeGUIElement`, `*UIProtocol` substitution via `UIContainer`/`GameUIBuilder`, `UIComponentNotFoundError`. |
 | `F-FW-UI-HUD-006` | [FW-UI-HUD](../../../product/specs/fw/FW-UI-HUD.md) | `SceneDebugRenderer` world geometry overlay and `WindowLifecycleCoordinator`. |
+| `F-FW-UI-HUD-007` | [FW-UI-HUD](../../../product/specs/fw/FW-UI-HUD.md) | Default startup `PACMainMenuView` (Play, Load, Language, Quit) and `MainMenuViewProtocol` replacement hook. |

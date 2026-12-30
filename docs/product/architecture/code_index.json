@@ -1,16 +1,18 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-29T12:16:06.831101+00:00",
+  "generated_at": "2026-12-30T05:59:47.532810+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
       "layer": "core",
-      "hash": "sha256:15cd2c9721a1341ed6686bb5ba83607ea6dc10f33395614c3dcc7d343fa9e94f",
+      "hash": "sha256:cbb58ecffb00910bbd12fa3ee4624024a5c4f6f63782e365fc31d0b766aae5d8",
       "symbols": [
         "GameContext",
         "GameEnvironmentBuilder",
+        "MainMenuConfig",
         "PACGameConfig",
         "PACGameplayView",
+        "PACMainMenuView",
         "__version__"
       ]
     },
@@ -35,7 +37,7 @@
     "src/pacframework/builder/environment_builder.py": {
       "summary": "Environment Builder assembling GameContext, UI components, and PACGameplayView.",
       "layer": "builder",
-      "hash": "sha256:c475b75033bda53f98c10590c2d36c70de9116f137666cad46cd77ce15c79370",
+      "hash": "sha256:e1d3a226276afb0efa3194172e701e74f2bb9875f931f1ab589843b08956632c",
       "symbols": [
         "GameEnvironmentBuilder"
       ]
@@ -184,13 +186,14 @@
     "src/pacframework/core/engine/__init__.py": {
       "summary": "Engine bootstrapping and configuration package.",
       "layer": "core",
-      "hash": "sha256:2f9f5d3a762e151b62409a496c1fb0dcb35f1ed9b891cc1c1b4a989b147dbfc3",
+      "hash": "sha256:ea305903ce25cc84f82eb07e0c2a2d6be9a9edaa9c02454173253eee683a50f7",
       "symbols": [
         "AssetConfig",
         "AudioConfig",
         "ControlsConfig",
         "GameplayConfig",
         "I18nConfig",
+        "MainMenuConfig",
         "PACGameConfig",
         "ResolutionConfig",
         "WindowConfig"
@@ -207,12 +210,13 @@
     "src/pacframework/core/engine/game_config.py": {
       "summary": "Top-level game configuration model compositing modular sub-configurations.",
       "layer": "core",
-      "hash": "sha256:55522c3e5f4dc7fa8a96693b982115a82c9e46c63093cbc950d69f4da529c9f0",
+      "hash": "sha256:b435bb7075534da4fbdf2ea323083c1c0a1260e5f70c9253f4dd1a16cce350a7",
       "symbols": [
         "AudioConfig",
         "ControlsConfig",
         "GameplayConfig",
         "I18nConfig",
+        "MainMenuConfig",
         "PACGameConfig",
         "ResolutionConfig",
         "WindowConfig"
@@ -1264,9 +1268,13 @@
     "src/pacframework/presentation/views/__init__.py": {
       "summary": "Views package for PAC Framework presentation layer.",
       "layer": "presentation",
-      "hash": "sha256:6c8022636d92564aa45eaea891611718dbd82038c59e8347a0ae5bd79959207c",
+      "hash": "sha256:150664573203cadcd3d71b1cb5b755ba7bef437837ad599c8121ccb7734d2232",
       "symbols": [
-        "PACGameplayView"
+        "LoadSlotCallback",
+        "MainMenuViewFactory",
+        "MainMenuViewProtocol",
+        "PACGameplayView",
+        "PACMainMenuView"
       ]
     },
     "src/pacframework/presentation/views/gameplay_view.py": {
@@ -1275,6 +1283,24 @@
       "hash": "sha256:4934ac116caaba21158bd884ceb839bec1533d7cb250f19bb5d53b7573215693",
       "symbols": [
         "PACGameplayView"
+      ]
+    },
+    "src/pacframework/presentation/views/main_menu_view.py": {
+      "summary": "PACMainMenuView — Default startup main menu view in the PAC Framework.",
+      "layer": "presentation",
+      "hash": "sha256:91d7234f6d3b92f694b956e3ee83b268e4e11d9c1f3d3d21e2262b44f8a019f8",
+      "symbols": [
+        "PACMainMenuView"
+      ]
+    },
+    "src/pacframework/presentation/views/protocols.py": {
+      "summary": "Protocols for presentation views and startup view factories.",
+      "layer": "presentation",
+      "hash": "sha256:4516b17dd452f7db05f22efca425594f53054a30c896a9cde236505d55abc045",
+      "symbols": [
+        "LoadSlotCallback",
+        "MainMenuViewFactory",
+        "MainMenuViewProtocol"
       ]
     },
     "src/pacframework/rendering/__init__.py": {

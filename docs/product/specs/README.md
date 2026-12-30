@@ -179,7 +179,7 @@ graph TD
 | `fw` | `[FW-SAVEGAME](./fw/FW-SAVEGAME.md)` | Framework Savegame Persistence, Slots & State Restoration | `ACTIVE` | 4 | [FW-SAVEGAME.md](./fw/FW-SAVEGAME.md) |
 | `fw` | `[FW-SCENE-RENDERING](./fw/FW-SCENE-RENDERING.md)` | Framework Scene Structure, Layered Rendering & Sprite Animation | `ACTIVE` | 7 | [FW-SCENE-RENDERING.md](./fw/FW-SCENE-RENDERING.md) |
 | `fw` | `[FW-TESTING](./fw/FW-TESTING.md)` | Framework Content Validation, Pytest Plugin & Hygiene Advisories | `ACTIVE` | 5 | [FW-TESTING.md](./fw/FW-TESTING.md) |
-| `fw` | `[FW-UI-HUD](./fw/FW-UI-HUD.md)` | Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks | `ACTIVE` | 6 | [FW-UI-HUD.md](./fw/FW-UI-HUD.md) |
+| `fw` | `[FW-UI-HUD](./fw/FW-UI-HUD.md)` | Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks | `ACTIVE` | 7 | [FW-UI-HUD.md](./fw/FW-UI-HUD.md) |
 | `fw` | `[FW-VIEWPORT-CAMERA](./fw/FW-VIEWPORT-CAMERA.md)` | Framework Virtual Viewport, Letterboxing & 2D Camera System | `ACTIVE` | 4 | [FW-VIEWPORT-CAMERA.md](./fw/FW-VIEWPORT-CAMERA.md) |
 | `game` | `[GAME-PLAYFLOW-SHOWCASE](./game/GAME-PLAYFLOW-SHOWCASE.md)` | Demo Game Interactions, Inventory, Narrative, Cutscenes, UI & i18n Showcase | `ACTIVE` | 5 | [GAME-PLAYFLOW-SHOWCASE.md](./game/GAME-PLAYFLOW-SHOWCASE.md) |
 | `game` | `[GAME-WORLD-SHOWCASE](./game/GAME-WORLD-SHOWCASE.md)` | Demo Game World, Rendering, Navigation & Spatial Audio Showcase | `ACTIVE` | 6 | [GAME-WORLD-SHOWCASE.md](./game/GAME-WORLD-SHOWCASE.md) |

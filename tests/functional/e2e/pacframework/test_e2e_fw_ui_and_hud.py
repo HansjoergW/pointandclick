@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import pytest
-from tests.functional.e2e.pacframework.support.bootstrap_driver import BootstrapAppDriver, RecordingCustomGUIElement
+from tests.functional.e2e.pacframework.support.bootstrap_driver import (
+    BootstrapAppDriver,
+    RecordingCustomGUIElement,
+    RecordingCustomMainMenuView,
+)
 from tests.functional.e2e.pacframework.support.gameplay_driver import GameplayAppDriver
 
 from pacframework.presentation.commands import OpenLoadDialogCommand, OpenSaveDialogCommand
@@ -90,3 +94,49 @@ def test_custom_arcade_gui_element_registration(bootstrap_driver: BootstrapAppDr
     assert low_el.mouse_press_calls == 0
     assert driver.is_player_moving is False
     assert order_log == ["draw:low", "draw:high", "press:high"]
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-FW-009")
+def test_startup_main_menu_play_load_language_and_custom_replacement(bootstrap_driver: BootstrapAppDriver) -> None:
+    """UC-FW-009 (Scenario C): Startup PACMainMenuView Play/Load/Language cycle and custom View replacement."""
+    from pacframework.core.engine import MainMenuConfig
+    from pacframework.presentation.views import PACGameplayView, PACMainMenuView
+
+    driver = bootstrap_driver
+
+    driver.step("Step 1: Scaffold game config with multi-language i18n and boot default PACMainMenuView")
+    driver.scaffold_game_config(starting_scene="scene_primary")
+    driver.scaffold_i18n_languages()
+    start_view = driver.boot_start_view(main_menu=MainMenuConfig(title="E2E Adventure Title"))
+    assert isinstance(start_view, PACMainMenuView)
+    assert start_view.title_text == "E2E Adventure Title"
+    assert start_view.loc is not None
+    assert start_view.loc.current_language == "en"
+
+    driver.step("Step 2: Click Language button to cycle locale live and verify menu labels update")
+    driver.click_main_menu_button(action_id="language")
+    assert start_view.loc.current_language == "de"
+
+    driver.step("Step 3: Open Load modal via Load button and return to menu via ESCAPE")
+    driver.click_main_menu_button(action_id="load")
+    assert start_view.is_load_modal_open is True
+    driver.press_main_menu_key(key_name="ESCAPE")
+    assert start_view.is_load_modal_open is False
+
+    driver.step("Step 4: Click Play and verify transition to PACGameplayView preserving selected language")
+    driver.click_main_menu_button(action_id="play")
+    assert isinstance(driver.active_view, PACGameplayView)
+    assert driver.active_view.loc is not None
+    assert driver.active_view.loc.current_language == "de"
+
+    driver.step("Step 5: Verify custom startup view replacement via GameEnvironmentBuilder.with_main_menu_view")
+    custom_view = driver.boot_start_view(
+        main_menu_factory=lambda *, context, on_play, on_load_slot, on_quit: RecordingCustomMainMenuView(
+            context=context,
+            on_play=on_play,
+            on_load_slot=on_load_slot,
+            on_quit=on_quit,
+        )
+    )
+    assert isinstance(custom_view, RecordingCustomMainMenuView)
