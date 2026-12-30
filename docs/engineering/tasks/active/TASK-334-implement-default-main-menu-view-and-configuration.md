@@ -2,7 +2,7 @@
 id: TASK-334
 title: Implement Default Main Menu View and Configuration
 type: task
-status: in_progress
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-334: Implement Default Main Menu View and Configuration."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-334: Implement Default Main Menu View and Configuration
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-ENGINE-BOOTSTRAP.md](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) (`F-FW-ENGINE-BOOTSTRAP-001-C-005`, `F-FW-ENGINE-BOOTSTRAP-004-C-004`), [FW-UI-HUD.md](../../../product/specs/fw/FW-UI-HUD.md) (`F-FW-UI-HUD-007`, `F-FW-UI-HUD-007-C-001..004`)
@@ -57,7 +57,7 @@ Provide a minimal, ready-to-use default startup Main Menu (`PACMainMenuView`) di
 - [x] **AC-3 (Play, Load & Quit Flows):** Activating **Play** invokes `on_play()` to transition into a fresh `PACGameplayView`; activating **Load** opens `SaveLoadModalUI` in `LOAD` mode (routing input exclusively to the modal, with `ESCAPE` returning to the menu) and delegates slot selection to `on_load_slot(slot_id)`; activating **Quit** invokes `on_quit()` (or closes the attached window).
 - [x] **AC-4 (Live Language Cycling):** Activating **Language** cycles through `LocalizationManager.get_available_languages()`, updates active language via `set_language(...)`, refreshes menu labels live, and carries the chosen language into `PACGameplayView` via the shared `GameContext`. When `<= 1` language is configured, the Language button is hidden.
 - [x] **AC-5 (Builder & Custom Replacement Hook):** `GameEnvironmentBuilder` provides `with_main_menu_view(main_menu_factory=...)`, `build_main_menu(...)`, and `build_start_view(...)` (respecting `config.main_menu.enabled`), while `build_default(...)` continues returning `PACGameplayView` directly (preserving `pac preview` and existing callers).
-- [ ] **AC-6 (Demo Game, E2E & Docs):** `demo_game/src/game/main.py` launches via `build_start_view()`, all 4 `demo_game` locales define `ui.menu.play`, `UC-FW-009` + `e2e_coverage.yaml` + E2E tests cover the new Main Menu workflows, user guides under `docs/user/framework/` are updated, and `poetry run python run_qa.py` passes with ≥90% coverage.
+- [x] **AC-6 (Demo Game, E2E & Docs):** `demo_game/src/game/main.py` launches via `build_start_view()`, all 4 `demo_game` locales define `ui.menu.play`, `UC-FW-009` + `e2e_coverage.yaml` + E2E tests cover the new Main Menu workflows, user guides under `docs/user/framework/` are updated, and `poetry run python run_qa.py` passes with ≥90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -116,7 +116,7 @@ Provide a minimal, ready-to-use default startup Main Menu (`PACMainMenuView`) di
     - Docs & Specs: `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`, `docs/product/specs/fw/FW-UI-HUD.md`, `docs/product/usecases/fw/UC-FW-009-ui-hud-modals-and-custom-hooks.md`, `docs/product/usecases/fw/e2e_coverage.yaml`, `docs/user/framework/content-author/project-and-config.md`, `docs/user/framework/game-developer/bootstrap-and-extensibility.md`, `docs/user/framework/game-developer/ui-and-hud.md`
     - Tests: `tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py`
     - Gate: Targeted pytest (`test_e2e_fw_ui_and_hud.py`) + `poetry run python -m tools.ase_compliance e2e-coverage --context fw --only-uncovered` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP5: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -145,9 +145,9 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+*(Note: `on_load_slot` uses a dedicated keyword-only `LoadSlotCallback` protocol `(*, slot_id: str) -> None` to satisfy `CDE-PYT-001` strictly.)*
 
 ### 2. Implementation Checklist & Files Changed
 
@@ -183,6 +183,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP2:** Implemented `PACMainMenuView` with virtual canvas letterboxing, declarative title/background, Play/Load/Language/Quit buttons, embedded `SaveLoadModalUI` (`LOAD` mode), live language cycling, and keyboard/mouse navigation. Verified `test_main_menu_view.py` and `--preflight`.
 - **WP3:** Added `with_main_menu_view`, `build_main_menu`, and `build_start_view` on `GameEnvironmentBuilder`, updated `demo_game` to boot into `PACMainMenuView` with `ui.menu.play` localized across all 4 locales, and verified builder + `demo_game` tests and `--preflight`.
 - **WP4:** Added `UC-FW-009` Scenario C E2E test and `BootstrapAppDriver` facade helpers, registered all 6 new constraints in `e2e_coverage.yaml` (0 uncovered items), synced `FW-ENGINE-BOOTSTRAP.md` and `FW-UI-HUD.md` to `IMPLEMENTED`/`true`, and updated user guides under `docs/user/framework/`.
+- **WP5 (Independent Audit):** Independent read-only `research` subagent (`2178f88a-d4f2-444e-bdca-e16501b9b0c0`) returned **VERDICT: PASS** confirming 100% Spec Traceability (`F-FW-ENGINE-BOOTSTRAP-001-C-005`, `F-FW-ENGINE-BOOTSTRAP-004-C-004`, `F-FW-UI-HUD-007` + `C-001..004`), guardrails (0 `hasattr`/`getattr`, keyword-only APIs, downward layer flow, `build_default()` invariant), and user documentation accuracy. Also polished `demo_game/src/game/main.py` module docstring per minor audit note.
 
 ---
 
@@ -192,17 +193,36 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit & E2E Tests:** `poetry run python run_qa.py` -> All 15/15 checks passed (Framework functional + E2E, Scene Designer E2E, Tools, Scripts, Skills, Demo Game functional + compliance).
+- [x] **Static Code Analysis (Linting/Formatting/Types/Compliance):** `poetry run python run_qa.py` -> Ruff, Pyright, ASE Static Compliance, and `DOC-SPC-002` archive drift (`[]`) all passed.
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.52s)
+  [PASS]  Ruff Lint Check (Framework) (0.49s)
+  [PASS]  Pyright Type Check (Framework) (50.68s)
+  [PASS]  ASE Static Compliance Check (59.90s)
+  [PASS]  Pytest Functional (Framework) (71.63s)
+  [PASS]  Pytest E2E (Scene Designer) (22.24s)
+  [PASS]  Pytest E2E (Framework) (15.31s)
+  [PASS]  Pytest Tools (57.31s)
+  [PASS]  Pytest Repository Scripts (18.02s)
+  [PASS]  Pytest Agent Skills (56.74s)
+  [PASS]  Ruff Format Check (Demo Game) (0.29s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.30s)
+  [PASS]  Pyright Type Check (Demo Game) (6.93s)
+  [PASS]  Pytest Functional (Demo Game) (17.63s)
+  [PASS]  Pytest Compliance (Demo Game) (13.52s)
+========================================================================
+  All checks passed! (112.30s elapsed)
 ```
 
 ---

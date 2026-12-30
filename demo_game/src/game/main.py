@@ -1,6 +1,6 @@
 """Point & Click Adventure Engine — Game Application Entry Point
 
-Initializes the Arcade window and launches the initial PACGameplayView.
+Initializes the Arcade window and launches the configured starting view (Main Menu or Gameplay).
 """
 
 import logging
