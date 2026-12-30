@@ -118,6 +118,18 @@ class AudioConfig(BaseModel):
     mute: bool = Field(default=False, description="Global master mute toggle.")
 
 
+class MainMenuConfig(BaseModel):
+    """Configuration for the default startup main menu view."""
+
+    enabled: bool = Field(default=True, description="Whether the startup main menu is enabled.")
+    title: str | None = Field(
+        default=None, description="Optional title text override displayed on the main menu (defaults to window.title)."
+    )
+    background_image: str | None = Field(
+        default=None, description="Optional relative path under assets_dir for the main menu background image."
+    )
+
+
 class PACGameConfig(BaseModel):
     """Top-level declarative configuration for Point & Click adventure game execution."""
 
@@ -134,6 +146,7 @@ class PACGameConfig(BaseModel):
     controls: ControlsConfig = Field(
         default_factory=ControlsConfig, description="Input controls and shortcut keybindings."
     )
+    main_menu: MainMenuConfig = Field(default_factory=MainMenuConfig, description="Startup main menu configuration.")
 
     @model_validator(mode="after")
     def _apply_default_i18n_dir(self) -> "PACGameConfig":

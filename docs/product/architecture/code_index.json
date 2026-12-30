@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-29T12:16:06.831101+00:00",
+  "generated_at": "2026-12-30T05:51:55.395008+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -184,13 +184,14 @@
     "src/pacframework/core/engine/__init__.py": {
       "summary": "Engine bootstrapping and configuration package.",
       "layer": "core",
-      "hash": "sha256:2f9f5d3a762e151b62409a496c1fb0dcb35f1ed9b891cc1c1b4a989b147dbfc3",
+      "hash": "sha256:ea305903ce25cc84f82eb07e0c2a2d6be9a9edaa9c02454173253eee683a50f7",
       "symbols": [
         "AssetConfig",
         "AudioConfig",
         "ControlsConfig",
         "GameplayConfig",
         "I18nConfig",
+        "MainMenuConfig",
         "PACGameConfig",
         "ResolutionConfig",
         "WindowConfig"
@@ -207,12 +208,13 @@
     "src/pacframework/core/engine/game_config.py": {
       "summary": "Top-level game configuration model compositing modular sub-configurations.",
       "layer": "core",
-      "hash": "sha256:55522c3e5f4dc7fa8a96693b982115a82c9e46c63093cbc950d69f4da529c9f0",
+      "hash": "sha256:b435bb7075534da4fbdf2ea323083c1c0a1260e5f70c9253f4dd1a16cce350a7",
       "symbols": [
         "AudioConfig",
         "ControlsConfig",
         "GameplayConfig",
         "I18nConfig",
+        "MainMenuConfig",
         "PACGameConfig",
         "ResolutionConfig",
         "WindowConfig"
@@ -1275,6 +1277,15 @@
       "hash": "sha256:4934ac116caaba21158bd884ceb839bec1533d7cb250f19bb5d53b7573215693",
       "symbols": [
         "PACGameplayView"
+      ]
+    },
+    "src/pacframework/presentation/views/protocols.py": {
+      "summary": "Protocols for presentation views and startup view factories.",
+      "layer": "presentation",
+      "hash": "sha256:d8a5e166ad782ce19248e71803196f0ef56970e31dc374d5beb6f9a3997445f8",
+      "symbols": [
+        "MainMenuViewFactory",
+        "MainMenuViewProtocol"
       ]
     },
     "src/pacframework/rendering/__init__.py": {

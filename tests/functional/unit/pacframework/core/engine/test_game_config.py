@@ -370,3 +370,35 @@ def test_resolve_scene_asset_path_local_first_shared_and_traversal_guard(tmp_pat
         cfg.resolve_scene_asset_path(asset_path="shared/objects/barrel.yaml", scene_bundle_dir=moved_bundle)
         == shared_obj.resolve()
     )
+
+
+@pytest.mark.feature("F-FW-ENGINE-BOOTSTRAP-001", hash="f4f20")
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-001-C-005", hash="1eca3")
+def test_main_menu_config_defaults_and_overrides(tmp_path: Path) -> None:
+    """Verify MainMenuConfig defaults and declarative YAML overrides on PACGameConfig."""
+    assets = tmp_path / "assets"
+    assets.mkdir()
+
+    default_cfg = PACGameConfig(assets=AssetConfig(assets_dir=assets))
+    assert default_cfg.main_menu.enabled is True
+    assert default_cfg.main_menu.title is None
+    assert default_cfg.main_menu.background_image is None
+
+    config_file = tmp_path / "game_config.yaml"
+    config_file.write_text(
+        "assets:\n"
+        "  assets_dir: assets\n"
+        "main_menu:\n"
+        "  enabled: false\n"
+        "  title: Custom Adventure\n"
+        "  background_image: shared/ui/title_bg.png\n",
+        encoding="utf-8",
+    )
+    loaded = PACGameConfig.from_file(path=config_file, base_dir=tmp_path)
+    assert loaded.main_menu.enabled is False
+    assert loaded.main_menu.title == "Custom Adventure"
+    assert loaded.main_menu.background_image == "shared/ui/title_bg.png"
+    assert (
+        loaded.resolve_asset_path(path_str=loaded.main_menu.background_image)
+        == (assets / "shared" / "ui" / "title_bg.png").resolve()
+    )

@@ -2,7 +2,7 @@
 id: TASK-334
 title: Implement Default Main Menu View and Configuration
 type: task
-status: planned
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-334: Implement Default Main Menu View and Configuration."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-334: Implement Default Main Menu View and Configuration
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-ENGINE-BOOTSTRAP.md](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) (`F-FW-ENGINE-BOOTSTRAP-001-C-005`, `F-FW-ENGINE-BOOTSTRAP-004-C-004`), [FW-UI-HUD.md](../../../product/specs/fw/FW-UI-HUD.md) (`F-FW-UI-HUD-007`, `F-FW-UI-HUD-007-C-001..004`)
@@ -19,7 +19,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`, `P-CDE-PYT-007`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `02b827ac-a213-4147-882d-a09be06a37c4`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `02b827ac-a213-4147-882d-a09be06a37c4`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-334-thoughts.md](../../../scratch/TASK-334-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -52,7 +52,7 @@ No modifications allowed during implementation without moving the task back to U
 Provide a minimal, ready-to-use default startup Main Menu (`PACMainMenuView`) displayed when launching a PAC game, offering **Play**, **Load**, **Language** (cycle), and **Quit** actions with optional declarative title and background image configuration (`MainMenuConfig`). Game developers can customize it declaratively via `game_config.yaml` or replace it entirely with a custom `arcade.View` via `MainMenuViewProtocol` and `GameEnvironmentBuilder.with_main_menu_view(...)`, while `pac preview` and `GameEnvironmentBuilder.build_default(...)` continue launching directly into `PACGameplayView`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (`MainMenuConfig`):** `PACGameConfig` exposes `main_menu: MainMenuConfig` (`enabled: bool = True`, `title: str | None = None`, `background_image: str | None = None`) loaded cleanly from YAML/JSON with sensible defaults.
+- [x] **AC-1 (`MainMenuConfig`):** `PACGameConfig` exposes `main_menu: MainMenuConfig` (`enabled: bool = True`, `title: str | None = None`, `background_image: str | None = None`) loaded cleanly from YAML/JSON with sensible defaults.
 - [ ] **AC-2 (`PACMainMenuView` Rendering & Input):** `PACMainMenuView` renders on the fixed virtual canvas (`ViewportManager` + `Camera2D`), displays `main_menu.title` (falling back to `window.title`) and optional `main_menu.background_image`, and exposes vertically stacked buttons (**Play**, **Load**, **Language**, **Quit**) operable via both mouse hover/click and keyboard (`UP`/`DOWN`/`ENTER`/`SPACE`).
 - [ ] **AC-3 (Play, Load & Quit Flows):** Activating **Play** invokes `on_play()` to transition into a fresh `PACGameplayView`; activating **Load** opens `SaveLoadModalUI` in `LOAD` mode (routing input exclusively to the modal, with `ESCAPE` returning to the menu) and delegates slot selection to `on_load_slot(slot_id)`; activating **Quit** invokes `on_quit()` (or closes the attached window).
 - [ ] **AC-4 (Live Language Cycling):** Activating **Language** cycles through `LocalizationManager.get_available_languages()`, updates active language via `set_language(...)`, refreshes menu labels live, and carries the chosen language into `PACGameplayView` via the shared `GameContext`. When `<= 1` language is configured, the Language button is hidden.
@@ -64,7 +64,7 @@ Provide a minimal, ready-to-use default startup Main Menu (`PACMainMenuView`) di
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-ENGINE-BOOTSTRAP-001-C-005` | Constraint | `PACGameConfig.main_menu: MainMenuConfig` (`enabled`, `title`, `background_image`) | [ ] | [ ] | [ ] |
+| `F-FW-ENGINE-BOOTSTRAP-001-C-005` | Constraint | `PACGameConfig.main_menu: MainMenuConfig` (`enabled`, `title`, `background_image`) | [x] | [x] | [ ] |
 | `F-FW-ENGINE-BOOTSTRAP-004-C-004` | Constraint | `GameEnvironmentBuilder` `build_main_menu`, `build_start_view`, `with_main_menu_view` | [ ] | [ ] | [ ] |
 | `F-FW-UI-HUD-007` | Feature | Default Startup Main Menu View & Custom Replacement Hook | [ ] | [ ] | [ ] |
 | `F-FW-UI-HUD-007-C-001` | Constraint | `PACMainMenuView` virtual canvas, title/background, mouse & keyboard navigation | [ ] | [ ] | [ ] |
@@ -100,7 +100,7 @@ Provide a minimal, ready-to-use default startup Main Menu (`PACMainMenuView`) di
 - **Declarative Overrides & Behavior Suppression:**
   - `main_menu.enabled: false` in `game_config.yaml` declaratively skips the startup menu when using `build_start_view()`.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Declarative `MainMenuConfig` & View Protocols**
+  - [x] **WP1: Declarative `MainMenuConfig` & View Protocols**
     - Source: `src/pacframework/core/engine/game_config.py`, `src/pacframework/core/engine/__init__.py`, `src/pacframework/presentation/views/protocols.py`
     - Tests: `tests/functional/unit/pacframework/core/engine/test_game_config.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -152,17 +152,17 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Core Engine Config & View Protocols (WP1)**
+  - [MODIFY] [game_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py) (`MainMenuConfig` + `PACGameConfig.main_menu`)
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/__init__.py) (export `MainMenuConfig`)
+  - [NEW] [protocols.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/protocols.py) (`MainMenuViewProtocol`, `MainMenuViewFactory`)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests (WP1)**
+  - [MODIFY] [test_game_config.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/engine/test_game_config.py) (`test_main_menu_config_defaults_and_overrides`)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `MainMenuConfig` on `PACGameConfig`, exported it from `pacframework.core.engine`, and added `MainMenuViewProtocol` / `MainMenuViewFactory` in `pacframework.presentation.views.protocols`. Verified 15/15 unit tests in `test_game_config.py` and `--preflight`.
 
 ---
 

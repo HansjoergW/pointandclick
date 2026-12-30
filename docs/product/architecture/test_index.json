@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-29T12:21:08.067982+00:00",
+  "generated_at": "2026-12-30T05:50:33.074911+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2424,13 +2424,14 @@
     "tests/functional/unit/pacframework/core/engine/test_game_config.py": {
       "summary": "Unit tests for top-level PACGameConfig parsing, file loading, and sub-config extraction.",
       "category": "unit",
-      "hash": "sha256:369a5014cbb30d425e8db8246ccfca4d663df9c07a818ed348779a6eea232ea0",
+      "hash": "sha256:58e35f1e630f289eccf6ac70b9dd50d48e30fdd060955d5c72968536e38b86ce",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_config_defaults_bounds_and_validation",
         "test_controls_config_defaults_and_custom",
         "test_gameplay_config_defaults_and_custom",
         "test_i18n_config_defaults_and_path_resolution",
+        "test_main_menu_config_defaults_and_overrides",
         "test_pac_game_config_from_dict_structured",
         "test_pac_game_config_from_file_json",
         "test_pac_game_config_from_file_missing_file",
