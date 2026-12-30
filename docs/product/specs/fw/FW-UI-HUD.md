@@ -132,6 +132,23 @@ Diagnostic geometry overlays and global window/modal lifecycle events are handle
 
 ---
 
+### F-FW-UI-HUD-007: Default Startup Main Menu View & Custom Replacement Hook
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `bcc5d`
+
+The framework provides a standalone, minimal default startup `PACMainMenuView` (`arcade.View`) supporting Play, Load, Language cycling, and Quit, while exposing a clean protocol and builder hook so game projects can replace it with a fully custom view.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-UI-HUD-007-C-001` | `PACMainMenuView` renders on the fixed virtual canvas via `ViewportManager` with optional declarative `main_menu.title` (falling back to `window.title`) and `main_menu.background_image`, exposing Play, Load, Language, and Quit actions via mouse and keyboard navigation. | `DEFINED` | `false` | `22b60` |
+| `F-FW-UI-HUD-007-C-002` | Activating Play transitions into `PACGameplayView` via `on_play`, activating Load opens `SaveLoadModalUI` in `LOAD` mode and delegates confirmed slot selection to `on_load_slot(slot_id)` (with `ESCAPE` returning to the menu), and activating Quit invokes `on_quit` (or closes the active window). | `DEFINED` | `false` | `fbe01` |
+| `F-FW-UI-HUD-007-C-003` | The Language action cycles through `LocalizationManager.get_available_languages()` via `set_language(...)`, refreshes menu button labels live, and is hidden when one or fewer languages are configured. | `DEFINED` | `false` | `82fac` |
+| `F-FW-UI-HUD-007-C-004` | Game developers can replace `PACMainMenuView` with any custom `arcade.View` conforming to `MainMenuViewProtocol` through `GameEnvironmentBuilder.with_main_menu_view(main_menu_factory=...)` without modifying framework internals. | `DEFINED` | `false` | `1cc93` |
+
+---
+
 ## References
 
 ### Ref: Subsystem Architecture & Implementation
