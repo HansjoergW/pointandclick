@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-30T05:51:50.725941+00:00",
-  "total_symbols": 1189,
+  "last_updated": "2026-12-30T05:55:52.135893+00:00",
+  "total_symbols": 1191,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -1116,6 +1116,8 @@
     "pacframework.presentation.views.gameplay_view.PACGameplayView.screen_to_gui": "839a2d1c44558b8e2824832ea7be38ef9ba623fa3dff8401cb111171ac623f01",
     "pacframework.presentation.views.gameplay_view.PACGameplayView.screen_to_world": "8df3a34377d680de7bec1654c627ff2b9d188251a58825b3c9fbba06ce44b582",
     "pacframework.presentation.views.gameplay_view.PACGameplayView.setup": "ebde82064b73463a6d744f38e2d73f6590ad7df9dd05f9eabdb19b036fd6da7a",
+    "pacframework.presentation.views.main_menu_view.PACMainMenuView.get_button_center": "90c8cb5dfaeed0dd839dc2b4194e2f36b7ad279f5d34f7a0f2199537f0d9b62b",
+    "pacframework.presentation.views.main_menu_view.PACMainMenuView.setup": "81e93d2ffa8df31798d8c4dd72c6760574370574a5ced5f164f5675b6c8abf72",
     "pacframework.presentation.views.protocols.MainMenuViewProtocol.setup": "27959a133f08fd4fcf77b7c3bfd4480ab3a08d8de872cf63a2323dbcb7138c90",
     "pacframework.rendering.animation.manifest.ManifestSpriteSheet.get_animation_textures": "fc3370eec8a2f8cef09558f416272d36d4fa81bdc17b2c51a762c9ba3e0352cf",
     "pacframework.rendering.animation.manifest.ManifestSpriteSheet.get_idle_texture": "88b6f238d4029bce2039a551ca5152f42817a070b4d10b70d2b0010137ec9ed1",

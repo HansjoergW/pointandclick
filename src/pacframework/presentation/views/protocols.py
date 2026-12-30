@@ -74,6 +74,18 @@ class MainMenuViewProtocol(Protocol):
         ...
 
 
+class LoadSlotCallback(Protocol):
+    """Callback protocol invoked when loading a saved game slot from the main menu."""
+
+    def __call__(self, *, slot_id: str) -> None:
+        """Load the specified save slot.
+
+        Args:
+            slot_id: Identifier of the save slot to restore.
+        """
+        ...
+
+
 class MainMenuViewFactory(Protocol):
     """Factory protocol for constructing a custom or default main menu Arcade view."""
 
@@ -82,7 +94,7 @@ class MainMenuViewFactory(Protocol):
         *,
         context: "GameContext",
         on_play: Callable[[], None],
-        on_load_slot: Callable[[str], None],
+        on_load_slot: LoadSlotCallback,
         on_quit: Callable[[], None],
     ) -> arcade.View:
         """Construct a startup main menu view bound to transition callbacks.

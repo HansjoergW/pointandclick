@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-30T05:50:33.074911+00:00",
+  "generated_at": "2026-12-30T05:57:10.836101+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3828,6 +3828,23 @@
         "test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates",
         "test_pac_gameplay_view_mouse_unprojection",
         "test_pac_gameplay_view_resize_and_fullscreen"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/views/test_main_menu_view.py": {
+      "summary": "Unit tests for PACMainMenuView rendering, input navigation, Load modal, and language cycling.",
+      "category": "unit",
+      "hash": "sha256:db55e349491eac2b6f3d1ee295a9b2c6d78c37bf69e59fc91b95d38b25af17ce",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestPACMainMenuView",
+        "TestPACMainMenuView.test_language_button_hidden_for_single_language_and_cycles_for_multi_language",
+        "TestPACMainMenuView.test_missing_background_falls_back_cleanly",
+        "TestPACMainMenuView.test_play_load_and_quit_mouse_and_keyboard_flows",
+        "TestPACMainMenuView.test_title_background_and_protocol_conformance",
+        "test_language_button_hidden_for_single_language_and_cycles_for_multi_language",
+        "test_missing_background_falls_back_cleanly",
+        "test_play_load_and_quit_mouse_and_keyboard_flows",
+        "test_title_background_and_protocol_conformance"
       ]
     },
     "tests/functional/unit/pacframework/rendering/animation/test_manifest.py": {

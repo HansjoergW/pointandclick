@@ -41,7 +41,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`commands`](file:///src/pacframework/presentation/commands) | Presentation commands package exposing core protocols, dispatcher and built-in commands. | `ChangeSceneCommand`, `CloseModalDialogCommand`, `CommandContext`, `CommandDispatcher` |
 | [`coordinators`](file:///src/pacframework/presentation/coordinators) | Presentation coordinators package exposing scene, audio, save/load and interaction coordinators. | `GameplayAudioCoordinator`, `GameplayViewportCoordinator`, `InteractionCoordinator`, `NarrativeCoordinator` |
 | [`ui`](file:///src/pacframework/presentation/ui) | UI Framework package. | `ArcadeGUIElement`, `DefaultDialogUI`, `DefaultInventoryUI`, `DefaultMenuUI` |
-| [`views`](file:///src/pacframework/presentation/views) | Views package for PAC Framework presentation layer. | `PACGameplayView` |
+| [`views`](file:///src/pacframework/presentation/views) | Views package for PAC Framework presentation layer. | `LoadSlotCallback`, `MainMenuViewFactory`, `MainMenuViewProtocol`, `PACGameplayView` |
 | [`rendering`](file:///src/pacframework/rendering) | Rendering package exports for pacframework. | `ObjectRegionModel`, `ObjectSheetManifestModel`, `clear_object_sheet_texture_cache`, `load_static_image_texture` |
 | [`animation`](file:///src/pacframework/rendering/animation) | Manifest-based Sprite Sheet — Parser and texture supplier for custom JSON-defined layout spritesheets. | `AnimationAction`, `Direction`, `ManifestSpriteSheet`, `SpriteSheetAnimationProvider` |
 | [`drawables`](file:///src/pacframework/rendering/drawables) | Drawables rendering package. | `AnimatedSpriteDrawable`, `AnimatedSpriteDrawingModel`, `BaseDrawable`, `MovingImageDrawable` |
