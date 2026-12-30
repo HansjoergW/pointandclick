@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-30T05:57:10.836101+00:00",
+  "generated_at": "2026-12-30T05:59:48.858821+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2227,14 +2227,16 @@
     "tests/functional/unit/pacframework/builder/test_environment_builder.py": {
       "summary": "Unit tests for GameEnvironmentBuilder.",
       "category": "unit",
-      "hash": "sha256:0bdd281fae119323560d2a3695e281743215723eea84f786b4e7385bdc1ed17d",
+      "hash": "sha256:eb27249c7af46a96af2d3ac30e84f59055298ff99f27a9e20093334a2194b954",
       "compliance_rules": [],
       "test_cases": [
         "test_build_context_defaults",
         "test_build_context_fluent_chaining",
         "test_build_gameplay_view_default",
         "test_build_gameplay_view_fluent_chaining",
-        "test_config"
+        "test_build_start_view_and_main_menu_transitions",
+        "test_config",
+        "test_with_main_menu_view_custom_factory_replacement"
       ]
     },
     "tests/functional/unit/pacframework/builder/test_ui_builder.py": {

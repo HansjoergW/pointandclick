@@ -8,7 +8,8 @@ from pathlib import Path
 
 import arcade
 
-from pacframework import GameEnvironmentBuilder, PACGameConfig, PACGameplayView
+from pacframework import GameContext, GameEnvironmentBuilder, PACGameConfig, PACGameplayView
+from pacframework.presentation.views import MainMenuViewProtocol
 
 # Configure application-wide logging
 logging.basicConfig(
@@ -55,13 +56,26 @@ class GameWindow(arcade.Window):
             self.game_config.screen_title,
             visible,
         )
-        self.gameplay_view: PACGameplayView = GameEnvironmentBuilder.build_default(config=self.game_config)
+        self.game_context: GameContext = GameEnvironmentBuilder.build_context_default(config=self.game_config)
+        self.start_view: arcade.View = GameEnvironmentBuilder.create(config=self.game_config).build_start_view(
+            context=self.game_context
+        )
+
+    @property
+    def gameplay_view(self) -> PACGameplayView | None:
+        """Return the active PACGameplayView once gameplay has started, or None while in the menu."""
+        if isinstance(self.current_view, PACGameplayView):
+            return self.current_view
+        if isinstance(self.start_view, PACGameplayView):
+            return self.start_view
+        return None
 
     def setup(self) -> None:
-        """Initialize and display starting view."""
-        logger.info("Setting up starting scene: %s", self.game_config.starting_scene)
-        self.show_view(new_view=self.gameplay_view)
-        self.gameplay_view.setup()
+        """Initialize and display the configured starting view (main menu or gameplay)."""
+        logger.info("Setting up starting view: %s", type(self.start_view).__name__)
+        self.show_view(new_view=self.start_view)
+        if isinstance(self.start_view, (PACGameplayView, MainMenuViewProtocol)):
+            self.start_view.setup()
 
 
 def main(*, visible: bool = True) -> None:

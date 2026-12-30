@@ -14,31 +14,33 @@ class TestGameMain:
     @pytest.mark.constraint("F-GAME-WORLD-SHOWCASE-001-C-001", hash="4a1b2")
     @pytest.mark.constraint("F-GAME-WORLD-SHOWCASE-001-C-002", hash="6eaec")
     def test_game_window_headless(self):
-        """Test GameWindow initialization and localization setup in headless mode."""
+        """Test GameWindow initialization, startup Main Menu, and localization setup in headless mode."""
+        from pacframework.presentation.views import PACMainMenuView
+
         win = GameWindow(visible=False)
         assert win.game_config is not None
-        assert win.gameplay_view is not None
+        assert isinstance(win.start_view, PACMainMenuView)
 
         # Verify localization manager is initialized and resolves keys
-        assert win.gameplay_view.loc is not None
-        assert win.gameplay_view.loc.current_language == "en"
-        assert win.gameplay_view.loc.t(key="item.small_key.name") == "Small Key"
+        assert win.game_context.loc is not None
+        assert win.game_context.loc.current_language == "en"
+        assert win.game_context.loc.t(key="item.small_key.name") == "Small Key"
 
         # Verify language switching to German
-        win.gameplay_view.loc.set_language(lang_code="de")
-        assert win.gameplay_view.loc.current_language == "de"
-        assert win.gameplay_view.loc.t(key="item.small_key.name") == "Kleiner Schlüssel"
+        win.game_context.loc.set_language(lang_code="de")
+        assert win.game_context.loc.current_language == "de"
+        assert win.game_context.loc.t(key="item.small_key.name") == "Kleiner Schlüssel"
 
         # Switch back to default
-        win.gameplay_view.loc.set_language(lang_code="en")
+        win.game_context.loc.set_language(lang_code="en")
 
         # Test on_resize
         win.on_resize(1280, 720)
         assert win.default_camera.viewport is not None
 
-        # Test setup
+        # Test setup displays startup Main Menu
         win.setup()
-        assert win.current_view is not None
+        assert win.current_view is win.start_view
         win.close()
 
     @pytest.mark.feature("F-GAME-PLAYFLOW-SHOWCASE-005", hash="74cde")
@@ -55,7 +57,17 @@ class TestGameMain:
             return
 
         try:
+            import arcade
+
+            from pacframework.presentation.views import PACMainMenuView
+
             win.setup()
+            assert isinstance(win.current_view, PACMainMenuView)
+            win.current_view.on_draw()
+
+            # Trigger Play on startup Main Menu to transition into PACGameplayView
+            px, py = win.current_view.get_button_center(action_id="play")
+            win.current_view.on_mouse_press(int(px), int(py), arcade.MOUSE_BUTTON_LEFT, 0)
 
             view = win.gameplay_view
             assert view is not None

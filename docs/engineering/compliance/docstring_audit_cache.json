@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-30T05:55:52.135893+00:00",
-  "total_symbols": 1191,
+  "last_updated": "2026-12-30T05:59:42.565672+00:00",
+  "total_symbols": 1194,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -662,6 +662,8 @@
     "pacframework.builder.environment_builder.GameEnvironmentBuilder.build_context": "0345d32be0be1304fe2339031d381090271489d99877adaf6490365e6a2507ed",
     "pacframework.builder.environment_builder.GameEnvironmentBuilder.build_context_default": "8b66f127ac000fcf15e472efb4370e5bc1a698bcb9c241c5b92eabe045446790",
     "pacframework.builder.environment_builder.GameEnvironmentBuilder.build_default": "e4217491bc399187a327fc747e50eedf9c0649f3e8384a9c01baaa9fe0578ca2",
+    "pacframework.builder.environment_builder.GameEnvironmentBuilder.build_main_menu": "3a03e5bc77a523ff9e3c83556b559dbd2c88e46fbfa7356c1b7a6f57aed05ae6",
+    "pacframework.builder.environment_builder.GameEnvironmentBuilder.build_start_view": "0894d7cade193cb6a964b6187467a06522f84063d9fb573221ffe95de381e5c8",
     "pacframework.builder.environment_builder.GameEnvironmentBuilder.create": "57cdb69334f2eccce2fb1040b24af9a9ffec06644ad24b204c33cf18eb7ec8c0",
     "pacframework.builder.environment_builder.GameEnvironmentBuilder.with_audio": "717acdcb1081724dd6f187f934c80764f054079e2cdcbfdeccc1cf4f517cb24e",
     "pacframework.builder.environment_builder.GameEnvironmentBuilder.with_cutscene_runner": "bd8f07774383e7906e4b78f610ff844469357088afa7345265989d874d54239d",
@@ -674,6 +676,7 @@
     "pacframework.builder.environment_builder.GameEnvironmentBuilder.with_inventory": "73230f1cfd08e4434ee37f17aa17eee316ccd72876b3073af987655afcc27764",
     "pacframework.builder.environment_builder.GameEnvironmentBuilder.with_inventory_ui": "f8834b3df777a4a8d2f4674b88e263369123b54554e42c1c6b0ba803ed3ac46f",
     "pacframework.builder.environment_builder.GameEnvironmentBuilder.with_localization": "3e627cf90c0cc93548f6413098b851e48f83fe90c63828ca8142ed18661a0bed",
+    "pacframework.builder.environment_builder.GameEnvironmentBuilder.with_main_menu_view": "b154ca0004e69a6045ca738afc2c05dbad51201d37a870774002274b858af3a2",
     "pacframework.builder.environment_builder.GameEnvironmentBuilder.with_menu_ui": "f55ab7059b2d6f469fc14549b3bcb257d5c578076e3cebc4d641b29b69f6a9fb",
     "pacframework.builder.environment_builder.GameEnvironmentBuilder.with_player": "dae7b67245b22998312f45ac8d28a3a676b5bce79d909cef6babacff9a4147fb",
     "pacframework.builder.environment_builder.GameEnvironmentBuilder.with_save_manager": "f2cabba31db6bd668d1b1782f6d5d109bd4d72f8f1650ff1cf86abe4e269d8eb",
