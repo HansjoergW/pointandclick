@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-30T05:59:48.858821+00:00",
+  "generated_at": "2026-12-30T06:04:35.756880+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -358,7 +358,7 @@
     "tests/functional/e2e/pacframework/support/bootstrap_driver.py": {
       "summary": "Game-Developer-perspective Driver facade for pacframework SDK E2E tests.",
       "category": "e2e",
-      "hash": "sha256:c49553b6520ed554c86822fcd6e0e1cada79881ace8d7332514997701929b99d",
+      "hash": "sha256:853bdd20e74baedd1dff67c3e8dece94fcfd09ee240662c7c662fab5a66d1226",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -493,11 +493,12 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py": {
       "summary": "End-to-End tests for UC-FW-009: Built-in HUD, modal input blocking, Save/Load UI, and custom UI hooks.",
       "category": "e2e",
-      "hash": "sha256:42822d82d07e34ff94720f6872099f2b6e717f16c406a711ebb25b815b566270",
+      "hash": "sha256:490d9a62a27d64fc2a1a0cce0c18ecf5592c3fb4e9c22f72293f99be7bb88d28",
       "compliance_rules": [],
       "test_cases": [
         "test_custom_arcade_gui_element_registration",
-        "test_modal_input_blocking_and_hud_overlays"
+        "test_modal_input_blocking_and_hud_overlays",
+        "test_startup_main_menu_play_load_language_and_custom_replacement"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_viewport_and_camera.py": {

@@ -64,13 +64,13 @@ Provide a minimal, ready-to-use default startup Main Menu (`PACMainMenuView`) di
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-ENGINE-BOOTSTRAP-001-C-005` | Constraint | `PACGameConfig.main_menu: MainMenuConfig` (`enabled`, `title`, `background_image`) | [x] | [x] | [ ] |
-| `F-FW-ENGINE-BOOTSTRAP-004-C-004` | Constraint | `GameEnvironmentBuilder` `build_main_menu`, `build_start_view`, `with_main_menu_view` | [x] | [x] | [ ] |
-| `F-FW-UI-HUD-007` | Feature | Default Startup Main Menu View & Custom Replacement Hook | [x] | [x] | [ ] |
-| `F-FW-UI-HUD-007-C-001` | Constraint | `PACMainMenuView` virtual canvas, title/background, mouse & keyboard navigation | [x] | [x] | [ ] |
-| `F-FW-UI-HUD-007-C-002` | Constraint | Play, Load (`SaveLoadModalUI` LOAD mode), and Quit action flows | [x] | [x] | [ ] |
-| `F-FW-UI-HUD-007-C-003` | Constraint | Language cycle button, live label refresh, hidden when `<= 1` language | [x] | [x] | [ ] |
-| `F-FW-UI-HUD-007-C-004` | Constraint | Custom `arcade.View` replacement via `MainMenuViewProtocol` & `with_main_menu_view` | [x] | [x] | [ ] |
+| `F-FW-ENGINE-BOOTSTRAP-001-C-005` | Constraint | `PACGameConfig.main_menu: MainMenuConfig` (`enabled`, `title`, `background_image`) | [x] | [x] | [x] |
+| `F-FW-ENGINE-BOOTSTRAP-004-C-004` | Constraint | `GameEnvironmentBuilder` `build_main_menu`, `build_start_view`, `with_main_menu_view` | [x] | [x] | [x] |
+| `F-FW-UI-HUD-007` | Feature | Default Startup Main Menu View & Custom Replacement Hook | [x] | [x] | [x] |
+| `F-FW-UI-HUD-007-C-001` | Constraint | `PACMainMenuView` virtual canvas, title/background, mouse & keyboard navigation | [x] | [x] | [x] |
+| `F-FW-UI-HUD-007-C-002` | Constraint | Play, Load (`SaveLoadModalUI` LOAD mode), and Quit action flows | [x] | [x] | [x] |
+| `F-FW-UI-HUD-007-C-003` | Constraint | Language cycle button, live label refresh, hidden when `<= 1` language | [x] | [x] | [x] |
+| `F-FW-UI-HUD-007-C-004` | Constraint | Custom `arcade.View` replacement via `MainMenuViewProtocol` & `with_main_menu_view` | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - Add `MainMenuConfig(BaseModel)` in `src/pacframework/core/engine/game_config.py`:
@@ -112,7 +112,7 @@ Provide a minimal, ready-to-use default startup Main Menu (`PACMainMenuView`) di
     - Source: `src/pacframework/builder/environment_builder.py`, `demo_game/src/game/main.py`, `demo_game/assets/shared/i18n/{en,de,es,ja}/ui.yaml`
     - Tests: `tests/functional/unit/pacframework/builder/test_environment_builder.py`, `demo_game/tests/test_main.py`
     - Gate: Targeted pytest (framework + `demo_game/tests/test_main.py`) + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: E2E Coverage, Use Case, Spec Sync & User Documentation**
+  - [x] **WP4: E2E Coverage, Use Case, Spec Sync & User Documentation**
     - Docs & Specs: `docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md`, `docs/product/specs/fw/FW-UI-HUD.md`, `docs/product/usecases/fw/UC-FW-009-ui-hud-modals-and-custom-hooks.md`, `docs/product/usecases/fw/e2e_coverage.yaml`, `docs/user/framework/content-author/project-and-config.md`, `docs/user/framework/game-developer/bootstrap-and-extensibility.md`, `docs/user/framework/game-developer/ui-and-hud.md`
     - Tests: `tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py`
     - Gate: Targeted pytest (`test_e2e_fw_ui_and_hud.py`) + `poetry run python -m tools.ase_compliance e2e-coverage --context fw --only-uncovered` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -171,11 +171,18 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [test_main_menu_view.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/views/test_main_menu_view.py) (`TestPACMainMenuView`)
   - [MODIFY] [test_environment_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/builder/test_environment_builder.py) (`test_build_start_view_and_main_menu_transitions`, `test_with_main_menu_view_custom_factory_replacement`)
   - [MODIFY] [test_main.py](file:///c:/ieu/projects/pointAndClick/demo_game/tests/test_main.py) (verify startup `PACMainMenuView` -> Play -> `PACGameplayView` transition)
+- [x] **E2E Tests, Specs & User Docs (WP4)**
+  - [MODIFY] [bootstrap_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/bootstrap_driver.py) (`boot_start_view`, `click_main_menu_button`, `press_main_menu_key`)
+  - [MODIFY] [test_e2e_fw_ui_and_hud.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py) (`UC-FW-009` Scenario C)
+  - [MODIFY] [UC-FW-009-ui-hud-modals-and-custom-hooks.md](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/UC-FW-009-ui-hud-modals-and-custom-hooks.md) & [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml)
+  - [MODIFY] [FW-ENGINE-BOOTSTRAP.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md) & [FW-UI-HUD.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-UI-HUD.md) (synced `IMPLEMENTED` / `true`)
+  - [MODIFY] `docs/user/framework/` (`project-and-config.md`, `bootstrap-and-extensibility.md`, `ui-and-hud.md`)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `MainMenuConfig` on `PACGameConfig`, exported it from `pacframework.core.engine`, and added `MainMenuViewProtocol` / `MainMenuViewFactory` in `pacframework.presentation.views.protocols`. Verified 15/15 unit tests in `test_game_config.py` and `--preflight`.
 - **WP2:** Implemented `PACMainMenuView` with virtual canvas letterboxing, declarative title/background, Play/Load/Language/Quit buttons, embedded `SaveLoadModalUI` (`LOAD` mode), live language cycling, and keyboard/mouse navigation. Verified `test_main_menu_view.py` and `--preflight`.
 - **WP3:** Added `with_main_menu_view`, `build_main_menu`, and `build_start_view` on `GameEnvironmentBuilder`, updated `demo_game` to boot into `PACMainMenuView` with `ui.menu.play` localized across all 4 locales, and verified builder + `demo_game` tests and `--preflight`.
+- **WP4:** Added `UC-FW-009` Scenario C E2E test and `BootstrapAppDriver` facade helpers, registered all 6 new constraints in `e2e_coverage.yaml` (0 uncovered items), synced `FW-ENGINE-BOOTSTRAP.md` and `FW-UI-HUD.md` to `IMPLEMENTED`/`true`, and updated user guides under `docs/user/framework/`.
 
 ---
 

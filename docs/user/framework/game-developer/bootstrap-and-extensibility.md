@@ -17,7 +17,7 @@ PACFramework is designed so game projects assemble a complete runtime in a few l
 
 Three composable builders assemble the runtime from a `PACGameConfig`:
 
-- **`GameEnvironmentBuilder`:** Entrypoint builder (`GameEnvironmentBuilder.build_default(config=...)` or fluent `GameEnvironmentBuilder(config=...).build()`) that wires `PACGameplayView`, `GameContext`, and default UI components.
+- **`GameEnvironmentBuilder`:** Entrypoint builder (`GameEnvironmentBuilder.build_default(config=...)` for direct `PACGameplayView`, or fluent `GameEnvironmentBuilder.create(config=...).build_start_view()` to boot into the startup `PACMainMenuView` when `main_menu.enabled` is `True`). Supports custom startup views via `.with_main_menu_view(main_menu_factory=...)` and explicit menu assembly via `.build_main_menu(...)`.
 - **`GameContextBuilder`:** Assembles core engine subsystems into a strongly-typed `GameContext` while letting you inject custom subsystem overrides.
 - **`GameUIBuilder`:** Assembles and registers default HUD and modal UI sections for `PACGameplayView` while supporting custom UI component substitution.
 

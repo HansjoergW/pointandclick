@@ -370,6 +370,24 @@ covered:
   F-FW-UI-HUD-005-C-001:
     hash: "bc1b3"
     by: [UC-FW-009]
+  F-FW-ENGINE-BOOTSTRAP-001-C-005:
+    hash: "1eca3"
+    by: [UC-FW-009]
+  F-FW-ENGINE-BOOTSTRAP-004-C-004:
+    hash: "ffc8f"
+    by: [UC-FW-009]
+  F-FW-UI-HUD-007-C-001:
+    hash: "22b60"
+    by: [UC-FW-009]
+  F-FW-UI-HUD-007-C-002:
+    hash: "fbe01"
+    by: [UC-FW-009]
+  F-FW-UI-HUD-007-C-003:
+    hash: "82fac"
+    by: [UC-FW-009]
+  F-FW-UI-HUD-007-C-004:
+    hash: "1cc93"
+    by: [UC-FW-009]
   # --- SPEC-SESSION-021 / TASK-322 ---
   F-FW-SCENE-RENDERING-004-C-005:
     hash: "9a056"

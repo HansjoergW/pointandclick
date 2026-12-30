@@ -46,6 +46,16 @@ traceability:
 | :--- | :--- | :--- | :--- |
 | 1 | `register_custom_ui` | Custom `ArcadeGUIElement` via `GameUIBuilder` | Custom element receives priority input/update lifecycle alongside built-in HUD components. |
 
+### Scenario C: Startup Main Menu & Custom View Replacement (`Player` & `Game Developer`)
+
+| Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
+| :--- | :--- | :--- | :--- |
+| 1 | `boot_start_view` | `MainMenuConfig(title=...)` | Headless window displays `PACMainMenuView` with configured title and Play/Load/Language/Quit actions. |
+| 2 | `click_main_menu_button` | `action_id="language"` | Active locale cycles (`en` → `de`) and menu labels refresh live. |
+| 3 | `click_main_menu_button` / `press_main_menu_key` | `action_id="load"`, then `ESCAPE` | Embedded `SaveLoadModalUI` opens in `LOAD` mode and closes back to the main menu on `ESCAPE`. |
+| 4 | `click_main_menu_button` | `action_id="play"` | Transitions to `PACGameplayView` preserving the shared `GameContext` and selected language (`de`). |
+| 5 | `boot_start_view` | `main_menu_factory=CustomStartupMenuView` | Custom `arcade.View` replaces `PACMainMenuView` cleanly via `GameEnvironmentBuilder.with_main_menu_view`. |
+
 ---
 
 ## 3. Boundary & Error Scenarios

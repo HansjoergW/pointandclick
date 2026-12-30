@@ -19,12 +19,13 @@ from pacframework.builder.context_builder import GameContextBuilder
 from pacframework.builder.environment_builder import GameEnvironmentBuilder
 from pacframework.core.audio.audio_manager import AudioManager
 from pacframework.core.audio.driver import HeadlessAudioDriver
-from pacframework.core.engine.game_config import PACGameConfig
+from pacframework.core.engine.game_config import MainMenuConfig, PACGameConfig
 from pacframework.core.events.bus import EventBus
 from pacframework.core.registries.hotspot_action import HotspotActionHandler, hotspot_action_registry
 from pacframework.presentation.commands import ChangeSceneCommand
 from pacframework.presentation.ui.arcade_gui_element import ArcadeGUIElement
 from pacframework.presentation.ui.protocols import UIElementProtocol
+from pacframework.presentation.views import MainMenuViewFactory, MainMenuViewProtocol, PACMainMenuView
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 TEvent = TypeVar("TEvent")
@@ -68,6 +69,21 @@ class RecordingCustomGUIElement(ArcadeGUIElement):
             self.order_log.append(f"press:{self.name}")
         super().on_mouse_press(x=x, y=y, button=button, modifiers=modifiers)
         return self.consume_clicks
+
+
+class RecordingCustomMainMenuView(arcade.View):
+    """Custom startup main menu Arcade view for testing GameEnvironmentBuilder.with_main_menu_view."""
+
+    def __init__(self, *, context: Any, on_play: Any, on_load_slot: Any, on_quit: Any) -> None:
+        """Initialize the custom startup menu view."""
+        super().__init__()
+        self.context = context
+        self.on_play = on_play
+        self.on_load_slot = on_load_slot
+        self.on_quit = on_quit
+
+    def setup(self) -> None:
+        """No-op setup hook conforming to MainMenuViewProtocol."""
 
 
 class BootstrapAppDriver:
@@ -130,6 +146,36 @@ class BootstrapAppDriver:
         )
         return self._config
 
+    def scaffold_i18n_languages(self) -> None:
+        """Write minimal English and German i18n catalogs into the synthetic sandbox."""
+        assert self._assets_dir is not None, "Call scaffold_game_config() before scaffold_i18n_languages()"
+        assert self._config is not None, "Call scaffold_game_config() before scaffold_i18n_languages()"
+        i18n_dir = self._assets_dir / "shared" / "i18n"
+        (i18n_dir / "en").mkdir(parents=True, exist_ok=True)
+        (i18n_dir / "de").mkdir(parents=True, exist_ok=True)
+        (i18n_dir / "i18n_manifest.yaml").write_text(
+            "default_language: en\n"
+            "languages:\n"
+            "  - code: en\n"
+            "    name: English\n"
+            "    english_name: English\n"
+            "  - code: de\n"
+            "    name: Deutsch\n"
+            "    english_name: German\n",
+            encoding="utf-8",
+        )
+        (i18n_dir / "en" / "ui.yaml").write_text(
+            "ui.menu.play: Play\nui.menu.load: Load\nui.menu.quit: Quit\nui.menu.language: 'Language: English'\n",
+            encoding="utf-8",
+        )
+        (i18n_dir / "de" / "ui.yaml").write_text(
+            "ui.menu.play: Spielen\nui.menu.load: Laden\nui.menu.quit: Beenden\nui.menu.language: 'Sprache: Deutsch'\n",
+            encoding="utf-8",
+        )
+        self._config = self._config.model_copy(
+            update={"i18n": self._config.i18n.model_copy(update={"i18n_dir": i18n_dir})}
+        )
+
     def create_event_bus(self) -> EventBus:
         """Create and store a custom EventBus to inject into GameContextBuilder."""
         self._event_bus = EventBus()
@@ -150,14 +196,13 @@ class BootstrapAppDriver:
     def boot_runtime(self, *, use_fluent_builder: bool = False) -> None:
         """Assemble GameContext + PACGameplayView via builders and boot starting scene."""
         assert self._config is not None, "Call scaffold_game_config() before boot_runtime()"
-        if self._window is not None:
-            self._window.close()
-        self._window = arcade.Window(
-            width=self._config.window.width,
-            height=self._config.window.height,
-            title="PACFramework SDK E2E",
-            visible=False,
-        )
+        if self._window is None:
+            self._window = arcade.Window(
+                width=self._config.window.width,
+                height=self._config.window.height,
+                title="PACFramework SDK E2E",
+                visible=False,
+            )
         headless_audio = AudioManager(driver=HeadlessAudioDriver())
         context = GameContextBuilder.build_context(
             config=self._config,
@@ -170,6 +215,67 @@ class BootstrapAppDriver:
             self._view = GameEnvironmentBuilder.build_default(config=self._config, context=context)
         self._window.show_view(new_view=self._view)
         self._view.setup(starting_scene=self._config.gameplay.starting_scene)
+
+    def boot_start_view(
+        self,
+        *,
+        main_menu: MainMenuConfig | None = None,
+        main_menu_factory: MainMenuViewFactory | None = None,
+    ) -> arcade.View:
+        """Boot the startup view via GameEnvironmentBuilder.build_start_view()."""
+        assert self._config is not None, "Call scaffold_game_config() before boot_start_view()"
+        if main_menu is not None:
+            self._config = self._config.model_copy(update={"main_menu": main_menu})
+        if self._window is None:
+            self._window = arcade.Window(
+                width=self._config.window.width,
+                height=self._config.window.height,
+                title="PACFramework SDK E2E",
+                visible=False,
+            )
+        headless_audio = AudioManager(driver=HeadlessAudioDriver())
+        context = GameContextBuilder.build_context(
+            config=self._config,
+            event_bus=self._event_bus,
+            audio=headless_audio,
+        )
+        builder = GameEnvironmentBuilder.create(config=self._config)
+        if main_menu_factory is not None:
+            builder = builder.with_main_menu_view(main_menu_factory=main_menu_factory)
+        start_view = builder.build_start_view(context=context)
+        self._window.show_view(new_view=start_view)
+        if isinstance(start_view, (PACGameplayView, MainMenuViewProtocol)):
+            start_view.setup()
+        if isinstance(start_view, PACGameplayView):
+            self._view = start_view
+        return start_view
+
+    @property
+    def active_view(self) -> arcade.View | None:
+        """Return the currently active Arcade view on the headless window."""
+        return self._window.current_view if self._window is not None else None
+
+    @property
+    def main_menu_view(self) -> PACMainMenuView:
+        """Return the active PACMainMenuView, asserting it is currently displayed."""
+        current = self.active_view
+        assert isinstance(current, PACMainMenuView), f"Expected PACMainMenuView, got {type(current).__name__}"
+        return current
+
+    def click_main_menu_button(self, *, action_id: str) -> None:
+        """Click a named button on the active PACMainMenuView."""
+        menu_view = self.main_menu_view
+        bx, by = menu_view.get_button_center(action_id=action_id)
+        menu_view.on_mouse_press(int(bx), int(by), arcade.MOUSE_BUTTON_LEFT, 0)
+        if isinstance(self.active_view, PACGameplayView):
+            self._view = self.active_view
+
+    def press_main_menu_key(self, *, key_name: str) -> None:
+        """Dispatch a named key press (e.g. 'ESCAPE', 'DOWN', 'ENTER') to the active PACMainMenuView."""
+        symbol = getattr(arcade.key, key_name.upper())
+        self.main_menu_view.on_key_press(symbol, 0)
+        if isinstance(self.active_view, PACGameplayView):
+            self._view = self.active_view
 
     def transition_to_scene(self, *, scene_id: str) -> None:
         """Trigger a scene change through CommandDispatcher and ChangeSceneCommand."""
