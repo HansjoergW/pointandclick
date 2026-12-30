@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-334: Implement Default Main Menu View and Configuration
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-ENGINE-BOOTSTRAP.md](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) (`F-FW-ENGINE-BOOTSTRAP-001-C-005`, `F-FW-ENGINE-BOOTSTRAP-004-C-004`), [FW-UI-HUD.md](../../../product/specs/fw/FW-UI-HUD.md) (`F-FW-UI-HUD-007`, `F-FW-UI-HUD-007-C-001..004`)
@@ -228,29 +228,28 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 7 user turns / 123 agent steps
+- **Phases (Tools & Turns):** Prep: 13 tools (1 user turns) | Impl: 213 tools (6 user turns)
+- **Orientation Overhead:** Impl Orient: 88 calls (before first code edit) | Prep Orient: 13 calls
+- **Total Tool Invocations:** 226
+- **Top Tools:** `edit_file`: 57 (25.2%), `read_file`: 54 (23.9%), `call_mcp_tool`: 44 (19.5%), `run_command`: 35 (15.5%), `update_focus`: 19 (8.4%)
+- **Code Churn:** +2057 / -522 lines (Net: +1535, Total: 2579 across 27 files)
+- **Read-to-Write Ratio:** 1.30 | **AST-to-View Ratio:** 0.81 | **Targeted Inspection Ratio:** 0.83
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (88 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (9 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (9 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited `docs/engineering/lessons_learned.md` for `TASK-334` (no recurring repo-wide friction; noted one-off API details: `arcade.Window.context` is a read-only OpenGL property so subclasses should use `game_context`, and `SaveLoadModalUI.close()` invokes `on_close` directly).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
