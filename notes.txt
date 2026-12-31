@@ -14,6 +14,9 @@ designer
 - Was ist anchorpoint verschieben, was it groundoffset, was ist Höhe bei Moving?
   Player hat kein groundoffset.
 
+- Gewisse Setting für Player und Character/Animationen sollten global definiert werden können,
+  z.B. Schatten, Elevation/Groundoffset, Anchorpoint Korrektur.
+
 
 Sonst:
 
