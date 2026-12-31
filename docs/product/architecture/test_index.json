@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T10:15:10.920393+00:00",
+  "generated_at": "2026-12-31T10:20:11.767537+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -54,7 +54,7 @@
     "tests/functional/e2e/pacdesigner/support/canvas_driver.py": {
       "summary": "3-Pane Canvas viewport, selection, and direct manipulation driver mixin.",
       "category": "e2e",
-      "hash": "sha256:c41be4d53a33433b0af99709d980860fd0948ff60b8b2e644d4f533c53e7e1ff",
+      "hash": "sha256:d999eeaa26ad6e66b2362a962f3f750556a0d75f3110c7e632861ee7ca7019f3",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -202,12 +202,13 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part B: drawables, drawbox, components, movement sections, and audio.",
       "category": "e2e",
-      "hash": "sha256:d2d71760a58b209973f692c25ce97667063ab5943028167613e2bc0d56c49abb",
+      "hash": "sha256:da71386d47f45d7ffc1b5a6039110be5fbb0cb997d1d8b8d27182905cc0d64e3",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_drawing_audio_emitter_and_movement_sections",
         "test_inspector_drawing_draw_shadow_default_false_and_undo",
         "test_inspector_drawing_manifest_defaults_override_reset_and_save",
+        "test_inspector_drawing_obstacle_live_preview_undo_and_static_elevation",
         "test_inspector_drawing_visual_drawbox_obstacle_hotspot_and_perspective"
       ]
     },
@@ -383,7 +384,7 @@
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:3556b5077bf6e46fa9ff4114fb1be81142b2fcb88ad29c2b85b2d41d633d3140",
+      "hash": "sha256:31f7f8eaefbbc711d0e6f9dda5eb8bda69137b0302c91746f8f11671c5285240",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -484,12 +485,13 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py": {
       "summary": "End-to-End tests for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites.",
       "category": "e2e",
-      "hash": "sha256:cb977bfda9309df5811ec700aacab828366427e7cea0a9ca90fc3cfd06ee8531",
+      "hash": "sha256:f993ad854de645b5f30ead718cec7100e541d9fe9713e4a17223b8f9ff53dcab",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_fw_per_scene_player_and_drawable_draw_shadow_defaults",
         "test_e2e_fw_sprite_manifest_defaults_and_scene_override_precedence",
         "test_e2e_fw_static_and_moving_drawable_load_time_flip",
+        "test_e2e_fw_static_image_elevation_preserves_ground_pivot",
         "test_scene_global_perspective_scaling_inheritance_override_and_disable",
         "test_scene_rendering_parallax_perspective_and_sprites"
       ]
@@ -1893,7 +1895,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py": {
       "summary": "Unit tests for DrawingInspector and InspectorPanel integration.",
       "category": "unit",
-      "hash": "sha256:dd4f5ed455dcaf0ff4614b22da69daeb33b8268ec5b95206cfb613235810d3b8",
+      "hash": "sha256:d8303022bd6078acaffe15b7adf3e3b2fd6c9e21560350dc2d9296631dd5f81a",
       "compliance_rules": [],
       "test_cases": [
         "test_drawing_inspector_audio_component_lifecycle_and_focus",

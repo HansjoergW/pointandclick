@@ -345,6 +345,12 @@ class GameplayAppDriver:
         assert entity is not None, f"Entity '{entity_id}' not found in active scene"
         return (float(entity.anchor_offset_y), float(entity.elevation))
 
+    def get_entity_ground_pivot(self, *, entity_id: str) -> int:
+        """Return a named entity's integer ground pivot Y coordinate."""
+        entity = self._view.scene_manager.get_entity(entity_id=entity_id)
+        assert entity is not None, f"Entity '{entity_id}' not found in active scene"
+        return int(entity.get_ground_pivot())
+
     def get_player_action(self) -> str:
         """Return the player entity's effective animation action name (e.g. ``walk``, ``wait``, ``idle``)."""
         player = self._view.player
