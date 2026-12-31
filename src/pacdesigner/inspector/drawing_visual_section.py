@@ -16,7 +16,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from pacdesigner.commands.drawing_commands import UpdateDrawingAssetCommand, UpdateDrawingFlipCommand
+from pacdesigner.commands.drawing_commands import (
+    UpdateDrawingAssetCommand,
+    UpdateDrawingFlipCommand,
+    UpdateDrawingShadowCommand,
+)
 from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
 from pacdesigner.dialogs.spritesheet_picker import SpriteSheetPicker
 from pacdesigner.inspector.numeric_spinbox import InspectorDoubleSpinBox, InspectorSpinBox
@@ -237,7 +241,7 @@ class DrawingVisualSection(QGroupBox):
             self._speed_spin.blockSignals(False)
 
             self._draw_shadow_chk.blockSignals(True)
-            self._draw_shadow_chk.setChecked(bool(draw_shadow) if draw_shadow is not None else True)
+            self._draw_shadow_chk.setChecked(bool(draw_shadow) if draw_shadow is not None else False)
             self._draw_shadow_chk.blockSignals(False)
 
         self._sync_flip_controls(
@@ -421,8 +425,18 @@ class DrawingVisualSection(QGroupBox):
         self._context.update_drawing_properties(drawing_id=self._drawing_id, speed=float(value))
 
     def _on_draw_shadow_toggled(self, *, checked: bool) -> None:
-        """Update drop shadow rendering."""
-        self._context.update_drawing_properties(drawing_id=self._drawing_id, draw_shadow=bool(checked))
+        """Dispatch an atomic undo command to update drop-shadow rendering."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if isinstance(drawing, (AnimatedSpriteDrawingModel, MovingImageDrawingModel)) and drawing.draw_shadow == bool(
+            checked
+        ):
+            return
+        cmd = UpdateDrawingShadowCommand(
+            context=self._context,
+            drawing_id=self._drawing_id,
+            draw_shadow=bool(checked),
+        )
+        self._context.push_command(command=cmd)
 
     def _on_flip_toggled(self, *, is_flipped_x: bool, is_flipped_y: bool) -> None:
         """Dispatch an atomic undo command to update load-time flip_x and flip_y flags."""

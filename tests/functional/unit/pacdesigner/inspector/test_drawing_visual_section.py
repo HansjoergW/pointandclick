@@ -124,3 +124,54 @@ def test_flip_controls_visibility_and_undo_redo_on_static_and_moving(qtbot: QtBo
     qtbot.addWidget(anim_inspector)
     anim_inspector.show()
     assert anim_inspector._visual_section._flip_row_widget.isHidden()
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-011", hash="3e1d5")
+def test_draw_shadow_checkbox_defaults_false_and_commits_undo_redo(qtbot: QtBot, tmp_path: Path) -> None:
+    """Verify DrawingVisualSection Render drop shadow defaults False and commits atomic QUndoCommand."""
+    ctx = _build_scene_context(tmp_path)
+
+    # 1. Animated sprite drawing: unchecked by default, atomic toggle + undo/redo
+    anim_inspector = DrawingInspector(context=ctx, drawing_id="npc")
+    qtbot.addWidget(anim_inspector)
+    anim_inspector.show()
+
+    assert not anim_inspector._visual_section._draw_shadow_chk.isHidden()
+    assert anim_inspector._visual_section._draw_shadow_chk.isChecked() is False
+    assert ctx.undo_stack.count() == 0
+
+    anim_inspector._visual_section._draw_shadow_chk.setChecked(True)
+    npc = ctx.get_drawing(drawing_id="npc")
+    assert isinstance(npc, AnimatedSpriteDrawingModel)
+    assert npc.draw_shadow is True
+    assert ctx.undo_stack.count() == 1
+
+    ctx.undo_stack.undo()
+    anim_inspector.refresh()
+    assert npc.draw_shadow is False
+    assert anim_inspector._visual_section._draw_shadow_chk.isChecked() is False
+
+    ctx.undo_stack.redo()
+    anim_inspector.refresh()
+    assert npc.draw_shadow is True
+    assert anim_inspector._visual_section._draw_shadow_chk.isChecked() is True
+
+    # 2. Moving image drawing: unchecked by default and undoable
+    moving_inspector = DrawingInspector(context=ctx, drawing_id="cloud")
+    qtbot.addWidget(moving_inspector)
+    moving_inspector.show()
+    assert moving_inspector._visual_section._draw_shadow_chk.isChecked() is False
+    moving_inspector._visual_section._draw_shadow_chk.setChecked(True)
+    cloud = ctx.get_drawing(drawing_id="cloud")
+    assert isinstance(cloud, MovingImageDrawingModel)
+    assert cloud.draw_shadow is True
+
+    # 3. Direct refresh with draw_shadow=None defaults unchecked (False)
+    moving_inspector._visual_section.refresh(
+        image_text="objects/crate.png",
+        is_static=False,
+        drawbox=None,
+        ground_offset=0,
+        draw_shadow=None,
+    )
+    assert moving_inspector._visual_section._draw_shadow_chk.isChecked() is False

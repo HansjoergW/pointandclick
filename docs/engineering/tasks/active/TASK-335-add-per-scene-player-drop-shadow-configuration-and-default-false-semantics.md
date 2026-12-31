@@ -54,7 +54,7 @@ Enable per-scene declarative `draw_shadow` configuration for the `Player` (`Play
 - [x] **AC-1 (Per-Scene Player Shadow Config):** `PlayerSceneModel` declares `draw_shadow: bool = False`, serialized/deserialized cleanly in `scene.yaml` / `scene.json`.
 - [x] **AC-2 (Unified Default `False`):** `AnimatedSpriteDrawingModel.draw_shadow`, `MovingImageDrawingModel.draw_shadow`, `PlayerSceneModel.draw_shadow`, `MovingEntity.draw_shadow`, and `PlayerCharacterEntity.draw_shadow` all default to `False`.
 - [x] **AC-3 (Runtime Scene Transition Wiring):** `SceneTransitionCoordinator` applies `scene_model.player.draw_shadow` to `player.draw_shadow` on every scene load/transition so `EntitySpriteRenderer` renders or suppresses the player's ground drop shadow per scene.
-- [ ] **AC-4 (Scene Designer Inspector & Undo):** `PlayerInspector` exposes a `Render drop shadow` checkbox bound to `player.draw_shadow` (default `False`) backed by `UpdatePlayerPropertyCommand` (atomic redo/undo + in-place refresh); `DrawingVisualSection` defaults unchecked (`False`) when unset; `create_player_element` passes `player_config.draw_shadow` rather than hardcoded `True`.
+- [x] **AC-4 (Scene Designer Inspector & Undo):** `PlayerInspector` exposes a `Render drop shadow` checkbox bound to `player.draw_shadow` (default `False`) backed by `UpdatePlayerPropertyCommand` (atomic redo/undo + in-place refresh); `DrawingVisualSection` defaults unchecked (`False`) when unset; `create_player_element` passes `player_config.draw_shadow` rather than hardcoded `True`.
 - [ ] **AC-5 (Spec & Demo Alignment):** New constraints `F-FW-SCENE-RENDERING-004-C-006`, `F-DSN-INSPECTOR-004-C-011`, and `F-DSN-INSPECTOR-009-C-005` are defined, hash-synced, and covered by unit + E2E tests (`e2e_coverage.yaml`); `GAME-WORLD-SHOWCASE` (`F-GAME-WORLD-SHOWCASE-005-C-003`) and `demo_game/assets/scenes/noir/room_street/scene.yaml` explicitly opt into `draw_shadow: true` for `player` and `old_man`.
 - [ ] **AC-6 (User Documentation & `scene.yaml` Reference Table):** `docs/user/framework/content-author/scene-schema-reference.md` provides a consolidated reference table of all `scene.yaml` configuration options (fields, types, defaults, descriptions), linked from `docs/user/framework/README.md` and `scenes-and-rendering.md`; `draw_shadow` (default `false`) is documented for both drawables and `player` in `scenes-and-rendering.md` and `docs/user/designer/property-inspectors.md`.
 
@@ -64,8 +64,8 @@ Enable per-scene declarative `draw_shadow` configuration for the `Player` (`Play
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
 | `F-FW-SCENE-RENDERING-004-C-006` | Constraint | `PlayerSceneModel`, `AnimatedSpriteDrawingModel`, and `MovingImageDrawingModel` default `draw_shadow: bool = False`; `SceneTransitionCoordinator` applies `scene_model.player.draw_shadow` per scene. | [x] | [x] | [x] |
-| `F-DSN-INSPECTOR-004-C-011` | Constraint | `DrawingInspector` (`DrawingVisualSection`) exposes `Render drop shadow` checkbox defaulting to `False` with atomic `QUndoCommand`. | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-009-C-005` | Constraint | `PlayerInspector` exposes `Render drop shadow` checkbox bound to `player.draw_shadow` (default `False`) via `UpdatePlayerPropertyCommand`. | [ ] | [ ] | [ ] |
+| `F-DSN-INSPECTOR-004-C-011` | Constraint | `DrawingInspector` (`DrawingVisualSection`) exposes `Render drop shadow` checkbox defaulting to `False` with atomic `QUndoCommand`. | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-009-C-005` | Constraint | `PlayerInspector` exposes `Render drop shadow` checkbox bound to `player.draw_shadow` (default `False`) via `UpdatePlayerPropertyCommand`. | [x] | [x] | [x] |
 | `F-GAME-WORLD-SHOWCASE-005-C-003` | Constraint | Updated wording: `room_street` showcases opt-in `draw_shadow: true` on grounded actors (`player`, `old_man`) vs default shadow-free aerial/ambient drawables. | [ ] | [ ] | [ ] |
 
 - **Data Model Changes:**
@@ -101,7 +101,7 @@ Enable per-scene declarative `draw_shadow` configuration for the `Player` (`Play
       - `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py`
       - `tests/functional/unit/pacframework/core/navigation/controllers/test_patrol.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Scene Designer (`pacdesigner`) Player & Drawing Shadow Controls + Projection Alignment**
+  - [x] **WP3: Scene Designer (`pacdesigner`) Player & Drawing Shadow Controls + Projection Alignment**
     - Source:
       - `src/pacdesigner/commands/scene_property_commands.py`
       - `src/pacdesigner/inspector/player/player_inspector.py`
@@ -188,6 +188,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1:** Verified `F-FW-SCENE-RENDERING-004-C-006`, `F-DSN-INSPECTOR-004-C-011`, and `F-DSN-INSPECTOR-009-C-005` in `DEFINED` state; updated `F-GAME-WORLD-SHOWCASE-005-C-003` wording to reflect opt-in `draw_shadow: true` semantics and synchronized spec hashes.
 - **WP2:** Added `PlayerSceneModel.draw_shadow: bool = False`, unified `draw_shadow: bool = False` defaults across `AnimatedSpriteDrawingModel`, `MovingEntity`, and `PlayerCharacterEntity`, wired `self.player.draw_shadow = scene.player.draw_shadow` in `SceneTransitionCoordinator.change_scene`, and added/updated unit tests (39/39 passed; preflight clean except expected WP4 `F-GAME-WORLD-SHOWCASE-005-C-003` hash drift).
+- **WP3:** Added `draw_shadow` support to `UpdatePlayerPropertyCommand`, added `Render drop shadow` checkbox to `PlayerInspector`, updated `DrawingVisualSection.refresh` default to `False`, and wired `create_player_element` to `player_config.draw_shadow` with mirrored unit tests (20/20 passed).
 
 ---
 
