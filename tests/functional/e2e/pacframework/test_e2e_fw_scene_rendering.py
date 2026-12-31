@@ -70,7 +70,7 @@ def _patch_rendering_scene(scene_data: dict[str, Any]) -> None:
                 "type": "static_img_object",
                 "image": "objects/static_box.png",
                 "visible_if": "flag_banner_visible",
-                "ground_offset": 0,
+                "anchor_offset_y": 0,
                 "drawbox": [[120, 90], [160, 150]],
             },
             {
@@ -81,7 +81,7 @@ def _patch_rendering_scene(scene_data: dict[str, Any]) -> None:
                 "height": 20,
                 "scale": 1.0,
                 "speed": 40.0,
-                "ground_offset": 0,
+                "anchor_offset_y": 0,
                 "movement": {
                     "type": "patrol",
                     "waypoints": [[100, 260], [300, 260]],
@@ -152,7 +152,7 @@ def test_scene_rendering_parallax_perspective_and_sprites(
                     "type": "static_img_object",
                     "image": "objects/props_sheet.yaml",
                     "object_id": "crate_part",
-                    "ground_offset": 0,
+                    "anchor_offset_y": 0,
                     "drawbox": [[140, 80], [156, 96]],
                 },
                 {
@@ -283,7 +283,7 @@ def test_scene_global_perspective_scaling_inheritance_override_and_disable(
 
 @pytest.mark.e2e
 @pytest.mark.usecase("UC-FW-004")
-@pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-005", hash="9a056")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-005", hash="1b46a")
 def test_e2e_fw_static_and_moving_drawable_load_time_flip(
     gameplay_driver_factory: tuple[Path, Callable[..., GameplayAppDriver]],
 ) -> None:

@@ -382,24 +382,27 @@ class InspectorDriverMixin:
     def edit_drawing_visual_and_obstacle(
         self,
         *,
-        ground_offset: int,
+        anchor_offset_y: int,
+        elevation: int = 0,
         blocks_movement: bool,
         obstacle_depth: int,
         obstacle_width: int,
     ) -> dict[str, str]:
-        """Edit DrawingInspector visual ground_offset and obstacle fields; return ID & type labels."""
+        """Edit DrawingInspector visual anchor_offset_y/elevation and obstacle fields; return ID & type labels."""
         from pacdesigner.inspector.drawing_inspector import DrawingInspector
 
         w = self._window.inspector_panel._current_widget
         assert isinstance(w, DrawingInspector)
-        w._visual_section._ground_offset_spin.setValue(ground_offset)
-        w._visual_section._ground_offset_spin.editingFinished.emit()
+        w._visual_section._anchor_offset_y_spin.setValue(anchor_offset_y)
+        w._visual_section._anchor_offset_y_spin.editingFinished.emit()
+        w._visual_section._elevation_spin.setValue(elevation)
+        w._visual_section._elevation_spin.editingFinished.emit()
         w._blocks_movement_check.setChecked(blocks_movement)
         w._obstacle_depth_spin.setValue(obstacle_depth)
         w._obstacle_depth_spin.editingFinished.emit()
         w._obstacle_width_spin.setValue(obstacle_width)
         w._obstacle_width_spin.editingFinished.emit()
-        self._pace("Edited DrawingInspector visual ground_offset & obstacle")
+        self._pace("Edited DrawingInspector visual anchor_offset_y/elevation & obstacle")
         return {"id": w._id_label.text(), "type": w._type_label.text()}
 
     def set_drawing_draw_shadow(self, *, enabled: bool) -> None:
@@ -559,7 +562,6 @@ class InspectorDriverMixin:
         center_y: int,
         radius_x: int,
         radius_y: int,
-        altitude: int,
         drift: int,
     ) -> None:
         """Edit EllipseMovementSection parameters via live Qt spinners."""
@@ -577,8 +579,6 @@ class InspectorDriverMixin:
         sec._radius_x_spin.editingFinished.emit()
         sec._radius_y_spin.setValue(radius_y)
         sec._radius_y_spin.editingFinished.emit()
-        sec._altitude_spin.setValue(altitude)
-        sec._altitude_spin.editingFinished.emit()
         sec._drift_spin.setValue(drift)
         sec._drift_spin.editingFinished.emit()
         self._pace("Edited EllipseMovementSection")

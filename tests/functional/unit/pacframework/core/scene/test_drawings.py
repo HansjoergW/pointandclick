@@ -15,7 +15,7 @@ def test_drawing_base_model_default_hotspot_is_none():
     assert drawing.blocks_movement is False
 
 
-@pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-002", hash="4fe1e")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-002", hash="5f099")
 def test_drawing_base_model_with_embedded_hotspot():
     """Verify embedded hotspot instantiation with minimal parameters."""
     hotspot = EmbeddedHotspotModel(

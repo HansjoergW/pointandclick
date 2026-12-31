@@ -21,7 +21,7 @@ def _inject_obstacle_and_loop_patrol(scene_data: dict[str, Any]) -> None:
                 "id": "blocking_crate",
                 "type": "static_img_object",
                 "image": "objects/static_box.png",
-                "ground_offset": 0,
+                "anchor_offset_y": 0,
                 "blocks_movement": True,
                 "drawbox": [[300, 42], [340, 90]],
             },
@@ -31,7 +31,7 @@ def _inject_obstacle_and_loop_patrol(scene_data: dict[str, Any]) -> None:
                 "image": "sprites/animated/patrol_sprite.json",
                 "scale": 0.8,
                 "speed": 35.0,
-                "ground_offset": 0,
+                "anchor_offset_y": 0,
                 "draw_shadow": False,
                 "movement": {
                     "type": "patrol",

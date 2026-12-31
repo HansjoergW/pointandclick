@@ -38,13 +38,15 @@ def test_inspector_drawing_visual_drawbox_obstacle_hotspot_and_perspective(
     assert static_d.drawbox.top_right.y == 130
 
     labels = driver.edit_drawing_visual_and_obstacle(
-        ground_offset=-12,
+        anchor_offset_y=12,
+        elevation=18,
         blocks_movement=True,
         obstacle_depth=18,
         obstacle_width=44,
     )
     assert labels["id"] == "lamp_static"
-    assert static_d.ground_offset == -12
+    assert static_d.anchor_offset_y == 12
+    assert static_d.elevation == 18
     assert static_d.blocks_movement is True
     assert static_d.obstacle_depth_y == 18
     assert static_d.obstacle_width == 44
@@ -175,7 +177,6 @@ def _verify_ellipse_movement_section(*, driver: DesignerAppDriver) -> None:
         center_y=180,
         radius_x=75,
         radius_y=35,
-        altitude=28,
         drift=6,
     )
     assert isinstance(ellipse_d.movement, EllipseMovementConfig)
@@ -183,8 +184,7 @@ def _verify_ellipse_movement_section(*, driver: DesignerAppDriver) -> None:
     assert ellipse_d.movement.center.y == 180
     assert ellipse_d.movement.radius_x == 75
     assert ellipse_d.movement.radius_y == 35
-    assert ellipse_d.movement.render_y_offset == 28
-    assert ellipse_d.movement.render_y_offset_random == 6
+    assert ellipse_d.movement.elevation_drift == 6
 
 
 @pytest.mark.e2e

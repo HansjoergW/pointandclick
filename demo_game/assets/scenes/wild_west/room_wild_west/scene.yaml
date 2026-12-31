@@ -121,7 +121,7 @@ scenery:
     drawbox:
       bottom_left: [1253, 12]
       top_right: [1294, 38]
-    ground_offset: 0
+    anchor_offset_y: 0
     type: static_img_object
     image: objects/wild_west_shop_objectsheet.yaml
     object_id: crate_with_crowbar
@@ -133,7 +133,7 @@ scenery:
     drawbox:
       bottom_left: [157, 2]
       top_right: [209, 35]
-    ground_offset: -4
+    anchor_offset_y: -4
     type: static_img_object
     image: objects/wild_west_shop_objectsheet.yaml
     object_id: large_barrel
