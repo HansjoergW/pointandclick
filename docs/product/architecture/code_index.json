@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T08:54:49.963370+00:00",
+  "generated_at": "2026-12-31T09:01:18.171575+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -895,7 +895,7 @@
     "src/pacframework/core/scene/scene_manager.py": {
       "summary": "Scene Manager — Manages the state of the active gameplay scene.",
       "layer": "core",
-      "hash": "sha256:5bd9bd2398bfaf7932fba5a0af8f26f88c6c62a3dc557cfd3c7c6e6284a42cb2",
+      "hash": "sha256:73000adc5d99250777efbf7ba1afe98f492925c4e8634ef5d372838c18fc6434",
       "symbols": [
         "SceneManager",
         "evaluate_condition"
@@ -1942,7 +1942,7 @@
     "src/pacdesigner/canvaspane/projection/drawable_projection.py": {
       "summary": "Drawable projection functions for static images, animated sprites, and player character.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:a686e68a9d44387f3bf2891c4d7f21e8f56655a9785dfe8e4c9df243ec89095d",
+      "hash": "sha256:c32568aefc753b103919df4054a841d0d05cf70171b364fff690f03a831ce51e",
       "symbols": [
         "create_drawable_element",
         "create_player_element"
@@ -2000,7 +2000,7 @@
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:244a25024c9ea36b3b99751162688ddfaa3c2f372b4d1b7680ab670ebe8a06c1",
+      "hash": "sha256:8335cab75551f017081359aa5a4c7a33e3624c870e13b0ea51e35340fa293d33",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"
@@ -2100,7 +2100,7 @@
     "src/pacdesigner/commands/drawing_commands.py": {
       "summary": "Reversible commands for scene drawing manipulations and dynamic component lifecycle.",
       "layer": "designer.commands",
-      "hash": "sha256:2dd2d29e97959c6620e75ea9a552ecfd8d0cf3819835f3e0eceb3a5b2fcc0a7f",
+      "hash": "sha256:e6658dc9bf1aef19e0e49a90856ad76d3de03826ecf3d0cbc1701815b529e989",
       "symbols": [
         "AddDrawingCommand",
         "AttachEntityComponentCommand",
@@ -2156,7 +2156,7 @@
     "src/pacdesigner/commands/scene_property_commands.py": {
       "summary": "Commands for mutating scene-level environment, audio, player, and entrances properties.",
       "layer": "designer.commands",
-      "hash": "sha256:2306ed4395db3e42c8210121807cc3ed624622d5855e861056964b83f8acb514",
+      "hash": "sha256:b5f90a11a9294fcae17615afa506132a5c1039e663a0d753ed1a9b3f1dc05e98",
       "symbols": [
         "RemoveEntranceCommand",
         "SetEntranceCommand",
@@ -2424,7 +2424,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:cf2b0e4f7608e37bd02b67f1f559febb859d0615e766894e9d830ccd2660c2e6",
+      "hash": "sha256:92d938a57ca42d6319dfac29f7f60c27835c02e15a7f0983e38692cd206626ba",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2594,7 +2594,7 @@
     "src/pacdesigner/inspector/player/player_inspector.py": {
       "summary": "PlayerInspector configuring player start position, state, and perspective scaling.",
       "layer": "designer.inspector",
-      "hash": "sha256:c11025eddd2d13e4527b4f57e1bfb51ed7872a0a20074a70d0de89f29b703717",
+      "hash": "sha256:b89787dddfe9db17ea28a1dbf8494aaf916e12ae7810266294d0339d68296498",
       "symbols": [
         "PlayerInspector"
       ]
@@ -2606,6 +2606,15 @@
       "symbols": [
         "HotspotPolygonAdapter",
         "WalkboxPolygonAdapter"
+      ]
+    },
+    "src/pacdesigner/inspector/sprite_visual_override_widgets.py": {
+      "summary": "Reusable inherit/override row widgets for Sprite-Sheet Manifest visual properties.",
+      "layer": "designer.inspector",
+      "hash": "sha256:b69a385a7e7ed43873f858a1185f10e43e64ff079b6bdf8e01e3f2fa7957bba9",
+      "symbols": [
+        "OverrideCheckBoxRow",
+        "OverrideSpinBoxRow"
       ]
     },
     "src/pacdesigner/inspector/walkbox_inspector.py": {

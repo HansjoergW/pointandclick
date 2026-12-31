@@ -2,7 +2,6 @@
 
 import shiboken6
 from PySide6.QtWidgets import (
-    QCheckBox,
     QComboBox,
     QFormLayout,
     QGroupBox,
@@ -15,9 +14,17 @@ from PySide6.QtWidgets import (
 from pacdesigner.commands.cutscene_commands import UpdateInitialCutsceneCommand
 from pacdesigner.commands.scene_property_commands import UpdatePlayerPropertyCommand
 from pacdesigner.inspector.numeric_spinbox import InspectorDoubleSpinBox, InspectorSpinBox
+from pacdesigner.inspector.sprite_visual_override_widgets import (
+    OverrideCheckBoxRow,
+    OverrideSpinBoxRow,
+)
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.drawings import PerspectiveScalingModel
+from pacframework.rendering.animation.models import (
+    SpriteDefaultsModel,
+    load_sprite_manifest_defaults,
+)
 
 _MODE_INHERIT = "inherit"
 _MODE_CUSTOM = "custom"
@@ -39,8 +46,6 @@ class PlayerInspector(QWidget):
         self._is_previewing: bool = False
         self._has_ps_preview_baseline: bool = False
         self._ps_preview_baseline: PerspectiveScalingModel | None = None
-        self._anchor_preview_baseline: int | None = None
-        self._elevation_preview_baseline: int | None = None
 
         self._layout = QVBoxLayout(self)
         self._form = QFormLayout()
@@ -73,9 +78,11 @@ class PlayerInspector(QWidget):
         self._initial_cutscene_combo.currentIndexChanged.connect(self._on_initial_cutscene_changed)
         self._form.addRow("Initial Cutscene:", self._initial_cutscene_combo)
 
-        self._draw_shadow_chk = QCheckBox("Render drop shadow", self)
-        self._draw_shadow_chk.toggled.connect(lambda checked: self._on_draw_shadow_toggled(checked=checked))
-        self._form.addRow("", self._draw_shadow_chk)
+        self._draw_shadow_row = OverrideCheckBoxRow(label="Render drop shadow", parent=self)
+        self._draw_shadow_chk = self._draw_shadow_row.checkbox
+        self._draw_shadow_row.override_toggled.connect(lambda checked: self._on_draw_shadow_toggled(checked=checked))
+        self._draw_shadow_row.reset_requested.connect(self._on_draw_shadow_reset)
+        self._form.addRow("", self._draw_shadow_row)
 
         self._build_vertical_offset_controls()
         self._build_scaling_section()
@@ -84,28 +91,36 @@ class PlayerInspector(QWidget):
         self.refresh()
 
     def _build_vertical_offset_controls(self) -> None:
-        """Construct two-tier Anchor Offset Y and Elevation spinboxes."""
-        self._anchor_offset_y_spin = InspectorSpinBox(parent=self)
-        self._anchor_offset_y_spin.setRange(-9999, 9999)
-        self._anchor_offset_y_spin.setSingleStep(1)
-        self._anchor_offset_y_spin.setToolTip(
-            "Vertical pixels from bottom of player sprite frame to feet ground-contact line"
+        """Construct two-tier Anchor Offset Y and Elevation override rows."""
+        self._anchor_offset_y_row = OverrideSpinBoxRow(
+            minimum=-9999,
+            maximum=9999,
+            step=1,
+            tooltip="Vertical pixels from bottom of player sprite frame to feet ground-contact line",
+            parent=self,
         )
-        self._anchor_offset_y_spin.valueChanged.connect(lambda val: self._on_anchor_offset_y_preview(value=val))
-        self._anchor_offset_y_spin.editingFinished.connect(
-            lambda: self._on_anchor_offset_y_committed(value=self._anchor_offset_y_spin.value())
+        self._anchor_offset_y_spin = self._anchor_offset_y_row.spinbox
+        self._anchor_offset_y_row.preview_changed.connect(lambda val: self._on_anchor_offset_y_preview(value=val))
+        self._anchor_offset_y_row.override_committed.connect(
+            lambda val, old_val: self._on_anchor_offset_y_committed(value=val, old_value=old_val)
         )
-        self._form.addRow("Anchor Offset Y:", self._anchor_offset_y_spin)
+        self._anchor_offset_y_row.reset_requested.connect(self._on_anchor_offset_y_reset)
+        self._form.addRow("Anchor Offset Y:", self._anchor_offset_y_row)
 
-        self._elevation_spin = InspectorSpinBox(parent=self)
-        self._elevation_spin.setRange(-9999, 9999)
-        self._elevation_spin.setSingleStep(1)
-        self._elevation_spin.setToolTip("Hover height in virtual pixels above the ground plane")
-        self._elevation_spin.valueChanged.connect(lambda val: self._on_elevation_preview(value=val))
-        self._elevation_spin.editingFinished.connect(
-            lambda: self._on_elevation_committed(value=self._elevation_spin.value())
+        self._elevation_row = OverrideSpinBoxRow(
+            minimum=-9999,
+            maximum=9999,
+            step=1,
+            tooltip="Hover height in virtual pixels above the ground plane",
+            parent=self,
         )
-        self._form.addRow("Elevation:", self._elevation_spin)
+        self._elevation_spin = self._elevation_row.spinbox
+        self._elevation_row.preview_changed.connect(lambda val: self._on_elevation_preview(value=val))
+        self._elevation_row.override_committed.connect(
+            lambda val, old_val: self._on_elevation_committed(value=val, old_value=old_val)
+        )
+        self._elevation_row.reset_requested.connect(self._on_elevation_reset)
+        self._form.addRow("Elevation:", self._elevation_row)
 
     def _build_scaling_section(self) -> None:
         """Construct the 3-mode perspective scaling QGroupBox."""
@@ -191,17 +206,27 @@ class PlayerInspector(QWidget):
         self._initial_cutscene_combo.setCurrentIndex(target_idx if target_idx >= 0 else 0)
         self._initial_cutscene_combo.blockSignals(False)
 
-        self._draw_shadow_chk.blockSignals(True)
-        self._draw_shadow_chk.setChecked(player.draw_shadow)
-        self._draw_shadow_chk.blockSignals(False)
-
-        self._anchor_offset_y_spin.blockSignals(True)
-        self._anchor_offset_y_spin.setValue(player.anchor_offset_y)
-        self._anchor_offset_y_spin.blockSignals(False)
-
-        self._elevation_spin.blockSignals(True)
-        self._elevation_spin.setValue(player.elevation)
-        self._elevation_spin.blockSignals(False)
+        player_manifest = self._context.resolve_asset_path(relative_path="shared/sprites/player/player.yaml")
+        defaults = (
+            load_sprite_manifest_defaults(manifest_path=player_manifest)
+            if player_manifest is not None
+            else SpriteDefaultsModel()
+        )
+        self._draw_shadow_row.sync_state(
+            override_value=player.draw_shadow,
+            inherited_value=defaults.draw_shadow,
+            supports_inherit=True,
+        )
+        self._anchor_offset_y_row.sync_state(
+            override_value=player.anchor_offset_y,
+            inherited_value=defaults.anchor_offset_y,
+            supports_inherit=True,
+        )
+        self._elevation_row.sync_state(
+            override_value=player.elevation,
+            inherited_value=defaults.elevation,
+            supports_inherit=True,
+        )
 
     def _refresh_perspective_section(self) -> None:
         """Synchronize perspective scaling mode, spinboxes, and informational notice."""
@@ -384,7 +409,7 @@ class PlayerInspector(QWidget):
         self.refresh()
 
     def _on_draw_shadow_toggled(self, *, checked: bool) -> None:
-        """Commit PlayerSceneModel.draw_shadow changes via atomic UpdatePlayerPropertyCommand."""
+        """Commit PlayerSceneModel.draw_shadow override via atomic UpdatePlayerPropertyCommand."""
         if self._context.scene.player.draw_shadow == checked:
             return
         cmd = UpdatePlayerPropertyCommand(
@@ -395,11 +420,21 @@ class PlayerInspector(QWidget):
         self._context.push_command(command=cmd)
         self.refresh()
 
+    def _on_draw_shadow_reset(self) -> None:
+        """Reset PlayerSceneModel.draw_shadow back to None (inherited) via atomic command."""
+        if self._context.scene.player.draw_shadow is None:
+            return
+        cmd = UpdatePlayerPropertyCommand(
+            context=self._context,
+            clear_draw_shadow=True,
+            text="Reset Player Drop Shadow to Inherited",
+        )
+        self._context.push_command(command=cmd)
+        self.refresh()
+
     def _on_anchor_offset_y_preview(self, *, value: int) -> None:
         """Apply live in-place player anchor_offset_y preview without pushing to undo stack."""
         player = self._context.scene.player
-        if self._anchor_preview_baseline is None:
-            self._anchor_preview_baseline = player.anchor_offset_y
         self._is_previewing = True
         try:
             player.anchor_offset_y = value
@@ -407,18 +442,28 @@ class PlayerInspector(QWidget):
         finally:
             self._is_previewing = False
 
-    def _on_anchor_offset_y_committed(self, *, value: int) -> None:
+    def _on_anchor_offset_y_committed(self, *, value: int, old_value: int | None) -> None:
         """Commit PlayerSceneModel.anchor_offset_y via atomic UpdatePlayerPropertyCommand."""
-        player = self._context.scene.player
-        old_val = self._anchor_preview_baseline if self._anchor_preview_baseline is not None else player.anchor_offset_y
-        self._anchor_preview_baseline = None
-        if old_val == value:
+        if old_value == value:
             return
         cmd = UpdatePlayerPropertyCommand(
             context=self._context,
             anchor_offset_y=value,
-            old_anchor_offset_y=old_val,
+            old_anchor_offset_y=old_value,
+            has_old_anchor_offset_y=True,
             text="Update Player Anchor Offset Y",
+        )
+        self._context.push_command(command=cmd)
+        self.refresh()
+
+    def _on_anchor_offset_y_reset(self) -> None:
+        """Reset PlayerSceneModel.anchor_offset_y back to None (inherited) via atomic command."""
+        if self._context.scene.player.anchor_offset_y is None:
+            return
+        cmd = UpdatePlayerPropertyCommand(
+            context=self._context,
+            clear_anchor_offset_y=True,
+            text="Reset Player Anchor Offset Y to Inherited",
         )
         self._context.push_command(command=cmd)
         self.refresh()
@@ -426,8 +471,6 @@ class PlayerInspector(QWidget):
     def _on_elevation_preview(self, *, value: int) -> None:
         """Apply live in-place player elevation preview without pushing to undo stack."""
         player = self._context.scene.player
-        if self._elevation_preview_baseline is None:
-            self._elevation_preview_baseline = player.elevation
         self._is_previewing = True
         try:
             player.elevation = value
@@ -435,18 +478,28 @@ class PlayerInspector(QWidget):
         finally:
             self._is_previewing = False
 
-    def _on_elevation_committed(self, *, value: int) -> None:
+    def _on_elevation_committed(self, *, value: int, old_value: int | None) -> None:
         """Commit PlayerSceneModel.elevation via atomic UpdatePlayerPropertyCommand."""
-        player = self._context.scene.player
-        old_val = self._elevation_preview_baseline if self._elevation_preview_baseline is not None else player.elevation
-        self._elevation_preview_baseline = None
-        if old_val == value:
+        if old_value == value:
             return
         cmd = UpdatePlayerPropertyCommand(
             context=self._context,
             elevation=value,
-            old_elevation=old_val,
+            old_elevation=old_value,
+            has_old_elevation=True,
             text="Update Player Elevation",
+        )
+        self._context.push_command(command=cmd)
+        self.refresh()
+
+    def _on_elevation_reset(self) -> None:
+        """Reset PlayerSceneModel.elevation back to None (inherited) via atomic command."""
+        if self._context.scene.player.elevation is None:
+            return
+        cmd = UpdatePlayerPropertyCommand(
+            context=self._context,
+            clear_elevation=True,
+            text="Reset Player Elevation to Inherited",
         )
         self._context.push_command(command=cmd)
         self.refresh()

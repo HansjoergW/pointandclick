@@ -55,7 +55,7 @@ Allow global default rendering settings (`draw_shadow`, `anchor_offset_y`, `elev
 - [x] **AC-2 (Nullable Scene Overrides & 3-Tier Resolution):** `PlayerSceneModel` and `AnimatedSpriteDrawingModel` declare `draw_shadow: bool | None = None`, `anchor_offset_y: int | None = None`, and `elevation: int | None = None`; `DrawingBaseModel` declares `anchor_offset_y: int | None = None` and `elevation: int | None = None` (resolving `None` to `0` for `static_image` and `moving_image`). `resolve_sprite_visuals(...)` deterministically resolves `Scene override` -> `Manifest default` -> `Engine fallback (False, 0, 0)`, allowing explicit scene-level `draw_shadow: false` or `anchor_offset_y: 0` to override non-default manifest values.
 - [x] **AC-3 (Runtime Wiring for `Player` & `animated_sprite`):** `SceneTransitionCoordinator.change_scene(...)` resolves the `Player`'s effective `draw_shadow`, `anchor_offset_y`, and `elevation` using `scene.player` overrides and `self.player.animator.manifest_defaults` (when `isinstance(self.player.animator, ManifestSpriteSheet)`). `AnimatedSpriteDrawable._ensure_entity(...)` resolves the `MovingEntity`'s effective `draw_shadow`, `anchor_offset_y`, and `elevation` using `self.model` overrides and `animator.manifest_defaults`.
 - [x] **AC-4 (`pacdesigner` Canvas Projection & Undo Commands):** `create_player_element` and `project_animated_sprite_drawing` resolve effective visuals via `resolve_sprite_visuals(...)` and `load_sprite_manifest_defaults(...)` so `GamePane` and `EditorPane` match runtime rendering identically. `UpdatePlayerPropertyCommand`, `UpdateDrawingShadowCommand`, and `UpdateDrawingVerticalOffsetsCommand` support both setting explicit overrides and clearing overrides back to `None` (inherit) with full atomic redo/undo.
-- [ ] **AC-5 (`pacdesigner` Inspector Inherit/Override UX & Clean YAML Persistence):** `PlayerInspector` and `DrawingVisualSection` (for `animated_sprite`) display the effective inherited manifest values when scene fields are `None` with an `(Inherited)` indicator, switch to `(Override)` with an active Reset (`↺`) button when explicitly overridden, restore `None` on Reset via atomic `QUndoCommand`, and `SceneIO.save_scene` omits inherited (`None`) fields from `scene.yaml` while persisting explicit overrides (including `false` and `0`).
+- [x] **AC-5 (`pacdesigner` Inspector Inherit/Override UX & Clean YAML Persistence):** `PlayerInspector` and `DrawingVisualSection` (for `animated_sprite`) display the effective inherited manifest values when scene fields are `None` with an `(Inherited)` indicator, switch to `(Override)` with an active Reset (`↺`) button when explicitly overridden, restore `None` on Reset via atomic `QUndoCommand`, and `SceneIO.save_scene` omits inherited (`None`) fields from `scene.yaml` while persisting explicit overrides (including `false` and `0`).
 - [ ] **AC-6 (Specs, E2E Coverage, Demo Game & User Docs):** New constraints `F-FW-SCENE-RENDERING-005-C-005`, `F-FW-SCENE-RENDERING-005-C-006`, `F-DSN-INSPECTOR-004-C-012`, `F-DSN-INSPECTOR-009-C-007` (and `F-DSN-INSPECTOR-009-C-006`) are synced to `IMPLEMENTED` / `true` with unit + E2E tests and hash-verified `e2e_coverage.yaml` entries; user guides under `docs/user/framework/content-author/` and `docs/user/designer/property-inspectors.md` document manifest `defaults:` and scene override inheritance; `poetry run python run_qa.py` passes with ≥90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -119,7 +119,7 @@ Allow global default rendering settings (`draw_shadow`, `anchor_offset_y`, `elev
     - Source: `src/pacdesigner/canvaspane/projection/drawable_projection.py`, `src/pacdesigner/canvaspane/registries/drawing_strategies.py`, `src/pacdesigner/commands/scene_property_commands.py`, `src/pacdesigner/commands/drawing_commands.py`
     - Tests: `tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py`, `tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py`, `tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py`, `tests/functional/unit/pacdesigner/commands/test_drawing_commands.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Scene Designer Inherit/Override Inspector Widgets & Integration**
+  - [x] **WP3: Scene Designer Inherit/Override Inspector Widgets & Integration**
     - Source: `src/pacdesigner/inspector/sprite_visual_override_widgets.py` (NEW), `src/pacdesigner/inspector/player/player_inspector.py`, `src/pacdesigner/inspector/drawing_visual_section.py`
     - Tests: `tests/functional/unit/pacdesigner/inspector/test_sprite_visual_override_widgets.py` (NEW), `tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py`, `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -200,6 +200,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [drawing_strategies.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/registries/drawing_strategies.py)
   - [MODIFY] [scene_property_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/scene_property_commands.py)
   - [MODIFY] [drawing_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/drawing_commands.py)
+- [x] **Component: Scene Designer Inherit/Override Inspector Widgets & Integration (WP3)**
+  - [NEW] [sprite_visual_override_widgets.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/sprite_visual_override_widgets.py)
+  - [MODIFY] [player_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/player/player_inspector.py)
+  - [MODIFY] [drawing_visual_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_visual_section.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests (WP1)**
@@ -214,10 +218,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_drawing_strategies.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py)
   - [MODIFY] [test_scene_property_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py)
   - [MODIFY] [test_drawing_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_drawing_commands.py)
+- [x] **Unit Tests (WP3)**
+  - [NEW] [test_sprite_visual_override_widgets.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_sprite_visual_override_widgets.py)
+  - [MODIFY] [test_player_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py)
+  - [MODIFY] [test_drawing_visual_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Added `SpriteDefaultsModel`, `ResolvedSpriteVisuals`, `resolve_sprite_visuals`, and GPU-free `load_sprite_manifest_defaults` in `pacframework.rendering.animation.models`. Exposed `ManifestSpriteSheet.manifest_defaults` eagerly in `__init__`. Converted `PlayerSceneModel` (`draw_shadow`, `anchor_offset_y`, `elevation`), `DrawingBaseModel` (`anchor_offset_y`, `elevation`), and `AnimatedSpriteDrawingModel` (`draw_shadow`) to nullable overrides (`None` = inherit). Wired 3-tier resolution in `SceneTransitionCoordinator.change_scene`, `AnimatedSpriteDrawable._ensure_entity`, `StaticImageDrawable`, `MovingImageDrawable`, and `SceneManager` obstacle pivot calculation. All 35 targeted WP1 unit tests and `pacframework` Ruff/Pyright checks pass.
 - **WP2:** Updated `create_player_element` and `project_animated_sprite_drawing` to resolve effective visuals via `load_sprite_manifest_defaults` + `resolve_sprite_visuals`, and safe-defaulted nullable offsets in static/moving image projections. Extended `UpdatePlayerPropertyCommand`, `UpdateDrawingShadowCommand`, and `UpdateDrawingVerticalOffsetsCommand` to support setting, clearing to `None` (inherit), and undoing back to a `None` baseline across two-tier spinner previews.
+- **WP3:** Extracted reusable `OverrideCheckBoxRow` and `OverrideSpinBoxRow` widgets in `src/pacdesigner/inspector/sprite_visual_override_widgets.py` with two-tier spinner dispatch, `(Inherited)` / `(Override)` indicators, and Reset (`↺`) buttons. Integrated into `PlayerInspector` and `DrawingVisualSection` with atomic `QUndoCommand` reset support and clean YAML omission of inherited (`None`) fields.
 
 ---
 

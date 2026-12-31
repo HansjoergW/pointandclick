@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-31T08:55:58.883142+00:00",
-  "total_symbols": 1209,
+  "last_updated": "2026-12-31T09:00:43.972743+00:00",
+  "total_symbols": 1211,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -517,6 +517,8 @@
     "pacdesigner.inspector.polygon_adapters.WalkboxPolygonAdapter.get_coordinates": "7f2e858b3e0a089b65554d87a30352a4291fc723c1c873b6654e9a300b383caa",
     "pacdesigner.inspector.polygon_adapters.WalkboxPolygonAdapter.min_coordinates": "4c181151f7e0c008160490c9b3d3a7b6961972ec8310fc54a614838daf5c6361",
     "pacdesigner.inspector.polygon_adapters.WalkboxPolygonAdapter.update_coordinate": "e559a27411653ab7c4c248452cc126836d60b3571874dddabf83c42bc90acebf",
+    "pacdesigner.inspector.sprite_visual_override_widgets.OverrideCheckBoxRow.sync_state": "cac61c0aa520c3d1d413eb449b916a69dd549d16f4b5a54f6792e20c0dbbec7e",
+    "pacdesigner.inspector.sprite_visual_override_widgets.OverrideSpinBoxRow.sync_state": "578a378e9cd991bdef7610f3e3df19f4f02a80fe951b73e787be1ea81cf50f3b",
     "pacdesigner.inspector.walkbox_inspector.WalkboxInspector.refresh": "f2b9afbc67cf94736e83d49c03817cc53a980feaa6569627a462b6088eb82df4",
     "pacdesigner.main.main": "45c5df154f760b40934e6ef8ffe79aae72222ac418f3fe17a5ab2ab10e777ab3",
     "pacdesigner.preview.run_dialog.RunConfigurationDialog.get_preview_config": "1353e265688118815022528ae9c1e08b1c075311cd9322a75a773eadf75998b0",

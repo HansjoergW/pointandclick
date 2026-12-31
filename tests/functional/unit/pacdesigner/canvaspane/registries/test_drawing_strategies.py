@@ -157,9 +157,7 @@ def test_project_moving_image_drawing_resolves_object_sheet_subregion(qapp: obje
 
 @pytest.mark.constraint("F-FW-SCENE-RENDERING-005-C-005", hash="7590d")
 @pytest.mark.constraint("F-FW-SCENE-RENDERING-005-C-006", hash="a0db0")
-def test_project_animated_sprite_drawing_inherits_manifest_defaults_and_overrides(
-    qapp: object, tmp_path: Path
-) -> None:
+def test_project_animated_sprite_drawing_inherits_manifest_defaults_and_overrides(qapp: object, tmp_path: Path) -> None:
     """project_animated_sprite_drawing resolves manifest defaults and explicit scene overrides."""
     from pacdesigner.canvaspane.drawing.animated_drawing import AnimatedDrawing
     from pacdesigner.canvaspane.registries.drawing_strategies import project_animated_sprite_drawing

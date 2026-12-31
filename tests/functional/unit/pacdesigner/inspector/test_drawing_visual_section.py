@@ -149,7 +149,7 @@ def test_draw_shadow_checkbox_defaults_false_and_commits_undo_redo(qtbot: QtBot,
 
     ctx.undo_stack.undo()
     anim_inspector.refresh()
-    assert npc.draw_shadow is False
+    assert npc.draw_shadow is None
     assert anim_inspector._visual_section._draw_shadow_chk.isChecked() is False
 
     ctx.undo_stack.redo()
@@ -232,3 +232,85 @@ def test_anchor_offset_y_and_elevation_two_tier_undo_redo(qtbot: QtBot) -> None:
     inspector.refresh()
     assert drawing.elevation == 45
     assert vs._elevation_spin.value() == 45
+
+
+def _setup_npc_manifest_context(*, tmp_path: Path) -> tuple[DocumentContext, AnimatedSpriteDrawingModel]:
+    """Create a scene context whose animated_sprite 'npc' references a manifest with non-default visuals."""
+    npc_dir = tmp_path / "assets" / "shared" / "sprites" / "npc"
+    npc_dir.mkdir(parents=True)
+    (npc_dir / "npc.yaml").write_text(
+        "sprite_id: npc\n"
+        "image: npc.png\n"
+        "frame_size:\n  width: 64\n  height: 64\n"
+        "defaults:\n  draw_shadow: true\n  anchor_offset_y: 8\n  elevation: 60\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    ctx = _build_scene_context(tmp_path)
+    npc = ctx.get_drawing(drawing_id="npc")
+    assert isinstance(npc, AnimatedSpriteDrawingModel)
+    npc.image = "shared/sprites/npc/npc.yaml"
+    return ctx, npc
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-012", hash="88d6f")
+def test_drawing_visual_section_manifest_inherit_override_reset_and_yaml_save(qtbot: QtBot, tmp_path: Path) -> None:
+    """DrawingVisualSection displays manifest defaults for animated_sprite, resets via undo, and omits None on save."""
+    import yaml
+
+    from pacdesigner.state.scene_io import SceneIO
+
+    ctx, npc = _setup_npc_manifest_context(tmp_path=tmp_path)
+    inspector = DrawingInspector(context=ctx, drawing_id="npc")
+    qtbot.addWidget(inspector)
+    inspector.show()
+    vs = inspector._visual_section
+
+    assert (vs._draw_shadow_chk.isChecked(), vs._anchor_offset_y_spin.value(), vs._elevation_spin.value()) == (
+        True,
+        8,
+        60,
+    )
+    assert vs._draw_shadow_row.status_label.text() == "(Inherited)"
+    assert vs._anchor_offset_y_row.status_label.text() == "(Inherited)"
+    assert vs._elevation_row.status_label.text() == "(Inherited)"
+    assert vs._draw_shadow_row.reset_button.isEnabled() is False
+
+    # Override draw_shadow=False and elevation=0
+    vs._draw_shadow_chk.setChecked(False)
+    vs._elevation_spin.setValue(0)
+    vs._elevation_spin.editingFinished.emit()
+    inspector.refresh()
+    assert (npc.draw_shadow, npc.elevation) == (False, 0)
+    assert vs._draw_shadow_row.status_label.text() == "(Override)"
+    assert vs._elevation_row.status_label.text() == "(Override)"
+
+    out_yaml = tmp_path / "scene.yaml"
+    SceneIO.save_scene(scene=ctx.scene, target_path=out_yaml)
+    saved_npc = next(
+        d for d in yaml.safe_load(out_yaml.read_text(encoding="utf-8"))["scenery"]["drawings"] if d["id"] == "npc"
+    )
+    assert saved_npc["draw_shadow"] is False
+    assert saved_npc["elevation"] == 0
+    assert "anchor_offset_y" not in saved_npc
+
+    # Reset back to inherited via Reset buttons
+    vs._draw_shadow_row.reset_button.click()
+    vs._elevation_row.reset_button.click()
+    inspector.refresh()
+    assert (npc.draw_shadow, npc.elevation) == (None, None)
+    assert (vs._draw_shadow_chk.isChecked(), vs._elevation_spin.value()) == (True, 60)
+    assert vs._draw_shadow_row.status_label.text() == "(Inherited)"
+    assert vs._elevation_row.status_label.text() == "(Inherited)"
+
+    SceneIO.save_scene(scene=ctx.scene, target_path=out_yaml)
+    saved_after = next(
+        d for d in yaml.safe_load(out_yaml.read_text(encoding="utf-8"))["scenery"]["drawings"] if d["id"] == "npc"
+    )
+    assert "draw_shadow" not in saved_after
+    assert "elevation" not in saved_after
+
+    ctx.undo_stack.undo()
+    inspector.refresh()
+    assert npc.elevation == 0
+    assert vs._elevation_row.status_label.text() == "(Override)"
