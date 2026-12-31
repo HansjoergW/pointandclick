@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **309** (Chronologically sorted by completion date)
+Total Tasks Tracked: **310** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-31 | `TASK-339` | Fix Live Obstacle Footprint Preview a... | 262 (4/89) | 160 (15/145) | 15 | +1012 | -376 | +636 | 1.1:1 | 6 | 298 (52153) | 328 (46938) | `b24fceb` |
 | 2026-12-31 | `TASK-337` | Add Sprite Manifest Rendering Default... | 337 (3/78) | 240 (13/227) | 19 | +3321 | -1592 | +1729 | 0.8:1 | 11 | 298 (51953) | 328 (46590) | `703ce00` |
 | 2026-12-31 | `TASK-336` | Separate Anchor Offset Y and Elevatio... | 447 (4/101) | 327 (12/315) | 32 | +3554 | -2578 | +976 | 1.1:1 | 13 | 297 (51406) | 326 (45542) | `502c741` |
 | 2026-12-31 | `TASK-335` | Add Per-Scene Player Drop Shadow Conf... | 244 (4/71) | 162 (9/153) | 20 | +1040 | -372 | +668 | 1.2:1 | 4 | 296 (50819) | 325 (45223) | `4095341` |

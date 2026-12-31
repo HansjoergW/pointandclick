@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-339: Fix Live Obstacle Footprint Preview and Static Image Elevation Anchor Behavior
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md)
@@ -258,29 +258,29 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 89 agent steps
+- **Phases (Tools & Turns):** Prep: 15 tools (2 user turns) | Impl: 145 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 15 calls (before first code edit) | Prep Orient: 15 calls
+- **Total Tool Invocations:** 160
+- **Top Tools:** `edit_file`: 49 (30.6%), `call_mcp_tool`: 40 (25.0%), `read_file`: 34 (21.2%), `run_command`: 26 (16.2%), `update_steps`: 9 (5.6%)
+- **Code Churn:** +1012 / -376 lines (Net: +636, Total: 1388 across 25 files)
+- **Read-to-Write Ratio:** 1.10 | **AST-to-View Ratio:** 1.18 | **Targeted Inspection Ratio:** 1.21
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (15 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited `docs/engineering/lessons_learned.md` for `TASK-339` (`manage_lessons.py audit TASK-339`): implementation completed cleanly with zero new recurring friction patterns.
+- Architectural note: when extending shared `calculate_drawbox_rect` helpers with vertical offsets (`elevation`), verify callers that synthesize `drawbox` from `calculate_entity_sprite_rect` (such as `MovingImageDrawingModel` in `project_static_image_drawing`) do not double-apply the offset.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
