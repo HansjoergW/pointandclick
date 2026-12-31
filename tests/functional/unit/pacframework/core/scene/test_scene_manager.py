@@ -161,6 +161,7 @@ class TestSceneManager:
 
     def test_static_image_elevation_keeps_obstacle_ground_pivot_and_shifts_hitbox(self) -> None:
         """Verify static_image elevation does not shift obstacle ground pivot and shifts fallback drawbox hitbox."""
+        from pacframework.core.interactions.models import EmbeddedHotspotModel
         from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
         from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
@@ -175,7 +176,7 @@ class TestSceneManager:
             elevation=50,
             blocks_movement=True,
             obstacle_depth_y=20,
-            ink_knot="inspect_sign",
+            hotspot=EmbeddedHotspotModel(enabled=True, actions={"look": "inspect_sign"}),
         )
         scene.scenery.drawings = [drawing]
 

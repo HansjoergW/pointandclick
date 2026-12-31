@@ -54,8 +54,8 @@ Fix two canvas responsiveness and visual-semantics defects in `pacdesigner` / `p
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] **AC-1 (Live Obstacle Footprint Preview & Atomic Undo in `DrawingInspector`):** Adjusting `Depth (Y)` (`obstacle_depth_y`) or `Width (X)` (`obstacle_width`) spinners in `DrawingInspector` updates the hatched obstacle footprint on the canvas immediately on every `valueChanged` event without pushing intermediate undo commands (`P-CDE-QT6-013`). Committing the edit (`editingFinished`) pushes a single atomic `UpdateDrawingObstacleCommand` (`QUndoCommand`) storing the pre-preview baseline so Undo restores the original value and Redo reapplies the new value; toggling `Blocks Character Movement` (`blocks_movement`) likewise commits via `UpdateDrawingObstacleCommand`.
-- [ ] **AC-2 (Canonical `static_image` Ground Pivot & Vertical Elevation Shift in `pacframework`):** For `static_img_object` (`StaticImageDrawable`), `get_ground_pivot()` and `SceneManager.get_active_obstacles()` resolve the ground pivot strictly as `round(drawbox.bottom_left.y + anchor_offset_y)` (unaffected by `elevation`). `StaticImageDrawable.draw()` renders the texture at `drawbox` shifted vertically by `+elevation` via `calculate_drawbox_rect` / `StaticImageRenderer.draw_texture`, and `SceneManager._check_drawing_hotspot` shifts the fallback `drawbox` hit test vertically by `+elevation`.
-- [ ] **AC-3 (1:1 Canvas Visual Parity & Elevation Handle Behavior in `pacdesigner`):** In `pacdesigner`, `project_static_image_drawing` and `StaticDrawing` use the canonical `calculate_drawbox_rect(..., anchor_offset_y=..., elevation=...)` so changing `anchor_offset_y` moves the ground anchor cross (`pivot` / `scene_ground_y`) relative to `drawbox.bottom_left.y`, whereas changing `elevation` (via Inspector spinner or dragging/nudging the `EditorPane` elevation handle) keeps the ground anchor cross fixed on the ground plane and shifts the rendered static image (`drawbox_rect` / `get_bounding_rect()`) upward/downward by `+elevation`.
+- [x] **AC-2 (Canonical `static_image` Ground Pivot & Vertical Elevation Shift in `pacframework`):** For `static_img_object` (`StaticImageDrawable`), `get_ground_pivot()` and `SceneManager.get_active_obstacles()` resolve the ground pivot strictly as `round(drawbox.bottom_left.y + anchor_offset_y)` (unaffected by `elevation`). `StaticImageDrawable.draw()` renders the texture at `drawbox` shifted vertically by `+elevation` via `calculate_drawbox_rect` / `StaticImageRenderer.draw_texture`, and `SceneManager._check_drawing_hotspot` shifts the fallback `drawbox` hit test vertically by `+elevation`.
+- [x] **AC-3 (1:1 Canvas Visual Parity & Elevation Handle Behavior in `pacdesigner`):** In `pacdesigner`, `project_static_image_drawing` and `StaticDrawing` use the canonical `calculate_drawbox_rect(..., anchor_offset_y=..., elevation=...)` so changing `anchor_offset_y` moves the ground anchor cross (`pivot` / `scene_ground_y`) relative to `drawbox.bottom_left.y`, whereas changing `elevation` (via Inspector spinner or dragging/nudging the `EditorPane` elevation handle) keeps the ground anchor cross fixed on the ground plane and shifts the rendered static image (`drawbox_rect` / `get_bounding_rect()`) upward/downward by `+elevation`.
 - [ ] **AC-4 (Spec, E2E Coverage & Usage Docs Synchronization):** Constraints `F-FW-SCENE-RENDERING-003-C-001`, `F-FW-SCENE-RENDERING-006-C-003`, and `F-DSN-INSPECTOR-004-C-003` are updated in `docs/product/specs/`, their hashes are synchronized in `e2e_coverage.yaml` and `@pytest.mark.constraint(...)` test markers (`DOC-SPC-002`, `DOC-SPC-006`), and user documentation (`docs/user/framework/content-author/scenes-and-rendering.md`, `docs/user/designer/property-inspectors.md`) reflects the corrected `static_img_object` elevation/anchor behavior and live obstacle preview.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -74,8 +74,8 @@ Fix two canvas responsiveness and visual-semantics defects in `pacdesigner` / `p
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-SCENE-RENDERING-003-C-001` | Constraint | `static_image` `get_ground_pivot()` resolves `round(drawbox.bottom_left.y + anchor_offset_y)` (unaffected by `elevation`, hash `2641b`). | [ ] | [ ] | [x] |
-| `F-FW-SCENE-RENDERING-006-C-003` | Constraint | `calculate_drawbox_rect` applies `+elevation` to `draw_y` and `+anchor_offset_y` to `pivot_y` for 1:1 framework/designer parity (hash `572d9`). | [ ] | [ ] | [x] |
+| `F-FW-SCENE-RENDERING-003-C-001` | Constraint | `static_image` `get_ground_pivot()` resolves `round(drawbox.bottom_left.y + anchor_offset_y)` (unaffected by `elevation`, hash `2641b`). | [x] | [x] | [x] |
+| `F-FW-SCENE-RENDERING-006-C-003` | Constraint | `calculate_drawbox_rect` applies `+elevation` to `draw_y` and `+anchor_offset_y` to `pivot_y` for 1:1 framework/designer parity (hash `572d9`). | [x] | [x] | [x] |
 | `F-DSN-INSPECTOR-004-C-003` | Constraint | `DrawingInspector` obstacle depth/width spinners use two-tier dispatch (`P-CDE-QT6-013`) with live canvas footprint preview and atomic `UpdateDrawingObstacleCommand` undo/redo (hash `b0cfa`). | [ ] | [ ] | [x] |
 
 - **Data Model Changes:** None (existing `DrawingBaseModel.anchor_offset_y`, `elevation`, `blocks_movement`, `obstacle_depth_y`, `obstacle_width` fields are unchanged; nullable `int | None` handling from `TASK-337` is preserved cleanly via explicit `is not None` checks).
@@ -114,7 +114,7 @@ Fix two canvas responsiveness and visual-semantics defects in `pacdesigner` / `p
     - Source: None (failing reproduction tests first)
     - Tests: `tests/functional/unit/pacframework/rendering/test_layout.py`, `tests/functional/unit/pacframework/rendering/drawables/test_static_image.py`, `tests/functional/unit/pacframework/core/scene/test_scene_manager.py`, `tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py`, `tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py`
     - Gate: Confirm new reproduction tests fail on current code before fixing -> `git commit` (or proceed directly to WP2 if committing failing tests is undesirable; verify failure explicitly in Section III QA log)
-  - [ ] **WP2: Fix Static Image Elevation & Ground Anchor Parity (`pacframework` + `pacdesigner` Canvas)**
+  - [x] **WP2: Fix Static Image Elevation & Ground Anchor Parity (`pacframework` + `pacdesigner` Canvas)**
     - Source: `src/pacframework/rendering/layout.py`, `src/pacframework/rendering/static_image_renderer.py`, `src/pacframework/rendering/drawables/static_image.py`, `src/pacframework/core/scene/scene_manager.py`, `src/pacdesigner/canvaspane/drawing/static_drawing.py`, `src/pacdesigner/canvaspane/registries/drawing_strategies.py`
     - Tests: `tests/functional/unit/pacframework/rendering/test_layout.py`, `tests/functional/unit/pacframework/rendering/test_static_image_renderer.py`, `tests/functional/unit/pacframework/rendering/drawables/test_static_image.py`, `tests/functional/unit/pacframework/core/scene/test_scene_manager.py`, `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py`, `tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -169,17 +169,27 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: `pacframework` Rendering & Scene (`WP2`)**
+  - [MODIFY] [layout.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/layout.py) — extended `calculate_drawbox_rect` with `anchor_offset_y` and `elevation` (`draw_y = bottom_left_y + elevation`, `pivot_y = bottom_left_y + anchor_offset_y`).
+  - [MODIFY] [static_image_renderer.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/static_image_renderer.py) — added `elevation` parameter forwarded to `calculate_drawbox_rect`.
+  - [MODIFY] [static_image.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/static_image.py) — used `calculate_drawbox_rect` for ground pivot and forwarded `elevation` to `StaticImageRenderer.draw_texture`.
+  - [MODIFY] [scene_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py) — kept obstacle ground pivot unaffected by `elevation` and shifted fallback drawbox hitbox vertically by `+elevation`.
+- [x] **Component: `pacdesigner` Canvas Projection (`WP2`)**
+  - [MODIFY] [static_drawing.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/drawing/static_drawing.py) — `compute_ground_position()` adds `anchor_offset_y`; `get_bounding_rect()` shifts Y by `+elevation`.
+  - [MODIFY] [drawing_strategies.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/registries/drawing_strategies.py) — `project_static_image_drawing` delegates `anchor_offset_y`/`elevation` to `calculate_drawbox_rect` (skipping double-application for `MovingImageDrawingModel`).
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests (`WP1` & `WP2`)**
+  - [MODIFY] [test_layout.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/test_layout.py)
+  - [MODIFY] [test_static_image_renderer.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/test_static_image_renderer.py)
+  - [MODIFY] [test_static_image.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/drawables/test_static_image.py)
+  - [MODIFY] [test_scene_manager.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/scene/test_scene_manager.py)
+  - [MODIFY] [test_static_drawing.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py)
+  - [MODIFY] [test_drawing_strategies.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py)
 
 ### 3. Execution Log / Notes
-- **WP1 (Completed):** Added 5 failing reproduction tests across `test_layout.py`, `test_static_image.py`, `test_scene_manager.py`, `test_drawing_strategies.py`, and `test_drawing_inspector.py`. Verified all 5 fail against current `main` code for the exact target defects (`calculate_drawbox_rect` missing `anchor_offset_y`/`elevation`, `StaticImageDrawable` ground pivot shifted by `-elevation` `36.0 != 56.0`, `SceneManager` obstacle pivot shifted by `-elevation` `-2.0 != 48.0`, `project_static_image_drawing` `scene_ground_y` shifted to `28.0 != 58.0`, and `DrawingInspector` obstacle spinner not updating on `valueChanged` `12 != 24`).
+- **WP1 (Completed):** Added 5 failing reproduction tests across `test_layout.py`, `test_static_image.py`, `test_scene_manager.py`, `test_drawing_strategies.py`, and `test_drawing_inspector.py`. Verified all 5 fail against `main` for the target defects.
+- **WP2 (Completed):** Implemented canonical `calculate_drawbox_rect(..., anchor_offset_y, elevation)` parity across `pacframework` and `pacdesigner`. Verified `MovingImageDrawingModel` does not double-apply `elevation` in `project_static_image_drawing`. All 38 targeted WP2 unit tests pass and preflight static checks (Ruff, Pyright, ASE Compliance, Docstring Audit) pass.
 
 ---
 

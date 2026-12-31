@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T09:06:18.884838+00:00",
+  "generated_at": "2026-12-31T10:12:46.498001+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -895,7 +895,7 @@
     "src/pacframework/core/scene/scene_manager.py": {
       "summary": "Scene Manager — Manages the state of the active gameplay scene.",
       "layer": "core",
-      "hash": "sha256:73000adc5d99250777efbf7ba1afe98f492925c4e8634ef5d372838c18fc6434",
+      "hash": "sha256:e95580aa393a4e64720b7913839b562c86303ed0c82c330aed2d6200087603f8",
       "symbols": [
         "SceneManager",
         "evaluate_condition"
@@ -1406,7 +1406,7 @@
     "src/pacframework/rendering/drawables/static_image.py": {
       "summary": "Static image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:50c6583c8dfd7d791e10ff7f0b680e6d077348bbe480037d87ff50278f173638",
+      "hash": "sha256:e0d750faea1031fd0c44bb1e5ae85a60f9eba40e68a107274a548e7a2007cf7c",
       "symbols": [
         "StaticImageDrawable",
         "StaticImageDrawingModel"
@@ -1423,7 +1423,7 @@
     "src/pacframework/rendering/layout.py": {
       "summary": "Canonical layout and geometry calculation functions for runtime rendering and editor tooling parity.",
       "layer": "rendering",
-      "hash": "sha256:b1283443fc5a4a0e96eef3f146d3e598c38bdffd5245386441af7e51e4092984",
+      "hash": "sha256:ef68d9d42cd14959dbf704a791d96794ef5a17147d5aaffb4696e85a77033b10",
       "symbols": [
         "calculate_drawbox_rect",
         "calculate_entity_shadow_rect",
@@ -1448,7 +1448,7 @@
     "src/pacframework/rendering/static_image_renderer.py": {
       "summary": "Renderer utility for static images and scenery objects.",
       "layer": "rendering",
-      "hash": "sha256:87075417d344cdf3509489c1877b04c010031e2d8164c45be46103b3229a5f42",
+      "hash": "sha256:eee121b87d8f96f5f924743e99c0c2d67145ec36a066c33323859a2a2b6fe368",
       "symbols": [
         "StaticImageRenderer"
       ]
@@ -1736,7 +1736,7 @@
     "src/pacdesigner/canvaspane/drawing/static_drawing.py": {
       "summary": "Static drawing strategy for scenery images with canonical framework math parity.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:97176dc3935402ee16414e312f5069c4f8ff449b4f846746a4efdbf099f5f193",
+      "hash": "sha256:43a75cd8cb3fdcb666a9d4709dc1cb464b45335e1463afb7ae8f453c51903a90",
       "symbols": [
         "StaticDrawing"
       ]
@@ -2000,7 +2000,7 @@
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:8335cab75551f017081359aa5a4c7a33e3624c870e13b0ea51e35340fa293d33",
+      "hash": "sha256:c293be6a7968b031f74eef85c632b42306ecff9780380e0caa1f8588455767bb",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"

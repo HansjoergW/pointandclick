@@ -29,7 +29,7 @@ def test_static_drawing_implements_protocol() -> None:
 
 @pytest.mark.trace("F-DSN-CANVAS-008")
 def test_static_drawing_framework_parity_math() -> None:
-    """Verifies math parity with framework: pos.x = BL.x + width/2, pos.y = BL.y."""
+    """Verifies math parity with framework: pos.y = BL.y + anchor_offset_y, rect.y = BL.y + elevation."""
     box = BoundingBox(
         bottom_left=Point(x=100.0, y=50.0),
         top_right=Point(x=140.0, y=110.0),
@@ -43,14 +43,14 @@ def test_static_drawing_framework_parity_math() -> None:
 
     pos = drawing.compute_ground_position()
     assert pos.x == 120.0
-    assert pos.y == 50.0
+    assert pos.y == 55.0
     assert drawing.draw_shadow is True
     assert drawing.elevation == 12.5
     assert drawing.anchor_offset_y == 5.0
 
     rect = drawing.get_bounding_rect()
     assert rect.x() == 100.0
-    assert rect.y() == 50.0
+    assert rect.y() == 62.5
     assert rect.width() == 40.0
     assert rect.height() == 60.0
 
@@ -151,3 +151,19 @@ def test_static_drawing_applies_load_time_flip_for_standalone_and_cropped(qapp: 
     assert pix_cfx.toImage().pixelColor(0, 0) == QColor(0, 255, 0)
     # Cached on subsequent calls
     assert d_fx.get_pixmap() is pix_fx
+
+
+def test_static_drawing_anchor_offset_y_and_elevation_semantics() -> None:
+    """Verify compute_ground_position uses anchor_offset_y and get_bounding_rect shifts by elevation."""
+    box = BoundingBox(bottom_left=Point(x=100.0, y=50.0), top_right=Point(x=140.0, y=90.0))
+    drawing = StaticDrawing(drawbox=box, anchor_offset_y=8.0, elevation=25.0)
+
+    ground_pos = drawing.compute_ground_position()
+    assert ground_pos.x == pytest.approx(120.0)
+    assert ground_pos.y == pytest.approx(58.0)
+
+    rect = drawing.get_bounding_rect()
+    assert rect.x() == pytest.approx(100.0)
+    assert rect.y() == pytest.approx(75.0)
+    assert rect.width() == pytest.approx(40.0)
+    assert rect.height() == pytest.approx(40.0)

@@ -164,6 +164,8 @@ def project_static_image_drawing(
             bottom_left_y=float(drawbox.bottom_left.y),
             top_right_x=float(drawbox.top_right.x),
             top_right_y=float(drawbox.top_right.y),
+            anchor_offset_y=0.0 if moving_spawn is not None else anchor_offset_y,
+            elevation=0.0 if moving_spawn is not None else elevation,
         )
         top_left_x, top_left_y, _, _ = project_bottom_left_to_top_left(
             x=bx,
@@ -178,7 +180,7 @@ def project_static_image_drawing(
             ground_y = scene_height - scene_ground_y
             pivot = QPointF(float(moving_spawn.x), ground_y)
         else:
-            scene_ground_y = float(pivot_y + anchor_offset_y - elevation)
+            scene_ground_y = float(pivot_y)
             ground_y = scene_height - scene_ground_y
             pivot = QPointF(pivot_x, ground_y)
     else:

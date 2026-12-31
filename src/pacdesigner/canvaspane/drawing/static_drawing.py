@@ -102,7 +102,7 @@ class StaticDrawing:
             width = float(self._drawbox.top_right.x - self._drawbox.bottom_left.x)
             return Point(
                 x=float(self._drawbox.bottom_left.x) + width / 2.0,
-                y=float(self._drawbox.bottom_left.y),
+                y=float(self._drawbox.bottom_left.y) + self._anchor_offset_y,
             )
         return Point(x=0.0, y=0.0)
 
@@ -114,7 +114,7 @@ class StaticDrawing:
         """
         if self._drawbox is not None:
             x = float(self._drawbox.bottom_left.x)
-            y = float(self._drawbox.bottom_left.y)
+            y = float(self._drawbox.bottom_left.y) + self._elevation
             w = float(self._drawbox.top_right.x - self._drawbox.bottom_left.x)
             h = float(self._drawbox.top_right.y - self._drawbox.bottom_left.y)
             return QRectF(x, y, w, h)

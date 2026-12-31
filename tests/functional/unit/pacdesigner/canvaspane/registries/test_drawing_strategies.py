@@ -90,7 +90,7 @@ def test_project_static_image_drawing_elevation_shifts_visual_not_ground_anchor(
     # Visual drawbox rect shifts upward by +30 in scene Y -> Qt top-left Y = 480 - (50 + 30) - 40 = 360.0
     assert element.drawbox_rect is not None
     assert element.drawbox_rect.y() == pytest.approx(360.0)
-    assert element.drawing.get_bounding_rect().y == pytest.approx(80.0)
+    assert element.drawing.get_bounding_rect().y() == pytest.approx(80.0)
 
 
 @pytest.mark.constraint("F-DSN-CANVAS-008-C-014", hash="78394")

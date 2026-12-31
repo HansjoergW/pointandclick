@@ -46,10 +46,8 @@ def test_static_image_drawable_elevation_preserves_ground_pivot_and_shifts_rende
     assert drawable.get_ground_pivot() == 56
 
     fake_texture = MagicMock()
-    drawable.texture = fake_texture
-    with patch(
-        "pacframework.rendering.drawables.static_image.StaticImageRenderer.draw_texture"
-    ) as mock_draw_texture:
+    drawable._texture = fake_texture
+    with patch("pacframework.rendering.drawables.static_image.StaticImageRenderer.draw_texture") as mock_draw_texture:
         drawable.draw()
         mock_draw_texture.assert_called_once()
         _, kwargs = mock_draw_texture.call_args

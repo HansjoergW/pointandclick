@@ -19,3 +19,20 @@ def test_static_image_renderer_valid_texture():
     with patch("arcade.draw_texture_rect") as mock_draw:
         StaticImageRenderer.draw_texture(texture=mock_texture, drawbox=drawbox)
         mock_draw.assert_called_once()
+
+
+def test_static_image_renderer_applies_elevation_to_rect() -> None:
+    """Verify StaticImageRenderer.draw_texture shifts the Arcade rect vertically by +elevation."""
+    from unittest.mock import patch
+
+    drawbox = BoundingBox(bottom_left=Point(x=10, y=20), top_right=Point(x=110, y=120))
+    mock_texture = MagicMock()
+
+    with patch("arcade.draw_texture_rect") as mock_draw:
+        StaticImageRenderer.draw_texture(texture=mock_texture, drawbox=drawbox, elevation=35.0)
+        mock_draw.assert_called_once()
+        _, rect = mock_draw.call_args[0]
+        assert rect.left == 10.0
+        assert rect.bottom == 55.0
+        assert rect.width == 100.0
+        assert rect.height == 100.0

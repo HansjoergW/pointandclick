@@ -270,7 +270,8 @@ class SceneManager:
         if drawing.drawbox is not None:
             bl = drawing.drawbox.bottom_left
             tr = drawing.drawbox.top_right
-            if bl.x <= target_point.x <= tr.x and bl.y <= target_point.y <= tr.y:
+            eff_elev = float(drawing.elevation) if drawing.elevation is not None else 0.0
+            if bl.x <= target_point.x <= tr.x and (bl.y + eff_elev) <= target_point.y <= (tr.y + eff_elev):
                 return candidate
 
         return None
@@ -347,11 +348,8 @@ class SceneManager:
 
             if drawbox is not None:
                 effective_anchor = drawing.anchor_offset_y if drawing.anchor_offset_y is not None else 0
-                effective_elevation = drawing.elevation if drawing.elevation is not None else 0
                 ground_pivot_y = (
-                    float(entity.get_ground_pivot())
-                    if entity
-                    else float(drawbox.bottom_left.y + effective_anchor - effective_elevation)
+                    float(entity.get_ground_pivot()) if entity else float(drawbox.bottom_left.y + effective_anchor)
                 )
                 obstacles.append(
                     drawbox.to_obstacle_polygon(ground_pivot_y=ground_pivot_y, depth_y=depth_y, width=width)
