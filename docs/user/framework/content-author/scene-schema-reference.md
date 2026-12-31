@@ -23,7 +23,7 @@ This page provides a consolidated reference of all declarative configuration fie
 | `id` | `str` | *(required)* | Unique identifier for the Room / Scene. |
 | `scenery` | `SceneryModel` | *(required)* | Background, foreground, parallax layers, world bounds, global perspective scaling, and scene drawables. |
 | `player` | `PlayerSceneModel` | *(required)* | Player spawn position, walkboxes, entrances, perspective scaling, initial action, and drop-shadow flag. |
-| `hotspots` | `list[HotspotModel]` | `[]` | Standalone static polygon `Hotspot` definitions in the scene. |
+| `hotspots` | `list[HotspotModel]` | *(required)* | Standalone static polygon `Hotspot` definitions in the scene (use `[]` if none). |
 | `audio` | `SceneAudioConfig \| None` | `None` | Optional scene music, ambience, and spatial `AudioEmitterModel` entries. |
 | `cutscenes` | `dict[str, list[CutsceneStep]]` | `{}` | Named declarative Cutscene `ActionList` sequences available in the scene. |
 | `initial_cutscene` | `str \| None` | `None` | Optional cutscene ID from `cutscenes` auto-started when entering the scene. |
@@ -69,7 +69,7 @@ This page provides a consolidated reference of all declarative configuration fie
 | :--- | :--- | :--- | :--- |
 | `id` | `str` | *(required)* | Unique layer identifier. |
 | `image` | `str` | *(required)* | Relative path to the layer texture image. |
-| `z_index` | `int` | `-1` | Depth ordering (`< 0` behind gameplay, `> 0` in front of gameplay). |
+| `z_index` | `int` | `-10` | Depth ordering (`< 0` behind gameplay, `> 0` in front of gameplay). |
 | `scroll_factor_x` | `float` | `1.0` | Horizontal parallax scroll multiplier relative to camera movement. |
 | `scroll_factor_y` | `float` | `1.0` | Vertical parallax scroll multiplier relative to camera movement. |
 | `offset_x` | `int` | `0` | Base horizontal virtual-pixel offset from bottom-left origin. |
@@ -95,7 +95,7 @@ This page provides a consolidated reference of all declarative configuration fie
 | `blocks_movement` | `bool` | `false` | Marks the drawable as a walkbox pathfinding obstacle. |
 | `obstacle_depth_y` | `int` | `6` | Vertical depth of the blocking obstacle footprint in virtual pixels. |
 | `obstacle_width` | `int \| None` | `None` | Optional explicit obstacle footprint width override in virtual pixels. |
-| `drawbox` | `PixelBoundingBox \| None` | `None` | `[[x1, y1], [x2, y2]]` virtual-pixel placement bounds (required for `static_img_object`). |
+| `drawbox` | `PixelBoundingBox \| None` | `None` | `[[x1, y1], [x2, y2]]` virtual-pixel placement bounds (used by `static_img_object`). |
 | `hotspot` | `EmbeddedHotspotModel \| None` | `None` | Optional embedded `Hotspot` (`name`, `actions`, `walk_to`, `visible_if`). |
 
 ### Type-Specific Drawable Fields
@@ -114,7 +114,7 @@ This page provides a consolidated reference of all declarative configuration fie
 | `animated_sprite` | `perspective_scaling` | `PerspectiveScalingModel \| None` | `None` | Optional entity-level perspective scaling override. |
 | `animated_sprite` | `is_inheriting_perspective` | `bool` | `true` | Inherit `scenery.perspective_scaling` when `perspective_scaling` is omitted. |
 | `moving_image` | `image`, `object_id` | `str`, `str \| None` | *(required)*, `None` | Standalone image or `Object-Sheet Manifest` + region key. |
-| `moving_image` | `width`, `height` | `int \| None` | `None` | Optional explicit render dimensions in virtual pixels. |
+| `moving_image` | `width`, `height` | `int`, `int` | `32`, `32` | Render dimensions in virtual pixels. |
 | `moving_image` | `scale`, `speed` | `float` | `1.0`, `100.0` | Base scale factor and movement speed (px/s). |
 | `moving_image` | `movement` | `MovementConfig` | *(required)* | Autonomous movement controller (`patrol`, `ellipse`, or `stationary`). |
 | `moving_image` | `draw_shadow` | `bool` | `false` | Opt-in ground drop-shadow rendering flag. |
@@ -131,16 +131,19 @@ This page provides a consolidated reference of all declarative configuration fie
 | Field | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `str` | *(required)* | Unique hotspot identifier within the scene. |
-| `name` | `str` | *(required)* | Display name or i18n localization key. |
-| `polygon` | `PixelPolygon` | *(required, >= 3 vertices)* | Interactive region polygon on the integer virtual-pixel grid. |
+| `name` | `str \| None` | `None` | Optional literal display name (overridden by `name_key` when localized). |
+| `name_key` | `str \| None` | `None` | Optional i18n localization key for the hotspot display name. |
+| `polygon` | `PixelPolygon \| None` | `None` | Optional interactive region polygon on the integer virtual-pixel grid (`>= 3` vertices). |
+| `target_entity_id` | `str \| None` | `None` | Optional entity ID to dynamically bind this hotspot's bounding region to a scene drawable. |
 | `walk_to` | `PixelPoint \| None` | `None` | Optional `[x, y]` target coordinate the player walks to before interacting. |
-| `actions` | `dict[str, str]` | `{}` | Verb-to-action map (`look`, `use`, `talk`, `walk`, `use_item_<id>` -> `ink:`, `change_scene:`, `cutscene:`, or localized string). |
+| `actions` | `dict[str, str]` | *(required)* | Verb-to-action map (`look`, `use`, `talk`, `walk`, `use_item_<id>` -> `ink:`, `change_scene:`, `cutscene:`, or localized string). |
+| `enabled` | `bool` | `true` | Static toggle controlling whether the hotspot is active. |
 | `visible_if` | `str \| None` | `None` | Optional Ink condition gating hotspot availability. |
 
 ### `SceneAudioConfig` (`audio`)
 
 | Field | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `music` | `str \| AudioTrackConfig \| None` | `None` | Scene music track path or structured `{file, volume, loop, fade_in_sec}`. |
-| `ambience` | `str \| AudioTrackConfig \| None` | `None` | Scene ambience track path or structured `{file, volume, loop, fade_in_sec}`. |
+| `music` | `str \| SceneAudioTrackModel \| None` | `None` | Scene music track path or structured `{file, volume, loop, fade_in_sec}`. |
+| `ambience` | `str \| SceneAudioTrackModel \| None` | `None` | Scene ambience track path or structured `{file, volume, loop, fade_in_sec}`. |
 | `emitters` | `list[AudioEmitterModel]` | `[]` | Static (`position: PixelPoint`) or entity-bound (`target_entity_id`) spatial emitters (`id`, `file`, `bus`, `volume`, `min_distance`, `max_distance`, `attenuation_model`, `loop`, `enable_panning`). |

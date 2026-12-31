@@ -2,7 +2,7 @@
 id: TASK-335
 title: Add Per-Scene Player Drop Shadow Configuration and Default False Semantics
 type: task
-status: in_progress
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-335: Add Per-Scene Player Drop Shadow Configuration and Default False Semantics."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-335: Add Per-Scene Player Drop Shadow Configuration and Default False Semantics
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [GAME-WORLD-SHOWCASE.md](../../../product/specs/game/GAME-WORLD-SHOWCASE.md)
@@ -130,7 +130,7 @@ Enable per-scene declarative `draw_shadow` configuration for the `Player` (`Play
       - `docs/user/framework/content-author/scenes-and-rendering.md`
       - `docs/user/designer/property-inspectors.md`
     - Gate: `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP6: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP6: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + Independent read-only subagent audit -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -169,21 +169,46 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
+*(Minor addition within WP3 design: added `UpdateDrawingShadowCommand` in `src/pacdesigner/commands/drawing_commands.py` so `DrawingVisualSection._on_draw_shadow_toggled` dispatches an atomic `QUndoCommand` per `F-DSN-INSPECTOR-004-C-011` instead of mutating directly via `update_drawing_properties`.)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Framework Scene Models, Entities & Coordinator (WP2)**
+  - [MODIFY] `src/pacframework/core/scene/models.py` (`PlayerSceneModel.draw_shadow: bool = False`)
+  - [MODIFY] `src/pacframework/core/scene/entities.py` (`MovingEntity.__init__` & `PlayerCharacterEntity.__init__` default `draw_shadow: bool = False`)
+  - [MODIFY] `src/pacframework/rendering/drawables/animated_sprite.py` (`AnimatedSpriteDrawingModel.draw_shadow: bool = False`)
+  - [MODIFY] `src/pacframework/presentation/coordinators/scene_coordinator.py` (`SceneTransitionCoordinator.change_scene` applies `scene.player.draw_shadow`)
+- [x] **Component: Scene Designer Commands, Inspectors & Projection (WP3)**
+  - [MODIFY] `src/pacdesigner/commands/scene_property_commands.py` (`UpdatePlayerPropertyCommand` `draw_shadow` support)
+  - [MODIFY] `src/pacdesigner/commands/drawing_commands.py` (`UpdateDrawingShadowCommand`)
+  - [MODIFY] `src/pacdesigner/inspector/player/player_inspector.py` (`Render drop shadow` checkbox + `_on_draw_shadow_toggled`)
+  - [MODIFY] `src/pacdesigner/inspector/drawing_visual_section.py` (default `False` on `draw_shadow=None`, atomic `UpdateDrawingShadowCommand`)
+  - [MODIFY] `src/pacdesigner/canvaspane/projection/drawable_projection.py` (`create_player_element` uses `player_config.draw_shadow`)
+- [x] **Component: Specs, Demo Game & User Documentation (WP1, WP4, WP5)**
+  - [MODIFY] `docs/product/specs/fw/FW-SCENE-RENDERING.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/specs/game/GAME-WORLD-SHOWCASE.md`
+  - [MODIFY] `demo_game/assets/scenes/noir/room_street/scene.yaml`
+  - [NEW] `docs/user/framework/content-author/scene-schema-reference.md`
+  - [MODIFY] `docs/user/framework/README.md`, `docs/user/framework/content-author/scenes-and-rendering.md`, `docs/user/designer/property-inspectors.md`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] `tests/functional/unit/pacframework/core/scene/test_models.py`, `test_entities.py`, `test_entities_perspective_scaling.py`
+  - [MODIFY] `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py`
+  - [MODIFY] `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py`
+  - [MODIFY] `tests/functional/unit/pacframework/core/navigation/controllers/test_patrol.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py`
+- [x] **E2E & Demo Compliance Tests**
+  - [MODIFY] `demo_game/tests/compliance/test_world_showcase_specs.py`
+  - [MODIFY] `tests/functional/e2e/pacframework/support/gameplay_driver.py`, `test_e2e_fw_scene_rendering.py`
+  - [MODIFY] `tests/functional/e2e/pacdesigner/support/inspector_driver.py`, `test_e2e_inspector_drawables_and_components.py`, `test_e2e_inspector_geometry_and_scene.py`
+  - [MODIFY] `docs/product/usecases/fw/e2e_coverage.yaml`, `UC-FW-004-scene-rendering-parallax-and-sprites.md`
+  - [MODIFY] `docs/product/usecases/dsn/e2e_coverage.yaml`, `UC-DSN-003-property-inspector-editing-and-component-lifecycle.md`, `UC-DSN-012-inspector-geometry-environment-player-and-parallax.md`
 
 ### 3. Execution Log / Notes
 - **WP1:** Verified `F-FW-SCENE-RENDERING-004-C-006`, `F-DSN-INSPECTOR-004-C-011`, and `F-DSN-INSPECTOR-009-C-005` in `DEFINED` state; updated `F-GAME-WORLD-SHOWCASE-005-C-003` wording to reflect opt-in `draw_shadow: true` semantics and synchronized spec hashes.
@@ -191,6 +216,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP3:** Added `draw_shadow` support to `UpdatePlayerPropertyCommand`, added `Render drop shadow` checkbox to `PlayerInspector`, updated `DrawingVisualSection.refresh` default to `False`, and wired `create_player_element` to `player_config.draw_shadow` with mirrored unit tests (20/20 passed).
 - **WP4:** Opted `player` and `old_man` into `draw_shadow: true` in `demo_game/assets/scenes/noir/room_street/scene.yaml`, updated `test_world_showcase_specs.py` (hash `cf597`), added E2E tests for `F-FW-SCENE-RENDERING-004-C-006`, `F-DSN-INSPECTOR-004-C-011`, and `F-DSN-INSPECTOR-009-C-005` (16/16 passed), and updated `e2e_coverage.yaml` and `UC-*.md` (`fw` and `DSN-INSPECTOR` 0 uncovered).
 - **WP5:** Created `docs/user/framework/content-author/scene-schema-reference.md`, linked it from `docs/user/framework/README.md` and `scenes-and-rendering.md`, and documented opt-in `draw_shadow` (default `false`) in `scenes-and-rendering.md` and `docs/user/designer/property-inspectors.md`.
+- **WP6 (Independent Subagent Audit):** Read-only `research` subagent (`688ef5b5-ef29-4fef-90c1-9a4658a3691c`) verified AC-1..AC-5 and guardrails (`PASS`), and flagged 5 Pydantic field/default accuracy discrepancies in `scene-schema-reference.md` (`z_index` default `-10`, `MovingImageDrawingModel.width/height` default `32`, `SceneModel.hotspots` required, `HotspotModel` fields/defaults, `SceneAudioTrackModel` naming, `StaticImageDrawingModel.drawbox` optional). All 5 items were corrected immediately before running the full QA gate.
 
 ---
 
@@ -200,17 +226,37 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted WP2/WP3/WP4 suites + full `Pytest Functional` / `Pytest E2E` / `Pytest Compliance` -> `poetry run python run_qa.py` (all 15 checks passed)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (Ruff Format/Lint, Pyright Framework + Demo Game, ASE Static Compliance Check, Docstring Audit Cache Check all PASS)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (97.13s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.32s)
+  [PASS]  Pyright Type Check (Framework) (43.86s)
+  [PASS]  ASE Static Compliance Check (47.19s)
+  [PASS]  Pytest Functional (Framework) (61.18s)
+  [PASS]  Pytest E2E (Scene Designer) (19.91s)
+  [PASS]  Pytest E2E (Framework) (13.37s)
+  [PASS]  Pytest Tools (56.21s)
+  [PASS]  Pytest Repository Scripts (14.47s)
+  [PASS]  Pytest Agent Skills (48.26s)
+  [PASS]  Ruff Format Check (Demo Game) (0.23s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.23s)
+  [PASS]  Pyright Type Check (Demo Game) (6.66s)
+  [PASS]  Pytest Functional (Demo Game) (16.53s)
+  [PASS]  Pytest Compliance (Demo Game) (13.46s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
