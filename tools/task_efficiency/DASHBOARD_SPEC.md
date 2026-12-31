@@ -65,6 +65,8 @@ The `Overview` tab presents an at-a-glance summary of project health across four
 | `F-TOOL-DASH-002-C-003` | KPI Cluster 3 (Delivery & Backlog) MUST display completed task count, active task count/ID, planned task count, and escalated Lessons Learned (`[ESCALATE]`) count. | `IMPLEMENTED` | `true` |
 | `F-TOOL-DASH-002-C-004` | KPI Cluster 4 (Agent Efficiency) MUST display Avg Tool Calls/Task, Avg Read:Write Ratio, and AST/MCP Ratio (formatted as `x` ratio `ast_calls / view_calls`) with a **last-10-tasks vs. overall** trend delta (falling back to `N/A` when `< 2` tasks exist). | `IMPLEMENTED` | `true` |
 | `F-TOOL-DASH-002-C-005` | The Overview tab MUST include side-by-side Spec Readiness progress bars per context (`DSN`, `FW`, `GAME`) and a recent-tasks strip (latest 5-10 tasks) linking to the `Tasks` tab. | `IMPLEMENTED` | `true` |
+| `F-TOOL-DASH-002-C-006` | KPI Cluster 3 (Delivery & Backlog) MUST display **Harness Share (Last 4 Weeks vs. Overall)** computed over ISO weeks (`YYYY-Www`) from completed task `date` / `commit_timestamp` values (falling back to `N/A` when no dated tasks exist), with an inline `?` tooltip and corresponding `Metrics Guide` documentation. | `DEFINED` | `false` |
+| `F-TOOL-DASH-002-C-007` | The Overview tab MUST render two side-by-side ISO-weekly 100% stacked bar charts (`Weekly Harness vs. Non-Harness Share` with a 4-week rolling average Harness % line, and `Weekly Task-Type Mix` across `HARNESS_OPTIMIZATION`, `FEATURE_IMPLEMENTATION`, `BUG_FIX`, `REFACTORING`, and `GENERAL`) pre-aggregated in Python (`tools/task_efficiency/dashboard/weekly_mix.py`) with exact counts and percentages in hover tooltips and inline `?` help tooltips. | `DEFINED` | `false` |
 
 ---
 
