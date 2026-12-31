@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-30T06:04:35.756880+00:00",
+  "generated_at": "2026-12-31T06:00:41.164417+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -75,7 +75,7 @@
     "tests/functional/e2e/pacdesigner/support/inspector_driver.py": {
       "summary": "Property Inspector driver mixin.",
       "category": "e2e",
-      "hash": "sha256:65c0d03d39325d47e8f18c25a6fc9bb7d29c8af535244c579cfefcb2e21a2eea",
+      "hash": "sha256:4b91e4ff534a5df464a6a09d8c9e4afef40bb657c8ecdef3b0a411df10b9e103",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -195,22 +195,24 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part B: drawables, drawbox, components, movement sections, and audio.",
       "category": "e2e",
-      "hash": "sha256:bf6e677e8add414787a00525fa4122cd392d074cdb64a9d027ddbd678bce6a56",
+      "hash": "sha256:1cd99360dce010e386b6a9fd1d49f2958f2730fae541a0ef4e64fe835b831acb",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_drawing_audio_emitter_and_movement_sections",
+        "test_inspector_drawing_draw_shadow_default_false_and_undo",
         "test_inspector_drawing_visual_drawbox_obstacle_hotspot_and_perspective"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part A: context switching, polygon table, environment, entrances, and layers.",
       "category": "e2e",
-      "hash": "sha256:60acb33ba09cc6dca9aa25294b368586cda249bc98941c31dd49362bd5bf584f",
+      "hash": "sha256:0f2cbb5968b7db687ec94a852864cb5bc010130f6f0e17e60a2c075648775238",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_context_switching_walkbox_and_polygon_detail",
         "test_inspector_entrances_and_parallax_layer_editing",
-        "test_inspector_hotspot_environment_world_bounds_and_audio"
+        "test_inspector_hotspot_environment_world_bounds_and_audio",
+        "test_inspector_player_draw_shadow_default_false_and_undo"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_pickers.py": {
@@ -372,7 +374,7 @@
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:0f74505766ab9b70d504bfad9301bae9cb4a9f90aa801b163a726aacb495e92b",
+      "hash": "sha256:cb350812a663ce4606ca984141a656ce266c860bb0b85b4ea7621d01c737a8d5",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -473,9 +475,10 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py": {
       "summary": "End-to-End tests for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites.",
       "category": "e2e",
-      "hash": "sha256:641ae0e244ea2229ecca1c54c28e9700c5c5cb4500e2bf8ca5f14241c185504c",
+      "hash": "sha256:27f94bb91049204f8af5dd59ce2cb34175f42ee96f5fcf871937ee582fec3139",
       "compliance_rules": [],
       "test_cases": [
+        "test_e2e_fw_per_scene_player_and_drawable_draw_shadow_defaults",
         "test_e2e_fw_static_and_moving_drawable_load_time_flip",
         "test_scene_global_perspective_scaling_inheritance_override_and_disable",
         "test_scene_rendering_parallax_perspective_and_sprites"
@@ -1185,7 +1188,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py": {
       "summary": "Tests for drawable and player character projection functions.",
       "category": "unit",
-      "hash": "sha256:92a31f75bfeaa0ff94f6589fdec0c3890459cca533bc036d8040592c87ed07c3",
+      "hash": "sha256:3260ec9dcd12468c682d72afc9f886f97d8f2d1cb04cc3cfab0a4168ac9c764e",
       "compliance_rules": [],
       "test_cases": [
         "test_create_drawable_element_animated_patrol_spawn",
@@ -1193,6 +1196,7 @@
         "test_create_drawable_element_ellipse_and_obstacle",
         "test_create_drawable_element_static_image",
         "test_create_player_element",
+        "test_create_player_element_propagates_draw_shadow",
         "test_create_player_element_without_perspective_defaults_to_canonical_base_scale"
       ]
     },
@@ -1468,12 +1472,13 @@
     "tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py": {
       "summary": "Unit tests for scene property commands (environment and player).",
       "category": "unit",
-      "hash": "sha256:3e45162c975e643cb73c9c4f7c3589123a02ff078445344af357a0cedec4e418",
+      "hash": "sha256:26c6053c9e4e7e5535231c8d5aac88f4387ba447d0481187a7cc6113a87c3155",
       "compliance_rules": [],
       "test_cases": [
         "test_player_and_entrances_commands",
         "test_scene_property_commands_do_not_emit_scene_loaded",
         "test_update_environment_property_command",
+        "test_update_player_property_command_draw_shadow",
         "test_update_player_property_command_inheritance_flag",
         "test_update_scene_perspective_scaling_command",
         "test_update_world_bounds_command",
@@ -1809,9 +1814,10 @@
     "tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py": {
       "summary": "Unit tests for PlayerInspector.",
       "category": "unit",
-      "hash": "sha256:5bf83c0e1968a8df7ef2422c03cf96b19804df6bea91317cabe5a0f2ebee9003",
+      "hash": "sha256:0048209241345b505c8eb89faa9a54ea1d90c952b72199ee60558140dc641231",
       "compliance_rules": [],
       "test_cases": [
+        "test_player_inspector_draw_shadow_checkbox_and_undo_redo",
         "test_player_inspector_refresh",
         "test_player_inspector_three_mode_perspective_and_info_notice"
       ]
@@ -1881,9 +1887,10 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Unit tests for DrawingVisualSection flip controls and signal hygiene.",
       "category": "unit",
-      "hash": "sha256:bef97c58a36ad6806ffef20a70a886ba7a56ab0b626cd8a41928a3f6b2b80999",
+      "hash": "sha256:f52402663aee0ed6c7b7a2bd74cbdd8b0c2afe068080dd16d12ba904a1576c00",
       "compliance_rules": [],
       "test_cases": [
+        "test_draw_shadow_checkbox_defaults_false_and_commits_undo_redo",
         "test_flip_controls_visibility_and_undo_redo_on_static_and_moving"
       ]
     },
@@ -2726,7 +2733,7 @@
     "tests/functional/unit/pacframework/core/navigation/controllers/test_patrol.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:6af3869fd1c45439c88d295a4c8c5225c0786baa53606c4e33b0f31dd9289074",
+      "hash": "sha256:16217e0c61b8c0170d5e579f5331064b0f0ca1103fb8c88ff4280cbe7eb70233",
       "compliance_rules": [],
       "test_cases": [
         "test_moving_entity_patrol_loop",
@@ -3081,11 +3088,12 @@
     "tests/functional/unit/pacframework/core/scene/test_entities.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:e768f360100a42580962258392205cddda7d1a91cac3f44f7890dec69160f12a",
+      "hash": "sha256:e42fb56e9e1c5f411ac61fbf374000ee556f999496a9a6e3ecaca69656abd6d7",
       "compliance_rules": [],
       "test_cases": [
         "TestMovingEntity",
         "TestMovingEntity.test_base_entity_movement_methods_are_safe_noops",
+        "TestMovingEntity.test_entity_draw_shadow_defaults_false_and_accepts_override",
         "TestMovingEntity.test_moving_entity_navigate_to_with_non_navigable_controller",
         "TestMovingEntity.test_moving_entity_pause_resume_movement",
         "TestMovingEntity.test_moving_entity_with_destination_controller",
@@ -3097,6 +3105,7 @@
         "TestPlayerCharacterEntity.test_movement_and_on_arrival_callback",
         "test_base_entity_movement_methods_are_safe_noops",
         "test_draw_headless",
+        "test_entity_draw_shadow_defaults_false_and_accepts_override",
         "test_get_current_direction",
         "test_initial_position_and_state",
         "test_movement_and_on_arrival_callback",
@@ -3118,7 +3127,7 @@
     "tests/functional/unit/pacframework/core/scene/test_entities_perspective_scaling.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:18079b1420c35f6b5d93a620315c2b48e4e83989898114469dfe3f64b2c4c064",
+      "hash": "sha256:8688ebd6233f76294f9f6b01343f864935d4594a2c60a802e18a2de3198f8b98",
       "compliance_rules": [],
       "test_cases": [
         "test_player_no_perspective_scaling_uses_base_scale",
@@ -3142,9 +3151,10 @@
     "tests/functional/unit/pacframework/core/scene/test_models.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:f9b6abfaf0e38aec4e7eacac72cfa9a8a09ac3c398697222ef989acc5682711a",
+      "hash": "sha256:e0cd4d007e6c74ee212ef8985e68d3fa452e92579d98d6fbdc6222eb129bcd8b",
       "compliance_rules": [],
       "test_cases": [
+        "test_player_scene_model_draw_shadow_default_and_override",
         "test_player_scene_model_walkboxes_validation",
         "test_scene_audio_config_parsing",
         "test_scene_model_instantiation",
@@ -3310,9 +3320,10 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py": {
       "summary": "Unit tests for SceneTransitionCoordinator.",
       "category": "unit",
-      "hash": "sha256:12293e19510498a808f64ccb4b9c3d5868dbd77a6a6b45ec9a938e2f0efbfdfa",
+      "hash": "sha256:cbe7f750cc74ac91265a29479dc6e37e61ab4c73e1c6365ac9b533593a5dcfee",
       "compliance_rules": [],
       "test_cases": [
+        "test_scene_coordinator_applies_player_draw_shadow_per_scene",
         "test_scene_coordinator_change_scene_with_explicit_pos",
         "test_scene_coordinator_loads_scene_file_override_on_initial_load",
         "test_scene_coordinator_resolves_player_perspective_scaling",
@@ -3888,9 +3899,10 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py": {
       "summary": "Unit tests for AnimatedSpriteDrawingModel and AnimatedSpriteDrawable.",
       "category": "unit",
-      "hash": "sha256:3165c9076173241dd61b0d219cc4891eefeaee5da4995a06352d5c5b4d357f01",
+      "hash": "sha256:e8ef89723cef232a1004e004fc67bf998d0dcbf298711be50222e34f8db47ed0",
       "compliance_rules": [],
       "test_cases": [
+        "test_animated_sprite_draw_shadow_default_false_and_override",
         "test_animated_sprite_drawable_creation",
         "test_animated_sprite_drawing_model_validation"
       ]
