@@ -24,7 +24,8 @@ class TestCalculateEntitySpriteRect:
             frame_width=64.0,
             frame_height=64.0,
             scale=1.0,
-            ground_offset=0.0,
+            anchor_offset_y=0.0,
+            elevation=0.0,
             render_y_offset=0.0,
         )
         assert draw_x == pytest.approx(100.0 - 32.0)
@@ -40,7 +41,8 @@ class TestCalculateEntitySpriteRect:
             frame_width=32.0,
             frame_height=48.0,
             scale=1.5,
-            ground_offset=0.0,
+            anchor_offset_y=0.0,
+            elevation=0.0,
             render_y_offset=0.0,
         )
         assert draw_w == pytest.approx(48.0)
@@ -49,23 +51,24 @@ class TestCalculateEntitySpriteRect:
         assert draw_y == pytest.approx(120.0)
 
     @pytest.mark.feature("F-FW-SCENE-RENDERING-006", hash="bb574")
-    @pytest.mark.constraint("F-FW-SCENE-RENDERING-006-C-001", hash="6a186")
-    def test_ground_offset_and_render_y_offset_elevation(self) -> None:
-        """Verify ground_offset lowers anchor and unscaled render_y_offset elevates sprite."""
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-006-C-001", hash="1055b")
+    def test_anchor_offset_y_scaled_and_elevation_unscaled(self) -> None:
+        """Verify anchor_offset_y scales with scale while elevation and dynamic drift remain unscaled."""
         draw_x, draw_y, draw_w, draw_h = calculate_entity_sprite_rect(
             x=150.0,
             y=80.0,
             frame_width=64.0,
             frame_height=64.0,
             scale=2.0,
-            ground_offset=-10.0,
-            render_y_offset=35.0,
+            anchor_offset_y=10.0,
+            elevation=35.0,
+            render_y_offset=5.0,
         )
         assert draw_w == pytest.approx(128.0)
         assert draw_h == pytest.approx(128.0)
         assert draw_x == pytest.approx(150.0 - 64.0)
-        # draw_y = 80 - 10 + 35 = 105
-        assert draw_y == pytest.approx(105.0)
+        # draw_y = 80 + 35 + 5 - (10 * 2.0) = 100
+        assert draw_y == pytest.approx(100.0)
 
 
 class TestCalculateEntityShadowRect:

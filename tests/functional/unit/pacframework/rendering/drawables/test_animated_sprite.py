@@ -42,7 +42,9 @@ def test_animated_sprite_drawable_creation() -> None:
     drawable.ensure_entity()
     assert drawable.entity is not None
     assert drawable.position == Point(x=200.0, y=100.0)
-    assert drawable.get_ground_pivot() == 90  # 100 + default ground_offset (-10)
+    assert drawable.get_ground_pivot() == 100
+    assert drawable.entity.anchor_offset_y == 0.0
+    assert drawable.entity.elevation == 0.0
 
 
 @pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-006", hash="76ca5")

@@ -94,7 +94,8 @@ class EntitySpriteRenderer:
             frame_width=float(entity.frame_width),
             frame_height=float(entity.frame_height),
             scale=current_scale,
-            ground_offset=float(entity.ground_offset),
+            anchor_offset_y=float(entity.anchor_offset_y),
+            elevation=float(entity.elevation),
             render_y_offset=float(entity.render_y_offset),
         )
         draw_rect = arcade.rect.LBWH(draw_x, draw_y, draw_width, draw_height)
@@ -105,7 +106,7 @@ class EntitySpriteRenderer:
     def _draw_vector_fallback(*, entity: MovingEntity, scale_factor: float) -> None:
         scaled_radius = entity.radius * scale_factor
         cx = entity.x
-        cy = entity.y + scaled_radius + entity.render_y_offset
+        cy = entity.y + scaled_radius + entity.elevation + entity.render_y_offset
         cross_color = (255, 255, 255, 255)
         line_width = max(2.0, 2.0 * scale_factor)
 

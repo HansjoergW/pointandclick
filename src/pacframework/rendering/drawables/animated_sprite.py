@@ -30,9 +30,7 @@ class AnimatedSpriteDrawingModel(DrawingBaseModel):
     scale: float = Field(default=1.5, description="Visual scale factor of the character/sprite.")
     speed: float = Field(default=100.0, description="Movement speed in pixels per second.")
     movement: Any = Field(description="Movement configuration pattern.")
-    ground_offset: int = Field(default=-10, description="Visual Y draw offset for character sorting.")
     draw_shadow: bool = Field(default=False, description="Whether to render a drop shadow.")
-    render_y_offset: int = Field(default=0, description="Visual render offset added to drawing Y coordinate in pixels.")
     perspective_scaling: PerspectiveScalingModel | None = Field(
         default=None, description="Optional configuration for dynamic/perspective scaling."
     )
@@ -48,15 +46,6 @@ class AnimatedSpriteDrawingModel(DrawingBaseModel):
         if isinstance(v, dict):
             return movement_registry.parse_config(raw_dict=v, discriminator_key="type")
         return v
-
-    @property
-    def effective_render_y_offset(self) -> float:
-        """Return movement render_y_offset if configured (> 0.0), else character-level render_y_offset."""
-        movement_offset = self.movement.render_y_offset if isinstance(self.movement, BaseMovementConfig) else 0.0
-        # Check if offset is non-zero within floating-point tolerance (epsilon = 1e-6)
-        if abs(movement_offset) > 1e-6:
-            return float(movement_offset)
-        return float(self.render_y_offset)
 
 
 @drawable_registry.register(type_name="animated_sprite", config_model=AnimatedSpriteDrawingModel)
@@ -155,10 +144,7 @@ class AnimatedSpriteDrawable(BaseDrawable):
             self.model.movement = movement_model
 
         # Use movement registry to instantiate controller dynamically
-        controller = movement_registry.create(
-            config=movement_model,
-            render_y_offset=self.model.effective_render_y_offset,
-        )
+        controller = movement_registry.create(config=movement_model)
 
         start_pos = self._resolve_spawn_position(movement_model=movement_model)
         animator = self._load_animator()
@@ -178,10 +164,10 @@ class AnimatedSpriteDrawable(BaseDrawable):
             position=start_pos,
             speed=self.model.speed,
             scale=self.model.scale,
-            ground_offset=self.model.ground_offset,
+            anchor_offset_y=float(self.model.anchor_offset_y),
+            elevation=float(self.model.elevation),
             animator=animator,
             draw_shadow=self.model.draw_shadow,
-            render_y_offset=self.model.effective_render_y_offset,
             perspective_scaling=effective_scaling,
             movement_controller=controller,
         )

@@ -29,7 +29,7 @@ def test_dynamic_hotspot_movement():
         image="assets/sprites/old_man/old_man_sheet.png",
         scale=1.5,
         speed=50.0,
-        ground_offset=-10,
+        anchor_offset_y=10,
         movement=movement,
     )
 
@@ -82,7 +82,7 @@ def test_dynamic_hotspot_movement():
         position=Point(x=390.0, y=80.0),
         speed=50.0,
         scale=1.5,
-        ground_offset=-10,
+        anchor_offset_y=10,
         movement_controller=PatrolMovementController(
             patrol_path=[wp.to_point() for wp in waypoints], patrol_mode="pingpong"
         ),
@@ -132,7 +132,7 @@ def test_dynamic_hotspot_default_bounding_box():
         image="assets/sprites/old_man/old_man_sheet.png",
         scale=1.5,
         speed=50.0,
-        ground_offset=-10,
+        anchor_offset_y=10,
         movement=movement,
     )
 
@@ -175,7 +175,7 @@ def test_dynamic_hotspot_default_bounding_box():
         position=Point(x=100.0, y=100.0),
         speed=50.0,
         scale=1.5,
-        ground_offset=-10,
+        anchor_offset_y=10,
         radius=16.0,  # default radius
         movement_controller=PatrolMovementController(
             patrol_path=[wp.to_point() for wp in waypoints], patrol_mode="pingpong"
@@ -183,11 +183,11 @@ def test_dynamic_hotspot_default_bounding_box():
     )
     sm.register_entity(entity_id="character_id", entity=character)
 
-    # Character is at (100, 100), scale=1.5, radius=16.0, ground_offset=-10.
+    # Character is at (100, 100), scale=1.5, radius=16.0, anchor_offset_y=10, elevation=0.
     # Radius scaled: 16.0 * 1.5 = 24.0 -> min_x=-24, max_x=24 -> Absolute X: [76, 124]
-    # Height scaled: 24.0 * 4 = 96.0 -> min_y=-10, max_y=86 -> Absolute Y: [90, 186]
+    # Height scaled: 24.0 * 4 = 96.0 -> min_y=0, max_y=96 -> Absolute Y: [100, 196]
 
-    # Click at (100, 120) should hit (X: 100 is in [76, 124], Y: 120 is in [90, 186])
+    # Click at (100, 120) should hit (X: 100 is in [76, 124], Y: 120 is in [100, 196])
     talk_hs = sm.get_hotspot_at(position=Point(x=100, y=120))
     assert talk_hs is not None
     assert talk_hs.id == "talk_hotspot"
@@ -195,7 +195,7 @@ def test_dynamic_hotspot_default_bounding_box():
     # Click outside bbox: X=130 (outside [76, 124])
     assert sm.get_hotspot_at(position=Point(x=130, y=120)) is None
 
-    # Click outside bbox: Y=80 (outside [90, 186])
+    # Click outside bbox: Y=80 (outside [100, 196])
     assert sm.get_hotspot_at(position=Point(x=100, y=80)) is None
 
 
@@ -218,7 +218,7 @@ def test_embedded_hotspot_on_moving_drawing():
         image="assets/sprites/old_man/old_man_sheet.png",
         scale=1.5,
         speed=50.0,
-        ground_offset=-10,
+        anchor_offset_y=10,
         movement=movement,
         hotspot=embedded_hs,
     )
@@ -253,7 +253,7 @@ def test_embedded_hotspot_on_moving_drawing():
         position=Point(x=150.0, y=50.0),
         speed=50.0,
         scale=1.5,
-        ground_offset=-10,
+        anchor_offset_y=10,
         radius=16.0,
         movement_controller=PatrolMovementController(
             patrol_path=[wp.to_point() for wp in waypoints], patrol_mode="pingpong"

@@ -19,6 +19,7 @@ from pacframework.core.scene.drawings import (
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.rendering.drawables.base import BaseDrawable
+from pacframework.rendering.layout import calculate_entity_sprite_rect
 from pacframework.rendering.object_sheet import MANIFEST_EXTENSIONS, load_static_image_texture
 from pacframework.rendering.static_image_renderer import StaticImageRenderer
 
@@ -44,9 +45,7 @@ class MovingImageDrawingModel(DrawingBaseModel):
     scale: float = Field(default=1.0, description="Visual scale factor of the image.")
     speed: float = Field(default=100.0, description="Movement speed in pixels per second.")
     movement: Any = Field(description="Movement configuration pattern.")
-    ground_offset: int = Field(default=0, description="Visual Y draw offset for sorting.")
     draw_shadow: bool = Field(default=False, description="Whether to render a drop shadow.")
-    render_y_offset: int = Field(default=0, description="Visual render offset added to drawing Y coordinate in pixels.")
     perspective_scaling: PerspectiveScalingModel | None = Field(
         default=None, description="Optional configuration for dynamic/perspective scaling."
     )
@@ -73,15 +72,6 @@ class MovingImageDrawingModel(DrawingBaseModel):
         elif self.object_id is not None:
             raise ValueError("object_id is only allowed when image references an Object-Sheet Manifest (.yaml/.yml).")
         return self
-
-    @property
-    def effective_render_y_offset(self) -> float:
-        """Return movement render_y_offset if configured (> 0.0), else drawing-level render_y_offset."""
-        movement_offset = self.movement.render_y_offset if isinstance(self.movement, BaseMovementConfig) else 0.0
-        # Check if offset is non-zero within floating-point tolerance (epsilon = 1e-6)
-        if abs(movement_offset) > 1e-6:
-            return float(movement_offset)
-        return float(self.render_y_offset)
 
 
 @drawable_registry.register(type_name="moving_image", config_model=MovingImageDrawingModel)
@@ -142,10 +132,7 @@ class MovingImageDrawable(BaseDrawable):
             movement_model = movement_registry.parse_config(raw_dict=movement_model)
             self.model.movement = movement_model
 
-        controller = movement_registry.create(
-            config=movement_model,
-            render_y_offset=self.model.effective_render_y_offset,
-        )
+        controller = movement_registry.create(config=movement_model)
 
         start_pos = self._resolve_spawn_position(movement_model=movement_model)
 
@@ -164,10 +151,10 @@ class MovingImageDrawable(BaseDrawable):
             position=start_pos,
             speed=self.model.speed,
             scale=self.model.scale,
-            ground_offset=self.model.ground_offset,
+            anchor_offset_y=float(self.model.anchor_offset_y),
+            elevation=float(self.model.elevation),
             animator=None,
             draw_shadow=self.model.draw_shadow,
-            render_y_offset=self.model.effective_render_y_offset,
             perspective_scaling=effective_scaling,
             movement_controller=controller,
         )
@@ -220,12 +207,19 @@ class MovingImageDrawable(BaseDrawable):
                 return
 
         current_scale = self.entity.current_scale
-        width = self.model.width * current_scale
-        height = self.model.height * current_scale
-        render_y = self.entity.y + self.entity.render_y_offset
+        draw_x, draw_y, width, height = calculate_entity_sprite_rect(
+            x=self.entity.x,
+            y=self.entity.y,
+            frame_width=float(self.model.width),
+            frame_height=float(self.model.height),
+            scale=current_scale,
+            anchor_offset_y=float(self.entity.anchor_offset_y),
+            elevation=float(self.entity.elevation),
+            render_y_offset=float(self.entity.render_y_offset),
+        )
 
         drawbox = BoundingBox(
-            bottom_left=Point(x=int(self.entity.x - width / 2.0), y=int(render_y)),
-            top_right=Point(x=int(self.entity.x + width / 2.0), y=int(render_y + height)),
+            bottom_left=Point(x=int(draw_x), y=int(draw_y)),
+            top_right=Point(x=int(draw_x + width), y=int(draw_y + height)),
         )
         StaticImageRenderer.draw_texture(texture=self._texture, drawbox=drawbox)

@@ -27,13 +27,15 @@ def test_static_image_drawable_has_static_scenery_entity():
         type="static_img_object",
         image="assets/objects/lantern.png",
         drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=120, y=90)),
-        ground_offset=5,
+        anchor_offset_y=5,
+        elevation=10,
     )
     drawable = StaticImageDrawable(model=model)
     assert isinstance(drawable.entity, StaticSceneryEntity)
     assert drawable.entity.x == 110.0
-    assert drawable.entity.y == 50.0
-    assert drawable.get_ground_pivot() == 55
+    # ground_y = bottom_left.y (50) + anchor_offset_y (5) - elevation (10) = 45
+    assert drawable.entity.y == 45.0
+    assert drawable.get_ground_pivot() == 45
 
 
 def test_moving_image_drawable_movement_and_rendering():
@@ -45,7 +47,8 @@ def test_moving_image_drawable_movement_and_rendering():
         width=40,
         height=30,
         speed=50.0,
-        ground_offset=10,
+        anchor_offset_y=10,
+        elevation=25,
         movement=PatrolMovementConfig(
             type="patrol",
             waypoints=[PixelPoint(x=100, y=200), PixelPoint(x=300, y=200)],
@@ -60,7 +63,9 @@ def test_moving_image_drawable_movement_and_rendering():
     assert isinstance(drawable.entity, MovingEntity)
     assert drawable.entity.x == 100.0
     assert drawable.entity.y == 200.0
-    assert drawable.get_ground_pivot() == 210
+    assert drawable.entity.anchor_offset_y == 10.0
+    assert drawable.entity.elevation == 25.0
+    assert drawable.get_ground_pivot() == 200
 
     # Advance movement: first tick arrives at spawn waypoint, next updates along patrol path
     drawable.update(delta_time=0.1)

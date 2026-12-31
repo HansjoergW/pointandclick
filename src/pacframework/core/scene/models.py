@@ -122,6 +122,14 @@ class PlayerSceneModel(BaseModel):
         default=False,
         description="Whether to render a ground drop shadow for the player in this scene.",
     )
+    anchor_offset_y: int = Field(
+        default=0,
+        description="Vertical pixels from bottom of the player sprite frame to the feet ground-contact line.",
+    )
+    elevation: int = Field(
+        default=0,
+        description="Height in virtual pixels above the ground plane at which the player hovers.",
+    )
 
     @model_validator(mode="after")
     def _validate_unique_walkbox_ids(self) -> "PlayerSceneModel":

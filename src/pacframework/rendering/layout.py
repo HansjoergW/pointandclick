@@ -10,7 +10,8 @@ def calculate_entity_sprite_rect(
     frame_width: float,
     frame_height: float,
     scale: float,
-    ground_offset: float = 0.0,
+    anchor_offset_y: float = 0.0,
+    elevation: float = 0.0,
     render_y_offset: float = 0.0,
 ) -> tuple[float, float, float, float]:
     """Computes the bottom-left bounding rectangle for an entity sprite in game coordinates.
@@ -21,8 +22,10 @@ def calculate_entity_sprite_rect(
         frame_width: Base unscaled frame width in pixels.
         frame_height: Base unscaled frame height in pixels.
         scale: Effective scale factor (base scale * perspective scale).
-        ground_offset: Ground attachment offset in world pixels (e.g. -10 for LPC character feet).
-        render_y_offset: Altitude offset in unscaled world pixels (e.g. flying bat offset).
+        anchor_offset_y: Vertical distance in unscaled frame pixels from the bottom of the sprite
+            frame to the ground-contact base line (scaled by ``scale``).
+        elevation: Hover height above the ground plane in unscaled virtual pixels.
+        render_y_offset: Runtime dynamic vertical drift delta in unscaled virtual pixels.
 
     Returns:
         tuple (min_x, min_y, width, height) in bottom-left coordinate space.
@@ -30,7 +33,7 @@ def calculate_entity_sprite_rect(
     draw_width = float(frame_width) * float(scale)
     draw_height = float(frame_height) * float(scale)
     draw_x = float(x) - (draw_width / 2.0)
-    draw_y = float(y) + float(ground_offset) + float(render_y_offset)
+    draw_y = float(y) + float(elevation) + float(render_y_offset) - (float(anchor_offset_y) * float(scale))
     return draw_x, draw_y, draw_width, draw_height
 
 

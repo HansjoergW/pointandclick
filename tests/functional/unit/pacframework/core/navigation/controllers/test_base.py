@@ -23,12 +23,10 @@ def test_static_movement_controller():
 
 @pytest.mark.constraint("F-FW-NAVIGATION-MOVEMENT-004-C-004", hash="ea013")
 def test_base_movement_config_polymorphic_spawn():
-    base_cfg = BaseMovementConfig(render_y_offset=5)
-    assert base_cfg.render_y_offset == 5
+    base_cfg = BaseMovementConfig()
     assert base_cfg.get_initial_spawn_position() == Point(x=0.0, y=0.0)
 
     patrol_cfg = PatrolMovementConfig(waypoints=[PixelPoint(x=12, y=34), PixelPoint(x=56, y=78)])
-    assert patrol_cfg.render_y_offset == 0
     assert patrol_cfg.get_initial_spawn_position() == Point(x=12.0, y=34.0)
 
     empty_patrol = PatrolMovementConfig(waypoints=[])

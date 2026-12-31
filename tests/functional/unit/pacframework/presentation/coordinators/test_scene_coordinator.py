@@ -245,3 +245,42 @@ def test_scene_coordinator_applies_player_draw_shadow_per_scene(coordinator_deps
     mock_scene.player.draw_shadow = False
     coord.change_scene(target_scene="room_shadow_off", player_pos=Point(x=100.0, y=150.0))
     assert coordinator_deps["player"].draw_shadow is False
+
+
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-001-C-002", hash="baced")
+def test_scene_coordinator_applies_player_anchor_offset_y_and_elevation_per_scene(
+    coordinator_deps: dict[str, MagicMock],
+) -> None:
+    """SceneTransitionCoordinator applies scene.player.anchor_offset_y and elevation on every scene load."""
+    mock_bus = MagicMock(spec=EventBus)
+    coord = SceneTransitionCoordinator(
+        scene_manager=coordinator_deps["scene_manager"],
+        player=coordinator_deps["player"],
+        camera_controller=coordinator_deps["camera_controller"],
+        viewport_coordinator=coordinator_deps["viewport_coordinator"],
+        cutscene_runner=coordinator_deps["cutscene_runner"],
+        config=coordinator_deps["config"],
+        event_bus=mock_bus,
+    )
+
+    mock_scene = MagicMock()
+    mock_scene.player.perspective_scaling = None
+    mock_scene.player.is_inheriting_perspective = True
+    mock_scene.player.draw_shadow = False
+    mock_scene.scenery.perspective_scaling = None
+    mock_scene.scenery.world_bounds = None
+    mock_scene.initial_cutscene = None
+    coordinator_deps["scene_manager"].load_scene.return_value = mock_scene
+    coordinator_deps["scene_manager"].current_scene = None
+
+    mock_scene.player.anchor_offset_y = 12
+    mock_scene.player.elevation = 40
+    coord.change_scene(target_scene="room_hover", player_pos=Point(x=100.0, y=150.0))
+    assert coordinator_deps["player"].anchor_offset_y == 12.0
+    assert coordinator_deps["player"].elevation == 40.0
+
+    mock_scene.player.anchor_offset_y = 0
+    mock_scene.player.elevation = 0
+    coord.change_scene(target_scene="room_ground", player_pos=Point(x=100.0, y=150.0))
+    assert coordinator_deps["player"].anchor_offset_y == 0.0
+    assert coordinator_deps["player"].elevation == 0.0
