@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-337: Add Sprite Manifest Rendering Defaults and Scene Override Inheritance
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md)
@@ -285,29 +285,34 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 3 user turns / 78 agent steps
+- **Phases (Tools & Turns):** Prep: 13 tools (1 user turns) | Impl: 227 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 19 calls (before first code edit) | Prep Orient: 13 calls
+- **Total Tool Invocations:** 240
+- **Top Tools:** `edit_file`: 71 (29.6%), `read_file`: 66 (27.5%), `run_command`: 40 (16.7%), `update_focus`: 25 (10.4%), `call_mcp_tool`: 25 (10.4%)
+- **Code Churn:** +3321 / -1592 lines (Net: +1729, Total: 4913 across 51 files)
+- **Read-to-Write Ratio:** 0.80 | **AST-to-View Ratio:** 0.38 | **Targeted Inspection Ratio:** 0.39
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `drawing_visual_section.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_visual_section.py`
+  - `player_inspector.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/player/player_inspector.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (5x on 'drawing_visual_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'player_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (19 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (5 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (11 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- When patching synthetic sprite manifests in E2E tests (`tests/functional/support/resources/`), verify whether a `.yaml` manifest co-exists alongside `.json` (e.g. `player.yaml` takes precedence over `player.json` in `ManifestSpriteSheet`).
+- User documentation under `docs/user/` must cite Feature IDs (`F-*`) rather than Constraint IDs (`F-*-C-*`) to satisfy `P-DOC-SPC-008` / `P-DOC-SPC-009`.
+- Prefer explicit `git add <paths>` over `git add -A` per Work Package commit to avoid sweeping unrelated concurrent edits in shared workspaces.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
