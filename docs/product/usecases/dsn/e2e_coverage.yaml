@@ -416,7 +416,7 @@ covered:
     hash: "fcbf6"
     by: [UC-DSN-003]
   F-DSN-INSPECTOR-004-C-003:
-    hash: "cb39f"
+    hash: "b0cfa"
     by: [UC-DSN-003]
   F-DSN-INSPECTOR-004-C-006:
     hash: "01b5d"
@@ -1035,8 +1035,17 @@ covered:
   F-DSN-INSPECTOR-004-C-011:
     hash: "3e1d5"
     by: [UC-DSN-003]
+  F-DSN-INSPECTOR-004-C-012:
+    hash: "88d6f"
+    by: [UC-DSN-003]
   F-DSN-INSPECTOR-009-C-005:
     hash: "379ce"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-009-C-006:
+    hash: "2c2fd"
+    by: [UC-DSN-012]
+  F-DSN-INSPECTOR-009-C-007:
+    hash: "3e8f2"
     by: [UC-DSN-012]
   F-DSN-CANVAS-005-C-003:
     hash: "edcac"

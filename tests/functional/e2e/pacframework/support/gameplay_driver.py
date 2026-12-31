@@ -335,6 +335,16 @@ class GameplayAppDriver:
         assert isinstance(entity, MovingEntity), f"MovingEntity '{entity_id}' not found in active scene"
         return bool(entity.draw_shadow)
 
+    def get_player_visual_offsets(self) -> tuple[float, float]:
+        """Return the active player's effective (anchor_offset_y, elevation)."""
+        return (float(self._view.player.anchor_offset_y), float(self._view.player.elevation))
+
+    def get_entity_visual_offsets(self, *, entity_id: str) -> tuple[float, float]:
+        """Return a named entity's effective (anchor_offset_y, elevation)."""
+        entity = self._view.scene_manager.get_entity(entity_id=entity_id)
+        assert entity is not None, f"Entity '{entity_id}' not found in active scene"
+        return (float(entity.anchor_offset_y), float(entity.elevation))
+
     def get_player_action(self) -> str:
         """Return the player entity's effective animation action name (e.g. ``walk``, ``wait``, ``idle``)."""
         player = self._view.player

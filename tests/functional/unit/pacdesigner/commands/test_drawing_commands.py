@@ -248,3 +248,88 @@ def test_update_drawing_asset_command_atomic_transitions() -> None:
     assert isinstance(reverted0, StaticImageDrawingModel)
     assert reverted0.image == "assets/objects/lantern.png"
     assert reverted0.object_id is None
+
+
+def test_update_drawing_shadow_and_vertical_offsets_clear_and_undo() -> None:
+    """UpdateDrawingShadowCommand and UpdateDrawingVerticalOffsetsCommand support None inheritance and undo."""
+    from pacdesigner.commands.drawing_commands import (
+        UpdateDrawingShadowCommand,
+        UpdateDrawingVerticalOffsetsCommand,
+    )
+    from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
+    from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+
+    context = DocumentContext()
+    sprite = AnimatedSpriteDrawingModel(
+        id="npc_1",
+        image="shared/sprites/npc/npc.yaml",
+        movement=StationaryMovementConfig(type="stationary", position=PixelPoint(x=100, y=80)),
+    )
+    context.scene.scenery.drawings.append(sprite)
+    assert sprite.draw_shadow is None
+    assert sprite.anchor_offset_y is None
+    assert sprite.elevation is None
+
+    # Set shadow override -> undo -> redo -> clear back to None -> undo
+    context.push_command(command=UpdateDrawingShadowCommand(context=context, drawing_id="npc_1", draw_shadow=True))
+    assert sprite.draw_shadow is True
+    context.undo_stack.undo()
+    assert sprite.draw_shadow is None
+    context.undo_stack.redo()
+    assert sprite.draw_shadow is True
+
+    context.push_command(command=UpdateDrawingShadowCommand(context=context, drawing_id="npc_1", draw_shadow=None))
+    assert sprite.draw_shadow is None
+    context.undo_stack.undo()
+    assert sprite.draw_shadow is True
+
+    # Two-tier live preview commit for vertical offsets from None baseline, then clear back to None
+    sprite.anchor_offset_y = 14
+    context.push_command(
+        command=UpdateDrawingVerticalOffsetsCommand(
+            context=context,
+            drawing_id="npc_1",
+            anchor_offset_y=14,
+            old_anchor_offset_y=None,
+            has_old_anchor_offset_y=True,
+        )
+    )
+    assert sprite.anchor_offset_y == 14
+    context.undo_stack.undo()
+    assert sprite.anchor_offset_y is None
+    context.undo_stack.redo()
+    assert sprite.anchor_offset_y == 14
+
+    context.push_command(
+        command=UpdateDrawingVerticalOffsetsCommand(
+            context=context,
+            drawing_id="npc_1",
+            clear_anchor_offset_y=True,
+        )
+    )
+    assert sprite.anchor_offset_y is None
+    context.undo_stack.undo()
+    assert sprite.anchor_offset_y == 14
+
+    context.push_command(
+        command=UpdateDrawingVerticalOffsetsCommand(
+            context=context,
+            drawing_id="npc_1",
+            elevation=45,
+            old_elevation=None,
+            has_old_elevation=True,
+        )
+    )
+    assert sprite.elevation == 45
+    context.push_command(
+        command=UpdateDrawingVerticalOffsetsCommand(
+            context=context,
+            drawing_id="npc_1",
+            clear_elevation=True,
+        )
+    )
+    assert sprite.elevation is None
+    context.undo_stack.undo()
+    assert sprite.elevation == 45
+    context.undo_stack.undo()
+    assert sprite.elevation is None

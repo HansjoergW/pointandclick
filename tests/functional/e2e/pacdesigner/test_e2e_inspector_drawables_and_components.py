@@ -191,20 +191,82 @@ def _verify_ellipse_movement_section(*, driver: DesignerAppDriver) -> None:
 @pytest.mark.usecase("UC-DSN-003")
 @pytest.mark.constraint("F-DSN-INSPECTOR-004-C-011", hash="3e1d5")
 def test_inspector_drawing_draw_shadow_default_false_and_undo(designer_driver: DesignerAppDriver) -> None:
-    """UC-DSN-003: DrawingInspector Render drop shadow defaults False and commits atomic undo/redo."""
+    """UC-DSN-003: DrawingInspector Render drop shadow defaults inherited (False) and commits atomic undo/redo."""
     driver = designer_driver
 
-    driver.step("Step 1: Add animated drawing and verify draw_shadow defaults to False")
+    driver.step("Step 1: Add animated drawing and verify draw_shadow defaults to None (effective False)")
     _verify_ellipse_movement_section(driver=driver)
     bird = driver.context.get_drawing(drawing_id="bird_1")
     assert bird is not None
     assert isinstance(bird, AnimatedSpriteDrawingModel)
-    assert bird.draw_shadow is False
+    assert bird.draw_shadow is None
 
     driver.step("Step 2: Toggle Render drop shadow checkbox via DrawingInspector and verify Undo/Redo")
     driver.set_drawing_draw_shadow(enabled=True)
     assert bird.draw_shadow is True
     driver.undo()
-    assert bird.draw_shadow is False
+    assert bird.draw_shadow is None
     driver.redo()
     assert bird.draw_shadow is True
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-DSN-003")
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-012", hash="88d6f")
+def test_inspector_drawing_manifest_defaults_override_reset_and_save(designer_driver: DesignerAppDriver) -> None:
+    """UC-DSN-003: DrawingVisualSection inherits manifest defaults, overrides, resets, and saves cleanly."""
+    import yaml
+
+    from pacdesigner.state.scene_io import SceneIO
+
+    driver = designer_driver
+    assert driver.context.project_root is not None
+    manifest_dir = driver.context.project_root / "assets" / "shared" / "sprites" / "bird"
+    manifest_dir.mkdir(parents=True, exist_ok=True)
+    (manifest_dir / "bird.yaml").write_text(
+        "sprite_id: bird\n"
+        "image: bird.png\n"
+        "frame_size:\n  width: 32\n  height: 32\n"
+        "defaults:\n  draw_shadow: true\n  anchor_offset_y: 8\n  elevation: 55\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    driver.step("Step 1: Load animated drawing referencing manifest with defaults and verify (Inherited) state")
+    _verify_ellipse_movement_section(driver=driver)
+    bird = driver.context.get_drawing(drawing_id="bird_1")
+    assert isinstance(bird, AnimatedSpriteDrawingModel)
+    bird.image = "shared/sprites/bird/bird.yaml"
+    driver.select_tree_item(item_id="player")
+    driver.select_tree_item(item_id="bird_1")
+    assert driver.get_drawing_visual_display_state() == (True, 8, 55, "(Inherited)", "(Inherited)", "(Inherited)")
+
+    driver.step("Step 2: Override draw_shadow=False and elevation=0, verify YAML persists explicit overrides only")
+    driver.set_drawing_draw_shadow(enabled=False)
+    driver.edit_drawing_vertical_offsets(elevation=0)
+    assert driver.get_drawing_visual_display_state() == (False, 8, 0, "(Override)", "(Inherited)", "(Override)")
+
+    out_yaml = driver.context.project_root / "test_drawing_overrides.yaml"
+    SceneIO.save_scene(scene=driver.context.scene, target_path=out_yaml)
+    saved_bird = next(
+        d for d in yaml.safe_load(out_yaml.read_text(encoding="utf-8"))["scenery"]["drawings"] if d["id"] == "bird_1"
+    )
+    assert saved_bird["draw_shadow"] is False
+    assert saved_bird["elevation"] == 0
+    assert "anchor_offset_y" not in saved_bird
+
+    driver.step("Step 3: Click Reset buttons to restore None inheritance and verify undo/redo and clean YAML")
+    driver.reset_drawing_visual_override(field="draw_shadow")
+    driver.reset_drawing_visual_override(field="elevation")
+    assert (bird.draw_shadow, bird.elevation) == (None, None)
+    assert driver.get_drawing_visual_display_state() == (True, 8, 55, "(Inherited)", "(Inherited)", "(Inherited)")
+
+    SceneIO.save_scene(scene=driver.context.scene, target_path=out_yaml)
+    saved_after = next(
+        d for d in yaml.safe_load(out_yaml.read_text(encoding="utf-8"))["scenery"]["drawings"] if d["id"] == "bird_1"
+    )
+    assert "draw_shadow" not in saved_after
+    assert "elevation" not in saved_after
+
+    driver.undo()
+    assert bird.elevation == 0

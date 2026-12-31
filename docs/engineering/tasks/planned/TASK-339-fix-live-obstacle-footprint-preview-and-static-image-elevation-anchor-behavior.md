@@ -2,7 +2,7 @@
 id: TASK-339
 title: Fix Live Obstacle Footprint Preview and Static Image Elevation Anchor Behavior
 type: task
-status: planned
+status: ready_to_implement
 task_type: BUG_FIX
 description: "Task TASK-339: Fix Live Obstacle Footprint Preview and Static Image Elevation Anchor Behavior."
 tags: [task, bug_fix]
@@ -11,13 +11,13 @@ tags: [task, bug_fix]
 # TASK-339: Fix Live Obstacle Footprint Preview and Static Image Elevation Anchor Behavior
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** BUG_FIX
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md)
-  - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`P-CDE-QT6-013`, `CDE-PYT-018`, `CDE-TST-001`, `DOC-SPC-002`)
+  - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`P-CDE-QT6-013`, `P-CDE-QT6-014`, `P-DES-ARC-005`, `DES-ARC-004`, `CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`, `DOC-TSK-005`)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `d421781b-9f13-4d61-8c48-551e4c900e90`
+  - **Preparation Conversation ID:** `8833c996-409d-465c-a6cb-5269ad0cc0f4`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-339-thoughts.md](../../../scratch/TASK-339-thoughts.md) (Optional)
@@ -53,50 +53,106 @@ Fix two canvas responsiveness and visual-semantics defects in `pacdesigner` / `p
 2. **Static Image `elevation` vs. Ground Anchor Cross (`StaticImageDrawable` & `pacdesigner`):** Currently, changing `elevation` on a `static_image` keeps the rendered image fixed inside `drawbox` and moves the ground anchor cross downward (`drawbox.bottom_left.y + anchor_offset_y - elevation`). Instead, `anchor_offset_y` should move the ground anchor cross relative to `drawbox.bottom_left.y` (`ground_y = drawbox.bottom_left.y + anchor_offset_y`), while `elevation` keeps the ground anchor cross fixed on the ground plane and shifts the rendered static image (and its canvas visual/hit bounds) upward/downward by `+elevation` — matching the intuitive ground-anchor behavior of `Player`, `animated_sprite`, and `moving_image`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Criterion 1 (e.g., "The CLI command `payment refund <id>` exists")
-- [ ] Criterion 2 (e.g., "Invalid input raises a PaymentValidationError")
-*Note: Focus purely on observable behavior and requirements, not on implementation details.*
+- [ ] **AC-1 (Live Obstacle Footprint Preview & Atomic Undo in `DrawingInspector`):** Adjusting `Depth (Y)` (`obstacle_depth_y`) or `Width (X)` (`obstacle_width`) spinners in `DrawingInspector` updates the hatched obstacle footprint on the canvas immediately on every `valueChanged` event without pushing intermediate undo commands (`P-CDE-QT6-013`). Committing the edit (`editingFinished`) pushes a single atomic `UpdateDrawingObstacleCommand` (`QUndoCommand`) storing the pre-preview baseline so Undo restores the original value and Redo reapplies the new value; toggling `Blocks Character Movement` (`blocks_movement`) likewise commits via `UpdateDrawingObstacleCommand`.
+- [ ] **AC-2 (Canonical `static_image` Ground Pivot & Vertical Elevation Shift in `pacframework`):** For `static_img_object` (`StaticImageDrawable`), `get_ground_pivot()` and `SceneManager.get_active_obstacles()` resolve the ground pivot strictly as `round(drawbox.bottom_left.y + anchor_offset_y)` (unaffected by `elevation`). `StaticImageDrawable.draw()` renders the texture at `drawbox` shifted vertically by `+elevation` via `calculate_drawbox_rect` / `StaticImageRenderer.draw_texture`, and `SceneManager._check_drawing_hotspot` shifts the fallback `drawbox` hit test vertically by `+elevation`.
+- [ ] **AC-3 (1:1 Canvas Visual Parity & Elevation Handle Behavior in `pacdesigner`):** In `pacdesigner`, `project_static_image_drawing` and `StaticDrawing` use the canonical `calculate_drawbox_rect(..., anchor_offset_y=..., elevation=...)` so changing `anchor_offset_y` moves the ground anchor cross (`pivot` / `scene_ground_y`) relative to `drawbox.bottom_left.y`, whereas changing `elevation` (via Inspector spinner or dragging/nudging the `EditorPane` elevation handle) keeps the ground anchor cross fixed on the ground plane and shifts the rendered static image (`drawbox_rect` / `get_bounding_rect()`) upward/downward by `+elevation`.
+- [ ] **AC-4 (Spec, E2E Coverage & Usage Docs Synchronization):** Constraints `F-FW-SCENE-RENDERING-003-C-001`, `F-FW-SCENE-RENDERING-006-C-003`, and `F-DSN-INSPECTOR-004-C-003` are updated in `docs/product/specs/`, their hashes are synchronized in `e2e_coverage.yaml` and `@pytest.mark.constraint(...)` test markers (`DOC-SPC-002`, `DOC-SPC-006`), and user documentation (`docs/user/framework/content-author/scenes-and-rendering.md`, `docs/user/designer/property-inspectors.md`) reflects the corrected `static_img_object` elevation/anchor behavior and live obstacle preview.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-<!-- 
-Architecture and design decisions must be clarified during the review phase. 
-This prevents the agent or developer from making ad-hoc structural decisions during implementation.
-If a decision affects the global architecture, write an ADR first or update the global Guidelines.
--->
-#### Bug Reproduction & Root Cause
-- **Observed Behavior:** ...
-- **Expected Behavior:** ...
-- **Root Cause Hypothesis:** ...
 
-- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
-- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
+#### Bug Reproduction & Root Cause
+- **Observed Behavior:**
+  1. In `DrawingInspector`, `self._obstacle_depth_spin` and `self._obstacle_width_spin` only connect `editingFinished` directly to `self._context.update_drawing_properties(...)`. Stepping spinner arrows or typing values produces no live canvas update until focus leaves the widget, and neither the spinners nor `self._blocks_movement_check` push a `QUndoCommand` onto the undo stack.
+  2. For `static_img_object` drawables, `StaticImageDrawable.__init__`, `SceneManager.get_active_obstacles`, and `project_static_image_drawing` compute `ground_y = drawbox.bottom_left.y + anchor_offset_y - elevation` while `StaticImageDrawable.draw()` and `DrawableElement.draw_game_pane()` render the texture fixed inside `drawbox` (ignoring `elevation`). Consequently, increasing `elevation` moves the ground anchor cross *downward* instead of lifting the rendered image *upward* above a fixed ground anchor.
+- **Expected Behavior:**
+  1. `DrawingInspector` obstacle spinners implement two-tier dispatch (`P-CDE-QT6-013`): live in-place mutation + `drawing_changed` emission on `valueChanged` (guarded by `self._is_previewing`), followed by a single atomic `UpdateDrawingObstacleCommand` on `editingFinished` (and on `blocks_movement` checkbox toggle).
+  2. For `static_img_object`, `anchor_offset_y` shifts the ground anchor cross (`ground_y = drawbox.bottom_left.y + anchor_offset_y`), while `elevation` leaves the ground anchor cross fixed and shifts the rendered image (and fallback hitbox / canvas `drawbox_rect`) vertically by `+elevation`, matching `Player`, `animated_sprite`, and `moving_image`.
+- **Root Cause Hypothesis:**
+  1. `DrawingInspector._setup_obstacle_section` pre-dates `P-CDE-QT6-013` two-tier spinner dispatch and `QUndoCommand` wiring; no `UpdateDrawingObstacleCommand` exists yet.
+  2. During `TASK-336`, `static_image` elevation was modeled by subtracting `elevation` from `ground_y` while keeping `drawbox` unshifted, rather than keeping `ground_y` fixed on the ground plane and shifting the rendered drawbox vertically by `+elevation` in `calculate_drawbox_rect`.
+
+#### Spec Traceability Matrix
+| Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| `F-FW-SCENE-RENDERING-003-C-001` | Constraint | `static_image` `get_ground_pivot()` resolves `round(drawbox.bottom_left.y + anchor_offset_y)` (unaffected by `elevation`, hash `2641b`). | [ ] | [ ] | [x] |
+| `F-FW-SCENE-RENDERING-006-C-003` | Constraint | `calculate_drawbox_rect` applies `+elevation` to `draw_y` and `+anchor_offset_y` to `pivot_y` for 1:1 framework/designer parity (hash `572d9`). | [ ] | [ ] | [x] |
+| `F-DSN-INSPECTOR-004-C-003` | Constraint | `DrawingInspector` obstacle depth/width spinners use two-tier dispatch (`P-CDE-QT6-013`) with live canvas footprint preview and atomic `UpdateDrawingObstacleCommand` undo/redo (hash `b0cfa`). | [ ] | [ ] | [x] |
+
+- **Data Model Changes:** None (existing `DrawingBaseModel.anchor_offset_y`, `elevation`, `blocks_movement`, `obstacle_depth_y`, `obstacle_width` fields are unchanged; nullable `int | None` handling from `TASK-337` is preserved cleanly via explicit `is not None` checks).
+- **Interface & API Changes:**
+  - `src/pacframework/rendering/layout.py`:
+    - Extend `calculate_drawbox_rect(*, bottom_left_x: float, bottom_left_y: float, top_right_x: float, top_right_y: float, anchor_offset_y: float = 0.0, elevation: float = 0.0) -> tuple[float, float, float, float, float, float]` returning `draw_y = float(bottom_left_y) + float(elevation)` and `pivot_y = float(bottom_left_y) + float(anchor_offset_y)`.
+  - `src/pacframework/rendering/static_image_renderer.py`:
+    - Extend `StaticImageRenderer.draw_texture(*, texture: arcade.Texture | None, drawbox: BoundingBox, elevation: float = 0.0) -> None` to forward `elevation=elevation` to `calculate_drawbox_rect(...)`.
+  - `src/pacframework/rendering/drawables/static_image.py`:
+    - `StaticImageDrawable.__init__`: compute `ground_y` via `calculate_drawbox_rect(..., anchor_offset_y=float(effective_anchor_offset_y), elevation=float(effective_elevation))` so `entity.position.y == bottom_left.y + effective_anchor_offset_y`.
+    - `StaticImageDrawable.draw`: pass `elevation=float(effective_elevation)` to `StaticImageRenderer.draw_texture(...)`.
+  - `src/pacframework/core/scene/scene_manager.py`:
+    - `SceneManager.get_active_obstacles`: fallback `ground_pivot_y` (when `entity is None`) computes `float(drawbox.bottom_left.y + (drawing.anchor_offset_y if drawing.anchor_offset_y is not None else 0))` (removing `- drawing.elevation`).
+    - `SceneManager._check_drawing_hotspot`: fallback `drawbox` hit check (when `entity is None`) shifts vertical bounds by `eff_elev = float(drawing.elevation) if drawing.elevation is not None else 0.0` (`bl.y + eff_elev <= target_point.y <= tr.y + eff_elev`).
+  - `src/pacdesigner/canvaspane/drawing/static_drawing.py`:
+    - `StaticDrawing.compute_ground_position()`: return `y = float(self._drawbox.bottom_left.y) + self._anchor_offset_y`.
+    - `StaticDrawing.get_bounding_rect()`: return `y = float(self._drawbox.bottom_left.y) + self._elevation`.
+  - `src/pacdesigner/canvaspane/registries/drawing_strategies.py`:
+    - `project_static_image_drawing`: call `calculate_drawbox_rect(..., anchor_offset_y=anchor_offset_y, elevation=elevation)` so `by` includes `+elevation` (shifting `drawbox_rect` upward in Qt top-left space) and `pivot_y` includes `+anchor_offset_y` (keeping `scene_ground_y = float(pivot_y)` fixed on the ground plane).
+  - `src/pacdesigner/commands/drawing_commands.py`:
+    - Add `UpdateDrawingObstacleCommand(BaseCommand)` with keyword-only args: `context: DocumentContext`, `drawing_id: str`, `blocks_movement: bool | None = None`, `obstacle_depth_y: int | None = None`, `obstacle_width: int | None = None`, `clear_obstacle_width: bool = False`, `old_blocks_movement: bool | None = None`, `old_obstacle_depth_y: int | None = None`, `old_obstacle_width: int | None = None`, `has_old_obstacle_width: bool = False`, `text: str = "Update Drawing Obstacle"`.
+  - `src/pacdesigner/inspector/drawing_inspector.py`:
+    - Add `self._is_previewing: bool = False`, `self._obstacle_depth_preview_baseline: int | None = None`, `self._obstacle_width_preview_baseline: int | None = None`, `self._has_obstacle_width_baseline: bool = False`.
+    - Guard `refresh()` with `if self._is_previewing: return` (`P-CDE-QT6-013-C-02`).
+    - Connect `_obstacle_depth_spin.valueChanged` -> `_on_obstacle_depth_preview` and `editingFinished` -> `_on_obstacle_depth_committed`.
+    - Connect `_obstacle_width_spin.valueChanged` -> `_on_obstacle_width_preview` and `editingFinished` -> `_on_obstacle_width_committed`.
+    - Route `_on_blocks_movement_toggled` through `UpdateDrawingObstacleCommand`.
+- **Design Decisions & Patterns:**
+  - **Single Source of Truth (`DES-ARC-004`):** Extending `calculate_drawbox_rect` in `pacframework.rendering.layout` guarantees pixel-identical static drawbox elevation and ground-anchor math in both `StaticImageRenderer`/`StaticImageDrawable` and `pacdesigner`'s `project_static_image_drawing`.
+  - **Two-Tier Spinner Dispatch (`P-CDE-QT6-013`):** Mirrors the proven `DrawingVisualSection` pattern (`_is_previewing` guard + pre-preview baseline + atomic `QUndoCommand` on commit) for obstacle depth and width spinners.
+  - **Layer Architecture (`ARC-LAY`):** Strictly downward dependencies (`pacdesigner` -> `pacframework.rendering` -> `pacframework.core`); no circular imports or upward couplings.
+  - **PySide6 Whitelist (`P-CDE-PYT-007`):** Reuses existing `InspectorSpinBox`, `QCheckBox`, and `QUndoCommand` APIs already whitelisted in `pyproject.toml`.
+- **Declarative Overrides & Behavior Suppression:** None required.
 - **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
-    - [ ] **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
-      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
-      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - [ ] **WP2: [Integration / Facade / View / Bug Fix Implementation]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/...`
-      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP3: [Compliance & Full Quality Gate]**
-      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+  - [ ] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
+    - Source: None (failing reproduction tests first)
+    - Tests: `tests/functional/unit/pacframework/rendering/test_layout.py`, `tests/functional/unit/pacframework/rendering/drawables/test_static_image.py`, `tests/functional/unit/pacframework/core/scene/test_scene_manager.py`, `tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py`, `tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py`
+    - Gate: Confirm new reproduction tests fail on current code before fixing -> `git commit` (or proceed directly to WP2 if committing failing tests is undesirable; verify failure explicitly in Section III QA log)
+  - [ ] **WP2: Fix Static Image Elevation & Ground Anchor Parity (`pacframework` + `pacdesigner` Canvas)**
+    - Source: `src/pacframework/rendering/layout.py`, `src/pacframework/rendering/static_image_renderer.py`, `src/pacframework/rendering/drawables/static_image.py`, `src/pacframework/core/scene/scene_manager.py`, `src/pacdesigner/canvaspane/drawing/static_drawing.py`, `src/pacdesigner/canvaspane/registries/drawing_strategies.py`
+    - Tests: `tests/functional/unit/pacframework/rendering/test_layout.py`, `tests/functional/unit/pacframework/rendering/test_static_image_renderer.py`, `tests/functional/unit/pacframework/rendering/drawables/test_static_image.py`, `tests/functional/unit/pacframework/core/scene/test_scene_manager.py`, `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py`, `tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py`
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Fix Live Obstacle Footprint Preview & Atomic Undo (`DrawingInspector` + `UpdateDrawingObstacleCommand`)**
+    - Source: `src/pacdesigner/commands/drawing_commands.py`, `src/pacdesigner/inspector/drawing_inspector.py`
+    - Tests: `tests/functional/unit/pacdesigner/commands/test_drawing_commands.py`, `tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py`
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP4: Spec Synchronization, E2E Tests, `e2e_coverage.yaml` & Usage Documentation**
+    - Source / Docs: `docs/product/specs/fw/FW-SCENE-RENDERING.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/usecases/fw/e2e_coverage.yaml`, `docs/product/usecases/dsn/e2e_coverage.yaml`, `docs/user/framework/content-author/scenes-and-rendering.md`, `docs/user/designer/property-inspectors.md`
+    - Tests: `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`, `tests/functional/unit/pacframework/core/scene/test_entities_render_y_offset.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py`, `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py`
+    - Gate: Targeted E2E pytest + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP5: Compliance, Independent Audit & Full Quality Gate**
+    - Verification: Independent read-only subagent audit against `FW-SCENE-RENDERING`, `DSN-INSPECTOR`, `P-CDE-QT6-013`, `P-DES-ARC-005`, and `DES-ARC-004`, followed by `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
+
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  <!--
-  Mandatory line count check for all targeted source AND test files.
-  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
-  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
-  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
-  -->
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/...` | Source | ... | ... | Keep / Split |
-  | `tests/...` | Test | ... | ... | Keep / Split |
-- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+  | `src/pacframework/rendering/layout.py` | Source | 149 | +8 | Keep (~157 LOC, Green) |
+  | `src/pacframework/rendering/static_image_renderer.py` | Source | 37 | +6 | Keep (~43 LOC, Green) |
+  | `src/pacframework/rendering/drawables/static_image.py` | Source | 148 | +8 | Keep (~156 LOC, Green) |
+  | `src/pacframework/core/scene/scene_manager.py` | Source | 403 | +6 | Keep (~409 LOC, Green) |
+  | `src/pacdesigner/canvaspane/drawing/static_drawing.py` | Source | 168 | +4 | Keep (~172 LOC, Green) |
+  | `src/pacdesigner/canvaspane/registries/drawing_strategies.py` | Source | 333 | +4 | Keep (~337 LOC, Green) |
+  | `src/pacdesigner/inspector/drawing_inspector.py` | Source | 433 | +55 | Keep (~488 LOC, Green) |
+  | `src/pacdesigner/commands/drawing_commands.py` | Source | 615 | +65 | Cohesive (~680 LOC, Soft Advisory; single-responsibility drawing commands module) |
+  | `tests/functional/unit/pacframework/rendering/test_layout.py` | Test | 205 | +35 | Keep (~240 LOC, Green) |
+  | `tests/functional/unit/pacframework/rendering/test_static_image_renderer.py` | Test | 21 | +20 | Keep (~41 LOC, Green) |
+  | `tests/functional/unit/pacframework/rendering/drawables/test_static_image.py` | Test | 111 | +35 | Keep (~146 LOC, Green) |
+  | `tests/functional/unit/pacframework/core/scene/test_scene_manager.py` | Test | 160 | +35 | Keep (~195 LOC, Green) |
+  | `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py` | Test | 308 | +0 | Keep (~308 LOC, Green; hash sync only) |
+  | `tests/functional/unit/pacframework/core/scene/test_entities_render_y_offset.py` | Test | 48 | +0 | Keep (~48 LOC, Green; hash sync only) |
+  | `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py` | Test | 153 | +25 | Keep (~178 LOC, Green) |
+  | `tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py` | Test | 155 | +35 | Keep (~190 LOC, Green) |
+  | `tests/functional/unit/pacdesigner/commands/test_drawing_commands.py` | Test | 250 | +55 | Keep (~305 LOC, Green) |
+  | `tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py` | Test | 222 | +65 | Keep (~287 LOC, Green) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py` | E2E Test | 210 | +30 | Keep (~240 LOC, Green) |
+  | `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py` | E2E Test | 397 | +25 | Keep (~422 LOC, Green) |
+- **ADR Reference:** N/A (bug fix aligning `static_img_object` with `DES-ARC-004` canonical layout parity and `DrawingInspector` with `P-CDE-QT6-013`).
 
 ---
 

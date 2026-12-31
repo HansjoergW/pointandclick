@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T06:49:32.640111+00:00",
+  "generated_at": "2026-12-31T09:06:18.884838+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -850,7 +850,7 @@
     "src/pacframework/core/scene/drawings.py": {
       "summary": "Base drawing data models for scenes and scenery.",
       "layer": "core",
-      "hash": "sha256:d2db383c0c7e205d298ab8785ca038afc87900689f8486464f63774db9c4ec09",
+      "hash": "sha256:e51bda9b0b2647d48cb45bfdafa1ec7f80da7077e6fd0f4867f8709d7be27bad",
       "symbols": [
         "DrawingBaseModel",
         "PerspectiveScalingModel",
@@ -879,7 +879,7 @@
     "src/pacframework/core/scene/models.py": {
       "summary": "Data models for scenes, scenery layers, and scene world bounds.",
       "layer": "core",
-      "hash": "sha256:6dc92fce39fd536715688f65c7bae7207ee273d1451618a5198892c37124b547",
+      "hash": "sha256:5d4b6f0a69940eaa3736caf43916a1d6551341d0a6fc8f2f5c408e051be484e0",
       "symbols": [
         "DrawingModel",
         "PlayerSceneModel",
@@ -895,7 +895,7 @@
     "src/pacframework/core/scene/scene_manager.py": {
       "summary": "Scene Manager — Manages the state of the active gameplay scene.",
       "layer": "core",
-      "hash": "sha256:5bd9bd2398bfaf7932fba5a0af8f26f88c6c62a3dc557cfd3c7c6e6284a42cb2",
+      "hash": "sha256:73000adc5d99250777efbf7ba1afe98f492925c4e8634ef5d372838c18fc6434",
       "symbols": [
         "SceneManager",
         "evaluate_condition"
@@ -1064,7 +1064,7 @@
     "src/pacframework/presentation/coordinators/scene_coordinator.py": {
       "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
       "layer": "presentation",
-      "hash": "sha256:1c363b193a6f25ded4918b2057f7086bd4f9afcf335db92f5e6f8e2811f9a3f0",
+      "hash": "sha256:73e3ea192ecea7b6e2e5007d46b1482ee0ea5c79bc5e2d75c9bc7a05f296c4c9",
       "symbols": [
         "SceneTransitionCoordinator"
       ]
@@ -1318,19 +1318,23 @@
     "src/pacframework/rendering/animation/__init__.py": {
       "summary": "",
       "layer": "rendering",
-      "hash": "sha256:67be5634367acff1d562a63f5b91b9facd271ee17fe2c8fa5d7f3e833ed7f3eb",
+      "hash": "sha256:121a5cbe3af87c93f232f2cb9969ca49b341b8b16c410d5c04052259be050f4f",
       "symbols": [
         "AnimationAction",
         "Direction",
         "ManifestSpriteSheet",
+        "ResolvedSpriteVisuals",
+        "SpriteDefaultsModel",
         "SpriteSheetAnimationProvider",
-        "dump_sprite_manifest_yaml"
+        "dump_sprite_manifest_yaml",
+        "load_sprite_manifest_defaults",
+        "resolve_sprite_visuals"
       ]
     },
     "src/pacframework/rendering/animation/manifest.py": {
       "summary": "Manifest-based Sprite Sheet — Parser and texture supplier for custom JSON-defined layout spritesheets.",
       "layer": "rendering",
-      "hash": "sha256:dd069e653f4a1230604dca03afeae27c0cae6b1a82fe4bd14813450fecc38af5",
+      "hash": "sha256:5afe6496a08d7ca99ed318c0c1f7f4f5c6db469b6d5db7680214539171712530",
       "symbols": [
         "ManifestSpriteSheet"
       ]
@@ -1338,12 +1342,16 @@
     "src/pacframework/rendering/animation/models.py": {
       "summary": "Pydantic data models and YAML serialization helpers for sprite-sheet animation manifests.",
       "layer": "rendering",
-      "hash": "sha256:c8ec2f88a4d7040b5ecb6b0a36b9a074dadc67c9825a626232986e5b616ccb4e",
+      "hash": "sha256:8aaec987bad76f25e13dc470034c13b1bb4870904a5269698827d59b115cb309",
       "symbols": [
         "AnimationConfigModel",
         "FrameSizeModel",
+        "ResolvedSpriteVisuals",
+        "SpriteDefaultsModel",
         "SpriteManifestModel",
-        "dump_sprite_manifest_yaml"
+        "dump_sprite_manifest_yaml",
+        "load_sprite_manifest_defaults",
+        "resolve_sprite_visuals"
       ]
     },
     "src/pacframework/rendering/animation/provider.py": {
@@ -1364,7 +1372,7 @@
     "src/pacframework/rendering/drawables/animated_sprite.py": {
       "summary": "Animated sprite scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:980c59b6939062f8afb8b9576364e2f4064a6a098efc4e6483f65c15ef30e1c3",
+      "hash": "sha256:89287a2d0e17d5f274f7840cc32e37f1a0b84aa1f1eb667cd9027196d1a9a8c7",
       "symbols": [
         "AnimatedSpriteDrawable",
         "AnimatedSpriteDrawingModel"
@@ -1381,7 +1389,7 @@
     "src/pacframework/rendering/drawables/moving_image.py": {
       "summary": "Moving image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:41211ec26f92bde7227cb7b0e9f3ebd2f446bd3ab0a1ada141b7807d537fb48f",
+      "hash": "sha256:78c2e77181854bd385ea4d0f3fd5a862cb94dbcbe9e0da194fc7ddcef8f354f0",
       "symbols": [
         "MovingImageDrawable",
         "MovingImageDrawingModel"
@@ -1398,7 +1406,7 @@
     "src/pacframework/rendering/drawables/static_image.py": {
       "summary": "Static image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:20dbb9b86e5e807934bf3118d98678117293f554907cb10dbbde18c7bdb8a5e1",
+      "hash": "sha256:50c6583c8dfd7d791e10ff7f0b680e6d077348bbe480037d87ff50278f173638",
       "symbols": [
         "StaticImageDrawable",
         "StaticImageDrawingModel"
@@ -1934,7 +1942,7 @@
     "src/pacdesigner/canvaspane/projection/drawable_projection.py": {
       "summary": "Drawable projection functions for static images, animated sprites, and player character.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:a686e68a9d44387f3bf2891c4d7f21e8f56655a9785dfe8e4c9df243ec89095d",
+      "hash": "sha256:c32568aefc753b103919df4054a841d0d05cf70171b364fff690f03a831ce51e",
       "symbols": [
         "create_drawable_element",
         "create_player_element"
@@ -1992,7 +2000,7 @@
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:244a25024c9ea36b3b99751162688ddfaa3c2f372b4d1b7680ab670ebe8a06c1",
+      "hash": "sha256:8335cab75551f017081359aa5a4c7a33e3624c870e13b0ea51e35340fa293d33",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"
@@ -2092,7 +2100,7 @@
     "src/pacdesigner/commands/drawing_commands.py": {
       "summary": "Reversible commands for scene drawing manipulations and dynamic component lifecycle.",
       "layer": "designer.commands",
-      "hash": "sha256:2dd2d29e97959c6620e75ea9a552ecfd8d0cf3819835f3e0eceb3a5b2fcc0a7f",
+      "hash": "sha256:e6658dc9bf1aef19e0e49a90856ad76d3de03826ecf3d0cbc1701815b529e989",
       "symbols": [
         "AddDrawingCommand",
         "AttachEntityComponentCommand",
@@ -2148,7 +2156,7 @@
     "src/pacdesigner/commands/scene_property_commands.py": {
       "summary": "Commands for mutating scene-level environment, audio, player, and entrances properties.",
       "layer": "designer.commands",
-      "hash": "sha256:2306ed4395db3e42c8210121807cc3ed624622d5855e861056964b83f8acb514",
+      "hash": "sha256:b5f90a11a9294fcae17615afa506132a5c1039e663a0d753ed1a9b3f1dc05e98",
       "symbols": [
         "RemoveEntranceCommand",
         "SetEntranceCommand",
@@ -2416,7 +2424,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:cf2b0e4f7608e37bd02b67f1f559febb859d0615e766894e9d830ccd2660c2e6",
+      "hash": "sha256:92d938a57ca42d6319dfac29f7f60c27835c02e15a7f0983e38692cd206626ba",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2586,7 +2594,7 @@
     "src/pacdesigner/inspector/player/player_inspector.py": {
       "summary": "PlayerInspector configuring player start position, state, and perspective scaling.",
       "layer": "designer.inspector",
-      "hash": "sha256:c11025eddd2d13e4527b4f57e1bfb51ed7872a0a20074a70d0de89f29b703717",
+      "hash": "sha256:b89787dddfe9db17ea28a1dbf8494aaf916e12ae7810266294d0339d68296498",
       "symbols": [
         "PlayerInspector"
       ]
@@ -2598,6 +2606,15 @@
       "symbols": [
         "HotspotPolygonAdapter",
         "WalkboxPolygonAdapter"
+      ]
+    },
+    "src/pacdesigner/inspector/sprite_visual_override_widgets.py": {
+      "summary": "Reusable inherit/override row widgets for Sprite-Sheet Manifest visual properties.",
+      "layer": "designer.inspector",
+      "hash": "sha256:4b854cfd55cfa573777f2406d00048ee5e2a2722f2e07bda9820669d4c0eca77",
+      "symbols": [
+        "OverrideCheckBoxRow",
+        "OverrideSpinBoxRow"
       ]
     },
     "src/pacdesigner/inspector/walkbox_inspector.py": {

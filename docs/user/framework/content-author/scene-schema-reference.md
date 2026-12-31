@@ -40,9 +40,9 @@ This page provides a consolidated reference of all declarative configuration fie
 | `entrances` | `dict[str, EntranceModel] \| None` | `None` | Map of origin scene/entrance IDs to `{position: PixelPoint, direction: str \| None}`. |
 | `perspective_scaling` | `PerspectiveScalingModel \| None` | `None` | Optional player-specific perspective scaling override (`y_near`, `scale_near`, `y_far`, `scale_far`). |
 | `is_inheriting_perspective` | `bool` | `true` | When `true` and `perspective_scaling` is omitted, inherits `scenery.perspective_scaling`; when `false`, disables perspective scaling. |
-| `draw_shadow` | `bool` | `false` | Opt-in flag controlling whether `EntitySpriteRenderer` renders a ground drop shadow under the player in this scene. |
-| `anchor_offset_y` | `int` | `0` | Vertical pixels from bottom of player sprite frame to feet ground-contact line (scales with `Perspective Scaling`). |
-| `elevation` | `int` | `0` | Hover height in unscaled virtual pixels above the ground plane without altering ground-plane Z-order sorting. |
+| `draw_shadow` | `bool \| None` | `None` *(inherits manifest)* | Optional per-scene override for player ground drop shadow; `None` inherits from player `Sprite-Sheet Manifest` `defaults` (fallback `false`). |
+| `anchor_offset_y` | `int \| None` | `None` *(inherits manifest)* | Optional per-scene override for vertical pixels from frame bottom to feet ground-contact line (scales with `Perspective Scaling`); `None` inherits from manifest `defaults` (fallback `0`). |
+| `elevation` | `int \| None` | `None` *(inherits manifest)* | Optional per-scene override for hover height in unscaled virtual pixels above the ground plane; `None` inherits from manifest `defaults` (fallback `0`). |
 
 ### `WalkboxModel` (`player.walkboxes[*]`)
 
@@ -93,8 +93,8 @@ This page provides a consolidated reference of all declarative configuration fie
 | `id` | `str \| None` | `None` | Optional unique identifier for cutscene targeting, audio emitter binding, and hotspot attachment. |
 | `type` | `str` | *(required)* | Discriminator: `static_img_object`, `animated_sprite`, or `moving_image`. |
 | `visible_if` | `str \| None` | `None` | Optional Ink variable condition (`!flag` / `not flag` supported). |
-| `anchor_offset_y` | `int` | `0` | Vertical pixels from bottom of frame/drawbox to the object's ground-contact base line (scales with perspective on entities). |
-| `elevation` | `int` | `0` | Hover height in unscaled virtual pixels above the ground plane without altering ground-plane Z-order sorting. |
+| `anchor_offset_y` | `int \| None` | `None` *(inherits manifest / `0`)* | Optional vertical pixels from bottom of frame/drawbox to the object's ground-contact base line; `None` inherits from `Sprite-Sheet Manifest` `defaults` on `animated_sprite` or resolves to `0` on static/moving images. |
+| `elevation` | `int \| None` | `None` *(inherits manifest / `0`)* | Optional hover height in unscaled virtual pixels above the ground plane; `None` inherits from `Sprite-Sheet Manifest` `defaults` on `animated_sprite` or resolves to `0` on static/moving images. |
 | `blocks_movement` | `bool` | `false` | Marks the drawable as a walkbox pathfinding obstacle. |
 | `obstacle_depth_y` | `int` | `6` | Vertical depth of the blocking obstacle footprint in virtual pixels. |
 | `obstacle_width` | `int \| None` | `None` | Optional explicit obstacle footprint width override in virtual pixels. |
@@ -112,7 +112,7 @@ This page provides a consolidated reference of all declarative configuration fie
 | `animated_sprite` | `scale` | `float` | `1.5` | Base visual scale factor. |
 | `animated_sprite` | `speed` | `float` | `100.0` | Movement speed in virtual pixels per second. |
 | `animated_sprite` | `movement` | `MovementConfig` | *(required)* | Autonomous movement controller (`patrol`, `ellipse`, or `stationary`). |
-| `animated_sprite` | `draw_shadow` | `bool` | `false` | Opt-in ground drop-shadow rendering flag. |
+| `animated_sprite` | `draw_shadow` | `bool \| None` | `None` *(inherits manifest)* | Optional per-scene override for ground drop shadow; `None` inherits from `Sprite-Sheet Manifest` `defaults` (fallback `false`). |
 | `animated_sprite` | `perspective_scaling` | `PerspectiveScalingModel \| None` | `None` | Optional entity-level perspective scaling override. |
 | `animated_sprite` | `is_inheriting_perspective` | `bool` | `true` | Inherit `scenery.perspective_scaling` when `perspective_scaling` is omitted. |
 | `moving_image` | `image`, `object_id` | `str`, `str \| None` | *(required)*, `None` | Standalone image or `Object-Sheet Manifest` + region key. |

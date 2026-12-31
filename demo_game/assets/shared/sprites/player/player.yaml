@@ -3,6 +3,10 @@ image: player_sheet.png
 frame_size:
   width: 64
   height: 64
+defaults:
+  draw_shadow: false
+  anchor_offset_y: 0
+  elevation: 0
 animations:
   # 1-Frame Idle Keyframes (Column 0 of walk rows)
   idle_north:

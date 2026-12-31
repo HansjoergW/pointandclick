@@ -123,7 +123,7 @@ Common `DrawingBaseModel` fields:
 - `visible_if`: Conditional visibility expression.
 - `blocks_movement`: Marks the drawable as a walkbox obstacle (with `obstacle_width`, `obstacle_depth_y`).
 - `hotspot`: Optional embedded `HotspotModel` bound directly to the drawable.
-- `draw_shadow` *(on `animated_sprite`, `moving_image`, and `player`)*: Opt-in boolean (default `false`) controlling ground drop-shadow rendering. On every scene load/transition, `SceneTransitionCoordinator` applies `player.draw_shadow` to the player entity so each room can independently enable or suppress the player's shadow.
+- `draw_shadow` *(on `animated_sprite`, `moving_image`, and `player`)*: Controls ground drop-shadow rendering. On `player` and `animated_sprite`, this field is nullable (`None` inherits from the `Sprite-Sheet Manifest` `defaults:` block, falling back to `false`); explicit scene values (`true` or `false`) override the manifest default. On `moving_image`, it defaults to `false`. On every scene load/transition, `SceneTransitionCoordinator` resolves and applies `player`'s effective `draw_shadow`, `anchor_offset_y`, and `elevation`.
 
 Rendering is delegated to stateless renderers (`StaticImageRenderer`, `EntitySpriteRenderer`).
 
@@ -139,6 +139,10 @@ image: "player.png"
 frame_size:
   width: 64
   height: 64
+defaults:
+  draw_shadow: true
+  anchor_offset_y: 8
+  elevation: 0
 animations:
   idle_south:
     frames: [[0, 10]]
@@ -157,6 +161,13 @@ animations:
     fps: 2
     loop: true
 ```
+
+### Manifest Rendering Defaults & 3-Tier Scene Override Precedence (`F-FW-SCENE-RENDERING-005`)
+- `SpriteManifestModel` accepts an optional `defaults:` block (`SpriteDefaultsModel`) declaring global rendering defaults for `draw_shadow` (`bool`, default `false`), `anchor_offset_y` (`int`, default `0`), and `elevation` (`int`, default `0`).
+- When a `Player` or `animated_sprite` drawing omits any of these fields in `scene.yaml` (`None`), both `pacframework` runtime (`SceneTransitionCoordinator`, `AnimatedSpriteDrawable`) and `pacdesigner` canvas projections resolve effective values via the canonical 3-tier chain (`resolve_sprite_visuals`):
+  1. **Scene override** (`scene.player.*` or `drawing.*`, including explicit `false` or `0`)
+  2. **Sprite-Sheet Manifest `defaults:`** (`ManifestSpriteSheet.manifest_defaults` / `load_sprite_manifest_defaults`)
+  3. **Engine fallback** (`draw_shadow: false`, `anchor_offset_y: 0`, `elevation: 0`)
 
 ### Animation Naming & Rest Fallback
 - `ManifestSpriteSheet` caches textures per animation key, supporting `[col, row]` coordinates or linear frame indices.

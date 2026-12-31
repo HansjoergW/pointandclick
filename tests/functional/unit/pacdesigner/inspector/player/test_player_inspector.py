@@ -103,11 +103,11 @@ def test_player_inspector_three_mode_perspective_and_info_notice(qapp: QApplicat
 
 @pytest.mark.constraint("F-DSN-INSPECTOR-009-C-005", hash="379ce")
 def test_player_inspector_draw_shadow_checkbox_and_undo_redo(qapp: object) -> None:
-    """Verify PlayerInspector Render drop shadow checkbox defaults False and supports atomic undo/redo."""
+    """Verify PlayerInspector Render drop shadow checkbox defaults inherited (False) and supports atomic undo/redo."""
     context = DocumentContext()
     inspector = PlayerInspector(context=context)
 
-    assert context.scene.player.draw_shadow is False
+    assert context.scene.player.draw_shadow is None
     assert inspector._draw_shadow_chk.text() == "Render drop shadow"
     assert inspector._draw_shadow_chk.isChecked() is False
     assert context.undo_stack.count() == 0
@@ -118,7 +118,7 @@ def test_player_inspector_draw_shadow_checkbox_and_undo_redo(qapp: object) -> No
 
     context.undo_stack.undo()
     inspector.refresh()
-    assert context.scene.player.draw_shadow is False
+    assert context.scene.player.draw_shadow is None
     assert inspector._draw_shadow_chk.isChecked() is False
     assert context.undo_stack.count() == 1
 
@@ -135,8 +135,8 @@ def test_player_inspector_anchor_offset_y_and_elevation_undo_redo(qapp: object) 
     context = DocumentContext()
     inspector = PlayerInspector(context=context)
 
-    assert context.scene.player.anchor_offset_y == 0
-    assert context.scene.player.elevation == 0
+    assert context.scene.player.anchor_offset_y is None
+    assert context.scene.player.elevation is None
     assert inspector._anchor_offset_y_spin.value() == 0
     assert inspector._elevation_spin.value() == 0
     assert context.undo_stack.count() == 0
@@ -152,7 +152,7 @@ def test_player_inspector_anchor_offset_y_and_elevation_undo_redo(qapp: object) 
 
     context.undo_stack.undo()
     inspector.refresh()
-    assert context.scene.player.anchor_offset_y == 0
+    assert context.scene.player.anchor_offset_y is None
     assert inspector._anchor_offset_y_spin.value() == 0
 
     # Elevation preview + commit + undo/redo
@@ -164,10 +164,81 @@ def test_player_inspector_anchor_offset_y_and_elevation_undo_redo(qapp: object) 
 
     context.undo_stack.undo()
     inspector.refresh()
-    assert context.scene.player.elevation == 0
+    assert context.scene.player.elevation is None
     assert inspector._elevation_spin.value() == 0
 
     context.undo_stack.redo()
     inspector.refresh()
     assert context.scene.player.elevation == 35
     assert inspector._elevation_spin.value() == 35
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-009-C-007", hash="3e8f2")
+def test_player_inspector_manifest_inherit_override_reset_and_yaml_save(tmp_path: Path, qapp: object) -> None:
+    """PlayerInspector displays manifest defaults, resets overrides atomically, and omits None on YAML save."""
+    import yaml
+
+    from pacdesigner.state.scene_io import SceneIO
+
+    player_dir = tmp_path / "assets" / "shared" / "sprites" / "player"
+    player_dir.mkdir(parents=True)
+    (player_dir / "player.yaml").write_text(
+        "sprite_id: player\n"
+        "image: player.png\n"
+        "frame_size:\n  width: 64\n  height: 64\n"
+        "defaults:\n  draw_shadow: true\n  anchor_offset_y: 10\n  elevation: 20\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    context = DocumentContext()
+    context.set_project_root(project_root=tmp_path)
+    inspector = PlayerInspector(context=context)
+    inspector.show()
+
+    # Displays inherited manifest defaults
+    assert inspector._draw_shadow_chk.isChecked() is True
+    assert inspector._draw_shadow_row.status_label.text() == "(Inherited)"
+    assert inspector._draw_shadow_row.reset_button.isEnabled() is False
+    assert inspector._anchor_offset_y_spin.value() == 10
+    assert inspector._anchor_offset_y_row.status_label.text() == "(Inherited)"
+    assert inspector._elevation_spin.value() == 20
+    assert inspector._elevation_row.status_label.text() == "(Inherited)"
+
+    # Override draw_shadow to False and anchor_offset_y to 0 -> persisted explicitly
+    inspector._draw_shadow_chk.setChecked(False)
+    assert context.scene.player.draw_shadow is False
+    assert inspector._draw_shadow_row.status_label.text() == "(Override)"
+    assert inspector._draw_shadow_row.reset_button.isEnabled() is True
+
+    inspector._anchor_offset_y_spin.setValue(0)
+    inspector._anchor_offset_y_spin.editingFinished.emit()
+    assert context.scene.player.anchor_offset_y == 0
+    assert inspector._anchor_offset_y_row.status_label.text() == "(Override)"
+
+    out_yaml = tmp_path / "scene.yaml"
+    SceneIO.save_scene(scene=context.scene, target_path=out_yaml)
+    saved = yaml.safe_load(out_yaml.read_text(encoding="utf-8"))
+    assert saved["player"]["draw_shadow"] is False
+    assert saved["player"]["anchor_offset_y"] == 0
+    assert "elevation" not in saved["player"]
+
+    # Reset buttons restore None atomically with undo/redo
+    inspector._draw_shadow_row.reset_button.click()
+    assert context.scene.player.draw_shadow is None
+    assert inspector._draw_shadow_chk.isChecked() is True
+    assert inspector._draw_shadow_row.status_label.text() == "(Inherited)"
+
+    inspector._anchor_offset_y_row.reset_button.click()
+    assert context.scene.player.anchor_offset_y is None
+    assert inspector._anchor_offset_y_spin.value() == 10
+
+    SceneIO.save_scene(scene=context.scene, target_path=out_yaml)
+    saved_after_reset = yaml.safe_load(out_yaml.read_text(encoding="utf-8"))
+    assert "draw_shadow" not in saved_after_reset["player"]
+    assert "anchor_offset_y" not in saved_after_reset["player"]
+
+    context.undo_stack.undo()
+    inspector.refresh()
+    assert context.scene.player.anchor_offset_y == 0
+    assert inspector._anchor_offset_y_row.status_label.text() == "(Override)"

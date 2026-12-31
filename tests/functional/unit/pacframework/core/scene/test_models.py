@@ -131,14 +131,26 @@ def test_player_scene_model_walkboxes_validation() -> None:
 
 
 @pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-006", hash="76ca5")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-005-C-006", hash="a0db0")
 def test_player_scene_model_draw_shadow_default_and_override() -> None:
-    """PlayerSceneModel defaults draw_shadow to False and accepts explicit True."""
+    """PlayerSceneModel defaults visual overrides to None (inherit) and serializes explicit values."""
     tri = PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0), PixelPoint(x=50, y=100)])
     wb = WalkboxModel(id="main", polygon=tri)
 
     default_player = PlayerSceneModel(walkboxes=[wb])
-    assert default_player.draw_shadow is False
+    assert default_player.draw_shadow is None
+    assert default_player.anchor_offset_y is None
+    assert default_player.elevation is None
+    dumped_default = default_player.model_dump(exclude_none=True)
+    assert "draw_shadow" not in dumped_default
+    assert "anchor_offset_y" not in dumped_default
+    assert "elevation" not in dumped_default
 
-    shadow_player = PlayerSceneModel(walkboxes=[wb], draw_shadow=True)
-    assert shadow_player.draw_shadow is True
-    assert shadow_player.model_dump()["draw_shadow"] is True
+    override_player = PlayerSceneModel(walkboxes=[wb], draw_shadow=False, anchor_offset_y=0, elevation=25)
+    assert override_player.draw_shadow is False
+    assert override_player.anchor_offset_y == 0
+    assert override_player.elevation == 25
+    dumped_override = override_player.model_dump(exclude_none=True)
+    assert dumped_override["draw_shadow"] is False
+    assert dumped_override["anchor_offset_y"] == 0
+    assert dumped_override["elevation"] == 25

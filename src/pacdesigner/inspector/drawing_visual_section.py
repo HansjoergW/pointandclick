@@ -25,8 +25,16 @@ from pacdesigner.commands.drawing_commands import (
 from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
 from pacdesigner.dialogs.spritesheet_picker import SpriteSheetPicker
 from pacdesigner.inspector.numeric_spinbox import InspectorDoubleSpinBox, InspectorSpinBox
+from pacdesigner.inspector.sprite_visual_override_widgets import (
+    OverrideCheckBoxRow,
+    OverrideSpinBoxRow,
+)
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.exceptions import EngineError
+from pacframework.rendering.animation.models import (
+    SpriteDefaultsModel,
+    load_sprite_manifest_defaults,
+)
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
@@ -55,8 +63,6 @@ class DrawingVisualSection(QGroupBox):
         self._context: DocumentContext = context
         self._current_object_id: str | None = None
         self._is_previewing: bool = False
-        self._anchor_preview_baseline: int | None = None
-        self._elevation_preview_baseline: int | None = None
 
         form = QFormLayout(self)
         self._init_asset_and_drawbox(form=form)
@@ -111,28 +117,36 @@ class DrawingVisualSection(QGroupBox):
     def _init_entity_properties(self, *, form: QFormLayout) -> None:
         """Initialize anchor offset Y, elevation, scale, speed, and shadow controls."""
         # Anchor Offset Y (two-tier spinner dispatch per P-CDE-QT6-013)
-        self._anchor_offset_y_spin = InspectorSpinBox(parent=self)
-        self._anchor_offset_y_spin.setRange(-9999, 9999)
-        self._anchor_offset_y_spin.setSingleStep(1)
-        self._anchor_offset_y_spin.setToolTip(
-            "Vertical pixels from bottom of sprite/drawbox to the object's ground-contact base line"
+        self._anchor_offset_y_row = OverrideSpinBoxRow(
+            minimum=-9999,
+            maximum=9999,
+            step=1,
+            tooltip="Vertical pixels from bottom of sprite/drawbox to the object's ground-contact base line",
+            parent=self,
         )
-        self._anchor_offset_y_spin.valueChanged.connect(lambda val: self._on_anchor_offset_y_preview(value=val))
-        self._anchor_offset_y_spin.editingFinished.connect(
-            lambda: self._on_anchor_offset_y_committed(value=self._anchor_offset_y_spin.value())
+        self._anchor_offset_y_spin = self._anchor_offset_y_row.spinbox
+        self._anchor_offset_y_row.preview_changed.connect(lambda val: self._on_anchor_offset_y_preview(value=val))
+        self._anchor_offset_y_row.override_committed.connect(
+            lambda val, old_val: self._on_anchor_offset_y_committed(value=val, old_value=old_val)
         )
-        form.addRow("Anchor Offset Y:", self._anchor_offset_y_spin)
+        self._anchor_offset_y_row.reset_requested.connect(self._on_anchor_offset_y_reset)
+        form.addRow("Anchor Offset Y:", self._anchor_offset_y_row)
 
         # Elevation (two-tier spinner dispatch per P-CDE-QT6-013)
-        self._elevation_spin = InspectorSpinBox(parent=self)
-        self._elevation_spin.setRange(-9999, 9999)
-        self._elevation_spin.setSingleStep(1)
-        self._elevation_spin.setToolTip("Hover height in virtual pixels above the ground plane")
-        self._elevation_spin.valueChanged.connect(lambda val: self._on_elevation_preview(value=val))
-        self._elevation_spin.editingFinished.connect(
-            lambda: self._on_elevation_committed(value=self._elevation_spin.value())
+        self._elevation_row = OverrideSpinBoxRow(
+            minimum=-9999,
+            maximum=9999,
+            step=1,
+            tooltip="Hover height in virtual pixels above the ground plane",
+            parent=self,
         )
-        form.addRow("Elevation:", self._elevation_spin)
+        self._elevation_spin = self._elevation_row.spinbox
+        self._elevation_row.preview_changed.connect(lambda val: self._on_elevation_preview(value=val))
+        self._elevation_row.override_committed.connect(
+            lambda val, old_val: self._on_elevation_committed(value=val, old_value=old_val)
+        )
+        self._elevation_row.reset_requested.connect(self._on_elevation_reset)
+        form.addRow("Elevation:", self._elevation_row)
 
         # Scale factor
         self._scale_spin = InspectorDoubleSpinBox(parent=self)
@@ -151,9 +165,11 @@ class DrawingVisualSection(QGroupBox):
         form.addRow("Speed (px/s):", self._speed_spin)
 
         # Draw shadow
-        self._draw_shadow_chk = QCheckBox("Render drop shadow", self)
-        self._draw_shadow_chk.toggled.connect(lambda val: self._on_draw_shadow_toggled(checked=val))
-        form.addRow("Shadow:", self._draw_shadow_chk)
+        self._draw_shadow_row = OverrideCheckBoxRow(label="Render drop shadow", parent=self)
+        self._draw_shadow_chk = self._draw_shadow_row.checkbox
+        self._draw_shadow_row.override_toggled.connect(lambda val: self._on_draw_shadow_toggled(checked=val))
+        self._draw_shadow_row.reset_requested.connect(self._on_draw_shadow_reset)
+        form.addRow("Shadow:", self._draw_shadow_row)
 
         # Load-time orientation mirroring (static & moving images only)
         self._build_flip_controls(form=form)
@@ -203,8 +219,8 @@ class DrawingVisualSection(QGroupBox):
         image_text: str,
         is_static: bool,
         drawbox: list[int] | None,
-        anchor_offset_y: int = 0,
-        elevation: int = 0,
+        anchor_offset_y: int | None = None,
+        elevation: int | None = None,
         object_id: str | None = None,
         scale: float | None = None,
         speed: float | None = None,
@@ -241,18 +257,29 @@ class DrawingVisualSection(QGroupBox):
             self._y2_spin.setValue(drawbox[3])
             self._y2_spin.blockSignals(False)
 
-        self._anchor_offset_y_spin.blockSignals(True)
-        self._anchor_offset_y_spin.setValue(anchor_offset_y)
-        self._anchor_offset_y_spin.blockSignals(False)
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        supports_inherit = isinstance(drawing, AnimatedSpriteDrawingModel)
+        defaults = SpriteDefaultsModel()
+        if supports_inherit and image_text and image_text != "(None)":
+            resolved_manifest = self._context.resolve_asset_path(relative_path=image_text)
+            if resolved_manifest is not None:
+                defaults = load_sprite_manifest_defaults(manifest_path=resolved_manifest)
 
-        self._elevation_spin.blockSignals(True)
-        self._elevation_spin.setValue(elevation)
-        self._elevation_spin.blockSignals(False)
+        self._anchor_offset_y_row.sync_state(
+            override_value=anchor_offset_y,
+            inherited_value=defaults.anchor_offset_y,
+            supports_inherit=supports_inherit,
+        )
+        self._elevation_row.sync_state(
+            override_value=elevation,
+            inherited_value=defaults.elevation,
+            supports_inherit=supports_inherit,
+        )
 
         # Dynamic entity properties
         self._scale_spin.setVisible(not is_static)
         self._speed_spin.setVisible(not is_static)
-        self._draw_shadow_chk.setVisible(not is_static)
+        self._draw_shadow_row.setVisible(not is_static)
 
         if not is_static:
             self._scale_spin.blockSignals(True)
@@ -263,9 +290,11 @@ class DrawingVisualSection(QGroupBox):
             self._speed_spin.setValue(float(speed) if speed is not None else 0.0)
             self._speed_spin.blockSignals(False)
 
-            self._draw_shadow_chk.blockSignals(True)
-            self._draw_shadow_chk.setChecked(bool(draw_shadow) if draw_shadow is not None else False)
-            self._draw_shadow_chk.blockSignals(False)
+            self._draw_shadow_row.sync_state(
+                override_value=draw_shadow,
+                inherited_value=defaults.draw_shadow,
+                supports_inherit=supports_inherit,
+            )
 
         self._sync_flip_controls(
             is_flippable=is_flippable,
@@ -442,8 +471,6 @@ class DrawingVisualSection(QGroupBox):
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if drawing is None:
             return
-        if self._anchor_preview_baseline is None:
-            self._anchor_preview_baseline = drawing.anchor_offset_y
         self._is_previewing = True
         try:
             drawing.anchor_offset_y = value
@@ -451,24 +478,31 @@ class DrawingVisualSection(QGroupBox):
         finally:
             self._is_previewing = False
 
-    def _on_anchor_offset_y_committed(self, *, value: int) -> None:
+    def _on_anchor_offset_y_committed(self, *, value: int, old_value: int | None) -> None:
         """Commit anchor_offset_y edit via atomic UpdateDrawingVerticalOffsetsCommand."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
-        if drawing is None:
-            self._anchor_preview_baseline = None
-            return
-        old_val = (
-            self._anchor_preview_baseline if self._anchor_preview_baseline is not None else drawing.anchor_offset_y
-        )
-        self._anchor_preview_baseline = None
-        if old_val == value:
+        if drawing is None or old_value == value:
             return
         cmd = UpdateDrawingVerticalOffsetsCommand(
             context=self._context,
             drawing_id=self._drawing_id,
             anchor_offset_y=value,
-            old_anchor_offset_y=old_val,
+            old_anchor_offset_y=old_value,
+            has_old_anchor_offset_y=True,
             text="Update Drawing Anchor Offset Y",
+        )
+        self._context.push_command(command=cmd)
+
+    def _on_anchor_offset_y_reset(self) -> None:
+        """Reset drawing anchor_offset_y back to None (inherited) via atomic command."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if drawing is None or drawing.anchor_offset_y is None:
+            return
+        cmd = UpdateDrawingVerticalOffsetsCommand(
+            context=self._context,
+            drawing_id=self._drawing_id,
+            clear_anchor_offset_y=True,
+            text="Reset Drawing Anchor Offset Y to Inherited",
         )
         self._context.push_command(command=cmd)
 
@@ -477,8 +511,6 @@ class DrawingVisualSection(QGroupBox):
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if drawing is None:
             return
-        if self._elevation_preview_baseline is None:
-            self._elevation_preview_baseline = drawing.elevation
         self._is_previewing = True
         try:
             drawing.elevation = value
@@ -486,24 +518,31 @@ class DrawingVisualSection(QGroupBox):
         finally:
             self._is_previewing = False
 
-    def _on_elevation_committed(self, *, value: int) -> None:
+    def _on_elevation_committed(self, *, value: int, old_value: int | None) -> None:
         """Commit elevation edit via atomic UpdateDrawingVerticalOffsetsCommand."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
-        if drawing is None:
-            self._elevation_preview_baseline = None
-            return
-        old_val = (
-            self._elevation_preview_baseline if self._elevation_preview_baseline is not None else drawing.elevation
-        )
-        self._elevation_preview_baseline = None
-        if old_val == value:
+        if drawing is None or old_value == value:
             return
         cmd = UpdateDrawingVerticalOffsetsCommand(
             context=self._context,
             drawing_id=self._drawing_id,
             elevation=value,
-            old_elevation=old_val,
+            old_elevation=old_value,
+            has_old_elevation=True,
             text="Update Drawing Elevation",
+        )
+        self._context.push_command(command=cmd)
+
+    def _on_elevation_reset(self) -> None:
+        """Reset drawing elevation back to None (inherited) via atomic command."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if drawing is None or drawing.elevation is None:
+            return
+        cmd = UpdateDrawingVerticalOffsetsCommand(
+            context=self._context,
+            drawing_id=self._drawing_id,
+            clear_elevation=True,
+            text="Reset Drawing Elevation to Inherited",
         )
         self._context.push_command(command=cmd)
 
@@ -526,6 +565,19 @@ class DrawingVisualSection(QGroupBox):
             context=self._context,
             drawing_id=self._drawing_id,
             draw_shadow=bool(checked),
+        )
+        self._context.push_command(command=cmd)
+
+    def _on_draw_shadow_reset(self) -> None:
+        """Reset drawing draw_shadow back to None (inherited) via atomic command."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if not isinstance(drawing, AnimatedSpriteDrawingModel) or drawing.draw_shadow is None:
+            return
+        cmd = UpdateDrawingShadowCommand(
+            context=self._context,
+            drawing_id=self._drawing_id,
+            draw_shadow=None,
+            text="Reset Drawing Drop Shadow to Inherited",
         )
         self._context.push_command(command=cmd)
 

@@ -10,9 +10,14 @@ from typing import Any
 
 import arcade
 
-from pacframework.core.json.loader import BINARY_IMAGE_EXTENSIONS
+from pacframework.core.json.loader import BINARY_IMAGE_EXTENSIONS, load_data_file
 from pacframework.core.navigation.geometry import Direction
 from pacframework.exceptions import ActionNotAvailableError
+from pacframework.rendering.animation.models import (
+    SpriteDefaultsModel,
+    SpriteManifestModel,
+    load_sprite_manifest_defaults,
+)
 from pacframework.rendering.animation.provider import AnimationAction, SpriteSheetAnimationProvider
 
 logger = logging.getLogger(__name__)
@@ -38,6 +43,7 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
                     break
         self.manifest_path = path
         self.assets_path = assets_path
+        self.manifest_defaults: SpriteDefaultsModel = load_sprite_manifest_defaults(manifest_path=self.manifest_path)
         self._textures_loaded = False
         self.full_sheet: arcade.Texture | None = None
         self.frame_width = 0
@@ -54,9 +60,6 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
         """
         if self._textures_loaded:
             return
-
-        from pacframework.core.json.loader import load_data_file
-        from pacframework.rendering.animation.models import SpriteManifestModel
 
         try:
             raw_data = load_data_file(path=self.manifest_path)

@@ -87,10 +87,15 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         clear_perspective_scaling: bool = False,
         is_inheriting_perspective: bool | None = None,
         draw_shadow: bool | None = None,
+        clear_draw_shadow: bool = False,
         anchor_offset_y: int | None = None,
+        clear_anchor_offset_y: bool = False,
         elevation: int | None = None,
+        clear_elevation: bool = False,
         old_anchor_offset_y: int | None = None,
+        has_old_anchor_offset_y: bool = False,
         old_elevation: int | None = None,
+        has_old_elevation: bool = False,
         text: str = "Update Player Properties",
     ) -> None:
         """Initialize UpdatePlayerPropertyCommand.
@@ -102,11 +107,16 @@ class UpdatePlayerPropertyCommand(BaseCommand):
             perspective_scaling: New PerspectiveScalingModel (or None to leave unchanged).
             clear_perspective_scaling: When True, removes perspective scaling from player.
             is_inheriting_perspective: Optional new scene perspective inheritance flag.
-            draw_shadow: Optional new drop-shadow rendering flag.
-            anchor_offset_y: Optional new vertical anchor offset in pixels.
-            elevation: Optional new hover elevation in virtual pixels.
+            draw_shadow: Optional new drop-shadow rendering override.
+            clear_draw_shadow: When True, clears draw_shadow override back to None (inherit).
+            anchor_offset_y: Optional new vertical anchor offset override in pixels.
+            clear_anchor_offset_y: When True, clears anchor_offset_y override back to None (inherit).
+            elevation: Optional new hover elevation override in virtual pixels.
+            clear_elevation: When True, clears elevation override back to None (inherit).
             old_anchor_offset_y: Optional explicit baseline anchor_offset_y for two-tier preview commits.
+            has_old_anchor_offset_y: When True, uses ``old_anchor_offset_y`` even when it is ``None``.
             old_elevation: Optional explicit baseline elevation for two-tier preview commits.
+            has_old_elevation: When True, uses ``old_elevation`` even when it is ``None``.
             text: Command description text.
         """
         super().__init__(context=context, text=text)
@@ -118,9 +128,18 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         self._clear_scaling: bool = clear_perspective_scaling
         self._update_scaling: bool = perspective_scaling is not None or clear_perspective_scaling
         self._new_inherit: bool | None = is_inheriting_perspective
+
         self._new_draw_shadow: bool | None = draw_shadow
+        self._clear_draw_shadow: bool = clear_draw_shadow
+        self._update_draw_shadow: bool = draw_shadow is not None or clear_draw_shadow
+
         self._new_anchor_offset_y: int | None = anchor_offset_y
+        self._clear_anchor_offset_y: bool = clear_anchor_offset_y
+        self._update_anchor_offset_y: bool = anchor_offset_y is not None or clear_anchor_offset_y
+
         self._new_elevation: int | None = elevation
+        self._clear_elevation: bool = clear_elevation
+        self._update_elevation: bool = elevation is not None or clear_elevation
 
         player = context.scene.player
         self._old_start: PixelPoint | None = player.start_point
@@ -129,24 +148,31 @@ class UpdatePlayerPropertyCommand(BaseCommand):
             player.perspective_scaling.model_copy(deep=True) if player.perspective_scaling else None
         )
         self._old_inherit: bool = player.is_inheriting_perspective
-        self._old_draw_shadow: bool = player.draw_shadow
-        self._old_anchor_offset_y: int = (
-            old_anchor_offset_y if old_anchor_offset_y is not None else player.anchor_offset_y
+        self._old_draw_shadow: bool | None = player.draw_shadow
+        self._old_anchor_offset_y: int | None = (
+            old_anchor_offset_y
+            if (has_old_anchor_offset_y or old_anchor_offset_y is not None)
+            else player.anchor_offset_y
         )
-        self._old_elevation: int = old_elevation if old_elevation is not None else player.elevation
+        self._old_elevation: int | None = (
+            old_elevation if (has_old_elevation or old_elevation is not None) else player.elevation
+        )
 
     @override
     def redo(self) -> None:
         """Apply player property modifications."""
         target_scaling = None if self._clear_scaling else self._new_scaling
+        target_shadow = None if self._clear_draw_shadow else self._new_draw_shadow
+        target_anchor = None if self._clear_anchor_offset_y else self._new_anchor_offset_y
+        target_elevation = None if self._clear_elevation else self._new_elevation
         self._apply(
             start=self._new_start,
             action=self._new_action,
             scaling=target_scaling,
             is_inheriting_perspective=self._new_inherit,
-            draw_shadow=self._new_draw_shadow,
-            anchor_offset_y=self._new_anchor_offset_y,
-            elevation=self._new_elevation,
+            draw_shadow=target_shadow,
+            anchor_offset_y=target_anchor,
+            elevation=target_elevation,
         )
 
     @override
@@ -157,9 +183,9 @@ class UpdatePlayerPropertyCommand(BaseCommand):
             action=self._old_action,
             scaling=self._old_scaling,
             is_inheriting_perspective=self._old_inherit if self._new_inherit is not None else None,
-            draw_shadow=self._old_draw_shadow if self._new_draw_shadow is not None else None,
-            anchor_offset_y=self._old_anchor_offset_y if self._new_anchor_offset_y is not None else None,
-            elevation=self._old_elevation if self._new_elevation is not None else None,
+            draw_shadow=self._old_draw_shadow,
+            anchor_offset_y=self._old_anchor_offset_y,
+            elevation=self._old_elevation,
         )
 
     def _apply(
@@ -182,11 +208,11 @@ class UpdatePlayerPropertyCommand(BaseCommand):
             self._context.scene.player.perspective_scaling = scaling.model_copy(deep=True) if scaling else None
         if is_inheriting_perspective is not None:
             self._context.scene.player.is_inheriting_perspective = is_inheriting_perspective
-        if draw_shadow is not None:
+        if self._update_draw_shadow:
             self._context.scene.player.draw_shadow = draw_shadow
-        if anchor_offset_y is not None:
+        if self._update_anchor_offset_y:
             self._context.scene.player.anchor_offset_y = anchor_offset_y
-        if elevation is not None:
+        if self._update_elevation:
             self._context.scene.player.elevation = elevation
         self._context._set_dirty(is_dirty=True)
         self._context.environment_changed.emit()

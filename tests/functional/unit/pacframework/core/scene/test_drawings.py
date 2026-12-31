@@ -62,3 +62,18 @@ def test_drawing_base_model_dict_serialization():
     dumped = drawing.model_dump(exclude_none=True)
     assert dumped["hotspot"]["name"] == "Gem Ring"
     assert dumped["hotspot"]["actions"]["use"] == "pickup_ring"
+    assert "anchor_offset_y" not in dumped
+    assert "elevation" not in dumped
+
+
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-005-C-006", hash="a0db0")
+def test_drawing_base_model_nullable_vertical_offsets() -> None:
+    """DrawingBaseModel defaults anchor_offset_y and elevation to None and preserves explicit 0."""
+    inherited = DrawingBaseModel(id="prop_a")
+    assert inherited.anchor_offset_y is None
+    assert inherited.elevation is None
+
+    explicit_zero = DrawingBaseModel(id="prop_b", anchor_offset_y=0, elevation=0)
+    dumped = explicit_zero.model_dump(exclude_none=True)
+    assert dumped["anchor_offset_y"] == 0
+    assert dumped["elevation"] == 0

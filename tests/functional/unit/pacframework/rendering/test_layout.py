@@ -109,7 +109,7 @@ class TestCalculateEntityShadowRect:
 class TestCalculateDrawboxRect:
     """Test suite for calculate_drawbox_rect."""
 
-    @pytest.mark.constraint("F-FW-SCENE-RENDERING-006-C-003", hash="5d991")
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-006-C-003", hash="572d9")
     def test_drawbox_bounds_and_ground_pivot(self) -> None:
         """Verify drawbox rectangle and bottom-center ground pivot."""
         draw_x, draw_y, width, height, pivot_x, pivot_y = calculate_drawbox_rect(

@@ -8,6 +8,10 @@ from pacdesigner.canvaspane.elements.player_element import PlayerCharacterElemen
 from pacdesigner.canvaspane.registries import create_projected_drawing
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.drawings import DrawingBaseModel, resolve_perspective_scaling
+from pacframework.rendering.animation.models import (
+    load_sprite_manifest_defaults,
+    resolve_sprite_visuals,
+)
 
 
 def create_drawable_element(
@@ -64,11 +68,20 @@ def create_player_element(
         return None
 
     player_manifest = context.resolve_asset_path(relative_path="shared/sprites/player/player.yaml")
+    manifest_defaults = (
+        load_sprite_manifest_defaults(manifest_path=player_manifest) if player_manifest is not None else None
+    )
+    resolved_visuals = resolve_sprite_visuals(
+        draw_shadow=player_config.draw_shadow,
+        anchor_offset_y=player_config.anchor_offset_y,
+        elevation=player_config.elevation,
+        manifest_defaults=manifest_defaults,
+    )
     drawing = AnimatedDrawing(
         manifest_path=player_manifest,
-        draw_shadow=player_config.draw_shadow,
-        anchor_offset_y=float(player_config.anchor_offset_y),
-        elevation=float(player_config.elevation),
+        draw_shadow=resolved_visuals.draw_shadow,
+        anchor_offset_y=float(resolved_visuals.anchor_offset_y),
+        elevation=float(resolved_visuals.elevation),
     )
     scene_start_y = float(player_config.start_point.y)
     spawn_point = QPointF(float(player_config.start_point.x), scene_height - scene_start_y)

@@ -284,3 +284,62 @@ def test_scene_coordinator_applies_player_anchor_offset_y_and_elevation_per_scen
     coord.change_scene(target_scene="room_ground", player_pos=Point(x=100.0, y=150.0))
     assert coordinator_deps["player"].anchor_offset_y == 0.0
     assert coordinator_deps["player"].elevation == 0.0
+
+
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-005-C-005", hash="7590d")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-005-C-006", hash="a0db0")
+def test_scene_coordinator_inherits_player_manifest_defaults_and_overrides(
+    coordinator_deps: dict[str, MagicMock],
+    tmp_path,
+) -> None:
+    """SceneTransitionCoordinator inherits Player visuals from ManifestSpriteSheet and applies scene overrides."""
+    from pacframework.rendering.animation.manifest import ManifestSpriteSheet
+
+    manifest_file = tmp_path / "player.yaml"
+    manifest_file.write_text(
+        "sprite_id: player\n"
+        "image: player.png\n"
+        "frame_size:\n  width: 64\n  height: 64\n"
+        "defaults:\n  draw_shadow: true\n  anchor_offset_y: 10\n  elevation: 24\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    coordinator_deps["player"].animator = ManifestSpriteSheet(manifest_path=manifest_file)
+
+    mock_bus = MagicMock(spec=EventBus)
+    coord = SceneTransitionCoordinator(
+        scene_manager=coordinator_deps["scene_manager"],
+        player=coordinator_deps["player"],
+        camera_controller=coordinator_deps["camera_controller"],
+        viewport_coordinator=coordinator_deps["viewport_coordinator"],
+        cutscene_runner=coordinator_deps["cutscene_runner"],
+        config=coordinator_deps["config"],
+        event_bus=mock_bus,
+    )
+
+    mock_scene = MagicMock()
+    mock_scene.player.perspective_scaling = None
+    mock_scene.player.is_inheriting_perspective = True
+    mock_scene.scenery.perspective_scaling = None
+    mock_scene.scenery.world_bounds = None
+    mock_scene.initial_cutscene = None
+    coordinator_deps["scene_manager"].load_scene.return_value = mock_scene
+    coordinator_deps["scene_manager"].current_scene = None
+
+    # Inherited (all None)
+    mock_scene.player.draw_shadow = None
+    mock_scene.player.anchor_offset_y = None
+    mock_scene.player.elevation = None
+    coord.change_scene(target_scene="room_inherited", player_pos=Point(x=100.0, y=150.0))
+    assert coordinator_deps["player"].draw_shadow is True
+    assert coordinator_deps["player"].anchor_offset_y == 10.0
+    assert coordinator_deps["player"].elevation == 24.0
+
+    # Explicit scene overrides (including False and 0)
+    mock_scene.player.draw_shadow = False
+    mock_scene.player.anchor_offset_y = 0
+    mock_scene.player.elevation = 0
+    coord.change_scene(target_scene="room_override", player_pos=Point(x=100.0, y=150.0))
+    assert coordinator_deps["player"].draw_shadow is False
+    assert coordinator_deps["player"].anchor_offset_y == 0.0
+    assert coordinator_deps["player"].elevation == 0.0

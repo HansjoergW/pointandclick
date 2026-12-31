@@ -43,7 +43,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`ui`](file:///src/pacframework/presentation/ui) | UI Framework package. | `ArcadeGUIElement`, `DefaultDialogUI`, `DefaultInventoryUI`, `DefaultMenuUI` |
 | [`views`](file:///src/pacframework/presentation/views) | Views package for PAC Framework presentation layer. | `LoadSlotCallback`, `MainMenuViewFactory`, `MainMenuViewProtocol`, `PACGameplayView` |
 | [`rendering`](file:///src/pacframework/rendering) | Rendering package exports for pacframework. | `ObjectRegionModel`, `ObjectSheetManifestModel`, `clear_object_sheet_texture_cache`, `load_static_image_texture` |
-| [`animation`](file:///src/pacframework/rendering/animation) | Manifest-based Sprite Sheet — Parser and texture supplier for custom JSON-defined layout spritesheets. | `AnimationAction`, `Direction`, `ManifestSpriteSheet`, `SpriteSheetAnimationProvider` |
+| [`animation`](file:///src/pacframework/rendering/animation) | Manifest-based Sprite Sheet — Parser and texture supplier for custom JSON-defined layout spritesheets. | `AnimationAction`, `Direction`, `ManifestSpriteSheet`, `ResolvedSpriteVisuals` |
 | [`drawables`](file:///src/pacframework/rendering/drawables) | Drawables rendering package. | `AnimatedSpriteDrawable`, `AnimatedSpriteDrawingModel`, `BaseDrawable`, `MovingImageDrawable` |
 
 ### 3. Builders, CLI & Infrastructure (`src/pacframework/`)

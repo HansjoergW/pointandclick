@@ -64,9 +64,12 @@ class StaticImageDrawable(BaseDrawable):
         self.scene_manager: Any = scene_manager
         self._texture: arcade.Texture | None = None
 
+        effective_anchor_offset_y = self.model.anchor_offset_y if self.model.anchor_offset_y is not None else 0
+        effective_elevation = self.model.elevation if self.model.elevation is not None else 0
+
         if self.model.drawbox is not None:
             width = float(self.model.drawbox.top_right.x - self.model.drawbox.bottom_left.x)
-            ground_y = float(self.model.drawbox.bottom_left.y + self.model.anchor_offset_y - self.model.elevation)
+            ground_y = float(self.model.drawbox.bottom_left.y + effective_anchor_offset_y - effective_elevation)
             pos = Point(
                 x=float(self.model.drawbox.bottom_left.x) + width / 2.0,
                 y=ground_y,
@@ -76,8 +79,8 @@ class StaticImageDrawable(BaseDrawable):
 
         self.entity: StaticSceneryEntity = StaticSceneryEntity(
             position=pos,
-            anchor_offset_y=float(self.model.anchor_offset_y),
-            elevation=float(self.model.elevation),
+            anchor_offset_y=float(effective_anchor_offset_y),
+            elevation=float(effective_elevation),
         )
         self._ensure_entity()
 

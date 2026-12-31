@@ -123,3 +123,24 @@ def test_manifest_spritesheet_falls_back_to_assets_path_for_image(tmp_path: Path
         assert len(frames) == 1
     finally:
         win.close()
+
+
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-005-C-005", hash="7590d")
+def test_manifest_spritesheet_eagerly_parses_defaults_without_gpu(tmp_path: Path) -> None:
+    """ManifestSpriteSheet parses manifest_defaults in __init__ without loading textures or requiring OpenGL."""
+    manifest_file = tmp_path / "bat.yaml"
+    manifest_file.write_text(
+        "sprite_id: bat\n"
+        "image: bat.png\n"
+        "frame_size:\n  width: 32\n  height: 32\n"
+        "defaults:\n  draw_shadow: true\n  anchor_offset_y: 6\n  elevation: 95\n"
+        "animations:\n  loop:\n    fps: 8\n    frames: [0]\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    sheet = ManifestSpriteSheet(manifest_path=manifest_file)
+    assert sheet.manifest_defaults.draw_shadow is True
+    assert sheet.manifest_defaults.anchor_offset_y == 6
+    assert sheet.manifest_defaults.elevation == 95
+    assert sheet._textures_loaded is False
