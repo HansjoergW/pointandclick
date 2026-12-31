@@ -2,7 +2,7 @@
 id: TASK-339
 title: Fix Live Obstacle Footprint Preview and Static Image Elevation Anchor Behavior
 type: task
-status: under_review
+status: ready_to_implement
 task_type: BUG_FIX
 description: "Task TASK-339: Fix Live Obstacle Footprint Preview and Static Image Elevation Anchor Behavior."
 tags: [task, bug_fix]
@@ -11,13 +11,13 @@ tags: [task, bug_fix]
 # TASK-339: Fix Live Obstacle Footprint Preview and Static Image Elevation Anchor Behavior
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** BUG_FIX
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`P-CDE-QT6-013`, `P-CDE-QT6-014`, `P-DES-ARC-005`, `DES-ARC-004`, `CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`, `DOC-TSK-005`)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `d421781b-9f13-4d61-8c48-551e4c900e90`
+  - **Preparation Conversation ID:** `8833c996-409d-465c-a6cb-5269ad0cc0f4`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-339-thoughts.md](../../../scratch/TASK-339-thoughts.md) (Optional)
@@ -74,9 +74,9 @@ Fix two canvas responsiveness and visual-semantics defects in `pacdesigner` / `p
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-SCENE-RENDERING-003-C-001` | Constraint | `static_image` `get_ground_pivot()` resolves `round(drawbox.bottom_left.y + anchor_offset_y)` (unaffected by `elevation`). | [ ] | [ ] | [ ] |
-| `F-FW-SCENE-RENDERING-006-C-003` | Constraint | `calculate_drawbox_rect` applies `+elevation` to `draw_y` and `+anchor_offset_y` to `pivot_y` for 1:1 framework/designer parity. | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-004-C-003` | Constraint | `DrawingInspector` obstacle depth/width spinners use two-tier dispatch (`P-CDE-QT6-013`) with live canvas footprint preview and atomic `UpdateDrawingObstacleCommand` undo/redo. | [ ] | [ ] | [ ] |
+| `F-FW-SCENE-RENDERING-003-C-001` | Constraint | `static_image` `get_ground_pivot()` resolves `round(drawbox.bottom_left.y + anchor_offset_y)` (unaffected by `elevation`, hash `2641b`). | [ ] | [ ] | [x] |
+| `F-FW-SCENE-RENDERING-006-C-003` | Constraint | `calculate_drawbox_rect` applies `+elevation` to `draw_y` and `+anchor_offset_y` to `pivot_y` for 1:1 framework/designer parity (hash `572d9`). | [ ] | [ ] | [x] |
+| `F-DSN-INSPECTOR-004-C-003` | Constraint | `DrawingInspector` obstacle depth/width spinners use two-tier dispatch (`P-CDE-QT6-013`) with live canvas footprint preview and atomic `UpdateDrawingObstacleCommand` undo/redo (hash `b0cfa`). | [ ] | [ ] | [x] |
 
 - **Data Model Changes:** None (existing `DrawingBaseModel.anchor_offset_y`, `elevation`, `blocks_movement`, `obstacle_depth_y`, `obstacle_width` fields are unchanged; nullable `int | None` handling from `TASK-337` is preserved cleanly via explicit `is not None` checks).
 - **Interface & API Changes:**
