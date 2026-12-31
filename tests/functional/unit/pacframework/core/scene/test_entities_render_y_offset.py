@@ -7,7 +7,7 @@ from pacframework.rendering.drawables.animated_sprite import (
 )
 
 
-@pytest.mark.constraint("F-FW-SCENE-RENDERING-003-C-001", hash="de334")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-003-C-001", hash="2641b")
 def test_elevation_and_anchor_offset_y_sorting_decoupling() -> None:
     """Sorting pivot uses round(entity.y) strictly, unaffected by anchor_offset_y, elevation, or dynamic drift."""
     entity = MovingEntity(

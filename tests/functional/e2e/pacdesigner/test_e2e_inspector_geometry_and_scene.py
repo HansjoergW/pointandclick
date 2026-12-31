@@ -205,18 +205,79 @@ def test_inspector_entrances_and_parallax_layer_editing(designer_driver: Designe
 @pytest.mark.usecase("UC-DSN-012")
 @pytest.mark.constraint("F-DSN-INSPECTOR-009-C-005", hash="379ce")
 def test_inspector_player_draw_shadow_default_false_and_undo(designer_driver: DesignerAppDriver) -> None:
-    """UC-DSN-012: PlayerInspector Render drop shadow defaults False and supports atomic undo/redo."""
+    """UC-DSN-012: PlayerInspector Render drop shadow defaults inherited (False) and supports atomic undo/redo."""
     driver = designer_driver
 
-    driver.step("Step 1: Select player in hierarchy tree and verify draw_shadow defaults to False")
+    driver.step("Step 1: Select player in hierarchy tree and verify draw_shadow defaults to None")
     driver.select_tree_item(item_id="player")
     assert driver.get_active_inspector_class_name() == "PlayerInspector"
-    assert driver.context.scene.player.draw_shadow is False
+    assert driver.context.scene.player.draw_shadow is None
 
     driver.step("Step 2: Toggle Render drop shadow in PlayerInspector and verify Undo/Redo")
     driver.edit_player_in_inspector(draw_shadow=True)
     assert driver.context.scene.player.draw_shadow is True
     driver.undo()
-    assert driver.context.scene.player.draw_shadow is False
+    assert driver.context.scene.player.draw_shadow is None
     driver.redo()
     assert driver.context.scene.player.draw_shadow is True
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-DSN-012")
+@pytest.mark.constraint("F-DSN-INSPECTOR-009-C-006", hash="2c2fd")
+@pytest.mark.constraint("F-DSN-INSPECTOR-009-C-007", hash="3e8f2")
+def test_inspector_player_offsets_and_manifest_inherit_override_reset(designer_driver: DesignerAppDriver) -> None:
+    """UC-DSN-012: PlayerInspector edits anchor_offset_y/elevation and inherits/resets manifest defaults."""
+    import yaml
+
+    from pacdesigner.state.scene_io import SceneIO
+
+    driver = designer_driver
+    assert driver.context.project_root is not None
+    player_dir = driver.context.project_root / "assets" / "shared" / "sprites" / "player"
+    player_dir.mkdir(parents=True, exist_ok=True)
+    (player_dir / "player.yaml").write_text(
+        "sprite_id: player\n"
+        "image: player.png\n"
+        "frame_size:\n  width: 64\n  height: 64\n"
+        "defaults:\n  draw_shadow: true\n  anchor_offset_y: 10\n  elevation: 20\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    driver.step("Step 1: Select player and verify inherited manifest defaults are displayed")
+    driver.select_tree_item(item_id="player")
+    assert driver.get_player_visual_display_state() == (True, 10, 20, "(Inherited)", "(Inherited)", "(Inherited)")
+
+    driver.step("Step 2: Override draw_shadow, anchor_offset_y, and elevation and verify YAML persistence")
+    driver.edit_player_in_inspector(draw_shadow=False, anchor_offset_y=0, elevation=35)
+    assert driver.get_player_visual_display_state() == (False, 0, 35, "(Override)", "(Override)", "(Override)")
+
+    out_yaml = driver.context.project_root / "test_player_overrides.yaml"
+    SceneIO.save_scene(scene=driver.context.scene, target_path=out_yaml)
+    saved_player = yaml.safe_load(out_yaml.read_text(encoding="utf-8"))["player"]
+    assert saved_player["draw_shadow"] is False
+    assert saved_player["anchor_offset_y"] == 0
+    assert saved_player["elevation"] == 35
+
+    driver.step("Step 3: Reset all three overrides to inherited and verify undo/redo and clean YAML")
+    driver.reset_player_visual_override(field="draw_shadow")
+    driver.reset_player_visual_override(field="anchor_offset_y")
+    driver.reset_player_visual_override(field="elevation")
+    assert (
+        driver.context.scene.player.draw_shadow,
+        driver.context.scene.player.anchor_offset_y,
+        driver.context.scene.player.elevation,
+    ) == (None, None, None)
+    assert driver.get_player_visual_display_state() == (True, 10, 20, "(Inherited)", "(Inherited)", "(Inherited)")
+
+    SceneIO.save_scene(scene=driver.context.scene, target_path=out_yaml)
+    saved_after = yaml.safe_load(out_yaml.read_text(encoding="utf-8"))["player"]
+    assert "draw_shadow" not in saved_after
+    assert "anchor_offset_y" not in saved_after
+    assert "elevation" not in saved_after
+
+    driver.undo()
+    assert driver.context.scene.player.elevation == 35
+    driver.redo()
+    assert driver.context.scene.player.elevation is None

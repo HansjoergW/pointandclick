@@ -163,7 +163,7 @@ covered:
     hash: "a9412"
     by: [UC-FW-004]
   F-FW-SCENE-RENDERING-003-C-001:
-    hash: "de334"
+    hash: "2641b"
     by: [UC-FW-004]
   F-FW-SCENE-RENDERING-003-C-002:
     hash: "753ec"
@@ -203,6 +203,12 @@ covered:
     by: [UC-FW-004]
   F-FW-SCENE-RENDERING-005-C-003:
     hash: "0625e"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-005-C-005:
+    hash: "7590d"
+    by: [UC-FW-004]
+  F-FW-SCENE-RENDERING-005-C-006:
+    hash: "a0db0"
     by: [UC-FW-004]
 
   # --- UC-FW-005 (FW-VIEWPORT-CAMERA) ---
@@ -615,7 +621,7 @@ skipped:
     hash: "317f1"
     reason: "Pure shadow ellipse rect calculation (calculate_entity_shadow_rect) is verified by unit tests."
   F-FW-SCENE-RENDERING-006-C-003:
-    hash: "5d991"
+    hash: "572d9"
     reason: "Pure drawbox and top-left projection math is verified by unit tests."
   F-FW-SCENE-RENDERING-006-C-004:
     hash: "58291"

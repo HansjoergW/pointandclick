@@ -10,6 +10,11 @@ in referenzierten dokumenten vorhanden sind, so dass keine wichtige information 
 
 übersicht dashbaord, so dass man sieht, was für tasks umgesetzt wurden.
 Aufgeteilt nach harness und nicht harness.. 
+-> man sollte sehen, dass haress abnimmt und "feature/bugfix/general" einen grösseren anteil bekommt
+-> vlt. pro Woche aufgeteilt.
+-> also eher ein Verhältnis
+
+
 
 
 Sonst:

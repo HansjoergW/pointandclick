@@ -4,12 +4,15 @@ from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 from PySide6.QtWidgets import QInputDialog, QLabel, QWidget
+from tests.functional.e2e.pacdesigner.support.inspector_visual_driver import (
+    InspectorVisualOverrideDriverMixin,
+)
 
 if TYPE_CHECKING:
     from pacdesigner.app.main_window import MainWindow
 
 
-class InspectorDriverMixin:
+class InspectorDriverMixin(InspectorVisualOverrideDriverMixin):
     """Driver actions for Property Inspector panels, components, and scoped pickers."""
 
     _window: "MainWindow"
@@ -140,6 +143,8 @@ class InspectorDriverMixin:
         y_far: int | None = None,
         scale_far: float | None = None,
         draw_shadow: bool | None = None,
+        anchor_offset_y: int | None = None,
+        elevation: int | None = None,
     ) -> None:
         """Toggle and edit Scene Global Perspective Scaling in SceneEnvironmentInspector."""
         from pacdesigner.inspector.environment.scene_environment_inspector import SceneEnvironmentInspector
@@ -344,6 +349,8 @@ class InspectorDriverMixin:
         y_far: int | None = None,
         scale_far: float | None = None,
         draw_shadow: bool | None = None,
+        anchor_offset_y: int | None = None,
+        elevation: int | None = None,
     ) -> None:
         """Edit start coordinates and perspective scaling in PlayerInspector."""
         from pacdesigner.inspector.player.player_inspector import PlayerInspector
@@ -377,6 +384,12 @@ class InspectorDriverMixin:
             w._scale_far_spin.editingFinished.emit()
         if draw_shadow is not None:
             w._draw_shadow_chk.setChecked(draw_shadow)
+        if anchor_offset_y is not None:
+            w._anchor_offset_y_spin.setValue(anchor_offset_y)
+            w._anchor_offset_y_spin.editingFinished.emit()
+        if elevation is not None:
+            w._elevation_spin.setValue(elevation)
+            w._elevation_spin.editingFinished.emit()
         self._pace("Edited PlayerInspector")
 
     def edit_drawing_visual_and_obstacle(

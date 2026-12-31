@@ -63,11 +63,11 @@ Allow global default rendering settings (`draw_shadow`, `anchor_offset_y`, `elev
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-SCENE-RENDERING-005-C-005` | Constraint | `SpriteManifestModel.defaults` (`SpriteDefaultsModel`), `ManifestSpriteSheet.manifest_defaults`, and GPU-free `load_sprite_manifest_defaults` helper (hash `7590d`). | [ ] | [ ] | [ ] |
-| `F-FW-SCENE-RENDERING-005-C-006` | Constraint | Nullable scene overrides on `PlayerSceneModel`, `AnimatedSpriteDrawingModel`, and `DrawingBaseModel` with canonical 3-tier `resolve_sprite_visuals` precedence (hash `a0db0`). | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-004-C-012` | Constraint | `DrawingVisualSection` displays inherited manifest defaults for `animated_sprite`, provides Reset-to-Inherit controls via atomic `QUndoCommand`s, and omits `None` on save (hash `88d6f`). | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-009-C-007` | Constraint | `PlayerInspector` displays inherited player manifest defaults, provides Reset-to-Inherit controls via atomic `UpdatePlayerPropertyCommand`, and omits `None` on save (hash `3e8f2`). | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-009-C-006` | Constraint | Close existing E2E coverage gap for `PlayerInspector` `Anchor Offset Y` & `Elevation` editing alongside `C-007` (hash `2c2fd`). | [ ] | [ ] | [ ] |
+| `F-FW-SCENE-RENDERING-005-C-005` | Constraint | `SpriteManifestModel.defaults` (`SpriteDefaultsModel`), `ManifestSpriteSheet.manifest_defaults`, and GPU-free `load_sprite_manifest_defaults` helper (hash `7590d`). | [x] | [x] | [x] |
+| `F-FW-SCENE-RENDERING-005-C-006` | Constraint | Nullable scene overrides on `PlayerSceneModel`, `AnimatedSpriteDrawingModel`, and `DrawingBaseModel` with canonical 3-tier `resolve_sprite_visuals` precedence (hash `a0db0`). | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-004-C-012` | Constraint | `DrawingVisualSection` displays inherited manifest defaults for `animated_sprite`, provides Reset-to-Inherit controls via atomic `QUndoCommand`s, and omits `None` on save (hash `88d6f`). | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-009-C-007` | Constraint | `PlayerInspector` displays inherited player manifest defaults, provides Reset-to-Inherit controls via atomic `UpdatePlayerPropertyCommand`, and omits `None` on save (hash `3e8f2`). | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-009-C-006` | Constraint | Close existing E2E coverage gap for `PlayerInspector` `Anchor Offset Y` & `Elevation` editing alongside `C-007` (hash `2c2fd`). | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - `src/pacframework/rendering/animation/models.py`:
@@ -123,7 +123,7 @@ Allow global default rendering settings (`draw_shadow`, `anchor_offset_y`, `elev
     - Source: `src/pacdesigner/inspector/sprite_visual_override_widgets.py` (NEW), `src/pacdesigner/inspector/player/player_inspector.py`, `src/pacdesigner/inspector/drawing_visual_section.py`
     - Tests: `tests/functional/unit/pacdesigner/inspector/test_sprite_visual_override_widgets.py` (NEW), `tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py`, `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: E2E Tests, Use Cases, `e2e_coverage.yaml` & Spec Status Synchronization**
+  - [x] **WP4: E2E Tests, Use Cases, `e2e_coverage.yaml` & Spec Status Synchronization**
     - Source / Docs: `docs/product/specs/fw/FW-SCENE-RENDERING.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/usecases/fw/e2e_coverage.yaml`, `docs/product/usecases/dsn/e2e_coverage.yaml`, affected `UC-FW-*.md` / `UC-DSN-*.md`
     - Tests: `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py`
     - Gate: Targeted E2E pytest + `poetry run python -m tools.ase_compliance e2e-coverage --context fw --only-uncovered` + `dsn` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -222,11 +222,18 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [test_sprite_visual_override_widgets.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_sprite_visual_override_widgets.py)
   - [MODIFY] [test_player_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py)
   - [MODIFY] [test_drawing_visual_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py)
+- [x] **E2E Tests & Drivers (WP4)**
+  - [MODIFY] [gameplay_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/gameplay_driver.py)
+  - [MODIFY] [inspector_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_driver.py)
+  - [MODIFY] [test_e2e_fw_scene_rendering.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py)
+  - [MODIFY] [test_e2e_inspector_drawables_and_components.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py)
+  - [MODIFY] [test_e2e_inspector_geometry_and_scene.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Added `SpriteDefaultsModel`, `ResolvedSpriteVisuals`, `resolve_sprite_visuals`, and GPU-free `load_sprite_manifest_defaults` in `pacframework.rendering.animation.models`. Exposed `ManifestSpriteSheet.manifest_defaults` eagerly in `__init__`. Converted `PlayerSceneModel` (`draw_shadow`, `anchor_offset_y`, `elevation`), `DrawingBaseModel` (`anchor_offset_y`, `elevation`), and `AnimatedSpriteDrawingModel` (`draw_shadow`) to nullable overrides (`None` = inherit). Wired 3-tier resolution in `SceneTransitionCoordinator.change_scene`, `AnimatedSpriteDrawable._ensure_entity`, `StaticImageDrawable`, `MovingImageDrawable`, and `SceneManager` obstacle pivot calculation. All 35 targeted WP1 unit tests and `pacframework` Ruff/Pyright checks pass.
 - **WP2:** Updated `create_player_element` and `project_animated_sprite_drawing` to resolve effective visuals via `load_sprite_manifest_defaults` + `resolve_sprite_visuals`, and safe-defaulted nullable offsets in static/moving image projections. Extended `UpdatePlayerPropertyCommand`, `UpdateDrawingShadowCommand`, and `UpdateDrawingVerticalOffsetsCommand` to support setting, clearing to `None` (inherit), and undoing back to a `None` baseline across two-tier spinner previews.
 - **WP3:** Extracted reusable `OverrideCheckBoxRow` and `OverrideSpinBoxRow` widgets in `src/pacdesigner/inspector/sprite_visual_override_widgets.py` with two-tier spinner dispatch, `(Inherited)` / `(Override)` indicators, and Reset (`↺`) buttons. Integrated into `PlayerInspector` and `DrawingVisualSection` with atomic `QUndoCommand` reset support and clean YAML omission of inherited (`None`) fields.
+- **WP4:** Added FW and DSN E2E tests covering manifest defaults inheritance, explicit `False`/`0` overrides, inspector Reset-to-Inherit buttons, undo/redo, and clean YAML persistence. Synced `FW-SCENE-RENDERING.md`, `DSN-INSPECTOR.md`, `fw/e2e_coverage.yaml`, `dsn/e2e_coverage.yaml`, and spec marker hashes (`DOC-SPC-002` / `DOC-SPC-006` 0 drift).
 
 ---
 
