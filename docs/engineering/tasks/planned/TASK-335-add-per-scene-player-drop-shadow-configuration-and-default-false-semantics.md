@@ -1,0 +1,246 @@
+---
+id: TASK-335
+title: Add Per-Scene Player Drop Shadow Configuration and Default False Semantics
+type: task
+status: ready_to_implement
+task_type: FEATURE_IMPLEMENTATION
+description: "Task TASK-335: Add Per-Scene Player Drop Shadow Configuration and Default False Semantics."
+tags: [task, feature_implementation]
+---
+
+# TASK-335: Add Per-Scene Player Drop Shadow Configuration and Default False Semantics
+
+## metadata
+- **Status:** READY_TO_IMPLEMENT
+- **Task Type:** FEATURE_IMPLEMENTATION
+- **References:** 
+  - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [GAME-WORLD-SHOWCASE.md](../../../product/specs/game/GAME-WORLD-SHOWCASE.md)
+  - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`)
+- **Traceability & History (For Analysis):**
+  - **Preparation Conversation ID:** `21cffb51-b947-47ab-bdaf-c31e9630679d`
+  - **Implementation Conversation ID:** `None`
+  - **Retrospective Conversation ID:** `None`
+  - **Design & Thought Log:** [TASK-335-thoughts.md](../../../scratch/TASK-335-thoughts.md) (Optional)
+  - **Execution Logs Archive:**
+    - Preparation Logs: [TASK-335-preparation-logs.zip](./TASK-335-preparation-logs.zip) (Optional)
+    - Implementation Logs: [TASK-335-logs.zip](./TASK-335-logs.zip) (Created during implementation archiving)
+    - Retrospective Logs: [TASK-335-retro-logs.zip](./TASK-335-retro-logs.zip) (Optional)
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **Strict 3-Stage Orientation Funnel (Module-Map -> AST MCP -> Targeted View):**
+  1. **Bird's Eye:** Consult `docs/product/architecture/module_map.md` or call `call_mcp_tool(ServerName="ast-inspector", ToolName="ast_get_map", Arguments={})` to identify subsystem responsibilities and package entrypoints before touching unfamiliar modules.
+  2. **AST Navigation (MCP Primary):** Explore package inventories, symbol signatures, methods, docstrings, dependencies, refactoring impact, class hierarchies, and test suites directly via `call_mcp_tool(ServerName="ast-inspector", ...)` (`ast_get_map`, `ast_get_modules`, `ast_find_symbol`, `ast_get_outline`, `ast_get_imports`, `ast_get_signature`, `ast_get_body`, `ast_get_callers`, `ast_get_subclasses`, `ast_get_impact`, `ast_find_tests`, `ast_get_test_func`). Fall back to `inspect_ast.py` CLI only if the MCP server is unavailable.
+  3. **Targeted View Only:** Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited. `view_file` is reserved exclusively for pinpointing exact line ranges immediately before applying edits with `replace_file_content`.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+<!--
+To be filled out during the task planning phase and frozen after review. 
+No modifications allowed during implementation without moving the task back to UNDER_REVIEW.
+-->
+
+### 1. Goal
+Enable per-scene declarative `draw_shadow` configuration for the `Player` (`PlayerSceneModel` in `scene.yaml`, runtime `PlayerCharacterEntity` / `SceneManager` wiring, and `pacdesigner` `PlayerInspector`), unify the default value of `draw_shadow` to `False` across both drawables (`AnimatedSpriteDrawingModel`, `MovingImageDrawingModel`, `MovingEntity`) and `Player`, formalize the corresponding constraints in `FW-SCENE-RENDERING` / `DSN-INSPECTOR` (and align `GAME-WORLD-SHOWCASE` / `demo_game` scenes), and document `draw_shadow` in the user documentation under `docs/user/`.
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] **AC-1 (Per-Scene Player Shadow Config):** `PlayerSceneModel` declares `draw_shadow: bool = False`, serialized/deserialized cleanly in `scene.yaml` / `scene.json`.
+- [ ] **AC-2 (Unified Default `False`):** `AnimatedSpriteDrawingModel.draw_shadow`, `MovingImageDrawingModel.draw_shadow`, `PlayerSceneModel.draw_shadow`, `MovingEntity.draw_shadow`, and `PlayerCharacterEntity.draw_shadow` all default to `False`.
+- [ ] **AC-3 (Runtime Scene Transition Wiring):** `SceneTransitionCoordinator` applies `scene_model.player.draw_shadow` to `player.draw_shadow` on every scene load/transition so `EntitySpriteRenderer` renders or suppresses the player's ground drop shadow per scene.
+- [ ] **AC-4 (Scene Designer Inspector & Undo):** `PlayerInspector` exposes a `Render drop shadow` checkbox bound to `player.draw_shadow` (default `False`) backed by `UpdatePlayerPropertyCommand` (atomic redo/undo + in-place refresh); `DrawingVisualSection` defaults unchecked (`False`) when unset; `create_player_element` passes `player_config.draw_shadow` rather than hardcoded `True`.
+- [ ] **AC-5 (Spec & Demo Alignment):** New constraints `F-FW-SCENE-RENDERING-004-C-006`, `F-DSN-INSPECTOR-004-C-011`, and `F-DSN-INSPECTOR-009-C-005` are defined, hash-synced, and covered by unit + E2E tests (`e2e_coverage.yaml`); `GAME-WORLD-SHOWCASE` (`F-GAME-WORLD-SHOWCASE-005-C-003`) and `demo_game/assets/scenes/noir/room_street/scene.yaml` explicitly opt into `draw_shadow: true` for `player` and `old_man`.
+- [ ] **AC-6 (User Documentation & `scene.yaml` Reference Table):** `docs/user/framework/content-author/scene-schema-reference.md` provides a consolidated reference table of all `scene.yaml` configuration options (fields, types, defaults, descriptions), linked from `docs/user/framework/README.md` and `scenes-and-rendering.md`; `draw_shadow` (default `false`) is documented for both drawables and `player` in `scenes-and-rendering.md` and `docs/user/designer/property-inspectors.md`.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+
+#### Spec Traceability Matrix
+| Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| `F-FW-SCENE-RENDERING-004-C-006` | Constraint | `PlayerSceneModel`, `AnimatedSpriteDrawingModel`, and `MovingImageDrawingModel` default `draw_shadow: bool = False`; `SceneTransitionCoordinator` applies `scene_model.player.draw_shadow` per scene. | [ ] | [ ] | [ ] |
+| `F-DSN-INSPECTOR-004-C-011` | Constraint | `DrawingInspector` (`DrawingVisualSection`) exposes `Render drop shadow` checkbox defaulting to `False` with atomic `QUndoCommand`. | [ ] | [ ] | [ ] |
+| `F-DSN-INSPECTOR-009-C-005` | Constraint | `PlayerInspector` exposes `Render drop shadow` checkbox bound to `player.draw_shadow` (default `False`) via `UpdatePlayerPropertyCommand`. | [ ] | [ ] | [ ] |
+| `F-GAME-WORLD-SHOWCASE-005-C-003` | Constraint | Updated wording: `room_street` showcases opt-in `draw_shadow: true` on grounded actors (`player`, `old_man`) vs default shadow-free aerial/ambient drawables. | [ ] | [ ] | [ ] |
+
+- **Data Model Changes:**
+  - `PlayerSceneModel` (`src/pacframework/core/scene/models.py`): add `draw_shadow: bool = Field(default=False, description="Whether to render a ground drop shadow for the player in this scene.")`.
+  - `AnimatedSpriteDrawingModel` (`src/pacframework/rendering/drawables/animated_sprite.py`): change `draw_shadow` default from `True` to `False`.
+  - `MovingImageDrawingModel` (`src/pacframework/rendering/drawables/moving_image.py`): already `default=False` (verified).
+  - `MovingEntity.__init__` and `PlayerCharacterEntity.__init__` (`src/pacframework/core/scene/entities.py`): default `draw_shadow: bool = False` (keyword-only).
+- **Interface & API Changes:**
+  - `UpdatePlayerPropertyCommand.__init__` (`src/pacdesigner/commands/scene_property_commands.py`): add keyword-only parameter `draw_shadow: bool | None = None` with full undo/redo snapshot restoration.
+  - `SceneTransitionCoordinator` (`src/pacframework/presentation/coordinators/scene_coordinator.py`): set `self.player.draw_shadow = scene_model.player.draw_shadow` during scene transition alongside `perspective_scaling`.
+- **Design Decisions & Patterns:**
+  - Opt-in drop shadows (`default=False`) prevent unexpected ground ovals under aerial/ambient/stylized sprites and keep `player` and `drawings` consistent.
+  - `PlayerInspector` follows `P-CDE-QT6-001` / `CDE-QT6-008` (signal blocking in `refresh()`, keyword-only slot `_on_draw_shadow_toggled(*, checked: bool)` connected via explicit lambda adapter).
+  - Consolidated `scene.yaml` reference table lives in a dedicated `docs/user/framework/content-author/scene-schema-reference.md` guide (valid YAML frontmatter per `DOC-GEN-002` / `LL-IMP-023`) linked from `docs/user/framework/README.md` and `scenes-and-rendering.md` to keep `scenes-and-rendering.md` concise and navigable.
+- **Declarative Overrides & Behavior Suppression:**
+  - Drop shadow rendering is controlled strictly via declarative `draw_shadow: bool` fields on `PlayerSceneModel`, `AnimatedSpriteDrawingModel`, and `MovingImageDrawingModel` (no runtime monkey-patching).
+- **Target Files & Work Packages:**
+  - [ ] **WP1: Specification Updates (Spec-First)**
+    - Specs: `docs/product/specs/fw/FW-SCENE-RENDERING.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/specs/game/GAME-WORLD-SHOWCASE.md`
+    - Gate: `poetry run python -m tools.ase_compliance sync-spec-hashes` -> `git commit`
+  - [ ] **WP2: Framework Core Models, Entity Defaults & Scene Transition Wiring**
+    - Source:
+      - `src/pacframework/core/scene/models.py`
+      - `src/pacframework/core/scene/entities.py`
+      - `src/pacframework/rendering/drawables/animated_sprite.py`
+      - `src/pacframework/presentation/coordinators/scene_coordinator.py`
+    - Tests:
+      - `tests/functional/unit/pacframework/core/scene/test_models.py`
+      - `tests/functional/unit/pacframework/core/scene/test_entities.py`
+      - `tests/functional/unit/pacframework/core/scene/test_entities_perspective_scaling.py`
+      - `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py`
+      - `tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py`
+      - `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py`
+      - `tests/functional/unit/pacframework/core/navigation/controllers/test_patrol.py`
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP3: Scene Designer (`pacdesigner`) Player & Drawing Shadow Controls + Projection Alignment**
+    - Source:
+      - `src/pacdesigner/commands/scene_property_commands.py`
+      - `src/pacdesigner/inspector/player/player_inspector.py`
+      - `src/pacdesigner/inspector/drawing_visual_section.py`
+      - `src/pacdesigner/canvaspane/projection/drawable_projection.py`
+    - Tests:
+      - `tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py`
+      - `tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py`
+      - `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py`
+      - `tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py`
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP4: Demo Game Alignment, E2E Tests, Use Cases & `e2e_coverage.yaml`**
+    - Source / Content:
+      - `demo_game/assets/scenes/noir/room_street/scene.yaml`
+      - `demo_game/tests/compliance/test_world_showcase_specs.py`
+    - E2E Tests & Use Cases:
+      - `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py`
+      - `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py`
+      - `tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py`
+      - `docs/product/usecases/fw/e2e_coverage.yaml` & `docs/product/usecases/dsn/e2e_coverage.yaml` (plus corresponding `UC-*.md` scenario updates)
+    - Gate: Targeted E2E pytest + `e2e-coverage` check (`fw` & `dsn`) + `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP5: User Documentation & Consolidated `scene.yaml` Reference Table**
+    - Docs:
+      - `docs/user/framework/content-author/scene-schema-reference.md` (new consolidated `scene.yaml` reference table)
+      - `docs/user/framework/README.md`
+      - `docs/user/framework/content-author/scenes-and-rendering.md`
+      - `docs/user/designer/property-inspectors.md`
+    - Gate: `poetry run python run_qa.py --preflight` -> `git commit`
+  - [ ] **WP6: Compliance, Independent Audit & Full Quality Gate**
+    - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + Independent read-only subagent audit -> final atomic commit
+
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
+  | :--- | :--- | :---: | :---: | :--- |
+  | `src/pacframework/core/scene/models.py` | Source | 152 | +5 | Keep (green zone) |
+  | `src/pacframework/core/scene/entities.py` | Source | 390 | +4 | Keep (green zone) |
+  | `src/pacframework/rendering/drawables/animated_sprite.py` | Source | 180 | +0 | Keep (green zone) |
+  | `src/pacframework/presentation/coordinators/scene_coordinator.py` | Source | 146 | +2 | Keep (green zone) |
+  | `src/pacdesigner/commands/scene_property_commands.py` | Source | 296 | +20 | Keep (green zone) |
+  | `src/pacdesigner/inspector/player/player_inspector.py` | Source | 297 | +30 | Keep (green zone) |
+  | `src/pacdesigner/inspector/drawing_visual_section.py` | Source | 382 | +1 | Keep (green zone) |
+  | `src/pacdesigner/canvaspane/projection/drawable_projection.py` | Source | 77 | +1 | Keep (green zone) |
+  | `tests/functional/unit/pacframework/core/scene/test_models.py` | Test | 111 | +25 | Keep (green zone) |
+  | `tests/functional/unit/pacframework/core/scene/test_entities.py` | Test | 116 | +20 | Keep (green zone) |
+  | `tests/functional/unit/pacframework/core/scene/test_entities_perspective_scaling.py` | Test | 79 | +2 | Keep (green zone) |
+  | `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py` | Test | 35 | +15 | Keep (green zone) |
+  | `tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py` | Test | 167 | +10 | Keep (green zone) |
+  | `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py` | Test | 187 | +25 | Keep (green zone) |
+  | `tests/functional/unit/pacframework/core/navigation/controllers/test_patrol.py` | Test | 68 | +2 | Keep (green zone) |
+  | `tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py` | Test | 143 | +25 | Keep (green zone) |
+  | `tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py` | Test | 87 | +35 | Keep (green zone) |
+  | `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py` | Test | 110 | +20 | Keep (green zone) |
+  | `tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py` | Test | 287 | +15 | Keep (green zone) |
+  | `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py` | E2E Test | 301 | +35 | Keep (green zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py` | E2E Test | 164 | +25 | Keep (green zone) |
+  | `tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py` | E2E Test | 177 | +25 | Keep (green zone) |
+  | `demo_game/tests/compliance/test_world_showcase_specs.py` | Demo Compliance Test | 88 | +5 | Keep (green zone) |
+- **ADR Reference:** None required (extends existing declarative scene & inspector patterns).
+
+---
+
+## II. HOW (Implementation Log)
+<!--
+To be filled out continuously by the executing Agent / Developer during implementation.
+-->
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+*(If deviations were necessary, document them here explicitly with justification)*
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [ ] **Component: [Component Name]**
+  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+
+#### Test Code Changes (New & Modified Tests)
+- [ ] **Unit Tests**
+  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
+- [ ] **Integration & Smoke Tests**
+  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+
+### 3. Execution Log / Notes
+[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+
+---
+
+## III. QA (Validation & Quality Gate)
+<!--
+Executed after implementation is complete to demonstrate compliance with quality standards.
+-->
+
+### 1. Automated Verification
+- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
+- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected.
+- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+
+### 3. Test & Verification Output
+```bash
+# Copy and paste the terminal output of the successful test runs here
+```
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+<!--
+Automatically populated by finalize-task or filled out during task closing.
+Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
+-->
+
+### 1. Quantitative Metrics
+<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
+- **Turns & Steps:** [Turns / Tool Calls]
+- **Tool Distribution:** [Tool Percentages]
+- **Code Churn:** [Lines added/deleted/net]
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:** [Files inspected >= 4 times]
+- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+
+### 3. Detected Recurrences & Lessons Evaluated
+- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+
+### 4. Actionable Lessons Learned for Repository
+<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+<!--
+Steps to execute when closing the task.
+-->
+- [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-335-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+
