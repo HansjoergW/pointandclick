@@ -46,3 +46,4 @@ traceability:
 ## 3. Boundary & Error Scenarios
 - Scene layers and drawables render in deterministic Z-order (background → parallax → Y-sorted entities/drawables → foreground) without mutating simulation state during `on_draw`.
 - Entities with `visible_if` evaluating to `False` are excluded from active rendering.
+- Player and animated/moving drawables default to `draw_shadow: false` and apply explicit per-scene `draw_shadow: true` (`F-FW-SCENE-RENDERING-004-C-006`).

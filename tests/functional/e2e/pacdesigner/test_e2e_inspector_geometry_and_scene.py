@@ -199,3 +199,24 @@ def test_inspector_entrances_and_parallax_layer_editing(designer_driver: Designe
     layer_unscaled = next(ly for ly in driver.context.scene.scenery.layers if ly.id == layer_id)
     assert layer_unscaled.scale_x == pytest.approx(1.0, abs=0.02)
     assert layer_unscaled.scale_y == pytest.approx(1.0, abs=0.02)
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-DSN-012")
+@pytest.mark.constraint("F-DSN-INSPECTOR-009-C-005", hash="379ce")
+def test_inspector_player_draw_shadow_default_false_and_undo(designer_driver: DesignerAppDriver) -> None:
+    """UC-DSN-012: PlayerInspector Render drop shadow defaults False and supports atomic undo/redo."""
+    driver = designer_driver
+
+    driver.step("Step 1: Select player in hierarchy tree and verify draw_shadow defaults to False")
+    driver.select_tree_item(item_id="player")
+    assert driver.get_active_inspector_class_name() == "PlayerInspector"
+    assert driver.context.scene.player.draw_shadow is False
+
+    driver.step("Step 2: Toggle Render drop shadow in PlayerInspector and verify Undo/Redo")
+    driver.edit_player_in_inspector(draw_shadow=True)
+    assert driver.context.scene.player.draw_shadow is True
+    driver.undo()
+    assert driver.context.scene.player.draw_shadow is False
+    driver.redo()
+    assert driver.context.scene.player.draw_shadow is True

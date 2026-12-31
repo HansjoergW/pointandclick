@@ -36,6 +36,7 @@ scenery:
     scale: 1.5
     speed: 50.0
     ground_offset: -10
+    draw_shadow: true
     movement:
       type: patrol
       waypoints:
@@ -141,6 +142,7 @@ player:
     scale_near: 1.5
     y_far: 110
     scale_far: 0.7
+  draw_shadow: true
   initial_action: wait
   entrances:
     room_alley:
