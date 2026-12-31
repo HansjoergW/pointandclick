@@ -27,6 +27,15 @@ class CanvasDriverMixin:
         """Switch active canvas tool (no-op in 3-pane canvas architecture)."""
         self._pace(f"Selected canvas tool: '{tool_id}'")
 
+    def get_drawable_ground_y(self, *, drawing_id: str) -> float:
+        """Return the projected scene_ground_y of a DrawableElement in CanvasSceneModel."""
+        from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
+
+        assert self._scene_model is not None, "CanvasSceneModel is not initialized."
+        elem = self._scene_model.get_element(entity_id=drawing_id)
+        assert isinstance(elem, DrawableElement), f"DrawableElement '{drawing_id}' not found in CanvasSceneModel."
+        return float(elem.scene_ground_y)
+
     def select_walkbox(self) -> None:
         """Select the walkbox item in context and sync canvas pane selection."""
         self._context.set_selection(item_id="walkbox:main")

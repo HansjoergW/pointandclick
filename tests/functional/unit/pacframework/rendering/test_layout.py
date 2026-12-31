@@ -125,6 +125,24 @@ class TestCalculateDrawboxRect:
         assert pivot_x == pytest.approx(170.0)
         assert pivot_y == pytest.approx(45.0)
 
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-006-C-003", hash="572d9")
+    def test_drawbox_anchor_offset_y_and_elevation(self) -> None:
+        """Verify elevation shifts draw_y vertically while anchor_offset_y shifts pivot_y."""
+        draw_x, draw_y, width, height, pivot_x, pivot_y = calculate_drawbox_rect(
+            bottom_left_x=120.0,
+            bottom_left_y=45.0,
+            top_right_x=220.0,
+            top_right_y=195.0,
+            anchor_offset_y=10.0,
+            elevation=25.0,
+        )
+        assert draw_x == pytest.approx(120.0)
+        assert draw_y == pytest.approx(70.0)
+        assert width == pytest.approx(100.0)
+        assert height == pytest.approx(150.0)
+        assert pivot_x == pytest.approx(170.0)
+        assert pivot_y == pytest.approx(55.0)
+
 
 class TestProjectBottomLeftToTopLeft:
     """Test suite for project_bottom_left_to_top_left."""

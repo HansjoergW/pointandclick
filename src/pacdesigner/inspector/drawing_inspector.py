@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 from pacdesigner.commands.drawing_commands import (
     AttachEntityComponentCommand,
     DetachEntityComponentCommand,
+    UpdateDrawingObstacleCommand,
 )
 from pacdesigner.inspector.drawing_audio_section import DrawingAudioSection
 from pacdesigner.inspector.drawing_perspective_section import DrawingPerspectiveSection
@@ -53,6 +54,10 @@ class DrawingInspector(QWidget):
         self._drawing_id: str = drawing_id
         self._context: DocumentContext = context
         self._sections: dict[str, QWidget] = {}
+        self._is_previewing: bool = False
+        self._obstacle_depth_preview_baseline: int | None = None
+        self._obstacle_width_preview_baseline: int | None = None
+        self._has_obstacle_width_baseline: bool = False
 
         self._layout = QVBoxLayout(self)
         self._layout.setContentsMargins(4, 4, 4, 4)
@@ -166,8 +171,9 @@ class DrawingInspector(QWidget):
         self._obstacle_depth_spin = InspectorSpinBox(parent=self._obstacle_box)
         self._obstacle_depth_spin.setRange(0, 999)
         self._obstacle_depth_spin.setSingleStep(1)
+        self._obstacle_depth_spin.valueChanged.connect(lambda val: self._on_obstacle_depth_preview(value=val))
         self._obstacle_depth_spin.editingFinished.connect(
-            lambda: self._on_obstacle_depth_changed(value=self._obstacle_depth_spin.value())
+            lambda: self._on_obstacle_depth_committed(value=self._obstacle_depth_spin.value())
         )
         form.addRow("Depth (Y):", self._obstacle_depth_spin)
 
@@ -175,8 +181,9 @@ class DrawingInspector(QWidget):
         self._obstacle_width_spin.setRange(0, 999)
         self._obstacle_width_spin.setSingleStep(1)
         self._obstacle_width_spin.setSpecialValueText("Auto (Drawbox Width)")
+        self._obstacle_width_spin.valueChanged.connect(lambda val: self._on_obstacle_width_preview(value=val))
         self._obstacle_width_spin.editingFinished.connect(
-            lambda: self._on_obstacle_width_changed(value=self._obstacle_width_spin.value())
+            lambda: self._on_obstacle_width_committed(value=self._obstacle_width_spin.value())
         )
         form.addRow("Width (X):", self._obstacle_width_spin)
 
@@ -248,7 +255,7 @@ class DrawingInspector(QWidget):
 
     def refresh(self) -> None:
         """Update form controls from active drawing model."""
-        if not shiboken6.isValid(self):
+        if self._is_previewing or not shiboken6.isValid(self):
             return
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not drawing:
@@ -419,15 +426,91 @@ class DrawingInspector(QWidget):
         self.refresh()
 
     def _on_blocks_movement_toggled(self, *, checked: bool) -> None:
-        """Update blocks movement collision."""
-        self._context.update_drawing_properties(drawing_id=self._drawing_id, blocks_movement=checked)
-        self._obstacle_box.setVisible(checked)
+        """Commit blocks_movement change via an atomic undoable command."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if drawing is None or drawing.blocks_movement == checked:
+            return
+        cmd = UpdateDrawingObstacleCommand(
+            context=self._context,
+            drawing_id=self._drawing_id,
+            blocks_movement=checked,
+            old_blocks_movement=drawing.blocks_movement,
+        )
+        self._context.undo_stack.push(cmd)
 
-    def _on_obstacle_depth_changed(self, *, value: int) -> None:
-        """Update obstacle depth."""
-        self._context.update_drawing_properties(drawing_id=self._drawing_id, obstacle_depth_y=value)
+    def _on_obstacle_depth_preview(self, *, value: int) -> None:
+        """Live-preview obstacle depth on canvas without pushing an undo command."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if drawing is None:
+            return
+        if self._obstacle_depth_preview_baseline is None:
+            self._obstacle_depth_preview_baseline = drawing.obstacle_depth_y
+        self._is_previewing = True
+        try:
+            drawing.obstacle_depth_y = value
+            self._context.drawing_changed.emit(self._drawing_id)
+        finally:
+            self._is_previewing = False
 
-    def _on_obstacle_width_changed(self, *, value: int) -> None:
-        """Update obstacle width."""
+    def _on_obstacle_depth_committed(self, *, value: int) -> None:
+        """Commit obstacle depth edit as a single atomic undoable command."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if drawing is None:
+            self._obstacle_depth_preview_baseline = None
+            return
+        baseline = (
+            self._obstacle_depth_preview_baseline
+            if self._obstacle_depth_preview_baseline is not None
+            else drawing.obstacle_depth_y
+        )
+        self._obstacle_depth_preview_baseline = None
+        if value == baseline:
+            return
+        cmd = UpdateDrawingObstacleCommand(
+            context=self._context,
+            drawing_id=self._drawing_id,
+            obstacle_depth_y=value,
+            old_obstacle_depth_y=baseline,
+        )
+        self._context.undo_stack.push(cmd)
+
+    def _on_obstacle_width_preview(self, *, value: int) -> None:
+        """Live-preview obstacle width on canvas without pushing an undo command."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if drawing is None:
+            return
+        if not self._has_obstacle_width_baseline:
+            self._obstacle_width_preview_baseline = drawing.obstacle_width
+            self._has_obstacle_width_baseline = True
         width_val = None if value <= 0 else value
-        self._context.update_drawing_properties(drawing_id=self._drawing_id, obstacle_width=width_val)
+        self._is_previewing = True
+        try:
+            drawing.obstacle_width = width_val
+            self._context.drawing_changed.emit(self._drawing_id)
+        finally:
+            self._is_previewing = False
+
+    def _on_obstacle_width_committed(self, *, value: int) -> None:
+        """Commit obstacle width edit as a single atomic undoable command."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if drawing is None:
+            self._obstacle_width_preview_baseline = None
+            self._has_obstacle_width_baseline = False
+            return
+        baseline = (
+            self._obstacle_width_preview_baseline if self._has_obstacle_width_baseline else drawing.obstacle_width
+        )
+        self._obstacle_width_preview_baseline = None
+        self._has_obstacle_width_baseline = False
+        width_val = None if value <= 0 else value
+        if width_val == baseline:
+            return
+        cmd = UpdateDrawingObstacleCommand(
+            context=self._context,
+            drawing_id=self._drawing_id,
+            obstacle_width=width_val,
+            clear_obstacle_width=width_val is None,
+            old_obstacle_width=baseline,
+            has_old_obstacle_width=True,
+        )
+        self._context.undo_stack.push(cmd)

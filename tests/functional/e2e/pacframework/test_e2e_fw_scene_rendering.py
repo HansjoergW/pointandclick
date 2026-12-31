@@ -461,3 +461,35 @@ def test_e2e_fw_sprite_manifest_defaults_and_scene_override_precedence(
     assert driver_ovr.get_player_visual_offsets() == (0.0, 0.0)
     assert driver_ovr.get_entity_draw_shadow(entity_id="npc_manifest_inherited") is False
     assert driver_ovr.get_entity_visual_offsets(entity_id="npc_manifest_inherited") == (0.0, 0.0)
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-FW-004")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-003-C-001", hash="2641b")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-006-C-003", hash="572d9")
+def test_e2e_fw_static_image_elevation_preserves_ground_pivot(
+    gameplay_driver_factory: tuple[Path, Callable[..., GameplayAppDriver]],
+) -> None:
+    """UC-FW-004: Static image elevation shifts rendered drawbox upward without moving ground pivot."""
+    assets_dir, make_driver = gameplay_driver_factory
+
+    def _patch_elevated_static(scene_data: dict[str, Any]) -> None:
+        scene_data["scenery"].setdefault("drawings", []).append(
+            {
+                "id": "elevated_sign",
+                "type": "static_img_object",
+                "image": "objects/static_box.png",
+                "drawbox": [[100, 50], [140, 90]],
+                "anchor_offset_y": 8,
+                "elevation": 30,
+            }
+        )
+
+    patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_patch_elevated_static)
+    driver = make_driver(starting_scene="scene_primary")
+
+    driver.step("Step 1: Render scene and verify static_img_object ground pivot ignores elevation")
+    driver.advance_frames(count=1)
+    driver.render_frame()
+    assert driver.get_entity_visual_offsets(entity_id="elevated_sign") == (8.0, 30.0)
+    assert driver.get_entity_ground_pivot(entity_id="elevated_sign") == 58

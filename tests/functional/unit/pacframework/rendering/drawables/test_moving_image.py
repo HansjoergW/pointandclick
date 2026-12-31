@@ -33,9 +33,9 @@ def test_static_image_drawable_has_static_scenery_entity():
     drawable = StaticImageDrawable(model=model)
     assert isinstance(drawable.entity, StaticSceneryEntity)
     assert drawable.entity.x == 110.0
-    # ground_y = bottom_left.y (50) + anchor_offset_y (5) - elevation (10) = 45
-    assert drawable.entity.y == 45.0
-    assert drawable.get_ground_pivot() == 45
+    # ground_y = bottom_left.y (50) + anchor_offset_y (5) = 55 (unaffected by elevation=10)
+    assert drawable.entity.y == 55.0
+    assert drawable.get_ground_pivot() == 55
 
 
 def test_moving_image_drawable_movement_and_rendering():

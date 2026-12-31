@@ -333,3 +333,76 @@ def test_update_drawing_shadow_and_vertical_offsets_clear_and_undo() -> None:
     assert sprite.elevation == 45
     context.undo_stack.undo()
     assert sprite.elevation is None
+
+
+def test_update_drawing_obstacle_command_undo_redo() -> None:
+    """UpdateDrawingObstacleCommand atomically updates blocks_movement, obstacle_depth_y, and obstacle_width."""
+    from pacdesigner.commands.drawing_commands import UpdateDrawingObstacleCommand
+
+    context = DocumentContext()
+    prop = StaticImageDrawingModel(
+        id="crate_1",
+        image="assets/objects/crate.png",
+        blocks_movement=False,
+        obstacle_depth_y=10,
+        obstacle_width=None,
+    )
+    context.scene.scenery.drawings.append(prop)
+
+    # Toggle blocks_movement
+    context.push_command(
+        command=UpdateDrawingObstacleCommand(
+            context=context,
+            drawing_id="crate_1",
+            blocks_movement=True,
+        )
+    )
+    assert prop.blocks_movement is True
+    context.undo_stack.undo()
+    assert prop.blocks_movement is False
+    context.undo_stack.redo()
+    assert prop.blocks_movement is True
+
+    # Two-tier preview commit for obstacle_depth_y
+    prop.obstacle_depth_y = 26
+    context.push_command(
+        command=UpdateDrawingObstacleCommand(
+            context=context,
+            drawing_id="crate_1",
+            obstacle_depth_y=26,
+            old_obstacle_depth_y=10,
+        )
+    )
+    assert prop.obstacle_depth_y == 26
+    context.undo_stack.undo()
+    assert prop.obstacle_depth_y == 10
+    context.undo_stack.redo()
+    assert prop.obstacle_depth_y == 26
+
+    # Two-tier preview commit for obstacle_width from None -> 80, then clear back to None
+    prop.obstacle_width = 80
+    context.push_command(
+        command=UpdateDrawingObstacleCommand(
+            context=context,
+            drawing_id="crate_1",
+            obstacle_width=80,
+            old_obstacle_width=None,
+            has_old_obstacle_width=True,
+        )
+    )
+    assert prop.obstacle_width == 80
+    context.undo_stack.undo()
+    assert prop.obstacle_width is None
+    context.undo_stack.redo()
+    assert prop.obstacle_width == 80
+
+    context.push_command(
+        command=UpdateDrawingObstacleCommand(
+            context=context,
+            drawing_id="crate_1",
+            clear_obstacle_width=True,
+        )
+    )
+    assert prop.obstacle_width is None
+    context.undo_stack.undo()
+    assert prop.obstacle_width == 80

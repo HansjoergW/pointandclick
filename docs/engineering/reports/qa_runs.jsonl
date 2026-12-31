@@ -76,3 +76,5 @@
 {"timestamp": "2026-12-31T07:30:11Z", "duration_s": 110.18, "passed": true, "test_count": 1740, "git_branch": "feat/task-336-anchor-offset-and-elevation", "git_sha": "82609c13"}
 {"timestamp": "2026-12-31T09:15:52Z", "duration_s": 104.04, "passed": false, "test_count": 1757, "git_branch": "feat/task-337-sprite-manifest-defaults", "git_sha": "066ce359"}
 {"timestamp": "2026-12-31T09:18:00Z", "duration_s": 104.15, "passed": true, "test_count": 1757, "git_branch": "feat/task-337-sprite-manifest-defaults", "git_sha": "066ce359"}
+{"timestamp": "2026-12-31T10:24:42Z", "duration_s": 106.77, "passed": false, "test_count": 1767, "git_branch": "fix/task-339-obstacle-preview-and-static-elevation", "git_sha": "6066c4ae"}
+{"timestamp": "2026-12-31T10:26:52Z", "duration_s": 105.89, "passed": true, "test_count": 1767, "git_branch": "fix/task-339-obstacle-preview-and-static-elevation", "git_sha": "6066c4ae"}

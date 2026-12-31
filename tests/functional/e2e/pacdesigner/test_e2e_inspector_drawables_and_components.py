@@ -270,3 +270,39 @@ def test_inspector_drawing_manifest_defaults_override_reset_and_save(designer_dr
 
     driver.undo()
     assert bird.elevation == 0
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-DSN-003")
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-003", hash="b0cfa")
+def test_inspector_drawing_obstacle_live_preview_undo_and_static_elevation(
+    designer_driver: DesignerAppDriver,
+) -> None:
+    """UC-DSN-003: Verify obstacle undo/redo and static_image ground anchor invariance under elevation."""
+    driver = designer_driver
+
+    driver.step("Step 1: Add static drawing and configure drawbox, elevation, and obstacle footprint")
+    driver.add_drawing_via_tree_context_menu(
+        drawing_id="crate_elev",
+        image_path="assets/backgrounds/room_test.png",
+        drawing_type="static_img_object",
+    )
+    static_d = driver.context.get_drawing(drawing_id="crate_elev")
+    assert isinstance(static_d, StaticImageDrawingModel)
+
+    driver.select_tree_item(item_id="crate_elev")
+    driver.edit_drawbox_in_inspector(x1=20, y1=30, x2=120, y2=130, lock_aspect=False)
+    driver.edit_drawing_visual_and_obstacle(
+        anchor_offset_y=12,
+        elevation=24,
+        blocks_movement=True,
+        obstacle_depth=22,
+        obstacle_width=48,
+    )
+
+    driver.step("Step 2: Verify ground anchor ignores elevation and obstacle width supports atomic Undo/Redo")
+    assert driver.get_drawable_ground_y(drawing_id="crate_elev") == pytest.approx(42.0)
+    driver.undo()
+    assert static_d.obstacle_width is None
+    driver.redo()
+    assert static_d.obstacle_width == 48

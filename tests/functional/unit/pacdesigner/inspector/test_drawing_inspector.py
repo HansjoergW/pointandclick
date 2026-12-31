@@ -202,7 +202,7 @@ def test_drawing_inspector_audio_component_lifecycle_and_focus(qapp: object) -> 
 
 
 def test_drawing_inspector_obstacle_spinboxes_defer_commit_to_editing_finished(qapp: object) -> None:
-    """Reproduce TASK-320: obstacle spinboxes disable keyboardTracking and commit on editingFinished."""
+    """Verify obstacle spinboxes disable keyboardTracking, preview live, and commit on editingFinished."""
     from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
     ctx = DocumentContext()
@@ -215,8 +215,64 @@ def test_drawing_inspector_obstacle_spinboxes_defer_commit_to_editing_finished(q
     inspector._obstacle_depth_spin.setValue(24)
     drawing = ctx.get_drawing(drawing_id="bench")
     assert drawing is not None
-    assert drawing.obstacle_depth_y == 12
+    assert drawing.obstacle_depth_y == 24
     assert ctx.is_dirty is False
+    assert ctx.undo_stack.count() == 0
     inspector._obstacle_depth_spin.editingFinished.emit()
     assert drawing.obstacle_depth_y == 24
     assert ctx.is_dirty is True
+    assert ctx.undo_stack.count() == 1
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-003", hash="b0cfa")
+def test_drawing_inspector_obstacle_live_preview_and_atomic_undo(qapp: object) -> None:
+    """Verify obstacle depth/width spinners preview live on valueChanged and commit atomically on editingFinished."""
+    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+    ctx = DocumentContext()
+    ctx.scene.scenery.drawings = [
+        StaticImageDrawingModel(id="bench", image="bench.png", blocks_movement=True, obstacle_depth_y=12)
+    ]
+    inspector = DrawingInspector(drawing_id="bench", context=ctx)
+
+    changed_events: list[str] = []
+    ctx.drawing_changed.connect(changed_events.append)
+
+    # Tier 1: live preview on valueChanged without pushing undo command
+    inspector._obstacle_depth_spin.setValue(24)
+    drawing = ctx.get_drawing(drawing_id="bench")
+    assert drawing is not None
+    assert drawing.obstacle_depth_y == 24
+    assert "bench" in changed_events
+    assert ctx.undo_stack.count() == 0
+
+    # Tier 2: commit pushes a single atomic QUndoCommand with pre-preview baseline
+    inspector._obstacle_depth_spin.editingFinished.emit()
+    assert ctx.undo_stack.count() == 1
+    assert drawing.obstacle_depth_y == 24
+
+    ctx.undo_stack.undo()
+    assert drawing.obstacle_depth_y == 12
+    ctx.undo_stack.redo()
+    assert drawing.obstacle_depth_y == 24
+
+    # Same two-tier preview + atomic commit for obstacle_width
+    changed_events.clear()
+    inspector._obstacle_width_spin.setValue(60)
+    assert drawing.obstacle_width == 60
+    assert "bench" in changed_events
+    assert ctx.undo_stack.count() == 1
+
+    inspector._obstacle_width_spin.editingFinished.emit()
+    assert ctx.undo_stack.count() == 2
+    ctx.undo_stack.undo()
+    assert drawing.obstacle_width is None
+    ctx.undo_stack.redo()
+    assert drawing.obstacle_width == 60
+
+    # blocks_movement toggle commits via atomic undo command
+    inspector._blocks_movement_check.setChecked(False)
+    assert ctx.undo_stack.count() == 3
+    assert drawing.blocks_movement is False
+    ctx.undo_stack.undo()
+    assert drawing.blocks_movement is True

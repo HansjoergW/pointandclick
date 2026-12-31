@@ -13,6 +13,7 @@ from pacframework.core.registries.drawable import drawable_registry
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.entities import StaticSceneryEntity
 from pacframework.rendering.drawables.base import BaseDrawable
+from pacframework.rendering.layout import calculate_drawbox_rect
 from pacframework.rendering.object_sheet import MANIFEST_EXTENSIONS, load_static_image_texture
 from pacframework.rendering.static_image_renderer import StaticImageRenderer
 
@@ -68,12 +69,15 @@ class StaticImageDrawable(BaseDrawable):
         effective_elevation = self.model.elevation if self.model.elevation is not None else 0
 
         if self.model.drawbox is not None:
-            width = float(self.model.drawbox.top_right.x - self.model.drawbox.bottom_left.x)
-            ground_y = float(self.model.drawbox.bottom_left.y + effective_anchor_offset_y - effective_elevation)
-            pos = Point(
-                x=float(self.model.drawbox.bottom_left.x) + width / 2.0,
-                y=ground_y,
+            _, _, _, _, pivot_x, pivot_y = calculate_drawbox_rect(
+                bottom_left_x=float(self.model.drawbox.bottom_left.x),
+                bottom_left_y=float(self.model.drawbox.bottom_left.y),
+                top_right_x=float(self.model.drawbox.top_right.x),
+                top_right_y=float(self.model.drawbox.top_right.y),
+                anchor_offset_y=float(effective_anchor_offset_y),
+                elevation=float(effective_elevation),
             )
+            pos = Point(x=pivot_x, y=pivot_y)
         else:
             pos = Point(x=0.0, y=0.0)
 
@@ -145,4 +149,9 @@ class StaticImageDrawable(BaseDrawable):
                 logger.debug("Failed to load texture for %s: %s", self.model.image, e)
                 return
 
-        StaticImageRenderer.draw_texture(texture=self._texture, drawbox=self.model.drawbox.to_bounding_box())
+        effective_elevation = float(self.model.elevation) if self.model.elevation is not None else 0.0
+        StaticImageRenderer.draw_texture(
+            texture=self._texture,
+            drawbox=self.model.drawbox.to_bounding_box(),
+            elevation=effective_elevation,
+        )

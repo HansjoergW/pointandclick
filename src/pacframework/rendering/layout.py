@@ -68,6 +68,8 @@ def calculate_drawbox_rect(
     bottom_left_y: float,
     top_right_x: float,
     top_right_y: float,
+    anchor_offset_y: float = 0.0,
+    elevation: float = 0.0,
 ) -> tuple[float, float, float, float, float, float]:
     """Computes the canonical rectangle bounds and ground pivot for static drawbox objects.
 
@@ -76,17 +78,20 @@ def calculate_drawbox_rect(
         bottom_left_y: Lower-left Y coordinate in world space.
         top_right_x: Upper-right X coordinate in world space.
         top_right_y: Upper-right Y coordinate in world space.
+        anchor_offset_y: Vertical pixels from drawbox bottom to ground-contact base line.
+        elevation: Hover height in unscaled virtual pixels above the ground plane.
 
     Returns:
         tuple (draw_x, draw_y, width, height, pivot_x, pivot_y) in bottom-left coordinate space,
-        where pivot_x is horizontal center and pivot_y is ground contact bottom_left_y.
+        where draw_y is shifted vertically by +elevation and pivot_y is ground contact
+        bottom_left_y + anchor_offset_y (unaffected by elevation).
     """
     width = float(top_right_x - bottom_left_x)
     height = float(top_right_y - bottom_left_y)
     draw_x = float(bottom_left_x)
-    draw_y = float(bottom_left_y)
+    draw_y = float(bottom_left_y) + float(elevation)
     pivot_x = draw_x + (width / 2.0)
-    pivot_y = draw_y
+    pivot_y = float(bottom_left_y) + float(anchor_offset_y)
     return draw_x, draw_y, width, height, pivot_x, pivot_y
 
 

@@ -65,6 +65,34 @@ def test_project_static_image_drawing_resolves_object_sheet_subregion(qapp: obje
     assert pix.height() == 16
 
 
+def test_project_static_image_drawing_elevation_shifts_visual_not_ground_anchor(qapp: object) -> None:
+    """Verify elevation shifts static image visual rect upward while keeping scene_ground_y fixed."""
+    context = DocumentContext()
+    model = StaticImageDrawingModel(
+        id="sign_1",
+        type="static_img_object",
+        image="assets/objects/sign.png",
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=120, y=90)),
+        anchor_offset_y=8,
+        elevation=30,
+    )
+
+    element = project_static_image_drawing(
+        config=model,
+        context=context,
+        drawing_id="sign_1",
+        scene_height=480.0,
+        layer_visible=True,
+    )
+
+    # Ground anchor cross stays at bottom_left.y + anchor_offset_y = 58.0 (unaffected by elevation)
+    assert element.scene_ground_y == pytest.approx(58.0)
+    # Visual drawbox rect shifts upward by +30 in scene Y -> Qt top-left Y = 480 - (50 + 30) - 40 = 360.0
+    assert element.drawbox_rect is not None
+    assert element.drawbox_rect.y() == pytest.approx(360.0)
+    assert element.drawing.get_bounding_rect().y() == pytest.approx(80.0)
+
+
 @pytest.mark.constraint("F-DSN-CANVAS-008-C-014", hash="78394")
 def test_project_static_image_drawing_invalid_object_id_falls_back_cleanly(qapp: object, tmp_path: Path) -> None:
     """Verify invalid object_id logs warning and falls back to None pixmap without raising."""

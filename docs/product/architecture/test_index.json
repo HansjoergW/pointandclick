@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T09:16:19.571563+00:00",
+  "generated_at": "2026-12-31T10:25:09.705429+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -54,7 +54,7 @@
     "tests/functional/e2e/pacdesigner/support/canvas_driver.py": {
       "summary": "3-Pane Canvas viewport, selection, and direct manipulation driver mixin.",
       "category": "e2e",
-      "hash": "sha256:c41be4d53a33433b0af99709d980860fd0948ff60b8b2e644d4f533c53e7e1ff",
+      "hash": "sha256:d999eeaa26ad6e66b2362a962f3f750556a0d75f3110c7e632861ee7ca7019f3",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -202,12 +202,13 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part B: drawables, drawbox, components, movement sections, and audio.",
       "category": "e2e",
-      "hash": "sha256:d2d71760a58b209973f692c25ce97667063ab5943028167613e2bc0d56c49abb",
+      "hash": "sha256:da71386d47f45d7ffc1b5a6039110be5fbb0cb997d1d8b8d27182905cc0d64e3",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_drawing_audio_emitter_and_movement_sections",
         "test_inspector_drawing_draw_shadow_default_false_and_undo",
         "test_inspector_drawing_manifest_defaults_override_reset_and_save",
+        "test_inspector_drawing_obstacle_live_preview_undo_and_static_elevation",
         "test_inspector_drawing_visual_drawbox_obstacle_hotspot_and_perspective"
       ]
     },
@@ -383,7 +384,7 @@
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:3556b5077bf6e46fa9ff4114fb1be81142b2fcb88ad29c2b85b2d41d633d3140",
+      "hash": "sha256:31f7f8eaefbbc711d0e6f9dda5eb8bda69137b0302c91746f8f11671c5285240",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -484,12 +485,13 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py": {
       "summary": "End-to-End tests for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites.",
       "category": "e2e",
-      "hash": "sha256:cb977bfda9309df5811ec700aacab828366427e7cea0a9ca90fc3cfd06ee8531",
+      "hash": "sha256:f993ad854de645b5f30ead718cec7100e541d9fe9713e4a17223b8f9ff53dcab",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_fw_per_scene_player_and_drawable_draw_shadow_defaults",
         "test_e2e_fw_sprite_manifest_defaults_and_scene_override_precedence",
         "test_e2e_fw_static_and_moving_drawable_load_time_flip",
+        "test_e2e_fw_static_image_elevation_preserves_ground_pivot",
         "test_scene_global_perspective_scaling_inheritance_override_and_disable",
         "test_scene_rendering_parallax_perspective_and_sprites"
       ]
@@ -989,9 +991,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py": {
       "summary": "Tests for StaticDrawing strategy.",
       "category": "unit",
-      "hash": "sha256:5a478ba3b17d2d18a1b80c79c4904b8c40beeabc5378dbd414500edf4b98441a",
+      "hash": "sha256:fa68a48a363bc9fcbfd71f167de37e486a2a863f86e6e654c9924570a1d6e33f",
       "compliance_rules": [],
       "test_cases": [
+        "test_static_drawing_anchor_offset_y_and_elevation_semantics",
         "test_static_drawing_applies_load_time_flip_for_standalone_and_cropped",
         "test_static_drawing_crops_source_rect_and_caches",
         "test_static_drawing_drawbox_property",
@@ -1237,11 +1240,12 @@
     "tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py": {
       "summary": "Unit tests for canvas drawing projection strategies including Object-Sheet sub-region parity.",
       "category": "unit",
-      "hash": "sha256:eb3894fddec3cbbe063c7c9bffebf57f771f36e51c1b853fa5f0184567d85f75",
+      "hash": "sha256:d582e8ba96da0a8b1849096051a15b70ba036b6b1bf0d92455a9ea1de67a4c43",
       "compliance_rules": [],
       "test_cases": [
         "test_project_animated_sprite_drawing_inherits_manifest_defaults_and_overrides",
         "test_project_moving_image_drawing_resolves_object_sheet_subregion",
+        "test_project_static_image_drawing_elevation_shifts_visual_not_ground_anchor",
         "test_project_static_image_drawing_invalid_object_id_falls_back_cleanly",
         "test_project_static_image_drawing_resolves_object_sheet_subregion"
       ]
@@ -1436,7 +1440,7 @@
     "tests/functional/unit/pacdesigner/commands/test_drawing_commands.py": {
       "summary": "Comprehensive unit tests covering drawing_commands lifecycle commands.",
       "category": "unit",
-      "hash": "sha256:ae47fce6f3e064e6de99ebf0eeefe0358f8dc5f690ab08eeaf20d712c33d45e2",
+      "hash": "sha256:60ac61c52109a1b8c56560d106372ceaff2727a4f089688e2e667ba682319821",
       "compliance_rules": [],
       "test_cases": [
         "test_add_and_delete_drawing_commands",
@@ -1444,6 +1448,7 @@
         "test_attach_detach_and_delete_drawing_audio_emitter",
         "test_move_drawing_command_all_branches",
         "test_update_drawing_asset_command_atomic_transitions",
+        "test_update_drawing_obstacle_command_undo_redo",
         "test_update_drawing_shadow_and_vertical_offsets_clear_and_undo"
       ]
     },
@@ -1890,10 +1895,11 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py": {
       "summary": "Unit tests for DrawingInspector and InspectorPanel integration.",
       "category": "unit",
-      "hash": "sha256:f6ed2ee1b7a584b15ae881a532c63c93ac6511d6ce6b0273209f1360f44a126c",
+      "hash": "sha256:d8303022bd6078acaffe15b7adf3e3b2fd6c9e21560350dc2d9296631dd5f81a",
       "compliance_rules": [],
       "test_cases": [
         "test_drawing_inspector_audio_component_lifecycle_and_focus",
+        "test_drawing_inspector_obstacle_live_preview_and_atomic_undo",
         "test_drawing_inspector_obstacle_spinboxes_defer_commit_to_editing_finished",
         "test_drawing_inspector_recreates_movement_section_on_type_change",
         "test_drawing_inspector_refresh_and_mutations",
@@ -3205,7 +3211,7 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:6618a971a92d54f3ccad6fa0f78b6298569a8c98c4d939b8858ad70bd73e009d",
+      "hash": "sha256:a1ac4d9a57abfaa83e9e18f40290aab40eac864511fd398a3a8d8e99f610cbc8",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneManager",
@@ -3215,12 +3221,14 @@
         "TestSceneManager.test_load_scene",
         "TestSceneManager.test_load_scene_tracks_current_scene_bundle_dir",
         "TestSceneManager.test_point_in_walkbox",
+        "TestSceneManager.test_static_image_elevation_keeps_obstacle_ground_pivot_and_shifts_hitbox",
         "test_get_active_obstacles",
         "test_get_active_walkboxes_filters_by_enabled_if",
         "test_hotspot_detection",
         "test_load_scene",
         "test_load_scene_tracks_current_scene_bundle_dir",
-        "test_point_in_walkbox"
+        "test_point_in_walkbox",
+        "test_static_image_elevation_keeps_obstacle_ground_pivot_and_shifts_hitbox"
       ]
     },
     "tests/functional/unit/pacframework/core/scene/test_scene_manager_conditions.py": {
@@ -3965,7 +3973,7 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py": {
       "summary": "Functional tests for MovingImageDrawable.",
       "category": "unit",
-      "hash": "sha256:6c12633d71a48e69320fd5d8ffbb25a60817f09b864fff0b2b5cfe29c4455705",
+      "hash": "sha256:99b7fe1d616b067b6d5719862864ab4d6563587cca3d4c6eeb013b7ca2f0bac0",
       "compliance_rules": [],
       "test_cases": [
         "test_moving_image_drawable_draw_with_texture",
@@ -3987,10 +3995,11 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_static_image.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:5213c66f2a032bbc3dec79ab893cd2e76c970785793dd7573db3639524da833b",
+      "hash": "sha256:873ba6a46684752787d84100f9c66c0aa6193ceebdb72bab7ee658287ea48f94",
       "compliance_rules": [],
       "test_cases": [
         "test_static_image_drawable",
+        "test_static_image_drawable_elevation_preserves_ground_pivot_and_shifts_render",
         "test_static_image_model_flip_defaults_and_delegation",
         "test_static_image_model_object_id_validation_and_delegation"
       ]
@@ -4009,10 +4018,11 @@
     "tests/functional/unit/pacframework/rendering/test_layout.py": {
       "summary": "Unit tests for canonical layout geometry calculations (pacframework.rendering.layout).",
       "category": "unit",
-      "hash": "sha256:500a88022aca1e906d9f30f1076ae9d34059bf4bd685c41d028f4ef6eafa9a0c",
+      "hash": "sha256:6a99300bc910c9384badb65a056bcbb3a32bbfdfd634e255c9d699780010e9fb",
       "compliance_rules": [],
       "test_cases": [
         "TestCalculateDrawboxRect",
+        "TestCalculateDrawboxRect.test_drawbox_anchor_offset_y_and_elevation",
         "TestCalculateDrawboxRect.test_drawbox_bounds_and_ground_pivot",
         "TestCalculateEntityShadowRect",
         "TestCalculateEntityShadowRect.test_shadow_rect_dimensions_and_centering",
@@ -4031,6 +4041,7 @@
         "test_basic_sprite_rect_centered_at_pivot",
         "test_canvas_inversion_at_bottom_origin",
         "test_canvas_inversion_at_top_of_scene",
+        "test_drawbox_anchor_offset_y_and_elevation",
         "test_drawbox_bounds_and_ground_pivot",
         "test_non_positive_heights_fallback",
         "test_proportional_fit_and_independent_axis_scaling",
@@ -4056,9 +4067,10 @@
     "tests/functional/unit/pacframework/rendering/test_static_image_renderer.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:431d9585031b5a012b0dc3691e1474e2145acca0484484e260359cbdc6df8375",
+      "hash": "sha256:2fb328a1df5f6d3076b7e4f3e4365815c3dddb9ce6c1f39e2c86668e576f9124",
       "compliance_rules": [],
       "test_cases": [
+        "test_static_image_renderer_applies_elevation_to_rect",
         "test_static_image_renderer_none_texture",
         "test_static_image_renderer_valid_texture"
       ]

@@ -84,7 +84,7 @@ When no Ink story is loaded, `GameContext.evaluate_condition_variable` automatic
 ## 3. Y-Depth Sorting & Perspective Scaling
 
 ### Y-Depth Sorting
-On the gameplay layer, all drawables and the player are sorted each frame by `get_ground_pivot()` (`round(entity.y)` for entity-driven drawables and `Player`; `round(drawbox.bottom_left.y + anchor_offset_y - elevation)` for `static_img_object`). Entities with a **lower Y coordinate** (closer to the bottom of the screen / camera) render **in front of** entities with a higher Y coordinate.
+On the gameplay layer, all drawables and the player are sorted each frame by `get_ground_pivot()` (`round(entity.y)` for entity-driven drawables and `Player`; `round(drawbox.bottom_left.y + anchor_offset_y)` for `static_img_object`, unaffected by `elevation`). Entities with a **lower Y coordinate** (closer to the bottom of the screen / camera) render **in front of** entities with a higher Y coordinate.
 
 ### Perspective Scaling (`PerspectiveScalingModel`)
 Configure linear optical scaling between a near horizon (`y_near`) and far horizon (`y_far`). Scale values are clamped to `[min(scale_near, scale_far), max(scale_near, scale_far)]` using absolute scale semantics based on each moving entity's ground Y coordinate:
@@ -217,7 +217,7 @@ Reference a cropped sub-region on any `static_img_object` or `moving_image` draw
 Pure, platform-agnostic layout functions guarantee pixel-identical placement between runtime gameplay and PacDesigner:
 - `calculate_entity_sprite_rect`: Bottom-left game-space sprite bounds via `draw_y = y + elevation + render_y_offset - (anchor_offset_y * scale)` (perspective scaling applies strictly to `anchor_offset_y`, never to `elevation` or runtime dynamic drift `render_y_offset`).
 - `calculate_entity_shadow_rect`: Scaled ground drop-shadow ellipse anchored at the entity's ground position.
-- `calculate_drawbox_rect` & `project_bottom_left_to_top_left`: Deterministic drawbox bounds, ground pivots, and top-left canvas coordinate projections.
+- `calculate_drawbox_rect` & `project_bottom_left_to_top_left`: Deterministic drawbox bounds (`draw_y = bottom_left_y + elevation`), ground pivots (`pivot_y = bottom_left_y + anchor_offset_y`), and top-left canvas coordinate projections.
 
 ---
 

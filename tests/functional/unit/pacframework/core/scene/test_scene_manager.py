@@ -158,3 +158,37 @@ class TestSceneManager:
         explicit_bundle.mkdir()
         sm.load_scene_from_file(path=staged, bundle_dir=explicit_bundle)
         assert sm.current_scene_bundle_dir == explicit_bundle.resolve()
+
+    def test_static_image_elevation_keeps_obstacle_ground_pivot_and_shifts_hitbox(self) -> None:
+        """Verify static_image elevation does not shift obstacle ground pivot and shifts fallback drawbox hitbox."""
+        from pacframework.core.interactions.models import EmbeddedHotspotModel
+        from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
+        from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+        sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
+        scene = sm.load_scene(scene_id="scene_primary")
+        drawing = StaticImageDrawingModel(
+            id="floating_sign",
+            type="static_img_object",
+            image="assets/objects/sign.png",
+            drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=140, y=90)),
+            anchor_offset_y=8,
+            elevation=50,
+            blocks_movement=True,
+            obstacle_depth_y=20,
+            hotspot=EmbeddedHotspotModel(enabled=True, actions={"look": "inspect_sign"}),
+        )
+        scene.scenery.drawings = [drawing]
+
+        obstacles = sm.get_active_obstacles()
+        assert len(obstacles) == 1
+        # Ground pivot must be 50 + 8 = 58 (unaffected by elevation=50); depth_y=20 -> y in [48, 68]
+        ys = [pt.y for pt in obstacles[0].vertices]
+        assert min(ys) == pytest.approx(48.0)
+        assert max(ys) == pytest.approx(68.0)
+
+        # Fallback drawbox hitbox must be shifted vertically by +elevation (+50) -> y in [100, 140]
+        assert sm._check_drawing_hotspot(drawing=drawing, target_point=Point(x=120.0, y=60.0)) is None
+        hit = sm._check_drawing_hotspot(drawing=drawing, target_point=Point(x=120.0, y=120.0))
+        assert hit is not None
+        assert hit.id == "floating_sign"
