@@ -84,7 +84,7 @@ When no Ink story is loaded, `GameContext.evaluate_condition_variable` automatic
 ## 3. Y-Depth Sorting & Perspective Scaling
 
 ### Y-Depth Sorting
-On the gameplay layer, all drawables and the player are sorted each frame by `get_ground_pivot()` (incorporating `ground_offset`). Entities with a **lower Y coordinate** (closer to the bottom of the screen / camera) render **in front of** entities with a higher Y coordinate.
+On the gameplay layer, all drawables and the player are sorted each frame by `get_ground_pivot()` (`round(entity.y)` for entity-driven drawables and `Player`; `round(drawbox.bottom_left.y + anchor_offset_y - elevation)` for `static_img_object`). Entities with a **lower Y coordinate** (closer to the bottom of the screen / camera) render **in front of** entities with a higher Y coordinate.
 
 ### Perspective Scaling (`PerspectiveScalingModel`)
 Configure linear optical scaling between a near horizon (`y_near`) and far horizon (`y_far`). Scale values are clamped to `[min(scale_near, scale_far), max(scale_near, scale_far)]` using absolute scale semantics based on each moving entity's ground Y coordinate:
@@ -118,7 +118,8 @@ Declare scene objects under `scenery.drawings` using built-in registered drawabl
 Common `DrawingBaseModel` fields:
 - `id`: Optional unique identifier (enables dynamic hotspot attachment and cutscene targeting).
 - `drawbox`: `PixelBoundingBox` (`bottom_left`, `top_right`) for static placement.
-- `ground_offset`: Vertical pivot adjustment for accurate Y-depth sorting.
+- `anchor_offset_y`: Vertical pixels from the bottom of the sprite frame or `drawbox` to the ground-contact base line (scales with `Perspective Scaling` on entities; shifts ground pivot on `static_img_object`).
+- `elevation`: Unscaled vertical hover height in virtual pixels above the ground plane (shifts rendered visuals and clickable hitboxes upward without altering ground-plane Z-order sorting or ground drop-shadow placement).
 - `visible_if`: Conditional visibility expression.
 - `blocks_movement`: Marks the drawable as a walkbox obstacle (with `obstacle_width`, `obstacle_depth_y`).
 - `hotspot`: Optional embedded `HotspotModel` bound directly to the drawable.
@@ -203,7 +204,7 @@ Reference a cropped sub-region on any `static_img_object` or `moving_image` draw
 ## 7. Canonical Sprite, Drawbox & Drop-Shadow Geometry
 
 Pure, platform-agnostic layout functions guarantee pixel-identical placement between runtime gameplay and PacDesigner:
-- `calculate_entity_sprite_rect`: Bottom-left game-space sprite bounds from entity position, frame size, scale, `ground_offset`, and `render_y_offset`.
+- `calculate_entity_sprite_rect`: Bottom-left game-space sprite bounds via `draw_y = y + elevation + render_y_offset - (anchor_offset_y * scale)` (perspective scaling applies strictly to `anchor_offset_y`, never to `elevation` or runtime dynamic drift `render_y_offset`).
 - `calculate_entity_shadow_rect`: Scaled ground drop-shadow ellipse anchored at the entity's ground position.
 - `calculate_drawbox_rect` & `project_bottom_left_to_top_left`: Deterministic drawbox bounds, ground pivots, and top-left canvas coordinate projections.
 

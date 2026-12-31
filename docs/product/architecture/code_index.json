@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T06:42:09.824766+00:00",
+  "generated_at": "2026-12-31T06:49:32.640111+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1761,7 +1761,7 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:3c6ab1d8336b0bbe49f63cacfd10bff02855a05a5b28c4118cc974a5ac0e54f8",
+      "hash": "sha256:3da31f04b5231ae748868cf5d9ac4d4a81338db72a7b03a6f1cd6d128201d2ae",
       "symbols": [
         "DrawableElement"
       ]
@@ -1769,8 +1769,9 @@
     "src/pacdesigner/canvaspane/elements/elevation_handle.py": {
       "summary": "Shared vertically constrained elevation handle helper for EditorPane and GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:6cacead6feb840fd92c89b3f51b840353227a4cfb8d2efe8c49d9ba6fd2ed0a0",
+      "hash": "sha256:72237ec1bf89a8433c36db86032c0af6d5e86663c1e571d0becc286a3796a78a",
       "symbols": [
+        "ElevationCommitCallback",
         "ElevationHandle"
       ]
     },
@@ -1825,7 +1826,7 @@
     "src/pacdesigner/canvaspane/elements/player_element.py": {
       "summary": "Player character preview canvas element.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:c02be076ffa4cac86a77f1c44dbaf03d5b6a8a36f7ec1cadf25fc013eed2391b",
+      "hash": "sha256:55ef1b30acf4c1f0383710d88b69c87bd91e9e4d7036ebb6e43ccfa10e039909",
       "symbols": [
         "PlayerCharacterElement"
       ]
@@ -1991,7 +1992,7 @@
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:4ab62a5f5b3b72596834e0e8d1faaefbf48cb7f4a0afdb60d138e9828c72fba2",
+      "hash": "sha256:244a25024c9ea36b3b99751162688ddfaa3c2f372b4d1b7680ab670ebe8a06c1",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"

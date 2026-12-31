@@ -93,7 +93,7 @@ class DrawableElement:
         self._zoom: float = 1.0
         self._elevation_handle: ElevationHandle = ElevationHandle(
             elevation=self._drawing.elevation,
-            on_commit=lambda old_e, new_e: self._commit_elevation_change(old_elevation=old_e, new_elevation=new_e),
+            on_commit=self._commit_elevation_change,
         )
 
     def _commit_elevation_change(self, *, old_elevation: int, new_elevation: int) -> None:

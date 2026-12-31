@@ -1,6 +1,6 @@
 """Shared vertically constrained elevation handle helper for EditorPane and GuidePane."""
 
-from collections.abc import Callable
+from typing import Protocol
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
@@ -9,6 +9,14 @@ from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.manipulator import _get_coord
 
 ELEVATION_HANDLE_INDEX: int = -1
+
+
+class ElevationCommitCallback(Protocol):
+    """Keyword-only callback protocol for committing elevation edits."""
+
+    def __call__(self, *, old_elevation: int, new_elevation: int) -> None:
+        """Commit an elevation change from old_elevation to new_elevation."""
+        ...
 
 
 class ElevationHandle:
@@ -23,16 +31,16 @@ class ElevationHandle:
         self,
         *,
         elevation: float = 0.0,
-        on_commit: Callable[[int, int], None] | None = None,
+        on_commit: ElevationCommitCallback | None = None,
     ) -> None:
         """Initialize ElevationHandle.
 
         Args:
             elevation: Initial elevation in virtual pixels above the ground plane.
-            on_commit: Callback invoked as ``on_commit(old_elevation, new_elevation)`` on drag release or nudge.
+            on_commit: Callback invoked as ``on_commit(old_elevation=..., new_elevation=...)`` on drag release or nudge.
         """
         self._elevation: float = float(elevation)
-        self._on_commit: Callable[[int, int], None] | None = on_commit
+        self._on_commit: ElevationCommitCallback | None = on_commit
         self._selected: bool = False
         self._is_dragging: bool = False
         self._drag_start_y: float = 0.0
@@ -155,7 +163,7 @@ class ElevationHandle:
         old_val = round(self._initial_elevation)
         new_val = round(self._elevation)
         if new_val != old_val and self._on_commit is not None:
-            self._on_commit(old_val, new_val)
+            self._on_commit(old_elevation=old_val, new_elevation=new_val)
         return True
 
     def nudge(self, *, dy: float) -> bool:
@@ -171,5 +179,5 @@ class ElevationHandle:
         new_val = old_val + game_dy
         self._elevation = float(new_val)
         if self._on_commit is not None:
-            self._on_commit(old_val, new_val)
+            self._on_commit(old_elevation=old_val, new_elevation=new_val)
         return True

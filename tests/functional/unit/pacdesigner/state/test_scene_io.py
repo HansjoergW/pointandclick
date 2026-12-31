@@ -47,7 +47,7 @@ def test_scene_to_dict_preserves_polymorphic_drawings(tmp_path: Path) -> None:
         image="assets/sprites/character.yaml",
         scale=1.5,
         speed=45.0,
-        ground_offset=-10,
+        anchor_offset_y=10,
         draw_shadow=True,
         movement=PatrolMovementConfig(
             waypoints=[PixelPoint(x=100, y=200), PixelPoint(x=300, y=200)],

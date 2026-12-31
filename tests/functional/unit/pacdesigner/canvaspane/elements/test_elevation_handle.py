@@ -22,7 +22,10 @@ from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawi
 def test_elevation_handle_inactive_when_zero() -> None:
     """ElevationHandle is inactive, draws nothing, and ignores mouse/nudge when elevation == 0."""
     committed: list[tuple[int, int]] = []
-    handle = ElevationHandle(elevation=0.0, on_commit=lambda o, n: committed.append((o, n)))
+    handle = ElevationHandle(
+        elevation=0.0,
+        on_commit=lambda *, old_elevation, new_elevation: committed.append((old_elevation, new_elevation)),
+    )
     assert handle.is_active is False
 
     painter = MagicMock(spec=QPainter)
@@ -42,7 +45,10 @@ def test_elevation_handle_inactive_when_zero() -> None:
 def test_elevation_handle_drag_vertical_constraint_and_nudge(qapp: object) -> None:
     """ElevationHandle renders, drags strictly vertically, and supports 1px / 5px vertical nudging."""
     committed: list[tuple[int, int]] = []
-    handle = ElevationHandle(elevation=50.0, on_commit=lambda o, n: committed.append((o, n)))
+    handle = ElevationHandle(
+        elevation=50.0,
+        on_commit=lambda *, old_elevation, new_elevation: committed.append((old_elevation, new_elevation)),
+    )
     assert handle.is_active is True
 
     anchor = QPointF(100.0, 200.0)

@@ -41,6 +41,8 @@ This page provides a consolidated reference of all declarative configuration fie
 | `perspective_scaling` | `PerspectiveScalingModel \| None` | `None` | Optional player-specific perspective scaling override (`y_near`, `scale_near`, `y_far`, `scale_far`). |
 | `is_inheriting_perspective` | `bool` | `true` | When `true` and `perspective_scaling` is omitted, inherits `scenery.perspective_scaling`; when `false`, disables perspective scaling. |
 | `draw_shadow` | `bool` | `false` | Opt-in flag controlling whether `EntitySpriteRenderer` renders a ground drop shadow under the player in this scene. |
+| `anchor_offset_y` | `int` | `0` | Vertical pixels from bottom of player sprite frame to feet ground-contact line (scales with `Perspective Scaling`). |
+| `elevation` | `int` | `0` | Hover height in unscaled virtual pixels above the ground plane without altering ground-plane Z-order sorting. |
 
 ### `WalkboxModel` (`player.walkboxes[*]`)
 
@@ -91,7 +93,8 @@ This page provides a consolidated reference of all declarative configuration fie
 | `id` | `str \| None` | `None` | Optional unique identifier for cutscene targeting, audio emitter binding, and hotspot attachment. |
 | `type` | `str` | *(required)* | Discriminator: `static_img_object`, `animated_sprite`, or `moving_image`. |
 | `visible_if` | `str \| None` | `None` | Optional Ink variable condition (`!flag` / `not flag` supported). |
-| `ground_offset` | `int` | `0` (`-10` on `animated_sprite`) | Vertical offset added to ground pivot for Y-depth sorting. |
+| `anchor_offset_y` | `int` | `0` | Vertical pixels from bottom of frame/drawbox to the object's ground-contact base line (scales with perspective on entities). |
+| `elevation` | `int` | `0` | Hover height in unscaled virtual pixels above the ground plane without altering ground-plane Z-order sorting. |
 | `blocks_movement` | `bool` | `false` | Marks the drawable as a walkbox pathfinding obstacle. |
 | `obstacle_depth_y` | `int` | `6` | Vertical depth of the blocking obstacle footprint in virtual pixels. |
 | `obstacle_width` | `int \| None` | `None` | Optional explicit obstacle footprint width override in virtual pixels. |
@@ -110,7 +113,6 @@ This page provides a consolidated reference of all declarative configuration fie
 | `animated_sprite` | `speed` | `float` | `100.0` | Movement speed in virtual pixels per second. |
 | `animated_sprite` | `movement` | `MovementConfig` | *(required)* | Autonomous movement controller (`patrol`, `ellipse`, or `stationary`). |
 | `animated_sprite` | `draw_shadow` | `bool` | `false` | Opt-in ground drop-shadow rendering flag. |
-| `animated_sprite` | `render_y_offset` | `int` | `0` | Additional vertical render altitude offset in virtual pixels. |
 | `animated_sprite` | `perspective_scaling` | `PerspectiveScalingModel \| None` | `None` | Optional entity-level perspective scaling override. |
 | `animated_sprite` | `is_inheriting_perspective` | `bool` | `true` | Inherit `scenery.perspective_scaling` when `perspective_scaling` is omitted. |
 | `moving_image` | `image`, `object_id` | `str`, `str \| None` | *(required)*, `None` | Standalone image or `Object-Sheet Manifest` + region key. |
@@ -119,7 +121,6 @@ This page provides a consolidated reference of all declarative configuration fie
 | `moving_image` | `movement` | `MovementConfig` | *(required)* | Autonomous movement controller (`patrol`, `ellipse`, or `stationary`). |
 | `moving_image` | `draw_shadow` | `bool` | `false` | Opt-in ground drop-shadow rendering flag. |
 | `moving_image` | `flip_x`, `flip_y` | `bool` | `false` | Load-time horizontal/vertical texture mirroring flags. |
-| `moving_image` | `render_y_offset` | `int` | `0` | Additional vertical render altitude offset in virtual pixels. |
 | `moving_image` | `perspective_scaling`, `is_inheriting_perspective` | `PerspectiveScalingModel \| None`, `bool` | `None`, `true` | Entity perspective scaling override or scene inheritance toggle. |
 
 ---

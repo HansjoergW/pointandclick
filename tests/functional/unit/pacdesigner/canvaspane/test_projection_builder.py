@@ -40,7 +40,7 @@ def sample_scene_with_drawings(tmp_path: Path) -> tuple[DocumentContext, Path]:
             bottom_left=PixelPoint(x=10, y=20),
             top_right=PixelPoint(x=40, y=60),
         ),
-        ground_offset=0,
+        anchor_offset_y=0,
     )
 
     player = PlayerSceneModel(
