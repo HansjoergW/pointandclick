@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T10:12:47.745397+00:00",
+  "generated_at": "2026-12-31T10:15:10.920393+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1438,7 +1438,7 @@
     "tests/functional/unit/pacdesigner/commands/test_drawing_commands.py": {
       "summary": "Comprehensive unit tests covering drawing_commands lifecycle commands.",
       "category": "unit",
-      "hash": "sha256:ae47fce6f3e064e6de99ebf0eeefe0358f8dc5f690ab08eeaf20d712c33d45e2",
+      "hash": "sha256:60ac61c52109a1b8c56560d106372ceaff2727a4f089688e2e667ba682319821",
       "compliance_rules": [],
       "test_cases": [
         "test_add_and_delete_drawing_commands",
@@ -1446,6 +1446,7 @@
         "test_attach_detach_and_delete_drawing_audio_emitter",
         "test_move_drawing_command_all_branches",
         "test_update_drawing_asset_command_atomic_transitions",
+        "test_update_drawing_obstacle_command_undo_redo",
         "test_update_drawing_shadow_and_vertical_offsets_clear_and_undo"
       ]
     },
@@ -1892,7 +1893,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py": {
       "summary": "Unit tests for DrawingInspector and InspectorPanel integration.",
       "category": "unit",
-      "hash": "sha256:b2b92d16a1421e9c26d4286a1fcea09430d028e82322f2fce4e6bf1fc63614ea",
+      "hash": "sha256:dd4f5ed455dcaf0ff4614b22da69daeb33b8268ec5b95206cfb613235810d3b8",
       "compliance_rules": [],
       "test_cases": [
         "test_drawing_inspector_audio_component_lifecycle_and_focus",

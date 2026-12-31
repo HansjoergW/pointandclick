@@ -202,7 +202,7 @@ def test_drawing_inspector_audio_component_lifecycle_and_focus(qapp: object) -> 
 
 
 def test_drawing_inspector_obstacle_spinboxes_defer_commit_to_editing_finished(qapp: object) -> None:
-    """Reproduce TASK-320: obstacle spinboxes disable keyboardTracking and commit on editingFinished."""
+    """Verify obstacle spinboxes disable keyboardTracking, preview live, and commit on editingFinished."""
     from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
     ctx = DocumentContext()
@@ -215,11 +215,13 @@ def test_drawing_inspector_obstacle_spinboxes_defer_commit_to_editing_finished(q
     inspector._obstacle_depth_spin.setValue(24)
     drawing = ctx.get_drawing(drawing_id="bench")
     assert drawing is not None
-    assert drawing.obstacle_depth_y == 12
+    assert drawing.obstacle_depth_y == 24
     assert ctx.is_dirty is False
+    assert ctx.undo_stack.count() == 0
     inspector._obstacle_depth_spin.editingFinished.emit()
     assert drawing.obstacle_depth_y == 24
     assert ctx.is_dirty is True
+    assert ctx.undo_stack.count() == 1
 
 
 @pytest.mark.constraint("F-DSN-INSPECTOR-004-C-003", hash="b0cfa")

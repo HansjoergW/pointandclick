@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-31T10:13:32.756935+00:00",
-  "total_symbols": 1211,
+  "last_updated": "2026-12-31T10:15:05.430430+00:00",
+  "total_symbols": 1213,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -322,6 +322,8 @@
     "pacdesigner.commands.drawing_commands.UpdateDrawingAssetCommand.undo": "e374b4ef684255df901ea4e065f4b6a21f3bae75147c3ae3a358acb14661ad75",
     "pacdesigner.commands.drawing_commands.UpdateDrawingFlipCommand.redo": "5bb580d9624d17a2afc7203b26e3ffee6e136a80ce4cdcbd1e353f93c6b79fc7",
     "pacdesigner.commands.drawing_commands.UpdateDrawingFlipCommand.undo": "5327638858738c2e944aced1684e15f52cfc319109a3d45ff4785d7cd6276365",
+    "pacdesigner.commands.drawing_commands.UpdateDrawingObstacleCommand.redo": "bc4ba9a0294fadef1588f3fb5f91d96c173b97efde6f5a6b83a1ff39c51cb010",
+    "pacdesigner.commands.drawing_commands.UpdateDrawingObstacleCommand.undo": "3e2c8cb21d81ac9adbf2f2225accb424ed3183b2e40c9549e8d6de7535c16669",
     "pacdesigner.commands.drawing_commands.UpdateDrawingShadowCommand.redo": "4220303c159f394d92a7e99384eb8b0eafe4fdd9617c1363fa9ddc94b4169202",
     "pacdesigner.commands.drawing_commands.UpdateDrawingShadowCommand.undo": "b958b9ac73ca0a30f4767a06fa176acbf18c519e68842000781a58d1eed2d4dc",
     "pacdesigner.commands.drawing_commands.UpdateDrawingVerticalOffsetsCommand.redo": "267e0b5e2a5992fc03276d5d9b9ba7037b782bc73ae2d888a684ee38d5aad69b",

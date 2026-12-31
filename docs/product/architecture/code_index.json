@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T10:12:46.498001+00:00",
+  "generated_at": "2026-12-31T10:15:09.773953+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2040,7 +2040,7 @@
     "src/pacdesigner/commands/__init__.py": {
       "summary": "",
       "layer": "designer.commands",
-      "hash": "sha256:33ad605e14c53092b819042e22139eb62590670828cb361c46f9e1a357a85d5f",
+      "hash": "sha256:4a9a3a106bc7faa179b5344d5970eff1656ee808be22d2ba8e9cfab1212a4082",
       "symbols": [
         "AddHotspotCommand",
         "AddStaticAudioEmitterCommand",
@@ -2062,6 +2062,7 @@
         "UpdateDrawingAssetCommand",
         "UpdateDrawingAudioCommand",
         "UpdateDrawingFlipCommand",
+        "UpdateDrawingObstacleCommand",
         "UpdateHotspotPropertyCommand",
         "UpdateStaticAudioEmitterCommand",
         "UpdateWalkboxPropertyCommand"
@@ -2100,7 +2101,7 @@
     "src/pacdesigner/commands/drawing_commands.py": {
       "summary": "Reversible commands for scene drawing manipulations and dynamic component lifecycle.",
       "layer": "designer.commands",
-      "hash": "sha256:e6658dc9bf1aef19e0e49a90856ad76d3de03826ecf3d0cbc1701815b529e989",
+      "hash": "sha256:20d1a50fcbc0667d7aa0df5956d59946f528ec1dcb2f65d60b0bf37c593b471b",
       "symbols": [
         "AddDrawingCommand",
         "AttachEntityComponentCommand",
@@ -2109,6 +2110,7 @@
         "MoveDrawingCommand",
         "UpdateDrawingAssetCommand",
         "UpdateDrawingFlipCommand",
+        "UpdateDrawingObstacleCommand",
         "UpdateDrawingShadowCommand",
         "UpdateDrawingVerticalOffsetsCommand"
       ]
@@ -2408,7 +2410,7 @@
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "Composite drawing inspector hosting collapsible component cards with focus anchors.",
       "layer": "designer.inspector",
-      "hash": "sha256:b96123390c0eb91d92e5cfea358d2b25d754ce6e0c71414f13ad70e07beb2560",
+      "hash": "sha256:321de2edacf5818c01da1917f31c8ea6da546989e6f1536801312f1fbbff2d12",
       "symbols": [
         "DrawingInspector"
       ]

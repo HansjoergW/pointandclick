@@ -636,3 +636,99 @@ class UpdateDrawingVerticalOffsetsCommand(BaseCommand):
             anchor_offset_y=self._old_anchor_offset_y,
             elevation=self._old_elevation,
         )
+
+
+class UpdateDrawingObstacleCommand(BaseCommand):
+    """Reversible command updating obstacle blocking and footprint dimensions on a drawing."""
+
+    def __init__(
+        self,
+        *,
+        context: "DocumentContext",
+        drawing_id: str,
+        blocks_movement: bool | None = None,
+        obstacle_depth_y: int | None = None,
+        obstacle_width: int | None = None,
+        clear_obstacle_width: bool = False,
+        old_blocks_movement: bool | None = None,
+        old_obstacle_depth_y: int | None = None,
+        old_obstacle_width: int | None = None,
+        has_old_obstacle_width: bool = False,
+        text: str = "Update Drawing Obstacle",
+    ) -> None:
+        """Initialize UpdateDrawingObstacleCommand.
+
+        Args:
+            context: Reference to DocumentContext.
+            drawing_id: Identifier of the target drawing.
+            blocks_movement: Optional new obstacle movement-blocking flag.
+            obstacle_depth_y: Optional new obstacle Y-depth in pixels.
+            obstacle_width: Optional new explicit obstacle width in pixels.
+            clear_obstacle_width: When True, resets obstacle_width back to None (Auto).
+            old_blocks_movement: Optional explicit baseline blocks_movement value.
+            old_obstacle_depth_y: Optional explicit baseline obstacle_depth_y (for two-tier preview commits).
+            old_obstacle_width: Optional explicit baseline obstacle_width (for two-tier preview commits).
+            has_old_obstacle_width: When True, uses ``old_obstacle_width`` even when it is ``None``.
+            text: Human-readable command description.
+        """
+        super().__init__(context=context, text=text)
+        self._drawing_id: str = drawing_id
+        self._new_blocks_movement: bool | None = blocks_movement
+        self._update_blocks_movement: bool = blocks_movement is not None
+
+        self._new_obstacle_depth_y: int | None = obstacle_depth_y
+        self._update_obstacle_depth_y: bool = obstacle_depth_y is not None
+
+        self._new_obstacle_width: int | None = obstacle_width
+        self._clear_obstacle_width: bool = clear_obstacle_width
+        self._update_obstacle_width: bool = obstacle_width is not None or clear_obstacle_width
+
+        drawing = self._context.get_drawing(drawing_id=drawing_id)
+        current_blocks: bool = drawing.blocks_movement if drawing is not None else False
+        current_depth: int = drawing.obstacle_depth_y if drawing is not None else 6
+        current_width: int | None = drawing.obstacle_width if drawing is not None else None
+
+        self._old_blocks_movement: bool = old_blocks_movement if old_blocks_movement is not None else current_blocks
+        self._old_obstacle_depth_y: int = old_obstacle_depth_y if old_obstacle_depth_y is not None else current_depth
+        self._old_obstacle_width: int | None = (
+            old_obstacle_width if (has_old_obstacle_width or old_obstacle_width is not None) else current_width
+        )
+
+    def _apply_obstacle(
+        self,
+        *,
+        blocks_movement: bool | None,
+        obstacle_depth_y: int | None,
+        obstacle_width: int | None,
+    ) -> None:
+        """Apply obstacle properties to the target drawing and emit drawing_changed."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if drawing is None:
+            return
+        if self._update_blocks_movement and blocks_movement is not None:
+            drawing.blocks_movement = blocks_movement
+        if self._update_obstacle_depth_y and obstacle_depth_y is not None:
+            drawing.obstacle_depth_y = obstacle_depth_y
+        if self._update_obstacle_width:
+            drawing.obstacle_width = obstacle_width
+        self._context._set_dirty(is_dirty=True)
+        self._context.drawing_changed.emit(self._drawing_id)
+
+    @override
+    def redo(self) -> None:
+        """Apply the new obstacle properties."""
+        target_width = None if self._clear_obstacle_width else self._new_obstacle_width
+        self._apply_obstacle(
+            blocks_movement=self._new_blocks_movement,
+            obstacle_depth_y=self._new_obstacle_depth_y,
+            obstacle_width=target_width,
+        )
+
+    @override
+    def undo(self) -> None:
+        """Restore the previous obstacle properties."""
+        self._apply_obstacle(
+            blocks_movement=self._old_blocks_movement,
+            obstacle_depth_y=self._old_obstacle_depth_y,
+            obstacle_width=self._old_obstacle_width,
+        )
