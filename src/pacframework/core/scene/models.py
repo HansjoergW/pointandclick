@@ -118,17 +118,17 @@ class PlayerSceneModel(BaseModel):
         default=True,
         description="Whether to inherit scene.scenery.perspective_scaling when player perspective_scaling is unset.",
     )
-    draw_shadow: bool = Field(
-        default=False,
-        description="Whether to render a ground drop shadow for the player in this scene.",
+    draw_shadow: bool | None = Field(
+        default=None,
+        description="Optional per-scene override for player ground drop shadow; None inherits from manifest defaults.",
     )
-    anchor_offset_y: int = Field(
-        default=0,
-        description="Vertical pixels from bottom of the player sprite frame to the feet ground-contact line.",
+    anchor_offset_y: int | None = Field(
+        default=None,
+        description="Optional per-scene override for vertical pixels from frame bottom to feet; None inherits.",
     )
-    elevation: int = Field(
-        default=0,
-        description="Height in virtual pixels above the ground plane at which the player hovers.",
+    elevation: int | None = Field(
+        default=None,
+        description="Optional per-scene override for height in virtual pixels above ground; None inherits.",
     )
 
     @model_validator(mode="after")

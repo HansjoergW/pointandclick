@@ -16,6 +16,8 @@ from pacframework.core.scene.drawings import (
 )
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.core.scene.scene_manager import SceneManager
+from pacframework.rendering.animation.manifest import ManifestSpriteSheet
+from pacframework.rendering.animation.models import resolve_sprite_visuals
 from pacframework.rendering.drawables.base import BaseDrawable
 from pacframework.rendering.entity_sprite_renderer import EntitySpriteRenderer
 
@@ -30,7 +32,10 @@ class AnimatedSpriteDrawingModel(DrawingBaseModel):
     scale: float = Field(default=1.5, description="Visual scale factor of the character/sprite.")
     speed: float = Field(default=100.0, description="Movement speed in pixels per second.")
     movement: Any = Field(description="Movement configuration pattern.")
-    draw_shadow: bool = Field(default=False, description="Whether to render a drop shadow.")
+    draw_shadow: bool | None = Field(
+        default=None,
+        description="Optional per-scene override for drop shadow; None inherits from Sprite-Sheet Manifest defaults.",
+    )
     perspective_scaling: PerspectiveScalingModel | None = Field(
         default=None, description="Optional configuration for dynamic/perspective scaling."
     )
@@ -109,8 +114,6 @@ class AnimatedSpriteDrawable(BaseDrawable):
                     manifest_candidates.append(b)
 
             resolved_path = next((c for c in manifest_candidates if c.exists()), raw_path)
-            from pacframework.rendering.animation.manifest import ManifestSpriteSheet
-
             return ManifestSpriteSheet(manifest_path=resolved_path, assets_path=assets_path)
         except Exception as e:
             logger.debug("Failed to load animator for %s: %s", self.model.image, e)
@@ -160,14 +163,22 @@ class AnimatedSpriteDrawable(BaseDrawable):
             scene_scaling=scene_scaling,
         )
 
+        manifest_defaults = animator.manifest_defaults if isinstance(animator, ManifestSpriteSheet) else None
+        resolved_visuals = resolve_sprite_visuals(
+            draw_shadow=self.model.draw_shadow,
+            anchor_offset_y=self.model.anchor_offset_y,
+            elevation=self.model.elevation,
+            manifest_defaults=manifest_defaults,
+        )
+
         self.entity = MovingEntity(
             position=start_pos,
             speed=self.model.speed,
             scale=self.model.scale,
-            anchor_offset_y=float(self.model.anchor_offset_y),
-            elevation=float(self.model.elevation),
+            anchor_offset_y=float(resolved_visuals.anchor_offset_y),
+            elevation=float(resolved_visuals.elevation),
             animator=animator,
-            draw_shadow=self.model.draw_shadow,
+            draw_shadow=resolved_visuals.draw_shadow,
             perspective_scaling=effective_scaling,
             movement_controller=controller,
         )

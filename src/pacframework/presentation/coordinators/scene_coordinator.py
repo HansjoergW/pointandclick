@@ -16,6 +16,8 @@ from pacframework.core.scene.models import SceneModel
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.coordinators.viewport_coordinator import GameplayViewportCoordinator
+from pacframework.rendering.animation.manifest import ManifestSpriteSheet
+from pacframework.rendering.animation.models import resolve_sprite_visuals
 
 logger = logging.getLogger(__name__)
 
@@ -135,9 +137,18 @@ class SceneTransitionCoordinator:
             is_inheriting_scene_scaling=scene.player.is_inheriting_perspective,
             scene_scaling=scene.scenery.perspective_scaling,
         )
-        self.player.draw_shadow = scene.player.draw_shadow
-        self.player.anchor_offset_y = float(scene.player.anchor_offset_y)
-        self.player.elevation = float(scene.player.elevation)
+        manifest_defaults = (
+            self.player.animator.manifest_defaults if isinstance(self.player.animator, ManifestSpriteSheet) else None
+        )
+        resolved_visuals = resolve_sprite_visuals(
+            draw_shadow=scene.player.draw_shadow,
+            anchor_offset_y=scene.player.anchor_offset_y,
+            elevation=scene.player.elevation,
+            manifest_defaults=manifest_defaults,
+        )
+        self.player.draw_shadow = resolved_visuals.draw_shadow
+        self.player.anchor_offset_y = float(resolved_visuals.anchor_offset_y)
+        self.player.elevation = float(resolved_visuals.elevation)
         self.player.waypoints.clear()
         self.player.on_arrival = None
         self.scene_manager.register_entity(entity_id="player", entity=self.player)

@@ -147,12 +147,15 @@ class MovingImageDrawable(BaseDrawable):
             scene_scaling=scene_scaling,
         )
 
+        effective_anchor_offset_y = self.model.anchor_offset_y if self.model.anchor_offset_y is not None else 0
+        effective_elevation = self.model.elevation if self.model.elevation is not None else 0
+
         self.entity = MovingEntity(
             position=start_pos,
             speed=self.model.speed,
             scale=self.model.scale,
-            anchor_offset_y=float(self.model.anchor_offset_y),
-            elevation=float(self.model.elevation),
+            anchor_offset_y=float(effective_anchor_offset_y),
+            elevation=float(effective_elevation),
             animator=None,
             draw_shadow=self.model.draw_shadow,
             perspective_scaling=effective_scaling,

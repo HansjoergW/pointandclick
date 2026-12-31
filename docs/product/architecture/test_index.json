@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T06:49:34.038518+00:00",
+  "generated_at": "2026-12-31T08:54:51.370147+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3077,11 +3077,12 @@
     "tests/functional/unit/pacframework/core/scene/test_drawings.py": {
       "summary": "Unit tests for DrawingBaseModel and embedded hotspot configurations.",
       "category": "unit",
-      "hash": "sha256:634bb92552cc33fdefaccc2331a58077bcbb3708fe2da4820b3c41059acf21cd",
+      "hash": "sha256:4a33096ef4b54d04820da5ecc9b2fedd5fabdcc07c5f03c3eec8b6d278032f01",
       "compliance_rules": [],
       "test_cases": [
         "test_drawing_base_model_default_hotspot_is_none",
         "test_drawing_base_model_dict_serialization",
+        "test_drawing_base_model_nullable_vertical_offsets",
         "test_drawing_base_model_with_embedded_hotspot"
       ]
     },
@@ -3164,7 +3165,7 @@
     "tests/functional/unit/pacframework/core/scene/test_models.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:e0cd4d007e6c74ee212ef8985e68d3fa452e92579d98d6fbdc6222eb129bcd8b",
+      "hash": "sha256:150c07ea58209bd8968117f718b36a92e32a912d5e099f885fdc4607d8477217",
       "compliance_rules": [],
       "test_cases": [
         "test_player_scene_model_draw_shadow_default_and_override",
@@ -3333,12 +3334,13 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py": {
       "summary": "Unit tests for SceneTransitionCoordinator.",
       "category": "unit",
-      "hash": "sha256:2a113d6b5b54b45401143748a4e6c4cbdb57cf7793627eec1b0cef889556b353",
+      "hash": "sha256:b26487d3ee8d359a5265ea39a8d4800c4edc27a5b8c3f588078c15a186de9a3b",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_coordinator_applies_player_anchor_offset_y_and_elevation_per_scene",
         "test_scene_coordinator_applies_player_draw_shadow_per_scene",
         "test_scene_coordinator_change_scene_with_explicit_pos",
+        "test_scene_coordinator_inherits_player_manifest_defaults_and_overrides",
         "test_scene_coordinator_loads_scene_file_override_on_initial_load",
         "test_scene_coordinator_resolves_player_perspective_scaling",
         "test_scene_coordinator_subscribes_to_scene_change_requested",
@@ -3878,9 +3880,10 @@
     "tests/functional/unit/pacframework/rendering/animation/test_manifest.py": {
       "summary": "Headless tests for the ManifestSpriteSheet loader and parser.",
       "category": "unit",
-      "hash": "sha256:5e8960f30ea7e971f350d57619285ad4ec24dce221437bb90290540eb1e8a18b",
+      "hash": "sha256:5f5a60f6d50f7df6482ae8058082c19702ebd74cd71c4b43efd3dbc905545bd2",
       "compliance_rules": [],
       "test_cases": [
+        "test_manifest_spritesheet_eagerly_parses_defaults_without_gpu",
         "test_manifest_spritesheet_falls_back_to_assets_path_for_image",
         "test_manifest_spritesheet_invalid_action",
         "test_manifest_spritesheet_not_found",
@@ -3892,12 +3895,14 @@
     "tests/functional/unit/pacframework/rendering/animation/test_models.py": {
       "summary": "Unit tests for rendering.animation.models sprite manifest structures.",
       "category": "unit",
-      "hash": "sha256:559604b9ca84e17303d06124139f5b5ac34ab31566ca4125e95fb772386f2f8a",
+      "hash": "sha256:9c119298f707506c8a0512d39f2c82aa4133a60f30bbe2e73497fcdc6535264b",
       "compliance_rules": [],
       "test_cases": [
         "test_animation_config_model_fields",
         "test_dump_sprite_manifest_yaml_formats_inline_coord_pairs_and_round_trips",
         "test_frame_size_model_bounds",
+        "test_resolve_sprite_visuals_three_tier_precedence",
+        "test_sprite_manifest_defaults_model_and_gpu_free_loader",
         "test_sprite_manifest_model_validation"
       ]
     },
@@ -3913,12 +3918,13 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py": {
       "summary": "Unit tests for AnimatedSpriteDrawingModel and AnimatedSpriteDrawable.",
       "category": "unit",
-      "hash": "sha256:8e6b30619e003c87f23ab75208c77b3633714065913445b086430a40a4098eab",
+      "hash": "sha256:175a0d1c7244e57950f4a293d3dcc205caa1b59998edd43fb37c74e9f2176bf3",
       "compliance_rules": [],
       "test_cases": [
         "test_animated_sprite_draw_shadow_default_false_and_override",
         "test_animated_sprite_drawable_creation",
-        "test_animated_sprite_drawing_model_validation"
+        "test_animated_sprite_drawing_model_validation",
+        "test_animated_sprite_inherits_manifest_defaults_and_respects_scene_overrides"
       ]
     },
     "tests/functional/unit/pacframework/rendering/drawables/test_base.py": {

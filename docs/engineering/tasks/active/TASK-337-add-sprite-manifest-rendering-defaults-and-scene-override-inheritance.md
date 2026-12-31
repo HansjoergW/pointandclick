@@ -2,7 +2,7 @@
 id: TASK-337
 title: Add Sprite Manifest Rendering Defaults and Scene Override Inheritance
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-337: Add Sprite Manifest Rendering Defaults and Scene Override Inheritance."
 tags: [task, feature_implementation]
@@ -11,14 +11,14 @@ tags: [task, feature_implementation]
 # TASK-337: Add Sprite Manifest Rendering Defaults and Scene Override Inheritance
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-PYT-021`, `CDE-TST-001`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`, `P-CDE-QT6-013`, `P-CDE-QT6-014`, `P-CDE-QT6-015`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `d421781b-9f13-4d61-8c48-551e4c900e90`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `341fe840-6108-4e91-a5df-a10aac7f8597`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-337-thoughts.md](../../../scratch/TASK-337-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -51,9 +51,9 @@ No modifications allowed during implementation without moving the task back to U
 Allow global default rendering settings (`draw_shadow`, `anchor_offset_y`, `elevation`) to be declared once inside a **Sprite-Sheet Manifest** (`SpriteManifestModel.defaults: SpriteDefaultsModel`), covering both the `Player` and reusable `animated_sprite` drawables across scenes. Make scene-level overrides (`PlayerSceneModel`, `AnimatedSpriteDrawingModel`, `DrawingBaseModel`) nullable (`None` = inherit from manifest) so runtime resolution follows a 3-tier chain (`Scene override` → `Manifest default` → `Engine fallback`), and update `pacdesigner` inspectors to display effective inherited values with explicit override/reset-to-inherit controls while only serializing explicit overrides to `scene.yaml`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (`SpriteDefaultsModel` on `SpriteManifestModel`):** `SpriteManifestModel` accepts an optional `defaults:` YAML/JSON block (`draw_shadow: bool = False`, `anchor_offset_y: int = 0`, `elevation: int = 0`), defaulting all three cleanly when `defaults:` is omitted; `load_sprite_manifest_defaults(manifest_path=...)` parses `defaults` without requiring an active OpenGL/Arcade window, and `ManifestSpriteSheet.manifest_defaults` exposes the parsed `SpriteDefaultsModel`.
-- [ ] **AC-2 (Nullable Scene Overrides & 3-Tier Resolution):** `PlayerSceneModel` and `AnimatedSpriteDrawingModel` declare `draw_shadow: bool | None = None`, `anchor_offset_y: int | None = None`, and `elevation: int | None = None`; `DrawingBaseModel` declares `anchor_offset_y: int | None = None` and `elevation: int | None = None` (resolving `None` to `0` for `static_image` and `moving_image`). `resolve_sprite_visuals(...)` deterministically resolves `Scene override` -> `Manifest default` -> `Engine fallback (False, 0, 0)`, allowing explicit scene-level `draw_shadow: false` or `anchor_offset_y: 0` to override non-default manifest values.
-- [ ] **AC-3 (Runtime Wiring for `Player` & `animated_sprite`):** `SceneTransitionCoordinator.change_scene(...)` resolves the `Player`'s effective `draw_shadow`, `anchor_offset_y`, and `elevation` using `scene.player` overrides and `self.player.animator.manifest_defaults` (when `isinstance(self.player.animator, ManifestSpriteSheet)`). `AnimatedSpriteDrawable._ensure_entity(...)` resolves the `MovingEntity`'s effective `draw_shadow`, `anchor_offset_y`, and `elevation` using `self.model` overrides and `animator.manifest_defaults`.
+- [x] **AC-1 (`SpriteDefaultsModel` on `SpriteManifestModel`):** `SpriteManifestModel` accepts an optional `defaults:` YAML/JSON block (`draw_shadow: bool = False`, `anchor_offset_y: int = 0`, `elevation: int = 0`), defaulting all three cleanly when `defaults:` is omitted; `load_sprite_manifest_defaults(manifest_path=...)` parses `defaults` without requiring an active OpenGL/Arcade window, and `ManifestSpriteSheet.manifest_defaults` exposes the parsed `SpriteDefaultsModel`.
+- [x] **AC-2 (Nullable Scene Overrides & 3-Tier Resolution):** `PlayerSceneModel` and `AnimatedSpriteDrawingModel` declare `draw_shadow: bool | None = None`, `anchor_offset_y: int | None = None`, and `elevation: int | None = None`; `DrawingBaseModel` declares `anchor_offset_y: int | None = None` and `elevation: int | None = None` (resolving `None` to `0` for `static_image` and `moving_image`). `resolve_sprite_visuals(...)` deterministically resolves `Scene override` -> `Manifest default` -> `Engine fallback (False, 0, 0)`, allowing explicit scene-level `draw_shadow: false` or `anchor_offset_y: 0` to override non-default manifest values.
+- [x] **AC-3 (Runtime Wiring for `Player` & `animated_sprite`):** `SceneTransitionCoordinator.change_scene(...)` resolves the `Player`'s effective `draw_shadow`, `anchor_offset_y`, and `elevation` using `scene.player` overrides and `self.player.animator.manifest_defaults` (when `isinstance(self.player.animator, ManifestSpriteSheet)`). `AnimatedSpriteDrawable._ensure_entity(...)` resolves the `MovingEntity`'s effective `draw_shadow`, `anchor_offset_y`, and `elevation` using `self.model` overrides and `animator.manifest_defaults`.
 - [ ] **AC-4 (`pacdesigner` Canvas Projection & Undo Commands):** `create_player_element` and `project_animated_sprite_drawing` resolve effective visuals via `resolve_sprite_visuals(...)` and `load_sprite_manifest_defaults(...)` so `GamePane` and `EditorPane` match runtime rendering identically. `UpdatePlayerPropertyCommand`, `UpdateDrawingShadowCommand`, and `UpdateDrawingVerticalOffsetsCommand` support both setting explicit overrides and clearing overrides back to `None` (inherit) with full atomic redo/undo.
 - [ ] **AC-5 (`pacdesigner` Inspector Inherit/Override UX & Clean YAML Persistence):** `PlayerInspector` and `DrawingVisualSection` (for `animated_sprite`) display the effective inherited manifest values when scene fields are `None` with an `(Inherited)` indicator, switch to `(Override)` with an active Reset (`↺`) button when explicitly overridden, restore `None` on Reset via atomic `QUndoCommand`, and `SceneIO.save_scene` omits inherited (`None`) fields from `scene.yaml` while persisting explicit overrides (including `false` and `0`).
 - [ ] **AC-6 (Specs, E2E Coverage, Demo Game & User Docs):** New constraints `F-FW-SCENE-RENDERING-005-C-005`, `F-FW-SCENE-RENDERING-005-C-006`, `F-DSN-INSPECTOR-004-C-012`, `F-DSN-INSPECTOR-009-C-007` (and `F-DSN-INSPECTOR-009-C-006`) are synced to `IMPLEMENTED` / `true` with unit + E2E tests and hash-verified `e2e_coverage.yaml` entries; user guides under `docs/user/framework/content-author/` and `docs/user/designer/property-inspectors.md` document manifest `defaults:` and scene override inheritance; `poetry run python run_qa.py` passes with ≥90% coverage.
@@ -111,7 +111,7 @@ Allow global default rendering settings (`draw_shadow`, `anchor_offset_y`, `elev
   - **PySide6 C++ Binding Whitelist (`P-CDE-PYT-007`):** Standard `QHBoxLayout`, `QCheckBox`, `QLabel`, `QToolButton`, `InspectorSpinBox` methods used are already whitelisted in `pyproject.toml`.
 - **Declarative Overrides & Behavior Suppression:** All overrides are modeled purely declaratively via nullable Pydantic fields (`None` = inherit from manifest, concrete value = scene override); no runtime monkey-patching or event mutation.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Framework Sprite Manifest Defaults & 3-Tier Runtime Resolution**
+  - [x] **WP1: Framework Sprite Manifest Defaults & 3-Tier Runtime Resolution**
     - Source: `src/pacframework/rendering/animation/models.py`, `src/pacframework/rendering/animation/manifest.py`, `src/pacframework/rendering/animation/__init__.py`, `src/pacframework/core/scene/models.py`, `src/pacframework/core/scene/drawings.py`, `src/pacframework/rendering/drawables/animated_sprite.py`, `src/pacframework/rendering/drawables/static_image.py`, `src/pacframework/rendering/drawables/moving_image.py`, `src/pacframework/presentation/coordinators/scene_coordinator.py`
     - Tests: `tests/functional/unit/pacframework/rendering/animation/test_models.py`, `tests/functional/unit/pacframework/rendering/animation/test_manifest.py`, `tests/functional/unit/pacframework/core/scene/test_models.py`, `tests/functional/unit/pacframework/core/scene/test_drawings.py`, `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py`, `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -184,17 +184,29 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Framework Sprite Manifest Defaults & Runtime Resolution (WP1)**
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/animation/models.py)
+  - [MODIFY] [manifest.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/animation/manifest.py)
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/animation/__init__.py)
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/models.py)
+  - [MODIFY] [drawings.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/drawings.py)
+  - [MODIFY] [scene_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py)
+  - [MODIFY] [animated_sprite.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/animated_sprite.py)
+  - [MODIFY] [static_image.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/static_image.py)
+  - [MODIFY] [moving_image.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/moving_image.py)
+  - [MODIFY] [scene_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/scene_coordinator.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests (WP1)**
+  - [MODIFY] [test_models.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/animation/test_models.py)
+  - [MODIFY] [test_manifest.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/animation/test_manifest.py)
+  - [MODIFY] [test_models.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/scene/test_models.py)
+  - [MODIFY] [test_drawings.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/scene/test_drawings.py)
+  - [MODIFY] [test_animated_sprite.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py)
+  - [MODIFY] [test_scene_coordinator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Added `SpriteDefaultsModel`, `ResolvedSpriteVisuals`, `resolve_sprite_visuals`, and GPU-free `load_sprite_manifest_defaults` in `pacframework.rendering.animation.models`. Exposed `ManifestSpriteSheet.manifest_defaults` eagerly in `__init__`. Converted `PlayerSceneModel` (`draw_shadow`, `anchor_offset_y`, `elevation`), `DrawingBaseModel` (`anchor_offset_y`, `elevation`), and `AnimatedSpriteDrawingModel` (`draw_shadow`) to nullable overrides (`None` = inherit). Wired 3-tier resolution in `SceneTransitionCoordinator.change_scene`, `AnimatedSpriteDrawable._ensure_entity`, `StaticImageDrawable`, `MovingImageDrawable`, and `SceneManager` obstacle pivot calculation. All 35 targeted WP1 unit tests and `pacframework` Ruff/Pyright checks pass.
 
 ---
 
