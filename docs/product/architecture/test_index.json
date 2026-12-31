@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T09:07:57.473668+00:00",
+  "generated_at": "2026-12-31T09:16:19.571563+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2772,7 +2772,7 @@
     "tests/functional/unit/pacframework/core/navigation/controllers/test_patrol.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:16217e0c61b8c0170d5e579f5331064b0f0ca1103fb8c88ff4280cbe7eb70233",
+      "hash": "sha256:d1145d5f5359a2ce703accf254f6ac630e3c26fd38c82e30d2d478bc4f3e767d",
       "compliance_rules": [],
       "test_cases": [
         "test_moving_entity_patrol_loop",
@@ -3205,7 +3205,7 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:5d893f55c1c933e03b49aadc7bad3ca9568b7caa12f0525b9cd9c8103b3c9dad",
+      "hash": "sha256:6618a971a92d54f3ccad6fa0f78b6298569a8c98c4d939b8858ad70bd73e009d",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneManager",
