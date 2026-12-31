@@ -31,6 +31,31 @@ def test_static_image_drawable():
     assert drawable.get_ground_pivot() == 55
 
 
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-003-C-001", hash="2641b")
+def test_static_image_drawable_elevation_preserves_ground_pivot_and_shifts_render() -> None:
+    """Verify elevation leaves ground pivot at bottom_left.y + anchor_offset_y and shifts draw vertically."""
+    model = StaticImageDrawingModel(
+        type="static_img_object",
+        image="assets/objects/lantern.png",
+        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=140, y=90)),
+        anchor_offset_y=6,
+        elevation=20,
+    )
+    drawable = StaticImageDrawable(model=model)
+    assert drawable.entity.y == pytest.approx(56.0)
+    assert drawable.get_ground_pivot() == 56
+
+    fake_texture = MagicMock()
+    drawable.texture = fake_texture
+    with patch(
+        "pacframework.rendering.drawables.static_image.StaticImageRenderer.draw_texture"
+    ) as mock_draw_texture:
+        drawable.draw()
+        mock_draw_texture.assert_called_once()
+        _, kwargs = mock_draw_texture.call_args
+        assert kwargs["elevation"] == pytest.approx(20.0)
+
+
 @pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-004", hash="7ab3b")
 def test_static_image_model_object_id_validation_and_delegation(tmp_path: Path) -> None:
     """Verify StaticImageDrawingModel validates manifest/object_id pairing and delegates texture loading."""

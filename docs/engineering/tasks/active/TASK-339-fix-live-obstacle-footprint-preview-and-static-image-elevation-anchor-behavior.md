@@ -2,7 +2,7 @@
 id: TASK-339
 title: Fix Live Obstacle Footprint Preview and Static Image Elevation Anchor Behavior
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: BUG_FIX
 description: "Task TASK-339: Fix Live Obstacle Footprint Preview and Static Image Elevation Anchor Behavior."
 tags: [task, bug_fix]
@@ -11,14 +11,14 @@ tags: [task, bug_fix]
 # TASK-339: Fix Live Obstacle Footprint Preview and Static Image Elevation Anchor Behavior
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`P-CDE-QT6-013`, `P-CDE-QT6-014`, `P-DES-ARC-005`, `DES-ARC-004`, `CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`, `DOC-TSK-005`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `8833c996-409d-465c-a6cb-5269ad0cc0f4`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `818c3292-88b5-470f-abb3-21cd36be693c`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-339-thoughts.md](../../../scratch/TASK-339-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -110,7 +110,7 @@ Fix two canvas responsiveness and visual-semantics defects in `pacdesigner` / `p
   - **PySide6 Whitelist (`P-CDE-PYT-007`):** Reuses existing `InspectorSpinBox`, `QCheckBox`, and `QUndoCommand` APIs already whitelisted in `pyproject.toml`.
 - **Declarative Overrides & Behavior Suppression:** None required.
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
+  - [x] **WP1: Bug Reproduction & Regression Tests (`DOC-TSK-005`)**
     - Source: None (failing reproduction tests first)
     - Tests: `tests/functional/unit/pacframework/rendering/test_layout.py`, `tests/functional/unit/pacframework/rendering/drawables/test_static_image.py`, `tests/functional/unit/pacframework/core/scene/test_scene_manager.py`, `tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py`, `tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py`
     - Gate: Confirm new reproduction tests fail on current code before fixing -> `git commit` (or proceed directly to WP2 if committing failing tests is undesirable; verify failure explicitly in Section III QA log)
@@ -179,7 +179,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 (Completed):** Added 5 failing reproduction tests across `test_layout.py`, `test_static_image.py`, `test_scene_manager.py`, `test_drawing_strategies.py`, and `test_drawing_inspector.py`. Verified all 5 fail against current `main` code for the exact target defects (`calculate_drawbox_rect` missing `anchor_offset_y`/`elevation`, `StaticImageDrawable` ground pivot shifted by `-elevation` `36.0 != 56.0`, `SceneManager` obstacle pivot shifted by `-elevation` `-2.0 != 48.0`, `project_static_image_drawing` `scene_ground_y` shifted to `28.0 != 58.0`, and `DrawingInspector` obstacle spinner not updating on `valueChanged` `12 != 24`).
 
 ---
 
