@@ -2,7 +2,7 @@
 id: TASK-340
 title: Add Weekly Harness vs Non-Harness Task Mix Charts to Overview Dashboard
 type: task
-status: in_progress
+status: validating
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-340: Add Weekly Harness vs Non-Harness Task Mix Charts to Overview Dashboard."
 tags: [task, harness_optimization]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization]
 # TASK-340: Add Weekly Harness vs Non-Harness Task Mix Charts to Overview Dashboard
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Local Specification: [DASHBOARD_SPEC.md](../../../../tools/task_efficiency/DASHBOARD_SPEC.md)
@@ -142,8 +142,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -166,6 +166,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `weekly_mix.py`, integrated `weekly_task_mix` into `builder.py`, and added 3 unit tests in `test_dashboard_weekly_mix.py` (all passing, Ruff/Pyright/ASE preflight clean).
 - **WP2:** Implemented Overview dual weekly 100% stacked bar charts (`overviewCharts` isolated from History `charts`), Cluster 3 Harness Share KPI, `Metrics Guide` docs, spec sync, regenerated `task_efficiency_dashboard.html`, and extended `test_dashboard_rendering.py`.
+- **WP3 (Independent Audit & Full QA Gate):** Independent read-only `research` subagent audit caught an unstyled `.chart-box` wrapper in `sections.py` (replaced with `.chart-wrapper`, strengthened `test_dashboard_rendering.py`, updated `DASHBOARD_SPEC.md` `last_updated`, regenerated HTML & `test_index.json`, committed `0590e601`). Full `poetry run python run_qa.py` passed 15/15 checks in 107.33s.
 
 ---
 
@@ -175,46 +176,62 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/tools/task_efficiency/ -q` (72 passed) & full test suite via `run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (15/15 checks PASS)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Modified skill, rule, or governance script verified via test or dry-run
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Modified skill, rule, or governance script verified via test or dry-run
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (107.33s elapsed)
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.34s)
+  [PASS]  Pyright Type Check (Framework) (47.59s)
+  [PASS]  ASE Static Compliance Check (50.65s)
+  [PASS]  Pytest Functional (Framework) (62.45s)
+  [PASS]  Pytest E2E (Scene Designer) (22.81s)
+  [PASS]  Pytest E2E (Framework) (18.89s)
+  [PASS]  Pytest Tools (52.78s)
+  [PASS]  Pytest Repository Scripts (17.54s)
+  [PASS]  Pytest Agent Skills (53.36s)
+  [PASS]  Ruff Format Check (Demo Game) (0.25s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.23s)
+  [PASS]  Pyright Type Check (Demo Game) (7.44s)
+  [PASS]  Pytest Functional (Demo Game) (19.39s)
+  [PASS]  Pytest Compliance (Demo Game) (16.77s)
+  All checks passed!
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 7 user turns / 60 agent steps
+- **Phases (Tools & Turns):** Prep: 52 tools (4 user turns) | Impl: 56 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 0 calls (before first code edit) | Prep Orient: 52 calls
+- **Total Tool Invocations:** 108
+- **Top Tools:** `read_file`: 34 (31.5%), `run_command`: 23 (21.3%), `edit_file`: 20 (18.5%), `update_focus`: 13 (12.0%), `call_mcp_tool`: 8 (7.4%)
+- **Code Churn:** +712 / -164 lines (Net: +548, Total: 876 across 10 files)
+- **Read-to-Write Ratio:** 2.40 | **AST-to-View Ratio:** 0.24 | **Targeted Inspection Ratio:** 0.26
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Independent read-only audit (`HRN-TSK-001`) caught an unstyled `.chart-box` class in `sections.py` (should be `.chart-wrapper` per `styles.py`) prior to Full QA; verifying exact CSS class names in `styles.py` before adding HTML containers prevents Chart.js height-sizing defects. No new recurring friction pattern to add to `lessons_learned.md` (audited for `TASK-340`).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
