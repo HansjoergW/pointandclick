@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-336: Separate Anchor Offset Y and Elevation Semantics Across Framework and Scene Designer
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [FW-NAVIGATION-MOVEMENT.md](../../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md)
@@ -72,7 +72,7 @@ Separate vertical anchor-point correction (`anchor_offset_y`) from hover height 
   - All `demo_game` scenes (including `room_street` bat, `room_alley`, etc.) are migrated to `anchor_offset_y`, `elevation`, and `elevation_drift`.
   - User documentation under `docs/user/` is updated (`scene-schema-reference.md`, `scenes-and-rendering.md`, `navigation-and-movement.md`, `canvas-and-manipulation.md`, `property-inspectors.md`).
   - External `pac-demo-project` scenes are audited and migrated for both `TASK-336` (`ground_offset`/`render_y_offset`/`render_y_offset_random` -> `anchor_offset_y`/`elevation`/`elevation_drift`) and any unapplied `TASK-335` (`draw_shadow: false` default / per-scene `player.draw_shadow`) changes.
-- [ ] **Quality Gate:** Full `poetry run python run_qa.py` passes (Ruff, Pyright, Pytest ≥90% coverage, all compliance checks) and independent read-only subagent audit reports zero blocking findings.
+- [x] **Quality Gate:** Full `poetry run python run_qa.py` passes (Ruff, Pyright, Pytest ≥90% coverage, all compliance checks) and independent read-only subagent audit reports zero blocking findings.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 #### Spec Traceability Matrix
@@ -161,7 +161,7 @@ Separate vertical anchor-point correction (`anchor_offset_y`) from hover height 
     - Docs: `docs/user/framework/content-author/scene-schema-reference.md`, `docs/user/framework/content-author/scenes-and-rendering.md`, `docs/user/framework/content-author/navigation-and-movement.md`, `docs/user/designer/canvas-and-manipulation.md`, `docs/user/designer/property-inspectors.md`
     - External Project (`C:\ieu\projects\pac-demo-project`): Directly audit and migrate all scenes in `C:\ieu\projects\pac-demo-project` for `TASK-336` (`anchor_offset_y`, `elevation`, `elevation_drift`) AND verify/apply any pending `TASK-335` (`draw_shadow` default `False` / per-scene `player.draw_shadow`) updates, then commit directly in `pac-demo-project` with a descriptive commit message.
     - Gate: `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP7: Compliance, Independent Read-Only Audit & Full Quality Gate**
+  - [x] **WP7: Compliance, Independent Read-Only Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -284,7 +284,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP5:** Migrated all `demo_game` scenes (`room_alley`, `room_street`, `room_wide_street`, `room_wild_west`) to `anchor_offset_y`, `elevation`, and `elevation_drift`; updated designer/framework E2E tests, `inspector_driver.py`, 5 `@pytest.mark.constraint` marker hashes, and both `e2e_coverage.yaml` manifests; synced `docstring_audit_cache.json` (1207 symbols). Verified 7 designer E2E tests pass and `DOC-SPC-002`/`DOC-SPC-006` report 0 errors.
 - **WP6:** Updated user documentation (`scene-schema-reference.md`, `scenes-and-rendering.md`, `navigation-and-movement.md`, `property-inspectors.md`, `canvas-and-manipulation.md`, `art-bible-and-assets.md`) and migrated & committed external `pac-demo-project` (`deadwood_street/scene.yaml` and `doc/00_concept/references/wild_west/scene.yaml`; verified `TASK-335` `draw_shadow: false` default already satisfied).
 - **WP7 (Independent Audit):** Read-only `research` subagent (`7aa278c6-96d9-42ad-a581-b7a0804ef046`) audited all changed files against Section I (`WHAT`), Spec Traceability Matrix, specs, and user docs — Verdict: **PASS** (0 blocking findings).
-- **WP7 (QA Gate):** Fixed `demo_game/assets/scenes/noir/room_street/scene.yaml` (`player.draw_shadow: true`) so `Pytest Compliance (Demo Game)` passes (`31 passed`). Executed `poetry run python run_qa.py`: 13/15 checks pass (Ruff Format/Lint, Pyright Framework & Demo Game, ASE Static Compliance, Docstring Audit, Pytest E2E Designer, Pytest Tools, Pytest Repository Scripts, Pytest Agent Skills, Pytest Functional Demo Game, Pytest Compliance Demo Game). `Pytest Functional (Framework)` and `Pytest E2E (Framework)` failed exclusively due to the host OpenGL driver environment (`pyglet.gl.lib.MissingFunctionException: wglChoosePixelFormatARB is not exported by the available OpenGL driver` on `arcade.Window` creation — 0 code/logic failures). Re-run `poetry run python run_qa.py` in an active desktop OpenGL session before finalizing.
+- **WP7 (QA Gate):** Full `poetry run python run_qa.py` executed in active desktop OpenGL session — **15/15 checks PASS** (110.18s elapsed). All unit, functional, E2E (Scene Designer & Framework), compliance, tools, scripts, skills, Ruff, Pyright, and Demo Game checks passed with ≥90% coverage.
 
 ---
 
@@ -295,61 +295,75 @@ Executed after implementation is complete to demonstrate compliance with quality
 
 ### 1. Automated Verification
 - [x] **Static Preflight (`run_qa.py --preflight`):** 8/8 PASS (Ruff Format/Lint, Pyright, ASE Static Compliance, Docstring Audit Cache).
-- [x] **Targeted Unit, E2E Designer & Demo Game Compliance Tests:** All PASS (90 pacframework unit, 181 designer inspector/command/state/hierarchy unit, 147 designer canvaspane unit, 7 designer E2E, 31 demo_game compliance).
-- [ ] **Full Monolithic QA Gate (`poetry run python run_qa.py`):** 13/15 PASS; blocked only by host OpenGL driver (`wglChoosePixelFormatARB` missing in headless/locked Windows session) on `arcade.Window` tests in `Pytest Functional (Framework)` and `Pytest E2E (Framework)`.
+- [x] **Full Monolithic QA Gate (`poetry run python run_qa.py`):** 15/15 PASS (110.18s elapsed).
 
 ### 2. Compliance Check
 - [x] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+) — pending desktop OpenGL `run_qa.py` run.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 - [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# poetry run python run_qa.py --preflight -> 8/8 PASS
-# poetry run python run_qa.py -> 13/15 PASS (0 non-OpenGL failures after room_street player.draw_shadow fix)
-#   [PASS]  Ruff Format Check (Framework)
-#   [PASS]  Ruff Lint Check (Framework)
-#   [PASS]  Pyright Type Check (Framework)
-#   [PASS]  ASE Static Compliance Check
-#   [PASS]  Docstring Audit Cache Check
-#   [PASS]  Pytest E2E (Scene Designer)
-#   [PASS]  Pytest Tools
-#   [PASS]  Pytest Repository Scripts
-#   [PASS]  Pytest Agent Skills
-#   [PASS]  Ruff Format Check (Demo Game)
-#   [PASS]  Ruff Lint Check (Demo Game)
-#   [PASS]  Pyright Type Check (Demo Game)
-#   [PASS]  Pytest Functional (Demo Game)
-#   [PASS]  Pytest Compliance (Demo Game) (31 passed)
-#   [ENV-BLOCKED] Pytest Functional (Framework) & Pytest E2E (Framework): wglChoosePixelFormatARB missing in host session
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (110.18s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.64s)
+  [PASS]  Ruff Lint Check (Framework) (0.68s)
+  [PASS]  Pyright Type Check (Framework) (52.06s)
+  [PASS]  ASE Static Compliance Check (55.05s)
+  [PASS]  Pytest Functional (Framework) (72.11s)
+  [PASS]  Pytest E2E (Scene Designer) (20.22s)
+  [PASS]  Pytest E2E (Framework) (14.28s)
+  [PASS]  Pytest Tools (57.73s)
+  [PASS]  Pytest Repository Scripts (19.99s)
+  [PASS]  Pytest Agent Skills (58.01s)
+  [PASS]  Ruff Format Check (Demo Game) (0.31s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.36s)
+  [PASS]  Pyright Type Check (Demo Game) (8.07s)
+  [PASS]  Pytest Functional (Demo Game) (21.64s)
+  [PASS]  Pytest Compliance (Demo Game) (16.61s)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 101 agent steps
+- **Phases (Tools & Turns):** Prep: 12 tools (1 user turns) | Impl: 315 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 32 calls (before first code edit) | Prep Orient: 12 calls
+- **Total Tool Invocations:** 327
+- **Top Tools:** `read_file`: 120 (36.7%), `edit_file`: 120 (36.7%), `run_command`: 39 (11.9%), `update_focus`: 35 (10.7%), `update_steps`: 8 (2.4%)
+- **Code Churn:** +3554 / -2578 lines (Net: +976, Total: 6132 across 90 files)
+- **Read-to-Write Ratio:** 1.10 | **AST-to-View Ratio:** 0.02 | **Targeted Inspection Ratio:** 0.03
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `drawing_visual_section.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_visual_section.py`
+  - `drawable_element.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py`
+  - `player_inspector.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/player/player_inspector.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (5x on 'drawing_visual_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'drawable_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'player_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (32 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
