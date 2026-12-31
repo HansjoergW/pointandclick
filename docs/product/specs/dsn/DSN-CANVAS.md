@@ -256,6 +256,7 @@ Interactive direct manipulation on EditorPane (Z=3) for stationary drawables via
 | `F-DSN-CANVAS-011-C-008` | Selected patrol waypoints can be nudged using keyboard arrow keys by 1 pixel, or 5 pixels with Shift held, preserving vertex selection and immediately updating coordinates and active panes. | `IMPLEMENTED` | `true` | `7f237` |
 | `F-DSN-CANVAS-011-C-009` | Adding and removing patrol waypoints is managed exclusively through the Inspector waypoint coordinate list, synchronizing canvas handles immediately. | `IMPLEMENTED` | `true` | `e66fd` |
 | `F-DSN-CANVAS-011-C-010` | Modifications to waypoint coordinates in the Inspector immediately update waypoint handles and connecting trajectory lines on EditorPane without requiring GuidePane activation. | `IMPLEMENTED` | `true` | `0ef45` |
+| `F-DSN-CANVAS-011-C-011` | When a drawable or `Player` defines a non-zero `elevation` (`elevation != 0`), `EditorPane` renders a vertically constrained, zoom-invariant draggable elevation handle connected to the ground anchor crosshair by a vertical stem (supporting vertical drag and 1px / Shift+5px vertical arrow-key nudging with atomic `QUndoCommand` commits and preserved handle selection per `P-CDE-QT6-016`), while keeping the ground anchor crosshair exclusively for `(x, y)` object translation and `anchor_offset_y` strictly Inspector-driven. | `DEFINED` | `false` | `97920` |
 
 ### F-DSN-CANVAS-012: Ellipse Trajectory Direct Manipulation (EditorPane)
 - **Status:** IMPLEMENTED

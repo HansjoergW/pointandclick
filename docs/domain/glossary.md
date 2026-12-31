@@ -159,6 +159,16 @@ This glossary defines the single source of truth for all domain terms used in pr
 - **Synonyms / Forbidden Terms:** Depth Scaling, Y-Scaling, Distance Shrink.
 - **Example:** The player character sprite on GamePane uses perspective scaling to shrink as it walks towards the top of the street.
 
+### Anchor Offset Y (`anchor_offset_y`)
+- **Definition:** The vertical distance in pixels from the bottom edge of a sprite frame, image, or `drawbox` up to the object's true ground-contact base line (e.g., character feet or prop base). Used to compensate for transparent bottom padding without distorting ground Z-order sorting; scales with `Perspective Scaling` on entity-driven drawables and the `Player`.
+- **Synonyms / Forbidden Terms:** Foot Offset, Bottom Padding, Pivot Shift.
+- **Example:** An LPC character with 10 pixels of transparent padding below its feet sets `anchor_offset_y: 10` so its feet align with its ground anchor point at all perspective scales.
+
+### Elevation (`elevation`)
+- **Definition:** The vertical height in unscaled virtual pixels above the ground plane (`ground_y`) at which a drawable or the `Player` hovers or flies, shifting rendered visuals and interactive hitboxes upward without altering ground-plane Z-order sorting or ground drop-shadow placement.
+- **Synonyms / Forbidden Terms:** Ground Offset (legacy), Altitude Y-Offset, Float Height.
+- **Example:** A flying bat orbiting above the street sets `elevation: 110` with `elevation_drift: 15` so it hovers 110 pixels above its ground anchor while sorting behind foreground objects at the correct ground depth.
+
 ### Scene Bundle
 - **Definition:** A self-contained directory (`assets/scenes/[<zone>/]<scene_id>/`) co-locating a Scene's declarative definition (`scene.yaml`) together with its scene-exclusive media (`backgrounds/`, `objects/`, `sprites/`, optional `audio/`, `story.ink`, and `i18n/`).
 - **Synonyms / Forbidden Terms:** Room Package, Level Folder, Scene Pack.
