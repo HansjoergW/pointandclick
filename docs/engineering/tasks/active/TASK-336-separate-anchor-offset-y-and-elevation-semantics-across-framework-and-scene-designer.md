@@ -2,7 +2,7 @@
 id: TASK-336
 title: Separate Anchor Offset Y and Elevation Semantics Across Framework and Scene Designer
 type: task
-status: planned
+status: active
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-336: Separate Anchor Offset Y and Elevation Semantics Across Framework and Scene Designer."
 tags: [task, feature_implementation]
@@ -11,14 +11,14 @@ tags: [task, feature_implementation]
 # TASK-336: Separate Anchor Offset Y and Elevation Semantics Across Framework and Scene Designer
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [FW-NAVIGATION-MOVEMENT.md](../../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-PYT-021`, `CDE-TST-001`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`, `P-CDE-QT6-013`, `P-CDE-QT6-014`, `P-CDE-QT6-015`, `P-CDE-QT6-016`, `P-DES-ARC-005`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `356c77b5-5f99-4c3c-8cf6-2887ee3748cc`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `14716afa-91b6-4658-90c2-07f4f032a83c`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-336-thoughts.md](../../../scratch/TASK-336-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -136,7 +136,7 @@ Separate vertical anchor-point correction (`anchor_offset_y`) from hover height 
   - **External `pac-demo-project` Alignment (`C:\ieu\projects\pac-demo-project`):** WP6 directly migrates the sibling repository at `C:\ieu\projects\pac-demo-project` for both `TASK-336` schema renames (`ground_offset` / `render_y_offset` / `render_y_offset_random` -> `anchor_offset_y` / `elevation` / `elevation_drift`) and any pending `TASK-335` (`draw_shadow` default `False` / per-scene `player.draw_shadow`) updates, and commits the changes directly in `pac-demo-project` with a descriptive commit message.
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Existing Specification Constraint Alignment (Post-Review Spec Sync)**
+  - [x] **WP1: Existing Specification Constraint Alignment (Post-Review Spec Sync)**
     - Note: New constraints (`F-DSN-INSPECTOR-009-C-006`, `F-DSN-CANVAS-011-C-011`) and domain glossary terms (`Anchor Offset Y`, `Elevation`) were already authored upfront during `/review-task` (Spec-First). WP1 updates the existing `IMPLEMENTED` constraint descriptions in `FW-SCENE-RENDERING.md`, `FW-NAVIGATION-MOVEMENT.md`, `DSN-INSPECTOR.md`, and `DSN-CANVAS.md` alongside the implementation branch and runs `sync-spec-hashes` (flipping `DEFINED` -> `IMPLEMENTED` / `Tested: true` as WP2–WP5 land).
     - Docs: `docs/product/specs/fw/FW-SCENE-RENDERING.md`, `docs/product/specs/fw/FW-NAVIGATION-MOVEMENT.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/specs/dsn/DSN-CANVAS.md`
     - Gate: `poetry run python -m tools.ase_compliance sync-spec-hashes` -> `git commit`
@@ -242,7 +242,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Created feature branch `feat/task-336-anchor-offset-and-elevation`, activated `TASK-336`, aligned existing constraint descriptions across `FW-SCENE-RENDERING.md`, `FW-NAVIGATION-MOVEMENT.md`, `DSN-INSPECTOR.md`, and `DSN-CANVAS.md`, and synchronized 10 spec hashes via `sync-spec-hashes`.
 
 ---
 

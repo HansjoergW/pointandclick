@@ -96,7 +96,7 @@ Declarative, plug-and-play movement controllers drive autonomous NPCs, ambient c
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-FW-NAVIGATION-MOVEMENT-004-C-001` | `PatrolMovementController` (`PatrolMovementConfig`) moves entities along declarative waypoint lists supporting `loop` and `ping_pong` traversal modes and optional pause intervals at waypoints. | `IMPLEMENTED` | `true` | `3f563` |
-| `F-FW-NAVIGATION-MOVEMENT-004-C-002` | `EllipseMovementController` (`EllipseMovementConfig`) moves entities along elliptical orbits with configurable center, radii, angular speed, and optional stochastic vertical drift. | `IMPLEMENTED` | `true` | `faf5d` |
+| `F-FW-NAVIGATION-MOVEMENT-004-C-002` | `EllipseMovementController` (`EllipseMovementConfig`) moves entities along elliptical orbits with configurable center, radii, angular speed, and optional `elevation_drift: int = 0` (`ge=0`) oscillating stochastically around `0` on top of `entity.elevation`. | `IMPLEMENTED` | `true` | `c563a` |
 | `F-FW-NAVIGATION-MOVEMENT-004-C-003` | `StationaryMovementController` (`StationaryMovementConfig`) keeps fixed-position entities anchored in place while playing their configured animation action (defaulting to `loop`). | `IMPLEMENTED` | `true` | `c345e` |
 | `F-FW-NAVIGATION-MOVEMENT-004-C-004` | All movement controllers implement `MovementController` and register polymorphically in the movement registry so game developers can declare built-in or custom movement behaviors in scene files. | `IMPLEMENTED` | `true` | `ea013` |
 
