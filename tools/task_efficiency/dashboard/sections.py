@@ -105,14 +105,14 @@ def render_overview_tab() -> str:
                     Weekly Harness vs. Non-Harness Share (%)
                     <span class="info-tip" data-tip="ISO-weekly 100% stacked ratio of HARNESS_OPTIMIZATION (bottom) vs. Product/Non-Harness tasks, overlaid with a 4-week trailing rolling average of Harness %.">?</span>
                 </div>
-                <div class="chart-box"><canvas id="chart-overview-harness-ratio"></canvas></div>
+                <div class="chart-wrapper"><canvas id="chart-overview-harness-ratio"></canvas></div>
             </div>
             <div class="chart-card">
                 <div class="chart-title">
                     Weekly Task-Type Mix (%)
                     <span class="info-tip" data-tip="ISO-weekly 100% stacked breakdown across all 5 standardized task types: Harness, Feature, Bugfix, Refactoring, and General. Hover for exact weekly counts.">?</span>
                 </div>
-                <div class="chart-box"><canvas id="chart-overview-task-mix"></canvas></div>
+                <div class="chart-wrapper"><canvas id="chart-overview-task-mix"></canvas></div>
             </div>
         </div>
 

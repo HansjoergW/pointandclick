@@ -5,7 +5,7 @@ title: "Project Health & Task Efficiency Dashboard"
 type: local_spec
 status: IMPLEMENTED
 description: "Local tool specification for the Project Health & Task Efficiency HTML dashboard under tools/task_efficiency/. Not an official product specification."
-last_updated: 2026-12-06
+last_updated: 2026-12-31
 tags: [local-spec, tooling, dashboard, task-efficiency]
 ---
 

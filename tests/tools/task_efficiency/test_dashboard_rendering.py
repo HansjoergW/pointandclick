@@ -211,8 +211,8 @@ def test_overview_weekly_task_mix_charts_kpi_and_guide() -> None:
     )
     for token in (
         'id="kpi-harness-share"',
-        'id="chart-overview-harness-ratio"',
-        'id="chart-overview-task-mix"',
+        '<div class="chart-wrapper"><canvas id="chart-overview-harness-ratio"></canvas></div>',
+        '<div class="chart-wrapper"><canvas id="chart-overview-task-mix"></canvas></div>',
         "const overviewCharts = {};",
         "function renderOverviewTaskMixCharts()",
         "Harness 4W Rolling Avg (%)",
