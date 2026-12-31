@@ -30,8 +30,8 @@ last_audited_task: TASK-335
 
 ### LL-IMP-023: Dynamic Documentation Generator Frontmatter Synchronization
 
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-239
-- **Tasks:** TASK-239
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-335
+- **Tasks:** TASK-239, TASK-335
 - **Summary:** Automated documentation generators producing Markdown files under `docs/` without valid YAML frontmatter trigger project-wide frontmatter compliance failures (`DOC-GEN-002`).
 - **Actionable Rule:** Ensure document-generating CLI tools (such as `ase-compliance docs`) format generated output with compliant YAML frontmatter blocks (including `id`, `title`, `type`, `status`, `description`, and `tags`) out of the box to prevent late QA gate failures.
 - **Examples:**

@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-335: Add Per-Scene Player Drop Shadow Configuration and Default False Semantics
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [GAME-WORLD-SHOWCASE.md](../../../product/specs/game/GAME-WORLD-SHOWCASE.md)
@@ -262,29 +262,30 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 71 agent steps
+- **Phases (Tools & Turns):** Prep: 9 tools (2 user turns) | Impl: 153 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 20 calls (before first code edit) | Prep Orient: 9 calls
+- **Total Tool Invocations:** 162
+- **Top Tools:** `edit_file`: 50 (30.9%), `read_file`: 36 (22.2%), `run_command`: 28 (17.3%), `call_mcp_tool`: 22 (13.6%), `update_focus`: 16 (9.9%)
+- **Code Churn:** +1040 / -372 lines (Net: +668, Total: 1412 across 39 files)
+- **Read-to-Write Ratio:** 1.20 | **AST-to-View Ratio:** 0.61 | **Targeted Inspection Ratio:** 0.64
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (20 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited `docs/engineering/lessons_learned.md` for `TASK-335` (no recurring pitfalls triggered; zero failed edits, first-pass full QA).
+- Verify inspector checkbox handlers against `QUndoStack` count in unit tests: `DrawingVisualSection._on_draw_shadow_toggled` previously bypassed the undo stack via `update_drawing_properties`, which was caught immediately by the new unit test and resolved with `UpdateDrawingShadowCommand`.
+- Cross-check newly authored YAML schema reference tables field-by-field against Pydantic v2 models before finalizing (caught and fixed 5 default/type mismatches during the independent read-only audit).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

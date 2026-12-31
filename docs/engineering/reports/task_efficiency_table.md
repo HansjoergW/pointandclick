@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **306** (Chronologically sorted by completion date)
+Total Tasks Tracked: **307** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-12-31 | `TASK-335` | Add Per-Scene Player Drop Shadow Conf... | 244 (4/71) | 162 (9/153) | 20 | +1040 | -372 | +668 | 1.2:1 | 4 | 296 (50819) | 325 (45223) | `4095341` |
 | 2026-12-30 | `TASK-334` | Implement Default Main Menu View and ... | 371 (7/123) | 226 (13/213) | 88 | +2057 | -522 | +1535 | 1.3:1 | 9 | 296 (50721) | 325 (44877) | `70371e9` |
 | 2026-12-29 | `TASK-333` | Fix Preview Default Spawn Point and S... | 220 (8/71) | 135 (14/121) | 69 | +568 | -266 | +302 | 2.0:1 | 5 | 294 (50028) | 324 (44369) | `9558ca3` |
 | 2026-12-29 | `TASK-332` | Implement Parallax Layer Coverage Val... | 217 (8/69) | 131 (66/65) | 2 | +830 | -210 | +620 | 1.6:1 | 4 | 294 (49975) | 324 (44194) | `3b2d741` |
