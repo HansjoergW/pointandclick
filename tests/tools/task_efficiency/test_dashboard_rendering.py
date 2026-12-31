@@ -202,3 +202,28 @@ def test_phase2_extended_telemetry_elements_and_payload(tmp_path: Path) -> None:
         '"impl_tokens_per_100_churn": 1850.5',
     ):
         assert token in rendered
+
+
+def test_overview_weekly_task_mix_charts_kpi_and_guide() -> None:
+    """Verify F-TOOL-DASH-002-C-006 and C-007: Overview weekly mix charts, KPI, isolated lifecycle, and guide."""
+    html = render_dashboard_html(
+        json_payload='{"tasks": [], "milestones": [], "spec_stats": {}, "project_stats": {}, "weekly_task_mix": {}}'
+    )
+    for token in (
+        'id="kpi-harness-share"',
+        '<div class="chart-wrapper"><canvas id="chart-overview-harness-ratio"></canvas></div>',
+        '<div class="chart-wrapper"><canvas id="chart-overview-task-mix"></canvas></div>',
+        "const overviewCharts = {};",
+        "function renderOverviewTaskMixCharts()",
+        "Harness 4W Rolling Avg (%)",
+        "Weekly Harness vs. Non-Harness Share (%)",
+        "Weekly Task-Type Mix (%)",
+        "Harness Share (4W vs All)",
+        "Weekly Task-Mix Charts",
+        '"HARNESS_OPTIMIZATION"',
+        '"FEATURE_IMPLEMENTATION"',
+        '"BUG_FIX"',
+        '"REFACTORING"',
+        '"GENERAL"',
+    ):
+        assert token in html

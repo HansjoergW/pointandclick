@@ -1,0 +1,123 @@
+{
+  "ast_inspection_count": 8,
+  "ast_to_view_ratio": 0.24,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 89864,
+    "src_avg_lines_per_module": 175.0,
+    "src_files": 298,
+    "src_lines": 52153,
+    "test_avg_lines_per_module": 143.1,
+    "test_files": 328,
+    "test_lines": 46938,
+    "test_to_code_ratio": 0.9,
+    "tools_lines": 17881,
+    "total_code_lines": 99091
+  },
+  "commit_hash": "83859b98f0ece0903f5d494b9124e5d0a4e8cffa",
+  "commit_timestamp": "2026-12-31T12:10:48+01:00",
+  "effort_to_churn_ratio": 12.3,
+  "failed_commands_count": 0,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1159.0,
+  "impl_cache_read_tokens": 5898211,
+  "impl_failed_commands_count": 0,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 225212,
+  "impl_orientation_calls": 0,
+  "impl_output_tokens": 45119,
+  "impl_tokens_per_100_churn": 30859.7,
+  "impl_tool_calls": 56,
+  "impl_user_turns": 3,
+  "inspected_lines_count": 2129,
+  "inspection_loops": [],
+  "lines_added": 712,
+  "lines_deleted": 164,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 10,
+  "module_map_inspections": 1,
+  "net_lines_changed": 548,
+  "orientation_tool_calls_before_first_edit": 0,
+  "planner_turns": 60,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 52,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 52,
+  "prep_user_turns": 4,
+  "re_edited_files_count": 3,
+  "read_to_write_ratio": 2.4,
+  "recommendations": [
+    "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.26,
+  "task_id": "TASK-340",
+  "task_title": "Add Weekly Harness vs Non-Harness Task Mix Charts to Overview Dashboard",
+  "task_type": "HARNESS_OPTIMIZATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "ask_question": 1,
+    "call_mcp_tool": 8,
+    "edit_file": 20,
+    "invoke_subagent": 1,
+    "manage_task": 1,
+    "read_file": 34,
+    "run_command": 23,
+    "update_focus": 13,
+    "update_steps": 5,
+    "write_file": 2
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/scripts.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-336-separate-anchor-offset-y-and-elevation-semantics-across-framework-and-scene-designer.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-337-add-sprite-manifest-rendering-defaults-and-scene-override-inheritance.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-339-fix-live-obstacle-footprint-preview-and-static-image-elevation-anchor-behavior.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-338-add-visual-sprite-sheet-manifest-and-animation-editor-in-scene-designer.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-340-add-weekly-harness-vs-non-harness-task-mix-charts-to-overview-dashboard.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/builder.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/sections.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 182,
+  "total_tokens_per_100_churn": 30859.7,
+  "total_tool_calls": 108,
+  "user_turns": 7
+}

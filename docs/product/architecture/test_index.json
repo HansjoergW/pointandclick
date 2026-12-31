@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T10:25:09.705429+00:00",
+  "generated_at": "2026-12-31T11:17:15.804021+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -5347,11 +5347,12 @@
     "tests/tools/task_efficiency/test_dashboard_rendering.py": {
       "summary": "Unit tests for the modular tabbed dashboard renderer and Phase 1 constraints.",
       "category": "tools",
-      "hash": "sha256:515faa3aff2b3f46a89bcb7f3da1997c5b6032728b48367c1c2749b4426ceaba",
+      "hash": "sha256:b4a2127222a242d663a0614e2d48cd6151c3e1b70e83f2647a629135bbc5b8f2",
       "compliance_rules": [],
       "test_cases": [
         "test_dashboard_submodules_respect_500_loc_ceiling",
         "test_generate_dashboard_html_end_to_end_from_index",
+        "test_overview_weekly_task_mix_charts_kpi_and_guide",
         "test_phase2_extended_telemetry_elements_and_payload",
         "test_render_dashboard_html_contains_overview_clusters_and_spec_filters",
         "test_render_dashboard_html_contains_tabs_hash_router_and_header_pills",
@@ -5369,6 +5370,17 @@
         "test_compute_spec_stats_aggregates_features_and_constraints",
         "test_compute_spec_stats_includes_e2e_distribution",
         "test_render_dashboard_html_includes_spec_kpi_elements"
+      ]
+    },
+    "tests/tools/task_efficiency/test_dashboard_weekly_mix.py": {
+      "summary": "Unit tests for ISO-weekly Harness vs. Non-Harness task mix aggregation.",
+      "category": "tools",
+      "hash": "sha256:fcf6d083dccbffdb6963dabbf17ce3eec088c7513c7fac1c3a96f330cf8c423f",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_compute_weekly_task_mix_empty_and_undated_tasks",
+        "test_compute_weekly_task_mix_iso_weeks_types_and_rolling_average",
+        "test_generate_dashboard_html_embeds_weekly_task_mix_payload"
       ]
     },
     "tests/tools/task_efficiency/test_db.py": {

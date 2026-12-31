@@ -73,6 +73,7 @@ def render_overview_tab() -> str:
                     <div class="metric-row"><span>Active Task</span><strong id="kpi-backlog-active">None</strong></div>
                     <div class="metric-row"><span>Planned Backlog</span><strong id="kpi-backlog-planned">0</strong></div>
                     <div class="metric-row"><span>Lessons Learned [ESCALATE]</span><strong id="kpi-lessons-escalate">0</strong></div>
+                    <div class="metric-row"><span>Harness Share (4W vs All)<span class="info-tip" data-tip="Weighted HARNESS_OPTIMIZATION share over the latest 4 ISO weeks vs. all-time average. Declining share indicates stabilizing harness and higher product velocity.">?</span></span><strong id="kpi-harness-share">N/A</strong></div>
                 </div>
             </div>
 
@@ -96,6 +97,23 @@ def render_overview_tab() -> str:
                 <span class="card-subtitle">Status: Yellow = Draft/Defined · Blue = Impl. Untested · Green = Impl. Tested</span>
             </div>
             <div id="overview-context-bars" class="context-bars-grid"></div>
+        </div>
+
+        <div class="charts-grid" style="margin-bottom: 16px;">
+            <div class="chart-card">
+                <div class="chart-title">
+                    Weekly Harness vs. Non-Harness Share (%)
+                    <span class="info-tip" data-tip="ISO-weekly 100% stacked ratio of HARNESS_OPTIMIZATION (bottom) vs. Product/Non-Harness tasks, overlaid with a 4-week trailing rolling average of Harness %.">?</span>
+                </div>
+                <div class="chart-wrapper"><canvas id="chart-overview-harness-ratio"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">
+                    Weekly Task-Type Mix (%)
+                    <span class="info-tip" data-tip="ISO-weekly 100% stacked breakdown across all 5 standardized task types: Harness, Feature, Bugfix, Refactoring, and General. Hover for exact weekly counts.">?</span>
+                </div>
+                <div class="chart-wrapper"><canvas id="chart-overview-task-mix"></canvas></div>
+            </div>
         </div>
 
         <div class="card">
@@ -363,6 +381,8 @@ def render_guide_tab() -> str:
                         <tr><td><strong>Module Density</strong></td><td><code>total_loc / module_count</code> (Avg LOC per Python file). Rising values signal modules approaching the 500 LOC decomposition guideline.</td></tr>
                         <tr><td><strong>Spec Drift (F / C)</strong></td><td>Count of Features/Constraints whose specification hash no longer matches linked test markers. Target: <strong>0</strong>.</td></tr>
                         <tr><td><strong>Lessons [ESCALATE]</strong></td><td>Active friction patterns in <code>docs/engineering/lessons_learned.md</code> that occurred &ge; 3 times and are candidates for permanent guidelines.</td></tr>
+                        <tr><td><strong>Harness Share (4W vs All)</strong></td><td>Weighted <code>HARNESS_OPTIMIZATION</code> percentage across the latest 4 ISO weeks compared to all-time average (delta in percentage points). Lower recent share indicates a stabilizing harness and higher product velocity.</td></tr>
+                        <tr><td><strong>Weekly Task-Mix Charts</strong></td><td>Two ISO-weekly (<code>YYYY-Www</code>) 100% stacked bar charts on Overview: binary Harness vs. Non-Harness share with a 4-week trailing rolling average line, and the 5-type breakdown (<code>Harness</code>, <code>Feature</code>, <code>Bugfix</code>, <code>Refactoring</code>, <code>General</code>).</td></tr>
                     </tbody>
                 </table>
             </div>

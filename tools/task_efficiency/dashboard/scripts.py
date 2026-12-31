@@ -19,6 +19,7 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
         + """
         const VALID_TABS = ["overview", "specs", "history", "tasks", "guide"];
         const charts = {};
+        const overviewCharts = {};
         const specState = { ctx: "ALL", onlyDrift: false, onlyUncovered: false, sortKey: "name", sortAsc: true };
         const taskState = { search: "", status: "ALL", category: "all", type: "ALL", pageSize: "50", page: 1, sortKey: "task_id", sortAsc: false };
 
@@ -78,6 +79,10 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
             });
             if (window.location.hash !== `#${target}`) {
                 history.replaceState(null, "", `#${target}`);
+            }
+            if (target === "overview") {
+                renderOverviewTaskMixCharts();
+                Object.values(overviewCharts).forEach(c => c && c.resize());
             }
             if (target === "history") {
                 renderHistoryCharts();
@@ -165,6 +170,17 @@ def get_dashboard_scripts(*, json_payload: str) -> str:
             document.getElementById("kpi-backlog-active").textContent = activeTasks.length ? activeTasks.map(t => t.task_id).join(", ") : "None";
             document.getElementById("kpi-backlog-planned").textContent = fmtInt((backlog.planned_tasks || []).length);
             document.getElementById("kpi-lessons-escalate").textContent = `${escCount} (${ll.active_count || 0} active)`;
+            const mixSummary = (RAW_DATA.weekly_task_mix || {}).summary || {};
+            const harnessShareEl = document.getElementById("kpi-harness-share");
+            if (mixSummary.last_4w_harness_pct !== null && mixSummary.last_4w_harness_pct !== undefined && mixSummary.overall_harness_pct !== null && mixSummary.overall_harness_pct !== undefined) {
+                const dpp = Number(mixSummary.delta_pp || 0);
+                const sign = dpp > 0 ? "+" : "";
+                harnessShareEl.textContent = `${fmtDec(mixSummary.last_4w_harness_pct, 1)}% vs ${fmtDec(mixSummary.overall_harness_pct, 1)}% (${sign}${fmtDec(dpp, 1)} pp)`;
+                harnessShareEl.style.color = dpp <= 0 ? "#6ee7b7" : "#fcd34d";
+            } else {
+                harnessShareEl.textContent = "N/A";
+                harnessShareEl.style.color = "";
+            }
 
             // Cluster 4: Agent Efficiency (Last 10 vs Overall)
             const avg = (arr, fn) => arr.length ? arr.reduce((s, x) => s + fn(x), 0) / arr.length : null;

@@ -78,3 +78,4 @@
 {"timestamp": "2026-12-31T09:18:00Z", "duration_s": 104.15, "passed": true, "test_count": 1757, "git_branch": "feat/task-337-sprite-manifest-defaults", "git_sha": "066ce359"}
 {"timestamp": "2026-12-31T10:24:42Z", "duration_s": 106.77, "passed": false, "test_count": 1767, "git_branch": "fix/task-339-obstacle-preview-and-static-elevation", "git_sha": "6066c4ae"}
 {"timestamp": "2026-12-31T10:26:52Z", "duration_s": 105.89, "passed": true, "test_count": 1767, "git_branch": "fix/task-339-obstacle-preview-and-static-elevation", "git_sha": "6066c4ae"}
+{"timestamp": "2026-12-31T11:19:25Z", "duration_s": 107.33, "passed": true, "test_count": 1771, "git_branch": "feat/task-340-weekly-task-mix-overview", "git_sha": "0590e601"}

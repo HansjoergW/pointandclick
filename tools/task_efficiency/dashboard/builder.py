@@ -14,6 +14,7 @@ from tools.ase_compliance.governance.spec.parser import ALLOWED_DOMAINS, SPECS_R
 from tools.runqa.history import load_qa_run_records
 from tools.task_efficiency.dashboard.project_stats import collect_project_stats
 from tools.task_efficiency.dashboard.templates import render_dashboard_html
+from tools.task_efficiency.dashboard.weekly_mix import compute_weekly_task_mix
 from tools.task_efficiency.db import DEFAULT_DB_PATH, EfficiencyDatabase
 
 USECASES_ROOT = Path("docs/product/usecases")
@@ -308,6 +309,7 @@ def generate_dashboard_html(
             "spec_stats": _compute_spec_stats(),
             "project_stats": collect_project_stats(),
             "qa_runs": load_qa_run_records(),
+            "weekly_task_mix": compute_weekly_task_mix(tasks=tasks_records),
         }
     ).replace("</", "<\\/")
 

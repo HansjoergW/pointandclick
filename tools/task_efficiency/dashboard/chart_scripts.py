@@ -4,13 +4,147 @@ from __future__ import annotations
 
 
 def get_chart_scripts() -> str:
-    """Return JavaScript helpers and chart builders for the 3x2 History charts grid.
+    """Return JavaScript helpers and chart builders for Overview weekly mix and History charts.
 
     Returns:
-        JavaScript source string defining ``getFilteredHistoryTasks``, ``baseChartOptions``,
-        and ``renderHistoryCharts``.
+        JavaScript source string defining ``renderOverviewTaskMixCharts``,
+        ``getFilteredHistoryTasks``, ``baseChartOptions``, and ``renderHistoryCharts``.
     """
     return """
+        function renderOverviewTaskMixCharts() {
+            if (typeof Chart === "undefined") return;
+            const mix = RAW_DATA.weekly_task_mix || {};
+            const weeks = mix.weeks || [];
+            Object.keys(overviewCharts).forEach(k => {
+                if (overviewCharts[k]) { overviewCharts[k].destroy(); overviewCharts[k] = null; }
+            });
+            const ratioCanvas = document.getElementById("chart-overview-harness-ratio");
+            const mixCanvas = document.getElementById("chart-overview-task-mix");
+            if (!ratioCanvas || !mixCanvas) return;
+
+            const labels = weeks.map(w => w.week);
+            const pctAxes = {
+                x: {
+                    stacked: true,
+                    ticks: { color: "#94a3b8", autoSkip: true, maxTicksLimit: 12, maxRotation: 0, font: { size: 11 } },
+                    grid: { color: "rgba(51, 65, 85, 0.4)" },
+                },
+                y: {
+                    stacked: true,
+                    min: 0,
+                    max: 100,
+                    ticks: { color: "#94a3b8", font: { size: 11 }, callback: v => `${v}%` },
+                    grid: { color: "rgba(51, 65, 85, 0.4)" },
+                },
+            };
+
+            overviewCharts.harnessRatio = new Chart(ratioCanvas, {
+                type: "bar",
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: "Harness (%)",
+                            data: weeks.map(w => w.harness_pct),
+                            backgroundColor: "rgba(245, 158, 11, 0.85)",
+                            stack: "ratio",
+                            order: 2,
+                        },
+                        {
+                            label: "Non-Harness (%)",
+                            data: weeks.map(w => w.non_harness_pct),
+                            backgroundColor: "rgba(16, 185, 129, 0.78)",
+                            stack: "ratio",
+                            order: 2,
+                        },
+                        {
+                            label: "Harness 4W Rolling Avg (%)",
+                            type: "line",
+                            data: weeks.map(w => w.harness_rolling_4w_pct),
+                            borderColor: "#f8fafc",
+                            backgroundColor: "#f8fafc",
+                            borderWidth: 2,
+                            borderDash: [5, 3],
+                            pointRadius: 2,
+                            tension: 0.25,
+                            order: 1,
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    plugins: {
+                        legend: { labels: { color: "#cbd5e1", boxWidth: 12, font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                title: items => {
+                                    if (!items || !items.length) return "";
+                                    const w = weeks[items[0].dataIndex];
+                                    return w ? `${w.week} · n=${w.total} tasks` : "";
+                                },
+                                label: ctx => {
+                                    const w = weeks[ctx.dataIndex];
+                                    if (!w) return "";
+                                    if (ctx.datasetIndex === 0) return `Harness: ${w.harness_pct}% (${w.harness_count}/${w.total})`;
+                                    if (ctx.datasetIndex === 1) return `Non-Harness: ${w.non_harness_pct}% (${w.non_harness_count}/${w.total})`;
+                                    return `Harness 4W Rolling Avg: ${w.harness_rolling_4w_pct}%`;
+                                },
+                            },
+                        },
+                    },
+                    scales: pctAxes,
+                },
+            });
+
+            const typeDefs = [
+                { key: "HARNESS_OPTIMIZATION", label: "Harness", color: "rgba(245, 158, 11, 0.85)" },
+                { key: "FEATURE_IMPLEMENTATION", label: "Feature", color: "rgba(16, 185, 129, 0.82)" },
+                { key: "BUG_FIX", label: "Bugfix", color: "rgba(239, 68, 68, 0.80)" },
+                { key: "REFACTORING", label: "Refactoring", color: "rgba(56, 189, 248, 0.80)" },
+                { key: "GENERAL", label: "General", color: "rgba(148, 163, 184, 0.78)" },
+            ];
+            overviewCharts.taskMix = new Chart(mixCanvas, {
+                type: "bar",
+                data: {
+                    labels,
+                    datasets: typeDefs.map(td => ({
+                        label: td.label,
+                        data: weeks.map(w => (w.pcts || {})[td.key] || 0),
+                        backgroundColor: td.color,
+                        stack: "types",
+                    })),
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    plugins: {
+                        legend: { labels: { color: "#cbd5e1", boxWidth: 12, font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                title: items => {
+                                    if (!items || !items.length) return "";
+                                    const w = weeks[items[0].dataIndex];
+                                    return w ? `${w.week} · n=${w.total} tasks` : "";
+                                },
+                                label: ctx => {
+                                    const w = weeks[ctx.dataIndex];
+                                    const td = typeDefs[ctx.datasetIndex];
+                                    if (!w || !td) return "";
+                                    const cnt = (w.counts || {})[td.key] || 0;
+                                    const pct = (w.pcts || {})[td.key] || 0;
+                                    return `${td.label}: ${pct}% (${cnt}/${w.total})`;
+                                },
+                            },
+                        },
+                    },
+                    scales: pctAxes,
+                },
+            });
+        }
+
         function getFilteredHistoryTasks() {
             const cat = document.getElementById("history-category").value;
             const win = document.getElementById("history-window").value;
