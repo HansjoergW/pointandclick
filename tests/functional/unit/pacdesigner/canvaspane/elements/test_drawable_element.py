@@ -84,7 +84,7 @@ def test_drawable_element_properties_and_rendering(qapp: object, sample_sprite_f
     drawing = StaticDrawing(
         image_path=sample_sprite_file,
         draw_shadow=True,
-        render_y_offset=10.0,
+        elevation=10.0,
     )
     gizmo = StubMovementGizmo()
     element = DrawableElement(
@@ -154,7 +154,8 @@ def test_drawable_element_layout_delegation(
         frame_width: float,
         frame_height: float,
         scale: float,
-        ground_offset: float = 0.0,
+        anchor_offset_y: float = 0.0,
+        elevation: float = 0.0,
         render_y_offset: float = 0.0,
     ) -> tuple[float, float, float, float]:
         called_layout.append(
@@ -164,7 +165,8 @@ def test_drawable_element_layout_delegation(
                 "frame_width": frame_width,
                 "frame_height": frame_height,
                 "scale": scale,
-                "ground_offset": ground_offset,
+                "anchor_offset_y": anchor_offset_y,
+                "elevation": elevation,
                 "render_y_offset": render_y_offset,
             }
         )
@@ -178,8 +180,8 @@ def test_drawable_element_layout_delegation(
     drawing = StaticDrawing(
         image_path=sample_sprite_file,
         draw_shadow=True,
-        render_y_offset=12.0,
-        ground_offset=-5.0,
+        elevation=12.0,
+        anchor_offset_y=5.0,
     )
     element = DrawableElement(
         element_id="npc_1",
@@ -202,8 +204,8 @@ def test_drawable_element_layout_delegation(
     assert call["frame_width"] == 30.0
     assert call["frame_height"] == 40.0
     assert call["scale"] == 1.5
-    assert call["ground_offset"] == -5.0
-    assert call["render_y_offset"] == 12.0
+    assert call["anchor_offset_y"] == 5.0
+    assert call["elevation"] == 12.0
 
 
 @pytest.mark.trace("F-DSN-CANVAS-009")

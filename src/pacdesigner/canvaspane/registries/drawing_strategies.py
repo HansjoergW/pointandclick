@@ -2,6 +2,7 @@
 
 import logging
 from pathlib import Path
+from typing import Any
 
 from PySide6.QtCore import QPointF, QRectF
 from PySide6.QtGui import QPolygonF
@@ -14,7 +15,7 @@ from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
-from pacframework.core.scene.drawings import DrawingBaseModel, resolve_perspective_scaling
+from pacframework.core.scene.drawings import DrawingBaseModel, PerspectiveScalingModel, resolve_perspective_scaling
 from pacframework.exceptions import EngineError
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
@@ -64,6 +65,59 @@ def _calculate_obstacle_polygon(
     )
 
 
+def _resolve_moving_image_projection(
+    *,
+    config: MovingImageDrawingModel,
+    context: DocumentContext,
+    drawing_id: str,
+    scene_height: float,
+) -> tuple[PixelBoundingBox, object | None, float, PerspectiveScalingModel | None, bool, Point]:
+    """Compute projected drawbox, movement gizmo, scaling, and spawn point for a MovingImageDrawingModel."""
+    from pacframework.rendering.layout import calculate_entity_sprite_rect
+
+    base_scale = config.scale
+    perspective_scaling = resolve_perspective_scaling(
+        entity_scaling=config.perspective_scaling,
+        is_inheriting_scene_scaling=config.is_inheriting_perspective,
+        scene_scaling=context.scene.scenery.perspective_scaling,
+    )
+    spawn = (
+        config.movement.get_initial_spawn_position()
+        if isinstance(config.movement, BaseMovementConfig)
+        else Point(x=0.0, y=0.0)
+    )
+    effective_scale = calculate_perspective_scale(
+        ground_y=spawn.y,
+        base_scale=base_scale,
+        perspective=perspective_scaling,
+    )
+    draw_x, draw_y, scaled_w, scaled_h = calculate_entity_sprite_rect(
+        x=spawn.x,
+        y=spawn.y,
+        frame_width=float(config.width),
+        frame_height=float(config.height),
+        scale=effective_scale,
+        anchor_offset_y=float(config.anchor_offset_y),
+        elevation=float(config.elevation),
+    )
+    drawbox = PixelBoundingBox(
+        bottom_left=PixelPoint(x=round(draw_x), y=round(draw_y)),
+        top_right=PixelPoint(x=round(draw_x + scaled_w), y=round(draw_y + scaled_h)),
+    )
+    movement_gizmo = (
+        create_projected_movement_gizmo(
+            movement=config.movement,
+            scene_height=scene_height,
+            elevation=float(config.elevation),
+            context=context,
+            drawing_id=drawing_id,
+        )
+        if config.movement is not None
+        else None
+    )
+    return drawbox, movement_gizmo, base_scale, perspective_scaling, config.draw_shadow, spawn
+
+
 def project_static_image_drawing(
     *,
     config: DrawingBaseModel,
@@ -79,47 +133,23 @@ def project_static_image_drawing(
 
     is_moving = isinstance(config, MovingImageDrawingModel)
     drawbox: PixelBoundingBox | None = config.drawbox
-    movement_gizmo = None
+    movement_gizmo: Any = None
     base_scale = 1.0
     perspective_scaling = None
     draw_shadow = False
-    render_y_offset = 0.0
+    elevation = float(config.elevation)
+    anchor_offset_y = float(config.anchor_offset_y)
+    moving_spawn: Point | None = None
 
     if isinstance(config, MovingImageDrawingModel):
-        base_scale = config.scale
-        perspective_scaling = resolve_perspective_scaling(
-            entity_scaling=config.perspective_scaling,
-            is_inheriting_scene_scaling=config.is_inheriting_perspective,
-            scene_scaling=context.scene.scenery.perspective_scaling,
-        )
-        draw_shadow = config.draw_shadow
-        render_y_offset = float(config.effective_render_y_offset)
-        spawn = (
-            config.movement.get_initial_spawn_position()
-            if isinstance(config.movement, BaseMovementConfig)
-            else Point(x=0.0, y=0.0)
-        )
-        effective_scale = calculate_perspective_scale(
-            ground_y=spawn.y,
-            base_scale=base_scale,
-            perspective=perspective_scaling,
-        )
-        half_w = config.width * effective_scale / 2.0
-        drawbox = PixelBoundingBox(
-            bottom_left=PixelPoint(x=round(spawn.x - half_w), y=round(spawn.y + render_y_offset)),
-            top_right=PixelPoint(
-                x=round(spawn.x + half_w),
-                y=round(spawn.y + render_y_offset + config.height * effective_scale),
-            ),
-        )
-        if config.movement is not None:
-            movement_gizmo = create_projected_movement_gizmo(
-                movement=config.movement,
-                scene_height=scene_height,
-                render_y_offset=render_y_offset,
+        drawbox, movement_gizmo, base_scale, perspective_scaling, draw_shadow, moving_spawn = (
+            _resolve_moving_image_projection(
+                config=config,
                 context=context,
                 drawing_id=drawing_id,
+                scene_height=scene_height,
             )
+        )
 
     drawbox_rect: QRectF | None = None
     if drawbox is not None:
@@ -137,9 +167,14 @@ def project_static_image_drawing(
             scene_height=scene_height,
         )
         drawbox_rect = QRectF(top_left_x, top_left_y, bw, bh)
-        ground_y = scene_height - pivot_y
-        scene_ground_y = pivot_y
-        pivot = QPointF(pivot_x, ground_y)
+        if moving_spawn is not None:
+            scene_ground_y = float(moving_spawn.y)
+            ground_y = scene_height - scene_ground_y
+            pivot = QPointF(float(moving_spawn.x), ground_y)
+        else:
+            scene_ground_y = float(pivot_y + anchor_offset_y - elevation)
+            ground_y = scene_height - scene_ground_y
+            pivot = QPointF(pivot_x, ground_y)
     else:
         ground_y = 0.0
         scene_ground_y = 0.0
@@ -172,8 +207,8 @@ def project_static_image_drawing(
         source_rect=source_rect,
         drawbox=drawbox,
         draw_shadow=draw_shadow,
-        render_y_offset=render_y_offset,
-        ground_offset=float(config.ground_offset),
+        anchor_offset_y=anchor_offset_y,
+        elevation=elevation,
         flip_x=config.is_flipped_x,
         flip_y=config.is_flipped_y,
     )
@@ -254,14 +289,14 @@ def project_animated_sprite_drawing(
         manifest_path=resolved_manifest,
         drawbox=config.drawbox,
         draw_shadow=config.draw_shadow,
-        render_y_offset=float(config.effective_render_y_offset),
-        ground_offset=float(config.ground_offset),
+        anchor_offset_y=float(config.anchor_offset_y),
+        elevation=float(config.elevation),
         frame_index=0,
     )
     movement_gizmo = create_projected_movement_gizmo(
         movement=config.movement,
         scene_height=scene_height,
-        render_y_offset=float(config.effective_render_y_offset),
+        elevation=float(config.elevation),
         context=context,
         drawing_id=drawing_id,
     )

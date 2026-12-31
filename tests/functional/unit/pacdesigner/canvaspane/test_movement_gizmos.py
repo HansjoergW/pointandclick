@@ -60,7 +60,7 @@ def test_ellipse_gizmo_handles_and_constraints() -> None:
         radius_x=40,
         radius_y=20,
     )
-    gizmo = EllipseMovementGizmo(config=config, scene_height=600.0, render_y_offset=15.0)
+    gizmo = EllipseMovementGizmo(config=config, scene_height=600.0, elevation=15.0)
 
     # Ground center in canvas: (100, 500)
     # Flight center in canvas: (100, 500 - 15 = 485)
@@ -119,7 +119,7 @@ def test_movement_gizmos_rendering_and_nudge() -> None:
     ctx.push_command.reset_mock()
     ellipse_cfg = EllipseMovementConfig(center=PixelPoint(x=100, y=100), radius_x=30, radius_y=15)
     ellipse_gizmo = EllipseMovementGizmo(
-        config=ellipse_cfg, scene_height=600.0, render_y_offset=20.0, drawing_id="ellipse_draw", context=ctx
+        config=ellipse_cfg, scene_height=600.0, elevation=20.0, drawing_id="ellipse_draw", context=ctx
     )
     p2 = QPainter(img)
     ellipse_gizmo.draw_guide(painter=p2)

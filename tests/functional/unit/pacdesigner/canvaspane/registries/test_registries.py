@@ -67,7 +67,7 @@ def test_movement_registry_unregistered_graceful_fallback() -> None:
     gizmo = create_projected_movement_gizmo(
         movement=movement,
         scene_height=600.0,
-        render_y_offset=0.0,
+        elevation=0.0,
     )
     assert isinstance(gizmo, StationaryTrajectoryGuide)
 
@@ -119,7 +119,7 @@ def test_patrol_movement_trajectory_projection() -> None:
     gizmo = create_projected_movement_gizmo(
         movement=config,
         scene_height=600.0,
-        render_y_offset=0.0,
+        elevation=0.0,
     )
     assert isinstance(gizmo, PatrolMovementGizmo)
 
@@ -135,7 +135,7 @@ def test_ellipse_movement_trajectory_projection() -> None:
     gizmo = create_projected_movement_gizmo(
         movement=config,
         scene_height=600.0,
-        render_y_offset=10.0,
+        elevation=10.0,
     )
     assert isinstance(gizmo, EllipseMovementGizmo)
 
@@ -147,7 +147,7 @@ def test_custom_unknown_movement_trajectory_fallback() -> None:
     gizmo = create_projected_movement_gizmo(
         movement=config,
         scene_height=600.0,
-        render_y_offset=0.0,
+        elevation=0.0,
     )
     assert isinstance(gizmo, StationaryTrajectoryGuide)
 
@@ -162,7 +162,7 @@ def test_custom_movement_registration() -> None:
     movement_trajectory_registry.register(
         type_name="custom_movement",
         config_model=CustomUnregisteredMovement,
-        factory=lambda *, config, scene_height, render_y_offset=0.0, context=None, drawing_id="": CustomTrajectory(),
+        factory=lambda *, config, scene_height, elevation=0.0, context=None, drawing_id="": CustomTrajectory(),
     )
 
     gizmo = create_projected_movement_gizmo(

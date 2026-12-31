@@ -15,12 +15,12 @@ def project_patrol_trajectory(
     *,
     config: BaseMovementConfig,
     scene_height: float,
-    render_y_offset: float = 0.0,
+    elevation: float = 0.0,
     context: object | None = None,
     drawing_id: str = "",
 ) -> MovementGizmo:
     """Projects PatrolMovementConfig into PatrolMovementGizmo."""
-    del render_y_offset
+    del elevation
     assert isinstance(config, PatrolMovementConfig)
     from pacdesigner.state.document_context import DocumentContext
 
@@ -37,7 +37,7 @@ def project_ellipse_trajectory(
     *,
     config: BaseMovementConfig,
     scene_height: float,
-    render_y_offset: float = 0.0,
+    elevation: float = 0.0,
     context: object | None = None,
     drawing_id: str = "",
 ) -> MovementGizmo:
@@ -49,7 +49,7 @@ def project_ellipse_trajectory(
     return EllipseMovementGizmo(
         config=config,
         scene_height=scene_height,
-        render_y_offset=render_y_offset,
+        elevation=elevation,
         context=ctx,
         drawing_id=drawing_id,
     )
@@ -59,8 +59,8 @@ def project_stationary_trajectory(
     *,
     config: BaseMovementConfig,
     scene_height: float,
-    render_y_offset: float = 0.0,
+    elevation: float = 0.0,
 ) -> MovementGizmo:
     """Projects fallback stationary trajectory guide."""
-    del config, scene_height, render_y_offset
+    del config, scene_height, elevation
     return StationaryTrajectoryGuide()

@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
 
+from pacdesigner.canvaspane.elements.elevation_handle import ELEVATION_HANDLE_INDEX, ElevationHandle
 from pacdesigner.canvaspane.elements.perspective_scaling import calculate_perspective_scale
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.protocols import Drawing
@@ -60,6 +61,35 @@ class PlayerCharacterElement:
         self._initial_spawn: QPointF = QPointF()
         self._selected: bool = False
         self._zoom: float = 1.0
+        self._elevation_handle: ElevationHandle = ElevationHandle(
+            elevation=self._drawing.elevation,
+            on_commit=lambda old_e, new_e: self._commit_elevation_change(old_elevation=old_e, new_elevation=new_e),
+        )
+
+    def _commit_elevation_change(self, *, old_elevation: int, new_elevation: int) -> None:
+        """Push atomic UpdatePlayerPropertyCommand for player elevation drag/nudge."""
+        if self._context is None:
+            return
+        from pacdesigner.commands.scene_property_commands import UpdatePlayerPropertyCommand
+
+        cmd = UpdatePlayerPropertyCommand(
+            context=self._context,
+            elevation=new_elevation,
+            old_elevation=old_elevation,
+            text="Update Player Elevation",
+        )
+        self._context.push_command(command=cmd)
+
+    @property
+    def selected_vertex_indices(self) -> set[int]:
+        """Return selected elevation handle sentinel index for VertexSelectableElement protocol."""
+        if self._elevation_handle.is_selected:
+            return {ELEVATION_HANDLE_INDEX}
+        return set()
+
+    def restore_selected_vertex_indices(self, *, indices: set[int]) -> None:
+        """Restore elevation handle selection across projection rebuilds (P-CDE-QT6-016)."""
+        self._elevation_handle.set_selected(selected=ELEVATION_HANDLE_INDEX in indices)
 
     @property
     def id(self) -> str:
@@ -156,8 +186,8 @@ class PlayerCharacterElement:
             frame_width=float(pix.width()),
             frame_height=float(pix.height()),
             scale=scale,
-            ground_offset=self._drawing.ground_offset,
-            render_y_offset=self._drawing.render_y_offset,
+            anchor_offset_y=self._drawing.anchor_offset_y,
+            elevation=self._drawing.elevation,
         )
         scene_height = self._spawn_point.y() + self._scene_ground_y
         tl_x, tl_y, w, h = project_bottom_left_to_top_left(
@@ -183,13 +213,15 @@ class PlayerCharacterElement:
         painter.setPen(pen)
         painter.drawLine(QPointF(x - size, y), QPointF(x + size, y))
         painter.drawLine(QPointF(x, y - size), QPointF(x, y + size))
+        self._elevation_handle.draw_guide(painter=painter, anchor=self._spawn_point)
 
     def set_zoom(self, *, zoom: float) -> None:
-        """Update active viewport zoom for zoom-invariant spawn handle rendering."""
+        """Update active viewport zoom for zoom-invariant spawn and elevation handle rendering."""
         self._zoom = max(0.01, float(zoom))
+        self._elevation_handle.set_zoom(zoom=self._zoom)
 
     def draw_edit_pane(self, *, painter: QPainter) -> None:
-        """Renders interactive spawn anchor handle on EditorPane."""
+        """Renders interactive spawn anchor handle and optional elevation handle on EditorPane."""
         px = self._spawn_point.x()
         py = self._spawn_point.y()
         r = 6.0 / self._zoom
@@ -202,11 +234,17 @@ class PlayerCharacterElement:
         painter.setBrush(QBrush(QColor(pen_color.red(), pen_color.green(), pen_color.blue(), 120)))
         ellipse_r = 5.0 / self._zoom
         painter.drawEllipse(self._spawn_point, ellipse_r, ellipse_r)
+        self._elevation_handle.draw_edit_handle(painter=painter, anchor=self._spawn_point)
 
     def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
-        """Hit test spawn anchor handle."""
+        """Hit test elevation handle first, then spawn anchor handle."""
         if event.button != Qt.MouseButton.LeftButton:
             return False
+
+        if self._elevation_handle.on_mouse_press(event=event, anchor=self._spawn_point):
+            self._selected = False
+            self._is_dragging = False
+            return True
 
         from pacdesigner.canvaspane.manipulator import _get_coord
 
@@ -226,7 +264,10 @@ class PlayerCharacterElement:
         return False
 
     def on_edit_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
-        """Drags spawn anchor handle."""
+        """Drags elevation handle or spawn anchor handle."""
+        if self._elevation_handle.on_mouse_move(event=event):
+            return True
+
         if not self._is_dragging:
             return False
 
@@ -239,7 +280,10 @@ class PlayerCharacterElement:
         return True
 
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
-        """Commits atomic UpdatePlayerPropertyCommand on drag release."""
+        """Commits atomic UpdatePlayerPropertyCommand on elevation or spawn drag release."""
+        if self._elevation_handle.on_mouse_release(event=event):
+            return True
+
         if not self._is_dragging:
             return False
 
@@ -263,7 +307,10 @@ class PlayerCharacterElement:
         return True
 
     def nudge(self, *, dx: float, dy: float) -> bool:
-        """Nudges player spawn point with UpdatePlayerPropertyCommand."""
+        """Nudges player elevation handle or spawn point with UpdatePlayerPropertyCommand."""
+        if self._elevation_handle.is_selected:
+            return self._elevation_handle.nudge(dy=dy)
+
         if not self._selected:
             return False
 

@@ -37,16 +37,16 @@ def test_static_drawing_framework_parity_math() -> None:
     drawing = StaticDrawing(
         drawbox=box,
         draw_shadow=True,
-        render_y_offset=12.5,
-        ground_offset=5.0,
+        elevation=12.5,
+        anchor_offset_y=5.0,
     )
 
     pos = drawing.compute_ground_position()
     assert pos.x == 120.0
     assert pos.y == 50.0
     assert drawing.draw_shadow is True
-    assert drawing.render_y_offset == 12.5
-    assert drawing.ground_offset == 5.0
+    assert drawing.elevation == 12.5
+    assert drawing.anchor_offset_y == 5.0
 
     rect = drawing.get_bounding_rect()
     assert rect.x() == 100.0

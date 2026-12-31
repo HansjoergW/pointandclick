@@ -87,14 +87,14 @@ def test_animated_drawing_properties_and_bounding_rect(qapp: object, dummy_sprit
         manifest_path=dummy_sprite_manifest,
         drawbox=box,
         draw_shadow=True,
-        render_y_offset=15.0,
-        ground_offset=5.0,
+        elevation=15.0,
+        anchor_offset_y=5.0,
         frame_index=1,
     )
 
     assert drawing.draw_shadow is True
-    assert drawing.render_y_offset == 15.0
-    assert drawing.ground_offset == 5.0
+    assert drawing.elevation == 15.0
+    assert drawing.anchor_offset_y == 5.0
     assert drawing.drawbox == box
     assert drawing.manifest_path == dummy_sprite_manifest
     assert drawing.frame_index == 1
