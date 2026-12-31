@@ -106,6 +106,7 @@ Provides a unified, card-based drawing inspector displaying all entity component
 | `F-DSN-INSPECTOR-004-C-008` | Hotspot component on drawings exposes localized name key and action verbs without requiring polygon boundary definition. | `IMPLEMENTED` | `true` | `4c83f` |
 | `F-DSN-INSPECTOR-004-C-009` | For `static_img_object` and `moving_image` drawings, `DrawingInspector` displays both the asset path and optional `object_id` (when referencing an `Object-Sheet Manifest`), auto-computes aspect ratio from the cropped region dimensions (`width`, `height`) rather than the full sheet dimensions, and commits `(image, object_id)` transitions (including clearing `object_id` to `None` when switching from a sheet object to a standalone image, or setting both when switching to a sheet object) in a single atomic `QUndoCommand` without intermediate validation errors. | `IMPLEMENTED` | `true` | `3717f` |
 | `F-DSN-INSPECTOR-004-C-010` | For `static_img_object` and `moving_image` drawings, `DrawingInspector` exposes `Flip Horizontal` (`flip_x`) and `Flip Vertical` (`flip_y`) checkboxes bound to the drawing model, committing each toggle via an atomic `QUndoCommand` and immediately refreshing the canvas drawing. | `IMPLEMENTED` | `true` | `d85ae` |
+| `F-DSN-INSPECTOR-004-C-011` | For `animated_sprite` and `moving_image` drawings, `DrawingInspector` (`DrawingVisualSection`) exposes a `Render drop shadow` (`draw_shadow`) checkbox defaulting to `False` when unset, committing toggles via an atomic `QUndoCommand`. | `DEFINED` | `false` | `3e1d5` |
 
 ### F-DSN-INSPECTOR-005: Extensible Movement Trajectory Inspector Registry
 - **Status:** IMPLEMENTED
@@ -188,6 +189,7 @@ Provides dedicated property forms for player start configuration, individual sce
 | `F-DSN-INSPECTOR-009-C-002` | Entrances inspector embeds a table widget to view, add, modify, and delete scene entrance positions and directions with atomic undo. | `IMPLEMENTED` | `true` | `bdafb` |
 | `F-DSN-INSPECTOR-009-C-003` | Selecting an individual entrance child node mounts an individual entrance inspector form displaying read-only entrance identifier (`QLabel`) and editing x coordinate, y coordinate, and facing direction with atomic undo. | `IMPLEMENTED` | `true` | `bdb27` |
 | `F-DSN-INSPECTOR-009-C-004` | `PlayerInspector` exposes a 3-mode perspective scaling selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`) synchronized with `player.perspective_scaling` and `player.is_inheriting_perspective` via atomic `UpdatePlayerPropertyCommand`, displaying active inherited scene values in `Inherit` mode and a non-blocking informational notice when overriding or disabling a configured scene global perspective scaling. | `IMPLEMENTED` | `true` | `87759` |
+| `F-DSN-INSPECTOR-009-C-005` | `PlayerInspector` exposes a `Render drop shadow` (`draw_shadow`) checkbox bound to `player.draw_shadow` (default `False`), committing toggles via an atomic `UpdatePlayerPropertyCommand` (`QUndoCommand`) and refreshing in-place on undo/redo. | `DEFINED` | `false` | `379ce` |
 
 ### F-DSN-INSPECTOR-010: Extensible Component Section Registry and Metadata Pipeline
 - **Status:** IMPLEMENTED
