@@ -2,7 +2,7 @@
 id: TASK-336
 title: Separate Anchor Offset Y and Elevation Semantics Across Framework and Scene Designer
 type: task
-status: active
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-336: Separate Anchor Offset Y and Elevation Semantics Across Framework and Scene Designer."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-336: Separate Anchor Offset Y and Elevation Semantics Across Framework and Scene Designer
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [FW-NAVIGATION-MOVEMENT.md](../../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md)
@@ -225,21 +225,56 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
+*(No deviations required.)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Framework Core, Scene Models, Layout, Drawables & Ellipse Controller (`pacframework`)**
+  - [MODIFY] [drawings.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/drawings.py)
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/models.py)
+  - [MODIFY] [entities.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py)
+  - [MODIFY] [scene_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py)
+  - [MODIFY] [scene_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/scene_coordinator.py)
+  - [MODIFY] [base.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/controllers/base.py)
+  - [MODIFY] [ellipse.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/controllers/ellipse.py)
+  - [MODIFY] [layout.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/layout.py)
+  - [MODIFY] [entity_sprite_renderer.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/entity_sprite_renderer.py)
+  - [MODIFY] [static_image.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/static_image.py)
+  - [MODIFY] [animated_sprite.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/animated_sprite.py)
+  - [MODIFY] [moving_image.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/moving_image.py)
+- [x] **Component: Scene Designer State, Undo Commands & Property Inspectors (`pacdesigner`)**
+  - [MODIFY] [document_context.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py)
+  - [MODIFY] [drawing_mutator.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/drawing_mutator.py)
+  - [MODIFY] [drawing_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/drawing_commands.py)
+  - [MODIFY] [scene_property_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/scene_property_commands.py)
+  - [MODIFY] [movement_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/movement_commands.py)
+  - [MODIFY] [drawing_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py)
+  - [MODIFY] [drawing_visual_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_visual_section.py)
+  - [MODIFY] [player_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/player/player_inspector.py)
+  - [MODIFY] [ellipse_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/ellipse_section.py)
+- [x] **Component: Scene Designer Canvas, Shared Elevation Handle & Ellipse Gizmo (`pacdesigner`)**
+  - [NEW] [elevation_handle.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/elevation_handle.py)
+  - [MODIFY] [drawable_element.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py)
+  - [MODIFY] [player_element.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/player_element.py)
+  - [MODIFY] [ellipse_movement_gizmo.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/ellipse_movement_gizmo.py)
+  - [MODIFY] [protocols.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/protocols.py)
+  - [MODIFY] [animated_drawing.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/drawing/animated_drawing.py)
+  - [MODIFY] [static_drawing.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/drawing/static_drawing.py)
+  - [MODIFY] [drawable_projection.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection/drawable_projection.py)
+  - [MODIFY] [drawing_strategies.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/registries/drawing_strategies.py)
+  - [MODIFY] [movement_strategies.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/registries/movement_strategies.py)
+  - [MODIFY] [registries.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/registries/registries.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [test_elevation_handle.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/elements/test_elevation_handle.py)
+  - [MODIFY] Framework unit tests (`test_layout.py`, `test_entities_render_y_offset.py`, `test_drawings.py`, `test_drawings_perspective_scaling.py`, `test_scene_manager.py`, `test_scene_manager_dynamic_hotspots.py`, `test_base.py`, `test_ellipse.py`, `test_static_image.py`, `test_animated_sprite.py`, `test_moving_image.py`, `test_player.py`, `test_scene_coordinator.py`, `test_scene_section.py`)
+  - [MODIFY] Designer unit tests (`test_drawing_inspector.py`, `test_drawing_visual_section.py`, `test_player_inspector.py`, `test_ellipse_section.py`, `test_registry.py`, `test_movement_commands.py`, `test_scene_tree_model.py`, `test_scene_io.py`, `test_animated_drawing.py`, `test_static_drawing.py`, `test_drawable_element.py`, `test_player_element.py`, `test_ellipse_movement_gizmo.py`, `test_movement_gizmos.py`, `test_projection_builder.py`, `test_drawable_projection.py`, `test_registries.py`, `test_editor_pane_movement.py`)
+- [x] **Integration & E2E Tests**
+  - [MODIFY] `test_scene_transition_flow.py`, `inspector_driver.py`, `test_e2e_inspector_drawables_and_components.py`, `test_e2e_canvas_pins_and_gizmos.py`, `test_e2e_fw_navigation_and_movement.py`, `test_e2e_fw_scene_rendering.py`
 
 ### 3. Execution Log / Notes
 - **WP1:** Created feature branch `feat/task-336-anchor-offset-and-elevation`, activated `TASK-336`, aligned existing constraint descriptions across `FW-SCENE-RENDERING.md`, `FW-NAVIGATION-MOVEMENT.md`, `DSN-INSPECTOR.md`, and `DSN-CANVAS.md`, and synchronized 10 spec hashes via `sync-spec-hashes`.
@@ -248,6 +283,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP4:** Created shared `ElevationHandle` helper (`elevation_handle.py`) with mirrored unit tests (`test_elevation_handle.py`), wired into `DrawableElement` and `PlayerCharacterElement` with `ELEVATION_HANDLE_INDEX` selection preservation (`P-CDE-QT6-016`), updated `Drawing` protocol, `AnimatedDrawing`, `StaticDrawing`, `drawing_strategies.py`, `movement_strategies.py`, `registries.py`, `drawable_projection.py`, and `EllipseMovementGizmo` (delegating elevation edits to `UpdateDrawingVerticalOffsetsCommand`). Flipped `F-DSN-CANVAS-011-C-011` to `IMPLEMENTED`/`true`. Verified 147 canvaspane unit tests pass, Ruff clean, Pyright `src/` 0 errors.
 - **WP5:** Migrated all `demo_game` scenes (`room_alley`, `room_street`, `room_wide_street`, `room_wild_west`) to `anchor_offset_y`, `elevation`, and `elevation_drift`; updated designer/framework E2E tests, `inspector_driver.py`, 5 `@pytest.mark.constraint` marker hashes, and both `e2e_coverage.yaml` manifests; synced `docstring_audit_cache.json` (1207 symbols). Verified 7 designer E2E tests pass and `DOC-SPC-002`/`DOC-SPC-006` report 0 errors.
 - **WP6:** Updated user documentation (`scene-schema-reference.md`, `scenes-and-rendering.md`, `navigation-and-movement.md`, `property-inspectors.md`, `canvas-and-manipulation.md`, `art-bible-and-assets.md`) and migrated & committed external `pac-demo-project` (`deadwood_street/scene.yaml` and `doc/00_concept/references/wild_west/scene.yaml`; verified `TASK-335` `draw_shadow: false` default already satisfied).
+- **WP7 (Independent Audit):** Read-only `research` subagent (`7aa278c6-96d9-42ad-a581-b7a0804ef046`) audited all changed files against Section I (`WHAT`), Spec Traceability Matrix, specs, and user docs — Verdict: **PASS** (0 blocking findings).
+- **WP7 (QA Gate):** Fixed `demo_game/assets/scenes/noir/room_street/scene.yaml` (`player.draw_shadow: true`) so `Pytest Compliance (Demo Game)` passes (`31 passed`). Executed `poetry run python run_qa.py`: 13/15 checks pass (Ruff Format/Lint, Pyright Framework & Demo Game, ASE Static Compliance, Docstring Audit, Pytest E2E Designer, Pytest Tools, Pytest Repository Scripts, Pytest Agent Skills, Pytest Functional Demo Game, Pytest Compliance Demo Game). `Pytest Functional (Framework)` and `Pytest E2E (Framework)` failed exclusively due to the host OpenGL driver environment (`pyglet.gl.lib.MissingFunctionException: wglChoosePixelFormatARB is not exported by the available OpenGL driver` on `arcade.Window` creation — 0 code/logic failures). Re-run `poetry run python run_qa.py` in an active desktop OpenGL session before finalizing.
 
 ---
 
@@ -257,17 +294,34 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Static Preflight (`run_qa.py --preflight`):** 8/8 PASS (Ruff Format/Lint, Pyright, ASE Static Compliance, Docstring Audit Cache).
+- [x] **Targeted Unit, E2E Designer & Demo Game Compliance Tests:** All PASS (90 pacframework unit, 181 designer inspector/command/state/hierarchy unit, 147 designer canvaspane unit, 7 designer E2E, 31 demo_game compliance).
+- [ ] **Full Monolithic QA Gate (`poetry run python run_qa.py`):** 13/15 PASS; blocked only by host OpenGL driver (`wglChoosePixelFormatARB` missing in headless/locked Windows session) on `arcade.Window` tests in `Pytest Functional (Framework)` and `Pytest E2E (Framework)`.
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [ ] Test coverage meets the framework's threshold requirements (90%+) — pending desktop OpenGL `run_qa.py` run.
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+# poetry run python run_qa.py --preflight -> 8/8 PASS
+# poetry run python run_qa.py -> 13/15 PASS (0 non-OpenGL failures after room_street player.draw_shadow fix)
+#   [PASS]  Ruff Format Check (Framework)
+#   [PASS]  Ruff Lint Check (Framework)
+#   [PASS]  Pyright Type Check (Framework)
+#   [PASS]  ASE Static Compliance Check
+#   [PASS]  Docstring Audit Cache Check
+#   [PASS]  Pytest E2E (Scene Designer)
+#   [PASS]  Pytest Tools
+#   [PASS]  Pytest Repository Scripts
+#   [PASS]  Pytest Agent Skills
+#   [PASS]  Ruff Format Check (Demo Game)
+#   [PASS]  Ruff Lint Check (Demo Game)
+#   [PASS]  Pyright Type Check (Demo Game)
+#   [PASS]  Pytest Functional (Demo Game)
+#   [PASS]  Pytest Compliance (Demo Game) (31 passed)
+#   [ENV-BLOCKED] Pytest Functional (Framework) & Pytest E2E (Framework): wglChoosePixelFormatARB missing in host session
 ```
 
 ---

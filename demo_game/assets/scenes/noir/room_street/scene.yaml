@@ -29,7 +29,7 @@ player:
     y_far: 110
     scale_far: 0.7
   is_inheriting_perspective: true
-  draw_shadow: false
+  draw_shadow: true
 scenery:
   background_image: backgrounds/street_bg_2.png
   foreground_image: backgrounds/street_scene_fg.png
