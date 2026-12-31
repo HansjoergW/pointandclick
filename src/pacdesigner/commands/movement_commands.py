@@ -180,8 +180,8 @@ class ModifyEllipseGeometryCommand(BaseCommand):
         new_radius_x: int,
         old_radius_y: int,
         new_radius_y: int,
-        old_render_y_offset: int | None = None,
-        new_render_y_offset: int | None = None,
+        old_elevation_drift: int | None = None,
+        new_elevation_drift: int | None = None,
     ) -> None:
         """Initialize ModifyEllipseGeometryCommand.
 
@@ -194,8 +194,8 @@ class ModifyEllipseGeometryCommand(BaseCommand):
             new_radius_x: New horizontal radius in pixels.
             old_radius_y: Previous vertical radius in pixels.
             new_radius_y: New vertical radius in pixels.
-            old_render_y_offset: Optional previous vertical altitude offset in pixels.
-            new_render_y_offset: Optional new vertical altitude offset in pixels.
+            old_elevation_drift: Optional previous stochastic elevation drift band (+/- pixels).
+            new_elevation_drift: Optional new stochastic elevation drift band (+/- pixels).
         """
         super().__init__(context=context, text=f"Modify Ellipse Geometry for {drawing_id}")
         self._drawing_id: str = drawing_id
@@ -205,8 +205,8 @@ class ModifyEllipseGeometryCommand(BaseCommand):
         self._new_radius_x: int = new_radius_x
         self._old_radius_y: int = old_radius_y
         self._new_radius_y: int = new_radius_y
-        self._old_render_y_offset: int | None = old_render_y_offset
-        self._new_render_y_offset: int | None = new_render_y_offset
+        self._old_elevation_drift: int | None = old_elevation_drift
+        self._new_elevation_drift: int | None = new_elevation_drift
 
     @override
     def redo(self) -> None:
@@ -215,7 +215,7 @@ class ModifyEllipseGeometryCommand(BaseCommand):
             center=self._new_center,
             radius_x=self._new_radius_x,
             radius_y=self._new_radius_y,
-            render_y_offset=self._new_render_y_offset,
+            elevation_drift=self._new_elevation_drift,
         )
 
     @override
@@ -225,7 +225,7 @@ class ModifyEllipseGeometryCommand(BaseCommand):
             center=self._old_center,
             radius_x=self._old_radius_x,
             radius_y=self._old_radius_y,
-            render_y_offset=self._old_render_y_offset,
+            elevation_drift=self._old_elevation_drift,
         )
 
     def _apply_geometry(
@@ -234,7 +234,7 @@ class ModifyEllipseGeometryCommand(BaseCommand):
         center: PixelPoint,
         radius_x: int,
         radius_y: int,
-        render_y_offset: int | None,
+        elevation_drift: int | None,
     ) -> None:
         """Internal helper to set ellipse parameters on target drawing."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
@@ -245,6 +245,6 @@ class ModifyEllipseGeometryCommand(BaseCommand):
         drawing.movement.center = PixelPoint(x=center.x, y=center.y)
         drawing.movement.radius_x = radius_x
         drawing.movement.radius_y = radius_y
-        if render_y_offset is not None:
-            drawing.movement.render_y_offset = render_y_offset
+        if elevation_drift is not None:
+            drawing.movement.elevation_drift = elevation_drift
         self._context.drawing_changed.emit(self._drawing_id)

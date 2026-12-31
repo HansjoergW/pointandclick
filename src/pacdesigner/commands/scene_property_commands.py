@@ -75,7 +75,7 @@ class UpdateEnvironmentPropertyCommand(BaseCommand):
 
 
 class UpdatePlayerPropertyCommand(BaseCommand):
-    """Reversible command updating player start point, initial action, or perspective scaling."""
+    """Reversible command updating player start point, initial action, offsets, or perspective scaling."""
 
     def __init__(
         self,
@@ -87,6 +87,10 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         clear_perspective_scaling: bool = False,
         is_inheriting_perspective: bool | None = None,
         draw_shadow: bool | None = None,
+        anchor_offset_y: int | None = None,
+        elevation: int | None = None,
+        old_anchor_offset_y: int | None = None,
+        old_elevation: int | None = None,
         text: str = "Update Player Properties",
     ) -> None:
         """Initialize UpdatePlayerPropertyCommand.
@@ -99,6 +103,10 @@ class UpdatePlayerPropertyCommand(BaseCommand):
             clear_perspective_scaling: When True, removes perspective scaling from player.
             is_inheriting_perspective: Optional new scene perspective inheritance flag.
             draw_shadow: Optional new drop-shadow rendering flag.
+            anchor_offset_y: Optional new vertical anchor offset in pixels.
+            elevation: Optional new hover elevation in virtual pixels.
+            old_anchor_offset_y: Optional explicit baseline anchor_offset_y for two-tier preview commits.
+            old_elevation: Optional explicit baseline elevation for two-tier preview commits.
             text: Command description text.
         """
         super().__init__(context=context, text=text)
@@ -111,6 +119,8 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         self._update_scaling: bool = perspective_scaling is not None or clear_perspective_scaling
         self._new_inherit: bool | None = is_inheriting_perspective
         self._new_draw_shadow: bool | None = draw_shadow
+        self._new_anchor_offset_y: int | None = anchor_offset_y
+        self._new_elevation: int | None = elevation
 
         player = context.scene.player
         self._old_start: PixelPoint | None = player.start_point
@@ -120,6 +130,10 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         )
         self._old_inherit: bool = player.is_inheriting_perspective
         self._old_draw_shadow: bool = player.draw_shadow
+        self._old_anchor_offset_y: int = (
+            old_anchor_offset_y if old_anchor_offset_y is not None else player.anchor_offset_y
+        )
+        self._old_elevation: int = old_elevation if old_elevation is not None else player.elevation
 
     @override
     def redo(self) -> None:
@@ -131,6 +145,8 @@ class UpdatePlayerPropertyCommand(BaseCommand):
             scaling=target_scaling,
             is_inheriting_perspective=self._new_inherit,
             draw_shadow=self._new_draw_shadow,
+            anchor_offset_y=self._new_anchor_offset_y,
+            elevation=self._new_elevation,
         )
 
     @override
@@ -142,6 +158,8 @@ class UpdatePlayerPropertyCommand(BaseCommand):
             scaling=self._old_scaling,
             is_inheriting_perspective=self._old_inherit if self._new_inherit is not None else None,
             draw_shadow=self._old_draw_shadow if self._new_draw_shadow is not None else None,
+            anchor_offset_y=self._old_anchor_offset_y if self._new_anchor_offset_y is not None else None,
+            elevation=self._old_elevation if self._new_elevation is not None else None,
         )
 
     def _apply(
@@ -152,6 +170,8 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         scaling: PerspectiveScalingModel | None,
         is_inheriting_perspective: bool | None = None,
         draw_shadow: bool | None = None,
+        anchor_offset_y: int | None = None,
+        elevation: int | None = None,
     ) -> None:
         """Apply attributes to player submodel."""
         if start is not None:
@@ -164,6 +184,10 @@ class UpdatePlayerPropertyCommand(BaseCommand):
             self._context.scene.player.is_inheriting_perspective = is_inheriting_perspective
         if draw_shadow is not None:
             self._context.scene.player.draw_shadow = draw_shadow
+        if anchor_offset_y is not None:
+            self._context.scene.player.anchor_offset_y = anchor_offset_y
+        if elevation is not None:
+            self._context.scene.player.elevation = elevation
         self._context._set_dirty(is_dirty=True)
         self._context.environment_changed.emit()
 

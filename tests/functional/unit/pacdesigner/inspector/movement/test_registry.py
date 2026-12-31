@@ -88,7 +88,7 @@ def test_patrol_movement_section_refresh(qtbot) -> None:
     assert len(drawing.movement.waypoints) == 2
 
 
-@pytest.mark.constraint("F-DSN-INSPECTOR-005-C-003", hash="558cd")
+@pytest.mark.constraint("F-DSN-INSPECTOR-005-C-003", hash="1be00")
 def test_ellipse_movement_section_refresh(qtbot) -> None:
     """Verify EllipseMovementSection populates numeric spinboxes."""
     context = DocumentContext()
@@ -96,12 +96,12 @@ def test_ellipse_movement_section_refresh(qtbot) -> None:
         id="bat_prop",
         image="bat.png",
         drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
+        elevation=30,
         movement=EllipseMovementConfig(
             center=PixelPoint(x=250, y=180),
             radius_x=90,
             radius_y=45,
-            render_y_offset=30,
-            render_y_offset_random=10,
+            elevation_drift=10,
         ),
     )
     context.scene.scenery.drawings = [drawing]
@@ -115,7 +115,6 @@ def test_ellipse_movement_section_refresh(qtbot) -> None:
     assert section._center_y_spin.value() == 180
     assert section._radius_x_spin.value() == 90
     assert section._radius_y_spin.value() == 45
-    assert section._altitude_spin.value() == 30
     assert section._drift_spin.value() == 10
 
     # Test center change
@@ -127,13 +126,9 @@ def test_ellipse_movement_section_refresh(qtbot) -> None:
     assert drawing.movement.radius_x == 100
     assert drawing.movement.radius_y == 50
 
-    # Test altitude change
-    section._on_altitude_changed(value=40)
-    assert drawing.movement.render_y_offset == 40
-
     # Test drift change
     section._on_drift_changed(value=15)
-    assert drawing.movement.render_y_offset_random == 15
+    assert drawing.movement.elevation_drift == 15
 
 
 def test_stationary_movement_section_refresh_and_commit(qtbot) -> None:

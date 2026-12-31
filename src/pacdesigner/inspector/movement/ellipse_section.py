@@ -76,18 +76,10 @@ class EllipseMovementSection(QWidget):
             lambda: self._on_radii_changed(rx=None, ry=self._radius_y_spin.value())
         )
 
-        # Altitude (render_y_offset)
-        self._altitude_spin = InspectorSpinBox(parent=self)
-        self._altitude_spin.setRange(0, 9999)
-        self._form.addRow("Altitude (Y Offset):", self._altitude_spin)
-        self._altitude_spin.editingFinished.connect(
-            lambda: self._on_altitude_changed(value=self._altitude_spin.value())
-        )
-
-        # Drift envelope (render_y_offset_random)
+        # Drift envelope (elevation_drift)
         self._drift_spin = InspectorSpinBox(parent=self)
         self._drift_spin.setRange(0, 9999)
-        self._form.addRow("Random Drift ±:", self._drift_spin)
+        self._form.addRow("Elevation Drift ±:", self._drift_spin)
         self._drift_spin.editingFinished.connect(lambda: self._on_drift_changed(value=self._drift_spin.value()))
 
         self.refresh()
@@ -126,12 +118,8 @@ class EllipseMovementSection(QWidget):
         self._radius_y_spin.setValue(movement.radius_y)
         self._radius_y_spin.blockSignals(False)
 
-        self._altitude_spin.blockSignals(True)
-        self._altitude_spin.setValue(movement.render_y_offset)
-        self._altitude_spin.blockSignals(False)
-
         self._drift_spin.blockSignals(True)
-        self._drift_spin.setValue(movement.effective_random_max)
+        self._drift_spin.setValue(movement.elevation_drift)
         self._drift_spin.blockSignals(False)
 
     def _on_center_changed(self, *, x: int | None, y: int | None) -> None:
@@ -155,8 +143,6 @@ class EllipseMovementSection(QWidget):
             new_radius_x=drawing.movement.radius_x,
             old_radius_y=drawing.movement.radius_y,
             new_radius_y=drawing.movement.radius_y,
-            old_render_y_offset=drawing.movement.render_y_offset,
-            new_render_y_offset=drawing.movement.render_y_offset,
         )
         self._context.push_command(command=cmd)
 
@@ -181,41 +167,30 @@ class EllipseMovementSection(QWidget):
             new_radius_x=new_rx,
             old_radius_y=old_ry,
             new_radius_y=new_ry,
-            old_render_y_offset=drawing.movement.render_y_offset,
-            new_render_y_offset=drawing.movement.render_y_offset,
         )
         self._context.push_command(command=cmd)
 
-    def _on_altitude_changed(self, *, value: int) -> None:
-        """Handle altitude edit."""
+    def _on_drift_changed(self, *, value: int) -> None:
+        """Handle stochastic elevation drift edit via atomic undo command."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
             return
         if not isinstance(drawing.movement, EllipseMovementConfig):
             return
+        old_drift = drawing.movement.elevation_drift
+        if old_drift == value:
+            return
         center = (drawing.movement.center.x, drawing.movement.center.y)
-        rx = drawing.movement.radius_x
-        ry = drawing.movement.radius_y
-        old_offset = drawing.movement.render_y_offset
         cmd = ModifyEllipseGeometryCommand(
             context=self._context,
             drawing_id=self._drawing_id,
             old_center=PixelPoint(x=center[0], y=center[1]),
             new_center=PixelPoint(x=center[0], y=center[1]),
-            old_radius_x=rx,
-            new_radius_x=rx,
-            old_radius_y=ry,
-            new_radius_y=ry,
-            old_render_y_offset=old_offset,
-            new_render_y_offset=value,
+            old_radius_x=drawing.movement.radius_x,
+            new_radius_x=drawing.movement.radius_x,
+            old_radius_y=drawing.movement.radius_y,
+            new_radius_y=drawing.movement.radius_y,
+            old_elevation_drift=old_drift,
+            new_elevation_drift=value,
         )
         self._context.push_command(command=cmd)
-
-    def _on_drift_changed(self, *, value: int) -> None:
-        """Handle drift edit."""
-        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
-        if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
-            return
-        if isinstance(drawing.movement, EllipseMovementConfig):
-            drawing.movement.render_y_offset_random = value
-            self._context.drawing_changed.emit(self._drawing_id)

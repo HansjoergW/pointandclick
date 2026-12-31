@@ -85,7 +85,7 @@ def test_modify_patrol_mode_command_redo_and_undo() -> None:
 
 
 def test_modify_ellipse_geometry_command_redo_and_undo() -> None:
-    """Verify ModifyEllipseGeometryCommand applies and reverts ellipse geometry."""
+    """Verify ModifyEllipseGeometryCommand applies and reverts ellipse geometry and elevation_drift."""
     context = DocumentContext()
     drawing = MovingImageDrawingModel(
         id="bat",
@@ -95,7 +95,7 @@ def test_modify_ellipse_geometry_command_redo_and_undo() -> None:
             center=PixelPoint(x=100, y=100),
             radius_x=50,
             radius_y=25,
-            render_y_offset=15,
+            elevation_drift=15,
         ),
     )
     context.scene.scenery.drawings = [drawing]
@@ -109,8 +109,8 @@ def test_modify_ellipse_geometry_command_redo_and_undo() -> None:
         new_radius_x=80,
         old_radius_y=25,
         new_radius_y=40,
-        old_render_y_offset=15,
-        new_render_y_offset=30,
+        old_elevation_drift=15,
+        new_elevation_drift=30,
     )
 
     cmd.redo()
@@ -118,9 +118,9 @@ def test_modify_ellipse_geometry_command_redo_and_undo() -> None:
     assert isinstance(drawing.movement, EllipseMovementConfig)
     assert drawing.movement.center.x == 120
     assert drawing.movement.radius_x == 80
-    assert drawing.movement.render_y_offset == 30
+    assert drawing.movement.elevation_drift == 30
 
     cmd.undo()
     assert drawing.movement.center.x == 100
     assert drawing.movement.radius_x == 50
-    assert drawing.movement.render_y_offset == 15
+    assert drawing.movement.elevation_drift == 15

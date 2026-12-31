@@ -9,6 +9,7 @@ from pacdesigner.inspector.drawing_inspector import DrawingInspector
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation import PixelBoundingBox, PixelPoint, PixelPolygon
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
+from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
 from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel, WalkboxModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
@@ -171,7 +172,63 @@ def test_draw_shadow_checkbox_defaults_false_and_commits_undo_redo(qtbot: QtBot,
         image_text="objects/crate.png",
         is_static=False,
         drawbox=None,
-        ground_offset=0,
+        anchor_offset_y=0,
+        elevation=0,
         draw_shadow=None,
     )
     assert moving_inspector._visual_section._draw_shadow_chk.isChecked() is False
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-002", hash="fcbf6")
+def test_anchor_offset_y_and_elevation_two_tier_undo_redo(qtbot: QtBot) -> None:
+    """Verify DrawingVisualSection anchor_offset_y and elevation use two-tier preview + atomic undo/redo."""
+    ctx = DocumentContext()
+    drawing = AnimatedSpriteDrawingModel(
+        id="hero_npc",
+        image="sprites/hero.yaml",
+        anchor_offset_y=4,
+        elevation=10,
+        movement=StationaryMovementConfig(position=PixelPoint(x=100, y=100)),
+    )
+    ctx.scene.scenery.drawings = [drawing]
+    inspector = DrawingInspector(context=ctx, drawing_id="hero_npc")
+    qtbot.addWidget(inspector)
+    inspector.show()
+
+    vs = inspector._visual_section
+    assert vs._anchor_offset_y_spin.value() == 4
+    assert vs._elevation_spin.value() == 10
+    assert ctx.undo_stack.count() == 0
+
+    # Live preview via valueChanged does not push to undo stack
+    vs._anchor_offset_y_spin.setValue(12)
+    assert drawing.anchor_offset_y == 12
+    assert ctx.undo_stack.count() == 0
+
+    # Commit via editingFinished pushes single atomic command
+    vs._anchor_offset_y_spin.editingFinished.emit()
+    assert ctx.undo_stack.count() == 1
+    assert drawing.anchor_offset_y == 12
+
+    ctx.undo_stack.undo()
+    inspector.refresh()
+    assert drawing.anchor_offset_y == 4
+    assert vs._anchor_offset_y_spin.value() == 4
+
+    # Elevation preview + atomic commit + undo/redo
+    vs._elevation_spin.setValue(45)
+    assert drawing.elevation == 45
+    assert ctx.undo_stack.count() == 1
+    vs._elevation_spin.editingFinished.emit()
+    assert ctx.undo_stack.count() == 1  # replaced undone branch
+    assert drawing.elevation == 45
+
+    ctx.undo_stack.undo()
+    inspector.refresh()
+    assert drawing.elevation == 10
+    assert vs._elevation_spin.value() == 10
+
+    ctx.undo_stack.redo()
+    inspector.refresh()
+    assert drawing.elevation == 45
+    assert vs._elevation_spin.value() == 45

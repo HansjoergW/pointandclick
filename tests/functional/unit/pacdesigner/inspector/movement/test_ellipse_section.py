@@ -15,12 +15,12 @@ def _create_ellipse_context() -> tuple[DocumentContext, MovingImageDrawingModel]
         id="owl_prop",
         image="owl.png",
         drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=32, y=32)),
+        elevation=25,
         movement=EllipseMovementConfig(
             center=PixelPoint(x=200, y=150),
             radius_x=80,
             radius_y=40,
-            render_y_offset=25,
-            render_y_offset_random=10,
+            elevation_drift=10,
         ),
     )
     ctx.scene.scenery.drawings = [drawing]
@@ -37,7 +37,6 @@ def test_ellipse_section_uses_integer_spinboxes(qapp: object) -> None:
         section._center_y_spin,
         section._radius_x_spin,
         section._radius_y_spin,
-        section._altitude_spin,
         section._drift_spin,
     ):
         assert isinstance(spin, QSpinBox)
@@ -46,12 +45,11 @@ def test_ellipse_section_uses_integer_spinboxes(qapp: object) -> None:
     assert section._center_y_spin.value() == 150
     assert section._radius_x_spin.value() == 80
     assert section._radius_y_spin.value() == 40
-    assert section._altitude_spin.value() == 25
     assert section._drift_spin.value() == 10
 
 
 def test_ellipse_section_mutations_and_undo(qapp: object) -> None:
-    """Verify center, radii, altitude, and drift edits update integer fields and support Undo."""
+    """Verify center, radii, and elevation_drift edits update integer fields and support Undo."""
     ctx, drawing = _create_ellipse_context()
     section = EllipseMovementSection(drawing_id="owl_prop", context=ctx)
 
@@ -67,16 +65,12 @@ def test_ellipse_section_mutations_and_undo(qapp: object) -> None:
     assert drawing.movement.radius_x == 110
     assert drawing.movement.radius_y == 55
 
-    section._altitude_spin.setValue(35)
-    section._altitude_spin.editingFinished.emit()
-    assert drawing.movement.render_y_offset == 35
-
-    ctx.undo_stack.undo()
-    assert drawing.movement.render_y_offset == 25
-
     section._drift_spin.setValue(18)
     section._drift_spin.editingFinished.emit()
-    assert drawing.movement.render_y_offset_random == 18
+    assert drawing.movement.elevation_drift == 18
+
+    ctx.undo_stack.undo()
+    assert drawing.movement.elevation_drift == 10
 
 
 def test_ellipse_section_spinboxes_defer_commit_to_editing_finished(qapp: object) -> None:

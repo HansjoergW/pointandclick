@@ -19,7 +19,8 @@ class DrawingMutator:
         drawing_id: str,
         image: str | None = None,
         drawbox: PixelBoundingBox | None = None,
-        ground_offset: int | None = None,
+        anchor_offset_y: int | None = None,
+        elevation: int | None = None,
         scale: float | None = None,
         speed: float | None = None,
         draw_shadow: bool | None = None,
@@ -34,7 +35,8 @@ class DrawingMutator:
             drawing_id: Target drawing identifier.
             image: Optional relative asset image path.
             drawbox: Optional BoundingBox bounds.
-            ground_offset: Optional ground offset in pixels.
+            anchor_offset_y: Optional vertical anchor offset in pixels.
+            elevation: Optional hover elevation above the ground plane in pixels.
             scale: Optional visual scale factor.
             speed: Optional movement speed in pixels per second.
             draw_shadow: Optional shadow rendering flag.
@@ -54,8 +56,10 @@ class DrawingMutator:
             drawing.image = image
         if drawbox is not None:
             drawing.drawbox = drawbox
-        if ground_offset is not None:
-            drawing.ground_offset = ground_offset
+        if anchor_offset_y is not None:
+            drawing.anchor_offset_y = anchor_offset_y
+        if elevation is not None:
+            drawing.elevation = elevation
         if scale is not None and isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
             drawing.scale = scale
         if speed is not None and isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
