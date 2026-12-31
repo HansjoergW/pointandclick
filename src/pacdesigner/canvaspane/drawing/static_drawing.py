@@ -93,7 +93,7 @@ class StaticDrawing:
 
         Math parity with pacframework.rendering.drawables.static_image:
         width = top_right.x - bottom_left.x
-        pos = Point(x = bottom_left.x + width / 2.0, y = bottom_left.y)
+        pos = Point(x = bottom_left.x + width / 2.0, y = bottom_left.y + anchor_offset_y)
 
         Returns:
             Computed framework Point in scene coordinates.

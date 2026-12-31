@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T10:20:11.767537+00:00",
+  "generated_at": "2026-12-31T10:25:09.705429+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3973,7 +3973,7 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py": {
       "summary": "Functional tests for MovingImageDrawable.",
       "category": "unit",
-      "hash": "sha256:6c12633d71a48e69320fd5d8ffbb25a60817f09b864fff0b2b5cfe29c4455705",
+      "hash": "sha256:99b7fe1d616b067b6d5719862864ab4d6563587cca3d4c6eeb013b7ca2f0bac0",
       "compliance_rules": [],
       "test_cases": [
         "test_moving_image_drawable_draw_with_texture",

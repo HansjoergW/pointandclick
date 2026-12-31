@@ -2,7 +2,7 @@
 id: TASK-339
 title: Fix Live Obstacle Footprint Preview and Static Image Elevation Anchor Behavior
 type: task
-status: in_progress
+status: validating
 task_type: BUG_FIX
 description: "Task TASK-339: Fix Live Obstacle Footprint Preview and Static Image Elevation Anchor Behavior."
 tags: [task, bug_fix]
@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-339: Fix Live Obstacle Footprint Preview and Static Image Elevation Anchor Behavior
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** BUG_FIX
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md)
@@ -126,7 +126,7 @@ Fix two canvas responsiveness and visual-semantics defects in `pacdesigner` / `p
     - Source / Docs: `docs/product/specs/fw/FW-SCENE-RENDERING.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/usecases/fw/e2e_coverage.yaml`, `docs/product/usecases/dsn/e2e_coverage.yaml`, `docs/user/framework/content-author/scenes-and-rendering.md`, `docs/user/designer/property-inspectors.md`
     - Tests: `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`, `tests/functional/unit/pacframework/core/scene/test_entities_render_y_offset.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py`, `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py`
     - Gate: Targeted E2E pytest + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP5: Compliance, Independent Audit & Full Quality Gate**
     - Verification: Independent read-only subagent audit against `FW-SCENE-RENDERING`, `DSN-INSPECTOR`, `P-CDE-QT6-013`, `P-DES-ARC-005`, and `DES-ARC-004`, followed by `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -162,8 +162,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -187,6 +187,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_layout.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/test_layout.py)
   - [MODIFY] [test_static_image_renderer.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/test_static_image_renderer.py)
   - [MODIFY] [test_static_image.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/drawables/test_static_image.py)
+  - [MODIFY] [test_moving_image.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py) — updated legacy static image elevation assertion to canonical ground pivot (`55.0`).
   - [MODIFY] [test_scene_manager.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/scene/test_scene_manager.py)
   - [MODIFY] [test_static_drawing.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py)
   - [MODIFY] [test_drawing_strategies.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py)
@@ -206,6 +207,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP2 (Completed):** Implemented canonical `calculate_drawbox_rect(..., anchor_offset_y, elevation)` parity across `pacframework` and `pacdesigner`. Verified `MovingImageDrawingModel` does not double-apply `elevation` in `project_static_image_drawing`. All 38 targeted WP2 unit tests pass and preflight static checks (Ruff, Pyright, ASE Compliance, Docstring Audit) pass.
 - **WP3 (Completed):** Added `UpdateDrawingObstacleCommand` and implemented `P-CDE-QT6-013` two-tier live preview + atomic undo commit in `DrawingInspector` for obstacle depth, width, and `blocks_movement`. All 13 targeted WP3 unit tests and preflight static checks pass.
 - **WP4 (Completed):** Verified `DOC-SPC-002` reports 0 drift, updated `scenes-and-rendering.md` and `property-inspectors.md`, added E2E tests for static image elevation ground-pivot invariance and obstacle atomic undo/redo, and verified targeted E2E tests + `--preflight`.
+- **WP5 (Audit):** Independent read-only `research` subagent audit (`ad96db29-1280-4e26-b977-0feedac38fd8`) returned **PASS** across all acceptance criteria, `F-FW-SCENE-RENDERING-003-C-001`, `F-FW-SCENE-RENDERING-006-C-003`, `F-DSN-INSPECTOR-004-C-003`, `P-CDE-QT6-013`, `P-DES-ARC-005`, `DES-ARC-004`, and `MovingImageDrawingModel` non-duplication edge cases. Addressed the single minor docstring note in `StaticDrawing.compute_ground_position()`.
 
 ---
 
@@ -215,17 +217,42 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted WP1–WP4 unit & E2E suites + full `poetry run python run_qa.py` -> PASS
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` -> PASS (Ruff, Pyright, ASE Compliance, Docstring Audit)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (105.89s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.37s)
+  [PASS]  Pyright Type Check (Framework) (49.91s)
+  [PASS]  ASE Static Compliance Check (52.44s)
+  [PASS]  Pytest Functional (Framework) (63.42s)
+  [PASS]  Pytest E2E (Scene Designer) (21.78s)
+  [PASS]  Pytest E2E (Framework) (17.83s)
+  [PASS]  Pytest Tools (52.41s)
+  [PASS]  Pytest Repository Scripts (14.50s)
+  [PASS]  Pytest Agent Skills (51.57s)
+  [PASS]  Ruff Format Check (Demo Game) (0.24s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.25s)
+  [PASS]  Pyright Type Check (Demo Game) (7.17s)
+  [PASS]  Pytest Functional (Demo Game) (16.26s)
+  [PASS]  Pytest Compliance (Demo Game) (14.23s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
