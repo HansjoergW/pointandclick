@@ -42,7 +42,7 @@ class TestSceneSection:
     """Unit tests for SceneSection."""
 
     @pytest.mark.feature("F-FW-SCENE-RENDERING-003", hash="b4519")
-    @pytest.mark.constraint("F-FW-SCENE-RENDERING-003-C-001", hash="94757")
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-003-C-001", hash="de334")
     def test_z_order_sorting(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(position=Point(x=100, y=100))  # ground_pivot = 100 - 10 = 90
@@ -77,7 +77,7 @@ class TestSceneSection:
                         drawbox=PixelBoundingBox(
                             bottom_left=PixelPoint(x=250, y=65), top_right=PixelPoint(x=270, y=213)
                         ),
-                        ground_offset=0,
+                        anchor_offset_y=0,
                     ),
                     StaticImageDrawingModel(
                         type="static_img_object",
@@ -85,7 +85,7 @@ class TestSceneSection:
                         drawbox=PixelBoundingBox(
                             bottom_left=PixelPoint(x=500, y=55), top_right=PixelPoint(x=520, y=203)
                         ),
-                        ground_offset=0,
+                        anchor_offset_y=0,
                     ),
                 ],
             ),
@@ -97,7 +97,7 @@ class TestSceneSection:
             type="static_img_object",
             image="assets/objects/lantern.png",
             drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=125), top_right=PixelPoint(x=120, y=200)),
-            ground_offset=0,
+            anchor_offset_y=0,
         )
         sm.current_scene.scenery.drawings.append(custom_drawing)
 

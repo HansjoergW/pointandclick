@@ -29,7 +29,7 @@ player:
     y_far: 110
     scale_far: 0.7
   is_inheriting_perspective: true
-  draw_shadow: false
+  draw_shadow: true
 scenery:
   background_image: backgrounds/street_bg_2.png
   foreground_image: backgrounds/street_scene_fg.png
@@ -41,7 +41,7 @@ scenery:
     drawbox:
       bottom_left: [250, 65]
       top_right: [270, 213]
-    ground_offset: 0
+    anchor_offset_y: 0
     type: static_img_object
     image: shared/objects/lantern.png
     flip_x: false
@@ -52,7 +52,7 @@ scenery:
     drawbox:
       bottom_left: [580, 65]
       top_right: [600, 213]
-    ground_offset: 0
+    anchor_offset_y: 0
     type: static_img_object
     image: shared/objects/lantern.png
     flip_x: false
@@ -60,7 +60,8 @@ scenery:
   - id: old_man
     blocks_movement: false
     obstacle_depth_y: 6
-    ground_offset: -10
+    anchor_offset_y: 7
+    elevation: 0
     hotspot:
       name: scene.street.hotspot.old_man.name
       actions:
@@ -72,51 +73,46 @@ scenery:
     scale: 1.5
     speed: 50.0
     movement:
-      render_y_offset: 0
       type: patrol
       waypoints:
       - [390, 80]
       - [230, 80]
       mode: pingpong
     draw_shadow: true
-    render_y_offset: 0
     is_inheriting_perspective: true
   - id: bat
     blocks_movement: false
     obstacle_depth_y: 6
-    ground_offset: 0
+    anchor_offset_y: 0
+    elevation: 110
     type: animated_sprite
     image: shared/sprites/animals/bat.yaml
     scale: 0.7
     speed: 60.0
     movement:
-      render_y_offset: 110
       type: ellipse
       center: [260, 65]
       radius_x: 70
       radius_y: 10
-      render_y_offset_random: 20
-      y_random_max: 0
+      elevation_drift: 20
     draw_shadow: false
-    render_y_offset: 0
     is_inheriting_perspective: true
   - id: rat
     blocks_movement: false
     obstacle_depth_y: 6
-    ground_offset: 0
+    anchor_offset_y: 0
+    elevation: 0
     type: animated_sprite
     image: shared/sprites/animals/rat.yaml
     scale: 0.8
     speed: 20.0
     movement:
-      render_y_offset: 0
       type: patrol
       waypoints:
       - [200, 110]
       - [210, 40]
       mode: pingpong
     draw_shadow: false
-    render_y_offset: 0
     perspective_scaling:
       y_near: 65
       scale_near: 0.6
@@ -126,42 +122,41 @@ scenery:
   - id: chimney_smoke_1
     blocks_movement: false
     obstacle_depth_y: 6
-    ground_offset: 0
+    anchor_offset_y: 0
+    elevation: 0
     type: animated_sprite
     image: shared/sprites/objects/smoke.yaml
     scale: 1.5
     speed: 0.0
     movement:
-      render_y_offset: 0
       type: stationary
       position: [275, 310]
       action: loop
       fps: 4.0
     draw_shadow: false
-    render_y_offset: 0
     is_inheriting_perspective: true
   - id: chimney_smoke_2
     blocks_movement: false
     obstacle_depth_y: 6
-    ground_offset: 0
+    anchor_offset_y: 0
+    elevation: 0
     type: animated_sprite
     image: shared/sprites/objects/smoke.yaml
     scale: 1.5
     speed: 0.0
     movement:
-      render_y_offset: 0
       type: stationary
       position: [290, 310]
       action: loop
       fps: 6.0
     draw_shadow: false
-    render_y_offset: 0
     is_inheriting_perspective: true
   - id: gem_ring
     visible_if: '!has_item_gem_ring'
     blocks_movement: false
     obstacle_depth_y: 6
-    ground_offset: 0
+    anchor_offset_y: 0
+    elevation: 0
     hotspot:
       name: scene.street.hotspot.gem_ring.name
       actions:
@@ -175,13 +170,11 @@ scenery:
     scale: 0.1
     speed: 0.0
     movement:
-      render_y_offset: 0
       type: stationary
       position: [400, 55]
       action: loop
       fps: 6.0
     draw_shadow: false
-    render_y_offset: 0
     is_inheriting_perspective: true
 audio:
   music:

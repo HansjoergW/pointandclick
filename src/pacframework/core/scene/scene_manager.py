@@ -346,9 +346,10 @@ class SceneManager:
             width = float(custom_w) if custom_w is not None else None
 
             if drawbox is not None:
-                ground_offset = float(drawing.ground_offset)
                 ground_pivot_y = (
-                    float(entity.get_ground_pivot()) if entity else float(drawbox.bottom_left.y + ground_offset)
+                    float(entity.get_ground_pivot())
+                    if entity
+                    else float(drawbox.bottom_left.y + drawing.anchor_offset_y - drawing.elevation)
                 )
                 obstacles.append(
                     drawbox.to_obstacle_polygon(ground_pivot_y=ground_pivot_y, depth_y=depth_y, width=width)

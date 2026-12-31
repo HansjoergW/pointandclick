@@ -36,7 +36,6 @@ class StaticImageDrawingModel(DrawingBaseModel):
     drawbox: PixelBoundingBox | None = Field(
         default=None, description="Bounding box coordinates to draw the image inside."
     )
-    ground_offset: int = Field(default=0, description="Y-offset added to determine the sort depth.")
 
     @model_validator(mode="after")
     def validate_image_and_object_id(self) -> "StaticImageDrawingModel":
@@ -67,16 +66,18 @@ class StaticImageDrawable(BaseDrawable):
 
         if self.model.drawbox is not None:
             width = float(self.model.drawbox.top_right.x - self.model.drawbox.bottom_left.x)
+            ground_y = float(self.model.drawbox.bottom_left.y + self.model.anchor_offset_y - self.model.elevation)
             pos = Point(
                 x=float(self.model.drawbox.bottom_left.x) + width / 2.0,
-                y=float(self.model.drawbox.bottom_left.y),
+                y=ground_y,
             )
         else:
             pos = Point(x=0.0, y=0.0)
 
         self.entity: StaticSceneryEntity = StaticSceneryEntity(
             position=pos,
-            ground_offset=float(self.model.ground_offset),
+            anchor_offset_y=float(self.model.anchor_offset_y),
+            elevation=float(self.model.elevation),
         )
         self._ensure_entity()
 

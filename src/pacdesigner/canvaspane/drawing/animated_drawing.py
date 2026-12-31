@@ -24,8 +24,8 @@ class AnimatedDrawing:
         manifest_path: Path | str | None = None,
         drawbox: PixelBoundingBox | BoundingBox | None = None,
         draw_shadow: bool = False,
-        render_y_offset: float = 0.0,
-        ground_offset: float = 0.0,
+        anchor_offset_y: float = 0.0,
+        elevation: float = 0.0,
         frame_index: int = 0,
     ) -> None:
         """Initialize AnimatedDrawing.
@@ -34,8 +34,8 @@ class AnimatedDrawing:
             manifest_path: Path to the sprite manifest (.yaml, .yml, or .json).
             drawbox: Optional canonical framework PixelBoundingBox or BoundingBox.
             draw_shadow: Whether to render ground drop shadow.
-            render_y_offset: Visual vertical elevation offset.
-            ground_offset: Ground offset for anchor positioning.
+            anchor_offset_y: Vertical pixels from bottom of frame to ground-contact base line.
+            elevation: Hover height in unscaled virtual pixels above the ground plane.
             frame_index: Linear frame index to display at rest (defaults to 0).
         """
         self._manifest_path: Path | None = Path(manifest_path) if manifest_path is not None else None
@@ -43,8 +43,8 @@ class AnimatedDrawing:
             drawbox.to_bounding_box() if isinstance(drawbox, PixelBoundingBox) else drawbox
         )
         self._draw_shadow: bool = draw_shadow
-        self._render_y_offset: float = float(render_y_offset)
-        self._ground_offset: float = float(ground_offset)
+        self._anchor_offset_y: float = float(anchor_offset_y)
+        self._elevation: float = float(elevation)
         self._frame_index: int = frame_index
         self._frame_cache: QPixmap | None = None
         self._resolved: bool = False
@@ -55,14 +55,14 @@ class AnimatedDrawing:
         return self._draw_shadow
 
     @property
-    def render_y_offset(self) -> float:
-        """Vertical visual elevation offset applied to sprite rendering without altering ground Y."""
-        return self._render_y_offset
+    def anchor_offset_y(self) -> float:
+        """Vertical pixels from bottom of frame to ground-contact base line."""
+        return self._anchor_offset_y
 
     @property
-    def ground_offset(self) -> float:
-        """Ground offset for anchor calculations."""
-        return self._ground_offset
+    def elevation(self) -> float:
+        """Hover height in unscaled virtual pixels above the ground plane."""
+        return self._elevation
 
     @property
     def drawbox(self) -> BoundingBox | None:

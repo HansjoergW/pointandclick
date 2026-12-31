@@ -136,6 +136,8 @@ class SceneTransitionCoordinator:
             scene_scaling=scene.scenery.perspective_scaling,
         )
         self.player.draw_shadow = scene.player.draw_shadow
+        self.player.anchor_offset_y = float(scene.player.anchor_offset_y)
+        self.player.elevation = float(scene.player.elevation)
         self.player.waypoints.clear()
         self.player.on_arrival = None
         self.scene_manager.register_entity(entity_id="player", entity=self.player)

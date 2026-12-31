@@ -107,7 +107,8 @@ def test_player_character_element_layout_delegation(
         frame_width: float,
         frame_height: float,
         scale: float,
-        ground_offset: float = 0.0,
+        anchor_offset_y: float = 0.0,
+        elevation: float = 0.0,
         render_y_offset: float = 0.0,
     ) -> tuple[float, float, float, float]:
         called_layout.append(
@@ -117,7 +118,8 @@ def test_player_character_element_layout_delegation(
                 "frame_width": frame_width,
                 "frame_height": frame_height,
                 "scale": scale,
-                "ground_offset": ground_offset,
+                "anchor_offset_y": anchor_offset_y,
+                "elevation": elevation,
                 "render_y_offset": render_y_offset,
             }
         )
@@ -131,8 +133,8 @@ def test_player_character_element_layout_delegation(
     drawing = StaticDrawing(
         image_path=sample_player_file,
         draw_shadow=True,
-        render_y_offset=8.0,
-        ground_offset=-10.0,
+        elevation=8.0,
+        anchor_offset_y=10.0,
     )
     player = PlayerCharacterElement(
         drawing=drawing,
@@ -153,8 +155,8 @@ def test_player_character_element_layout_delegation(
     assert call["frame_width"] == 32.0
     assert call["frame_height"] == 64.0
     assert call["scale"] == 1.2
-    assert call["ground_offset"] == -10.0
-    assert call["render_y_offset"] == 8.0
+    assert call["anchor_offset_y"] == 10.0
+    assert call["elevation"] == 8.0
 
 
 def test_player_element_manipulation() -> None:

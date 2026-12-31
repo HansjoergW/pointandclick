@@ -19,13 +19,13 @@ class Drawing(Protocol):
         ...
 
     @property
-    def render_y_offset(self) -> float:
-        """Vertical visual elevation offset applied to sprite rendering without altering ground Y."""
+    def anchor_offset_y(self) -> float:
+        """Vertical pixels from bottom of sprite/drawbox to the object's ground-contact base line."""
         ...
 
     @property
-    def ground_offset(self) -> float:
-        """Ground attachment offset in world pixels (e.g. -10 for LPC character feet)."""
+    def elevation(self) -> float:
+        """Hover height in unscaled virtual pixels above the ground plane."""
         ...
 
     @property

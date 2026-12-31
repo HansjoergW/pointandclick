@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPolygonF
 
+from pacdesigner.canvaspane.elements.elevation_handle import ELEVATION_HANDLE_INDEX, ElevationHandle
 from pacdesigner.canvaspane.elements.perspective_scaling import calculate_perspective_scale
 from pacdesigner.canvaspane.ellipse_movement_gizmo import EllipseMovementGizmo
 from pacdesigner.canvaspane.events import CanvasMouseEvent
@@ -90,6 +91,25 @@ class DrawableElement:
         self._anchor_selected: bool = False
         self._edit_mode: str = "anchor"
         self._zoom: float = 1.0
+        self._elevation_handle: ElevationHandle = ElevationHandle(
+            elevation=self._drawing.elevation,
+            on_commit=self._commit_elevation_change,
+        )
+
+    def _commit_elevation_change(self, *, old_elevation: int, new_elevation: int) -> None:
+        """Push atomic UpdateDrawingVerticalOffsetsCommand for elevation drag/nudge."""
+        if self._context is None:
+            return
+        from pacdesigner.commands.drawing_commands import UpdateDrawingVerticalOffsetsCommand
+
+        cmd = UpdateDrawingVerticalOffsetsCommand(
+            context=self._context,
+            drawing_id=self._id,
+            elevation=new_elevation,
+            old_elevation=old_elevation,
+            text="Update Drawing Elevation",
+        )
+        self._context.push_command(command=cmd)
 
     @property
     def edit_mode(self) -> str:
@@ -102,14 +122,19 @@ class DrawableElement:
 
     @property
     def selected_vertex_indices(self) -> set[int]:
-        """Returns currently selected vertex indices for VertexSelectableElement protocol."""
+        """Returns currently selected vertex/handle indices for VertexSelectableElement protocol."""
+        if self._edit_mode == "anchor" and self._elevation_handle.is_selected:
+            return {ELEVATION_HANDLE_INDEX}
         mv = self._movement
         if mv is not None and isinstance(mv, (PatrolMovementGizmo, EllipseMovementGizmo)):
             return set(mv.selected_indices)
         return set()
 
     def restore_selected_vertex_indices(self, *, indices: set[int]) -> None:
-        """Restores selected vertex indices on movement gizmo."""
+        """Restores selected vertex/handle indices on elevation handle or movement gizmo."""
+        if ELEVATION_HANDLE_INDEX in indices:
+            self._elevation_handle.set_selected(selected=True)
+            return
         mv = self._movement
         if mv is not None and isinstance(mv, (PatrolMovementGizmo, EllipseMovementGizmo)):
             mv.restore_selected_indices(indices=indices)
@@ -232,8 +257,8 @@ class DrawableElement:
                 frame_width=float(pix.width()),
                 frame_height=float(pix.height()),
                 scale=scale,
-                ground_offset=self._drawing.ground_offset,
-                render_y_offset=self._drawing.render_y_offset,
+                anchor_offset_y=self._drawing.anchor_offset_y,
+                elevation=self._drawing.elevation,
             )
             scene_height = self._pivot.y() + self._scene_ground_y
             tl_x, tl_y, w, h = project_bottom_left_to_top_left(
@@ -257,6 +282,9 @@ class DrawableElement:
         """
         if not self._visible_in_guide:
             return
+
+        if self._elevation_handle.is_active and not isinstance(self._movement, EllipseMovementGizmo):
+            self._elevation_handle.draw_guide(painter=painter, anchor=self._pivot)
 
         if self._blocks_movement:
             pen = QPen(QColor(220, 50, 50, 200), 1.0, Qt.PenStyle.SolidLine)
@@ -360,8 +388,8 @@ class DrawableElement:
             frame_width=float(pix.width()),
             frame_height=float(pix.height()),
             scale=scale,
-            ground_offset=self._drawing.ground_offset,
-            render_y_offset=self._drawing.render_y_offset,
+            anchor_offset_y=self._drawing.anchor_offset_y,
+            elevation=self._drawing.elevation,
         )
         scene_height = self._pivot.y() + self._scene_ground_y
         tl_x, tl_y, w, h = project_bottom_left_to_top_left(
@@ -394,11 +422,20 @@ class DrawableElement:
         painter.setBrush(QColor(pen_color.red(), pen_color.green(), pen_color.blue(), 100))
         ellipse_r = 4.0 / self._zoom
         painter.drawEllipse(self._pivot, ellipse_r, ellipse_r)
+        if not isinstance(self._movement, EllipseMovementGizmo):
+            self._elevation_handle.draw_edit_handle(painter=painter, anchor=self._pivot)
 
     def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
-        """Delegates mouse press to movement gizmo or checks anchor handle hit."""
+        """Delegates mouse press to movement gizmo, elevation handle, or anchor handle."""
         if self._edit_mode == "movement":
             return bool(self._movement is not None and self._movement.on_mouse_press(event=event))
+
+        if not isinstance(self._movement, EllipseMovementGizmo) and self._elevation_handle.on_mouse_press(
+            event=event, anchor=self._pivot
+        ):
+            self._anchor_selected = False
+            self._is_dragging_anchor = False
+            return True
 
         if event.button == Qt.MouseButton.LeftButton:
             sx, sy = _get_coord(pos=event.scene_pos)
@@ -417,9 +454,12 @@ class DrawableElement:
         return False
 
     def on_edit_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
-        """Delegates mouse drag to movement gizmo or drags ground anchor."""
+        """Delegates mouse drag to movement gizmo, elevation handle, or ground anchor."""
         if self._edit_mode == "movement":
             return bool(self._movement is not None and self._movement.on_mouse_move(event=event))
+
+        if self._elevation_handle.on_mouse_move(event=event):
+            return True
 
         if self._is_dragging_anchor:
             sx, sy = _get_coord(pos=event.scene_pos)
@@ -431,9 +471,12 @@ class DrawableElement:
         return False
 
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
-        """Delegates mouse release to movement gizmo or commits anchor move."""
+        """Delegates mouse release to movement gizmo, elevation handle, or anchor move."""
         if self._edit_mode == "movement":
             return bool(self._movement is not None and self._movement.on_mouse_release(event=event))
+
+        if self._elevation_handle.on_mouse_release(event=event):
+            return True
 
         if self._is_dragging_anchor:
             self._is_dragging_anchor = False
@@ -453,15 +496,19 @@ class DrawableElement:
         return False
 
     def set_zoom(self, *, zoom: float) -> None:
-        """Propagate active viewport zoom to anchor handle and movement gizmo."""
+        """Propagate active viewport zoom to anchor handle, elevation handle, and movement gizmo."""
         self._zoom = max(0.01, float(zoom))
+        self._elevation_handle.set_zoom(zoom=self._zoom)
         if self._movement is not None:
             self._movement.set_zoom(zoom=self._zoom)
 
     def nudge(self, *, dx: float, dy: float) -> bool:
-        """Nudges movement gizmo or anchor point with MoveDrawingCommand commit."""
+        """Nudges movement gizmo, elevation handle, or anchor point with atomic undo commit."""
         if self._edit_mode == "movement":
             return bool(self._movement is not None and self._movement.nudge(dx=dx, dy=dy))
+
+        if self._elevation_handle.is_selected:
+            return self._elevation_handle.nudge(dy=dy)
 
         if self._anchor_selected and self._context:
             from pacdesigner.commands.drawing_commands import MoveDrawingCommand

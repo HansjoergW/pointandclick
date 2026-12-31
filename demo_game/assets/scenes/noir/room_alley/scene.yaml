@@ -19,7 +19,7 @@ scenery:
     image: shared/sprites/animals/rat.yaml
     scale: 0.5
     speed: 40.0
-    ground_offset: 0
+    anchor_offset_y: 0
     draw_shadow: false
     movement:
       type: patrol

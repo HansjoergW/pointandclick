@@ -142,7 +142,7 @@ covered:
     hash: "a133a"
     by: [UC-FW-004]
   F-FW-SCENE-RENDERING-001-C-002:
-    hash: "08a31"
+    hash: "baced"
     by: [UC-FW-004, UC-FW-006]
   F-FW-SCENE-RENDERING-001-C-003:
     hash: "fdfaf"
@@ -163,7 +163,7 @@ covered:
     hash: "a9412"
     by: [UC-FW-004]
   F-FW-SCENE-RENDERING-003-C-001:
-    hash: "94757"
+    hash: "de334"
     by: [UC-FW-004]
   F-FW-SCENE-RENDERING-003-C-002:
     hash: "753ec"
@@ -260,7 +260,7 @@ covered:
     hash: "3f563"
     by: [UC-FW-006]
   F-FW-NAVIGATION-MOVEMENT-004-C-002:
-    hash: "faf5d"
+    hash: "c563a"
     by: [UC-FW-006]
   F-FW-NAVIGATION-MOVEMENT-004-C-003:
     hash: "c345e"
@@ -390,7 +390,7 @@ covered:
     by: [UC-FW-009]
   # --- SPEC-SESSION-021 / TASK-322 ---
   F-FW-SCENE-RENDERING-004-C-005:
-    hash: "9a056"
+    hash: "1b46a"
     by: [UC-FW-004]
   # --- TASK-335 ---
   F-FW-SCENE-RENDERING-004-C-006:
@@ -527,9 +527,9 @@ implicit:
     by: [UC-FW-003]
     reason: "ComponentRegistry model-factory pairing is exercised implicitly during scene drawable/movement deserialization."
   F-FW-SCENE-RENDERING-004-C-002:
-    hash: "4fe1e"
+    hash: "5f099"
     by: [UC-FW-004, UC-FW-006]
-    reason: "DrawingBaseModel fields (id, drawbox, ground_offset, visible_if, blocks_movement) are exercised during scene loading."
+    reason: "DrawingBaseModel fields (id, drawbox, anchor_offset_y, elevation, visible_if, blocks_movement) are exercised during scene loading."
   F-FW-VIEWPORT-CAMERA-003-C-001:
     hash: "7eafc"
     by: [UC-FW-005]
@@ -609,7 +609,7 @@ skipped:
     hash: "b67ae"
     reason: "Custom game-specific event dataclass authoring is verified by unit tests."
   F-FW-SCENE-RENDERING-006-C-001:
-    hash: "6a186"
+    hash: "1055b"
     reason: "Pure pixel-rect geometry calculation (calculate_entity_sprite_rect) is verified by unit tests."
   F-FW-SCENE-RENDERING-006-C-002:
     hash: "317f1"

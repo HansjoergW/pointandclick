@@ -72,3 +72,5 @@
 {"timestamp": "2026-12-30T06:09:37Z", "duration_s": 96.79, "passed": false, "test_count": 1723, "git_branch": "feat/task-334-default-main-menu", "git_sha": "28f023ed"}
 {"timestamp": "2026-12-30T07:06:20Z", "duration_s": 112.3, "passed": true, "test_count": 1723, "git_branch": "feat/task-334-default-main-menu", "git_sha": "28f023ed"}
 {"timestamp": "2026-12-31T06:06:16Z", "duration_s": 97.13, "passed": true, "test_count": 1734, "git_branch": "feat/task-335-player-drop-shadow-config", "git_sha": "25dc4051"}
+{"timestamp": "2026-12-31T06:54:14Z", "duration_s": 90.0, "passed": false, "test_count": 1740, "git_branch": "feat/task-336-anchor-offset-and-elevation", "git_sha": "521968d0"}
+{"timestamp": "2026-12-31T07:30:11Z", "duration_s": 110.18, "passed": true, "test_count": 1740, "git_branch": "feat/task-336-anchor-offset-and-elevation", "git_sha": "82609c13"}

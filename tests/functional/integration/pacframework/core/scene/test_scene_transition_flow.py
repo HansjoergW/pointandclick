@@ -12,7 +12,7 @@ SCENES_PATH = SUPPORT_RESOURCES_DIR / "scenes"
 ASSETS_PATH = SUPPORT_RESOURCES_DIR
 
 
-@pytest.mark.constraint("F-FW-SCENE-RENDERING-001-C-002", hash="08a31")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-001-C-002", hash="baced")
 def test_scene_transition_flow():
     """Scenario: Transitioning between scenes via entrance definitions and entity lifecycle cleanup.
 

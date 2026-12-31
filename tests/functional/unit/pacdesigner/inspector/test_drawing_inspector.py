@@ -11,7 +11,7 @@ from pacdesigner.state.document_context import DocumentContext
 
 @pytest.mark.feature("F-DSN-INSPECTOR-004", hash="f7401")
 @pytest.mark.constraint("F-DSN-INSPECTOR-004-C-001", hash="b5eda")
-@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-002", hash="66c9b")
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-002", hash="fcbf6")
 @pytest.mark.constraint("F-DSN-INSPECTOR-004-C-003", hash="cb39f")
 def test_drawing_inspector_refresh_and_mutations(qapp: object, tmp_path: Path) -> None:
     """Verify DrawingInspector form controls initialize correctly and update DocumentContext."""
@@ -38,7 +38,8 @@ scenery:
     - [100, 50]
     - [140, 150]
     blocks_movement: true
-    ground_offset: 5
+    anchor_offset_y: 5
+    elevation: 12
     obstacle_depth_y: 12.0
 hotspots: []
 """,
@@ -52,16 +53,24 @@ hotspots: []
     assert inspector._id_label.text() == "lantern_main"
     assert inspector._type_label.text() == "static_img_object"
     assert inspector._image_edit.text() == "objects/lantern.png"
-    assert inspector._ground_offset_spin.value() == 5
+    assert inspector._anchor_offset_y_spin.value() == 5
+    assert inspector._elevation_spin.value() == 12
     assert inspector._blocks_movement_check.isChecked()
     assert inspector._obstacle_depth_spin.value() == 12
 
-    # Test spinbox changes propagate to context
-    inspector._ground_offset_spin.setValue(10)
-    inspector._ground_offset_spin.editingFinished.emit()
+    # Test spinbox changes propagate to context via atomic undo command
+    inspector._anchor_offset_y_spin.setValue(10)
+    inspector._anchor_offset_y_spin.editingFinished.emit()
     drawing = ctx.get_drawing(drawing_id="lantern_main")
     assert drawing is not None
-    assert drawing.ground_offset == 10
+    assert drawing.anchor_offset_y == 10
+
+    inspector._elevation_spin.setValue(25)
+    inspector._elevation_spin.editingFinished.emit()
+    assert drawing.elevation == 25
+
+    ctx.undo_stack.undo()
+    assert drawing.elevation == 12
 
     inspector._blocks_movement_check.setChecked(False)
     assert not drawing.blocks_movement

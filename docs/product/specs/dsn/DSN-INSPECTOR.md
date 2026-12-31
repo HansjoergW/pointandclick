@@ -97,7 +97,7 @@ Provides a unified, card-based drawing inspector displaying all entity component
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-INSPECTOR-004-C-001` | Displays drawing ID, type discriminator, asset image path, and game drawbox coordinates. | `IMPLEMENTED` | `true` | `b5eda` |
-| `F-DSN-INSPECTOR-004-C-002` | Editing ground offset updates the visual Y draw offset for depth sorting and ground pivot alignment. | `IMPLEMENTED` | `true` | `66c9b` |
+| `F-DSN-INSPECTOR-004-C-002` | `DrawingVisualSection` exposes `Anchor Offset Y` (`anchor_offset_y`) and `Elevation` (`elevation`) spinboxes with two-tier spinner dispatch (`P-CDE-QT6-013`) and atomic `QUndoCommand` commits for ground-contact compensation and hover height. | `IMPLEMENTED` | `true` | `fcbf6` |
 | `F-DSN-INSPECTOR-004-C-003` | Provides collision toggles and spinboxes for vertical obstacle depth and optional explicit obstacle width. | `IMPLEMENTED` | `true` | `cb39f` |
 | `F-DSN-INSPECTOR-004-C-004` | Selecting either drawing parent or child component nodes in the hierarchy tree displays the complete composite drawing inspector. | `IMPLEMENTED` | `true` | `37f74` |
 | `F-DSN-INSPECTOR-004-C-005` | Selecting a specific child node in the tree automatically scrolls and focuses the corresponding component section. | `IMPLEMENTED` | `true` | `ad331` |
@@ -121,7 +121,7 @@ Provides an extensible registry decoupling movement trajectory inspector sub-wid
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-INSPECTOR-005-C-001` | Movement trajectory sections register dynamically by discriminator string without coupling core engine to Qt. | `IMPLEMENTED` | `true` | `faf93` |
 | `F-DSN-INSPECTOR-005-C-002` | Patrol movement section provides waypoint coordinate editing and traversal mode selection. | `IMPLEMENTED` | `true` | `be349` |
-| `F-DSN-INSPECTOR-005-C-003` | Ellipse movement section provides numeric controls for center, horizontal/vertical radii, render offset, and drift limits. | `IMPLEMENTED` | `true` | `558cd` |
+| `F-DSN-INSPECTOR-005-C-003` | Ellipse movement section provides numeric controls for center, horizontal/vertical radii, angular speed, and `elevation_drift` (without duplicating the drawing's `elevation` field). | `IMPLEMENTED` | `true` | `1be00` |
 
 ### F-DSN-INSPECTOR-006: Reusable Polygon Detail Table and Vertex Manipulation
 - **Status:** IMPLEMENTED
@@ -190,7 +190,7 @@ Provides dedicated property forms for player start configuration, individual sce
 | `F-DSN-INSPECTOR-009-C-003` | Selecting an individual entrance child node mounts an individual entrance inspector form displaying read-only entrance identifier (`QLabel`) and editing x coordinate, y coordinate, and facing direction with atomic undo. | `IMPLEMENTED` | `true` | `bdb27` |
 | `F-DSN-INSPECTOR-009-C-004` | `PlayerInspector` exposes a 3-mode perspective scaling selector (`Inherit (Scene Default)`, `Custom Override`, `Disabled`) synchronized with `player.perspective_scaling` and `player.is_inheriting_perspective` via atomic `UpdatePlayerPropertyCommand`, displaying active inherited scene values in `Inherit` mode and a non-blocking informational notice when overriding or disabling a configured scene global perspective scaling. | `IMPLEMENTED` | `true` | `87759` |
 | `F-DSN-INSPECTOR-009-C-005` | `PlayerInspector` exposes a `Render drop shadow` (`draw_shadow`) checkbox bound to `player.draw_shadow` (default `False`), committing toggles via an atomic `UpdatePlayerPropertyCommand` (`QUndoCommand`) and refreshing in-place on undo/redo. | `IMPLEMENTED` | `true` | `379ce` |
-| `F-DSN-INSPECTOR-009-C-006` | `PlayerInspector` exposes `Anchor Offset Y` (`anchor_offset_y`, default `0`) and `Elevation` (`elevation`, default `0`) integer spinboxes using two-tier spinner dispatch (`P-CDE-QT6-013`), committing edits via an atomic `UpdatePlayerPropertyCommand` (`QUndoCommand`) and refreshing in-place on undo/redo. | `DEFINED` | `false` | `2c2fd` |
+| `F-DSN-INSPECTOR-009-C-006` | `PlayerInspector` exposes `Anchor Offset Y` (`anchor_offset_y`, default `0`) and `Elevation` (`elevation`, default `0`) integer spinboxes using two-tier spinner dispatch (`P-CDE-QT6-013`), committing edits via an atomic `UpdatePlayerPropertyCommand` (`QUndoCommand`) and refreshing in-place on undo/redo. | `IMPLEMENTED` | `true` | `2c2fd` |
 
 ### F-DSN-INSPECTOR-010: Extensible Component Section Registry and Metadata Pipeline
 - **Status:** IMPLEMENTED

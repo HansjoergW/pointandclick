@@ -41,7 +41,7 @@ def test_create_drawable_element_static_image(qapp: object, tmp_path: Path) -> N
             bottom_left=PixelPoint(x=10, y=20),
             top_right=PixelPoint(x=40, y=60),
         ),
-        ground_offset=0,
+        anchor_offset_y=0,
     )
     scene = SceneModel(
         id="test_scene",

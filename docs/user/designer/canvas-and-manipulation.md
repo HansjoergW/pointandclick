@@ -58,18 +58,18 @@ Every drag or keyboard nudge on `EditorPane` updates `GuidePane`, `GamePane`, an
 
 ### Drawables, Ground Pivots & Obstacles (`F-DSN-CANVAS-005`, `F-DSN-CANVAS-011`)
 - Every drawing receives a unique identifier (legacy Scenes auto-assign stable IDs on load). When `blocks_movement` is enabled, a hatched obstacle collision footprint renders on `GuidePane`.
-- **Stationary Drawables:** Selecting a stationary drawing displays its **ground anchor crosshair** on `EditorPane` for dragging or arrow-key nudging. Scaling is intentionally Inspector-only (`F-DSN-CANVAS-011`) to avoid accidental aspect-ratio distortion.
+- **Stationary Drawables & Unified Elevation Handle (`F-DSN-CANVAS-011`):** Selecting a drawing displays its **ground anchor crosshair** (`ground_y`) on `EditorPane` for `(x, y)` translation. When `elevation != 0`, `GuidePane` renders a vertical elevation stem and marker and `EditorPane` renders a vertically constrained, zoom-invariant draggable **Elevation Handle** (supporting vertical drag and 1px / `Shift+5px` vertical arrow-key nudging with atomic undo/redo and preserved handle selection). `anchor_offset_y` and scaling are strictly Inspector-driven.
 
 ### Movement Trajectories (`F-DSN-CANVAS-006`, `F-DSN-CANVAS-011`, `F-DSN-CANVAS-012`)
 Trajectory gizmos are projected through an extensible `MovementGizmoRegistry` (unrecognized movement types fall back safely to a spawn point gizmo). To edit trajectory handles, select the drawing's **`Movement` child node** in the Scene Hierarchy:
 - **Patrol Movement (`F-DSN-CANVAS-011`):** Renders numbered waypoint handles connected by directional segments. Click or `Shift+Click` waypoints to drag or nudge synchronously while preserving selection. Add/remove waypoints via the Inspector waypoint table.
 - **Ellipse Movement (`F-DSN-CANVAS-012`):** Renders the ground anchor crosshair, vertical altitude stem, orbital ellipse wireframe, and axis-constrained handles:
   - **Ground Anchor:** Translates the entire flight orbit in X and Y.
-  - **Vertical Altitude Handle** (shown when `y_offset != 0`): Constrained strictly to vertical movement.
+  - **Vertical Elevation Handle** (shown when the drawing's `elevation != 0`): Constrained strictly to vertical movement and commits edits directly to the drawing's `elevation`.
   - **Right Apex (`radius_x`) & Bottom Apex (`radius_y`) Handles:** Constrained to their respective axes and clamped to a non-negative minimum threshold to prevent radius inversion.
 
 ### Player Spawn & Scene Entrances (`F-DSN-CANVAS-014`)
-- **Player Node:** Selecting **Player** displays the player spawn ground anchor crosshair on `EditorPane` for drag/nudge repositioning.
+- **Player Node:** Selecting **Player** displays the player spawn ground anchor crosshair on `EditorPane` for drag/nudge repositioning, plus a vertically constrained draggable **Elevation Handle** whenever `player.elevation != 0`.
 - **Individual Entrance Node:** Selecting an entrance under **Entrances** displays its target pin handle on `EditorPane` and opens a dedicated single-entrance form in the Inspector.
 
 ### Static Positional Audio Emitters (`F-DSN-CANVAS-017`)

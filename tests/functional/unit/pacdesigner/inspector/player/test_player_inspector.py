@@ -127,3 +127,47 @@ def test_player_inspector_draw_shadow_checkbox_and_undo_redo(qapp: object) -> No
     assert context.scene.player.draw_shadow is True
     assert inspector._draw_shadow_chk.isChecked() is True
     assert context.undo_stack.count() == 1
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-009-C-006", hash="2c2fd")
+def test_player_inspector_anchor_offset_y_and_elevation_undo_redo(qapp: object) -> None:
+    """Verify PlayerInspector anchor_offset_y and elevation spinboxes use two-tier preview and atomic undo/redo."""
+    context = DocumentContext()
+    inspector = PlayerInspector(context=context)
+
+    assert context.scene.player.anchor_offset_y == 0
+    assert context.scene.player.elevation == 0
+    assert inspector._anchor_offset_y_spin.value() == 0
+    assert inspector._elevation_spin.value() == 0
+    assert context.undo_stack.count() == 0
+
+    # Live preview via valueChanged without pushing to undo stack
+    inspector._anchor_offset_y_spin.setValue(10)
+    assert context.scene.player.anchor_offset_y == 10
+    assert context.undo_stack.count() == 0
+
+    inspector._anchor_offset_y_spin.editingFinished.emit()
+    assert context.undo_stack.count() == 1
+    assert context.scene.player.anchor_offset_y == 10
+
+    context.undo_stack.undo()
+    inspector.refresh()
+    assert context.scene.player.anchor_offset_y == 0
+    assert inspector._anchor_offset_y_spin.value() == 0
+
+    # Elevation preview + commit + undo/redo
+    inspector._elevation_spin.setValue(35)
+    assert context.scene.player.elevation == 35
+    inspector._elevation_spin.editingFinished.emit()
+    assert context.scene.player.elevation == 35
+    assert context.undo_stack.count() == 1
+
+    context.undo_stack.undo()
+    inspector.refresh()
+    assert context.scene.player.elevation == 0
+    assert inspector._elevation_spin.value() == 0
+
+    context.undo_stack.redo()
+    inspector.refresh()
+    assert context.scene.player.elevation == 35
+    assert inspector._elevation_spin.value() == 35

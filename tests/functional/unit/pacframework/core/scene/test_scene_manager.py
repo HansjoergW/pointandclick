@@ -33,7 +33,8 @@ class TestSceneManager:
         assert drawing.drawbox.bottom_left.y == 65
         assert drawing.drawbox.top_right.x == 270
         assert drawing.drawbox.top_right.y == 213
-        assert drawing.ground_offset == 0
+        assert drawing.anchor_offset_y == 0
+        assert drawing.elevation == 0
 
     def test_point_in_walkbox(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)

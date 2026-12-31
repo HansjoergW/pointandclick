@@ -11,7 +11,7 @@ from pacframework.core.navigation.controllers.ellipse import EllipseMovementConf
 from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
-def _make_gizmo(*, render_y_offset: float) -> EllipseMovementGizmo:
+def _make_gizmo(*, elevation: float) -> EllipseMovementGizmo:
     config = EllipseMovementConfig(
         center=PixelPoint(x=200, y=100),
         radius_x=80,
@@ -20,16 +20,16 @@ def _make_gizmo(*, render_y_offset: float) -> EllipseMovementGizmo:
     return EllipseMovementGizmo(
         drawing_id="scenery:bird",
         config=config,
-        render_y_offset=render_y_offset,
+        elevation=elevation,
         scene_height=720.0,
         context=MagicMock(),
     )
 
 
-@pytest.mark.spec("F-DSN-CANVAS-012-C-003")
+@pytest.mark.constraint("F-DSN-CANVAS-012-C-003", hash="8dae4")
 def test_altitude_handle_hidden_and_not_hit_tested_when_offset_zero(qapp: object) -> None:
-    """Altitude handle is omitted from rendering and hit-testing when render_y_offset == 0.0."""
-    gizmo = _make_gizmo(render_y_offset=0.0)
+    """Altitude handle is omitted from rendering and hit-testing when elevation == 0.0."""
+    gizmo = _make_gizmo(elevation=0.0)
     painter = MagicMock()
     gizmo.draw_edit_handles(painter=painter)
 
@@ -43,10 +43,10 @@ def test_altitude_handle_hidden_and_not_hit_tested_when_offset_zero(qapp: object
     assert gizmo._active_handle == "center"
 
 
-@pytest.mark.spec("F-DSN-CANVAS-012-C-003")
+@pytest.mark.constraint("F-DSN-CANVAS-012-C-003", hash="8dae4")
 def test_altitude_handle_rendered_and_hit_tested_when_offset_nonzero(qapp: object) -> None:
-    """Altitude handle is rendered and hit-tested above ground anchor when render_y_offset != 0.0."""
-    gizmo = _make_gizmo(render_y_offset=50.0)
+    """Altitude handle is rendered and hit-tested above ground anchor when elevation != 0.0."""
+    gizmo = _make_gizmo(elevation=50.0)
     painter = MagicMock()
     gizmo.draw_edit_handles(painter=painter)
 
@@ -63,7 +63,7 @@ def test_altitude_handle_rendered_and_hit_tested_when_offset_nonzero(qapp: objec
 @pytest.mark.spec("F-DSN-CANVAS-012-C-005")
 def test_rx_handle_at_right_apex_adjusts_radius_x(qapp: object) -> None:
     """Horizontal radius handle at right apex adjusts radius_x on drag."""
-    gizmo = _make_gizmo(render_y_offset=0.0)
+    gizmo = _make_gizmo(elevation=0.0)
     press_event = MagicMock(spec=CanvasMouseEvent)
     press_event.scene_pos = QPointF(280.0, 620.0)  # center_x (200) + rx (80), ground_y (620)
     assert gizmo.on_mouse_press(event=press_event) is True
@@ -78,7 +78,7 @@ def test_rx_handle_at_right_apex_adjusts_radius_x(qapp: object) -> None:
 @pytest.mark.spec("F-DSN-CANVAS-012-C-006")
 def test_ry_handle_at_bottom_apex_adjusts_radius_y(qapp: object) -> None:
     """Vertical radius handle at bottom apex adjusts radius_y on drag."""
-    gizmo = _make_gizmo(render_y_offset=0.0)
+    gizmo = _make_gizmo(elevation=0.0)
     press_event = MagicMock(spec=CanvasMouseEvent)
     press_event.scene_pos = QPointF(200.0, 660.0)  # center_x (200), ground_y (620) + ry (40)
     assert gizmo.on_mouse_press(event=press_event) is True
@@ -93,7 +93,7 @@ def test_ry_handle_at_bottom_apex_adjusts_radius_y(qapp: object) -> None:
 @pytest.mark.spec("F-DSN-CANVAS-012-C-007")
 def test_ellipse_handle_release_pushes_atomic_undo_command_and_preserves_selection(qapp: object) -> None:
     """Releasing a dragged ellipse handle pushes one QUndoCommand and preserves active handle selection."""
-    gizmo = _make_gizmo(render_y_offset=0.0)
+    gizmo = _make_gizmo(elevation=0.0)
     press_event = MagicMock(spec=CanvasMouseEvent)
     press_event.scene_pos = QPointF(280.0, 620.0)
     gizmo.on_mouse_press(event=press_event)
@@ -113,7 +113,7 @@ def test_ellipse_handle_release_pushes_atomic_undo_command_and_preserves_selecti
 @pytest.mark.spec("F-DSN-CANVAS-012-C-009")
 def test_inward_drag_clamps_radii_to_non_negative_minimum(qapp: object) -> None:
     """Inward dragging of rx and ry handles clamps to a positive minimum threshold."""
-    gizmo = _make_gizmo(render_y_offset=0.0)
+    gizmo = _make_gizmo(elevation=0.0)
 
     # Drag rx far left past center_x (200)
     press_rx = MagicMock(spec=CanvasMouseEvent)

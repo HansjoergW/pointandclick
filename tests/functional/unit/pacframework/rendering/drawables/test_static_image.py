@@ -21,13 +21,13 @@ def test_static_image_drawable():
         type="static_img_object",
         image="assets/objects/lantern.png",
         drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=120, y=90)),
-        ground_offset=5,
+        anchor_offset_y=5,
     )
     drawable = StaticImageDrawable(model=model)
     assert isinstance(drawable, Drawable)
     assert isinstance(drawable.entity, StaticSceneryEntity)
     assert drawable.entity.x == 110.0
-    assert drawable.entity.y == 50.0
+    assert drawable.entity.y == 55.0
     assert drawable.get_ground_pivot() == 55
 
 

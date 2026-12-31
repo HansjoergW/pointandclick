@@ -67,6 +67,8 @@ def create_player_element(
     drawing = AnimatedDrawing(
         manifest_path=player_manifest,
         draw_shadow=player_config.draw_shadow,
+        anchor_offset_y=float(player_config.anchor_offset_y),
+        elevation=float(player_config.elevation),
     )
     scene_start_y = float(player_config.start_point.y)
     spawn_point = QPointF(float(player_config.start_point.x), scene_height - scene_start_y)

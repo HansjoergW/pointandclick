@@ -2,7 +2,7 @@
 id: TASK-336
 title: Separate Anchor Offset Y and Elevation Semantics Across Framework and Scene Designer
 type: task
-status: planned
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-336: Separate Anchor Offset Y and Elevation Semantics Across Framework and Scene Designer."
 tags: [task, feature_implementation]
@@ -11,14 +11,14 @@ tags: [task, feature_implementation]
 # TASK-336: Separate Anchor Offset Y and Elevation Semantics Across Framework and Scene Designer
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [FW-NAVIGATION-MOVEMENT.md](../../../product/specs/fw/FW-NAVIGATION-MOVEMENT.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-PYT-021`, `CDE-TST-001`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`, `P-CDE-QT6-013`, `P-CDE-QT6-014`, `P-CDE-QT6-015`, `P-CDE-QT6-016`, `P-DES-ARC-005`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `356c77b5-5f99-4c3c-8cf6-2887ee3748cc`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `14716afa-91b6-4658-90c2-07f4f032a83c`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-336-thoughts.md](../../../scratch/TASK-336-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -51,44 +51,44 @@ No modifications allowed during implementation without moving the task back to U
 Separate vertical anchor-point correction (`anchor_offset_y`) from hover height above the ground (`elevation`) across all `pacframework` drawables (`static_image`, `animated_sprite`, `moving_image`) and the `Player` (`PlayerSceneModel`), replacing the overloaded `ground_offset` and redundant `render_y_offset` schema fields. Unify the ellipse movement controller's stochastic vertical drift into `elevation_drift` (removing `render_y_offset`, `render_y_offset_random`, and deprecated `y_random_max`), expose `anchor_offset_y` and `elevation` in `pacdesigner` inspectors with a unified mouse-draggable elevation handle on `EditorPane` when `elevation != 0`, and migrate `demo_game`, user documentation, and the external `pac-demo-project` (including verifying any pending `TASK-335` `draw_shadow` alignment in `pac-demo-project`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Unified Data Models (`pacframework`):** `DrawingBaseModel` (`static_image`, `animated_sprite`, `moving_image`) and `PlayerSceneModel` each declare `anchor_offset_y: int = 0` and `elevation: int = 0`. Legacy `ground_offset` and declarative `render_y_offset` fields on `DrawingBaseModel`, `AnimatedSpriteDrawingModel`, `MovingImageDrawingModel`, `BaseMovementConfig`, and `EllipseMovementConfig` are completely removed (no shims).
-- [ ] **Canonical Rendering & Z-Order Math:**
+- [x] **Unified Data Models (`pacframework`):** `DrawingBaseModel` (`static_image`, `animated_sprite`, `moving_image`) and `PlayerSceneModel` each declare `anchor_offset_y: int = 0` and `elevation: int = 0`. Legacy `ground_offset` and declarative `render_y_offset` fields on `DrawingBaseModel`, `AnimatedSpriteDrawingModel`, `MovingImageDrawingModel`, `BaseMovementConfig`, and `EllipseMovementConfig` are completely removed (no shims).
+- [x] **Canonical Rendering & Z-Order Math:**
   - For entity-driven drawables (`Player`, `animated_sprite`, `moving_image`): Z-order ground pivot (`get_ground_pivot()`) is `round(entity.y)` (unaffected by `anchor_offset_y` or `elevation`), drop shadow renders at `(entity.x, entity.y)`, and sprite bottom edge renders at `draw_y = entity.y + elevation + dynamic_drift - (anchor_offset_y * current_scale)`. Perspective scaling applies **only** to `anchor_offset_y`, never to `elevation`.
   - For drawbox-driven `static_image`: texture renders strictly inside `drawbox`, and Z-order ground pivot / obstacle Y resolves to `round(drawbox.bottom_left.y + anchor_offset_y - elevation)`.
   - Interactive click/hotspot bounding box (`Entity.get_relative_bounding_box()`) shifts vertically by `elevation + dynamic_drift` (not `anchor_offset_y`), keeping hovering objects clickable in mid-air.
-- [ ] **Player Per-Scene Wiring:** `SceneTransitionCoordinator` applies `scene_model.player.anchor_offset_y` and `scene_model.player.elevation` to `PlayerCharacterEntity` on every scene load (alongside `draw_shadow`).
-- [ ] **Ellipse Movement Simplification:** `EllipseMovementConfig` removes `render_y_offset`, `render_y_offset_random`, and deprecated `y_random_max`, declaring `elevation_drift: int = 0` (`ge=0`). `EllipseMovementController` outputs only the dynamic drift delta (`[-elevation_drift, +elevation_drift]`) around `0.0` into runtime `entity.render_y_offset`, which is summed with `entity.elevation` during rendering.
-- [ ] **Scene Designer Inspectors (`pacdesigner`):**
+- [x] **Player Per-Scene Wiring:** `SceneTransitionCoordinator` applies `scene_model.player.anchor_offset_y` and `scene_model.player.elevation` to `PlayerCharacterEntity` on every scene load (alongside `draw_shadow`).
+- [x] **Ellipse Movement Simplification:** `EllipseMovementConfig` removes `render_y_offset`, `render_y_offset_random`, and deprecated `y_random_max`, declaring `elevation_drift: int = 0` (`ge=0`). `EllipseMovementController` outputs only the dynamic drift delta (`[-elevation_drift, +elevation_drift]`) around `0.0` into runtime `entity.render_y_offset`, which is summed with `entity.elevation` during rendering.
+- [x] **Scene Designer Inspectors (`pacdesigner`):**
   - `DrawingVisualSection` exposes `Anchor Offset Y` (`anchor_offset_y`) and `Elevation` (`elevation`) spinboxes using two-tier spinner dispatch (`P-CDE-QT6-013`) and atomic `QUndoCommand` commits (replacing `Ground Offset`).
   - `PlayerInspector` exposes `Anchor Offset Y` (`anchor_offset_y`) and `Elevation` (`elevation`) spinboxes committed via atomic `UpdatePlayerPropertyCommand`.
   - `EllipseMovementSection` removes the `Altitude (Y-Offset)` spinbox and binds its drift spinbox to `elevation_drift`.
-- [ ] **Scene Designer Canvas & Elevation Handle (`pacdesigner`):**
+- [x] **Scene Designer Canvas & Elevation Handle (`pacdesigner`):**
   - `GamePane` renders all drawables and `Player` with exact 1:1 visual parity using `pacframework.rendering.layout` (`anchor_offset_y` scaled by `current_scale` for entities; `elevation` unscaled).
   - `GuidePane` displays the ground anchor crosshair (`ground_y`) and, when `elevation != 0`, a vertical elevation stem and elevated marker; `anchor_offset_y` is adjusted strictly via the Inspector (no separate baseline or anchor-correction drag mode on canvas; dragging the ground anchor crosshair continues to move the object itself).
   - `EditorPane` renders a vertically constrained, zoom-invariant draggable `elevation` handle (with 1px / Shift+5px vertical arrow-key nudging and atomic undo/redo, preserving handle selection per `P-CDE-QT6-016`) on `DrawableElement` and `PlayerCharacterElement` **only when `elevation != 0`**, matching the existing altitude handle UX from `EllipseMovementGizmo`.
   - `EllipseMovementGizmo` reads the parent drawing's `elevation` for rendering its elevated orbit ring and delegates elevation editing cleanly without owning a duplicate `movement.render_y_offset` field.
-- [ ] **Specifications, Demo Game, Docs & External Project Sync:**
+- [x] **Specifications, Demo Game, Docs & External Project Sync:**
   - `FW-SCENE-RENDERING`, `FW-NAVIGATION-MOVEMENT`, `DSN-INSPECTOR`, `DSN-CANVAS`, `docs/domain/glossary.md`, affected Use Cases, and `e2e_coverage.yaml` are updated and hash-verified (`DOC-SPC-002`, `DOC-SPC-006`).
   - All `demo_game` scenes (including `room_street` bat, `room_alley`, etc.) are migrated to `anchor_offset_y`, `elevation`, and `elevation_drift`.
   - User documentation under `docs/user/` is updated (`scene-schema-reference.md`, `scenes-and-rendering.md`, `navigation-and-movement.md`, `canvas-and-manipulation.md`, `property-inspectors.md`).
   - External `pac-demo-project` scenes are audited and migrated for both `TASK-336` (`ground_offset`/`render_y_offset`/`render_y_offset_random` -> `anchor_offset_y`/`elevation`/`elevation_drift`) and any unapplied `TASK-335` (`draw_shadow: false` default / per-scene `player.draw_shadow`) changes.
-- [ ] **Quality Gate:** Full `poetry run python run_qa.py` passes (Ruff, Pyright, Pytest ≥90% coverage, all compliance checks) and independent read-only subagent audit reports zero blocking findings.
+- [x] **Quality Gate:** Full `poetry run python run_qa.py` passes (Ruff, Pyright, Pytest ≥90% coverage, all compliance checks) and independent read-only subagent audit reports zero blocking findings.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-SCENE-RENDERING-001-C-002` | Constraint (Update) | `PlayerSceneModel` declares `anchor_offset_y: int = 0` and `elevation: int = 0` applied per scene by `SceneTransitionCoordinator`. | [ ] | [ ] | [ ] |
-| `F-FW-SCENE-RENDERING-003-C-001` | Constraint (Update) | Gameplay layer Y-depth sorting uses `get_ground_pivot()` (`entity.y` for entities; `drawbox.bottom_left.y + anchor_offset_y - elevation` for `static_image`). | [ ] | [ ] | [ ] |
-| `F-FW-SCENE-RENDERING-004-C-002` | Constraint (Update) | `DrawingBaseModel` replaces `ground_offset` / `render_y_offset` with `anchor_offset_y: int = 0` and `elevation: int = 0`. | [ ] | [ ] | [ ] |
-| `F-FW-SCENE-RENDERING-006-C-001` | Constraint (Update) | `calculate_entity_sprite_rect` computes `draw_y = y + elevation + dynamic_drift - (anchor_offset_y * scale)` (perspective scaling applies only to `anchor_offset_y`). | [ ] | [ ] | [ ] |
-| `F-FW-NAVIGATION-MOVEMENT-004-C-002` | Constraint (Update) | `EllipseMovementConfig` uses `elevation_drift: int = 0` (removing `render_y_offset`, `render_y_offset_random`, `y_random_max`) oscillating around `0` on top of `entity.elevation`. | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-004-C-002` | Constraint (Update) | `DrawingVisualSection` exposes `anchor_offset_y` and `elevation` spinboxes with atomic undo (replacing `ground_offset`). | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-005-C-003` | Constraint (Update) | `EllipseMovementSection` removes `Altitude (Y-Offset)` and exposes `elevation_drift` alongside center and radii. | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-009-C-006` | Constraint (New) | `PlayerInspector` exposes `anchor_offset_y` and `elevation` spinboxes committed via atomic `UpdatePlayerPropertyCommand`. | [ ] | [ ] | [ ] |
-| `F-DSN-CANVAS-008-C-012` | Constraint (Update) | `GamePane` applies `anchor_offset_y * current_scale` and unscaled `elevation` while preserving `ground_y` for depth sorting. | [ ] | [ ] | [ ] |
-| `F-DSN-CANVAS-011-C-011` | Constraint (New) | `DrawableElement` and `PlayerCharacterElement` render a vertically constrained draggable `elevation` handle on `EditorPane` strictly when `elevation != 0` (with 1px / Shift+5px vertical arrow nudge and atomic undo). | [ ] | [ ] | [ ] |
-| `F-DSN-CANVAS-012-C-003` | Constraint (Update) | `EllipseMovementGizmo` renders elevated orbit ring using the drawing's `elevation` (no duplicate movement altitude field). | [ ] | [ ] | [ ] |
+| `F-FW-SCENE-RENDERING-001-C-002` | Constraint (Update) | `PlayerSceneModel` declares `anchor_offset_y: int = 0` and `elevation: int = 0` applied per scene by `SceneTransitionCoordinator`. | [x] | [x] | [x] |
+| `F-FW-SCENE-RENDERING-003-C-001` | Constraint (Update) | Gameplay layer Y-depth sorting uses `get_ground_pivot()` (`entity.y` for entities; `drawbox.bottom_left.y + anchor_offset_y - elevation` for `static_image`). | [x] | [x] | [x] |
+| `F-FW-SCENE-RENDERING-004-C-002` | Constraint (Update) | `DrawingBaseModel` replaces `ground_offset` / `render_y_offset` with `anchor_offset_y: int = 0` and `elevation: int = 0`. | [x] | [x] | [x] |
+| `F-FW-SCENE-RENDERING-006-C-001` | Constraint (Update) | `calculate_entity_sprite_rect` computes `draw_y = y + elevation + dynamic_drift - (anchor_offset_y * scale)` (perspective scaling applies only to `anchor_offset_y`). | [x] | [x] | [x] |
+| `F-FW-NAVIGATION-MOVEMENT-004-C-002` | Constraint (Update) | `EllipseMovementConfig` uses `elevation_drift: int = 0` (removing `render_y_offset`, `render_y_offset_random`, `y_random_max`) oscillating around `0` on top of `entity.elevation`. | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-004-C-002` | Constraint (Update) | `DrawingVisualSection` exposes `anchor_offset_y` and `elevation` spinboxes with atomic undo (replacing `ground_offset`). | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-005-C-003` | Constraint (Update) | `EllipseMovementSection` removes `Altitude (Y-Offset)` and exposes `elevation_drift` alongside center and radii. | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-009-C-006` | Constraint (New) | `PlayerInspector` exposes `anchor_offset_y` and `elevation` spinboxes committed via atomic `UpdatePlayerPropertyCommand`. | [x] | [x] | [x] |
+| `F-DSN-CANVAS-008-C-012` | Constraint (Update) | `GamePane` applies `anchor_offset_y * current_scale` and unscaled `elevation` while preserving `ground_y` for depth sorting. | [x] | [x] | [x] |
+| `F-DSN-CANVAS-011-C-011` | Constraint (New) | `DrawableElement` and `PlayerCharacterElement` render a vertically constrained draggable `elevation` handle on `EditorPane` strictly when `elevation != 0` (with 1px / Shift+5px vertical arrow nudge and atomic undo). | [x] | [x] | [x] |
+| `F-DSN-CANVAS-012-C-003` | Constraint (Update) | `EllipseMovementGizmo` renders elevated orbit ring using the drawing's `elevation` (no duplicate movement altitude field). | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - **Unified Equation:**
@@ -136,32 +136,32 @@ Separate vertical anchor-point correction (`anchor_offset_y`) from hover height 
   - **External `pac-demo-project` Alignment (`C:\ieu\projects\pac-demo-project`):** WP6 directly migrates the sibling repository at `C:\ieu\projects\pac-demo-project` for both `TASK-336` schema renames (`ground_offset` / `render_y_offset` / `render_y_offset_random` -> `anchor_offset_y` / `elevation` / `elevation_drift`) and any pending `TASK-335` (`draw_shadow` default `False` / per-scene `player.draw_shadow`) updates, and commits the changes directly in `pac-demo-project` with a descriptive commit message.
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Existing Specification Constraint Alignment (Post-Review Spec Sync)**
+  - [x] **WP1: Existing Specification Constraint Alignment (Post-Review Spec Sync)**
     - Note: New constraints (`F-DSN-INSPECTOR-009-C-006`, `F-DSN-CANVAS-011-C-011`) and domain glossary terms (`Anchor Offset Y`, `Elevation`) were already authored upfront during `/review-task` (Spec-First). WP1 updates the existing `IMPLEMENTED` constraint descriptions in `FW-SCENE-RENDERING.md`, `FW-NAVIGATION-MOVEMENT.md`, `DSN-INSPECTOR.md`, and `DSN-CANVAS.md` alongside the implementation branch and runs `sync-spec-hashes` (flipping `DEFINED` -> `IMPLEMENTED` / `Tested: true` as WP2–WP5 land).
     - Docs: `docs/product/specs/fw/FW-SCENE-RENDERING.md`, `docs/product/specs/fw/FW-NAVIGATION-MOVEMENT.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/specs/dsn/DSN-CANVAS.md`
     - Gate: `poetry run python -m tools.ase_compliance sync-spec-hashes` -> `git commit`
-  - [ ] **WP2: Framework Core Models, Layout Math, Drawables, Entities & Ellipse Controller**
+  - [x] **WP2: Framework Core Models, Layout Math, Drawables, Entities & Ellipse Controller**
     - Source: `src/pacframework/core/scene/drawings.py`, `src/pacframework/core/scene/models.py`, `src/pacframework/core/scene/entities.py`, `src/pacframework/core/scene/scene_manager.py`, `src/pacframework/presentation/coordinators/scene_coordinator.py`, `src/pacframework/core/navigation/controllers/base.py`, `src/pacframework/core/navigation/controllers/ellipse.py`, `src/pacframework/rendering/layout.py`, `src/pacframework/rendering/entity_sprite_renderer.py`, `src/pacframework/rendering/drawables/static_image.py`, `src/pacframework/rendering/drawables/animated_sprite.py`, `src/pacframework/rendering/drawables/moving_image.py`
     - Tests: `tests/functional/unit/pacframework/rendering/test_layout.py`, `tests/functional/unit/pacframework/core/scene/test_entities_render_y_offset.py`, `tests/functional/unit/pacframework/core/scene/test_scene_manager.py`, `tests/functional/unit/pacframework/core/scene/test_scene_manager_dynamic_hotspots.py`, `tests/functional/unit/pacframework/core/navigation/controllers/test_base.py`, `tests/functional/unit/pacframework/core/navigation/controllers/test_ellipse.py`, `tests/functional/unit/pacframework/rendering/drawables/test_static_image.py`, `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py`, `tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py`, `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`
     - Gate: Targeted pytest (`tests/functional/unit/pacframework/...`) + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Scene Designer State, Undo Commands & Property Inspectors**
+  - [x] **WP3: Scene Designer State, Undo Commands & Property Inspectors**
     - Source: `src/pacdesigner/state/document_context.py`, `src/pacdesigner/state/drawing_mutator.py`, `src/pacdesigner/commands/scene_property_commands.py`, `src/pacdesigner/commands/movement_commands.py`, `src/pacdesigner/inspector/drawing_inspector.py`, `src/pacdesigner/inspector/drawing_visual_section.py`, `src/pacdesigner/inspector/player/player_inspector.py`, `src/pacdesigner/inspector/movement/ellipse_section.py`
     - Tests: `tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py`, `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py`, `tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py`, `tests/functional/unit/pacdesigner/inspector/movement/test_ellipse_section.py`, `tests/functional/unit/pacdesigner/inspector/movement/test_registry.py`, `tests/functional/unit/pacdesigner/commands/test_movement_commands.py`, `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`, `tests/functional/unit/pacdesigner/state/test_scene_io.py`
     - Gate: Targeted pytest (`tests/functional/unit/pacdesigner/inspector/`, `commands/`, `state/`, `hierarchy/`) + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Scene Designer Canvas Elements, Shared Elevation Handle & Ellipse Gizmo**
+  - [x] **WP4: Scene Designer Canvas Elements, Shared Elevation Handle & Ellipse Gizmo**
     - Source: `src/pacdesigner/canvaspane/elements/elevation_handle.py` [NEW], `src/pacdesigner/canvaspane/elements/drawable_element.py`, `src/pacdesigner/canvaspane/elements/player_element.py`, `src/pacdesigner/canvaspane/ellipse_movement_gizmo.py`, `src/pacdesigner/canvaspane/drawing/animated_drawing.py`, `src/pacdesigner/canvaspane/drawing/static_drawing.py`, `src/pacdesigner/canvaspane/registries/drawing_strategies.py`, `src/pacdesigner/canvaspane/registries/movement_strategies.py`, `src/pacdesigner/canvaspane/registries/registries.py`, `src/pacdesigner/canvaspane/projection/drawable_projection.py`
     - Tests: `tests/functional/unit/pacdesigner/canvaspane/elements/test_elevation_handle.py` [NEW], `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py`, `tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py`, `tests/functional/unit/pacdesigner/canvaspane/test_ellipse_movement_gizmo.py`, `tests/functional/unit/pacdesigner/canvaspane/test_movement_gizmos.py`, `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`, `tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py`, `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py`, `tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py`, `tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane_movement.py`
     - Gate: Targeted pytest (`tests/functional/unit/pacdesigner/canvaspane/`) + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: `demo_game` Migration, E2E Tests, Use Cases & `e2e_coverage.yaml` Sync**
+  - [x] **WP5: `demo_game` Migration, E2E Tests, Use Cases & `e2e_coverage.yaml` Sync**
     - Assets: `demo_game/assets/scenes/**/scene.yaml` (migrate `ground_offset`, `render_y_offset`, `render_y_offset_random` -> `anchor_offset_y`, `elevation`, `elevation_drift`)
     - Tests & Drivers: `tests/functional/e2e/pacdesigner/support/inspector_driver.py`, `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py`, `tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py`, `tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py`, `tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py`, `tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py`
     - Docs: Affected `docs/product/usecases/{fw,dsn}/UC-*.md` and `docs/product/usecases/e2e_coverage.yaml`
     - Gate: Targeted E2E pytest + `poetry run python -m tools.ase_compliance check --stage qa --rule DOC-SPC-002 --rule DOC-SPC-006` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP6: User Documentation Sync & External `pac-demo-project` Migration**
+  - [x] **WP6: User Documentation Sync & External `pac-demo-project` Migration**
     - Docs: `docs/user/framework/content-author/scene-schema-reference.md`, `docs/user/framework/content-author/scenes-and-rendering.md`, `docs/user/framework/content-author/navigation-and-movement.md`, `docs/user/designer/canvas-and-manipulation.md`, `docs/user/designer/property-inspectors.md`
     - External Project (`C:\ieu\projects\pac-demo-project`): Directly audit and migrate all scenes in `C:\ieu\projects\pac-demo-project` for `TASK-336` (`anchor_offset_y`, `elevation`, `elevation_drift`) AND verify/apply any pending `TASK-335` (`draw_shadow` default `False` / per-scene `player.draw_shadow`) updates, then commit directly in `pac-demo-project` with a descriptive commit message.
     - Gate: `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP7: Compliance, Independent Read-Only Audit & Full Quality Gate**
+  - [x] **WP7: Compliance, Independent Read-Only Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -225,24 +225,66 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
+*(No deviations required.)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Framework Core, Scene Models, Layout, Drawables & Ellipse Controller (`pacframework`)**
+  - [MODIFY] [drawings.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/drawings.py)
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/models.py)
+  - [MODIFY] [entities.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py)
+  - [MODIFY] [scene_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py)
+  - [MODIFY] [scene_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/scene_coordinator.py)
+  - [MODIFY] [base.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/controllers/base.py)
+  - [MODIFY] [ellipse.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/controllers/ellipse.py)
+  - [MODIFY] [layout.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/layout.py)
+  - [MODIFY] [entity_sprite_renderer.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/entity_sprite_renderer.py)
+  - [MODIFY] [static_image.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/static_image.py)
+  - [MODIFY] [animated_sprite.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/animated_sprite.py)
+  - [MODIFY] [moving_image.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/moving_image.py)
+- [x] **Component: Scene Designer State, Undo Commands & Property Inspectors (`pacdesigner`)**
+  - [MODIFY] [document_context.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py)
+  - [MODIFY] [drawing_mutator.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/drawing_mutator.py)
+  - [MODIFY] [drawing_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/drawing_commands.py)
+  - [MODIFY] [scene_property_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/scene_property_commands.py)
+  - [MODIFY] [movement_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/movement_commands.py)
+  - [MODIFY] [drawing_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py)
+  - [MODIFY] [drawing_visual_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_visual_section.py)
+  - [MODIFY] [player_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/player/player_inspector.py)
+  - [MODIFY] [ellipse_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/ellipse_section.py)
+- [x] **Component: Scene Designer Canvas, Shared Elevation Handle & Ellipse Gizmo (`pacdesigner`)**
+  - [NEW] [elevation_handle.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/elevation_handle.py)
+  - [MODIFY] [drawable_element.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py)
+  - [MODIFY] [player_element.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/player_element.py)
+  - [MODIFY] [ellipse_movement_gizmo.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/ellipse_movement_gizmo.py)
+  - [MODIFY] [protocols.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/protocols.py)
+  - [MODIFY] [animated_drawing.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/drawing/animated_drawing.py)
+  - [MODIFY] [static_drawing.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/drawing/static_drawing.py)
+  - [MODIFY] [drawable_projection.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection/drawable_projection.py)
+  - [MODIFY] [drawing_strategies.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/registries/drawing_strategies.py)
+  - [MODIFY] [movement_strategies.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/registries/movement_strategies.py)
+  - [MODIFY] [registries.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/registries/registries.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [test_elevation_handle.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/elements/test_elevation_handle.py)
+  - [MODIFY] Framework unit tests (`test_layout.py`, `test_entities_render_y_offset.py`, `test_drawings.py`, `test_drawings_perspective_scaling.py`, `test_scene_manager.py`, `test_scene_manager_dynamic_hotspots.py`, `test_base.py`, `test_ellipse.py`, `test_static_image.py`, `test_animated_sprite.py`, `test_moving_image.py`, `test_player.py`, `test_scene_coordinator.py`, `test_scene_section.py`)
+  - [MODIFY] Designer unit tests (`test_drawing_inspector.py`, `test_drawing_visual_section.py`, `test_player_inspector.py`, `test_ellipse_section.py`, `test_registry.py`, `test_movement_commands.py`, `test_scene_tree_model.py`, `test_scene_io.py`, `test_animated_drawing.py`, `test_static_drawing.py`, `test_drawable_element.py`, `test_player_element.py`, `test_ellipse_movement_gizmo.py`, `test_movement_gizmos.py`, `test_projection_builder.py`, `test_drawable_projection.py`, `test_registries.py`, `test_editor_pane_movement.py`)
+- [x] **Integration & E2E Tests**
+  - [MODIFY] `test_scene_transition_flow.py`, `inspector_driver.py`, `test_e2e_inspector_drawables_and_components.py`, `test_e2e_canvas_pins_and_gizmos.py`, `test_e2e_fw_navigation_and_movement.py`, `test_e2e_fw_scene_rendering.py`
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Created feature branch `feat/task-336-anchor-offset-and-elevation`, activated `TASK-336`, aligned existing constraint descriptions across `FW-SCENE-RENDERING.md`, `FW-NAVIGATION-MOVEMENT.md`, `DSN-INSPECTOR.md`, and `DSN-CANVAS.md`, and synchronized 10 spec hashes via `sync-spec-hashes`.
+- **WP2:** Implemented `anchor_offset_y` and `elevation` across `DrawingBaseModel`, `PlayerSceneModel`, `Entity`/`MovingEntity`/`PlayerCharacterEntity`, `SceneManager`, `SceneTransitionCoordinator`, `calculate_entity_sprite_rect`, `EntitySpriteRenderer`, `StaticImageDrawable`, `AnimatedSpriteDrawable`, `MovingImageDrawable`, and simplified `EllipseMovementConfig`/`EllipseMovementController` to `elevation_drift`. Verified 90 targeted `pacframework` unit tests pass, Ruff clean, Pyright `src/pacframework/` 0 errors.
+- **WP3:** Updated `DocumentContext`, `DrawingMutator`, `UpdateDrawingVerticalOffsetsCommand`, `UpdatePlayerPropertyCommand`, `ModifyEllipseGeometryCommand`, `DrawingVisualSection`, `DrawingInspector`, `PlayerInspector`, and `EllipseMovementSection` with two-tier spinner dispatch (`P-CDE-QT6-013`) and atomic undo/redo. Flipped `F-DSN-INSPECTOR-009-C-006` to `IMPLEMENTED`/`true`. Verified all WP3 designer unit tests and Ruff pass.
+- **WP4:** Created shared `ElevationHandle` helper (`elevation_handle.py`) with mirrored unit tests (`test_elevation_handle.py`), wired into `DrawableElement` and `PlayerCharacterElement` with `ELEVATION_HANDLE_INDEX` selection preservation (`P-CDE-QT6-016`), updated `Drawing` protocol, `AnimatedDrawing`, `StaticDrawing`, `drawing_strategies.py`, `movement_strategies.py`, `registries.py`, `drawable_projection.py`, and `EllipseMovementGizmo` (delegating elevation edits to `UpdateDrawingVerticalOffsetsCommand`). Flipped `F-DSN-CANVAS-011-C-011` to `IMPLEMENTED`/`true`. Verified 147 canvaspane unit tests pass, Ruff clean, Pyright `src/` 0 errors.
+- **WP5:** Migrated all `demo_game` scenes (`room_alley`, `room_street`, `room_wide_street`, `room_wild_west`) to `anchor_offset_y`, `elevation`, and `elevation_drift`; updated designer/framework E2E tests, `inspector_driver.py`, 5 `@pytest.mark.constraint` marker hashes, and both `e2e_coverage.yaml` manifests; synced `docstring_audit_cache.json` (1207 symbols). Verified 7 designer E2E tests pass and `DOC-SPC-002`/`DOC-SPC-006` report 0 errors.
+- **WP6:** Updated user documentation (`scene-schema-reference.md`, `scenes-and-rendering.md`, `navigation-and-movement.md`, `property-inspectors.md`, `canvas-and-manipulation.md`, `art-bible-and-assets.md`) and migrated & committed external `pac-demo-project` (`deadwood_street/scene.yaml` and `doc/00_concept/references/wild_west/scene.yaml`; verified `TASK-335` `draw_shadow: false` default already satisfied).
+- **WP7 (Independent Audit):** Read-only `research` subagent (`7aa278c6-96d9-42ad-a581-b7a0804ef046`) audited all changed files against Section I (`WHAT`), Spec Traceability Matrix, specs, and user docs — Verdict: **PASS** (0 blocking findings).
+- **WP7 (QA Gate):** Full `poetry run python run_qa.py` executed in active desktop OpenGL session — **15/15 checks PASS** (110.18s elapsed). All unit, functional, E2E (Scene Designer & Framework), compliance, tools, scripts, skills, Ruff, Pyright, and Demo Game checks passed with ≥90% coverage.
 
 ---
 
@@ -252,45 +294,76 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Static Preflight (`run_qa.py --preflight`):** 8/8 PASS (Ruff Format/Lint, Pyright, ASE Static Compliance, Docstring Audit Cache).
+- [x] **Full Monolithic QA Gate (`poetry run python run_qa.py`):** 15/15 PASS (110.18s elapsed).
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (110.18s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.64s)
+  [PASS]  Ruff Lint Check (Framework) (0.68s)
+  [PASS]  Pyright Type Check (Framework) (52.06s)
+  [PASS]  ASE Static Compliance Check (55.05s)
+  [PASS]  Pytest Functional (Framework) (72.11s)
+  [PASS]  Pytest E2E (Scene Designer) (20.22s)
+  [PASS]  Pytest E2E (Framework) (14.28s)
+  [PASS]  Pytest Tools (57.73s)
+  [PASS]  Pytest Repository Scripts (19.99s)
+  [PASS]  Pytest Agent Skills (58.01s)
+  [PASS]  Ruff Format Check (Demo Game) (0.31s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.36s)
+  [PASS]  Pyright Type Check (Demo Game) (8.07s)
+  [PASS]  Pytest Functional (Demo Game) (21.64s)
+  [PASS]  Pytest Compliance (Demo Game) (16.61s)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 101 agent steps
+- **Phases (Tools & Turns):** Prep: 12 tools (1 user turns) | Impl: 315 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 32 calls (before first code edit) | Prep Orient: 12 calls
+- **Total Tool Invocations:** 327
+- **Top Tools:** `read_file`: 120 (36.7%), `edit_file`: 120 (36.7%), `run_command`: 39 (11.9%), `update_focus`: 35 (10.7%), `update_steps`: 8 (2.4%)
+- **Code Churn:** +3554 / -2578 lines (Net: +976, Total: 6132 across 90 files)
+- **Read-to-Write Ratio:** 1.10 | **AST-to-View Ratio:** 0.02 | **Targeted Inspection Ratio:** 0.03
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `drawing_visual_section.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_visual_section.py`
+  - `drawable_element.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py`
+  - `player_inspector.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/player/player_inspector.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (5x on 'drawing_visual_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'drawable_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'player_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (32 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

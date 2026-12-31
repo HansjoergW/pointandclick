@@ -158,7 +158,7 @@ def test_reproduce_movement_wireframe_rendered_in_edit_pane() -> None:
     ellipse_gizmo = EllipseMovementGizmo(
         config=ellipse_cfg,
         scene_height=600.0,
-        render_y_offset=15.0,
+        elevation=15.0,
         drawing_id="bird",
         context=ctx,
     )

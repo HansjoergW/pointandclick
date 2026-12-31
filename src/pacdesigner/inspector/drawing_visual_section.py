@@ -20,6 +20,7 @@ from pacdesigner.commands.drawing_commands import (
     UpdateDrawingAssetCommand,
     UpdateDrawingFlipCommand,
     UpdateDrawingShadowCommand,
+    UpdateDrawingVerticalOffsetsCommand,
 )
 from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
 from pacdesigner.dialogs.spritesheet_picker import SpriteSheetPicker
@@ -53,6 +54,9 @@ class DrawingVisualSection(QGroupBox):
         self._drawing_id: str = drawing_id
         self._context: DocumentContext = context
         self._current_object_id: str | None = None
+        self._is_previewing: bool = False
+        self._anchor_preview_baseline: int | None = None
+        self._elevation_preview_baseline: int | None = None
 
         form = QFormLayout(self)
         self._init_asset_and_drawbox(form=form)
@@ -105,16 +109,30 @@ class DrawingVisualSection(QGroupBox):
         form.addRow(self._drawbox_group)
 
     def _init_entity_properties(self, *, form: QFormLayout) -> None:
-        """Initialize ground offset, scale, speed, and shadow controls."""
-        # Ground offset
-        self._ground_offset_spin = InspectorSpinBox(parent=self)
-        self._ground_offset_spin.setRange(-9999, 9999)
-        self._ground_offset_spin.setSingleStep(1)
-        self._ground_offset_spin.setToolTip("Vertical visual offset for ground alignment and depth sorting")
-        self._ground_offset_spin.editingFinished.connect(
-            lambda: self._on_ground_offset_changed(value=self._ground_offset_spin.value())
+        """Initialize anchor offset Y, elevation, scale, speed, and shadow controls."""
+        # Anchor Offset Y (two-tier spinner dispatch per P-CDE-QT6-013)
+        self._anchor_offset_y_spin = InspectorSpinBox(parent=self)
+        self._anchor_offset_y_spin.setRange(-9999, 9999)
+        self._anchor_offset_y_spin.setSingleStep(1)
+        self._anchor_offset_y_spin.setToolTip(
+            "Vertical pixels from bottom of sprite/drawbox to the object's ground-contact base line"
         )
-        form.addRow("Ground Offset:", self._ground_offset_spin)
+        self._anchor_offset_y_spin.valueChanged.connect(lambda val: self._on_anchor_offset_y_preview(value=val))
+        self._anchor_offset_y_spin.editingFinished.connect(
+            lambda: self._on_anchor_offset_y_committed(value=self._anchor_offset_y_spin.value())
+        )
+        form.addRow("Anchor Offset Y:", self._anchor_offset_y_spin)
+
+        # Elevation (two-tier spinner dispatch per P-CDE-QT6-013)
+        self._elevation_spin = InspectorSpinBox(parent=self)
+        self._elevation_spin.setRange(-9999, 9999)
+        self._elevation_spin.setSingleStep(1)
+        self._elevation_spin.setToolTip("Hover height in virtual pixels above the ground plane")
+        self._elevation_spin.valueChanged.connect(lambda val: self._on_elevation_preview(value=val))
+        self._elevation_spin.editingFinished.connect(
+            lambda: self._on_elevation_committed(value=self._elevation_spin.value())
+        )
+        form.addRow("Elevation:", self._elevation_spin)
 
         # Scale factor
         self._scale_spin = InspectorDoubleSpinBox(parent=self)
@@ -185,7 +203,8 @@ class DrawingVisualSection(QGroupBox):
         image_text: str,
         is_static: bool,
         drawbox: list[int] | None,
-        ground_offset: int,
+        anchor_offset_y: int = 0,
+        elevation: int = 0,
         object_id: str | None = None,
         scale: float | None = None,
         speed: float | None = None,
@@ -195,7 +214,7 @@ class DrawingVisualSection(QGroupBox):
         is_flipped_y: bool = False,
     ) -> None:
         """Update fields from drawing model."""
-        if not shiboken6.isValid(self):
+        if not shiboken6.isValid(self) or self._is_previewing:
             return
         self._current_object_id = object_id
         self._image_edit.setText(image_text)
@@ -222,9 +241,13 @@ class DrawingVisualSection(QGroupBox):
             self._y2_spin.setValue(drawbox[3])
             self._y2_spin.blockSignals(False)
 
-        self._ground_offset_spin.blockSignals(True)
-        self._ground_offset_spin.setValue(ground_offset)
-        self._ground_offset_spin.blockSignals(False)
+        self._anchor_offset_y_spin.blockSignals(True)
+        self._anchor_offset_y_spin.setValue(anchor_offset_y)
+        self._anchor_offset_y_spin.blockSignals(False)
+
+        self._elevation_spin.blockSignals(True)
+        self._elevation_spin.setValue(elevation)
+        self._elevation_spin.blockSignals(False)
 
         # Dynamic entity properties
         self._scale_spin.setVisible(not is_static)
@@ -337,7 +360,8 @@ class DrawingVisualSection(QGroupBox):
                         ]
                         if updated_drawing.drawbox
                         else None,
-                        ground_offset=updated_drawing.ground_offset,
+                        anchor_offset_y=updated_drawing.anchor_offset_y,
+                        elevation=updated_drawing.elevation,
                         is_flippable=True,
                         is_flipped_x=updated_drawing.is_flipped_x,
                         is_flipped_y=updated_drawing.is_flipped_y,
@@ -348,7 +372,8 @@ class DrawingVisualSection(QGroupBox):
                         is_static=False,
                         object_id=updated_drawing.object_id,
                         drawbox=None,
-                        ground_offset=updated_drawing.ground_offset,
+                        anchor_offset_y=updated_drawing.anchor_offset_y,
+                        elevation=updated_drawing.elevation,
                         scale=updated_drawing.scale,
                         speed=updated_drawing.speed,
                         draw_shadow=updated_drawing.draw_shadow,
@@ -412,9 +437,75 @@ class DrawingVisualSection(QGroupBox):
         new_box = [self._x1_spin.value(), self._y1_spin.value(), self._x2_spin.value(), self._y2_spin.value()]
         self._context.update_drawing_properties(drawing_id=self._drawing_id, drawbox=new_box)
 
-    def _on_ground_offset_changed(self, *, value: int) -> None:
-        """Update ground offset."""
-        self._context.update_drawing_properties(drawing_id=self._drawing_id, ground_offset=value)
+    def _on_anchor_offset_y_preview(self, *, value: int) -> None:
+        """Apply live in-place anchor_offset_y preview without pushing to undo stack."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if drawing is None:
+            return
+        if self._anchor_preview_baseline is None:
+            self._anchor_preview_baseline = drawing.anchor_offset_y
+        self._is_previewing = True
+        try:
+            drawing.anchor_offset_y = value
+            self._context.drawing_changed.emit(self._drawing_id)
+        finally:
+            self._is_previewing = False
+
+    def _on_anchor_offset_y_committed(self, *, value: int) -> None:
+        """Commit anchor_offset_y edit via atomic UpdateDrawingVerticalOffsetsCommand."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if drawing is None:
+            self._anchor_preview_baseline = None
+            return
+        old_val = (
+            self._anchor_preview_baseline if self._anchor_preview_baseline is not None else drawing.anchor_offset_y
+        )
+        self._anchor_preview_baseline = None
+        if old_val == value:
+            return
+        cmd = UpdateDrawingVerticalOffsetsCommand(
+            context=self._context,
+            drawing_id=self._drawing_id,
+            anchor_offset_y=value,
+            old_anchor_offset_y=old_val,
+            text="Update Drawing Anchor Offset Y",
+        )
+        self._context.push_command(command=cmd)
+
+    def _on_elevation_preview(self, *, value: int) -> None:
+        """Apply live in-place elevation preview without pushing to undo stack."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if drawing is None:
+            return
+        if self._elevation_preview_baseline is None:
+            self._elevation_preview_baseline = drawing.elevation
+        self._is_previewing = True
+        try:
+            drawing.elevation = value
+            self._context.drawing_changed.emit(self._drawing_id)
+        finally:
+            self._is_previewing = False
+
+    def _on_elevation_committed(self, *, value: int) -> None:
+        """Commit elevation edit via atomic UpdateDrawingVerticalOffsetsCommand."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if drawing is None:
+            self._elevation_preview_baseline = None
+            return
+        old_val = (
+            self._elevation_preview_baseline if self._elevation_preview_baseline is not None else drawing.elevation
+        )
+        self._elevation_preview_baseline = None
+        if old_val == value:
+            return
+        cmd = UpdateDrawingVerticalOffsetsCommand(
+            context=self._context,
+            drawing_id=self._drawing_id,
+            elevation=value,
+            old_elevation=old_val,
+            text="Update Drawing Elevation",
+        )
+        self._context.push_command(command=cmd)
 
     def _on_scale_changed(self, *, value: float) -> None:
         """Update visual scale factor."""

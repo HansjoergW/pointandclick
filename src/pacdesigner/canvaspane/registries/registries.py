@@ -47,7 +47,7 @@ class MovementTrajectoryProjectorCallable(Protocol):
         *,
         config: Any,
         scene_height: float,
-        render_y_offset: float = ...,
+        elevation: float = ...,
     ) -> MovementGizmo | None:
         """Projects a movement configuration into a movement trajectory gizmo."""
         ...
@@ -108,7 +108,7 @@ def create_projected_movement_gizmo(
     *,
     movement: BaseMovementConfig | None,
     scene_height: float,
-    render_y_offset: float = 0.0,
+    elevation: float = 0.0,
     context: object | None = None,
     drawing_id: str = "",
 ) -> MovementGizmo | None:
@@ -117,7 +117,7 @@ def create_projected_movement_gizmo(
     Args:
         movement: Concrete movement configuration model, or None.
         scene_height: Scene height for inverted-Y coordinate translation.
-        render_y_offset: Vertical rendering offset for trajectory alignment.
+        elevation: Hover height above ground plane for trajectory alignment.
         context: Optional DocumentContext for command history dispatch.
         drawing_id: Unique identifier of owner drawing.
 
@@ -131,7 +131,7 @@ def create_projected_movement_gizmo(
         return movement_trajectory_registry.create(
             config=movement,
             scene_height=scene_height,
-            render_y_offset=render_y_offset,
+            elevation=elevation,
             context=context,
             drawing_id=drawing_id,
         )

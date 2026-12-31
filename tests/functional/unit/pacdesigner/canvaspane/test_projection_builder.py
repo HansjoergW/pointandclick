@@ -40,7 +40,7 @@ def sample_scene_with_drawings(tmp_path: Path) -> tuple[DocumentContext, Path]:
             bottom_left=PixelPoint(x=10, y=20),
             top_right=PixelPoint(x=40, y=60),
         ),
-        ground_offset=0,
+        anchor_offset_y=0,
     )
 
     player = PlayerSceneModel(
@@ -173,8 +173,8 @@ def test_scene_projection_builder_animated_sprite_and_drawing_changed(qapp: obje
         drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=42, y=42)),
         movement={"type": "stationary", "position": [10, 10]},
         draw_shadow=True,
-        render_y_offset=5,
-        ground_offset=0,
+        elevation=5,
+        anchor_offset_y=0,
         scale=1.5,
     )
 
@@ -302,12 +302,14 @@ def test_scene_projection_builder_movement_effective_render_y_offset(qapp: objec
         id="bat_1",
         image="bat_sprite.json",
         scale=0.7,
+        elevation=110,
+        anchor_offset_y=4,
         movement={
             "type": "ellipse",
             "center": [260.0, 65.0],
             "radius_x": 70.0,
             "radius_y": 10.0,
-            "render_y_offset": 110.0,
+            "elevation_drift": 15,
         },
         draw_shadow=False,
     )
@@ -340,7 +342,8 @@ def test_scene_projection_builder_movement_effective_render_y_offset(qapp: objec
 
     bat_elem = scene_model.get_element(entity_id="bat_1")
     assert isinstance(bat_elem, DrawableElement)
-    assert bat_elem.drawing.render_y_offset == 110.0
+    assert bat_elem.drawing.elevation == 110.0
+    assert bat_elem.drawing.anchor_offset_y == 4.0
 
     player_elem = scene_model.get_element(entity_id="player")
     assert isinstance(player_elem, PlayerCharacterElement)

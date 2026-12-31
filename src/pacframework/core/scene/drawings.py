@@ -25,8 +25,13 @@ class DrawingBaseModel(BaseModel):
     drawbox: PixelBoundingBox | None = Field(
         default=None, description="Optional bounding box coordinates for static drawings."
     )
-    ground_offset: int = Field(
-        default=0, description="Visual Y draw offset added to determine the depth/sorting pivot."
+    anchor_offset_y: int = Field(
+        default=0,
+        description="Vertical pixels from bottom of frame/drawbox to the object's ground-contact base line.",
+    )
+    elevation: int = Field(
+        default=0,
+        description="Height in virtual pixels above the ground plane at which the object hovers.",
     )
     hotspot: EmbeddedHotspotModel | None = Field(
         default=None, description="Optional embedded interaction/hotspot configuration for this drawing."

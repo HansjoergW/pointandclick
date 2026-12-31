@@ -39,6 +39,8 @@ class PlayerInspector(QWidget):
         self._is_previewing: bool = False
         self._has_ps_preview_baseline: bool = False
         self._ps_preview_baseline: PerspectiveScalingModel | None = None
+        self._anchor_preview_baseline: int | None = None
+        self._elevation_preview_baseline: int | None = None
 
         self._layout = QVBoxLayout(self)
         self._form = QFormLayout()
@@ -75,10 +77,35 @@ class PlayerInspector(QWidget):
         self._draw_shadow_chk.toggled.connect(lambda checked: self._on_draw_shadow_toggled(checked=checked))
         self._form.addRow("", self._draw_shadow_chk)
 
+        self._build_vertical_offset_controls()
         self._build_scaling_section()
         self._layout.addStretch()
 
         self.refresh()
+
+    def _build_vertical_offset_controls(self) -> None:
+        """Construct two-tier Anchor Offset Y and Elevation spinboxes."""
+        self._anchor_offset_y_spin = InspectorSpinBox(parent=self)
+        self._anchor_offset_y_spin.setRange(-9999, 9999)
+        self._anchor_offset_y_spin.setSingleStep(1)
+        self._anchor_offset_y_spin.setToolTip(
+            "Vertical pixels from bottom of player sprite frame to feet ground-contact line"
+        )
+        self._anchor_offset_y_spin.valueChanged.connect(lambda val: self._on_anchor_offset_y_preview(value=val))
+        self._anchor_offset_y_spin.editingFinished.connect(
+            lambda: self._on_anchor_offset_y_committed(value=self._anchor_offset_y_spin.value())
+        )
+        self._form.addRow("Anchor Offset Y:", self._anchor_offset_y_spin)
+
+        self._elevation_spin = InspectorSpinBox(parent=self)
+        self._elevation_spin.setRange(-9999, 9999)
+        self._elevation_spin.setSingleStep(1)
+        self._elevation_spin.setToolTip("Hover height in virtual pixels above the ground plane")
+        self._elevation_spin.valueChanged.connect(lambda val: self._on_elevation_preview(value=val))
+        self._elevation_spin.editingFinished.connect(
+            lambda: self._on_elevation_committed(value=self._elevation_spin.value())
+        )
+        self._form.addRow("Elevation:", self._elevation_spin)
 
     def _build_scaling_section(self) -> None:
         """Construct the 3-mode perspective scaling QGroupBox."""
@@ -167,6 +194,14 @@ class PlayerInspector(QWidget):
         self._draw_shadow_chk.blockSignals(True)
         self._draw_shadow_chk.setChecked(player.draw_shadow)
         self._draw_shadow_chk.blockSignals(False)
+
+        self._anchor_offset_y_spin.blockSignals(True)
+        self._anchor_offset_y_spin.setValue(player.anchor_offset_y)
+        self._anchor_offset_y_spin.blockSignals(False)
+
+        self._elevation_spin.blockSignals(True)
+        self._elevation_spin.setValue(player.elevation)
+        self._elevation_spin.blockSignals(False)
 
     def _refresh_perspective_section(self) -> None:
         """Synchronize perspective scaling mode, spinboxes, and informational notice."""
@@ -356,6 +391,62 @@ class PlayerInspector(QWidget):
             context=self._context,
             draw_shadow=checked,
             text="Toggle Player Drop Shadow",
+        )
+        self._context.push_command(command=cmd)
+        self.refresh()
+
+    def _on_anchor_offset_y_preview(self, *, value: int) -> None:
+        """Apply live in-place player anchor_offset_y preview without pushing to undo stack."""
+        player = self._context.scene.player
+        if self._anchor_preview_baseline is None:
+            self._anchor_preview_baseline = player.anchor_offset_y
+        self._is_previewing = True
+        try:
+            player.anchor_offset_y = value
+            self._context.environment_changed.emit()
+        finally:
+            self._is_previewing = False
+
+    def _on_anchor_offset_y_committed(self, *, value: int) -> None:
+        """Commit PlayerSceneModel.anchor_offset_y via atomic UpdatePlayerPropertyCommand."""
+        player = self._context.scene.player
+        old_val = self._anchor_preview_baseline if self._anchor_preview_baseline is not None else player.anchor_offset_y
+        self._anchor_preview_baseline = None
+        if old_val == value:
+            return
+        cmd = UpdatePlayerPropertyCommand(
+            context=self._context,
+            anchor_offset_y=value,
+            old_anchor_offset_y=old_val,
+            text="Update Player Anchor Offset Y",
+        )
+        self._context.push_command(command=cmd)
+        self.refresh()
+
+    def _on_elevation_preview(self, *, value: int) -> None:
+        """Apply live in-place player elevation preview without pushing to undo stack."""
+        player = self._context.scene.player
+        if self._elevation_preview_baseline is None:
+            self._elevation_preview_baseline = player.elevation
+        self._is_previewing = True
+        try:
+            player.elevation = value
+            self._context.environment_changed.emit()
+        finally:
+            self._is_previewing = False
+
+    def _on_elevation_committed(self, *, value: int) -> None:
+        """Commit PlayerSceneModel.elevation via atomic UpdatePlayerPropertyCommand."""
+        player = self._context.scene.player
+        old_val = self._elevation_preview_baseline if self._elevation_preview_baseline is not None else player.elevation
+        self._elevation_preview_baseline = None
+        if old_val == value:
+            return
+        cmd = UpdatePlayerPropertyCommand(
+            context=self._context,
+            elevation=value,
+            old_elevation=old_val,
+            text="Update Player Elevation",
         )
         self._context.push_command(command=cmd)
         self.refresh()

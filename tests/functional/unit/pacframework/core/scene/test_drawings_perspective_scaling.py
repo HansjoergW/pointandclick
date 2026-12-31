@@ -71,7 +71,7 @@ def test_parsing_perspective_scaling_config():
         "image": "assets/sprites/animals/rat.json",
         "scale": 1.0,
         "speed": 40.0,
-        "ground_offset": 0,
+        "anchor_offset_y": 0,
         "draw_shadow": False,
         "perspective_scaling": {"y_near": 40.0, "scale_near": 1.0, "y_far": 80.0, "scale_far": 0.4},
         "movement": {"type": "patrol", "waypoints": [[70, 70], [60, 40]], "mode": "pingpong"},

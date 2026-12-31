@@ -71,7 +71,8 @@ class DrawingInspector(QWidget):
 
         # Backwards compatibility handles for tests
         self._image_edit = self._visual_section._image_edit
-        self._ground_offset_spin = self._visual_section._ground_offset_spin
+        self._anchor_offset_y_spin = self._visual_section._anchor_offset_y_spin
+        self._elevation_spin = self._visual_section._elevation_spin
         self._drawbox_group = self._visual_section._drawbox_group
         self._x1_spin = self._visual_section._x1_spin
         self._y1_spin = self._visual_section._y1_spin
@@ -298,7 +299,8 @@ class DrawingInspector(QWidget):
             image_text=img_val,
             is_static=is_static,
             drawbox=db_coords,
-            ground_offset=drawing.ground_offset,
+            anchor_offset_y=drawing.anchor_offset_y,
+            elevation=drawing.elevation,
             object_id=object_id_val,
             scale=scale_val,
             speed=speed_val,

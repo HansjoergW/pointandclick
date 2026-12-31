@@ -91,15 +91,16 @@ movement:
 ```
 
 ### Elliptical Orbit (`ellipse` / `EllipseMovementConfig`)
-Drives ambient creatures (e.g., insects, birds, floating wisps) along elliptical orbits with configurable center, radii, angular speed, and optional vertical drift:
+Drives ambient creatures (e.g., insects, birds, floating wisps) along elliptical orbits with configurable center, radii, and optional stochastic vertical drift (`elevation_drift: int = 0`, oscillating in `[-elevation_drift, +elevation_drift]` around the drawing's `elevation`):
 
 ```yaml
+elevation: 110
 movement:
   type: "ellipse"
   center: [960, 620]
-  radius_x: 180.0
-  radius_y: 45.0
-  angular_speed: 1.2
+  radius_x: 180
+  radius_y: 45
+  elevation_drift: 15
 ```
 
 ### Stationary (`stationary` / `StationaryMovementConfig`)

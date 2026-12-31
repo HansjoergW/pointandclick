@@ -40,7 +40,7 @@ def test_scene_tree_model_granular_updates(qapp: object) -> None:
         lambda top_left, bottom_right, _roles: changed_events.append((top_left.row(), top_left.column()))
     )
 
-    ctx.update_drawing_properties(drawing_id="lamp_post", ground_offset=15)
+    ctx.update_drawing_properties(drawing_id="lamp_post", anchor_offset_y=15)
     assert len(changed_events) == 1
     assert changed_events[0][1] == 0  # Column 0 (Label) updated
 

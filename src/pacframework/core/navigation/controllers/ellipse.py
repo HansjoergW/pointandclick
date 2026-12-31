@@ -18,11 +18,11 @@ class EllipseMovementConfig(BaseMovementConfig):
     center: PixelPoint = Field(description="Center coordinate of the ellipse in virtual pixels.")
     radius_x: int = Field(description="Radius along the X axis in virtual pixels.")
     radius_y: int = Field(description="Radius along the Y axis in virtual pixels.")
-    render_y_offset: int = Field(default=0, description="Visual render offset added to drawing Y coordinate in pixels.")
-    render_y_offset_random: int = Field(
-        default=0, ge=0, description="Maximum vertical random variation band in pixels."
+    elevation_drift: int = Field(
+        default=0,
+        ge=0,
+        description="Maximum stochastic vertical drift band (+/- pixels) around the entity's elevation.",
     )
-    y_random_max: int = Field(default=0, ge=0, description="Deprecated alias for render_y_offset_random.")
 
     def get_initial_spawn_position(self) -> Point:
         """Resolve initial spawn coordinates on the right vertex of the ellipse.
@@ -31,11 +31,6 @@ class EllipseMovementConfig(BaseMovementConfig):
             Initial spawn Point coordinates calculated from center and radius_x.
         """
         return Point(x=float(self.center.x + self.radius_x), y=float(self.center.y))
-
-    @property
-    def effective_random_max(self) -> int:
-        """Return render_y_offset_random if set, otherwise fallback to y_random_max."""
-        return self.render_y_offset_random if self.render_y_offset_random > 0 else self.y_random_max
 
 
 @movement_registry.register(type_name="ellipse", config_model=EllipseMovementConfig)
@@ -50,14 +45,12 @@ class EllipseMovementController(MovementController):
         center: Point,
         radius_x: float,
         radius_y: float,
-        render_y_offset: float = 0.0,
-        render_y_offset_random: float = 0.0,
+        elevation_drift: float = 0.0,
     ) -> None:
         self.center: Point = center
         self.radius_x: float = radius_x
         self.radius_y: float = radius_y
-        self.base_render_y_offset: float = float(render_y_offset)
-        self.render_y_offset_random: float = max(0.0, float(render_y_offset_random))
+        self.elevation_drift: float = max(0.0, float(elevation_drift))
         self.theta: float = 0.0
 
         # Stochastic drift state
@@ -71,26 +64,22 @@ class EllipseMovementController(MovementController):
         cls,
         *,
         config: EllipseMovementConfig,
-        render_y_offset: float | None = None,
         **kwargs: object,
     ) -> "EllipseMovementController":
         """Factory method to instantiate controller from config.
 
         Args:
             config: Ellipse movement configuration model.
-            render_y_offset: Optional base render Y offset.
             **kwargs: Additional keyword arguments.
 
         Returns:
             The instantiated EllipseMovementController.
         """
-        effective_offset = float(config.render_y_offset) if render_y_offset is None else render_y_offset
         return cls(
             center=config.center.to_point(),
             radius_x=float(config.radius_x),
             radius_y=float(config.radius_y),
-            render_y_offset=effective_offset,
-            render_y_offset_random=float(config.effective_random_max),
+            elevation_drift=float(config.elevation_drift),
         )
 
     @property
@@ -107,12 +96,12 @@ class EllipseMovementController(MovementController):
 
     def _step_stochastic_drift(self) -> None:
         """Evaluate next drift direction based on current offset, boundaries, and directional inertia."""
-        if self.render_y_offset_random <= 0.0:
+        if self.elevation_drift <= 0.0:
             self._current_y_offset = 0.0
             return
 
         # Normalized position in [-1.0, 1.0]
-        norm_pos = self._current_y_offset / self.render_y_offset_random if self.render_y_offset_random > 0 else 0.0
+        norm_pos = self._current_y_offset / self.elevation_drift if self.elevation_drift > 0 else 0.0
 
         # Boundary checks
         if norm_pos >= 1.0:
@@ -179,23 +168,21 @@ class EllipseMovementController(MovementController):
 
         self.theta = (self.theta + d_theta) % (2 * math.pi)
 
-        if self.render_y_offset_random > 0.0:
+        if self.elevation_drift > 0.0:
             self._drift_timer += delta_time
             if self._drift_timer >= 0.1:
                 self._step_stochastic_drift()
                 self._drift_timer = 0.0
 
-            drift_speed = self.render_y_offset_random * 1.5
+            drift_speed = self.elevation_drift * 1.5
             self._current_y_offset += self._current_drift_dir * drift_speed * delta_time
-            self._current_y_offset = max(
-                -self.render_y_offset_random, min(self.render_y_offset_random, self._current_y_offset)
-            )
+            self._current_y_offset = max(-self.elevation_drift, min(self.elevation_drift, self._current_y_offset))
         else:
             self._current_y_offset = 0.0
 
         entity.x = float(self.center.x) + self.radius_x * math.cos(self.theta)
         entity.y = float(self.center.y) + self.radius_y * math.sin(self.theta)
-        entity.render_y_offset = self.base_render_y_offset + self._current_y_offset
+        entity.render_y_offset = self._current_y_offset
 
         vx = -self.radius_x * math.sin(self.theta)
         vy = self.radius_y * math.cos(self.theta)

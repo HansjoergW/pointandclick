@@ -28,14 +28,16 @@ class Entity:
         position: Point | None = None,
         scale: float = 1.0,
         radius: float = 16.0,
-        ground_offset: float = 0.0,
+        anchor_offset_y: float = 0.0,
+        elevation: float = 0.0,
     ) -> None:
         pos = position or Point(x=0.0, y=0.0)
         self.x: float = float(pos.x)
         self.y: float = float(pos.y)
         self.scale: float = scale
         self.radius: float = radius
-        self.ground_offset: float = ground_offset
+        self.anchor_offset_y: float = float(anchor_offset_y)
+        self.elevation: float = float(elevation)
         self.render_y_offset: float = 0.0
 
     @property
@@ -61,7 +63,7 @@ class Entity:
         h = r * 4.0
         min_x = -max(r, min_size / 2.0)
         max_x = max(r, min_size / 2.0)
-        base_y = self.ground_offset + self.render_y_offset
+        base_y = self.elevation + self.render_y_offset
         min_y = base_y
         max_y = base_y + max(h, min_size)
         return (min_x, min_y, max_x, max_y)
@@ -72,7 +74,7 @@ class Entity:
         Returns:
             The rounded integer Y ground pivot coordinate.
         """
-        return round(self.y + self.ground_offset)
+        return round(self.y)
 
     def set_position(self, *, position: Point) -> None:
         """Set position directly using a Point.
@@ -155,13 +157,15 @@ class StaticSceneryEntity(Entity):
         position: Point | None = None,
         scale: float = 1.0,
         radius: float = 16.0,
-        ground_offset: float = 0.0,
+        anchor_offset_y: float = 0.0,
+        elevation: float = 0.0,
     ) -> None:
         super().__init__(
             position=position,
             scale=scale,
             radius=radius,
-            ground_offset=ground_offset,
+            anchor_offset_y=anchor_offset_y,
+            elevation=elevation,
         )
 
 
@@ -175,14 +179,21 @@ class MovingEntity(Entity):
         speed: float = 100.0,
         scale: float = 1.5,
         radius: float = 16.0,
-        ground_offset: float = -10.0,
+        anchor_offset_y: float = 0.0,
+        elevation: float = 0.0,
         animator: SpriteSheetAnimator | None = None,
         draw_shadow: bool = False,
         render_y_offset: float = 0.0,
         perspective_scaling: Any = None,
         movement_controller: MovementController | None = None,
     ) -> None:
-        super().__init__(position=position, scale=scale, radius=radius, ground_offset=ground_offset)
+        super().__init__(
+            position=position,
+            scale=scale,
+            radius=radius,
+            anchor_offset_y=anchor_offset_y,
+            elevation=elevation,
+        )
         self.speed: float = speed
         self.animator: SpriteSheetAnimator | None = animator
         self.movement_controller: MovementController = movement_controller or StaticMovementController()
@@ -442,7 +453,8 @@ class PlayerCharacterEntity(MovingEntity):
         radius: float = 16.0,
         scale: float = 1.5,
         animator: SpriteSheetAnimator | None = None,
-        ground_offset: float = -10.0,
+        anchor_offset_y: float = 0.0,
+        elevation: float = 0.0,
         draw_shadow: bool = False,
         render_y_offset: float = 0.0,
         perspective_scaling: Any = None,
@@ -455,7 +467,8 @@ class PlayerCharacterEntity(MovingEntity):
             speed=speed,
             scale=scale,
             radius=radius,
-            ground_offset=ground_offset,
+            anchor_offset_y=anchor_offset_y,
+            elevation=elevation,
             animator=animator,
             draw_shadow=draw_shadow,
             render_y_offset=render_y_offset,
