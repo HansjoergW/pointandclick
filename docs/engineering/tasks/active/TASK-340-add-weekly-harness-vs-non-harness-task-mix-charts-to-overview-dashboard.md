@@ -2,7 +2,7 @@
 id: TASK-340
 title: Add Weekly Harness vs Non-Harness Task Mix Charts to Overview Dashboard
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-340: Add Weekly Harness vs Non-Harness Task Mix Charts to Overview Dashboard."
 tags: [task, harness_optimization]
@@ -11,14 +11,14 @@ tags: [task, harness_optimization]
 # TASK-340: Add Weekly Harness vs Non-Harness Task Mix Charts to Overview Dashboard
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Local Specification: [DASHBOARD_SPEC.md](../../../../tools/task_efficiency/DASHBOARD_SPEC.md)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `26d8d675-94e2-4bd0-9279-9f09f03e3450`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `26d8d675-94e2-4bd0-9279-9f09f03e3450`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-340-thoughts.md](../../../scratch/TASK-340-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -51,7 +51,7 @@ No modifications allowed during implementation without moving the task back to U
 Extend the `Overview` tab of the Project Health & Task Efficiency Dashboard (`tools/task_efficiency/dashboard/`) to visualize how development focus shifts over time from harness work toward product delivery (`FEATURE_IMPLEMENTATION`, `BUG_FIX`, `REFACTORING`, `GENERAL`). Add two side-by-side ISO-weekly 100% stacked bar charts on the `Overview` tab — (1) **Weekly Harness vs. Non-Harness Share** overlaid with a **4-week rolling average Harness % trendline**, and (2) **Weekly Task-Type Mix** showing all 5 standardized `task_type` categories (`Harness`, `Feature`, `Bugfix`, `Refactoring`, `General`) — alongside a **Harness Share (Last 4 Weeks vs. Overall)** KPI in Overview Cluster 3 (*Delivery & Backlog*), inline `?` tooltips, `Metrics Guide` documentation, and updated `DASHBOARD_SPEC.md` constraints.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (Deterministic ISO-Weekly Aggregation in Python):** `compute_weekly_task_mix(tasks=...)` in `tools/task_efficiency/dashboard/weekly_mix.py` groups completed tasks with valid `YYYY-MM-DD` dates by chronological ISO week (`YYYY-Www`, e.g. `2026-W52`), computing per-week total count, counts and percentage shares (`0.0–100.0`, rounded to 1 decimal) for `HARNESS_OPTIMIZATION`, `FEATURE_IMPLEMENTATION`, `BUG_FIX`, `REFACTORING`, and `GENERAL`, binary `harness_pct` / `non_harness_pct`, and a 4-week trailing rolling average (`harness_rolling_4w_pct`, averaging up to the last 4 available weeks). Tasks lacking a valid date are excluded cleanly without crashing; empty input returns an empty `weeks: []` structure with `null` summary metrics.
+- [x] **AC-1 (Deterministic ISO-Weekly Aggregation in Python):** `compute_weekly_task_mix(tasks=...)` in `tools/task_efficiency/dashboard/weekly_mix.py` groups completed tasks with valid `YYYY-MM-DD` dates by chronological ISO week (`YYYY-Www`, e.g. `2026-W52`), computing per-week total count, counts and percentage shares (`0.0–100.0`, rounded to 1 decimal) for `HARNESS_OPTIMIZATION`, `FEATURE_IMPLEMENTATION`, `BUG_FIX`, `REFACTORING`, and `GENERAL`, binary `harness_pct` / `non_harness_pct`, and a 4-week trailing rolling average (`harness_rolling_4w_pct`, averaging up to the last 4 available weeks). Tasks lacking a valid date are excluded cleanly without crashing; empty input returns an empty `weeks: []` structure with `null` summary metrics.
 - [ ] **AC-2 (Last-4-Weeks vs. Overall Harness Share Summary & Overview KPI):** `compute_weekly_task_mix(...)` computes `overall_harness_pct`, `last_4w_harness_pct` (weighted across all tasks in the latest 4 ISO weeks), and `delta_pp` (`last_4w_harness_pct - overall_harness_pct` in percentage points). Overview KPI Cluster 3 (*Delivery & Backlog*) renders a `Harness Share (4W vs All)` row (`#kpi-harness-share`) displaying both values with color-coded direction (green when declining/stable, amber when rising) and `N/A` when no dated tasks exist.
 - [ ] **AC-3 (Two Side-by-Side Weekly 100% Stacked Bar Charts on `Overview`):** The `Overview` tab renders a 2-column `.charts-grid` section (between *Specification Readiness by Context* and *Recent Task Activity*) containing:
   1. **`#chart-overview-harness-ratio` ("Weekly Harness vs. Non-Harness Share (%)"):** 100% stacked bar (`Harness` anchored at the 0% baseline, `Non-Harness` stacked above) + **4-week rolling average Harness %** line overlay (`y` scale `0..100%`), with hover tooltips showing ISO week, total task count `n`, exact counts, percentages, and 4W rolling average.
@@ -112,7 +112,7 @@ Extend the `Overview` tab of the Project Health & Task Efficiency Dashboard (`to
   - **Zero New CSS Required:** Reuses existing `.charts-grid`, `.chart-card`, `.chart-title`, `.chart-box`, and `.info-tip` classes from `styles.py`.
 - **Declarative Overrides & Behavior Suppression:** N/A (internal reporting tool; no engine runtime behaviors modified).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Weekly Task-Mix Aggregation Engine & Payload Integration**
+  - [x] **WP1: Weekly Task-Mix Aggregation Engine & Payload Integration**
     - Source: `tools/task_efficiency/dashboard/weekly_mix.py` (new), `tools/task_efficiency/dashboard/builder.py`
     - Tests: `tests/tools/task_efficiency/test_dashboard_weekly_mix.py` (new)
     - Gate: `poetry run pytest tests/tools/task_efficiency/test_dashboard_weekly_mix.py` + `poetry run python run_qa.py --preflight` -> `git commit`
@@ -149,17 +149,16 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Dashboard Weekly Task-Mix Aggregation (`tools/task_efficiency/dashboard/`)**
+  - [NEW] [weekly_mix.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/weekly_mix.py) — Added `TASK_TYPE_ORDER` and `compute_weekly_task_mix(*, tasks, rolling_window=4)` for deterministic ISO-weekly aggregation, 5-type shares, 4W rolling Harness % average, and recent-vs-overall delta.
+  - [MODIFY] [builder.py](file:///c:/ieu/projects/pointAndClick/tools/task_efficiency/dashboard/builder.py) — Wired `compute_weekly_task_mix(tasks=tasks_records)` into `RAW_DATA["weekly_task_mix"]`.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] [test_dashboard_weekly_mix.py](file:///c:/ieu/projects/pointAndClick/tests/tools/task_efficiency/test_dashboard_weekly_mix.py) — Verified empty/undated safety, ISO-week grouping, unknown type fallback, 4W rolling average, weighted 4W delta, and `generate_dashboard_html` payload embedding.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `weekly_mix.py`, integrated `weekly_task_mix` into `builder.py`, and added 3 unit tests in `test_dashboard_weekly_mix.py` (all passing, Ruff/Pyright/ASE preflight clean).
 
 ---
 
