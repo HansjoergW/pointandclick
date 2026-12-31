@@ -56,7 +56,7 @@ Enable per-scene declarative `draw_shadow` configuration for the `Player` (`Play
 - [x] **AC-3 (Runtime Scene Transition Wiring):** `SceneTransitionCoordinator` applies `scene_model.player.draw_shadow` to `player.draw_shadow` on every scene load/transition so `EntitySpriteRenderer` renders or suppresses the player's ground drop shadow per scene.
 - [x] **AC-4 (Scene Designer Inspector & Undo):** `PlayerInspector` exposes a `Render drop shadow` checkbox bound to `player.draw_shadow` (default `False`) backed by `UpdatePlayerPropertyCommand` (atomic redo/undo + in-place refresh); `DrawingVisualSection` defaults unchecked (`False`) when unset; `create_player_element` passes `player_config.draw_shadow` rather than hardcoded `True`.
 - [x] **AC-5 (Spec & Demo Alignment):** New constraints `F-FW-SCENE-RENDERING-004-C-006`, `F-DSN-INSPECTOR-004-C-011`, and `F-DSN-INSPECTOR-009-C-005` are defined, hash-synced, and covered by unit + E2E tests (`e2e_coverage.yaml`); `GAME-WORLD-SHOWCASE` (`F-GAME-WORLD-SHOWCASE-005-C-003`) and `demo_game/assets/scenes/noir/room_street/scene.yaml` explicitly opt into `draw_shadow: true` for `player` and `old_man`.
-- [ ] **AC-6 (User Documentation & `scene.yaml` Reference Table):** `docs/user/framework/content-author/scene-schema-reference.md` provides a consolidated reference table of all `scene.yaml` configuration options (fields, types, defaults, descriptions), linked from `docs/user/framework/README.md` and `scenes-and-rendering.md`; `draw_shadow` (default `false`) is documented for both drawables and `player` in `scenes-and-rendering.md` and `docs/user/designer/property-inspectors.md`.
+- [x] **AC-6 (User Documentation & `scene.yaml` Reference Table):** `docs/user/framework/content-author/scene-schema-reference.md` provides a consolidated reference table of all `scene.yaml` configuration options (fields, types, defaults, descriptions), linked from `docs/user/framework/README.md` and `scenes-and-rendering.md`; `draw_shadow` (default `false`) is documented for both drawables and `player` in `scenes-and-rendering.md` and `docs/user/designer/property-inspectors.md`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -123,7 +123,7 @@ Enable per-scene declarative `draw_shadow` configuration for the `Player` (`Play
       - `tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py`
       - `docs/product/usecases/fw/e2e_coverage.yaml` & `docs/product/usecases/dsn/e2e_coverage.yaml` (plus corresponding `UC-*.md` scenario updates)
     - Gate: Targeted E2E pytest + `e2e-coverage` check (`fw` & `dsn`) + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: User Documentation & Consolidated `scene.yaml` Reference Table**
+  - [x] **WP5: User Documentation & Consolidated `scene.yaml` Reference Table**
     - Docs:
       - `docs/user/framework/content-author/scene-schema-reference.md` (new consolidated `scene.yaml` reference table)
       - `docs/user/framework/README.md`
@@ -190,6 +190,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP2:** Added `PlayerSceneModel.draw_shadow: bool = False`, unified `draw_shadow: bool = False` defaults across `AnimatedSpriteDrawingModel`, `MovingEntity`, and `PlayerCharacterEntity`, wired `self.player.draw_shadow = scene.player.draw_shadow` in `SceneTransitionCoordinator.change_scene`, and added/updated unit tests (39/39 passed; preflight clean except expected WP4 `F-GAME-WORLD-SHOWCASE-005-C-003` hash drift).
 - **WP3:** Added `draw_shadow` support to `UpdatePlayerPropertyCommand`, added `Render drop shadow` checkbox to `PlayerInspector`, updated `DrawingVisualSection.refresh` default to `False`, and wired `create_player_element` to `player_config.draw_shadow` with mirrored unit tests (20/20 passed).
 - **WP4:** Opted `player` and `old_man` into `draw_shadow: true` in `demo_game/assets/scenes/noir/room_street/scene.yaml`, updated `test_world_showcase_specs.py` (hash `cf597`), added E2E tests for `F-FW-SCENE-RENDERING-004-C-006`, `F-DSN-INSPECTOR-004-C-011`, and `F-DSN-INSPECTOR-009-C-005` (16/16 passed), and updated `e2e_coverage.yaml` and `UC-*.md` (`fw` and `DSN-INSPECTOR` 0 uncovered).
+- **WP5:** Created `docs/user/framework/content-author/scene-schema-reference.md`, linked it from `docs/user/framework/README.md` and `scenes-and-rendering.md`, and documented opt-in `draw_shadow` (default `false`) in `scenes-and-rendering.md` and `docs/user/designer/property-inspectors.md`.
 
 ---
 
