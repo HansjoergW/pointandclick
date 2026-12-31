@@ -22,17 +22,17 @@ def test_patrol_path_parsing():
     assert drawing.movement.mode == "pingpong"
     assert len(drawing.movement.waypoints) == 2
     assert drawing.speed == 100.0
-    assert drawing.draw_shadow is True
+    assert drawing.draw_shadow is False
 
-    # Test drawing shadow false
-    drawing_no_shadow = AnimatedSpriteDrawingModel(
+    # Test drawing shadow explicit opt-in
+    drawing_with_shadow = AnimatedSpriteDrawingModel(
         type="animated_sprite",
         image="assets/sprites/old_man/old_man_sheet.png",
         movement=movement,
         speed=100.0,
-        draw_shadow=False,
+        draw_shadow=True,
     )
-    assert drawing_no_shadow.draw_shadow is False
+    assert drawing_with_shadow.draw_shadow is True
 
 
 @pytest.mark.feature("F-FW-NAVIGATION-MOVEMENT-004", hash="4738d")

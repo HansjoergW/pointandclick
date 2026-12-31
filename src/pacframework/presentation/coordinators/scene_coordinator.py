@@ -135,6 +135,7 @@ class SceneTransitionCoordinator:
             is_inheriting_scene_scaling=scene.player.is_inheriting_perspective,
             scene_scaling=scene.scenery.perspective_scaling,
         )
+        self.player.draw_shadow = scene.player.draw_shadow
         self.player.waypoints.clear()
         self.player.on_arrival = None
         self.scene_manager.register_entity(entity_id="player", entity=self.player)

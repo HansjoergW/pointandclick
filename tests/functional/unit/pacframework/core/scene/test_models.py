@@ -128,3 +128,17 @@ def test_player_scene_model_walkboxes_validation() -> None:
                 WalkboxModel(id="dup", polygon=tri),
             ]
         )
+
+
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-006", hash="76ca5")
+def test_player_scene_model_draw_shadow_default_and_override() -> None:
+    """PlayerSceneModel defaults draw_shadow to False and accepts explicit True."""
+    tri = PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0), PixelPoint(x=50, y=100)])
+    wb = WalkboxModel(id="main", polygon=tri)
+
+    default_player = PlayerSceneModel(walkboxes=[wb])
+    assert default_player.draw_shadow is False
+
+    shadow_player = PlayerSceneModel(walkboxes=[wb], draw_shadow=True)
+    assert shadow_player.draw_shadow is True
+    assert shadow_player.model_dump()["draw_shadow"] is True

@@ -118,6 +118,10 @@ class PlayerSceneModel(BaseModel):
         default=True,
         description="Whether to inherit scene.scenery.perspective_scaling when player perspective_scaling is unset.",
     )
+    draw_shadow: bool = Field(
+        default=False,
+        description="Whether to render a ground drop shadow for the player in this scene.",
+    )
 
     @model_validator(mode="after")
     def _validate_unique_walkbox_ids(self) -> "PlayerSceneModel":
