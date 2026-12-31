@@ -30,6 +30,8 @@ player:
     scale_far: 0.7
   is_inheriting_perspective: true
   draw_shadow: true
+  anchor_offset_y: 0
+  elevation: 0
 scenery:
   background_image: backgrounds/street_bg_2.png
   foreground_image: backgrounds/street_scene_fg.png
@@ -42,6 +44,7 @@ scenery:
       bottom_left: [250, 65]
       top_right: [270, 213]
     anchor_offset_y: 0
+    elevation: 0
     type: static_img_object
     image: shared/objects/lantern.png
     flip_x: false
@@ -53,6 +56,7 @@ scenery:
       bottom_left: [580, 65]
       top_right: [600, 213]
     anchor_offset_y: 0
+    elevation: 0
     type: static_img_object
     image: shared/objects/lantern.png
     flip_x: false
@@ -93,7 +97,7 @@ scenery:
       type: ellipse
       center: [260, 65]
       radius_x: 70
-      radius_y: 10
+      radius_y: 11
       elevation_drift: 20
     draw_shadow: false
     is_inheriting_perspective: true
