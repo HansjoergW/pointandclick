@@ -2,7 +2,7 @@
 id: TASK-335
 title: Add Per-Scene Player Drop Shadow Configuration and Default False Semantics
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-335: Add Per-Scene Player Drop Shadow Configuration and Default False Semantics."
 tags: [task, feature_implementation]
@@ -11,14 +11,14 @@ tags: [task, feature_implementation]
 # TASK-335: Add Per-Scene Player Drop Shadow Configuration and Default False Semantics
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [GAME-WORLD-SHOWCASE.md](../../../product/specs/game/GAME-WORLD-SHOWCASE.md)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `21cffb51-b947-47ab-bdaf-c31e9630679d`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `a7798f33-7770-4534-98c3-0cfdb95cfbaf`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-335-thoughts.md](../../../scratch/TASK-335-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -83,7 +83,7 @@ Enable per-scene declarative `draw_shadow` configuration for the `Player` (`Play
 - **Declarative Overrides & Behavior Suppression:**
   - Drop shadow rendering is controlled strictly via declarative `draw_shadow: bool` fields on `PlayerSceneModel`, `AnimatedSpriteDrawingModel`, and `MovingImageDrawingModel` (no runtime monkey-patching).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Specification Updates (Spec-First)**
+  - [x] **WP1: Specification Updates (Spec-First)**
     - Specs: `docs/product/specs/fw/FW-SCENE-RENDERING.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/specs/game/GAME-WORLD-SHOWCASE.md`
     - Gate: `poetry run python -m tools.ase_compliance sync-spec-hashes` -> `git commit`
   - [ ] **WP2: Framework Core Models, Entity Defaults & Scene Transition Wiring**
@@ -186,7 +186,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Verified `F-FW-SCENE-RENDERING-004-C-006`, `F-DSN-INSPECTOR-004-C-011`, and `F-DSN-INSPECTOR-009-C-005` in `DEFINED` state; updated `F-GAME-WORLD-SHOWCASE-005-C-003` wording to reflect opt-in `draw_shadow: true` semantics and synchronized spec hashes.
 
 ---
 

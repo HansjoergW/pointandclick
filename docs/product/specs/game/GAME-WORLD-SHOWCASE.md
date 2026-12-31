@@ -5,7 +5,7 @@ title: "Demo Game World, Rendering, Navigation & Spatial Audio Showcase"
 type: specification
 status: ACTIVE
 description: "Documents how demo_game showcases pacframework bootstrap, virtual viewport, multi-scene world graph, parallax layers, walkbox pathfinding, autonomous movement controllers, sprite manifests, and multi-bus spatial audio across its 4 reference rooms."
-last_updated: 2026-11-29
+last_updated: 2026-12-31
 tags: [specification, game, showcase, world, rendering, navigation, camera, audio]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -117,7 +117,7 @@ The reference scenes exercise concave and wide-strip `PixelPolygon` walkboxes, s
 | :--- | :--- | :--- | :--- | :--- |
 | `F-GAME-WORLD-SHOWCASE-005-C-001` | Character and prop animations (`player.yaml`, `old_man.yaml`, `bat.yaml`, `rat.yaml`, `smoke.yaml`, `ring.yaml`) are driven by Sprite-Sheet Manifests defining directional `idle_*`, `wait_*`, `walk_*`, or continuous `loop` sequences, with `initial_action: wait` configured for the player in every scene. | `IMPLEMENTED` | `true` | `24e4a` |
 | `F-GAME-WORLD-SHOWCASE-005-C-002` | Autonomous movement controllers are showcased across all three built-in modes: `patrol` with `mode: pingpong` (`old_man`, `rat` in `room_street`/`room_alley`, and `bat_patrol` in `room_wide_street`), `ellipse` (`bat` in `room_street` with `render_y_offset: 110` and `render_y_offset_random: 20`), and `stationary` (`chimney_smoke_1/2`, `chimney_smoke_wide_1/2`, `gem_ring` playing `action: loop`). | `IMPLEMENTED` | `true` | `41d68` |
-| `F-GAME-WORLD-SHOWCASE-005-C-003` | `room_street` showcases conditional drawable visibility via `gem_ring` (`visible_if: '!has_item_gem_ring'`) and selective drop-shadow suppression (`draw_shadow: false` on aerial/ambient drawables versus default shadows on grounded actors `player` and `old_man`). | `IMPLEMENTED` | `true` | `3f262` |
+| `F-GAME-WORLD-SHOWCASE-005-C-003` | `room_street` showcases conditional drawable visibility via `gem_ring` (`visible_if: '!has_item_gem_ring'`) and opt-in drop-shadow rendering (`draw_shadow: true` on grounded actors `player` and `old_man` versus default shadow-free aerial/ambient drawables). | `IMPLEMENTED` | `true` | `cf597` |
 
 ---
 
