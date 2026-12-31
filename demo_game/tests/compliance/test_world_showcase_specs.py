@@ -46,7 +46,7 @@ def test_room_wide_street_parallax_and_world_bounds(pac_game_config: PACGameConf
 @pytest.mark.feature("F-GAME-WORLD-SHOWCASE-005", hash="a761d")
 @pytest.mark.constraint("F-GAME-WORLD-SHOWCASE-005-C-001", hash="24e4a")
 @pytest.mark.constraint("F-GAME-WORLD-SHOWCASE-005-C-002", hash="41d68")
-@pytest.mark.constraint("F-GAME-WORLD-SHOWCASE-005-C-003", hash="3f262")
+@pytest.mark.constraint("F-GAME-WORLD-SHOWCASE-005-C-003", hash="cf597")
 @pytest.mark.constraint("F-GAME-PLAYFLOW-SHOWCASE-001-C-002", hash="7b297")
 def test_showcase_animated_drawables_controllers_and_entity_hotspots(pac_game_config: PACGameConfig) -> None:
     """Verify animated manifests, autonomous movement controllers, visible_if, and entity hotspots."""
@@ -69,6 +69,13 @@ def test_showcase_animated_drawables_controllers_and_entity_hotspots(pac_game_co
 
     assert drawing_by_id["old_man"].hotspot is not None
     assert drawing_by_id["gem_ring"].hotspot is not None
+    assert street.player.draw_shadow is True
+    old_man = drawing_by_id["old_man"]
+    bat = drawing_by_id["bat"]
+    assert isinstance(old_man, AnimatedSpriteDrawingModel)
+    assert old_man.draw_shadow is True
+    assert isinstance(bat, AnimatedSpriteDrawingModel)
+    assert bat.draw_shadow is False
 
 
 @pytest.mark.feature("F-GAME-WORLD-SHOWCASE-006", hash="be30b")

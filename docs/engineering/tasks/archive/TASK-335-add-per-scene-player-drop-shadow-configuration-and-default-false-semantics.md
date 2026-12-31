@@ -2,7 +2,7 @@
 id: TASK-335
 title: Add Per-Scene Player Drop Shadow Configuration and Default False Semantics
 type: task
-status: ready_to_implement
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-335: Add Per-Scene Player Drop Shadow Configuration and Default False Semantics."
 tags: [task, feature_implementation]
@@ -11,14 +11,14 @@ tags: [task, feature_implementation]
 # TASK-335: Add Per-Scene Player Drop Shadow Configuration and Default False Semantics
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [GAME-WORLD-SHOWCASE.md](../../../product/specs/game/GAME-WORLD-SHOWCASE.md)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `21cffb51-b947-47ab-bdaf-c31e9630679d`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `a7798f33-7770-4534-98c3-0cfdb95cfbaf`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-335-thoughts.md](../../../scratch/TASK-335-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -51,22 +51,22 @@ No modifications allowed during implementation without moving the task back to U
 Enable per-scene declarative `draw_shadow` configuration for the `Player` (`PlayerSceneModel` in `scene.yaml`, runtime `PlayerCharacterEntity` / `SceneManager` wiring, and `pacdesigner` `PlayerInspector`), unify the default value of `draw_shadow` to `False` across both drawables (`AnimatedSpriteDrawingModel`, `MovingImageDrawingModel`, `MovingEntity`) and `Player`, formalize the corresponding constraints in `FW-SCENE-RENDERING` / `DSN-INSPECTOR` (and align `GAME-WORLD-SHOWCASE` / `demo_game` scenes), and document `draw_shadow` in the user documentation under `docs/user/`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (Per-Scene Player Shadow Config):** `PlayerSceneModel` declares `draw_shadow: bool = False`, serialized/deserialized cleanly in `scene.yaml` / `scene.json`.
-- [ ] **AC-2 (Unified Default `False`):** `AnimatedSpriteDrawingModel.draw_shadow`, `MovingImageDrawingModel.draw_shadow`, `PlayerSceneModel.draw_shadow`, `MovingEntity.draw_shadow`, and `PlayerCharacterEntity.draw_shadow` all default to `False`.
-- [ ] **AC-3 (Runtime Scene Transition Wiring):** `SceneTransitionCoordinator` applies `scene_model.player.draw_shadow` to `player.draw_shadow` on every scene load/transition so `EntitySpriteRenderer` renders or suppresses the player's ground drop shadow per scene.
-- [ ] **AC-4 (Scene Designer Inspector & Undo):** `PlayerInspector` exposes a `Render drop shadow` checkbox bound to `player.draw_shadow` (default `False`) backed by `UpdatePlayerPropertyCommand` (atomic redo/undo + in-place refresh); `DrawingVisualSection` defaults unchecked (`False`) when unset; `create_player_element` passes `player_config.draw_shadow` rather than hardcoded `True`.
-- [ ] **AC-5 (Spec & Demo Alignment):** New constraints `F-FW-SCENE-RENDERING-004-C-006`, `F-DSN-INSPECTOR-004-C-011`, and `F-DSN-INSPECTOR-009-C-005` are defined, hash-synced, and covered by unit + E2E tests (`e2e_coverage.yaml`); `GAME-WORLD-SHOWCASE` (`F-GAME-WORLD-SHOWCASE-005-C-003`) and `demo_game/assets/scenes/noir/room_street/scene.yaml` explicitly opt into `draw_shadow: true` for `player` and `old_man`.
-- [ ] **AC-6 (User Documentation & `scene.yaml` Reference Table):** `docs/user/framework/content-author/scene-schema-reference.md` provides a consolidated reference table of all `scene.yaml` configuration options (fields, types, defaults, descriptions), linked from `docs/user/framework/README.md` and `scenes-and-rendering.md`; `draw_shadow` (default `false`) is documented for both drawables and `player` in `scenes-and-rendering.md` and `docs/user/designer/property-inspectors.md`.
+- [x] **AC-1 (Per-Scene Player Shadow Config):** `PlayerSceneModel` declares `draw_shadow: bool = False`, serialized/deserialized cleanly in `scene.yaml` / `scene.json`.
+- [x] **AC-2 (Unified Default `False`):** `AnimatedSpriteDrawingModel.draw_shadow`, `MovingImageDrawingModel.draw_shadow`, `PlayerSceneModel.draw_shadow`, `MovingEntity.draw_shadow`, and `PlayerCharacterEntity.draw_shadow` all default to `False`.
+- [x] **AC-3 (Runtime Scene Transition Wiring):** `SceneTransitionCoordinator` applies `scene_model.player.draw_shadow` to `player.draw_shadow` on every scene load/transition so `EntitySpriteRenderer` renders or suppresses the player's ground drop shadow per scene.
+- [x] **AC-4 (Scene Designer Inspector & Undo):** `PlayerInspector` exposes a `Render drop shadow` checkbox bound to `player.draw_shadow` (default `False`) backed by `UpdatePlayerPropertyCommand` (atomic redo/undo + in-place refresh); `DrawingVisualSection` defaults unchecked (`False`) when unset; `create_player_element` passes `player_config.draw_shadow` rather than hardcoded `True`.
+- [x] **AC-5 (Spec & Demo Alignment):** New constraints `F-FW-SCENE-RENDERING-004-C-006`, `F-DSN-INSPECTOR-004-C-011`, and `F-DSN-INSPECTOR-009-C-005` are defined, hash-synced, and covered by unit + E2E tests (`e2e_coverage.yaml`); `GAME-WORLD-SHOWCASE` (`F-GAME-WORLD-SHOWCASE-005-C-003`) and `demo_game/assets/scenes/noir/room_street/scene.yaml` explicitly opt into `draw_shadow: true` for `player` and `old_man`.
+- [x] **AC-6 (User Documentation & `scene.yaml` Reference Table):** `docs/user/framework/content-author/scene-schema-reference.md` provides a consolidated reference table of all `scene.yaml` configuration options (fields, types, defaults, descriptions), linked from `docs/user/framework/README.md` and `scenes-and-rendering.md`; `draw_shadow` (default `false`) is documented for both drawables and `player` in `scenes-and-rendering.md` and `docs/user/designer/property-inspectors.md`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-SCENE-RENDERING-004-C-006` | Constraint | `PlayerSceneModel`, `AnimatedSpriteDrawingModel`, and `MovingImageDrawingModel` default `draw_shadow: bool = False`; `SceneTransitionCoordinator` applies `scene_model.player.draw_shadow` per scene. | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-004-C-011` | Constraint | `DrawingInspector` (`DrawingVisualSection`) exposes `Render drop shadow` checkbox defaulting to `False` with atomic `QUndoCommand`. | [ ] | [ ] | [ ] |
-| `F-DSN-INSPECTOR-009-C-005` | Constraint | `PlayerInspector` exposes `Render drop shadow` checkbox bound to `player.draw_shadow` (default `False`) via `UpdatePlayerPropertyCommand`. | [ ] | [ ] | [ ] |
-| `F-GAME-WORLD-SHOWCASE-005-C-003` | Constraint | Updated wording: `room_street` showcases opt-in `draw_shadow: true` on grounded actors (`player`, `old_man`) vs default shadow-free aerial/ambient drawables. | [ ] | [ ] | [ ] |
+| `F-FW-SCENE-RENDERING-004-C-006` | Constraint | `PlayerSceneModel`, `AnimatedSpriteDrawingModel`, and `MovingImageDrawingModel` default `draw_shadow: bool = False`; `SceneTransitionCoordinator` applies `scene_model.player.draw_shadow` per scene. | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-004-C-011` | Constraint | `DrawingInspector` (`DrawingVisualSection`) exposes `Render drop shadow` checkbox defaulting to `False` with atomic `QUndoCommand`. | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-009-C-005` | Constraint | `PlayerInspector` exposes `Render drop shadow` checkbox bound to `player.draw_shadow` (default `False`) via `UpdatePlayerPropertyCommand`. | [x] | [x] | [x] |
+| `F-GAME-WORLD-SHOWCASE-005-C-003` | Constraint | Updated wording: `room_street` showcases opt-in `draw_shadow: true` on grounded actors (`player`, `old_man`) vs default shadow-free aerial/ambient drawables. | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - `PlayerSceneModel` (`src/pacframework/core/scene/models.py`): add `draw_shadow: bool = Field(default=False, description="Whether to render a ground drop shadow for the player in this scene.")`.
@@ -83,10 +83,10 @@ Enable per-scene declarative `draw_shadow` configuration for the `Player` (`Play
 - **Declarative Overrides & Behavior Suppression:**
   - Drop shadow rendering is controlled strictly via declarative `draw_shadow: bool` fields on `PlayerSceneModel`, `AnimatedSpriteDrawingModel`, and `MovingImageDrawingModel` (no runtime monkey-patching).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Specification Updates (Spec-First)**
+  - [x] **WP1: Specification Updates (Spec-First)**
     - Specs: `docs/product/specs/fw/FW-SCENE-RENDERING.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/specs/game/GAME-WORLD-SHOWCASE.md`
     - Gate: `poetry run python -m tools.ase_compliance sync-spec-hashes` -> `git commit`
-  - [ ] **WP2: Framework Core Models, Entity Defaults & Scene Transition Wiring**
+  - [x] **WP2: Framework Core Models, Entity Defaults & Scene Transition Wiring**
     - Source:
       - `src/pacframework/core/scene/models.py`
       - `src/pacframework/core/scene/entities.py`
@@ -101,7 +101,7 @@ Enable per-scene declarative `draw_shadow` configuration for the `Player` (`Play
       - `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py`
       - `tests/functional/unit/pacframework/core/navigation/controllers/test_patrol.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: Scene Designer (`pacdesigner`) Player & Drawing Shadow Controls + Projection Alignment**
+  - [x] **WP3: Scene Designer (`pacdesigner`) Player & Drawing Shadow Controls + Projection Alignment**
     - Source:
       - `src/pacdesigner/commands/scene_property_commands.py`
       - `src/pacdesigner/inspector/player/player_inspector.py`
@@ -113,7 +113,7 @@ Enable per-scene declarative `draw_shadow` configuration for the `Player` (`Play
       - `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py`
       - `tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Demo Game Alignment, E2E Tests, Use Cases & `e2e_coverage.yaml`**
+  - [x] **WP4: Demo Game Alignment, E2E Tests, Use Cases & `e2e_coverage.yaml`**
     - Source / Content:
       - `demo_game/assets/scenes/noir/room_street/scene.yaml`
       - `demo_game/tests/compliance/test_world_showcase_specs.py`
@@ -123,14 +123,14 @@ Enable per-scene declarative `draw_shadow` configuration for the `Player` (`Play
       - `tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py`
       - `docs/product/usecases/fw/e2e_coverage.yaml` & `docs/product/usecases/dsn/e2e_coverage.yaml` (plus corresponding `UC-*.md` scenario updates)
     - Gate: Targeted E2E pytest + `e2e-coverage` check (`fw` & `dsn`) + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP5: User Documentation & Consolidated `scene.yaml` Reference Table**
+  - [x] **WP5: User Documentation & Consolidated `scene.yaml` Reference Table**
     - Docs:
       - `docs/user/framework/content-author/scene-schema-reference.md` (new consolidated `scene.yaml` reference table)
       - `docs/user/framework/README.md`
       - `docs/user/framework/content-author/scenes-and-rendering.md`
       - `docs/user/designer/property-inspectors.md`
     - Gate: `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP6: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP6: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + Independent read-only subagent audit -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -169,24 +169,54 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
+*(Minor addition within WP3 design: added `UpdateDrawingShadowCommand` in `src/pacdesigner/commands/drawing_commands.py` so `DrawingVisualSection._on_draw_shadow_toggled` dispatches an atomic `QUndoCommand` per `F-DSN-INSPECTOR-004-C-011` instead of mutating directly via `update_drawing_properties`.)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Framework Scene Models, Entities & Coordinator (WP2)**
+  - [MODIFY] `src/pacframework/core/scene/models.py` (`PlayerSceneModel.draw_shadow: bool = False`)
+  - [MODIFY] `src/pacframework/core/scene/entities.py` (`MovingEntity.__init__` & `PlayerCharacterEntity.__init__` default `draw_shadow: bool = False`)
+  - [MODIFY] `src/pacframework/rendering/drawables/animated_sprite.py` (`AnimatedSpriteDrawingModel.draw_shadow: bool = False`)
+  - [MODIFY] `src/pacframework/presentation/coordinators/scene_coordinator.py` (`SceneTransitionCoordinator.change_scene` applies `scene.player.draw_shadow`)
+- [x] **Component: Scene Designer Commands, Inspectors & Projection (WP3)**
+  - [MODIFY] `src/pacdesigner/commands/scene_property_commands.py` (`UpdatePlayerPropertyCommand` `draw_shadow` support)
+  - [MODIFY] `src/pacdesigner/commands/drawing_commands.py` (`UpdateDrawingShadowCommand`)
+  - [MODIFY] `src/pacdesigner/inspector/player/player_inspector.py` (`Render drop shadow` checkbox + `_on_draw_shadow_toggled`)
+  - [MODIFY] `src/pacdesigner/inspector/drawing_visual_section.py` (default `False` on `draw_shadow=None`, atomic `UpdateDrawingShadowCommand`)
+  - [MODIFY] `src/pacdesigner/canvaspane/projection/drawable_projection.py` (`create_player_element` uses `player_config.draw_shadow`)
+- [x] **Component: Specs, Demo Game & User Documentation (WP1, WP4, WP5)**
+  - [MODIFY] `docs/product/specs/fw/FW-SCENE-RENDERING.md`, `docs/product/specs/dsn/DSN-INSPECTOR.md`, `docs/product/specs/game/GAME-WORLD-SHOWCASE.md`
+  - [MODIFY] `demo_game/assets/scenes/noir/room_street/scene.yaml`
+  - [NEW] `docs/user/framework/content-author/scene-schema-reference.md`
+  - [MODIFY] `docs/user/framework/README.md`, `docs/user/framework/content-author/scenes-and-rendering.md`, `docs/user/designer/property-inspectors.md`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [MODIFY] `tests/functional/unit/pacframework/core/scene/test_models.py`, `test_entities.py`, `test_entities_perspective_scaling.py`
+  - [MODIFY] `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py`
+  - [MODIFY] `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py`
+  - [MODIFY] `tests/functional/unit/pacframework/core/navigation/controllers/test_patrol.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py`
+- [x] **E2E & Demo Compliance Tests**
+  - [MODIFY] `demo_game/tests/compliance/test_world_showcase_specs.py`
+  - [MODIFY] `tests/functional/e2e/pacframework/support/gameplay_driver.py`, `test_e2e_fw_scene_rendering.py`
+  - [MODIFY] `tests/functional/e2e/pacdesigner/support/inspector_driver.py`, `test_e2e_inspector_drawables_and_components.py`, `test_e2e_inspector_geometry_and_scene.py`
+  - [MODIFY] `docs/product/usecases/fw/e2e_coverage.yaml`, `UC-FW-004-scene-rendering-parallax-and-sprites.md`
+  - [MODIFY] `docs/product/usecases/dsn/e2e_coverage.yaml`, `UC-DSN-003-property-inspector-editing-and-component-lifecycle.md`, `UC-DSN-012-inspector-geometry-environment-player-and-parallax.md`
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Verified `F-FW-SCENE-RENDERING-004-C-006`, `F-DSN-INSPECTOR-004-C-011`, and `F-DSN-INSPECTOR-009-C-005` in `DEFINED` state; updated `F-GAME-WORLD-SHOWCASE-005-C-003` wording to reflect opt-in `draw_shadow: true` semantics and synchronized spec hashes.
+- **WP2:** Added `PlayerSceneModel.draw_shadow: bool = False`, unified `draw_shadow: bool = False` defaults across `AnimatedSpriteDrawingModel`, `MovingEntity`, and `PlayerCharacterEntity`, wired `self.player.draw_shadow = scene.player.draw_shadow` in `SceneTransitionCoordinator.change_scene`, and added/updated unit tests (39/39 passed; preflight clean except expected WP4 `F-GAME-WORLD-SHOWCASE-005-C-003` hash drift).
+- **WP3:** Added `draw_shadow` support to `UpdatePlayerPropertyCommand`, added `Render drop shadow` checkbox to `PlayerInspector`, updated `DrawingVisualSection.refresh` default to `False`, and wired `create_player_element` to `player_config.draw_shadow` with mirrored unit tests (20/20 passed).
+- **WP4:** Opted `player` and `old_man` into `draw_shadow: true` in `demo_game/assets/scenes/noir/room_street/scene.yaml`, updated `test_world_showcase_specs.py` (hash `cf597`), added E2E tests for `F-FW-SCENE-RENDERING-004-C-006`, `F-DSN-INSPECTOR-004-C-011`, and `F-DSN-INSPECTOR-009-C-005` (16/16 passed), and updated `e2e_coverage.yaml` and `UC-*.md` (`fw` and `DSN-INSPECTOR` 0 uncovered).
+- **WP5:** Created `docs/user/framework/content-author/scene-schema-reference.md`, linked it from `docs/user/framework/README.md` and `scenes-and-rendering.md`, and documented opt-in `draw_shadow` (default `false`) in `scenes-and-rendering.md` and `docs/user/designer/property-inspectors.md`.
+- **WP6 (Independent Subagent Audit):** Read-only `research` subagent (`688ef5b5-ef29-4fef-90c1-9a4658a3691c`) verified AC-1..AC-5 and guardrails (`PASS`), and flagged 5 Pydantic field/default accuracy discrepancies in `scene-schema-reference.md` (`z_index` default `-10`, `MovingImageDrawingModel.width/height` default `32`, `SceneModel.hotspots` required, `HotspotModel` fields/defaults, `SceneAudioTrackModel` naming, `StaticImageDrawingModel.drawbox` optional). All 5 items were corrected immediately before running the full QA gate.
 
 ---
 
@@ -196,45 +226,66 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted WP2/WP3/WP4 suites + full `Pytest Functional` / `Pytest E2E` / `Pytest Compliance` -> `poetry run python run_qa.py` (all 15 checks passed)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (Ruff Format/Lint, Pyright Framework + Demo Game, ASE Static Compliance Check, Docstring Audit Cache Check all PASS)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (97.13s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.32s)
+  [PASS]  Pyright Type Check (Framework) (43.86s)
+  [PASS]  ASE Static Compliance Check (47.19s)
+  [PASS]  Pytest Functional (Framework) (61.18s)
+  [PASS]  Pytest E2E (Scene Designer) (19.91s)
+  [PASS]  Pytest E2E (Framework) (13.37s)
+  [PASS]  Pytest Tools (56.21s)
+  [PASS]  Pytest Repository Scripts (14.47s)
+  [PASS]  Pytest Agent Skills (48.26s)
+  [PASS]  Ruff Format Check (Demo Game) (0.23s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.23s)
+  [PASS]  Pyright Type Check (Demo Game) (6.66s)
+  [PASS]  Pytest Functional (Demo Game) (16.53s)
+  [PASS]  Pytest Compliance (Demo Game) (13.46s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 71 agent steps
+- **Phases (Tools & Turns):** Prep: 9 tools (2 user turns) | Impl: 153 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 20 calls (before first code edit) | Prep Orient: 9 calls
+- **Total Tool Invocations:** 162
+- **Top Tools:** `edit_file`: 50 (30.9%), `read_file`: 36 (22.2%), `run_command`: 28 (17.3%), `call_mcp_tool`: 22 (13.6%), `update_focus`: 16 (9.9%)
+- **Code Churn:** +1040 / -372 lines (Net: +668, Total: 1412 across 39 files)
+- **Read-to-Write Ratio:** 1.20 | **AST-to-View Ratio:** 0.61 | **Targeted Inspection Ratio:** 0.64
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (20 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited `docs/engineering/lessons_learned.md` for `TASK-335` (no recurring pitfalls triggered; zero failed edits, first-pass full QA).
+- Verify inspector checkbox handlers against `QUndoStack` count in unit tests: `DrawingVisualSection._on_draw_shadow_toggled` previously bypassed the undo stack via `update_drawing_properties`, which was caught immediately by the new unit test and resolved with `UpdateDrawingShadowCommand`.
+- Cross-check newly authored YAML schema reference tables field-by-field against Pydantic v2 models before finalizing (caught and fixed 5 default/type mismatches during the independent read-only audit).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

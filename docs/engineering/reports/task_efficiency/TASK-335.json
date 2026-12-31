@@ -1,0 +1,123 @@
+{
+  "ast_inspection_count": 22,
+  "ast_to_view_ratio": 0.61,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 88396,
+    "src_avg_lines_per_module": 171.7,
+    "src_files": 296,
+    "src_lines": 50819,
+    "test_avg_lines_per_module": 139.1,
+    "test_files": 325,
+    "test_lines": 45223,
+    "test_to_code_ratio": 0.89,
+    "tools_lines": 17555,
+    "total_code_lines": 96042
+  },
+  "commit_hash": "4095341adcb0ae2dd63ac92fdba683def4e3b55d",
+  "commit_timestamp": "2026-12-31T06:45:34+01:00",
+  "effort_to_churn_ratio": 11.5,
+  "failed_commands_count": 4,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 1325.0,
+  "impl_cache_read_tokens": 8883997,
+  "impl_failed_commands_count": 4,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 276281,
+  "impl_orientation_calls": 20,
+  "impl_output_tokens": 57981,
+  "impl_tokens_per_100_churn": 23672.9,
+  "impl_tool_calls": 153,
+  "impl_user_turns": 2,
+  "inspected_lines_count": 1726,
+  "inspection_loops": [],
+  "lines_added": 1040,
+  "lines_deleted": 372,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 39,
+  "module_map_inspections": 1,
+  "net_lines_changed": 668,
+  "orientation_tool_calls_before_first_edit": 20,
+  "planner_turns": 71,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 9,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 9,
+  "prep_user_turns": 2,
+  "re_edited_files_count": 4,
+  "read_to_write_ratio": 1.2,
+  "recommendations": [
+    "High orientation overhead (20 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.64,
+  "task_id": "TASK-335",
+  "task_title": "Add Per-Scene Player Drop Shadow Configuration and Default False Semantics",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 22,
+    "edit_file": 50,
+    "invoke_subagent": 1,
+    "read_file": 36,
+    "run_command": 28,
+    "update_focus": 16,
+    "update_steps": 8,
+    "write_file": 1
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-task/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/README.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-335-add-per-scene-player-drop-shadow-configuration-and-default-false-semantics.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_map.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-SCENE-RENDERING.md",
+      "inspection_count": 1
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/product/specs/game/GAME-WORLD-SHOWCASE.md",
+      "inspection_count": 1
+    }
+  ],
+  "total_steps": 244,
+  "total_tokens_per_100_churn": 23672.9,
+  "total_tool_calls": 162,
+  "user_turns": 4
+}

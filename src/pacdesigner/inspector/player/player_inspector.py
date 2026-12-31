@@ -2,6 +2,7 @@
 
 import shiboken6
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QFormLayout,
     QGroupBox,
@@ -69,6 +70,10 @@ class PlayerInspector(QWidget):
         self._initial_cutscene_combo = QComboBox(self)
         self._initial_cutscene_combo.currentIndexChanged.connect(self._on_initial_cutscene_changed)
         self._form.addRow("Initial Cutscene:", self._initial_cutscene_combo)
+
+        self._draw_shadow_chk = QCheckBox("Render drop shadow", self)
+        self._draw_shadow_chk.toggled.connect(lambda checked: self._on_draw_shadow_toggled(checked=checked))
+        self._form.addRow("", self._draw_shadow_chk)
 
         self._build_scaling_section()
         self._layout.addStretch()
@@ -158,6 +163,10 @@ class PlayerInspector(QWidget):
         target_idx = self._initial_cutscene_combo.findData(current_cutscene)
         self._initial_cutscene_combo.setCurrentIndex(target_idx if target_idx >= 0 else 0)
         self._initial_cutscene_combo.blockSignals(False)
+
+        self._draw_shadow_chk.blockSignals(True)
+        self._draw_shadow_chk.setChecked(player.draw_shadow)
+        self._draw_shadow_chk.blockSignals(False)
 
     def _refresh_perspective_section(self) -> None:
         """Synchronize perspective scaling mode, spinboxes, and informational notice."""
@@ -336,5 +345,17 @@ class PlayerInspector(QWidget):
         if self._context.scene.initial_cutscene == new_id:
             return
         cmd = UpdateInitialCutsceneCommand(context=self._context, cutscene_id=new_id)
+        self._context.push_command(command=cmd)
+        self.refresh()
+
+    def _on_draw_shadow_toggled(self, *, checked: bool) -> None:
+        """Commit PlayerSceneModel.draw_shadow changes via atomic UpdatePlayerPropertyCommand."""
+        if self._context.scene.player.draw_shadow == checked:
+            return
+        cmd = UpdatePlayerPropertyCommand(
+            context=self._context,
+            draw_shadow=checked,
+            text="Toggle Player Drop Shadow",
+        )
         self._context.push_command(command=cmd)
         self.refresh()

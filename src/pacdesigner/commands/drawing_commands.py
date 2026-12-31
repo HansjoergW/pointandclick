@@ -504,3 +504,50 @@ class UpdateDrawingFlipCommand(BaseCommand):
     def undo(self) -> None:
         """Restore the previous flip_x and flip_y flags."""
         self._apply_flip(flip_x=self._old_flip_x, flip_y=self._old_flip_y)
+
+
+class UpdateDrawingShadowCommand(BaseCommand):
+    """Reversible command updating ground drop-shadow rendering on a drawing."""
+
+    def __init__(
+        self,
+        *,
+        context: "DocumentContext",
+        drawing_id: str,
+        draw_shadow: bool,
+        text: str = "Toggle Drawing Drop Shadow",
+    ) -> None:
+        """Initialize UpdateDrawingShadowCommand.
+
+        Args:
+            context: Reference to DocumentContext.
+            drawing_id: Identifier of the target drawing.
+            draw_shadow: New drop-shadow rendering flag.
+            text: Human-readable command description.
+        """
+        super().__init__(context=context, text=text)
+        self._drawing_id: str = drawing_id
+        self._new_draw_shadow: bool = bool(draw_shadow)
+        self._old_draw_shadow: bool = False
+
+        drawing = self._context.get_drawing(drawing_id=drawing_id)
+        if isinstance(drawing, (AnimatedSpriteDrawingModel, MovingImageDrawingModel)):
+            self._old_draw_shadow = drawing.draw_shadow
+
+    def _apply_shadow(self, *, draw_shadow: bool) -> None:
+        """Apply draw_shadow flag to the target drawing and emit drawing_changed."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if isinstance(drawing, (AnimatedSpriteDrawingModel, MovingImageDrawingModel)):
+            drawing.draw_shadow = draw_shadow
+            self._context._set_dirty(is_dirty=True)
+            self._context.drawing_changed.emit(self._drawing_id)
+
+    @override
+    def redo(self) -> None:
+        """Apply the new draw_shadow flag."""
+        self._apply_shadow(draw_shadow=self._new_draw_shadow)
+
+    @override
+    def undo(self) -> None:
+        """Restore the previous draw_shadow flag."""
+        self._apply_shadow(draw_shadow=self._old_draw_shadow)

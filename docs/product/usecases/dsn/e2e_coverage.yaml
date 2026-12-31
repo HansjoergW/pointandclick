@@ -1032,6 +1032,12 @@ covered:
   F-DSN-INSPECTOR-004-C-010:
     hash: "d85ae"
     by: [UC-DSN-003]
+  F-DSN-INSPECTOR-004-C-011:
+    hash: "3e1d5"
+    by: [UC-DSN-003]
+  F-DSN-INSPECTOR-009-C-005:
+    hash: "379ce"
+    by: [UC-DSN-012]
   F-DSN-CANVAS-005-C-003:
     hash: "edcac"
     by: [UC-DSN-003]

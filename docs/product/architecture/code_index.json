@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-30T05:59:47.532810+00:00",
+  "generated_at": "2026-12-31T06:00:40.031630+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -860,7 +860,7 @@
     "src/pacframework/core/scene/entities.py": {
       "summary": "Character classes — Manages positioning, movement, animations, and rendering.",
       "layer": "core",
-      "hash": "sha256:dad59192338309e418ffd4886b25f04e9324092c7e8a045248758130e4755d7d",
+      "hash": "sha256:3bf76583a0664c6ebc74aece7c4b0e9e5f9f7b3c69b9fbf8e3a3722067e268ac",
       "symbols": [
         "Entity",
         "MovingEntity",
@@ -879,7 +879,7 @@
     "src/pacframework/core/scene/models.py": {
       "summary": "Data models for scenes, scenery layers, and scene world bounds.",
       "layer": "core",
-      "hash": "sha256:b6937af17bd760728366db375a8047780e94d1c47191831be41fe2ecef714f3f",
+      "hash": "sha256:bc27a40f5e75ff4a5042948537f1f518d97e926816a445af420cdfa775604de2",
       "symbols": [
         "DrawingModel",
         "PlayerSceneModel",
@@ -1064,7 +1064,7 @@
     "src/pacframework/presentation/coordinators/scene_coordinator.py": {
       "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
       "layer": "presentation",
-      "hash": "sha256:c83ff0abde98b06fc093abfb4a4a18069b868b9f14ccc033fe19cbba9f32528f",
+      "hash": "sha256:905429f58f8123ffc5344b32c719d061356ad631fd3c817d753f74b940cc47c3",
       "symbols": [
         "SceneTransitionCoordinator"
       ]
@@ -1364,7 +1364,7 @@
     "src/pacframework/rendering/drawables/animated_sprite.py": {
       "summary": "Animated sprite scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:c5d33f062c72abd76bdff48c46068d56ab8d611a59732ffed3e0f2cb78d1de88",
+      "hash": "sha256:d9207284a654e2534f76c3120cf0d10515f0e31911331cbbe4a9f8d6d18b1574",
       "symbols": [
         "AnimatedSpriteDrawable",
         "AnimatedSpriteDrawingModel"
@@ -1925,7 +1925,7 @@
     "src/pacdesigner/canvaspane/projection/drawable_projection.py": {
       "summary": "Drawable projection functions for static images, animated sprites, and player character.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:6ac9b28c6a10125278a3e843d098cbd05882dada13a449d0402b7bfbb5287544",
+      "hash": "sha256:27888995de245943b1caafe43885410ea8bd2612c7d268330acf96f079c57ea7",
       "symbols": [
         "create_drawable_element",
         "create_player_element"
@@ -2083,7 +2083,7 @@
     "src/pacdesigner/commands/drawing_commands.py": {
       "summary": "Reversible commands for scene drawing manipulations and dynamic component lifecycle.",
       "layer": "designer.commands",
-      "hash": "sha256:ee519c4c84837419c2fca46c579591cf8c2e669c77e40a80690af284940afb10",
+      "hash": "sha256:25218fe30182c8c60908adf06bae26f8e4410f07cfcc271a48dbe6e74df3e1c5",
       "symbols": [
         "AddDrawingCommand",
         "AttachEntityComponentCommand",
@@ -2091,7 +2091,8 @@
         "DetachEntityComponentCommand",
         "MoveDrawingCommand",
         "UpdateDrawingAssetCommand",
-        "UpdateDrawingFlipCommand"
+        "UpdateDrawingFlipCommand",
+        "UpdateDrawingShadowCommand"
       ]
     },
     "src/pacdesigner/commands/drawing_perspective_commands.py": {
@@ -2137,7 +2138,7 @@
     "src/pacdesigner/commands/scene_property_commands.py": {
       "summary": "Commands for mutating scene-level environment, audio, player, and entrances properties.",
       "layer": "designer.commands",
-      "hash": "sha256:0b89768648149284fda27ae0c8da0b4a60bbf348d21e53b64753640818c46597",
+      "hash": "sha256:74fa5605d4ad429e913829a654f80c5b66cb247a4c5626021775792894724b08",
       "symbols": [
         "RemoveEntranceCommand",
         "SetEntranceCommand",
@@ -2405,7 +2406,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:4e1d9f7f82a59f556184832d457e83d5187a9afc7b6150c1197e879be0da0578",
+      "hash": "sha256:9fccfb523f66f6c76e0adb283959721e6bef3df3f99b113b1781d5284eb7d0f0",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2575,7 +2576,7 @@
     "src/pacdesigner/inspector/player/player_inspector.py": {
       "summary": "PlayerInspector configuring player start position, state, and perspective scaling.",
       "layer": "designer.inspector",
-      "hash": "sha256:189d293f892d5a83d9acc17866f7fbdc8cf310801ed27c73387c78b7d13eeeb0",
+      "hash": "sha256:ef5339ae75de4b8bfc7ad10d526767baa8a87886c4562ef6216682dea0c7ff2b",
       "symbols": [
         "PlayerInspector"
       ]

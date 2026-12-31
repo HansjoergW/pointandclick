@@ -59,3 +59,4 @@ traceability:
 
 ## 3. Boundary & Error Scenarios
 - Deleting a vertex via `CoordinateListWidget` when only 3 vertices remain is rejected cleanly.
+- Toggling `Render drop shadow` in `PlayerInspector` defaults to `False` and supports atomic undo/redo (`F-DSN-INSPECTOR-009-C-005`).

@@ -316,3 +316,34 @@ def test_create_drawable_element_attaches_audio_emitter_and_visibility(qapp: obj
     assert projected.is_audio_guide_visible is True
     context.set_item_visibility(entity_id="fountain:audio", pane="guide", visible=False)
     assert projected.is_audio_guide_visible is False
+
+
+def test_create_player_element_propagates_draw_shadow(qapp: object, tmp_path: Path) -> None:
+    """Verify create_player_element propagates player.draw_shadow rather than hardcoding True."""
+    wb = WalkboxModel(
+        id="main",
+        polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0), PixelPoint(x=100, y=100)]),
+    )
+    default_scene = SceneModel(
+        id="room_default",
+        scenery=SceneryModel(drawings=[]),
+        player=PlayerSceneModel(start_point=PixelPoint(x=50, y=50), walkboxes=[wb]),
+        hotspots=[],
+    )
+    default_ctx = DocumentContext(scene=default_scene)
+    default_ctx.set_project_root(project_root=tmp_path)
+    default_elem = create_player_element(context=default_ctx, scene_height=360.0)
+    assert default_elem is not None
+    assert default_elem._drawing._draw_shadow is False
+
+    shadow_scene = SceneModel(
+        id="room_shadow",
+        scenery=SceneryModel(drawings=[]),
+        player=PlayerSceneModel(start_point=PixelPoint(x=50, y=50), walkboxes=[wb], draw_shadow=True),
+        hotspots=[],
+    )
+    shadow_ctx = DocumentContext(scene=shadow_scene)
+    shadow_ctx.set_project_root(project_root=tmp_path)
+    shadow_elem = create_player_element(context=shadow_ctx, scene_height=360.0)
+    assert shadow_elem is not None
+    assert shadow_elem._drawing._draw_shadow is True

@@ -139,6 +139,7 @@ class InspectorDriverMixin:
         scale_near: float | None = None,
         y_far: int | None = None,
         scale_far: float | None = None,
+        draw_shadow: bool | None = None,
     ) -> None:
         """Toggle and edit Scene Global Perspective Scaling in SceneEnvironmentInspector."""
         from pacdesigner.inspector.environment.scene_environment_inspector import SceneEnvironmentInspector
@@ -342,6 +343,7 @@ class InspectorDriverMixin:
         scale_near: float | None = None,
         y_far: int | None = None,
         scale_far: float | None = None,
+        draw_shadow: bool | None = None,
     ) -> None:
         """Edit start coordinates and perspective scaling in PlayerInspector."""
         from pacdesigner.inspector.player.player_inspector import PlayerInspector
@@ -373,6 +375,8 @@ class InspectorDriverMixin:
         if scale_far is not None:
             w._scale_far_spin.setValue(scale_far)
             w._scale_far_spin.editingFinished.emit()
+        if draw_shadow is not None:
+            w._draw_shadow_chk.setChecked(draw_shadow)
         self._pace("Edited PlayerInspector")
 
     def edit_drawing_visual_and_obstacle(
@@ -397,6 +401,15 @@ class InspectorDriverMixin:
         w._obstacle_width_spin.editingFinished.emit()
         self._pace("Edited DrawingInspector visual ground_offset & obstacle")
         return {"id": w._id_label.text(), "type": w._type_label.text()}
+
+    def set_drawing_draw_shadow(self, *, enabled: bool) -> None:
+        """Toggle Render drop shadow checkbox in DrawingInspector."""
+        from pacdesigner.inspector.drawing_inspector import DrawingInspector
+
+        w = self._window.inspector_panel._current_widget
+        assert isinstance(w, DrawingInspector)
+        w._visual_section._draw_shadow_chk.setChecked(enabled)
+        self._pace("Toggled DrawingInspector draw_shadow")
 
     def edit_drawing_hotspot_component(self, *, name: str, look_text: str) -> None:
         """Edit embedded hotspot name and look action in DrawingInspector."""

@@ -213,3 +213,35 @@ def test_scene_coordinator_resolves_player_perspective_scaling(coordinator_deps:
     mock_scene.player.is_inheriting_perspective = False
     coord.change_scene(target_scene="room_disabled", player_pos=Point(x=100.0, y=150.0))
     assert coordinator_deps["player"].perspective_scaling is None
+
+
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-006", hash="76ca5")
+def test_scene_coordinator_applies_player_draw_shadow_per_scene(coordinator_deps: dict[str, MagicMock]) -> None:
+    """SceneTransitionCoordinator applies scene.player.draw_shadow to the player on every scene load."""
+    mock_bus = MagicMock(spec=EventBus)
+    coord = SceneTransitionCoordinator(
+        scene_manager=coordinator_deps["scene_manager"],
+        player=coordinator_deps["player"],
+        camera_controller=coordinator_deps["camera_controller"],
+        viewport_coordinator=coordinator_deps["viewport_coordinator"],
+        cutscene_runner=coordinator_deps["cutscene_runner"],
+        config=coordinator_deps["config"],
+        event_bus=mock_bus,
+    )
+
+    mock_scene = MagicMock()
+    mock_scene.player.perspective_scaling = None
+    mock_scene.player.is_inheriting_perspective = True
+    mock_scene.scenery.perspective_scaling = None
+    mock_scene.scenery.world_bounds = None
+    mock_scene.initial_cutscene = None
+    coordinator_deps["scene_manager"].load_scene.return_value = mock_scene
+    coordinator_deps["scene_manager"].current_scene = None
+
+    mock_scene.player.draw_shadow = True
+    coord.change_scene(target_scene="room_shadow_on", player_pos=Point(x=100.0, y=150.0))
+    assert coordinator_deps["player"].draw_shadow is True
+
+    mock_scene.player.draw_shadow = False
+    coord.change_scene(target_scene="room_shadow_off", player_pos=Point(x=100.0, y=150.0))
+    assert coordinator_deps["player"].draw_shadow is False

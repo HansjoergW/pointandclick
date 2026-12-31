@@ -337,3 +337,61 @@ def test_e2e_fw_static_and_moving_drawable_load_time_flip(
     assert mx is False
     assert my is True
     assert m_order == (2, 3, 0, 1)
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-FW-004")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-006", hash="76ca5")
+def test_e2e_fw_per_scene_player_and_drawable_draw_shadow_defaults(
+    gameplay_driver_factory: tuple[Path, Callable[..., GameplayAppDriver]],
+) -> None:
+    """Verify default draw_shadow=False and per-scene player.draw_shadow=True opt-in."""
+    assets_dir, make_driver = gameplay_driver_factory
+
+    def _patch_default_shadow_drawables(scene_data: dict[str, Any]) -> None:
+        scene_data["scenery"].setdefault("drawings", []).extend(
+            [
+                {
+                    "id": "mover_default_shadow",
+                    "type": "moving_image",
+                    "image": "objects/static_box.png",
+                    "width": 20,
+                    "height": 20,
+                    "scale": 1.0,
+                    "speed": 10.0,
+                    "movement": {"type": "patrol", "waypoints": [[100, 120], [160, 120]], "mode": "loop"},
+                },
+                {
+                    "id": "mover_opt_in_shadow",
+                    "type": "moving_image",
+                    "image": "objects/static_box.png",
+                    "draw_shadow": True,
+                    "width": 20,
+                    "height": 20,
+                    "scale": 1.0,
+                    "speed": 10.0,
+                    "movement": {"type": "patrol", "waypoints": [[120, 120], [180, 120]], "mode": "loop"},
+                },
+            ]
+        )
+
+    patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_patch_default_shadow_drawables)
+    driver_default = make_driver(starting_scene="scene_primary")
+
+    driver_default.step("Step 1: Verify player and drawables default to draw_shadow=False unless opted in")
+    driver_default.advance_frames(count=1)
+    driver_default.render_frame()
+    assert driver_default.get_player_draw_shadow() is False
+    assert driver_default.get_entity_draw_shadow(entity_id="mover_default_shadow") is False
+    assert driver_default.get_entity_draw_shadow(entity_id="mover_opt_in_shadow") is True
+
+    def _patch_player_shadow_true(scene_data: dict[str, Any]) -> None:
+        scene_data["player"]["draw_shadow"] = True
+
+    patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_patch_player_shadow_true)
+    driver_shadow = make_driver(starting_scene="scene_primary")
+
+    driver_shadow.step("Step 2: Verify per-scene player.draw_shadow=True applies on scene load")
+    driver_shadow.advance_frames(count=1)
+    driver_shadow.render_frame()
+    assert driver_shadow.get_player_draw_shadow() is True

@@ -149,3 +149,16 @@ class TestMovingEntity:
         assert base_entity.navigate_to(target=Point(x=10.0, y=10.0)) is False
         assert base_entity.pop_movement_controller() is None
         base_entity.set_direction(direction=Direction.NORTH)
+
+    @pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-006", hash="76ca5")
+    def test_entity_draw_shadow_defaults_false_and_accepts_override(self) -> None:
+        """MovingEntity and PlayerCharacterEntity default draw_shadow to False and accept True."""
+        moving_default = MovingEntity(position=Point(x=10.0, y=20.0))
+        moving_shadow = MovingEntity(position=Point(x=10.0, y=20.0), draw_shadow=True)
+        player_default = PlayerCharacterEntity(position=Point(x=10.0, y=20.0))
+        player_shadow = PlayerCharacterEntity(position=Point(x=10.0, y=20.0), draw_shadow=True)
+
+        assert moving_default.draw_shadow is False
+        assert moving_shadow.draw_shadow is True
+        assert player_default.draw_shadow is False
+        assert player_shadow.draw_shadow is True

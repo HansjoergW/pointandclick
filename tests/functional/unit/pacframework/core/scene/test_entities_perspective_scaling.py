@@ -100,7 +100,13 @@ def test_player_perspective_scaling_shadow_scaling():
     from pacframework.rendering.drawables.player import PlayerDrawable
 
     ps = PerspectiveScalingModel(y_near=40, scale_near=1.0, y_far=80, scale_far=0.5)
-    player = PlayerCharacterEntity(position=Point(x=100.0, y=80.0), scale=1.0, radius=20.0, perspective_scaling=ps)
+    player = PlayerCharacterEntity(
+        position=Point(x=100.0, y=80.0),
+        scale=1.0,
+        radius=20.0,
+        draw_shadow=True,
+        perspective_scaling=ps,
+    )
     drawable = PlayerDrawable(player=player)
 
     # Calling draw headless should execute without error

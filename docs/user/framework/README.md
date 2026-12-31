@@ -31,6 +31,7 @@ This documentation is organized by **user role** and maps directly to the author
 | :--- | :--- |
 | [Project Layout & Configuration](./content-author/project-and-config.md) | Convention-over-configuration `assets_dir`, `PACGameConfig` (`game_config.yaml`), universal YAML/JSON loading, asset catalogs. |
 | [Scenes, Layers & Sprite Animation](./content-author/scenes-and-rendering.md) | Declarative `SceneModel`, entrances, parallax layers, `visible_if`, Y-depth sorting, `Perspective Scaling`, drawables, `Sprite-Sheet Manifest`s, shadows. |
+| [`scene.yaml` Schema Reference](./content-author/scene-schema-reference.md) | Consolidated field-by-field reference table for all `scene.yaml` options, types, defaults, and semantics. |
 | [Walkboxes, Pathfinding & Movement](./content-author/navigation-and-movement.md) | `PixelPoint`/`PixelPolygon`/`PixelBoundingBox`, `Walkbox` clamping, A* pathfinding, obstacle avoidance, patrol/ellipse/stationary controllers. |
 | [Hotspots & Inventory](./content-author/hotspots-and-inventory.md) | Static, entity-attached, and embedded `Hotspot`s, walk-to-interact, prefix action dispatch, `Inventory Item` database, item-on-hotspot puzzles. |
 | [Narrative (Ink) & Cutscene ActionLists](./content-author/narrative-and-cutscenes.md) | Compiled Ink (`bink`), variables & serialization, Ink events, localized dialogue, declarative Cutscene `ActionList`s. |

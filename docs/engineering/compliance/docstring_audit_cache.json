@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-12-30T05:59:42.565672+00:00",
-  "total_symbols": 1194,
+  "last_updated": "2026-12-31T06:01:18.537175+00:00",
+  "total_symbols": 1196,
   "symbols": {
     "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -313,6 +313,8 @@
     "pacdesigner.commands.drawing_commands.UpdateDrawingAssetCommand.undo": "e374b4ef684255df901ea4e065f4b6a21f3bae75147c3ae3a358acb14661ad75",
     "pacdesigner.commands.drawing_commands.UpdateDrawingFlipCommand.redo": "5bb580d9624d17a2afc7203b26e3ffee6e136a80ce4cdcbd1e353f93c6b79fc7",
     "pacdesigner.commands.drawing_commands.UpdateDrawingFlipCommand.undo": "5327638858738c2e944aced1684e15f52cfc319109a3d45ff4785d7cd6276365",
+    "pacdesigner.commands.drawing_commands.UpdateDrawingShadowCommand.redo": "4220303c159f394d92a7e99384eb8b0eafe4fdd9617c1363fa9ddc94b4169202",
+    "pacdesigner.commands.drawing_commands.UpdateDrawingShadowCommand.undo": "b958b9ac73ca0a30f4767a06fa176acbf18c519e68842000781a58d1eed2d4dc",
     "pacdesigner.commands.drawing_perspective_commands.UpdateDrawingPerspectiveScalingCommand.redo": "53891b549a98e456635034f555b4a259a95701352b6ec5ab66b967480a373cf9",
     "pacdesigner.commands.drawing_perspective_commands.UpdateDrawingPerspectiveScalingCommand.undo": "2663735375db2322de82d12d44b7a5a42a7250f4c3ce2b10c3e7e879153ffc7f",
     "pacdesigner.commands.hotspot_commands.AddHotspotCommand.redo": "52d11ff0ee6b83691f12ff2e3aba36b8c1d7d10c028ebfc224fecc67ea7c9ef8",

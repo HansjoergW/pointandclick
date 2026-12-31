@@ -182,3 +182,18 @@ def test_update_player_property_command_inheritance_flag() -> None:
 
     context.undo_stack.undo()
     assert context.scene.player.is_inheriting_perspective is True
+
+
+def test_update_player_property_command_draw_shadow() -> None:
+    """UpdatePlayerPropertyCommand toggles player.draw_shadow atomically with undo/redo."""
+    context = DocumentContext()
+    assert context.scene.player.draw_shadow is False
+
+    context.push_command(command=UpdatePlayerPropertyCommand(context=context, draw_shadow=True))
+    assert context.scene.player.draw_shadow is True
+
+    context.undo_stack.undo()
+    assert context.scene.player.draw_shadow is False
+
+    context.undo_stack.redo()
+    assert context.scene.player.draw_shadow is True

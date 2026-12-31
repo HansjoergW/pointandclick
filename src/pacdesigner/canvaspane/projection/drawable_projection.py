@@ -66,7 +66,7 @@ def create_player_element(
     player_manifest = context.resolve_asset_path(relative_path="shared/sprites/player/player.yaml")
     drawing = AnimatedDrawing(
         manifest_path=player_manifest,
-        draw_shadow=True,
+        draw_shadow=player_config.draw_shadow,
     )
     scene_start_y = float(player_config.start_point.y)
     spawn_point = QPointF(float(player_config.start_point.x), scene_height - scene_start_y)

@@ -9,7 +9,7 @@ tags: [userguide, framework, content-author, scenes, rendering, sprites, perspec
 
 # Scenes, Layered Rendering & Sprite Animation
 
-Every **Room / Scene** in PACFramework is authored declaratively in YAML or JSON (`SceneModel`) and rendered through a deterministic multi-layer pipeline with optical **Perspective Scaling**, Y-depth sorting, and manifest-driven animations.
+Every **Room / Scene** in PACFramework is authored declaratively in YAML or JSON (`SceneModel`) and rendered through a deterministic multi-layer pipeline with optical **Perspective Scaling**, Y-depth sorting, and manifest-driven animations. For a complete field-by-field table of all `scene.yaml` keys, types, and defaults, see the [`scene.yaml` Schema Reference](./scene-schema-reference.md).
 
 ---
 
@@ -19,7 +19,7 @@ A `SceneModel` declares:
 - `id`: Unique scene identifier (missing scenes raise `SceneNotFoundError`).
 - `world_bounds` *(optional)*: Explicit virtual-pixel dimensions (`width > 0`, `height > 0`) for scrolling rooms wider or taller than the virtual canvas.
 - `scenery` (`SceneryModel`): Background, optional foreground, parallax layers, walkbox, drawables, and optional perspective scaling.
-- `player` (`PlayerSceneModel`): Default `start_point` (`PixelPoint`), optional `initial_action`, and named `entrances` mapping incoming scene/entrance IDs to spawn coordinates and facing state.
+- `player` (`PlayerSceneModel`): Default `start_point` (`PixelPoint`), `walkboxes`, optional `initial_action`, named `entrances` mapping incoming scene/entrance IDs to spawn coordinates and facing state, optional `perspective_scaling` / `is_inheriting_perspective`, and opt-in `draw_shadow` (default `false`).
 - `hotspots`: Interactive `HotspotModel` list.
 - `cutscenes` & `initial_cutscene` *(optional)*: Declarative Cutscene `ActionList` definitions and an optional cutscene auto-started upon entering the scene.
 
@@ -122,6 +122,7 @@ Common `DrawingBaseModel` fields:
 - `visible_if`: Conditional visibility expression.
 - `blocks_movement`: Marks the drawable as a walkbox obstacle (with `obstacle_width`, `obstacle_depth_y`).
 - `hotspot`: Optional embedded `HotspotModel` bound directly to the drawable.
+- `draw_shadow` *(on `animated_sprite`, `moving_image`, and `player`)*: Opt-in boolean (default `false`) controlling ground drop-shadow rendering. On every scene load/transition, `SceneTransitionCoordinator` applies `player.draw_shadow` to the player entity so each room can independently enable or suppress the player's shadow.
 
 Rendering is delegated to stateless renderers (`StaticImageRenderer`, `EntitySpriteRenderer`).
 

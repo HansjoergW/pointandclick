@@ -323,6 +323,18 @@ class GameplayAppDriver:
         assert isinstance(entity, MovingEntity), f"MovingEntity '{entity_id}' not found in active scene"
         return float(entity.current_scale)
 
+    def get_player_draw_shadow(self) -> bool:
+        """Return whether the active player entity renders a ground drop shadow."""
+        return bool(self._view.player.draw_shadow)
+
+    def get_entity_draw_shadow(self, *, entity_id: str) -> bool:
+        """Return whether a named moving entity renders a ground drop shadow."""
+        from pacframework.core.scene.entities import MovingEntity
+
+        entity = self._view.scene_manager.get_entity(entity_id=entity_id)
+        assert isinstance(entity, MovingEntity), f"MovingEntity '{entity_id}' not found in active scene"
+        return bool(entity.draw_shadow)
+
     def get_player_action(self) -> str:
         """Return the player entity's effective animation action name (e.g. ``walk``, ``wait``, ``idle``)."""
         player = self._view.player

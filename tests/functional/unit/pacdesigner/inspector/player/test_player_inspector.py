@@ -99,3 +99,31 @@ def test_player_inspector_three_mode_perspective_and_info_notice(qapp: QApplicat
     assert context.scene.player.perspective_scaling is None
     assert context.scene.player.is_inheriting_perspective is True
     assert inspector._perspective_mode_combo.currentData() == "inherit"
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-009-C-005", hash="379ce")
+def test_player_inspector_draw_shadow_checkbox_and_undo_redo(qapp: object) -> None:
+    """Verify PlayerInspector Render drop shadow checkbox defaults False and supports atomic undo/redo."""
+    context = DocumentContext()
+    inspector = PlayerInspector(context=context)
+
+    assert context.scene.player.draw_shadow is False
+    assert inspector._draw_shadow_chk.text() == "Render drop shadow"
+    assert inspector._draw_shadow_chk.isChecked() is False
+    assert context.undo_stack.count() == 0
+
+    inspector._draw_shadow_chk.setChecked(True)
+    assert context.scene.player.draw_shadow is True
+    assert context.undo_stack.count() == 1
+
+    context.undo_stack.undo()
+    inspector.refresh()
+    assert context.scene.player.draw_shadow is False
+    assert inspector._draw_shadow_chk.isChecked() is False
+    assert context.undo_stack.count() == 1
+
+    context.undo_stack.redo()
+    inspector.refresh()
+    assert context.scene.player.draw_shadow is True
+    assert inspector._draw_shadow_chk.isChecked() is True
+    assert context.undo_stack.count() == 1

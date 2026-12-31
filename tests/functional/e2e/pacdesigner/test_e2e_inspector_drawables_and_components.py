@@ -185,3 +185,26 @@ def _verify_ellipse_movement_section(*, driver: DesignerAppDriver) -> None:
     assert ellipse_d.movement.radius_y == 35
     assert ellipse_d.movement.render_y_offset == 28
     assert ellipse_d.movement.render_y_offset_random == 6
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-DSN-003")
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-011", hash="3e1d5")
+def test_inspector_drawing_draw_shadow_default_false_and_undo(designer_driver: DesignerAppDriver) -> None:
+    """UC-DSN-003: DrawingInspector Render drop shadow defaults False and commits atomic undo/redo."""
+    driver = designer_driver
+
+    driver.step("Step 1: Add animated drawing and verify draw_shadow defaults to False")
+    _verify_ellipse_movement_section(driver=driver)
+    bird = driver.context.get_drawing(drawing_id="bird_1")
+    assert bird is not None
+    assert isinstance(bird, AnimatedSpriteDrawingModel)
+    assert bird.draw_shadow is False
+
+    driver.step("Step 2: Toggle Render drop shadow checkbox via DrawingInspector and verify Undo/Redo")
+    driver.set_drawing_draw_shadow(enabled=True)
+    assert bird.draw_shadow is True
+    driver.undo()
+    assert bird.draw_shadow is False
+    driver.redo()
+    assert bird.draw_shadow is True

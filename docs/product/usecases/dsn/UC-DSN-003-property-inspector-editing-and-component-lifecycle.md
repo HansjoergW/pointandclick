@@ -76,3 +76,4 @@ traceability:
 ## 3. Boundary & Error Scenarios
 - Switching rapidly between tree subnodes does not leak or trigger deleted Qt child widget callbacks.
 - Undoing component attachment restores both tree taxonomy and inspector card layout atomically.
+- Toggling `Render drop shadow` in `DrawingInspector` defaults to `False` and supports atomic undo/redo (`F-DSN-INSPECTOR-004-C-011`).

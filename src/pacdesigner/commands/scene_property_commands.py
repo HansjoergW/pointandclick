@@ -86,6 +86,7 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         perspective_scaling: PerspectiveScalingModel | None = None,
         clear_perspective_scaling: bool = False,
         is_inheriting_perspective: bool | None = None,
+        draw_shadow: bool | None = None,
         text: str = "Update Player Properties",
     ) -> None:
         """Initialize UpdatePlayerPropertyCommand.
@@ -97,6 +98,7 @@ class UpdatePlayerPropertyCommand(BaseCommand):
             perspective_scaling: New PerspectiveScalingModel (or None to leave unchanged).
             clear_perspective_scaling: When True, removes perspective scaling from player.
             is_inheriting_perspective: Optional new scene perspective inheritance flag.
+            draw_shadow: Optional new drop-shadow rendering flag.
             text: Command description text.
         """
         super().__init__(context=context, text=text)
@@ -108,6 +110,7 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         self._clear_scaling: bool = clear_perspective_scaling
         self._update_scaling: bool = perspective_scaling is not None or clear_perspective_scaling
         self._new_inherit: bool | None = is_inheriting_perspective
+        self._new_draw_shadow: bool | None = draw_shadow
 
         player = context.scene.player
         self._old_start: PixelPoint | None = player.start_point
@@ -116,6 +119,7 @@ class UpdatePlayerPropertyCommand(BaseCommand):
             player.perspective_scaling.model_copy(deep=True) if player.perspective_scaling else None
         )
         self._old_inherit: bool = player.is_inheriting_perspective
+        self._old_draw_shadow: bool = player.draw_shadow
 
     @override
     def redo(self) -> None:
@@ -126,6 +130,7 @@ class UpdatePlayerPropertyCommand(BaseCommand):
             action=self._new_action,
             scaling=target_scaling,
             is_inheriting_perspective=self._new_inherit,
+            draw_shadow=self._new_draw_shadow,
         )
 
     @override
@@ -136,6 +141,7 @@ class UpdatePlayerPropertyCommand(BaseCommand):
             action=self._old_action,
             scaling=self._old_scaling,
             is_inheriting_perspective=self._old_inherit if self._new_inherit is not None else None,
+            draw_shadow=self._old_draw_shadow if self._new_draw_shadow is not None else None,
         )
 
     def _apply(
@@ -145,6 +151,7 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         action: str | None,
         scaling: PerspectiveScalingModel | None,
         is_inheriting_perspective: bool | None = None,
+        draw_shadow: bool | None = None,
     ) -> None:
         """Apply attributes to player submodel."""
         if start is not None:
@@ -155,6 +162,8 @@ class UpdatePlayerPropertyCommand(BaseCommand):
             self._context.scene.player.perspective_scaling = scaling.model_copy(deep=True) if scaling else None
         if is_inheriting_perspective is not None:
             self._context.scene.player.is_inheriting_perspective = is_inheriting_perspective
+        if draw_shadow is not None:
+            self._context.scene.player.draw_shadow = draw_shadow
         self._context._set_dirty(is_dirty=True)
         self._context.environment_changed.emit()
 
