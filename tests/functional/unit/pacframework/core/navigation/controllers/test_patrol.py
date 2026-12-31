@@ -22,7 +22,7 @@ def test_patrol_path_parsing():
     assert drawing.movement.mode == "pingpong"
     assert len(drawing.movement.waypoints) == 2
     assert drawing.speed == 100.0
-    assert drawing.draw_shadow is False
+    assert drawing.draw_shadow is None
 
     # Test drawing shadow explicit opt-in
     drawing_with_shadow = AnimatedSpriteDrawingModel(

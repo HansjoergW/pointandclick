@@ -2,7 +2,7 @@
 id: TASK-337
 title: Add Sprite Manifest Rendering Defaults and Scene Override Inheritance
 type: task
-status: in_progress
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-337: Add Sprite Manifest Rendering Defaults and Scene Override Inheritance."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-337: Add Sprite Manifest Rendering Defaults and Scene Override Inheritance
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md)
@@ -130,7 +130,7 @@ Allow global default rendering settings (`draw_shadow`, `anchor_offset_y`, `elev
   - [x] **WP5: Demo Game Alignment & User Documentation Sync**
     - Source / Docs: `docs/user/framework/content-author/scenes-and-rendering.md`, `docs/user/framework/content-author/scene-schema-reference.md`, `docs/user/designer/property-inspectors.md`, `demo_game/assets/shared/sprites/player/player.yaml` (showcase `defaults:` if appropriate without breaking existing demo tests)
     - Gate: `poetry run pytest demo_game/tests/` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP6: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP6: Compliance, Independent Audit & Full Quality Gate**
     - Verification: Independent read-only subagent audit against `FW-SCENE-RENDERING`, `DSN-INSPECTOR`, `P-CDE-QT6-*`, and `ARC-LAY`, followed by `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -177,8 +177,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -235,6 +235,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP3:** Extracted reusable `OverrideCheckBoxRow` and `OverrideSpinBoxRow` widgets in `src/pacdesigner/inspector/sprite_visual_override_widgets.py` with two-tier spinner dispatch, `(Inherited)` / `(Override)` indicators, and Reset (`↺`) buttons. Integrated into `PlayerInspector` and `DrawingVisualSection` with atomic `QUndoCommand` reset support and clean YAML omission of inherited (`None`) fields.
 - **WP4:** Added FW and DSN E2E tests covering manifest defaults inheritance, explicit `False`/`0` overrides, inspector Reset-to-Inherit buttons, undo/redo, and clean YAML persistence. Synced `FW-SCENE-RENDERING.md`, `DSN-INSPECTOR.md`, `fw/e2e_coverage.yaml`, `dsn/e2e_coverage.yaml`, and spec marker hashes (`DOC-SPC-002` / `DOC-SPC-006` 0 drift).
 - **WP5:** Documented `SpriteManifestModel.defaults`, 3-tier resolution precedence, and `pacdesigner` inherit/override/reset UX in `scenes-and-rendering.md`, `scene-schema-reference.md`, and `property-inspectors.md`. Showcased explicit `defaults:` block in `demo_game/assets/shared/sprites/player/player.yaml`.
+- **WP6 (Independent Audit):** Independent read-only `research` subagent (`a5fb6dc1-031a-48a3-807f-de951a412903`) audited all changed files against `FW-SCENE-RENDERING`, `DSN-INSPECTOR`, `ARC-LAY`, `P-CDE-QT6-*`, and `docs/user/`. Verdict: **PASS — No defects found.**
 
 ---
 
@@ -244,17 +245,41 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** All framework, designer, E2E, tools, scripts, skills, and demo_game test suites -> `poetry run python run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (104.15s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.32s)
+  [PASS]  Pyright Type Check (Framework) (49.97s)
+  [PASS]  ASE Static Compliance Check (51.64s)
+  [PASS]  Pytest Functional (Framework) (62.87s)
+  [PASS]  Pytest E2E (Scene Designer) (20.89s)
+  [PASS]  Pytest E2E (Framework) (17.47s)
+  [PASS]  Pytest Tools (51.69s)
+  [PASS]  Pytest Repository Scripts (14.73s)
+  [PASS]  Pytest Agent Skills (51.45s)
+  [PASS]  Ruff Format Check (Demo Game) (0.22s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.21s)
+  [PASS]  Pyright Type Check (Demo Game) (7.85s)
+  [PASS]  Pytest Functional (Demo Game) (16.38s)
+  [PASS]  Pytest Compliance (Demo Game) (12.92s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
