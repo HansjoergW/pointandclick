@@ -17,6 +17,10 @@ from pacframework.core.navigation.geometry import Point
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.core.scene.drawings import DrawingBaseModel, PerspectiveScalingModel, resolve_perspective_scaling
 from pacframework.exceptions import EngineError
+from pacframework.rendering.animation.models import (
+    load_sprite_manifest_defaults,
+    resolve_sprite_visuals,
+)
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
@@ -91,14 +95,16 @@ def _resolve_moving_image_projection(
         base_scale=base_scale,
         perspective=perspective_scaling,
     )
+    effective_anchor_offset_y = float(config.anchor_offset_y if config.anchor_offset_y is not None else 0)
+    effective_elevation = float(config.elevation if config.elevation is not None else 0)
     draw_x, draw_y, scaled_w, scaled_h = calculate_entity_sprite_rect(
         x=spawn.x,
         y=spawn.y,
         frame_width=float(config.width),
         frame_height=float(config.height),
         scale=effective_scale,
-        anchor_offset_y=float(config.anchor_offset_y),
-        elevation=float(config.elevation),
+        anchor_offset_y=effective_anchor_offset_y,
+        elevation=effective_elevation,
     )
     drawbox = PixelBoundingBox(
         bottom_left=PixelPoint(x=round(draw_x), y=round(draw_y)),
@@ -108,7 +114,7 @@ def _resolve_moving_image_projection(
         create_projected_movement_gizmo(
             movement=config.movement,
             scene_height=scene_height,
-            elevation=float(config.elevation),
+            elevation=effective_elevation,
             context=context,
             drawing_id=drawing_id,
         )
@@ -137,8 +143,8 @@ def project_static_image_drawing(
     base_scale = 1.0
     perspective_scaling = None
     draw_shadow = False
-    elevation = float(config.elevation)
-    anchor_offset_y = float(config.anchor_offset_y)
+    elevation = float(config.elevation if config.elevation is not None else 0)
+    anchor_offset_y = float(config.anchor_offset_y if config.anchor_offset_y is not None else 0)
     moving_spawn: Point | None = None
 
     if isinstance(config, MovingImageDrawingModel):
@@ -285,18 +291,27 @@ def project_animated_sprite_drawing(
         pivot = QPointF(0.0, 0.0)
 
     resolved_manifest = context.resolve_asset_path(relative_path=config.image)
+    manifest_defaults = (
+        load_sprite_manifest_defaults(manifest_path=resolved_manifest) if resolved_manifest is not None else None
+    )
+    resolved_visuals = resolve_sprite_visuals(
+        draw_shadow=config.draw_shadow,
+        anchor_offset_y=config.anchor_offset_y,
+        elevation=config.elevation,
+        manifest_defaults=manifest_defaults,
+    )
     animated_drawing = AnimatedDrawing(
         manifest_path=resolved_manifest,
         drawbox=config.drawbox,
-        draw_shadow=config.draw_shadow,
-        anchor_offset_y=float(config.anchor_offset_y),
-        elevation=float(config.elevation),
+        draw_shadow=resolved_visuals.draw_shadow,
+        anchor_offset_y=float(resolved_visuals.anchor_offset_y),
+        elevation=float(resolved_visuals.elevation),
         frame_index=0,
     )
     movement_gizmo = create_projected_movement_gizmo(
         movement=config.movement,
         scene_height=scene_height,
-        elevation=float(config.elevation),
+        elevation=float(resolved_visuals.elevation),
         context=context,
         drawing_id=drawing_id,
     )

@@ -347,3 +347,59 @@ def test_create_player_element_propagates_draw_shadow(qapp: object, tmp_path: Pa
     shadow_elem = create_player_element(context=shadow_ctx, scene_height=360.0)
     assert shadow_elem is not None
     assert shadow_elem._drawing._draw_shadow is True
+
+
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-005-C-005", hash="7590d")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-005-C-006", hash="a0db0")
+def test_create_player_element_inherits_manifest_defaults_and_applies_scene_overrides(
+    qapp: object, tmp_path: Path
+) -> None:
+    """create_player_element resolves Player manifest defaults and respects explicit scene overrides."""
+    player_dir = tmp_path / "assets" / "shared" / "sprites" / "player"
+    player_dir.mkdir(parents=True)
+    (player_dir / "player.yaml").write_text(
+        "sprite_id: player\n"
+        "image: player.png\n"
+        "frame_size:\n  width: 64\n  height: 64\n"
+        "defaults:\n  draw_shadow: true\n  anchor_offset_y: 12\n  elevation: 25\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    wb = WalkboxModel(
+        id="main",
+        polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=100, y=0), PixelPoint(x=100, y=100)]),
+    )
+    inherited_scene = SceneModel(
+        id="room_inherited",
+        scenery=SceneryModel(drawings=[]),
+        player=PlayerSceneModel(start_point=PixelPoint(x=50, y=50), walkboxes=[wb]),
+        hotspots=[],
+    )
+    ctx_inherited = DocumentContext(scene=inherited_scene)
+    ctx_inherited.set_project_root(project_root=tmp_path)
+    elem_inherited = create_player_element(context=ctx_inherited, scene_height=360.0)
+    assert elem_inherited is not None
+    assert elem_inherited._drawing._draw_shadow is True
+    assert elem_inherited._drawing.anchor_offset_y == 12.0
+    assert elem_inherited._drawing.elevation == 25.0
+
+    override_scene = SceneModel(
+        id="room_override",
+        scenery=SceneryModel(drawings=[]),
+        player=PlayerSceneModel(
+            start_point=PixelPoint(x=50, y=50),
+            walkboxes=[wb],
+            draw_shadow=False,
+            anchor_offset_y=0,
+            elevation=0,
+        ),
+        hotspots=[],
+    )
+    ctx_override = DocumentContext(scene=override_scene)
+    ctx_override.set_project_root(project_root=tmp_path)
+    elem_override = create_player_element(context=ctx_override, scene_height=360.0)
+    assert elem_override is not None
+    assert elem_override._drawing._draw_shadow is False
+    assert elem_override._drawing.anchor_offset_y == 0.0
+    assert elem_override._drawing.elevation == 0.0

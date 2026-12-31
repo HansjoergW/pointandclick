@@ -153,3 +153,66 @@ def test_project_moving_image_drawing_resolves_object_sheet_subregion(qapp: obje
     pix = element.drawing.get_pixmap()
     assert pix is not None
     assert (pix.width(), pix.height()) == (24, 14)
+
+
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-005-C-005", hash="7590d")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-005-C-006", hash="a0db0")
+def test_project_animated_sprite_drawing_inherits_manifest_defaults_and_overrides(
+    qapp: object, tmp_path: Path
+) -> None:
+    """project_animated_sprite_drawing resolves manifest defaults and explicit scene overrides."""
+    from pacdesigner.canvaspane.drawing.animated_drawing import AnimatedDrawing
+    from pacdesigner.canvaspane.registries.drawing_strategies import project_animated_sprite_drawing
+    from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
+    from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+
+    sprites_dir = tmp_path / "assets" / "shared" / "sprites" / "bat"
+    sprites_dir.mkdir(parents=True)
+    (sprites_dir / "bat.yaml").write_text(
+        "sprite_id: bat\n"
+        "image: bat.png\n"
+        "frame_size:\n  width: 32\n  height: 32\n"
+        "defaults:\n  draw_shadow: true\n  anchor_offset_y: 8\n  elevation: 90\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    context = DocumentContext()
+    context.set_project_root(project_root=tmp_path)
+
+    inherited = AnimatedSpriteDrawingModel(
+        id="bat_1",
+        image="shared/sprites/bat/bat.yaml",
+        movement=StationaryMovementConfig(type="stationary", position=PixelPoint(x=200, y=100)),
+    )
+    elem_inherited = project_animated_sprite_drawing(
+        config=inherited,
+        context=context,
+        drawing_id="bat_1",
+        scene_height=480.0,
+        layer_visible=True,
+    )
+    assert isinstance(elem_inherited.drawing, AnimatedDrawing)
+    assert elem_inherited.drawing.draw_shadow is True
+    assert elem_inherited.drawing.anchor_offset_y == 8.0
+    assert elem_inherited.drawing.elevation == 90.0
+
+    overridden = AnimatedSpriteDrawingModel(
+        id="bat_2",
+        image="shared/sprites/bat/bat.yaml",
+        movement=StationaryMovementConfig(type="stationary", position=PixelPoint(x=200, y=100)),
+        draw_shadow=False,
+        anchor_offset_y=0,
+        elevation=15,
+    )
+    elem_override = project_animated_sprite_drawing(
+        config=overridden,
+        context=context,
+        drawing_id="bat_2",
+        scene_height=480.0,
+        layer_visible=True,
+    )
+    assert isinstance(elem_override.drawing, AnimatedDrawing)
+    assert elem_override.drawing.draw_shadow is False
+    assert elem_override.drawing.anchor_offset_y == 0.0
+    assert elem_override.drawing.elevation == 15.0

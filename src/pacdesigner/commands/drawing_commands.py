@@ -514,7 +514,7 @@ class UpdateDrawingShadowCommand(BaseCommand):
         *,
         context: "DocumentContext",
         drawing_id: str,
-        draw_shadow: bool,
+        draw_shadow: bool | None,
         text: str = "Toggle Drawing Drop Shadow",
     ) -> None:
         """Initialize UpdateDrawingShadowCommand.
@@ -522,23 +522,27 @@ class UpdateDrawingShadowCommand(BaseCommand):
         Args:
             context: Reference to DocumentContext.
             drawing_id: Identifier of the target drawing.
-            draw_shadow: New drop-shadow rendering flag.
+            draw_shadow: New drop-shadow rendering flag, or ``None`` to inherit from manifest defaults.
             text: Human-readable command description.
         """
         super().__init__(context=context, text=text)
         self._drawing_id: str = drawing_id
-        self._new_draw_shadow: bool = bool(draw_shadow)
-        self._old_draw_shadow: bool = False
+        self._new_draw_shadow: bool | None = bool(draw_shadow) if draw_shadow is not None else None
+        self._old_draw_shadow: bool | None = None
 
         drawing = self._context.get_drawing(drawing_id=drawing_id)
         if isinstance(drawing, (AnimatedSpriteDrawingModel, MovingImageDrawingModel)):
             self._old_draw_shadow = drawing.draw_shadow
 
-    def _apply_shadow(self, *, draw_shadow: bool) -> None:
+    def _apply_shadow(self, *, draw_shadow: bool | None) -> None:
         """Apply draw_shadow flag to the target drawing and emit drawing_changed."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
-        if isinstance(drawing, (AnimatedSpriteDrawingModel, MovingImageDrawingModel)):
+        if isinstance(drawing, AnimatedSpriteDrawingModel):
             drawing.draw_shadow = draw_shadow
+            self._context._set_dirty(is_dirty=True)
+            self._context.drawing_changed.emit(self._drawing_id)
+        elif isinstance(drawing, MovingImageDrawingModel):
+            drawing.draw_shadow = bool(draw_shadow) if draw_shadow is not None else False
             self._context._set_dirty(is_dirty=True)
             self._context.drawing_changed.emit(self._drawing_id)
 
@@ -562,9 +566,13 @@ class UpdateDrawingVerticalOffsetsCommand(BaseCommand):
         context: "DocumentContext",
         drawing_id: str,
         anchor_offset_y: int | None = None,
+        clear_anchor_offset_y: bool = False,
         elevation: int | None = None,
+        clear_elevation: bool = False,
         old_anchor_offset_y: int | None = None,
+        has_old_anchor_offset_y: bool = False,
         old_elevation: int | None = None,
+        has_old_elevation: bool = False,
         text: str = "Update Drawing Vertical Offsets",
     ) -> None:
         """Initialize UpdateDrawingVerticalOffsetsCommand.
@@ -572,31 +580,44 @@ class UpdateDrawingVerticalOffsetsCommand(BaseCommand):
         Args:
             context: Reference to DocumentContext.
             drawing_id: Identifier of the target drawing.
-            anchor_offset_y: Optional new vertical anchor offset in pixels.
-            elevation: Optional new hover elevation in virtual pixels.
+            anchor_offset_y: Optional new vertical anchor offset override in pixels.
+            clear_anchor_offset_y: When True, clears anchor_offset_y override back to None (inherit).
+            elevation: Optional new hover elevation override in virtual pixels.
+            clear_elevation: When True, clears elevation override back to None (inherit).
             old_anchor_offset_y: Optional explicit baseline anchor_offset_y (for two-tier preview commits).
+            has_old_anchor_offset_y: When True, uses ``old_anchor_offset_y`` even when it is ``None``.
             old_elevation: Optional explicit baseline elevation (for two-tier preview commits).
+            has_old_elevation: When True, uses ``old_elevation`` even when it is ``None``.
             text: Human-readable command description.
         """
         super().__init__(context=context, text=text)
         self._drawing_id: str = drawing_id
         self._new_anchor_offset_y: int | None = anchor_offset_y
+        self._clear_anchor_offset_y: bool = clear_anchor_offset_y
+        self._update_anchor_offset_y: bool = anchor_offset_y is not None or clear_anchor_offset_y
+
         self._new_elevation: int | None = elevation
+        self._clear_elevation: bool = clear_elevation
+        self._update_elevation: bool = elevation is not None or clear_elevation
 
         drawing = self._context.get_drawing(drawing_id=drawing_id)
-        current_anchor = drawing.anchor_offset_y if drawing is not None else 0
-        current_elevation = drawing.elevation if drawing is not None else 0
-        self._old_anchor_offset_y: int = old_anchor_offset_y if old_anchor_offset_y is not None else current_anchor
-        self._old_elevation: int = old_elevation if old_elevation is not None else current_elevation
+        current_anchor: int | None = drawing.anchor_offset_y if drawing is not None else None
+        current_elevation: int | None = drawing.elevation if drawing is not None else None
+        self._old_anchor_offset_y: int | None = (
+            old_anchor_offset_y if (has_old_anchor_offset_y or old_anchor_offset_y is not None) else current_anchor
+        )
+        self._old_elevation: int | None = (
+            old_elevation if (has_old_elevation or old_elevation is not None) else current_elevation
+        )
 
     def _apply_offsets(self, *, anchor_offset_y: int | None, elevation: int | None) -> None:
         """Apply vertical offsets to the target drawing and emit drawing_changed."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if drawing is None:
             return
-        if anchor_offset_y is not None:
+        if self._update_anchor_offset_y:
             drawing.anchor_offset_y = anchor_offset_y
-        if elevation is not None:
+        if self._update_elevation:
             drawing.elevation = elevation
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)
@@ -604,12 +625,14 @@ class UpdateDrawingVerticalOffsetsCommand(BaseCommand):
     @override
     def redo(self) -> None:
         """Apply the new vertical offsets."""
-        self._apply_offsets(anchor_offset_y=self._new_anchor_offset_y, elevation=self._new_elevation)
+        target_anchor = None if self._clear_anchor_offset_y else self._new_anchor_offset_y
+        target_elevation = None if self._clear_elevation else self._new_elevation
+        self._apply_offsets(anchor_offset_y=target_anchor, elevation=target_elevation)
 
     @override
     def undo(self) -> None:
         """Restore the previous vertical offsets."""
         self._apply_offsets(
-            anchor_offset_y=self._old_anchor_offset_y if self._new_anchor_offset_y is not None else None,
-            elevation=self._old_elevation if self._new_elevation is not None else None,
+            anchor_offset_y=self._old_anchor_offset_y,
+            elevation=self._old_elevation,
         )
