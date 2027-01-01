@@ -5,7 +5,7 @@ title: "Framework Content Validation, Pytest Plugin & Hygiene Advisories"
 type: specification
 status: ACTIVE
 description: "Defines the zero-boilerplate pytest plugin (CLI options, fixtures, and auto-discovery), hard content integrity validators (config, assets, scenes, items, Ink story, extended i18n, and optional pre-production doc-to-asset sync), and non-blocking PACContentAdvisoryWarning hygiene checks in pacframework.testing."
-last_updated: 2026-12-29
+last_updated: 2027-01-01
 tags: [specification, framework, testing, pytest, validation, advisories, i18n, ink]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -73,6 +73,7 @@ Deterministic hard validators verify cross-file structural integrity across game
 | `F-FW-TESTING-002-C-006` | `validate_object_sheet_manifests` (`DOC-OBJ-001`) discovers `Object-Sheet Manifest` files under `assets/shared/objects/` and `assets/scenes/**/objects/`, validates `ObjectSheetManifestModel`, verifies backing PNG existence, and verifies via Pillow that every `ObjectRegionModel` `(x, y, width, height)` lies strictly within the backing PNG dimensions. | `IMPLEMENTED` | `true` | `102c5` |
 | `F-FW-TESTING-002-C-007` | `validate_sprite_manifests` (`DOC-SPR-001`) discovers `Sprite-Sheet Manifest` files under `assets/shared/sprites/` and `assets/scenes/**/sprites/` (skipping `*_definition.{yaml,yml,json}`), validates `SpriteManifestModel`, verifies backing PNG existence, and checks that all declared frame grid coordinates fit within the backing PNG dimensions. | `IMPLEMENTED` | `true` | `5fc2d` |
 | `F-FW-TESTING-002-C-008` | `validate_parallax_layer_coverage` (`DOC-PRX-001`) inspects every discovered Scene Bundle's `scenery.layers` via Pillow and `calculate_parallax_layer_size` and fails if any non-repeating full-span background layer (`z_index < 0`, `visible_if is None`, zero axis offset) has insufficient world-space coverage for the camera scroll span (`scaled_w < virtual_width + max(0, (world_width - virtual_width) * scroll_factor_x)` for X when `not repeat_x`, and symmetrically for Y when `world_height > virtual_height` and `not repeat_y`). | `IMPLEMENTED` | `true` | `64852` |
+| `F-FW-TESTING-002-C-009` | `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) include `ink:<knot>` payloads declared in `ItemModel.look_action` and `GameplayConfig.fallback_look_payload` so item-examine and fallback-look knots are validated for existence and not flagged as unreferenced. | `DEFINED` | `false` | `28bba` |
 
 ---
 

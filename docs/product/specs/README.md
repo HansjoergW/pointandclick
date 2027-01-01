@@ -171,7 +171,7 @@ graph TD
 | `fw` | `[FW-CLI](./fw/FW-CLI.md)` | Framework Developer CLI Tooling (info, schema, preview, sprite, docs) | `ACTIVE` | 5 | [FW-CLI.md](./fw/FW-CLI.md) |
 | `fw` | `[FW-ENGINE-BOOTSTRAP](./fw/FW-ENGINE-BOOTSTRAP.md)` | Framework Engine Bootstrap, Configuration, Registries & Event Bus | `ACTIVE` | 8 | [FW-ENGINE-BOOTSTRAP.md](./fw/FW-ENGINE-BOOTSTRAP.md) |
 | `fw` | `[FW-I18N](./fw/FW-I18N.md)` | Framework Internationalization, Localization & Catalog Validation | `ACTIVE` | 4 | [FW-I18N.md](./fw/FW-I18N.md) |
-| `fw` | `[FW-INTERACTION-INVENTORY](./fw/FW-INTERACTION-INVENTORY.md)` | Framework Interactions, Hotspots, Inventory & Command Dispatch | `ACTIVE` | 7 | [FW-INTERACTION-INVENTORY.md](./fw/FW-INTERACTION-INVENTORY.md) |
+| `fw` | `[FW-INTERACTION-INVENTORY](./fw/FW-INTERACTION-INVENTORY.md)` | Framework Interactions, Hotspots, Inventory & Command Dispatch | `ACTIVE` | 8 | [FW-INTERACTION-INVENTORY.md](./fw/FW-INTERACTION-INVENTORY.md) |
 | `fw` | `[FW-LPC-CLI](./fw/FW-LPC-CLI.md)` | LPC Sprite Creator CLI & Asset Setup | `active` | 2 | [FW-LPC-CLI.md](./fw/FW-LPC-CLI.md) |
 | `fw` | `[FW-NARRATIVE-CUTSCENES](./fw/FW-NARRATIVE-CUTSCENES.md)` | Framework Narrative Execution, Ink Events & Cutscene ActionLists | `ACTIVE` | 5 | [FW-NARRATIVE-CUTSCENES.md](./fw/FW-NARRATIVE-CUTSCENES.md) |
 | `fw` | `[FW-NAVIGATION-MOVEMENT](./fw/FW-NAVIGATION-MOVEMENT.md)` | Framework Walkbox Navigation, A* Pathfinding & Movement Controllers | `ACTIVE` | 4 | [FW-NAVIGATION-MOVEMENT.md](./fw/FW-NAVIGATION-MOVEMENT.md) |
@@ -179,7 +179,7 @@ graph TD
 | `fw` | `[FW-SAVEGAME](./fw/FW-SAVEGAME.md)` | Framework Savegame Persistence, Slots & State Restoration | `ACTIVE` | 4 | [FW-SAVEGAME.md](./fw/FW-SAVEGAME.md) |
 | `fw` | `[FW-SCENE-RENDERING](./fw/FW-SCENE-RENDERING.md)` | Framework Scene Structure, Layered Rendering & Sprite Animation | `ACTIVE` | 7 | [FW-SCENE-RENDERING.md](./fw/FW-SCENE-RENDERING.md) |
 | `fw` | `[FW-TESTING](./fw/FW-TESTING.md)` | Framework Content Validation, Pytest Plugin & Hygiene Advisories | `ACTIVE` | 5 | [FW-TESTING.md](./fw/FW-TESTING.md) |
-| `fw` | `[FW-UI-HUD](./fw/FW-UI-HUD.md)` | Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks | `ACTIVE` | 7 | [FW-UI-HUD.md](./fw/FW-UI-HUD.md) |
+| `fw` | `[FW-UI-HUD](./fw/FW-UI-HUD.md)` | Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks | `ACTIVE` | 8 | [FW-UI-HUD.md](./fw/FW-UI-HUD.md) |
 | `fw` | `[FW-VIEWPORT-CAMERA](./fw/FW-VIEWPORT-CAMERA.md)` | Framework Virtual Viewport, Letterboxing & 2D Camera System | `ACTIVE` | 4 | [FW-VIEWPORT-CAMERA.md](./fw/FW-VIEWPORT-CAMERA.md) |
 | `game` | `[GAME-PLAYFLOW-SHOWCASE](./game/GAME-PLAYFLOW-SHOWCASE.md)` | Demo Game Interactions, Inventory, Narrative, Cutscenes, UI & i18n Showcase | `ACTIVE` | 5 | [GAME-PLAYFLOW-SHOWCASE.md](./game/GAME-PLAYFLOW-SHOWCASE.md) |
 | `game` | `[GAME-WORLD-SHOWCASE](./game/GAME-WORLD-SHOWCASE.md)` | Demo Game World, Rendering, Navigation & Spatial Audio Showcase | `ACTIVE` | 6 | [GAME-WORLD-SHOWCASE.md](./game/GAME-WORLD-SHOWCASE.md) |
