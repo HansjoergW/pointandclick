@@ -5,7 +5,7 @@ title: "Framework Interactions, Hotspots, Inventory & Command Dispatch"
 type: specification
 status: ACTIVE
 description: "Defines scene hotspot detection and conditional visibility, walk-to-interact execution, prefix-based hotspot action dispatch, inventory item management and narrative synchronization, item-on-hotspot workflows, and presentation command dispatch."
-last_updated: 2026-12-27
+last_updated: 2027-01-01
 tags: [specification, framework, interactions, hotspots, inventory, commands]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -20,7 +20,7 @@ related_specs:
 ## Context
 
 ### Scope & Boundaries
-- **In Scope:** Declarative `HotspotModel` definitions (static polygon, entity-attached dynamic, and embedded scenery hotspots), conditional interactivity (`enabled`, `visible_if`), walk-to-interact routing (`SceneInteractionHandler`), action payload resolution and prefix-based `HotspotActionRegistry` dispatching (`InteractionCoordinator`), inventory database and runtime state (`InventoryManager`, `ItemModel`, `InventoryStateModel`), canonical `item.<id>` to narrative variable naming, event-driven item selection, item-on-hotspot and item-on-item combination workflows, and presentation `CommandDispatcher` with built-in `GameCommand` implementations.
+- **In Scope:** Declarative `HotspotModel` definitions (static polygon, entity-attached dynamic, and embedded scenery hotspots), conditional interactivity (`enabled`, `visible_if`), walk-to-interact routing (`SceneInteractionHandler`), `two_button` and `single_click` interaction modes with explicit verb dispatch (`HotspotClickedEvent.verb`), action payload resolution and prefix-based `HotspotActionRegistry` dispatching (`InteractionCoordinator`), inventory database and runtime state (`InventoryManager`, `ItemModel`, `InventoryStateModel`), canonical `item.<id>` to narrative variable naming, event-driven item selection, item-on-hotspot, item-on-item combination, and inventory item examine (`ItemExaminedEvent`) workflows, and presentation `CommandDispatcher` with built-in `GameCommand` implementations.
 - **Out of Scope:** Ink dialogue evaluation and Cutscene ActionList sequencing (`SPEC-FW-NARRATIVE-CUTSCENES`), visual HUD bars, tooltips, and modal dialog rendering (`SPEC-FW-UI-HUD`), walkbox A* pathfinding algorithms (`SPEC-FW-NAVIGATION-MOVEMENT`), and scene asset rendering (`SPEC-FW-SCENE-RENDERING`).
 
 ### Narrative Story
@@ -151,6 +151,24 @@ Players combine two owned Inventory Items directly in the inventory bar via `Ite
 | `F-FW-INTERACTION-INVENTORY-007-C-002` | `InventoryManager.get_combination_action(item_a=..., item_b=...)` resolves order-independent `InventoryDatabaseModel.combinations` entries (`(a, b)` matches `(b, a)`), returning the configured `action` payload string or `None` when no rule matches. | `IMPLEMENTED` | `true` | `477f2` |
 | `F-FW-INTERACTION-INVENTORY-007-C-003` | `InteractionCoordinator` subscribes to `ItemCombinedEvent(source_item_id, target_item_id)`, dispatches a matched combination payload through `HotspotActionRegistry` (`speaker_name=None`), and publishes `ClearSelectedItemRequestedEvent` on every attempt (matched or unmatched). | `IMPLEMENTED` | `true` | `534ac` |
 | `F-FW-INTERACTION-INVENTORY-007-C-004` | When no combination rule matches `(source_item_id, target_item_id)`, `InteractionCoordinator` plays `AudioConfig.action_failed_sound` if configured and publishes `TriggerDialogRequestedEvent` (`speaker_name=None`) using `PACGameConfig.fallback_combine_item_payload` (falling back to `PACGameConfig.fallback_use_item_payload` when `None`). | `IMPLEMENTED` | `true` | `a068b` |
+
+---
+
+### F-FW-INTERACTION-INVENTORY-008: Two-Button Interaction Mode, Explicit Verb Dispatch & Inventory Item Examine
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `e9005`
+
+In `two_button` interaction mode, players invoke primary Hotspot interactions with Left-Click and examine Hotspots or owned Inventory Items with Right-Click, dispatching explicit verbs through `HotspotClickedEvent`, `ItemExaminedEvent`, and `InteractionCoordinator`.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-INTERACTION-INVENTORY-008-C-001` | `HotspotClickedEvent` carries an optional `verb` field (string or `None`, defaulting to `None`); when `verb` is provided and no Inventory Item is selected, `InteractionCoordinator` resolves `hotspot.actions.get(verb)` directly instead of auto-selecting by default priority order, falling back to `GameplayConfig.fallback_look_payload` (or a no-op if `None`) when `verb == "look"` is absent. | `DEFINED` | `false` | `3da03` |
+| `F-FW-INTERACTION-INVENTORY-008-C-002` | In `two_button` mode (`GameplayConfig.interaction_mode == "two_button"`), Left-Click on a Hotspot resolves the primary verb in priority order (`talk`, `use`, `walk`, falling back to `look` only if no higher-priority verb is declared, or the first non-item action key) when no Inventory Item is selected, and applies the selected Inventory Item when one is active. | `DEFINED` | `false` | `4ec24` |
+| `F-FW-INTERACTION-INVENTORY-008-C-003` | In `two_button` mode, Right-Click while an Inventory Item is selected publishes `ClearSelectedItemRequestedEvent` without triggering any Hotspot action; when no Inventory Item is selected, Right-Click on a Hotspot dispatches `verb="look"` (respecting `GameplayConfig.walk_to_on_look`, defaulting to `False` so `look` executes immediately without walking to `hotspot.walk_to`). | `DEFINED` | `false` | `4440d` |
+| `F-FW-INTERACTION-INVENTORY-008-C-004` | In `single_click` mode (`GameplayConfig.interaction_mode == "single_click"`), Left-Click retains legacy priority auto-resolution (`talk`, `use`, `look`, `walk`) with `verb=None` and Right-Click only clears an active Inventory Item selection. | `DEFINED` | `false` | `681aa` |
+| `F-FW-INTERACTION-INVENTORY-008-C-005` | Right-clicking an Inventory Item in `DefaultInventoryUI` while no Inventory Item is selected publishes `ItemExaminedEvent(item_id=...)`; `InteractionCoordinator` handles `ItemExaminedEvent` by dispatching optional `ItemModel.look_action` via `HotspotActionRegistry` (`speaker_name=None`) or publishing `TriggerDialogRequestedEvent` with the localized `ItemModel.description` (or `fallback_look_payload` when description is empty). | `DEFINED` | `false` | `b06fb` |
 
 ---
 

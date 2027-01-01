@@ -5,7 +5,7 @@ title: "Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks"
 type: specification
 status: ACTIVE
 description: "Defines PriorityUIManager Z-ordering and input routing, modal focus stack with automatic gameplay pause, edge-hover HUD visibility control, built-in inventory/menu/dialogue/pause/save-load UI sections, and dual canvas plus arcade.gui extension hooks."
-last_updated: 2026-12-27
+last_updated: 2027-01-01
 tags: [specification, framework, ui, hud, modals, arcade-gui, protocols]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -19,7 +19,7 @@ related_specs:
 ## Context
 
 ### Scope & Boundaries
-- **In Scope:** `PriorityUIManager` Z-order layering and event routing, modal focus stack (`push_modal`, `pop_modal`, `has_active_modal`) and gameplay pause integration, `HUDVisibilityController` edge-hover trigger/hysteresis zones and dialogue suppression, built-in HUD and modal overlays (`DefaultInventoryUI`, `InventoryLayout`, `DefaultMenuUI`, `DefaultDialogUI`, `PauseModalUI`, `SaveLoadModalUI`, `SaveSlotCard`), scene debug overlay rendering (`SceneDebugRenderer`), and custom UI extensibility via `UIElementProtocol`, specialized `*UIProtocol` contracts, `UIContainer`, and `ArcadeGUIElement`.
+- **In Scope:** `PriorityUIManager` Z-order layering and event routing, modal focus stack (`push_modal`, `pop_modal`, `has_active_modal`) and gameplay pause integration, `HUDVisibilityController` edge-hover trigger/hysteresis zones and dialogue suppression, built-in HUD and modal overlays (`DefaultInventoryUI`, `InventoryLayout`, `DefaultMenuUI`, `DefaultDialogUI`, `DefaultCursorUI`, `PauseModalUI`, `SaveLoadModalUI`, `SaveSlotCard`), context-aware hover cursor rendering and world hotspot hover tooltips, scene debug overlay rendering (`SceneDebugRenderer`), and custom UI extensibility via `UIElementProtocol`, specialized `*UIProtocol` contracts (`CursorUIProtocol`), `UIContainer`, and `ArcadeGUIElement`.
 - **Out of Scope:** Inventory data persistence and item-on-hotspot action rules (`SPEC-FW-INTERACTION-INVENTORY`), Ink knot evaluation and cutscene state machines (`SPEC-FW-NARRATIVE-CUTSCENES`), screen-to-GUI and screen-to-world coordinate projection math (`SPEC-FW-VIEWPORT-CAMERA`), and savegame file serialization format (covered by platform services specifications).
 
 ### Narrative Story
@@ -146,6 +146,23 @@ The framework provides a standalone, minimal default startup `PACMainMenuView` (
 | `F-FW-UI-HUD-007-C-002` | Activating Play transitions into `PACGameplayView` via `on_play`, activating Load opens `SaveLoadModalUI` in `LOAD` mode and delegates confirmed slot selection to `on_load_slot(slot_id)` (with `ESCAPE` returning to the menu), and activating Quit invokes `on_quit` (or closes the active window). | `IMPLEMENTED` | `true` | `fbe01` |
 | `F-FW-UI-HUD-007-C-003` | The Language action cycles through `LocalizationManager.get_available_languages()` via `set_language(...)`, refreshes menu button labels live, and is hidden when one or fewer languages are configured. | `IMPLEMENTED` | `true` | `82fac` |
 | `F-FW-UI-HUD-007-C-004` | Game developers can replace `PACMainMenuView` with any custom `arcade.View` conforming to `MainMenuViewProtocol` through `GameEnvironmentBuilder.with_main_menu_view(main_menu_factory=...)` without modifying framework internals. | `IMPLEMENTED` | `true` | `1cc93` |
+
+---
+
+### F-FW-UI-HUD-008: Context-Aware Hover Cursor & World Hotspot Tooltip
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `bb29e`
+
+Moving the pointer across the gameplay scene dynamically tracks the topmost active Hotspot, renders a context-aware cursor icon reflecting the resolved interaction verb or selected Inventory Item, and displays a lightweight world hover tooltip with optional LMB/RMB verb hints.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-FW-UI-HUD-008-C-001` | `PACGameplayView` / `SceneSection` resolves the topmost active `HotspotModel` under the pointer on mouse motion (skipping hover updates and resetting to `default` cursor state while a modal overlay, active dialogue, or active cutscene ActionList is running) and computes the active cursor state (`default`, `walk`, `look`, `use`, `talk`, `exit`, or `item`): an active Inventory Item maps to `item`; a hovered Hotspot whose resolved primary action payload starts with `change_scene:` maps to `exit`, otherwise to its resolved primary verb (`talk`, `use`, `walk`, `look`); walkable ground outside Hotspots maps to `walk`, and non-walkable empty space maps to `default`. | `DEFINED` | `false` | `007bf` |
+| `F-FW-UI-HUD-008-C-002` | `DefaultCursorUI` (conforming to `CursorUIProtocol` and registered at top visual priority in `PriorityUIManager`, remaining active in `Scene Debug View`) renders the configured custom cursor texture from `CursorConfig` (with integer `pivot_offset`) or a built-in programmatic vector fallback icon when no custom asset is configured, and renders the selected Inventory Item icon attached to the pointer when an item is active; when custom cursor rendering is active, the OS cursor is hidden over the gameplay canvas and restored when leaving or when `CursorConfig.enabled` is `False`. | `DEFINED` | `false` | `8104c` |
+| `F-FW-UI-HUD-008-C-003` | When `CursorConfig.show_hover_tooltip` is `True` and the pointer hovers an active Hotspot (with no modal, dialogue, or cutscene ActionList active), `DefaultCursorUI` renders a viewport-clamped hover tooltip displaying the localized Hotspot `name` (`name_key` via `LocalizationManager`, falling back to `name`), or `"Use <Item> on <Hotspot>"` when an Inventory Item is selected, alongside optional compact LMB/RMB verb hints when `CursorConfig.show_verb_hints` is `True` in `two_button` mode. | `DEFINED` | `false` | `cb8bd` |
+| `F-FW-UI-HUD-008-C-004` | Game developers can replace `DefaultCursorUI` with a custom implementation conforming to `CursorUIProtocol` through `UIContainer` and `GameUIBuilder` without modifying `PACGameplayView`. | `DEFINED` | `false` | `f97bd` |
 
 ---
 
