@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-341: Implement Two-Button Interaction Mode and Context-Aware Hover Cursor
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-ENGINE-BOOTSTRAP.md](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md), [FW-INTERACTION-INVENTORY.md](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md), [FW-UI-HUD.md](../../../product/specs/fw/FW-UI-HUD.md), [FW-TESTING.md](../../../product/specs/fw/FW-TESTING.md)
@@ -368,29 +368,35 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 100 agent steps
+- **Phases (Tools & Turns):** Prep: 16 tools (2 user turns) | Impl: 262 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 20 calls (before first code edit) | Prep Orient: 16 calls
+- **Total Tool Invocations:** 278
+- **Top Tools:** `edit_file`: 87 (31.3%), `read_file`: 84 (30.2%), `run_command`: 39 (14.0%), `call_mcp_tool`: 27 (9.7%), `update_focus`: 24 (8.6%)
+- **Code Churn:** +3469 / -1090 lines (Net: +2379, Total: 4559 across 67 files)
+- **Read-to-Write Ratio:** 1.30 | **AST-to-View Ratio:** 0.32 | **Targeted Inspection Ratio:** 0.33
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `game_config.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py`
+  - `gameplay_view.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py`
+  - `environment_builder.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacframework/builder/environment_builder.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (4x on 'game_config.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'environment_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (20 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Frequent file re-editing detected (16 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited `docs/engineering/lessons_learned.md` for `TASK-341` (no recurring active pitfalls triggered; 15/15 full QA gate passed on first run).
+- When introducing new Arcade `View` callbacks (e.g. `on_mouse_leave`) or spec-mandated non-prefixed YAML config booleans (e.g. `walk_to_on_look`), check `pyproject.toml` (`[tool.compliance.parameter_encapsulation]`) and `CDE-PYT-016` `ESTABLISHED_FLAGS` upfront during preflight.
+- Annotate `arcade.types.LRBT(...)` return types as `arcade.types.Rect` (since `LRBT` is a factory function in Arcade 3.3.3, not a class).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
