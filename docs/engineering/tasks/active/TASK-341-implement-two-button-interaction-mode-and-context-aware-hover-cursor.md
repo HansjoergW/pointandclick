@@ -2,7 +2,7 @@
 id: TASK-341
 title: Implement Two-Button Interaction Mode and Context-Aware Hover Cursor
 type: task
-status: in_progress
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-341: Implement Two-Button Interaction Mode and Context-Aware Hover Cursor."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-341: Implement Two-Button Interaction Mode and Context-Aware Hover Cursor
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-ENGINE-BOOTSTRAP.md](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md), [FW-INTERACTION-INVENTORY.md](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md), [FW-UI-HUD.md](../../../product/specs/fw/FW-UI-HUD.md), [FW-TESTING.md](../../../product/specs/fw/FW-TESTING.md)
@@ -58,7 +58,7 @@ Implement the complete Two-Button Point & Click interaction mode and Context-Awa
 - [x] **AC-3 (Inventory Item Right-Click Examine):** Right-clicking an Inventory Item in `DefaultInventoryUI` when no item is selected publishes `ItemExaminedEvent(item_id=...)`. `InteractionCoordinator` handles `ItemExaminedEvent` by dispatching optional `ItemModel.look_action` via `HotspotActionRegistry` (`speaker_name=None`) or publishing `TriggerDialogRequestedEvent` with localized `ItemModel.description` (falling back to `fallback_look_payload` when empty). (`F-FW-INTERACTION-INVENTORY-008-C-005`)
 - [x] **AC-4 (Context-Aware Hover Cursor & World Tooltip):** `PACGameplayView` / `SceneSection` resolves the topmost active `HotspotModel` on mouse motion (suppressing hover updates and resetting to `default` during modals, dialogue, or active cutscenes) and derives cursor state (`item`, `exit` for `change_scene:` primary payload, `talk`, `use`, `walk`, `look`, `default`). `DefaultCursorUI` (`CursorUIProtocol`, top visual priority in `PriorityUIManager`, active in `Scene Debug View`) renders custom `CursorConfig` textures with `pivot_offset` or programmatic vector fallbacks, held item icons, OS cursor hide/restore, and viewport-clamped hover tooltips (`name_key` → `name`, or `"Use <Item> on <Hotspot>"`) with optional LMB/RMB verb hints, and is replaceable via `UIContainer` / `GameUIBuilder`. (`F-FW-UI-HUD-008-C-001..C-004`)
 - [x] **AC-5 (Ink Knot Content Validators):** `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) include `ink:<knot>` payloads from `ItemModel.look_action` and `GameplayConfig.fallback_look_payload`. (`F-FW-TESTING-002-C-009`)
-- [ ] **AC-6 (Specs, E2E Coverage, Architecture & User Docs Sync):** All 13 new spec items (`F-FW-ENGINE-BOOTSTRAP-001-C-006`, `F-FW-INTERACTION-INVENTORY-008` + `C-001..C-005`, `F-FW-UI-HUD-008` + `C-001..C-004`, `F-FW-TESTING-002-C-009`) are updated to `IMPLEMENTED` / `tested: true` with synchronized hashes, covered by unit + E2E tests (`UC-FW-003`, `UC-FW-007`, `UC-FW-009`, `e2e_coverage.yaml`), affected subsystem architecture docs (`docs/product/architecture/subsystems/`) and user guides (`docs/user/framework/`) are updated, and `poetry run python run_qa.py` passes with ≥90% coverage.
+- [x] **AC-6 (Specs, E2E Coverage, Architecture & User Docs Sync):** All 13 new spec items (`F-FW-ENGINE-BOOTSTRAP-001-C-006`, `F-FW-INTERACTION-INVENTORY-008` + `C-001..C-005`, `F-FW-UI-HUD-008` + `C-001..C-004`, `F-FW-TESTING-002-C-009`) are updated to `IMPLEMENTED` / `tested: true` with synchronized hashes, covered by unit + E2E tests (`UC-FW-003`, `UC-FW-007`, `UC-FW-009`, `e2e_coverage.yaml`), affected subsystem architecture docs (`docs/product/architecture/subsystems/`) and user guides (`docs/user/framework/`) are updated, and `poetry run python run_qa.py` passes with ≥90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -196,7 +196,7 @@ Implement the complete Two-Button Point & Click interaction mode and Context-Awa
       - `[MODIFY]` `docs/user/framework/qa-engineer/content-validation-and-testing.md` (`look_action` & `fallback_look_payload` Ink validation)
     - Gate: Targeted E2E pytest + `poetry run python -m tools.ase_compliance e2e-coverage --context fw` + `poetry run python run_qa.py --preflight` -> `git commit`
 
-  - [ ] **WP6: Compliance, Independent Audit & Full Quality Gate (Standalone Final WP)**
+  - [x] **WP6: Compliance, Independent Audit & Full Quality Gate (Standalone Final WP)**
     - Verification:
       - Synchronize indices (`poetry run python -m tools.indexing` to refresh `module_map.md`, `code_index.json`, `test_index.json`).
       - Run `poetry run python run_qa.py` (Full monolithic QA gate: Ruff, Pyright, Compliance, Pytest ≥90% coverage).
@@ -254,8 +254,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -318,6 +318,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP3:** Implemented `CursorState`, `HoverContext`, `CursorUIProtocol` (with `Point`-encapsulated `set_pointer_position`), `DefaultCursorUI` (custom texture + `pivot_offset`, programmatic vector fallbacks, held item icon, viewport-clamped hover tooltip with optional LMB/RMB verb hints), `UIContainer.cursor_ui`, `GameUIBuilder` / `GameEnvironmentBuilder.with_cursor_ui`, and `PACGameplayView` hover resolution / modal-dialogue-cutscene suppression / OS cursor hide-restore. 27 targeted unit tests passing and preflight static checks clean.
 - **WP4:** Extended `validate_ink_knots`, `check_unreferenced_ink_knots`, and `PACComplianceFile` (`pytest_plugin.py`) to include `ink:`/`ink_knot:` payloads from `ItemModel.look_action` and `GameplayConfig.fallback_look_payload`. Targeted validator tests passing and preflight static checks clean.
 - **WP5:** Added E2E scenarios for `UC-FW-003`, `UC-FW-007`, and `UC-FW-009` (all 4 new E2E tests passing), synced all 13 spec items to `IMPLEMENTED`/`tested: true`, registered `e2e_coverage.yaml` (0 uncovered items), and updated 5 subsystem architecture docs and 5 user guides.
+- **WP6 (Independent Audit):** Independent read-only `research` subagent (`404949b5-68be-4abb-897b-a45b2356b09b`) audited `main...HEAD` against Section I (WHAT), all 13 Spec Traceability Matrix items, guardrails, and user docs -> **PASS** (13/13 verified, 0 guardrail violations, 0 uncovered FW E2E items).
 
 ---
 
@@ -327,17 +328,41 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted WP1–WP5 unit & E2E suites + full `poetry run python run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (118.16s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.42s)
+  [PASS]  Ruff Lint Check (Framework) (0.54s)
+  [PASS]  Pyright Type Check (Framework) (49.59s)
+  [PASS]  ASE Static Compliance Check (53.53s)
+  [PASS]  Pytest Functional (Framework) (70.34s)
+  [PASS]  Pytest E2E (Scene Designer) (27.04s)
+  [PASS]  Pytest E2E (Framework) (17.99s)
+  [PASS]  Pytest Tools (65.76s)
+  [PASS]  Pytest Repository Scripts (18.18s)
+  [PASS]  Pytest Agent Skills (83.06s)
+  [PASS]  Ruff Format Check (Demo Game) (0.33s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.25s)
+  [PASS]  Pyright Type Check (Demo Game) (7.57s)
+  [PASS]  Pytest Functional (Demo Game) (19.73s)
+  [PASS]  Pytest Compliance (Demo Game) (15.90s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
