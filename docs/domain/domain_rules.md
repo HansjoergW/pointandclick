@@ -13,7 +13,7 @@ This document details the core business policies, rules, and mathematical formul
 
 ## 1. Core Policies
 - **DR-001 (Walkbox Constancy):** A player's coordinate $(x, y)$ must always lie within the union of the active scene's enabled `Walkbox` polygons to be considered valid for movement.
-- **DR-002 (Single Interaction):** The player can only interact with one hotspot at a time. The player must walk to the hotspot's defined `walk_to` point before the action is executed.
+- **DR-002 (Single Interaction):** The player can only interact with one hotspot at a time. The player must walk to the hotspot's defined `walk_to` point before the action is executed, except for `look` actions when `GameplayConfig.walk_to_on_look` is `False` (default), which execute immediately without walking.
 - **DR-003 (Inventory Exclusivity):** An item can only exist in the inventory once. Duplicate additions must be ignored by the engine.
 - **DR-004 (Scene Editor Isolation):** The authoring tools (`pacframework.editor`) operate strictly as an outward consumer of engine domain models and must never introduce backward dependencies from engine subsystems into the editor.
 - **DR-005 (Debug View HUD Suppression):** When executing a scene in Scene Debug View, ambient game HUD elements (specifically main menu buttons and the inventory bar) are suppressed by default to maintain an unobstructed view of the scene geometry and hotspot interactions.
