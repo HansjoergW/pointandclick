@@ -7,6 +7,7 @@ from pacframework.core.events.interaction import HotspotClickedEvent, HotspotInt
 from pacframework.core.events.inventory import (
     ClearSelectedItemRequestedEvent,
     ItemCombinedEvent,
+    ItemExaminedEvent,
     ItemSelectedEvent,
 )
 from pacframework.core.events.narrative import TriggerDialogRequestedEvent
@@ -40,6 +41,7 @@ __all__ = [
     "HotspotClickedEvent",
     "HotspotInteractedEvent",
     "ItemCombinedEvent",
+    "ItemExaminedEvent",
     "ItemSelectedEvent",
     "LoadGameRequestedEvent",
     "OpenDialogRequestedEvent",

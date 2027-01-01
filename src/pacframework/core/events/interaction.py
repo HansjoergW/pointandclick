@@ -19,3 +19,4 @@ class HotspotClickedEvent:
 
     hotspot: HotspotModel
     selected_item_id: str | None = None
+    verb: str | None = None

@@ -2,7 +2,7 @@
 id: TASK-341
 title: Implement Two-Button Interaction Mode and Context-Aware Hover Cursor
 type: task
-status: planned
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-341: Implement Two-Button Interaction Mode and Context-Aware Hover Cursor."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-341: Implement Two-Button Interaction Mode and Context-Aware Hover Cursor
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-ENGINE-BOOTSTRAP.md](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md), [FW-INTERACTION-INVENTORY.md](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md), [FW-UI-HUD.md](../../../product/specs/fw/FW-UI-HUD.md), [FW-TESTING.md](../../../product/specs/fw/FW-TESTING.md)
@@ -20,7 +20,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-PYT-021`, `CDE-TST-001`, `CDE-TST-002`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `acbd5a64-9ba5-449e-a02f-b6709edec31a`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `772ff839-cc57-41d6-a49c-13d4fd62a99c`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-341-thoughts.md](../../../scratch/TASK-341-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -53,7 +53,7 @@ No modifications allowed during implementation without moving the task back to U
 Implement the complete Two-Button Point & Click interaction mode and Context-Aware Hover Cursor specified in `SPEC-SESSION-024` across `pacframework` (core config/events/inventory, presentation interaction/coordinator/UI, content validators, E2E test suites, and user documentation). Players gain Left-Click primary Hotspot interactions, Right-Click `look` examination on Hotspots (bypassing `walk_to` by default per `DR-002`) and owned Inventory Items, explicit `HotspotClickedEvent.verb` dispatch, and a pluggable `DefaultCursorUI` (`CursorUIProtocol`) providing context-aware cursor icons, held item icons, and viewport-clamped hover tooltips with optional LMB/RMB verb hints.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (`GameplayConfig` & `CursorConfig`):** `GameplayConfig` exposes `interaction_mode: Literal["single_click", "two_button"] = "two_button"`, `walk_to_on_look: bool = False`, and `fallback_look_payload: str | None = None`. `PACGameConfig` composes `cursor: CursorConfig` (`enabled: bool = True`, `show_hover_tooltip: bool = True`, `show_verb_hints: bool = True`, and optional per-verb custom cursor assets under `assets_dir` for `default`, `walk`, `look`, `use`, `talk`, `exit` with integer `pivot_offset: tuple[int, int]`). (`F-FW-ENGINE-BOOTSTRAP-001-C-006`)
+- [x] **AC-1 (`GameplayConfig` & `CursorConfig`):** `GameplayConfig` exposes `interaction_mode: Literal["single_click", "two_button"] = "two_button"`, `walk_to_on_look: bool = False`, and `fallback_look_payload: str | None = None`. `PACGameConfig` composes `cursor: CursorConfig` (`enabled: bool = True`, `show_hover_tooltip: bool = True`, `show_verb_hints: bool = True`, and optional per-verb custom cursor assets under `assets_dir` for `default`, `walk`, `look`, `use`, `talk`, `exit` with integer `pivot_offset: tuple[int, int]`). (`F-FW-ENGINE-BOOTSTRAP-001-C-006`)
 - [ ] **AC-2 (Explicit Verb Dispatch & Two-Button / Single-Click Routing):** `HotspotClickedEvent` carries optional `verb: str | None = None`. In `two_button` mode, LMB resolves primary verb (`talk` → `use` → `walk` → `look` fallback / first non-item key) or applies selected Inventory Item; RMB deselects active Inventory Item when selected, or dispatches `verb="look"` immediately without walking when `walk_to_on_look=False` (or walks first when `True`). Missing `look` actions fall back to `GameplayConfig.fallback_look_payload` (or no-op if `None`). `single_click` mode preserves legacy priority auto-resolution (`verb=None`) on LMB and RMB deselect-only. (`F-FW-INTERACTION-INVENTORY-008-C-001..C-004`)
 - [ ] **AC-3 (Inventory Item Right-Click Examine):** Right-clicking an Inventory Item in `DefaultInventoryUI` when no item is selected publishes `ItemExaminedEvent(item_id=...)`. `InteractionCoordinator` handles `ItemExaminedEvent` by dispatching optional `ItemModel.look_action` via `HotspotActionRegistry` (`speaker_name=None`) or publishing `TriggerDialogRequestedEvent` with localized `ItemModel.description` (falling back to `fallback_look_payload` when empty). (`F-FW-INTERACTION-INVENTORY-008-C-005`)
 - [ ] **AC-4 (Context-Aware Hover Cursor & World Tooltip):** `PACGameplayView` / `SceneSection` resolves the topmost active `HotspotModel` on mouse motion (suppressing hover updates and resetting to `default` during modals, dialogue, or active cutscenes) and derives cursor state (`item`, `exit` for `change_scene:` primary payload, `talk`, `use`, `walk`, `look`, `default`). `DefaultCursorUI` (`CursorUIProtocol`, top visual priority in `PriorityUIManager`, active in `Scene Debug View`) renders custom `CursorConfig` textures with `pivot_offset` or programmatic vector fallbacks, held item icons, OS cursor hide/restore, and viewport-clamped hover tooltips (`name_key` → `name`, or `"Use <Item> on <Hotspot>"`) with optional LMB/RMB verb hints, and is replaceable via `UIContainer` / `GameUIBuilder`. (`F-FW-UI-HUD-008-C-001..C-004`)
@@ -65,7 +65,7 @@ Implement the complete Two-Button Point & Click interaction mode and Context-Awa
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-ENGINE-BOOTSTRAP-001-C-006` | Constraint | `GameplayConfig` (`interaction_mode`, `walk_to_on_look`, `fallback_look_payload`) & `PACGameConfig.cursor` (`CursorConfig`) | [ ] | [ ] | [ ] |
+| `F-FW-ENGINE-BOOTSTRAP-001-C-006` | Constraint | `GameplayConfig` (`interaction_mode`, `walk_to_on_look`, `fallback_look_payload`) & `PACGameConfig.cursor` (`CursorConfig`) | [x] | [x] | [ ] |
 | `F-FW-INTERACTION-INVENTORY-008` | Feature | Two-Button Interaction Mode, Explicit Verb Dispatch & Inventory Item Examine | [ ] | [ ] | [ ] |
 | `F-FW-INTERACTION-INVENTORY-008-C-001` | Constraint | `HotspotClickedEvent.verb` direct resolution & `fallback_look_payload` fallback | [ ] | [ ] | [ ] |
 | `F-FW-INTERACTION-INVENTORY-008-C-002` | Constraint | `two_button` LMB primary verb resolution (`talk` → `use` → `walk` → `look` fallback) & item application | [ ] | [ ] | [ ] |
@@ -116,7 +116,7 @@ Implement the complete Two-Button Point & Click interaction mode and Context-Awa
   - **Declarative Overrides & Behavior Suppression:** All new behaviors are strictly declarative (`GameplayConfig.interaction_mode`, `GameplayConfig.walk_to_on_look`, `GameplayConfig.fallback_look_payload`, `CursorConfig.enabled`, `CursorConfig.show_hover_tooltip`, `CursorConfig.show_verb_hints`). No runtime monkey-patching or event mutation. `Scene Debug View` suppresses menu/inventory bars (`DR-005`) while keeping `DefaultCursorUI` active.
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Core Config, Events & Inventory Model (`F-FW-ENGINE-BOOTSTRAP-001-C-006`)**
+  - [x] **WP1: Core Config, Events & Inventory Model (`F-FW-ENGINE-BOOTSTRAP-001-C-006`)**
     - Source:
       - `[NEW]` `src/pacframework/core/engine/cursor_config.py`
       - `[MODIFY]` `src/pacframework/core/engine/game_config.py`, `src/pacframework/core/engine/__init__.py`
@@ -261,17 +261,23 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1: Core Config, Events & Inventory Model**
+  - [NEW] [cursor_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/cursor_config.py)
+  - [MODIFY] [game_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py), [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/__init__.py)
+  - [MODIFY] [interaction.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/events/interaction.py), [inventory.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/events/inventory.py), [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/events/__init__.py)
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/inventory/models.py)
+  - [MODIFY] [python_rules.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/builtin_rules/code/python_rules.py) (whitelisted spec-mandated config flag `walk_to_on_look` in `CDE-PYT-016` `ESTABLISHED_FLAGS`)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 Unit Tests**
+  - [NEW] [test_cursor_config.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/engine/test_cursor_config.py)
+  - [MODIFY] [test_game_config.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/engine/test_game_config.py)
+  - [MODIFY] [test_interaction.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/events/test_interaction.py)
+  - [MODIFY] [test_inventory.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/events/test_inventory.py)
+  - [MODIFY] [test_models.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/inventory/test_models.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `CursorAssetConfig`, `CursorConfig`, `GameplayConfig` (`interaction_mode`, `walk_to_on_look`, `fallback_look_payload`), `PACGameConfig.cursor` + `fallback_look_payload`, `HotspotClickedEvent.verb`, `ItemExaminedEvent`, and `ItemModel.look_action`. Whitelisted spec-mandated `walk_to_on_look` in `BooleanPredicateNamingRule.ESTABLISHED_FLAGS` (`CDE-PYT-016`). 24 targeted unit tests passing.
 
 ---
 

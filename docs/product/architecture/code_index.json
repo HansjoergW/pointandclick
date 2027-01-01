@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T10:22:56.977807+00:00",
+  "generated_at": "2027-01-01T10:17:09.519260+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -186,11 +186,14 @@
     "src/pacframework/core/engine/__init__.py": {
       "summary": "Engine bootstrapping and configuration package.",
       "layer": "core",
-      "hash": "sha256:ea305903ce25cc84f82eb07e0c2a2d6be9a9edaa9c02454173253eee683a50f7",
+      "hash": "sha256:4659fd775b34bf21b4c2d07d1a2405a09befb5845d86bc1e1e4c7e47c00ba159",
       "symbols": [
         "AssetConfig",
         "AudioConfig",
         "ControlsConfig",
+        "CursorAssetConfig",
+        "CursorAssetKey",
+        "CursorConfig",
         "GameplayConfig",
         "I18nConfig",
         "MainMenuConfig",
@@ -207,10 +210,20 @@
         "AssetConfig"
       ]
     },
+    "src/pacframework/core/engine/cursor_config.py": {
+      "summary": "Cursor appearance and hover tooltip configuration models.",
+      "layer": "core",
+      "hash": "sha256:a0843fa4aec8a840364a38b20f08d062b6ef469b157d1edd3215c221cb2446df",
+      "symbols": [
+        "CursorAssetConfig",
+        "CursorAssetKey",
+        "CursorConfig"
+      ]
+    },
     "src/pacframework/core/engine/game_config.py": {
       "summary": "Top-level game configuration model compositing modular sub-configurations.",
       "layer": "core",
-      "hash": "sha256:b435bb7075534da4fbdf2ea323083c1c0a1260e5f70c9253f4dd1a16cce350a7",
+      "hash": "sha256:c6cbfb0823bbbc5a5d600b72aff5f6b0b5fe1e6d187ea0227dead416f0e7c058",
       "symbols": [
         "AudioConfig",
         "ControlsConfig",
@@ -225,7 +238,7 @@
     "src/pacframework/core/events/__init__.py": {
       "summary": "Core events package — strongly-typed pub/sub event bus and domain event definitions.",
       "layer": "core",
-      "hash": "sha256:611673f395a1b37463d9a20103c9b4bc8c4705679d45e384c619e8e8e968075d",
+      "hash": "sha256:71460ffb9f618d1d10a181653e30bc04bae90e9d1aa8e54eda22ffbcee9d96ca",
       "symbols": [
         "CameraResetRequestedEvent",
         "CameraZoomRequestedEvent",
@@ -240,6 +253,7 @@
         "HotspotClickedEvent",
         "HotspotInteractedEvent",
         "ItemCombinedEvent",
+        "ItemExaminedEvent",
         "ItemSelectedEvent",
         "LoadGameRequestedEvent",
         "OpenDialogRequestedEvent",
@@ -282,7 +296,7 @@
     "src/pacframework/core/events/interaction.py": {
       "summary": "Interaction and hotspot event definitions.",
       "layer": "core",
-      "hash": "sha256:0ff386afecf32e831928c92efc40cdd17702fa70026af388b568b43d3c49a249",
+      "hash": "sha256:b1871a586c866766314e60d211ae332f1520e31d5763eda0ed2108ca2a3e83a2",
       "symbols": [
         "HotspotClickedEvent",
         "HotspotInteractedEvent"
@@ -291,10 +305,11 @@
     "src/pacframework/core/events/inventory.py": {
       "summary": "Inventory and item event definitions.",
       "layer": "core",
-      "hash": "sha256:2a15b79e7820e56392816f3dd47d67636221b079813dce3a6351d36556e25198",
+      "hash": "sha256:216b45852550b3014ab151790d703f025319edbf6c1493b0d1efd4c8a7e575a4",
       "symbols": [
         "ClearSelectedItemRequestedEvent",
         "ItemCombinedEvent",
+        "ItemExaminedEvent",
         "ItemSelectedEvent"
       ]
     },
@@ -392,7 +407,7 @@
     "src/pacframework/core/inventory/models.py": {
       "summary": "Data models for inventory items and player inventory state.",
       "layer": "core",
-      "hash": "sha256:7c44380e167e898dcea8d2917bd14078cdd59d8b42076792af126493b75933d2",
+      "hash": "sha256:2b3c1bbb8707cfe8647c9d9ebbb063ce1cf59d8643cbe403efd38f78cbc1ad66",
       "symbols": [
         "InventoryDatabaseModel",
         "InventoryStateModel",

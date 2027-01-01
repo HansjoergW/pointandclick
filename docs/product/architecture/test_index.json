@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T11:17:15.804021+00:00",
+  "generated_at": "2027-01-01T10:18:21.419542+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2476,15 +2476,26 @@
         "test_asset_config_optional_ink_story_absent"
       ]
     },
+    "tests/functional/unit/pacframework/core/engine/test_cursor_config.py": {
+      "summary": "Unit tests for core.engine.cursor_config CursorConfig and CursorAssetConfig.",
+      "category": "unit",
+      "hash": "sha256:7a805d4cc1f0e86fdf711231180e711a3442c67461f9cae411d33bb43a78c2c0",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cursor_asset_config_and_validation",
+        "test_cursor_config_defaults"
+      ]
+    },
     "tests/functional/unit/pacframework/core/engine/test_game_config.py": {
       "summary": "Unit tests for top-level PACGameConfig parsing, file loading, and sub-config extraction.",
       "category": "unit",
-      "hash": "sha256:58e35f1e630f289eccf6ac70b9dd50d48e30fdd060955d5c72968536e38b86ce",
+      "hash": "sha256:9079b780859d3a745faa96fba1b16d544a5c2770467804977202e1afd7a9cf03",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_config_defaults_bounds_and_validation",
         "test_controls_config_defaults_and_custom",
         "test_gameplay_config_defaults_and_custom",
+        "test_gameplay_interaction_mode_and_cursor_config",
         "test_i18n_config_defaults_and_path_resolution",
         "test_main_menu_config_defaults_and_overrides",
         "test_pac_game_config_from_dict_structured",
@@ -2533,7 +2544,7 @@
     "tests/functional/unit/pacframework/core/events/test_interaction.py": {
       "summary": "Unit tests for interaction events.",
       "category": "unit",
-      "hash": "sha256:cfa0a94a47aaf01ba4519f7b6e170c49e8bf47e3efc56b73f92228fba1687e15",
+      "hash": "sha256:14bd119aba5c5e4671455512435993a68b1d370ea58fb01efe5710e017595447",
       "compliance_rules": [],
       "test_cases": [
         "test_interaction_events_instantiation"
@@ -2542,7 +2553,7 @@
     "tests/functional/unit/pacframework/core/events/test_inventory.py": {
       "summary": "Unit tests for inventory events.",
       "category": "unit",
-      "hash": "sha256:47831fd1387800d6db111d684a7ad0c7d6bf19d32c5f7d95b01c54fefd6e6082",
+      "hash": "sha256:c1ff3c89ab5b2432110c5eda11a8a5ac19e4d840a3e226421750332e2d1abb89",
       "compliance_rules": [],
       "test_cases": [
         "test_inventory_events_instantiation"
@@ -2633,7 +2644,7 @@
     "tests/functional/unit/pacframework/core/inventory/test_models.py": {
       "summary": "Unit tests for core.inventory.models ItemModel, ItemCombinationModel, and InventoryStateModel.",
       "category": "unit",
-      "hash": "sha256:7bde00f26870b9b6a085fef410a4614c3df05cef883728548f6eabe602286f8c",
+      "hash": "sha256:c99e2172580c972ab6d38279a5539fc0c5ca610672e4e8edf8595a34236b66c5",
       "compliance_rules": [],
       "test_cases": [
         "test_inventory_database_and_state_models",
