@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from pacframework.presentation.ui.protocols import (
+    CursorUIProtocol,
     DialogUIProtocol,
     InventoryUIProtocol,
     MenuUIProtocol,
@@ -16,3 +17,4 @@ class UIContainer:
     inventory_ui: InventoryUIProtocol
     dialog_ui: DialogUIProtocol
     menu_ui: MenuUIProtocol | None = None
+    cursor_ui: CursorUIProtocol | None = None

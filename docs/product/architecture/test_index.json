@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-01T10:21:47.764949+00:00",
+  "generated_at": "2027-01-01T10:27:34.284595+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -2280,7 +2280,7 @@
     "tests/functional/unit/pacframework/builder/test_environment_builder.py": {
       "summary": "Unit tests for GameEnvironmentBuilder.",
       "category": "unit",
-      "hash": "sha256:eb27249c7af46a96af2d3ac30e84f59055298ff99f27a9e20093334a2194b954",
+      "hash": "sha256:3b4ce77a43b58cc43c8912651a3aa16a9773026c53af4416fe014362b74694d9",
       "compliance_rules": [],
       "test_cases": [
         "test_build_context_defaults",
@@ -2289,17 +2289,19 @@
         "test_build_gameplay_view_fluent_chaining",
         "test_build_start_view_and_main_menu_transitions",
         "test_config",
+        "test_with_cursor_ui_custom_substitution",
         "test_with_main_menu_view_custom_factory_replacement"
       ]
     },
     "tests/functional/unit/pacframework/builder/test_ui_builder.py": {
       "summary": "Unit tests for GameUIBuilder.",
       "category": "unit",
-      "hash": "sha256:66be1df69775f0d8db2c419a9f0f21a8ba8172d216c4670cd075ac3dcff2fb79",
+      "hash": "sha256:1054d04dfce91ebda9187217bb149853a03f90e4d5bbea0b6a9ab25217cf88d3",
       "compliance_rules": [],
       "test_cases": [
         "test_config",
         "test_game_ui_builder",
+        "test_game_ui_builder_custom_cursor_ui_substitution",
         "test_game_ui_builder_disables_menu_when_allow_menu_false",
         "test_game_ui_builder_with_preassembled_ui"
       ]
@@ -3598,10 +3600,21 @@
     "tests/functional/unit/pacframework/presentation/ui/test_container.py": {
       "summary": "Unit tests for UIContainer encapsulation.",
       "category": "unit",
-      "hash": "sha256:602e8f3baa3393cf178af64c8012e6bb7b006ad0b33482f06043c1a7217193c0",
+      "hash": "sha256:0018467840741d914692739e0e92723865b52d2e3904013f9eaf05012075cc9f",
       "compliance_rules": [],
       "test_cases": [
         "test_ui_container_holding"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/ui/test_cursor_ui.py": {
+      "summary": "Unit tests for DefaultCursorUI hover cursor and tooltip rendering.",
+      "category": "unit",
+      "hash": "sha256:e335ce9bba83ffc04482cef88a18e6212065bf819b07c8b238471b865a483356",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_default_cursor_ui_draws_custom_texture_with_pivot_and_vector_fallbacks",
+        "test_default_cursor_ui_protocol_and_non_blocking_input",
+        "test_default_cursor_ui_tooltip_formatting_and_viewport_clamping"
       ]
     },
     "tests/functional/unit/pacframework/presentation/ui/test_dialog_ui.py": {
@@ -3769,7 +3782,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_protocols.py": {
       "summary": "Unit tests for presentation UI protocols, models, and UIContainer.",
       "category": "unit",
-      "hash": "sha256:5fb6db160ec985396296f8635ca64a2bd1087983f0e66e771ed92621abca2d93",
+      "hash": "sha256:3f9365d9910c22403d2f10e22fd99158a327080facfefe7ad309e671b7c6f909",
       "compliance_rules": [],
       "test_cases": [
         "test_menu_action_customization",
@@ -3874,13 +3887,14 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:e057c7eda194694537f83cb8394a4a297f87c94055af0352ac6e55c8c32ac3da",
+      "hash": "sha256:fad38a53545b9b27578b85a8793c41f99aecdb34970e0b9c80bb7c84e8314e28",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
         "test_gameplay_view_cutscene_runner_receives_event",
         "test_gameplay_view_draw_and_clicks",
         "test_gameplay_view_game_loaded_restores_state",
+        "test_gameplay_view_hover_cursor_state_suppression_and_os_cursor_visibility",
         "test_gameplay_view_on_draw_executes_all_passes",
         "test_gameplay_view_on_draw_handles_none_cameras",
         "test_gameplay_view_on_update_clamps_simulation_delta_time",

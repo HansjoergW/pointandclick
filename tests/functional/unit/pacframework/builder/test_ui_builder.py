@@ -93,3 +93,26 @@ def test_game_ui_builder_disables_menu_when_allow_menu_false(test_config: PACGam
     assert ui_mgr.get_element_by_type(element_type=DefaultMenuUI) is None
     assert ui_mgr.get_element_by_type(element_type=PauseModalUI) is None
     assert ui_mgr.get_element_by_type(element_type=SaveLoadModalUI) is not None
+    # Cursor UI remains active in Scene Debug View (allow_menu=False)
+    assert ui_container.cursor_ui is not None
+
+
+@pytest.mark.feature("F-FW-UI-HUD-008", hash="bb29e")
+@pytest.mark.constraint("F-FW-UI-HUD-008-C-004", hash="f97bd")
+def test_game_ui_builder_custom_cursor_ui_substitution(test_config: PACGameConfig) -> None:
+    """Verify GameUIBuilder accepts custom CursorUIProtocol via cursor_ui arg or UIContainer."""
+    from pacframework.presentation.ui.protocols import CursorUIProtocol
+
+    ctx = GameContextBuilder.build_context(config=test_config)
+    ui_mgr = PriorityUIManager()
+    custom_cursor = MagicMock(spec=CursorUIProtocol)
+    custom_cursor.priority = 1000
+
+    _, _, ui_container = GameUIBuilder.build_ui(
+        config=test_config,
+        context=ctx,
+        ui_manager=ui_mgr,
+        cursor_ui=custom_cursor,
+    )
+    assert ui_container.cursor_ui is custom_cursor
+    assert ui_mgr.get_element_by_type(element_type=CursorUIProtocol) is custom_cursor

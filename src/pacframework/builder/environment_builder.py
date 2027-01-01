@@ -30,6 +30,7 @@ from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.hud_visibility_controller import HUDVisibilityController
 from pacframework.presentation.ui.manager import PriorityUIManager
 from pacframework.presentation.ui.protocols import (
+    CursorUIProtocol,
     DialogUIProtocol,
     InventoryUIProtocol,
     MenuUIProtocol,
@@ -68,6 +69,7 @@ class GameEnvironmentBuilder:
         self._dialog_ui: DialogUIProtocol | None = None
         self._inventory_ui: InventoryUIProtocol | None = None
         self._menu_ui: MenuUIProtocol | None = None
+        self._cursor_ui: CursorUIProtocol | None = None
         self._main_menu_factory: MainMenuViewFactory | None = None
 
     @classmethod
@@ -330,6 +332,7 @@ class GameEnvironmentBuilder:
             dialog_ui=self._dialog_ui,
             inventory_ui=self._inventory_ui,
             menu_ui=self._menu_ui,
+            cursor_ui=self._cursor_ui,
         )
 
         hud_controller = HUDVisibilityController(
@@ -373,6 +376,18 @@ class GameEnvironmentBuilder:
             context=ctx,
             presentation=presentation_ctx,
         )
+
+    def with_cursor_ui(self, *, cursor_ui: CursorUIProtocol) -> Self:
+        """Configure a custom CursorUIProtocol implementation.
+
+        Args:
+            cursor_ui: Custom cursor overlay conforming to CursorUIProtocol.
+
+        Returns:
+            Self instance for method chaining.
+        """
+        self._cursor_ui = cursor_ui
+        return self
 
     def with_main_menu_view(self, *, main_menu_factory: MainMenuViewFactory) -> Self:
         """Configure a custom startup main menu view factory.
