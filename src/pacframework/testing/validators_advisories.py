@@ -3,6 +3,7 @@
 import json
 import re
 import warnings
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -191,7 +192,7 @@ def _collect_ink_internal_diverts(*, story_ink_path: Path) -> set[str]:
 
 
 def _collect_item_combination_knots(*, items_path: Path) -> set[str]:
-    """Collect Ink knots referenced by item combination action payloads in items.yaml/json."""
+    """Collect Ink knots referenced by item look_action and combination payloads in items.yaml/json."""
     try:
         data = load_data_file(path=items_path)
     except Exception:
@@ -201,6 +202,14 @@ def _collect_item_combination_knots(*, items_path: Path) -> set[str]:
         return set()
 
     refs: set[str] = set()
+    items = data.get("items", [])
+    if isinstance(items, list):
+        for item in items:
+            if isinstance(item, dict):
+                knot = _extract_knot_from_payload(payload=item.get("look_action"))
+                if knot:
+                    refs.add(knot)
+
     combinations = data.get("combinations", [])
     if isinstance(combinations, list):
         for combo in combinations:
@@ -218,15 +227,17 @@ def check_unreferenced_ink_knots(
     story_ink_path: Path | None = None,
     items_path: Path | None = None,
     extra_referenced_knots: set[str] | None = None,
+    extra_payloads: Sequence[str | None] | None = None,
 ) -> list[str]:
-    """Check for top-level Ink knots not referenced by scenes, item combinations, config, or diverts.
+    """Check for top-level Ink knots not referenced by scenes, items, config, or diverts.
 
     Args:
         story_json_path: Path to compiled main_story.json.
         scenes_dir: Optional scenes directory.
         story_ink_path: Optional root .ink source file for internal divert detection.
-        items_path: Optional path to items YAML/JSON database containing combination recipes.
+        items_path: Optional path to items YAML/JSON database containing look_action and combinations.
         extra_referenced_knots: Optional additional referenced knot names (e.g. fallback payloads).
+        extra_payloads: Optional sequence of additional action payloads (e.g. fallback_look_payload).
 
     Returns:
         List of advisory finding messages for unreferenced Ink knots.
@@ -241,6 +252,11 @@ def check_unreferenced_ink_knots(
 
     declared_knots = {k for k in root_elements[2] if k not in _INK_ROOT_META_KEYS}
     referenced: set[str] = set(extra_referenced_knots or set())
+    if extra_payloads is not None:
+        for payload in extra_payloads:
+            knot = _extract_knot_from_payload(payload=payload)
+            if knot:
+                referenced.add(knot)
 
     if scenes_dir is not None and scenes_dir.is_dir():
         referenced.update(_collect_scene_knots(scenes_dir=scenes_dir))

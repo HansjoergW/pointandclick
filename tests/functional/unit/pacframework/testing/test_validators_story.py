@@ -247,3 +247,53 @@ def test_validate_ink_knots_includes_item_combinations(tmp_path: Path) -> None:
     )
     with pytest.raises(AssertionError, match="missing_combo_knot"):
         validate_ink_knots(story_json_path=story_json, scenes_dir=scenes_dir, items_file=items_file)
+
+
+@pytest.mark.constraint("F-FW-TESTING-002-C-009", hash="28bba")
+def test_validate_ink_knots_includes_item_look_action_and_fallback_look_payload(tmp_path: Path) -> None:
+    """Verify validate_ink_knots checks ItemModel.look_action and fallback_look_payload knots."""
+    story_data = {
+        "inkVersion": 21,
+        "root": [
+            [["done", {"#n": "g-0"}], None],
+            "done",
+            {
+                "inspect_key": ["^Shiny brass key.", "\n", "end", None],
+                "fallback_look": ["^Nothing special.", "\n", "end", None],
+            },
+        ],
+        "listDefs": {},
+    }
+    story_json = tmp_path / "main_story.json"
+    story_json.write_text(json.dumps(story_data), encoding="utf-8")
+
+    scenes_dir = tmp_path / "scenes"
+    scenes_dir.mkdir()
+
+    items_file = tmp_path / "items.json"
+    items_file.write_text(
+        json.dumps({"items": [{"id": "item.key", "name": "Key", "look_action": "ink:inspect_key"}]}),
+        encoding="utf-8",
+    )
+    validate_ink_knots(
+        story_json_path=story_json,
+        scenes_dir=scenes_dir,
+        items_file=items_file,
+        extra_payloads=("ink:fallback_look",),
+    )
+
+    items_file.write_text(
+        json.dumps({"items": [{"id": "item.key", "name": "Key", "look_action": "ink:missing_look_knot"}]}),
+        encoding="utf-8",
+    )
+    with pytest.raises(AssertionError, match="missing_look_knot"):
+        validate_ink_knots(story_json_path=story_json, scenes_dir=scenes_dir, items_file=items_file)
+
+    items_file.write_text(json.dumps({"items": []}), encoding="utf-8")
+    with pytest.raises(AssertionError, match="missing_fallback_look"):
+        validate_ink_knots(
+            story_json_path=story_json,
+            scenes_dir=scenes_dir,
+            items_file=items_file,
+            extra_payloads=("ink:missing_fallback_look",),
+        )

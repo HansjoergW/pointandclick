@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-01T10:27:33.114324+00:00",
+  "generated_at": "2027-01-01T10:29:26.122706+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1530,7 +1530,7 @@
     "src/pacframework/testing/pytest_plugin.py": {
       "summary": "Pytest plugin providing automated zero-boilerplate compliance checks for PAC games.",
       "layer": "testing",
-      "hash": "sha256:eef8a0f3189b9d138c5709d21751b40d8763e2594f2f07690c3db1995b25e362",
+      "hash": "sha256:2c736352661ad284c892eb83e6cd4ba737ca3c74cbba4615ebd08b3844f864f4",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
@@ -1544,7 +1544,7 @@
     "src/pacframework/testing/validators_advisories.py": {
       "summary": "Advisory content validation helpers emitting non-blocking PACContentAdvisoryWarning alerts.",
       "layer": "testing",
-      "hash": "sha256:141a01f3fb17df247272d9be0403b54285f505c6193e56ee13370bb8bd0f22b9",
+      "hash": "sha256:78b53730278ee9d7658b98cf67f413a7f2dc3681b48fd0dfa56a3d82a77a859e",
       "symbols": [
         "PACContentAdvisoryWarning",
         "check_content_file_size_advisories",
@@ -1628,7 +1628,7 @@
     "src/pacframework/testing/validators_story.py": {
       "summary": "Validation helpers for Ink narrative story knots and visible_if variables referenced across scenes.",
       "layer": "testing",
-      "hash": "sha256:8d35b112bf4db80e64da964a4debc366e5bb1950b1ea67be74929113a5c63a51",
+      "hash": "sha256:343a59b121bafc45bdc02cfd8b466ad20c2850eab464c586449cc8db641e5d0a",
       "symbols": [
         "collect_ink_source_files",
         "extract_ink_dialogue_keys",

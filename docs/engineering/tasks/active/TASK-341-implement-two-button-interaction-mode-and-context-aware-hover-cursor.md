@@ -57,7 +57,7 @@ Implement the complete Two-Button Point & Click interaction mode and Context-Awa
 - [x] **AC-2 (Explicit Verb Dispatch & Two-Button / Single-Click Routing):** `HotspotClickedEvent` carries optional `verb: str | None = None`. In `two_button` mode, LMB resolves primary verb (`talk` → `use` → `walk` → `look` fallback / first non-item key) or applies selected Inventory Item; RMB deselects active Inventory Item when selected, or dispatches `verb="look"` immediately without walking when `walk_to_on_look=False` (or walks first when `True`). Missing `look` actions fall back to `GameplayConfig.fallback_look_payload` (or no-op if `None`). `single_click` mode preserves legacy priority auto-resolution (`verb=None`) on LMB and RMB deselect-only. (`F-FW-INTERACTION-INVENTORY-008-C-001..C-004`)
 - [x] **AC-3 (Inventory Item Right-Click Examine):** Right-clicking an Inventory Item in `DefaultInventoryUI` when no item is selected publishes `ItemExaminedEvent(item_id=...)`. `InteractionCoordinator` handles `ItemExaminedEvent` by dispatching optional `ItemModel.look_action` via `HotspotActionRegistry` (`speaker_name=None`) or publishing `TriggerDialogRequestedEvent` with localized `ItemModel.description` (falling back to `fallback_look_payload` when empty). (`F-FW-INTERACTION-INVENTORY-008-C-005`)
 - [x] **AC-4 (Context-Aware Hover Cursor & World Tooltip):** `PACGameplayView` / `SceneSection` resolves the topmost active `HotspotModel` on mouse motion (suppressing hover updates and resetting to `default` during modals, dialogue, or active cutscenes) and derives cursor state (`item`, `exit` for `change_scene:` primary payload, `talk`, `use`, `walk`, `look`, `default`). `DefaultCursorUI` (`CursorUIProtocol`, top visual priority in `PriorityUIManager`, active in `Scene Debug View`) renders custom `CursorConfig` textures with `pivot_offset` or programmatic vector fallbacks, held item icons, OS cursor hide/restore, and viewport-clamped hover tooltips (`name_key` → `name`, or `"Use <Item> on <Hotspot>"`) with optional LMB/RMB verb hints, and is replaceable via `UIContainer` / `GameUIBuilder`. (`F-FW-UI-HUD-008-C-001..C-004`)
-- [ ] **AC-5 (Ink Knot Content Validators):** `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) include `ink:<knot>` payloads from `ItemModel.look_action` and `GameplayConfig.fallback_look_payload`. (`F-FW-TESTING-002-C-009`)
+- [x] **AC-5 (Ink Knot Content Validators):** `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) include `ink:<knot>` payloads from `ItemModel.look_action` and `GameplayConfig.fallback_look_payload`. (`F-FW-TESTING-002-C-009`)
 - [ ] **AC-6 (Specs, E2E Coverage, Architecture & User Docs Sync):** All 13 new spec items (`F-FW-ENGINE-BOOTSTRAP-001-C-006`, `F-FW-INTERACTION-INVENTORY-008` + `C-001..C-005`, `F-FW-UI-HUD-008` + `C-001..C-004`, `F-FW-TESTING-002-C-009`) are updated to `IMPLEMENTED` / `tested: true` with synchronized hashes, covered by unit + E2E tests (`UC-FW-003`, `UC-FW-007`, `UC-FW-009`, `e2e_coverage.yaml`), affected subsystem architecture docs (`docs/product/architecture/subsystems/`) and user guides (`docs/user/framework/`) are updated, and `poetry run python run_qa.py` passes with ≥90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -77,7 +77,7 @@ Implement the complete Two-Button Point & Click interaction mode and Context-Awa
 | `F-FW-UI-HUD-008-C-002` | Constraint | `DefaultCursorUI` (`CursorUIProtocol`), custom texture + `pivot_offset` or vector fallback, held item icon, OS cursor hide/restore, active in `Scene Debug View` | [x] | [x] | [ ] |
 | `F-FW-UI-HUD-008-C-003` | Constraint | Viewport-clamped hover tooltip (`name_key` → `name` / `"Use <Item> on <Hotspot>"`) & optional LMB/RMB verb hints | [x] | [x] | [ ] |
 | `F-FW-UI-HUD-008-C-004` | Constraint | Custom `CursorUIProtocol` substitution via `UIContainer` and `GameUIBuilder` | [x] | [x] | [ ] |
-| `F-FW-TESTING-002-C-009` | Constraint | `validate_ink_knots` & `check_unreferenced_ink_knots` include `ItemModel.look_action` and `GameplayConfig.fallback_look_payload` | [ ] | [ ] | [ ] |
+| `F-FW-TESTING-002-C-009` | Constraint | `validate_ink_knots` & `check_unreferenced_ink_knots` include `ItemModel.look_action` and `GameplayConfig.fallback_look_payload` | [x] | [x] | [ ] |
 
 - **Data Model Changes:**
   - **NEW `src/pacframework/core/engine/cursor_config.py`:**
@@ -161,7 +161,7 @@ Implement the complete Two-Button Point & Click interaction mode and Context-Awa
       - `[MODIFY]` `tests/functional/unit/pacframework/builder/test_environment_builder.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
 
-  - [ ] **WP4: Ink Content Validators (`F-FW-TESTING-002-C-009`)**
+  - [x] **WP4: Ink Content Validators (`F-FW-TESTING-002-C-009`)**
     - Source:
       - `[MODIFY]` `src/pacframework/testing/validators_story.py`
       - `[MODIFY]` `src/pacframework/testing/validators_advisories.py`
@@ -280,6 +280,10 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [ui_builder.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/builder/ui_builder.py), [environment_builder.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/builder/environment_builder.py)
   - [MODIFY] [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py)
   - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) (added Arcade View callback `on_mouse_leave` to `[tool.compliance.parameter_encapsulation]`)
+- [x] **WP4: Ink Content Validators**
+  - [MODIFY] [validators_story.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_story.py)
+  - [MODIFY] [validators_advisories.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_advisories.py)
+  - [MODIFY] [pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/pytest_plugin.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **WP1 Unit Tests**
@@ -298,11 +302,15 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_protocols.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/ui/test_protocols.py), [test_container.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/ui/test_container.py)
   - [MODIFY] [test_ui_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/builder/test_ui_builder.py), [test_environment_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/builder/test_environment_builder.py)
   - [MODIFY] [test_gameplay_view.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py)
+- [x] **WP4 Unit Tests**
+  - [MODIFY] [test_validators_story.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_story.py)
+  - [MODIFY] [test_validators_advisories.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_advisories.py)
 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented `CursorAssetConfig`, `CursorConfig`, `GameplayConfig` (`interaction_mode`, `walk_to_on_look`, `fallback_look_payload`), `PACGameConfig.cursor` + `fallback_look_payload`, `HotspotClickedEvent.verb`, `ItemExaminedEvent`, and `ItemModel.look_action`. Whitelisted spec-mandated `walk_to_on_look` in `BooleanPredicateNamingRule.ESTABLISHED_FLAGS` (`CDE-PYT-016`). 24 targeted unit tests passing.
 - **WP2:** Implemented `resolve_primary_verb`, `two_button` vs `single_click` LMB/RMB routing with `walk_to_on_look`, explicit `verb` resolution and `fallback_look_payload` in `InteractionCoordinator`, and `DefaultInventoryUI` RMB `ItemExaminedEvent` + `handle_item_examined`. 34 targeted unit tests passing and preflight static checks clean after syncing docstring cache.
 - **WP3:** Implemented `CursorState`, `HoverContext`, `CursorUIProtocol` (with `Point`-encapsulated `set_pointer_position`), `DefaultCursorUI` (custom texture + `pivot_offset`, programmatic vector fallbacks, held item icon, viewport-clamped hover tooltip with optional LMB/RMB verb hints), `UIContainer.cursor_ui`, `GameUIBuilder` / `GameEnvironmentBuilder.with_cursor_ui`, and `PACGameplayView` hover resolution / modal-dialogue-cutscene suppression / OS cursor hide-restore. 27 targeted unit tests passing and preflight static checks clean.
+- **WP4:** Extended `validate_ink_knots`, `check_unreferenced_ink_knots`, and `PACComplianceFile` (`pytest_plugin.py`) to include `ink:`/`ink_knot:` payloads from `ItemModel.look_action` and `GameplayConfig.fallback_look_payload`. Targeted validator tests passing and preflight static checks clean.
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-01T10:27:34.284595+00:00",
+  "generated_at": "2027-01-01T10:29:27.301072+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -4154,14 +4154,15 @@
     "tests/functional/unit/pacframework/testing/test_validators_advisories.py": {
       "summary": "Unit tests for pacframework.testing advisory content validation utilities.",
       "category": "unit",
-      "hash": "sha256:bf071a0343c1e06df44e61002e61e89427c9cb1ecd2ae209650568531496c042",
+      "hash": "sha256:63f611a8391878b39c6aadc5fffa5c33d281275887dc66d48b2f80166abb3086",
       "compliance_rules": [],
       "test_cases": [
         "test_check_content_file_size_advisories",
         "test_check_i18n_key_namespace_alignment",
         "test_check_identical_to_default_translations",
         "test_check_orphan_i18n_keys",
-        "test_check_unreferenced_ink_knots"
+        "test_check_unreferenced_ink_knots",
+        "test_check_unreferenced_ink_knots_includes_item_look_action_and_fallback_look"
       ]
     },
     "tests/functional/unit/pacframework/testing/test_validators_config.py": {
@@ -4323,12 +4324,13 @@
     "tests/functional/unit/pacframework/testing/test_validators_story.py": {
       "summary": "Unit tests for pacframework.testing story and knot validation utilities.",
       "category": "unit",
-      "hash": "sha256:ac2f5b96f654b27cd391df90d23778c5cbe21a4744eb50ee6a5400125a379bc8",
+      "hash": "sha256:57789f98b5159be2ece38859d8c40e0ba4c679ccf87152ce88eccc2adf53a873",
       "compliance_rules": [],
       "test_cases": [
         "test_collect_ink_source_files_recursive_and_cycle_safe",
         "test_extract_ink_dialogue_keys_from_ink_and_json",
         "test_validate_ink_knots_includes_item_combinations",
+        "test_validate_ink_knots_includes_item_look_action_and_fallback_look_payload",
         "test_validate_ink_knots_missing_paths",
         "test_validate_ink_knots_success_and_failure",
         "test_validate_ink_story_freshness",
