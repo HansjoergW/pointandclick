@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **311** (Chronologically sorted by completion date)
+Total Tasks Tracked: **312** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2027-01-01 | `TASK-341` | Implement Two-Button Interaction Mode... | 394 (4/100) | 278 (16/262) | 20 | +3469 | -1090 | +2379 | 1.3:1 | 16 | 300 (53061) | 330 (48004) | `3ffbbce` |
 | 2026-12-31 | `TASK-340` | Add Weekly Harness vs Non-Harness Tas... | 182 (7/60) | 108 (52/56) | 0 | +712 | -164 | +548 | 2.4:1 | 3 | 298 (52153) | 328 (46938) | `83859b9` |
 | 2026-12-31 | `TASK-339` | Fix Live Obstacle Footprint Preview a... | 262 (4/89) | 160 (15/145) | 15 | +1012 | -376 | +636 | 1.1:1 | 6 | 298 (52153) | 328 (46938) | `b24fceb` |
 | 2026-12-31 | `TASK-337` | Add Sprite Manifest Rendering Default... | 337 (3/78) | 240 (13/227) | 19 | +3321 | -1592 | +1729 | 0.8:1 | 11 | 298 (51953) | 328 (46590) | `703ce00` |

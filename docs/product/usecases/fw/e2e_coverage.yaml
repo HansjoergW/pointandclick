@@ -315,6 +315,22 @@ covered:
   F-FW-INTERACTION-INVENTORY-007-C-004:
     hash: "a068b"
     by: [UC-FW-007]
+  # --- SPEC-SESSION-024 / TASK-341 ---
+  F-FW-INTERACTION-INVENTORY-008-C-001:
+    hash: "3da03"
+    by: [UC-FW-007]
+  F-FW-INTERACTION-INVENTORY-008-C-002:
+    hash: "4ec24"
+    by: [UC-FW-007]
+  F-FW-INTERACTION-INVENTORY-008-C-003:
+    hash: "4440d"
+    by: [UC-FW-007]
+  F-FW-INTERACTION-INVENTORY-008-C-004:
+    hash: "681aa"
+    by: [UC-FW-007]
+  F-FW-INTERACTION-INVENTORY-008-C-005:
+    hash: "b06fb"
+    by: [UC-FW-007]
   F-FW-UI-HUD-004-C-001:
     hash: "f3a4f"
     by: [UC-FW-007]
@@ -379,6 +395,9 @@ covered:
   F-FW-ENGINE-BOOTSTRAP-001-C-005:
     hash: "1eca3"
     by: [UC-FW-009]
+  F-FW-ENGINE-BOOTSTRAP-001-C-006:
+    hash: "00234"
+    by: [UC-FW-003]
   F-FW-ENGINE-BOOTSTRAP-004-C-004:
     hash: "ffc8f"
     by: [UC-FW-009]
@@ -393,6 +412,19 @@ covered:
     by: [UC-FW-009]
   F-FW-UI-HUD-007-C-004:
     hash: "1cc93"
+    by: [UC-FW-009]
+  # --- SPEC-SESSION-024 / TASK-341 ---
+  F-FW-UI-HUD-008-C-001:
+    hash: "007bf"
+    by: [UC-FW-009]
+  F-FW-UI-HUD-008-C-002:
+    hash: "8104c"
+    by: [UC-FW-009]
+  F-FW-UI-HUD-008-C-003:
+    hash: "cb8bd"
+    by: [UC-FW-009]
+  F-FW-UI-HUD-008-C-004:
+    hash: "f97bd"
     by: [UC-FW-009]
   # --- SPEC-SESSION-021 / TASK-322 ---
   F-FW-SCENE-RENDERING-004-C-005:
@@ -830,6 +862,9 @@ skipped:
   F-FW-TESTING-002-C-008:
     hash: "64852"
     reason: "validate_parallax_layer_coverage (DOC-PRX-001) is verified by unit tests."
+  F-FW-TESTING-002-C-009:
+    hash: "28bba"
+    reason: "validate_ink_knots and check_unreferenced_ink_knots ItemModel.look_action and fallback_look_payload coverage is verified by unit tests."
   F-FW-TESTING-003-C-001:
     hash: "6d74c"
     reason: "validate_i18n_no_duplicate_keys is verified by unit tests."

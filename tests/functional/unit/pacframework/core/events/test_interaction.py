@@ -18,4 +18,9 @@ def test_interaction_events_instantiation() -> None:
 
     default_click_evt = HotspotClickedEvent(hotspot=mock_hotspot)
     assert default_click_evt.selected_item_id is None
+    assert default_click_evt.verb is None
+
+    verb_click_evt = HotspotClickedEvent(hotspot=mock_hotspot, verb="look")
+    assert verb_click_evt.verb == "look"
+    assert verb_click_evt.selected_item_id is None
     assert interaction is not None

@@ -182,3 +182,36 @@ def test_check_identical_to_default_translations(tmp_path: Path) -> None:
         findings = check_identical_to_default_translations(i18n_dir=i18n_dir, default_language="en", min_length=4)
     assert len(findings) == 1
     assert "title" in findings[0]
+
+
+@pytest.mark.constraint("F-FW-TESTING-002-C-009", hash="28bba")
+def test_check_unreferenced_ink_knots_includes_item_look_action_and_fallback_look(tmp_path: Path) -> None:
+    """Verify check_unreferenced_ink_knots recognizes ItemModel.look_action and fallback_look_payload."""
+    story_json = tmp_path / "main_story.json"
+    story_json.write_text(
+        json.dumps(
+            {
+                "root": [
+                    [["done"], None],
+                    "done",
+                    {
+                        "inspect_key": ["^Key", "end", None],
+                        "fallback_look": ["^Nothing", "end", None],
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    items_path = tmp_path / "items.json"
+    items_path.write_text(
+        json.dumps({"items": [{"id": "item.key", "name": "Key", "look_action": "ink:inspect_key"}]}),
+        encoding="utf-8",
+    )
+
+    findings = check_unreferenced_ink_knots(
+        story_json_path=story_json,
+        items_path=items_path,
+        extra_payloads=("ink:fallback_look",),
+    )
+    assert findings == []

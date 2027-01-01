@@ -102,9 +102,10 @@ class InventoryManager:
         info = dict(raw_info)
         if self.loc is not None:
             raw_name = raw_info.get("name", f"item.{item_id}.name")
-            raw_desc = raw_info.get("description", f"item.{item_id}.description")
+            raw_desc = raw_info.get("description")
             info["name"] = self.loc.t(key=raw_name, default=raw_name)
-            info["description"] = self.loc.t(key=raw_desc, default=raw_desc)
+            if raw_desc is not None:
+                info["description"] = self.loc.t(key=raw_desc, default=raw_desc)
         return info
 
     def set_items(self, *, item_ids: list[str]) -> None:

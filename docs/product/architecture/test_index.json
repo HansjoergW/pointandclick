@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T11:17:15.804021+00:00",
+  "generated_at": "2027-01-01T10:35:09.021054+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -356,7 +356,7 @@
     "tests/functional/e2e/pacframework/conftest.py": {
       "summary": "Pytest fixtures and configuration for pacframework End-to-End (E2E) tests.",
       "category": "e2e",
-      "hash": "sha256:57e54f2d56875cfa9ae0bf492063cd2389672dc145ef4586bf71826c3c3d2369",
+      "hash": "sha256:5bb64f60e6287debbd497e3abb8143ed2b6e753744d668ce99cb92f4a7011b09",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -370,7 +370,7 @@
     "tests/functional/e2e/pacframework/support/bootstrap_driver.py": {
       "summary": "Game-Developer-perspective Driver facade for pacframework SDK E2E tests.",
       "category": "e2e",
-      "hash": "sha256:853bdd20e74baedd1dff67c3e8dece94fcfd09ee240662c7c662fab5a66d1226",
+      "hash": "sha256:d240f18a155ec628fa12eecebbf1e9642967de9c46de1ecb608dd61db5ea736b",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -384,7 +384,7 @@
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:31f7f8eaefbbc711d0e6f9dda5eb8bda69137b0302c91746f8f11671c5285240",
+      "hash": "sha256:0a65b55b2a69a860b782bfb4a253ef2b7a3b4739f7397ff0f06744614103e58d",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -405,7 +405,7 @@
     "tests/functional/e2e/pacframework/support/ui_driver.py": {
       "summary": "UI and Narrative sub-driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:85724fc603b0d2e8445f9788aa4f2873ab2e05e973062dd862a071ed22193099",
+      "hash": "sha256:2cc763a49daab1833c841dedbcc63ebb966d91d8a0fd780283f4be3367dcca9a",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -423,10 +423,11 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py": {
       "summary": "End-to-End tests for UC-FW-003: Declarative Config, Asset Conventions & Custom Component Registry.",
       "category": "e2e",
-      "hash": "sha256:dea77705bd48c350bd1f71a18a1d86c863590e1c868cfa8975ae612cf35bdbbf",
+      "hash": "sha256:dcc4f548dfd131934680eb512fcf6b7d56a162b1127a27a0508e1c43410b9553",
       "compliance_rules": [],
       "test_cases": [
-        "test_declarative_config_conventions_and_registry"
+        "test_declarative_config_conventions_and_registry",
+        "test_two_button_interaction_and_cursor_config_loading"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_cli.py": {
@@ -443,12 +444,13 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py": {
       "summary": "End-to-End tests for UC-FW-007: Hotspot priority, inventory pickup, item-on-hotspot, and commands.",
       "category": "e2e",
-      "hash": "sha256:abf13046e3d002cb15fc90f3fba08aab2fa2a4444df31926099113eb0b3fbf78",
+      "hash": "sha256:0943a5253ee19cef84ae5b36a4be71c4e3c75cba3d904513195d0afaf036c158",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_priority_audio_prefix_and_pickup_visibility",
         "test_item_on_hotspot_resolution_and_builtin_commands",
-        "test_item_on_item_ui_combining_and_fallback"
+        "test_item_on_item_ui_combining_and_fallback",
+        "test_two_button_interaction_mode_and_inventory_examine"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py": {
@@ -508,10 +510,12 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py": {
       "summary": "End-to-End tests for UC-FW-009: Built-in HUD, modal input blocking, Save/Load UI, and custom UI hooks.",
       "category": "e2e",
-      "hash": "sha256:490d9a62a27d64fc2a1a0cce0c18ecf5592c3fb4e9c22f72293f99be7bb88d28",
+      "hash": "sha256:59c3fbb78757057e0e9675fd3f3d0ce02c94002f5d0eda1cf0f007b827a7e438",
       "compliance_rules": [],
       "test_cases": [
+        "test_context_aware_hover_cursor_and_tooltip",
         "test_custom_arcade_gui_element_registration",
+        "test_custom_cursor_ui_substitution",
         "test_modal_input_blocking_and_hud_overlays",
         "test_startup_main_menu_play_load_language_and_custom_replacement"
       ]
@@ -2280,7 +2284,7 @@
     "tests/functional/unit/pacframework/builder/test_environment_builder.py": {
       "summary": "Unit tests for GameEnvironmentBuilder.",
       "category": "unit",
-      "hash": "sha256:eb27249c7af46a96af2d3ac30e84f59055298ff99f27a9e20093334a2194b954",
+      "hash": "sha256:3b4ce77a43b58cc43c8912651a3aa16a9773026c53af4416fe014362b74694d9",
       "compliance_rules": [],
       "test_cases": [
         "test_build_context_defaults",
@@ -2289,17 +2293,19 @@
         "test_build_gameplay_view_fluent_chaining",
         "test_build_start_view_and_main_menu_transitions",
         "test_config",
+        "test_with_cursor_ui_custom_substitution",
         "test_with_main_menu_view_custom_factory_replacement"
       ]
     },
     "tests/functional/unit/pacframework/builder/test_ui_builder.py": {
       "summary": "Unit tests for GameUIBuilder.",
       "category": "unit",
-      "hash": "sha256:66be1df69775f0d8db2c419a9f0f21a8ba8172d216c4670cd075ac3dcff2fb79",
+      "hash": "sha256:1054d04dfce91ebda9187217bb149853a03f90e4d5bbea0b6a9ab25217cf88d3",
       "compliance_rules": [],
       "test_cases": [
         "test_config",
         "test_game_ui_builder",
+        "test_game_ui_builder_custom_cursor_ui_substitution",
         "test_game_ui_builder_disables_menu_when_allow_menu_false",
         "test_game_ui_builder_with_preassembled_ui"
       ]
@@ -2476,15 +2482,26 @@
         "test_asset_config_optional_ink_story_absent"
       ]
     },
+    "tests/functional/unit/pacframework/core/engine/test_cursor_config.py": {
+      "summary": "Unit tests for core.engine.cursor_config CursorConfig and CursorAssetConfig.",
+      "category": "unit",
+      "hash": "sha256:7a805d4cc1f0e86fdf711231180e711a3442c67461f9cae411d33bb43a78c2c0",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cursor_asset_config_and_validation",
+        "test_cursor_config_defaults"
+      ]
+    },
     "tests/functional/unit/pacframework/core/engine/test_game_config.py": {
       "summary": "Unit tests for top-level PACGameConfig parsing, file loading, and sub-config extraction.",
       "category": "unit",
-      "hash": "sha256:58e35f1e630f289eccf6ac70b9dd50d48e30fdd060955d5c72968536e38b86ce",
+      "hash": "sha256:9079b780859d3a745faa96fba1b16d544a5c2770467804977202e1afd7a9cf03",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_config_defaults_bounds_and_validation",
         "test_controls_config_defaults_and_custom",
         "test_gameplay_config_defaults_and_custom",
+        "test_gameplay_interaction_mode_and_cursor_config",
         "test_i18n_config_defaults_and_path_resolution",
         "test_main_menu_config_defaults_and_overrides",
         "test_pac_game_config_from_dict_structured",
@@ -2533,7 +2550,7 @@
     "tests/functional/unit/pacframework/core/events/test_interaction.py": {
       "summary": "Unit tests for interaction events.",
       "category": "unit",
-      "hash": "sha256:cfa0a94a47aaf01ba4519f7b6e170c49e8bf47e3efc56b73f92228fba1687e15",
+      "hash": "sha256:14bd119aba5c5e4671455512435993a68b1d370ea58fb01efe5710e017595447",
       "compliance_rules": [],
       "test_cases": [
         "test_interaction_events_instantiation"
@@ -2542,7 +2559,7 @@
     "tests/functional/unit/pacframework/core/events/test_inventory.py": {
       "summary": "Unit tests for inventory events.",
       "category": "unit",
-      "hash": "sha256:47831fd1387800d6db111d684a7ad0c7d6bf19d32c5f7d95b01c54fefd6e6082",
+      "hash": "sha256:c1ff3c89ab5b2432110c5eda11a8a5ac19e4d840a3e226421750332e2d1abb89",
       "compliance_rules": [],
       "test_cases": [
         "test_inventory_events_instantiation"
@@ -2633,7 +2650,7 @@
     "tests/functional/unit/pacframework/core/inventory/test_models.py": {
       "summary": "Unit tests for core.inventory.models ItemModel, ItemCombinationModel, and InventoryStateModel.",
       "category": "unit",
-      "hash": "sha256:7bde00f26870b9b6a085fef410a4614c3df05cef883728548f6eabe602286f8c",
+      "hash": "sha256:c99e2172580c972ab6d38279a5539fc0c5ca610672e4e8edf8595a34236b66c5",
       "compliance_rules": [],
       "test_cases": [
         "test_inventory_database_and_state_models",
@@ -3326,11 +3343,13 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py": {
       "summary": "Unit tests for InteractionCoordinator.",
       "category": "unit",
-      "hash": "sha256:731db0ee087021ae0d89f609b77bd1af097cb53804cbeb9a2d82b949f02ddf0b",
+      "hash": "sha256:8887eb93892690e10dd4b25e86c92fd633206986c69604b20e720ec4371d0fd3",
       "compliance_rules": [],
       "test_cases": [
         "test_interaction_coordinator_execute_and_handle",
+        "test_interaction_coordinator_explicit_verb_and_fallback_look",
         "test_interaction_coordinator_handles_fallback_item_use",
+        "test_interaction_coordinator_handles_item_examined_event",
         "test_interaction_coordinator_handles_matched_item_combination",
         "test_interaction_coordinator_handles_unmatched_combine_fallback_to_use_item_payload",
         "test_interaction_coordinator_handles_unmatched_combine_with_custom_fallback_and_audio",
@@ -3408,16 +3427,22 @@
     "tests/functional/unit/pacframework/presentation/interactions/test_scene_interaction_handler.py": {
       "summary": "Unit tests for SceneInteractionHandler.",
       "category": "unit",
-      "hash": "sha256:40c01b780bf798558a3c8c46532b43920b518271db8c890edce137df0bebed58",
+      "hash": "sha256:b9bfdc4b0d5d59ecb8c79f4e35344f759d73f3117a6094a4498971efadc2ee0b",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneInteractionHandler",
         "TestSceneInteractionHandler.test_handle_mouse_press_on_hotspot_triggers_walk_and_event",
         "TestSceneInteractionHandler.test_handle_mouse_press_on_unwalkable_area",
         "TestSceneInteractionHandler.test_handle_mouse_press_on_walkable_area",
+        "TestSceneInteractionHandler.test_resolve_primary_verb_priority_and_non_item_filtering",
+        "TestSceneInteractionHandler.test_single_click_mode_lmb_legacy_and_rmb_deselect_only",
+        "TestSceneInteractionHandler.test_two_button_mode_lmb_primary_and_rmb_look_and_deselect",
         "test_handle_mouse_press_on_hotspot_triggers_walk_and_event",
         "test_handle_mouse_press_on_unwalkable_area",
-        "test_handle_mouse_press_on_walkable_area"
+        "test_handle_mouse_press_on_walkable_area",
+        "test_resolve_primary_verb_priority_and_non_item_filtering",
+        "test_single_click_mode_lmb_legacy_and_rmb_deselect_only",
+        "test_two_button_mode_lmb_primary_and_rmb_look_and_deselect"
       ]
     },
     "tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py": {
@@ -3579,10 +3604,21 @@
     "tests/functional/unit/pacframework/presentation/ui/test_container.py": {
       "summary": "Unit tests for UIContainer encapsulation.",
       "category": "unit",
-      "hash": "sha256:602e8f3baa3393cf178af64c8012e6bb7b006ad0b33482f06043c1a7217193c0",
+      "hash": "sha256:0018467840741d914692739e0e92723865b52d2e3904013f9eaf05012075cc9f",
       "compliance_rules": [],
       "test_cases": [
         "test_ui_container_holding"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/ui/test_cursor_ui.py": {
+      "summary": "Unit tests for DefaultCursorUI hover cursor and tooltip rendering.",
+      "category": "unit",
+      "hash": "sha256:e335ce9bba83ffc04482cef88a18e6212065bf819b07c8b238471b865a483356",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_default_cursor_ui_draws_custom_texture_with_pivot_and_vector_fallbacks",
+        "test_default_cursor_ui_protocol_and_non_blocking_input",
+        "test_default_cursor_ui_tooltip_formatting_and_viewport_clamping"
       ]
     },
     "tests/functional/unit/pacframework/presentation/ui/test_dialog_ui.py": {
@@ -3649,7 +3685,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:78978bead3b072b4acad177fbd5467b8bb2cb7f0071e1d63e5ec217d027d8681",
+      "hash": "sha256:b8f98c86d87ae6e0947298e5b5abac71b5bec475a19c90956fcb9caea2770d4b",
       "compliance_rules": [],
       "test_cases": [
         "TestInventoryUI",
@@ -3660,13 +3696,15 @@
         "TestInventoryUI.test_hover_and_tooltip",
         "TestInventoryUI.test_item_selection",
         "TestInventoryUI.test_right_click_deselect",
+        "TestInventoryUI.test_right_click_item_with_no_selection_publishes_item_examined_event",
         "test_click_second_item_publishes_item_combined_event",
         "test_click_selection_and_toggle",
         "test_draw_headless",
         "test_draw_with_active_tooltip_and_clamps",
         "test_hover_and_tooltip",
         "test_item_selection",
-        "test_right_click_deselect"
+        "test_right_click_deselect",
+        "test_right_click_item_with_no_selection_publishes_item_examined_event"
       ]
     },
     "tests/functional/unit/pacframework/presentation/ui/test_manager.py": {
@@ -3748,7 +3786,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_protocols.py": {
       "summary": "Unit tests for presentation UI protocols, models, and UIContainer.",
       "category": "unit",
-      "hash": "sha256:5fb6db160ec985396296f8635ca64a2bd1087983f0e66e771ed92621abca2d93",
+      "hash": "sha256:3f9365d9910c22403d2f10e22fd99158a327080facfefe7ad309e671b7c6f909",
       "compliance_rules": [],
       "test_cases": [
         "test_menu_action_customization",
@@ -3799,7 +3837,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:a14ed6447cc859c91aade1977e9fff392b4633e781916d2839bb01f0a3444114",
+      "hash": "sha256:ded9ff3b36a1acfca62ef7fb49aa20a07fd37e0fb87944426412940090bc8941",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneSection",
@@ -3811,6 +3849,7 @@
         "TestSceneSection.test_key_press_debug_toggle",
         "TestSceneSection.test_load_scene_textures",
         "TestSceneSection.test_mouse_press_hotspot_and_walkable",
+        "TestSceneSection.test_scene_section_forwards_interaction_mode_and_walk_to_on_look",
         "TestSceneSection.test_scene_section_polymorphic_renderer_update_and_ensure_entity",
         "TestSceneSection.test_scene_section_reacts_to_scene_changed_event",
         "TestSceneSection.test_toggle_debug_mode_via_event_bus",
@@ -3823,6 +3862,7 @@
         "test_key_press_debug_toggle",
         "test_load_scene_textures",
         "test_mouse_press_hotspot_and_walkable",
+        "test_scene_section_forwards_interaction_mode_and_walk_to_on_look",
         "test_scene_section_polymorphic_renderer_update_and_ensure_entity",
         "test_scene_section_reacts_to_scene_changed_event",
         "test_toggle_debug_mode_via_event_bus",
@@ -3851,13 +3891,14 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:e057c7eda194694537f83cb8394a4a297f87c94055af0352ac6e55c8c32ac3da",
+      "hash": "sha256:fad38a53545b9b27578b85a8793c41f99aecdb34970e0b9c80bb7c84e8314e28",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
         "test_gameplay_view_cutscene_runner_receives_event",
         "test_gameplay_view_draw_and_clicks",
         "test_gameplay_view_game_loaded_restores_state",
+        "test_gameplay_view_hover_cursor_state_suppression_and_os_cursor_visibility",
         "test_gameplay_view_on_draw_executes_all_passes",
         "test_gameplay_view_on_draw_handles_none_cameras",
         "test_gameplay_view_on_update_clamps_simulation_delta_time",
@@ -4117,14 +4158,15 @@
     "tests/functional/unit/pacframework/testing/test_validators_advisories.py": {
       "summary": "Unit tests for pacframework.testing advisory content validation utilities.",
       "category": "unit",
-      "hash": "sha256:bf071a0343c1e06df44e61002e61e89427c9cb1ecd2ae209650568531496c042",
+      "hash": "sha256:63f611a8391878b39c6aadc5fffa5c33d281275887dc66d48b2f80166abb3086",
       "compliance_rules": [],
       "test_cases": [
         "test_check_content_file_size_advisories",
         "test_check_i18n_key_namespace_alignment",
         "test_check_identical_to_default_translations",
         "test_check_orphan_i18n_keys",
-        "test_check_unreferenced_ink_knots"
+        "test_check_unreferenced_ink_knots",
+        "test_check_unreferenced_ink_knots_includes_item_look_action_and_fallback_look"
       ]
     },
     "tests/functional/unit/pacframework/testing/test_validators_config.py": {
@@ -4286,12 +4328,13 @@
     "tests/functional/unit/pacframework/testing/test_validators_story.py": {
       "summary": "Unit tests for pacframework.testing story and knot validation utilities.",
       "category": "unit",
-      "hash": "sha256:ac2f5b96f654b27cd391df90d23778c5cbe21a4744eb50ee6a5400125a379bc8",
+      "hash": "sha256:57789f98b5159be2ece38859d8c40e0ba4c679ccf87152ce88eccc2adf53a873",
       "compliance_rules": [],
       "test_cases": [
         "test_collect_ink_source_files_recursive_and_cycle_safe",
         "test_extract_ink_dialogue_keys_from_ink_and_json",
         "test_validate_ink_knots_includes_item_combinations",
+        "test_validate_ink_knots_includes_item_look_action_and_fallback_look_payload",
         "test_validate_ink_knots_missing_paths",
         "test_validate_ink_knots_success_and_failure",
         "test_validate_ink_story_freshness",

@@ -85,3 +85,12 @@ Combine custom canvas-drawn panels with `arcade.gui` widget trees or replace any
 | `F-FW-UI-HUD-005` | [FW-UI-HUD](../../../product/specs/fw/FW-UI-HUD.md) | `ArcadeGUIElement`, `*UIProtocol` substitution via `UIContainer`/`GameUIBuilder`, `UIComponentNotFoundError`. |
 | `F-FW-UI-HUD-006` | [FW-UI-HUD](../../../product/specs/fw/FW-UI-HUD.md) | `SceneDebugRenderer` world geometry overlay and `WindowLifecycleCoordinator`. |
 | `F-FW-UI-HUD-007` | [FW-UI-HUD](../../../product/specs/fw/FW-UI-HUD.md) | Default startup `PACMainMenuView` (Play, Load, Language, Quit) and `MainMenuViewProtocol` replacement hook. |
+| `F-FW-UI-HUD-008` | [FW-UI-HUD](../../../product/specs/fw/FW-UI-HUD.md) | Context-aware `DefaultCursorUI` (`CursorUIProtocol`), viewport-clamped hover tooltips, and custom cursor substitution. |
+
+---
+
+## Context-Aware Hover Cursor & Custom `CursorUIProtocol`
+
+- `DefaultCursorUI` (`pacframework.presentation.ui.cursor_ui`) is registered automatically at top visual priority (`priority=1000`) in `PriorityUIManager` (including in `Scene Debug View`) and never blocks mouse/keyboard input.
+- `PACGameplayView.on_mouse_motion` resolves the hovered `HotspotModel`, suppresses hover updates during modals, dialogue, or active cutscenes, and updates `cursor_ui.set_cursor_state(state=..., hover=...)` and `set_pointer_position(position=Point(...))`.
+- Replace `DefaultCursorUI` with a custom `CursorUIProtocol` implementation via `UIContainer(cursor_ui=...)` or `GameEnvironmentBuilder.create(config=cfg).with_cursor_ui(cursor_ui=my_cursor).build()`.

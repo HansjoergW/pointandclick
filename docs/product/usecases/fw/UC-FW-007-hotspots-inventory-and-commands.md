@@ -55,6 +55,17 @@ traceability:
 | 2 | `select_inventory_item` | `item_id=item.token` then `item_id=key_primary` | Order-independent lookup resolves the same combination symmetrically and clears selection. |
 | 3 | `select_inventory_item` | `item_id=key_primary` then `item_id=key_secondary` | Unmatched pair clears selection, plays `action_failed_sound` if configured, and triggers fallback combine/use dialog. |
 
+### Scenario D: Two-Button Interaction Mode & Inventory Item Examine
+
+| Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
+| :--- | :--- | :--- | :--- |
+| 1 | `right_click_hotspot` | `hotspot_id=two_btn_desk` (`walk_to_on_look=False`) | Dispatches `verb="look"` immediately without walking to `walk_to`; shows look dialogue. |
+| 2 | `right_click_hotspot` | `hotspot_id=no_look_crate` | Missing `look` action falls back to `GameplayConfig.fallback_look_payload`. |
+| 3 | `click_hotspot` | `hotspot_id=two_btn_desk` | Left-click walks and dispatches primary verb (`use`). |
+| 4 | `select_inventory_item` / `right_click_hotspot` | `item_id=key_primary` | Right-click clears active item selection without triggering any hotspot action. |
+| 5 | `ui.right_click_inventory_item` | `item_id=item.magnifier`, `key_primary` | Publishes `ItemExaminedEvent`; dispatches `ItemModel.look_action` or localized `description`. |
+| 6 | `right_click_hotspot` (`single_click` mode) | `hotspot_id=two_btn_desk` | Retains legacy RMB deselect-only behavior without triggering `look`. |
+
 ---
 
 ## 3. Boundary & Error Scenarios

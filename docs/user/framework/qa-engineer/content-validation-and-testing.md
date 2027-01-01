@@ -114,3 +114,13 @@ When a standalone game project follows the official Game Production Ecosystem la
 | `F-FW-TESTING-004` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | 6 non-blocking `PACContentAdvisoryWarning` hygiene checks (`ADV-SIZE-001`, `ADV-I18N-001..003`, `ADV-INK-001`, `ADV-PRX-001`). |
 | `F-FW-TESTING-005` | [FW-TESTING](../../../product/specs/fw/FW-TESTING.md) | Auto-detected pre-production lifecycle sync validators (`PRE-CFG-001`, `PRE-PUZ-001`, `PRE-TRK-001`, `PRE-STB-001`, `PRE-LPC-001`) when `<game_root>/doc/` exists. |
 | `F-FW-I18N-004` | [FW-I18N](../../../product/specs/fw/FW-I18N.md) | `validate_i18n_parity` automated translation completeness & parity validation. |
+
+---
+
+## Item Examine & Fallback Look Ink Knot Validation (`F-FW-TESTING-002`)
+
+Both `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) automatically inspect `ink:<knot>` / `ink_knot:<knot>` payloads declared in:
+- `ItemModel.look_action` inside `items.yaml` / `items.json`, and
+- `GameplayConfig.fallback_look_payload` inside `game_config.yaml` / `game_config.json`.
+
+Missing knots fail `test_ink_knots`, and valid examine/fallback knots are recognized as referenced by `test_advisory_unreferenced_ink_knots`.

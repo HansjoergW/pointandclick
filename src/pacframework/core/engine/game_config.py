@@ -1,11 +1,12 @@
 """Top-level game configuration model compositing modular sub-configurations."""
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
 from pacframework.core.engine.asset_config import AssetConfig
+from pacframework.core.engine.cursor_config import CursorConfig
 
 
 class ResolutionConfig(BaseModel):
@@ -57,6 +58,18 @@ class GameplayConfig(BaseModel):
             "Optional fallback narrative payload for unmatched item-on-item combinations "
             "(falls back to fallback_use_item_payload when None)."
         ),
+    )
+    interaction_mode: Literal["single_click", "two_button"] = Field(
+        default="two_button",
+        description="Pointer interaction mode: 'two_button' (LMB primary, RMB look/deselect) or 'single_click'.",
+    )
+    walk_to_on_look: bool = Field(
+        default=False,
+        description="Whether right-click 'look' interactions walk to the hotspot's walk_to waypoint before firing.",
+    )
+    fallback_look_payload: str | None = Field(
+        default=None,
+        description="Optional fallback action payload when examining a hotspot or item without a 'look' action.",
     )
     save_directory: str = Field(default="saves", description="Directory path for storing savegame files.")
     max_slots: int = Field(default=10, description="Maximum number of player savegame slots.")
@@ -147,6 +160,9 @@ class PACGameConfig(BaseModel):
         default_factory=ControlsConfig, description="Input controls and shortcut keybindings."
     )
     main_menu: MainMenuConfig = Field(default_factory=MainMenuConfig, description="Startup main menu configuration.")
+    cursor: CursorConfig = Field(
+        default_factory=CursorConfig, description="Context-aware hover cursor and world tooltip configuration."
+    )
 
     @model_validator(mode="after")
     def _apply_default_i18n_dir(self) -> "PACGameConfig":
@@ -267,6 +283,11 @@ class PACGameConfig(BaseModel):
     def fallback_combine_item_payload(self) -> str | None:
         """Optional fallback action payload for unmatched item-on-item combinations."""
         return self.gameplay.fallback_combine_item_payload
+
+    @property
+    def fallback_look_payload(self) -> str | None:
+        """Optional fallback action payload when examining a hotspot or item without a look action."""
+        return self.gameplay.fallback_look_payload
 
     def resolve_asset_path(self, *, path_str: str) -> Path:
         """Resolve a relative or absolute asset path against the configured root assets directory.

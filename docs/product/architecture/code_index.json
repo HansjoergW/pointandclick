@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-31T10:22:56.977807+00:00",
+  "generated_at": "2027-01-01T10:34:11.814520+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -37,7 +37,7 @@
     "src/pacframework/builder/environment_builder.py": {
       "summary": "Environment Builder assembling GameContext, UI components, and PACGameplayView.",
       "layer": "builder",
-      "hash": "sha256:e1d3a226276afb0efa3194172e701e74f2bb9875f931f1ab589843b08956632c",
+      "hash": "sha256:9a2360fad7a6b6858bf6d6d89f5ffd5068204253540f76bcce753475c2c1d79d",
       "symbols": [
         "GameEnvironmentBuilder"
       ]
@@ -45,7 +45,7 @@
     "src/pacframework/builder/ui_builder.py": {
       "summary": "UI Builder assembling game interface components, modal dialogs, and HUD container.",
       "layer": "builder",
-      "hash": "sha256:d2cf55d5ef13b11ce1916a2c3933539402e74bb5a462cedeb4b3845122c5b434",
+      "hash": "sha256:631a2299121df4a2dffdde123f6ffddedc2274c4ad8c1b9dd1ba1dd4a5071aec",
       "symbols": [
         "GameUIBuilder"
       ]
@@ -186,11 +186,14 @@
     "src/pacframework/core/engine/__init__.py": {
       "summary": "Engine bootstrapping and configuration package.",
       "layer": "core",
-      "hash": "sha256:ea305903ce25cc84f82eb07e0c2a2d6be9a9edaa9c02454173253eee683a50f7",
+      "hash": "sha256:4659fd775b34bf21b4c2d07d1a2405a09befb5845d86bc1e1e4c7e47c00ba159",
       "symbols": [
         "AssetConfig",
         "AudioConfig",
         "ControlsConfig",
+        "CursorAssetConfig",
+        "CursorAssetKey",
+        "CursorConfig",
         "GameplayConfig",
         "I18nConfig",
         "MainMenuConfig",
@@ -207,10 +210,20 @@
         "AssetConfig"
       ]
     },
+    "src/pacframework/core/engine/cursor_config.py": {
+      "summary": "Cursor appearance and hover tooltip configuration models.",
+      "layer": "core",
+      "hash": "sha256:a0843fa4aec8a840364a38b20f08d062b6ef469b157d1edd3215c221cb2446df",
+      "symbols": [
+        "CursorAssetConfig",
+        "CursorAssetKey",
+        "CursorConfig"
+      ]
+    },
     "src/pacframework/core/engine/game_config.py": {
       "summary": "Top-level game configuration model compositing modular sub-configurations.",
       "layer": "core",
-      "hash": "sha256:b435bb7075534da4fbdf2ea323083c1c0a1260e5f70c9253f4dd1a16cce350a7",
+      "hash": "sha256:c6cbfb0823bbbc5a5d600b72aff5f6b0b5fe1e6d187ea0227dead416f0e7c058",
       "symbols": [
         "AudioConfig",
         "ControlsConfig",
@@ -225,7 +238,7 @@
     "src/pacframework/core/events/__init__.py": {
       "summary": "Core events package — strongly-typed pub/sub event bus and domain event definitions.",
       "layer": "core",
-      "hash": "sha256:611673f395a1b37463d9a20103c9b4bc8c4705679d45e384c619e8e8e968075d",
+      "hash": "sha256:71460ffb9f618d1d10a181653e30bc04bae90e9d1aa8e54eda22ffbcee9d96ca",
       "symbols": [
         "CameraResetRequestedEvent",
         "CameraZoomRequestedEvent",
@@ -240,6 +253,7 @@
         "HotspotClickedEvent",
         "HotspotInteractedEvent",
         "ItemCombinedEvent",
+        "ItemExaminedEvent",
         "ItemSelectedEvent",
         "LoadGameRequestedEvent",
         "OpenDialogRequestedEvent",
@@ -282,7 +296,7 @@
     "src/pacframework/core/events/interaction.py": {
       "summary": "Interaction and hotspot event definitions.",
       "layer": "core",
-      "hash": "sha256:0ff386afecf32e831928c92efc40cdd17702fa70026af388b568b43d3c49a249",
+      "hash": "sha256:b1871a586c866766314e60d211ae332f1520e31d5763eda0ed2108ca2a3e83a2",
       "symbols": [
         "HotspotClickedEvent",
         "HotspotInteractedEvent"
@@ -291,10 +305,11 @@
     "src/pacframework/core/events/inventory.py": {
       "summary": "Inventory and item event definitions.",
       "layer": "core",
-      "hash": "sha256:2a15b79e7820e56392816f3dd47d67636221b079813dce3a6351d36556e25198",
+      "hash": "sha256:216b45852550b3014ab151790d703f025319edbf6c1493b0d1efd4c8a7e575a4",
       "symbols": [
         "ClearSelectedItemRequestedEvent",
         "ItemCombinedEvent",
+        "ItemExaminedEvent",
         "ItemSelectedEvent"
       ]
     },
@@ -384,7 +399,7 @@
     "src/pacframework/core/inventory/inventory_manager.py": {
       "summary": "Inventory — Item management and item-on-hotspot interaction logic.",
       "layer": "core",
-      "hash": "sha256:fb7b14557944c8940092c28b187879f5648f50c4a91f9c746560b97b3d17a931",
+      "hash": "sha256:ea248a75240551f8fc93e0d32b73ac4b1872124d3f0969529a76450fd302f617",
       "symbols": [
         "InventoryManager"
       ]
@@ -392,7 +407,7 @@
     "src/pacframework/core/inventory/models.py": {
       "summary": "Data models for inventory items and player inventory state.",
       "layer": "core",
-      "hash": "sha256:7c44380e167e898dcea8d2917bd14078cdd59d8b42076792af126493b75933d2",
+      "hash": "sha256:2b3c1bbb8707cfe8647c9d9ebbb063ce1cf59d8643cbe403efd38f78cbc1ad66",
       "symbols": [
         "InventoryDatabaseModel",
         "InventoryStateModel",
@@ -1040,7 +1055,7 @@
     "src/pacframework/presentation/coordinators/interaction_coordinator.py": {
       "summary": "Coordinator for hotspot action resolution, fallback dialogs and registry dispatching.",
       "layer": "presentation",
-      "hash": "sha256:07955454dbbaac1bb7048326a48ce0b42430bf9c7a54a561aefb8b0d1236f149",
+      "hash": "sha256:1b8691273f306388de5f7f099e6172adc48500d5a2af50231fd20350b1be1f35",
       "symbols": [
         "InteractionCoordinator"
       ]
@@ -1088,9 +1103,10 @@
     "src/pacframework/presentation/interactions/scene_interaction_handler.py": {
       "summary": "Scene Interaction Handler.",
       "layer": "presentation",
-      "hash": "sha256:889c9087535bbe5b102f442952cefe2b9cde35fb74fad153f579f50d87055479",
+      "hash": "sha256:dd2669cde929c07f1bf2cd037f7324f8f3504054db6592eae916cbcf7e2e4c88",
       "symbols": [
-        "SceneInteractionHandler"
+        "SceneInteractionHandler",
+        "resolve_primary_verb"
       ]
     },
     "src/pacframework/presentation/preview_bootstrap.py": {
@@ -1113,14 +1129,18 @@
     "src/pacframework/presentation/ui/__init__.py": {
       "summary": "UI Framework package.",
       "layer": "presentation",
-      "hash": "sha256:277c3c767d8b4bdda1c902731f1b3baf709e478ea5b4e175d2dbe18b0894f21b",
+      "hash": "sha256:cdeff2987c965a546ee86b0ca204449db41bb19ed4d0a9cb8d31ae57a4a06e93",
       "symbols": [
         "ArcadeGUIElement",
+        "CursorState",
+        "CursorUIProtocol",
+        "DefaultCursorUI",
         "DefaultDialogUI",
         "DefaultInventoryUI",
         "DefaultMenuUI",
         "DialogUIProtocol",
         "HUDVisibilityController",
+        "HoverContext",
         "InventoryUIProtocol",
         "MenuAction",
         "MenuUIProtocol",
@@ -1143,9 +1163,17 @@
     "src/pacframework/presentation/ui/container.py": {
       "summary": "UI Container for grouping presentation layer UI subsystems.",
       "layer": "presentation",
-      "hash": "sha256:303053ab5ee026c082b03cdf161036fd8700762b2e1abf14bfc38bf3e2269b4b",
+      "hash": "sha256:e18b4c730ae11bacee91735ffc7f900e6af0f729f798672d83c28c06a9a6b69a",
       "symbols": [
         "UIContainer"
+      ]
+    },
+    "src/pacframework/presentation/ui/cursor_ui.py": {
+      "summary": "Context-aware hover cursor and floating world hotspot tooltip overlay.",
+      "layer": "presentation",
+      "hash": "sha256:340350754bb0760f388d886aaa4ac41c649c2083915ebe8f5f3ceb75b97a3b6b",
+      "symbols": [
+        "DefaultCursorUI"
       ]
     },
     "src/pacframework/presentation/ui/dialog_ui.py": {
@@ -1175,7 +1203,7 @@
     "src/pacframework/presentation/ui/inventory_ui.py": {
       "summary": "Inventory UI Bar — Renders player inventory items in a bottom screen overlay.",
       "layer": "presentation",
-      "hash": "sha256:2a6b76d39e2dd91d9aa08817b2e4cb75bbcf2b2078cd4df545741ac3f8ee4ee7",
+      "hash": "sha256:f107c8bdad6363990e03973a85d2171418c6694640e4adbb8d8dfb222e90d31c",
       "symbols": [
         "DefaultInventoryUI"
       ]
@@ -1215,9 +1243,11 @@
     "src/pacframework/presentation/ui/protocols.py": {
       "summary": "Protocols defining UI component interfaces in the presentation layer.",
       "layer": "presentation",
-      "hash": "sha256:332e56cac642aa998fdc1b3cf395f6ca58e5c9dfeff9400a0be3d9d28c531446",
+      "hash": "sha256:6105f4c0ee25edb666f5e41e5d26d40dd6ea53f88b67cba72422a5e78f11379d",
       "symbols": [
+        "CursorUIProtocol",
         "DialogUIProtocol",
+        "HoverContext",
         "InventoryUIProtocol",
         "MenuUIProtocol",
         "UIElementProtocol"
@@ -1251,7 +1281,7 @@
     "src/pacframework/presentation/ui/scene_section.py": {
       "summary": "Scene Section — Manages scene rendering and interaction within an Arcade View.",
       "layer": "presentation",
-      "hash": "sha256:7ab5386b5f319cb1d3c3557c4509f09f207d4ec7de5816f71992fb444e97c7be",
+      "hash": "sha256:0d82c2f7c588eda7dcb0f5ae02d16f6ea51270e3f405419dc431fbba25661111",
       "symbols": [
         "SceneSection"
       ]
@@ -1280,7 +1310,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:4934ac116caaba21158bd884ceb839bec1533d7cb250f19bb5d53b7573215693",
+      "hash": "sha256:784a223608e0842c779b1d140bc616d0bd90fd01a7a790147d10202e8c9d7aaf",
       "symbols": [
         "PACGameplayView"
       ]
@@ -1500,7 +1530,7 @@
     "src/pacframework/testing/pytest_plugin.py": {
       "summary": "Pytest plugin providing automated zero-boilerplate compliance checks for PAC games.",
       "layer": "testing",
-      "hash": "sha256:eef8a0f3189b9d138c5709d21751b40d8763e2594f2f07690c3db1995b25e362",
+      "hash": "sha256:2c736352661ad284c892eb83e6cd4ba737ca3c74cbba4615ebd08b3844f864f4",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
@@ -1514,7 +1544,7 @@
     "src/pacframework/testing/validators_advisories.py": {
       "summary": "Advisory content validation helpers emitting non-blocking PACContentAdvisoryWarning alerts.",
       "layer": "testing",
-      "hash": "sha256:141a01f3fb17df247272d9be0403b54285f505c6193e56ee13370bb8bd0f22b9",
+      "hash": "sha256:78b53730278ee9d7658b98cf67f413a7f2dc3681b48fd0dfa56a3d82a77a859e",
       "symbols": [
         "PACContentAdvisoryWarning",
         "check_content_file_size_advisories",
@@ -1598,7 +1628,7 @@
     "src/pacframework/testing/validators_story.py": {
       "summary": "Validation helpers for Ink narrative story knots and visible_if variables referenced across scenes.",
       "layer": "testing",
-      "hash": "sha256:8d35b112bf4db80e64da964a4debc366e5bb1950b1ea67be74929113a5c63a51",
+      "hash": "sha256:bfe0da839b204458a1bae423cfb89107edaf18683785ab9258c43fc3c1f010af",
       "symbols": [
         "collect_ink_source_files",
         "extract_ink_dialogue_keys",

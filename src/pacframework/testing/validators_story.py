@@ -2,6 +2,7 @@
 
 import json
 import re
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -171,8 +172,16 @@ def _extract_knots_from_file(*, file_path: Path, referenced_knots: set[str]) -> 
                 referenced_knots.add(action_val.split(":", 1)[1])
 
 
+def _add_knot_from_payload(*, payload: Any, referenced_knots: set[str]) -> None:
+    """Extract and record an Ink knot name from an 'ink:' or 'ink_knot:' payload string."""
+    if isinstance(payload, str) and payload.startswith(("ink:", "ink_knot:")):
+        knot = payload.split(":", 1)[1].strip()
+        if knot:
+            referenced_knots.add(knot)
+
+
 def _extract_knots_from_items_file(*, items_file: Path, referenced_knots: set[str]) -> None:
-    """Extract all ink:/ink_knot: action references from item combinations into referenced_knots."""
+    """Extract all ink:/ink_knot: action references from item look_action and combinations."""
     try:
         data = load_data_file(path=items_file)
     except Exception:
@@ -181,18 +190,13 @@ def _extract_knots_from_items_file(*, items_file: Path, referenced_knots: set[st
     if not isinstance(data, dict):
         return
 
-    combinations = data.get("combinations", [])
-    if not isinstance(combinations, list):
-        return
+    for item in data.get("items", []) if isinstance(data.get("items"), list) else []:
+        if isinstance(item, dict):
+            _add_knot_from_payload(payload=item.get("look_action"), referenced_knots=referenced_knots)
 
-    for combo in combinations:
-        if not isinstance(combo, dict):
-            continue
-        action_val = combo.get("action")
-        if isinstance(action_val, str) and action_val.startswith(("ink:", "ink_knot:")):
-            knot = action_val.split(":", 1)[1].strip()
-            if knot:
-                referenced_knots.add(knot)
+    for combo in data.get("combinations", []) if isinstance(data.get("combinations"), list) else []:
+        if isinstance(combo, dict):
+            _add_knot_from_payload(payload=combo.get("action"), referenced_knots=referenced_knots)
 
 
 def validate_ink_knots(
@@ -200,13 +204,15 @@ def validate_ink_knots(
     story_json_path: Path,
     scenes_dir: Path,
     items_file: Path | None = None,
+    extra_payloads: Sequence[str | None] | None = None,
 ) -> None:
-    """Validate that all Ink knots referenced in scenes and item combinations exist in the compiled story.
+    """Validate that all Ink knots referenced in scenes, items, and config payloads exist in the compiled story.
 
     Args:
         story_json_path: Path to compiled main_story.json.
         scenes_dir: Directory containing scene YAML/JSON definitions.
-        items_file: Optional path to items YAML/JSON database containing combination recipes.
+        items_file: Optional path to items YAML/JSON database containing look_action and combination recipes.
+        extra_payloads: Optional sequence of additional action payloads (e.g. fallback_look_payload).
 
     Raises:
         FileNotFoundError: If the compiled story file or scenes directory is missing.
@@ -227,6 +233,13 @@ def validate_ink_knots(
 
     if items_file is not None and items_file.is_file():
         _extract_knots_from_items_file(items_file=items_file, referenced_knots=referenced_knots)
+
+    if extra_payloads is not None:
+        for payload in extra_payloads:
+            if isinstance(payload, str) and payload.startswith(("ink:", "ink_knot:")):
+                knot = payload.split(":", 1)[1].strip()
+                if knot:
+                    referenced_knots.add(knot)
 
     story_content = story_json_path.read_text(encoding="utf-8")
     story = Story(story_content)

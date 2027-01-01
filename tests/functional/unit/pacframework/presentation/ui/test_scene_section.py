@@ -306,3 +306,20 @@ class TestSceneSection:
 
         section._re_register_cached_entities()
         assert mock_drawable.ensured_called is True
+
+    def test_scene_section_forwards_interaction_mode_and_walk_to_on_look(self) -> None:
+        """Verify SceneSection forwards interaction_mode and walk_to_on_look to SceneInteractionHandler."""
+        from unittest.mock import MagicMock
+
+        sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
+        player = PlayerCharacterEntity(position=Point(x=100, y=100))
+        section = SceneSection(
+            scene_manager=sm,
+            player=player,
+            camera_controller=MagicMock(),
+            event_bus=EventBus(),
+            interaction_mode="single_click",
+            walk_to_on_look=True,
+        )
+        assert section._interaction_handler.interaction_mode == "single_click"
+        assert section._interaction_handler.walk_to_on_look is True

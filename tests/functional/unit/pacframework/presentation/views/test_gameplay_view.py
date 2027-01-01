@@ -393,3 +393,58 @@ def test_gameplay_view_on_update_clamps_simulation_delta_time(default_config: PA
     spy_player_update.assert_called_once()
     passed_dt = spy_player_update.call_args.kwargs["delta_time"]
     assert passed_dt <= 0.1, f"Expected clamped simulation delta_time <= 0.1, got {passed_dt}"
+
+
+@pytest.mark.feature("F-FW-UI-HUD-008", hash="bb29e")
+@pytest.mark.constraint("F-FW-UI-HUD-008-C-001", hash="007bf")
+@pytest.mark.constraint("F-FW-UI-HUD-008-C-002", hash="8104c")
+def test_gameplay_view_hover_cursor_state_suppression_and_os_cursor_visibility(
+    default_config: PACGameConfig,
+) -> None:
+    """Verify hover cursor state resolution, modal/cutscene suppression, and OS cursor hide/restore."""
+    from unittest.mock import MagicMock
+
+    from pacframework.presentation.ui.cursor_ui import DefaultCursorUI
+
+    view = GameEnvironmentBuilder.build_default(config=default_config)
+    view.setup(starting_scene="scene_primary")
+    mock_window = MagicMock()
+    view.window = mock_window  # type: ignore[assignment]
+    assert isinstance(view.cursor_ui, DefaultCursorUI)
+
+    # 1. Hover over door hotspot (polygon [480..544, 70..190]) -> exit (change_scene:) or primary verb
+    view.on_mouse_motion(500.0, 100.0, 1.0, 1.0)
+    assert view.cursor_ui.is_pointer_in_window is True
+    assert view.cursor_ui.cursor_state in ("exit", "use", "talk", "walk", "look")
+    assert view.cursor_ui.hover_context is not None
+    assert view.cursor_ui.hover_context.hotspot_name is not None
+    mock_window.set_mouse_visible.assert_called_with(False)
+
+    # 2. Hover over walkable space -> walk
+    view.on_mouse_motion(100.0, 50.0, 1.0, 1.0)
+    assert view.cursor_ui.cursor_state == "walk"
+    assert view.cursor_ui.hover_context is None
+
+    # 3. Hover over non-walkable space -> default
+    view.on_mouse_motion(100.0, 340.0, 1.0, 1.0)
+    assert view.cursor_ui.cursor_state == "default"
+
+    # 4. Selected item overrides cursor state to "item"
+    view.scene_section.selected_item_id = "key_primary"
+    view.on_mouse_motion(500.0, 100.0, 1.0, 1.0)
+    assert view.cursor_ui.cursor_state == "item"
+    assert view.cursor_ui.hover_context is not None
+    assert view.cursor_ui.hover_context.selected_item_name is not None
+    view.scene_section.selected_item_id = None
+
+    # 5. Active modal suppresses hover updates and resets to default
+    view.narrative_coordinator.dialog_ui.show_dialog(text="Hello!", speaker="NPC")
+    view.on_mouse_motion(500.0, 100.0, 1.0, 1.0)
+    assert view.cursor_ui.cursor_state == "default"
+    assert view.cursor_ui.hover_context is None
+    view.narrative_coordinator.dialog_ui.advance()
+
+    # 6. Leaving window restores OS cursor visibility
+    view.on_mouse_leave(0.0, 0.0)
+    assert view.cursor_ui.is_pointer_in_window is False
+    mock_window.set_mouse_visible.assert_called_with(True)

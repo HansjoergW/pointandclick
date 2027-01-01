@@ -14,6 +14,7 @@ from pacframework.core.events import (
     GameLoadedEvent,
     SceneChangeRequestedEvent,
 )
+from pacframework.core.navigation.geometry import Point
 from pacframework.presentation.commands.base import CommandContext
 from pacframework.presentation.commands.dispatcher import CommandDispatcher
 from pacframework.presentation.context import PresentationContext
@@ -24,7 +25,13 @@ from pacframework.presentation.coordinators.save_load_coordinator import SaveLoa
 from pacframework.presentation.coordinators.scene_coordinator import SceneTransitionCoordinator
 from pacframework.presentation.coordinators.viewport_coordinator import GameplayViewportCoordinator
 from pacframework.presentation.coordinators.window_coordinator import WindowLifecycleCoordinator
-from pacframework.presentation.ui.protocols import DialogUIProtocol
+from pacframework.presentation.interactions.scene_interaction_handler import resolve_primary_verb
+from pacframework.presentation.ui.protocols import (
+    CursorState,
+    CursorUIProtocol,
+    DialogUIProtocol,
+    HoverContext,
+)
 from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
 from pacframework.presentation.ui.scene_section import SceneSection
 
@@ -75,6 +82,7 @@ class PACGameplayView(arcade.View):
         self.ui_manager = presentation.ui_manager
         self.hud_controller = presentation.hud_controller
         self.camera_controller = presentation.camera_controller
+        self.cursor_ui: CursorUIProtocol | None = self.ui_manager.get_element_by_type(element_type=CursorUIProtocol)
         self.playtime_seconds: float = 0.0
 
         # Initialize rendering, viewport and window coordinators
@@ -151,6 +159,8 @@ class PACGameplayView(arcade.View):
             height=self.viewport_coordinator.virtual_height,
             camera_controller=self.camera_controller,
             event_bus=self.event_bus,
+            interaction_mode=self.config.gameplay.interaction_mode,
+            walk_to_on_look=self.config.gameplay.walk_to_on_look,
         )
         self._register_sections_headless_safe()
 
@@ -276,8 +286,77 @@ class PACGameplayView(arcade.View):
         """
         return self.viewport_coordinator.screen_to_gui(screen_x=screen_x, screen_y=screen_y)
 
+    def _sync_os_cursor_visibility(self, *, pointer_in_window: bool) -> None:
+        """Hide OS cursor when custom cursor overlay is active, otherwise restore it."""
+        if self.window is None:
+            return
+        custom_active = self.cursor_ui is not None and self.config.cursor.enabled and pointer_in_window
+        self.window.set_mouse_visible(not custom_active)
+
+    def _resolve_hover_cursor(self, *, world_x: float, world_y: float) -> tuple[CursorState, HoverContext | None]:
+        """Derive active CursorState and HoverContext from current world pointer position."""
+        if (
+            self.ui_manager.has_active_modal()
+            or self.narrative_coordinator.dialog_ui.is_visible
+            or self.cutscene_runner.is_active()
+        ):
+            return ("default", None)
+
+        world_pos = Point(x=world_x, y=world_y)
+        hotspot = self.scene_manager.get_hotspot_at(position=world_pos)
+        hotspot_name: str | None = None
+        if hotspot is not None:
+            raw_key = hotspot.name_key or hotspot.name or hotspot.id
+            hotspot_name = self.loc.t(key=raw_key, default=hotspot.name) if self.loc is not None else hotspot.name
+
+        selected_item_id = self.scene_section.selected_item_id if self.scene_section is not None else None
+        if selected_item_id is not None:
+            info = self.inventory.get_item_info(item_id=selected_item_id)
+            item_name = str(info["name"]) if info and info.get("name") else selected_item_id
+            item_icon = str(info["icon"]) if info and info.get("icon") else None
+            return (
+                "item",
+                HoverContext(
+                    hotspot_name=hotspot_name,
+                    primary_verb=None,
+                    has_look=False,
+                    selected_item_name=item_name,
+                    selected_item_icon=item_icon,
+                ),
+            )
+
+        if hotspot is not None:
+            primary_verb = resolve_primary_verb(hotspot=hotspot)
+            primary_payload = (
+                str(hotspot.actions[primary_verb])
+                if primary_verb is not None and primary_verb in hotspot.actions
+                else None
+            )
+            state: CursorState
+            if primary_payload is not None and primary_payload.startswith("change_scene:"):
+                state = "exit"
+            elif primary_verb in ("talk", "use", "walk", "look"):
+                state = primary_verb  # type: ignore[assignment]
+            elif primary_verb is not None:
+                state = "use"
+            else:
+                state = "default"
+            has_look = "look" in hotspot.actions or self.config.fallback_look_payload is not None
+            return (
+                state,
+                HoverContext(
+                    hotspot_name=hotspot_name,
+                    primary_verb=primary_verb,
+                    has_look=has_look,
+                ),
+            )
+
+        if self.scene_manager.is_walkable(position=world_pos):
+            return ("walk", None)
+        return ("default", None)
+
     def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:  # ruff: ignore[too-many-positional-arguments]
-        """Handle mouse motion by updating HUD visibility and dispatching GUI motion events.
+        """Handle mouse motion by updating HUD visibility, hover cursor state, and GUI motion events.
 
         Args:
             x: Physical X mouse position.
@@ -288,6 +367,30 @@ class PACGameplayView(arcade.View):
         virt_x, virt_y = self.screen_to_gui(screen_x=x, screen_y=y)
         self.hud_controller.on_mouse_motion(virt_x=virt_x, virt_y=virt_y, dx=dx, dy=dy)
         self.ui_manager.dispatch_mouse_motion(x=virt_x, y=virt_y, dx=dx, dy=dy)
+
+        if self.cursor_ui is not None:
+            world_x, world_y = self.screen_to_world(screen_x=x, screen_y=y)
+            self.cursor_ui.set_pointer_position(position=Point(x=virt_x, y=virt_y))
+            self.cursor_ui.set_pointer_in_window(in_window=True)
+            state, hover = self._resolve_hover_cursor(world_x=world_x, world_y=world_y)
+            self.cursor_ui.set_cursor_state(state=state, hover=hover)
+            self._sync_os_cursor_visibility(pointer_in_window=True)
+
+    def on_mouse_leave(self, x: float, y: float) -> None:  # ruff: ignore[too-many-positional-arguments]
+        """Handle pointer leaving the window by hiding custom cursor and restoring OS cursor.
+
+        Args:
+            x: Physical X mouse position on exit.
+            y: Physical Y mouse position on exit.
+        """
+        del x, y
+        if self.cursor_ui is not None:
+            self.cursor_ui.set_pointer_in_window(in_window=False)
+        self._sync_os_cursor_visibility(pointer_in_window=False)
+
+    def on_hide_view(self) -> None:
+        """Restore OS cursor visibility when leaving gameplay view."""
+        self._sync_os_cursor_visibility(pointer_in_window=False)
 
     @override
     def clear(

@@ -9,7 +9,12 @@ from typing import Any
 
 import arcade
 
-from pacframework.core.events import ClearSelectedItemRequestedEvent, ItemCombinedEvent, ItemSelectedEvent
+from pacframework.core.events import (
+    ClearSelectedItemRequestedEvent,
+    ItemCombinedEvent,
+    ItemExaminedEvent,
+    ItemSelectedEvent,
+)
 from pacframework.core.events.bus import EventBus
 from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.inventory.inventory_manager import InventoryManager
@@ -347,7 +352,15 @@ class DefaultInventoryUI(InventoryUIProtocol):
             return False
 
         if button == arcade.MOUSE_BUTTON_RIGHT:
-            self.select_item(item_id=None)
+            if self.selected_item_id is not None:
+                self.select_item(item_id=None)
+                return True
+            clicked_item = self.layout.hit_test(
+                position=Point(x=x, y=y),
+                items=self.inventory.items,
+            )
+            if clicked_item is not None and self.event_bus is not None:
+                self.event_bus.publish(event=ItemExaminedEvent(item_id=clicked_item))
             return True
 
         clicked_item = self.layout.hit_test(

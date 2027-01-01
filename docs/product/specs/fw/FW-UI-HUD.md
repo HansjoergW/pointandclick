@@ -150,8 +150,8 @@ The framework provides a standalone, minimal default startup `PACMainMenuView` (
 ---
 
 ### F-FW-UI-HUD-008: Context-Aware Hover Cursor & World Hotspot Tooltip
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `bb29e`
 
 Moving the pointer across the gameplay scene dynamically tracks the topmost active Hotspot, renders a context-aware cursor icon reflecting the resolved interaction verb or selected Inventory Item, and displays a lightweight world hover tooltip with optional LMB/RMB verb hints.
@@ -159,10 +159,10 @@ Moving the pointer across the gameplay scene dynamically tracks the topmost acti
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-UI-HUD-008-C-001` | `PACGameplayView` / `SceneSection` resolves the topmost active `HotspotModel` under the pointer on mouse motion (skipping hover updates and resetting to `default` cursor state while a modal overlay, active dialogue, or active cutscene ActionList is running) and computes the active cursor state (`default`, `walk`, `look`, `use`, `talk`, `exit`, or `item`): an active Inventory Item maps to `item`; a hovered Hotspot whose resolved primary action payload starts with `change_scene:` maps to `exit`, otherwise to its resolved primary verb (`talk`, `use`, `walk`, `look`); walkable ground outside Hotspots maps to `walk`, and non-walkable empty space maps to `default`. | `DEFINED` | `false` | `007bf` |
-| `F-FW-UI-HUD-008-C-002` | `DefaultCursorUI` (conforming to `CursorUIProtocol` and registered at top visual priority in `PriorityUIManager`, remaining active in `Scene Debug View`) renders the configured custom cursor texture from `CursorConfig` (with integer `pivot_offset`) or a built-in programmatic vector fallback icon when no custom asset is configured, and renders the selected Inventory Item icon attached to the pointer when an item is active; when custom cursor rendering is active, the OS cursor is hidden over the gameplay canvas and restored when leaving or when `CursorConfig.enabled` is `False`. | `DEFINED` | `false` | `8104c` |
-| `F-FW-UI-HUD-008-C-003` | When `CursorConfig.show_hover_tooltip` is `True` and the pointer hovers an active Hotspot (with no modal, dialogue, or cutscene ActionList active), `DefaultCursorUI` renders a viewport-clamped hover tooltip displaying the localized Hotspot `name` (`name_key` via `LocalizationManager`, falling back to `name`), or `"Use <Item> on <Hotspot>"` when an Inventory Item is selected, alongside optional compact LMB/RMB verb hints when `CursorConfig.show_verb_hints` is `True` in `two_button` mode. | `DEFINED` | `false` | `cb8bd` |
-| `F-FW-UI-HUD-008-C-004` | Game developers can replace `DefaultCursorUI` with a custom implementation conforming to `CursorUIProtocol` through `UIContainer` and `GameUIBuilder` without modifying `PACGameplayView`. | `DEFINED` | `false` | `f97bd` |
+| `F-FW-UI-HUD-008-C-001` | `PACGameplayView` / `SceneSection` resolves the topmost active `HotspotModel` under the pointer on mouse motion (skipping hover updates and resetting to `default` cursor state while a modal overlay, active dialogue, or active cutscene ActionList is running) and computes the active cursor state (`default`, `walk`, `look`, `use`, `talk`, `exit`, or `item`): an active Inventory Item maps to `item`; a hovered Hotspot whose resolved primary action payload starts with `change_scene:` maps to `exit`, otherwise to its resolved primary verb (`talk`, `use`, `walk`, `look`); walkable ground outside Hotspots maps to `walk`, and non-walkable empty space maps to `default`. | `IMPLEMENTED` | `true` | `007bf` |
+| `F-FW-UI-HUD-008-C-002` | `DefaultCursorUI` (conforming to `CursorUIProtocol` and registered at top visual priority in `PriorityUIManager`, remaining active in `Scene Debug View`) renders the configured custom cursor texture from `CursorConfig` (with integer `pivot_offset`) or a built-in programmatic vector fallback icon when no custom asset is configured, and renders the selected Inventory Item icon attached to the pointer when an item is active; when custom cursor rendering is active, the OS cursor is hidden over the gameplay canvas and restored when leaving or when `CursorConfig.enabled` is `False`. | `IMPLEMENTED` | `true` | `8104c` |
+| `F-FW-UI-HUD-008-C-003` | When `CursorConfig.show_hover_tooltip` is `True` and the pointer hovers an active Hotspot (with no modal, dialogue, or cutscene ActionList active), `DefaultCursorUI` renders a viewport-clamped hover tooltip displaying the localized Hotspot `name` (`name_key` via `LocalizationManager`, falling back to `name`), or `"Use <Item> on <Hotspot>"` when an Inventory Item is selected, alongside optional compact LMB/RMB verb hints when `CursorConfig.show_verb_hints` is `True` in `two_button` mode. | `IMPLEMENTED` | `true` | `cb8bd` |
+| `F-FW-UI-HUD-008-C-004` | Game developers can replace `DefaultCursorUI` with a custom implementation conforming to `CursorUIProtocol` through `UIContainer` and `GameUIBuilder` without modifying `PACGameplayView`. | `IMPLEMENTED` | `true` | `f97bd` |
 
 ---
 

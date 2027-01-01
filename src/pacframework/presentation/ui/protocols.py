@@ -1,9 +1,24 @@
 """Protocols defining UI component interfaces in the presentation layer."""
 
 from collections.abc import Callable
-from typing import Protocol, runtime_checkable
+from dataclasses import dataclass
+from typing import Literal, Protocol, runtime_checkable
 
+from pacframework.core.navigation.geometry import Point
 from pacframework.presentation.ui.models import MenuAction
+
+CursorState = Literal["default", "walk", "look", "use", "talk", "exit", "item"]
+
+
+@dataclass(frozen=True, kw_only=True)
+class HoverContext:
+    """Immutable snapshot of pointer hover state for cursor rendering and tooltips."""
+
+    hotspot_name: str | None = None
+    primary_verb: str | None = None
+    has_look: bool = False
+    selected_item_name: str | None = None
+    selected_item_icon: str | None = None
 
 
 @runtime_checkable
@@ -244,5 +259,35 @@ class DialogUIProtocol(UIElementProtocol, Protocol):
         Args:
             screen_width: Width of the render screen.
             screen_height: Height of the render screen.
+        """
+        ...
+
+
+@runtime_checkable
+class CursorUIProtocol(UIElementProtocol, Protocol):
+    """Protocol for context-aware hover cursor and world hotspot tooltip overlays."""
+
+    def set_cursor_state(self, *, state: CursorState, hover: HoverContext | None = None) -> None:
+        """Update the active cursor icon state and optional hover tooltip context.
+
+        Args:
+            state: Target CursorState ('default', 'walk', 'look', 'use', 'talk', 'exit', or 'item').
+            hover: Optional HoverContext snapshot describing the hovered hotspot or held item.
+        """
+        ...
+
+    def set_pointer_position(self, *, position: Point) -> None:
+        """Update pointer coordinates in virtual GUI space.
+
+        Args:
+            position: Virtual GUI pointer coordinate as a Point value object.
+        """
+        ...
+
+    def set_pointer_in_window(self, *, in_window: bool) -> None:
+        """Update whether the pointer currently resides inside the application window.
+
+        Args:
+            in_window: True when pointer is inside the window, False when it leaves.
         """
         ...

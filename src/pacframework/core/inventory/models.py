@@ -11,6 +11,10 @@ class ItemModel(BaseModel):
     name_key: str | None = Field(default=None, description="Translation key for item name.")
     icon: str | None = Field(default=None, description="Relative path to item icon texture.")
     description: str | None = Field(default=None, description="Optional detailed item description or translation key.")
+    look_action: str | None = Field(
+        default=None,
+        description="Optional action payload dispatched via HotspotActionRegistry when right-click examining the item.",
+    )
 
 
 class ItemCombinationModel(BaseModel):

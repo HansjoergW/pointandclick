@@ -86,3 +86,35 @@ def test_declarative_config_conventions_and_registry(
     )
     with pytest.raises(ValidationError):
         driver.load_config_from_file(path=invalid_types_path)
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-FW-003")
+def test_two_button_interaction_and_cursor_config_loading(bootstrap_driver: BootstrapAppDriver) -> None:
+    """UC-FW-003 (Scenario C): Declarative GameplayConfig two-button fields and CursorConfig loading."""
+    driver = bootstrap_driver
+
+    driver.step("Step 1: Write game_config.yaml with two_button gameplay and CursorConfig assets and load it")
+    two_btn_path = driver.write_config_file(
+        filename="two_button_cursor.yaml",
+        fmt="yaml",
+        overrides={
+            "gameplay": {
+                "interaction_mode": "two_button",
+                "walk_to_on_look": True,
+                "fallback_look_payload": "ink:nothing_here",
+            },
+            "cursor": {
+                "enabled": True,
+                "show_hover_tooltip": True,
+                "show_verb_hints": False,
+                "assets": {"look": {"image": "objects/static_box.png", "pivot_offset": [4, 6]}},
+            },
+        },
+    )
+    two_btn_cfg = driver.load_config_from_file(path=two_btn_path)
+    assert two_btn_cfg.gameplay.interaction_mode == "two_button"
+    assert two_btn_cfg.gameplay.walk_to_on_look is True
+    assert two_btn_cfg.fallback_look_payload == "ink:nothing_here"
+    assert two_btn_cfg.cursor.show_verb_hints is False
+    assert two_btn_cfg.cursor.assets["look"].pivot_offset == (4, 6)

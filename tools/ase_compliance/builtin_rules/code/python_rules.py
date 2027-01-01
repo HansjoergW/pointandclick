@@ -468,6 +468,7 @@ class BooleanPredicateNamingRule(ASTFileRule):
             "sound_enabled",
             "music_enabled",
             "ambient_enabled",
+            "walk_to_on_look",
         }
     )
 

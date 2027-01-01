@@ -173,6 +173,65 @@ class GameplayAppDriver:
 
         self.click_world(x=cx, y=cy, button=button)
 
+    def right_click_world(self, *, x: float, y: float) -> None:
+        """Right-click a virtual world coordinate via PACGameplayView's input pipeline."""
+        self.click_world(x=x, y=y, button=arcade.MOUSE_BUTTON_RIGHT)
+
+    def right_click_hotspot(self, *, hotspot_id: str) -> None:
+        """Right-click the world-space center of a named hotspot."""
+        self.click_hotspot(hotspot_id=hotspot_id, button=arcade.MOUSE_BUTTON_RIGHT)
+
+    def hover_world(self, *, x: float, y: float) -> None:
+        """Move the pointer to a virtual world coordinate through PACGameplayView.on_mouse_motion."""
+        screen_x, screen_y = self.world_to_screen(x=x, y=y)
+        self._view.on_mouse_motion(screen_x, screen_y, 1.0, 1.0)
+        self._render_if_headed()
+
+    def hover_hotspot(self, *, hotspot_id: str) -> None:
+        """Move the pointer to the world-space center of a named hotspot."""
+        scene = self._view.scene_manager.current_scene
+        assert scene is not None, "No active scene loaded"
+        hotspot = next((hs for hs in scene.hotspots if hs.id == hotspot_id), None)
+        assert hotspot is not None, f"Hotspot '{hotspot_id}' not found in scene '{scene.id}'"
+        assert hotspot.polygon is not None
+        assert hotspot.polygon.vertices
+        verts = hotspot.polygon.vertices
+        cx = sum(p.x for p in verts) / len(verts)
+        cy = sum(p.y for p in verts) / len(verts)
+        self.hover_world(x=cx, y=cy)
+
+    def leave_window(self) -> None:
+        """Simulate the pointer leaving the gameplay window."""
+        self._view.on_mouse_leave(0.0, 0.0)
+        self._render_if_headed()
+
+    @property
+    def cursor_state(self) -> str:
+        """Return the active DefaultCursorUI logical cursor state."""
+        from pacframework.presentation.ui.cursor_ui import DefaultCursorUI
+
+        cursor_ui = self._view.ui_manager.get_element_by_type(element_type=DefaultCursorUI)
+        assert cursor_ui is not None, "DefaultCursorUI not registered"
+        return cursor_ui.cursor_state
+
+    @property
+    def cursor_tooltip_lines(self) -> list[str]:
+        """Return the formatted hover tooltip lines currently active on DefaultCursorUI."""
+        from pacframework.presentation.ui.cursor_ui import DefaultCursorUI
+
+        cursor_ui = self._view.ui_manager.get_element_by_type(element_type=DefaultCursorUI)
+        if cursor_ui is None or cursor_ui.hover_context is None:
+            return []
+        return cursor_ui.format_tooltip_lines(hover=cursor_ui.hover_context)
+
+    @property
+    def is_cursor_in_window(self) -> bool:
+        """Return whether DefaultCursorUI considers the pointer inside the window."""
+        from pacframework.presentation.ui.cursor_ui import DefaultCursorUI
+
+        cursor_ui = self._view.ui_manager.get_element_by_type(element_type=DefaultCursorUI)
+        return cursor_ui is not None and cursor_ui.is_pointer_in_window
+
     def advance_frames(self, *, count: int, dt: float = 1.0 / 60.0) -> None:
         """Step the gameplay simulation forward deterministically by ``count`` frames.
 

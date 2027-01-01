@@ -170,3 +170,10 @@ class QuestCompletedEvent:
 # In game code:
 event_bus.publish(event=QuestCompletedEvent(quest_id="find_key", reward_xp=100))
 ```
+
+---
+
+## Two-Button Interaction & Examine Events
+
+- **`HotspotClickedEvent`** (`pacframework.core.events.interaction`): Carries `hotspot: HotspotModel`, `selected_item_id: str | None = None`, and optional `verb: str | None = None` for explicit verb dispatch (e.g. `verb="look"` on RMB in `two_button` mode).
+- **`ItemExaminedEvent`** (`pacframework.core.events.inventory`): Emitted with `item_id: str` when right-clicking an Inventory Item in `DefaultInventoryUI` while no item is selected, consumed by `InteractionCoordinator.handle_item_examined`.

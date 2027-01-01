@@ -19,6 +19,7 @@ def test_item_model_instantiation() -> None:
         name_key="item.brass_key",
         icon="items/brass_key.png",
         description="A rusty key.",
+        look_action="ink:inspect_brass_key",
     )
 
     assert item.id == "brass_key"
@@ -26,6 +27,10 @@ def test_item_model_instantiation() -> None:
     assert item.name_key == "item.brass_key"
     assert item.icon == "items/brass_key.png"
     assert item.description == "A rusty key."
+    assert item.look_action == "ink:inspect_brass_key"
+
+    minimal = ItemModel(id="coin", name="Coin")
+    assert minimal.look_action is None
 
 
 def test_inventory_database_and_state_models() -> None:

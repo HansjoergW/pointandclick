@@ -50,6 +50,33 @@ class TestInventoryUI:
         inv_ui.on_mouse_press(x=130.0, y=20.0, button=arcade.MOUSE_BUTTON_RIGHT, modifiers=0)
         assert inv_ui.get_selected_item() is None
 
+    @pytest.mark.feature("F-FW-INTERACTION-INVENTORY-008", hash="e9005")
+    @pytest.mark.constraint("F-FW-INTERACTION-INVENTORY-008-C-005", hash="b06fb")
+    def test_right_click_item_with_no_selection_publishes_item_examined_event(self) -> None:
+        """Verify right-clicking an item slot with no active selection publishes ItemExaminedEvent."""
+        from pacframework.core.events import EventBus, ItemExaminedEvent
+
+        event_bus = EventBus()
+        examined: list[ItemExaminedEvent] = []
+        event_bus.subscribe(event_type=ItemExaminedEvent, handler=lambda *, event: examined.append(event))
+
+        inv = InventoryManager(items_file=ITEMS_FILE)
+        inv.add_item(item_id="key_primary")
+        inv_ui = DefaultInventoryUI(inventory=inv, event_bus=event_bus)
+        inv_ui.enabled = True
+
+        # RMB on slot 1 with no item selected -> emits ItemExaminedEvent
+        consumed = inv_ui.on_mouse_press(x=130.0, y=20.0, button=arcade.MOUSE_BUTTON_RIGHT, modifiers=0)
+        assert consumed is True
+        assert examined == [ItemExaminedEvent(item_id="key_primary")]
+
+        # RMB on slot 1 while an item IS selected -> deselects without emitting ItemExaminedEvent
+        inv_ui.select_item(item_id="key_primary")
+        consumed_deselect = inv_ui.on_mouse_press(x=130.0, y=20.0, button=arcade.MOUSE_BUTTON_RIGHT, modifiers=0)
+        assert consumed_deselect is True
+        assert inv_ui.get_selected_item() is None
+        assert len(examined) == 1
+
     @pytest.mark.constraint("F-FW-UI-HUD-004-C-004", hash="8e9de")
     def test_click_second_item_publishes_item_combined_event(self) -> None:
         """Verify clicking a second item while one is selected emits ItemCombinedEvent."""

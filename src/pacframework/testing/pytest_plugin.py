@@ -227,6 +227,7 @@ class PACComplianceFile(pytest.File):
                     story_json_path=story_file,
                     scenes_dir=config.scenes_dir,
                     items_file=config.items_file,
+                    extra_payloads=(config.gameplay.fallback_look_payload,),
                 ),
             ),
             self._make_item(
@@ -308,6 +309,7 @@ class PACComplianceFile(pytest.File):
             for fallback_payload in (
                 config.gameplay.fallback_use_item_payload,
                 config.gameplay.fallback_combine_item_payload,
+                config.gameplay.fallback_look_payload,
             ):
                 if fallback_payload and fallback_payload.startswith(("ink:", "ink_knot:")):
                     extra_knots.add(fallback_payload.split(":", 1)[1].strip())

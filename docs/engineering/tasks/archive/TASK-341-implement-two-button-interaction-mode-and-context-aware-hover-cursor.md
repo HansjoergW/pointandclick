@@ -2,7 +2,7 @@
 id: TASK-341
 title: Implement Two-Button Interaction Mode and Context-Aware Hover Cursor
 type: task
-status: planned
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-341: Implement Two-Button Interaction Mode and Context-Aware Hover Cursor."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-341: Implement Two-Button Interaction Mode and Context-Aware Hover Cursor
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-ENGINE-BOOTSTRAP.md](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md), [FW-INTERACTION-INVENTORY.md](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md), [FW-UI-HUD.md](../../../product/specs/fw/FW-UI-HUD.md), [FW-TESTING.md](../../../product/specs/fw/FW-TESTING.md)
@@ -20,7 +20,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-PYT-021`, `CDE-TST-001`, `CDE-TST-002`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `acbd5a64-9ba5-449e-a02f-b6709edec31a`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `772ff839-cc57-41d6-a49c-13d4fd62a99c`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-341-thoughts.md](../../../scratch/TASK-341-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -53,31 +53,31 @@ No modifications allowed during implementation without moving the task back to U
 Implement the complete Two-Button Point & Click interaction mode and Context-Aware Hover Cursor specified in `SPEC-SESSION-024` across `pacframework` (core config/events/inventory, presentation interaction/coordinator/UI, content validators, E2E test suites, and user documentation). Players gain Left-Click primary Hotspot interactions, Right-Click `look` examination on Hotspots (bypassing `walk_to` by default per `DR-002`) and owned Inventory Items, explicit `HotspotClickedEvent.verb` dispatch, and a pluggable `DefaultCursorUI` (`CursorUIProtocol`) providing context-aware cursor icons, held item icons, and viewport-clamped hover tooltips with optional LMB/RMB verb hints.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (`GameplayConfig` & `CursorConfig`):** `GameplayConfig` exposes `interaction_mode: Literal["single_click", "two_button"] = "two_button"`, `walk_to_on_look: bool = False`, and `fallback_look_payload: str | None = None`. `PACGameConfig` composes `cursor: CursorConfig` (`enabled: bool = True`, `show_hover_tooltip: bool = True`, `show_verb_hints: bool = True`, and optional per-verb custom cursor assets under `assets_dir` for `default`, `walk`, `look`, `use`, `talk`, `exit` with integer `pivot_offset: tuple[int, int]`). (`F-FW-ENGINE-BOOTSTRAP-001-C-006`)
-- [ ] **AC-2 (Explicit Verb Dispatch & Two-Button / Single-Click Routing):** `HotspotClickedEvent` carries optional `verb: str | None = None`. In `two_button` mode, LMB resolves primary verb (`talk` → `use` → `walk` → `look` fallback / first non-item key) or applies selected Inventory Item; RMB deselects active Inventory Item when selected, or dispatches `verb="look"` immediately without walking when `walk_to_on_look=False` (or walks first when `True`). Missing `look` actions fall back to `GameplayConfig.fallback_look_payload` (or no-op if `None`). `single_click` mode preserves legacy priority auto-resolution (`verb=None`) on LMB and RMB deselect-only. (`F-FW-INTERACTION-INVENTORY-008-C-001..C-004`)
-- [ ] **AC-3 (Inventory Item Right-Click Examine):** Right-clicking an Inventory Item in `DefaultInventoryUI` when no item is selected publishes `ItemExaminedEvent(item_id=...)`. `InteractionCoordinator` handles `ItemExaminedEvent` by dispatching optional `ItemModel.look_action` via `HotspotActionRegistry` (`speaker_name=None`) or publishing `TriggerDialogRequestedEvent` with localized `ItemModel.description` (falling back to `fallback_look_payload` when empty). (`F-FW-INTERACTION-INVENTORY-008-C-005`)
-- [ ] **AC-4 (Context-Aware Hover Cursor & World Tooltip):** `PACGameplayView` / `SceneSection` resolves the topmost active `HotspotModel` on mouse motion (suppressing hover updates and resetting to `default` during modals, dialogue, or active cutscenes) and derives cursor state (`item`, `exit` for `change_scene:` primary payload, `talk`, `use`, `walk`, `look`, `default`). `DefaultCursorUI` (`CursorUIProtocol`, top visual priority in `PriorityUIManager`, active in `Scene Debug View`) renders custom `CursorConfig` textures with `pivot_offset` or programmatic vector fallbacks, held item icons, OS cursor hide/restore, and viewport-clamped hover tooltips (`name_key` → `name`, or `"Use <Item> on <Hotspot>"`) with optional LMB/RMB verb hints, and is replaceable via `UIContainer` / `GameUIBuilder`. (`F-FW-UI-HUD-008-C-001..C-004`)
-- [ ] **AC-5 (Ink Knot Content Validators):** `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) include `ink:<knot>` payloads from `ItemModel.look_action` and `GameplayConfig.fallback_look_payload`. (`F-FW-TESTING-002-C-009`)
-- [ ] **AC-6 (Specs, E2E Coverage, Architecture & User Docs Sync):** All 13 new spec items (`F-FW-ENGINE-BOOTSTRAP-001-C-006`, `F-FW-INTERACTION-INVENTORY-008` + `C-001..C-005`, `F-FW-UI-HUD-008` + `C-001..C-004`, `F-FW-TESTING-002-C-009`) are updated to `IMPLEMENTED` / `tested: true` with synchronized hashes, covered by unit + E2E tests (`UC-FW-003`, `UC-FW-007`, `UC-FW-009`, `e2e_coverage.yaml`), affected subsystem architecture docs (`docs/product/architecture/subsystems/`) and user guides (`docs/user/framework/`) are updated, and `poetry run python run_qa.py` passes with ≥90% coverage.
+- [x] **AC-1 (`GameplayConfig` & `CursorConfig`):** `GameplayConfig` exposes `interaction_mode: Literal["single_click", "two_button"] = "two_button"`, `walk_to_on_look: bool = False`, and `fallback_look_payload: str | None = None`. `PACGameConfig` composes `cursor: CursorConfig` (`enabled: bool = True`, `show_hover_tooltip: bool = True`, `show_verb_hints: bool = True`, and optional per-verb custom cursor assets under `assets_dir` for `default`, `walk`, `look`, `use`, `talk`, `exit` with integer `pivot_offset: tuple[int, int]`). (`F-FW-ENGINE-BOOTSTRAP-001-C-006`)
+- [x] **AC-2 (Explicit Verb Dispatch & Two-Button / Single-Click Routing):** `HotspotClickedEvent` carries optional `verb: str | None = None`. In `two_button` mode, LMB resolves primary verb (`talk` → `use` → `walk` → `look` fallback / first non-item key) or applies selected Inventory Item; RMB deselects active Inventory Item when selected, or dispatches `verb="look"` immediately without walking when `walk_to_on_look=False` (or walks first when `True`). Missing `look` actions fall back to `GameplayConfig.fallback_look_payload` (or no-op if `None`). `single_click` mode preserves legacy priority auto-resolution (`verb=None`) on LMB and RMB deselect-only. (`F-FW-INTERACTION-INVENTORY-008-C-001..C-004`)
+- [x] **AC-3 (Inventory Item Right-Click Examine):** Right-clicking an Inventory Item in `DefaultInventoryUI` when no item is selected publishes `ItemExaminedEvent(item_id=...)`. `InteractionCoordinator` handles `ItemExaminedEvent` by dispatching optional `ItemModel.look_action` via `HotspotActionRegistry` (`speaker_name=None`) or publishing `TriggerDialogRequestedEvent` with localized `ItemModel.description` (falling back to `fallback_look_payload` when empty). (`F-FW-INTERACTION-INVENTORY-008-C-005`)
+- [x] **AC-4 (Context-Aware Hover Cursor & World Tooltip):** `PACGameplayView` / `SceneSection` resolves the topmost active `HotspotModel` on mouse motion (suppressing hover updates and resetting to `default` during modals, dialogue, or active cutscenes) and derives cursor state (`item`, `exit` for `change_scene:` primary payload, `talk`, `use`, `walk`, `look`, `default`). `DefaultCursorUI` (`CursorUIProtocol`, top visual priority in `PriorityUIManager`, active in `Scene Debug View`) renders custom `CursorConfig` textures with `pivot_offset` or programmatic vector fallbacks, held item icons, OS cursor hide/restore, and viewport-clamped hover tooltips (`name_key` → `name`, or `"Use <Item> on <Hotspot>"`) with optional LMB/RMB verb hints, and is replaceable via `UIContainer` / `GameUIBuilder`. (`F-FW-UI-HUD-008-C-001..C-004`)
+- [x] **AC-5 (Ink Knot Content Validators):** `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) include `ink:<knot>` payloads from `ItemModel.look_action` and `GameplayConfig.fallback_look_payload`. (`F-FW-TESTING-002-C-009`)
+- [x] **AC-6 (Specs, E2E Coverage, Architecture & User Docs Sync):** All 13 new spec items (`F-FW-ENGINE-BOOTSTRAP-001-C-006`, `F-FW-INTERACTION-INVENTORY-008` + `C-001..C-005`, `F-FW-UI-HUD-008` + `C-001..C-004`, `F-FW-TESTING-002-C-009`) are updated to `IMPLEMENTED` / `tested: true` with synchronized hashes, covered by unit + E2E tests (`UC-FW-003`, `UC-FW-007`, `UC-FW-009`, `e2e_coverage.yaml`), affected subsystem architecture docs (`docs/product/architecture/subsystems/`) and user guides (`docs/user/framework/`) are updated, and `poetry run python run_qa.py` passes with ≥90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-ENGINE-BOOTSTRAP-001-C-006` | Constraint | `GameplayConfig` (`interaction_mode`, `walk_to_on_look`, `fallback_look_payload`) & `PACGameConfig.cursor` (`CursorConfig`) | [ ] | [ ] | [ ] |
-| `F-FW-INTERACTION-INVENTORY-008` | Feature | Two-Button Interaction Mode, Explicit Verb Dispatch & Inventory Item Examine | [ ] | [ ] | [ ] |
-| `F-FW-INTERACTION-INVENTORY-008-C-001` | Constraint | `HotspotClickedEvent.verb` direct resolution & `fallback_look_payload` fallback | [ ] | [ ] | [ ] |
-| `F-FW-INTERACTION-INVENTORY-008-C-002` | Constraint | `two_button` LMB primary verb resolution (`talk` → `use` → `walk` → `look` fallback) & item application | [ ] | [ ] | [ ] |
-| `F-FW-INTERACTION-INVENTORY-008-C-003` | Constraint | `two_button` RMB item deselect or Hotspot `verb="look"` respecting `walk_to_on_look` | [ ] | [ ] | [ ] |
-| `F-FW-INTERACTION-INVENTORY-008-C-004` | Constraint | `single_click` legacy LMB auto-resolution (`verb=None`) & RMB deselect-only | [ ] | [ ] | [ ] |
-| `F-FW-INTERACTION-INVENTORY-008-C-005` | Constraint | `DefaultInventoryUI` RMB `ItemExaminedEvent` & `ItemModel.look_action` / `description` dispatch | [ ] | [ ] | [ ] |
-| `F-FW-UI-HUD-008` | Feature | Context-Aware Hover Cursor & World Hotspot Tooltip | [ ] | [ ] | [ ] |
-| `F-FW-UI-HUD-008-C-001` | Constraint | Mouse-motion Hotspot hover resolution, modal/dialogue/cutscene suppression, cursor state derivation (`exit` via `change_scene:`) | [ ] | [ ] | [ ] |
-| `F-FW-UI-HUD-008-C-002` | Constraint | `DefaultCursorUI` (`CursorUIProtocol`), custom texture + `pivot_offset` or vector fallback, held item icon, OS cursor hide/restore, active in `Scene Debug View` | [ ] | [ ] | [ ] |
-| `F-FW-UI-HUD-008-C-003` | Constraint | Viewport-clamped hover tooltip (`name_key` → `name` / `"Use <Item> on <Hotspot>"`) & optional LMB/RMB verb hints | [ ] | [ ] | [ ] |
-| `F-FW-UI-HUD-008-C-004` | Constraint | Custom `CursorUIProtocol` substitution via `UIContainer` and `GameUIBuilder` | [ ] | [ ] | [ ] |
-| `F-FW-TESTING-002-C-009` | Constraint | `validate_ink_knots` & `check_unreferenced_ink_knots` include `ItemModel.look_action` and `GameplayConfig.fallback_look_payload` | [ ] | [ ] | [ ] |
+| `F-FW-ENGINE-BOOTSTRAP-001-C-006` | Constraint | `GameplayConfig` (`interaction_mode`, `walk_to_on_look`, `fallback_look_payload`) & `PACGameConfig.cursor` (`CursorConfig`) | [x] | [x] | [x] |
+| `F-FW-INTERACTION-INVENTORY-008` | Feature | Two-Button Interaction Mode, Explicit Verb Dispatch & Inventory Item Examine | [x] | [x] | [x] |
+| `F-FW-INTERACTION-INVENTORY-008-C-001` | Constraint | `HotspotClickedEvent.verb` direct resolution & `fallback_look_payload` fallback | [x] | [x] | [x] |
+| `F-FW-INTERACTION-INVENTORY-008-C-002` | Constraint | `two_button` LMB primary verb resolution (`talk` → `use` → `walk` → `look` fallback) & item application | [x] | [x] | [x] |
+| `F-FW-INTERACTION-INVENTORY-008-C-003` | Constraint | `two_button` RMB item deselect or Hotspot `verb="look"` respecting `walk_to_on_look` | [x] | [x] | [x] |
+| `F-FW-INTERACTION-INVENTORY-008-C-004` | Constraint | `single_click` legacy LMB auto-resolution (`verb=None`) & RMB deselect-only | [x] | [x] | [x] |
+| `F-FW-INTERACTION-INVENTORY-008-C-005` | Constraint | `DefaultInventoryUI` RMB `ItemExaminedEvent` & `ItemModel.look_action` / `description` dispatch | [x] | [x] | [x] |
+| `F-FW-UI-HUD-008` | Feature | Context-Aware Hover Cursor & World Hotspot Tooltip | [x] | [x] | [x] |
+| `F-FW-UI-HUD-008-C-001` | Constraint | Mouse-motion Hotspot hover resolution, modal/dialogue/cutscene suppression, cursor state derivation (`exit` via `change_scene:`) | [x] | [x] | [x] |
+| `F-FW-UI-HUD-008-C-002` | Constraint | `DefaultCursorUI` (`CursorUIProtocol`), custom texture + `pivot_offset` or vector fallback, held item icon, OS cursor hide/restore, active in `Scene Debug View` | [x] | [x] | [x] |
+| `F-FW-UI-HUD-008-C-003` | Constraint | Viewport-clamped hover tooltip (`name_key` → `name` / `"Use <Item> on <Hotspot>"`) & optional LMB/RMB verb hints | [x] | [x] | [x] |
+| `F-FW-UI-HUD-008-C-004` | Constraint | Custom `CursorUIProtocol` substitution via `UIContainer` and `GameUIBuilder` | [x] | [x] | [x] |
+| `F-FW-TESTING-002-C-009` | Constraint | `validate_ink_knots` & `check_unreferenced_ink_knots` include `ItemModel.look_action` and `GameplayConfig.fallback_look_payload` | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - **NEW `src/pacframework/core/engine/cursor_config.py`:**
@@ -116,7 +116,7 @@ Implement the complete Two-Button Point & Click interaction mode and Context-Awa
   - **Declarative Overrides & Behavior Suppression:** All new behaviors are strictly declarative (`GameplayConfig.interaction_mode`, `GameplayConfig.walk_to_on_look`, `GameplayConfig.fallback_look_payload`, `CursorConfig.enabled`, `CursorConfig.show_hover_tooltip`, `CursorConfig.show_verb_hints`). No runtime monkey-patching or event mutation. `Scene Debug View` suppresses menu/inventory bars (`DR-005`) while keeping `DefaultCursorUI` active.
 
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Core Config, Events & Inventory Model (`F-FW-ENGINE-BOOTSTRAP-001-C-006`)**
+  - [x] **WP1: Core Config, Events & Inventory Model (`F-FW-ENGINE-BOOTSTRAP-001-C-006`)**
     - Source:
       - `[NEW]` `src/pacframework/core/engine/cursor_config.py`
       - `[MODIFY]` `src/pacframework/core/engine/game_config.py`, `src/pacframework/core/engine/__init__.py`
@@ -130,7 +130,7 @@ Implement the complete Two-Button Point & Click interaction mode and Context-Awa
       - `[MODIFY]` `tests/functional/unit/pacframework/core/inventory/test_models.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
 
-  - [ ] **WP2: Two-Button Click Routing, Explicit Verb Dispatch & Inventory Item Examine (`F-FW-INTERACTION-INVENTORY-008-C-001..C-005`)**
+  - [x] **WP2: Two-Button Click Routing, Explicit Verb Dispatch & Inventory Item Examine (`F-FW-INTERACTION-INVENTORY-008-C-001..C-005`)**
     - Source:
       - `[MODIFY]` `src/pacframework/presentation/interactions/scene_interaction_handler.py`
       - `[MODIFY]` `src/pacframework/presentation/ui/scene_section.py`
@@ -143,7 +143,7 @@ Implement the complete Two-Button Point & Click interaction mode and Context-Awa
       - `[MODIFY]` `tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
 
-  - [ ] **WP3: Context-Aware Hover Cursor, World Tooltip & Builder Wiring (`F-FW-UI-HUD-008-C-001..C-004`)**
+  - [x] **WP3: Context-Aware Hover Cursor, World Tooltip & Builder Wiring (`F-FW-UI-HUD-008-C-001..C-004`)**
     - Source:
       - `[NEW]` `src/pacframework/presentation/ui/cursor_ui.py`
       - `[MODIFY]` `src/pacframework/presentation/ui/protocols.py`
@@ -161,7 +161,7 @@ Implement the complete Two-Button Point & Click interaction mode and Context-Awa
       - `[MODIFY]` `tests/functional/unit/pacframework/builder/test_environment_builder.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
 
-  - [ ] **WP4: Ink Content Validators (`F-FW-TESTING-002-C-009`)**
+  - [x] **WP4: Ink Content Validators (`F-FW-TESTING-002-C-009`)**
     - Source:
       - `[MODIFY]` `src/pacframework/testing/validators_story.py`
       - `[MODIFY]` `src/pacframework/testing/validators_advisories.py`
@@ -170,7 +170,7 @@ Implement the complete Two-Button Point & Click interaction mode and Context-Awa
       - `[MODIFY]` `tests/functional/unit/pacframework/testing/test_validators_advisories.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
 
-  - [ ] **WP5: E2E Tests, Use Cases, Spec Sync, Architecture Docs & User Documentation (`DOC-SPC-002`, `DOC-SPC-006`)**
+  - [x] **WP5: E2E Tests, Use Cases, Spec Sync, Architecture Docs & User Documentation (`DOC-SPC-002`, `DOC-SPC-006`)**
     - E2E Tests & Drivers:
       - `[MODIFY]` `tests/functional/e2e/pacframework/support/gameplay_driver.py` & `ui_driver.py` (add RMB / hover-motion / cursor-state helper methods if needed)
       - `[MODIFY]` `tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py` (`F-FW-ENGINE-BOOTSTRAP-001-C-006`)
@@ -196,7 +196,7 @@ Implement the complete Two-Button Point & Click interaction mode and Context-Awa
       - `[MODIFY]` `docs/user/framework/qa-engineer/content-validation-and-testing.md` (`look_action` & `fallback_look_payload` Ink validation)
     - Gate: Targeted E2E pytest + `poetry run python -m tools.ase_compliance e2e-coverage --context fw` + `poetry run python run_qa.py --preflight` -> `git commit`
 
-  - [ ] **WP6: Compliance, Independent Audit & Full Quality Gate (Standalone Final WP)**
+  - [x] **WP6: Compliance, Independent Audit & Full Quality Gate (Standalone Final WP)**
     - Verification:
       - Synchronize indices (`poetry run python -m tools.indexing` to refresh `module_map.md`, `code_index.json`, `test_index.json`).
       - Run `poetry run python run_qa.py` (Full monolithic QA gate: Ruff, Pyright, Compliance, Pytest ≥90% coverage).
@@ -254,24 +254,71 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1: Core Config, Events & Inventory Model**
+  - [NEW] [cursor_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/cursor_config.py)
+  - [MODIFY] [game_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py), [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/__init__.py)
+  - [MODIFY] [interaction.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/events/interaction.py), [inventory.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/events/inventory.py), [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/events/__init__.py)
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/inventory/models.py)
+  - [MODIFY] [python_rules.py](file:///c:/ieu/projects/pointAndClick/tools/ase_compliance/builtin_rules/code/python_rules.py) (whitelisted spec-mandated config flag `walk_to_on_look` in `CDE-PYT-016` `ESTABLISHED_FLAGS`)
+- [x] **WP2: Two-Button Click Routing, Explicit Verb Dispatch & Inventory Item Examine**
+  - [MODIFY] [scene_interaction_handler.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/interactions/scene_interaction_handler.py)
+  - [MODIFY] [scene_section.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_section.py)
+  - [MODIFY] [interaction_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/interaction_coordinator.py)
+  - [MODIFY] [inventory_ui.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/inventory_ui.py)
+  - [MODIFY] [inventory_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/inventory/inventory_manager.py)
+  - [MODIFY] [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py)
+- [x] **WP3: Context-Aware Hover Cursor, World Tooltip & Builder Wiring**
+  - [NEW] [cursor_ui.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/cursor_ui.py)
+  - [MODIFY] [protocols.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/protocols.py), [container.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/container.py), [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/__init__.py)
+  - [MODIFY] [ui_builder.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/builder/ui_builder.py), [environment_builder.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/builder/environment_builder.py)
+  - [MODIFY] [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py)
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml) (added Arcade View callback `on_mouse_leave` to `[tool.compliance.parameter_encapsulation]`)
+- [x] **WP4: Ink Content Validators**
+  - [MODIFY] [validators_story.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_story.py)
+  - [MODIFY] [validators_advisories.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/validators_advisories.py)
+  - [MODIFY] [pytest_plugin.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/testing/pytest_plugin.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **WP1 Unit Tests**
+  - [NEW] [test_cursor_config.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/engine/test_cursor_config.py)
+  - [MODIFY] [test_game_config.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/engine/test_game_config.py)
+  - [MODIFY] [test_interaction.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/events/test_interaction.py)
+  - [MODIFY] [test_inventory.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/events/test_inventory.py)
+  - [MODIFY] [test_models.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/inventory/test_models.py)
+- [x] **WP2 Unit Tests**
+  - [MODIFY] [test_scene_interaction_handler.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/interactions/test_scene_interaction_handler.py)
+  - [MODIFY] [test_scene_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/ui/test_scene_section.py)
+  - [MODIFY] [test_interaction_coordinator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py)
+  - [MODIFY] [test_inventory_ui.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py)
+- [x] **WP3 Unit Tests**
+  - [NEW] [test_cursor_ui.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/ui/test_cursor_ui.py)
+  - [MODIFY] [test_protocols.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/ui/test_protocols.py), [test_container.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/ui/test_container.py)
+  - [MODIFY] [test_ui_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/builder/test_ui_builder.py), [test_environment_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/builder/test_environment_builder.py)
+  - [MODIFY] [test_gameplay_view.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py)
+- [x] **WP4 Unit Tests**
+  - [MODIFY] [test_validators_story.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_story.py)
+  - [MODIFY] [test_validators_advisories.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_advisories.py)
+- [x] **WP5 E2E Tests, Specs & Documentation**
+  - [MODIFY] [gameplay_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/gameplay_driver.py), [ui_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/ui_driver.py), [bootstrap_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/support/bootstrap_driver.py), [conftest.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/conftest.py)
+  - [MODIFY] [test_e2e_fw_bootstrap_and_registry.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py), [test_e2e_fw_interaction_and_inventory.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py), [test_e2e_fw_ui_and_hud.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py)
+  - [MODIFY] [UC-FW-003](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/UC-FW-003-declarative-config-conventions-and-registry.md), [UC-FW-007](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/UC-FW-007-hotspots-inventory-and-commands.md), [UC-FW-009](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/UC-FW-009-ui-hud-modals-and-custom-hooks.md), [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/fw/e2e_coverage.yaml)
+  - [MODIFY] [FW-ENGINE-BOOTSTRAP.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-ENGINE-BOOTSTRAP.md), [FW-INTERACTION-INVENTORY.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-INTERACTION-INVENTORY.md), [FW-UI-HUD.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-UI-HUD.md), [FW-TESTING.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/fw/FW-TESTING.md)
+  - [MODIFY] Subsystem architecture docs (`engine_config_and_assets.md`, `interactions_and_hotspots.md`, `ui_and_inventory.md`, `gui.md`, `event_bus.md`) & user guides (`project-and-config.md`, `hotspots-and-inventory.md`, `ui-and-hud.md`, `bootstrap-and-extensibility.md`, `content-validation-and-testing.md`)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Implemented `CursorAssetConfig`, `CursorConfig`, `GameplayConfig` (`interaction_mode`, `walk_to_on_look`, `fallback_look_payload`), `PACGameConfig.cursor` + `fallback_look_payload`, `HotspotClickedEvent.verb`, `ItemExaminedEvent`, and `ItemModel.look_action`. Whitelisted spec-mandated `walk_to_on_look` in `BooleanPredicateNamingRule.ESTABLISHED_FLAGS` (`CDE-PYT-016`). 24 targeted unit tests passing.
+- **WP2:** Implemented `resolve_primary_verb`, `two_button` vs `single_click` LMB/RMB routing with `walk_to_on_look`, explicit `verb` resolution and `fallback_look_payload` in `InteractionCoordinator`, and `DefaultInventoryUI` RMB `ItemExaminedEvent` + `handle_item_examined`. 34 targeted unit tests passing and preflight static checks clean after syncing docstring cache.
+- **WP3:** Implemented `CursorState`, `HoverContext`, `CursorUIProtocol` (with `Point`-encapsulated `set_pointer_position`), `DefaultCursorUI` (custom texture + `pivot_offset`, programmatic vector fallbacks, held item icon, viewport-clamped hover tooltip with optional LMB/RMB verb hints), `UIContainer.cursor_ui`, `GameUIBuilder` / `GameEnvironmentBuilder.with_cursor_ui`, and `PACGameplayView` hover resolution / modal-dialogue-cutscene suppression / OS cursor hide-restore. 27 targeted unit tests passing and preflight static checks clean.
+- **WP4:** Extended `validate_ink_knots`, `check_unreferenced_ink_knots`, and `PACComplianceFile` (`pytest_plugin.py`) to include `ink:`/`ink_knot:` payloads from `ItemModel.look_action` and `GameplayConfig.fallback_look_payload`. Targeted validator tests passing and preflight static checks clean.
+- **WP5:** Added E2E scenarios for `UC-FW-003`, `UC-FW-007`, and `UC-FW-009` (all 4 new E2E tests passing), synced all 13 spec items to `IMPLEMENTED`/`tested: true`, registered `e2e_coverage.yaml` (0 uncovered items), and updated 5 subsystem architecture docs and 5 user guides.
+- **WP6 (Independent Audit):** Independent read-only `research` subagent (`404949b5-68be-4abb-897b-a45b2356b09b`) audited `main...HEAD` against Section I (WHAT), all 13 Spec Traceability Matrix items, guardrails, and user docs -> **PASS** (13/13 verified, 0 guardrail violations, 0 uncovered FW E2E items).
 
 ---
 
@@ -281,45 +328,75 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted WP1–WP5 unit & E2E suites + full `poetry run python run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (118.16s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.42s)
+  [PASS]  Ruff Lint Check (Framework) (0.54s)
+  [PASS]  Pyright Type Check (Framework) (49.59s)
+  [PASS]  ASE Static Compliance Check (53.53s)
+  [PASS]  Pytest Functional (Framework) (70.34s)
+  [PASS]  Pytest E2E (Scene Designer) (27.04s)
+  [PASS]  Pytest E2E (Framework) (17.99s)
+  [PASS]  Pytest Tools (65.76s)
+  [PASS]  Pytest Repository Scripts (18.18s)
+  [PASS]  Pytest Agent Skills (83.06s)
+  [PASS]  Ruff Format Check (Demo Game) (0.33s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.25s)
+  [PASS]  Pyright Type Check (Demo Game) (7.57s)
+  [PASS]  Pytest Functional (Demo Game) (19.73s)
+  [PASS]  Pytest Compliance (Demo Game) (15.90s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 100 agent steps
+- **Phases (Tools & Turns):** Prep: 16 tools (2 user turns) | Impl: 262 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 20 calls (before first code edit) | Prep Orient: 16 calls
+- **Total Tool Invocations:** 278
+- **Top Tools:** `edit_file`: 87 (31.3%), `read_file`: 84 (30.2%), `run_command`: 39 (14.0%), `call_mcp_tool`: 27 (9.7%), `update_focus`: 24 (8.6%)
+- **Code Churn:** +3469 / -1090 lines (Net: +2379, Total: 4559 across 67 files)
+- **Read-to-Write Ratio:** 1.30 | **AST-to-View Ratio:** 0.32 | **Targeted Inspection Ratio:** 0.33
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `game_config.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py`
+  - `gameplay_view.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py`
+  - `environment_builder.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacframework/builder/environment_builder.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (4x on 'game_config.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'environment_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (20 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Frequent file re-editing detected (16 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- Audited `docs/engineering/lessons_learned.md` for `TASK-341` (no recurring active pitfalls triggered; 15/15 full QA gate passed on first run).
+- When introducing new Arcade `View` callbacks (e.g. `on_mouse_leave`) or spec-mandated non-prefixed YAML config booleans (e.g. `walk_to_on_look`), check `pyproject.toml` (`[tool.compliance.parameter_encapsulation]`) and `CDE-PYT-016` `ESTABLISHED_FLAGS` upfront during preflight.
+- Annotate `arcade.types.LRBT(...)` return types as `arcade.types.Rect` (since `LRBT` is a factory function in Arcade 3.3.3, not a class).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

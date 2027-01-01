@@ -2,7 +2,7 @@
 
 import logging
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Literal
 
 import arcade
 
@@ -39,6 +39,8 @@ class SceneSection(arcade.Section):
         height: int = 600,
         camera_controller: CameraControllerProtocol,
         event_bus: EventBus,
+        interaction_mode: Literal["single_click", "two_button"] = "two_button",
+        walk_to_on_look: bool = False,
     ) -> None:
         """Initialize SceneSection.
 
@@ -84,6 +86,8 @@ class SceneSection(arcade.Section):
             event_bus=self.event_bus,
             walkboxes_provider=self._get_walkboxes_data,
             selected_item_id_provider=lambda: self.selected_item_id,
+            interaction_mode=interaction_mode,
+            walk_to_on_look=walk_to_on_look,
         )
         self.debug_mode: bool = False
         self._debug_renderer: SceneDebugRenderer = SceneDebugRenderer(scene_manager=scene_manager)

@@ -155,8 +155,8 @@ Players combine two owned Inventory Items directly in the inventory bar via `Ite
 ---
 
 ### F-FW-INTERACTION-INVENTORY-008: Two-Button Interaction Mode, Explicit Verb Dispatch & Inventory Item Examine
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `e9005`
 
 In `two_button` interaction mode, players invoke primary Hotspot interactions with Left-Click and examine Hotspots or owned Inventory Items with Right-Click, dispatching explicit verbs through `HotspotClickedEvent`, `ItemExaminedEvent`, and `InteractionCoordinator`.
@@ -164,11 +164,11 @@ In `two_button` interaction mode, players invoke primary Hotspot interactions wi
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-FW-INTERACTION-INVENTORY-008-C-001` | `HotspotClickedEvent` carries an optional `verb` field (string or `None`, defaulting to `None`); when `verb` is provided and no Inventory Item is selected, `InteractionCoordinator` resolves `hotspot.actions.get(verb)` directly instead of auto-selecting by default priority order, falling back to `GameplayConfig.fallback_look_payload` (or a no-op if `None`) when `verb == "look"` is absent. | `DEFINED` | `false` | `3da03` |
-| `F-FW-INTERACTION-INVENTORY-008-C-002` | In `two_button` mode (`GameplayConfig.interaction_mode == "two_button"`), Left-Click on a Hotspot resolves the primary verb in priority order (`talk`, `use`, `walk`, falling back to `look` only if no higher-priority verb is declared, or the first non-item action key) when no Inventory Item is selected, and applies the selected Inventory Item when one is active. | `DEFINED` | `false` | `4ec24` |
-| `F-FW-INTERACTION-INVENTORY-008-C-003` | In `two_button` mode, Right-Click while an Inventory Item is selected publishes `ClearSelectedItemRequestedEvent` without triggering any Hotspot action; when no Inventory Item is selected, Right-Click on a Hotspot dispatches `verb="look"` (respecting `GameplayConfig.walk_to_on_look`, defaulting to `False` so `look` executes immediately without walking to `hotspot.walk_to`). | `DEFINED` | `false` | `4440d` |
-| `F-FW-INTERACTION-INVENTORY-008-C-004` | In `single_click` mode (`GameplayConfig.interaction_mode == "single_click"`), Left-Click retains legacy priority auto-resolution (`talk`, `use`, `look`, `walk`) with `verb=None` and Right-Click only clears an active Inventory Item selection. | `DEFINED` | `false` | `681aa` |
-| `F-FW-INTERACTION-INVENTORY-008-C-005` | Right-clicking an Inventory Item in `DefaultInventoryUI` while no Inventory Item is selected publishes `ItemExaminedEvent(item_id=...)`; `InteractionCoordinator` handles `ItemExaminedEvent` by dispatching optional `ItemModel.look_action` via `HotspotActionRegistry` (`speaker_name=None`) or publishing `TriggerDialogRequestedEvent` with the localized `ItemModel.description` (or `fallback_look_payload` when description is empty). | `DEFINED` | `false` | `b06fb` |
+| `F-FW-INTERACTION-INVENTORY-008-C-001` | `HotspotClickedEvent` carries an optional `verb` field (string or `None`, defaulting to `None`); when `verb` is provided and no Inventory Item is selected, `InteractionCoordinator` resolves `hotspot.actions.get(verb)` directly instead of auto-selecting by default priority order, falling back to `GameplayConfig.fallback_look_payload` (or a no-op if `None`) when `verb == "look"` is absent. | `IMPLEMENTED` | `true` | `3da03` |
+| `F-FW-INTERACTION-INVENTORY-008-C-002` | In `two_button` mode (`GameplayConfig.interaction_mode == "two_button"`), Left-Click on a Hotspot resolves the primary verb in priority order (`talk`, `use`, `walk`, falling back to `look` only if no higher-priority verb is declared, or the first non-item action key) when no Inventory Item is selected, and applies the selected Inventory Item when one is active. | `IMPLEMENTED` | `true` | `4ec24` |
+| `F-FW-INTERACTION-INVENTORY-008-C-003` | In `two_button` mode, Right-Click while an Inventory Item is selected publishes `ClearSelectedItemRequestedEvent` without triggering any Hotspot action; when no Inventory Item is selected, Right-Click on a Hotspot dispatches `verb="look"` (respecting `GameplayConfig.walk_to_on_look`, defaulting to `False` so `look` executes immediately without walking to `hotspot.walk_to`). | `IMPLEMENTED` | `true` | `4440d` |
+| `F-FW-INTERACTION-INVENTORY-008-C-004` | In `single_click` mode (`GameplayConfig.interaction_mode == "single_click"`), Left-Click retains legacy priority auto-resolution (`talk`, `use`, `look`, `walk`) with `verb=None` and Right-Click only clears an active Inventory Item selection. | `IMPLEMENTED` | `true` | `681aa` |
+| `F-FW-INTERACTION-INVENTORY-008-C-005` | Right-clicking an Inventory Item in `DefaultInventoryUI` while no Inventory Item is selected publishes `ItemExaminedEvent(item_id=...)`; `InteractionCoordinator` handles `ItemExaminedEvent` by dispatching optional `ItemModel.look_action` via `HotspotActionRegistry` (`speaker_name=None`) or publishing `TriggerDialogRequestedEvent` with the localized `ItemModel.description` (or `fallback_look_payload` when description is empty). | `IMPLEMENTED` | `true` | `b06fb` |
 
 ---
 

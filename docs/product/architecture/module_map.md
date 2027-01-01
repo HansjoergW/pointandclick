@@ -20,7 +20,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`core`](file:///src/pacframework/core) | Core GameContext runtime container. | `GameContext` |
 | [`assets`](file:///src/pacframework/core/assets) | Asset models and database management for pacframework. | `AssetCatalogModel`, `AssetItemModel`, `LPC_CREDITS_CSV_FIELDNAMES`, `LpcCreditEntry` |
 | [`audio`](file:///src/pacframework/core/audio) | Audio subsystem package exports. | `ActiveTrackModel`, `ArcadeAudioDriver`, `AttenuationModel`, `AudioBus` |
-| [`engine`](file:///src/pacframework/core/engine) | Engine bootstrapping and configuration package. | `AssetConfig`, `AudioConfig`, `ControlsConfig`, `GameplayConfig` |
+| [`engine`](file:///src/pacframework/core/engine) | Engine bootstrapping and configuration package. | `AssetConfig`, `AudioConfig`, `ControlsConfig`, `CursorAssetConfig` |
 | [`events`](file:///src/pacframework/core/events) | Synchronous, strongly-typed publish/subscribe event bus. | `CameraResetRequestedEvent`, `CameraZoomRequestedEvent`, `ClearSelectedItemRequestedEvent`, `CloseDialogRequestedEvent` |
 | [`i18n`](file:///src/pacframework/core/i18n) | i18n and localization core package. | `I18nManifest`, `LanguageInfo`, `LocalizationManager` |
 | [`inventory`](file:///src/pacframework/core/inventory) | Inventory package. | `InventoryManager`, `InventoryStateModel`, `ItemModel` |
@@ -40,7 +40,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`presentation`](file:///src/pacframework/presentation) | Presentation layer package providing UI, Viewport, and Camera management. | `CameraController`, `ViewportManager`, `ViewportRect` |
 | [`commands`](file:///src/pacframework/presentation/commands) | Presentation commands package exposing core protocols, dispatcher and built-in commands. | `ChangeSceneCommand`, `CloseModalDialogCommand`, `CommandContext`, `CommandDispatcher` |
 | [`coordinators`](file:///src/pacframework/presentation/coordinators) | Presentation coordinators package exposing scene, audio, save/load and interaction coordinators. | `GameplayAudioCoordinator`, `GameplayViewportCoordinator`, `InteractionCoordinator`, `NarrativeCoordinator` |
-| [`ui`](file:///src/pacframework/presentation/ui) | UI Framework package. | `ArcadeGUIElement`, `DefaultDialogUI`, `DefaultInventoryUI`, `DefaultMenuUI` |
+| [`ui`](file:///src/pacframework/presentation/ui) | UI Framework package. | `ArcadeGUIElement`, `CursorState`, `CursorUIProtocol`, `DefaultCursorUI` |
 | [`views`](file:///src/pacframework/presentation/views) | Views package for PAC Framework presentation layer. | `LoadSlotCallback`, `MainMenuViewFactory`, `MainMenuViewProtocol`, `PACGameplayView` |
 | [`rendering`](file:///src/pacframework/rendering) | Rendering package exports for pacframework. | `ObjectRegionModel`, `ObjectSheetManifestModel`, `clear_object_sheet_texture_cache`, `load_static_image_texture` |
 | [`animation`](file:///src/pacframework/rendering/animation) | Manifest-based Sprite Sheet — Parser and texture supplier for custom JSON-defined layout spritesheets. | `AnimationAction`, `Direction`, `ManifestSpriteSheet`, `ResolvedSpriteVisuals` |

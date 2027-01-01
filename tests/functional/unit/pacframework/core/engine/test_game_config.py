@@ -402,3 +402,50 @@ def test_main_menu_config_defaults_and_overrides(tmp_path: Path) -> None:
         loaded.resolve_asset_path(path_str=loaded.main_menu.background_image)
         == (assets / "shared" / "ui" / "title_bg.png").resolve()
     )
+
+
+@pytest.mark.feature("F-FW-ENGINE-BOOTSTRAP-001", hash="f4f20")
+@pytest.mark.constraint("F-FW-ENGINE-BOOTSTRAP-001-C-006", hash="00234")
+def test_gameplay_interaction_mode_and_cursor_config(tmp_path: Path) -> None:
+    """Verify GameplayConfig interaction_mode/walk_to_on_look/fallback_look_payload and PACGameConfig.cursor."""
+    assets = tmp_path / "assets"
+    assets.mkdir()
+
+    default_cfg = PACGameConfig(assets=AssetConfig(assets_dir=assets))
+    assert default_cfg.gameplay.interaction_mode == "two_button"
+    assert default_cfg.gameplay.walk_to_on_look is False
+    assert default_cfg.gameplay.fallback_look_payload is None
+    assert default_cfg.fallback_look_payload is None
+    assert default_cfg.cursor.enabled is True
+    assert default_cfg.cursor.show_hover_tooltip is True
+    assert default_cfg.cursor.show_verb_hints is True
+    assert default_cfg.cursor.assets == {}
+
+    config_file = tmp_path / "game_config.yaml"
+    config_file.write_text(
+        "assets:\n"
+        "  assets_dir: assets\n"
+        "gameplay:\n"
+        "  interaction_mode: single_click\n"
+        "  walk_to_on_look: true\n"
+        "  fallback_look_payload: ink:nothing_special\n"
+        "cursor:\n"
+        "  enabled: false\n"
+        "  show_hover_tooltip: false\n"
+        "  show_verb_hints: false\n"
+        "  assets:\n"
+        "    look:\n"
+        "      image: shared/ui/cursor_eye.png\n"
+        "      pivot_offset: [10, 12]\n",
+        encoding="utf-8",
+    )
+    loaded = PACGameConfig.from_file(path=config_file, base_dir=tmp_path)
+    assert loaded.gameplay.interaction_mode == "single_click"
+    assert loaded.gameplay.walk_to_on_look is True
+    assert loaded.gameplay.fallback_look_payload == "ink:nothing_special"
+    assert loaded.fallback_look_payload == "ink:nothing_special"
+    assert loaded.cursor.enabled is False
+    assert loaded.cursor.show_hover_tooltip is False
+    assert loaded.cursor.show_verb_hints is False
+    assert loaded.cursor.assets["look"].image == "shared/ui/cursor_eye.png"
+    assert loaded.cursor.assets["look"].pivot_offset == (10, 12)

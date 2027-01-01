@@ -21,3 +21,10 @@ class ItemCombinedEvent:
 
     source_item_id: str
     target_item_id: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class ItemExaminedEvent:
+    """Emitted when the player right-clicks an inventory item to examine it."""
+
+    item_id: str

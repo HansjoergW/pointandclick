@@ -114,3 +114,30 @@ PACFramework's data loader (`load_data_file`) and `SceneLoader` transparently pa
 | `F-FW-PROJECT-LAYOUT-005` | [FW-PROJECT-LAYOUT](../../../product/specs/fw/FW-PROJECT-LAYOUT.md) | Distributed scene i18n catalogs, modular `story.ink` includes, and automated pytest plugin bundle validation. |
 | `F-FW-PROJECT-LAYOUT-006` | [FW-PROJECT-LAYOUT](../../../product/specs/fw/FW-PROJECT-LAYOUT.md) | Scene Designer bundle discovery, Zone-prefixed scene switcher, `NewSceneDialog` Zone input, and bundle scaffolding. |
 | `F-FW-PROJECT-LAYOUT-007` | [FW-PROJECT-LAYOUT](../../../product/specs/fw/FW-PROJECT-LAYOUT.md) | Scene-scoped `ScopedAssetPicker` and `AudioPreviewPicker` defaults, Scene/Shared shortcuts, and relative path serialization. |
+
+---
+
+## Two-Button Interaction & Context Cursor Configuration (`gameplay` & `cursor`)
+
+Configure classic Two-Button Point & Click interactions and the context-aware hover cursor directly in `game_config.yaml`:
+
+```yaml
+gameplay:
+  interaction_mode: two_button          # "two_button" (default) or "single_click"
+  walk_to_on_look: false                # false = RMB look fires immediately without walking
+  fallback_look_payload: ink:nothing_special  # Optional fallback when no "look" action is declared
+
+cursor:
+  enabled: true                         # Hide OS cursor and draw custom/vector cursor on gameplay canvas
+  show_hover_tooltip: true              # Floating viewport-clamped Hotspot name tooltip
+  show_verb_hints: true                 # Compact "LMB: <Verb> | RMB: Look" hints in two_button mode
+  assets:                               # Optional per-verb custom cursor PNGs under assets_dir
+    default:
+      image: shared/ui/cursor_default.png
+      pivot_offset: [0, 0]
+    look:
+      image: shared/ui/cursor_eye.png
+      pivot_offset: [12, 12]
+```
+
+Supported `cursor.assets` keys: `default`, `walk`, `look`, `use`, `talk`, `exit` (omitted keys render built-in programmatic vector fallback icons).

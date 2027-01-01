@@ -11,12 +11,14 @@ from pacframework.core.events import (
     TogglePauseRequestedEvent,
 )
 from pacframework.presentation.ui.container import UIContainer
+from pacframework.presentation.ui.cursor_ui import DefaultCursorUI
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 from pacframework.presentation.ui.manager import PriorityUIManager
 from pacframework.presentation.ui.menu_ui import DefaultMenuUI
 from pacframework.presentation.ui.pause_dialog import PauseModalUI
 from pacframework.presentation.ui.protocols import (
+    CursorUIProtocol,
     DialogUIProtocol,
     InventoryUIProtocol,
     MenuUIProtocol,
@@ -38,6 +40,7 @@ class GameUIBuilder:
         dialog_ui: DialogUIProtocol | None = None,
         inventory_ui: InventoryUIProtocol | None = None,
         menu_ui: MenuUIProtocol | None = None,
+        cursor_ui: CursorUIProtocol | None = None,
     ) -> tuple[SaveLoadModalUI, PauseModalUI, UIContainer]:
         """Assemble modal dialogs and UI container elements, registering them with the UI manager.
 
@@ -49,6 +52,7 @@ class GameUIBuilder:
             dialog_ui: Optional custom DialogUIProtocol instance.
             inventory_ui: Optional custom InventoryUIProtocol instance.
             menu_ui: Optional custom MenuUIProtocol instance.
+            cursor_ui: Optional custom CursorUIProtocol instance.
 
         Returns:
             Tuple of (save_load_dialog, pause_dialog, ui_container).
@@ -81,10 +85,12 @@ class GameUIBuilder:
 
         allow_menu = config.gameplay.allow_menu
 
+        resolved_cursor_ui: CursorUIProtocol | None
         if ui is not None:
             resolved_dialog_ui = ui.dialog_ui
             resolved_inventory_ui = ui.inventory_ui
             resolved_menu_ui = ui.menu_ui if allow_menu else None
+            resolved_cursor_ui = ui.cursor_ui if ui.cursor_ui is not None else cursor_ui
         else:
             resolved_dialog_ui = dialog_ui or DefaultDialogUI(
                 box_height=90, margin=10, screen_width=config.virtual_width, loc=context.loc
@@ -120,6 +126,12 @@ class GameUIBuilder:
                 if allow_menu
                 else None
             )
+            resolved_cursor_ui = cursor_ui or DefaultCursorUI(
+                config=config.cursor,
+                assets_dir=config.assets_dir,
+                screen_size=(config.virtual_width, config.virtual_height),
+                interaction_mode=config.gameplay.interaction_mode,
+            )
 
         ui_manager.register_element(element=resolved_inventory_ui)
         if resolved_menu_ui is not None:
@@ -128,10 +140,13 @@ class GameUIBuilder:
         ui_manager.register_element(element=save_load_dialog)
         if allow_menu:
             ui_manager.register_element(element=pause_dialog)
+        if resolved_cursor_ui is not None:
+            ui_manager.register_element(element=resolved_cursor_ui)
 
         ui_container = UIContainer(
             inventory_ui=resolved_inventory_ui,
             dialog_ui=resolved_dialog_ui,
             menu_ui=resolved_menu_ui,
+            cursor_ui=resolved_cursor_ui,
         )
         return save_load_dialog, pause_dialog, ui_container

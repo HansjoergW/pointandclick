@@ -166,3 +166,19 @@ def test_with_main_menu_view_custom_factory_replacement(test_config: PACGameConf
     )
     assert isinstance(custom_view, CustomTitleView)
     assert custom_view.context.config == test_config
+
+
+@pytest.mark.feature("F-FW-UI-HUD-008", hash="bb29e")
+@pytest.mark.constraint("F-FW-UI-HUD-008-C-004", hash="f97bd")
+def test_with_cursor_ui_custom_substitution(test_config: PACGameConfig) -> None:
+    """Verify GameEnvironmentBuilder.with_cursor_ui substitutes a custom CursorUIProtocol."""
+    from unittest.mock import MagicMock
+
+    from pacframework.presentation.ui.protocols import CursorUIProtocol
+
+    custom_cursor = MagicMock(spec=CursorUIProtocol)
+    custom_cursor.priority = 1000
+
+    view = GameEnvironmentBuilder.create(config=test_config).with_cursor_ui(cursor_ui=custom_cursor).build()
+    assert view.cursor_ui is custom_cursor
+    assert view.ui_manager.get_element_by_type(element_type=CursorUIProtocol) is custom_cursor

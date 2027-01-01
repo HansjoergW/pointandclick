@@ -4,11 +4,13 @@ import pytest
 
 from pacframework.core.inventory import InventoryManager
 from pacframework.presentation.ui.container import UIContainer
+from pacframework.presentation.ui.cursor_ui import DefaultCursorUI
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 from pacframework.presentation.ui.menu_ui import DefaultMenuUI
 from pacframework.presentation.ui.models import MenuAction
 from pacframework.presentation.ui.protocols import (
+    CursorUIProtocol,
     DialogUIProtocol,
     InventoryUIProtocol,
     MenuUIProtocol,
@@ -21,10 +23,12 @@ def test_ui_protocol_conformance() -> None:
     inv_ui = DefaultInventoryUI(inventory=inventory)
     menu_ui = DefaultMenuUI()
     dialog_ui = DefaultDialogUI()
+    cursor_ui = DefaultCursorUI()
 
     assert isinstance(inv_ui, InventoryUIProtocol)
     assert isinstance(menu_ui, MenuUIProtocol)
     assert isinstance(dialog_ui, DialogUIProtocol)
+    assert isinstance(cursor_ui, CursorUIProtocol)
 
     assert inv_ui.pauses_gameplay is False
     assert menu_ui.pauses_gameplay is False
