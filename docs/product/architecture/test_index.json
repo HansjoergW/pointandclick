@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-01T10:29:27.301072+00:00",
+  "generated_at": "2027-01-01T10:35:09.021054+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -356,7 +356,7 @@
     "tests/functional/e2e/pacframework/conftest.py": {
       "summary": "Pytest fixtures and configuration for pacframework End-to-End (E2E) tests.",
       "category": "e2e",
-      "hash": "sha256:57e54f2d56875cfa9ae0bf492063cd2389672dc145ef4586bf71826c3c3d2369",
+      "hash": "sha256:5bb64f60e6287debbd497e3abb8143ed2b6e753744d668ce99cb92f4a7011b09",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -370,7 +370,7 @@
     "tests/functional/e2e/pacframework/support/bootstrap_driver.py": {
       "summary": "Game-Developer-perspective Driver facade for pacframework SDK E2E tests.",
       "category": "e2e",
-      "hash": "sha256:853bdd20e74baedd1dff67c3e8dece94fcfd09ee240662c7c662fab5a66d1226",
+      "hash": "sha256:d240f18a155ec628fa12eecebbf1e9642967de9c46de1ecb608dd61db5ea736b",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -384,7 +384,7 @@
     "tests/functional/e2e/pacframework/support/gameplay_driver.py": {
       "summary": "Player-perspective Page Object Driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:31f7f8eaefbbc711d0e6f9dda5eb8bda69137b0302c91746f8f11671c5285240",
+      "hash": "sha256:0a65b55b2a69a860b782bfb4a253ef2b7a3b4739f7397ff0f06744614103e58d",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -405,7 +405,7 @@
     "tests/functional/e2e/pacframework/support/ui_driver.py": {
       "summary": "UI and Narrative sub-driver facade for pacframework E2E tests.",
       "category": "e2e",
-      "hash": "sha256:85724fc603b0d2e8445f9788aa4f2873ab2e05e973062dd862a071ed22193099",
+      "hash": "sha256:2cc763a49daab1833c841dedbcc63ebb966d91d8a0fd780283f4be3367dcca9a",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -423,10 +423,11 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_bootstrap_and_registry.py": {
       "summary": "End-to-End tests for UC-FW-003: Declarative Config, Asset Conventions & Custom Component Registry.",
       "category": "e2e",
-      "hash": "sha256:dea77705bd48c350bd1f71a18a1d86c863590e1c868cfa8975ae612cf35bdbbf",
+      "hash": "sha256:dcc4f548dfd131934680eb512fcf6b7d56a162b1127a27a0508e1c43410b9553",
       "compliance_rules": [],
       "test_cases": [
-        "test_declarative_config_conventions_and_registry"
+        "test_declarative_config_conventions_and_registry",
+        "test_two_button_interaction_and_cursor_config_loading"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_cli.py": {
@@ -443,12 +444,13 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_interaction_and_inventory.py": {
       "summary": "End-to-End tests for UC-FW-007: Hotspot priority, inventory pickup, item-on-hotspot, and commands.",
       "category": "e2e",
-      "hash": "sha256:abf13046e3d002cb15fc90f3fba08aab2fa2a4444df31926099113eb0b3fbf78",
+      "hash": "sha256:0943a5253ee19cef84ae5b36a4be71c4e3c75cba3d904513195d0afaf036c158",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_priority_audio_prefix_and_pickup_visibility",
         "test_item_on_hotspot_resolution_and_builtin_commands",
-        "test_item_on_item_ui_combining_and_fallback"
+        "test_item_on_item_ui_combining_and_fallback",
+        "test_two_button_interaction_mode_and_inventory_examine"
       ]
     },
     "tests/functional/e2e/pacframework/test_e2e_fw_narrative_and_cutscenes.py": {
@@ -508,10 +510,12 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_ui_and_hud.py": {
       "summary": "End-to-End tests for UC-FW-009: Built-in HUD, modal input blocking, Save/Load UI, and custom UI hooks.",
       "category": "e2e",
-      "hash": "sha256:490d9a62a27d64fc2a1a0cce0c18ecf5592c3fb4e9c22f72293f99be7bb88d28",
+      "hash": "sha256:59c3fbb78757057e0e9675fd3f3d0ce02c94002f5d0eda1cf0f007b827a7e438",
       "compliance_rules": [],
       "test_cases": [
+        "test_context_aware_hover_cursor_and_tooltip",
         "test_custom_arcade_gui_element_registration",
+        "test_custom_cursor_ui_substitution",
         "test_modal_input_blocking_and_hud_overlays",
         "test_startup_main_menu_play_load_language_and_custom_replacement"
       ]

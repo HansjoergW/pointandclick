@@ -243,3 +243,15 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 ```
+
+---
+
+## Two-Button Interaction & Cursor Configuration
+
+- **`GameplayConfig`** (`src/pacframework/core/engine/game_config.py`):
+  - `interaction_mode: Literal["single_click", "two_button"] = "two_button"` — switches between classic two-button interactions and legacy single-click mode.
+  - `walk_to_on_look: bool = False` — controls whether right-click `look` interactions walk to `hotspot.walk_to` before executing.
+  - `fallback_look_payload: str | None = None` — optional fallback action payload when examining a Hotspot or Inventory Item without an explicit `look` / `look_action` (also exposed via `PACGameConfig.fallback_look_payload`).
+- **`CursorConfig` & `CursorAssetConfig`** (`src/pacframework/core/engine/cursor_config.py`, composed on `PACGameConfig.cursor`):
+  - `enabled: bool = True`, `show_hover_tooltip: bool = True`, `show_verb_hints: bool = True`.
+  - `assets: dict[CursorAssetKey, CursorAssetConfig]` mapping `"default" | "walk" | "look" | "use" | "talk" | "exit"` to relative image paths under `assets_dir` with integer pixel `pivot_offset: tuple[int, int] = (0, 0)`.

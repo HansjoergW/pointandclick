@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 from tests.functional.e2e.pacframework.support.bootstrap_driver import (
     BootstrapAppDriver,
+    RecordingCustomCursorUI,
     RecordingCustomGUIElement,
     RecordingCustomMainMenuView,
 )
@@ -140,3 +141,54 @@ def test_startup_main_menu_play_load_language_and_custom_replacement(bootstrap_d
         )
     )
     assert isinstance(custom_view, RecordingCustomMainMenuView)
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-FW-009")
+def test_context_aware_hover_cursor_and_tooltip(gameplay_driver: GameplayAppDriver) -> None:
+    """UC-FW-009 (Scenario D): Context-aware hover cursor states, tooltips, and modal suppression."""
+    driver = gameplay_driver
+
+    driver.step("Step 1: Hover over door_primary exit hotspot and verify cursor state & tooltip")
+    driver.hover_hotspot(hotspot_id="door_primary")
+    assert driver.is_cursor_in_window is True
+    assert driver.cursor_state in ("exit", "use", "talk", "walk", "look")
+    assert len(driver.cursor_tooltip_lines) >= 1
+
+    driver.step("Step 2: Hover walkable ground -> walk state, non-walkable space -> default state")
+    driver.hover_world(x=100.0, y=50.0)
+    assert driver.cursor_state == "walk"
+    assert driver.cursor_tooltip_lines == []
+
+    driver.hover_world(x=100.0, y=340.0)
+    assert driver.cursor_state == "default"
+
+    driver.step("Step 3: Open PauseModalUI -> hover updates suppressed and reset to default")
+    driver.ui.press_key(key_name="P")
+    assert driver.ui.is_menu_open is True
+    driver.hover_hotspot(hotspot_id="door_primary")
+    assert driver.cursor_state == "default"
+    assert driver.cursor_tooltip_lines == []
+    driver.ui.press_key(key_name="ESCAPE")
+
+    driver.step("Step 4: Leave window -> pointer_in_window becomes False")
+    driver.leave_window()
+    assert driver.is_cursor_in_window is False
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-FW-009")
+def test_custom_cursor_ui_substitution(bootstrap_driver: BootstrapAppDriver) -> None:
+    """UC-FW-009 (Scenario E): Substitute custom CursorUIProtocol via GameEnvironmentBuilder.with_cursor_ui."""
+    driver = bootstrap_driver
+
+    driver.step("Step 1: Scaffold game config and boot runtime with RecordingCustomCursorUI")
+    driver.scaffold_game_config(starting_scene="scene_primary")
+    custom_cursor = RecordingCustomCursorUI()
+    driver.boot_runtime_with_custom_cursor(cursor_ui=custom_cursor)
+
+    driver.step("Step 2: Dispatch screen-space mouse motion and verify custom cursor receives updates")
+    driver.move_mouse_screen(x=100.0, y=50.0)
+    assert custom_cursor.is_in_window is True
+    assert len(custom_cursor.states) >= 1
+    assert len(custom_cursor.pointer_positions) >= 1

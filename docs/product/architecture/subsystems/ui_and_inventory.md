@@ -117,10 +117,11 @@ Selection and deselection of inventory items occur reactively via the `EventBus`
 | :--- | :--- | :--- | :--- |
 | **Core** | `core/inventory/models.py` | `ItemModel`, `InventoryStateModel` | Pydantic definitions for items and player inventory. |
 | **Core** | `core/inventory/inventory_manager.py` | `InventoryManager` | Headless item addition, removal, and queries. |
-| **Presentation** | `presentation/ui/protocols.py` | `InventoryUIProtocol`, `MenuUIProtocol`, `DialogUIProtocol` | Decoupled interfaces for all UI panels. |
-| **Presentation** | `presentation/ui/container.py` | `UIContainer` | Bundles UI sections for injection into gameplay views. |
+| **Presentation** | `presentation/ui/protocols.py` | `InventoryUIProtocol`, `MenuUIProtocol`, `DialogUIProtocol`, `CursorUIProtocol` | Decoupled interfaces for all UI panels and hover cursor overlays. |
+| **Presentation** | `presentation/ui/container.py` | `UIContainer` | Bundles UI sections (`inventory_ui`, `dialog_ui`, `menu_ui`, `cursor_ui`) for injection into gameplay views. |
+| **Presentation** | `presentation/ui/cursor_ui.py` | `DefaultCursorUI` | Top-priority non-blocking hover cursor, held-item icon, and viewport-clamped world tooltip overlay (active in `Scene Debug View`). |
 | **Presentation** | `presentation/ui/hud_visibility_controller.py` | `HUDVisibilityController` | Controls edge-hover visibility for top menu and bottom inventory bars. |
-| **Presentation** | `presentation/ui/inventory_ui.py` | `DefaultInventoryUI` | Arcade Section for the inventory bar with slots and tooltips. |
+| **Presentation** | `presentation/ui/inventory_ui.py` | `DefaultInventoryUI` | Arcade Section for the inventory bar with slots, tooltips, item combining, and RMB `ItemExaminedEvent` dispatch. |
 | **Presentation** | `presentation/ui/menu_ui.py` | `DefaultMenuUI` | Arcade Section for the top menu bar (options, pause, quit). |
 | **Presentation** | `presentation/ui/pause_dialog.py` | `PauseModalUI` | Modal UI overlay pausing gameplay. |
 | **Presentation** | `presentation/ui/save_load_dialog.py` | `SaveLoadModalUI` | Modal overlay for savegame management (saving/loading). |

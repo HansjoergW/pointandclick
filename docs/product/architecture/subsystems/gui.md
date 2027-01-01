@@ -273,3 +273,11 @@ The `HUDVisibilityController` (`pacframework.presentation.ui.hud_visibility_cont
 - **Top Menu Bar (`menu_ui`):** Reveals when the cursor reaches `top_trigger_y`; hides when retreating below `top_hide_y`.
 - **Bottom Inventory Bar (`inventory_ui`):** Reveals when approaching `bot_trigger_y`; hides when retreating above `bot_hide_y`.
 - **Dialogue Suppression:** When a dialogue is active (`dialog_ui.active`), the inventory bar suppresses automatically to avoid interaction overlap.
+
+---
+
+## 9. Context-Aware Hover Cursor & World Tooltip (`DefaultCursorUI`)
+
+- **`CursorUIProtocol` & `DefaultCursorUI`** (`pacframework.presentation.ui.cursor_ui`): Registered at top visual priority (`priority=1000`) in `PriorityUIManager`, remaining active in `Scene Debug View` (`allow_menu=False`) while returning `False` from all input handlers so clicks route unobstructed.
+- **Hover Resolution (`PACGameplayView`):** On `on_mouse_motion`, resolves the topmost active `HotspotModel` (suppressed and reset to `"default"` during modals, active dialogue, or active cutscenes) and derives `CursorState` (`"item"`, `"exit"` for `change_scene:` primary payloads, `"talk"`, `"use"`, `"walk"`, `"look"`, `"default"`).
+- **OS Cursor & Substitution:** Hides the OS cursor over the gameplay canvas while custom cursor rendering is active and restores it on `on_mouse_leave`, `on_hide_view`, or when `CursorConfig.enabled=False`. Replaceable via `UIContainer.cursor_ui` or `GameEnvironmentBuilder.with_cursor_ui(...)`.

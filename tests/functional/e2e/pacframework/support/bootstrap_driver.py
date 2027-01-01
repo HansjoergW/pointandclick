@@ -86,6 +86,76 @@ class RecordingCustomMainMenuView(arcade.View):
         """No-op setup hook conforming to MainMenuViewProtocol."""
 
 
+class RecordingCustomCursorUI:
+    """Custom CursorUIProtocol implementation recording state and pointer updates."""
+
+    def __init__(self) -> None:
+        """Initialize recording cursor overlay."""
+        self.states: list[str] = []
+        self.pointer_positions: list[tuple[float, float]] = []
+        self.is_in_window: bool = False
+
+    @property
+    def priority(self) -> int:
+        """Top visual draw priority."""
+        return 1000
+
+    @property
+    def is_visible(self) -> bool:
+        """Visible while pointer is inside window."""
+        return self.is_in_window
+
+    @property
+    def is_modal(self) -> bool:
+        """Cursor is never modal."""
+        return False
+
+    @property
+    def pauses_gameplay(self) -> bool:
+        """Cursor never pauses gameplay."""
+        return False
+
+    def update(self, *, delta_time: float) -> None:
+        """No-op frame update."""
+        del delta_time
+
+    def on_draw(self) -> None:
+        """No-op draw."""
+
+    def on_mouse_press(self, *, x: float, y: float, button: int, modifiers: int) -> bool:
+        """Never consume mouse press."""
+        del x, y, button, modifiers
+        return False
+
+    def on_mouse_release(self, *, x: float, y: float, button: int, modifiers: int) -> bool:
+        """Never consume mouse release."""
+        del x, y, button, modifiers
+        return False
+
+    def on_mouse_motion(self, *, x: float, y: float, dx: float, dy: float) -> bool:
+        """Never consume mouse motion."""
+        del x, y, dx, dy
+        return False
+
+    def on_key_press(self, *, symbol: int, modifiers: int) -> bool:
+        """Never consume key press."""
+        del symbol, modifiers
+        return False
+
+    def set_cursor_state(self, *, state: Any, hover: Any = None) -> None:
+        """Record cursor state updates."""
+        del hover
+        self.states.append(str(state))
+
+    def set_pointer_position(self, *, position: Any) -> None:
+        """Record pointer position updates."""
+        self.pointer_positions.append((float(position.x), float(position.y)))
+
+    def set_pointer_in_window(self, *, in_window: bool) -> None:
+        """Record window enter/leave transitions."""
+        self.is_in_window = in_window
+
+
 class BootstrapAppDriver:
     """Game Developer SDK facade for testing declarative bootstrap and EventBus hooks."""
 
@@ -249,6 +319,33 @@ class BootstrapAppDriver:
         if isinstance(start_view, PACGameplayView):
             self._view = start_view
         return start_view
+
+    def boot_runtime_with_custom_cursor(self, *, cursor_ui: Any) -> PACGameplayView:
+        """Boot PACGameplayView substituting a custom CursorUIProtocol via GameEnvironmentBuilder."""
+        assert self._config is not None, "Call scaffold_game_config() first"
+        if self._window is None:
+            self._window = arcade.Window(
+                width=self._config.window.width,
+                height=self._config.window.height,
+                title=self._config.window.title,
+                visible=False,
+            )
+        headless_audio = AudioManager(driver=HeadlessAudioDriver())
+        context = GameContextBuilder.build_context(config=self._config, audio=headless_audio)
+        view = (
+            GameEnvironmentBuilder.create(config=self._config)
+            .with_cursor_ui(cursor_ui=cursor_ui)
+            .build(context=context)
+        )
+        self._window.show_view(new_view=view)
+        view.setup()
+        self._view = view
+        return view
+
+    def move_mouse_screen(self, *, x: float, y: float) -> None:
+        """Dispatch a screen-space mouse motion event to the active gameplay view."""
+        assert self._view is not None, "Runtime not booted"
+        self._view.on_mouse_motion(x, y, 1.0, 1.0)
 
     @property
     def active_view(self) -> arcade.View | None:

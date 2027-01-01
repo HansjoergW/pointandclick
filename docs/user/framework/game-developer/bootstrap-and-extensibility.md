@@ -127,3 +127,11 @@ All framework errors inherit from `EngineError` in `pacframework.exceptions`:
 | `F-FW-ENGINE-BOOTSTRAP-008` | [FW-ENGINE-BOOTSTRAP](../../../product/specs/fw/FW-ENGINE-BOOTSTRAP.md) | `EngineError` root exception hierarchy in `pacframework.exceptions`. |
 | `F-FW-INTERACTION-INVENTORY-006` | [FW-INTERACTION-INVENTORY](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | `CommandDispatcher`, `CommandContext`, and built-in `GameCommand` implementations. |
 | `F-FW-AUDIO-004` | [FW-AUDIO](../../../product/specs/fw/FW-AUDIO.md) | Dialogue music ducking and pluggable `AudioDriver` (`ArcadeAudioDriver` / `HeadlessAudioDriver`). |
+
+---
+
+## Interaction Events & Cursor Substitution Hooks
+
+- **`HotspotClickedEvent.verb`:** Carries the explicit verb (`"talk"`, `"use"`, `"walk"`, `"look"`, or `None` for legacy/item-use dispatch).
+- **`ItemExaminedEvent(item_id=...)`:** Published when right-clicking an inventory slot with no item selected; subscribe to intercept or augment item inspection.
+- **`GameEnvironmentBuilder.with_cursor_ui(cursor_ui=...)`:** Fluent builder hook to inject a custom `CursorUIProtocol` overlay without modifying `PACGameplayView`.

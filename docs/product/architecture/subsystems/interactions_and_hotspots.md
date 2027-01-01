@@ -103,3 +103,14 @@ Hotspots react dynamically to narrative state flags:
 | **Presentation** | `presentation/views/gameplay_view.py` | `PACGameplayView` | Updates contextual mouse cursor icons and tooltip banners. |
 | **Debug** | `debug/hotspot_overlay.py` | `HotspotDebugOverlay` | Diagnostic rendering of hotspot polygons and walk-to points. |
 | **Editor** | `editor/gizmos/hotspot_gizmo.py` | `HotspotPolygonGizmo` | Interactive dragging and polygon editing for hotspots in scene editors. |
+
+---
+
+## 5. Two-Button Interaction Mode & Inventory Item Examine
+
+- **`two_button` Mode (Default):**
+  - **Left-Click (LMB):** Resolves the primary non-item verb via `resolve_primary_verb(hotspot=...)` (`talk` → `use` → `walk` → `look` fallback → first remaining non-item key) when no Inventory Item is active, or applies the active Inventory Item (`verb=None`).
+  - **Right-Click (RMB):** Clears an active Inventory Item (`ClearSelectedItemRequestedEvent`) without triggering any Hotspot action; when no item is selected, dispatches `HotspotClickedEvent(verb="look")` immediately without walking when `walk_to_on_look=False` (or walks first when `True`).
+- **`single_click` Mode:** Preserves legacy priority auto-resolution (`verb=None`) on LMB and RMB deselect-only behavior.
+- **Explicit Verb Resolution:** `InteractionCoordinator.resolve_hotspot_action_payload(..., verb=...)` looks up `hotspot.actions.get(verb)` directly, falling back to `GameplayConfig.fallback_look_payload` when `verb == "look"` is absent.
+- **Inventory Item Examine:** Right-clicking an Inventory Item in `DefaultInventoryUI` with no active selection publishes `ItemExaminedEvent(item_id=...)`; `InteractionCoordinator.handle_item_examined` dispatches `ItemModel.look_action`, localized `ItemModel.description`, or `fallback_look_payload`.

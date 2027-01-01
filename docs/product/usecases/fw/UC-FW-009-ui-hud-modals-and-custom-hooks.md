@@ -56,6 +56,16 @@ traceability:
 | 4 | `click_main_menu_button` | `action_id="play"` | Transitions to `PACGameplayView` preserving the shared `GameContext` and selected language (`de`). |
 | 5 | `boot_start_view` | `main_menu_factory=CustomStartupMenuView` | Custom `arcade.View` replaces `PACMainMenuView` cleanly via `GameEnvironmentBuilder.with_main_menu_view`. |
 
+### Scenario D: Context-Aware Hover Cursor, Tooltip & Custom Substitution
+
+| Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
+| :--- | :--- | :--- | :--- |
+| 1 | `hover_hotspot` | `hotspot_id=door_primary` | `DefaultCursorUI` updates cursor state (`exit`/primary verb) and renders hover tooltip lines. |
+| 2 | `hover_world` | Walkable ground, then non-walkable space | Cursor state transitions to `walk` on walkable ground and `default` on non-walkable space. |
+| 3 | `press_key` / `hover_hotspot` | `P` (Pause modal open), hover `door_primary` | Modal suppresses hover updates and resets cursor state to `default` with empty tooltip. |
+| 4 | `leave_window` | — | `DefaultCursorUI` marks pointer outside window and restores OS cursor visibility. |
+| 5 | `boot_runtime_with_custom_cursor` | `RecordingCustomCursorUI` | Custom `CursorUIProtocol` substitutes `DefaultCursorUI` via `GameEnvironmentBuilder.with_cursor_ui`. |
+
 ---
 
 ## 3. Boundary & Error Scenarios

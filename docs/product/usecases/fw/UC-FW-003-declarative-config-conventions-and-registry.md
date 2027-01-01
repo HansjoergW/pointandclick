@@ -47,6 +47,12 @@ traceability:
 | 1 | `load_config_from_file` | Explicit `scenes_dir` override | Explicit path override takes precedence over convention default. |
 | 2 | `register_custom_component` | `registry=hotspot_action`, `prefix="custom:"` | Custom handler registers cleanly without modifying framework code and executes when dispatched. |
 
+### Scenario C: Two-Button Interaction & Cursor Configuration
+
+| Step | Action (DSL Command) | Parameters / Target | Expected UI & State Effect |
+| :--- | :--- | :--- | :--- |
+| 1 | `write_config_file` / `load_config_from_file` | `gameplay.interaction_mode`, `walk_to_on_look`, `fallback_look_payload`, `cursor` (`CursorConfig`) | `PACGameConfig` validates two-button gameplay settings and custom `CursorConfig` assets with integer `pivot_offset`. |
+
 ---
 
 ## 3. Boundary & Error Scenarios

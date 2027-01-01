@@ -232,3 +232,92 @@ def test_item_on_item_ui_combining_and_fallback(
     assert driver.ui.selected_inventory_item is None
     driver.ui.click_dialog()
     assert driver.is_dialog_active is False
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-FW-007")
+def test_two_button_interaction_mode_and_inventory_examine(
+    gameplay_driver_factory: tuple[Path, Callable[..., GameplayAppDriver]],
+) -> None:
+    """UC-FW-007: Two-button LMB primary / RMB look (no walk), RMB item examine, and single_click legacy."""
+    assets_dir, create_driver = gameplay_driver_factory
+
+    def _patch_two_button_scene(data: dict[str, Any]) -> None:
+        data["hotspots"].extend(
+            [
+                {
+                    "id": "two_btn_desk",
+                    "name": "Captain Desk",
+                    "polygon": [[200, 130], [260, 130], [260, 190], [200, 190]],
+                    "walk_to": [230, 60],
+                    "actions": {"use": "Desk drawer opened.", "look": "A sturdy oak desk."},
+                },
+                {
+                    "id": "no_look_crate",
+                    "name": "Plain Crate",
+                    "polygon": [[280, 130], [340, 130], [340, 190], [280, 190]],
+                    "actions": {"use": "Crate pushed."},
+                },
+            ]
+        )
+
+    patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_patch_two_button_scene)
+    items_path = assets_dir / "data" / "items.json"
+    items_data = json.loads(items_path.read_text(encoding="utf-8"))
+    items_data["items"].append(
+        {
+            "id": "item.magnifier",
+            "name": "Magnifier",
+            "description": "A brass magnifying glass.",
+            "look_action": "A finely crafted brass lens!",
+        }
+    )
+    items_path.write_text(json.dumps(items_data, indent=2) + "\n", encoding="utf-8")
+
+    driver = create_driver(
+        initial_items=["key_primary", "item.magnifier"],
+        interaction_mode="two_button",
+        walk_to_on_look=False,
+        fallback_look_payload="Nothing unusual here.",
+    )
+
+    driver.step("Step 1: Right-click two_btn_desk in two_button mode -> fires look immediately without walking")
+    driver.right_click_hotspot(hotspot_id="two_btn_desk")
+    assert driver.is_player_moving is False
+    assert driver.is_dialog_active is True
+    assert "A sturdy oak desk." in driver.active_dialog_text
+    driver.ui.click_dialog()
+
+    driver.step("Step 2: Right-click no_look_crate -> triggers fallback_look_payload")
+    driver.right_click_hotspot(hotspot_id="no_look_crate")
+    assert driver.is_dialog_active is True
+    assert "Nothing unusual here." in driver.active_dialog_text
+    driver.ui.click_dialog()
+
+    driver.step("Step 3: Left-click two_btn_desk -> walks and triggers primary verb 'use'")
+    driver.click_hotspot(hotspot_id="two_btn_desk")
+    driver.advance_until(predicate=lambda d: d.is_dialog_active, timeout_s=5.0)
+    assert "Desk drawer opened." in driver.active_dialog_text
+    driver.ui.click_dialog()
+
+    driver.step("Step 4: Select item, right-click world to deselect without hotspot action")
+    driver.ui.select_inventory_item(item_id="key_primary")
+    assert driver.ui.selected_inventory_item == "key_primary"
+    driver.right_click_hotspot(hotspot_id="two_btn_desk")
+    assert driver.ui.selected_inventory_item is None
+    assert driver.is_dialog_active is False
+
+    driver.step("Step 5: Right-click inventory items with no selection -> look_action and description")
+    driver.ui.right_click_inventory_item(item_id="item.magnifier")
+    assert driver.is_dialog_active is True
+    assert "A finely crafted brass lens!" in driver.active_dialog_text
+    driver.ui.click_dialog()
+
+    driver.ui.right_click_inventory_item(item_id="key_primary")
+    assert driver.is_dialog_active is True
+    driver.ui.click_dialog()
+
+    driver.step("Step 6: Verify single_click mode retains legacy RMB deselect-only behavior")
+    legacy_driver = create_driver(initial_items=["key_primary"], interaction_mode="single_click")
+    legacy_driver.right_click_hotspot(hotspot_id="two_btn_desk")
+    assert legacy_driver.is_dialog_active is False

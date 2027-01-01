@@ -59,12 +59,18 @@ def gameplay_driver_factory(
         *,
         starting_scene: str = "scene_primary",
         initial_items: list[str] | None = None,
+        interaction_mode: str = "two_button",
+        walk_to_on_look: bool = False,
+        fallback_look_payload: str | None = None,
     ) -> GameplayAppDriver:
         config = build_synthetic_game_config(
             assets_dir=assets_dir,
             starting_scene=starting_scene,
             initial_items=initial_items,
         )
+        config.gameplay.interaction_mode = interaction_mode  # type: ignore[assignment]
+        config.gameplay.walk_to_on_look = walk_to_on_look
+        config.gameplay.fallback_look_payload = fallback_look_payload
         driver = GameplayAppDriver(config=config, headed=headed, slowmo_ms=slowmo_ms)
         created_drivers.append(driver)
         return driver

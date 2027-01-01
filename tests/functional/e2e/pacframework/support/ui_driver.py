@@ -66,6 +66,25 @@ class UiAppDriver:
             self._view.on_mouse_release(screen_x, screen_y, arcade.MOUSE_BUTTON_LEFT, 0)
         self._render_callback()
 
+    def right_click_inventory_item(self, *, item_id: str) -> None:
+        """Right-click an inventory item slot in DefaultInventoryUI (deselect or examine)."""
+        inventory_ui = self._view.ui_manager.require_element_by_type(element_type=DefaultInventoryUI)
+        items = list(inventory_ui.inventory.items)
+        if item_id not in items:
+            msg = f"Inventory item '{item_id}' not found in active inventory: {items}"
+            raise ValueError(msg)
+        if not inventory_ui.enabled:
+            inventory_ui.enabled = True
+        slot_idx = items.index(item_id)
+        rect = inventory_ui.layout.get_slot_rect(index=slot_idx)
+        vp = self._view.viewport_coordinator
+        vp_rect = vp.viewport_rect
+        screen_x = vp_rect.x + (rect.center_x / vp.virtual_width) * vp_rect.width
+        screen_y = vp_rect.y + (rect.center_y / vp.virtual_height) * vp_rect.height
+        self._view.on_mouse_press(screen_x, screen_y, arcade.MOUSE_BUTTON_RIGHT, 0)
+        self._view.on_mouse_release(screen_x, screen_y, arcade.MOUSE_BUTTON_RIGHT, 0)
+        self._render_callback()
+
     @property
     def selected_inventory_item(self) -> str | None:
         """Return the currently selected inventory item ID, or None."""

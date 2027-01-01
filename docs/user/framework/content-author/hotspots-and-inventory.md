@@ -142,3 +142,17 @@ Declare item-on-item recipes under top-level `combinations:` in `items.yaml` (`I
 | `F-FW-INTERACTION-INVENTORY-004` | [FW-INTERACTION-INVENTORY](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | `InventoryManager`, `ItemModel`, localized metadata, and `item.*` ↔ `has_item_*` mapping. |
 | `F-FW-INTERACTION-INVENTORY-005` | [FW-INTERACTION-INVENTORY](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | Item-on-hotspot key resolution, selection clearing, and failure sound/dialog fallback. |
 | `F-FW-INTERACTION-INVENTORY-007` | [FW-INTERACTION-INVENTORY](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | Declarative `combinations:` validation, order-independent lookup, `ItemCombinedEvent` dispatch, and combine fallback feedback. |
+| `F-FW-INTERACTION-INVENTORY-008` | [FW-INTERACTION-INVENTORY](../../../product/specs/fw/FW-INTERACTION-INVENTORY.md) | Two-Button LMB/RMB interaction routing, explicit `HotspotClickedEvent.verb` dispatch, and Inventory Item right-click examination (`ItemModel.look_action`). |
+
+---
+
+## Two-Button Interaction Mode & Inventory Item Examination
+
+- **Left-Click (LMB) on a Hotspot:**
+  - If an Inventory Item is selected, applies the item (`use_item_<id>` / `use_<id>`).
+  - Otherwise in `two_button` mode (default), resolves the primary non-item verb in order `talk` → `use` → `walk` → `look` (fallback) → first remaining non-item key.
+- **Right-Click (RMB):**
+  - If an Inventory Item is selected, deselects it (`ClearSelectedItemRequestedEvent`) without triggering any Hotspot action.
+  - On a Hotspot with no item selected (in `two_button` mode), dispatches `verb="look"` immediately without walking (`walk_to_on_look: false` by default). Missing `look` actions fall back to `gameplay.fallback_look_payload` (or no-op if `None`).
+  - On an Inventory Item in `DefaultInventoryUI` with no item selected, dispatches optional `ItemModel.look_action` (e.g. `look_action: ink:inspect_key`) or shows the localized `ItemModel.description` (falling back to `gameplay.fallback_look_payload`).
+- **Legacy `single_click` Mode:** Set `gameplay.interaction_mode: single_click` to retain single-button priority auto-resolution (`talk`, `use`, `look`, `walk`) on LMB and RMB deselect-only behavior.
