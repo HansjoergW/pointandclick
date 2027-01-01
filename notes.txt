@@ -1,9 +1,5 @@
 next steps:
 
-- Mauszeiger mit Aktionen
-  - aktionen werden automatisch ausgelöst, sollte man nicht mögliche actions wählen können? hoover menü über hotspot?
-
-
 sollten review skills so etwas enthalten, wie prüfe mit einem subagent, ob alle relevanten informationen aus dem chatverlauf auch wirklich
 in referenzierten dokumenten vorhanden sind, so dass keine wichtige information und entscheidung verloren geht.
 
