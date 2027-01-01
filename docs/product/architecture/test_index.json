@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-01T10:18:21.419542+00:00",
+  "generated_at": "2027-01-01T10:21:47.764949+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3337,11 +3337,13 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py": {
       "summary": "Unit tests for InteractionCoordinator.",
       "category": "unit",
-      "hash": "sha256:731db0ee087021ae0d89f609b77bd1af097cb53804cbeb9a2d82b949f02ddf0b",
+      "hash": "sha256:8887eb93892690e10dd4b25e86c92fd633206986c69604b20e720ec4371d0fd3",
       "compliance_rules": [],
       "test_cases": [
         "test_interaction_coordinator_execute_and_handle",
+        "test_interaction_coordinator_explicit_verb_and_fallback_look",
         "test_interaction_coordinator_handles_fallback_item_use",
+        "test_interaction_coordinator_handles_item_examined_event",
         "test_interaction_coordinator_handles_matched_item_combination",
         "test_interaction_coordinator_handles_unmatched_combine_fallback_to_use_item_payload",
         "test_interaction_coordinator_handles_unmatched_combine_with_custom_fallback_and_audio",
@@ -3419,16 +3421,22 @@
     "tests/functional/unit/pacframework/presentation/interactions/test_scene_interaction_handler.py": {
       "summary": "Unit tests for SceneInteractionHandler.",
       "category": "unit",
-      "hash": "sha256:40c01b780bf798558a3c8c46532b43920b518271db8c890edce137df0bebed58",
+      "hash": "sha256:b9bfdc4b0d5d59ecb8c79f4e35344f759d73f3117a6094a4498971efadc2ee0b",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneInteractionHandler",
         "TestSceneInteractionHandler.test_handle_mouse_press_on_hotspot_triggers_walk_and_event",
         "TestSceneInteractionHandler.test_handle_mouse_press_on_unwalkable_area",
         "TestSceneInteractionHandler.test_handle_mouse_press_on_walkable_area",
+        "TestSceneInteractionHandler.test_resolve_primary_verb_priority_and_non_item_filtering",
+        "TestSceneInteractionHandler.test_single_click_mode_lmb_legacy_and_rmb_deselect_only",
+        "TestSceneInteractionHandler.test_two_button_mode_lmb_primary_and_rmb_look_and_deselect",
         "test_handle_mouse_press_on_hotspot_triggers_walk_and_event",
         "test_handle_mouse_press_on_unwalkable_area",
-        "test_handle_mouse_press_on_walkable_area"
+        "test_handle_mouse_press_on_walkable_area",
+        "test_resolve_primary_verb_priority_and_non_item_filtering",
+        "test_single_click_mode_lmb_legacy_and_rmb_deselect_only",
+        "test_two_button_mode_lmb_primary_and_rmb_look_and_deselect"
       ]
     },
     "tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py": {
@@ -3660,7 +3668,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:78978bead3b072b4acad177fbd5467b8bb2cb7f0071e1d63e5ec217d027d8681",
+      "hash": "sha256:b8f98c86d87ae6e0947298e5b5abac71b5bec475a19c90956fcb9caea2770d4b",
       "compliance_rules": [],
       "test_cases": [
         "TestInventoryUI",
@@ -3671,13 +3679,15 @@
         "TestInventoryUI.test_hover_and_tooltip",
         "TestInventoryUI.test_item_selection",
         "TestInventoryUI.test_right_click_deselect",
+        "TestInventoryUI.test_right_click_item_with_no_selection_publishes_item_examined_event",
         "test_click_second_item_publishes_item_combined_event",
         "test_click_selection_and_toggle",
         "test_draw_headless",
         "test_draw_with_active_tooltip_and_clamps",
         "test_hover_and_tooltip",
         "test_item_selection",
-        "test_right_click_deselect"
+        "test_right_click_deselect",
+        "test_right_click_item_with_no_selection_publishes_item_examined_event"
       ]
     },
     "tests/functional/unit/pacframework/presentation/ui/test_manager.py": {
@@ -3810,7 +3820,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:a14ed6447cc859c91aade1977e9fff392b4633e781916d2839bb01f0a3444114",
+      "hash": "sha256:ded9ff3b36a1acfca62ef7fb49aa20a07fd37e0fb87944426412940090bc8941",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneSection",
@@ -3822,6 +3832,7 @@
         "TestSceneSection.test_key_press_debug_toggle",
         "TestSceneSection.test_load_scene_textures",
         "TestSceneSection.test_mouse_press_hotspot_and_walkable",
+        "TestSceneSection.test_scene_section_forwards_interaction_mode_and_walk_to_on_look",
         "TestSceneSection.test_scene_section_polymorphic_renderer_update_and_ensure_entity",
         "TestSceneSection.test_scene_section_reacts_to_scene_changed_event",
         "TestSceneSection.test_toggle_debug_mode_via_event_bus",
@@ -3834,6 +3845,7 @@
         "test_key_press_debug_toggle",
         "test_load_scene_textures",
         "test_mouse_press_hotspot_and_walkable",
+        "test_scene_section_forwards_interaction_mode_and_walk_to_on_look",
         "test_scene_section_polymorphic_renderer_update_and_ensure_entity",
         "test_scene_section_reacts_to_scene_changed_event",
         "test_toggle_debug_mode_via_event_bus",

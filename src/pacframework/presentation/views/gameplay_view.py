@@ -151,6 +151,8 @@ class PACGameplayView(arcade.View):
             height=self.viewport_coordinator.virtual_height,
             camera_controller=self.camera_controller,
             event_bus=self.event_bus,
+            interaction_mode=self.config.gameplay.interaction_mode,
+            walk_to_on_look=self.config.gameplay.walk_to_on_look,
         )
         self._register_sections_headless_safe()
 

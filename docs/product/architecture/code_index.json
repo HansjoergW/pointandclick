@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-01T10:17:09.519260+00:00",
+  "generated_at": "2027-01-01T10:21:46.126468+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -399,7 +399,7 @@
     "src/pacframework/core/inventory/inventory_manager.py": {
       "summary": "Inventory — Item management and item-on-hotspot interaction logic.",
       "layer": "core",
-      "hash": "sha256:fb7b14557944c8940092c28b187879f5648f50c4a91f9c746560b97b3d17a931",
+      "hash": "sha256:ea248a75240551f8fc93e0d32b73ac4b1872124d3f0969529a76450fd302f617",
       "symbols": [
         "InventoryManager"
       ]
@@ -1055,7 +1055,7 @@
     "src/pacframework/presentation/coordinators/interaction_coordinator.py": {
       "summary": "Coordinator for hotspot action resolution, fallback dialogs and registry dispatching.",
       "layer": "presentation",
-      "hash": "sha256:07955454dbbaac1bb7048326a48ce0b42430bf9c7a54a561aefb8b0d1236f149",
+      "hash": "sha256:1b8691273f306388de5f7f099e6172adc48500d5a2af50231fd20350b1be1f35",
       "symbols": [
         "InteractionCoordinator"
       ]
@@ -1103,9 +1103,10 @@
     "src/pacframework/presentation/interactions/scene_interaction_handler.py": {
       "summary": "Scene Interaction Handler.",
       "layer": "presentation",
-      "hash": "sha256:889c9087535bbe5b102f442952cefe2b9cde35fb74fad153f579f50d87055479",
+      "hash": "sha256:dd2669cde929c07f1bf2cd037f7324f8f3504054db6592eae916cbcf7e2e4c88",
       "symbols": [
-        "SceneInteractionHandler"
+        "SceneInteractionHandler",
+        "resolve_primary_verb"
       ]
     },
     "src/pacframework/presentation/preview_bootstrap.py": {
@@ -1190,7 +1191,7 @@
     "src/pacframework/presentation/ui/inventory_ui.py": {
       "summary": "Inventory UI Bar — Renders player inventory items in a bottom screen overlay.",
       "layer": "presentation",
-      "hash": "sha256:2a6b76d39e2dd91d9aa08817b2e4cb75bbcf2b2078cd4df545741ac3f8ee4ee7",
+      "hash": "sha256:f107c8bdad6363990e03973a85d2171418c6694640e4adbb8d8dfb222e90d31c",
       "symbols": [
         "DefaultInventoryUI"
       ]
@@ -1266,7 +1267,7 @@
     "src/pacframework/presentation/ui/scene_section.py": {
       "summary": "Scene Section — Manages scene rendering and interaction within an Arcade View.",
       "layer": "presentation",
-      "hash": "sha256:7ab5386b5f319cb1d3c3557c4509f09f207d4ec7de5816f71992fb444e97c7be",
+      "hash": "sha256:0d82c2f7c588eda7dcb0f5ae02d16f6ea51270e3f405419dc431fbba25661111",
       "symbols": [
         "SceneSection"
       ]
@@ -1295,7 +1296,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:4934ac116caaba21158bd884ceb839bec1533d7cb250f19bb5d53b7573215693",
+      "hash": "sha256:ab1c41ba3df148b5655c4344869e18cf9928b09af5c904196b16a6f7b19775a6",
       "symbols": [
         "PACGameplayView"
       ]
