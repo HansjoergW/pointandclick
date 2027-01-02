@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-02T09:50:22.704421+00:00",
+  "generated_at": "2027-01-02T09:56:15.673256+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -192,7 +192,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_hierarchy_lifecycle_and_parallax.py": {
       "summary": "End-to-End tests for DSN-HIERARCHY: navigation, visibility columns, entity lifecycle, and parallax.",
       "category": "e2e",
-      "hash": "sha256:128669cedd9824bc9685a509dd0384c384da23c9e84bf26f587268b419ca1be6",
+      "hash": "sha256:7c310b0b5476d1937c70dc3366c412869b3cbaf463a12fc7b67b357f58162492",
       "compliance_rules": [],
       "test_cases": [
         "test_hierarchy_entity_creation_deletion_and_parallax_layers",
@@ -467,7 +467,7 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_navigation_and_movement.py": {
       "summary": "End-to-End tests for UC-FW-006: Walkbox Clamping, Obstacle Detour Pathfinding & Autonomous Movement.",
       "category": "e2e",
-      "hash": "sha256:ae02b63cbbebd9358659cb0b9e34fc69d3e150e926168ec3558d9e3f8424e4ce",
+      "hash": "sha256:d52e766025ba79a4c38e26c33b7ba4b9fab0909bc894f0b7d3411d804ff3f314",
       "compliance_rules": [],
       "test_cases": [
         "test_autonomous_controllers_and_scene_entrance",
