@@ -5,7 +5,7 @@ title: "Framework UI Layering, Built-In HUD, Modal Dialogs & Custom UI Hooks"
 type: specification
 status: ACTIVE
 description: "Defines PriorityUIManager Z-ordering and input routing, modal focus stack with automatic gameplay pause, edge-hover HUD visibility control, built-in inventory/menu/dialogue/pause/save-load UI sections, and dual canvas plus arcade.gui extension hooks."
-last_updated: 2027-01-01
+last_updated: 2027-01-02
 tags: [specification, framework, ui, hud, modals, arcade-gui, protocols]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -163,6 +163,7 @@ Moving the pointer across the gameplay scene dynamically tracks the topmost acti
 | `F-FW-UI-HUD-008-C-002` | `DefaultCursorUI` (conforming to `CursorUIProtocol` and registered at top visual priority in `PriorityUIManager`, remaining active in `Scene Debug View`) renders the configured custom cursor texture from `CursorConfig` (with integer `pivot_offset`) or a built-in programmatic vector fallback icon when no custom asset is configured, and renders the selected Inventory Item icon attached to the pointer when an item is active; when custom cursor rendering is active, the OS cursor is hidden over the gameplay canvas and restored when leaving or when `CursorConfig.enabled` is `False`. | `IMPLEMENTED` | `true` | `8104c` |
 | `F-FW-UI-HUD-008-C-003` | When `CursorConfig.show_hover_tooltip` is `True` and the pointer hovers an active Hotspot (with no modal, dialogue, or cutscene ActionList active), `DefaultCursorUI` renders a viewport-clamped hover tooltip displaying the localized Hotspot `name` (`name_key` via `LocalizationManager`, falling back to `name`), or `"Use <Item> on <Hotspot>"` when an Inventory Item is selected, alongside optional compact LMB/RMB verb hints when `CursorConfig.show_verb_hints` is `True` in `two_button` mode. | `IMPLEMENTED` | `true` | `cb8bd` |
 | `F-FW-UI-HUD-008-C-004` | Game developers can replace `DefaultCursorUI` with a custom implementation conforming to `CursorUIProtocol` through `UIContainer` and `GameUIBuilder` without modifying `PACGameplayView`. | `IMPLEMENTED` | `true` | `f97bd` |
+| `F-FW-UI-HUD-008-C-005` | `CursorState` includes `GET` (`"get"`): hovering an active Hotspot whose resolved primary verb is `get` (and whose payload does not start with `change_scene:`) maps to `CursorState.GET`, rendering the configured `CursorConfig.get` texture or a built-in grab vector icon and displaying the `Get` LMB verb hint in `two_button` mode. | `DEFINED` | `false` | `46c45` |
 
 ---
 

@@ -5,7 +5,7 @@ title: "Framework Internationalization, Localization & Catalog Validation"
 type: specification
 status: ACTIVE
 description: "Defines localization manifests and domain-partitioned YAML/JSON translation catalogs, hierarchical translation key fallback resolution, runtime language switching with listeners, and automated translation parity validation."
-last_updated: 2026-11-29
+last_updated: 2027-01-02
 tags: [specification, framework, i18n, localization, translations, validation]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -47,6 +47,7 @@ related_specs:
 | `F-FW-I18N-001-C-002` | Recursively loads all `.yaml`, `.yml`, and `.json` files under `<i18n_dir>/<lang_code>/` in deterministic sorted path order. | `IMPLEMENTED` | `true` | `98b8b` |
 | `F-FW-I18N-001-C-003` | Nested translation dictionaries are flattened into dot-separated keys (e.g., `ui.inventory.title`), and leaf objects containing a string `"text"` field resolve directly to that `"text"` value. | `IMPLEMENTED` | `true` | `9339a` |
 | `F-FW-I18N-001-C-004` | `get_available_languages()` returns a copy of all supported `LanguageInfo` entries declared in the loaded manifest. | `IMPLEMENTED` | `true` | `8f43c` |
+| `F-FW-I18N-001-C-005` | Localization keys follow the canonical type-first dot-separated taxonomy defined in `DR-008` (`hotspot.<scene_id>.<hotspot_id>.<field>`, `dialogue.<scene_id>.<knot_id>.<line_id>` or `dialogue.common.<id>`, `item.<item_id>.<field>`, `scene.<scene_id>.<field>`, `ui.<section>.<key>`). | `DEFINED` | `false` | `faf5c` |
 
 ---
 

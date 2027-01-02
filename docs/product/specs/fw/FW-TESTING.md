@@ -5,7 +5,7 @@ title: "Framework Content Validation, Pytest Plugin & Hygiene Advisories"
 type: specification
 status: ACTIVE
 description: "Defines the zero-boilerplate pytest plugin (CLI options, fixtures, and auto-discovery), hard content integrity validators (config, assets, scenes, items, Ink story, extended i18n, and optional pre-production doc-to-asset sync), and non-blocking PACContentAdvisoryWarning hygiene checks in pacframework.testing."
-last_updated: 2027-01-01
+last_updated: 2027-01-02
 tags: [specification, framework, testing, pytest, validation, advisories, i18n, ink]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -74,6 +74,7 @@ Deterministic hard validators verify cross-file structural integrity across game
 | `F-FW-TESTING-002-C-007` | `validate_sprite_manifests` (`DOC-SPR-001`) discovers `Sprite-Sheet Manifest` files under `assets/shared/sprites/` and `assets/scenes/**/sprites/` (skipping `*_definition.{yaml,yml,json}`), validates `SpriteManifestModel`, verifies backing PNG existence, and checks that all declared frame grid coordinates fit within the backing PNG dimensions. | `IMPLEMENTED` | `true` | `5fc2d` |
 | `F-FW-TESTING-002-C-008` | `validate_parallax_layer_coverage` (`DOC-PRX-001`) inspects every discovered Scene Bundle's `scenery.layers` via Pillow and `calculate_parallax_layer_size` and fails if any non-repeating full-span background layer (`z_index < 0`, `visible_if is None`, zero axis offset) has insufficient world-space coverage for the camera scroll span (`scaled_w < virtual_width + max(0, (world_width - virtual_width) * scroll_factor_x)` for X when `not repeat_x`, and symmetrically for Y when `world_height > virtual_height` and `not repeat_y`). | `IMPLEMENTED` | `true` | `64852` |
 | `F-FW-TESTING-002-C-009` | `validate_ink_knots` (`CDE-INK-003-C-01`) and `check_unreferenced_ink_knots` (`ADV-INK-001`) include `ink:<knot>` payloads declared in `ItemModel.look_action` and `GameplayConfig.fallback_look_payload` so item-examine and fallback-look knots are validated for existence and not flagged as unreferenced. | `IMPLEMENTED` | `true` | `28bba` |
+| `F-FW-TESTING-002-C-010` | `validate_pickup_actions` (`CDE-PCK-001`) inspects every `pickup:` payload across all discovered Scene Bundles (standalone and embedded Hotspots), enforcing canonical `pickup:item.<id>` or `pickup:item.<id>:<i18n_key>` syntax (non-empty `<id>` and non-empty `<i18n_key>` when `:` is present), verifying that `item.<id>` exists in the inventory database and `has_item_<id>` exists in the compiled Ink story when loaded (`DR-006`), and ensuring any optional `<i18n_key>` is included in `collect_referenced_i18n_keys` (`I18N-REF-001`). | `DEFINED` | `false` | `a5d21` |
 
 ---
 
@@ -107,6 +108,7 @@ Content hygiene checks emit non-blocking `PACContentAdvisoryWarning` warnings fo
 | `F-FW-TESTING-004-C-002` | `check_content_file_size_advisories` (`ADV-SIZE-001`) warns when scene, item, localization, or Ink source files exceed recommended authoring size thresholds. | `IMPLEMENTED` | `true` | `c1e6d` |
 | `F-FW-TESTING-004-C-003` | `check_orphan_i18n_keys` (`ADV-I18N-001`), `check_i18n_key_namespace_alignment` (`ADV-I18N-002`), `check_identical_to_default_translations` (`ADV-I18N-003`), and `check_unreferenced_ink_knots` (`ADV-INK-001`) warn on unused keys, misaligned key namespaces, untranslated strings, and dead Ink knots. | `IMPLEMENTED` | `true` | `b1e3b` |
 | `F-FW-TESTING-004-C-004` | `check_parallax_layer_coverage_advisories` (`ADV-PRX-001`) emits a `PACContentAdvisoryWarning` when any non-repeating foreground, offset, or conditional parallax layer (`z_index >= 0`, non-zero axis offset, or `visible_if is not None`) does not cover the full camera scroll span along an unrepeated axis. | `IMPLEMENTED` | `true` | `c8c3c` |
+| `F-FW-TESTING-004-C-005` | `check_i18n_key_namespace_alignment` (`ADV-I18N-002`) additionally validates Scene Bundle localization catalogs (`assets/scenes/[<zone>/]<scene_id>/i18n/<lang>.yaml`) against `DR-008` type-first prefixes (`hotspot.<scene_id>.`, `dialogue.<scene_id>.`, `scene.<scene_id>.`), while retaining `dialogue.<scope>.` / `scene.<scope>.` checks for shared `dialogues/<scope>.yaml` and `scenes/<scope>.yaml` files. | `DEFINED` | `false` | `775b7` |
 
 ---
 
