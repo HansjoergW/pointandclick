@@ -96,3 +96,28 @@ def test_entrance_detail_inspector_spinboxes_defer_commit_to_editing_finished(qa
     assert not mock_context.push_command.called
     inspector._x_spin.editingFinished.emit()
     assert mock_context.push_command.called
+
+
+def test_entrance_detail_inspector_live_preview_and_atomic_undo(qapp: object) -> None:
+    """Verify EntranceDetailInspector emits live preview on valueChanged and restores origin on undo."""
+    from pacdesigner.state.document_context import DocumentContext
+
+    ctx = DocumentContext()
+    ctx.scene.player.entrances = {
+        "door_entrance": EntranceModel(position=PixelPoint(x=100, y=200), direction="right"),
+    }
+    inspector = EntranceDetailInspector(context=ctx, entrance_name="door_entrance")
+    env_events: list[bool] = []
+    ctx.environment_changed.connect(lambda: env_events.append(True))
+
+    inspector._x_spin.setValue(220)
+    assert ctx.scene.player.entrances["door_entrance"].position == PixelPoint(x=220, y=200)
+    assert len(env_events) >= 1
+    assert ctx.undo_stack.count() == 0
+
+    inspector._x_spin.editingFinished.emit()
+    assert ctx.undo_stack.count() == 1
+    ctx.undo_stack.undo()
+    assert ctx.scene.player.entrances["door_entrance"].position == PixelPoint(x=100, y=200)
+    ctx.undo_stack.redo()
+    assert ctx.scene.player.entrances["door_entrance"].position == PixelPoint(x=220, y=200)

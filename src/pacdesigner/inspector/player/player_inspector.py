@@ -44,6 +44,7 @@ class PlayerInspector(QWidget):
         super().__init__(parent)
         self._context: DocumentContext = context
         self._is_previewing: bool = False
+        self._preview_start_origin: PixelPoint | None = None
         self._has_ps_preview_baseline: bool = False
         self._ps_preview_baseline: PerspectiveScalingModel | None = None
 
@@ -58,11 +59,13 @@ class PlayerInspector(QWidget):
         self._x_spin = InspectorSpinBox(parent=self)
         self._x_spin.setRange(-10000, 10000)
         self._x_spin.setPrefix("X: ")
+        self._x_spin.valueChanged.connect(lambda _v: self._on_start_point_preview())
         self._x_spin.editingFinished.connect(self._on_values_committed)
 
         self._y_spin = InspectorSpinBox(parent=self)
         self._y_spin.setRange(-10000, 10000)
         self._y_spin.setPrefix("Y: ")
+        self._y_spin.valueChanged.connect(lambda _v: self._on_start_point_preview())
         self._y_spin.editingFinished.connect(self._on_values_committed)
 
         pos_layout.addWidget(self._x_spin)
@@ -355,6 +358,18 @@ class PlayerInspector(QWidget):
         self._context.push_command(command=cmd)
         self.refresh()
 
+    def _on_start_point_preview(self) -> None:
+        """Live-preview player start coordinates on canvas without pushing an undo command."""
+        player = self._context.scene.player
+        if self._preview_start_origin is None and player.start_point is not None:
+            self._preview_start_origin = player.start_point.model_copy(deep=True)
+        self._is_previewing = True
+        try:
+            player.start_point = PixelPoint(x=self._x_spin.value(), y=self._y_spin.value())
+            self._context.environment_changed.emit()
+        finally:
+            self._is_previewing = False
+
     def _on_values_committed(self) -> None:
         """Handle editing finished on coordinate and custom perspective parameter spinboxes."""
         new_start = PixelPoint(x=self._x_spin.value(), y=self._y_spin.value())
@@ -371,6 +386,9 @@ class PlayerInspector(QWidget):
             )
 
         player = self._context.scene.player
+        if self._preview_start_origin is not None:
+            player.start_point = self._preview_start_origin.model_copy(deep=True)
+            self._preview_start_origin = None
         if self._has_ps_preview_baseline:
             player.perspective_scaling = (
                 self._ps_preview_baseline.model_copy(deep=True) if self._ps_preview_baseline is not None else None

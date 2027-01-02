@@ -50,3 +50,30 @@ def test_entrances_inspector_add_and_remove(qapp: QApplication) -> None:
     inspector._table.selectRow(0)
     inspector._on_remove_entrance()
     assert context.is_dirty
+
+
+def test_entrances_inspector_live_preview_and_atomic_undo(qapp: QApplication) -> None:
+    """Verify EntrancesInspector X/Y spinboxes emit live preview and preserve pre-preview origin on undo."""
+    from PySide6.QtWidgets import QSpinBox
+
+    context = DocumentContext()
+    context.scene.player.entrances = {
+        "door_1": EntranceModel(position=PixelPoint(x=50, y=60), direction="left"),
+    }
+    inspector = EntrancesInspector(context=context)
+    env_events: list[bool] = []
+    context.environment_changed.connect(lambda: env_events.append(True))
+
+    x_spin = inspector._table.cellWidget(0, 1)
+    assert isinstance(x_spin, QSpinBox)
+    x_spin.setValue(140)
+    assert context.scene.player.entrances["door_1"].position == PixelPoint(x=140, y=60)
+    assert len(env_events) >= 1
+    assert context.undo_stack.count() == 0
+
+    x_spin.editingFinished.emit()
+    assert context.undo_stack.count() == 1
+    context.undo_stack.undo()
+    assert context.scene.player.entrances["door_1"].position == PixelPoint(x=50, y=60)
+    context.undo_stack.redo()
+    assert context.scene.player.entrances["door_1"].position == PixelPoint(x=140, y=60)

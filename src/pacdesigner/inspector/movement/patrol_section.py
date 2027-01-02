@@ -97,4 +97,4 @@ class PatrolMovementSection(QWidget):
                     old_mode=old_mode,
                     new_mode=mode,
                 )
-                self._context.undo_stack.push(cmd)
+                self._context.push_command(command=cmd)

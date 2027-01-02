@@ -66,6 +66,8 @@ class CutsceneStepInspector(QWidget):
         self._context: DocumentContext = context
         self._cutscene_id: str = cutscene_id
         self._step_path: StepPath = step_path
+        self._is_previewing: bool = False
+        self._preview_steps_origin: list[CutsceneStepModel] | None = None
 
         self._layout = QVBoxLayout(self)
         self._form = QFormLayout()
@@ -160,9 +162,11 @@ class CutsceneStepInspector(QWidget):
 
             self._pos_x_spin = InspectorSpinBox(parent=self)
             self._pos_x_spin.setRange(-10000, 10000)
+            self._pos_x_spin.valueChanged.connect(lambda _v: self._on_step_preview())
             self._pos_x_spin.editingFinished.connect(self._commit_changes)
             self._pos_y_spin = InspectorSpinBox(parent=self)
             self._pos_y_spin.setRange(-10000, 10000)
+            self._pos_y_spin.valueChanged.connect(lambda _v: self._on_step_preview())
             self._pos_y_spin.editingFinished.connect(self._commit_changes)
             self._pos_row_label = QLabel("Position X:", self)
             self._form.addRow(self._pos_row_label, self._pos_x_spin)
@@ -206,6 +210,7 @@ class CutsceneStepInspector(QWidget):
             self._zoom_spin = InspectorDoubleSpinBox(parent=self)
             self._zoom_spin.setRange(0.1, 10.0)
             self._zoom_spin.setSingleStep(0.1)
+            self._zoom_spin.valueChanged.connect(lambda _v: self._on_step_preview())
             self._zoom_spin.editingFinished.connect(self._commit_changes)
             self._form.addRow("Zoom Factor:", self._zoom_spin)
 
@@ -304,7 +309,7 @@ class CutsceneStepInspector(QWidget):
 
     def refresh(self) -> None:
         """Reload all step parameter widgets in-place from DocumentContext."""
-        if not shiboken6.isValid(self):
+        if not shiboken6.isValid(self) or self._is_previewing:
             return
         step = self._get_current_step()
         if step is None:
@@ -523,8 +528,32 @@ class CutsceneStepInspector(QWidget):
             return current.model_copy(update={"entity_id": eid})
         return current
 
+    def _on_step_preview(self) -> None:
+        """Live-preview step position or zoom edits on canvas without pushing an undo command."""
+        current = self._get_current_step()
+        if current is None:
+            return
+        if self._preview_steps_origin is None:
+            self._preview_steps_origin = CutsceneMutator.clone_steps(
+                steps=self._context.scene.cutscenes.get(self._cutscene_id, [])
+            )
+        new_step = self._build_updated_step(current=current)
+        self._is_previewing = True
+        try:
+            self._context.scene.cutscenes[self._cutscene_id] = CutsceneMutator.update_step(
+                steps=self._context.scene.cutscenes[self._cutscene_id],
+                path=self._step_path,
+                new_step=new_step,
+            )
+            self._context.cutscene_changed.emit(self._cutscene_id)
+        finally:
+            self._is_previewing = False
+
     def _commit_changes(self) -> None:
         """Push an atomic UpdateCutsceneStepsCommand when step parameters change."""
+        if self._preview_steps_origin is not None:
+            self._context.scene.cutscenes[self._cutscene_id] = self._preview_steps_origin
+            self._preview_steps_origin = None
         current = self._get_current_step()
         if current is None:
             return

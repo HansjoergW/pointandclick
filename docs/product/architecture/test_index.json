@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-01T10:35:09.021054+00:00",
+  "generated_at": "2027-01-02T08:55:15.589570+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1466,16 +1466,29 @@
         "test_update_drawing_perspective_scaling_command_disable_and_inherit"
       ]
     },
+    "tests/functional/unit/pacdesigner/commands/test_drawing_visual_commands.py": {
+      "summary": "Unit tests for drawing visual property commands (drawbox, scale, speed, sprite asset).",
+      "category": "unit",
+      "hash": "sha256:fb86c726c9f42e2eb7b2027b7db1a3e1bf39256df5b9c921d6c57f2de9ab2342",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_update_drawing_asset_command_supports_animated_sprite",
+        "test_update_drawing_drawbox_command_explicit_old_drawbox",
+        "test_update_drawing_drawbox_command_redo_and_undo",
+        "test_update_drawing_scale_and_speed_commands_redo_undo"
+      ]
+    },
     "tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py": {
       "summary": "Tests for pacdesigner hotspot property and entity commands.",
       "category": "unit",
-      "hash": "sha256:df9ce00270e9487791d998e5afd8063c81c892f08eff0f9fd0f23fcef1233fb8",
+      "hash": "sha256:d5ea66958635209f713cea1df22f3e99e209ea6a193e11cffcecd000ae68632e",
       "compliance_rules": [],
       "test_cases": [
         "test_add_hotspot_command_redo_and_undo",
         "test_embedded_hotspot_mutation_persists_on_parent_drawing",
         "test_move_hotspot_geometry_command_redo_and_undo",
         "test_remove_hotspot_command_redo_and_undo",
+        "test_update_drawing_embedded_hotspot_command_redo_and_undo",
         "test_update_hotspot_property_command_redo_and_undo"
       ]
     },
@@ -1675,7 +1688,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:7cd5390312a02f7ca6113014e4c84c3a30e6850d41516b56601314a1d8c8898a",
+      "hash": "sha256:5e6e390bff8a90ab4606511dd256f29c17c2568b3185f7c076cbdb2d83b93eac",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings_composite_nodes",
@@ -1774,9 +1787,10 @@
     "tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py": {
       "summary": "Unit tests for EmbeddedHotspotSection property inspector widget.",
       "category": "unit",
-      "hash": "sha256:c169238ae2b49d7ef1faaf52f06e84f33abe5db4d716560d1aa1f6c2bb403650",
+      "hash": "sha256:96e956e348ba47671bf41d3ae8da73327c7d8b22946389178a329d16e69cdf83",
       "compliance_rules": [],
       "test_cases": [
+        "test_embedded_hotspot_live_preview_and_undo_redo",
         "test_embedded_hotspot_section_commits",
         "test_embedded_hotspot_section_visibility"
       ]
@@ -1784,9 +1798,10 @@
     "tests/functional/unit/pacdesigner/inspector/movement/test_ellipse_section.py": {
       "summary": "Unit tests for EllipseMovementSection integer pixel controls and undoable commands.",
       "category": "unit",
-      "hash": "sha256:d19ca005f5b9c723fee2afe57276b23b93aa80120483c4855c6fbc85cb23f12c",
+      "hash": "sha256:ee6a50971e7b4637c48f2f31e2e5c07b0d7bc42d7b681992afaeef0554db9c56",
       "compliance_rules": [],
       "test_cases": [
+        "test_ellipse_section_live_preview_and_atomic_undo",
         "test_ellipse_section_mutations_and_undo",
         "test_ellipse_section_spinboxes_defer_commit_to_editing_finished",
         "test_ellipse_section_uses_integer_spinboxes"
@@ -1824,13 +1839,23 @@
         "test_stationary_movement_section_refresh_and_commit"
       ]
     },
+    "tests/functional/unit/pacdesigner/inspector/movement/test_stationary_section.py": {
+      "summary": "Unit tests for StationaryMovementSection live canvas preview and undoable commands.",
+      "category": "unit",
+      "hash": "sha256:2682dd342139889d3dea9364f14441f67ba3d283679094c04e9c0d3c4565802d",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_stationary_section_live_preview_and_atomic_undo"
+      ]
+    },
     "tests/functional/unit/pacdesigner/inspector/player/test_entrance_detail_inspector.py": {
       "summary": "Unit tests for EntranceDetailInspector.",
       "category": "unit",
-      "hash": "sha256:73e4ff05098e8214550f397c8a0c44e743863db001af1ab2019146e64a5ce5e5",
+      "hash": "sha256:226d6a6371d88c55b0610cac39e0770e4cda007d276a11a34b7cd831f1f18176",
       "compliance_rules": [],
       "test_cases": [
         "test_entrance_detail_inspector_initialization_and_field_changes",
+        "test_entrance_detail_inspector_live_preview_and_atomic_undo",
         "test_entrance_detail_inspector_refresh_updates_fields_without_command",
         "test_entrance_detail_inspector_spinboxes_defer_commit_to_editing_finished"
       ]
@@ -1838,23 +1863,25 @@
     "tests/functional/unit/pacdesigner/inspector/player/test_entrances_inspector.py": {
       "summary": "Unit tests for EntrancesInspector.",
       "category": "unit",
-      "hash": "sha256:775e93234993ab53e684a9b08de9df31ccaa7ed598cd0db20d75697bf85a6694",
+      "hash": "sha256:0b1b30d4d6d3b3d7c2ba6ce51dc4dde52e841f1cfa2f6531eb2f4e3684cb7465",
       "compliance_rules": [],
       "test_cases": [
         "test_entrances_inspector_add_and_remove",
+        "test_entrances_inspector_live_preview_and_atomic_undo",
         "test_entrances_inspector_table"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py": {
       "summary": "Unit tests for PlayerInspector.",
       "category": "unit",
-      "hash": "sha256:62e175ccee4dfe37d9db5372ef84fada642c19a8a214392c7974c2d90073029b",
+      "hash": "sha256:b48e273f0f1f381fb976944604a75189da828a0cfef8b29cde0cd29fa261786d",
       "compliance_rules": [],
       "test_cases": [
         "test_player_inspector_anchor_offset_y_and_elevation_undo_redo",
         "test_player_inspector_draw_shadow_checkbox_and_undo_redo",
         "test_player_inspector_manifest_inherit_override_reset_and_yaml_save",
         "test_player_inspector_refresh",
+        "test_player_inspector_start_point_live_preview_and_atomic_undo",
         "test_player_inspector_three_mode_perspective_and_info_notice"
       ]
     },
@@ -1877,9 +1904,10 @@
     "tests/functional/unit/pacdesigner/inspector/test_cutscene_step_inspector.py": {
       "summary": "Unit tests for CutsceneStepInspector dynamic pickers and schema-driven forms.",
       "category": "unit",
-      "hash": "sha256:0be9e613ff84f3360c9c732be962d9d2deaa74b71660b0c3fdb633937e4a6dc8",
+      "hash": "sha256:ea2ab6b748e280cc1af2ae85517e5d452fed1ae168392e05f7c34d9dc849d341",
       "compliance_rules": [],
       "test_cases": [
+        "test_cutscene_step_inspector_live_preview_and_atomic_undo",
         "test_dialog_and_camera_step_inspectors_and_panel_mounting",
         "test_play_animation_manifest_keys_and_wait_duration",
         "test_walk_to_mode_switching_and_entity_dropdown"
@@ -1924,23 +1952,26 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Unit tests for DrawingVisualSection flip controls and signal hygiene.",
       "category": "unit",
-      "hash": "sha256:759e6301ac49d09bab43719a577e18b2db7a0987a6b35b5d1ebbbf642b9caec5",
+      "hash": "sha256:5b1de8848358c3c81604043d761815e0b3931a00030645860a0ec7a4131126d4",
       "compliance_rules": [],
       "test_cases": [
         "test_anchor_offset_y_and_elevation_two_tier_undo_redo",
         "test_draw_shadow_checkbox_defaults_false_and_commits_undo_redo",
+        "test_drawbox_coordinates_live_preview_and_atomic_undo_redo",
         "test_drawing_visual_section_manifest_inherit_override_reset_and_yaml_save",
-        "test_flip_controls_visibility_and_undo_redo_on_static_and_moving"
+        "test_flip_controls_visibility_and_undo_redo_on_static_and_moving",
+        "test_scale_and_speed_live_preview_and_atomic_undo_redo"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py": {
       "summary": "Unit tests for HotspotInspector integer coordinate controls and undoable commits.",
       "category": "unit",
-      "hash": "sha256:cac53429d69aff19669a2bba9a99074242121482b270ebf5dc2483be44c94da8",
+      "hash": "sha256:1a2ea733af3fab9e066af0df199aa261245bef84f1889636916b9c54d61917f5",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_inspector_uses_integer_spinboxes_for_walk_to",
-        "test_hotspot_inspector_walk_to_commit_and_undo"
+        "test_hotspot_inspector_walk_to_commit_and_undo",
+        "test_hotspot_inspector_walk_to_live_preview_and_atomic_undo"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py": {
@@ -5050,6 +5081,18 @@
         "test_index_sync_rule_detects_missing_files",
         "test_index_sync_rule_metadata",
         "test_index_sync_rule_passes_when_synced"
+      ]
+    },
+    "tests/tools/compliance_rules/test_inspector_undo_command_rule.py": {
+      "summary": "Unit tests for P-DES-ARC-006 (InspectorUndoCommandRule).",
+      "category": "tools",
+      "hash": "sha256:63656e7509fe10bad816c2289532e64bd63deb2ce6e31efd3402a35987700657",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_accepts_push_command_and_ignores_outside_inspector",
+        "test_flags_direct_undo_stack_push_in_inspector",
+        "test_flags_raw_document_context_mutators_in_inspector",
+        "test_inspector_undo_command_rule_metadata_and_namespace"
       ]
     },
     "tests/tools/compliance_rules/test_layer_dependencies_rule.py": {
