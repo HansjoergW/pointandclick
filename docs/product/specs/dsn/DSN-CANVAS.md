@@ -5,7 +5,7 @@ title: "Scene Designer Canvas Viewport, Visual Tools, and Interactive Guides"
 type: specification
 status: ACTIVE
 description: "Interactive canvas viewport, layered scene rendering, coordinate transformation, pan and zoom navigation, and direct manipulation tools."
-last_updated: 2026-12-24
+last_updated: 2027-01-02
 tags: [specification, designer, canvas, viewport, tools, gizmos]
 related_specs:
   - SPEC-DSN-COMMAND-UNDO
@@ -179,6 +179,7 @@ Renders a 100% passive, game-accurate visual preview of the scene world (Z=1) co
 | `F-DSN-CANVAS-008-C-013` | Drawings with conditional visibility expressions (visible_if) remain visible by default in the authoring canvas. | `IMPLEMENTED` | `true` | `11fa1` |
 | `F-DSN-CANVAS-008-C-014` | When a `StaticImageDrawingModel` or `MovingImageDrawingModel` references an `Object-Sheet Manifest` with `object_id`, `StaticDrawing` resolves the manifest and crops the backing `QPixmap` to `(x, y, width, height)` via `QPixmap.copy(...)` so `GamePane` renders the exact sub-region in 1:1 visual parity with `pacframework`, caching the cropped pixmap and falling back cleanly if the manifest or `object_id` is invalid. | `IMPLEMENTED` | `true` | `78394` |
 | `F-DSN-CANVAS-008-C-015` | `PlayerCharacterElement` and `DrawableElement` (`animated_sprite`, `moving_image`) resolve effective perspective scaling via the canonical `resolve_perspective_scaling` helper against `scene.scenery.perspective_scaling`, updating live on `GamePane` whenever scene-level or entity-level perspective scaling changes. | `IMPLEMENTED` | `true` | `73548` |
+| `F-DSN-CANVAS-008-C-016` | `StaticDrawing` and `AnimatedDrawing` render all drawables (`static_img_object`, `moving_image`, `animated_sprite`) on `GamePane` from their bottom-center ground anchor (`position` or movement origin) and unified `(width, height)` dimensions (with independent X/Y scaling when non-uniform and perspective factor applied uniformly to both axes) using the canonical `pacframework` bottom-center layout helper for 1:1 visual parity. | `DEFINED` | `false` | `927e7` |
 
 ### F-DSN-CANVAS-009: Neutral Reference Guides and Trajectories (GuidePane)
 - **Status:** IMPLEMENTED
@@ -257,6 +258,8 @@ Interactive direct manipulation on EditorPane (Z=3) for stationary drawables via
 | `F-DSN-CANVAS-011-C-009` | Adding and removing patrol waypoints is managed exclusively through the Inspector waypoint coordinate list, synchronizing canvas handles immediately. | `IMPLEMENTED` | `true` | `e66fd` |
 | `F-DSN-CANVAS-011-C-010` | Modifications to waypoint coordinates in the Inspector immediately update waypoint handles and connecting trajectory lines on EditorPane without requiring GuidePane activation. | `IMPLEMENTED` | `true` | `0ef45` |
 | `F-DSN-CANVAS-011-C-011` | When a drawable or `Player` defines a non-zero `elevation` (`elevation != 0`), `EditorPane` renders a vertically constrained, zoom-invariant draggable elevation handle connected to the ground anchor crosshair by a vertical stem (supporting vertical drag and 1px / Shift+5px vertical arrow-key nudging with atomic `QUndoCommand` commits and preserved handle selection per `P-CDE-QT6-016`), while keeping the ground anchor crosshair exclusively for `(x, y)` object translation and `anchor_offset_y` strictly Inspector-driven. | `IMPLEMENTED` | `true` | `97920` |
+| `F-DSN-CANVAS-011-C-012` | When any drawable (`static_img_object`, `moving_image`, or `animated_sprite`) parent node is selected in the hierarchy tree, `EditorPane` renders 5 zoom-invariant interactive resize handles along the top and side edges of its visual bounding box (`NW`, `N`, `NE`, `W`, `E`) alongside the bottom-center ground anchor crosshair (avoiding overlap with the ground anchor on the bottom baseline), enabling direct interactive resizing on the canvas (superseding `F-DSN-CANVAS-011-C-001`). | `DEFINED` | `false` | `78b4f` |
+| `F-DSN-CANVAS-011-C-013` | Dragging a drawable resize handle (`NW`, `N`, `NE`, `W`, `E`) on `EditorPane` keeps the bottom-center ground anchor (`position` or movement origin) fixed in place while expanding or shrinking width symmetrically left/right (`+/-delta_w / 2`) and height upward (`+delta_h`) in live preview on `GamePane`; corner handles (`NW`, `NE`) preserve the active aspect ratio by default (unlockable via Inspector Lock Aspect Ratio toggle), edge handles adjust width (`E`/`W`) or height (`N`) independently, drags under active `Perspective Scaling` divide visual delta by `perspective_factor(ground_y)` and snap via `round()` (`DR-007`) to exact integer base `(width, height)` clamped to `>= 1`, and mouse release commits a single atomic `UpdateDrawingSizeCommand` (`QUndoCommand`). | `DEFINED` | `false` | `736b8` |
 
 ### F-DSN-CANVAS-012: Ellipse Trajectory Direct Manipulation (EditorPane)
 - **Status:** IMPLEMENTED

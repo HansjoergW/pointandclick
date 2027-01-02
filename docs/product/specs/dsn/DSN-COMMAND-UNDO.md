@@ -53,6 +53,7 @@ Directs command history lifecycle via QUndoStack, batching atomic actions such a
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-COMMAND-UNDO-001-C-001` | Dragging multiple selected vertices must commit exactly one atomic undo command upon mouse release. | `IMPLEMENTED` | `true` | `e6219` |
 | `F-DSN-COMMAND-UNDO-001-C-002` | Clean undo stack state must synchronize with DocumentContext dirty flag. | `IMPLEMENTED` | `true` | `6029a` |
+| `F-DSN-COMMAND-UNDO-001-C-003` | `UpdateDrawingSizeCommand` and `UpdateDrawingPositionCommand` atomically mutate and reverse unified `(width, height)` (including clearing to `None` for 1:1 native size) and `static_img_object` bottom-center `position` (`PixelPoint`), emitting `drawing_changed` and synchronizing Inspector and all canvas panes on Undo/Redo (superseding `UpdateDrawingDrawboxCommand` and `UpdateDrawingScaleCommand`). | `DEFINED` | `false` | `23b62` |
 
 ### F-DSN-COMMAND-UNDO-002: Reversible Hotspot Lifecycle and Manipulation Commands
 - **Status:** IMPLEMENTED
