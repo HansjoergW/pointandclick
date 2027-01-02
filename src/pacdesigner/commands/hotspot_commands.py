@@ -1,6 +1,6 @@
 """Reversible commands for hotspot entity creation, deletion, and property updates."""
 
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, Final, override
 
 from pacdesigner.commands.base_command import BaseCommand
 from pacframework.core.interactions.models import HotspotModel
@@ -9,18 +9,24 @@ from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 if TYPE_CHECKING:
     from pacdesigner.state.document_context import DocumentContext
 
+_UNSET: Final[object] = object()
+
 
 class UpdateHotspotPropertyCommand(BaseCommand):
-    """Reversible command for updating hotspot properties (name, walk_to, actions)."""
+    """Reversible command for updating hotspot properties (name, name_key, walk_to, actions, enabled, visible_if)."""
 
     def __init__(
         self,
         *,
         context: "DocumentContext",
         hotspot_id: str,
-        name: str | None = None,
-        walk_to: PixelPoint | None = None,
-        actions: dict[str, str] | None = None,
+        name: str | object | None = _UNSET,
+        name_key: str | object | None = _UNSET,
+        walk_to: PixelPoint | object | None = _UNSET,
+        old_walk_to: PixelPoint | object | None = _UNSET,
+        actions: dict[str, str] | object | None = _UNSET,
+        enabled: bool | object = _UNSET,
+        visible_if: str | object | None = _UNSET,
         text: str = "Update Hotspot Properties",
     ) -> None:
         """Initialize UpdateHotspotPropertyCommand.
@@ -28,55 +34,207 @@ class UpdateHotspotPropertyCommand(BaseCommand):
         Args:
             context: Reference to DocumentContext.
             hotspot_id: Target hotspot identifier.
-            name: New name (or None to leave unchanged).
-            walk_to: New walk_to PixelPoint (or None to leave unchanged).
-            actions: New actions dictionary (or None to leave unchanged).
+            name: New display name, None to clear, or _UNSET to leave unchanged.
+            name_key: New translation key, None to clear, or _UNSET to leave unchanged.
+            walk_to: New walk_to PixelPoint, None to clear, or _UNSET to leave unchanged.
+            old_walk_to: Optional explicit pre-preview walk_to origin for two-tier live preview.
+            actions: New actions dictionary, or _UNSET to leave unchanged.
+            enabled: New enabled boolean flag, or _UNSET to leave unchanged.
+            visible_if: New Ink condition string, None to clear, or _UNSET to leave unchanged.
             text: Command description text.
         """
         super().__init__(context=context, text=text)
         self._hotspot_id: str = hotspot_id
 
-        # Capture old values
         hs = context.get_hotspot(hotspot_id=hotspot_id)
-        self._old_name: str | None = hs.name if hs else None
-        self._old_walk_to: PixelPoint | None = hs.walk_to if hs else None
-        self._old_actions: dict[str, str] | None = dict(hs.actions) if hs and hs.actions is not None else None
+        self._old_name: str | object | None = hs.name if (hs is not None and name is not _UNSET) else _UNSET
+        self._old_name_key: str | object | None = hs.name_key if (hs is not None and name_key is not _UNSET) else _UNSET
+        if walk_to is not _UNSET:
+            if old_walk_to is not _UNSET:
+                self._old_walk_to: PixelPoint | object | None = old_walk_to
+            else:
+                self._old_walk_to = hs.walk_to if hs is not None else None
+        else:
+            self._old_walk_to = _UNSET
+        self._old_actions: dict[str, str] | object | None = (
+            dict(hs.actions) if (hs is not None and actions is not _UNSET) else _UNSET
+        )
+        self._old_enabled: bool | object = hs.enabled if (hs is not None and enabled is not _UNSET) else _UNSET
+        self._old_visible_if: str | object | None = (
+            hs.visible_if if (hs is not None and visible_if is not _UNSET) else _UNSET
+        )
 
-        self._new_name: str | None = name
-        self._new_walk_to: PixelPoint | None = walk_to
-        self._new_actions: dict[str, str] | None = dict(actions) if actions is not None else None
+        self._new_name: str | object | None = name
+        self._new_name_key: str | object | None = name_key
+        self._new_walk_to: PixelPoint | object | None = walk_to
+        self._new_actions: dict[str, str] | object | None = dict(actions) if isinstance(actions, dict) else actions
+        self._new_enabled: bool | object = enabled
+        self._new_visible_if: str | object | None = visible_if
 
     @override
     def redo(self) -> None:
         """Apply modified properties to target hotspot."""
-        self._apply_properties(name=self._new_name, walk_to=self._new_walk_to, actions=self._new_actions)
+        self._apply_properties(
+            name=self._new_name,
+            name_key=self._new_name_key,
+            walk_to=self._new_walk_to,
+            actions=self._new_actions,
+            enabled=self._new_enabled,
+            visible_if=self._new_visible_if,
+        )
 
     @override
     def undo(self) -> None:
         """Revert properties back to original values."""
-        self._apply_properties(name=self._old_name, walk_to=self._old_walk_to, actions=self._old_actions)
+        self._apply_properties(
+            name=self._old_name,
+            name_key=self._old_name_key,
+            walk_to=self._old_walk_to,
+            actions=self._old_actions,
+            enabled=self._old_enabled,
+            visible_if=self._old_visible_if,
+        )
 
     def _apply_properties(
         self,
         *,
-        name: str | None,
-        walk_to: PixelPoint | None,
-        actions: dict[str, str] | None,
+        name: str | object | None,
+        name_key: str | object | None,
+        walk_to: PixelPoint | object | None,
+        actions: dict[str, str] | object | None,
+        enabled: bool | object,
+        visible_if: str | object | None,
     ) -> None:
-        """Update hotspot attributes on scene model and emit notification signal."""
+        """Update hotspot attributes on scene model and emit notification signals."""
         from pacdesigner.state.scene_io import SceneIO
 
         found = SceneIO.find_hotspot_target(scene=self._context.scene, hotspot_id=self._hotspot_id)
         if not found:
             return
-        hs, _ = found
-        if name is not None:
+        hs, drawing = found
+        if name is not _UNSET and (name is None or isinstance(name, str)):
             hs.name = name
-        if walk_to is not None:
+        if name_key is not _UNSET and (name_key is None or isinstance(name_key, str)):
+            hs.name_key = name_key
+        if walk_to is not _UNSET and (walk_to is None or isinstance(walk_to, PixelPoint)):
             hs.walk_to = walk_to
-        if actions is not None:
-            hs.actions = actions
+        if actions is not _UNSET and isinstance(actions, dict):
+            hs.actions = dict(actions)
+        if enabled is not _UNSET and isinstance(enabled, bool):
+            hs.enabled = enabled
+        if visible_if is not _UNSET and (visible_if is None or isinstance(visible_if, str)):
+            hs.visible_if = visible_if
         self._context.hotspot_changed.emit(self._hotspot_id)
+        if drawing is not None and drawing.id is not None:
+            self._context.drawing_changed.emit(drawing.id)
+
+
+class AddHotspotActionCommand(BaseCommand):
+    """Reversible command for adding a verb action entry to a standalone or embedded hotspot."""
+
+    def __init__(
+        self,
+        *,
+        context: "DocumentContext",
+        hotspot_id: str,
+        verb: str,
+        action_value: str = "",
+    ) -> None:
+        """Initialize AddHotspotActionCommand.
+
+        Args:
+            context: Reference to DocumentContext.
+            hotspot_id: Target standalone or embedded hotspot identifier.
+            verb: New verb key to insert into hotspot.actions.
+            action_value: Initial action payload string.
+        """
+        super().__init__(context=context, text=f"Add Hotspot '{hotspot_id}' Action '{verb}'")
+        self._hotspot_id: str = hotspot_id
+        self._verb: str = verb
+        self._action_value: str = action_value
+
+    @override
+    def redo(self) -> None:
+        """Insert the verb action entry into the target hotspot."""
+        from pacdesigner.state.scene_io import SceneIO
+
+        found = SceneIO.find_hotspot_target(scene=self._context.scene, hotspot_id=self._hotspot_id)
+        if not found:
+            return
+        hs, drawing = found
+        if self._verb not in hs.actions:
+            hs.actions[self._verb] = self._action_value
+        self._context.hotspot_changed.emit(self._hotspot_id)
+        if drawing is not None and drawing.id is not None:
+            self._context.drawing_changed.emit(drawing.id)
+
+    @override
+    def undo(self) -> None:
+        """Remove the inserted verb action entry from the target hotspot."""
+        from pacdesigner.state.scene_io import SceneIO
+
+        found = SceneIO.find_hotspot_target(scene=self._context.scene, hotspot_id=self._hotspot_id)
+        if not found:
+            return
+        hs, drawing = found
+        hs.actions.pop(self._verb, None)
+        self._context.hotspot_changed.emit(self._hotspot_id)
+        if drawing is not None and drawing.id is not None:
+            self._context.drawing_changed.emit(drawing.id)
+
+
+class RemoveHotspotActionCommand(BaseCommand):
+    """Reversible command for removing a verb action entry from a standalone or embedded hotspot."""
+
+    def __init__(
+        self,
+        *,
+        context: "DocumentContext",
+        hotspot_id: str,
+        verb: str,
+    ) -> None:
+        """Initialize RemoveHotspotActionCommand.
+
+        Args:
+            context: Reference to DocumentContext.
+            hotspot_id: Target standalone or embedded hotspot identifier.
+            verb: Existing verb key to remove from hotspot.actions.
+        """
+        super().__init__(context=context, text=f"Remove Hotspot '{hotspot_id}' Action '{verb}'")
+        self._hotspot_id: str = hotspot_id
+        self._verb: str = verb
+        hs = context.get_hotspot(hotspot_id=hotspot_id)
+        self._had_key: bool = bool(hs is not None and verb in hs.actions)
+        self._old_value: str | None = hs.actions.get(verb) if hs is not None else None
+
+    @override
+    def redo(self) -> None:
+        """Remove the verb action entry from the target hotspot."""
+        from pacdesigner.state.scene_io import SceneIO
+
+        found = SceneIO.find_hotspot_target(scene=self._context.scene, hotspot_id=self._hotspot_id)
+        if not found:
+            return
+        hs, drawing = found
+        hs.actions.pop(self._verb, None)
+        self._context.hotspot_changed.emit(self._hotspot_id)
+        if drawing is not None and drawing.id is not None:
+            self._context.drawing_changed.emit(drawing.id)
+
+    @override
+    def undo(self) -> None:
+        """Restore the removed verb action entry on the target hotspot."""
+        from pacdesigner.state.scene_io import SceneIO
+
+        found = SceneIO.find_hotspot_target(scene=self._context.scene, hotspot_id=self._hotspot_id)
+        if not found:
+            return
+        hs, drawing = found
+        if self._had_key and self._old_value is not None:
+            hs.actions[self._verb] = self._old_value
+        self._context.hotspot_changed.emit(self._hotspot_id)
+        if drawing is not None and drawing.id is not None:
+            self._context.drawing_changed.emit(drawing.id)
 
 
 class AddHotspotCommand(BaseCommand):

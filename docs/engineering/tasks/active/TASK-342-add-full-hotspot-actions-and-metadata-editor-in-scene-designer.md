@@ -2,7 +2,7 @@
 id: TASK-342
 title: Add Full Hotspot Actions and Metadata Editor in Scene Designer
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-342: Add Full Hotspot Actions and Metadata Editor in Scene Designer."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-342: Add Full Hotspot Actions and Metadata Editor in Scene Designer
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specifications (Designer — Spec-First updates required):
@@ -136,7 +136,7 @@ A shared reusable Hotspot Actions & Metadata editor widget (backed by atomic `QU
   - **Layer Compliance (`ARC-LAY`):** All new code resides strictly in `src/pacdesigner/commands/` and `src/pacdesigner/inspector/hotspot/`, importing only downward from `pacdesigner.state` and `pacframework.core` (no `pacframework` changes required).
 - **Declarative Overrides & Behavior Suppression:** Not applicable (pure editor authoring feature; no engine behavior suppression).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Atomic Hotspot Property & Action Undo Commands + Suggestion Provider**
+  - [x] **WP1: Atomic Hotspot Property & Action Undo Commands + Suggestion Provider**
     - Source:
       - `src/pacdesigner/commands/hotspot_commands.py` (extend `UpdateHotspotPropertyCommand` with sentinel `None` clearing + `name_key`/`enabled`/`visible_if`/`drawing_changed`; add `AddHotspotActionCommand`, `RemoveHotspotActionCommand`)
       - `src/pacdesigner/commands/__init__.py` (export new commands)
@@ -210,17 +210,19 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Hotspot Commands & Suggestions (WP1)**
+  - [MODIFY] [hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/hotspot_commands.py) — Extended `UpdateHotspotPropertyCommand` with `_UNSET` sentinel for `None` clearing, `name_key`, `enabled`, `visible_if`, `old_walk_to`, and `drawing_changed` emission; added `AddHotspotActionCommand` and `RemoveHotspotActionCommand`.
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/__init__.py) — Exported `AddHotspotActionCommand` and `RemoveHotspotActionCommand`.
+  - [MODIFY] [cutscene_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/cutscene_commands.py) — Updated `UpdateHotspotActionCommand` to resolve targets via `SceneIO.find_hotspot_target` and emit `drawing_changed` on embedded targets.
+  - [NEW] [action_suggestions.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot/action_suggestions.py) — Added `HotspotActionSuggestionProvider` for unused standard/`use_item_<id>` verbs and `cutscene:`/`change_scene:`/`audio:`/`ink:` payload completions.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests (WP1)**
+  - [MODIFY] [test_hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py) — Added metadata/`None`-clearing and standalone/embedded action CRUD undo/redo tests (`F-DSN-COMMAND-UNDO-002-C-003..004`).
+  - [NEW] [test_action_suggestions.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/hotspot/test_action_suggestions.py) — Added verb & payload suggestion unit tests (`F-DSN-INSPECTOR-003-C-006`).
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Completed atomic Hotspot property & action undo commands and `HotspotActionSuggestionProvider`. Targeted unit tests (11/11), Ruff format/lint, and Pyright passed cleanly. (`P-DES-ARC-005` on new commands will resolve in WP2 when wired into `HotspotPropertiesWidget`.)
 
 ---
 

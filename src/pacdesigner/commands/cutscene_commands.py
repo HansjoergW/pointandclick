@@ -270,18 +270,30 @@ class UpdateHotspotActionCommand(BaseCommand):
     @override
     def redo(self) -> None:
         """Set the hotspot verb action string."""
-        hs = self.context.get_hotspot(hotspot_id=self._hotspot_id)
-        if hs is not None:
-            hs.actions[self._verb] = self._new_value
-            self.context.hotspot_changed.emit(self._hotspot_id)
+        from pacdesigner.state.scene_io import SceneIO
+
+        found = SceneIO.find_hotspot_target(scene=self.context.scene, hotspot_id=self._hotspot_id)
+        if found is None:
+            return
+        hs, drawing = found
+        hs.actions[self._verb] = self._new_value
+        self.context.hotspot_changed.emit(self._hotspot_id)
+        if drawing is not None and drawing.id is not None:
+            self.context.drawing_changed.emit(drawing.id)
 
     @override
     def undo(self) -> None:
         """Restore the previous hotspot verb action string."""
-        hs = self.context.get_hotspot(hotspot_id=self._hotspot_id)
-        if hs is not None:
-            if self._had_key:
-                hs.actions[self._verb] = self._old_value
-            else:
-                hs.actions.pop(self._verb, None)
-            self.context.hotspot_changed.emit(self._hotspot_id)
+        from pacdesigner.state.scene_io import SceneIO
+
+        found = SceneIO.find_hotspot_target(scene=self.context.scene, hotspot_id=self._hotspot_id)
+        if found is None:
+            return
+        hs, drawing = found
+        if self._had_key:
+            hs.actions[self._verb] = self._old_value
+        else:
+            hs.actions.pop(self._verb, None)
+        self.context.hotspot_changed.emit(self._hotspot_id)
+        if drawing is not None and drawing.id is not None:
+            self.context.drawing_changed.emit(drawing.id)
