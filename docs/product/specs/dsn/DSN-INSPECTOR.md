@@ -5,7 +5,7 @@ title: "Scene Designer Property Inspectors and Contextual Panels"
 type: specification
 status: ACTIVE
 description: "Context-sensitive property inspectors for modifying selected scene entities, hotspots, walkboxes, and movement trajectories."
-last_updated: 2026-12-24
+last_updated: 2027-01-02
 tags: [specification, designer, inspector, properties, panels]
 related_specs:
   - SPEC-DSN-CANVAS
@@ -84,6 +84,9 @@ Provides a dedicated property editor for hotspot identifiers, localized names, w
 | `F-DSN-INSPECTOR-003-C-001` | Editing hotspot name or localized string key dispatches UpdateHotspotPropertyCommand on commit. | `IMPLEMENTED` | `true` | `a1eda` |
 | `F-DSN-INSPECTOR-003-C-002` | Editing walk-to coordinate spinners updates the hotspot target point with atomic undo support. | `IMPLEMENTED` | `true` | `55db1` |
 | `F-DSN-INSPECTOR-003-C-003` | Embeds a polygon detail widget for inspecting and modifying custom polygon hotspot boundaries. | `IMPLEMENTED` | `true` | `aa0f1` |
+| `F-DSN-INSPECTOR-003-C-004` | Both `HotspotInspector` (standalone Hotspots) and `EmbeddedHotspotSection` (embedded Drawing Hotspots) embed a shared `HotspotPropertiesWidget` exposing `name`, `name_key`, optional `walk_to` (checkable toggle enabling/disabling X/Y integer `QSpinBox` coordinates, clearing to `None` when unchecked), `enabled` (`QCheckBox`, default `True`), and `visible_if` (`QLineEdit`, trimming empty input to `None`), committing every change via atomic `UpdateHotspotPropertyCommand` with full Undo/Redo and live in-place refresh. | `DEFINED` | `false` | `46ff9` |
+| `F-DSN-INSPECTOR-003-C-005` | `HotspotPropertiesWidget` provides a full `Actions` editor displaying existing `(verb, payload)` rows with in-place payload editing (updating unchanged keys in-place without tearing down focused widgets), per-row `-` removal, and an `+ Add Action` control (editable verb selector pre-populated with unused standard verbs `look`, `use`, `talk`, `walk` and discovered `use_item_<id>` keys from the project's inventory database, rejecting empty or duplicate verb keys), committing all add, edit, and remove mutations via atomic `QUndoCommand`s (`AddHotspotActionCommand`, `UpdateHotspotActionCommand`, `RemoveHotspotActionCommand`). | `DEFINED` | `false` | `91210` |
+| `F-DSN-INSPECTOR-003-C-006` | Action payload fields in `HotspotPropertiesWidget` provide case-insensitive `QCompleter` autocomplete suggestions aggregated from the active scene and project: `cutscene:<id>` (scene cutscenes), `change_scene:<scene_id>` (discovered project Scene Bundles), `audio:<relative_path>` (project/scene audio files), `ink:<knot>` (discovered `.ink` knot headers), and canonical action prefixes (`ink:`, `cutscene:`, `change_scene:`, `audio:`). | `DEFINED` | `false` | `d7742` |
 
 ### F-DSN-INSPECTOR-004: Unified Component-Composed Drawing Property Inspector
 - **Status:** IMPLEMENTED
