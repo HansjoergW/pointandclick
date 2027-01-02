@@ -13,7 +13,6 @@ from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.core.scene.drawings import EmbeddedHotspotModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
-from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
@@ -115,25 +114,25 @@ def test_attach_and_detach_components_commands() -> None:
 
 
 def test_move_drawing_command_all_branches() -> None:
-    """Verify MoveDrawingCommand handling static, moving image, and missing targets."""
+    """Verify MoveDrawingCommand handling static image and missing targets."""
     context = DocumentContext()
-    img_drawing = MovingImageDrawingModel(
+    img_drawing = StaticImageDrawingModel(
         id="fly_bird",
         image="bird.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=10, y=10)),
-        movement=None,
+        position=PixelPoint(x=0, y=0),
+        width=10,
+        height=10,
     )
     context.scene.scenery.drawings = [img_drawing]
 
     move_cmd = MoveDrawingCommand(context=context, drawing_id="fly_bird", delta_x=5, delta_y=10)
     move_cmd.redo()
-    assert img_drawing.drawbox is not None
-    assert img_drawing.drawbox.bottom_left.x == 5
-    assert img_drawing.drawbox.bottom_left.y == 10
+    assert img_drawing.position.x == 5
+    assert img_drawing.position.y == 10
 
     move_cmd.undo()
-    assert img_drawing.drawbox.bottom_left.x == 0
-    assert img_drawing.drawbox.bottom_left.y == 0
+    assert img_drawing.position.x == 0
+    assert img_drawing.position.y == 0
 
     # Missing drawing guard
     missing_cmd = MoveDrawingCommand(context=context, drawing_id="non_existent", delta_x=1, delta_y=1)

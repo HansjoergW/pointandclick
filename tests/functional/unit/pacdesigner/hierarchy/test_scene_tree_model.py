@@ -40,14 +40,14 @@ def test_scene_tree_model_granular_updates(qapp: object) -> None:
         lambda top_left, bottom_right, _roles: changed_events.append((top_left.row(), top_left.column()))
     )
 
-    from pacdesigner.commands.drawing_visual_commands import UpdateDrawingDrawboxCommand
-    from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
+    from pacdesigner.commands.drawing_visual_commands import UpdateDrawingSizeCommand
 
     ctx.push_command(
-        command=UpdateDrawingDrawboxCommand(
+        command=UpdateDrawingSizeCommand(
             context=ctx,
             drawing_id="lamp_post",
-            new_drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=60, y=90)),
+            new_width=50,
+            new_height=80,
         )
     )
     assert len(changed_events) == 1

@@ -157,7 +157,7 @@ class SceneIO:
 
             transformed_dict: dict[str, Any] = {}
             for k, v in data.items():
-                if k in ("walkbox", "polygon", "drawbox", "waypoints") and isinstance(v, (dict, list)):
+                if k in ("walkbox", "polygon", "waypoints") and isinstance(v, (dict, list)):
                     if isinstance(v, dict) and "vertices" in v and isinstance(v["vertices"], list):
                         transformed_dict[k] = [cls._transform_coordinates_to_flow(data=item) for item in v["vertices"]]
                     elif isinstance(v, list):

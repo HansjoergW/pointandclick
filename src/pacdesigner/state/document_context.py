@@ -379,19 +379,19 @@ class DocumentContext(QObject):
         return result
 
     def move_drawing(self, *, drawing_id: str, delta_x: int, delta_y: int) -> None:
-        """Translate a drawing's bounding box coordinates in virtual pixels.
+        """Translate a static drawing's bottom-center ground anchor in virtual pixels.
 
         Args:
             drawing_id: Target drawing identifier.
             delta_x: Horizontal shift in virtual pixels.
             delta_y: Vertical shift in virtual pixels.
         """
+        from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
         drawing = self.get_drawing(drawing_id=drawing_id)
-        if drawing is not None and drawing.drawbox is not None:
-            drawing.drawbox.bottom_left.x += delta_x
-            drawing.drawbox.bottom_left.y += delta_y
-            drawing.drawbox.top_right.x += delta_x
-            drawing.drawbox.top_right.y += delta_y
+        if isinstance(drawing, StaticImageDrawingModel):
+            drawing.position.x += delta_x
+            drawing.position.y += delta_y
             self._set_dirty(is_dirty=True)
             self.drawing_changed.emit(drawing_id)
 

@@ -45,7 +45,8 @@ def test_scene_to_dict_preserves_polymorphic_drawings(tmp_path: Path) -> None:
     drawing_patrol = AnimatedSpriteDrawingModel(
         id="character_patrol",
         image="assets/sprites/character.yaml",
-        scale=1.5,
+        width=96,
+        height=96,
         speed=45.0,
         anchor_offset_y=10,
         draw_shadow=True,
@@ -57,7 +58,6 @@ def test_scene_to_dict_preserves_polymorphic_drawings(tmp_path: Path) -> None:
     drawing_stationary = AnimatedSpriteDrawingModel(
         id="smoke",
         image="assets/sprites/smoke.yaml",
-        scale=2.0,
         speed=0.0,
         movement=StationaryMovementConfig(
             position=PixelPoint(x=50, y=80),
@@ -69,6 +69,9 @@ def test_scene_to_dict_preserves_polymorphic_drawings(tmp_path: Path) -> None:
 
     file_path = tmp_path / "poly_scene.yaml"
     SceneIO.save_scene(scene=scene, target_path=file_path)
+    yaml_text = file_path.read_text(encoding="utf-8")
+    assert "width: 96" in yaml_text
+    assert "height: 96" in yaml_text
 
     loaded = SceneIO.load_scene(path=file_path)
     assert len(loaded.scenery.drawings) == 2
@@ -77,7 +80,8 @@ def test_scene_to_dict_preserves_polymorphic_drawings(tmp_path: Path) -> None:
     assert isinstance(p_dr, AnimatedSpriteDrawingModel)
     assert p_dr.id == "character_patrol"
     assert p_dr.image == "assets/sprites/character.yaml"
-    assert p_dr.scale == 1.5
+    assert p_dr.width == 96
+    assert p_dr.height == 96
     assert p_dr.speed == 45.0
     assert isinstance(p_dr.movement, PatrolMovementConfig)
     assert p_dr.movement.mode == "pingpong"
@@ -87,6 +91,8 @@ def test_scene_to_dict_preserves_polymorphic_drawings(tmp_path: Path) -> None:
     s_dr = loaded.scenery.drawings[1]
     assert isinstance(s_dr, AnimatedSpriteDrawingModel)
     assert s_dr.id == "smoke"
+    assert s_dr.width is None
+    assert s_dr.height is None
     assert isinstance(s_dr.movement, StationaryMovementConfig)
     assert s_dr.movement.action == "smoke_loop"
     assert s_dr.movement.fps == 8.0

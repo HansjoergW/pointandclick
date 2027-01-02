@@ -16,12 +16,10 @@ from PySide6.QtWidgets import (
 from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.drawings import DrawingBaseModel
-from pacframework.exceptions import EngineError
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
-from pacframework.rendering.object_sheet import resolve_object_sheet_region
 
 
 class AddDrawingDialog(QDialog):
@@ -135,30 +133,11 @@ class AddDrawingDialog(QDialog):
         d_type = self._type_combo.currentData()
 
         if d_type == "static_img_object":
-            box_w, box_h = 100, 100
-            if self._selected_object_id is not None:
-                manifest_abs = self._context.resolve_asset_path(relative_path=asset_path)
-                assets_path = (
-                    (self._context.project_root / "assets") if self._context.project_root is not None else None
-                )
-                if manifest_abs is not None:
-                    try:
-                        _, region = resolve_object_sheet_region(
-                            manifest_path=manifest_abs,
-                            object_id=self._selected_object_id,
-                            assets_path=assets_path,
-                        )
-                        box_w, box_h = region.width, region.height
-                    except EngineError:
-                        pass
             self._created_drawing = StaticImageDrawingModel(
                 id=d_id,
                 image=asset_path,
                 object_id=self._selected_object_id,
-                drawbox=PixelBoundingBox(
-                    bottom_left=PixelPoint(x=100, y=100),
-                    top_right=PixelPoint(x=100 + box_w, y=100 + box_h),
-                ),
+                position=PixelPoint(x=100, y=100),
             )
         else:
             self._created_drawing = AnimatedSpriteDrawingModel(

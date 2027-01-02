@@ -1,11 +1,11 @@
-"""Reversible commands for drawing visual properties (drawbox, scale, speed)."""
+"""Reversible commands for drawing visual properties (position, size, speed)."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, override
 
 from pacdesigner.commands.base_command import BaseCommand
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
@@ -14,108 +14,120 @@ if TYPE_CHECKING:
     from pacdesigner.state.document_context import DocumentContext
 
 
-class UpdateDrawingDrawboxCommand(BaseCommand):
-    """Reversible command updating the drawbox bounds on a static image drawing."""
+class UpdateDrawingPositionCommand(BaseCommand):
+    """Reversible command updating the bottom-center ground anchor position on a static image drawing."""
 
     def __init__(
         self,
         *,
         context: DocumentContext,
         drawing_id: str,
-        new_drawbox: PixelBoundingBox,
-        old_drawbox: PixelBoundingBox | None = None,
-        has_old_drawbox: bool = False,
-        text: str = "Update Drawing Drawbox",
+        new_position: PixelPoint,
+        old_position: PixelPoint | None = None,
+        text: str = "Update Drawing Position",
     ) -> None:
-        """Initialize UpdateDrawingDrawboxCommand.
+        """Initialize UpdateDrawingPositionCommand.
 
         Args:
             context: Reference to DocumentContext.
             drawing_id: Identifier of the target drawing.
-            new_drawbox: New PixelBoundingBox drawbox bounds.
-            old_drawbox: Optional pre-preview drawbox bounds; captured from live model if omitted.
-            has_old_drawbox: When True, use old_drawbox verbatim even when None.
+            new_position: New bottom-center ground anchor PixelPoint.
+            old_position: Optional pre-preview PixelPoint; captured from live model if omitted.
             text: Human-readable command description.
         """
         super().__init__(context=context, text=text)
         self._drawing_id: str = drawing_id
-        self._new_drawbox: PixelBoundingBox = new_drawbox.model_copy(deep=True)
-        self._old_drawbox: PixelBoundingBox | None = (
-            old_drawbox.model_copy(deep=True) if old_drawbox is not None else None
-        )
-
-        if not has_old_drawbox and self._old_drawbox is None:
+        self._new_position: PixelPoint = new_position.model_copy(deep=True)
+        if old_position is not None:
+            self._old_position: PixelPoint = old_position.model_copy(deep=True)
+        else:
             drawing = self._context.get_drawing(drawing_id=drawing_id)
-            if isinstance(drawing, StaticImageDrawingModel) and drawing.drawbox is not None:
-                self._old_drawbox = drawing.drawbox.model_copy(deep=True)
+            if isinstance(drawing, StaticImageDrawingModel):
+                self._old_position = drawing.position.model_copy(deep=True)
+            else:
+                self._old_position = PixelPoint(x=0, y=0)
 
-    def _apply_drawbox(self, *, drawbox: PixelBoundingBox | None) -> None:
-        """Apply drawbox bounds to the target drawing and emit drawing_changed."""
+    def _apply_position(self, *, position: PixelPoint) -> None:
+        """Apply position to the target static drawing and emit drawing_changed."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if isinstance(drawing, StaticImageDrawingModel):
-            drawing.drawbox = drawbox.model_copy(deep=True) if drawbox is not None else None
+            drawing.position = position.model_copy(deep=True)
             self._context._set_dirty(is_dirty=True)
             self._context.drawing_changed.emit(self._drawing_id)
 
     @override
     def redo(self) -> None:
-        """Apply the new drawbox bounds."""
-        self._apply_drawbox(drawbox=self._new_drawbox)
+        """Apply the new ground anchor position."""
+        self._apply_position(position=self._new_position)
 
     @override
     def undo(self) -> None:
-        """Restore the previous drawbox bounds."""
-        self._apply_drawbox(drawbox=self._old_drawbox)
+        """Restore the previous ground anchor position."""
+        self._apply_position(position=self._old_position)
 
 
-class UpdateDrawingScaleCommand(BaseCommand):
-    """Reversible command updating the render scale on a moving or animated drawing."""
+class UpdateDrawingSizeCommand(BaseCommand):
+    """Reversible command updating integer virtual-pixel width and height on any scene drawing."""
 
     def __init__(
         self,
         *,
         context: DocumentContext,
         drawing_id: str,
-        new_scale: float,
-        old_scale: float | None = None,
-        text: str = "Update Drawing Scale",
+        new_width: int | None,
+        new_height: int | None,
+        old_width: int | None = None,
+        old_height: int | None = None,
+        use_explicit_old: bool = False,
+        text: str = "Update Drawing Size",
     ) -> None:
-        """Initialize UpdateDrawingScaleCommand.
+        """Initialize UpdateDrawingSizeCommand.
 
         Args:
             context: Reference to DocumentContext.
             drawing_id: Identifier of the target drawing.
-            new_scale: New scale factor.
-            old_scale: Optional pre-preview scale factor; captured from live model if omitted.
+            new_width: New integer width (> 0) or None for native 1:1 width.
+            new_height: New integer height (> 0) or None for native 1:1 height.
+            old_width: Optional pre-preview width; captured from live model unless ``use_explicit_old=True``.
+            old_height: Optional pre-preview height; captured from live model unless ``use_explicit_old=True``.
+            use_explicit_old: When True, use ``old_width`` and ``old_height`` verbatim even when None.
             text: Human-readable command description.
         """
         super().__init__(context=context, text=text)
         self._drawing_id: str = drawing_id
-        self._new_scale: float = float(new_scale)
-        self._old_scale: float = float(old_scale) if old_scale is not None else 1.0
+        self._new_width: int | None = int(new_width) if new_width is not None else None
+        self._new_height: int | None = int(new_height) if new_height is not None else None
 
-        if old_scale is None:
+        if use_explicit_old:
+            self._old_width: int | None = int(old_width) if old_width is not None else None
+            self._old_height: int | None = int(old_height) if old_height is not None else None
+        else:
             drawing = self._context.get_drawing(drawing_id=drawing_id)
-            if isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
-                self._old_scale = float(drawing.scale)
+            if drawing is not None:
+                self._old_width = drawing.width
+                self._old_height = drawing.height
+            else:
+                self._old_width = int(old_width) if old_width is not None else None
+                self._old_height = int(old_height) if old_height is not None else None
 
-    def _apply_scale(self, *, scale: float) -> None:
-        """Apply scale factor to the target drawing and emit drawing_changed."""
+    def _apply_size(self, *, width: int | None, height: int | None) -> None:
+        """Apply width and height to the target drawing and emit drawing_changed."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
-        if isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
-            drawing.scale = scale
+        if drawing is not None:
+            drawing.width = width
+            drawing.height = height
             self._context._set_dirty(is_dirty=True)
             self._context.drawing_changed.emit(self._drawing_id)
 
     @override
     def redo(self) -> None:
-        """Apply the new scale factor."""
-        self._apply_scale(scale=self._new_scale)
+        """Apply the new drawing size."""
+        self._apply_size(width=self._new_width, height=self._new_height)
 
     @override
     def undo(self) -> None:
-        """Restore the previous scale factor."""
-        self._apply_scale(scale=self._old_scale)
+        """Restore the previous drawing size."""
+        self._apply_size(width=self._old_width, height=self._old_height)
 
 
 class UpdateDrawingSpeedCommand(BaseCommand):
