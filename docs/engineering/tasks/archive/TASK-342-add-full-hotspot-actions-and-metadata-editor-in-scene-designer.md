@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-342: Add Full Hotspot Actions and Metadata Editor in Scene Designer
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specifications (Designer — Spec-First updates required):
@@ -27,7 +27,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-QT6`, `P-CDE-QT6-013`, `P-CDE-QT6-014`, `P-DES-ARC-005`, `CDE-PYT-018`, `CDE-PYT-021`, `CDE-TST-001`, `DOC-SPC-002`, `DOC-SPC-006`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `3f76a889-342f-44d4-9d52-f0b96a28a0e9`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `93cf13cc-a924-4dc9-a4ea-b93b60b274c4`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-342-thoughts.md](../../../scratch/TASK-342-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -290,29 +290,29 @@ Executed after implementation is complete to demonstrate compliance with quality
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 78 agent steps
+- **Phases (Tools & Turns):** Prep: 15 tools (2 user turns) | Impl: 139 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 30 calls (before first code edit) | Prep Orient: 15 calls
+- **Total Tool Invocations:** 154
+- **Top Tools:** `edit_file`: 42 (27.3%), `read_file`: 33 (21.4%), `call_mcp_tool`: 29 (18.8%), `run_command`: 25 (16.2%), `update_focus`: 11 (7.1%)
+- **Code Churn:** +2196 / -506 lines (Net: +1690, Total: 2702 across 25 files)
+- **Read-to-Write Ratio:** 0.80 | **AST-to-View Ratio:** 0.88 | **Targeted Inspection Ratio:** 0.91
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (30 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- When refactoring an inspector to compose a shared widget and removing helper methods (e.g. `HotspotInspector._build_action_suggestions`), check `ast_get_callers` across `tests/` (including E2E suites) upfront to catch test callers before running the full QA suite.
+- For reversible `QUndoCommand` constructors targeting standalone or embedded Hotspots, resolve the raw mutable model via `SceneIO.find_hotspot_target(...)` instead of `context.get_hotspot(...)` (which converts `EmbeddedHotspotModel` via `to_hotspot_model` and can substitute parent `drawing.visible_if` for `None`).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
