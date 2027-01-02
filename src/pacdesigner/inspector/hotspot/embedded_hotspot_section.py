@@ -154,6 +154,7 @@ class EmbeddedHotspotSection(QGroupBox):
             drawing_id=self._drawing_id,
             new_walk_to=new_pt,
             old_walk_to=origin,
+            has_old_walk_to=True,
             update_walk_to=True,
         )
         self._context.push_command(command=cmd)

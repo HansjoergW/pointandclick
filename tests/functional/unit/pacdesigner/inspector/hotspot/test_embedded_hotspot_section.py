@@ -143,3 +143,12 @@ def test_embedded_hotspot_live_preview_and_undo_redo(app, sample_context):
     assert drawing.hotspot.name == "Old Man"
     sample_context.undo_stack.redo()
     assert drawing.hotspot.name == "Village Elder"
+
+    # Walk-to starting as None restores None on undo after live preview + commit
+    drawing.hotspot.walk_to = None
+    section.refresh()
+    section._walk_x_spin.setValue(42)
+    assert drawing.hotspot.walk_to == PixelPoint(x=42, y=0)
+    section._walk_x_spin.editingFinished.emit()
+    sample_context.undo_stack.undo()
+    assert drawing.hotspot.walk_to is None

@@ -396,3 +396,69 @@ def test_scale_and_speed_live_preview_and_atomic_undo_redo(qtbot: QtBot, tmp_pat
     ctx.undo_stack.redo()
     inspector.refresh()
     assert cloud.speed == 180.0
+
+
+def test_drawbox_aspect_lock_and_none_origin_undo_redo(qtbot: QtBot, tmp_path: Path) -> None:
+    """Verify aspect-locked drawbox live preview and None-origin drawbox undo symmetry."""
+    from unittest.mock import patch
+
+    ctx = _build_scene_context(tmp_path)
+    crate = ctx.get_drawing(drawing_id="crate")
+    assert isinstance(crate, StaticImageDrawingModel)
+    inspector = DrawingInspector(context=ctx, drawing_id="crate")
+    qtbot.addWidget(inspector)
+    inspector.show()
+
+    vs = inspector._visual_section
+    vs._aspect_lock_chk.setChecked(True)
+    with patch.object(vs, "_get_native_aspect", return_value=2.0):
+        vs._x2_spin.setValue(90)  # width = 80 -> locked height = 40 -> y2 = 20 + 40 = 60
+        assert vs._y2_spin.value() == 60
+        assert crate.drawbox is not None
+        assert crate.drawbox.top_right == PixelPoint(x=90, y=60)
+        assert ctx.undo_stack.count() == 0
+
+        vs._x2_spin.editingFinished.emit()
+        assert ctx.undo_stack.count() == 1
+        ctx.undo_stack.undo()
+        assert crate.drawbox.top_right == PixelPoint(x=50, y=60)
+
+    # Drawbox starting as None restores None on undo
+    crate.drawbox = None
+    vs._aspect_lock_chk.setChecked(False)
+    vs._x1_spin.setValue(5)
+    assert crate.drawbox is not None
+    vs._x1_spin.editingFinished.emit()
+    ctx.undo_stack.undo()
+    assert crate.drawbox is None
+
+
+def test_sprite_browse_and_create_sprite_export_undo_redo(qtbot: QtBot, tmp_path: Path) -> None:
+    """Verify animated sprite Browse Asset and Create Sprite export commit via QUndoStack."""
+    from unittest.mock import MagicMock, patch
+
+    ctx = _build_scene_context(tmp_path)
+    npc = ctx.get_drawing(drawing_id="npc")
+    assert isinstance(npc, AnimatedSpriteDrawingModel)
+    inspector = DrawingInspector(context=ctx, drawing_id="npc")
+    qtbot.addWidget(inspector)
+
+    vs = inspector._visual_section
+    mock_dlg = MagicMock()
+    mock_dlg.exec.return_value = 1
+    mock_dlg.get_selected_asset.return_value = "assets/sprites/npc_alt.yaml"
+    with patch("pacdesigner.inspector.drawing_visual_section.SpriteSheetPicker") as mock_cls:
+        mock_cls.DialogCode.Accepted = 1
+        mock_cls.return_value = mock_dlg
+        vs._on_browse_asset()
+
+    assert npc.image == "assets/sprites/npc_alt.yaml"
+    assert ctx.undo_stack.count() == 1
+    ctx.undo_stack.undo()
+    assert npc.image == "assets/sprites/npc.yaml"
+
+    exported_path = tmp_path / "assets" / "sprites" / "hero_new.yaml"
+    vs._on_sprite_exported(manifest_path=exported_path)
+    assert npc.image == "assets/sprites/hero_new.yaml"
+    ctx.undo_stack.undo()
+    assert npc.image == "assets/sprites/npc.yaml"

@@ -249,6 +249,7 @@ class UpdateDrawingEmbeddedHotspotCommand(BaseCommand):
         old_name: str | None = None,
         new_walk_to: PixelPoint | None = None,
         old_walk_to: PixelPoint | None = None,
+        has_old_walk_to: bool = False,
         update_name: bool = False,
         update_walk_to: bool = False,
         text: str = "Update Embedded Hotspot",
@@ -262,6 +263,7 @@ class UpdateDrawingEmbeddedHotspotCommand(BaseCommand):
             old_name: Optional pre-preview name; captured from live model if omitted.
             new_walk_to: New walk_to PixelPoint when update_walk_to is True.
             old_walk_to: Optional pre-preview walk_to PixelPoint; captured from live model if omitted.
+            has_old_walk_to: When True, use old_walk_to verbatim even when None.
             update_name: Whether to update hotspot.name.
             update_walk_to: Whether to update hotspot.walk_to.
             text: Human-readable command description.
@@ -276,8 +278,10 @@ class UpdateDrawingEmbeddedHotspotCommand(BaseCommand):
         drawing = self._context.get_drawing(drawing_id=drawing_id)
         hs = drawing.hotspot if drawing is not None else None
         self._old_name: str | None = old_name if old_name is not None else (hs.name if hs is not None else None)
-        if old_walk_to is not None:
-            self._old_walk_to: PixelPoint | None = old_walk_to.model_copy(deep=True)
+        if has_old_walk_to or old_walk_to is not None:
+            self._old_walk_to: PixelPoint | None = (
+                old_walk_to.model_copy(deep=True) if old_walk_to is not None else None
+            )
         elif hs is not None and hs.walk_to is not None:
             self._old_walk_to = hs.walk_to.model_copy(deep=True)
         else:

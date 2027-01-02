@@ -2,7 +2,7 @@
 id: TASK-343
 title: Fix Drawbox Coordinates and Inspector Settings Undo Redo and Live Canvas Sync
 type: task
-status: in_progress
+status: validating
 task_type: BUG_FIX
 description: "Task TASK-343: Fix Drawbox Coordinates and Inspector Settings Undo Redo and Live Canvas Sync."
 tags: [task, bug_fix]
@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-343: Fix Drawbox Coordinates and Inspector Settings Undo Redo and Live Canvas Sync
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** BUG_FIX
 - **References:** 
   - Specifications:
@@ -249,6 +249,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP2 Completed:** Created `src/pacdesigner/commands/drawing_visual_commands.py` (`UpdateDrawingDrawboxCommand`, `UpdateDrawingScaleCommand`, `UpdateDrawingSpeedCommand`), extended `UpdateDrawingAssetCommand` in `drawing_commands.py` for `AnimatedSpriteDrawingModel`, added `UpdateDrawingEmbeddedHotspotCommand` to `hotspot_commands.py`, exported all in `commands/__init__.py`, and deleted leaky raw mutators `update_drawing_properties` and `update_drawing_hotspot` from `DocumentContext`. Verified 29/29 targeted tests pass with 0 Ruff/Pyright errors.
 - **WP3 Completed:** Routed Drawbox (`X1`/`Y1`/`X2`/`Y2` with aspect lock), Scale, Speed, Sprite Browse/Create Sprite, and Flip X/Y in `DrawingVisualSection`, obstacle commands in `DrawingInspector`, and Name/Walk-To in `EmbeddedHotspotSection` through `context.push_command(command=...)` with two-tier live preview (`valueChanged` -> transient model update + signal, `editingFinished` -> single atomic command preserving pre-preview origin). All 15 targeted unit tests (including WP1 reproduction tests) pass; Ruff and Pyright pass; `P-DES-ARC-006` reduced from 13 to 2 violations (remaining 2 in WP4: `patrol_section.py`, `stationary_section.py`).
 - **WP4 Completed:** Added two-tier live canvas preview (`valueChanged` transient update + `editingFinished` origin-preserving atomic commit) across `HotspotInspector`, `EllipseMovementSection`, `StationaryMovementSection`, `PlayerInspector`, `EntrancesInspector`, `EntranceDetailInspector`, and `CutsceneStepInspector`, and routed `PatrolMovementSection` and `StationaryMovementSection` through `context.push_command(command=...)`. All 25 targeted unit tests pass.
+- **WP5 Independent Read-Only Audit:** `research` subagent (`8af923ef-8f3d-4c21-b58e-42932f95beff`) verified AC-4, AC-5 (`P-DES-ARC-006` = 0 violations), `P-CDE-QT6-013`/`014`, and code hygiene, and caught 3 `None`-origin undo-symmetry edge cases (`StaticImageDrawingModel.drawbox=None`, `EmbeddedHotspotModel.walk_to=None`, `PlayerSceneModel.start_point=None`) plus missing widget-level tests for aspect-locked drawbox and sprite browse/create-sprite undo. All 4 audit findings were resolved (`has_old_drawbox`, `has_old_walk_to`, `_update_start` + explicit `_has_*_preview_origin` flags, and dedicated regression tests).
 
 ---
 

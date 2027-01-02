@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-02T08:55:15.589570+00:00",
+  "generated_at": "2027-01-02T09:01:14.829725+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1787,7 +1787,7 @@
     "tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py": {
       "summary": "Unit tests for EmbeddedHotspotSection property inspector widget.",
       "category": "unit",
-      "hash": "sha256:96e956e348ba47671bf41d3ae8da73327c7d8b22946389178a329d16e69cdf83",
+      "hash": "sha256:952f72c3a1d482db67f658901697bf40d6970eedef5cca766165f2b4fa71c2f7",
       "compliance_rules": [],
       "test_cases": [
         "test_embedded_hotspot_live_preview_and_undo_redo",
@@ -1874,7 +1874,7 @@
     "tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py": {
       "summary": "Unit tests for PlayerInspector.",
       "category": "unit",
-      "hash": "sha256:b48e273f0f1f381fb976944604a75189da828a0cfef8b29cde0cd29fa261786d",
+      "hash": "sha256:919b2ec6024b0136e8dba195aba6c2e2b29114601782a6b3174acb31b6f00339",
       "compliance_rules": [],
       "test_cases": [
         "test_player_inspector_anchor_offset_y_and_elevation_undo_redo",
@@ -1952,15 +1952,17 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Unit tests for DrawingVisualSection flip controls and signal hygiene.",
       "category": "unit",
-      "hash": "sha256:5b1de8848358c3c81604043d761815e0b3931a00030645860a0ec7a4131126d4",
+      "hash": "sha256:b0c65a40e51f51f89f6df6102e08a5df1666eb23fb9828d8775f8835e0c1c16e",
       "compliance_rules": [],
       "test_cases": [
         "test_anchor_offset_y_and_elevation_two_tier_undo_redo",
         "test_draw_shadow_checkbox_defaults_false_and_commits_undo_redo",
+        "test_drawbox_aspect_lock_and_none_origin_undo_redo",
         "test_drawbox_coordinates_live_preview_and_atomic_undo_redo",
         "test_drawing_visual_section_manifest_inherit_override_reset_and_yaml_save",
         "test_flip_controls_visibility_and_undo_redo_on_static_and_moving",
-        "test_scale_and_speed_live_preview_and_atomic_undo_redo"
+        "test_scale_and_speed_live_preview_and_atomic_undo_redo",
+        "test_sprite_browse_and_create_sprite_export_undo_redo"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py": {

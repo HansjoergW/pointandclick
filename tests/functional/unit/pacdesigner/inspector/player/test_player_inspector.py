@@ -263,3 +263,12 @@ def test_player_inspector_start_point_live_preview_and_atomic_undo(qapp: QApplic
     assert context.scene.player.start_point == PixelPoint(x=120, y=90)
     context.undo_stack.redo()
     assert context.scene.player.start_point == PixelPoint(x=210, y=90)
+
+    # Start point starting as None restores None on undo after live preview + commit
+    context.scene.player.start_point = None
+    inspector.refresh()
+    inspector._x_spin.setValue(77)
+    assert context.scene.player.start_point == PixelPoint(x=77, y=0)
+    inspector._x_spin.editingFinished.emit()
+    context.undo_stack.undo()
+    assert context.scene.player.start_point is None

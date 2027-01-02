@@ -24,6 +24,7 @@ class UpdateDrawingDrawboxCommand(BaseCommand):
         drawing_id: str,
         new_drawbox: PixelBoundingBox,
         old_drawbox: PixelBoundingBox | None = None,
+        has_old_drawbox: bool = False,
         text: str = "Update Drawing Drawbox",
     ) -> None:
         """Initialize UpdateDrawingDrawboxCommand.
@@ -33,6 +34,7 @@ class UpdateDrawingDrawboxCommand(BaseCommand):
             drawing_id: Identifier of the target drawing.
             new_drawbox: New PixelBoundingBox drawbox bounds.
             old_drawbox: Optional pre-preview drawbox bounds; captured from live model if omitted.
+            has_old_drawbox: When True, use old_drawbox verbatim even when None.
             text: Human-readable command description.
         """
         super().__init__(context=context, text=text)
@@ -42,7 +44,7 @@ class UpdateDrawingDrawboxCommand(BaseCommand):
             old_drawbox.model_copy(deep=True) if old_drawbox is not None else None
         )
 
-        if self._old_drawbox is None:
+        if not has_old_drawbox and self._old_drawbox is None:
             drawing = self._context.get_drawing(drawing_id=drawing_id)
             if isinstance(drawing, StaticImageDrawingModel) and drawing.drawbox is not None:
                 self._old_drawbox = drawing.drawbox.model_copy(deep=True)
@@ -50,8 +52,8 @@ class UpdateDrawingDrawboxCommand(BaseCommand):
     def _apply_drawbox(self, *, drawbox: PixelBoundingBox | None) -> None:
         """Apply drawbox bounds to the target drawing and emit drawing_changed."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
-        if isinstance(drawing, StaticImageDrawingModel) and drawbox is not None:
-            drawing.drawbox = drawbox.model_copy(deep=True)
+        if isinstance(drawing, StaticImageDrawingModel):
+            drawing.drawbox = drawbox.model_copy(deep=True) if drawbox is not None else None
             self._context._set_dirty(is_dirty=True)
             self._context.drawing_changed.emit(self._drawing_id)
 

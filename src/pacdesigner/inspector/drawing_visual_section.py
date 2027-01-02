@@ -69,6 +69,7 @@ class DrawingVisualSection(QGroupBox):
         self._context: DocumentContext = context
         self._current_object_id: str | None = None
         self._is_previewing: bool = False
+        self._has_drawbox_preview_origin: bool = False
         self._preview_drawbox_origin: PixelBoundingBox | None = None
         self._preview_scale_origin: float | None = None
         self._preview_speed_origin: float | None = None
@@ -464,8 +465,11 @@ class DrawingVisualSection(QGroupBox):
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not isinstance(drawing, StaticImageDrawingModel):
             return
-        if self._preview_drawbox_origin is None and drawing.drawbox is not None:
-            self._preview_drawbox_origin = drawing.drawbox.model_copy(deep=True)
+        if not self._has_drawbox_preview_origin:
+            self._preview_drawbox_origin = (
+                drawing.drawbox.model_copy(deep=True) if drawing.drawbox is not None else None
+            )
+            self._has_drawbox_preview_origin = True
         self._is_previewing = True
         try:
             drawing.drawbox = self._build_spinbox_drawbox()
@@ -523,20 +527,24 @@ class DrawingVisualSection(QGroupBox):
         """Commit drawbox coordinates via atomic UpdateDrawingDrawboxCommand."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not isinstance(drawing, StaticImageDrawingModel):
+            self._has_drawbox_preview_origin = False
             self._preview_drawbox_origin = None
             return
-        origin = self._preview_drawbox_origin
-        if origin is None and drawing.drawbox is not None:
-            origin = drawing.drawbox.model_copy(deep=True)
+        if self._has_drawbox_preview_origin:
+            origin = self._preview_drawbox_origin
+        else:
+            origin = drawing.drawbox.model_copy(deep=True) if drawing.drawbox is not None else None
+        self._has_drawbox_preview_origin = False
         self._preview_drawbox_origin = None
         new_box = self._build_spinbox_drawbox()
-        if origin is not None and origin == new_box:
+        if origin == new_box:
             return
         cmd = UpdateDrawingDrawboxCommand(
             context=self._context,
             drawing_id=self._drawing_id,
             new_drawbox=new_box,
             old_drawbox=origin,
+            has_old_drawbox=True,
         )
         self._context.push_command(command=cmd)
 

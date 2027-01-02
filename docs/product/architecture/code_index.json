@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-02T08:56:06.355276+00:00",
+  "generated_at": "2027-01-02T09:00:34.433318+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2160,7 +2160,7 @@
     "src/pacdesigner/commands/drawing_visual_commands.py": {
       "summary": "Reversible commands for drawing visual properties (drawbox, scale, speed).",
       "layer": "designer.commands",
-      "hash": "sha256:71068144b6c8c3e4e201e7aea6247bec9670906f1bc40876dce8b5ef7d2059c3",
+      "hash": "sha256:00f9d79a3f154616fe6db1a7861e9aec76d3ae2a5b34bf9e602eddf6829f3277",
       "symbols": [
         "UpdateDrawingDrawboxCommand",
         "UpdateDrawingScaleCommand",
@@ -2170,7 +2170,7 @@
     "src/pacdesigner/commands/hotspot_commands.py": {
       "summary": "Reversible commands for hotspot entity creation, deletion, and property updates.",
       "layer": "designer.commands",
-      "hash": "sha256:359090143363578720ee0dc047ee96ca8c299e7eceea8e94ecfe8f67a2f7a397",
+      "hash": "sha256:7cbdb06509035f3847e5cf114be86d0f26c9a6d86a993895c1fae455dbe94811",
       "symbols": [
         "AddHotspotCommand",
         "MoveHotspotGeometryCommand",
@@ -2203,7 +2203,7 @@
     "src/pacdesigner/commands/scene_property_commands.py": {
       "summary": "Commands for mutating scene-level environment, audio, player, and entrances properties.",
       "layer": "designer.commands",
-      "hash": "sha256:b5f90a11a9294fcae17615afa506132a5c1039e663a0d753ed1a9b3f1dc05e98",
+      "hash": "sha256:8d5312568056d36f38058b71a38233a59c270f6b03c86c5fe72ad9cb6785fd6a",
       "symbols": [
         "RemoveEntranceCommand",
         "SetEntranceCommand",
@@ -2471,7 +2471,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:b807a4da130433ec3dd3ab763d667b3e07146993121b4f6196eeae4f005acc47",
+      "hash": "sha256:6f764b572ccc114224e8be2b5061e56c5ee3938e27e3824523a4f8d1b4f0a520",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2522,7 +2522,7 @@
     "src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py": {
       "summary": "EmbeddedHotspotSection widget for inspecting and editing drawing interaction attributes.",
       "layer": "designer.inspector",
-      "hash": "sha256:51c7aa21a136cf8afa630533273ca62e9c7ee5adfd1dd121d10a0053c69874aa",
+      "hash": "sha256:5bf0e6c11225e7939a0ef0b41a45ca2d518025807e3a92a422391f758c86cc3f",
       "symbols": [
         "EmbeddedHotspotSection"
       ]
@@ -2641,7 +2641,7 @@
     "src/pacdesigner/inspector/player/player_inspector.py": {
       "summary": "PlayerInspector configuring player start position, state, and perspective scaling.",
       "layer": "designer.inspector",
-      "hash": "sha256:94b2d079cb542faa9d9dc89b981b55153fe31a7ba14952fc366fa6efe01af224",
+      "hash": "sha256:614c4c12c20d209548e918672775ba6a29829c5368a69d332a867583e6c14c2b",
       "symbols": [
         "PlayerInspector"
       ]
