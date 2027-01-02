@@ -83,3 +83,5 @@
 {"timestamp": "2027-01-02T09:03:20Z", "duration_s": 115.49, "passed": true, "test_count": 1814, "git_branch": "fix/task-343-drawbox-inspector-undo-sync", "git_sha": "457abe0a"}
 {"timestamp": "2027-01-02T09:55:50Z", "duration_s": 112.01, "passed": false, "test_count": 1822, "git_branch": "feat/task-344-unified-drawable-sizing", "git_sha": "9276f7b9"}
 {"timestamp": "2027-01-02T09:58:11Z", "duration_s": 112.6, "passed": true, "test_count": 1822, "git_branch": "feat/task-344-unified-drawable-sizing", "git_sha": "4e1dfa2a"}
+{"timestamp": "2027-01-02T10:30:15Z", "duration_s": 107.85, "passed": false, "test_count": 1834, "git_branch": "feat/task-342-hotspot-actions-metadata-editor", "git_sha": "7b8310d7"}
+{"timestamp": "2027-01-02T10:32:31Z", "duration_s": 106.5, "passed": true, "test_count": 1834, "git_branch": "feat/task-342-hotspot-actions-metadata-editor", "git_sha": "7b8310d7"}

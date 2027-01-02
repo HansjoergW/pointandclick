@@ -173,26 +173,28 @@ def test_embedded_hotspot_mutation_persists_on_parent_drawing() -> None:
     assert drawing.hotspot.walk_to == PixelPoint(x=10, y=10)
 
 
-def test_update_drawing_embedded_hotspot_command_redo_and_undo() -> None:
-    """UpdateDrawingEmbeddedHotspotCommand updates name/walk_to atomically with undo/redo."""
-    from pacdesigner.commands.hotspot_commands import UpdateDrawingEmbeddedHotspotCommand
+@pytest.mark.constraint("F-DSN-COMMAND-UNDO-002-C-003", hash="56cce")
+def test_update_hotspot_property_command_metadata_and_none_clearing() -> None:
+    """UpdateHotspotPropertyCommand atomically updates/clears metadata and emits drawing_changed on embedded targets."""
     from pacdesigner.state.document_context import DocumentContext
     from pacframework.core.interactions.models import EmbeddedHotspotModel
-    from pacframework.core.navigation.pixel_geometry import PixelPoint
     from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
     ctx = DocumentContext()
     drawing = StaticImageDrawingModel(
-        id="old_man",
-        image="man.png",
-        position=PixelPoint(x=25, y=0),
-        width=50,
-        height=50,
+        id="crate_prop",
+        image="crate.png",
+        position=PixelPoint(x=10, y=10),
+        width=40,
+        height=40,
         hotspot=EmbeddedHotspotModel(
-            id="hs_man",
-            name="Old Man",
-            walk_to=PixelPoint(x=10, y=20),
-            actions={},
+            id="hs_crate",
+            name="Crate",
+            name_key="scene.crate",
+            walk_to=PixelPoint(x=20, y=30),
+            actions={"look": "A wooden crate."},
+            enabled=True,
+            visible_if="has_lamp",
         ),
     )
     ctx.scene.scenery.drawings = [drawing]
@@ -202,35 +204,133 @@ def test_update_drawing_embedded_hotspot_command_redo_and_undo() -> None:
     ctx.drawing_changed.connect(drawing_events.append)
     ctx.hotspot_changed.connect(hotspot_events.append)
 
+    # Update name_key, enabled, visible_if and explicitly clear walk_to to None
+    cmd = UpdateHotspotPropertyCommand(
+        context=ctx,
+        hotspot_id="hs_crate",
+        name_key=None,
+        walk_to=None,
+        enabled=False,
+        visible_if="is_night",
+    )
+    ctx.push_command(command=cmd)
+
+    assert drawing.hotspot is not None
+    assert drawing.hotspot.name == "Crate"  # Unset -> unchanged
+    assert drawing.hotspot.name_key is None
+    assert drawing.hotspot.walk_to is None
+    assert drawing.hotspot.enabled is False
+    assert drawing.hotspot.visible_if == "is_night"
+    assert hotspot_events == ["hs_crate"]
+    assert drawing_events == ["crate_prop"]
+
+    ctx.undo_stack.undo()
+    assert drawing.hotspot.name_key == "scene.crate"
+    assert drawing.hotspot.walk_to == PixelPoint(x=20, y=30)
+    assert drawing.hotspot.enabled is True
+    assert drawing.hotspot.visible_if == "has_lamp"
+
+    ctx.undo_stack.redo()
+    assert drawing.hotspot.name_key is None
+    assert drawing.hotspot.walk_to is None
+    assert drawing.hotspot.enabled is False
+    assert drawing.hotspot.visible_if == "is_night"
+
+    # Embedded hotspot with visible_if=None on a drawing that has drawing.visible_if set
+    # must restore None (not parent drawing's visible_if) on Undo
+    drawing.visible_if = "parent_flag"
+    drawing.hotspot.visible_if = None
     ctx.push_command(
-        command=UpdateDrawingEmbeddedHotspotCommand(
+        command=UpdateHotspotPropertyCommand(
             context=ctx,
-            drawing_id="old_man",
-            new_name="Wise Elder",
-            update_name=True,
+            hotspot_id="hs_crate",
+            visible_if="override_flag",
         )
+    )
+    assert drawing.hotspot.visible_if == "override_flag"
+    ctx.undo_stack.undo()
+    assert drawing.hotspot.visible_if is None
+
+
+@pytest.mark.constraint("F-DSN-COMMAND-UNDO-002-C-004", hash="46a53")
+def test_hotspot_action_crud_commands_standalone_and_embedded() -> None:
+    """Add/Update/Remove action commands mutate and reverse cleanly on standalone and embedded hotspots."""
+    from pacdesigner.commands.cutscene_commands import UpdateHotspotActionCommand
+    from pacdesigner.commands.hotspot_commands import AddHotspotActionCommand, RemoveHotspotActionCommand
+    from pacdesigner.state.document_context import DocumentContext
+    from pacframework.core.interactions.models import EmbeddedHotspotModel
+    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+    ctx = DocumentContext()
+    standalone = HotspotModel(
+        id="hs_sign",
+        name="Sign",
+        polygon=PixelPolygon(vertices=[PixelPoint(x=0, y=0), PixelPoint(x=10, y=0), PixelPoint(x=10, y=10)]),
+        actions={"look": "Old sign."},
+    )
+    drawing = StaticImageDrawingModel(
+        id="npc_guard",
+        image="guard.png",
+        position=PixelPoint(x=50, y=20),
+        width=32,
+        height=64,
+        hotspot=EmbeddedHotspotModel(
+            id="hs_guard",
+            name="Guard",
+            actions={},
+        ),
+    )
+    ctx.scene.hotspots = [standalone]
+    ctx.scene.scenery.drawings = [drawing]
+
+    drawing_events: list[str] = []
+    hotspot_events: list[str] = []
+    ctx.drawing_changed.connect(drawing_events.append)
+    ctx.hotspot_changed.connect(hotspot_events.append)
+
+    # Standalone: add -> update -> remove -> undo all
+    ctx.push_command(command=AddHotspotActionCommand(context=ctx, hotspot_id="hs_sign", verb="use", action_value=""))
+    assert standalone.actions["use"] == ""
+    ctx.push_command(
+        command=UpdateHotspotActionCommand(context=ctx, hotspot_id="hs_sign", verb="use", action_value="ink:touch_sign")
+    )
+    assert standalone.actions["use"] == "ink:touch_sign"
+    ctx.push_command(command=RemoveHotspotActionCommand(context=ctx, hotspot_id="hs_sign", verb="use"))
+    assert "use" not in standalone.actions
+
+    ctx.undo_stack.undo()
+    assert standalone.actions["use"] == "ink:touch_sign"
+    ctx.undo_stack.undo()
+    assert standalone.actions["use"] == ""
+    ctx.undo_stack.undo()
+    assert "use" not in standalone.actions
+
+    # Embedded: add -> update -> remove emits both hotspot_changed and drawing_changed
+    drawing_events.clear()
+    hotspot_events.clear()
+    ctx.push_command(
+        command=AddHotspotActionCommand(context=ctx, hotspot_id="hs_guard", verb="talk", action_value="ink:guard_chat")
     )
     assert drawing.hotspot is not None
-    assert drawing.hotspot.name == "Wise Elder"
-    assert drawing_events == ["old_man"]
-    assert hotspot_events == ["hs_man"]
+    assert drawing.hotspot.actions["talk"] == "ink:guard_chat"
+    assert drawing_events == ["npc_guard"]
+    assert hotspot_events == ["hs_guard"]
 
-    ctx.undo_stack.undo()
-    assert drawing.hotspot.name == "Old Man"
-
-    # Explicit old_walk_to after live preview
-    drawing.hotspot.walk_to = PixelPoint(x=45, y=55)
     ctx.push_command(
-        command=UpdateDrawingEmbeddedHotspotCommand(
-            context=ctx,
-            drawing_id="old_man",
-            new_walk_to=PixelPoint(x=45, y=55),
-            old_walk_to=PixelPoint(x=10, y=20),
-            update_walk_to=True,
+        command=UpdateHotspotActionCommand(
+            context=ctx, hotspot_id="hs_guard", verb="talk", action_value="cutscene:intro"
         )
     )
-    assert drawing.hotspot.walk_to == PixelPoint(x=45, y=55)
+    assert drawing.hotspot.actions["talk"] == "cutscene:intro"
+    assert len(drawing_events) == 2
+
+    ctx.push_command(command=RemoveHotspotActionCommand(context=ctx, hotspot_id="hs_guard", verb="talk"))
+    assert "talk" not in drawing.hotspot.actions
+    assert len(drawing_events) == 3
+
     ctx.undo_stack.undo()
-    assert drawing.hotspot.walk_to == PixelPoint(x=10, y=20)
-    ctx.undo_stack.redo()
-    assert drawing.hotspot.walk_to == PixelPoint(x=45, y=55)
+    assert drawing.hotspot.actions["talk"] == "cutscene:intro"
+    ctx.undo_stack.undo()
+    assert drawing.hotspot.actions["talk"] == "ink:guard_chat"
+    ctx.undo_stack.undo()
+    assert "talk" not in drawing.hotspot.actions

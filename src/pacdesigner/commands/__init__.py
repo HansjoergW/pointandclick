@@ -11,9 +11,10 @@ from pacdesigner.commands.drawing_visual_commands import (
     UpdateDrawingSpeedCommand,
 )
 from pacdesigner.commands.hotspot_commands import (
+    AddHotspotActionCommand,
     AddHotspotCommand,
+    RemoveHotspotActionCommand,
     RemoveHotspotCommand,
-    UpdateDrawingEmbeddedHotspotCommand,
     UpdateHotspotPropertyCommand,
 )
 from pacdesigner.commands.movement_commands import (
@@ -42,6 +43,7 @@ from pacdesigner.commands.walkbox_commands import (
 )
 
 __all__ = [
+    "AddHotspotActionCommand",
     "AddHotspotCommand",
     "AddStaticAudioEmitterCommand",
     "AddWalkboxCommand",
@@ -57,11 +59,11 @@ __all__ = [
     "MoveHotspotVertexCommand",
     "MoveMultipleVerticesCommand",
     "MoveWalkboxVertexCommand",
+    "RemoveHotspotActionCommand",
     "RemoveHotspotCommand",
     "ReorderVertexCommand",
     "UpdateDrawingAssetCommand",
     "UpdateDrawingAudioCommand",
-    "UpdateDrawingEmbeddedHotspotCommand",
     "UpdateDrawingFlipCommand",
     "UpdateDrawingObstacleCommand",
     "UpdateDrawingPositionCommand",

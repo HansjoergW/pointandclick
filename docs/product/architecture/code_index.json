@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-02T09:53:51.161822+00:00",
+  "generated_at": "2027-01-02T10:28:28.928706+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2079,8 +2079,9 @@
     "src/pacdesigner/commands/__init__.py": {
       "summary": "",
       "layer": "designer.commands",
-      "hash": "sha256:e36b1b148cd63b6d4564ed53c5e00a8f4e97a5236eb1cc570d7cf53c539c07cf",
+      "hash": "sha256:b3f12bdc4fa15dda2ba32151c8bf88cff806d8ee348514a311de5f8cb1a510b9",
       "symbols": [
+        "AddHotspotActionCommand",
         "AddHotspotCommand",
         "AddStaticAudioEmitterCommand",
         "AddWalkboxCommand",
@@ -2096,11 +2097,11 @@
         "MoveHotspotVertexCommand",
         "MoveMultipleVerticesCommand",
         "MoveWalkboxVertexCommand",
+        "RemoveHotspotActionCommand",
         "RemoveHotspotCommand",
         "ReorderVertexCommand",
         "UpdateDrawingAssetCommand",
         "UpdateDrawingAudioCommand",
-        "UpdateDrawingEmbeddedHotspotCommand",
         "UpdateDrawingFlipCommand",
         "UpdateDrawingObstacleCommand",
         "UpdateDrawingPositionCommand",
@@ -2122,7 +2123,7 @@
     "src/pacdesigner/commands/cutscene_commands.py": {
       "summary": "Reversible QUndoCommands for scene cutscene authoring and reference synchronization.",
       "layer": "designer.commands",
-      "hash": "sha256:796119ed377329d923db6fc203b1ce32e8722e515eaa251f736de2a2ce45f007",
+      "hash": "sha256:7131fce0932f549863b34121ad97e11ca8b4b3a33dc400306e32682853dd2e82",
       "symbols": [
         "CreateCutsceneCommand",
         "DeleteCutsceneCommand",
@@ -2179,12 +2180,13 @@
     "src/pacdesigner/commands/hotspot_commands.py": {
       "summary": "Reversible commands for hotspot entity creation, deletion, and property updates.",
       "layer": "designer.commands",
-      "hash": "sha256:7cbdb06509035f3847e5cf114be86d0f26c9a6d86a993895c1fae455dbe94811",
+      "hash": "sha256:0f209299eda9faaf74ab8e540b69a8f411e0c4f47c242fee5e48354d80ec940a",
       "symbols": [
+        "AddHotspotActionCommand",
         "AddHotspotCommand",
         "MoveHotspotGeometryCommand",
+        "RemoveHotspotActionCommand",
         "RemoveHotspotCommand",
-        "UpdateDrawingEmbeddedHotspotCommand",
         "UpdateHotspotPropertyCommand"
       ]
     },
@@ -2536,18 +2538,34 @@
         "StaticAudioEmitterInspector"
       ]
     },
+    "src/pacdesigner/inspector/hotspot/action_suggestions.py": {
+      "summary": "Pure suggestion provider for Hotspot action verbs and payload autocomplete.",
+      "layer": "designer.inspector",
+      "hash": "sha256:ce61d5337d7ae0cce933287b2108746e72163e2f1b124ae991b26faacaad48d0",
+      "symbols": [
+        "HotspotActionSuggestionProvider"
+      ]
+    },
     "src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py": {
       "summary": "EmbeddedHotspotSection widget for inspecting and editing drawing interaction attributes.",
       "layer": "designer.inspector",
-      "hash": "sha256:5bf0e6c11225e7939a0ef0b41a45ca2d518025807e3a92a422391f758c86cc3f",
+      "hash": "sha256:305c9516b8f8e490f1a852aaf63f1c79746ddf7c89613f2fb376bfdf4fc346a0",
       "symbols": [
         "EmbeddedHotspotSection"
+      ]
+    },
+    "src/pacdesigner/inspector/hotspot/hotspot_properties_widget.py": {
+      "summary": "Shared HotspotPropertiesWidget for editing standalone and embedded Hotspot metadata and actions.",
+      "layer": "designer.inspector",
+      "hash": "sha256:c9cbed6252a5f8ae425cc6e8e3b88d5559b8c8491e7ea4d39c42004837c18166",
+      "symbols": [
+        "HotspotPropertiesWidget"
       ]
     },
     "src/pacdesigner/inspector/hotspot_inspector.py": {
       "summary": "HotspotInspector providing field and polygon editors for hotspot attributes.",
       "layer": "designer.inspector",
-      "hash": "sha256:37ad069d697520099f32afa5ba7e9ff6e56ab43beade33dcacd609a1975341b0",
+      "hash": "sha256:65af79dd28df13b70de4629aee669a6879eba775f07d9ef1c170e792453bfb2c",
       "symbols": [
         "HotspotInspector"
       ]

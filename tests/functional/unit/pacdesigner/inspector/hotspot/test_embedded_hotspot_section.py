@@ -154,3 +154,34 @@ def test_embedded_hotspot_live_preview_and_undo_redo(app, sample_context):
     section._walk_x_spin.editingFinished.emit()
     sample_context.undo_stack.undo()
     assert drawing.hotspot.walk_to is None
+
+
+def test_embedded_hotspot_section_full_metadata_and_actions_crud(app, sample_context):
+    """EmbeddedHotspotSection exposes name_key, enabled, visible_if, walk_to toggle, and actions CRUD."""
+    section = EmbeddedHotspotSection(drawing_id="old_man", context=sample_context)
+    props = section.properties_widget
+
+    props._name_key_edit.setText("npc.old_man.name")
+    props._name_key_edit.editingFinished.emit()
+    props._enabled_chk.setChecked(False)
+    props._visible_if_edit.setText("met_old_man")
+    props._visible_if_edit.editingFinished.emit()
+
+    props._new_verb_combo.setEditText("look")
+    props._add_action_btn.click()
+    props._action_edits["look"].setText("ink:inspect_old_man")
+    props._action_edits["look"].editingFinished.emit()
+
+    drawing = sample_context.get_drawing(drawing_id="old_man")
+    assert drawing is not None
+    assert drawing.hotspot is not None
+    assert drawing.hotspot.name_key == "npc.old_man.name"
+    assert drawing.hotspot.enabled is False
+    assert drawing.hotspot.visible_if == "met_old_man"
+    assert drawing.hotspot.actions["look"] == "ink:inspect_old_man"
+
+    # Undo removes added action payload and verb cleanly
+    sample_context.undo_stack.undo()
+    assert drawing.hotspot.actions["look"] == ""
+    sample_context.undo_stack.undo()
+    assert "look" not in drawing.hotspot.actions

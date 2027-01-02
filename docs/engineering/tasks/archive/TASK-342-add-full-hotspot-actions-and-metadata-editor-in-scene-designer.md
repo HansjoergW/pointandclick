@@ -2,7 +2,7 @@
 id: TASK-342
 title: Add Full Hotspot Actions and Metadata Editor in Scene Designer
 type: task
-status: ready_to_implement
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-342: Add Full Hotspot Actions and Metadata Editor in Scene Designer."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-342: Add Full Hotspot Actions and Metadata Editor in Scene Designer
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specifications (Designer — Spec-First updates required):
@@ -27,7 +27,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-QT6`, `P-CDE-QT6-013`, `P-CDE-QT6-014`, `P-DES-ARC-005`, `CDE-PYT-018`, `CDE-PYT-021`, `CDE-TST-001`, `DOC-SPC-002`, `DOC-SPC-006`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `3f76a889-342f-44d4-9d52-f0b96a28a0e9`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `93cf13cc-a924-4dc9-a4ea-b93b60b274c4`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-342-thoughts.md](../../../scratch/TASK-342-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -66,24 +66,24 @@ Currently:
 A shared reusable Hotspot Actions & Metadata editor widget (backed by atomic `QUndoCommand`s and payload autocomplete for `ink:`, `cutscene:`, `change_scene:`, and `audio:`) will let authors configure two-button interactions (`TASK-341`) and item-on-hotspot puzzles entirely inside the Scene Designer without editing `scene.yaml` by hand.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (Shared Metadata Editing — Standalone & Embedded):** Both `HotspotInspector` (standalone Hotspots) and `EmbeddedHotspotSection` (embedded Drawing Hotspots) expose editable controls for `Name` (`name`), `Name Key` (`name_key`), optional `Walk To` (checkable toggle + integer X/Y `InspectorSpinBox`es; unchecking clears `walk_to` to `None`), `Enabled` (`enabled` checkbox, default `True`), and `Visible If` (`visible_if` Ink condition field; empty input normalizes to `None`).
-- [ ] **AC-2 (Full Actions CRUD — Add / Edit / Remove):** Both inspectors display all existing `(verb, payload)` entries in `hotspot.actions` with inline payload editing, a per-row `-` remove button, and an `+ Add Action` row with an editable verb selector pre-populated with unused standard verbs (`look`, `use`, `talk`, `walk`) and discovered `use_item_<id>` keys from the project's inventory database, rejecting empty or duplicate verb keys without mutating the model.
-- [ ] **AC-3 (Payload Autocomplete):** Action payload `QLineEdit` fields attach a case-insensitive `QCompleter` populated with `cutscene:<id>` (scene cutscenes), `change_scene:<scene_id>` (project Scene Bundles), `audio:<relative_path>` (project/scene audio assets), `ink:<knot>` (discovered `.ink` knot headers), and canonical action prefixes (`ink:`, `cutscene:`, `change_scene:`, `audio:`).
-- [ ] **AC-4 (Atomic Undo/Redo & Cross-Panel Sync):** Every metadata edit (`name`, `name_key`, `walk_to`, `enabled`, `visible_if`) and action mutation (add, edit, remove) on **both** standalone and embedded Hotspots executes through `QUndoStack` (`UpdateHotspotPropertyCommand`, `AddHotspotActionCommand`, `UpdateHotspotActionCommand`, `RemoveHotspotActionCommand`), emits `hotspot_changed` (and `drawing_changed` for embedded targets), preserves widget focus by updating unchanged action rows in-place, and cleanly restores prior state (including `None` values and removed/added keys) on Undo/Redo.
-- [ ] **AC-5 (Persistence & User Docs Sync):** Saving a scene with `SceneIO.save_scene` persists all authored Hotspot metadata and actions cleanly (omitting `None` optional fields), and [property-inspectors.md](../../../user/designer/property-inspectors.md) documents the updated Hotspot Inspector and Embedded Hotspot Section capabilities.
-- [ ] **AC-6 (E2E & Coverage Compliance):** Unit tests (strictly mirrored under `tests/functional/unit/`), E2E tests (`UC-DSN-003` and `UC-DSN-012`), `docs/product/usecases/dsn/e2e_coverage.yaml`, and full QA (`poetry run python run_qa.py`, >=90% coverage, zero Ruff/Pyright/compliance errors) pass.
+- [x] **AC-1 (Shared Metadata Editing — Standalone & Embedded):** Both `HotspotInspector` (standalone Hotspots) and `EmbeddedHotspotSection` (embedded Drawing Hotspots) expose editable controls for `Name` (`name`), `Name Key` (`name_key`), optional `Walk To` (checkable toggle + integer X/Y `InspectorSpinBox`es; unchecking clears `walk_to` to `None`), `Enabled` (`enabled` checkbox, default `True`), and `Visible If` (`visible_if` Ink condition field; empty input normalizes to `None`).
+- [x] **AC-2 (Full Actions CRUD — Add / Edit / Remove):** Both inspectors display all existing `(verb, payload)` entries in `hotspot.actions` with inline payload editing, a per-row `-` remove button, and an `+ Add Action` row with an editable verb selector pre-populated with unused standard verbs (`look`, `use`, `talk`, `walk`) and discovered `use_item_<id>` keys from the project's inventory database, rejecting empty or duplicate verb keys without mutating the model.
+- [x] **AC-3 (Payload Autocomplete):** Action payload `QLineEdit` fields attach a case-insensitive `QCompleter` populated with `cutscene:<id>` (scene cutscenes), `change_scene:<scene_id>` (project Scene Bundles), `audio:<relative_path>` (project/scene audio assets), `ink:<knot>` (discovered `.ink` knot headers), and canonical action prefixes (`ink:`, `cutscene:`, `change_scene:`, `audio:`).
+- [x] **AC-4 (Atomic Undo/Redo & Cross-Panel Sync):** Every metadata edit (`name`, `name_key`, `walk_to`, `enabled`, `visible_if`) and action mutation (add, edit, remove) on **both** standalone and embedded Hotspots executes through `QUndoStack` (`UpdateHotspotPropertyCommand`, `AddHotspotActionCommand`, `UpdateHotspotActionCommand`, `RemoveHotspotActionCommand`), emits `hotspot_changed` (and `drawing_changed` for embedded targets), preserves widget focus by updating unchanged action rows in-place, and cleanly restores prior state (including `None` values and removed/added keys) on Undo/Redo.
+- [x] **AC-5 (Persistence & User Docs Sync):** Saving a scene with `SceneIO.save_scene` persists all authored Hotspot metadata and actions cleanly (omitting `None` optional fields), and [property-inspectors.md](../../../user/designer/property-inspectors.md) documents the updated Hotspot Inspector and Embedded Hotspot Section capabilities.
+- [x] **AC-6 (E2E & Coverage Compliance):** Unit tests (strictly mirrored under `tests/functional/unit/`), E2E tests (`UC-DSN-003` and `UC-DSN-012`), `docs/product/usecases/dsn/e2e_coverage.yaml`, and full QA (`poetry run python run_qa.py`, >=90% coverage, zero Ruff/Pyright/compliance errors) pass.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-DSN-INSPECTOR-003-C-004` | Constraint | Shared `HotspotPropertiesWidget` exposes `name`, `name_key`, checkable `walk_to`, `enabled`, `visible_if` with atomic undo/redo on standalone and embedded Hotspots (`46ff9`). | [ ] | [ ] | [x] |
-| `F-DSN-INSPECTOR-003-C-005` | Constraint | Full `Actions` CRUD editor (`+ Add Action` with standard + `use_item_<id>` verb suggestions, in-place payload edit, per-row `-` remove) via atomic `QUndoCommand`s (`91210`). | [ ] | [ ] | [x] |
-| `F-DSN-INSPECTOR-003-C-006` | Constraint | Case-insensitive `QCompleter` payload suggestions for `cutscene:`, `change_scene:`, `audio:`, `ink:`, and canonical prefixes (`d7742`). | [ ] | [ ] | [x] |
-| `F-DSN-INSPECTOR-004-C-008` | Constraint | Embedded Hotspot component on drawings exposes localized `name_key` and action verbs without requiring polygon boundary definition (`4c83f`). | [ ] | [ ] | [x] |
-| `F-DSN-COMMAND-UNDO-002-C-003` | Constraint | `UpdateHotspotPropertyCommand` atomically mutates/reverses `name`, `name_key`, `walk_to`, `enabled`, `visible_if`, `actions` with unset-sentinel `None` clearing and `drawing_changed` emission (`56cce`). | [ ] | [ ] | [x] |
-| `F-DSN-COMMAND-UNDO-002-C-004` | Constraint | `AddHotspotActionCommand`, `UpdateHotspotActionCommand`, and `RemoveHotspotActionCommand` atomically mutate/reverse individual `(verb, payload)` entries on standalone and embedded Hotspots (`46a53`). | [ ] | [ ] | [x] |
+| `F-DSN-INSPECTOR-003-C-004` | Constraint | Shared `HotspotPropertiesWidget` exposes `name`, `name_key`, checkable `walk_to`, `enabled`, `visible_if` with atomic undo/redo on standalone and embedded Hotspots (`46ff9`). | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-003-C-005` | Constraint | Full `Actions` CRUD editor (`+ Add Action` with standard + `use_item_<id>` verb suggestions, in-place payload edit, per-row `-` remove) via atomic `QUndoCommand`s (`91210`). | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-003-C-006` | Constraint | Case-insensitive `QCompleter` payload suggestions for `cutscene:`, `change_scene:`, `audio:`, `ink:`, and canonical prefixes (`d7742`). | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-004-C-008` | Constraint | Embedded Hotspot component on drawings exposes localized `name_key` and action verbs without requiring polygon boundary definition (`4c83f`). | [x] | [x] | [x] |
+| `F-DSN-COMMAND-UNDO-002-C-003` | Constraint | `UpdateHotspotPropertyCommand` atomically mutates/reverses `name`, `name_key`, `walk_to`, `enabled`, `visible_if`, `actions` with unset-sentinel `None` clearing and `drawing_changed` emission (`56cce`). | [x] | [x] | [x] |
+| `F-DSN-COMMAND-UNDO-002-C-004` | Constraint | `AddHotspotActionCommand`, `UpdateHotspotActionCommand`, and `RemoveHotspotActionCommand` atomically mutate/reverse individual `(verb, payload)` entries on standalone and embedded Hotspots (`46a53`). | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - None. `HotspotModel` and `EmbeddedHotspotModel` (`src/pacframework/core/interactions/models.py`) already define `name`, `name_key`, `walk_to`, `actions`, `visible_if`, and `enabled` (`default=True`).
@@ -136,7 +136,7 @@ A shared reusable Hotspot Actions & Metadata editor widget (backed by atomic `QU
   - **Layer Compliance (`ARC-LAY`):** All new code resides strictly in `src/pacdesigner/commands/` and `src/pacdesigner/inspector/hotspot/`, importing only downward from `pacdesigner.state` and `pacframework.core` (no `pacframework` changes required).
 - **Declarative Overrides & Behavior Suppression:** Not applicable (pure editor authoring feature; no engine behavior suppression).
 - **Target Files & Work Packages:**
-  - [ ] **WP1: Atomic Hotspot Property & Action Undo Commands + Suggestion Provider**
+  - [x] **WP1: Atomic Hotspot Property & Action Undo Commands + Suggestion Provider**
     - Source:
       - `src/pacdesigner/commands/hotspot_commands.py` (extend `UpdateHotspotPropertyCommand` with sentinel `None` clearing + `name_key`/`enabled`/`visible_if`/`drawing_changed`; add `AddHotspotActionCommand`, `RemoveHotspotActionCommand`)
       - `src/pacdesigner/commands/__init__.py` (export new commands)
@@ -146,7 +146,7 @@ A shared reusable Hotspot Actions & Metadata editor widget (backed by atomic `QU
       - `tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py` (add undo/redo tests for `name_key`, `enabled`, `visible_if`, clearing `walk_to`/`name` to `None`, `AddHotspotActionCommand`, `RemoveHotspotActionCommand` on both standalone & embedded targets)
       - `tests/functional/unit/pacdesigner/inspector/hotspot/test_action_suggestions.py` (NEW — mirrored unit tests for verb & payload suggestions)
     - Gate: `poetry run pytest tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py tests/functional/unit/pacdesigner/inspector/hotspot/test_action_suggestions.py` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP2: Shared `HotspotPropertiesWidget` & Integration into `HotspotInspector` and `EmbeddedHotspotSection`**
+  - [x] **WP2: Shared `HotspotPropertiesWidget` & Integration into `HotspotInspector` and `EmbeddedHotspotSection`**
     - Source:
       - `src/pacdesigner/inspector/hotspot/hotspot_properties_widget.py` (NEW — shared metadata + actions CRUD + completer widget)
       - `src/pacdesigner/inspector/hotspot_inspector.py` (refactor to embed `HotspotPropertiesWidget`)
@@ -156,7 +156,7 @@ A shared reusable Hotspot Actions & Metadata editor widget (backed by atomic `QU
       - `tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py` (update & expand for full metadata + actions)
       - `tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py` (update & expand for full metadata + actions + Undo/Redo)
     - Gate: `poetry run pytest tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py tests/functional/unit/pacdesigner/inspector/hotspot/` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: E2E Tests, Use Cases, Spec Sync & User Documentation**
+  - [x] **WP3: E2E Tests, Use Cases, Spec Sync & User Documentation**
     - Source/Docs:
       - `docs/product/specs/dsn/DSN-INSPECTOR.md` (flip `F-DSN-INSPECTOR-003-C-004..006` to `IMPLEMENTED` / `true`)
       - `docs/product/specs/dsn/DSN-COMMAND-UNDO.md` (flip `F-DSN-COMMAND-UNDO-002-C-003..004` to `IMPLEMENTED` / `true`)
@@ -170,7 +170,7 @@ A shared reusable Hotspot Actions & Metadata editor widget (backed by atomic `QU
       - `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py` (verify embedded Hotspot metadata + actions + Undo/Redo)
       - `tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py` (verify standalone Hotspot metadata + actions + Undo/Redo)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py` + `poetry run python -m tools.ase_compliance e2e-coverage --context dsn` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP4: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit against `DSN-INSPECTOR`, `DSN-COMMAND-UNDO`, and `CDE-QT6` guidelines -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -203,24 +203,44 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Hotspot Commands & Suggestions (WP1)**
+  - [MODIFY] [hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/hotspot_commands.py) — Extended `UpdateHotspotPropertyCommand` with `_UNSET` sentinel for `None` clearing, `name_key`, `enabled`, `visible_if`, `old_walk_to`, and `drawing_changed` emission; added `AddHotspotActionCommand` and `RemoveHotspotActionCommand`.
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/__init__.py) — Exported `AddHotspotActionCommand` and `RemoveHotspotActionCommand`.
+  - [MODIFY] [cutscene_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/cutscene_commands.py) — Updated `UpdateHotspotActionCommand` to resolve targets via `SceneIO.find_hotspot_target` and emit `drawing_changed` on embedded targets.
+  - [NEW] [action_suggestions.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot/action_suggestions.py) — Added `HotspotActionSuggestionProvider` for unused standard/`use_item_<id>` verbs and `cutscene:`/`change_scene:`/`audio:`/`ink:` payload completions.
+- [x] **Component: Shared Hotspot Properties Widget & Inspectors (WP2)**
+  - [NEW] [hotspot_properties_widget.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot/hotspot_properties_widget.py) — Added reusable `HotspotPropertiesWidget` supporting standalone and embedded Hotspot metadata, checkable `walk_to` with two-tier live preview, full Actions CRUD, `QCompleter` payloads, and `QUndoStack` commands.
+  - [MODIFY] [hotspot_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot_inspector.py) — Refactored to compose `HotspotPropertiesWidget` above `CoordinateListWidget`.
+  - [MODIFY] [embedded_hotspot_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py) — Refactored to compose `HotspotPropertiesWidget` and route all edits through `QUndoStack`.
+  - [MODIFY] [hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/hotspot_commands.py) & [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/__init__.py) — Removed superseded `UpdateDrawingEmbeddedHotspotCommand` (now unified onto `UpdateHotspotPropertyCommand`, satisfying `P-DES-ARC-005`).
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests (WP1)**
+  - [MODIFY] [test_hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py) — Added metadata/`None`-clearing and standalone/embedded action CRUD undo/redo tests (`F-DSN-COMMAND-UNDO-002-C-003..004`).
+  - [NEW] [test_action_suggestions.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/hotspot/test_action_suggestions.py) — Added verb & payload suggestion unit tests (`F-DSN-INSPECTOR-003-C-006`).
+- [x] **Unit Tests (WP2)**
+  - [NEW] [test_hotspot_properties_widget.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/hotspot/test_hotspot_properties_widget.py) — Added unit tests covering metadata, walk_to toggle, actions CRUD, empty/duplicate rejection, in-place refresh, and embedded targets (`F-DSN-INSPECTOR-003-C-004..005`, `F-DSN-INSPECTOR-004-C-008`).
+  - [MODIFY] [test_hotspot_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py) — Expanded with full metadata and actions CRUD test.
+  - [MODIFY] [test_embedded_hotspot_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py) — Expanded with full metadata, actions CRUD, and undo/redo test.
+- [x] **E2E Tests, Specs & Docs (WP3)**
+  - [NEW] [inspector_hotspot_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_hotspot_driver.py) — Added `InspectorHotspotDriverMixin` driving real Qt controls for standalone & embedded Hotspot metadata/actions.
+  - [MODIFY] [designer_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/designer_driver.py) — Mixed in `InspectorHotspotDriverMixin`.
+  - [MODIFY] [test_e2e_inspector_drawables_and_components.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py) — Added `UC-DSN-003` embedded Hotspot actions/metadata/autocomplete/YAML/Undo E2E test.
+  - [MODIFY] [test_e2e_inspector_geometry_and_scene.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py) — Added `UC-DSN-012` standalone Hotspot actions/metadata/autocomplete/Undo E2E test.
+  - [MODIFY] [DSN-INSPECTOR.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md), [DSN-COMMAND-UNDO.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-COMMAND-UNDO.md), [UC-DSN-003](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-003-property-inspector-editing-and-component-lifecycle.md), [UC-DSN-012](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-012-inspector-geometry-environment-player-and-parallax.md), [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml), [property-inspectors.md](file:///c:/ieu/projects/pointAndClick/docs/user/designer/property-inspectors.md) — Synced spec statuses, E2E coverage hashes, use cases, and user guide.
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1:** Completed atomic Hotspot property & action undo commands and `HotspotActionSuggestionProvider`. Targeted unit tests (11/11), Ruff format/lint, and Pyright passed cleanly. (`P-DES-ARC-005` on new commands will resolve in WP2 when wired into `HotspotPropertiesWidget`.)
+- **WP2:** Implemented `HotspotPropertiesWidget`, refactored `HotspotInspector` and `EmbeddedHotspotSection` to compose it, removed superseded `UpdateDrawingEmbeddedHotspotCommand`, updated docstring audit cache. Targeted unit tests (29/29) and `run_qa.py --preflight` passed with 0 errors.
+- **WP3:** Added `InspectorHotspotDriverMixin`, `UC-DSN-003` & `UC-DSN-012` E2E tests (12/12 passed), flipped spec constraint statuses (`DOC-SPC-002`: 0 drift), registered `e2e_coverage.yaml` hashes (`DSN-INSPECTOR` & `DSN-COMMAND-UNDO` 0 uncovered), updated `property-inspectors.md`, and passed `run_qa.py --preflight`.
+- **WP4 (Independent Subagent Audit):** Independent read-only `research` subagent (`021d6269-6dec-4e3f-9737-500376e02d23`) audited all changed files against Section I, specs, `CDE-QT6`, and user docs. It identified 1 concrete defect: `UpdateHotspotPropertyCommand.__init__` used `context.get_hotspot(...)` which resolved inherited `drawing.visible_if` instead of raw `None` on embedded hotspots. Fixed `UpdateHotspotPropertyCommand.__init__`, `RemoveHotspotActionCommand.__init__`, and `UpdateHotspotActionCommand.__init__` to resolve raw models via `SceneIO.find_hotspot_target(...)`, added a regression test in `test_hotspot_commands.py`, and updated `test_cutscene_commands.py` to call `HotspotActionSuggestionProvider.build_payload_suggestions(...)`. All other audit checks passed.
 
 ---
 
@@ -230,45 +250,69 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted Hotspot commands, suggestions, inspector, and E2E suites + full suite -> `poetry run python run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (106.50s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.35s)
+  [PASS]  Ruff Lint Check (Framework) (0.37s)
+  [PASS]  Pyright Type Check (Framework) (49.20s)
+  [PASS]  ASE Static Compliance Check (51.44s)
+  [PASS]  Pytest Functional (Framework) (63.22s)
+  [PASS]  Pytest E2E (Scene Designer) (23.45s)
+  [PASS]  Pytest E2E (Framework) (17.01s)
+  [PASS]  Pytest Tools (52.41s)
+  [PASS]  Pytest Repository Scripts (14.74s)
+  [PASS]  Pytest Agent Skills (50.16s)
+  [PASS]  Ruff Format Check (Demo Game) (0.31s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.30s)
+  [PASS]  Pyright Type Check (Demo Game) (6.58s)
+  [PASS]  Pytest Functional (Demo Game) (15.75s)
+  [PASS]  Pytest Compliance (Demo Game) (13.13s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 78 agent steps
+- **Phases (Tools & Turns):** Prep: 15 tools (2 user turns) | Impl: 139 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 30 calls (before first code edit) | Prep Orient: 15 calls
+- **Total Tool Invocations:** 154
+- **Top Tools:** `edit_file`: 42 (27.3%), `read_file`: 33 (21.4%), `call_mcp_tool`: 29 (18.8%), `run_command`: 25 (16.2%), `update_focus`: 11 (7.1%)
+- **Code Churn:** +2196 / -506 lines (Net: +1690, Total: 2702 across 25 files)
+- **Read-to-Write Ratio:** 0.80 | **AST-to-View Ratio:** 0.88 | **Targeted Inspection Ratio:** 0.91
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (30 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- When refactoring an inspector to compose a shared widget and removing helper methods (e.g. `HotspotInspector._build_action_suggestions`), check `ast_get_callers` across `tests/` (including E2E suites) upfront to catch test callers before running the full QA suite.
+- For reversible `QUndoCommand` constructors targeting standalone or embedded Hotspots, resolve the raw mutable model via `SceneIO.find_hotspot_target(...)` instead of `context.get_hotspot(...)` (which converts `EmbeddedHotspotModel` via `to_hotspot_model` and can substitute parent `drawing.visible_if` for `None`).
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

@@ -263,25 +263,40 @@ class UpdateHotspotActionCommand(BaseCommand):
         self._hotspot_id: str = hotspot_id
         self._verb: str = verb
         self._new_value: str = action_value
-        hs = context.get_hotspot(hotspot_id=hotspot_id)
+        from pacdesigner.state.scene_io import SceneIO
+
+        found = SceneIO.find_hotspot_target(scene=context.scene, hotspot_id=hotspot_id)
+        hs = found[0] if found is not None else None
         self._had_key: bool = bool(hs is not None and verb in hs.actions)
         self._old_value: str = hs.actions.get(verb, "") if hs is not None else ""
 
     @override
     def redo(self) -> None:
         """Set the hotspot verb action string."""
-        hs = self.context.get_hotspot(hotspot_id=self._hotspot_id)
-        if hs is not None:
-            hs.actions[self._verb] = self._new_value
-            self.context.hotspot_changed.emit(self._hotspot_id)
+        from pacdesigner.state.scene_io import SceneIO
+
+        found = SceneIO.find_hotspot_target(scene=self.context.scene, hotspot_id=self._hotspot_id)
+        if found is None:
+            return
+        hs, drawing = found
+        hs.actions[self._verb] = self._new_value
+        self.context.hotspot_changed.emit(self._hotspot_id)
+        if drawing is not None and drawing.id is not None:
+            self.context.drawing_changed.emit(drawing.id)
 
     @override
     def undo(self) -> None:
         """Restore the previous hotspot verb action string."""
-        hs = self.context.get_hotspot(hotspot_id=self._hotspot_id)
-        if hs is not None:
-            if self._had_key:
-                hs.actions[self._verb] = self._old_value
-            else:
-                hs.actions.pop(self._verb, None)
-            self.context.hotspot_changed.emit(self._hotspot_id)
+        from pacdesigner.state.scene_io import SceneIO
+
+        found = SceneIO.find_hotspot_target(scene=self.context.scene, hotspot_id=self._hotspot_id)
+        if found is None:
+            return
+        hs, drawing = found
+        if self._had_key:
+            hs.actions[self._verb] = self._old_value
+        else:
+            hs.actions.pop(self._verb, None)
+        self.context.hotspot_changed.emit(self._hotspot_id)
+        if drawing is not None and drawing.id is not None:
+            self.context.drawing_changed.emit(drawing.id)

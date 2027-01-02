@@ -281,3 +281,48 @@ def test_inspector_player_offsets_and_manifest_inherit_override_reset(designer_d
     assert driver.context.scene.player.elevation == 35
     driver.redo()
     assert driver.context.scene.player.elevation is None
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-DSN-012")
+@pytest.mark.constraint("F-DSN-INSPECTOR-003-C-004", hash="46ff9")
+@pytest.mark.constraint("F-DSN-INSPECTOR-003-C-005", hash="91210")
+@pytest.mark.constraint("F-DSN-INSPECTOR-003-C-006", hash="d7742")
+@pytest.mark.constraint("F-DSN-COMMAND-UNDO-002-C-003", hash="56cce")
+@pytest.mark.constraint("F-DSN-COMMAND-UNDO-002-C-004", hash="46a53")
+def test_inspector_standalone_hotspot_actions_metadata_and_undo(
+    designer_driver: DesignerAppDriver,
+) -> None:
+    """UC-DSN-012: Author standalone Hotspot metadata and actions CRUD with autocomplete and Undo/Redo."""
+    driver = designer_driver
+
+    driver.step("Step 1: Select standalone Hotspot and edit name_key, walk_to toggle, enabled, and visible_if")
+    hs = driver.context.scene.hotspots[0]
+    driver.select_tree_item(item_id=f"hotspot:{hs.id}")
+    driver.edit_hotspot_metadata_in_inspector(
+        name="Tavern Door",
+        name_key="scene.door.name",
+        walk_to_enabled=False,
+        enabled=False,
+        visible_if="!door_sealed",
+    )
+    assert (hs.name, hs.name_key, hs.walk_to, hs.enabled, hs.visible_if) == (
+        "Tavern Door",
+        "scene.door.name",
+        None,
+        False,
+        "!door_sealed",
+    )
+
+    driver.step("Step 2: Add, edit, and remove actions with payload autocomplete and verify Undo/Redo")
+    driver.add_hotspot_action_in_inspector(verb="use", payload="change_scene:room_alley")
+    assert "change_scene:" in driver.get_hotspot_action_completer_items(verb="use")
+    assert hs.actions["use"] == "change_scene:room_alley"
+
+    driver.remove_hotspot_action_in_inspector(verb="use")
+    assert "use" not in hs.actions
+
+    driver.undo()
+    assert hs.actions["use"] == "change_scene:room_alley"
+    driver.redo()
+    assert "use" not in hs.actions

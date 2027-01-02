@@ -113,7 +113,7 @@ def test_e2e_cutscene_hierarchy_references_and_yaml_roundtrip(
     ctx.set_selection(item_id=f"hotspot:{hotspot.id}")
     hs_insp = driver.window._inspector_panel._current_widget
     assert isinstance(hs_insp, HotspotInspector)
-    assert "cutscene:intro" in hs_insp._build_action_suggestions()
+    assert "cutscene:intro" in driver.get_hotspot_action_completer_items(verb=verb)
     action_edit = hs_insp._action_edits[verb]
     assert action_edit.completer() is not None
     action_edit.setText("cutscene:intro")
