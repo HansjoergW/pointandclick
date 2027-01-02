@@ -46,7 +46,10 @@ class UpdateHotspotPropertyCommand(BaseCommand):
         super().__init__(context=context, text=text)
         self._hotspot_id: str = hotspot_id
 
-        hs = context.get_hotspot(hotspot_id=hotspot_id)
+        from pacdesigner.state.scene_io import SceneIO
+
+        found = SceneIO.find_hotspot_target(scene=context.scene, hotspot_id=hotspot_id)
+        hs = found[0] if found is not None else None
         self._old_name: str | object | None = hs.name if (hs is not None and name is not _UNSET) else _UNSET
         self._old_name_key: str | object | None = hs.name_key if (hs is not None and name_key is not _UNSET) else _UNSET
         if walk_to is not _UNSET:
@@ -203,7 +206,10 @@ class RemoveHotspotActionCommand(BaseCommand):
         super().__init__(context=context, text=f"Remove Hotspot '{hotspot_id}' Action '{verb}'")
         self._hotspot_id: str = hotspot_id
         self._verb: str = verb
-        hs = context.get_hotspot(hotspot_id=hotspot_id)
+        from pacdesigner.state.scene_io import SceneIO
+
+        found = SceneIO.find_hotspot_target(scene=context.scene, hotspot_id=hotspot_id)
+        hs = found[0] if found is not None else None
         self._had_key: bool = bool(hs is not None and verb in hs.actions)
         self._old_value: str | None = hs.actions.get(verb) if hs is not None else None
 

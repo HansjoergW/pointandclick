@@ -2,7 +2,7 @@
 id: TASK-342
 title: Add Full Hotspot Actions and Metadata Editor in Scene Designer
 type: task
-status: in_progress
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-342: Add Full Hotspot Actions and Metadata Editor in Scene Designer."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-342: Add Full Hotspot Actions and Metadata Editor in Scene Designer
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specifications (Designer — Spec-First updates required):
@@ -71,7 +71,7 @@ A shared reusable Hotspot Actions & Metadata editor widget (backed by atomic `QU
 - [x] **AC-3 (Payload Autocomplete):** Action payload `QLineEdit` fields attach a case-insensitive `QCompleter` populated with `cutscene:<id>` (scene cutscenes), `change_scene:<scene_id>` (project Scene Bundles), `audio:<relative_path>` (project/scene audio assets), `ink:<knot>` (discovered `.ink` knot headers), and canonical action prefixes (`ink:`, `cutscene:`, `change_scene:`, `audio:`).
 - [x] **AC-4 (Atomic Undo/Redo & Cross-Panel Sync):** Every metadata edit (`name`, `name_key`, `walk_to`, `enabled`, `visible_if`) and action mutation (add, edit, remove) on **both** standalone and embedded Hotspots executes through `QUndoStack` (`UpdateHotspotPropertyCommand`, `AddHotspotActionCommand`, `UpdateHotspotActionCommand`, `RemoveHotspotActionCommand`), emits `hotspot_changed` (and `drawing_changed` for embedded targets), preserves widget focus by updating unchanged action rows in-place, and cleanly restores prior state (including `None` values and removed/added keys) on Undo/Redo.
 - [x] **AC-5 (Persistence & User Docs Sync):** Saving a scene with `SceneIO.save_scene` persists all authored Hotspot metadata and actions cleanly (omitting `None` optional fields), and [property-inspectors.md](../../../user/designer/property-inspectors.md) documents the updated Hotspot Inspector and Embedded Hotspot Section capabilities.
-- [ ] **AC-6 (E2E & Coverage Compliance):** Unit tests (strictly mirrored under `tests/functional/unit/`), E2E tests (`UC-DSN-003` and `UC-DSN-012`), `docs/product/usecases/dsn/e2e_coverage.yaml`, and full QA (`poetry run python run_qa.py`, >=90% coverage, zero Ruff/Pyright/compliance errors) pass.
+- [x] **AC-6 (E2E & Coverage Compliance):** Unit tests (strictly mirrored under `tests/functional/unit/`), E2E tests (`UC-DSN-003` and `UC-DSN-012`), `docs/product/usecases/dsn/e2e_coverage.yaml`, and full QA (`poetry run python run_qa.py`, >=90% coverage, zero Ruff/Pyright/compliance errors) pass.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -170,7 +170,7 @@ A shared reusable Hotspot Actions & Metadata editor widget (backed by atomic `QU
       - `tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py` (verify embedded Hotspot metadata + actions + Undo/Redo)
       - `tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py` (verify standalone Hotspot metadata + actions + Undo/Redo)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py` + `poetry run python -m tools.ase_compliance e2e-coverage --context dsn` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP4: Compliance, Independent Audit & Full Quality Gate**
+  - [x] **WP4: Compliance, Independent Audit & Full Quality Gate**
     - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) + independent read-only subagent audit against `DSN-INSPECTOR`, `DSN-COMMAND-UNDO`, and `CDE-QT6` guidelines -> final atomic commit
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
@@ -203,8 +203,8 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
 *(If deviations were necessary, document them here explicitly with justification)*
 
 ### 2. Implementation Checklist & Files Changed
@@ -240,6 +240,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP1:** Completed atomic Hotspot property & action undo commands and `HotspotActionSuggestionProvider`. Targeted unit tests (11/11), Ruff format/lint, and Pyright passed cleanly. (`P-DES-ARC-005` on new commands will resolve in WP2 when wired into `HotspotPropertiesWidget`.)
 - **WP2:** Implemented `HotspotPropertiesWidget`, refactored `HotspotInspector` and `EmbeddedHotspotSection` to compose it, removed superseded `UpdateDrawingEmbeddedHotspotCommand`, updated docstring audit cache. Targeted unit tests (29/29) and `run_qa.py --preflight` passed with 0 errors.
 - **WP3:** Added `InspectorHotspotDriverMixin`, `UC-DSN-003` & `UC-DSN-012` E2E tests (12/12 passed), flipped spec constraint statuses (`DOC-SPC-002`: 0 drift), registered `e2e_coverage.yaml` hashes (`DSN-INSPECTOR` & `DSN-COMMAND-UNDO` 0 uncovered), updated `property-inspectors.md`, and passed `run_qa.py --preflight`.
+- **WP4 (Independent Subagent Audit):** Independent read-only `research` subagent (`021d6269-6dec-4e3f-9737-500376e02d23`) audited all changed files against Section I, specs, `CDE-QT6`, and user docs. It identified 1 concrete defect: `UpdateHotspotPropertyCommand.__init__` used `context.get_hotspot(...)` which resolved inherited `drawing.visible_if` instead of raw `None` on embedded hotspots. Fixed `UpdateHotspotPropertyCommand.__init__`, `RemoveHotspotActionCommand.__init__`, and `UpdateHotspotActionCommand.__init__` to resolve raw models via `SceneIO.find_hotspot_target(...)`, added a regression test in `test_hotspot_commands.py`, and updated `test_cutscene_commands.py` to call `HotspotActionSuggestionProvider.build_payload_suggestions(...)`. All other audit checks passed.
 
 ---
 
@@ -249,17 +250,41 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** Targeted Hotspot commands, suggestions, inspector, and E2E suites + full suite -> `poetry run python run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (106.50s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.35s)
+  [PASS]  Ruff Lint Check (Framework) (0.37s)
+  [PASS]  Pyright Type Check (Framework) (49.20s)
+  [PASS]  ASE Static Compliance Check (51.44s)
+  [PASS]  Pytest Functional (Framework) (63.22s)
+  [PASS]  Pytest E2E (Scene Designer) (23.45s)
+  [PASS]  Pytest E2E (Framework) (17.01s)
+  [PASS]  Pytest Tools (52.41s)
+  [PASS]  Pytest Repository Scripts (14.74s)
+  [PASS]  Pytest Agent Skills (50.16s)
+  [PASS]  Ruff Format Check (Demo Game) (0.31s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.30s)
+  [PASS]  Pyright Type Check (Demo Game) (6.58s)
+  [PASS]  Pytest Functional (Demo Game) (15.75s)
+  [PASS]  Pytest Compliance (Demo Game) (13.13s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

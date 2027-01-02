@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-02T09:56:15.673256+00:00",
+  "generated_at": "2027-01-02T10:30:47.639599+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -61,7 +61,7 @@
     "tests/functional/e2e/pacdesigner/support/designer_driver.py": {
       "summary": "High-level Action-State DSL driver facade for pacdesigner End-to-End tests.",
       "category": "e2e",
-      "hash": "sha256:ad8034e8b23f71f3db268c0a30094f3aa7dcc20df7ec2c1fbe429473d7283acb",
+      "hash": "sha256:8de87dbf4c149c195912db3a38ff6531479302ead355ffc78b1f1dae14c04976",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -76,6 +76,13 @@
       "summary": "Property Inspector driver mixin.",
       "category": "e2e",
       "hash": "sha256:dd7c6d9f81f7ed2f2b23f88dc09e088d25a1f27e2c2e925cd4a8958a25311f4c",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacdesigner/support/inspector_hotspot_driver.py": {
+      "summary": "Hotspot metadata and actions E2E driver mixin for DesignerAppDriver.",
+      "category": "e2e",
+      "hash": "sha256:f44f2005c25eef67d7a64f79b9d9485613b6e44c7c32970193195b155102013f",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -162,7 +169,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_cutscene_editor.py": {
       "summary": "End-to-End tests for DSN-CUTSCENE-EDITOR: Cutscene authoring, sequencer, gizmos, and preview.",
       "category": "e2e",
-      "hash": "sha256:0ac4340775b7e7cb4e1a036fda5acaf8ffeb785b41df7d56987da4424369f8be",
+      "hash": "sha256:9827b1b0f26085a96d62306f8dd81875d1456d03afd2230d504d3ceeda06937c",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_cutscene_hierarchy_references_and_yaml_roundtrip",
@@ -203,27 +210,29 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part B: drawables, drawbox, components, movement sections, and audio.",
       "category": "e2e",
-      "hash": "sha256:6fbc13fd2123843968ff3c408ec5d5250500e506e5cf77ec9192aef9d526fff4",
+      "hash": "sha256:850496af51e94e85f073a763b278d7aa7048c63e25af656f3303e57caf8485d6",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_drawing_audio_emitter_and_movement_sections",
         "test_inspector_drawing_draw_shadow_default_false_and_undo",
         "test_inspector_drawing_manifest_defaults_override_reset_and_save",
         "test_inspector_drawing_obstacle_live_preview_undo_and_static_elevation",
-        "test_inspector_drawing_visual_drawbox_obstacle_hotspot_and_perspective"
+        "test_inspector_drawing_visual_drawbox_obstacle_hotspot_and_perspective",
+        "test_inspector_embedded_hotspot_actions_metadata_and_undo"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part A: context switching, polygon table, environment, entrances, and layers.",
       "category": "e2e",
-      "hash": "sha256:0ee5cbe4b9ac8e25c479472ec10318870ea6973c4ae0c44a631fecbe617e09fa",
+      "hash": "sha256:a23ec4ff44fc5d8eca7bc932143f89a1961b494a79da50b0e26ebccf11c77ea3",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_context_switching_walkbox_and_polygon_detail",
         "test_inspector_entrances_and_parallax_layer_editing",
         "test_inspector_hotspot_environment_world_bounds_and_audio",
         "test_inspector_player_draw_shadow_default_false_and_undo",
-        "test_inspector_player_offsets_and_manifest_inherit_override_reset"
+        "test_inspector_player_offsets_and_manifest_inherit_override_reset",
+        "test_inspector_standalone_hotspot_actions_metadata_and_undo"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_pickers.py": {
@@ -1437,7 +1446,7 @@
     "tests/functional/unit/pacdesigner/commands/test_cutscene_commands.py": {
       "summary": "Unit tests for cutscene QUndoCommands, Hierarchy Cutscenes node, and Inspector integration.",
       "category": "unit",
-      "hash": "sha256:f7e2fd29b03734a74abacdaae196ad9e08d03e4c7139b46b1c768b4a4dcb4713",
+      "hash": "sha256:0bfca17ac395827fe44ee9ad49ec67742214292a492f37e3700d1d2af6d417b3",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_commands_undo_redo_and_reference_sync",
@@ -1495,14 +1504,15 @@
     "tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py": {
       "summary": "Tests for pacdesigner hotspot property and entity commands.",
       "category": "unit",
-      "hash": "sha256:02f517634102b30045c60661b61ac29f3b145cc135d2462623818f063b28b2af",
+      "hash": "sha256:a75b6333932d05871a205d0c19589b228b01cba5b835696533e08d60c8c9ad73",
       "compliance_rules": [],
       "test_cases": [
         "test_add_hotspot_command_redo_and_undo",
         "test_embedded_hotspot_mutation_persists_on_parent_drawing",
+        "test_hotspot_action_crud_commands_standalone_and_embedded",
         "test_move_hotspot_geometry_command_redo_and_undo",
         "test_remove_hotspot_command_redo_and_undo",
-        "test_update_drawing_embedded_hotspot_command_redo_and_undo",
+        "test_update_hotspot_property_command_metadata_and_none_clearing",
         "test_update_hotspot_property_command_redo_and_undo"
       ]
     },
@@ -1798,15 +1808,39 @@
         "test_remove_button_deletes_and_undo_restores"
       ]
     },
+    "tests/functional/unit/pacdesigner/inspector/hotspot/test_action_suggestions.py": {
+      "summary": "Unit tests for HotspotActionSuggestionProvider.",
+      "category": "unit",
+      "hash": "sha256:c60f07a071aa3d240a0500438695cba1a5c03e271a48b1c461ae317c31067577",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_build_payload_suggestions_discovers_cutscenes_scenes_audio_and_ink",
+        "test_build_verb_suggestions_filters_existing_and_includes_inventory_items",
+        "test_build_verb_suggestions_handles_missing_or_invalid_items_file"
+      ]
+    },
     "tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py": {
       "summary": "Unit tests for EmbeddedHotspotSection property inspector widget.",
       "category": "unit",
-      "hash": "sha256:7e8c16df1f1e47b3f3c440cf4f800b949bca5cb76204f47f747ebf658a3ae7e0",
+      "hash": "sha256:c76bb05de6fd9310d1132191b4c8e2a705eacad35a3116da1b5922169450bc6d",
       "compliance_rules": [],
       "test_cases": [
         "test_embedded_hotspot_live_preview_and_undo_redo",
         "test_embedded_hotspot_section_commits",
+        "test_embedded_hotspot_section_full_metadata_and_actions_crud",
         "test_embedded_hotspot_section_visibility"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/hotspot/test_hotspot_properties_widget.py": {
+      "summary": "Unit tests for shared HotspotPropertiesWidget.",
+      "category": "unit",
+      "hash": "sha256:6c1ff9494b725fc4b5605ba9caa92258165d66cca1d8a08ee0f02b963cd320a1",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_hotspot_properties_widget_actions_crud_and_inplace_refresh",
+        "test_hotspot_properties_widget_embedded_drawing_hotspot",
+        "test_hotspot_properties_widget_metadata_edits_and_walk_to_toggle",
+        "test_hotspot_properties_widget_requires_exclusive_target"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/movement/test_ellipse_section.py": {
@@ -1991,9 +2025,10 @@
     "tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py": {
       "summary": "Unit tests for HotspotInspector integer coordinate controls and undoable commits.",
       "category": "unit",
-      "hash": "sha256:1a2ea733af3fab9e066af0df199aa261245bef84f1889636916b9c54d61917f5",
+      "hash": "sha256:83eca49dd3c710c09ad6ccf64e84693de2b07bb8fcf945d11a9a92d83f21817f",
       "compliance_rules": [],
       "test_cases": [
+        "test_hotspot_inspector_exposes_metadata_and_actions_crud",
         "test_hotspot_inspector_uses_integer_spinboxes_for_walk_to",
         "test_hotspot_inspector_walk_to_commit_and_undo",
         "test_hotspot_inspector_walk_to_live_preview_and_atomic_undo"

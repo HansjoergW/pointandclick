@@ -236,6 +236,21 @@ def test_update_hotspot_property_command_metadata_and_none_clearing() -> None:
     assert drawing.hotspot.enabled is False
     assert drawing.hotspot.visible_if == "is_night"
 
+    # Embedded hotspot with visible_if=None on a drawing that has drawing.visible_if set
+    # must restore None (not parent drawing's visible_if) on Undo
+    drawing.visible_if = "parent_flag"
+    drawing.hotspot.visible_if = None
+    ctx.push_command(
+        command=UpdateHotspotPropertyCommand(
+            context=ctx,
+            hotspot_id="hs_crate",
+            visible_if="override_flag",
+        )
+    )
+    assert drawing.hotspot.visible_if == "override_flag"
+    ctx.undo_stack.undo()
+    assert drawing.hotspot.visible_if is None
+
 
 @pytest.mark.constraint("F-DSN-COMMAND-UNDO-002-C-004", hash="46a53")
 def test_hotspot_action_crud_commands_standalone_and_embedded() -> None:

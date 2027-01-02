@@ -103,7 +103,9 @@ def test_player_initial_cutscene_and_hotspot_cutscene_suggestions(qtbot: QtBot) 
 
     hs_insp = HotspotInspector(hotspot_id="bell", context=ctx)
     qtbot.addWidget(hs_insp)
-    assert "cutscene:arrival" in hs_insp._build_action_suggestions()
+    from pacdesigner.inspector.hotspot.action_suggestions import HotspotActionSuggestionProvider
+
+    assert "cutscene:arrival" in HotspotActionSuggestionProvider.build_payload_suggestions(context=ctx)
 
     ctx.push_command(
         command=UpdateHotspotActionCommand(

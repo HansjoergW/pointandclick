@@ -263,7 +263,10 @@ class UpdateHotspotActionCommand(BaseCommand):
         self._hotspot_id: str = hotspot_id
         self._verb: str = verb
         self._new_value: str = action_value
-        hs = context.get_hotspot(hotspot_id=hotspot_id)
+        from pacdesigner.state.scene_io import SceneIO
+
+        found = SceneIO.find_hotspot_target(scene=context.scene, hotspot_id=hotspot_id)
+        hs = found[0] if found is not None else None
         self._had_key: bool = bool(hs is not None and verb in hs.actions)
         self._old_value: str = hs.actions.get(verb, "") if hs is not None else ""
 
