@@ -10,6 +10,16 @@ In der Run-Debug View sollte man auch die Logs schreiben können/sehen. Falls hi
 Drawings Animationen verwenden ein "Scaling" während statische bilder die koordination angeben.
 das sollte überall gleich sein. Ausserdem sollte man die Grösse auch auf dem Canvas anpassen können.
 
+Variable Referenzen sollten direkt aus ink gelesen werden können.
+
+Probleme:
+- es gibt Situtationen, in denen bleibt die Figur an einer Stelle "gelockt" und bewegt sich dann auch nicht mehr weiter, 
+  auch wenn an eine korrekte Stelle geklickt wird (deadwood_street). Die Figur scheint noch in der Walkbox zu sein
+- walkto auf hotspot stimmt nicht. Die Figur läuft an eine falsche Position. Y scheint richtig zu sein, aber X ist komplett falsch.
+  Es scheint, als würde die Skalierung nicht korrekt berücksichtigt.
+
+
+lines of code und lines of testcode laufen verdächtig parallel..
 
 Sonst:
 
