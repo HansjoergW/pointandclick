@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-344: Unify Drawable Positioning Integer Pixel Sizing and Interactive Canvas Resize
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [DSN-COMMAND-UNDO.md](../../../product/specs/dsn/DSN-COMMAND-UNDO.md)
@@ -280,21 +280,34 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **WP1 — Framework Core & Rendering:**
+  - [MODIFY] `src/pacframework/core/scene/drawings.py`, `src/pacframework/core/scene/entities.py`, `src/pacframework/core/scene/scene_manager.py`
+  - [MODIFY] `src/pacframework/rendering/layout.py`, `src/pacframework/rendering/entity_sprite_renderer.py`, `src/pacframework/rendering/static_image_renderer.py`
+  - [MODIFY] `src/pacframework/rendering/drawables/static_image.py`, `src/pacframework/rendering/drawables/moving_image.py`, `src/pacframework/rendering/drawables/animated_sprite.py`
+- [x] **WP2 — Reversible Commands, State Mutators & Scene IO:**
+  - [MODIFY] `src/pacdesigner/commands/drawing_visual_commands.py`, `src/pacdesigner/commands/drawing_commands.py`, `src/pacdesigner/commands/__init__.py`
+  - [MODIFY] `src/pacdesigner/hierarchy/add_drawing_dialog.py`, `src/pacdesigner/state/document_context.py`, `src/pacdesigner/state/drawing_mutator.py`, `src/pacdesigner/state/scene_io.py`
+- [x] **WP3 — Unified Canvas Projection & 5-Handle Resize:**
+  - [NEW] `src/pacdesigner/canvaspane/elements/drawable_resize_handles.py`
+  - [MODIFY] `src/pacdesigner/canvaspane/elements/drawable_element.py`, `src/pacdesigner/canvaspane/drawing/static_drawing.py`, `src/pacdesigner/canvaspane/drawing/animated_drawing.py`, `src/pacdesigner/canvaspane/registries/drawing_strategies.py`, `src/pacdesigner/canvaspane/protocols.py`, `src/pacdesigner/canvaspane/cutscene_overlay.py`
+- [x] **WP4 — Unified Transform Inspector:**
+  - [NEW] `src/pacdesigner/inspector/drawing_transform_widget.py`
+  - [MODIFY] `src/pacdesigner/inspector/drawing_visual_section.py`, `src/pacdesigner/inspector/drawing_inspector.py`
+- [x] **WP5 — Scene YAML Migration:**
+  - [MODIFY] `demo_game/assets/scenes/` (5 scenes) & `../pac-demo-project/` (8 scenes)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Unit Tests**
+  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_resize_handles.py`, `tests/functional/unit/pacdesigner/inspector/test_drawing_transform_widget.py`
+  - [MODIFY] Mirrored unit tests under `tests/functional/unit/pacframework/` and `tests/functional/unit/pacdesigner/`
+- [x] **E2E Tests, Specs & User Docs**
+  - [MODIFY] `tests/functional/e2e/pacdesigner/`, `tests/functional/e2e/pacframework/`, `docs/product/specs/`, `docs/product/usecases/*/e2e_coverage.yaml`, `docs/domain/`, `docs/user/`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Unified `DrawingBaseModel` (`width`/`height`, removed `drawbox`), `StaticImageDrawingModel` (`position: PixelPoint`), `MovingImageDrawingModel`/`AnimatedSpriteDrawingModel` (removed `scale`), `MovingEntity.resolve_effective_scale` (independent `scale_x`/`scale_y` with multiplicative `perspective_factor`), `calculate_entity_sprite_rect` (removed `calculate_drawbox_rect`), `StaticImageRenderer`, `EntitySpriteRenderer`, and `SceneManager` obstacle/hotspot hit-testing. Verified 102/102 targeted framework unit tests, Ruff, and Pyright (0 errors).
@@ -313,8 +326,8 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** All Framework, Scene Designer, Demo Game, Tools, Scripts, and Skills suites -> `poetry run python run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (Ruff Format/Lint, Pyright, ASE Static Compliance, Docstring Audit)
 
 ### 2. Compliance Check
 - [x] Layer boundaries are respected.
@@ -323,35 +336,56 @@ Executed after implementation is complete to demonstrate compliance with quality
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY (112.60s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.32s)
+  [PASS]  Ruff Lint Check (Framework) (0.33s)
+  [PASS]  Pyright Type Check (Framework) (53.05s)
+  [PASS]  ASE Static Compliance Check (56.90s)
+  [PASS]  Pytest Functional (Framework) (68.76s)
+  [PASS]  Pytest E2E (Scene Designer) (23.22s)
+  [PASS]  Pytest E2E (Framework) (17.85s)
+  [PASS]  Pytest Tools (58.60s)
+  [PASS]  Pytest Repository Scripts (15.65s)
+  [PASS]  Pytest Agent Skills (56.90s)
+  [PASS]  Ruff Format Check (Demo Game) (0.23s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.24s)
+  [PASS]  Pyright Type Check (Demo Game) (7.04s)
+  [PASS]  Pytest Functional (Demo Game) (15.55s)
+  [PASS]  Pytest Compliance (Demo Game) (15.37s)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 141 agent steps
+- **Phases (Tools & Turns):** Prep: 17 tools (2 user turns) | Impl: 377 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 37 calls (before first code edit) | Prep Orient: 17 calls
+- **Total Tool Invocations:** 394
+- **Top Tools:** `edit_file`: 144 (36.5%), `read_file`: 96 (24.4%), `call_mcp_tool`: 64 (16.2%), `run_command`: 58 (14.7%), `update_focus`: 15 (3.8%)
+- **Code Churn:** +5236 / -4133 lines (Net: +1103, Total: 9369 across 83 files)
+- **Read-to-Write Ratio:** 0.60 | **AST-to-View Ratio:** 0.67 | **Targeted Inspection Ratio:** 0.68
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (37 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (13 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (18 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Pydantic Enum Serialization in YAML (`SceneIO.scene_to_dict`):** Always use `model_dump(mode="json", exclude_none=True, by_alias=True)` when dumping Pydantic models to `yaml.dump(..., Dumper=CustomYamlDumper)` so `Enum` fields (e.g. `AudioBus`) serialize as plain strings instead of raising `RepresenterError`.
+- **Hitbox Parity on `MovingEntity`:** Overriding `MovingEntity.get_relative_bounding_box()` to respect `base_width`/`base_height` (scaled by `perspective_factor`) keeps clickable hitboxes aligned with rendered integer pixel dimensions and prevents oversized fallback hitboxes from overlapping neighboring hotspots.
+- **Independent Subagent Audit Value (`HRN-TSK-001`):** The mandatory WP7 read-only subagent audit caught the `e2e_coverage.yaml` `covered:` schema mismatch and stale user/domain doc rows before the final QA gate.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
