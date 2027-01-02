@@ -2,7 +2,7 @@
 id: TASK-343
 title: Fix Drawbox Coordinates and Inspector Settings Undo Redo and Live Canvas Sync
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: BUG_FIX
 description: "Task TASK-343: Fix Drawbox Coordinates and Inspector Settings Undo Redo and Live Canvas Sync."
 tags: [task, bug_fix]
@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-343: Fix Drawbox Coordinates and Inspector Settings Undo Redo and Live Canvas Sync
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:** 
   - Specifications:
@@ -24,7 +24,7 @@ tags: [task, bug_fix]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`P-CDE-QT6-013`, `P-CDE-QT6-014`, `P-DES-ARC-005`, `P-DES-ARC-006` [NEW], `DOC-GDL-001`, `DOC-TSK-005`, `CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `f3c0bb59-20e8-463e-82b1-bccab9f3fb1d`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `b234d945-3bf6-4700-b0f9-bde297480be2`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-343-thoughts.md](../../../scratch/TASK-343-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -61,7 +61,7 @@ Fix the bug in `pacdesigner` where editing a Drawable's **Drawbox Coordinates** 
 - [ ] **AC-2 (All Bypassing Drawing & Embedded Hotspot Controls Routed via `QUndoStack`):** Editing `Scale`, `Speed`, standalone/sprite `Browse Asset`, `Create Sprite` export, `Flip X/Y` in `DrawingVisualSection`, and `Name` / `Walk-To` in `EmbeddedHotspotSection` all dispatch atomic `BaseCommand` instances via `context.push_command(...)` with full Undo/Redo support.
 - [ ] **AC-3 (Consistent Two-Tier Live Canvas Preview Across All Numeric Inspectors):** All coordinate/numeric spinboxes in `DrawingVisualSection` (Drawbox, Scale, Speed), `EmbeddedHotspotSection` (`walk_to`), `HotspotInspector` (`walk_to`), `EllipseMovementSection` (Center, Radius, Drift), `StationaryMovementSection` (Position, FPS), `PlayerInspector` (Start X/Y), `EntrancesInspector` / `EntranceDetailInspector` (Entrance X/Y), and `CutsceneStepInspector` (Position, Zoom) emit live canvas preview updates on `valueChanged` and commit a single atomic command (preserving pre-preview origin state) on `editingFinished` per `P-CDE-QT6-013`.
 - [ ] **AC-4 (Architectural Boundary — Leaky Raw Mutators Removed):** `DocumentContext.update_drawing_properties` and `DocumentContext.update_drawing_hotspot` are removed so inspectors cannot bypass `QUndoStack` for drawing or embedded hotspot mutations.
-- [ ] **AC-5 (Automated Architectural Guardrail `P-DES-ARC-006`):** Project compliance rule `P-DES-ARC-006` (`rules/compliance/designer/inspector_undo_command_rule.py`) statically forbids any module under `src/pacdesigner/inspector/` from calling raw `DocumentContext` mutation methods (`update_*`, `add_*`, `delete_*`, `remove_*`, `move_*`) or calling `undo_stack.push(...)` directly (requiring `context.push_command(...)`), is backed by isolated unit tests under `tests/tools/compliance_rules/test_inspector_undo_command_rule.py`, and is reflected in regenerated `docs/engineering/guidelines/designer.md` (`DOC-GDL-001`).
+- [x] **AC-5 (Automated Architectural Guardrail `P-DES-ARC-006`):** Project compliance rule `P-DES-ARC-006` (`rules/compliance/designer/inspector_undo_command_rule.py`) statically forbids any module under `src/pacdesigner/inspector/` from calling raw `DocumentContext` mutation methods (`update_*`, `add_*`, `delete_*`, `remove_*`, `move_*`) or calling `undo_stack.push(...)` directly (requiring `context.push_command(...)`), is backed by isolated unit tests under `tests/tools/compliance_rules/test_inspector_undo_command_rule.py`, and is reflected in regenerated `docs/engineering/guidelines/designer.md` (`DOC-GDL-001`).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -109,7 +109,7 @@ Fix the bug in `pacdesigner` where editing a Drawable's **Drawbox Coordinates** 
 - None required.
 
 #### Target Files & Work Packages
-- [ ] **WP1: Bug Reproduction Tests & Compliance Rule `P-DES-ARC-006` (DOC-TSK-005)**
+- [x] **WP1: Bug Reproduction Tests & Compliance Rule `P-DES-ARC-006` (DOC-TSK-005)**
   - Source: `rules/compliance/designer/inspector_undo_command_rule.py` [NEW], `docs/engineering/guidelines/designer.md` [REGENERATED]
   - Tests:
     - `tests/tools/compliance_rules/test_inspector_undo_command_rule.py` [NEW]
@@ -215,7 +215,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Added project compliance rule `P-DES-ARC-006` (`rules/compliance/designer/inspector_undo_command_rule.py`), unit tests (`tests/tools/compliance_rules/test_inspector_undo_command_rule.py`, 4/4 passed), regenerated `docs/engineering/guidelines/designer.md` (`DOC-GDL-001` passed), and confirmed `P-DES-ARC-006` detects 13 existing violations across `src/pacdesigner/inspector/` (including 3 in `drawing_inspector.py` and 1 in `patrol_section.py` calling `.undo_stack.push(...)` directly). Added failing TDD reproduction tests in `test_drawing_visual_section.py` and `test_embedded_hotspot_section.py` and verified all 3 fail against unfixed code.
 
 ---
 

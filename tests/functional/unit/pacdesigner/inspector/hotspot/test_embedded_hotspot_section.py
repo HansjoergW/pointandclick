@@ -103,3 +103,43 @@ def test_embedded_hotspot_section_commits(app, sample_context):
     assert drawing.hotspot.walk_to is not None
     assert drawing.hotspot.walk_to.x == 95
     assert drawing.hotspot.walk_to.y == 60
+
+
+def test_embedded_hotspot_live_preview_and_undo_redo(app, sample_context):
+    """Reproduce TASK-343: Embedded hotspot name and walk-to edits must preview live and support undo/redo."""
+    section = EmbeddedHotspotSection(drawing_id="old_man", context=sample_context)
+    changed_ids: list[str] = []
+    sample_context.drawing_changed.connect(changed_ids.append)
+
+    assert sample_context.undo_stack.count() == 0
+
+    # Walk-to live preview via valueChanged updates model + emits signal without pushing undo command
+    section._walk_x_spin.setValue(120)
+    drawing = sample_context.get_drawing(drawing_id="old_man")
+    assert drawing is not None
+    assert drawing.hotspot is not None
+    assert drawing.hotspot.walk_to is not None
+    assert drawing.hotspot.walk_to.x == 120
+    assert "old_man" in changed_ids
+    assert sample_context.undo_stack.count() == 0
+
+    # Commit via editingFinished pushes single atomic command
+    section._walk_x_spin.editingFinished.emit()
+    assert sample_context.undo_stack.count() == 1
+    assert drawing.hotspot.walk_to.x == 120
+
+    sample_context.undo_stack.undo()
+    assert drawing.hotspot.walk_to.x == 80
+    sample_context.undo_stack.redo()
+    assert drawing.hotspot.walk_to.x == 120
+
+    # Name edit commits via QUndoStack and supports undo/redo
+    section._name_edit.setText("Village Elder")
+    section._name_edit.editingFinished.emit()
+    assert sample_context.undo_stack.count() == 2
+    assert drawing.hotspot.name == "Village Elder"
+
+    sample_context.undo_stack.undo()
+    assert drawing.hotspot.name == "Old Man"
+    sample_context.undo_stack.redo()
+    assert drawing.hotspot.name == "Village Elder"

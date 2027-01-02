@@ -491,3 +491,28 @@ class CreateCutsceneCommand(BaseCommand): ...  # 0 callers in src/pacdesigner/
 ```python
 tree_view.create_cutscene() -> context.push_command(CreateCutsceneCommand(...))
 ```
+
+---
+
+### P-DES-ARC-006 Inspector Mutations Must Route Through DocumentContext.push_command
+**Description:** Modules under src/pacdesigner/inspector/ must dispatch persistent document mutations through context.push_command(command=...) rather than calling raw DocumentContext mutators or undo_stack.push.
+
+**Rationale:** Calling raw DocumentContext mutators bypasses QUndoStack completely, breaking Ctrl+Z/Ctrl+Y, while pushing directly to undo_stack skips DocumentContext's centralized command chokepoint.
+
+#### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| P-DES-ARC-006-C-01 | Forbids calls to raw DocumentContext mutators (update_*, add_*, delete_*, remove_*, move_*) on self._context / context in inspector modules. | Static | InspectorUndoCommandRule |
+| P-DES-ARC-006-C-02 | Forbids direct .undo_stack.push(...) calls in inspector modules; use context.push_command(command=...) instead. | Static | InspectorUndoCommandRule |
+
+#### Examples
+❌ **Incorrect:**
+```python
+self._context.update_drawing_properties(drawing_id=self._id, drawbox=box)
+self._context.undo_stack.push(cmd)
+```
+✅ **Correct:**
+```python
+cmd = UpdateDrawingDrawboxCommand(context=self._context, drawing_id=self._id, new_drawbox=box)
+self._context.push_command(command=cmd)
+```
