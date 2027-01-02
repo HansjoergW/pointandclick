@@ -3,7 +3,7 @@
 import pytest
 
 from pacframework.core.interactions.models import EmbeddedHotspotModel
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.drawings import DrawingBaseModel
 
 
@@ -25,10 +25,8 @@ def test_drawing_base_model_with_embedded_hotspot():
     )
     drawing = DrawingBaseModel(
         id="old_man",
-        drawbox=PixelBoundingBox(
-            bottom_left=PixelPoint(x=280, y=80),
-            top_right=PixelPoint(x=320, y=140),
-        ),
+        width=40,
+        height=60,
         hotspot=hotspot,
     )
 

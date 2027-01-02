@@ -39,20 +39,21 @@ def test_projection_builder_global_perspective_horizon_and_live_entity_parity(qa
             AnimatedSpriteDrawingModel(
                 id="npc_inherit",
                 image="assets/sprites/npc.yaml",
-                scale=1.2,
                 movement=StationaryMovementConfig(position=PixelPoint(x=200, y=200)),
             ),
             MovingImageDrawingModel(
                 id="bird_override",
                 image="assets/objects/bird.png",
-                scale=1.0,
+                width=32,
+                height=32,
                 perspective_scaling=custom_ps,
                 movement=StationaryMovementConfig(position=PixelPoint(x=300, y=200)),
             ),
             MovingImageDrawingModel(
                 id="smoke_disabled",
                 image="assets/objects/smoke.png",
-                scale=0.9,
+                width=29,
+                height=29,
                 is_inheriting_perspective=False,
                 movement=StationaryMovementConfig(position=PixelPoint(x=400, y=200)),
             ),
@@ -88,18 +89,20 @@ def test_projection_builder_global_perspective_horizon_and_live_entity_parity(qa
     bird_elem = scene_model.get_element(entity_id="bird_override")
     assert isinstance(bird_elem, DrawableElement)
     assert bird_elem._perspective_scaling == custom_ps
-    # At y=200 (y_far), custom_ps scale is 0.3 -> width=32*0.3=9.6 (~10), height=32*0.3=9.6 (~10)
-    assert bird_elem._drawbox_rect is not None
-    assert bird_elem._drawbox_rect.width() == pytest.approx(10.0, abs=1.0)
-    assert bird_elem._drawbox_rect.height() == pytest.approx(10.0, abs=1.0)
+    # At y=200 (y_far), custom_ps scale is 0.3 -> width=32*0.3=9.6, height=32*0.3=9.6
+    bird_rect = bird_elem.get_bounding_rect()
+    assert bird_rect is not None
+    assert bird_rect.width() == pytest.approx(9.6, abs=0.5)
+    assert bird_rect.height() == pytest.approx(9.6, abs=0.5)
 
     smoke_elem = scene_model.get_element(entity_id="smoke_disabled")
     assert isinstance(smoke_elem, DrawableElement)
     assert smoke_elem._perspective_scaling is None
-    # Disabled -> uses base_scale=0.9 -> width=32*0.9=28.8 (~29), height=32*0.9=28.8 (~29)
-    assert smoke_elem._drawbox_rect is not None
-    assert smoke_elem._drawbox_rect.width() == pytest.approx(29.0, abs=1.0)
-    assert smoke_elem._drawbox_rect.height() == pytest.approx(29.0, abs=1.0)
+    # Disabled -> uses explicit base 29x29 directly
+    smoke_rect = smoke_elem.get_bounding_rect()
+    assert smoke_rect is not None
+    assert smoke_rect.width() == pytest.approx(29.0, abs=0.5)
+    assert smoke_rect.height() == pytest.approx(29.0, abs=0.5)
 
     # Updating world_bounds updates horizon scene width
     context.push_command(command=UpdateWorldBoundsCommand(context=context, width=2560, height=720))

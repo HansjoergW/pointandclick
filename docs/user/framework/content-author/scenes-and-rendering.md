@@ -84,7 +84,7 @@ When no Ink story is loaded, `GameContext.evaluate_condition_variable` automatic
 ## 3. Y-Depth Sorting & Perspective Scaling
 
 ### Y-Depth Sorting
-On the gameplay layer, all drawables and the player are sorted each frame by `get_ground_pivot()` (`round(entity.y)` for entity-driven drawables and `Player`; `round(drawbox.bottom_left.y + anchor_offset_y)` for `static_img_object`, unaffected by `elevation`). Entities with a **lower Y coordinate** (closer to the bottom of the screen / camera) render **in front of** entities with a higher Y coordinate.
+On the gameplay layer, all drawables and the player are sorted each frame by `get_ground_pivot()` (`round(entity.y)` for entity-driven drawables and `Player`; `round(position.y)` for `static_img_object`, unaffected by `elevation` or `anchor_offset_y`). Entities with a **lower Y coordinate** (closer to the bottom of the screen / camera) render **in front of** entities with a higher Y coordinate.
 
 ### Perspective Scaling (`PerspectiveScalingModel`)
 Configure linear optical scaling between a near horizon (`y_near`) and far horizon (`y_far`). Scale values are clamped to `[min(scale_near, scale_far), max(scale_near, scale_far)]` using absolute scale semantics based on each moving entity's ground Y coordinate:
@@ -101,7 +101,7 @@ scenery:
 **Global Inheritance & Per-Entity Overrides (`F-FW-SCENE-RENDERING-003`):**
 - `Player` (`player`), `animated_sprite`, and `moving_image` drawables all inherit `scenery.perspective_scaling` by default (`is_inheriting_perspective: true`).
 - Defining an explicit `perspective_scaling` block on `player` or a drawing **overrides** the scene global setting for that entity.
-- Setting `is_inheriting_perspective: false` (without a custom `perspective_scaling`) **disables** perspective scaling for that entity so it renders at its base `scale`.
+- Setting `is_inheriting_perspective: false` (without a custom `perspective_scaling`) **disables** perspective scaling for that entity so it renders at its base `(width, height)` (or native 1:1 dimensions when unset). When perspective scaling is active, it acts multiplicatively on `(width, height)`, preserving non-uniform aspect ratios across depth.
 
 ---
 
@@ -117,8 +117,9 @@ Declare scene objects under `scenery.drawings` using built-in registered drawabl
 
 Common `DrawingBaseModel` fields:
 - `id`: Optional unique identifier (enables dynamic hotspot attachment and cutscene targeting).
-- `drawbox`: `PixelBoundingBox` (`bottom_left`, `top_right`) for static placement.
-- `anchor_offset_y`: Vertical pixels from the bottom of the sprite frame or `drawbox` to the ground-contact base line (scales with `Perspective Scaling` on entities; shifts ground pivot on `static_img_object`).
+- `position`: Bottom-center ground anchor `PixelPoint` (`[x, y]`) for `static_img_object`.
+- `width` / `height`: Optional exact integer virtual-pixel dimensions (`> 0`); omit (`None`) for 1:1 native asset, Object-Sheet region, or Sprite-Sheet frame size.
+- `anchor_offset_y`: Vertical pixels from the bottom of the sprite frame or image to the ground-contact base line (scaled vertically by `draw_height / native_height`).
 - `elevation`: Unscaled vertical hover height in virtual pixels above the ground plane (shifts rendered visuals and clickable hitboxes upward without altering ground-plane Z-order sorting or ground drop-shadow placement).
 - `visible_if`: Conditional visibility expression.
 - `blocks_movement`: Marks the drawable as a walkbox obstacle (with `obstacle_width`, `obstacle_depth_y`).

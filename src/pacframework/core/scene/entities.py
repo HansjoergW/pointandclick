@@ -157,6 +157,8 @@ class StaticSceneryEntity(Entity):
         position: Point | None = None,
         scale: float = 1.0,
         radius: float = 16.0,
+        width: int | None = None,
+        height: int | None = None,
         anchor_offset_y: float = 0.0,
         elevation: float = 0.0,
     ) -> None:
@@ -167,6 +169,27 @@ class StaticSceneryEntity(Entity):
             anchor_offset_y=anchor_offset_y,
             elevation=elevation,
         )
+        self.width: int | None = width
+        self.height: int | None = height
+
+    def get_relative_bounding_box(self, *, min_size: float = 16.0) -> tuple[float, float, float, float]:
+        """Calculate the relative bounding box around the static scenery anchor.
+
+        Args:
+            min_size: Minimum width and height for the clickable region in pixels.
+
+        Returns:
+            Tuple of (min_x, min_y, max_x, max_y) relative to entity (x, y).
+        """
+        if self.width is not None or self.height is not None:
+            w = max(float(self.width) if self.width is not None else min_size, min_size)
+            h = max(float(self.height) if self.height is not None else min_size, min_size)
+            min_x = -(w / 2.0)
+            max_x = w / 2.0
+            min_y = self.elevation + self.render_y_offset - self.anchor_offset_y
+            max_y = min_y + h
+            return (min_x, min_y, max_x, max_y)
+        return super().get_relative_bounding_box(min_size=min_size)
 
 
 class MovingEntity(Entity):
@@ -178,6 +201,8 @@ class MovingEntity(Entity):
         position: Point | None = None,
         speed: float = 100.0,
         scale: float = 1.5,
+        base_width: int | None = None,
+        base_height: int | None = None,
         radius: float = 16.0,
         anchor_offset_y: float = 0.0,
         elevation: float = 0.0,
@@ -195,6 +220,8 @@ class MovingEntity(Entity):
             elevation=elevation,
         )
         self.speed: float = speed
+        self.base_width: int | None = base_width
+        self.base_height: int | None = base_height
         self.animator: SpriteSheetAnimator | None = animator
         self.movement_controller: MovementController = movement_controller or StaticMovementController()
         self._controller_stack: list[MovementController] = []
@@ -215,23 +242,78 @@ class MovingEntity(Entity):
         self._active_animation_on_complete: Callable[[], None] | None = None
 
     @property
-    def current_scale(self) -> float:
-        """Get the dynamically computed scale factor based on perspective projection."""
+    def perspective_factor(self) -> float:
+        """Compute the multiplicative perspective scale factor at the entity's ground Y coordinate.
+
+        Returns:
+            Interpolated perspective factor when perspective scaling is active, otherwise 1.0.
+        """
         if self.perspective_scaling is None:
-            return self.scale
+            return 1.0
 
         ps = self.perspective_scaling
         if ps.y_far == ps.y_near:
-            return ps.scale_near
+            return float(ps.scale_near)
 
-        # Clamp Y coordinate between y_near and y_far
         y_min = min(ps.y_near, ps.y_far)
         y_max = max(ps.y_near, ps.y_far)
         clamped_y = max(y_min, min(y_max, self.y))
 
-        # Linear interpolation
         t = (clamped_y - ps.y_near) / (ps.y_far - ps.y_near)
-        return ps.scale_near + t * (ps.scale_far - ps.scale_near)
+        return float(ps.scale_near + t * (ps.scale_far - ps.scale_near))
+
+    def resolve_effective_scale(self, *, native_width: float, native_height: float) -> tuple[float, float]:
+        """Resolve effective independent (scale_x, scale_y) preserving non-uniform aspect ratios across perspective.
+
+        Args:
+            native_width: Native unscaled frame or texture width in pixels.
+            native_height: Native unscaled frame or texture height in pixels.
+
+        Returns:
+            Tuple of (effective_scale_x, effective_scale_y).
+        """
+        p = self.perspective_factor
+        default_base = 1.0 if self.perspective_scaling is not None else self.scale
+        base_sx = (
+            float(self.base_width) / float(native_width)
+            if self.base_width is not None and native_width > 0
+            else default_base
+        )
+        base_sy = (
+            float(self.base_height) / float(native_height)
+            if self.base_height is not None and native_height > 0
+            else default_base
+        )
+        return (base_sx * p, base_sy * p)
+
+    def get_relative_bounding_box(self, *, min_size: float = 16.0) -> tuple[float, float, float, float]:
+        """Calculate the relative bounding box around the moving entity anchor.
+
+        Uses explicit ``base_width`` / ``base_height`` scaled by ``perspective_factor`` when set,
+        otherwise falls back to ``Entity.get_relative_bounding_box``.
+
+        Args:
+            min_size: Minimum width and height for the clickable region in pixels.
+
+        Returns:
+            Tuple of (min_x, min_y, max_x, max_y) relative to entity (x, y).
+        """
+        if self.base_width is not None or self.base_height is not None:
+            p = self.perspective_factor
+            w = max(float(self.base_width) * p if self.base_width is not None else min_size, min_size)
+            h = max(float(self.base_height) * p if self.base_height is not None else min_size, min_size)
+            min_x = -(w / 2.0)
+            max_x = w / 2.0
+            base_y = self.elevation + self.render_y_offset
+            return (min_x, base_y, max_x, base_y + h)
+        return super().get_relative_bounding_box(min_size=min_size)
+
+    @property
+    def current_scale(self) -> float:
+        """Get the dynamically computed scale factor based on perspective projection."""
+        if self.perspective_scaling is None:
+            return self.scale
+        return self.perspective_factor
 
     @property
     def waypoints(self) -> list[Point]:

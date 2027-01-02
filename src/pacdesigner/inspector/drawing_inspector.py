@@ -74,16 +74,12 @@ class DrawingInspector(QWidget):
         self._sections["visual"] = self._visual_section
         self._layout.addWidget(self._visual_section)
 
-        # Backwards compatibility handles for tests
+        # Convenience handles for tests and sub-section access
         self._image_edit = self._visual_section._image_edit
         self._anchor_offset_y_spin = self._visual_section._anchor_offset_y_spin
         self._elevation_spin = self._visual_section._elevation_spin
-        self._drawbox_group = self._visual_section._drawbox_group
-        self._x1_spin = self._visual_section._x1_spin
-        self._y1_spin = self._visual_section._y1_spin
-        self._x2_spin = self._visual_section._x2_spin
-        self._y2_spin = self._visual_section._y2_spin
-        self._aspect_lock_chk = self._visual_section._aspect_lock_chk
+        self._transform_widget = self._visual_section._transform_widget
+        self._aspect_lock_chk = self._visual_section._transform_widget._aspect_lock_chk
         self._flip_x_chk = self._visual_section._flip_x_chk
         self._flip_y_chk = self._visual_section._flip_y_chk
 
@@ -180,7 +176,7 @@ class DrawingInspector(QWidget):
         self._obstacle_width_spin = InspectorSpinBox(parent=self._obstacle_box)
         self._obstacle_width_spin.setRange(0, 999)
         self._obstacle_width_spin.setSingleStep(1)
-        self._obstacle_width_spin.setSpecialValueText("Auto (Drawbox Width)")
+        self._obstacle_width_spin.setSpecialValueText("Auto (Drawing Width)")
         self._obstacle_width_spin.valueChanged.connect(lambda val: self._on_obstacle_width_preview(value=val))
         self._obstacle_width_spin.editingFinished.connect(
             lambda: self._on_obstacle_width_committed(value=self._obstacle_width_spin.value())
@@ -271,7 +267,6 @@ class DrawingInspector(QWidget):
         is_static = isinstance(drawing, StaticImageDrawingModel)
         img_val = "(None)"
         object_id_val: str | None = None
-        scale_val: float | None = None
         speed_val: float | None = None
         shadow_val: bool | None = None
 
@@ -280,20 +275,10 @@ class DrawingInspector(QWidget):
         if isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel)):
             object_id_val = drawing.object_id
         if isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
-            scale_val = drawing.scale
             speed_val = drawing.speed
             shadow_val = drawing.draw_shadow
 
-        db_coords = (
-            [
-                drawing.drawbox.bottom_left.x,
-                drawing.drawbox.bottom_left.y,
-                drawing.drawbox.top_right.x,
-                drawing.drawbox.top_right.y,
-            ]
-            if drawing.drawbox
-            else None
-        )
+        pos_val = drawing.position if isinstance(drawing, StaticImageDrawingModel) else None
         is_flippable = isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel))
         is_flipped_x = (
             drawing.is_flipped_x if isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel)) else False
@@ -305,11 +290,12 @@ class DrawingInspector(QWidget):
         self._visual_section.refresh(
             image_text=img_val,
             is_static=is_static,
-            drawbox=db_coords,
+            position=pos_val,
+            base_width=drawing.width,
+            base_height=drawing.height,
             anchor_offset_y=drawing.anchor_offset_y,
             elevation=drawing.elevation,
             object_id=object_id_val,
-            scale=scale_val,
             speed=speed_val,
             draw_shadow=shadow_val,
             is_flippable=is_flippable,

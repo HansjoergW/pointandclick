@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from pacframework.core.navigation.geometry import Drawable
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.entities import StaticSceneryEntity
 from pacframework.rendering.drawables.static_image import (
     StaticImageDrawable,
@@ -20,7 +20,9 @@ def test_static_image_drawable():
     model = StaticImageDrawingModel(
         type="static_img_object",
         image="assets/objects/lantern.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=120, y=90)),
+        position=PixelPoint(x=110, y=55),
+        width=20,
+        height=40,
         anchor_offset_y=5,
     )
     drawable = StaticImageDrawable(model=model)
@@ -33,11 +35,13 @@ def test_static_image_drawable():
 
 @pytest.mark.constraint("F-FW-SCENE-RENDERING-003-C-001", hash="2641b")
 def test_static_image_drawable_elevation_preserves_ground_pivot_and_shifts_render() -> None:
-    """Verify elevation leaves ground pivot at bottom_left.y + anchor_offset_y and shifts draw vertically."""
+    """Verify elevation preserves ground pivot at round(position.y) and passes anchor/elevation to renderer."""
     model = StaticImageDrawingModel(
         type="static_img_object",
         image="assets/objects/lantern.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=140, y=90)),
+        position=PixelPoint(x=120, y=56),
+        width=40,
+        height=40,
         anchor_offset_y=6,
         elevation=20,
     )
@@ -51,6 +55,11 @@ def test_static_image_drawable_elevation_preserves_ground_pivot_and_shifts_rende
         drawable.draw()
         mock_draw_texture.assert_called_once()
         _, kwargs = mock_draw_texture.call_args
+        assert kwargs["position"].x == pytest.approx(120.0)
+        assert kwargs["position"].y == pytest.approx(56.0)
+        assert kwargs["size"].width == pytest.approx(40.0)
+        assert kwargs["size"].height == pytest.approx(40.0)
+        assert kwargs["anchor_offset_y"] == pytest.approx(6.0)
         assert kwargs["elevation"] == pytest.approx(20.0)
 
 
@@ -61,7 +70,9 @@ def test_static_image_model_object_id_validation_and_delegation(tmp_path: Path) 
         type="static_img_object",
         image="assets/objects/shop.yaml",
         object_id="barrel",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=32, y=32)),
+        position=PixelPoint(x=16, y=0),
+        width=32,
+        height=32,
     )
     assert valid_sheet_model.object_id == "barrel"
 
@@ -109,7 +120,9 @@ def test_static_image_model_flip_defaults_and_delegation(tmp_path: Path) -> None
         image="assets/objects/lantern.png",
         flip_x=True,
         flip_y=True,
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=20), top_right=PixelPoint(x=42, y=52)),
+        position=PixelPoint(x=26, y=20),
+        width=32,
+        height=32,
     )
     scene_mgr = SimpleNamespace(
         assets_path=tmp_path / "assets",

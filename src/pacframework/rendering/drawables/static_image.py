@@ -7,13 +7,12 @@ from typing import Any, Literal
 import arcade
 from pydantic import Field, model_validator
 
-from pacframework.core.navigation.geometry import Point
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
+from pacframework.core.navigation.geometry import Dimension, Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.registries.drawable import drawable_registry
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.entities import StaticSceneryEntity
 from pacframework.rendering.drawables.base import BaseDrawable
-from pacframework.rendering.layout import calculate_drawbox_rect
 from pacframework.rendering.object_sheet import MANIFEST_EXTENSIONS, load_static_image_texture
 from pacframework.rendering.static_image_renderer import StaticImageRenderer
 
@@ -34,9 +33,14 @@ class StaticImageDrawingModel(DrawingBaseModel):
     is_flipped_y: bool = Field(
         default=False, alias="flip_y", description="Whether to mirror the image vertically at load time."
     )
-    drawbox: PixelBoundingBox | None = Field(
-        default=None, description="Bounding box coordinates to draw the image inside."
+    position: PixelPoint = Field(
+        default_factory=lambda: PixelPoint(x=0, y=0),
+        description="Bottom-center ground anchor coordinate in virtual pixels.",
     )
+
+    def get_ground_position(self) -> PixelPoint | None:
+        """Return the bottom-center ground anchor position of this static image drawing."""
+        return self.position
 
     @model_validator(mode="after")
     def validate_image_and_object_id(self) -> "StaticImageDrawingModel":
@@ -68,21 +72,12 @@ class StaticImageDrawable(BaseDrawable):
         effective_anchor_offset_y = self.model.anchor_offset_y if self.model.anchor_offset_y is not None else 0
         effective_elevation = self.model.elevation if self.model.elevation is not None else 0
 
-        if self.model.drawbox is not None:
-            _, _, _, _, pivot_x, pivot_y = calculate_drawbox_rect(
-                bottom_left_x=float(self.model.drawbox.bottom_left.x),
-                bottom_left_y=float(self.model.drawbox.bottom_left.y),
-                top_right_x=float(self.model.drawbox.top_right.x),
-                top_right_y=float(self.model.drawbox.top_right.y),
-                anchor_offset_y=float(effective_anchor_offset_y),
-                elevation=float(effective_elevation),
-            )
-            pos = Point(x=pivot_x, y=pivot_y)
-        else:
-            pos = Point(x=0.0, y=0.0)
+        pos = Point(x=float(self.model.position.x), y=float(self.model.position.y))
 
         self.entity: StaticSceneryEntity = StaticSceneryEntity(
             position=pos,
+            width=self.model.width,
+            height=self.model.height,
             anchor_offset_y=float(effective_anchor_offset_y),
             elevation=float(effective_elevation),
         )
@@ -127,10 +122,7 @@ class StaticImageDrawable(BaseDrawable):
         return self.entity.get_ground_pivot()
 
     def draw(self) -> None:
-        """Render the static image drawing inside its BoundingBox using StaticImageRenderer."""
-        if self.model.drawbox is None:
-            return
-
+        """Render the static image drawing anchored at its bottom-center ground position."""
         if not self._texture:
             try:
                 assets_path = Path(self.scene_manager.assets_path) if self.scene_manager is not None else None
@@ -149,9 +141,17 @@ class StaticImageDrawable(BaseDrawable):
                 logger.debug("Failed to load texture for %s: %s", self.model.image, e)
                 return
 
+        effective_anchor_offset_y = float(self.model.anchor_offset_y) if self.model.anchor_offset_y is not None else 0.0
         effective_elevation = float(self.model.elevation) if self.model.elevation is not None else 0.0
+        target_size: Dimension | None = None
+        if self.model.width is not None or self.model.height is not None:
+            tw = float(self.model.width) if self.model.width is not None else float(self._texture.width)
+            th = float(self.model.height) if self.model.height is not None else float(self._texture.height)
+            target_size = Dimension(width=tw, height=th)
         StaticImageRenderer.draw_texture(
             texture=self._texture,
-            drawbox=self.model.drawbox.to_bounding_box(),
+            position=Point(x=float(self.model.position.x), y=float(self.model.position.y)),
+            size=target_size,
+            anchor_offset_y=effective_anchor_offset_y,
             elevation=effective_elevation,
         )

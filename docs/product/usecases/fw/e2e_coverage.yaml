@@ -1,906 +1,1157 @@
-# Spec-to-E2E Coverage Manifest (SSOT) for Framework (`fw`)
-# Validated by: poetry run python -m tools.ase_compliance e2e-coverage --context fw
-
 covered:
-  # --- UC-FW-013 (FW-PROJECT-LAYOUT) ---
   F-FW-PROJECT-LAYOUT-001-C-001:
-    hash: "b0008"
-    by: [UC-FW-013]
+    hash: b0008
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-001-C-002:
-    hash: "e0bd7"
-    by: [UC-FW-013]
+    hash: e0bd7
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-001-C-003:
-    hash: "0d8bb"
-    by: [UC-FW-013]
+    hash: 0d8bb
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-001-C-004:
-    hash: "b30e5"
-    by: [UC-FW-013]
+    hash: b30e5
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-002-C-001:
-    hash: "6f97a"
-    by: [UC-FW-013]
+    hash: 6f97a
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-002-C-002:
-    hash: "7bf0c"
-    by: [UC-FW-013]
+    hash: 7bf0c
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-002-C-003:
-    hash: "ae4b6"
-    by: [UC-FW-013]
+    hash: ae4b6
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-003-C-001:
-    hash: "b5bdd"
-    by: [UC-FW-013]
+    hash: b5bdd
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-003-C-002:
-    hash: "e316c"
-    by: [UC-FW-013]
+    hash: e316c
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-003-C-003:
-    hash: "d446b"
-    by: [UC-FW-013]
+    hash: d446b
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-003-C-004:
-    hash: "4b446"
-    by: [UC-FW-013]
+    hash: 4b446
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-004-C-001:
-    hash: "83af6"
-    by: [UC-FW-013]
+    hash: 83af6
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-004-C-002:
-    hash: "6b9c2"
-    by: [UC-FW-013]
+    hash: 6b9c2
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-004-C-003:
-    hash: "fbcd3"
-    by: [UC-FW-013]
+    hash: fbcd3
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-004-C-004:
-    hash: "2826d"
-    by: [UC-FW-013]
+    hash: 2826d
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-004-C-005:
-    hash: "35e3f"
-    by: [UC-FW-013]
+    hash: 35e3f
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-005-C-001:
-    hash: "a74e6"
-    by: [UC-FW-013]
+    hash: a74e6
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-005-C-002:
-    hash: "3f2e8"
-    by: [UC-FW-013]
+    hash: 3f2e8
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-005-C-003:
-    hash: "8c8cb"
-    by: [UC-FW-013]
+    hash: 8c8cb
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-006-C-001:
-    hash: "fae46"
-    by: [UC-FW-013]
+    hash: fae46
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-006-C-002:
-    hash: "7ccdd"
-    by: [UC-FW-013]
+    hash: 7ccdd
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-006-C-003:
-    hash: "35c2f"
-    by: [UC-FW-013]
+    hash: 35c2f
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-006-C-004:
-    hash: "cdb6e"
-    by: [UC-FW-013]
+    hash: cdb6e
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-007-C-001:
-    hash: "dfcb7"
-    by: [UC-FW-013]
+    hash: dfcb7
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-007-C-002:
-    hash: "a0275"
-    by: [UC-FW-013]
+    hash: a0275
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-007-C-003:
-    hash: "e5720"
-    by: [UC-FW-013]
+    hash: e5720
+    by:
+    - UC-FW-013
   F-FW-PROJECT-LAYOUT-007-C-004:
-    hash: "b38aa"
-    by: [UC-FW-013]
-
-  # --- UC-FW-001 ---
+    hash: b38aa
+    by:
+    - UC-FW-013
   F-FW-NAVIGATION-MOVEMENT-002-C-001:
-    hash: "d7c10"
-    by: [UC-FW-001, UC-FW-006]
+    hash: d7c10
+    by:
+    - UC-FW-001
+    - UC-FW-006
   F-FW-NAVIGATION-MOVEMENT-003-C-001:
-    hash: "faca4"
-    by: [UC-FW-001, UC-FW-006]
+    hash: faca4
+    by:
+    - UC-FW-001
+    - UC-FW-006
   F-FW-INTERACTION-INVENTORY-002-C-001:
-    hash: "b9a48"
-    by: [UC-FW-001]
+    hash: b9a48
+    by:
+    - UC-FW-001
   F-FW-INTERACTION-INVENTORY-003-C-001:
-    hash: "f2f4e"
-    by: [UC-FW-001]
-
-  # --- UC-FW-002 / UC-FW-003 (FW-ENGINE-BOOTSTRAP) ---
+    hash: f2f4e
+    by:
+    - UC-FW-001
   F-FW-ENGINE-BOOTSTRAP-001-C-001:
-    hash: "16f75"
-    by: [UC-FW-003]
+    hash: 16f75
+    by:
+    - UC-FW-003
   F-FW-ENGINE-BOOTSTRAP-001-C-002:
-    hash: "3cb44"
-    by: [UC-FW-002, UC-FW-003]
+    hash: 3cb44
+    by:
+    - UC-FW-002
+    - UC-FW-003
   F-FW-ENGINE-BOOTSTRAP-001-C-003:
-    hash: "48750"
-    by: [UC-FW-003]
+    hash: '48750'
+    by:
+    - UC-FW-003
   F-FW-ENGINE-BOOTSTRAP-002-C-001:
-    hash: "7a350"
-    by: [UC-FW-003]
+    hash: 7a350
+    by:
+    - UC-FW-003
   F-FW-ENGINE-BOOTSTRAP-002-C-002:
-    hash: "6278e"
-    by: [UC-FW-003]
+    hash: 6278e
+    by:
+    - UC-FW-003
   F-FW-ENGINE-BOOTSTRAP-003-C-001:
-    hash: "3cc7e"
-    by: [UC-FW-003]
+    hash: 3cc7e
+    by:
+    - UC-FW-003
   F-FW-ENGINE-BOOTSTRAP-003-C-002:
-    hash: "1e91a"
-    by: [UC-FW-003]
+    hash: 1e91a
+    by:
+    - UC-FW-003
   F-FW-ENGINE-BOOTSTRAP-004-C-001:
-    hash: "13e65"
-    by: [UC-FW-002, UC-FW-003]
+    hash: 13e65
+    by:
+    - UC-FW-002
+    - UC-FW-003
   F-FW-ENGINE-BOOTSTRAP-004-C-002:
-    hash: "68678"
-    by: [UC-FW-002]
+    hash: '68678'
+    by:
+    - UC-FW-002
   F-FW-ENGINE-BOOTSTRAP-005-C-002:
-    hash: "77884"
-    by: [UC-FW-003]
+    hash: '77884'
+    by:
+    - UC-FW-003
   F-FW-ENGINE-BOOTSTRAP-006-C-001:
-    hash: "f2265"
-    by: [UC-FW-002]
+    hash: f2265
+    by:
+    - UC-FW-002
   F-FW-ENGINE-BOOTSTRAP-006-C-002:
-    hash: "6f7bf"
-    by: [UC-FW-002]
-
-  # --- UC-FW-004 (FW-SCENE-RENDERING) ---
+    hash: 6f7bf
+    by:
+    - UC-FW-002
   F-FW-SCENE-RENDERING-001-C-001:
-    hash: "a133a"
-    by: [UC-FW-004]
+    hash: a133a
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-001-C-002:
-    hash: "baced"
-    by: [UC-FW-004, UC-FW-006]
+    hash: baced
+    by:
+    - UC-FW-004
+    - UC-FW-006
   F-FW-SCENE-RENDERING-001-C-003:
-    hash: "fdfaf"
-    by: [UC-FW-006]
+    hash: fdfaf
+    by:
+    - UC-FW-006
   F-FW-SCENE-RENDERING-001-C-006:
-    hash: "ec02c"
-    by: [UC-FW-006]
+    hash: ec02c
+    by:
+    - UC-FW-006
   F-FW-SCENE-RENDERING-002-C-001:
-    hash: "0f272"
-    by: [UC-FW-004]
+    hash: 0f272
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-002-C-002:
-    hash: "7976b"
-    by: [UC-FW-004]
+    hash: 7976b
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-002-C-003:
-    hash: "ad3ba"
-    by: [UC-FW-004]
+    hash: ad3ba
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-002-C-005:
-    hash: "a9412"
-    by: [UC-FW-004]
+    hash: a9412
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-003-C-001:
-    hash: "2641b"
-    by: [UC-FW-004]
+    hash: 2641b
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-003-C-002:
-    hash: "753ec"
-    by: [UC-FW-004]
+    hash: 753ec
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-003-C-003:
-    hash: "30196"
-    by: [UC-FW-004]
+    hash: '30196'
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-003-C-004:
-    hash: "6b493"
-    by: [UC-FW-004]
+    hash: 6b493
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-004-C-001:
-    hash: "eeb74"
-    by: [UC-FW-004]
+    hash: eeb74
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-004-C-003:
-    hash: "23281"
-    by: [UC-FW-004]
+    hash: '23281'
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-004-C-004:
-    hash: "7ab3b"
-    by: [UC-FW-004]
+    hash: 7ab3b
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-007:
-    hash: "d7002"
-    by: [UC-FW-004]
+    hash: d7002
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-007-C-001:
-    hash: "ed0a7"
-    by: [UC-FW-004]
+    hash: ed0a7
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-007-C-002:
-    hash: "cb102"
-    by: [UC-FW-004]
+    hash: cb102
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-007-C-003:
-    hash: "d1124"
-    by: [UC-FW-004]
+    hash: d1124
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-005-C-001:
-    hash: "01796"
-    by: [UC-FW-004]
+    hash: 01796
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-005-C-002:
-    hash: "2e53a"
-    by: [UC-FW-004]
+    hash: 2e53a
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-005-C-003:
-    hash: "0625e"
-    by: [UC-FW-004]
+    hash: 0625e
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-005-C-005:
-    hash: "7590d"
-    by: [UC-FW-004]
+    hash: 7590d
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-005-C-006:
-    hash: "a0db0"
-    by: [UC-FW-004]
-
-  # --- UC-FW-005 (FW-VIEWPORT-CAMERA) ---
+    hash: a0db0
+    by:
+    - UC-FW-004
   F-FW-VIEWPORT-CAMERA-001-C-001:
-    hash: "59707"
-    by: [UC-FW-005]
+    hash: '59707'
+    by:
+    - UC-FW-005
   F-FW-VIEWPORT-CAMERA-001-C-002:
-    hash: "6caa2"
-    by: [UC-FW-005]
+    hash: 6caa2
+    by:
+    - UC-FW-005
   F-FW-VIEWPORT-CAMERA-002-C-001:
-    hash: "2b825"
-    by: [UC-FW-005]
+    hash: 2b825
+    by:
+    - UC-FW-005
   F-FW-VIEWPORT-CAMERA-002-C-002:
-    hash: "bc29d"
-    by: [UC-FW-005]
+    hash: bc29d
+    by:
+    - UC-FW-005
   F-FW-VIEWPORT-CAMERA-002-C-003:
-    hash: "f421f"
-    by: [UC-FW-005]
+    hash: f421f
+    by:
+    - UC-FW-005
   F-FW-VIEWPORT-CAMERA-003-C-002:
-    hash: "2b984"
-    by: [UC-FW-005]
+    hash: 2b984
+    by:
+    - UC-FW-005
   F-FW-VIEWPORT-CAMERA-004-C-001:
-    hash: "ee1b1"
-    by: [UC-FW-005]
+    hash: ee1b1
+    by:
+    - UC-FW-005
   F-FW-VIEWPORT-CAMERA-004-C-002:
-    hash: "08d64"
-    by: [UC-FW-005]
+    hash: 08d64
+    by:
+    - UC-FW-005
   F-FW-VIEWPORT-CAMERA-004-C-003:
-    hash: "b36e1"
-    by: [UC-FW-005]
-
-  # --- UC-FW-006 (FW-NAVIGATION-MOVEMENT) ---
+    hash: b36e1
+    by:
+    - UC-FW-005
   F-FW-NAVIGATION-MOVEMENT-001-C-002:
-    hash: "e95eb"
-    by: [UC-FW-006]
+    hash: e95eb
+    by:
+    - UC-FW-006
   F-FW-NAVIGATION-MOVEMENT-001-C-003:
-    hash: "5661e"
-    by: [UC-FW-004, UC-FW-006]
+    hash: 5661e
+    by:
+    - UC-FW-004
+    - UC-FW-006
   F-FW-NAVIGATION-MOVEMENT-001-C-004:
-    hash: "64889"
-    by: [UC-FW-006]
+    hash: '64889'
+    by:
+    - UC-FW-006
   F-FW-NAVIGATION-MOVEMENT-002-C-002:
-    hash: "e6883"
-    by: [UC-FW-006]
+    hash: e6883
+    by:
+    - UC-FW-006
   F-FW-NAVIGATION-MOVEMENT-002-C-004:
-    hash: "2ade9"
-    by: [UC-FW-006]
+    hash: 2ade9
+    by:
+    - UC-FW-006
   F-FW-NAVIGATION-MOVEMENT-003-C-002:
-    hash: "0ba3c"
-    by: [UC-FW-006]
+    hash: 0ba3c
+    by:
+    - UC-FW-006
   F-FW-NAVIGATION-MOVEMENT-003-C-003:
-    hash: "0e17b"
-    by: [UC-FW-006]
+    hash: 0e17b
+    by:
+    - UC-FW-006
   F-FW-NAVIGATION-MOVEMENT-004-C-001:
-    hash: "3f563"
-    by: [UC-FW-006]
+    hash: 3f563
+    by:
+    - UC-FW-006
   F-FW-NAVIGATION-MOVEMENT-004-C-002:
-    hash: "c563a"
-    by: [UC-FW-006]
+    hash: c563a
+    by:
+    - UC-FW-006
   F-FW-NAVIGATION-MOVEMENT-004-C-003:
-    hash: "c345e"
-    by: [UC-FW-004]
-
-  # --- UC-FW-007 (FW-INTERACTION-INVENTORY) ---
+    hash: c345e
+    by:
+    - UC-FW-004
   F-FW-INTERACTION-INVENTORY-001-C-002:
-    hash: "06a9f"
-    by: [UC-FW-007]
+    hash: 06a9f
+    by:
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-001-C-003:
-    hash: "2ecb1"
-    by: [UC-FW-007]
+    hash: 2ecb1
+    by:
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-002-C-003:
-    hash: "c78d2"
-    by: [UC-FW-006, UC-FW-007]
+    hash: c78d2
+    by:
+    - UC-FW-006
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-003-C-002:
-    hash: "b4594"
-    by: [UC-FW-007, UC-FW-008]
+    hash: b4594
+    by:
+    - UC-FW-007
+    - UC-FW-008
   F-FW-INTERACTION-INVENTORY-003-C-003:
-    hash: "d0632"
-    by: [UC-FW-003]
+    hash: d0632
+    by:
+    - UC-FW-003
   F-FW-INTERACTION-INVENTORY-005-C-001:
-    hash: "eb24a"
-    by: [UC-FW-007]
+    hash: eb24a
+    by:
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-005-C-002:
-    hash: "18d40"
-    by: [UC-FW-007]
+    hash: 18d40
+    by:
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-005-C-003:
-    hash: "3852e"
-    by: [UC-FW-007]
+    hash: 3852e
+    by:
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-006-C-001:
-    hash: "de400"
-    by: [UC-FW-007]
+    hash: de400
+    by:
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-006-C-002:
-    hash: "04539"
-    by: [UC-FW-007]
+    hash: 04539
+    by:
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-007-C-001:
-    hash: "77785"
-    by: [UC-FW-007]
+    hash: '77785'
+    by:
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-007-C-002:
-    hash: "477f2"
-    by: [UC-FW-007]
+    hash: 477f2
+    by:
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-007-C-003:
-    hash: "534ac"
-    by: [UC-FW-007]
+    hash: 534ac
+    by:
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-007-C-004:
-    hash: "a068b"
-    by: [UC-FW-007]
-  # --- SPEC-SESSION-024 / TASK-341 ---
+    hash: a068b
+    by:
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-008-C-001:
-    hash: "3da03"
-    by: [UC-FW-007]
+    hash: 3da03
+    by:
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-008-C-002:
-    hash: "4ec24"
-    by: [UC-FW-007]
+    hash: 4ec24
+    by:
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-008-C-003:
-    hash: "4440d"
-    by: [UC-FW-007]
+    hash: 4440d
+    by:
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-008-C-004:
-    hash: "681aa"
-    by: [UC-FW-007]
+    hash: 681aa
+    by:
+    - UC-FW-007
   F-FW-INTERACTION-INVENTORY-008-C-005:
-    hash: "b06fb"
-    by: [UC-FW-007]
+    hash: b06fb
+    by:
+    - UC-FW-007
   F-FW-UI-HUD-004-C-001:
-    hash: "f3a4f"
-    by: [UC-FW-007]
+    hash: f3a4f
+    by:
+    - UC-FW-007
   F-FW-UI-HUD-004-C-004:
-    hash: "8e9de"
-    by: [UC-FW-007]
-
-  # --- UC-FW-008 (FW-NARRATIVE-CUTSCENES) ---
+    hash: 8e9de
+    by:
+    - UC-FW-007
   F-FW-NARRATIVE-CUTSCENES-001-C-002:
-    hash: "8b63f"
-    by: [UC-FW-008]
+    hash: 8b63f
+    by:
+    - UC-FW-008
   F-FW-NARRATIVE-CUTSCENES-003-C-001:
-    hash: "cc392"
-    by: [UC-FW-008]
+    hash: cc392
+    by:
+    - UC-FW-008
   F-FW-NARRATIVE-CUTSCENES-003-C-003:
-    hash: "943d5"
-    by: [UC-FW-008]
+    hash: 943d5
+    by:
+    - UC-FW-008
   F-FW-NARRATIVE-CUTSCENES-004-C-001:
-    hash: "8a11c"
-    by: [UC-FW-008]
+    hash: 8a11c
+    by:
+    - UC-FW-008
   F-FW-NARRATIVE-CUTSCENES-004-C-003:
-    hash: "d5681"
-    by: [UC-FW-008]
+    hash: d5681
+    by:
+    - UC-FW-008
   F-FW-NARRATIVE-CUTSCENES-005-C-001:
-    hash: "87a21"
-    by: [UC-FW-008]
+    hash: 87a21
+    by:
+    - UC-FW-008
   F-FW-NARRATIVE-CUTSCENES-005-C-002:
-    hash: "26275"
-    by: [UC-FW-008]
+    hash: '26275'
+    by:
+    - UC-FW-008
   F-FW-NARRATIVE-CUTSCENES-005-C-005:
-    hash: "601e2"
-    by: [UC-FW-008]
+    hash: 601e2
+    by:
+    - UC-FW-008
   F-FW-NARRATIVE-CUTSCENES-005-C-006:
-    hash: "1de63"
-    by: [UC-FW-008]
+    hash: 1de63
+    by:
+    - UC-FW-008
   F-FW-UI-HUD-004-C-003:
-    hash: "70245"
-    by: [UC-FW-007, UC-FW-008]
-
-  # --- UC-FW-009 (FW-UI-HUD) ---
+    hash: '70245'
+    by:
+    - UC-FW-007
+    - UC-FW-008
   F-FW-UI-HUD-001-C-001:
-    hash: "f577d"
-    by: [UC-FW-009]
+    hash: f577d
+    by:
+    - UC-FW-009
   F-FW-UI-HUD-001-C-002:
-    hash: "f4344"
-    by: [UC-FW-009]
+    hash: f4344
+    by:
+    - UC-FW-009
   F-FW-UI-HUD-001-C-003:
-    hash: "64370"
-    by: [UC-FW-009]
+    hash: '64370'
+    by:
+    - UC-FW-009
   F-FW-UI-HUD-002-C-001:
-    hash: "14580"
-    by: [UC-FW-009]
+    hash: '14580'
+    by:
+    - UC-FW-009
   F-FW-UI-HUD-002-C-002:
-    hash: "b4327"
-    by: [UC-FW-009]
+    hash: b4327
+    by:
+    - UC-FW-009
   F-FW-UI-HUD-002-C-003:
-    hash: "da3ef"
-    by: [UC-FW-009]
+    hash: da3ef
+    by:
+    - UC-FW-009
   F-FW-UI-HUD-005-C-001:
-    hash: "bc1b3"
-    by: [UC-FW-009]
+    hash: bc1b3
+    by:
+    - UC-FW-009
   F-FW-ENGINE-BOOTSTRAP-001-C-005:
-    hash: "1eca3"
-    by: [UC-FW-009]
+    hash: 1eca3
+    by:
+    - UC-FW-009
   F-FW-ENGINE-BOOTSTRAP-001-C-006:
-    hash: "00234"
-    by: [UC-FW-003]
+    hash: '00234'
+    by:
+    - UC-FW-003
   F-FW-ENGINE-BOOTSTRAP-004-C-004:
-    hash: "ffc8f"
-    by: [UC-FW-009]
+    hash: ffc8f
+    by:
+    - UC-FW-009
   F-FW-UI-HUD-007-C-001:
-    hash: "22b60"
-    by: [UC-FW-009]
+    hash: 22b60
+    by:
+    - UC-FW-009
   F-FW-UI-HUD-007-C-002:
-    hash: "fbe01"
-    by: [UC-FW-009]
+    hash: fbe01
+    by:
+    - UC-FW-009
   F-FW-UI-HUD-007-C-003:
-    hash: "82fac"
-    by: [UC-FW-009]
+    hash: 82fac
+    by:
+    - UC-FW-009
   F-FW-UI-HUD-007-C-004:
-    hash: "1cc93"
-    by: [UC-FW-009]
-  # --- SPEC-SESSION-024 / TASK-341 ---
+    hash: 1cc93
+    by:
+    - UC-FW-009
   F-FW-UI-HUD-008-C-001:
-    hash: "007bf"
-    by: [UC-FW-009]
+    hash: 007bf
+    by:
+    - UC-FW-009
   F-FW-UI-HUD-008-C-002:
-    hash: "8104c"
-    by: [UC-FW-009]
+    hash: 8104c
+    by:
+    - UC-FW-009
   F-FW-UI-HUD-008-C-003:
-    hash: "cb8bd"
-    by: [UC-FW-009]
+    hash: cb8bd
+    by:
+    - UC-FW-009
   F-FW-UI-HUD-008-C-004:
-    hash: "f97bd"
-    by: [UC-FW-009]
-  # --- SPEC-SESSION-021 / TASK-322 ---
+    hash: f97bd
+    by:
+    - UC-FW-009
   F-FW-SCENE-RENDERING-004-C-005:
-    hash: "1b46a"
-    by: [UC-FW-004]
-  # --- TASK-335 ---
+    hash: 1b46a
+    by:
+    - UC-FW-004
   F-FW-SCENE-RENDERING-004-C-006:
-    hash: "76ca5"
-    by: [UC-FW-004]
-
-  # --- UC-FW-010 (FW-AUDIO) ---
+    hash: 76ca5
+    by:
+    - UC-FW-004
   F-FW-AUDIO-001-C-001:
-    hash: "a7f15"
-    by: [UC-FW-010]
+    hash: a7f15
+    by:
+    - UC-FW-010
   F-FW-AUDIO-001-C-002:
-    hash: "287b9"
-    by: [UC-FW-010]
+    hash: 287b9
+    by:
+    - UC-FW-010
   F-FW-AUDIO-002-C-001:
-    hash: "d7d20"
-    by: [UC-FW-010]
+    hash: d7d20
+    by:
+    - UC-FW-010
   F-FW-AUDIO-002-C-002:
-    hash: "ba8ad"
-    by: [UC-FW-010]
+    hash: ba8ad
+    by:
+    - UC-FW-010
   F-FW-AUDIO-003-C-001:
-    hash: "88731"
-    by: [UC-FW-010]
+    hash: '88731'
+    by:
+    - UC-FW-010
   F-FW-AUDIO-003-C-002:
-    hash: "240e8"
-    by: [UC-FW-010]
+    hash: 240e8
+    by:
+    - UC-FW-010
   F-FW-AUDIO-003-C-003:
-    hash: "5d790"
-    by: [UC-FW-010]
+    hash: 5d790
+    by:
+    - UC-FW-010
   F-FW-AUDIO-003-C-004:
-    hash: "be791"
-    by: [UC-FW-010]
+    hash: be791
+    by:
+    - UC-FW-010
   F-FW-AUDIO-004-C-001:
-    hash: "acbf7"
-    by: [UC-FW-010]
+    hash: acbf7
+    by:
+    - UC-FW-010
   F-FW-AUDIO-004-C-002:
-    hash: "96b40"
-    by: [UC-FW-010]
-
-  # --- UC-FW-011 (FW-SAVEGAME & FW-I18N) ---
+    hash: 96b40
+    by:
+    - UC-FW-010
   F-FW-SAVEGAME-001-C-001:
-    hash: "2ab3b"
-    by: [UC-FW-011]
+    hash: 2ab3b
+    by:
+    - UC-FW-011
   F-FW-SAVEGAME-001-C-002:
-    hash: "93546"
-    by: [UC-FW-011]
+    hash: '93546'
+    by:
+    - UC-FW-011
   F-FW-SAVEGAME-002-C-001:
-    hash: "99174"
-    by: [UC-FW-011]
+    hash: '99174'
+    by:
+    - UC-FW-011
   F-FW-SAVEGAME-002-C-002:
-    hash: "0e3c5"
-    by: [UC-FW-011]
+    hash: 0e3c5
+    by:
+    - UC-FW-011
   F-FW-SAVEGAME-003-C-001:
-    hash: "abad9"
-    by: [UC-FW-011]
+    hash: abad9
+    by:
+    - UC-FW-011
   F-FW-SAVEGAME-003-C-002:
-    hash: "60f43"
-    by: [UC-FW-011]
+    hash: 60f43
+    by:
+    - UC-FW-011
   F-FW-SAVEGAME-003-C-003:
-    hash: "edc15"
-    by: [UC-FW-011]
+    hash: edc15
+    by:
+    - UC-FW-011
   F-FW-I18N-001-C-001:
-    hash: "9b3f8"
-    by: [UC-FW-011]
+    hash: 9b3f8
+    by:
+    - UC-FW-011
   F-FW-I18N-001-C-002:
-    hash: "98b8b"
-    by: [UC-FW-011]
+    hash: 98b8b
+    by:
+    - UC-FW-011
   F-FW-I18N-001-C-003:
-    hash: "9339a"
-    by: [UC-FW-011]
+    hash: 9339a
+    by:
+    - UC-FW-011
   F-FW-I18N-002-C-001:
-    hash: "a8ac4"
-    by: [UC-FW-011]
+    hash: a8ac4
+    by:
+    - UC-FW-011
   F-FW-I18N-003-C-001:
-    hash: "37394"
-    by: [UC-FW-011]
+    hash: '37394'
+    by:
+    - UC-FW-011
   F-FW-I18N-003-C-002:
-    hash: "37cdb"
-    by: [UC-FW-011]
-
-  # --- UC-FW-012 (FW-CLI) ---
+    hash: 37cdb
+    by:
+    - UC-FW-011
   F-FW-CLI-001-C-001:
-    hash: "67ba9"
-    by: [UC-FW-012]
+    hash: 67ba9
+    by:
+    - UC-FW-012
   F-FW-CLI-001-C-002:
-    hash: "e2834"
-    by: [UC-FW-012]
+    hash: e2834
+    by:
+    - UC-FW-012
   F-FW-CLI-001-C-003:
-    hash: "12bf2"
-    by: [UC-FW-012]
+    hash: 12bf2
+    by:
+    - UC-FW-012
   F-FW-CLI-002-C-001:
-    hash: "608fb"
-    by: [UC-FW-012]
+    hash: 608fb
+    by:
+    - UC-FW-012
   F-FW-CLI-002-C-002:
-    hash: "6d742"
-    by: [UC-FW-012]
+    hash: 6d742
+    by:
+    - UC-FW-012
   F-FW-CLI-002-C-003:
-    hash: "7479f"
-    by: [UC-FW-012]
+    hash: 7479f
+    by:
+    - UC-FW-012
   F-FW-CLI-002-C-004:
-    hash: "5f831"
-    by: [UC-FW-012]
+    hash: 5f831
+    by:
+    - UC-FW-012
   F-FW-CLI-003-C-001:
-    hash: "00f7d"
-    by: [UC-FW-012]
+    hash: 00f7d
+    by:
+    - UC-FW-012
   F-FW-CLI-003-C-002:
-    hash: "513da"
-    by: [UC-FW-012]
+    hash: 513da
+    by:
+    - UC-FW-012
   F-FW-CLI-004-C-001:
-    hash: "c356f"
-    by: [UC-FW-012]
+    hash: c356f
+    by:
+    - UC-FW-012
   F-FW-CLI-005-C-001:
-    hash: "5d2c9"
-    by: [UC-FW-012]
+    hash: 5d2c9
+    by:
+    - UC-FW-012
   F-FW-CLI-005-C-002:
-    hash: "18a67"
-    by: [UC-FW-012]
+    hash: 18a67
+    by:
+    - UC-FW-012
   F-FW-CLI-005-C-003:
-    hash: "e5458"
-    by: [UC-FW-012]
+    hash: e5458
+    by:
+    - UC-FW-012
   F-FW-CLI-005-C-004:
-    hash: "0154b"
-    by: [UC-FW-012]
+    hash: 0154b
+    by:
+    - UC-FW-012
   F-FW-CLI-005-C-005:
-    hash: "16cfb"
-    by: [UC-FW-012]
-
+    hash: 16cfb
+    by:
+    - UC-FW-012
+  F-FW-SCENE-RENDERING-003-C-005:
+    hash: 1fe93
+    by:
+    - UC-FW-004
+  F-FW-SCENE-RENDERING-004-C-007:
+    hash: 447c0
+    by:
+    - UC-FW-004
+  F-FW-SCENE-RENDERING-006-C-005:
+    hash: 44d08
+    by:
+    - UC-FW-004
 implicit:
   F-FW-ENGINE-BOOTSTRAP-003-C-003:
-    hash: "813b7"
-    by: [UC-FW-003, UC-FW-004]
-    reason: "SceneLoader exercises polymorphic ComponentRegistry validation implicitly on every scene load."
+    hash: 813b7
+    by:
+    - UC-FW-003
+    - UC-FW-004
+    reason: SceneLoader exercises polymorphic ComponentRegistry validation implicitly
+      on every scene load.
   F-FW-ENGINE-BOOTSTRAP-005-C-001:
-    hash: "e332e"
-    by: [UC-FW-003]
-    reason: "ComponentRegistry model-factory pairing is exercised implicitly during scene drawable/movement deserialization."
+    hash: e332e
+    by:
+    - UC-FW-003
+    reason: ComponentRegistry model-factory pairing is exercised implicitly during
+      scene drawable/movement deserialization.
   F-FW-SCENE-RENDERING-004-C-002:
-    hash: "5f099"
-    by: [UC-FW-004, UC-FW-006]
-    reason: "DrawingBaseModel fields (id, drawbox, anchor_offset_y, elevation, visible_if, blocks_movement) are exercised during scene loading."
+    hash: 5f099
+    by:
+    - UC-FW-004
+    - UC-FW-006
+    reason: DrawingBaseModel fields (id, drawbox, anchor_offset_y, elevation, visible_if,
+      blocks_movement) are exercised during scene loading.
   F-FW-VIEWPORT-CAMERA-003-C-001:
-    hash: "7eafc"
-    by: [UC-FW-005]
-    reason: "CameraController lerp_speed and deadzone tracking run on every frame update."
+    hash: 7eafc
+    by:
+    - UC-FW-005
+    reason: CameraController lerp_speed and deadzone tracking run on every frame update.
   F-FW-NAVIGATION-MOVEMENT-001-C-001:
-    hash: "dad1f"
-    by: [UC-FW-006]
-    reason: "Continuous Point/Dimension vs discrete PixelPoint/PixelPolygon conversion occurs on scene load and movement."
+    hash: dad1f
+    by:
+    - UC-FW-006
+    reason: Continuous Point/Dimension vs discrete PixelPoint/PixelPolygon conversion
+      occurs on scene load and movement.
   F-FW-NAVIGATION-MOVEMENT-002-C-003:
-    hash: "aa733"
-    by: [UC-FW-006]
-    reason: "Visibility-graph line-of-sight smoothing runs implicitly inside find_path."
+    hash: aa733
+    by:
+    - UC-FW-006
+    reason: Visibility-graph line-of-sight smoothing runs implicitly inside find_path.
   F-FW-NAVIGATION-MOVEMENT-004-C-004:
-    hash: "ea013"
-    by: [UC-FW-003, UC-FW-006]
-    reason: "Polymorphic MovementController registration is exercised during scene loading."
+    hash: ea013
+    by:
+    - UC-FW-003
+    - UC-FW-006
+    reason: Polymorphic MovementController registration is exercised during scene
+      loading.
   F-FW-INTERACTION-INVENTORY-001-C-001:
-    hash: "5f134"
-    by: [UC-FW-007]
-    reason: "HotspotModel fields (id, polygon, target_entity_id, walk_to, actions, visible_if, enabled) are exercised on scene load."
+    hash: 5f134
+    by:
+    - UC-FW-007
+    reason: HotspotModel fields (id, polygon, target_entity_id, walk_to, actions,
+      visible_if, enabled) are exercised on scene load.
   F-FW-INTERACTION-INVENTORY-002-C-002:
-    hash: "2b2f6"
-    by: [UC-FW-007]
-    reason: "Hotspots without walk_to trigger HotspotClickedEvent immediately in UC-FW-007."
+    hash: 2b2f6
+    by:
+    - UC-FW-007
+    reason: Hotspots without walk_to trigger HotspotClickedEvent immediately in UC-FW-007.
   F-FW-INTERACTION-INVENTORY-004-C-001:
-    hash: "ddf73"
-    by: [UC-FW-007]
-    reason: "InventoryDatabaseModel and ItemModel catalogs are loaded at startup."
+    hash: ddf73
+    by:
+    - UC-FW-007
+    reason: InventoryDatabaseModel and ItemModel catalogs are loaded at startup.
   F-FW-INTERACTION-INVENTORY-004-C-004:
-    hash: "da5f3"
-    by: [UC-FW-007]
-    reason: "item_id_to_var_name synchronizes has_item_collectible for visible_if evaluation."
+    hash: da5f3
+    by:
+    - UC-FW-007
+    reason: item_id_to_var_name synchronizes has_item_collectible for visible_if evaluation.
   F-FW-NARRATIVE-CUTSCENES-001-C-001:
-    hash: "7acda"
-    by: [UC-FW-008]
-    reason: "InkRunner.load_story loads the compiled Ink story JSON during view setup."
+    hash: 7acda
+    by:
+    - UC-FW-008
+    reason: InkRunner.load_story loads the compiled Ink story JSON during view setup.
   F-FW-NARRATIVE-CUTSCENES-002-C-001:
-    hash: "bad92"
-    by: [UC-FW-008]
-    reason: "Ink story variables are read and mutated during knot evaluation."
+    hash: bad92
+    by:
+    - UC-FW-008
+    reason: Ink story variables are read and mutated during knot evaluation.
   F-FW-NARRATIVE-CUTSCENES-004-C-002:
-    hash: "ef440"
-    by: [UC-FW-008]
-    reason: "NarrativeCoordinator resolves speaker and dialogue text localization with raw fallback."
+    hash: ef440
+    by:
+    - UC-FW-008
+    reason: NarrativeCoordinator resolves speaker and dialogue text localization with
+      raw fallback.
   F-FW-UI-HUD-004-C-002:
-    hash: "1fb97"
-    by: [UC-FW-009]
-    reason: "DefaultMenuUI is assembled and registered via GameUIBuilder alongside PauseModalUI."
+    hash: 1fb97
+    by:
+    - UC-FW-009
+    reason: DefaultMenuUI is assembled and registered via GameUIBuilder alongside
+      PauseModalUI.
   F-FW-AUDIO-001-C-003:
-    hash: "aa865"
-    by: [UC-FW-010]
-    reason: "AudioConfig startup bus volumes and mute state are applied during GameplayAppDriver boot."
+    hash: aa865
+    by:
+    - UC-FW-010
+    reason: AudioConfig startup bus volumes and mute state are applied during GameplayAppDriver
+      boot.
   F-FW-AUDIO-002-C-004:
-    hash: "df9a6"
-    by: [UC-FW-010]
-    reason: "AudioManager playback controls (play_music, stop_music, play_ambience, stop_ambience) are exercised via coordinator."
+    hash: df9a6
+    by:
+    - UC-FW-010
+    reason: AudioManager playback controls (play_music, stop_music, play_ambience,
+      stop_ambience) are exercised via coordinator.
   F-FW-SAVEGAME-002-C-003:
-    hash: "17428"
-    by: [UC-FW-011]
-    reason: "Atomic temporary-file write and rename executes on every SaveGameManager.save_slot call."
+    hash: '17428'
+    by:
+    - UC-FW-011
+    reason: Atomic temporary-file write and rename executes on every SaveGameManager.save_slot
+      call.
   F-FW-SAVEGAME-004-C-003:
-    hash: "f6cd0"
-    by: [UC-FW-011]
-    reason: "Headless thumbnail capture degrades gracefully to None without aborting slot saves."
-
+    hash: f6cd0
+    by:
+    - UC-FW-011
+    reason: Headless thumbnail capture degrades gracefully to None without aborting
+      slot saves.
 skipped:
   F-FW-ENGINE-BOOTSTRAP-002-C-003:
-    hash: "856b0"
-    reason: "Pure Pydantic AssetCatalogModel/AssetItemModel schema invariant verified by unit tests."
+    hash: 856b0
+    reason: Pure Pydantic AssetCatalogModel/AssetItemModel schema invariant verified
+      by unit tests.
   F-FW-ENGINE-BOOTSTRAP-004-C-003:
-    hash: "01d50"
-    reason: "Custom UI component substitution in GameUIBuilder is deferred to UC-FW-009 / unit tests."
+    hash: 01d50
+    reason: Custom UI component substitution in GameUIBuilder is deferred to UC-FW-009
+      / unit tests.
   F-FW-ENGINE-BOOTSTRAP-005-C-003:
-    hash: "a8eb6"
-    reason: "Unregistered ComponentRegistry lookup error is a pure unit-level contract."
+    hash: a8eb6
+    reason: Unregistered ComponentRegistry lookup error is a pure unit-level contract.
   F-FW-ENGINE-BOOTSTRAP-006-C-003:
-    hash: "b67ae"
-    reason: "Custom game-specific event dataclass authoring is verified by unit tests."
+    hash: b67ae
+    reason: Custom game-specific event dataclass authoring is verified by unit tests.
   F-FW-SCENE-RENDERING-006-C-001:
-    hash: "1055b"
-    reason: "Pure pixel-rect geometry calculation (calculate_entity_sprite_rect) is verified by unit tests."
+    hash: 1055b
+    reason: Pure pixel-rect geometry calculation (calculate_entity_sprite_rect) is
+      verified by unit tests.
   F-FW-SCENE-RENDERING-006-C-002:
-    hash: "317f1"
-    reason: "Pure shadow ellipse rect calculation (calculate_entity_shadow_rect) is verified by unit tests."
+    hash: 317f1
+    reason: Pure shadow ellipse rect calculation (calculate_entity_shadow_rect) is
+      verified by unit tests.
   F-FW-SCENE-RENDERING-006-C-003:
-    hash: "572d9"
-    reason: "Pure drawbox and top-left projection math is verified by unit tests."
+    hash: 572d9
+    reason: Pure drawbox and top-left projection math is verified by unit tests.
   F-FW-SCENE-RENDERING-006-C-004:
-    hash: "58291"
-    reason: "Pure parallax layer size layout helper (calculate_parallax_layer_size) is verified by unit tests."
+    hash: '58291'
+    reason: Pure parallax layer size layout helper (calculate_parallax_layer_size)
+      is verified by unit tests.
   F-FW-VIEWPORT-CAMERA-001-C-003:
-    hash: "f5c6a"
-    reason: "Non-positive window/virtual dimension division-by-zero guard is verified by unit tests."
+    hash: f5c6a
+    reason: Non-positive window/virtual dimension division-by-zero guard is verified
+      by unit tests.
   F-FW-VIEWPORT-CAMERA-003-C-003:
-    hash: "c33c2"
-    reason: "Pixel-snap integer rounding toggle on CameraController is verified by unit tests."
+    hash: c33c2
+    reason: Pixel-snap integer rounding toggle on CameraController is verified by
+      unit tests.
   F-FW-INTERACTION-INVENTORY-004-C-002:
-    hash: "df5f1"
-    reason: "Duplicate/unknown item add_item/remove_item/set_items contract is verified by unit tests."
+    hash: df5f1
+    reason: Duplicate/unknown item add_item/remove_item/set_items contract is verified
+      by unit tests.
   F-FW-INTERACTION-INVENTORY-004-C-003:
-    hash: "35b45"
-    reason: "Localized get_item_info fallback lookup is verified by unit tests."
+    hash: 35b45
+    reason: Localized get_item_info fallback lookup is verified by unit tests.
   F-FW-NARRATIVE-CUTSCENES-001-C-003:
-    hash: "7bb83"
-    reason: "Unloaded story InkEvaluationError guard is verified by unit tests."
+    hash: 7bb83
+    reason: Unloaded story InkEvaluationError guard is verified by unit tests.
   F-FW-NARRATIVE-CUTSCENES-002-C-002:
-    hash: "6e20b"
-    reason: "InkRunner export_state/import_state serialization is verified by unit tests / UC-FW-010."
+    hash: 6e20b
+    reason: InkRunner export_state/import_state serialization is verified by unit
+      tests / UC-FW-010.
   F-FW-NARRATIVE-CUTSCENES-002-C-003:
-    hash: "afcbf"
-    reason: "GameLoadedEvent Ink state restoration is verified by unit tests / UC-FW-010."
+    hash: afcbf
+    reason: GameLoadedEvent Ink state restoration is verified by unit tests / UC-FW-010.
   F-FW-NARRATIVE-CUTSCENES-003-C-002:
-    hash: "f05ab"
-    reason: "Custom register_ink_event SDK hook is verified by unit tests."
+    hash: f05ab
+    reason: Custom register_ink_event SDK hook is verified by unit tests.
   F-FW-NARRATIVE-CUTSCENES-005-C-003:
-    hash: "0194e"
-    reason: "Composite parallel/sequential cutscene blocks are verified by unit tests."
+    hash: 0194e
+    reason: Composite parallel/sequential cutscene blocks are verified by unit tests.
   F-FW-NARRATIVE-CUTSCENES-005-C-004:
-    hash: "daf9a"
-    reason: "Custom CutsceneStepRegistry handler registration is verified by unit tests."
+    hash: daf9a
+    reason: Custom CutsceneStepRegistry handler registration is verified by unit tests.
   F-FW-UI-HUD-003-C-001:
-    hash: "3411a"
-    reason: "HUDVisibilityController edge-hover trigger/hysteresis zones are verified by unit tests."
+    hash: 3411a
+    reason: HUDVisibilityController edge-hover trigger/hysteresis zones are verified
+      by unit tests.
   F-FW-UI-HUD-003-C-002:
-    hash: "58eac"
-    reason: "HUDVisibilityController dialogue suppression is verified by unit tests."
+    hash: 58eac
+    reason: HUDVisibilityController dialogue suppression is verified by unit tests.
   F-FW-UI-HUD-005-C-002:
-    hash: "9a9ad"
-    reason: "Custom *UIProtocol replacement via GameUIBuilder is verified by unit tests."
+    hash: 9a9ad
+    reason: Custom *UIProtocol replacement via GameUIBuilder is verified by unit tests.
   F-FW-AUDIO-001-C-004:
-    hash: "98d70"
-    reason: "PauseStateChangedEvent master bus auto-mute is a DEFINED contract verified by unit tests."
+    hash: 98d70
+    reason: PauseStateChangedEvent master bus auto-mute is a DEFINED contract verified
+      by unit tests.
   F-FW-AUDIO-002-C-003:
-    hash: "12ebe"
-    reason: "GameplayAudioCoordinator.preload_audio sound caching is verified by unit tests."
+    hash: 12ebe
+    reason: GameplayAudioCoordinator.preload_audio sound caching is verified by unit
+      tests.
   F-FW-SAVEGAME-001-C-003:
-    hash: "f5e1f"
-    reason: "Malformed savegame payload Pydantic validation error is verified by unit tests."
+    hash: f5e1f
+    reason: Malformed savegame payload Pydantic validation error is verified by unit
+      tests.
   F-FW-SAVEGAME-002-C-004:
-    hash: "45b83"
-    reason: "SaveGameManager.list_slots sorting and delete_slot cleanup are verified by unit tests."
+    hash: 45b83
+    reason: SaveGameManager.list_slots sorting and delete_slot cleanup are verified
+      by unit tests.
   F-FW-SAVEGAME-004-C-001:
-    hash: "71e87"
-    reason: "SaveLoadModalUI open/allow_menu guard is verified by unit tests and UC-FW-009."
+    hash: 71e87
+    reason: SaveLoadModalUI open/allow_menu guard is verified by unit tests and UC-FW-009.
   F-FW-SAVEGAME-004-C-002:
-    hash: "509f0"
-    reason: "OpenGL framebuffer 320x180 PNG thumbnail downscale is verified by unit tests."
+    hash: 509f0
+    reason: OpenGL framebuffer 320x180 PNG thumbnail downscale is verified by unit
+      tests.
   F-FW-I18N-001-C-004:
-    hash: "8f43c"
-    reason: "LocalizationManager.get_available_languages copy contract is verified by unit tests."
+    hash: 8f43c
+    reason: LocalizationManager.get_available_languages copy contract is verified
+      by unit tests.
   F-FW-I18N-002-C-002:
-    hash: "e5ebb"
-    reason: "Empty-key t(key='') fast path is verified by unit tests."
+    hash: e5ebb
+    reason: Empty-key t(key='') fast path is verified by unit tests.
   F-FW-I18N-003-C-003:
-    hash: "8c6bf"
-    reason: "Language-change listener exception isolation is verified by unit tests."
+    hash: 8c6bf
+    reason: Language-change listener exception isolation is verified by unit tests.
   F-FW-I18N-004-C-001:
-    hash: "9babf"
-    reason: "validate_i18n_parity test helper manifest/dir discovery is verified by unit tests."
+    hash: 9babf
+    reason: validate_i18n_parity test helper manifest/dir discovery is verified by
+      unit tests.
   F-FW-I18N-004-C-002:
-    hash: "b2849"
-    reason: "validate_i18n_parity missing directory and empty catalog errors are verified by unit tests."
+    hash: b2849
+    reason: validate_i18n_parity missing directory and empty catalog errors are verified
+      by unit tests.
   F-FW-I18N-004-C-003:
-    hash: "b9bbc"
-    reason: "validate_i18n_parity key parity AssertionError reporting is verified by unit tests."
+    hash: b9bbc
+    reason: validate_i18n_parity key parity AssertionError reporting is verified by
+      unit tests.
   F-FW-CLI-003-C-003:
-    hash: "c1e70"
-    reason: "launch_preview_window interactive GUI startup delegation is verified by mocked CLI unit tests."
+    hash: c1e70
+    reason: launch_preview_window interactive GUI startup delegation is verified by
+      mocked CLI unit tests.
   F-FW-CLI-004-C-002:
-    hash: "78f58"
-    reason: "External lpcg-build subprocess invocation and PATH fallback are verified by mocked CLI unit tests."
+    hash: 78f58
+    reason: External lpcg-build subprocess invocation and PATH fallback are verified
+      by mocked CLI unit tests.
   F-FW-CLI-004-C-003:
-    hash: "a6298"
-    reason: "Companion SpriteManifestModel YAML generation after lpcg-build is verified by unit tests."
+    hash: a6298
+    reason: Companion SpriteManifestModel YAML generation after lpcg-build is verified
+      by unit tests.
   F-FW-CLI-004-C-004:
-    hash: "b1e71"
-    reason: "Per-character LPC credits CSV/TXT export and warning behavior in pac sprite build are verified by unit tests in test_sprite.py and test_lpc_credits.py."
-  # --- FW-LPC-CLI (unit-tested CLI setup & standalone GUI launcher; network clone out of E2E scope) ---
+    hash: b1e71
+    reason: Per-character LPC credits CSV/TXT export and warning behavior in pac sprite
+      build are verified by unit tests in test_sprite.py and test_lpc_credits.py.
   F-FW-LPC-CLI-001-C-001:
-    hash: "1fd5d"
-    reason: "Shallow git clone, universal/ flattening, and temp cleanup are verified by mocked unit tests in test_lpc_setup.py (no live GitHub network in E2E)."
+    hash: 1fd5d
+    reason: Shallow git clone, universal/ flattening, and temp cleanup are verified
+      by mocked unit tests in test_lpc_setup.py (no live GitHub network in E2E).
   F-FW-LPC-CLI-001-C-002:
-    hash: "22db5"
-    reason: "CREDITS.csv/license copying and Pillow background.png generation are verified by unit tests in test_lpc_setup.py."
+    hash: 22db5
+    reason: CREDITS.csv/license copying and Pillow background.png generation are verified
+      by unit tests in test_lpc_setup.py.
   F-FW-LPC-CLI-001-C-003:
-    hash: "aeade"
-    reason: "Target assets directory validation (background.png, non-empty CREDITS.csv, category folders) is verified by unit tests in test_lpc_setup.py."
+    hash: aeade
+    reason: Target assets directory validation (background.png, non-empty CREDITS.csv,
+      category folders) is verified by unit tests in test_lpc_setup.py.
   F-FW-LPC-CLI-001-C-004:
-    hash: "ac486"
-    reason: "CLI options (--assets-dir, --force, --skip-examples) and non-empty directory guard are verified by Click runner unit tests in test_lpc.py."
+    hash: ac486
+    reason: CLI options (--assets-dir, --force, --skip-examples) and non-empty directory
+      guard are verified by Click runner unit tests in test_lpc.py.
   F-FW-LPC-CLI-001-C-005:
-    hash: "cceeb"
-    reason: "Example character spritesheet compositing and SpriteManifestModel YAML generation are verified by unit tests in test_lpc_setup.py."
+    hash: cceeb
+    reason: Example character spritesheet compositing and SpriteManifestModel YAML
+      generation are verified by unit tests in test_lpc_setup.py.
   F-FW-LPC-CLI-001-C-006:
-    hash: "77fa7"
-    reason: "Per-character LPC credits CSV/TXT export for example characters is verified by unit tests in test_lpc_setup.py."
+    hash: 77fa7
+    reason: Per-character LPC credits CSV/TXT export for example characters is verified
+      by unit tests in test_lpc_setup.py.
   F-FW-LPC-CLI-002-C-001:
-    hash: "e9d96"
-    reason: "Deferred to TASK-249 (standalone LPC Sprite Creator CLI E2E out of scope)."
+    hash: e9d96
+    reason: Deferred to TASK-249 (standalone LPC Sprite Creator CLI E2E out of scope).
   F-FW-LPC-CLI-002-C-002:
-    hash: "82c7e"
-    reason: "Deferred to TASK-249 (localtools/lpc-spritesheets check out of scope)."
-  # --- TASK-307 remediated developer/testing/config/exception contracts (unit-tested) ---
+    hash: 82c7e
+    reason: Deferred to TASK-249 (localtools/lpc-spritesheets check out of scope).
   F-FW-ENGINE-BOOTSTRAP-001-C-004:
-    hash: "1ba84"
-    reason: "PACGameConfig discovery, from_dict, resolve_asset_path, and GameplayConfig/AssetConfig fields are verified by unit tests."
+    hash: 1ba84
+    reason: PACGameConfig discovery, from_dict, resolve_asset_path, and GameplayConfig/AssetConfig
+      fields are verified by unit tests.
   F-FW-ENGINE-BOOTSTRAP-003-C-004:
-    hash: "ff93c"
-    reason: "load_data_file BINARY_IMAGE_EXTENSIONS guard raising InvalidAssetManifestError is verified by unit tests."
+    hash: ff93c
+    reason: load_data_file BINARY_IMAGE_EXTENSIONS guard raising InvalidAssetManifestError
+      is verified by unit tests.
   F-FW-ENGINE-BOOTSTRAP-006-C-004:
-    hash: "616a3"
-    reason: "EventBus MRO polymorphic dispatch, handler exception isolation, and system event fields are verified by unit tests."
+    hash: 616a3
+    reason: EventBus MRO polymorphic dispatch, handler exception isolation, and system
+      event fields are verified by unit tests.
   F-FW-ENGINE-BOOTSTRAP-007-C-001:
-    hash: "978f6"
-    reason: "InputActionRegistry registration, KeyBinding.from_str chord parsing, and key dispatch are verified by unit tests."
+    hash: 978f6
+    reason: InputActionRegistry registration, KeyBinding.from_str chord parsing, and
+      key dispatch are verified by unit tests.
   F-FW-ENGINE-BOOTSTRAP-007-C-002:
-    hash: "e98b4"
-    reason: "ControlsConfig.keybindings default shortcuts and declarative overrides are verified by unit tests."
+    hash: e98b4
+    reason: ControlsConfig.keybindings default shortcuts and declarative overrides
+      are verified by unit tests.
   F-FW-ENGINE-BOOTSTRAP-008-C-001:
-    hash: "3c548"
-    reason: "EngineError public exception hierarchy inheritance contracts are verified by unit tests."
+    hash: 3c548
+    reason: EngineError public exception hierarchy inheritance contracts are verified
+      by unit tests.
   F-FW-UI-HUD-005-C-003:
-    hash: "189c0"
-    reason: "UIComponentNotFoundError exception contract is verified by unit tests."
+    hash: 189c0
+    reason: UIComponentNotFoundError exception contract is verified by unit tests.
   F-FW-UI-HUD-006-C-001:
-    hash: "498ef"
-    reason: "SceneDebugRenderer walkbox/hotspot/obstacle overlay drawing is verified by unit tests."
+    hash: 498ef
+    reason: SceneDebugRenderer walkbox/hotspot/obstacle overlay drawing is verified
+      by unit tests.
   F-FW-UI-HUD-006-C-002:
-    hash: "79bc1"
-    reason: "WindowLifecycleCoordinator pause/fullscreen/quit/modal event wiring is verified by unit tests."
+    hash: 79bc1
+    reason: WindowLifecycleCoordinator pause/fullscreen/quit/modal event wiring is
+      verified by unit tests.
   F-FW-NARRATIVE-CUTSCENES-001-C-004:
-    hash: "0e25a"
-    reason: "InkRunner.choose_choice index validation and continuation draining are verified by unit tests."
+    hash: 0e25a
+    reason: InkRunner.choose_choice index validation and continuation draining are
+      verified by unit tests.
   F-FW-NARRATIVE-CUTSCENES-005-C-007:
-    hash: "a6fa7"
-    reason: "CutsceneRunner stop_cutscene/skip_cutscene and CutsceneStartRequestedEvent subscription are verified by unit tests."
+    hash: a6fa7
+    reason: CutsceneRunner stop_cutscene/skip_cutscene and CutsceneStartRequestedEvent
+      subscription are verified by unit tests.
   F-FW-SCENE-RENDERING-001-C-004:
-    hash: "0277e"
-    reason: "SceneModel initial_cutscene auto-start and SceneTransitionCoordinator preview isolation/camera bounds are verified by unit tests."
+    hash: 0277e
+    reason: SceneModel initial_cutscene auto-start and SceneTransitionCoordinator
+      preview isolation/camera bounds are verified by unit tests.
   F-FW-SCENE-RENDERING-001-C-005:
-    hash: "7a283"
-    reason: "SceneNotFoundError and ActionNotAvailableError exception contracts are verified by unit tests."
+    hash: 7a283
+    reason: SceneNotFoundError and ActionNotAvailableError exception contracts are
+      verified by unit tests.
   F-FW-SCENE-RENDERING-002-C-004:
-    hash: "be296"
-    reason: "evaluate_condition 'not' negation and GameContext has_<item> inventory fallback are verified by unit tests."
+    hash: be296
+    reason: evaluate_condition 'not' negation and GameContext has_<item> inventory
+      fallback are verified by unit tests.
   F-FW-SCENE-RENDERING-005-C-004:
-    hash: "ecfb6"
-    reason: "SpriteSheetAnimationProvider protocol and AnimationAction enum exports are verified by unit tests."
+    hash: ecfb6
+    reason: SpriteSheetAnimationProvider protocol and AnimationAction enum exports
+      are verified by unit tests.
   F-FW-INTERACTION-INVENTORY-001-C-004:
-    hash: "d3bcd"
-    reason: "HotspotError exception contract is verified by unit tests."
+    hash: d3bcd
+    reason: HotspotError exception contract is verified by unit tests.
   F-FW-INTERACTION-INVENTORY-004-C-005:
-    hash: "76f69"
-    reason: "ItemModel icon/name_key fields and InventoryError contract are verified by unit tests."
+    hash: 76f69
+    reason: ItemModel icon/name_key fields and InventoryError contract are verified
+      by unit tests.
   F-FW-SAVEGAME-002-C-005:
-    hash: "952a4"
-    reason: "SaveGameError, SaveSlotNotFoundError, and SaveGameCorruptedError hierarchy is verified by unit tests."
+    hash: 952a4
+    reason: SaveGameError, SaveSlotNotFoundError, and SaveGameCorruptedError hierarchy
+      is verified by unit tests.
   F-FW-I18N-002-C-003:
-    hash: "3eb12"
-    reason: "I18nConfig.fallback_language resolution is verified by unit tests."
-  # --- FW-TESTING (pytest plugin & content validators verified by unit tests) ---
+    hash: 3eb12
+    reason: I18nConfig.fallback_language resolution is verified by unit tests.
   F-FW-TESTING-001-C-001:
-    hash: "d197e"
-    reason: "pytest plugin CLI options and fixtures are verified by unit tests."
+    hash: d197e
+    reason: pytest plugin CLI options and fixtures are verified by unit tests.
   F-FW-TESTING-001-C-002:
-    hash: "05030"
-    reason: "pytest_collect_file auto-discovery and PACComplianceFile/Item collection are verified by unit tests."
+    hash: '05030'
+    reason: pytest_collect_file auto-discovery and PACComplianceFile/Item collection
+      are verified by unit tests.
   F-FW-TESTING-001-C-003:
-    hash: "894ca"
-    reason: "Explicit --pac-game-root override and pytest_collection_modifyitems deduplication are verified by unit tests."
+    hash: 894ca
+    reason: Explicit --pac-game-root override and pytest_collection_modifyitems deduplication
+      are verified by unit tests.
   F-FW-TESTING-002-C-001:
-    hash: "e74f4"
-    reason: "validate_game_config_paths and validate_asset_catalog are verified by unit tests."
+    hash: e74f4
+    reason: validate_game_config_paths and validate_asset_catalog are verified by
+      unit tests.
   F-FW-TESTING-002-C-002:
-    hash: "c52ea"
-    reason: "validate_scene_drawing_ids is verified by unit tests."
+    hash: c52ea
+    reason: validate_scene_drawing_ids is verified by unit tests.
   F-FW-TESTING-002-C-003:
-    hash: "b3941"
-    reason: "validate_item_narrative_duality is verified by unit tests."
+    hash: b3941
+    reason: validate_item_narrative_duality is verified by unit tests.
   F-FW-TESTING-002-C-004:
-    hash: "39889"
-    reason: "validate_ink_knots, validate_scene_visible_if_variables, and validate_ink_story_freshness are verified by unit tests."
+    hash: '39889'
+    reason: validate_ink_knots, validate_scene_visible_if_variables, and validate_ink_story_freshness
+      are verified by unit tests.
   F-FW-TESTING-002-C-005:
-    hash: "912b0"
-    reason: "validate_ink_knots and check_unreferenced_ink_knots item combination Ink knot coverage is verified by unit tests."
+    hash: 912b0
+    reason: validate_ink_knots and check_unreferenced_ink_knots item combination Ink
+      knot coverage is verified by unit tests.
   F-FW-TESTING-002-C-006:
-    hash: "102c5"
-    reason: "validate_object_sheet_manifests (DOC-OBJ-001) is verified by unit tests."
+    hash: 102c5
+    reason: validate_object_sheet_manifests (DOC-OBJ-001) is verified by unit tests.
   F-FW-TESTING-002-C-007:
-    hash: "5fc2d"
-    reason: "validate_sprite_manifests (DOC-SPR-001) is verified by unit tests."
+    hash: 5fc2d
+    reason: validate_sprite_manifests (DOC-SPR-001) is verified by unit tests.
   F-FW-TESTING-002-C-008:
-    hash: "64852"
-    reason: "validate_parallax_layer_coverage (DOC-PRX-001) is verified by unit tests."
+    hash: '64852'
+    reason: validate_parallax_layer_coverage (DOC-PRX-001) is verified by unit tests.
   F-FW-TESTING-002-C-009:
-    hash: "28bba"
-    reason: "validate_ink_knots and check_unreferenced_ink_knots ItemModel.look_action and fallback_look_payload coverage is verified by unit tests."
+    hash: 28bba
+    reason: validate_ink_knots and check_unreferenced_ink_knots ItemModel.look_action
+      and fallback_look_payload coverage is verified by unit tests.
   F-FW-TESTING-003-C-001:
-    hash: "6d74c"
-    reason: "validate_i18n_no_duplicate_keys is verified by unit tests."
+    hash: 6d74c
+    reason: validate_i18n_no_duplicate_keys is verified by unit tests.
   F-FW-TESTING-003-C-002:
-    hash: "cd32e"
-    reason: "validate_i18n_values_and_placeholders is verified by unit tests."
+    hash: cd32e
+    reason: validate_i18n_values_and_placeholders is verified by unit tests.
   F-FW-TESTING-003-C-003:
-    hash: "f0f7b"
-    reason: "validate_i18n_key_references is verified by unit tests."
+    hash: f0f7b
+    reason: validate_i18n_key_references is verified by unit tests.
   F-FW-TESTING-004-C-001:
-    hash: "3661d"
-    reason: "PACContentAdvisoryWarning non-blocking emission and -W error promotion are verified by unit tests."
+    hash: 3661d
+    reason: PACContentAdvisoryWarning non-blocking emission and -W error promotion
+      are verified by unit tests.
   F-FW-TESTING-004-C-002:
-    hash: "c1e6d"
-    reason: "check_content_file_size_advisories is verified by unit tests."
+    hash: c1e6d
+    reason: check_content_file_size_advisories is verified by unit tests.
   F-FW-TESTING-004-C-003:
-    hash: "b1e3b"
-    reason: "check_orphan_i18n_keys, namespace alignment, identical-to-default, and unreferenced Ink knot advisories are verified by unit tests."
+    hash: b1e3b
+    reason: check_orphan_i18n_keys, namespace alignment, identical-to-default, and
+      unreferenced Ink knot advisories are verified by unit tests.
   F-FW-TESTING-004-C-004:
-    hash: "c8c3c"
-    reason: "check_parallax_layer_coverage_advisories (ADV-PRX-001) is verified by unit tests."
+    hash: c8c3c
+    reason: check_parallax_layer_coverage_advisories (ADV-PRX-001) is verified by
+      unit tests.
   F-FW-TESTING-005-C-001:
-    hash: "46a66"
-    reason: "Auto-detection of pre-production lifecycle compliance items in PACComplianceFile when <game_root>/doc/ exists is verified by unit tests."
+    hash: 46a66
+    reason: Auto-detection of pre-production lifecycle compliance items in PACComplianceFile
+      when <game_root>/doc/ exists is verified by unit tests.
   F-FW-TESTING-005-C-002:
-    hash: "efb16"
-    reason: "validate_game_scope_config_sync (PRE-CFG-001) is verified by unit tests."
+    hash: efb16
+    reason: validate_game_scope_config_sync (PRE-CFG-001) is verified by unit tests.
   F-FW-TESTING-005-C-003:
-    hash: "a2d9e"
-    reason: "validate_preproduction_puzzle_sync (PRE-PUZ-001) is verified by unit tests."
+    hash: a2d9e
+    reason: validate_preproduction_puzzle_sync (PRE-PUZ-001) is verified by unit tests.
   F-FW-TESTING-005-C-004:
-    hash: "b5fce"
-    reason: "validate_asset_tracker_scene_coverage (PRE-TRK-001) is verified by unit tests."
+    hash: b5fce
+    reason: validate_asset_tracker_scene_coverage (PRE-TRK-001) is verified by unit
+      tests.
   F-FW-TESTING-005-C-005:
-    hash: "48531"
-    reason: "validate_storyboard_bundle_sync (PRE-STB-001) is verified by unit tests."
+    hash: '48531'
+    reason: validate_storyboard_bundle_sync (PRE-STB-001) is verified by unit tests.
   F-FW-TESTING-005-C-006:
-    hash: "fc3a3"
-    reason: "validate_lpc_sprite_credits (PRE-LPC-001) is verified by unit tests."
+    hash: fc3a3
+    reason: validate_lpc_sprite_credits (PRE-LPC-001) is verified by unit tests.

@@ -29,10 +29,9 @@ class TestSceneManager:
         drawing = scene.scenery.drawings[0]
         assert drawing.draw_type == "static_img_object"
         assert drawing.image == "objects/static_box.png"
-        assert drawing.drawbox is not None
-        assert drawing.drawbox.bottom_left.y == 65
-        assert drawing.drawbox.top_right.x == 270
-        assert drawing.drawbox.top_right.y == 213
+        assert drawing.position == PixelPoint(x=260, y=65)
+        assert drawing.width == 20
+        assert drawing.height == 148
         assert drawing.anchor_offset_y is None
         assert drawing.elevation is None
 
@@ -125,7 +124,6 @@ class TestSceneManager:
         sm.register_entity(entity_id="ent_blocker", entity=mock_entity)
         scene.scenery.drawings[1].id = "ent_blocker"
         scene.scenery.drawings[1].blocks_movement = True
-        scene.scenery.drawings[1].drawbox = None
         obstacles2 = sm.get_active_obstacles()
         assert len(obstacles2) == 2
 
@@ -160,9 +158,8 @@ class TestSceneManager:
         assert sm.current_scene_bundle_dir == explicit_bundle.resolve()
 
     def test_static_image_elevation_keeps_obstacle_ground_pivot_and_shifts_hitbox(self) -> None:
-        """Verify static_image elevation does not shift obstacle ground pivot and shifts fallback drawbox hitbox."""
+        """Verify static_image elevation does not shift obstacle ground pivot and shifts fallback hitbox."""
         from pacframework.core.interactions.models import EmbeddedHotspotModel
-        from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
         from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
@@ -171,7 +168,9 @@ class TestSceneManager:
             id="floating_sign",
             type="static_img_object",
             image="assets/objects/sign.png",
-            drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=140, y=90)),
+            position=PixelPoint(x=120, y=58),
+            width=40,
+            height=40,
             anchor_offset_y=8,
             elevation=50,
             blocks_movement=True,
@@ -182,12 +181,12 @@ class TestSceneManager:
 
         obstacles = sm.get_active_obstacles()
         assert len(obstacles) == 1
-        # Ground pivot must be 50 + 8 = 58 (unaffected by elevation=50); depth_y=20 -> y in [48, 68]
+        # Ground pivot is position.y = 58 (unaffected by elevation=50); depth_y=20 -> y in [48, 68]
         ys = [pt.y for pt in obstacles[0].vertices]
         assert min(ys) == pytest.approx(48.0)
         assert max(ys) == pytest.approx(68.0)
 
-        # Fallback drawbox hitbox must be shifted vertically by +elevation (+50) -> y in [100, 140]
+        # Fallback hitbox is shifted vertically by +elevation (+50) -> min_y = 58 + 50 - 8 = 100, max_y = 140
         assert sm._check_drawing_hotspot(drawing=drawing, target_point=Point(x=120.0, y=60.0)) is None
         hit = sm._check_drawing_hotspot(drawing=drawing, target_point=Point(x=120.0, y=120.0))
         assert hit is not None

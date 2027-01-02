@@ -9,7 +9,7 @@ from PySide6.QtGui import QColor, QImage
 
 from pacdesigner.canvaspane.drawing.animated_drawing import AnimatedDrawing
 from pacdesigner.canvaspane.protocols import Drawing
-from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.navigation.geometry import Point
 
 
 @pytest.fixture
@@ -47,13 +47,11 @@ def test_animated_drawing_implements_protocol() -> None:
 @pytest.mark.trace("F-DSN-CANVAS-008")
 def test_animated_drawing_frame_zero_extraction(qapp: object, dummy_sprite_manifest: Path) -> None:
     """Verifies frame 0 preview extraction from manifest."""
-    box = BoundingBox(
-        bottom_left=Point(x=200.0, y=100.0),
-        top_right=Point(x=232.0, y=132.0),
-    )
     drawing = AnimatedDrawing(
         manifest_path=dummy_sprite_manifest,
-        drawbox=box,
+        position=Point(x=216.0, y=100.0),
+        width=32,
+        height=32,
         frame_index=0,
     )
 
@@ -78,29 +76,28 @@ def test_animated_drawing_missing_manifest_returns_none(tmp_path: Path) -> None:
 
 @pytest.mark.trace("F-DSN-CANVAS-008")
 def test_animated_drawing_properties_and_bounding_rect(qapp: object, dummy_sprite_manifest: Path) -> None:
-    """Verifies property accessors, caching, and bounding rect calculation."""
-    box = BoundingBox(
-        bottom_left=Point(x=10.0, y=20.0),
-        top_right=Point(x=50.0, y=70.0),
-    )
+    """Verifies property accessors, caching, and bottom-center bounding rect calculation."""
     drawing = AnimatedDrawing(
         manifest_path=dummy_sprite_manifest,
-        drawbox=box,
+        position=Point(x=30.0, y=20.0),
+        width=40,
+        height=50,
         draw_shadow=True,
         elevation=15.0,
-        anchor_offset_y=5.0,
+        anchor_offset_y=0.0,
         frame_index=1,
     )
 
     assert drawing.draw_shadow is True
     assert drawing.elevation == 15.0
-    assert drawing.anchor_offset_y == 5.0
-    assert drawing.drawbox == box
+    assert drawing.anchor_offset_y == 0.0
+    assert drawing.width == 40
+    assert drawing.height == 50
     assert drawing.manifest_path == dummy_sprite_manifest
     assert drawing.frame_index == 1
 
     rect = drawing.get_bounding_rect()
-    assert rect == QRectF(10.0, 20.0, 40.0, 50.0)
+    assert rect == QRectF(10.0, 35.0, 40.0, 50.0)
 
     # Calling get_pixmap twice exercises caching
     pix1 = drawing.get_pixmap()
@@ -110,10 +107,10 @@ def test_animated_drawing_properties_and_bounding_rect(qapp: object, dummy_sprit
 
 @pytest.mark.trace("F-DSN-CANVAS-008")
 def test_animated_drawing_fallback_bounding_rect(qapp: object, dummy_sprite_manifest: Path) -> None:
-    """Verifies bounding rect derives from pixmap when drawbox is None."""
+    """Verifies bounding rect derives from native pixmap centered on bottom-center anchor (0, 0)."""
     drawing = AnimatedDrawing(manifest_path=dummy_sprite_manifest)
     rect = drawing.get_bounding_rect()
-    assert rect == QRectF(0.0, 0.0, 32.0, 32.0)
+    assert rect == QRectF(-16.0, 0.0, 32.0, 32.0)
 
 
 @pytest.mark.trace("F-DSN-CANVAS-008")

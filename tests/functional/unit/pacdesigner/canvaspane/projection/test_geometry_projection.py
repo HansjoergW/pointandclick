@@ -12,7 +12,7 @@ from pacdesigner.canvaspane.projection.geometry_projection import project_geomet
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EntranceModel, HotspotModel
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel, WalkboxModel
 
 
@@ -93,7 +93,10 @@ def test_project_geometry_elements_target_entity_hotspot(qapp: object, tmp_path:
     target_drawable = DrawableElement(
         element_id="target_npc",
         drawing=StaticDrawing(image_path=img_path),
-        drawbox_rect=QRectF(100.0, 200.0, 40.0, 60.0),
+        pivot=QPointF(120.0, 260.0),
+        scene_ground_y=460.0,
+        base_width=40,
+        base_height=60,
         visible=True,
     )
     scene_model.add_element(element=target_drawable)
@@ -143,14 +146,18 @@ def test_project_geometry_elements_embedded_drawing_hotspot(qapp: object, tmp_pa
     target_drawable = DrawableElement(
         element_id="old_man",
         drawing=StaticDrawing(image_path=img_path),
-        drawbox_rect=QRectF(200.0, 150.0, 50.0, 70.0),
+        pivot=QPointF(225.0, 220.0),
+        scene_ground_y=500.0,
+        base_width=50,
+        base_height=70,
         visible=True,
     )
     scene_model.add_element(element=target_drawable)
 
     drawing = DrawingBaseModel(
         id="old_man",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=200, y=150), top_right=PixelPoint(x=250, y=220)),
+        width=50,
+        height=70,
         hotspot=EmbeddedHotspotModel(
             name="Old Man",
             walk_to=PixelPoint(x=190, y=150),

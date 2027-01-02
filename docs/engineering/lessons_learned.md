@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-343
+last_audited_task: TASK-344
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -81,8 +81,8 @@ last_audited_task: TASK-343
 
 ### LL-IMP-010: Reentrancy Guards on Bidirectional Canvas Handle Synchronization
 
-- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-343
-- **Tasks:** TASK-186, TASK-219, TASK-343
+- **Status:** [ESCALATE] | **Occurrences:** 4 | **Last Seen:** TASK-344
+- **Tasks:** TASK-186, TASK-219, TASK-343, TASK-344
 - **Summary:** When composite graphics items (e.g. `HotspotGraphicsItem`, `WalkboxGraphicsItem`) synchronize handle positions (`VertexHandleItem.setPos`) from external model updates, moving the handle emits `ItemPositionChange`. If handle movement callbacks trigger model updates, an infinite re-entrant cycle occurs, crashing the Qt event loop with `RecursionError: maximum recursion depth exceeded`.
 - **Actionable Rule:** Always guard programmatic handle repositioning loops with an explicit reentrancy boolean flag (`self._updating_handles = True/False`). Callbacks triggered during handle movement must exit early when the flag is set.
 - **Examples:**

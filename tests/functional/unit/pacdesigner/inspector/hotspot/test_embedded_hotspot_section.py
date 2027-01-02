@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QApplication, QSpinBox
 from pacdesigner.inspector.hotspot.embedded_hotspot_section import EmbeddedHotspotSection
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EmbeddedHotspotModel
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.models import (
     PlayerSceneModel,
@@ -30,7 +30,8 @@ def sample_context():
     """Create a DocumentContext containing a drawing with an embedded hotspot."""
     drawing = DrawingBaseModel(
         id="old_man",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=150, y=120)),
+        width=50,
+        height=70,
         hotspot=EmbeddedHotspotModel(
             name="Old Man",
             walk_to=PixelPoint(x=80, y=50),
@@ -39,7 +40,8 @@ def sample_context():
     )
     plain_drawing = DrawingBaseModel(
         id="plain_tree",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=200, y=50), top_right=PixelPoint(x=250, y=120)),
+        width=50,
+        height=70,
         hotspot=None,
     )
     scene = SceneModel(

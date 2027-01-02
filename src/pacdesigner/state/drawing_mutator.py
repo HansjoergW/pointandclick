@@ -1,7 +1,7 @@
 """Mutators for updating drawing attributes and embedded hotspots."""
 
 from pacdesigner.state.scene_io import SceneIO
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.models import SceneModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
@@ -18,10 +18,11 @@ class DrawingMutator:
         scene: SceneModel,
         drawing_id: str,
         image: str | None = None,
-        drawbox: PixelBoundingBox | None = None,
+        position: PixelPoint | None = None,
+        base_width: int | None = None,
+        base_height: int | None = None,
         anchor_offset_y: int | None = None,
         elevation: int | None = None,
-        scale: float | None = None,
         speed: float | None = None,
         draw_shadow: bool | None = None,
         blocks_movement: bool | None = None,
@@ -34,10 +35,11 @@ class DrawingMutator:
             scene: Target SceneModel.
             drawing_id: Target drawing identifier.
             image: Optional relative asset image path.
-            drawbox: Optional BoundingBox bounds.
+            position: Optional bottom-center ground anchor for static image drawings.
+            base_width: Optional explicit integer width in virtual pixels.
+            base_height: Optional explicit integer height in virtual pixels.
             anchor_offset_y: Optional vertical anchor offset in pixels.
             elevation: Optional hover elevation above the ground plane in pixels.
-            scale: Optional visual scale factor.
             speed: Optional movement speed in pixels per second.
             draw_shadow: Optional shadow rendering flag.
             blocks_movement: Optional blocking pathfinding flag.
@@ -50,29 +52,74 @@ class DrawingMutator:
         drawing = SceneIO.find_drawing(scene=scene, drawing_id=drawing_id)
         if drawing is None:
             return False
+        cls._apply_visual_properties(
+            drawing=drawing,
+            image=image,
+            position=position,
+            base_width=base_width,
+            base_height=base_height,
+            anchor_offset_y=anchor_offset_y,
+            elevation=elevation,
+        )
+        cls._apply_motion_and_obstacle_properties(
+            drawing=drawing,
+            speed=speed,
+            draw_shadow=draw_shadow,
+            blocks_movement=blocks_movement,
+            obstacle_depth_y=obstacle_depth_y,
+            obstacle_width=obstacle_width,
+        )
+        return True
+
+    @staticmethod
+    def _apply_visual_properties(
+        *,
+        drawing: object,
+        image: str | None,
+        position: PixelPoint | None,
+        base_width: int | None,
+        base_height: int | None,
+        anchor_offset_y: int | None,
+        elevation: int | None,
+    ) -> None:
         if image is not None and isinstance(
             drawing, (StaticImageDrawingModel, MovingImageDrawingModel, AnimatedSpriteDrawingModel)
         ):
             drawing.image = image
-        if drawbox is not None:
-            drawing.drawbox = drawbox
-        if anchor_offset_y is not None:
-            drawing.anchor_offset_y = anchor_offset_y
-        if elevation is not None:
-            drawing.elevation = elevation
-        if scale is not None and isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
-            drawing.scale = scale
-        if speed is not None and isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
-            drawing.speed = speed
-        if draw_shadow is not None and isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
-            drawing.draw_shadow = draw_shadow
-        if blocks_movement is not None:
-            drawing.blocks_movement = blocks_movement
-        if obstacle_depth_y is not None:
-            drawing.obstacle_depth_y = obstacle_depth_y
-        if obstacle_width is not None:
-            drawing.obstacle_width = obstacle_width if obstacle_width > 0 else None
-        return True
+        if position is not None and isinstance(drawing, StaticImageDrawingModel):
+            drawing.position = position.model_copy(deep=True)
+        if isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            if base_width is not None:
+                drawing.width = base_width
+            if base_height is not None:
+                drawing.height = base_height
+            if anchor_offset_y is not None:
+                drawing.anchor_offset_y = anchor_offset_y
+            if elevation is not None:
+                drawing.elevation = elevation
+
+    @staticmethod
+    def _apply_motion_and_obstacle_properties(
+        *,
+        drawing: object,
+        speed: float | None,
+        draw_shadow: bool | None,
+        blocks_movement: bool | None,
+        obstacle_depth_y: int | None,
+        obstacle_width: int | None,
+    ) -> None:
+        if isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            if speed is not None:
+                drawing.speed = speed
+            if draw_shadow is not None:
+                drawing.draw_shadow = draw_shadow
+        if isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            if blocks_movement is not None:
+                drawing.blocks_movement = blocks_movement
+            if obstacle_depth_y is not None:
+                drawing.obstacle_depth_y = obstacle_depth_y
+            if obstacle_width is not None:
+                drawing.obstacle_width = obstacle_width if obstacle_width > 0 else None
 
     @classmethod
     def update_drawing_hotspot(

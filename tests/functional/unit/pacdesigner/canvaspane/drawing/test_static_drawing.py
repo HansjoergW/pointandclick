@@ -7,7 +7,7 @@ from PySide6.QtGui import QColor, QImage
 
 from pacdesigner.canvaspane.drawing.static_drawing import StaticDrawing
 from pacdesigner.canvaspane.protocols import Drawing
-from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.navigation.geometry import Point
 
 
 @pytest.fixture
@@ -29,13 +29,11 @@ def test_static_drawing_implements_protocol() -> None:
 
 @pytest.mark.trace("F-DSN-CANVAS-008")
 def test_static_drawing_framework_parity_math() -> None:
-    """Verifies math parity with framework: pos.y = BL.y + anchor_offset_y, rect.y = BL.y + elevation."""
-    box = BoundingBox(
-        bottom_left=Point(x=100.0, y=50.0),
-        top_right=Point(x=140.0, y=110.0),
-    )
+    """Verifies bottom-center anchor and elevation/anchor_offset_y math parity with framework."""
     drawing = StaticDrawing(
-        drawbox=box,
+        position=Point(x=120.0, y=55.0),
+        width=40,
+        height=60,
         draw_shadow=True,
         elevation=12.5,
         anchor_offset_y=5.0,
@@ -49,10 +47,11 @@ def test_static_drawing_framework_parity_math() -> None:
     assert drawing.anchor_offset_y == 5.0
 
     rect = drawing.get_bounding_rect()
-    assert rect.x() == 100.0
-    assert rect.y() == 62.5
-    assert rect.width() == 40.0
-    assert rect.height() == 60.0
+    assert rect.x() == pytest.approx(100.0)
+    # draw_y = 55 + 12.5 - 5.0 = 62.5
+    assert rect.y() == pytest.approx(62.5)
+    assert rect.width() == pytest.approx(40.0)
+    assert rect.height() == pytest.approx(60.0)
 
 
 @pytest.mark.trace("F-DSN-CANVAS-008")
@@ -78,14 +77,15 @@ def test_static_drawing_missing_file_returns_none(qapp: object, tmp_path: Path) 
 
 
 @pytest.mark.trace("F-DSN-CANVAS-008")
-def test_static_drawing_drawbox_property() -> None:
-    """Verifies drawbox property returns configured bounding box or None."""
+def test_static_drawing_size_properties() -> None:
+    """Verifies width/height properties return configured integer dimensions or None."""
     drawing_none = StaticDrawing()
-    assert drawing_none.drawbox is None
+    assert drawing_none.width is None
+    assert drawing_none.height is None
 
-    box = BoundingBox(bottom_left=Point(x=10.0, y=20.0), top_right=Point(x=30.0, y=40.0))
-    drawing_box = StaticDrawing(drawbox=box)
-    assert drawing_box.drawbox == box
+    drawing_sized = StaticDrawing(position=Point(x=20.0, y=20.0), width=20, height=20)
+    assert drawing_sized.width == 20
+    assert drawing_sized.height == 20
 
 
 @pytest.mark.constraint("F-DSN-CANVAS-008-C-014", hash="78394")
@@ -154,9 +154,8 @@ def test_static_drawing_applies_load_time_flip_for_standalone_and_cropped(qapp: 
 
 
 def test_static_drawing_anchor_offset_y_and_elevation_semantics() -> None:
-    """Verify compute_ground_position uses anchor_offset_y and get_bounding_rect shifts by elevation."""
-    box = BoundingBox(bottom_left=Point(x=100.0, y=50.0), top_right=Point(x=140.0, y=90.0))
-    drawing = StaticDrawing(drawbox=box, anchor_offset_y=8.0, elevation=25.0)
+    """Verify compute_ground_position returns anchor and get_bounding_rect applies elevation and anchor_offset_y."""
+    drawing = StaticDrawing(position=Point(x=120.0, y=58.0), width=40, height=40, anchor_offset_y=8.0, elevation=25.0)
 
     ground_pos = drawing.compute_ground_position()
     assert ground_pos.x == pytest.approx(120.0)

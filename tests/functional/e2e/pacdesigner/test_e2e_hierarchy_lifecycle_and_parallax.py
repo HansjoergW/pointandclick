@@ -225,9 +225,8 @@ def _verify_object_sheet_add_drawing(*, driver: DesignerAppDriver) -> None:
     created = driver.context.get_drawing(drawing_id="hier_signpost")
     assert isinstance(created, StaticImageDrawingModel)
     assert created.object_id == "signpost"
-    assert created.drawbox is not None
-    assert created.drawbox.top_right.x - created.drawbox.bottom_left.x == 30
-    assert created.drawbox.top_right.y - created.drawbox.bottom_left.y == 22
+    assert created.width is None
+    assert created.height is None
 
 
 def _verify_parallax_layer_lifecycle(*, driver: DesignerAppDriver) -> None:

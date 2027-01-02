@@ -98,6 +98,5 @@ def test_add_drawing_dialog_object_sheet_selection_and_cropped_drawbox(tmp_path:
     assert isinstance(created, StaticImageDrawingModel)
     assert created.image == "assets/objects/shop.yaml"
     assert created.object_id == "barrel"
-    assert created.drawbox is not None
-    assert created.drawbox.top_right.x - created.drawbox.bottom_left.x == 36
-    assert created.drawbox.top_right.y - created.drawbox.bottom_left.y == 28
+    assert created.width is None
+    assert created.height is None

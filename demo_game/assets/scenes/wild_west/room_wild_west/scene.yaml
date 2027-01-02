@@ -118,26 +118,26 @@ scenery:
   - id: box
     blocks_movement: false
     obstacle_depth_y: 6
-    drawbox:
-      bottom_left: [1253, 12]
-      top_right: [1294, 38]
     anchor_offset_y: 0
     type: static_img_object
     image: objects/wild_west_shop_objectsheet.yaml
     object_id: crate_with_crowbar
     flip_x: false
     flip_y: false
+    position: [1274, 12]
+    width: 41
+    height: 26
   - id: street_barrel
     blocks_movement: false
     obstacle_depth_y: 6
-    drawbox:
-      bottom_left: [157, 2]
-      top_right: [209, 35]
     anchor_offset_y: -4
     type: static_img_object
     image: objects/wild_west_shop_objectsheet.yaml
     object_id: large_barrel
     flip_x: false
     flip_y: false
+    position: [183, -2]
+    width: 52
+    height: 33
 hotspots: []
 cutscenes: {}

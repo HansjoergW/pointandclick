@@ -11,7 +11,7 @@ from pacdesigner.hierarchy.add_drawing_dialog import AddDrawingDialog
 from pacdesigner.hierarchy.scene_tree_model import SceneTreeModel
 from pacdesigner.hierarchy.scene_tree_view import SceneTreeView
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
@@ -22,7 +22,9 @@ def test_scene_tree_view_delete_action(qapp: QApplication) -> None:
     drawing = StaticImageDrawingModel(
         id="chest_box",
         image="box.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=10, y=10)),
+        position=PixelPoint(x=5, y=0),
+        width=10,
+        height=10,
     )
     context.scene.scenery.drawings = [drawing]
     view = SceneTreeView(context=context)

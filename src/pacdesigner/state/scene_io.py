@@ -141,10 +141,10 @@ class SceneIO:
         Returns:
             Dictionary payload ready for YAML dumping.
         """
-        data = scene.model_dump(exclude_none=True, by_alias=True)
+        data = scene.model_dump(mode="json", exclude_none=True, by_alias=True)
         if scene.scenery and scene.scenery.drawings:
             data["scenery"]["drawings"] = [
-                d.model_dump(exclude_none=True, by_alias=True) for d in scene.scenery.drawings
+                d.model_dump(mode="json", exclude_none=True, by_alias=True) for d in scene.scenery.drawings
             ]
         return cls._transform_coordinates_to_flow(data=data)
 
@@ -157,7 +157,7 @@ class SceneIO:
 
             transformed_dict: dict[str, Any] = {}
             for k, v in data.items():
-                if k in ("walkbox", "polygon", "drawbox", "waypoints") and isinstance(v, (dict, list)):
+                if k in ("walkbox", "polygon", "waypoints") and isinstance(v, (dict, list)):
                     if isinstance(v, dict) and "vertices" in v and isinstance(v["vertices"], list):
                         transformed_dict[k] = [cls._transform_coordinates_to_flow(data=item) for item in v["vertices"]]
                     elif isinstance(v, list):

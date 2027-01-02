@@ -3,7 +3,7 @@
 from pydantic import BaseModel, Field
 
 from pacframework.core.interactions.models import EmbeddedHotspotModel
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 
 
 class DrawingBaseModel(BaseModel):
@@ -20,15 +20,22 @@ class DrawingBaseModel(BaseModel):
         default=6, description="Vertical depth (+/- depth_y / 2) of the blocking footprint around ground pivot."
     )
     obstacle_width: int | None = Field(
-        default=None, description="Optional explicit width of the blocking footprint. Defaults to drawbox/entity width."
+        default=None, description="Optional explicit width of the blocking footprint. Defaults to drawing/entity width."
     )
-    drawbox: PixelBoundingBox | None = Field(
-        default=None, description="Optional bounding box coordinates for static drawings."
+    width: int | None = Field(
+        default=None,
+        gt=0,
+        description="Optional explicit width in integer virtual pixels (> 0); None uses native asset/frame width.",
+    )
+    height: int | None = Field(
+        default=None,
+        gt=0,
+        description="Optional explicit height in integer virtual pixels (> 0); None uses native asset/frame height.",
     )
     anchor_offset_y: int | None = Field(
         default=None,
         description=(
-            "Optional vertical pixels from bottom of frame/drawbox to the object's ground-contact base line; "
+            "Optional vertical pixels from bottom of frame/image to the object's ground-contact base line; "
             "None inherits from Sprite-Sheet Manifest defaults (or 0 for static/moving images)."
         ),
     )
@@ -43,6 +50,14 @@ class DrawingBaseModel(BaseModel):
         default=None, description="Optional embedded interaction/hotspot configuration for this drawing."
     )
     model_config = {"populate_by_name": True}
+
+    def get_ground_position(self) -> PixelPoint | None:
+        """Return the static bottom-center ground anchor position when applicable.
+
+        Returns:
+            PixelPoint ground anchor for static drawings, or None for movement-driven drawings.
+        """
+        return None
 
 
 class PerspectiveScalingModel(BaseModel):

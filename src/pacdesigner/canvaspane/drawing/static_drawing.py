@@ -5,8 +5,9 @@ from pathlib import Path
 from PySide6.QtCore import QRectF
 from PySide6.QtGui import QPixmap, QTransform
 
-from pacframework.core.navigation.geometry import BoundingBox, Point
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox
+from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.pixel_geometry import PixelPoint
+from pacframework.rendering.layout import calculate_entity_sprite_rect
 
 
 class StaticDrawing:
@@ -17,7 +18,9 @@ class StaticDrawing:
         *,
         image_path: Path | str | None = None,
         source_rect: tuple[int, int, int, int] | None = None,
-        drawbox: PixelBoundingBox | BoundingBox | None = None,
+        position: PixelPoint | Point | None = None,
+        width: int | None = None,
+        height: int | None = None,
         draw_shadow: bool = False,
         anchor_offset_y: float = 0.0,
         elevation: float = 0.0,
@@ -29,18 +32,22 @@ class StaticDrawing:
         Args:
             image_path: Optional path to the static image asset.
             source_rect: Optional (x, y, width, height) top-left crop region for Object Sheet sub-regions.
-            drawbox: Optional canonical framework PixelBoundingBox or BoundingBox.
+            position: Optional bottom-center ground anchor coordinate.
+            width: Optional explicit target width in integer virtual pixels (None = native).
+            height: Optional explicit target height in integer virtual pixels (None = native).
             draw_shadow: Whether to render ground drop shadow.
-            anchor_offset_y: Vertical pixels from bottom of drawbox/image to ground-contact base line.
+            anchor_offset_y: Vertical pixels from bottom of image to ground-contact base line.
             elevation: Hover height in unscaled virtual pixels above the ground plane.
             flip_x: Whether to mirror the loaded pixmap horizontally at load time.
             flip_y: Whether to mirror the loaded pixmap vertically at load time.
         """
         self._image_path: Path | None = Path(image_path) if image_path is not None else None
         self._source_rect: tuple[int, int, int, int] | None = source_rect
-        self._drawbox: BoundingBox | None = (
-            drawbox.to_bounding_box() if isinstance(drawbox, PixelBoundingBox) else drawbox
+        self._position: Point = (
+            Point(x=float(position.x), y=float(position.y)) if position is not None else Point(x=0.0, y=0.0)
         )
+        self._width: int | None = width
+        self._height: int | None = height
         self._draw_shadow: bool = draw_shadow
         self._anchor_offset_y: float = float(anchor_offset_y)
         self._elevation: float = float(elevation)
@@ -65,7 +72,7 @@ class StaticDrawing:
 
     @property
     def anchor_offset_y(self) -> float:
-        """Vertical pixels from bottom of drawbox/image to ground-contact base line."""
+        """Vertical pixels from bottom of image to ground-contact base line."""
         return self._anchor_offset_y
 
     @property
@@ -74,9 +81,14 @@ class StaticDrawing:
         return self._elevation
 
     @property
-    def drawbox(self) -> BoundingBox | None:
-        """Canonical framework bounding box, if configured."""
-        return self._drawbox
+    def width(self) -> int | None:
+        """Optional explicit width in integer virtual pixels."""
+        return self._width
+
+    @property
+    def height(self) -> int | None:
+        """Optional explicit height in integer virtual pixels."""
+        return self._height
 
     @property
     def image_path(self) -> Path | None:
@@ -89,40 +101,30 @@ class StaticDrawing:
         return self._source_rect
 
     def compute_ground_position(self) -> Point:
-        """Calculates canonical ground position with framework parity.
-
-        Math parity with pacframework.rendering.drawables.static_image:
-        width = top_right.x - bottom_left.x
-        pos = Point(x = bottom_left.x + width / 2.0, y = bottom_left.y + anchor_offset_y)
-
-        Returns:
-            Computed framework Point in scene coordinates.
-        """
-        if self._drawbox is not None:
-            width = float(self._drawbox.top_right.x - self._drawbox.bottom_left.x)
-            return Point(
-                x=float(self._drawbox.bottom_left.x) + width / 2.0,
-                y=float(self._drawbox.bottom_left.y) + self._anchor_offset_y,
-            )
-        return Point(x=0.0, y=0.0)
+        """Return canonical bottom-center ground position with framework parity."""
+        return Point(x=self._position.x, y=self._position.y)
 
     def get_bounding_rect(self) -> QRectF:
-        """Returns visual bounding rectangle in scene coordinates.
-
-        Returns:
-            QRectF matching drawbox bounds if present, or pixmap dimension bounds.
-        """
-        if self._drawbox is not None:
-            x = float(self._drawbox.bottom_left.x)
-            y = float(self._drawbox.bottom_left.y) + self._elevation
-            w = float(self._drawbox.top_right.x - self._drawbox.bottom_left.x)
-            h = float(self._drawbox.top_right.y - self._drawbox.bottom_left.y)
-            return QRectF(x, y, w, h)
-
+        """Return visual bounding rectangle in bottom-left game coordinates."""
         pix = self.get_pixmap()
-        if pix is not None and not pix.isNull():
-            return QRectF(0.0, 0.0, float(pix.width()), float(pix.height()))
-        return QRectF(0.0, 0.0, 0.0, 0.0)
+        native_w = float(pix.width()) if pix is not None and not pix.isNull() else float(self._width or 0)
+        native_h = float(pix.height()) if pix is not None and not pix.isNull() else float(self._height or 0)
+        if native_w <= 0.0 or native_h <= 0.0:
+            return QRectF(0.0, 0.0, 0.0, 0.0)
+
+        sx = (float(self._width) / native_w) if self._width is not None else 1.0
+        sy = (float(self._height) / native_h) if self._height is not None else 1.0
+        draw_x, draw_y, draw_w, draw_h = calculate_entity_sprite_rect(
+            x=self._position.x,
+            y=self._position.y,
+            frame_width=native_w,
+            frame_height=native_h,
+            scale_x=sx,
+            scale_y=sy,
+            anchor_offset_y=self._anchor_offset_y,
+            elevation=self._elevation,
+        )
+        return QRectF(draw_x, draw_y, draw_w, draw_h)
 
     @staticmethod
     def _apply_pixmap_flip(*, pixmap: QPixmap, flip_x: bool, flip_y: bool) -> QPixmap:

@@ -10,7 +10,7 @@ from pacdesigner.commands.hotspot_commands import (
     UpdateHotspotPropertyCommand,
 )
 from pacframework.core.interactions.models import HotspotModel
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.models import SceneModel
 
 
@@ -138,7 +138,9 @@ def test_embedded_hotspot_mutation_persists_on_parent_drawing() -> None:
     drawing = StaticImageDrawingModel(
         id="desk_prop",
         image="desk.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=50, y=50)),
+        position=PixelPoint(x=25, y=0),
+        width=50,
+        height=50,
         hotspot=EmbeddedHotspotModel(
             id="hs_desk",
             name="Old Desk",
@@ -176,14 +178,16 @@ def test_update_drawing_embedded_hotspot_command_redo_and_undo() -> None:
     from pacdesigner.commands.hotspot_commands import UpdateDrawingEmbeddedHotspotCommand
     from pacdesigner.state.document_context import DocumentContext
     from pacframework.core.interactions.models import EmbeddedHotspotModel
-    from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+    from pacframework.core.navigation.pixel_geometry import PixelPoint
     from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
     ctx = DocumentContext()
     drawing = StaticImageDrawingModel(
         id="old_man",
         image="man.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=50, y=50)),
+        position=PixelPoint(x=25, y=0),
+        width=50,
+        height=50,
         hotspot=EmbeddedHotspotModel(
             id="hs_man",
             name="Old Man",

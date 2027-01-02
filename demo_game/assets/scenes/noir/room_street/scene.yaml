@@ -40,27 +40,27 @@ scenery:
   - id: lantern_1
     blocks_movement: true
     obstacle_depth_y: 6
-    drawbox:
-      bottom_left: [250, 65]
-      top_right: [270, 213]
     anchor_offset_y: 0
     elevation: 0
     type: static_img_object
     image: shared/objects/lantern.png
     flip_x: false
     flip_y: false
+    position: [260, 65]
+    width: 20
+    height: 148
   - id: lantern_2
     blocks_movement: true
     obstacle_depth_y: 6
-    drawbox:
-      bottom_left: [580, 65]
-      top_right: [600, 213]
     anchor_offset_y: 0
     elevation: 0
     type: static_img_object
     image: shared/objects/lantern.png
     flip_x: false
     flip_y: false
+    position: [590, 65]
+    width: 20
+    height: 148
   - id: old_man
     blocks_movement: false
     obstacle_depth_y: 6
@@ -74,7 +74,6 @@ scenery:
       enabled: true
     type: animated_sprite
     image: shared/sprites/old_man/old_man.yaml
-    scale: 1.5
     speed: 50.0
     movement:
       type: patrol
@@ -84,6 +83,8 @@ scenery:
       mode: pingpong
     draw_shadow: true
     is_inheriting_perspective: true
+    width: 96
+    height: 96
   - id: bat
     blocks_movement: false
     obstacle_depth_y: 6
@@ -91,7 +92,6 @@ scenery:
     elevation: 110
     type: animated_sprite
     image: shared/sprites/animals/bat.yaml
-    scale: 0.7
     speed: 60.0
     movement:
       type: ellipse
@@ -101,6 +101,8 @@ scenery:
       elevation_drift: 20
     draw_shadow: false
     is_inheriting_perspective: true
+    width: 22
+    height: 22
   - id: rat
     blocks_movement: false
     obstacle_depth_y: 6
@@ -108,7 +110,6 @@ scenery:
     elevation: 0
     type: animated_sprite
     image: shared/sprites/animals/rat.yaml
-    scale: 0.8
     speed: 20.0
     movement:
       type: patrol
@@ -130,7 +131,6 @@ scenery:
     elevation: 0
     type: animated_sprite
     image: shared/sprites/objects/smoke.yaml
-    scale: 1.5
     speed: 0.0
     movement:
       type: stationary
@@ -139,6 +139,8 @@ scenery:
       fps: 4.0
     draw_shadow: false
     is_inheriting_perspective: true
+    width: 24
+    height: 24
   - id: chimney_smoke_2
     blocks_movement: false
     obstacle_depth_y: 6
@@ -146,7 +148,6 @@ scenery:
     elevation: 0
     type: animated_sprite
     image: shared/sprites/objects/smoke.yaml
-    scale: 1.5
     speed: 0.0
     movement:
       type: stationary
@@ -155,6 +156,8 @@ scenery:
       fps: 6.0
     draw_shadow: false
     is_inheriting_perspective: true
+    width: 24
+    height: 24
   - id: gem_ring
     visible_if: '!has_item_gem_ring'
     blocks_movement: false
@@ -171,7 +174,6 @@ scenery:
       enabled: true
     type: animated_sprite
     image: shared/sprites/objects/ring.yaml
-    scale: 0.1
     speed: 0.0
     movement:
       type: stationary
@@ -180,6 +182,8 @@ scenery:
       fps: 6.0
     draw_shadow: false
     is_inheriting_perspective: true
+    width: 2
+    height: 2
 audio:
   music:
     file: shared/audio/music/mystery_theme.wav

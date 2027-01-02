@@ -9,7 +9,7 @@ from PySide6.QtGui import QColor, QImage
 from pacdesigner.canvaspane.drawing.static_drawing import StaticDrawing
 from pacdesigner.canvaspane.registries.drawing_strategies import project_static_image_drawing
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
@@ -45,7 +45,9 @@ def test_project_static_image_drawing_resolves_object_sheet_subregion(qapp: obje
         type="static_img_object",
         image="assets/objects/shop_sheet.yaml",
         object_id="barrel",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=120, y=66)),
+        position=PixelPoint(x=110, y=50),
+        width=20,
+        height=16,
     )
 
     element = project_static_image_drawing(
@@ -72,7 +74,9 @@ def test_project_static_image_drawing_elevation_shifts_visual_not_ground_anchor(
         id="sign_1",
         type="static_img_object",
         image="assets/objects/sign.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=120, y=90)),
+        position=PixelPoint(x=110, y=58),
+        width=20,
+        height=40,
         anchor_offset_y=8,
         elevation=30,
     )
@@ -85,11 +89,12 @@ def test_project_static_image_drawing_elevation_shifts_visual_not_ground_anchor(
         layer_visible=True,
     )
 
-    # Ground anchor cross stays at bottom_left.y + anchor_offset_y = 58.0 (unaffected by elevation)
+    # Ground anchor cross stays at position.y = 58.0 (unaffected by elevation)
     assert element.scene_ground_y == pytest.approx(58.0)
-    # Visual drawbox rect shifts upward by +30 in scene Y -> Qt top-left Y = 480 - (50 + 30) - 40 = 360.0
-    assert element.drawbox_rect is not None
-    assert element.drawbox_rect.y() == pytest.approx(360.0)
+    # Visual rect bottom_y = 58 + 30 - 8 = 80 -> Qt top-left Y = 480 - (80 + 40) = 360.0
+    rect = element.get_bounding_rect()
+    assert rect is not None
+    assert rect.y() == pytest.approx(360.0)
     assert element.drawing.get_bounding_rect().y() == pytest.approx(80.0)
 
 
@@ -112,7 +117,9 @@ def test_project_static_image_drawing_invalid_object_id_falls_back_cleanly(qapp:
         type="static_img_object",
         image="assets/objects/shop_sheet.yaml",
         object_id="unknown_id",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=20, y=20)),
+        position=PixelPoint(x=10, y=0),
+        width=20,
+        height=20,
     )
 
     element = project_static_image_drawing(

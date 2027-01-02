@@ -524,35 +524,36 @@ class InspectorDriverMixin(InspectorVisualOverrideDriverMixin):
         QApplication.processEvents()
         self._pace("Detached audio emitter from DrawingInspector via Remove button")
 
-    def edit_drawbox_in_inspector(
+    def edit_drawing_transform_in_inspector(
         self,
         *,
-        x1: int | None = None,
-        y1: int | None = None,
-        x2: int | None = None,
-        y2: int | None = None,
+        pos_x: int | None = None,
+        pos_y: int | None = None,
+        width: int | None = None,
+        height: int | None = None,
         lock_aspect: bool | None = None,
+        reset_native: bool = False,
     ) -> None:
-        """Edit drawbox coordinate spinners and aspect-lock checkbox in DrawingInspector."""
+        """Edit unified DrawingTransformWidget controls in DrawingInspector."""
         from pacdesigner.inspector.drawing_inspector import DrawingInspector
 
         w = self._window.inspector_panel._current_widget
         assert isinstance(w, DrawingInspector)
+        tw = w._transform_widget
         if lock_aspect is not None:
-            w._aspect_lock_chk.setChecked(lock_aspect)
-        if x1 is not None:
-            w._x1_spin.setValue(x1)
-            w._x1_spin.editingFinished.emit()
-        if y1 is not None:
-            w._y1_spin.setValue(y1)
-            w._y1_spin.editingFinished.emit()
-        if x2 is not None:
-            w._x2_spin.setValue(x2)
-            w._x2_spin.editingFinished.emit()
-        if y2 is not None:
-            w._y2_spin.setValue(y2)
-            w._y2_spin.editingFinished.emit()
-        self._pace("Edited DrawingInspector drawbox coordinates")
+            tw._aspect_lock_chk.setChecked(lock_aspect)
+        for spin, val in (
+            (tw._pos_x_spin, pos_x),
+            (tw._pos_y_spin, pos_y),
+            (tw._width_spin, width),
+            (tw._height_spin, height),
+        ):
+            if val is not None:
+                spin.setValue(val)
+                spin.editingFinished.emit()
+        if reset_native:
+            tw._reset_native_btn.click()
+        self._pace("Edited DrawingInspector unified transform controls")
 
     def edit_patrol_movement_in_inspector(self, *, mode: str | None = None, add_waypoint: bool = False) -> None:
         """Edit PatrolMovementSection traversal mode and waypoints via live Qt widgets."""

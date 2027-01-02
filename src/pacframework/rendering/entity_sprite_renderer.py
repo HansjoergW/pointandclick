@@ -73,7 +73,7 @@ class EntitySpriteRenderer:
         return None
 
     @classmethod
-    def _draw_animated_sprite(cls, *, entity: MovingEntity, current_scale: float) -> bool:
+    def _draw_animated_sprite(cls, *, entity: MovingEntity) -> bool:
         if not entity.animator:
             return False
 
@@ -88,12 +88,17 @@ class EntitySpriteRenderer:
             entity.animator = None
             return False
 
+        scale_x, scale_y = entity.resolve_effective_scale(
+            native_width=float(entity.frame_width),
+            native_height=float(entity.frame_height),
+        )
         draw_x, draw_y, draw_width, draw_height = calculate_entity_sprite_rect(
             x=entity.x,
             y=entity.y,
             frame_width=float(entity.frame_width),
             frame_height=float(entity.frame_height),
-            scale=current_scale,
+            scale_x=scale_x,
+            scale_y=scale_y,
             anchor_offset_y=float(entity.anchor_offset_y),
             elevation=float(entity.elevation),
             render_y_offset=float(entity.render_y_offset),
@@ -132,7 +137,7 @@ class EntitySpriteRenderer:
             scale_factor = (current_scale / entity.scale) if entity.scale > 0 else 1.0
 
             cls._draw_shadow(entity=entity, scale_factor=scale_factor)
-            drawn = cls._draw_animated_sprite(entity=entity, current_scale=current_scale)
+            drawn = cls._draw_animated_sprite(entity=entity)
             if not drawn:
                 cls._draw_vector_fallback(entity=entity, scale_factor=scale_factor)
         except RuntimeError as e:

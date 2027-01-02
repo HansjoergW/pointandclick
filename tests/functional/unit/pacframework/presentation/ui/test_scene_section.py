@@ -4,7 +4,7 @@ from tests.support.paths import SUPPORT_RESOURCES_DIR
 from pacframework.core.events import HotspotClickedEvent
 from pacframework.core.events.bus import EventBus
 from pacframework.core.navigation.geometry import Dimension, Point
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel, WalkboxModel
 from pacframework.core.scene.scene_manager import SceneManager
@@ -74,17 +74,17 @@ class TestSceneSection:
                     StaticImageDrawingModel(
                         type="static_img_object",
                         image="assets/objects/lantern.png",
-                        drawbox=PixelBoundingBox(
-                            bottom_left=PixelPoint(x=250, y=65), top_right=PixelPoint(x=270, y=213)
-                        ),
+                        position=PixelPoint(x=260, y=65),
+                        width=20,
+                        height=148,
                         anchor_offset_y=0,
                     ),
                     StaticImageDrawingModel(
                         type="static_img_object",
                         image="assets/objects/lantern.png",
-                        drawbox=PixelBoundingBox(
-                            bottom_left=PixelPoint(x=500, y=55), top_right=PixelPoint(x=520, y=203)
-                        ),
+                        position=PixelPoint(x=510, y=55),
+                        width=20,
+                        height=148,
                         anchor_offset_y=0,
                     ),
                 ],
@@ -96,7 +96,9 @@ class TestSceneSection:
         custom_drawing = StaticImageDrawingModel(
             type="static_img_object",
             image="assets/objects/lantern.png",
-            drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=125), top_right=PixelPoint(x=120, y=200)),
+            position=PixelPoint(x=110, y=125),
+            width=20,
+            height=75,
             anchor_offset_y=0,
         )
         sm.current_scene.scenery.drawings.append(custom_drawing)

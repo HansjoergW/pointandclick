@@ -119,20 +119,24 @@ def test_drawable_element_properties_and_rendering(qapp: object, sample_sprite_f
 
 
 @pytest.mark.trace("F-DSN-CANVAS-008")
-def test_drawable_element_drawbox_rect_rendering(qapp: object, sample_sprite_file: Path) -> None:
-    """Verifies DrawableElement draws into drawbox_rect when specified."""
-    from PySide6.QtCore import QRectF
-
-    drawing = StaticDrawing(image_path=sample_sprite_file)
-    drawbox_rect = QRectF(50.0, 60.0, 100.0, 120.0)
+def test_drawable_element_explicit_size_rendering(qapp: object, sample_sprite_file: Path) -> None:
+    """Verifies DrawableElement draws with explicit integer base_width and base_height."""
+    drawing = StaticDrawing(image_path=sample_sprite_file, width=100, height=120)
     element = DrawableElement(
         element_id="scenery_1",
         drawing=drawing,
         ground_y=180.0,
         pivot=QPointF(100.0, 180.0),
-        drawbox_rect=drawbox_rect,
+        scene_ground_y=120.0,
+        base_width=100,
+        base_height=120,
     )
-    assert element.drawbox_rect == drawbox_rect
+    assert element.base_width == 100
+    assert element.base_height == 120
+    rect = element.get_bounding_rect()
+    assert rect is not None
+    assert rect.width() == pytest.approx(100.0)
+    assert rect.height() == pytest.approx(120.0)
 
     target_img = QImage(300, 300, QImage.Format.Format_ARGB32)
     painter = QPainter(target_img)
@@ -153,24 +157,29 @@ def test_drawable_element_layout_delegation(
         y: float,
         frame_width: float,
         frame_height: float,
-        scale: float,
+        scale: float = 1.0,
+        scale_x: float | None = None,
+        scale_y: float | None = None,
         anchor_offset_y: float = 0.0,
         elevation: float = 0.0,
         render_y_offset: float = 0.0,
     ) -> tuple[float, float, float, float]:
+        eff_sx = scale_x if scale_x is not None else scale
+        eff_sy = scale_y if scale_y is not None else scale
         called_layout.append(
             {
                 "x": x,
                 "y": y,
                 "frame_width": frame_width,
                 "frame_height": frame_height,
-                "scale": scale,
+                "scale": eff_sx,
+                "scale_y": eff_sy,
                 "anchor_offset_y": anchor_offset_y,
                 "elevation": elevation,
                 "render_y_offset": render_y_offset,
             }
         )
-        return x - (frame_width * scale / 2.0), y, frame_width * scale, frame_height * scale
+        return x - (frame_width * eff_sx / 2.0), y, frame_width * eff_sx, frame_height * eff_sy
 
     monkeypatch.setattr(
         "pacdesigner.canvaspane.elements.drawable_element.calculate_entity_sprite_rect",
@@ -211,15 +220,14 @@ def test_drawable_element_layout_delegation(
 @pytest.mark.trace("F-DSN-CANVAS-009")
 def test_drawable_element_guide_pane_features(qapp: object, sample_sprite_file: Path) -> None:
     """Verifies GuidePane anchor crosshair, obstacle footprint hatching, and animated frame."""
-    from PySide6.QtCore import QRectF
-
     drawing = StaticDrawing(image_path=sample_sprite_file)
     gizmo = StubMovementGizmo()
     elem = DrawableElement(
         element_id="crate_obstacle",
         drawing=drawing,
         movement=gizmo,
-        drawbox_rect=QRectF(10.0, 10.0, 50.0, 50.0),
+        base_width=50,
+        base_height=50,
         blocks_movement=True,
         is_animated=True,
         visible=True,

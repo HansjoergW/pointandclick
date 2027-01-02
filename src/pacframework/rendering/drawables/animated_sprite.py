@@ -29,7 +29,6 @@ class AnimatedSpriteDrawingModel(DrawingBaseModel):
 
     draw_type: Literal["animated_sprite"] = Field(default="animated_sprite", alias="type")
     image: str = Field(description="Relative path to the character spritesheet png or json.")
-    scale: float = Field(default=1.5, description="Visual scale factor of the character/sprite.")
     speed: float = Field(default=100.0, description="Movement speed in pixels per second.")
     movement: Any = Field(description="Movement configuration pattern.")
     draw_shadow: bool | None = Field(
@@ -174,7 +173,9 @@ class AnimatedSpriteDrawable(BaseDrawable):
         self.entity = MovingEntity(
             position=start_pos,
             speed=self.model.speed,
-            scale=self.model.scale,
+            scale=1.0,
+            base_width=self.model.width,
+            base_height=self.model.height,
             anchor_offset_y=float(resolved_visuals.anchor_offset_y),
             elevation=float(resolved_visuals.elevation),
             animator=animator,

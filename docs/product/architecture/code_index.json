@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-02T09:00:34.433318+00:00",
+  "generated_at": "2027-01-02T09:53:51.161822+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -865,7 +865,7 @@
     "src/pacframework/core/scene/drawings.py": {
       "summary": "Base drawing data models for scenes and scenery.",
       "layer": "core",
-      "hash": "sha256:e51bda9b0b2647d48cb45bfdafa1ec7f80da7077e6fd0f4867f8709d7be27bad",
+      "hash": "sha256:da7216db56eeb8dce9cf3c0fab56d98c88a855337c3820224d262eef0c9c51a2",
       "symbols": [
         "DrawingBaseModel",
         "PerspectiveScalingModel",
@@ -875,7 +875,7 @@
     "src/pacframework/core/scene/entities.py": {
       "summary": "Character classes — Manages positioning, movement, animations, and rendering.",
       "layer": "core",
-      "hash": "sha256:3f27fe2e2b30090ac04d885147dba249cb404f1d2243830f9ddc70004ba6b434",
+      "hash": "sha256:41384abe1de2edfe7a2c8aa65b1e39e68208aab0e1d53569f02c0bea3fb8eade",
       "symbols": [
         "Entity",
         "MovingEntity",
@@ -910,7 +910,7 @@
     "src/pacframework/core/scene/scene_manager.py": {
       "summary": "Scene Manager — Manages the state of the active gameplay scene.",
       "layer": "core",
-      "hash": "sha256:e95580aa393a4e64720b7913839b562c86303ed0c82c330aed2d6200087603f8",
+      "hash": "sha256:ca102050de3e2b49795e0bd0fa2e32d18eb69d0f60329d6075ba20de960087f6",
       "symbols": [
         "SceneManager",
         "evaluate_condition"
@@ -1402,7 +1402,7 @@
     "src/pacframework/rendering/drawables/animated_sprite.py": {
       "summary": "Animated sprite scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:89287a2d0e17d5f274f7840cc32e37f1a0b84aa1f1eb667cd9027196d1a9a8c7",
+      "hash": "sha256:259b782a8489d6972f8b88ea6dee9147039327e1e88c92cdfa39afe816ddc3da",
       "symbols": [
         "AnimatedSpriteDrawable",
         "AnimatedSpriteDrawingModel"
@@ -1419,7 +1419,7 @@
     "src/pacframework/rendering/drawables/moving_image.py": {
       "summary": "Moving image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:78c2e77181854bd385ea4d0f3fd5a862cb94dbcbe9e0da194fc7ddcef8f354f0",
+      "hash": "sha256:6312528d5d435883c452204c92e66070986bd8ab904aab3a4a29aa552a9916c6",
       "symbols": [
         "MovingImageDrawable",
         "MovingImageDrawingModel"
@@ -1436,7 +1436,7 @@
     "src/pacframework/rendering/drawables/static_image.py": {
       "summary": "Static image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:e0d750faea1031fd0c44bb1e5ae85a60f9eba40e68a107274a548e7a2007cf7c",
+      "hash": "sha256:054d384dc1151cea61594ac4c84fa4cb3045efab82e0c280a784b38a235aa61b",
       "symbols": [
         "StaticImageDrawable",
         "StaticImageDrawingModel"
@@ -1445,7 +1445,7 @@
     "src/pacframework/rendering/entity_sprite_renderer.py": {
       "summary": "Sprite renderer utility for entities in the scene.",
       "layer": "rendering",
-      "hash": "sha256:7eb175fb79637060d2c2b89130d22c473af5fb8941789b290b91526892a2c1f8",
+      "hash": "sha256:efedca7e1c2027040e62764912096788085262f8f68579e2d771a7ab2b854e98",
       "symbols": [
         "EntitySpriteRenderer"
       ]
@@ -1453,9 +1453,8 @@
     "src/pacframework/rendering/layout.py": {
       "summary": "Canonical layout and geometry calculation functions for runtime rendering and editor tooling parity.",
       "layer": "rendering",
-      "hash": "sha256:ef68d9d42cd14959dbf704a791d96794ef5a17147d5aaffb4696e85a77033b10",
+      "hash": "sha256:b20e2d728c0d71087a5208103cc1889545064d4e8bdf484741b4acac11bba940",
       "symbols": [
-        "calculate_drawbox_rect",
         "calculate_entity_shadow_rect",
         "calculate_entity_sprite_rect",
         "calculate_parallax_layer_size",
@@ -1478,7 +1477,7 @@
     "src/pacframework/rendering/static_image_renderer.py": {
       "summary": "Renderer utility for static images and scenery objects.",
       "layer": "rendering",
-      "hash": "sha256:eee121b87d8f96f5f924743e99c0c2d67145ec36a066c33323859a2a2b6fe368",
+      "hash": "sha256:57047fcaa143c00ad2f93fb466ee5d263acf782fc5bc20fb3f50eed56b4a9ce0",
       "symbols": [
         "StaticImageRenderer"
       ]
@@ -1730,7 +1729,7 @@
     "src/pacdesigner/canvaspane/cutscene_overlay.py": {
       "summary": "Cutscene choreography trajectory extraction and GuidePane overlay rendering.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:6dcf66ea2ed9fb09d7413acf11519a010164295c56aee0709319e05f4f158342",
+      "hash": "sha256:a7c6e39c0b7095eb3a44e5fc935a221af2424e31d5342728fa78ca8e5a6a5a6f",
       "symbols": [
         "CutsceneOverlayRenderer",
         "WalkTrajectorySegment",
@@ -1750,7 +1749,7 @@
     "src/pacdesigner/canvaspane/drawing/animated_drawing.py": {
       "summary": "Animated sprite drawing strategy extracting and rendering Frame 0 preview at rest.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:1aa8f64d8c5afc2ea06d322f55ec42bf9a942bb6d111f143f3373d58e00dd70c",
+      "hash": "sha256:6263587c178de061a68eff7da0b096ff9657d2ff93e934513576a16c19f2522d",
       "symbols": [
         "AnimatedDrawing"
       ]
@@ -1766,7 +1765,7 @@
     "src/pacdesigner/canvaspane/drawing/static_drawing.py": {
       "summary": "Static drawing strategy for scenery images with canonical framework math parity.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:a99bc0f6cbc8bf4792efbb167c773ce865795c209b8f8f0faa3a8d2ee6951ead",
+      "hash": "sha256:761621c1e5bd7dec5accf4e4781e25820d87df3225393fa6a5f1c8162875ec47",
       "symbols": [
         "StaticDrawing"
       ]
@@ -1799,9 +1798,19 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:3da31f04b5231ae748868cf5d9ac4d4a81338db72a7b03a6f1cd6d128201d2ae",
+      "hash": "sha256:518afc744d39e2f5f29f98dbff8fe25494ccf8da5f1ac960a9c7d643e66fafe3",
       "symbols": [
         "DrawableElement"
+      ]
+    },
+    "src/pacdesigner/canvaspane/elements/drawable_resize_handles.py": {
+      "summary": "Zoom-invariant 5-handle (NW, N, NE, W, E) interactive resize controller for DrawableElement.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:61ec86fe48e440bf749ca67015185ef846765141b09bbadc4548d5f6fd0877f8",
+      "symbols": [
+        "DrawableResizeHandles",
+        "ResizeCommitCallback",
+        "ResizePreviewCallback"
       ]
     },
     "src/pacdesigner/canvaspane/elements/elevation_handle.py": {
@@ -1997,7 +2006,7 @@
     "src/pacdesigner/canvaspane/protocols.py": {
       "summary": "Protocols defining the contracts of the autonomous 3-pane canvas architecture.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:83965d9023eff70aeff56475400e29781c1fc6aba49b61894a6a586dc62b6b31",
+      "hash": "sha256:4122e2f6182e01b73a74b12ab359503094696e122f13afa560432fd72f4ba113",
       "symbols": [
         "BoundedElement",
         "CanvasElement",
@@ -2030,7 +2039,7 @@
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:c293be6a7968b031f74eef85c632b42306ecff9780380e0caa1f8588455767bb",
+      "hash": "sha256:880876563b6362e6100312ebe3701d7612543b15eadb4d49a757d8f0e42960b4",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"
@@ -2070,7 +2079,7 @@
     "src/pacdesigner/commands/__init__.py": {
       "summary": "",
       "layer": "designer.commands",
-      "hash": "sha256:7eda1233d4a21e17ddc4616fc3e0bcfedbdfefb8487823b88d70345c85f31600",
+      "hash": "sha256:e36b1b148cd63b6d4564ed53c5e00a8f4e97a5236eb1cc570d7cf53c539c07cf",
       "symbols": [
         "AddHotspotCommand",
         "AddStaticAudioEmitterCommand",
@@ -2091,11 +2100,11 @@
         "ReorderVertexCommand",
         "UpdateDrawingAssetCommand",
         "UpdateDrawingAudioCommand",
-        "UpdateDrawingDrawboxCommand",
         "UpdateDrawingEmbeddedHotspotCommand",
         "UpdateDrawingFlipCommand",
         "UpdateDrawingObstacleCommand",
-        "UpdateDrawingScaleCommand",
+        "UpdateDrawingPositionCommand",
+        "UpdateDrawingSizeCommand",
         "UpdateDrawingSpeedCommand",
         "UpdateHotspotPropertyCommand",
         "UpdateStaticAudioEmitterCommand",
@@ -2135,7 +2144,7 @@
     "src/pacdesigner/commands/drawing_commands.py": {
       "summary": "Reversible commands for scene drawing manipulations and dynamic component lifecycle.",
       "layer": "designer.commands",
-      "hash": "sha256:3038e798db05999b704ac8b43230e42fc415e5466af65fec436ad265bfb6426f",
+      "hash": "sha256:403a181401d2c0f8270675269e7ee41db129034a705764acbda373d6b7255e62",
       "symbols": [
         "AddDrawingCommand",
         "AttachEntityComponentCommand",
@@ -2158,12 +2167,12 @@
       ]
     },
     "src/pacdesigner/commands/drawing_visual_commands.py": {
-      "summary": "Reversible commands for drawing visual properties (drawbox, scale, speed).",
+      "summary": "Reversible commands for drawing visual properties (position, size, speed).",
       "layer": "designer.commands",
-      "hash": "sha256:00f9d79a3f154616fe6db1a7861e9aec76d3ae2a5b34bf9e602eddf6829f3277",
+      "hash": "sha256:7cc75ff9d5b3cc5329eee6205caa4ac4cfa7ba9d729c165e41952ca4fc642855",
       "symbols": [
-        "UpdateDrawingDrawboxCommand",
-        "UpdateDrawingScaleCommand",
+        "UpdateDrawingPositionCommand",
+        "UpdateDrawingSizeCommand",
         "UpdateDrawingSpeedCommand"
       ]
     },
@@ -2373,7 +2382,7 @@
     "src/pacdesigner/hierarchy/add_drawing_dialog.py": {
       "summary": "Dialog for creating and adding a new scenery drawing to the scene.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:90fce5625e1f6669393e024128522d0e0aa78bfb16d495d5ec4b23433909beae",
+      "hash": "sha256:23dce74a182ec5f837e41f7ee26a9b71d149c0bb42934d4d325f4a4d9c8ea28a",
       "symbols": [
         "AddDrawingDialog"
       ]
@@ -2455,7 +2464,7 @@
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "Composite drawing inspector hosting collapsible component cards with focus anchors.",
       "layer": "designer.inspector",
-      "hash": "sha256:71fc9216abb269c336382971bd9619546759f6795e5a7c92452167c6a9db2ef4",
+      "hash": "sha256:ad26b7c54ad84a4a674f74e3b4540070c97f3328ed9578fc116f563f7c2a6a13",
       "symbols": [
         "DrawingInspector"
       ]
@@ -2468,10 +2477,18 @@
         "DrawingPerspectiveSection"
       ]
     },
+    "src/pacdesigner/inspector/drawing_transform_widget.py": {
+      "summary": "Unified transform widget (Position, Width/Height px, synced Scale X/Y, Lock Aspect, Reset 1:1).",
+      "layer": "designer.inspector",
+      "hash": "sha256:87f31875698f3e37745bbe610ce732a3529273b048a36c1af575107e07ab99a3",
+      "symbols": [
+        "DrawingTransformWidget"
+      ]
+    },
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:6f764b572ccc114224e8be2b5061e56c5ee3938e27e3824523a4f8d1b4f0a520",
+      "hash": "sha256:50d75c8fbe0b5c7cd950828bdc15c69887488eacebe4d91652419f2333284b24",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2828,7 +2845,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:6a7cfef05f029be84ac5023c588df4c8c90a35758f34fe17d3c365b413279726",
+      "hash": "sha256:851216b03f30323642ef6587e43d38a6dbde7eb7ca194b9ef4273e2ef0f7f680",
       "symbols": [
         "DocumentContext"
       ]
@@ -2836,7 +2853,7 @@
     "src/pacdesigner/state/drawing_mutator.py": {
       "summary": "Mutators for updating drawing attributes and embedded hotspots.",
       "layer": "designer.state",
-      "hash": "sha256:85025207f923afc4593ea020598d15380ab3c1e0246249bd50662baf9d8ed1cb",
+      "hash": "sha256:dc17d9dad0e5bd833fa36b05a343121c510052ebcebd19ff2ee875c89c645156",
       "symbols": [
         "DrawingMutator"
       ]
@@ -2860,7 +2877,7 @@
     "src/pacdesigner/state/scene_io.py": {
       "summary": "Deterministic YAML serialization for scene models preserving coordinate flow sequences.",
       "layer": "designer.state",
-      "hash": "sha256:e0b3743607b06d55efc85bfee1e7b65de92d564b9d97ff72cc5ee325fc927b8f",
+      "hash": "sha256:44c87220a4d70280441b15cdc1f9e796232d6415f338d5835aa42bc30afa6a17",
       "symbols": [
         "CustomYamlDumper",
         "FlowSequence",

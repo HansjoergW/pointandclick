@@ -12,7 +12,7 @@ from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
 
@@ -59,7 +59,6 @@ def test_patrol_movement_section_refresh(qtbot) -> None:
     drawing = MovingImageDrawingModel(
         id="patrol_npc",
         image="test.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
         movement=PatrolMovementConfig(
             waypoints=[PixelPoint(x=100, y=200), PixelPoint(x=300, y=400)],
             mode="loop",
@@ -95,7 +94,6 @@ def test_ellipse_movement_section_refresh(qtbot) -> None:
     drawing = MovingImageDrawingModel(
         id="bat_prop",
         image="bat.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
         elevation=30,
         movement=EllipseMovementConfig(
             center=PixelPoint(x=250, y=180),
@@ -137,7 +135,6 @@ def test_stationary_movement_section_refresh_and_commit(qtbot) -> None:
     drawing = MovingImageDrawingModel(
         id="smoke_prop",
         image="smoke.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
         movement=StationaryMovementConfig(
             position=PixelPoint(x=275, y=310),
             action="smoke_loop",

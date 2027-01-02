@@ -17,7 +17,6 @@ scenery:
   - id: rat
     type: animated_sprite
     image: shared/sprites/animals/rat.yaml
-    scale: 0.5
     speed: 40.0
     anchor_offset_y: 0
     draw_shadow: false
@@ -27,15 +26,17 @@ scenery:
       - [200, 30]
       - [400, 30]
       mode: pingpong
+    width: 16
+    height: 16
 player:
   start_point: [520, 50]
   walkboxes:
   - id: main
     polygon:
-      - [100, 10]
-      - [580, 10]
-      - [550, 65]
-      - [315, 65]
+    - [100, 10]
+    - [580, 10]
+    - [550, 65]
+    - [315, 65]
   initial_action: wait
   entrances:
     room_street:

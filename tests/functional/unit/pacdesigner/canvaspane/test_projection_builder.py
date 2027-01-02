@@ -16,7 +16,7 @@ from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EntranceModel, HotspotModel
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel, WalkboxModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
@@ -36,10 +36,9 @@ def sample_scene_with_drawings(tmp_path: Path) -> tuple[DocumentContext, Path]:
     drawing_model = StaticImageDrawingModel(
         id="chair_1",
         image="obj.png",
-        drawbox=PixelBoundingBox(
-            bottom_left=PixelPoint(x=10, y=20),
-            top_right=PixelPoint(x=40, y=60),
-        ),
+        position=PixelPoint(x=25, y=20),
+        width=30,
+        height=40,
         anchor_offset_y=0,
     )
 
@@ -170,12 +169,12 @@ def test_scene_projection_builder_animated_sprite_and_drawing_changed(qapp: obje
     anim_drawing = AnimatedSpriteDrawingModel(
         id="npc_1",
         image="anim_npc.json",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=42, y=42)),
+        width=48,
+        height=48,
         movement={"type": "stationary", "position": [10, 10]},
         draw_shadow=True,
         elevation=5,
         anchor_offset_y=0,
-        scale=1.5,
     )
 
     player = PlayerSceneModel(
@@ -200,14 +199,17 @@ def test_scene_projection_builder_animated_sprite_and_drawing_changed(qapp: obje
 
     npc_elem = scene_model.get_element(entity_id="npc_1")
     assert isinstance(npc_elem, DrawableElement)
-    assert npc_elem.base_scale == 1.5
+    assert npc_elem.base_width == 48
+    assert npc_elem.base_height == 48
 
     # Modify drawing and notify
-    anim_drawing.scale = 2.0
+    anim_drawing.width = 64
+    anim_drawing.height = 64
     context.drawing_changed.emit("npc_1")
     updated_elem = scene_model.get_element(entity_id="npc_1")
     assert isinstance(updated_elem, DrawableElement)
-    assert updated_elem.base_scale == 2.0
+    assert updated_elem.base_width == 64
+    assert updated_elem.base_height == 64
 
     # Remove drawing and notify
     context.scene.scenery.drawings.clear()
@@ -234,18 +236,16 @@ def test_scene_projection_builder_animated_sprite_movement_spawn(qapp: object, t
     manifest_path = tmp_path / "patrol_npc.json"
     manifest_path.write_text(manifest.model_dump_json(), encoding="utf-8")
 
-    # Animated sprite with patrol movement and no drawbox
+    # Animated sprite with patrol movement
     anim_drawing = AnimatedSpriteDrawingModel(
         id="patrol_1",
         image="patrol_npc.json",
-        drawbox=None,
         movement={
             "type": "patrol",
             "waypoints": [[150.0, 100.0], [250.0, 100.0]],
             "initial_direction": "east",
         },
         draw_shadow=True,
-        scale=1.0,
     )
 
     player = PlayerSceneModel(
@@ -271,7 +271,8 @@ def test_scene_projection_builder_animated_sprite_movement_spawn(qapp: object, t
 
     elem = scene_model.get_element(entity_id="patrol_1")
     assert isinstance(elem, DrawableElement)
-    assert elem.drawbox_rect is None
+    assert elem.base_width is None
+    assert elem.base_height is None
     assert elem.pivot.x() == 150.0
     assert elem.pivot.y() == 620.0
     assert elem.ground_y == 620.0
@@ -301,7 +302,6 @@ def test_scene_projection_builder_movement_effective_render_y_offset(qapp: objec
     bat_drawing = AnimatedSpriteDrawingModel(
         id="bat_1",
         image="bat_sprite.json",
-        scale=0.7,
         elevation=110,
         anchor_offset_y=4,
         movement={

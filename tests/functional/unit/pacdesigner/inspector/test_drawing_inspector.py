@@ -34,9 +34,9 @@ scenery:
   - id: lantern_main
     type: static_img_object
     image: "objects/lantern.png"
-    drawbox:
-    - [100, 50]
-    - [140, 150]
+    position: [120, 55]
+    width: 40
+    height: 100
     blocks_movement: true
     anchor_offset_y: 5
     elevation: 12
@@ -103,9 +103,9 @@ scenery:
   - id: prop_test
     type: static_img_object
     image: "objects/prop.png"
-    drawbox:
-    - [50, 50]
-    - [80, 80]
+    position: [65, 50]
+    width: 30
+    height: 30
 hotspots: []
 """,
         encoding="utf-8",
@@ -135,14 +135,13 @@ def test_drawing_inspector_recreates_movement_section_on_type_change(qapp: objec
     from pacdesigner.inspector.movement.stationary_section import StationaryMovementSection
     from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
     from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
-    from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+    from pacframework.core.navigation.pixel_geometry import PixelPoint
     from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
     ctx = DocumentContext()
     drawing = MovingImageDrawingModel(
         id="guard",
         image="guard.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=40, y=80)),
         movement=StationaryMovementConfig(position=PixelPoint(x=20, y=40)),
     )
     ctx.scene.scenery.drawings = [drawing]

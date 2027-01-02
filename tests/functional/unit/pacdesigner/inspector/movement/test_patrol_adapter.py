@@ -6,7 +6,7 @@ from pacdesigner.inspector.coordinate_list_widget import CoordinateListAdapterPr
 from pacdesigner.inspector.movement.patrol_adapter import PatrolWaypointsAdapter
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
 
@@ -15,7 +15,6 @@ def _create_context_with_patrol_drawing() -> tuple[DocumentContext, MovingImageD
     drawing = MovingImageDrawingModel(
         id="npc_guard",
         image="guard.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=32, y=32)),
         movement=PatrolMovementConfig(
             waypoints=[PixelPoint(x=10, y=15), PixelPoint(x=50, y=55), PixelPoint(x=90, y=95)],
             mode="loop",

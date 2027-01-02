@@ -116,21 +116,20 @@ def test_canvas_drawable_anchor_patrol_and_ellipse_gizmos(designer_driver: Desig
     )
     statue = driver.context.get_drawing(drawing_id="statue_1")
     assert isinstance(statue, StaticImageDrawingModel)
-    assert statue.drawbox is not None
     driver.select_tree_item(item_id="statue_1")
     statue_elem = driver._scene_model.get_element(entity_id="statue_1")
     assert isinstance(statue_elem, DrawableElement)
-    bl_x_before = statue.drawbox.bottom_left.x
-    anchor_x = (statue.drawbox.bottom_left.x + statue.drawbox.top_right.x) / 2.0
-    anchor_y = float(statue.drawbox.bottom_left.y)
+    pos_x_before = statue.position.x
+    anchor_x = float(statue.position.x)
+    anchor_y = float(statue.position.y)
     driver.drag_canvas_scene(
         start=driver.game_to_canvas_point(game_x=anchor_x, game_y=anchor_y),
         end=driver.game_to_canvas_point(game_x=anchor_x + 8, game_y=anchor_y),
     )
-    assert abs(statue.drawbox.bottom_left.x - (bl_x_before + 8)) <= 1
+    assert abs(statue.position.x - (pos_x_before + 8)) <= 1
     driver.click_canvas_at(scene_pos=driver.game_to_canvas_point(game_x=anchor_x + 8, game_y=anchor_y))
     driver.nudge_canvas(key=Qt.Key.Key_Right, shift=True)
-    assert abs(statue.drawbox.bottom_left.x - (bl_x_before + 13)) <= 1
+    assert abs(statue.position.x - (pos_x_before + 13)) <= 1
     driver.undo()
     driver.undo()
 
@@ -246,3 +245,52 @@ def _verify_entrance_pin_drag(*, driver: DesignerAppDriver) -> None:
     assert abs(driver.context.scene.player.entrances["from_hall"].position.x - 39) <= 1
     driver.undo()
     assert driver.context.scene.player.entrances["from_hall"].position.x == 35
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-DSN-014")
+@pytest.mark.constraint("F-DSN-CANVAS-008-C-016", hash="927e7")
+@pytest.mark.constraint("F-DSN-CANVAS-011-C-012", hash="78b4f")
+@pytest.mark.constraint("F-DSN-CANVAS-011-C-013", hash="736b8")
+def test_canvas_drawable_five_handle_resize_and_undo(designer_driver: DesignerAppDriver) -> None:
+    """UC-DSN-014 Scenario D: 5-handle EditorPane resize preserves bottom-center anchor and commits atomic Undo."""
+    driver = designer_driver
+    driver.window.canvas_view.resize(800, 600)
+    assert driver._scene_model is not None
+
+    driver.step("Step 1: Add static drawing with explicit integer size and select it on canvas")
+    driver.add_drawing_via_tree_context_menu(
+        drawing_id="resize_crate",
+        image_path="assets/backgrounds/room_test.png",
+        drawing_type="static_img_object",
+    )
+    crate = driver.context.get_drawing(drawing_id="resize_crate")
+    assert isinstance(crate, StaticImageDrawingModel)
+    driver.select_tree_item(item_id="resize_crate")
+    driver.edit_drawing_transform_in_inspector(pos_x=200, pos_y=80, width=80, height=60, lock_aspect=False)
+
+    elem = driver._scene_model.get_element(entity_id="resize_crate")
+    assert isinstance(elem, DrawableElement)
+    rect = elem.get_bounding_rect()
+    assert rect is not None
+    assert rect.width() == pytest.approx(80.0)
+    assert rect.height() == pytest.approx(60.0)
+
+    driver.step("Step 2: Drag E edge handle +15px right -> width expands symmetrically by +30px, anchor fixed")
+    handles = elem.resize_handles.get_handle_positions(rect=rect)
+    assert set(handles.keys()) == {"nw", "n", "ne", "w", "e"}
+    e_pt = handles["e"]
+    driver.drag_canvas_scene(
+        start=Point(x=e_pt.x(), y=e_pt.y()),
+        end=Point(x=e_pt.x() + 15.0, y=e_pt.y()),
+    )
+    assert crate.position.x == 200
+    assert crate.position.y == 80
+    assert crate.width is not None
+    assert abs(crate.width - 110) <= 2
+    assert crate.height == 60
+
+    driver.step("Step 3: Undo restores pre-resize integer dimensions atomically")
+    driver.undo()
+    assert crate.width == 80
+    assert crate.height == 60

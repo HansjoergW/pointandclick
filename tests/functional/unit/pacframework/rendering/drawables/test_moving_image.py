@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.navigation.geometry import Point
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.entities import MovingEntity, StaticSceneryEntity
 from pacframework.rendering.drawables.moving_image import (
     MovingImageDrawable,
@@ -26,14 +26,15 @@ def test_static_image_drawable_has_static_scenery_entity():
     model = StaticImageDrawingModel(
         type="static_img_object",
         image="assets/objects/lantern.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=120, y=90)),
+        position=PixelPoint(x=110, y=55),
+        width=20,
+        height=40,
         anchor_offset_y=5,
         elevation=10,
     )
     drawable = StaticImageDrawable(model=model)
     assert isinstance(drawable.entity, StaticSceneryEntity)
     assert drawable.entity.x == 110.0
-    # ground_y = bottom_left.y (50) + anchor_offset_y (5) = 55 (unaffected by elevation=10)
     assert drawable.entity.y == 55.0
     assert drawable.get_ground_pivot() == 55
 
@@ -101,7 +102,10 @@ def test_moving_image_drawable_draw_with_texture():
         patch("arcade.load_texture") as mock_load,
         patch("pacframework.rendering.static_image_renderer.StaticImageRenderer.draw_texture") as mock_draw,
     ):
-        mock_load.return_value = MagicMock()
+        mock_tex = MagicMock()
+        mock_tex.width = 50
+        mock_tex.height = 40
+        mock_load.return_value = mock_tex
         drawable.draw()
         mock_load.assert_called_once_with("test_cloud.png")
         mock_draw.assert_called_once()
@@ -139,6 +143,8 @@ def test_moving_image_object_id_validation_and_delegation(tmp_path: Path) -> Non
     )
     drawable = MovingImageDrawable(model=model, scene_manager=scene_mgr)  # type: ignore[arg-type]
     mock_tex = MagicMock()
+    mock_tex.width = 32
+    mock_tex.height = 32
     with (
         patch("pacframework.rendering.drawables.moving_image.load_static_image_texture", return_value=mock_tex) as m_ld,
         patch("pacframework.rendering.static_image_renderer.StaticImageRenderer.draw_texture") as m_draw,
@@ -179,6 +185,8 @@ def test_moving_image_model_flip_defaults_and_delegation(tmp_path: Path) -> None
     )
     drawable = MovingImageDrawable(model=flipped_model, scene_manager=scene_mgr)  # type: ignore[arg-type]
     mock_tex = MagicMock()
+    mock_tex.width = 32
+    mock_tex.height = 32
     with (
         patch("pacframework.rendering.drawables.moving_image.load_static_image_texture", return_value=mock_tex) as m_ld,
         patch("pacframework.rendering.static_image_renderer.StaticImageRenderer.draw_texture") as m_draw,

@@ -81,3 +81,5 @@
 {"timestamp": "2026-12-31T11:19:25Z", "duration_s": 107.33, "passed": true, "test_count": 1771, "git_branch": "feat/task-340-weekly-task-mix-overview", "git_sha": "0590e601"}
 {"timestamp": "2027-01-01T10:39:39Z", "duration_s": 118.16, "passed": true, "test_count": 1793, "git_branch": "feat/task-341-two-button-interaction-and-hover-cursor", "git_sha": "7178de0c"}
 {"timestamp": "2027-01-02T09:03:20Z", "duration_s": 115.49, "passed": true, "test_count": 1814, "git_branch": "fix/task-343-drawbox-inspector-undo-sync", "git_sha": "457abe0a"}
+{"timestamp": "2027-01-02T09:55:50Z", "duration_s": 112.01, "passed": false, "test_count": 1822, "git_branch": "feat/task-344-unified-drawable-sizing", "git_sha": "9276f7b9"}
+{"timestamp": "2027-01-02T09:58:11Z", "duration_s": 112.6, "passed": true, "test_count": 1822, "git_branch": "feat/task-344-unified-drawable-sizing", "git_sha": "4e1dfa2a"}

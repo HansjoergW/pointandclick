@@ -5,7 +5,6 @@ from __future__ import annotations
 import pytest
 
 from pacframework.rendering.layout import (
-    calculate_drawbox_rect,
     calculate_entity_shadow_rect,
     calculate_entity_sprite_rect,
     calculate_parallax_layer_size,
@@ -70,6 +69,25 @@ class TestCalculateEntitySpriteRect:
         # draw_y = 80 + 35 + 5 - (10 * 2.0) = 100
         assert draw_y == pytest.approx(100.0)
 
+    def test_independent_scale_x_and_scale_y(self) -> None:
+        """Verify independent scale_x and scale_y compute exact dimensions and scale anchor_offset_y by Y."""
+        draw_x, draw_y, draw_w, draw_h = calculate_entity_sprite_rect(
+            x=200.0,
+            y=100.0,
+            frame_width=64.0,
+            frame_height=32.0,
+            scale_x=2.0,
+            scale_y=1.5,
+            anchor_offset_y=8.0,
+            elevation=20.0,
+            render_y_offset=4.0,
+        )
+        assert draw_w == pytest.approx(128.0)
+        assert draw_h == pytest.approx(48.0)
+        assert draw_x == pytest.approx(200.0 - 64.0)
+        # draw_y = 100 + 20 + 4 - (8 * 1.5) = 112
+        assert draw_y == pytest.approx(112.0)
+
 
 class TestCalculateEntityShadowRect:
     """Test suite for calculate_entity_shadow_rect."""
@@ -104,44 +122,6 @@ class TestCalculateEntityShadowRect:
         assert shadow_h == pytest.approx(expected_h)
         assert shadow_x == pytest.approx(250.0 - expected_w / 2.0)
         assert shadow_y == pytest.approx(180.0 - expected_h / 2.0)
-
-
-class TestCalculateDrawboxRect:
-    """Test suite for calculate_drawbox_rect."""
-
-    @pytest.mark.constraint("F-FW-SCENE-RENDERING-006-C-003", hash="572d9")
-    def test_drawbox_bounds_and_ground_pivot(self) -> None:
-        """Verify drawbox rectangle and bottom-center ground pivot."""
-        draw_x, draw_y, width, height, pivot_x, pivot_y = calculate_drawbox_rect(
-            bottom_left_x=120.0,
-            bottom_left_y=45.0,
-            top_right_x=220.0,
-            top_right_y=195.0,
-        )
-        assert draw_x == pytest.approx(120.0)
-        assert draw_y == pytest.approx(45.0)
-        assert width == pytest.approx(100.0)
-        assert height == pytest.approx(150.0)
-        assert pivot_x == pytest.approx(170.0)
-        assert pivot_y == pytest.approx(45.0)
-
-    @pytest.mark.constraint("F-FW-SCENE-RENDERING-006-C-003", hash="572d9")
-    def test_drawbox_anchor_offset_y_and_elevation(self) -> None:
-        """Verify elevation shifts draw_y vertically while anchor_offset_y shifts pivot_y."""
-        draw_x, draw_y, width, height, pivot_x, pivot_y = calculate_drawbox_rect(
-            bottom_left_x=120.0,
-            bottom_left_y=45.0,
-            top_right_x=220.0,
-            top_right_y=195.0,
-            anchor_offset_y=10.0,
-            elevation=25.0,
-        )
-        assert draw_x == pytest.approx(120.0)
-        assert draw_y == pytest.approx(70.0)
-        assert width == pytest.approx(100.0)
-        assert height == pytest.approx(150.0)
-        assert pivot_x == pytest.approx(170.0)
-        assert pivot_y == pytest.approx(55.0)
 
 
 class TestProjectBottomLeftToTopLeft:

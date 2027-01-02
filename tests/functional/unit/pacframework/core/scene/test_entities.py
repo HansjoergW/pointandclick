@@ -162,3 +162,26 @@ class TestMovingEntity:
         assert moving_shadow.draw_shadow is True
         assert player_default.draw_shadow is False
         assert player_shadow.draw_shadow is True
+
+    def test_resolve_effective_scale_non_uniform_and_perspective(self) -> None:
+        """MovingEntity resolves independent (scale_x, scale_y) and multiplies both by perspective_factor."""
+        from pacframework.core.scene.drawings import PerspectiveScalingModel
+
+        ps = PerspectiveScalingModel(y_near=100, scale_near=1.0, y_far=300, scale_far=0.5)
+        ent = MovingEntity(
+            position=Point(x=100.0, y=200.0),
+            scale=1.0,
+            base_width=128,
+            base_height=64,
+            perspective_scaling=ps,
+        )
+        # Midpoint y=200 -> perspective_factor=0.75; base=(2.0, 1.0) -> effective=(1.5, 0.75)
+        sx, sy = ent.resolve_effective_scale(native_width=64.0, native_height=64.0)
+        assert sx == pytest.approx(1.5)
+        assert sy == pytest.approx(0.75)
+
+        # Native (None) with active perspective -> (0.75, 0.75)
+        ent_native = MovingEntity(position=Point(x=100.0, y=200.0), scale=1.5, perspective_scaling=ps)
+        sx2, sy2 = ent_native.resolve_effective_scale(native_width=64.0, native_height=64.0)
+        assert sx2 == pytest.approx(0.75)
+        assert sy2 == pytest.approx(0.75)

@@ -1,0 +1,124 @@
+{
+  "ast_inspection_count": 64,
+  "ast_to_view_ratio": 0.67,
+  "code_index_inspections": 0,
+  "codebase_size": {
+    "docs_lines": 91647,
+    "src_avg_lines_per_module": 179.2,
+    "src_files": 303,
+    "src_lines": 54302,
+    "test_avg_lines_per_module": 146.9,
+    "test_files": 334,
+    "test_lines": 49058,
+    "test_to_code_ratio": 0.9,
+    "tools_lines": 17882,
+    "total_code_lines": 103360
+  },
+  "commit_hash": "6311ccc333748c0ff38f3f7af54e313a43cf01f5",
+  "commit_timestamp": "2027-01-02T10:17:50+01:00",
+  "effort_to_churn_ratio": 4.2,
+  "failed_commands_count": 13,
+  "failed_edits_count": 0,
+  "has_separate_prep_log": 0,
+  "impl_active_duration_s": 2758.0,
+  "impl_cache_read_tokens": 39904253,
+  "impl_failed_commands_count": 13,
+  "impl_failed_edits_count": 0,
+  "impl_input_tokens": 602327,
+  "impl_orientation_calls": 37,
+  "impl_output_tokens": 198651,
+  "impl_tokens_per_100_churn": 8549.2,
+  "impl_tool_calls": 377,
+  "impl_user_turns": 2,
+  "inspected_lines_count": 5870,
+  "inspection_loops": [],
+  "lines_added": 5236,
+  "lines_deleted": 4133,
+  "models_used": [
+    "Gemini Neon (Medium)"
+  ],
+  "modified_files_count": 83,
+  "module_map_inspections": 1,
+  "net_lines_changed": 1103,
+  "orientation_tool_calls_before_first_edit": 37,
+  "planner_turns": 141,
+  "prep_active_duration_s": null,
+  "prep_cache_read_tokens": null,
+  "prep_failed_commands_count": 0,
+  "prep_failed_edits_count": 0,
+  "prep_input_tokens": null,
+  "prep_orientation_calls": 17,
+  "prep_output_tokens": null,
+  "prep_tool_calls": 17,
+  "prep_user_turns": 2,
+  "re_edited_files_count": 18,
+  "read_to_write_ratio": 0.6,
+  "recommendations": [
+    "High orientation overhead (37 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+    "Multiple failed commands detected (13 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+    "Frequent file re-editing detected (18 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+  ],
+  "shared_session_overlap_steps": 0,
+  "targeted_inspection_ratio": 0.68,
+  "task_id": "TASK-344",
+  "task_title": "Unify Drawable Positioning Integer Pixel Sizing and Interactive Canvas Resize",
+  "task_type": "FEATURE_IMPLEMENTATION",
+  "test_index_inspections": 0,
+  "tool_frequencies": {
+    "call_mcp_tool": 64,
+    "edit_file": 144,
+    "invoke_subagent": 1,
+    "manage_task": 3,
+    "read_file": 96,
+    "run_command": 58,
+    "update_focus": 15,
+    "update_steps": 9,
+    "write_file": 4
+  },
+  "top_inspected_files": [
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/demo_game/tests/integration/views/test_gameplay_loop.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_visual_section.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py",
+      "inspection_count": 3
+    },
+    {
+      "file_path": "C:/Users/hansj/.gemini/antigravity/brain/aaab1a34-d72a-48bb-b72e-854d25770e5d/.system_generated/tasks/task-454.log",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-344-unify-drawable-positioning-integer-pixel-sizing-and-interactive-canvas-resize.md",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py",
+      "inspection_count": 2
+    },
+    {
+      "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/scene/test_scene_manager_dynamic_hotspots.py",
+      "inspection_count": 2
+    }
+  ],
+  "total_steps": 559,
+  "total_tokens_per_100_churn": 8549.2,
+  "total_tool_calls": 394,
+  "user_turns": 4
+}

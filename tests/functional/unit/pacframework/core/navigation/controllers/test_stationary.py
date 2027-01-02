@@ -37,7 +37,6 @@ def test_stationary_movement_config_model_parsing():
         id="smoke",
         type="animated_sprite",
         image="assets/sprites/objects/smoke.json",
-        scale=1.0,
         draw_shadow=False,
         movement=model,
     )
@@ -76,7 +75,6 @@ def test_animated_sprite_drawable_with_stationary_movement():
         id="chimney_smoke",
         type="animated_sprite",
         image="assets/sprites/objects/smoke.json",
-        scale=1.0,
         draw_shadow=False,
         movement=StationaryMovementConfig(
             type="stationary",
