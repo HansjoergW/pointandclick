@@ -34,9 +34,9 @@ scenery:
   - id: lantern_main
     type: static_img_object
     image: "objects/lantern.png"
-    drawbox:
-    - [100, 50]
-    - [140, 150]
+    position: [120, 55]
+    width: 40
+    height: 100
     blocks_movement: true
     anchor_offset_y: 5
     elevation: 12
@@ -103,9 +103,9 @@ scenery:
   - id: prop_test
     type: static_img_object
     image: "objects/prop.png"
-    drawbox:
-    - [50, 50]
-    - [80, 80]
+    position: [65, 50]
+    width: 30
+    height: 30
 hotspots: []
 """,
         encoding="utf-8",

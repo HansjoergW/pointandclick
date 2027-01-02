@@ -7,7 +7,7 @@ from pytestqt.qtbot import QtBot
 
 from pacdesigner.inspector.drawing_inspector import DrawingInspector
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.navigation import PixelBoundingBox, PixelPoint, PixelPolygon
+from pacframework.core.navigation import PixelPoint, PixelPolygon
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
 from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel, WalkboxModel
@@ -22,7 +22,9 @@ def _build_scene_context(tmp_path: Path) -> DocumentContext:
         id="crate",
         type="static_img_object",
         image="assets/objects/crate.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=20), top_right=PixelPoint(x=50, y=60)),
+        position=PixelPoint(x=30, y=20),
+        width=40,
+        height=40,
     )
     moving_d = MovingImageDrawingModel(
         id="cloud",
@@ -171,7 +173,9 @@ def test_draw_shadow_checkbox_defaults_false_and_commits_undo_redo(qtbot: QtBot,
     moving_inspector._visual_section.refresh(
         image_text="objects/crate.png",
         is_static=False,
-        drawbox=None,
+        position=None,
+        width=None,
+        height=None,
         anchor_offset_y=0,
         elevation=0,
         draw_shadow=None,
@@ -316,45 +320,8 @@ def test_drawing_visual_section_manifest_inherit_override_reset_and_yaml_save(qt
     assert vs._elevation_row.status_label.text() == "(Override)"
 
 
-def test_drawbox_coordinates_live_preview_and_atomic_undo_redo(qtbot: QtBot, tmp_path: Path) -> None:
-    """Reproduce TASK-343: Drawbox coordinate spinboxes must preview live and commit atomically via QUndoStack."""
-    ctx = _build_scene_context(tmp_path)
-    crate = ctx.get_drawing(drawing_id="crate")
-    assert isinstance(crate, StaticImageDrawingModel)
-    inspector = DrawingInspector(context=ctx, drawing_id="crate")
-    qtbot.addWidget(inspector)
-    inspector.show()
-
-    vs = inspector._visual_section
-    changed_ids: list[str] = []
-    ctx.drawing_changed.connect(changed_ids.append)
-
-    assert ctx.undo_stack.count() == 0
-    # Live preview via valueChanged updates model + emits drawing_changed without pushing undo command
-    vs._x1_spin.setValue(25)
-    assert crate.drawbox is not None
-    assert crate.drawbox.bottom_left.x == 25
-    assert "crate" in changed_ids
-    assert ctx.undo_stack.count() == 0
-
-    # Commit via editingFinished pushes single atomic command
-    vs._x1_spin.editingFinished.emit()
-    assert ctx.undo_stack.count() == 1
-    assert crate.drawbox.bottom_left.x == 25
-
-    ctx.undo_stack.undo()
-    inspector.refresh()
-    assert crate.drawbox.bottom_left.x == 10
-    assert vs._x1_spin.value() == 10
-
-    ctx.undo_stack.redo()
-    inspector.refresh()
-    assert crate.drawbox.bottom_left.x == 25
-    assert vs._x1_spin.value() == 25
-
-
-def test_scale_and_speed_live_preview_and_atomic_undo_redo(qtbot: QtBot, tmp_path: Path) -> None:
-    """Reproduce TASK-343: Scale and Speed spinboxes must preview live and commit atomically via QUndoStack."""
+def test_speed_live_preview_and_atomic_undo_redo(qtbot: QtBot, tmp_path: Path) -> None:
+    """Verify Speed spinbox previews live and commits atomically via QUndoStack."""
     ctx = _build_scene_context(tmp_path)
     cloud = ctx.get_drawing(drawing_id="cloud")
     assert isinstance(cloud, MovingImageDrawingModel)
@@ -366,71 +333,20 @@ def test_scale_and_speed_live_preview_and_atomic_undo_redo(qtbot: QtBot, tmp_pat
     changed_ids: list[str] = []
     ctx.drawing_changed.connect(changed_ids.append)
 
-    # Scale live preview + atomic commit + undo/redo
-    vs._scale_spin.setValue(2.5)
-    assert cloud.scale == 2.5
-    assert "cloud" in changed_ids
-    assert ctx.undo_stack.count() == 0
-
-    vs._scale_spin.editingFinished.emit()
-    assert ctx.undo_stack.count() == 1
-    ctx.undo_stack.undo()
-    inspector.refresh()
-    assert cloud.scale == 1.0
-    ctx.undo_stack.redo()
-    inspector.refresh()
-    assert cloud.scale == 2.5
-
     # Speed live preview + atomic commit + undo/redo
-    changed_ids.clear()
     vs._speed_spin.setValue(180.0)
     assert cloud.speed == 180.0
     assert "cloud" in changed_ids
-    assert ctx.undo_stack.count() == 1
+    assert ctx.undo_stack.count() == 0
 
     vs._speed_spin.editingFinished.emit()
-    assert ctx.undo_stack.count() == 2
+    assert ctx.undo_stack.count() == 1
     ctx.undo_stack.undo()
     inspector.refresh()
     assert cloud.speed == 100.0
     ctx.undo_stack.redo()
     inspector.refresh()
     assert cloud.speed == 180.0
-
-
-def test_drawbox_aspect_lock_and_none_origin_undo_redo(qtbot: QtBot, tmp_path: Path) -> None:
-    """Verify aspect-locked drawbox live preview and None-origin drawbox undo symmetry."""
-    from unittest.mock import patch
-
-    ctx = _build_scene_context(tmp_path)
-    crate = ctx.get_drawing(drawing_id="crate")
-    assert isinstance(crate, StaticImageDrawingModel)
-    inspector = DrawingInspector(context=ctx, drawing_id="crate")
-    qtbot.addWidget(inspector)
-    inspector.show()
-
-    vs = inspector._visual_section
-    vs._aspect_lock_chk.setChecked(True)
-    with patch.object(vs, "_get_native_aspect", return_value=2.0):
-        vs._x2_spin.setValue(90)  # width = 80 -> locked height = 40 -> y2 = 20 + 40 = 60
-        assert vs._y2_spin.value() == 60
-        assert crate.drawbox is not None
-        assert crate.drawbox.top_right == PixelPoint(x=90, y=60)
-        assert ctx.undo_stack.count() == 0
-
-        vs._x2_spin.editingFinished.emit()
-        assert ctx.undo_stack.count() == 1
-        ctx.undo_stack.undo()
-        assert crate.drawbox.top_right == PixelPoint(x=50, y=60)
-
-    # Drawbox starting as None restores None on undo
-    crate.drawbox = None
-    vs._aspect_lock_chk.setChecked(False)
-    vs._x1_spin.setValue(5)
-    assert crate.drawbox is not None
-    vs._x1_spin.editingFinished.emit()
-    ctx.undo_stack.undo()
-    assert crate.drawbox is None
 
 
 def test_sprite_browse_and_create_sprite_export_undo_redo(qtbot: QtBot, tmp_path: Path) -> None:
