@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-02T09:49:20.183356+00:00",
+  "generated_at": "2027-01-02T09:53:51.161822+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2006,7 +2006,7 @@
     "src/pacdesigner/canvaspane/protocols.py": {
       "summary": "Protocols defining the contracts of the autonomous 3-pane canvas architecture.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:3474faea42971e4b54e4c2cb7dde523f4890ed4a907e8c363367b08e0849a5da",
+      "hash": "sha256:4122e2f6182e01b73a74b12ab359503094696e122f13afa560432fd72f4ba113",
       "symbols": [
         "BoundedElement",
         "CanvasElement",
@@ -2144,7 +2144,7 @@
     "src/pacdesigner/commands/drawing_commands.py": {
       "summary": "Reversible commands for scene drawing manipulations and dynamic component lifecycle.",
       "layer": "designer.commands",
-      "hash": "sha256:3038e798db05999b704ac8b43230e42fc415e5466af65fec436ad265bfb6426f",
+      "hash": "sha256:403a181401d2c0f8270675269e7ee41db129034a705764acbda373d6b7255e62",
       "symbols": [
         "AddDrawingCommand",
         "AttachEntityComponentCommand",
@@ -2464,7 +2464,7 @@
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "Composite drawing inspector hosting collapsible component cards with focus anchors.",
       "layer": "designer.inspector",
-      "hash": "sha256:1574d8b4270703c6a75b61143138650ef019eed198e12a751a05214769c744de",
+      "hash": "sha256:ad26b7c54ad84a4a674f74e3b4540070c97f3328ed9578fc116f563f7c2a6a13",
       "symbols": [
         "DrawingInspector"
       ]

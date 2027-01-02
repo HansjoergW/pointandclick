@@ -105,18 +105,17 @@ This page provides a consolidated reference of all declarative configuration fie
 
 | Drawable `type` | Field | Type | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
+| `static_img_object` | `position` | `PixelPoint` | `[0, 0]` | Bottom-center ground anchor coordinate in virtual pixels. |
 | `static_img_object` | `image` | `str` | *(required)* | Path to standalone image or `Object-Sheet Manifest` (`.yaml`/`.yml`). |
 | `static_img_object` | `object_id` | `str \| None` | `None` | Required region key when `image` is an `Object-Sheet Manifest`; forbidden for standalone images. |
 | `static_img_object` | `flip_x`, `flip_y` | `bool` | `false` | Load-time horizontal/vertical texture mirroring flags. |
 | `animated_sprite` | `image` | `str` | *(required)* | Path to `Sprite-Sheet Manifest` (`.yaml`). |
-| `animated_sprite` | `speed` | `float` | `100.0` | Movement speed (px/s). |
 | `animated_sprite` | `speed` | `float` | `100.0` | Movement speed in virtual pixels per second. |
 | `animated_sprite` | `movement` | `MovementConfig` | *(required)* | Autonomous movement controller (`patrol`, `ellipse`, or `stationary`). |
 | `animated_sprite` | `draw_shadow` | `bool \| None` | `None` *(inherits manifest)* | Optional per-scene override for ground drop shadow; `None` inherits from `Sprite-Sheet Manifest` `defaults` (fallback `false`). |
 | `animated_sprite` | `perspective_scaling` | `PerspectiveScalingModel \| None` | `None` | Optional entity-level perspective scaling override. |
 | `animated_sprite` | `is_inheriting_perspective` | `bool` | `true` | Inherit `scenery.perspective_scaling` when `perspective_scaling` is omitted. |
 | `moving_image` | `image`, `object_id` | `str`, `str \| None` | *(required)*, `None` | Standalone image or `Object-Sheet Manifest` + region key. |
-| `moving_image` | `width`, `height` | `int`, `int` | `32`, `32` | Render dimensions in virtual pixels. |
 | `moving_image` | `speed` | `float` | `100.0` | Movement speed (px/s). |
 | `moving_image` | `movement` | `MovementConfig` | *(required)* | Autonomous movement controller (`patrol`, `ellipse`, or `stationary`). |
 | `moving_image` | `draw_shadow` | `bool` | `false` | Opt-in ground drop-shadow rendering flag. |

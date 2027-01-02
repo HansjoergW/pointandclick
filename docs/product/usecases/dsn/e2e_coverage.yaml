@@ -1367,6 +1367,26 @@ covered:
     hash: edcac
     by:
     - UC-DSN-003
+  F-DSN-INSPECTOR-004-C-013:
+    hash: c8283
+    by:
+    - UC-DSN-003
+  F-DSN-COMMAND-UNDO-001-C-003:
+    hash: 23b62
+    by:
+    - UC-DSN-003
+  F-DSN-CANVAS-008-C-016:
+    hash: 927e7
+    by:
+    - UC-DSN-014
+  F-DSN-CANVAS-011-C-012:
+    hash: 78b4f
+    by:
+    - UC-DSN-014
+  F-DSN-CANVAS-011-C-013:
+    hash: 736b8
+    by:
+    - UC-DSN-014
 implicit: {}
 skipped:
   F-DSN-PROJECT-IO-003-C-002:

@@ -105,7 +105,7 @@ This glossary defines the single source of truth for all domain terms used in pr
 - **Example:** The scene walkbox is authored as a `PixelPolygon` on the integer virtual-pixel grid.
 
 ### PixelBoundingBox
-- **Definition:** A 2D axis-aligned bounding box Value Object defined by `bottom_left: PixelPoint` and `top_right: PixelPoint` representing declarative scene `drawbox` bounds.
+- **Definition:** A 2D axis-aligned bounding box Value Object defined by `bottom_left: PixelPoint` and `top_right: PixelPoint` representing integer virtual-pixel rectangular bounds.
 - **Synonyms / Forbidden Terms:** IntRect, PixelRect, GridBox.
 - **Example:** A static scenery drawing specifies its placement using `PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=160, y=130))`.
 

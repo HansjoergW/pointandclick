@@ -708,6 +708,18 @@ covered:
     hash: 16cfb
     by:
     - UC-FW-012
+  F-FW-SCENE-RENDERING-003-C-005:
+    hash: 1fe93
+    by:
+    - UC-FW-004
+  F-FW-SCENE-RENDERING-004-C-007:
+    hash: 447c0
+    by:
+    - UC-FW-004
+  F-FW-SCENE-RENDERING-006-C-005:
+    hash: 44d08
+    by:
+    - UC-FW-004
 implicit:
   F-FW-ENGINE-BOOTSTRAP-003-C-003:
     hash: 813b7

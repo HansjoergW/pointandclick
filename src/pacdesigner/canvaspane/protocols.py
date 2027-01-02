@@ -20,7 +20,7 @@ class Drawing(Protocol):
 
     @property
     def anchor_offset_y(self) -> float:
-        """Vertical pixels from bottom of sprite/drawbox to the object's ground-contact base line."""
+        """Vertical pixels from bottom of sprite/image to the object's ground-contact base line."""
         ...
 
     @property

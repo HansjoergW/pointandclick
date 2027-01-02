@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 
 class MoveDrawingCommand(BaseCommand):
-    """Reversible command translating a drawing's drawbox coordinates."""
+    """Reversible command translating a static drawing's ground anchor position."""
 
     def __init__(
         self,

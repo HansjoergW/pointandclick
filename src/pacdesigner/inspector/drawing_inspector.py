@@ -176,7 +176,7 @@ class DrawingInspector(QWidget):
         self._obstacle_width_spin = InspectorSpinBox(parent=self._obstacle_box)
         self._obstacle_width_spin.setRange(0, 999)
         self._obstacle_width_spin.setSingleStep(1)
-        self._obstacle_width_spin.setSpecialValueText("Auto (Drawbox Width)")
+        self._obstacle_width_spin.setSpecialValueText("Auto (Drawing Width)")
         self._obstacle_width_spin.valueChanged.connect(lambda val: self._on_obstacle_width_preview(value=val))
         self._obstacle_width_spin.editingFinished.connect(
             lambda: self._on_obstacle_width_committed(value=self._obstacle_width_spin.value())

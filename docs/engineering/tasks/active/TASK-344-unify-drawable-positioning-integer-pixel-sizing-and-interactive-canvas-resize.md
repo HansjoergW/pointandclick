@@ -2,7 +2,7 @@
 id: TASK-344
 title: Unify Drawable Positioning Integer Pixel Sizing and Interactive Canvas Resize
 type: task
-status: in_progress
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-344: Unify Drawable Positioning Integer Pixel Sizing and Interactive Canvas Resize."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-344: Unify Drawable Positioning Integer Pixel Sizing and Interactive Canvas Resize
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [DSN-COMMAND-UNDO.md](../../../product/specs/dsn/DSN-COMMAND-UNDO.md)
@@ -215,7 +215,7 @@ Unify positioning and sizing across all three scene drawable types (`static_img_
     - `docs/user/designer/property-inspectors.md`
     - `docs/user/designer/canvas-and-manipulation.md`
   - Gate: Targeted E2E pytest + `poetry run pytest -m spec_compliance` + `poetry run python run_qa.py --preflight` -> `git commit`
-- [ ] **WP7: Compliance, Independent Audit & Full Quality Gate**
+- [x] **WP7: Compliance, Independent Audit & Full Quality Gate**
   - Verification: `poetry run python run_qa.py` (Full monolithic QA gate, including Ruff, Pyright, Pytest ≥90% coverage, `DOC-SPC-002`, `DOC-SPC-006`, `P-DES-ARC-006`) + independent read-only subagent audit -> final atomic commit
 
 #### Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011)
@@ -303,6 +303,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - **WP4 Completed:** Extracted `DrawingTransformWidget` from `DrawingVisualSection` (dropping `drawing_visual_section.py` to ~528 LOC) exposing `Position X/Y` (static only), exact integer `Width/Height (px)`, synced `Scale X/Y`, `Lock Aspect Ratio`, and `Reset 1:1 Native` with two-tier spinner dispatch (`P-CDE-QT6-013`) and `shiboken6.isValid` guard (`P-CDE-QT6-014`). Verified 99/99 targeted inspector unit tests.
 - **WP5 Completed:** Migrated all 5 `demo_game` and 8 `../pac-demo-project` `scene.yaml` files from `drawbox`/`scale` to bottom-center `position` + integer `width`/`height`, validated all 13 via `SceneModel`, fixed `SceneIO.scene_to_dict` `mode="json"` enum serialization, and cleaned all 18 unit test fixtures referencing legacy `drawbox`/`scale`.
 - **WP6 Completed:** Updated E2E tests and `InspectorDriver` (`edit_drawing_transform_in_inspector`, `test_canvas_drawable_five_handle_resize_and_undo`, `test_e2e_fw_scene_rendering.py`) covering all 8 new constraints (15/15 passing), synced `FW-SCENE-RENDERING.md`, `DSN-CANVAS.md`, `DSN-INSPECTOR.md`, `DSN-COMMAND-UNDO.md`, registered all 8 constraints in `e2e_coverage.yaml`, and updated domain glossary/rules and user docs.
+- **WP7 Independent Subagent Audit Verdict:** `DEFECTS FOUND -> RESOLVED`. Read-only `research` subagent verified all 8 constraints across `pacframework` and `pacdesigner` source/specs and flagged: (1) `e2e_coverage.yaml` used top-level `covered:` mapping so the 8 constraints were missing — now registered and verified `0` uncovered for TASK-344 constraints; (2) minor stale `"Drawbox"` label/docstrings in `drawing_inspector.py`, `drawing_commands.py`, `protocols.py` — cleaned; (3) user/domain doc discrepancies in `scene-schema-reference.md`, `canvas-and-manipulation.md`, and `glossary.md` — fixed.
 
 ---
 
@@ -316,9 +317,9 @@ Executed after implementation is complete to demonstrate compliance with quality
 - [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Independent read-only subagent audit completed against target spec/invariants/guideline
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Independent read-only subagent audit completed against target spec/invariants/guideline
 
 ### 3. Test & Verification Output
 ```bash
