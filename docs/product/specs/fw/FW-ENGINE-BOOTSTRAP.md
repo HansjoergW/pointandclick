@@ -5,7 +5,7 @@ title: "Framework Engine Bootstrap, Configuration, Registries & Event Bus"
 type: specification
 status: ACTIVE
 description: "Defines declarative game configuration (PACGameConfig), convention-over-configuration asset resolution, universal YAML/JSON data loading, fluent engine builders, component registries, and EventBus extensibility."
-last_updated: 2027-01-01
+last_updated: 2027-01-02
 tags: [specification, framework, bootstrap, config, assets, registries, event-bus]
 related_specs:
   - SPEC-FW-SCENE-RENDERING
@@ -51,6 +51,7 @@ Game projects configure windowing, virtual resolution, asset directories, contro
 | `F-FW-ENGINE-BOOTSTRAP-001-C-004` | Supports project auto-discovery (`PACGameConfig.find_config_in_project`), dictionary loading (`from_dict`), asset path resolution (`resolve_asset_path`), `AssetConfig.player_spritesheet` alias, and `GameplayConfig` runtime fields (`allow_scene_transitions`, `scene_file_override`, `starting_scene`, `player_start_position`, `initial_items`, `save_directory`, `max_slots`). | `IMPLEMENTED` | `true` | `1ba84` |
 | `F-FW-ENGINE-BOOTSTRAP-001-C-005` | Composes an optional `main_menu` (`MainMenuConfig`) sub-configuration with `enabled: bool = True`, optional `title` (string or `None`), and optional `background_image` (relative path under `assets_dir` or `None`). | `IMPLEMENTED` | `true` | `1eca3` |
 | `F-FW-ENGINE-BOOTSTRAP-001-C-006` | `GameplayConfig` exposes `interaction_mode` (`"single_click"` or `"two_button"`, defaulting to `"two_button"`), `walk_to_on_look: bool = False`, and optional `fallback_look_payload` (string or `None`), and `PACGameConfig` composes an optional `cursor` (`CursorConfig`) sub-configuration (`enabled: bool = True`, `show_hover_tooltip: bool = True`, `show_verb_hints: bool = True`, and optional per-verb custom cursor assets under `assets_dir` for `default`, `walk`, `look`, `use`, `talk`, `exit` with integer pixel `pivot_offset: tuple[int, int]`). | `IMPLEMENTED` | `true` | `00234` |
+| `F-FW-ENGINE-BOOTSTRAP-001-C-007` | `CursorConfig` exposes an optional `get` custom cursor asset (`CursorAssetConfig` with integer pixel `pivot_offset`), and `AudioConfig` exposes an optional `item_pickup_sound` (relative audio path under `assets_dir` or `None`) played when a `pickup:` hotspot action collects an Inventory Item. | `DEFINED` | `false` | `bbb86` |
 
 ---
 

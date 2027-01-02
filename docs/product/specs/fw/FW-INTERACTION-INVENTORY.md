@@ -5,7 +5,7 @@ title: "Framework Interactions, Hotspots, Inventory & Command Dispatch"
 type: specification
 status: ACTIVE
 description: "Defines scene hotspot detection and conditional visibility, walk-to-interact execution, prefix-based hotspot action dispatch, inventory item management and narrative synchronization, item-on-hotspot workflows, and presentation command dispatch."
-last_updated: 2027-01-01
+last_updated: 2027-01-02
 tags: [specification, framework, interactions, hotspots, inventory, commands]
 related_specs:
   - SPEC-FW-ENGINE-BOOTSTRAP
@@ -85,6 +85,7 @@ Clicking a scene hotspot routes the player character to the hotspot's resolved w
 | `F-FW-INTERACTION-INVENTORY-003-C-001` | Without a selected Inventory Item, `InteractionCoordinator.resolve_hotspot_action_payload` selects the first present verb key in priority order (`talk`, `use`, `look`, `walk`), falling back to the first declared entry in `hotspot.actions`. | `IMPLEMENTED` | `true` | `f2f4e` |
 | `F-FW-INTERACTION-INVENTORY-003-C-002` | `HotspotActionRegistry.dispatch` matches payload strings by longest-registered prefix first (including built-in `cutscene:`, `ink:`, `change_scene:`, and `audio:` handlers) and falls back to the default dialog handler when no prefix matches. | `IMPLEMENTED` | `true` | `b4594` |
 | `F-FW-INTERACTION-INVENTORY-003-C-003` | Game developers can register custom action prefixes via `register_hotspot_action` without modifying framework source code, and every executed hotspot action publishes `HotspotInteractedEvent(hotspot_id, action_name)`. | `IMPLEMENTED` | `true` | `d0632` |
+| `F-FW-INTERACTION-INVENTORY-003-C-004` | `HotspotActionRegistry` registers a built-in `pickup:` handler accepting `pickup:item.<id>` or `pickup:item.<id>:<i18n_key>`: executing it calls `InventoryManager.add_item(item_id="item.<id>")`; only when newly added (respecting `DR-003` idempotency) does it synchronize `has_item_<id> = true` in the active Ink story when loaded (`DR-006`), play `AudioConfig.item_pickup_sound` if configured, and when `:<i18n_key>` is provided, publish `TriggerDialogRequestedEvent` with the localized string resolved via `LocalizationManager.t(key=...)`. | `DEFINED` | `false` | `118d2` |
 
 ---
 
@@ -169,6 +170,7 @@ In `two_button` interaction mode, players invoke primary Hotspot interactions wi
 | `F-FW-INTERACTION-INVENTORY-008-C-003` | In `two_button` mode, Right-Click while an Inventory Item is selected publishes `ClearSelectedItemRequestedEvent` without triggering any Hotspot action; when no Inventory Item is selected, Right-Click on a Hotspot dispatches `verb="look"` (respecting `GameplayConfig.walk_to_on_look`, defaulting to `False` so `look` executes immediately without walking to `hotspot.walk_to`). | `IMPLEMENTED` | `true` | `4440d` |
 | `F-FW-INTERACTION-INVENTORY-008-C-004` | In `single_click` mode (`GameplayConfig.interaction_mode == "single_click"`), Left-Click retains legacy priority auto-resolution (`talk`, `use`, `look`, `walk`) with `verb=None` and Right-Click only clears an active Inventory Item selection. | `IMPLEMENTED` | `true` | `681aa` |
 | `F-FW-INTERACTION-INVENTORY-008-C-005` | Right-clicking an Inventory Item in `DefaultInventoryUI` while no Inventory Item is selected publishes `ItemExaminedEvent(item_id=...)`; `InteractionCoordinator` handles `ItemExaminedEvent` by dispatching optional `ItemModel.look_action` via `HotspotActionRegistry` (`speaker_name=None`) or publishing `TriggerDialogRequestedEvent` with the localized `ItemModel.description` (or `fallback_look_payload` when description is empty). | `IMPLEMENTED` | `true` | `b06fb` |
+| `F-FW-INTERACTION-INVENTORY-008-C-006` | `get` is a first-class standard Hotspot verb following `DR-002` walk-to-interact semantics: in `two_button` mode, Left-Click resolves primary verbs in priority order (`talk`, `get`, `use`, `walk`, falling back to `look` or the first non-item action key); in `single_click` mode, priority auto-resolution follows (`talk`, `get`, `use`, `look`, `walk`). | `DEFINED` | `false` | `07e55` |
 
 ---
 
