@@ -81,3 +81,28 @@ def test_hotspot_inspector_walk_to_live_preview_and_atomic_undo(qapp: object) ->
     assert hs.walk_to == PixelPoint(x=120, y=80)
     ctx.undo_stack.redo()
     assert hs.walk_to == PixelPoint(x=180, y=80)
+
+
+def test_hotspot_inspector_exposes_metadata_and_actions_crud(qapp: object) -> None:
+    """Verify HotspotInspector delegates metadata and actions CRUD to HotspotPropertiesWidget."""
+    ctx = _create_hotspot_context()
+    inspector = HotspotInspector(hotspot_id="hs_chest", context=ctx)
+    props = inspector.properties_widget
+
+    props._name_key_edit.setText("scene.chest.name")
+    props._name_key_edit.editingFinished.emit()
+    props._enabled_chk.setChecked(False)
+    props._visible_if_edit.setText("!chest_opened")
+    props._visible_if_edit.editingFinished.emit()
+
+    props._new_verb_combo.setEditText("use")
+    props._add_action_btn.click()
+    props._action_edits["use"].setText("ink:open_chest")
+    props._action_edits["use"].editingFinished.emit()
+
+    hs = ctx.get_hotspot(hotspot_id="hs_chest")
+    assert hs is not None
+    assert hs.name_key == "scene.chest.name"
+    assert hs.enabled is False
+    assert hs.visible_if == "!chest_opened"
+    assert hs.actions["use"] == "ink:open_chest"

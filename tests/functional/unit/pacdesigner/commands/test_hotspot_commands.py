@@ -173,69 +173,6 @@ def test_embedded_hotspot_mutation_persists_on_parent_drawing() -> None:
     assert drawing.hotspot.walk_to == PixelPoint(x=10, y=10)
 
 
-def test_update_drawing_embedded_hotspot_command_redo_and_undo() -> None:
-    """UpdateDrawingEmbeddedHotspotCommand updates name/walk_to atomically with undo/redo."""
-    from pacdesigner.commands.hotspot_commands import UpdateDrawingEmbeddedHotspotCommand
-    from pacdesigner.state.document_context import DocumentContext
-    from pacframework.core.interactions.models import EmbeddedHotspotModel
-    from pacframework.core.navigation.pixel_geometry import PixelPoint
-    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
-
-    ctx = DocumentContext()
-    drawing = StaticImageDrawingModel(
-        id="old_man",
-        image="man.png",
-        position=PixelPoint(x=25, y=0),
-        width=50,
-        height=50,
-        hotspot=EmbeddedHotspotModel(
-            id="hs_man",
-            name="Old Man",
-            walk_to=PixelPoint(x=10, y=20),
-            actions={},
-        ),
-    )
-    ctx.scene.scenery.drawings = [drawing]
-
-    drawing_events: list[str] = []
-    hotspot_events: list[str] = []
-    ctx.drawing_changed.connect(drawing_events.append)
-    ctx.hotspot_changed.connect(hotspot_events.append)
-
-    ctx.push_command(
-        command=UpdateDrawingEmbeddedHotspotCommand(
-            context=ctx,
-            drawing_id="old_man",
-            new_name="Wise Elder",
-            update_name=True,
-        )
-    )
-    assert drawing.hotspot is not None
-    assert drawing.hotspot.name == "Wise Elder"
-    assert drawing_events == ["old_man"]
-    assert hotspot_events == ["hs_man"]
-
-    ctx.undo_stack.undo()
-    assert drawing.hotspot.name == "Old Man"
-
-    # Explicit old_walk_to after live preview
-    drawing.hotspot.walk_to = PixelPoint(x=45, y=55)
-    ctx.push_command(
-        command=UpdateDrawingEmbeddedHotspotCommand(
-            context=ctx,
-            drawing_id="old_man",
-            new_walk_to=PixelPoint(x=45, y=55),
-            old_walk_to=PixelPoint(x=10, y=20),
-            update_walk_to=True,
-        )
-    )
-    assert drawing.hotspot.walk_to == PixelPoint(x=45, y=55)
-    ctx.undo_stack.undo()
-    assert drawing.hotspot.walk_to == PixelPoint(x=10, y=20)
-    ctx.undo_stack.redo()
-    assert drawing.hotspot.walk_to == PixelPoint(x=45, y=55)
-
-
 @pytest.mark.constraint("F-DSN-COMMAND-UNDO-002-C-003", hash="56cce")
 def test_update_hotspot_property_command_metadata_and_none_clearing() -> None:
     """UpdateHotspotPropertyCommand atomically updates/clears metadata and emits drawing_changed on embedded targets."""

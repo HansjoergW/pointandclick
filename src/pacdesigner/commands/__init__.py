@@ -15,7 +15,6 @@ from pacdesigner.commands.hotspot_commands import (
     AddHotspotCommand,
     RemoveHotspotActionCommand,
     RemoveHotspotCommand,
-    UpdateDrawingEmbeddedHotspotCommand,
     UpdateHotspotPropertyCommand,
 )
 from pacdesigner.commands.movement_commands import (
@@ -65,7 +64,6 @@ __all__ = [
     "ReorderVertexCommand",
     "UpdateDrawingAssetCommand",
     "UpdateDrawingAudioCommand",
-    "UpdateDrawingEmbeddedHotspotCommand",
     "UpdateDrawingFlipCommand",
     "UpdateDrawingObstacleCommand",
     "UpdateDrawingPositionCommand",
