@@ -273,6 +273,16 @@ covered:
     hash: 7c0ec
     by:
     - UC-DSN-010
+  F-DSN-COMMAND-UNDO-002-C-003:
+    hash: 56cce
+    by:
+    - UC-DSN-003
+    - UC-DSN-012
+  F-DSN-COMMAND-UNDO-002-C-004:
+    hash: 46a53
+    by:
+    - UC-DSN-003
+    - UC-DSN-012
   F-DSN-COMMAND-UNDO-003-C-001:
     hash: '83215'
     by:
@@ -460,6 +470,21 @@ covered:
   F-DSN-INSPECTOR-003-C-003:
     hash: aa0f1
     by:
+    - UC-DSN-012
+  F-DSN-INSPECTOR-003-C-004:
+    hash: 46ff9
+    by:
+    - UC-DSN-003
+    - UC-DSN-012
+  F-DSN-INSPECTOR-003-C-005:
+    hash: "91210"
+    by:
+    - UC-DSN-003
+    - UC-DSN-012
+  F-DSN-INSPECTOR-003-C-006:
+    hash: d7742
+    by:
+    - UC-DSN-003
     - UC-DSN-012
   F-DSN-INSPECTOR-006-C-001:
     hash: 1b1d8

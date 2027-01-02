@@ -70,7 +70,7 @@ A shared reusable Hotspot Actions & Metadata editor widget (backed by atomic `QU
 - [x] **AC-2 (Full Actions CRUD — Add / Edit / Remove):** Both inspectors display all existing `(verb, payload)` entries in `hotspot.actions` with inline payload editing, a per-row `-` remove button, and an `+ Add Action` row with an editable verb selector pre-populated with unused standard verbs (`look`, `use`, `talk`, `walk`) and discovered `use_item_<id>` keys from the project's inventory database, rejecting empty or duplicate verb keys without mutating the model.
 - [x] **AC-3 (Payload Autocomplete):** Action payload `QLineEdit` fields attach a case-insensitive `QCompleter` populated with `cutscene:<id>` (scene cutscenes), `change_scene:<scene_id>` (project Scene Bundles), `audio:<relative_path>` (project/scene audio assets), `ink:<knot>` (discovered `.ink` knot headers), and canonical action prefixes (`ink:`, `cutscene:`, `change_scene:`, `audio:`).
 - [x] **AC-4 (Atomic Undo/Redo & Cross-Panel Sync):** Every metadata edit (`name`, `name_key`, `walk_to`, `enabled`, `visible_if`) and action mutation (add, edit, remove) on **both** standalone and embedded Hotspots executes through `QUndoStack` (`UpdateHotspotPropertyCommand`, `AddHotspotActionCommand`, `UpdateHotspotActionCommand`, `RemoveHotspotActionCommand`), emits `hotspot_changed` (and `drawing_changed` for embedded targets), preserves widget focus by updating unchanged action rows in-place, and cleanly restores prior state (including `None` values and removed/added keys) on Undo/Redo.
-- [ ] **AC-5 (Persistence & User Docs Sync):** Saving a scene with `SceneIO.save_scene` persists all authored Hotspot metadata and actions cleanly (omitting `None` optional fields), and [property-inspectors.md](../../../user/designer/property-inspectors.md) documents the updated Hotspot Inspector and Embedded Hotspot Section capabilities.
+- [x] **AC-5 (Persistence & User Docs Sync):** Saving a scene with `SceneIO.save_scene` persists all authored Hotspot metadata and actions cleanly (omitting `None` optional fields), and [property-inspectors.md](../../../user/designer/property-inspectors.md) documents the updated Hotspot Inspector and Embedded Hotspot Section capabilities.
 - [ ] **AC-6 (E2E & Coverage Compliance):** Unit tests (strictly mirrored under `tests/functional/unit/`), E2E tests (`UC-DSN-003` and `UC-DSN-012`), `docs/product/usecases/dsn/e2e_coverage.yaml`, and full QA (`poetry run python run_qa.py`, >=90% coverage, zero Ruff/Pyright/compliance errors) pass.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -78,12 +78,12 @@ A shared reusable Hotspot Actions & Metadata editor widget (backed by atomic `QU
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-DSN-INSPECTOR-003-C-004` | Constraint | Shared `HotspotPropertiesWidget` exposes `name`, `name_key`, checkable `walk_to`, `enabled`, `visible_if` with atomic undo/redo on standalone and embedded Hotspots (`46ff9`). | [ ] | [ ] | [x] |
-| `F-DSN-INSPECTOR-003-C-005` | Constraint | Full `Actions` CRUD editor (`+ Add Action` with standard + `use_item_<id>` verb suggestions, in-place payload edit, per-row `-` remove) via atomic `QUndoCommand`s (`91210`). | [ ] | [ ] | [x] |
-| `F-DSN-INSPECTOR-003-C-006` | Constraint | Case-insensitive `QCompleter` payload suggestions for `cutscene:`, `change_scene:`, `audio:`, `ink:`, and canonical prefixes (`d7742`). | [ ] | [ ] | [x] |
-| `F-DSN-INSPECTOR-004-C-008` | Constraint | Embedded Hotspot component on drawings exposes localized `name_key` and action verbs without requiring polygon boundary definition (`4c83f`). | [ ] | [ ] | [x] |
-| `F-DSN-COMMAND-UNDO-002-C-003` | Constraint | `UpdateHotspotPropertyCommand` atomically mutates/reverses `name`, `name_key`, `walk_to`, `enabled`, `visible_if`, `actions` with unset-sentinel `None` clearing and `drawing_changed` emission (`56cce`). | [ ] | [ ] | [x] |
-| `F-DSN-COMMAND-UNDO-002-C-004` | Constraint | `AddHotspotActionCommand`, `UpdateHotspotActionCommand`, and `RemoveHotspotActionCommand` atomically mutate/reverse individual `(verb, payload)` entries on standalone and embedded Hotspots (`46a53`). | [ ] | [ ] | [x] |
+| `F-DSN-INSPECTOR-003-C-004` | Constraint | Shared `HotspotPropertiesWidget` exposes `name`, `name_key`, checkable `walk_to`, `enabled`, `visible_if` with atomic undo/redo on standalone and embedded Hotspots (`46ff9`). | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-003-C-005` | Constraint | Full `Actions` CRUD editor (`+ Add Action` with standard + `use_item_<id>` verb suggestions, in-place payload edit, per-row `-` remove) via atomic `QUndoCommand`s (`91210`). | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-003-C-006` | Constraint | Case-insensitive `QCompleter` payload suggestions for `cutscene:`, `change_scene:`, `audio:`, `ink:`, and canonical prefixes (`d7742`). | [x] | [x] | [x] |
+| `F-DSN-INSPECTOR-004-C-008` | Constraint | Embedded Hotspot component on drawings exposes localized `name_key` and action verbs without requiring polygon boundary definition (`4c83f`). | [x] | [x] | [x] |
+| `F-DSN-COMMAND-UNDO-002-C-003` | Constraint | `UpdateHotspotPropertyCommand` atomically mutates/reverses `name`, `name_key`, `walk_to`, `enabled`, `visible_if`, `actions` with unset-sentinel `None` clearing and `drawing_changed` emission (`56cce`). | [x] | [x] | [x] |
+| `F-DSN-COMMAND-UNDO-002-C-004` | Constraint | `AddHotspotActionCommand`, `UpdateHotspotActionCommand`, and `RemoveHotspotActionCommand` atomically mutate/reverse individual `(verb, payload)` entries on standalone and embedded Hotspots (`46a53`). | [x] | [x] | [x] |
 
 - **Data Model Changes:**
   - None. `HotspotModel` and `EmbeddedHotspotModel` (`src/pacframework/core/interactions/models.py`) already define `name`, `name_key`, `walk_to`, `actions`, `visible_if`, and `enabled` (`default=True`).
@@ -156,7 +156,7 @@ A shared reusable Hotspot Actions & Metadata editor widget (backed by atomic `QU
       - `tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py` (update & expand for full metadata + actions)
       - `tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py` (update & expand for full metadata + actions + Undo/Redo)
     - Gate: `poetry run pytest tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py tests/functional/unit/pacdesigner/inspector/hotspot/` + `poetry run python run_qa.py --preflight` -> `git commit`
-  - [ ] **WP3: E2E Tests, Use Cases, Spec Sync & User Documentation**
+  - [x] **WP3: E2E Tests, Use Cases, Spec Sync & User Documentation**
     - Source/Docs:
       - `docs/product/specs/dsn/DSN-INSPECTOR.md` (flip `F-DSN-INSPECTOR-003-C-004..006` to `IMPLEMENTED` / `true`)
       - `docs/product/specs/dsn/DSN-COMMAND-UNDO.md` (flip `F-DSN-COMMAND-UNDO-002-C-003..004` to `IMPLEMENTED` / `true`)
@@ -229,10 +229,17 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW] [test_hotspot_properties_widget.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/hotspot/test_hotspot_properties_widget.py) — Added unit tests covering metadata, walk_to toggle, actions CRUD, empty/duplicate rejection, in-place refresh, and embedded targets (`F-DSN-INSPECTOR-003-C-004..005`, `F-DSN-INSPECTOR-004-C-008`).
   - [MODIFY] [test_hotspot_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py) — Expanded with full metadata and actions CRUD test.
   - [MODIFY] [test_embedded_hotspot_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py) — Expanded with full metadata, actions CRUD, and undo/redo test.
+- [x] **E2E Tests, Specs & Docs (WP3)**
+  - [NEW] [inspector_hotspot_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/inspector_hotspot_driver.py) — Added `InspectorHotspotDriverMixin` driving real Qt controls for standalone & embedded Hotspot metadata/actions.
+  - [MODIFY] [designer_driver.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/support/designer_driver.py) — Mixed in `InspectorHotspotDriverMixin`.
+  - [MODIFY] [test_e2e_inspector_drawables_and_components.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py) — Added `UC-DSN-003` embedded Hotspot actions/metadata/autocomplete/YAML/Undo E2E test.
+  - [MODIFY] [test_e2e_inspector_geometry_and_scene.py](file:///c:/ieu/projects/pointAndClick/tests/functional/e2e/pacdesigner/test_e2e_inspector_geometry_and_scene.py) — Added `UC-DSN-012` standalone Hotspot actions/metadata/autocomplete/Undo E2E test.
+  - [MODIFY] [DSN-INSPECTOR.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md), [DSN-COMMAND-UNDO.md](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-COMMAND-UNDO.md), [UC-DSN-003](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-003-property-inspector-editing-and-component-lifecycle.md), [UC-DSN-012](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/UC-DSN-012-inspector-geometry-environment-player-and-parallax.md), [e2e_coverage.yaml](file:///c:/ieu/projects/pointAndClick/docs/product/usecases/dsn/e2e_coverage.yaml), [property-inspectors.md](file:///c:/ieu/projects/pointAndClick/docs/user/designer/property-inspectors.md) — Synced spec statuses, E2E coverage hashes, use cases, and user guide.
 
 ### 3. Execution Log / Notes
 - **WP1:** Completed atomic Hotspot property & action undo commands and `HotspotActionSuggestionProvider`. Targeted unit tests (11/11), Ruff format/lint, and Pyright passed cleanly. (`P-DES-ARC-005` on new commands will resolve in WP2 when wired into `HotspotPropertiesWidget`.)
 - **WP2:** Implemented `HotspotPropertiesWidget`, refactored `HotspotInspector` and `EmbeddedHotspotSection` to compose it, removed superseded `UpdateDrawingEmbeddedHotspotCommand`, updated docstring audit cache. Targeted unit tests (29/29) and `run_qa.py --preflight` passed with 0 errors.
+- **WP3:** Added `InspectorHotspotDriverMixin`, `UC-DSN-003` & `UC-DSN-012` E2E tests (12/12 passed), flipped spec constraint statuses (`DOC-SPC-002`: 0 drift), registered `e2e_coverage.yaml` hashes (`DSN-INSPECTOR` & `DSN-COMMAND-UNDO` 0 uncovered), updated `property-inspectors.md`, and passed `run_qa.py --preflight`.
 
 ---
 

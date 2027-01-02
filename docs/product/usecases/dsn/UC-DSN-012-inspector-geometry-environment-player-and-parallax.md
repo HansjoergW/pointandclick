@@ -60,3 +60,4 @@ traceability:
 ## 3. Boundary & Error Scenarios
 - Deleting a vertex via `CoordinateListWidget` when only 3 vertices remain is rejected cleanly.
 - Toggling `Render drop shadow` in `PlayerInspector` defaults to `False` and supports atomic undo/redo (`F-DSN-INSPECTOR-009-C-005`).
+- Editing standalone Hotspot metadata (`name`, `name_key`, optional `walk_to` toggle clearing to `None`, `enabled`, `visible_if`) and Actions CRUD (`+ Add`, inline edit with `QCompleter` suggestions, `-` remove) commits atomic `QUndoCommand`s reversible via `Ctrl+Z` / `Ctrl+Y` (`F-DSN-INSPECTOR-003-C-004..006`, `F-DSN-COMMAND-UNDO-002-C-003..004`).

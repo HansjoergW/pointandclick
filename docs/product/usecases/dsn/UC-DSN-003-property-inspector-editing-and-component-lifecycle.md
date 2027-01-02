@@ -73,6 +73,10 @@ traceability:
 - **ACTION**: Inspect `ScopedAssetPicker`, `AudioPreviewPicker`, and `SpriteSheetPicker` widgets on drawing/audio/sprite sections, including the Create Sprite button.
 - **STATE**: Pickers populate scoped project assets, trigger audio preview/spritesheet selection, and expose the LPC Sprite Creator launch action.
 
+### Scenario G: Embedded Hotspot Metadata, Actions CRUD, Autocomplete, and Undo/Redo
+- **ACTION**: Attach an embedded Hotspot to a drawing, edit `name`, `name_key`, checkable `walk_to`, `enabled`, and `visible_if`, add/edit/remove verb actions (`look`, `use`, `use_item_<id>`) with `QCompleter` payload suggestions, save YAML, and trigger `Ctrl+Z` / `Ctrl+Y`.
+- **STATE**: `EmbeddedHotspotSection` (via `HotspotPropertiesWidget`) persists all authored fields cleanly (omitting `None` fields) and reverses every metadata and action mutation atomically (`F-DSN-INSPECTOR-003-C-004..006`, `F-DSN-INSPECTOR-004-C-008`, `F-DSN-COMMAND-UNDO-002-C-003..004`).
+
 ## 3. Boundary & Error Scenarios
 - Switching rapidly between tree subnodes does not leak or trigger deleted Qt child widget callbacks.
 - Undoing component attachment restores both tree taxonomy and inspector card layout atomically.

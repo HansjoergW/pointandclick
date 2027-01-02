@@ -320,3 +320,74 @@ def test_inspector_drawing_obstacle_live_preview_undo_and_static_elevation(
     assert static_d.obstacle_width is None
     driver.redo()
     assert static_d.obstacle_width == 48
+
+
+@pytest.mark.e2e
+@pytest.mark.usecase("UC-DSN-003")
+@pytest.mark.constraint("F-DSN-INSPECTOR-003-C-004", hash="46ff9")
+@pytest.mark.constraint("F-DSN-INSPECTOR-003-C-005", hash="91210")
+@pytest.mark.constraint("F-DSN-INSPECTOR-003-C-006", hash="d7742")
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-008", hash="4c83f")
+@pytest.mark.constraint("F-DSN-COMMAND-UNDO-002-C-003", hash="56cce")
+@pytest.mark.constraint("F-DSN-COMMAND-UNDO-002-C-004", hash="46a53")
+def test_inspector_embedded_hotspot_actions_metadata_and_undo(
+    designer_driver: DesignerAppDriver,
+) -> None:
+    """UC-DSN-003: Author embedded Hotspot metadata and actions with autocomplete and Undo/Redo."""
+    import yaml
+
+    from pacdesigner.state.scene_io import SceneIO
+    from pacframework.core.navigation.pixel_geometry import PixelPoint
+
+    driver = designer_driver
+
+    driver.step("Step 1: Add drawing with embedded Hotspot and edit full metadata")
+    driver.add_drawing_via_tree_context_menu(
+        drawing_id="sign_prop",
+        image_path="assets/backgrounds/room_test.png",
+        drawing_type="static_img_object",
+    )
+    driver.select_tree_item(item_id="sign_prop")
+    driver.trigger_add_component_action(action_text_contains="Hotspot")
+    driver.edit_hotspot_metadata_in_inspector(
+        name="Wooden Sign",
+        name_key="scene.sign.name",
+        walk_to_enabled=True,
+        walk_to=(120, 60),
+        enabled=False,
+        visible_if="has_lantern",
+    )
+    drawing = driver.context.get_drawing(drawing_id="sign_prop")
+    assert drawing is not None
+    assert drawing.hotspot is not None
+    assert (drawing.hotspot.name, drawing.hotspot.name_key, drawing.hotspot.enabled, drawing.hotspot.visible_if) == (
+        "Wooden Sign",
+        "scene.sign.name",
+        False,
+        "has_lantern",
+    )
+    assert drawing.hotspot.walk_to == PixelPoint(x=120, y=60)
+
+    driver.step("Step 2: Add/edit/remove actions with QCompleter suggestions and verify Undo/Redo + YAML save")
+    driver.add_hotspot_action_in_inspector(verb="look", payload="ink:inspect_sign")
+    assert "ink:" in driver.get_hotspot_action_completer_items(verb="look")
+    assert drawing.hotspot.actions["look"] == "ink:inspect_sign"
+
+    driver.remove_hotspot_action_in_inspector(verb="look")
+    assert "look" not in drawing.hotspot.actions
+    driver.undo()
+    assert drawing.hotspot.actions["look"] == "ink:inspect_sign"
+
+    driver.edit_hotspot_metadata_in_inspector(walk_to_enabled=False, visible_if="")
+    assert drawing.hotspot.walk_to is None
+    assert drawing.hotspot.visible_if is None
+
+    assert driver.context.project_root is not None
+    out_yaml = driver.context.project_root / "test_embedded_hotspot_actions.yaml"
+    SceneIO.save_scene(scene=driver.context.scene, target_path=out_yaml)
+    saved_d = next(
+        d for d in yaml.safe_load(out_yaml.read_text(encoding="utf-8"))["scenery"]["drawings"] if d["id"] == "sign_prop"
+    )
+    assert saved_d["hotspot"]["actions"]["look"] == "ink:inspect_sign"
+    assert "walk_to" not in saved_d["hotspot"]
+    assert "visible_if" not in saved_d["hotspot"]
