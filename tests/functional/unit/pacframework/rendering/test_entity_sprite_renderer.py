@@ -66,3 +66,38 @@ def test_draw_entity_with_animator():
         # 3. Idle / Wait
         mock_controller.is_moving = False
         EntitySpriteRenderer.draw_entity(entity=entity)
+
+
+def test_draw_entity_non_uniform_base_size_with_perspective() -> None:
+    """Verify EntitySpriteRenderer renders non-uniform base_width/base_height scaled uniformly by perspective."""
+    from unittest.mock import MagicMock, patch
+
+    from pacframework.core.scene.drawings import PerspectiveScalingModel
+
+    entity = MovingEntity(
+        position=Point(x=200.0, y=150.0),
+        scale=1.0,
+        base_width=128,
+        base_height=64,
+        perspective_scaling=PerspectiveScalingModel(y_near=100, scale_near=1.0, y_far=200, scale_far=0.5),
+    )
+    mock_animator = MagicMock()
+    mock_animator.frame_width = 64
+    mock_animator.frame_height = 64
+    mock_texture = MagicMock()
+    mock_animator.get_animation_textures.return_value = [mock_texture]
+    mock_animator.get_idle_texture.return_value = mock_texture
+    entity.animator = mock_animator
+
+    with (
+        patch("arcade.draw_rect_filled"),
+        patch("arcade.draw_texture_rect") as mock_draw,
+    ):
+        EntitySpriteRenderer.draw_entity(entity=entity)
+        mock_draw.assert_called_once()
+        _, rect = mock_draw.call_args[0]
+        # At y=150 (midpoint), perspective_factor = 0.75 -> width=128*0.75=96, height=64*0.75=48
+        assert rect.width == pytest.approx(96.0)
+        assert rect.height == pytest.approx(48.0)
+        assert rect.left == pytest.approx(200.0 - 48.0)
+        assert rect.bottom == pytest.approx(150.0)

@@ -127,7 +127,6 @@ def test_drawables_inherit_override_and_disable_scene_perspective_scaling() -> N
     anim_inherit = AnimatedSpriteDrawingModel(
         id="npc_inherit",
         image="assets/sprites/npc.yaml",
-        scale=1.2,
         movement={"type": "patrol", "waypoints": [[100, 200], [200, 200]], "mode": "loop"},
     )
     drawable_anim = AnimatedSpriteDrawable(model=anim_inherit, scene_manager=mock_scene_manager)
@@ -141,7 +140,6 @@ def test_drawables_inherit_override_and_disable_scene_perspective_scaling() -> N
     mov_override = MovingImageDrawingModel(
         id="bird_override",
         image="assets/objects/bird.png",
-        scale=1.0,
         perspective_scaling=custom_ps,
         movement={"type": "patrol", "waypoints": [[100, 200], [200, 200]], "mode": "loop"},
     )
@@ -151,11 +149,12 @@ def test_drawables_inherit_override_and_disable_scene_perspective_scaling() -> N
     assert drawable_mov_override.entity.perspective_scaling == custom_ps
     assert math.isclose(drawable_mov_override.entity.current_scale, 0.65)
 
-    # 3. MovingImageDrawable with is_inheriting_perspective=False disables scaling (uses base scale)
+    # 3. MovingImageDrawable with is_inheriting_perspective=False disables scaling (uses base width/height)
     mov_disabled = MovingImageDrawingModel(
         id="smoke_disabled",
         image="assets/objects/smoke.png",
-        scale=0.75,
+        width=48,
+        height=48,
         is_inheriting_perspective=False,
         movement={"type": "patrol", "waypoints": [[100, 200], [200, 200]], "mode": "loop"},
     )
@@ -163,4 +162,6 @@ def test_drawables_inherit_override_and_disable_scene_perspective_scaling() -> N
     drawable_mov_disabled._ensure_entity()
     assert drawable_mov_disabled.entity is not None
     assert drawable_mov_disabled.entity.perspective_scaling is None
-    assert math.isclose(drawable_mov_disabled.entity.current_scale, 0.75)
+    sx, sy = drawable_mov_disabled.entity.resolve_effective_scale(native_width=64.0, native_height=64.0)
+    assert math.isclose(sx, 0.75)
+    assert math.isclose(sy, 0.75)

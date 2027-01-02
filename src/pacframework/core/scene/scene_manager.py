@@ -267,11 +267,17 @@ class SceneManager:
                 return candidate
             return None
 
-        if drawing.drawbox is not None:
-            bl = drawing.drawbox.bottom_left
-            tr = drawing.drawbox.top_right
+        ground_pos = drawing.get_ground_position()
+        if ground_pos is not None:
+            w = float(drawing.width) if drawing.width is not None else 32.0
+            h = float(drawing.height) if drawing.height is not None else 32.0
             eff_elev = float(drawing.elevation) if drawing.elevation is not None else 0.0
-            if bl.x <= target_point.x <= tr.x and (bl.y + eff_elev) <= target_point.y <= (tr.y + eff_elev):
+            eff_anchor = float(drawing.anchor_offset_y) if drawing.anchor_offset_y is not None else 0.0
+            min_x = float(ground_pos.x) - (w / 2.0)
+            max_x = float(ground_pos.x) + (w / 2.0)
+            min_y = float(ground_pos.y) + eff_elev - eff_anchor
+            max_y = min_y + h
+            if min_x <= target_point.x <= max_x and min_y <= target_point.y <= max_y:
                 return candidate
 
         return None
@@ -342,26 +348,30 @@ class SceneManager:
             # Check if drawing has a registered entity with ground pivot
             entity = self.get_entity(entity_id=drawing.id) if drawing.id else None
             depth_y = float(drawing.obstacle_depth_y)
-            drawbox = drawing.drawbox
             custom_w = drawing.obstacle_width
             width = float(custom_w) if custom_w is not None else None
+            ground_pos = drawing.get_ground_position()
 
-            if drawbox is not None:
-                effective_anchor = drawing.anchor_offset_y if drawing.anchor_offset_y is not None else 0
-                ground_pivot_y = (
-                    float(entity.get_ground_pivot()) if entity else float(drawbox.bottom_left.y + effective_anchor)
-                )
-                obstacles.append(
-                    drawbox.to_obstacle_polygon(ground_pivot_y=ground_pivot_y, depth_y=depth_y, width=width)
-                )
-            elif entity:
+            if entity is not None:
                 ground_pivot_y = float(entity.get_ground_pivot())
-                # Use entity width / radius
-                ent_width = width if width is not None else float(entity.radius) * 2.0
+                fallback_w = float(drawing.width) if drawing.width is not None else float(entity.radius) * 2.0
+                ent_width = width if width is not None else fallback_w
                 obstacles.append(
                     create_ground_obstacle(
                         center_x=float(entity.x),
                         ground_pivot_y=ground_pivot_y,
+                        width=ent_width,
+                        depth_y=depth_y,
+                    )
+                )
+            elif ground_pos is not None:
+                ent_width = (
+                    width if width is not None else (float(drawing.width) if drawing.width is not None else 32.0)
+                )
+                obstacles.append(
+                    create_ground_obstacle(
+                        center_x=float(ground_pos.x),
+                        ground_pivot_y=float(ground_pos.y),
                         width=ent_width,
                         depth_y=depth_y,
                     )

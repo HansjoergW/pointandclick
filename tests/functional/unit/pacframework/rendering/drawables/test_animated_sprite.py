@@ -17,13 +17,15 @@ def test_animated_sprite_drawing_model_validation() -> None:
     """Verifies fields and movement dictionary parsing in AnimatedSpriteDrawingModel."""
     model = AnimatedSpriteDrawingModel(
         image="sprites/player/hero.png",
-        scale=2.0,
+        width=128,
+        height=96,
         speed=120.0,
         movement={"type": "stationary", "position": [100.0, 50.0]},
     )
 
     assert model.draw_type == "animated_sprite"
-    assert model.scale == 2.0
+    assert model.width == 128
+    assert model.height == 96
     assert model.speed == 120.0
     assert isinstance(model.movement, StationaryMovementConfig)
     assert model.movement.position == PixelPoint(x=100, y=50)

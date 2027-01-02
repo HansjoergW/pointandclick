@@ -9,31 +9,37 @@ def calculate_entity_sprite_rect(
     y: float,
     frame_width: float,
     frame_height: float,
-    scale: float,
+    scale: float = 1.0,
+    scale_x: float | None = None,
+    scale_y: float | None = None,
     anchor_offset_y: float = 0.0,
     elevation: float = 0.0,
     render_y_offset: float = 0.0,
 ) -> tuple[float, float, float, float]:
-    """Computes the bottom-left bounding rectangle for an entity sprite in game coordinates.
+    """Computes the bottom-left bounding rectangle for any bottom-center anchored drawable or entity.
 
     Args:
-        x: Entity pivot X coordinate.
-        y: Entity ground pivot Y coordinate.
-        frame_width: Base unscaled frame width in pixels.
-        frame_height: Base unscaled frame height in pixels.
-        scale: Effective scale factor (base scale * perspective scale).
-        anchor_offset_y: Vertical distance in unscaled frame pixels from the bottom of the sprite
-            frame to the ground-contact base line (scaled by ``scale``).
+        x: Entity/drawable bottom-center ground anchor X coordinate.
+        y: Entity/drawable bottom-center ground pivot Y coordinate.
+        frame_width: Base unscaled frame or native image width in pixels.
+        frame_height: Base unscaled frame or native image height in pixels.
+        scale: Uniform effective scale factor used when ``scale_x`` / ``scale_y`` are not specified.
+        scale_x: Optional explicit horizontal scale factor (overrides ``scale`` on X axis).
+        scale_y: Optional explicit vertical scale factor (overrides ``scale`` on Y axis).
+        anchor_offset_y: Vertical distance in unscaled native pixels from the bottom of the frame/image
+            to the ground-contact base line (scaled by effective vertical scale ``scale_y``).
         elevation: Hover height above the ground plane in unscaled virtual pixels.
         render_y_offset: Runtime dynamic vertical drift delta in unscaled virtual pixels.
 
     Returns:
         tuple (min_x, min_y, width, height) in bottom-left coordinate space.
     """
-    draw_width = float(frame_width) * float(scale)
-    draw_height = float(frame_height) * float(scale)
+    eff_sx = float(scale_x) if scale_x is not None else float(scale)
+    eff_sy = float(scale_y) if scale_y is not None else float(scale)
+    draw_width = float(frame_width) * eff_sx
+    draw_height = float(frame_height) * eff_sy
     draw_x = float(x) - (draw_width / 2.0)
-    draw_y = float(y) + float(elevation) + float(render_y_offset) - (float(anchor_offset_y) * float(scale))
+    draw_y = float(y) + float(elevation) + float(render_y_offset) - (float(anchor_offset_y) * eff_sy)
     return draw_x, draw_y, draw_width, draw_height
 
 
@@ -60,39 +66,6 @@ def calculate_entity_shadow_rect(
     shadow_x = float(x) - (shadow_width / 2.0)
     shadow_y = float(y) - (shadow_height / 2.0)
     return shadow_x, shadow_y, shadow_width, shadow_height
-
-
-def calculate_drawbox_rect(
-    *,
-    bottom_left_x: float,
-    bottom_left_y: float,
-    top_right_x: float,
-    top_right_y: float,
-    anchor_offset_y: float = 0.0,
-    elevation: float = 0.0,
-) -> tuple[float, float, float, float, float, float]:
-    """Computes the canonical rectangle bounds and ground pivot for static drawbox objects.
-
-    Args:
-        bottom_left_x: Lower-left X coordinate in world space.
-        bottom_left_y: Lower-left Y coordinate in world space.
-        top_right_x: Upper-right X coordinate in world space.
-        top_right_y: Upper-right Y coordinate in world space.
-        anchor_offset_y: Vertical pixels from drawbox bottom to ground-contact base line.
-        elevation: Hover height in unscaled virtual pixels above the ground plane.
-
-    Returns:
-        tuple (draw_x, draw_y, width, height, pivot_x, pivot_y) in bottom-left coordinate space,
-        where draw_y is shifted vertically by +elevation and pivot_y is ground contact
-        bottom_left_y + anchor_offset_y (unaffected by elevation).
-    """
-    width = float(top_right_x - bottom_left_x)
-    height = float(top_right_y - bottom_left_y)
-    draw_x = float(bottom_left_x)
-    draw_y = float(bottom_left_y) + float(elevation)
-    pivot_x = draw_x + (width / 2.0)
-    pivot_y = float(bottom_left_y) + float(anchor_offset_y)
-    return draw_x, draw_y, width, height, pivot_x, pivot_y
 
 
 def project_bottom_left_to_top_left(

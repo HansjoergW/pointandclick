@@ -8,7 +8,7 @@ import arcade
 from pydantic import Field, field_validator, model_validator
 
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
-from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.registries.drawable import drawable_registry
 from pacframework.core.registries.movement import movement_registry
 from pacframework.core.scene.drawings import (
@@ -19,7 +19,6 @@ from pacframework.core.scene.drawings import (
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.rendering.drawables.base import BaseDrawable
-from pacframework.rendering.layout import calculate_entity_sprite_rect
 from pacframework.rendering.object_sheet import MANIFEST_EXTENSIONS, load_static_image_texture
 from pacframework.rendering.static_image_renderer import StaticImageRenderer
 
@@ -40,9 +39,6 @@ class MovingImageDrawingModel(DrawingBaseModel):
     is_flipped_y: bool = Field(
         default=False, alias="flip_y", description="Whether to mirror the image vertically at load time."
     )
-    width: int = Field(default=32, description="Width of the drawn image in virtual pixels.")
-    height: int = Field(default=32, description="Height of the drawn image in virtual pixels.")
-    scale: float = Field(default=1.0, description="Visual scale factor of the image.")
     speed: float = Field(default=100.0, description="Movement speed in pixels per second.")
     movement: Any = Field(description="Movement configuration pattern.")
     draw_shadow: bool = Field(default=False, description="Whether to render a drop shadow.")
@@ -153,7 +149,9 @@ class MovingImageDrawable(BaseDrawable):
         self.entity = MovingEntity(
             position=start_pos,
             speed=self.model.speed,
-            scale=self.model.scale,
+            scale=1.0,
+            base_width=self.model.width,
+            base_height=self.model.height,
             anchor_offset_y=float(effective_anchor_offset_y),
             elevation=float(effective_elevation),
             animator=None,
@@ -209,20 +207,17 @@ class MovingImageDrawable(BaseDrawable):
                 logger.debug("Failed to load texture for %s: %s", self.model.image, e)
                 return
 
-        current_scale = self.entity.current_scale
-        draw_x, draw_y, width, height = calculate_entity_sprite_rect(
+        native_w = float(self._texture.width) if self._texture.width > 0 else float(self.model.width or 32)
+        native_h = float(self._texture.height) if self._texture.height > 0 else float(self.model.height or 32)
+        scale_x, scale_y = self.entity.resolve_effective_scale(native_width=native_w, native_height=native_h)
+
+        StaticImageRenderer.draw_texture(
+            texture=self._texture,
             x=self.entity.x,
             y=self.entity.y,
-            frame_width=float(self.model.width),
-            frame_height=float(self.model.height),
-            scale=current_scale,
+            width=native_w * scale_x,
+            height=native_h * scale_y,
             anchor_offset_y=float(self.entity.anchor_offset_y),
             elevation=float(self.entity.elevation),
             render_y_offset=float(self.entity.render_y_offset),
         )
-
-        drawbox = BoundingBox(
-            bottom_left=Point(x=int(draw_x), y=int(draw_y)),
-            top_right=Point(x=int(draw_x + width), y=int(draw_y + height)),
-        )
-        StaticImageRenderer.draw_texture(texture=self._texture, drawbox=drawbox)

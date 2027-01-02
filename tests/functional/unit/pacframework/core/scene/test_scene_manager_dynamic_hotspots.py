@@ -3,7 +3,7 @@ import pytest
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig, PatrolMovementController
 from pacframework.core.navigation.geometry import Point
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.core.scene.models import (
     PlayerSceneModel,
@@ -273,16 +273,16 @@ def test_embedded_hotspot_on_moving_drawing():
 
 
 def test_embedded_hotspot_on_static_drawing():
-    """Verify that an embedded hotspot on a static drawing hit-tests against its drawbox."""
+    """Verify that an embedded hotspot on a static drawing hit-tests against its anchored bounds."""
     from pacframework.core.interactions.models import EmbeddedHotspotModel
-    from pacframework.core.scene.drawings import DrawingBaseModel
+    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
-    drawing = DrawingBaseModel(
+    drawing = StaticImageDrawingModel(
         id="lantern",
-        drawbox=PixelBoundingBox(
-            bottom_left=PixelPoint(x=250, y=65),
-            top_right=PixelPoint(x=270, y=213),
-        ),
+        image="assets/objects/lantern.png",
+        position=PixelPoint(x=260, y=65),
+        width=20,
+        height=148,
         hotspot=EmbeddedHotspotModel(
             name="Lantern",
             actions={"look": "A bright lantern."},

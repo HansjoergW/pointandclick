@@ -2,7 +2,7 @@
 id: TASK-344
 title: Unify Drawable Positioning Integer Pixel Sizing and Interactive Canvas Resize
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-344: Unify Drawable Positioning Integer Pixel Sizing and Interactive Canvas Resize."
 tags: [task, feature_implementation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation]
 # TASK-344: Unify Drawable Positioning Integer Pixel Sizing and Interactive Canvas Resize
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [FW-SCENE-RENDERING.md](../../../product/specs/fw/FW-SCENE-RENDERING.md), [DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md), [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [DSN-COMMAND-UNDO.md](../../../product/specs/dsn/DSN-COMMAND-UNDO.md)
@@ -19,7 +19,7 @@ tags: [task, feature_implementation]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`CDE-PYT-018`, `CDE-PYT-021`, `CDE-TST-001`, `CDE-TST-002`, `CDE-TST-011`, `DOC-SPC-002`, `DOC-SPC-006`, `P-CDE-QT6-001`, `P-CDE-QT6-013`, `P-CDE-QT6-016`, `P-DES-ARC-006`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `98a6f081-3fe4-4691-9ec4-5678d44c2d0d`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `aaab1a34-d72a-48bb-b72e-854d25770e5d`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-344-thoughts.md](../../../scratch/TASK-344-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -52,8 +52,8 @@ No modifications allowed during implementation without moving the task back to U
 Unify positioning and sizing across all three scene drawable types (`static_img_object`, `moving_image`, and `animated_sprite`) under Option A1: a single bottom-center ground anchor (`position: PixelPoint` for `static_img_object`, `movement` origin for moving/animated drawables) paired with exact integer virtual-pixel dimensions (`width: int | None`, `height: int | None`) supporting independent X/Y scaling without 2-decimal rounding loss. Replace Drawbox and uniform Scale controls in `pacdesigner` with a unified transform inspector (`Position`, `Width/Height (px)`, synced `Scale X/Y`, `Lock Aspect Ratio`, `Reset 1:1 Native`) and interactive 5-handle (`NW`, `N`, `NE`, `W`, `E`) canvas resizing on `EditorPane`, and migrate all `scene.yaml` files in both `demo_game/` and sibling repository `../pac-demo-project/` with 1:1 visual parity.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (Unified Drawable Data Models & Bottom-Center Anchor):** `DrawingBaseModel` exposes optional `width: int | None = None` and `height: int | None = None` (`> 0` when set; `None` = native asset, Object-Sheet region, or Sprite-Sheet frame size) and removes `drawbox`. `StaticImageDrawingModel` replaces `drawbox` with `position: PixelPoint` (bottom-center ground anchor). `MovingImageDrawingModel` and `AnimatedSpriteDrawingModel` remove `scale` (using inherited `width`/`height`). (`F-FW-SCENE-RENDERING-004-C-007`)
-- [ ] **AC-2 (Single Canonical Layout Geometry & Independent X/Y Rendering):** `calculate_entity_sprite_rect` serves as the unified bottom-center layout function for `static_img_object`, `moving_image`, `animated_sprite`, and `Player` (superseding `calculate_drawbox_rect`), computing `draw_x = x - (draw_width / 2.0)` and `draw_y = y + elevation + render_y_offset - (anchor_offset_y * (draw_height / native_height))`. `StaticImageDrawable.get_ground_pivot()` returns `round(position.y)`. `EntitySpriteRenderer`, `StaticImageRenderer`, and `MovingEntity` support independent `(scale_x, scale_y)` with `Perspective Scaling` multiplying both axes uniformly so non-uniform aspect ratios are preserved across depth. (`F-FW-SCENE-RENDERING-003-C-005`, `F-FW-SCENE-RENDERING-006-C-005`)
+- [x] **AC-1 (Unified Drawable Data Models & Bottom-Center Anchor):** `DrawingBaseModel` exposes optional `width: int | None = None` and `height: int | None = None` (`> 0` when set; `None` = native asset, Object-Sheet region, or Sprite-Sheet frame size) and removes `drawbox`. `StaticImageDrawingModel` replaces `drawbox` with `position: PixelPoint` (bottom-center ground anchor). `MovingImageDrawingModel` and `AnimatedSpriteDrawingModel` remove `scale` (using inherited `width`/`height`). (`F-FW-SCENE-RENDERING-004-C-007`)
+- [x] **AC-2 (Single Canonical Layout Geometry & Independent X/Y Rendering):** `calculate_entity_sprite_rect` serves as the unified bottom-center layout function for `static_img_object`, `moving_image`, `animated_sprite`, and `Player` (superseding `calculate_drawbox_rect`), computing `draw_x = x - (draw_width / 2.0)` and `draw_y = y + elevation + render_y_offset - (anchor_offset_y * (draw_height / native_height))`. `StaticImageDrawable.get_ground_pivot()` returns `round(position.y)`. `EntitySpriteRenderer`, `StaticImageRenderer`, and `MovingEntity` support independent `(scale_x, scale_y)` with `Perspective Scaling` multiplying both axes uniformly so non-uniform aspect ratios are preserved across depth. (`F-FW-SCENE-RENDERING-003-C-005`, `F-FW-SCENE-RENDERING-006-C-005`)
 - [ ] **AC-3 (Reversible Position & Size Commands):** `UpdateDrawingSizeCommand` and `UpdateDrawingPositionCommand` in `src/pacdesigner/commands/drawing_visual_commands.py` replace `UpdateDrawingDrawboxCommand` and `UpdateDrawingScaleCommand`, atomically mutating and reversing `(width, height)` (including clearing to `None` for 1:1 native size) and `static_img_object.position`, emitting `drawing_changed`, and complying strictly with `P-DES-ARC-006`. (`F-DSN-COMMAND-UNDO-001-C-003`)
 - [ ] **AC-4 (Unified Transform Inspector Controls):** A decomposed `DrawingTransformWidget` mounted inside `DrawingVisualSection` exposes `Position X/Y` (for `static_img_object`), exact integer `Width (px)` / `Height (px)` (`>= 1`), synchronized convenience `Scale X` / `Scale Y` (`QDoubleSpinBox`), `Lock Aspect Ratio` (default ON when current aspect matches native), and `Reset 1:1 Native` (sets `width=None, height=None`). Using two-tier spinner dispatch (`P-CDE-QT6-013`), editing Width expands/shrinks symmetrically left/right around the fixed anchor, editing Height expands/shrinks upward above the fixed ground baseline, and `SceneIO.save_scene` omits `None` `width`/`height` from `scene.yaml`. (`F-DSN-INSPECTOR-004-C-013`)
 - [ ] **AC-5 (Unified `GamePane` Rendering & Interactive 5-Handle Canvas Resize on `EditorPane`):** `StaticDrawing` and `AnimatedDrawing` project all drawables from their bottom-center ground anchor and `(width, height)` via the canonical `pacframework` layout helper (`F-DSN-CANVAS-008-C-016`). Selecting any drawable parent node renders 5 zoom-invariant resize handles (`NW`, `N`, `NE`, `W`, `E`) along the top and side edges on `EditorPane` alongside the bottom-center ground anchor crosshair (`F-DSN-CANVAS-011-C-012`). Dragging any resize handle keeps the bottom-center anchor fixed, updates `GamePane` live (`NW`/`NE` corner drags preserve aspect ratio when Lock Aspect Ratio is enabled; `N`/`W`/`E` edge drags adjust `height` or `width` independently; perspective-scaled drawables divide visual delta by `perspective_factor(ground_y)` and snap via `round()` per `DR-007` to exact integer base `width`/`height` clamped to `>= 1`), and commits a single atomic `UpdateDrawingSizeCommand` on release (`F-DSN-CANVAS-011-C-013`).
@@ -65,9 +65,9 @@ Unify positioning and sizing across all three scene drawable types (`static_img_
 #### Spec Traceability Matrix
 | Spec ID | Kind | Summary | Implemented | Tested | Spec Synced |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `F-FW-SCENE-RENDERING-003-C-005` | Constraint | Unified ground pivot `round(position.y)` & perspective-preserving `(width, height)` | [ ] | [ ] | [ ] |
-| `F-FW-SCENE-RENDERING-004-C-007` | Constraint | Unified `position` + `width`/`height` (`int` or `None`), remove `drawbox` & `scale` | [ ] | [ ] | [ ] |
-| `F-FW-SCENE-RENDERING-006-C-005` | Constraint | Single `calculate_entity_sprite_rect` bottom-center layout & independent `(scale_x, scale_y)` | [ ] | [ ] | [ ] |
+| `F-FW-SCENE-RENDERING-003-C-005` | Constraint | Unified ground pivot `round(position.y)` & perspective-preserving `(width, height)` | [x] | [x] | [ ] |
+| `F-FW-SCENE-RENDERING-004-C-007` | Constraint | Unified `position` + `width`/`height` (`int` or `None`), remove `drawbox` & `scale` | [x] | [x] | [ ] |
+| `F-FW-SCENE-RENDERING-006-C-005` | Constraint | Single `calculate_entity_sprite_rect` bottom-center layout & independent `(scale_x, scale_y)` | [x] | [x] | [ ] |
 | `F-DSN-CANVAS-008-C-016` | Constraint | Unified `GamePane` bottom-center rendering with non-uniform `(width, height)` | [ ] | [ ] | [ ] |
 | `F-DSN-CANVAS-011-C-012` | Constraint | 5 zoom-invariant resize handles (`NW`, `N`, `NE`, `W`, `E`) on `EditorPane` for all drawables | [ ] | [ ] | [ ] |
 | `F-DSN-CANVAS-011-C-013` | Constraint | Anchor-preserving live resize drag, corner aspect lock, perspective delta, atomic undo | [ ] | [ ] | [ ] |
@@ -116,7 +116,7 @@ Unify positioning and sizing across all three scene drawable types (`static_img_
 - None required.
 
 #### Target Files & Work Packages
-- [ ] **WP1: Framework Core Data Models, Unified Bottom-Center Layout & Non-Uniform Rendering**
+- [x] **WP1: Framework Core Data Models, Unified Bottom-Center Layout & Non-Uniform Rendering**
   - Source:
     - `src/pacframework/core/scene/drawings.py`
     - `src/pacframework/core/scene/entities.py`
@@ -297,7 +297,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Unified `DrawingBaseModel` (`width`/`height`, removed `drawbox`), `StaticImageDrawingModel` (`position: PixelPoint`), `MovingImageDrawingModel`/`AnimatedSpriteDrawingModel` (removed `scale`), `MovingEntity.resolve_effective_scale` (independent `scale_x`/`scale_y` with multiplicative `perspective_factor`), `calculate_entity_sprite_rect` (removed `calculate_drawbox_rect`), `StaticImageRenderer`, `EntitySpriteRenderer`, and `SceneManager` obstacle/hotspot hit-testing. Verified 102/102 targeted framework unit tests, Ruff, and Pyright (0 errors).
 
 ---
 

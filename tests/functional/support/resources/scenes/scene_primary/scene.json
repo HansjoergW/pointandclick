@@ -7,26 +7,23 @@
       {
         "type": "static_img_object",
         "image": "objects/static_box.png",
-        "ground_offset": 0,
-        "drawbox": [
-          [250, 65],
-          [270, 213]
-        ]
+        "position": [260, 65],
+        "width": 20,
+        "height": 148
       },
       {
         "type": "static_img_object",
         "image": "objects/static_box.png",
-        "ground_offset": 0,
-        "drawbox": [
-          [580, 65],
-          [600, 213]
-        ]
+        "position": [590, 65],
+        "width": 20,
+        "height": 148
       },
       {
         "id": "npc_character",
         "type": "animated_sprite",
         "image": "sprites/characters/npc_sheet.png",
-        "scale": 1.5,
+        "width": 96,
+        "height": 96,
         "speed": 50.0,
         "ground_offset": -10,
         "movement": {
@@ -42,7 +39,8 @@
         "id": "ellipse_entity",
         "type": "animated_sprite",
         "image": "sprites/animated/ellipse_sprite.json",
-        "scale": 0.7,
+        "width": 45,
+        "height": 45,
         "speed": 60.0,
         "ground_offset": 0,
         "draw_shadow": false,
@@ -59,7 +57,6 @@
         "id": "patrol_entity",
         "type": "animated_sprite",
         "image": "sprites/animated/patrol_sprite.json",
-        "scale": 0.8,
         "speed": 20.0,
         "ground_offset": 0,
         "draw_shadow": false,
@@ -82,7 +79,8 @@
         "id": "stationary_entity_1",
         "type": "animated_sprite",
         "image": "sprites/animated/stationary_sprite.json",
-        "scale": 1.5,
+        "width": 96,
+        "height": 96,
         "speed": 0.0,
         "ground_offset": 0,
         "draw_shadow": false,
@@ -97,7 +95,8 @@
         "id": "stationary_entity_2",
         "type": "animated_sprite",
         "image": "sprites/animated/stationary_sprite.json",
-        "scale": 1.5,
+        "width": 96,
+        "height": 96,
         "speed": 0.0,
         "ground_offset": 0,
         "draw_shadow": false,
@@ -113,7 +112,8 @@
         "type": "animated_sprite",
         "image": "sprites/animated/pickup_sprite.json",
         "visible_if": "!has_item_collectible",
-        "scale": 0.1,
+        "width": 16,
+        "height": 16,
         "speed": 0.0,
         "ground_offset": 0,
         "draw_shadow": false,
