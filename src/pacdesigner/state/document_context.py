@@ -7,7 +7,6 @@ from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QUndoCommand, QUndoStack
 
 from pacdesigner.state import audio_emitter_mutator
-from pacdesigner.state.drawing_mutator import DrawingMutator
 from pacdesigner.state.geometry_mutator import GeometryMutator
 from pacdesigner.state.project_resolver import ProjectResolver
 from pacdesigner.state.scene_io import SceneIO
@@ -15,7 +14,7 @@ from pacdesigner.state.visibility_manager import VisibilityManager
 from pacframework.core.audio.models import AudioEmitterModel
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.json.loader import SceneBundleInfo
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.models import SceneModel, WalkboxModel
 
@@ -395,70 +394,6 @@ class DocumentContext(QObject):
             drawing.drawbox.top_right.y += delta_y
             self._set_dirty(is_dirty=True)
             self.drawing_changed.emit(drawing_id)
-
-    def update_drawing_properties(
-        self,
-        *,
-        drawing_id: str,
-        image: str | None = None,
-        drawbox: PixelBoundingBox | list[int] | None = None,
-        anchor_offset_y: int | None = None,
-        elevation: int | None = None,
-        scale: float | None = None,
-        speed: float | None = None,
-        draw_shadow: bool | None = None,
-        blocks_movement: bool | None = None,
-        obstacle_depth_y: int | None = None,
-        obstacle_width: int | None = None,
-    ) -> None:
-        """Update configurable properties of a drawing and emit drawing_changed."""
-        box: PixelBoundingBox | None = None
-        if isinstance(drawbox, list) and len(drawbox) == 4:
-            box = PixelBoundingBox(
-                bottom_left=PixelPoint(x=round(drawbox[0]), y=round(drawbox[1])),
-                top_right=PixelPoint(x=round(drawbox[2]), y=round(drawbox[3])),
-            )
-        elif isinstance(drawbox, PixelBoundingBox):
-            box = drawbox
-
-        updated = DrawingMutator.update_drawing_properties(
-            scene=self._scene,
-            drawing_id=drawing_id,
-            image=image,
-            drawbox=box,
-            anchor_offset_y=anchor_offset_y,
-            elevation=elevation,
-            scale=scale,
-            speed=speed,
-            draw_shadow=draw_shadow,
-            blocks_movement=blocks_movement,
-            obstacle_depth_y=obstacle_depth_y,
-            obstacle_width=obstacle_width,
-        )
-        if updated:
-            self._set_dirty(is_dirty=True)
-            self.drawing_changed.emit(drawing_id)
-
-    def update_drawing_hotspot(
-        self,
-        *,
-        drawing_id: str,
-        name: str | None = None,
-        walk_to: PixelPoint | None = None,
-        actions: dict[str, str] | None = None,
-    ) -> None:
-        """Update embedded hotspot attributes on a drawing."""
-        hs_id = DrawingMutator.update_drawing_hotspot(
-            scene=self._scene,
-            drawing_id=drawing_id,
-            name=name,
-            walk_to=walk_to,
-            actions=actions,
-        )
-        if hs_id is not None:
-            self._set_dirty(is_dirty=True)
-            self.drawing_changed.emit(drawing_id)
-            self.hotspot_changed.emit(hs_id)
 
     def get_layer_visible(self, *, layer: str) -> bool:
         """Get visibility state of a scene layer."""

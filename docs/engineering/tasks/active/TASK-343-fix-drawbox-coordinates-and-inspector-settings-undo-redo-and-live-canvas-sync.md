@@ -60,7 +60,7 @@ Fix the bug in `pacdesigner` where editing a Drawable's **Drawbox Coordinates** 
 - [ ] **AC-1 (Drawbox Coordinates Undo/Redo & Live Canvas Sync):** Stepping or editing any Drawbox coordinate spinbox (`X1`, `Y1`, `X2`, `Y2`, with or without aspect-ratio lock enabled) in `DrawingVisualSection` immediately updates the Drawable's bounds live on the canvas on `valueChanged`, and commits a single atomic `UpdateDrawingDrawboxCommand` on `editingFinished` so `Ctrl+Z` / `Ctrl+Y` cleanly restores previous and new drawbox coordinates and canvas visuals.
 - [ ] **AC-2 (All Bypassing Drawing & Embedded Hotspot Controls Routed via `QUndoStack`):** Editing `Scale`, `Speed`, standalone/sprite `Browse Asset`, `Create Sprite` export, `Flip X/Y` in `DrawingVisualSection`, and `Name` / `Walk-To` in `EmbeddedHotspotSection` all dispatch atomic `BaseCommand` instances via `context.push_command(...)` with full Undo/Redo support.
 - [ ] **AC-3 (Consistent Two-Tier Live Canvas Preview Across All Numeric Inspectors):** All coordinate/numeric spinboxes in `DrawingVisualSection` (Drawbox, Scale, Speed), `EmbeddedHotspotSection` (`walk_to`), `HotspotInspector` (`walk_to`), `EllipseMovementSection` (Center, Radius, Drift), `StationaryMovementSection` (Position, FPS), `PlayerInspector` (Start X/Y), `EntrancesInspector` / `EntranceDetailInspector` (Entrance X/Y), and `CutsceneStepInspector` (Position, Zoom) emit live canvas preview updates on `valueChanged` and commit a single atomic command (preserving pre-preview origin state) on `editingFinished` per `P-CDE-QT6-013`.
-- [ ] **AC-4 (Architectural Boundary — Leaky Raw Mutators Removed):** `DocumentContext.update_drawing_properties` and `DocumentContext.update_drawing_hotspot` are removed so inspectors cannot bypass `QUndoStack` for drawing or embedded hotspot mutations.
+- [x] **AC-4 (Architectural Boundary — Leaky Raw Mutators Removed):** `DocumentContext.update_drawing_properties` and `DocumentContext.update_drawing_hotspot` are removed so inspectors cannot bypass `QUndoStack` for drawing or embedded hotspot mutations.
 - [x] **AC-5 (Automated Architectural Guardrail `P-DES-ARC-006`):** Project compliance rule `P-DES-ARC-006` (`rules/compliance/designer/inspector_undo_command_rule.py`) statically forbids any module under `src/pacdesigner/inspector/` from calling raw `DocumentContext` mutation methods (`update_*`, `add_*`, `delete_*`, `remove_*`, `move_*`) or calling `undo_stack.push(...)` directly (requiring `context.push_command(...)`), is backed by isolated unit tests under `tests/tools/compliance_rules/test_inspector_undo_command_rule.py`, and is reflected in regenerated `docs/engineering/guidelines/designer.md` (`DOC-GDL-001`).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -116,7 +116,7 @@ Fix the bug in `pacdesigner` where editing a Drawable's **Drawbox Coordinates** 
     - `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py` (add failing reproduction tests for Drawbox/Scale/Speed/Asset undo + live preview)
     - `tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py` (add failing reproduction tests for embedded hotspot undo + live preview)
   - Gate: Confirm reproduction tests and `P-DES-ARC-006` fail against unfixed code; verify `test_inspector_undo_command_rule.py` and `DOC-GDL-001` pass -> `git commit`
-- [ ] **WP2: Reversible Visual & Embedded Hotspot Commands + `DocumentContext` Boundary Cleanup**
+- [x] **WP2: Reversible Visual & Embedded Hotspot Commands + `DocumentContext` Boundary Cleanup**
   - Source:
     - `src/pacdesigner/commands/drawing_visual_commands.py` [NEW]
     - `src/pacdesigner/commands/hotspot_commands.py`
@@ -216,6 +216,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Added project compliance rule `P-DES-ARC-006` (`rules/compliance/designer/inspector_undo_command_rule.py`), unit tests (`tests/tools/compliance_rules/test_inspector_undo_command_rule.py`, 4/4 passed), regenerated `docs/engineering/guidelines/designer.md` (`DOC-GDL-001` passed), and confirmed `P-DES-ARC-006` detects 13 existing violations across `src/pacdesigner/inspector/` (including 3 in `drawing_inspector.py` and 1 in `patrol_section.py` calling `.undo_stack.push(...)` directly). Added failing TDD reproduction tests in `test_drawing_visual_section.py` and `test_embedded_hotspot_section.py` and verified all 3 fail against unfixed code.
+- **WP2 Completed:** Created `src/pacdesigner/commands/drawing_visual_commands.py` (`UpdateDrawingDrawboxCommand`, `UpdateDrawingScaleCommand`, `UpdateDrawingSpeedCommand`), extended `UpdateDrawingAssetCommand` in `drawing_commands.py` for `AnimatedSpriteDrawingModel`, added `UpdateDrawingEmbeddedHotspotCommand` to `hotspot_commands.py`, exported all in `commands/__init__.py`, and deleted leaky raw mutators `update_drawing_properties` and `update_drawing_hotspot` from `DocumentContext`. Verified 29/29 targeted tests pass with 0 Ruff/Pyright errors.
 
 ---
 

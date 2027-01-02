@@ -235,3 +235,74 @@ class MoveHotspotGeometryCommand(BaseCommand):
 
         self._context._set_dirty(is_dirty=True)
         self._context.hotspot_changed.emit(self._hotspot_id)
+
+
+class UpdateDrawingEmbeddedHotspotCommand(BaseCommand):
+    """Reversible command updating embedded hotspot fields (name, walk_to) on a drawing."""
+
+    def __init__(
+        self,
+        *,
+        context: "DocumentContext",
+        drawing_id: str,
+        new_name: str | None = None,
+        old_name: str | None = None,
+        new_walk_to: PixelPoint | None = None,
+        old_walk_to: PixelPoint | None = None,
+        update_name: bool = False,
+        update_walk_to: bool = False,
+        text: str = "Update Embedded Hotspot",
+    ) -> None:
+        """Initialize UpdateDrawingEmbeddedHotspotCommand.
+
+        Args:
+            context: Reference to DocumentContext.
+            drawing_id: Identifier of the owning drawing.
+            new_name: New display name when update_name is True.
+            old_name: Optional pre-preview name; captured from live model if omitted.
+            new_walk_to: New walk_to PixelPoint when update_walk_to is True.
+            old_walk_to: Optional pre-preview walk_to PixelPoint; captured from live model if omitted.
+            update_name: Whether to update hotspot.name.
+            update_walk_to: Whether to update hotspot.walk_to.
+            text: Human-readable command description.
+        """
+        super().__init__(context=context, text=text)
+        self._drawing_id: str = drawing_id
+        self._update_name: bool = update_name
+        self._update_walk_to: bool = update_walk_to
+        self._new_name: str | None = new_name
+        self._new_walk_to: PixelPoint | None = new_walk_to.model_copy(deep=True) if new_walk_to is not None else None
+
+        drawing = self._context.get_drawing(drawing_id=drawing_id)
+        hs = drawing.hotspot if drawing is not None else None
+        self._old_name: str | None = old_name if old_name is not None else (hs.name if hs is not None else None)
+        if old_walk_to is not None:
+            self._old_walk_to: PixelPoint | None = old_walk_to.model_copy(deep=True)
+        elif hs is not None and hs.walk_to is not None:
+            self._old_walk_to = hs.walk_to.model_copy(deep=True)
+        else:
+            self._old_walk_to = None
+
+    def _apply(self, *, name: str | None, walk_to: PixelPoint | None) -> None:
+        """Apply embedded hotspot updates to the target drawing and emit context signals."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if drawing is None or drawing.hotspot is None:
+            return
+        if self._update_name and name is not None:
+            drawing.hotspot.name = name
+        if self._update_walk_to:
+            drawing.hotspot.walk_to = walk_to.model_copy(deep=True) if walk_to is not None else None
+        self._context._set_dirty(is_dirty=True)
+        self._context.drawing_changed.emit(self._drawing_id)
+        if drawing.hotspot.id is not None:
+            self._context.hotspot_changed.emit(drawing.hotspot.id)
+
+    @override
+    def redo(self) -> None:
+        """Apply the new embedded hotspot values."""
+        self._apply(name=self._new_name, walk_to=self._new_walk_to)
+
+    @override
+    def undo(self) -> None:
+        """Restore the previous embedded hotspot values."""
+        self._apply(name=self._old_name, walk_to=self._old_walk_to)
