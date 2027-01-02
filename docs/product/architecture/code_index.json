@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-01T10:34:11.814520+00:00",
+  "generated_at": "2027-01-02T09:00:34.433318+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2070,7 +2070,7 @@
     "src/pacdesigner/commands/__init__.py": {
       "summary": "",
       "layer": "designer.commands",
-      "hash": "sha256:4a9a3a106bc7faa179b5344d5970eff1656ee808be22d2ba8e9cfab1212a4082",
+      "hash": "sha256:7eda1233d4a21e17ddc4616fc3e0bcfedbdfefb8487823b88d70345c85f31600",
       "symbols": [
         "AddHotspotCommand",
         "AddStaticAudioEmitterCommand",
@@ -2091,8 +2091,12 @@
         "ReorderVertexCommand",
         "UpdateDrawingAssetCommand",
         "UpdateDrawingAudioCommand",
+        "UpdateDrawingDrawboxCommand",
+        "UpdateDrawingEmbeddedHotspotCommand",
         "UpdateDrawingFlipCommand",
         "UpdateDrawingObstacleCommand",
+        "UpdateDrawingScaleCommand",
+        "UpdateDrawingSpeedCommand",
         "UpdateHotspotPropertyCommand",
         "UpdateStaticAudioEmitterCommand",
         "UpdateWalkboxPropertyCommand"
@@ -2131,7 +2135,7 @@
     "src/pacdesigner/commands/drawing_commands.py": {
       "summary": "Reversible commands for scene drawing manipulations and dynamic component lifecycle.",
       "layer": "designer.commands",
-      "hash": "sha256:20d1a50fcbc0667d7aa0df5956d59946f528ec1dcb2f65d60b0bf37c593b471b",
+      "hash": "sha256:3038e798db05999b704ac8b43230e42fc415e5466af65fec436ad265bfb6426f",
       "symbols": [
         "AddDrawingCommand",
         "AttachEntityComponentCommand",
@@ -2153,14 +2157,25 @@
         "UpdateDrawingPerspectiveScalingCommand"
       ]
     },
+    "src/pacdesigner/commands/drawing_visual_commands.py": {
+      "summary": "Reversible commands for drawing visual properties (drawbox, scale, speed).",
+      "layer": "designer.commands",
+      "hash": "sha256:00f9d79a3f154616fe6db1a7861e9aec76d3ae2a5b34bf9e602eddf6829f3277",
+      "symbols": [
+        "UpdateDrawingDrawboxCommand",
+        "UpdateDrawingScaleCommand",
+        "UpdateDrawingSpeedCommand"
+      ]
+    },
     "src/pacdesigner/commands/hotspot_commands.py": {
       "summary": "Reversible commands for hotspot entity creation, deletion, and property updates.",
       "layer": "designer.commands",
-      "hash": "sha256:369fe8ee6f75da7c94b8ba5e85a84dae48ddbac6da1b9272ae5924026e295a3d",
+      "hash": "sha256:7cbdb06509035f3847e5cf114be86d0f26c9a6d86a993895c1fae455dbe94811",
       "symbols": [
         "AddHotspotCommand",
         "MoveHotspotGeometryCommand",
         "RemoveHotspotCommand",
+        "UpdateDrawingEmbeddedHotspotCommand",
         "UpdateHotspotPropertyCommand"
       ]
     },
@@ -2188,7 +2203,7 @@
     "src/pacdesigner/commands/scene_property_commands.py": {
       "summary": "Commands for mutating scene-level environment, audio, player, and entrances properties.",
       "layer": "designer.commands",
-      "hash": "sha256:b5f90a11a9294fcae17615afa506132a5c1039e663a0d753ed1a9b3f1dc05e98",
+      "hash": "sha256:8d5312568056d36f38058b71a38233a59c270f6b03c86c5fe72ad9cb6785fd6a",
       "symbols": [
         "RemoveEntranceCommand",
         "SetEntranceCommand",
@@ -2424,7 +2439,7 @@
     "src/pacdesigner/inspector/cutscene_step_inspector.py": {
       "summary": "Contextual property inspector for editing individual cutscene steps in pacdesigner.",
       "layer": "designer.inspector",
-      "hash": "sha256:f3c66ad66a55b949d66f6b2db98761245eb7df7e7f0be999903f717835e70865",
+      "hash": "sha256:c661d3c57b40f9aec205e54b9cd27b0b19596648d0a3125ea492e7f920171cd4",
       "symbols": [
         "CutsceneStepInspector"
       ]
@@ -2440,7 +2455,7 @@
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "Composite drawing inspector hosting collapsible component cards with focus anchors.",
       "layer": "designer.inspector",
-      "hash": "sha256:321de2edacf5818c01da1917f31c8ea6da546989e6f1536801312f1fbbff2d12",
+      "hash": "sha256:71fc9216abb269c336382971bd9619546759f6795e5a7c92452167c6a9db2ef4",
       "symbols": [
         "DrawingInspector"
       ]
@@ -2456,7 +2471,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:92d938a57ca42d6319dfac29f7f60c27835c02e15a7f0983e38692cd206626ba",
+      "hash": "sha256:6f764b572ccc114224e8be2b5061e56c5ee3938e27e3824523a4f8d1b4f0a520",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2507,7 +2522,7 @@
     "src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py": {
       "summary": "EmbeddedHotspotSection widget for inspecting and editing drawing interaction attributes.",
       "layer": "designer.inspector",
-      "hash": "sha256:f25ad668c5900871470933b9e5d685337d9faad068a450dab87a9611ee7aa627",
+      "hash": "sha256:5bf0e6c11225e7939a0ef0b41a45ca2d518025807e3a92a422391f758c86cc3f",
       "symbols": [
         "EmbeddedHotspotSection"
       ]
@@ -2515,7 +2530,7 @@
     "src/pacdesigner/inspector/hotspot_inspector.py": {
       "summary": "HotspotInspector providing field and polygon editors for hotspot attributes.",
       "layer": "designer.inspector",
-      "hash": "sha256:350f2809d73cc0d7538a11e36720b199424cac17433c4926db8a06ff49d451ac",
+      "hash": "sha256:37ad069d697520099f32afa5ba7e9ff6e56ab43beade33dcacd609a1975341b0",
       "symbols": [
         "HotspotInspector"
       ]
@@ -2551,7 +2566,7 @@
     "src/pacdesigner/inspector/movement/ellipse_section.py": {
       "summary": "Inspector section for editing Ellipse movement trajectory parameters.",
       "layer": "designer.inspector",
-      "hash": "sha256:6728e31208453955769ae68cde14989747dd7e8df6fa8a177b71c58cfb886387",
+      "hash": "sha256:793c6e6c9ed25b98eed9f047fb51393a5cfc218a809992f9700f9c02298264c3",
       "symbols": [
         "EllipseMovementSection"
       ]
@@ -2567,7 +2582,7 @@
     "src/pacdesigner/inspector/movement/patrol_section.py": {
       "summary": "Inspector section for editing Patrol movement trajectory.",
       "layer": "designer.inspector",
-      "hash": "sha256:ac1af0b3e1355d7c19675f909fa0d844837892b38a22f30a4e991d515d02008e",
+      "hash": "sha256:21cfd50dc87aac1f3e1e81a2dc0dc7ce1c4d7b30c3f07f93b891adee9149c343",
       "symbols": [
         "PatrolMovementSection"
       ]
@@ -2584,7 +2599,7 @@
     "src/pacdesigner/inspector/movement/stationary_section.py": {
       "summary": "Inspector section for editing stationary movement attributes (position, action, fps).",
       "layer": "designer.inspector",
-      "hash": "sha256:158bd2b5a8a0c40fa5acbf7678eb47e7488dcc42c3b2f9d9b2fe5b731b2c60eb",
+      "hash": "sha256:3343e1be257d6317004e399cfb99ed6985b51f19973ced8fb9fb834c79a91b94",
       "symbols": [
         "StationaryMovementSection"
       ]
@@ -2610,7 +2625,7 @@
     "src/pacdesigner/inspector/player/entrance_detail_inspector.py": {
       "summary": "Individual entrance inspector for editing target entrance coordinates and properties.",
       "layer": "designer.inspector",
-      "hash": "sha256:c2cd8c52880d0ac69875e283f1d7cc6c290a81f2998e2d503772d77df964009f",
+      "hash": "sha256:f9c6a64a0f2b8af60a93c5a638b28a4ac4b0e4ce62b1a6a009884d38f9c836b9",
       "symbols": [
         "EntranceDetailInspector"
       ]
@@ -2618,7 +2633,7 @@
     "src/pacdesigner/inspector/player/entrances_inspector.py": {
       "summary": "EntrancesInspector table widget allowing adding, editing, and deleting scene transitions.",
       "layer": "designer.inspector",
-      "hash": "sha256:ffd42fba40956665a2e85535cd8a4aa6025f0b47b3fcbb72e7a154cf4698b677",
+      "hash": "sha256:0a5ef4f36af269d8fef466689caab47d1a4150f13e5f7098c27caee6eedace4c",
       "symbols": [
         "EntrancesInspector"
       ]
@@ -2626,7 +2641,7 @@
     "src/pacdesigner/inspector/player/player_inspector.py": {
       "summary": "PlayerInspector configuring player start position, state, and perspective scaling.",
       "layer": "designer.inspector",
-      "hash": "sha256:b89787dddfe9db17ea28a1dbf8494aaf916e12ae7810266294d0339d68296498",
+      "hash": "sha256:614c4c12c20d209548e918672775ba6a29829c5368a69d332a867583e6c14c2b",
       "symbols": [
         "PlayerInspector"
       ]
@@ -2813,7 +2828,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:7025b30c93f66060f851deb6f19e6e21f444ca651521806794ad6fda4ddbe018",
+      "hash": "sha256:6a7cfef05f029be84ac5023c588df4c8c90a35758f34fe17d3c365b413279726",
       "symbols": [
         "DocumentContext"
       ]

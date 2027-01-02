@@ -121,6 +121,7 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         """
         super().__init__(context=context, text=text)
         self._new_start: PixelPoint | None = start_point
+        self._update_start: bool = start_point is not None
         self._new_action: str | None = initial_action
         self._new_scaling: PerspectiveScalingModel | None = (
             perspective_scaling.model_copy(deep=True) if perspective_scaling is not None else None
@@ -200,8 +201,8 @@ class UpdatePlayerPropertyCommand(BaseCommand):
         elevation: int | None = None,
     ) -> None:
         """Apply attributes to player submodel."""
-        if start is not None:
-            self._context.scene.player.start_point = start
+        if self._update_start:
+            self._context.scene.player.start_point = start.model_copy(deep=True) if start is not None else None
         if action is not None:
             self._context.scene.player.initial_action = action
         if self._update_scaling:

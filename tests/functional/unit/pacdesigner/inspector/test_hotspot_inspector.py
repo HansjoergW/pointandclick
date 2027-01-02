@@ -59,3 +59,25 @@ def test_hotspot_inspector_walk_to_commit_and_undo(qapp: object) -> None:
 
     ctx.undo_stack.redo()
     assert hs.walk_to == PixelPoint(x=145, y=95)
+
+
+def test_hotspot_inspector_walk_to_live_preview_and_atomic_undo(qapp: object) -> None:
+    """Verify HotspotInspector walk-to spinboxes emit live preview on valueChanged and commit atomically."""
+    ctx = _create_hotspot_context()
+    inspector = HotspotInspector(hotspot_id="hs_chest", context=ctx)
+    changed: list[str] = []
+    ctx.hotspot_changed.connect(changed.append)
+
+    inspector._walk_x_spin.setValue(180)
+    hs = ctx.get_hotspot(hotspot_id="hs_chest")
+    assert hs is not None
+    assert hs.walk_to == PixelPoint(x=180, y=80)
+    assert "hs_chest" in changed
+    assert ctx.undo_stack.count() == 0
+
+    inspector._walk_x_spin.editingFinished.emit()
+    assert ctx.undo_stack.count() == 1
+    ctx.undo_stack.undo()
+    assert hs.walk_to == PixelPoint(x=120, y=80)
+    ctx.undo_stack.redo()
+    assert hs.walk_to == PixelPoint(x=180, y=80)

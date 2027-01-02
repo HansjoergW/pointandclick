@@ -428,6 +428,8 @@ class UpdateDrawingAssetCommand(BaseCommand):
         if isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel)):
             self._old_image = drawing.image
             self._old_object_id = drawing.object_id
+        elif isinstance(drawing, AnimatedSpriteDrawingModel):
+            self._old_image = drawing.image
 
     def _apply_asset(self, *, image: str, object_id: str | None) -> None:
         """Atomically validate and update the target drawing's (image, object_id) pair."""
@@ -439,6 +441,10 @@ class UpdateDrawingAssetCommand(BaseCommand):
             validated = type(drawing).model_validate(payload)
             drawing.image = validated.image
             drawing.object_id = validated.object_id
+            self._context._set_dirty(is_dirty=True)
+            self._context.drawing_changed.emit(self._drawing_id)
+        elif isinstance(drawing, AnimatedSpriteDrawingModel):
+            drawing.image = image
             self._context._set_dirty(is_dirty=True)
             self._context.drawing_changed.emit(self._drawing_id)
 

@@ -38,6 +38,8 @@ class EntrancesInspector(QWidget):
         """
         super().__init__(parent)
         self._context: DocumentContext = context
+        self._is_previewing: bool = False
+        self._preview_entrance_origins: dict[str, EntranceModel] = {}
 
         self._layout = QVBoxLayout(self)
         header = QLabel("<h3>Scene Entrances</h3>", self)
@@ -69,7 +71,7 @@ class EntrancesInspector(QWidget):
 
     def refresh(self) -> None:
         """Populate entrances table from scene model."""
-        if not shiboken6.isValid(self):
+        if not shiboken6.isValid(self) or self._is_previewing:
             return
         entrances = self._context.scene.player.entrances or {}
         self._table.blockSignals(True)
@@ -84,6 +86,7 @@ class EntrancesInspector(QWidget):
             x_spin = InspectorSpinBox(parent=self._table)
             x_spin.setRange(-10000, 10000)
             x_spin.setValue(ent_model.position.x)
+            x_spin.valueChanged.connect(lambda _v, r=row: self._on_row_preview(row_idx=r))
             x_spin.editingFinished.connect(lambda r=row: self._on_row_edited(row_idx=r))
             self._table.setCellWidget(row, 1, x_spin)
 
@@ -91,6 +94,7 @@ class EntrancesInspector(QWidget):
             y_spin = InspectorSpinBox(parent=self._table)
             y_spin.setRange(-10000, 10000)
             y_spin.setValue(ent_model.position.y)
+            y_spin.valueChanged.connect(lambda _v, r=row: self._on_row_preview(row_idx=r))
             y_spin.editingFinished.connect(lambda r=row: self._on_row_edited(row_idx=r))
             self._table.setCellWidget(row, 2, y_spin)
 
@@ -103,6 +107,28 @@ class EntrancesInspector(QWidget):
             self._table.setCellWidget(row, 3, dir_combo)
 
         self._table.blockSignals(False)
+
+    def _on_row_preview(self, *, row_idx: int) -> None:
+        """Live-preview entrance coordinate edits on canvas without pushing an undo command."""
+        id_item = self._table.item(row_idx, 0)
+        if not id_item:
+            return
+        ent_id = id_item.text()
+        entrances = self._context.scene.player.entrances
+        if entrances is None or ent_id not in entrances:
+            return
+        x_widget = self._table.cellWidget(row_idx, 1)
+        y_widget = self._table.cellWidget(row_idx, 2)
+        if not isinstance(x_widget, QSpinBox) or not isinstance(y_widget, QSpinBox):
+            return
+        if ent_id not in self._preview_entrance_origins:
+            self._preview_entrance_origins[ent_id] = entrances[ent_id].model_copy(deep=True)
+        self._is_previewing = True
+        try:
+            entrances[ent_id].position = PixelPoint(x=x_widget.value(), y=y_widget.value())
+            self._context.environment_changed.emit()
+        finally:
+            self._is_previewing = False
 
     def _on_row_edited(self, *, row_idx: int) -> None:
         """Update entrance model when cell widget values change."""
@@ -129,6 +155,12 @@ class EntrancesInspector(QWidget):
             position=PixelPoint(x=x_widget.value(), y=y_widget.value()),
             direction=direction_type,
         )
+
+        entrances = self._context.scene.player.entrances
+        if entrances is not None and ent_id in self._preview_entrance_origins:
+            entrances[ent_id] = self._preview_entrance_origins.pop(ent_id)
+        if entrances is not None and entrances.get(ent_id) == new_ent:
+            return
 
         cmd = SetEntranceCommand(context=self._context, entrance_id=ent_id, entrance=new_ent)
         self._context.push_command(command=cmd)

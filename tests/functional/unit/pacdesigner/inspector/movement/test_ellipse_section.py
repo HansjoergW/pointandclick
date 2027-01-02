@@ -83,3 +83,34 @@ def test_ellipse_section_spinboxes_defer_commit_to_editing_finished(qapp: object
     assert ctx.undo_stack.count() == 0
     section._center_x_spin.editingFinished.emit()
     assert ctx.undo_stack.count() == 1
+
+
+def test_ellipse_section_live_preview_and_atomic_undo(qapp: object) -> None:
+    """Verify ellipse center, radii, and drift emit live preview on valueChanged and preserve origin on undo."""
+    ctx, drawing = _create_ellipse_context()
+    section = EllipseMovementSection(drawing_id="owl_prop", context=ctx)
+    changed: list[str] = []
+    ctx.drawing_changed.connect(changed.append)
+
+    section._center_x_spin.setValue(275)
+    assert isinstance(drawing.movement, EllipseMovementConfig)
+    assert drawing.movement.center.x == 275
+    assert "owl_prop" in changed
+    assert ctx.undo_stack.count() == 0
+
+    section._center_x_spin.editingFinished.emit()
+    assert ctx.undo_stack.count() == 1
+    ctx.undo_stack.undo()
+    assert drawing.movement.center.x == 200
+
+    section._radius_x_spin.setValue(130)
+    assert drawing.movement.radius_x == 130
+    section._radius_x_spin.editingFinished.emit()
+    ctx.undo_stack.undo()
+    assert drawing.movement.radius_x == 80
+
+    section._drift_spin.setValue(22)
+    assert drawing.movement.elevation_drift == 22
+    section._drift_spin.editingFinished.emit()
+    ctx.undo_stack.undo()
+    assert drawing.movement.elevation_drift == 10

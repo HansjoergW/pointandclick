@@ -7,6 +7,9 @@ in referenzierten dokumenten vorhanden sind, so dass keine wichtige information 
 In der Run-Debug View sollte man auch die Logs schreiben können/sehen. Falls hier Probleme auftauchen.
 
 
+Drawings Animationen verwenden ein "Scaling" während statische bilder die koordination angeben.
+das sollte überall gleich sein. Ausserdem sollte man die Grösse auch auf dem Canvas anpassen können.
+
 
 Sonst:
 

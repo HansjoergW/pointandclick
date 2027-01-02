@@ -242,3 +242,33 @@ def test_player_inspector_manifest_inherit_override_reset_and_yaml_save(tmp_path
     inspector.refresh()
     assert context.scene.player.anchor_offset_y == 0
     assert inspector._anchor_offset_y_row.status_label.text() == "(Override)"
+
+
+def test_player_inspector_start_point_live_preview_and_atomic_undo(qapp: QApplication) -> None:
+    """Verify PlayerInspector Start X/Y spinboxes emit live preview and restore origin on undo."""
+    context = DocumentContext()
+    context.scene.player.start_point = PixelPoint(x=120, y=90)
+    inspector = PlayerInspector(context=context)
+    env_events: list[bool] = []
+    context.environment_changed.connect(lambda: env_events.append(True))
+
+    inspector._x_spin.setValue(210)
+    assert context.scene.player.start_point == PixelPoint(x=210, y=90)
+    assert len(env_events) >= 1
+    assert context.undo_stack.count() == 0
+
+    inspector._x_spin.editingFinished.emit()
+    assert context.undo_stack.count() == 1
+    context.undo_stack.undo()
+    assert context.scene.player.start_point == PixelPoint(x=120, y=90)
+    context.undo_stack.redo()
+    assert context.scene.player.start_point == PixelPoint(x=210, y=90)
+
+    # Start point starting as None restores None on undo after live preview + commit
+    context.scene.player.start_point = None
+    inspector.refresh()
+    inspector._x_spin.setValue(77)
+    assert context.scene.player.start_point == PixelPoint(x=77, y=0)
+    inspector._x_spin.editingFinished.emit()
+    context.undo_stack.undo()
+    assert context.scene.player.start_point is None

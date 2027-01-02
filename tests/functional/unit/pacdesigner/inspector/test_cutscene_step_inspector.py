@@ -138,3 +138,47 @@ def test_dialog_and_camera_step_inspectors_and_panel_mounting(qtbot: QtBot) -> N
     assert isinstance(panel._current_widget, CutsceneStepInspector)
     assert panel._current_widget._duration_spin is not None
     assert panel._current_widget._duration_spin.value() == pytest.approx(0.4)
+
+
+def test_cutscene_step_inspector_live_preview_and_atomic_undo(qtbot: QtBot) -> None:
+    """Verify CutsceneStepInspector position and zoom spinboxes preview live and preserve origin on undo."""
+    scene = SceneIO.create_empty_scene(scene_id="preview_room")
+    scene.cutscenes["c3"] = [
+        CutsceneStepWalkTo(action="walk_to", entity_id="player", target="absolute", position=PixelPoint(x=50, y=60)),
+        CutsceneStepCameraZoom(action="camera_zoom", zoom=1.5, duration=0.5, target_entity_id="player", wait=True),
+    ]
+    ctx = DocumentContext(scene=scene)
+    changed: list[str] = []
+    ctx.cutscene_changed.connect(changed.append)
+
+    walk_insp = CutsceneStepInspector(context=ctx, cutscene_id="c3", step_path=(0,))
+    qtbot.addWidget(walk_insp)
+    assert walk_insp._pos_x_spin is not None
+    walk_insp._pos_x_spin.setValue(180)
+    step0 = ctx.scene.cutscenes["c3"][0]
+    assert isinstance(step0, CutsceneStepWalkTo)
+    assert step0.position == PixelPoint(x=180, y=60)
+    assert "c3" in changed
+    assert ctx.undo_stack.count() == 0
+
+    walk_insp._pos_x_spin.editingFinished.emit()
+    assert ctx.undo_stack.count() == 1
+    ctx.undo_stack.undo()
+    step0_undone = ctx.scene.cutscenes["c3"][0]
+    assert isinstance(step0_undone, CutsceneStepWalkTo)
+    assert step0_undone.position == PixelPoint(x=50, y=60)
+
+    changed.clear()
+    zoom_insp = CutsceneStepInspector(context=ctx, cutscene_id="c3", step_path=(1,))
+    qtbot.addWidget(zoom_insp)
+    assert zoom_insp._zoom_spin is not None
+    zoom_insp._zoom_spin.setValue(2.4)
+    step1 = ctx.scene.cutscenes["c3"][1]
+    assert isinstance(step1, CutsceneStepCameraZoom)
+    assert step1.zoom == pytest.approx(2.4)
+    assert "c3" in changed
+    zoom_insp._zoom_spin.editingFinished.emit()
+    ctx.undo_stack.undo()
+    step1_undone = ctx.scene.cutscenes["c3"][1]
+    assert isinstance(step1_undone, CutsceneStepCameraZoom)
+    assert step1_undone.zoom == pytest.approx(1.5)

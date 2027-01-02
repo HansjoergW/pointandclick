@@ -436,7 +436,7 @@ class DrawingInspector(QWidget):
             blocks_movement=checked,
             old_blocks_movement=drawing.blocks_movement,
         )
-        self._context.undo_stack.push(cmd)
+        self._context.push_command(command=cmd)
 
     def _on_obstacle_depth_preview(self, *, value: int) -> None:
         """Live-preview obstacle depth on canvas without pushing an undo command."""
@@ -472,7 +472,7 @@ class DrawingInspector(QWidget):
             obstacle_depth_y=value,
             old_obstacle_depth_y=baseline,
         )
-        self._context.undo_stack.push(cmd)
+        self._context.push_command(command=cmd)
 
     def _on_obstacle_width_preview(self, *, value: int) -> None:
         """Live-preview obstacle width on canvas without pushing an undo command."""
@@ -513,4 +513,4 @@ class DrawingInspector(QWidget):
             old_obstacle_width=baseline,
             has_old_obstacle_width=True,
         )
-        self._context.undo_stack.push(cmd)
+        self._context.push_command(command=cmd)

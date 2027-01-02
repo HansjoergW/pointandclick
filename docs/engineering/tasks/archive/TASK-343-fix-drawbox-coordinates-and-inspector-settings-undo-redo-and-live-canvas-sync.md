@@ -2,7 +2,7 @@
 id: TASK-343
 title: Fix Drawbox Coordinates and Inspector Settings Undo Redo and Live Canvas Sync
 type: task
-status: ready_to_implement
+status: validating
 task_type: BUG_FIX
 description: "Task TASK-343: Fix Drawbox Coordinates and Inspector Settings Undo Redo and Live Canvas Sync."
 tags: [task, bug_fix]
@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-343: Fix Drawbox Coordinates and Inspector Settings Undo Redo and Live Canvas Sync
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Specifications:
@@ -24,7 +24,7 @@ tags: [task, bug_fix]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`P-CDE-QT6-013`, `P-CDE-QT6-014`, `P-DES-ARC-005`, `P-DES-ARC-006` [NEW], `DOC-GDL-001`, `DOC-TSK-005`, `CDE-PYT-018`, `CDE-TST-001`, `CDE-TST-011`)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `f3c0bb59-20e8-463e-82b1-bccab9f3fb1d`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `b234d945-3bf6-4700-b0f9-bde297480be2`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-343-thoughts.md](../../../scratch/TASK-343-thoughts.md) (Optional)
   - **Execution Logs Archive:**
@@ -57,11 +57,11 @@ No modifications allowed during implementation without moving the task back to U
 Fix the bug in `pacdesigner` where editing a Drawable's **Drawbox Coordinates** (and sibling inspector controls across `src/pacdesigner/inspector/`) bypasses `QUndoStack` and/or fails to update the canvas live while editing. Enforce undo-managed inspector edits architecturally by removing leaky raw mutators from `DocumentContext` (`update_drawing_properties`, `update_drawing_hotspot`) and adding static AST compliance rule **`P-DES-ARC-006`** so no inspector module can ever bypass `context.push_command(...)` again.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (Drawbox Coordinates Undo/Redo & Live Canvas Sync):** Stepping or editing any Drawbox coordinate spinbox (`X1`, `Y1`, `X2`, `Y2`, with or without aspect-ratio lock enabled) in `DrawingVisualSection` immediately updates the Drawable's bounds live on the canvas on `valueChanged`, and commits a single atomic `UpdateDrawingDrawboxCommand` on `editingFinished` so `Ctrl+Z` / `Ctrl+Y` cleanly restores previous and new drawbox coordinates and canvas visuals.
-- [ ] **AC-2 (All Bypassing Drawing & Embedded Hotspot Controls Routed via `QUndoStack`):** Editing `Scale`, `Speed`, standalone/sprite `Browse Asset`, `Create Sprite` export, `Flip X/Y` in `DrawingVisualSection`, and `Name` / `Walk-To` in `EmbeddedHotspotSection` all dispatch atomic `BaseCommand` instances via `context.push_command(...)` with full Undo/Redo support.
-- [ ] **AC-3 (Consistent Two-Tier Live Canvas Preview Across All Numeric Inspectors):** All coordinate/numeric spinboxes in `DrawingVisualSection` (Drawbox, Scale, Speed), `EmbeddedHotspotSection` (`walk_to`), `HotspotInspector` (`walk_to`), `EllipseMovementSection` (Center, Radius, Drift), `StationaryMovementSection` (Position, FPS), `PlayerInspector` (Start X/Y), `EntrancesInspector` / `EntranceDetailInspector` (Entrance X/Y), and `CutsceneStepInspector` (Position, Zoom) emit live canvas preview updates on `valueChanged` and commit a single atomic command (preserving pre-preview origin state) on `editingFinished` per `P-CDE-QT6-013`.
-- [ ] **AC-4 (Architectural Boundary — Leaky Raw Mutators Removed):** `DocumentContext.update_drawing_properties` and `DocumentContext.update_drawing_hotspot` are removed so inspectors cannot bypass `QUndoStack` for drawing or embedded hotspot mutations.
-- [ ] **AC-5 (Automated Architectural Guardrail `P-DES-ARC-006`):** Project compliance rule `P-DES-ARC-006` (`rules/compliance/designer/inspector_undo_command_rule.py`) statically forbids any module under `src/pacdesigner/inspector/` from calling raw `DocumentContext` mutation methods (`update_*`, `add_*`, `delete_*`, `remove_*`, `move_*`) or calling `undo_stack.push(...)` directly (requiring `context.push_command(...)`), is backed by isolated unit tests under `tests/tools/compliance_rules/test_inspector_undo_command_rule.py`, and is reflected in regenerated `docs/engineering/guidelines/designer.md` (`DOC-GDL-001`).
+- [x] **AC-1 (Drawbox Coordinates Undo/Redo & Live Canvas Sync):** Stepping or editing any Drawbox coordinate spinbox (`X1`, `Y1`, `X2`, `Y2`, with or without aspect-ratio lock enabled) in `DrawingVisualSection` immediately updates the Drawable's bounds live on the canvas on `valueChanged`, and commits a single atomic `UpdateDrawingDrawboxCommand` on `editingFinished` so `Ctrl+Z` / `Ctrl+Y` cleanly restores previous and new drawbox coordinates and canvas visuals.
+- [x] **AC-2 (All Bypassing Drawing & Embedded Hotspot Controls Routed via `QUndoStack`):** Editing `Scale`, `Speed`, standalone/sprite `Browse Asset`, `Create Sprite` export, `Flip X/Y` in `DrawingVisualSection`, and `Name` / `Walk-To` in `EmbeddedHotspotSection` all dispatch atomic `BaseCommand` instances via `context.push_command(...)` with full Undo/Redo support.
+- [x] **AC-3 (Consistent Two-Tier Live Canvas Preview Across All Numeric Inspectors):** All coordinate/numeric spinboxes in `DrawingVisualSection` (Drawbox, Scale, Speed), `EmbeddedHotspotSection` (`walk_to`), `HotspotInspector` (`walk_to`), `EllipseMovementSection` (Center, Radius, Drift), `StationaryMovementSection` (Position, FPS), `PlayerInspector` (Start X/Y), `EntrancesInspector` / `EntranceDetailInspector` (Entrance X/Y), and `CutsceneStepInspector` (Position, Zoom) emit live canvas preview updates on `valueChanged` and commit a single atomic command (preserving pre-preview origin state) on `editingFinished` per `P-CDE-QT6-013`.
+- [x] **AC-4 (Architectural Boundary — Leaky Raw Mutators Removed):** `DocumentContext.update_drawing_properties` and `DocumentContext.update_drawing_hotspot` are removed so inspectors cannot bypass `QUndoStack` for drawing or embedded hotspot mutations.
+- [x] **AC-5 (Automated Architectural Guardrail `P-DES-ARC-006`):** Project compliance rule `P-DES-ARC-006` (`rules/compliance/designer/inspector_undo_command_rule.py`) statically forbids any module under `src/pacdesigner/inspector/` from calling raw `DocumentContext` mutation methods (`update_*`, `add_*`, `delete_*`, `remove_*`, `move_*`) or calling `undo_stack.push(...)` directly (requiring `context.push_command(...)`), is backed by isolated unit tests under `tests/tools/compliance_rules/test_inspector_undo_command_rule.py`, and is reflected in regenerated `docs/engineering/guidelines/designer.md` (`DOC-GDL-001`).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -109,14 +109,14 @@ Fix the bug in `pacdesigner` where editing a Drawable's **Drawbox Coordinates** 
 - None required.
 
 #### Target Files & Work Packages
-- [ ] **WP1: Bug Reproduction Tests & Compliance Rule `P-DES-ARC-006` (DOC-TSK-005)**
+- [x] **WP1: Bug Reproduction Tests & Compliance Rule `P-DES-ARC-006` (DOC-TSK-005)**
   - Source: `rules/compliance/designer/inspector_undo_command_rule.py` [NEW], `docs/engineering/guidelines/designer.md` [REGENERATED]
   - Tests:
     - `tests/tools/compliance_rules/test_inspector_undo_command_rule.py` [NEW]
     - `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py` (add failing reproduction tests for Drawbox/Scale/Speed/Asset undo + live preview)
     - `tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py` (add failing reproduction tests for embedded hotspot undo + live preview)
   - Gate: Confirm reproduction tests and `P-DES-ARC-006` fail against unfixed code; verify `test_inspector_undo_command_rule.py` and `DOC-GDL-001` pass -> `git commit`
-- [ ] **WP2: Reversible Visual & Embedded Hotspot Commands + `DocumentContext` Boundary Cleanup**
+- [x] **WP2: Reversible Visual & Embedded Hotspot Commands + `DocumentContext` Boundary Cleanup**
   - Source:
     - `src/pacdesigner/commands/drawing_visual_commands.py` [NEW]
     - `src/pacdesigner/commands/hotspot_commands.py`
@@ -128,7 +128,7 @@ Fix the bug in `pacdesigner` where editing a Drawable's **Drawbox Coordinates** 
     - `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py` (update L43 caller of deleted `ctx.update_drawing_properties` to `push_command`)
     - `tests/functional/unit/pacdesigner/state/test_document_context.py` (remove tests for deleted raw mutators if any)
   - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-- [ ] **WP3: `DrawingVisualSection` & `EmbeddedHotspotSection` Undo/Redo + Live Canvas Sync**
+- [x] **WP3: `DrawingVisualSection` & `EmbeddedHotspotSection` Undo/Redo + Live Canvas Sync**
   - Source:
     - `src/pacdesigner/inspector/drawing_visual_section.py`
     - `src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py`
@@ -136,7 +136,7 @@ Fix the bug in `pacdesigner` where editing a Drawable's **Drawbox Coordinates** 
     - `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py`
     - `tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py`
   - Gate: Targeted pytest (WP1 reproduction tests now green!) + `P-DES-ARC-006` check + `poetry run python run_qa.py --preflight` -> `git commit`
-- [ ] **WP4: Two-Tier Live Canvas Preview Across Remaining Inspectors**
+- [x] **WP4: Two-Tier Live Canvas Preview Across Remaining Inspectors**
   - Source:
     - `src/pacdesigner/inspector/hotspot_inspector.py`
     - `src/pacdesigner/inspector/movement/ellipse_section.py`
@@ -154,7 +154,7 @@ Fix the bug in `pacdesigner` where editing a Drawable's **Drawbox Coordinates** 
     - `tests/functional/unit/pacdesigner/inspector/player/test_entrance_detail_inspector.py`
     - `tests/functional/unit/pacdesigner/inspector/test_cutscene_step_inspector.py`
   - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-- [ ] **WP5: Compliance, Independent Audit & Full Quality Gate**
+- [x] **WP5: Compliance, Independent Audit & Full Quality Gate**
   - Verification: `poetry run python run_qa.py` (Full monolithic QA gate, including `P-DES-ARC-006` & `DOC-GDL-001`) + independent read-only audit subagent -> final atomic commit
 
 #### Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011)
@@ -198,24 +198,58 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
-*(If deviations were necessary, document them here explicitly with justification)*
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
+*(Minor beneficial extension: `P-DES-ARC-006` also caught direct `.undo_stack.push(...)` calls in `drawing_inspector.py` and `patrol_section.py`, which were routed through `context.push_command(command=...)`; `UpdateDrawingAssetCommand` in `drawing_commands.py` was extended for `AnimatedSpriteDrawingModel` to keep a single canonical asset command class.)*
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: [Component Name]**
-  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+- [x] **Component: Compliance Guardrail (`P-DES-ARC-006`)**
+  - [NEW] [inspector_undo_command_rule.py](file:///c:/ieu/projects/pointAndClick/rules/compliance/designer/inspector_undo_command_rule.py)
+  - [MODIFY] [designer.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/designer.md) (regenerated via `ase_compliance docs --split-categories`)
+- [x] **Component: Scene Designer Commands & State Boundary**
+  - [NEW] [drawing_visual_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/drawing_visual_commands.py)
+  - [MODIFY] [drawing_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/drawing_commands.py)
+  - [MODIFY] [hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/hotspot_commands.py)
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/__init__.py)
+  - [MODIFY] [document_context.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py) (removed `update_drawing_properties` and `update_drawing_hotspot`)
+- [x] **Component: Scene Designer Inspectors (Undo/Redo & Two-Tier Live Preview)**
+  - [MODIFY] [drawing_visual_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_visual_section.py)
+  - [MODIFY] [drawing_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py)
+  - [MODIFY] [embedded_hotspot_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py)
+  - [MODIFY] [hotspot_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot_inspector.py)
+  - [MODIFY] [ellipse_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/ellipse_section.py)
+  - [MODIFY] [stationary_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/stationary_section.py)
+  - [MODIFY] [patrol_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/patrol_section.py)
+  - [MODIFY] [player_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/player/player_inspector.py)
+  - [MODIFY] [entrances_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/player/entrances_inspector.py)
+  - [MODIFY] [entrance_detail_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/player/entrance_detail_inspector.py)
+  - [MODIFY] [cutscene_step_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/cutscene_step_inspector.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
-- [ ] **Integration & Smoke Tests**
-  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+- [x] **Compliance Rule Tests**
+  - [NEW] [test_inspector_undo_command_rule.py](file:///c:/ieu/projects/pointAndClick/tests/tools/compliance_rules/test_inspector_undo_command_rule.py)
+- [x] **Unit Tests**
+  - [NEW] [test_drawing_visual_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_drawing_visual_commands.py)
+  - [NEW] [test_stationary_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/movement/test_stationary_section.py)
+  - [MODIFY] [test_hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py)
+  - [MODIFY] [test_scene_tree_model.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py)
+  - [MODIFY] [test_drawing_visual_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py)
+  - [MODIFY] [test_embedded_hotspot_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py)
+  - [MODIFY] [test_hotspot_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_hotspot_inspector.py)
+  - [MODIFY] [test_ellipse_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/movement/test_ellipse_section.py)
+  - [MODIFY] [test_player_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py)
+  - [MODIFY] [test_entrances_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/player/test_entrances_inspector.py)
+  - [MODIFY] [test_entrance_detail_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/player/test_entrance_detail_inspector.py)
+  - [MODIFY] [test_cutscene_step_inspector.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_cutscene_step_inspector.py)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- **WP1 Completed:** Added project compliance rule `P-DES-ARC-006` (`rules/compliance/designer/inspector_undo_command_rule.py`), unit tests (`tests/tools/compliance_rules/test_inspector_undo_command_rule.py`, 4/4 passed), regenerated `docs/engineering/guidelines/designer.md` (`DOC-GDL-001` passed), and confirmed `P-DES-ARC-006` detects 13 existing violations across `src/pacdesigner/inspector/` (including 3 in `drawing_inspector.py` and 1 in `patrol_section.py` calling `.undo_stack.push(...)` directly). Added failing TDD reproduction tests in `test_drawing_visual_section.py` and `test_embedded_hotspot_section.py` and verified all 3 fail against unfixed code.
+- **WP2 Completed:** Created `src/pacdesigner/commands/drawing_visual_commands.py` (`UpdateDrawingDrawboxCommand`, `UpdateDrawingScaleCommand`, `UpdateDrawingSpeedCommand`), extended `UpdateDrawingAssetCommand` in `drawing_commands.py` for `AnimatedSpriteDrawingModel`, added `UpdateDrawingEmbeddedHotspotCommand` to `hotspot_commands.py`, exported all in `commands/__init__.py`, and deleted leaky raw mutators `update_drawing_properties` and `update_drawing_hotspot` from `DocumentContext`. Verified 29/29 targeted tests pass with 0 Ruff/Pyright errors.
+- **WP3 Completed:** Routed Drawbox (`X1`/`Y1`/`X2`/`Y2` with aspect lock), Scale, Speed, Sprite Browse/Create Sprite, and Flip X/Y in `DrawingVisualSection`, obstacle commands in `DrawingInspector`, and Name/Walk-To in `EmbeddedHotspotSection` through `context.push_command(command=...)` with two-tier live preview (`valueChanged` -> transient model update + signal, `editingFinished` -> single atomic command preserving pre-preview origin). All 15 targeted unit tests (including WP1 reproduction tests) pass; Ruff and Pyright pass; `P-DES-ARC-006` reduced from 13 to 2 violations (remaining 2 in WP4: `patrol_section.py`, `stationary_section.py`).
+- **WP4 Completed:** Added two-tier live canvas preview (`valueChanged` transient update + `editingFinished` origin-preserving atomic commit) across `HotspotInspector`, `EllipseMovementSection`, `StationaryMovementSection`, `PlayerInspector`, `EntrancesInspector`, `EntranceDetailInspector`, and `CutsceneStepInspector`, and routed `PatrolMovementSection` and `StationaryMovementSection` through `context.push_command(command=...)`. All 25 targeted unit tests pass.
+- **WP5 Independent Read-Only Audit:** `research` subagent (`8af923ef-8f3d-4c21-b58e-42932f95beff`) verified AC-4, AC-5 (`P-DES-ARC-006` = 0 violations), `P-CDE-QT6-013`/`014`, and code hygiene, and caught 3 `None`-origin undo-symmetry edge cases (`StaticImageDrawingModel.drawbox=None`, `EmbeddedHotspotModel.walk_to=None`, `PlayerSceneModel.start_point=None`) plus missing widget-level tests for aspect-locked drawbox and sprite browse/create-sprite undo. All 4 audit findings were resolved (`has_old_drawbox`, `has_old_walk_to`, `_update_start` + explicit `_has_*_preview_origin` flags, and dedicated regression tests).
 
 ---
 
@@ -225,45 +259,75 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** All Framework, Scene Designer, E2E, Tools, Scripts, Agent Skills, and Demo Game suites -> `poetry run python run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (Ruff Format, Ruff Lint, Pyright, ASE Static Compliance including `P-DES-ARC-006`, `P-CDE-QT6-013`, `DOC-GDL-001`)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (115.49s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.29s)
+  [PASS]  Ruff Lint Check (Framework) (0.34s)
+  [PASS]  Pyright Type Check (Framework) (53.71s)
+  [PASS]  ASE Static Compliance Check (56.69s)
+  [PASS]  Pytest Functional (Framework) (70.50s)
+  [PASS]  Pytest E2E (Scene Designer) (24.52s)
+  [PASS]  Pytest E2E (Framework) (17.66s)
+  [PASS]  Pytest Tools (66.28s)
+  [PASS]  Pytest Repository Scripts (16.34s)
+  [PASS]  Pytest Agent Skills (81.65s)
+  [PASS]  Ruff Format Check (Demo Game) (0.22s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.23s)
+  [PASS]  Pyright Type Check (Demo Game) (8.70s)
+  [PASS]  Pytest Functional (Demo Game) (18.37s)
+  [PASS]  Pytest Compliance (Demo Game) (15.32s)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 74 agent steps
+- **Phases (Tools & Turns):** Prep: 17 tools (2 user turns) | Impl: 192 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 20 calls (before first code edit) | Prep Orient: 17 calls
+- **Total Tool Invocations:** 209
+- **Top Tools:** `read_file`: 61 (29.2%), `edit_file`: 50 (23.9%), `run_command`: 29 (13.9%), `update_focus`: 24 (11.5%), `call_mcp_tool`: 22 (10.5%)
+- **Code Churn:** +2432 / -959 lines (Net: +1473, Total: 3391 across 32 files)
+- **Read-to-Write Ratio:** 1.10 | **AST-to-View Ratio:** 0.36 | **Targeted Inspection Ratio:** 0.38
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `drawing_visual_section.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_visual_section.py`
+  - `cutscene_step_inspector.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/cutscene_step_inspector.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (6x on 'drawing_visual_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'cutscene_step_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (20 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (9 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Explicit Sentinel Flags for Nullable Preview Baselines (`P-CDE-QT6-013`):** When implementing two-tier live preview (`valueChanged` -> `editingFinished`) on optional model fields (`T | None`), never use `self._preview_origin is None` as the "uninitialized" sentinel; track an explicit boolean `_has_*_preview_origin: bool` and pass `has_old_*=True` (or restore `None` before command instantiation) so `undo()` cleanly restores `None`.
+- **Single-Pass Rule Verification on Existing Codebase:** Running new static AST rules (`P-DES-ARC-006`) against the live codebase immediately after WP1 surfaced 4 additional legacy `.undo_stack.push(...)` violations (`drawing_inspector.py`, `patrol_section.py`) beyond the original bug report, enabling complete cleanup within the same task.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--

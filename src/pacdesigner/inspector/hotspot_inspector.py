@@ -42,6 +42,9 @@ class HotspotInspector(QWidget):
         self._hotspot_id: str = hotspot_id
         self._context: DocumentContext = context
         self._adapter: HotspotPolygonAdapter = HotspotPolygonAdapter(hotspot_id=hotspot_id, context=context)
+        self._is_previewing: bool = False
+        self._has_walk_to_preview_origin: bool = False
+        self._preview_walk_to_origin: PixelPoint | None = None
 
         self._layout = QVBoxLayout(self)
         self._form = QFormLayout()
@@ -64,6 +67,8 @@ class HotspotInspector(QWidget):
         self._walk_y_spin = InspectorSpinBox(parent=walk_to_widget)
         self._walk_y_spin.setRange(-9999, 9999)
 
+        self._walk_x_spin.valueChanged.connect(lambda _v: self._on_walk_to_preview())
+        self._walk_y_spin.valueChanged.connect(lambda _v: self._on_walk_to_preview())
         self._walk_x_spin.editingFinished.connect(self._on_walk_to_committed)
         self._walk_y_spin.editingFinished.connect(self._on_walk_to_committed)
 
@@ -120,7 +125,7 @@ class HotspotInspector(QWidget):
 
     def refresh(self) -> None:
         """Reload form fields from active hotspot model."""
-        if not shiboken6.isValid(self):
+        if not shiboken6.isValid(self) or self._is_previewing:
             return
         hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
         if not hs:
@@ -197,13 +202,36 @@ class HotspotInspector(QWidget):
         )
         self._context.push_command(command=cmd)
 
+    def _on_walk_to_preview(self) -> None:
+        """Apply live in-place walk-to preview without pushing to undo stack."""
+        hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
+        if not hs:
+            return
+        if not self._has_walk_to_preview_origin:
+            self._preview_walk_to_origin = hs.walk_to.model_copy(deep=True) if hs.walk_to is not None else None
+            self._has_walk_to_preview_origin = True
+        self._is_previewing = True
+        try:
+            hs.walk_to = PixelPoint(x=self._walk_x_spin.value(), y=self._walk_y_spin.value())
+            self._context.hotspot_changed.emit(self._hotspot_id)
+        finally:
+            self._is_previewing = False
+
     def _on_walk_to_committed(self) -> None:
         """Dispatch walk-to coordinate changes to DocumentContext via QUndoCommand."""
         from pacdesigner.commands.hotspot_commands import UpdateHotspotPropertyCommand
 
         pt = PixelPoint(x=self._walk_x_spin.value(), y=self._walk_y_spin.value())
         hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
-        if hs and hs.walk_to and hs.walk_to.x == pt.x and hs.walk_to.y == pt.y:
+        if not hs:
+            self._has_walk_to_preview_origin = False
+            self._preview_walk_to_origin = None
+            return
+        if self._has_walk_to_preview_origin:
+            hs.walk_to = self._preview_walk_to_origin
+            self._has_walk_to_preview_origin = False
+            self._preview_walk_to_origin = None
+        if hs.walk_to and hs.walk_to.x == pt.x and hs.walk_to.y == pt.y:
             return
 
         cmd = UpdateHotspotPropertyCommand(

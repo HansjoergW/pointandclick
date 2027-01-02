@@ -25,6 +25,8 @@ class EntranceDetailInspector(QWidget):
         super().__init__(parent)
         self._entrance_name = entrance_name
         self._context = context
+        self._is_previewing: bool = False
+        self._preview_entrance_origin: EntranceModel | None = None
 
         self._setup_ui()
         self._load_data()
@@ -47,11 +49,13 @@ class EntranceDetailInspector(QWidget):
 
         self._x_spin = InspectorSpinBox()
         self._x_spin.setRange(-9999, 9999)
+        self._x_spin.valueChanged.connect(lambda _v: self._on_position_preview())
         self._x_spin.editingFinished.connect(self._on_property_changed)
         form.addRow("Position X:", self._x_spin)
 
         self._y_spin = InspectorSpinBox()
         self._y_spin.setRange(-9999, 9999)
+        self._y_spin.valueChanged.connect(lambda _v: self._on_position_preview())
         self._y_spin.editingFinished.connect(self._on_property_changed)
         form.addRow("Position Y:", self._y_spin)
 
@@ -65,11 +69,13 @@ class EntranceDetailInspector(QWidget):
 
     def refresh(self) -> None:
         """Reload entrance fields from the active DocumentContext."""
-        if not shiboken6.isValid(self):
+        if not shiboken6.isValid(self) or self._is_previewing:
             return
         self._load_data()
 
     def _load_data(self) -> None:
+        if self._is_previewing:
+            return
         entrances = self._context.scene.player.entrances if self._context.scene.player else {}
         entrance = entrances.get(self._entrance_name) if entrances else None
         if not entrance:
@@ -89,17 +95,40 @@ class EntranceDetailInspector(QWidget):
             for widget in widgets:
                 widget.blockSignals(False)
 
-    def _on_property_changed(self) -> None:
-        entrances = self._context.scene.player.entrances if self._context.scene.player else {}
-        old_entrance = entrances.get(self._entrance_name) if entrances else None
-        if not old_entrance:
+    def _on_position_preview(self) -> None:
+        """Live-preview entrance position edits on canvas without pushing an undo command."""
+        entrances = self._context.scene.player.entrances if self._context.scene.player else None
+        entrance = entrances.get(self._entrance_name) if entrances else None
+        if not entrance:
             return
+        if self._preview_entrance_origin is None:
+            self._preview_entrance_origin = entrance.model_copy(deep=True)
+        self._is_previewing = True
+        try:
+            entrance.position = PixelPoint(x=self._x_spin.value(), y=self._y_spin.value())
+            self._context.environment_changed.emit()
+        finally:
+            self._is_previewing = False
+
+    def _on_property_changed(self) -> None:
+        entrances = self._context.scene.player.entrances if self._context.scene.player else None
+        old_entrance = entrances.get(self._entrance_name) if entrances else None
+        if not old_entrance or entrances is None:
+            self._preview_entrance_origin = None
+            return
+
+        if self._preview_entrance_origin is not None:
+            entrances[self._entrance_name] = self._preview_entrance_origin
+            old_entrance = self._preview_entrance_origin
+            self._preview_entrance_origin = None
 
         new_entrance = EntranceModel(
             initial_action=self._initial_action_edit.text().strip() or None,
             position=PixelPoint(x=self._x_spin.value(), y=self._y_spin.value()),
             direction=self._direction_combo.currentData(),
         )
+        if old_entrance == new_entrance:
+            return
 
         cmd = SetEntranceCommand(
             context=self._context,

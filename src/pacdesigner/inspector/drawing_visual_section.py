@@ -22,6 +22,11 @@ from pacdesigner.commands.drawing_commands import (
     UpdateDrawingShadowCommand,
     UpdateDrawingVerticalOffsetsCommand,
 )
+from pacdesigner.commands.drawing_visual_commands import (
+    UpdateDrawingDrawboxCommand,
+    UpdateDrawingScaleCommand,
+    UpdateDrawingSpeedCommand,
+)
 from pacdesigner.dialogs.scoped_asset_picker import ScopedAssetPicker
 from pacdesigner.dialogs.spritesheet_picker import SpriteSheetPicker
 from pacdesigner.inspector.numeric_spinbox import InspectorDoubleSpinBox, InspectorSpinBox
@@ -30,6 +35,7 @@ from pacdesigner.inspector.sprite_visual_override_widgets import (
     OverrideSpinBoxRow,
 )
 from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
 from pacframework.exceptions import EngineError
 from pacframework.rendering.animation.models import (
     SpriteDefaultsModel,
@@ -63,6 +69,10 @@ class DrawingVisualSection(QGroupBox):
         self._context: DocumentContext = context
         self._current_object_id: str | None = None
         self._is_previewing: bool = False
+        self._has_drawbox_preview_origin: bool = False
+        self._preview_drawbox_origin: PixelBoundingBox | None = None
+        self._preview_scale_origin: float | None = None
+        self._preview_speed_origin: float | None = None
 
         form = QFormLayout(self)
         self._init_asset_and_drawbox(form=form)
@@ -96,17 +106,21 @@ class DrawingVisualSection(QGroupBox):
 
         self._x1_spin = InspectorSpinBox(parent=self._drawbox_group)
         self._x1_spin.setRange(-9999, 9999)
+        self._x1_spin.valueChanged.connect(lambda _v: self._on_drawbox_x_preview())
         self._x1_spin.editingFinished.connect(self._on_drawbox_x_changed)
         self._y1_spin = InspectorSpinBox(parent=self._drawbox_group)
         self._y1_spin.setRange(-9999, 9999)
+        self._y1_spin.valueChanged.connect(lambda _v: self._on_drawbox_y_preview())
         self._y1_spin.editingFinished.connect(self._on_drawbox_y_changed)
         db_form.addRow("Bottom-Left (X1, Y1):", self._make_pair_row(w1=self._x1_spin, w2=self._y1_spin))
 
         self._x2_spin = InspectorSpinBox(parent=self._drawbox_group)
         self._x2_spin.setRange(-9999, 9999)
+        self._x2_spin.valueChanged.connect(lambda _v: self._on_drawbox_x_preview())
         self._x2_spin.editingFinished.connect(self._on_drawbox_x_changed)
         self._y2_spin = InspectorSpinBox(parent=self._drawbox_group)
         self._y2_spin.setRange(-9999, 9999)
+        self._y2_spin.valueChanged.connect(lambda _v: self._on_drawbox_y_preview())
         self._y2_spin.editingFinished.connect(self._on_drawbox_y_changed)
         db_form.addRow("Top-Right (X2, Y2):", self._make_pair_row(w1=self._x2_spin, w2=self._y2_spin))
 
@@ -153,6 +167,7 @@ class DrawingVisualSection(QGroupBox):
         self._scale_spin.setRange(0.01, 50.0)
         self._scale_spin.setSingleStep(0.1)
         self._scale_spin.setValue(1.0)
+        self._scale_spin.valueChanged.connect(lambda val: self._on_scale_preview(value=float(val)))
         self._scale_spin.editingFinished.connect(lambda: self._on_scale_changed(value=self._scale_spin.value()))
         form.addRow("Scale Factor:", self._scale_spin)
 
@@ -161,6 +176,7 @@ class DrawingVisualSection(QGroupBox):
         self._speed_spin.setRange(0.0, 5000.0)
         self._speed_spin.setSingleStep(5.0)
         self._speed_spin.setValue(0.0)
+        self._speed_spin.valueChanged.connect(lambda val: self._on_speed_preview(value=float(val)))
         self._speed_spin.editingFinished.connect(lambda: self._on_speed_changed(value=self._speed_spin.value()))
         form.addRow("Speed (px/s):", self._speed_spin)
 
@@ -325,15 +341,17 @@ class DrawingVisualSection(QGroupBox):
         dialog.exec()
 
     def _on_sprite_exported(self, *, manifest_path: Path) -> None:
-        """Assign the exported sprite manifest path to the active drawable."""
+        """Assign the exported sprite manifest path to the active drawable via undo command."""
         rel_path = str(manifest_path)
         if self._context.project_root is not None:
             with contextlib.suppress(ValueError):
                 rel_path = manifest_path.relative_to(self._context.project_root).as_posix()
-        self._context.update_drawing_properties(
+        cmd = UpdateDrawingAssetCommand(
+            context=self._context,
             drawing_id=self._drawing_id,
-            image=rel_path,
+            new_image=rel_path,
         )
+        self._context.push_command(command=cmd)
         self._image_edit.setText(rel_path)
 
     def _on_browse_asset(self) -> None:
@@ -350,10 +368,12 @@ class DrawingVisualSection(QGroupBox):
             if sprite_dlg.exec() == SpriteSheetPicker.DialogCode.Accepted:
                 selected_yaml = sprite_dlg.get_selected_asset()
                 if selected_yaml:
-                    self._context.update_drawing_properties(
+                    cmd = UpdateDrawingAssetCommand(
+                        context=self._context,
                         drawing_id=self._drawing_id,
-                        image=selected_yaml,
+                        new_image=selected_yaml,
                     )
+                    self._context.push_command(command=cmd)
                     self._image_edit.setText(selected_yaml)
             return
 
@@ -411,28 +431,70 @@ class DrawingVisualSection(QGroupBox):
                         is_flipped_y=updated_drawing.is_flipped_y,
                     )
 
-    def _on_drawbox_x_changed(self) -> None:
-        """Recalculate Y bounds if aspect is locked."""
-        x1, x2 = self._x1_spin.value(), self._x2_spin.value()
-        w = abs(x2 - x1)
-        if self._aspect_lock_chk.isChecked():
-            aspect = self._get_native_aspect()
-            h = round(w / aspect) if aspect > 0.0 else w
-            y1 = self._y1_spin.value()
-            self._y2_spin.setValue(y1 + h)
+    def _sync_drawbox_aspect_y(self) -> None:
+        """Recalculate Y2 bound from X1/X2 width when aspect ratio lock is active."""
+        if not self._aspect_lock_chk.isChecked():
+            return
+        w = abs(self._x2_spin.value() - self._x1_spin.value())
+        aspect = self._get_native_aspect()
+        h = round(w / aspect) if aspect > 0.0 else w
+        self._y2_spin.blockSignals(True)
+        self._y2_spin.setValue(self._y1_spin.value() + h)
+        self._y2_spin.blockSignals(False)
 
+    def _sync_drawbox_aspect_x(self) -> None:
+        """Recalculate X2 bound from Y1/Y2 height when aspect ratio lock is active."""
+        if not self._aspect_lock_chk.isChecked():
+            return
+        h = abs(self._y2_spin.value() - self._y1_spin.value())
+        aspect = self._get_native_aspect()
+        w = round(h * aspect) if aspect > 0.0 else h
+        self._x2_spin.blockSignals(True)
+        self._x2_spin.setValue(self._x1_spin.value() + w)
+        self._x2_spin.blockSignals(False)
+
+    def _build_spinbox_drawbox(self) -> PixelBoundingBox:
+        """Construct a PixelBoundingBox from current drawbox spinbox values."""
+        return PixelBoundingBox(
+            bottom_left=PixelPoint(x=self._x1_spin.value(), y=self._y1_spin.value()),
+            top_right=PixelPoint(x=self._x2_spin.value(), y=self._y2_spin.value()),
+        )
+
+    def _preview_drawbox(self) -> None:
+        """Apply live in-place drawbox preview without pushing to undo stack."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if not isinstance(drawing, StaticImageDrawingModel):
+            return
+        if not self._has_drawbox_preview_origin:
+            self._preview_drawbox_origin = (
+                drawing.drawbox.model_copy(deep=True) if drawing.drawbox is not None else None
+            )
+            self._has_drawbox_preview_origin = True
+        self._is_previewing = True
+        try:
+            drawing.drawbox = self._build_spinbox_drawbox()
+            self._context.drawing_changed.emit(self._drawing_id)
+        finally:
+            self._is_previewing = False
+
+    def _on_drawbox_x_preview(self) -> None:
+        """Preview X drawbox coordinate edits live on canvas."""
+        self._sync_drawbox_aspect_y()
+        self._preview_drawbox()
+
+    def _on_drawbox_y_preview(self) -> None:
+        """Preview Y drawbox coordinate edits live on canvas."""
+        self._sync_drawbox_aspect_x()
+        self._preview_drawbox()
+
+    def _on_drawbox_x_changed(self) -> None:
+        """Recalculate Y bounds if aspect is locked and commit drawbox via undo command."""
+        self._sync_drawbox_aspect_y()
         self._commit_drawbox()
 
     def _on_drawbox_y_changed(self) -> None:
-        """Recalculate X bounds if aspect is locked."""
-        y1, y2 = self._y1_spin.value(), self._y2_spin.value()
-        h = abs(y2 - y1)
-        if self._aspect_lock_chk.isChecked():
-            aspect = self._get_native_aspect()
-            w = round(h * aspect) if aspect > 0.0 else h
-            x1 = self._x1_spin.value()
-            self._x2_spin.setValue(x1 + w)
-
+        """Recalculate X bounds if aspect is locked and commit drawbox via undo command."""
+        self._sync_drawbox_aspect_x()
         self._commit_drawbox()
 
     def _get_native_aspect(self) -> float:
@@ -462,9 +524,29 @@ class DrawingVisualSection(QGroupBox):
         return 1.0
 
     def _commit_drawbox(self) -> None:
-        """Commit drawbox coordinates to drawing model."""
-        new_box = [self._x1_spin.value(), self._y1_spin.value(), self._x2_spin.value(), self._y2_spin.value()]
-        self._context.update_drawing_properties(drawing_id=self._drawing_id, drawbox=new_box)
+        """Commit drawbox coordinates via atomic UpdateDrawingDrawboxCommand."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if not isinstance(drawing, StaticImageDrawingModel):
+            self._has_drawbox_preview_origin = False
+            self._preview_drawbox_origin = None
+            return
+        if self._has_drawbox_preview_origin:
+            origin = self._preview_drawbox_origin
+        else:
+            origin = drawing.drawbox.model_copy(deep=True) if drawing.drawbox is not None else None
+        self._has_drawbox_preview_origin = False
+        self._preview_drawbox_origin = None
+        new_box = self._build_spinbox_drawbox()
+        if origin == new_box:
+            return
+        cmd = UpdateDrawingDrawboxCommand(
+            context=self._context,
+            drawing_id=self._drawing_id,
+            new_drawbox=new_box,
+            old_drawbox=origin,
+            has_old_drawbox=True,
+        )
+        self._context.push_command(command=cmd)
 
     def _on_anchor_offset_y_preview(self, *, value: int) -> None:
         """Apply live in-place anchor_offset_y preview without pushing to undo stack."""
@@ -546,13 +628,71 @@ class DrawingVisualSection(QGroupBox):
         )
         self._context.push_command(command=cmd)
 
+    def _on_scale_preview(self, *, value: float) -> None:
+        """Apply live in-place scale preview without pushing to undo stack."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            return
+        if self._preview_scale_origin is None:
+            self._preview_scale_origin = float(drawing.scale)
+        self._is_previewing = True
+        try:
+            drawing.scale = float(value)
+            self._context.drawing_changed.emit(self._drawing_id)
+        finally:
+            self._is_previewing = False
+
     def _on_scale_changed(self, *, value: float) -> None:
-        """Update visual scale factor."""
-        self._context.update_drawing_properties(drawing_id=self._drawing_id, scale=float(value))
+        """Commit visual scale factor via atomic UpdateDrawingScaleCommand."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            self._preview_scale_origin = None
+            return
+        origin = self._preview_scale_origin if self._preview_scale_origin is not None else float(drawing.scale)
+        self._preview_scale_origin = None
+        new_val = float(value)
+        if new_val == origin:
+            return
+        cmd = UpdateDrawingScaleCommand(
+            context=self._context,
+            drawing_id=self._drawing_id,
+            new_scale=new_val,
+            old_scale=origin,
+        )
+        self._context.push_command(command=cmd)
+
+    def _on_speed_preview(self, *, value: float) -> None:
+        """Apply live in-place speed preview without pushing to undo stack."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            return
+        if self._preview_speed_origin is None:
+            self._preview_speed_origin = float(drawing.speed)
+        self._is_previewing = True
+        try:
+            drawing.speed = float(value)
+            self._context.drawing_changed.emit(self._drawing_id)
+        finally:
+            self._is_previewing = False
 
     def _on_speed_changed(self, *, value: float) -> None:
-        """Update movement speed."""
-        self._context.update_drawing_properties(drawing_id=self._drawing_id, speed=float(value))
+        """Commit movement speed via atomic UpdateDrawingSpeedCommand."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            self._preview_speed_origin = None
+            return
+        origin = self._preview_speed_origin if self._preview_speed_origin is not None else float(drawing.speed)
+        self._preview_speed_origin = None
+        new_val = float(value)
+        if new_val == origin:
+            return
+        cmd = UpdateDrawingSpeedCommand(
+            context=self._context,
+            drawing_id=self._drawing_id,
+            new_speed=new_val,
+            old_speed=origin,
+        )
+        self._context.push_command(command=cmd)
 
     def _on_draw_shadow_toggled(self, *, checked: bool) -> None:
         """Dispatch an atomic undo command to update drop-shadow rendering."""
@@ -589,4 +729,4 @@ class DrawingVisualSection(QGroupBox):
             new_flip_x=is_flipped_x,
             new_flip_y=is_flipped_y,
         )
-        self._context.undo_stack.push(cmd)
+        self._context.push_command(command=cmd)
