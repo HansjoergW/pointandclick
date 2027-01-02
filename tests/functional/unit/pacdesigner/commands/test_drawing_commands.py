@@ -10,7 +10,7 @@ from pacdesigner.commands.drawing_commands import (
     MoveDrawingCommand,
 )
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.scene.drawings import EmbeddedHotspotModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
@@ -22,7 +22,9 @@ def test_add_and_delete_drawing_commands() -> None:
     drawing = StaticImageDrawingModel(
         id="statue_1",
         image="statue.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=80)),
+        position=PixelPoint(x=30, y=10),
+        width=40,
+        height=70,
     )
 
     add_cmd = AddDrawingCommand(context=context, drawing=drawing)

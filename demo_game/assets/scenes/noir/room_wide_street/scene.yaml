@@ -37,7 +37,6 @@ scenery:
   - id: chimney_smoke_wide_1
     type: animated_sprite
     image: shared/sprites/objects/smoke.yaml
-    scale: 1.5
     speed: 0.0
     anchor_offset_y: 0
     draw_shadow: false
@@ -46,10 +45,11 @@ scenery:
       position: [400, 150]
       action: loop
       fps: 4
+    width: 24
+    height: 24
   - id: chimney_smoke_wide_2
     type: animated_sprite
     image: shared/sprites/objects/smoke.yaml
-    scale: 1.5
     speed: 0.0
     anchor_offset_y: 0
     draw_shadow: false
@@ -58,10 +58,11 @@ scenery:
       position: [1100, 150]
       action: loop
       fps: 5
+    width: 24
+    height: 24
   - id: bat_patrol
     type: animated_sprite
     image: shared/sprites/animals/bat.yaml
-    scale: 0.8
     speed: 120.0
     anchor_offset_y: 0
     draw_shadow: false
@@ -71,6 +72,8 @@ scenery:
       waypoints:
       - [100, 130]
       - [1820, 130]
+    width: 26
+    height: 26
 audio:
   music: shared/audio/music/mystery_theme.wav
   ambience: shared/audio/ambience/city_wind.wav
@@ -100,10 +103,10 @@ player:
   walkboxes:
   - id: main
     polygon:
-      - [10, 10]
-      - [1910, 10]
-      - [1910, 60]
-      - [10, 60]
+    - [10, 10]
+    - [1910, 10]
+    - [1910, 60]
+    - [10, 60]
   initial_action: wait
   entrances:
     room_street:

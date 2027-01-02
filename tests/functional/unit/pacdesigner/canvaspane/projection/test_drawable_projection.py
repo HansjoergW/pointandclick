@@ -13,7 +13,7 @@ from pacdesigner.canvaspane.projection.drawable_projection import (
 )
 from pacdesigner.canvaspane.registries import reset_canvas_projector_registries
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint, PixelPolygon
+from pacframework.core.navigation.pixel_geometry import PixelPoint, PixelPolygon
 from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel, WalkboxModel
 from pacframework.rendering.animation.models import AnimationConfigModel, FrameSizeModel, SpriteManifestModel
@@ -85,14 +85,12 @@ def test_create_drawable_element_animated_patrol_spawn(qapp: object, tmp_path: P
     anim_drawing = AnimatedSpriteDrawingModel(
         id="patrol_1",
         image="patrol_npc.json",
-        drawbox=None,
         movement={
             "type": "patrol",
             "waypoints": [[150.0, 100.0], [250.0, 100.0]],
             "initial_direction": "east",
         },
         draw_shadow=True,
-        scale=1.0,
     )
     scene = SceneModel(
         id="patrol_scene",
@@ -139,7 +137,6 @@ def test_create_drawable_element_ellipse_and_obstacle(qapp: object, tmp_path: Pa
     bat_drawing = AnimatedSpriteDrawingModel(
         id="bat_1",
         image="bat_npc.json",
-        scale=0.7,
         movement={
             "type": "ellipse",
             "center": [260.0, 65.0],
@@ -260,7 +257,9 @@ def test_create_drawable_element_attaches_audio_emitter_and_visibility(qapp: obj
     model = StaticImageDrawingModel(
         id="fountain",
         image="fountain.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=160, y=150)),
+        position=PixelPoint(x=130, y=50),
+        width=60,
+        height=100,
     )
     emitter = AudioEmitterModel(
         id="fountain_audio",

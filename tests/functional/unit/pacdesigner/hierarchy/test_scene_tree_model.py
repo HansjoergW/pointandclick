@@ -6,7 +6,7 @@ from pacdesigner.hierarchy.scene_tree_view import SceneTreeView
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EntranceModel, HotspotModel
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
@@ -322,7 +322,9 @@ def test_scene_tree_view_delete_action() -> None:
     drawing = StaticImageDrawingModel(
         id="chest_box",
         image="box.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=10, y=10)),
+        position=PixelPoint(x=5, y=0),
+        width=10,
+        height=10,
     )
     context.scene.scenery.drawings = [drawing]
     view = SceneTreeView(context=context)
@@ -340,7 +342,9 @@ def test_scene_tree_model_on_drawing_changed_preserves_bare_id() -> None:
     drawing = StaticImageDrawingModel(
         id="chest_box",
         image="box.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=10, y=10)),
+        position=PixelPoint(x=5, y=0),
+        width=10,
+        height=10,
     )
     context.scene.scenery.drawings = [drawing]
     model = SceneTreeModel(context=context)

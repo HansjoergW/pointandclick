@@ -5,7 +5,7 @@ from PySide6.QtWidgets import QSpinBox
 from pacdesigner.inspector.movement.ellipse_section import EllipseMovementSection
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
 
@@ -14,7 +14,6 @@ def _create_ellipse_context() -> tuple[DocumentContext, MovingImageDrawingModel]
     drawing = MovingImageDrawingModel(
         id="owl_prop",
         image="owl.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=32, y=32)),
         elevation=25,
         movement=EllipseMovementConfig(
             center=PixelPoint(x=200, y=150),

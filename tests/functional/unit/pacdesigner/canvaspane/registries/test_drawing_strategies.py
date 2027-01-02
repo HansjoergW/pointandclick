@@ -9,7 +9,7 @@ from PySide6.QtGui import QColor, QImage
 from pacdesigner.canvaspane.drawing.static_drawing import StaticDrawing
 from pacdesigner.canvaspane.registries.drawing_strategies import project_static_image_drawing
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
@@ -45,7 +45,9 @@ def test_project_static_image_drawing_resolves_object_sheet_subregion(qapp: obje
         type="static_img_object",
         image="assets/objects/shop_sheet.yaml",
         object_id="barrel",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=100, y=50), top_right=PixelPoint(x=120, y=66)),
+        position=PixelPoint(x=110, y=50),
+        width=20,
+        height=16,
     )
 
     element = project_static_image_drawing(
@@ -115,7 +117,9 @@ def test_project_static_image_drawing_invalid_object_id_falls_back_cleanly(qapp:
         type="static_img_object",
         image="assets/objects/shop_sheet.yaml",
         object_id="unknown_id",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=0, y=0), top_right=PixelPoint(x=20, y=20)),
+        position=PixelPoint(x=10, y=0),
+        width=20,
+        height=20,
     )
 
     element = project_static_image_drawing(

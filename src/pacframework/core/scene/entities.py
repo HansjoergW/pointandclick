@@ -286,6 +286,28 @@ class MovingEntity(Entity):
         )
         return (base_sx * p, base_sy * p)
 
+    def get_relative_bounding_box(self, *, min_size: float = 16.0) -> tuple[float, float, float, float]:
+        """Calculate the relative bounding box around the moving entity anchor.
+
+        Uses explicit ``base_width`` / ``base_height`` scaled by ``perspective_factor`` when set,
+        otherwise falls back to ``Entity.get_relative_bounding_box``.
+
+        Args:
+            min_size: Minimum width and height for the clickable region in pixels.
+
+        Returns:
+            Tuple of (min_x, min_y, max_x, max_y) relative to entity (x, y).
+        """
+        if self.base_width is not None or self.base_height is not None:
+            p = self.perspective_factor
+            w = max(float(self.base_width) * p if self.base_width is not None else min_size, min_size)
+            h = max(float(self.base_height) * p if self.base_height is not None else min_size, min_size)
+            min_x = -(w / 2.0)
+            max_x = w / 2.0
+            base_y = self.elevation + self.render_y_offset
+            return (min_x, base_y, max_x, base_y + h)
+        return super().get_relative_bounding_box(min_size=min_size)
+
     @property
     def current_scale(self) -> float:
         """Get the dynamically computed scale factor based on perspective projection."""

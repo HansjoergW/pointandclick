@@ -10,7 +10,7 @@ from pacdesigner.commands.movement_commands import (
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
-from pacframework.core.navigation.pixel_geometry import PixelBoundingBox, PixelPoint
+from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
 
@@ -20,7 +20,6 @@ def test_modify_patrol_waypoints_command_redo_and_undo() -> None:
     drawing = MovingImageDrawingModel(
         id="guard",
         image="guard.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
         movement=PatrolMovementConfig(
             waypoints=[PixelPoint(x=10, y=10), PixelPoint(x=100, y=10)],
         ),
@@ -57,7 +56,6 @@ def test_modify_patrol_mode_command_redo_and_undo() -> None:
     drawing = MovingImageDrawingModel(
         id="guard",
         image="guard.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
         movement=PatrolMovementConfig(
             waypoints=[PixelPoint(x=10, y=10), PixelPoint(x=100, y=10)],
             mode="loop",
@@ -90,7 +88,6 @@ def test_modify_ellipse_geometry_command_redo_and_undo() -> None:
     drawing = MovingImageDrawingModel(
         id="bat",
         image="bat.png",
-        drawbox=PixelBoundingBox(bottom_left=PixelPoint(x=10, y=10), top_right=PixelPoint(x=50, y=50)),
         movement=EllipseMovementConfig(
             center=PixelPoint(x=100, y=100),
             radius_x=50,

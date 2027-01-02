@@ -302,7 +302,6 @@ def test_scene_projection_builder_movement_effective_render_y_offset(qapp: objec
     bat_drawing = AnimatedSpriteDrawingModel(
         id="bat_1",
         image="bat_sprite.json",
-        scale=0.7,
         elevation=110,
         anchor_offset_y=4,
         movement={
