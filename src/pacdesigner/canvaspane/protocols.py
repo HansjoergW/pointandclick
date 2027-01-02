@@ -29,8 +29,13 @@ class Drawing(Protocol):
         ...
 
     @property
-    def drawbox(self) -> object | None:
-        """Optional canonical framework BoundingBox if drawing is constrained to a drawbox."""
+    def width(self) -> int | None:
+        """Optional explicit width in integer virtual pixels (None = native)."""
+        ...
+
+    @property
+    def height(self) -> int | None:
+        """Optional explicit height in integer virtual pixels (None = native)."""
         ...
 
     def get_pixmap(self) -> "QPixmap | None":

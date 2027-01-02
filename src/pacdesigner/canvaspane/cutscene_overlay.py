@@ -48,10 +48,8 @@ def resolve_initial_entity_positions(*, scene: SceneModel) -> dict[str, PixelPoi
     for drawing in scene.scenery.drawings or []:
         if not drawing.id:
             continue
-        if isinstance(drawing, StaticImageDrawingModel) and drawing.drawbox is not None:
-            cx = (drawing.drawbox.bottom_left.x + drawing.drawbox.top_right.x) // 2
-            cy = drawing.drawbox.bottom_left.y
-            positions[drawing.id] = PixelPoint(x=cx, y=cy)
+        if isinstance(drawing, StaticImageDrawingModel):
+            positions[drawing.id] = drawing.position.model_copy(deep=True)
         elif isinstance(drawing, AnimatedSpriteDrawingModel):
             mov = drawing.movement
             if isinstance(mov, BaseMovementConfig):

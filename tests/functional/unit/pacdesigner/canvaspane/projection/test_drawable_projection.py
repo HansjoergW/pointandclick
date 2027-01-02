@@ -37,10 +37,9 @@ def test_create_drawable_element_static_image(qapp: object, tmp_path: Path) -> N
     drawing_model = StaticImageDrawingModel(
         id="chair_1",
         image="obj.png",
-        drawbox=PixelBoundingBox(
-            bottom_left=PixelPoint(x=10, y=20),
-            top_right=PixelPoint(x=40, y=60),
-        ),
+        position=PixelPoint(x=25, y=20),
+        width=30,
+        height=40,
         anchor_offset_y=0,
     )
     scene = SceneModel(
