@@ -11,7 +11,7 @@ tags: [task, bug_fix]
 # TASK-343: Fix Drawbox Coordinates and Inspector Settings Undo Redo and Live Canvas Sync
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Specifications:
@@ -154,7 +154,7 @@ Fix the bug in `pacdesigner` where editing a Drawable's **Drawbox Coordinates** 
     - `tests/functional/unit/pacdesigner/inspector/player/test_entrance_detail_inspector.py`
     - `tests/functional/unit/pacdesigner/inspector/test_cutscene_step_inspector.py`
   - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-- [ ] **WP5: Compliance, Independent Audit & Full Quality Gate**
+- [x] **WP5: Compliance, Independent Audit & Full Quality Gate**
   - Verification: `poetry run python run_qa.py` (Full monolithic QA gate, including `P-DES-ARC-006` & `DOC-GDL-001`) + independent read-only audit subagent -> final atomic commit
 
 #### Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011)
@@ -259,45 +259,75 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** [Description & Command] -> `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** All Framework, Scene Designer, E2E, Tools, Scripts, Agent Skills, and Demo Game suites -> `poetry run python run_qa.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (Ruff Format, Ruff Lint, Pyright, ASE Static Compliance including `P-DES-ARC-006`, `P-CDE-QT6-013`, `DOC-GDL-001`)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Reproduction test confirmed failing before fix and passing after fix
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Reproduction test confirmed failing before fix and passing after fix
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (115.49s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework) (0.29s)
+  [PASS]  Ruff Lint Check (Framework) (0.34s)
+  [PASS]  Pyright Type Check (Framework) (53.71s)
+  [PASS]  ASE Static Compliance Check (56.69s)
+  [PASS]  Pytest Functional (Framework) (70.50s)
+  [PASS]  Pytest E2E (Scene Designer) (24.52s)
+  [PASS]  Pytest E2E (Framework) (17.66s)
+  [PASS]  Pytest Tools (66.28s)
+  [PASS]  Pytest Repository Scripts (16.34s)
+  [PASS]  Pytest Agent Skills (81.65s)
+  [PASS]  Ruff Format Check (Demo Game) (0.22s)
+  [PASS]  Ruff Lint Check (Demo Game) (0.23s)
+  [PASS]  Pyright Type Check (Demo Game) (8.70s)
+  [PASS]  Pytest Functional (Demo Game) (18.37s)
+  [PASS]  Pytest Compliance (Demo Game) (15.32s)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 4 user turns / 74 agent steps
+- **Phases (Tools & Turns):** Prep: 17 tools (2 user turns) | Impl: 192 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 20 calls (before first code edit) | Prep Orient: 17 calls
+- **Total Tool Invocations:** 209
+- **Top Tools:** `read_file`: 61 (29.2%), `edit_file`: 50 (23.9%), `run_command`: 29 (13.9%), `update_focus`: 24 (11.5%), `call_mcp_tool`: 22 (10.5%)
+- **Code Churn:** +2432 / -959 lines (Net: +1473, Total: 3391 across 32 files)
+- **Read-to-Write Ratio:** 1.10 | **AST-to-View Ratio:** 0.36 | **Targeted Inspection Ratio:** 0.38
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `drawing_visual_section.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_visual_section.py`
+  - `cutscene_step_inspector.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/cutscene_step_inspector.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (6x on 'drawing_visual_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'cutscene_step_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (20 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (9 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
-- None
+- **Explicit Sentinel Flags for Nullable Preview Baselines (`P-CDE-QT6-013`):** When implementing two-tier live preview (`valueChanged` -> `editingFinished`) on optional model fields (`T | None`), never use `self._preview_origin is None` as the "uninitialized" sentinel; track an explicit boolean `_has_*_preview_origin: bool` and pass `has_old_*=True` (or restore `None` before command instantiation) so `undo()` cleanly restores `None`.
+- **Single-Pass Rule Verification on Existing Codebase:** Running new static AST rules (`P-DES-ARC-006`) against the live codebase immediately after WP1 surfaced 4 additional legacy `.undo_stack.push(...)` violations (`drawing_inspector.py`, `patrol_section.py`) beyond the original bug report, enabling complete cleanup within the same task.
 
----
 
 ## V. Post-Implementation & Archiving
 <!--
