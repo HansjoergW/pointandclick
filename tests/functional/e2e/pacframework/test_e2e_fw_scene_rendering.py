@@ -248,7 +248,6 @@ def test_scene_global_perspective_scaling_inheritance_override_and_disable(
                     "image": "objects/static_box.png",
                     "width": 20,
                     "height": 20,
-                    "scale": 1.0,
                     "speed": 10.0,
                     "perspective_scaling": {"y_near": 60, "scale_near": 0.9, "y_far": 260, "scale_far": 0.3},
                     "movement": {"type": "patrol", "waypoints": [[100, 160], [200, 160]], "mode": "loop"},
@@ -257,9 +256,8 @@ def test_scene_global_perspective_scaling_inheritance_override_and_disable(
                     "id": "mover_disabled",
                     "type": "moving_image",
                     "image": "objects/static_box.png",
-                    "width": 20,
-                    "height": 20,
-                    "scale": 0.75,
+                    "width": 15,
+                    "height": 15,
                     "speed": 10.0,
                     "is_inheriting_perspective": False,
                     "movement": {"type": "patrol", "waypoints": [[100, 160], [200, 160]], "mode": "loop"},
@@ -278,7 +276,7 @@ def test_scene_global_perspective_scaling_inheritance_override_and_disable(
     driver.step("Step 2: Verify moving drawables inherit, override, and disable scene global perspective scaling")
     assert driver.get_entity_scale(entity_id="mover_inherit") == pytest.approx(1.1, abs=0.05)
     assert driver.get_entity_scale(entity_id="mover_override") == pytest.approx(0.6, abs=0.05)
-    assert driver.get_entity_scale(entity_id="mover_disabled") == pytest.approx(0.75, abs=0.01)
+    assert driver.get_entity_scale(entity_id="mover_disabled") == pytest.approx(1.0, abs=0.01)
 
 
 @pytest.mark.e2e
@@ -466,11 +464,13 @@ def test_e2e_fw_sprite_manifest_defaults_and_scene_override_precedence(
 @pytest.mark.e2e
 @pytest.mark.usecase("UC-FW-004")
 @pytest.mark.constraint("F-FW-SCENE-RENDERING-003-C-001", hash="2641b")
-@pytest.mark.constraint("F-FW-SCENE-RENDERING-006-C-003", hash="572d9")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-003-C-005", hash="1fe93")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-004-C-007", hash="447c0")
+@pytest.mark.constraint("F-FW-SCENE-RENDERING-006-C-005", hash="44d08")
 def test_e2e_fw_static_image_elevation_preserves_ground_pivot(
     gameplay_driver_factory: tuple[Path, Callable[..., GameplayAppDriver]],
 ) -> None:
-    """UC-FW-004: Static image elevation shifts rendered drawbox upward without moving ground pivot."""
+    """UC-FW-004: Static image bottom-center position, non-uniform integer width/height, and elevation invariance."""
     assets_dir, make_driver = gameplay_driver_factory
 
     def _patch_elevated_static(scene_data: dict[str, Any]) -> None:
@@ -479,7 +479,9 @@ def test_e2e_fw_static_image_elevation_preserves_ground_pivot(
                 "id": "elevated_sign",
                 "type": "static_img_object",
                 "image": "objects/static_box.png",
-                "drawbox": [[100, 50], [140, 90]],
+                "position": [120, 58],
+                "width": 60,
+                "height": 40,
                 "anchor_offset_y": 8,
                 "elevation": 30,
             }
@@ -488,7 +490,7 @@ def test_e2e_fw_static_image_elevation_preserves_ground_pivot(
     patch_scene_in_sandbox(assets_dir=assets_dir, scene_id="scene_primary", patcher=_patch_elevated_static)
     driver = make_driver(starting_scene="scene_primary")
 
-    driver.step("Step 1: Render scene and verify static_img_object ground pivot ignores elevation")
+    driver.step("Step 1: Render scene and verify static_img_object ground pivot equals round(position.y)")
     driver.advance_frames(count=1)
     driver.render_frame()
     assert driver.get_entity_visual_offsets(entity_id="elevated_sign") == (8.0, 30.0)

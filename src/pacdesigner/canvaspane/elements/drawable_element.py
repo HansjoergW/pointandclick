@@ -100,13 +100,8 @@ class DrawableElement:
             on_commit=self._commit_elevation_change,
         )
         self._resize_handles: DrawableResizeHandles = DrawableResizeHandles(
-            on_preview=lambda new_w, new_h: self._on_resize_preview(new_w=new_w, new_h=new_h),
-            on_commit=lambda old_w, old_h, new_w, new_h: self._on_resize_commit(
-                old_w=old_w,
-                old_h=old_h,
-                new_w=new_w,
-                new_h=new_h,
-            ),
+            on_preview=self._on_resize_preview,
+            on_commit=self._on_resize_commit,
         )
 
     def _commit_elevation_change(self, *, old_elevation: int, new_elevation: int) -> None:
@@ -233,10 +228,10 @@ class DrawableElement:
         """Optional explicit integer height in virtual pixels."""
         return self._base_height
 
-    def set_base_size(self, *, width: int | None, height: int | None) -> None:
+    def set_base_size(self, *, base_width: int | None, base_height: int | None) -> None:
         """Update base pixel dimensions for live canvas preview."""
-        self._base_width = width
-        self._base_height = height
+        self._base_width = base_width
+        self._base_height = base_height
 
     @property
     def resize_handles(self) -> DrawableResizeHandles:
@@ -298,12 +293,19 @@ class DrawableElement:
         )
         return (base_sx * p, base_sy * p)
 
-    def _on_resize_preview(self, *, new_w: int, new_h: int) -> None:
+    def _on_resize_preview(self, *, new_width: int, new_height: int) -> None:
         """Update base dimensions live during an interactive canvas resize drag."""
-        self._base_width = new_w
-        self._base_height = new_h
+        self._base_width = new_width
+        self._base_height = new_height
 
-    def _on_resize_commit(self, *, old_w: int | None, old_h: int | None, new_w: int, new_h: int) -> None:
+    def _on_resize_commit(
+        self,
+        *,
+        old_width: int | None,
+        old_height: int | None,
+        new_width: int,
+        new_height: int,
+    ) -> None:
         """Commit an interactive canvas resize drag as a single atomic Undo command."""
         if self._context is None:
             return
@@ -312,10 +314,10 @@ class DrawableElement:
         cmd = UpdateDrawingSizeCommand(
             context=self._context,
             drawing_id=self._id,
-            new_width=new_w,
-            new_height=new_h,
-            old_width=old_w,
-            old_height=old_h,
+            new_width=new_width,
+            new_height=new_height,
+            old_width=old_width,
+            old_height=old_height,
             use_explicit_old=True,
         )
         self._context.push_command(command=cmd)

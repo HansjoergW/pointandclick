@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-02T09:36:08.042459+00:00",
+  "generated_at": "2027-01-02T09:49:20.183356+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -875,7 +875,7 @@
     "src/pacframework/core/scene/entities.py": {
       "summary": "Character classes — Manages positioning, movement, animations, and rendering.",
       "layer": "core",
-      "hash": "sha256:b951bde0523e3f9afc09116ba31e19b41b6157e2d8d1651a5ad261464a36058f",
+      "hash": "sha256:41384abe1de2edfe7a2c8aa65b1e39e68208aab0e1d53569f02c0bea3fb8eade",
       "symbols": [
         "Entity",
         "MovingEntity",
@@ -1419,7 +1419,7 @@
     "src/pacframework/rendering/drawables/moving_image.py": {
       "summary": "Moving image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:82cbe9b607b1bc325128171479ba0a1fd9fca4d456cf24cf00a0d995a476ebae",
+      "hash": "sha256:6312528d5d435883c452204c92e66070986bd8ab904aab3a4a29aa552a9916c6",
       "symbols": [
         "MovingImageDrawable",
         "MovingImageDrawingModel"
@@ -1436,7 +1436,7 @@
     "src/pacframework/rendering/drawables/static_image.py": {
       "summary": "Static image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:260f1e570a36e5313029b51d9e74b96c2ca15c68954cc983241fcaf245db5562",
+      "hash": "sha256:054d384dc1151cea61594ac4c84fa4cb3045efab82e0c280a784b38a235aa61b",
       "symbols": [
         "StaticImageDrawable",
         "StaticImageDrawingModel"
@@ -1477,7 +1477,7 @@
     "src/pacframework/rendering/static_image_renderer.py": {
       "summary": "Renderer utility for static images and scenery objects.",
       "layer": "rendering",
-      "hash": "sha256:eed31be2d77fa906e11bef0e086c789dbf4e25e82593e02e0332489c9494f19c",
+      "hash": "sha256:57047fcaa143c00ad2f93fb466ee5d263acf782fc5bc20fb3f50eed56b4a9ce0",
       "symbols": [
         "StaticImageRenderer"
       ]
@@ -1798,7 +1798,7 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:00cfa3cfc0e9a4be5d02ddf2702a47cfa9c8e7651bfd67f74d4f0dffbbbd8db3",
+      "hash": "sha256:518afc744d39e2f5f29f98dbff8fe25494ccf8da5f1ac960a9c7d643e66fafe3",
       "symbols": [
         "DrawableElement"
       ]
@@ -1806,9 +1806,11 @@
     "src/pacdesigner/canvaspane/elements/drawable_resize_handles.py": {
       "summary": "Zoom-invariant 5-handle (NW, N, NE, W, E) interactive resize controller for DrawableElement.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:bea7c4e900da04f9cd93e6d773935dc863ae2b06b6e38be645afd34cd22b3297",
+      "hash": "sha256:61ec86fe48e440bf749ca67015185ef846765141b09bbadc4548d5f6fd0877f8",
       "symbols": [
-        "DrawableResizeHandles"
+        "DrawableResizeHandles",
+        "ResizeCommitCallback",
+        "ResizePreviewCallback"
       ]
     },
     "src/pacdesigner/canvaspane/elements/elevation_handle.py": {
@@ -2462,7 +2464,7 @@
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "Composite drawing inspector hosting collapsible component cards with focus anchors.",
       "layer": "designer.inspector",
-      "hash": "sha256:61380fde9a3176e9a0e1851f2c50681937d4d7a4d4d0b378bf42cf321a3ce384",
+      "hash": "sha256:1574d8b4270703c6a75b61143138650ef019eed198e12a751a05214769c744de",
       "symbols": [
         "DrawingInspector"
       ]
@@ -2478,7 +2480,7 @@
     "src/pacdesigner/inspector/drawing_transform_widget.py": {
       "summary": "Unified transform widget (Position, Width/Height px, synced Scale X/Y, Lock Aspect, Reset 1:1).",
       "layer": "designer.inspector",
-      "hash": "sha256:96a5c3a9a300d55cfbf9e095fd7967845e7d476d04e74a5cd8593cb1c589edb0",
+      "hash": "sha256:87f31875698f3e37745bbe610ce732a3529273b048a36c1af575107e07ab99a3",
       "symbols": [
         "DrawingTransformWidget"
       ]
@@ -2486,7 +2488,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:cc4f92752df19ca146c5aa05d30fccab5928d645c491df3bd411871663851c18",
+      "hash": "sha256:50d75c8fbe0b5c7cd950828bdc15c69887488eacebe4d91652419f2333284b24",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2851,7 +2853,7 @@
     "src/pacdesigner/state/drawing_mutator.py": {
       "summary": "Mutators for updating drawing attributes and embedded hotspots.",
       "layer": "designer.state",
-      "hash": "sha256:d9db650f62e2855001f75d6b4b3ade248c2407e392260be591f658979594a9e1",
+      "hash": "sha256:dc17d9dad0e5bd833fa36b05a343121c510052ebcebd19ff2ee875c89c645156",
       "symbols": [
         "DrawingMutator"
       ]
@@ -2875,7 +2877,7 @@
     "src/pacdesigner/state/scene_io.py": {
       "summary": "Deterministic YAML serialization for scene models preserving coordinate flow sequences.",
       "layer": "designer.state",
-      "hash": "sha256:d683db478dbfa3ef64d9f8b72e4d5972864122f1c85bee2d9266b749de4e648c",
+      "hash": "sha256:44c87220a4d70280441b15cdc1f9e796232d6415f338d5835aa42bc30afa6a17",
       "symbols": [
         "CustomYamlDumper",
         "FlowSequence",

@@ -19,8 +19,8 @@ class DrawingMutator:
         drawing_id: str,
         image: str | None = None,
         position: PixelPoint | None = None,
-        width: int | None = None,
-        height: int | None = None,
+        base_width: int | None = None,
+        base_height: int | None = None,
         anchor_offset_y: int | None = None,
         elevation: int | None = None,
         speed: float | None = None,
@@ -36,8 +36,8 @@ class DrawingMutator:
             drawing_id: Target drawing identifier.
             image: Optional relative asset image path.
             position: Optional bottom-center ground anchor for static image drawings.
-            width: Optional explicit integer width in virtual pixels.
-            height: Optional explicit integer height in virtual pixels.
+            base_width: Optional explicit integer width in virtual pixels.
+            base_height: Optional explicit integer height in virtual pixels.
             anchor_offset_y: Optional vertical anchor offset in pixels.
             elevation: Optional hover elevation above the ground plane in pixels.
             speed: Optional movement speed in pixels per second.
@@ -56,8 +56,8 @@ class DrawingMutator:
             drawing=drawing,
             image=image,
             position=position,
-            width=width,
-            height=height,
+            base_width=base_width,
+            base_height=base_height,
             anchor_offset_y=anchor_offset_y,
             elevation=elevation,
         )
@@ -77,8 +77,8 @@ class DrawingMutator:
         drawing: object,
         image: str | None,
         position: PixelPoint | None,
-        width: int | None,
-        height: int | None,
+        base_width: int | None,
+        base_height: int | None,
         anchor_offset_y: int | None,
         elevation: int | None,
     ) -> None:
@@ -89,10 +89,10 @@ class DrawingMutator:
         if position is not None and isinstance(drawing, StaticImageDrawingModel):
             drawing.position = position.model_copy(deep=True)
         if isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
-            if width is not None:
-                drawing.width = width
-            if height is not None:
-                drawing.height = height
+            if base_width is not None:
+                drawing.width = base_width
+            if base_height is not None:
+                drawing.height = base_height
             if anchor_offset_y is not None:
                 drawing.anchor_offset_y = anchor_offset_y
             if elevation is not None:

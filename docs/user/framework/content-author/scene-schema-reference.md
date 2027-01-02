@@ -93,12 +93,12 @@ This page provides a consolidated reference of all declarative configuration fie
 | `id` | `str \| None` | `None` | Optional unique identifier for cutscene targeting, audio emitter binding, and hotspot attachment. |
 | `type` | `str` | *(required)* | Discriminator: `static_img_object`, `animated_sprite`, or `moving_image`. |
 | `visible_if` | `str \| None` | `None` | Optional Ink variable condition (`!flag` / `not flag` supported). |
-| `anchor_offset_y` | `int \| None` | `None` *(inherits manifest / `0`)* | Optional vertical pixels from bottom of frame/drawbox to the object's ground-contact base line; `None` inherits from `Sprite-Sheet Manifest` `defaults` on `animated_sprite` or resolves to `0` on static/moving images. |
+| `anchor_offset_y` | `int \| None` | `None` *(inherits manifest / `0`)* | Optional vertical pixels from bottom of frame/image to the object's ground-contact base line; `None` inherits from `Sprite-Sheet Manifest` `defaults` on `animated_sprite` or resolves to `0` on static/moving images. |
 | `elevation` | `int \| None` | `None` *(inherits manifest / `0`)* | Optional hover height in unscaled virtual pixels above the ground plane; `None` inherits from `Sprite-Sheet Manifest` `defaults` on `animated_sprite` or resolves to `0` on static/moving images. |
 | `blocks_movement` | `bool` | `false` | Marks the drawable as a walkbox pathfinding obstacle. |
 | `obstacle_depth_y` | `int` | `6` | Vertical depth of the blocking obstacle footprint in virtual pixels. |
 | `obstacle_width` | `int \| None` | `None` | Optional explicit obstacle footprint width override in virtual pixels. |
-| `drawbox` | `PixelBoundingBox \| None` | `None` | `[[x1, y1], [x2, y2]]` virtual-pixel placement bounds (used by `static_img_object`). |
+| `width`, `height` | `int \| None` | `None` | Optional explicit integer virtual-pixel dimensions (`> 0`); `None` resolves to native image, Object-Sheet region, or Sprite-Sheet frame size. |
 | `hotspot` | `EmbeddedHotspotModel \| None` | `None` | Optional embedded `Hotspot` (`name`, `actions`, `walk_to`, `visible_if`). |
 
 ### Type-Specific Drawable Fields
@@ -109,7 +109,7 @@ This page provides a consolidated reference of all declarative configuration fie
 | `static_img_object` | `object_id` | `str \| None` | `None` | Required region key when `image` is an `Object-Sheet Manifest`; forbidden for standalone images. |
 | `static_img_object` | `flip_x`, `flip_y` | `bool` | `false` | Load-time horizontal/vertical texture mirroring flags. |
 | `animated_sprite` | `image` | `str` | *(required)* | Path to `Sprite-Sheet Manifest` (`.yaml`). |
-| `animated_sprite` | `scale` | `float` | `1.5` | Base visual scale factor. |
+| `animated_sprite` | `speed` | `float` | `100.0` | Movement speed (px/s). |
 | `animated_sprite` | `speed` | `float` | `100.0` | Movement speed in virtual pixels per second. |
 | `animated_sprite` | `movement` | `MovementConfig` | *(required)* | Autonomous movement controller (`patrol`, `ellipse`, or `stationary`). |
 | `animated_sprite` | `draw_shadow` | `bool \| None` | `None` *(inherits manifest)* | Optional per-scene override for ground drop shadow; `None` inherits from `Sprite-Sheet Manifest` `defaults` (fallback `false`). |
@@ -117,7 +117,7 @@ This page provides a consolidated reference of all declarative configuration fie
 | `animated_sprite` | `is_inheriting_perspective` | `bool` | `true` | Inherit `scenery.perspective_scaling` when `perspective_scaling` is omitted. |
 | `moving_image` | `image`, `object_id` | `str`, `str \| None` | *(required)*, `None` | Standalone image or `Object-Sheet Manifest` + region key. |
 | `moving_image` | `width`, `height` | `int`, `int` | `32`, `32` | Render dimensions in virtual pixels. |
-| `moving_image` | `scale`, `speed` | `float` | `1.0`, `100.0` | Base scale factor and movement speed (px/s). |
+| `moving_image` | `speed` | `float` | `100.0` | Movement speed (px/s). |
 | `moving_image` | `movement` | `MovementConfig` | *(required)* | Autonomous movement controller (`patrol`, `ellipse`, or `stationary`). |
 | `moving_image` | `draw_shadow` | `bool` | `false` | Opt-in ground drop-shadow rendering flag. |
 | `moving_image` | `flip_x`, `flip_y` | `bool` | `false` | Load-time horizontal/vertical texture mirroring flags. |

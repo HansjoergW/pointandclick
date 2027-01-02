@@ -47,10 +47,20 @@ def test_edge_handle_drag_is_symmetric_and_commits_once() -> None:
     """Verify E/W drags adjust width symmetrically (2x dx), N adjusts height upward, and commits once on release."""
     previews: list[tuple[int, int]] = []
     commits: list[tuple[int | None, int | None, int, int]] = []
-    handles = DrawableResizeHandles(
-        on_preview=lambda w, h: previews.append((w, h)),
-        on_commit=lambda ow, oh, nw, nh: commits.append((ow, oh, nw, nh)),
-    )
+
+    def _on_preview(*, new_width: int, new_height: int) -> None:
+        previews.append((new_width, new_height))
+
+    def _on_commit(
+        *,
+        old_width: int | None,
+        old_height: int | None,
+        new_width: int,
+        new_height: int,
+    ) -> None:
+        commits.append((old_width, old_height, new_width, new_height))
+
+    handles = DrawableResizeHandles(on_preview=_on_preview, on_commit=_on_commit)
     rect = QRectF(100.0, 50.0, 80.0, 60.0)
 
     # Drag E handle right by +15px -> width expands symmetrically by +30px (80 -> 110), height stays 60
@@ -90,7 +100,20 @@ def test_edge_handle_drag_is_symmetric_and_commits_once() -> None:
 
 def test_corner_drag_preserves_aspect_ratio_and_perspective_division() -> None:
     """Verify NE corner preserves aspect ratio when locked and divides visual delta by perspective_factor."""
-    handles = DrawableResizeHandles(on_preview=lambda _w, _h: None, on_commit=lambda *_args: None)
+
+    def _noop_preview(*, new_width: int, new_height: int) -> None:
+        _ = (new_width, new_height)
+
+    def _noop_commit(
+        *,
+        old_width: int | None,
+        old_height: int | None,
+        new_width: int,
+        new_height: int,
+    ) -> None:
+        _ = (old_width, old_height, new_width, new_height)
+
+    handles = DrawableResizeHandles(on_preview=_noop_preview, on_commit=_noop_commit)
 
     # Start 100x50 with perspective_factor=0.5: dragging E right by +25px -> visual_dw=+50 -> base_dw=+100 -> 200x100
     w, h = handles.compute_resized_dimensions(
@@ -119,7 +142,20 @@ def test_corner_drag_preserves_aspect_ratio_and_perspective_division() -> None:
 
 def test_zoom_invariant_hit_test_and_paint(qapp: object) -> None:
     """Verify hit testing scales with zoom and draw executes cleanly on a QPainter."""
-    handles = DrawableResizeHandles(on_preview=lambda _w, _h: None, on_commit=lambda *_args: None)
+
+    def _noop_preview(*, new_width: int, new_height: int) -> None:
+        _ = (new_width, new_height)
+
+    def _noop_commit(
+        *,
+        old_width: int | None,
+        old_height: int | None,
+        new_width: int,
+        new_height: int,
+    ) -> None:
+        _ = (old_width, old_height, new_width, new_height)
+
+    handles = DrawableResizeHandles(on_preview=_noop_preview, on_commit=_noop_commit)
     handles.set_zoom(zoom=2.0)
     rect = QRectF(100.0, 50.0, 80.0, 60.0)
 

@@ -95,7 +95,7 @@ This glossary defines the single source of truth for all domain terms used in pr
 - **Example:** During frame updates, the player character interpolates smoothly towards `Point(x=320.5, y=140.25)`.
 
 ### PixelPoint
-- **Definition:** A discrete 2D coordinate Value Object (`x: int, y: int`) representing an exact integer virtual-pixel position in declarative scene and authoring definitions (e.g., walkbox vertices, hotspot polygons, `walk_to`, `start_point`, entrances, drawbox corners, patrol waypoints, ellipse centers).
+- **Definition:** A discrete 2D coordinate Value Object (`x: int, y: int`) representing an exact integer virtual-pixel position in declarative scene and authoring definitions (e.g., walkbox vertices, hotspot polygons, `walk_to`, `start_point`, entrances, static drawing `position`, patrol waypoints, ellipse centers).
 - **Synonyms / Forbidden Terms:** IntPoint, GridPos, PixelCoord.
 - **Example:** The hotspot defines its interaction target at `PixelPoint(x=320, y=140)`.
 
@@ -160,7 +160,7 @@ This glossary defines the single source of truth for all domain terms used in pr
 - **Example:** The player character sprite on GamePane uses perspective scaling to shrink as it walks towards the top of the street.
 
 ### Anchor Offset Y (`anchor_offset_y`)
-- **Definition:** The vertical distance in pixels from the bottom edge of a sprite frame, image, or `drawbox` up to the object's true ground-contact base line (e.g., character feet or prop base). Used to compensate for transparent bottom padding without distorting ground Z-order sorting; scales with `Perspective Scaling` on entity-driven drawables and the `Player`.
+- **Definition:** The vertical distance in pixels from the bottom edge of a sprite frame or image up to the object's true ground-contact base line (e.g., character feet or prop base). Used to compensate for transparent bottom padding without distorting ground Z-order sorting; scales vertically with `draw_height / native_height` (including `Perspective Scaling` on entity-driven drawables and the `Player`).
 - **Synonyms / Forbidden Terms:** Foot Offset, Bottom Padding, Pivot Shift.
 - **Example:** An LPC character with 10 pixels of transparent padding below its feet sets `anchor_offset_y: 10` so its feet align with its ground anchor point at all perspective scales.
 

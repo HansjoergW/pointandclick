@@ -176,8 +176,8 @@ class DrawingTransformWidget(QGroupBox):
         image_text: str,
         is_static: bool,
         position: PixelPoint | None,
-        width: int | None,
-        height: int | None,
+        base_width: int | None,
+        base_height: int | None,
         object_id: str | None = None,
     ) -> None:
         """Synchronize transform widgets from the drawing model."""
@@ -198,9 +198,10 @@ class DrawingTransformWidget(QGroupBox):
             self._set_spin_silent(spin=self._pos_x_spin, value=int(position.x))
             self._set_spin_silent(spin=self._pos_y_spin, value=int(position.y))
 
-        eff_w = int(width) if width is not None else self._native_width
-        eff_h = int(height) if height is not None else self._native_height
+        eff_w = int(base_width) if base_width is not None else self._native_width
+        eff_h = int(base_height) if base_height is not None else self._native_height
         self._sync_size_and_scale_spins(width=eff_w, height=eff_h)
+        self._reset_native_btn.setEnabled(base_width is not None or base_height is not None)
 
         if not self._aspect_initialized:
             native_ratio = self._native_width / self._native_height

@@ -7,7 +7,7 @@ from typing import Any, Literal
 import arcade
 from pydantic import Field, model_validator
 
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.geometry import Dimension, Point
 from pacframework.core.navigation.pixel_geometry import PixelPoint
 from pacframework.core.registries.drawable import drawable_registry
 from pacframework.core.scene.drawings import DrawingBaseModel
@@ -143,12 +143,15 @@ class StaticImageDrawable(BaseDrawable):
 
         effective_anchor_offset_y = float(self.model.anchor_offset_y) if self.model.anchor_offset_y is not None else 0.0
         effective_elevation = float(self.model.elevation) if self.model.elevation is not None else 0.0
+        target_size: Dimension | None = None
+        if self.model.width is not None or self.model.height is not None:
+            tw = float(self.model.width) if self.model.width is not None else float(self._texture.width)
+            th = float(self.model.height) if self.model.height is not None else float(self._texture.height)
+            target_size = Dimension(width=tw, height=th)
         StaticImageRenderer.draw_texture(
             texture=self._texture,
-            x=float(self.model.position.x),
-            y=float(self.model.position.y),
-            width=float(self.model.width) if self.model.width is not None else None,
-            height=float(self.model.height) if self.model.height is not None else None,
+            position=Point(x=float(self.model.position.x), y=float(self.model.position.y)),
+            size=target_size,
             anchor_offset_y=effective_anchor_offset_y,
             elevation=effective_elevation,
         )

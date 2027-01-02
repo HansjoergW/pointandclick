@@ -8,7 +8,7 @@ import arcade
 from pydantic import Field, field_validator, model_validator
 
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.geometry import Dimension, Point
 from pacframework.core.registries.drawable import drawable_registry
 from pacframework.core.registries.movement import movement_registry
 from pacframework.core.scene.drawings import (
@@ -213,10 +213,8 @@ class MovingImageDrawable(BaseDrawable):
 
         StaticImageRenderer.draw_texture(
             texture=self._texture,
-            x=self.entity.x,
-            y=self.entity.y,
-            width=native_w * scale_x,
-            height=native_h * scale_y,
+            position=Point(x=self.entity.x, y=self.entity.y),
+            size=Dimension(width=native_w * scale_x, height=native_h * scale_y),
             anchor_offset_y=float(self.entity.anchor_offset_y),
             elevation=float(self.entity.elevation),
             render_y_offset=float(self.entity.render_y_offset),

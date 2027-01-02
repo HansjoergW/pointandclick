@@ -42,8 +42,8 @@ def test_transform_widget_static_position_and_size_two_tier_undo(qapp: object, t
         image_text="objects/crate.png",
         is_static=True,
         position=drawing.position,
-        width=drawing.width,
-        height=drawing.height,
+        base_width=drawing.width,
+        base_height=drawing.height,
     )
 
     assert not widget._pos_row_widget.isHidden()
@@ -99,8 +99,8 @@ def test_transform_widget_unlocked_scale_and_reset_native(qapp: object, tmp_path
         image_text="objects/sign.png",
         is_static=True,
         position=drawing.position,
-        width=drawing.width,
-        height=drawing.height,
+        base_width=drawing.width,
+        base_height=drawing.height,
     )
     # Non-native aspect ratio (4:1 vs 2:1) initializes aspect lock OFF
     assert widget._aspect_lock_chk.isChecked() is False
@@ -134,6 +134,6 @@ def test_transform_widget_hides_position_for_animated_sprite(qapp: object) -> No
     ctx.scene.scenery.drawings = [npc]
 
     widget = DrawingTransformWidget(drawing_id="npc_1", context=ctx)
-    widget.refresh(image_text="sprites/npc.yaml", is_static=False, position=None, width=None, height=None)
+    widget.refresh(image_text="sprites/npc.yaml", is_static=False, position=None, base_width=None, base_height=None)
     assert widget._pos_row_widget.isHidden() is True
     assert widget._width_spin.isHidden() is False

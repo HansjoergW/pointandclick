@@ -11,15 +11,34 @@ from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawi
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
+def _verify_static_transform_and_reset(*, driver: DesignerAppDriver, static_d: StaticImageDrawingModel) -> None:
+    """Verify unified Position/Size editing, aspect-ratio lock, and Reset 1:1 Native Undo."""
+    driver.edit_drawing_transform_in_inspector(pos_x=110, pos_y=42, width=160, lock_aspect=True)
+    assert static_d.position.x == 110
+    assert static_d.position.y == 42
+    assert static_d.width == 160
+    assert static_d.height == 90
+    driver.edit_drawing_transform_in_inspector(reset_native=True)
+    assert static_d.width is None
+    assert static_d.height is None
+    driver.undo()
+    assert static_d.width == 160
+    assert static_d.height == 90
+
+
 @pytest.mark.e2e
 @pytest.mark.usecase("UC-DSN-003")
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-013", hash="c8283")
+@pytest.mark.constraint("F-DSN-COMMAND-UNDO-001-C-003", hash="23b62")
 def test_inspector_drawing_visual_drawbox_obstacle_hotspot_and_perspective(
     designer_driver: DesignerAppDriver,
 ) -> None:
-    """UC-DSN-003 Scenario D: Static drawing drawbox spinners/aspect lock, obstacle, hotspot, and perspective."""
+    """UC-DSN-003 Scenario D: Unified transform controls, aspect lock, Reset 1:1, obstacle, hotspot, perspective."""
     driver = designer_driver
 
-    driver.step("Step 1: Add static drawing via AddDrawingDialog and edit drawbox + visual/obstacle fields")
+    driver.step(
+        "Step 1: Add static drawing via AddDrawingDialog and edit unified Position/Size + visual/obstacle fields"
+    )
     driver.add_drawing_via_tree_context_menu(
         drawing_id="lamp_static",
         image_path="assets/backgrounds/room_test.png",
@@ -30,12 +49,7 @@ def test_inspector_drawing_visual_drawbox_obstacle_hotspot_and_perspective(
 
     driver.select_tree_item(item_id="lamp_static")
     assert driver.get_active_inspector_class_name() == "DrawingInspector"
-    driver.edit_drawbox_in_inspector(x1=20, y1=30, x2=120, y2=130, lock_aspect=True)
-    assert static_d.drawbox is not None
-    assert static_d.drawbox.bottom_left.x == 20
-    # Aspect-ratio lock adjusts x2 proportionally to room_test.png (16:9 -> 20 + 178 = 198)
-    assert static_d.drawbox.top_right.x == 198
-    assert static_d.drawbox.top_right.y == 130
+    _verify_static_transform_and_reset(driver=driver, static_d=static_d)
 
     labels = driver.edit_drawing_visual_and_obstacle(
         anchor_offset_y=12,
@@ -291,7 +305,7 @@ def test_inspector_drawing_obstacle_live_preview_undo_and_static_elevation(
     assert isinstance(static_d, StaticImageDrawingModel)
 
     driver.select_tree_item(item_id="crate_elev")
-    driver.edit_drawbox_in_inspector(x1=20, y1=30, x2=120, y2=130, lock_aspect=False)
+    driver.edit_drawing_transform_in_inspector(pos_x=70, pos_y=42, width=100, height=100, lock_aspect=False)
     driver.edit_drawing_visual_and_obstacle(
         anchor_offset_y=12,
         elevation=24,

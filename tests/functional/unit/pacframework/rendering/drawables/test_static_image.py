@@ -55,10 +55,10 @@ def test_static_image_drawable_elevation_preserves_ground_pivot_and_shifts_rende
         drawable.draw()
         mock_draw_texture.assert_called_once()
         _, kwargs = mock_draw_texture.call_args
-        assert kwargs["x"] == pytest.approx(120.0)
-        assert kwargs["y"] == pytest.approx(56.0)
-        assert kwargs["width"] == pytest.approx(40.0)
-        assert kwargs["height"] == pytest.approx(40.0)
+        assert kwargs["position"].x == pytest.approx(120.0)
+        assert kwargs["position"].y == pytest.approx(56.0)
+        assert kwargs["size"].width == pytest.approx(40.0)
+        assert kwargs["size"].height == pytest.approx(40.0)
         assert kwargs["anchor_offset_y"] == pytest.approx(6.0)
         assert kwargs["elevation"] == pytest.approx(20.0)
 

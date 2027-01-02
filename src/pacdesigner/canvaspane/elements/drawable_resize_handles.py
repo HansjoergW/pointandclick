@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import Literal
+from typing import Literal, Protocol
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen
@@ -12,6 +11,30 @@ from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacframework.core.navigation.geometry import Point
 
 HandleId = Literal["nw", "n", "ne", "w", "e"]
+
+
+class ResizePreviewCallback(Protocol):
+    """Keyword-only callback invoked during live resize drag preview."""
+
+    def __call__(self, *, new_width: int, new_height: int) -> None:
+        """Apply live preview dimensions."""
+        ...
+
+
+class ResizeCommitCallback(Protocol):
+    """Keyword-only callback invoked on mouse release to commit resize atomically."""
+
+    def __call__(
+        self,
+        *,
+        old_width: int | None,
+        old_height: int | None,
+        new_width: int,
+        new_height: int,
+    ) -> None:
+        """Commit resized dimensions."""
+        ...
+
 
 HANDLE_IDS: tuple[HandleId, ...] = ("nw", "n", "ne", "w", "e")
 
@@ -45,19 +68,19 @@ class DrawableResizeHandles:
     def __init__(
         self,
         *,
-        on_preview: Callable[[int, int], None],
-        on_commit: Callable[[int | None, int | None, int, int], None],
+        on_preview: ResizePreviewCallback,
+        on_commit: ResizeCommitCallback,
         lock_aspect_ratio: bool = True,
     ) -> None:
         """Initialize DrawableResizeHandles.
 
         Args:
-            on_preview: Callback invoked with ``(width, height)`` during live drag preview.
-            on_commit: Callback invoked on mouse release with ``(old_w, old_h, new_w, new_h)``.
+            on_preview: Callback invoked with keyword-only ``(new_width, new_height)`` during live drag preview.
+            on_commit: Callback invoked on release with ``(old_width, old_height, new_width, new_height)``.
             lock_aspect_ratio: Whether corner (NW/NE) drags preserve aspect ratio by default.
         """
-        self._on_preview: Callable[[int, int], None] = on_preview
-        self._on_commit: Callable[[int | None, int | None, int, int], None] = on_commit
+        self._on_preview: ResizePreviewCallback = on_preview
+        self._on_commit: ResizeCommitCallback = on_commit
         self._lock_aspect_ratio: bool = bool(lock_aspect_ratio)
         self._zoom: float = 1.0
 
@@ -260,7 +283,7 @@ class DrawableResizeHandles:
         )
         self._preview_width = new_w
         self._preview_height = new_h
-        self._on_preview(new_w, new_h)
+        self._on_preview(new_width=new_w, new_height=new_h)
         return True
 
     def on_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
@@ -271,9 +294,9 @@ class DrawableResizeHandles:
         self._active_handle = None
         if self._preview_width != self._orig_model_width or self._preview_height != self._orig_model_height:
             self._on_commit(
-                self._orig_model_width,
-                self._orig_model_height,
-                self._preview_width,
-                self._preview_height,
+                old_width=self._orig_model_width,
+                old_height=self._orig_model_height,
+                new_width=self._preview_width,
+                new_height=self._preview_height,
             )
         return True

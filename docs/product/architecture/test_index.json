@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2027-01-02T09:36:09.310543+00:00",
+  "generated_at": "2027-01-02T09:50:22.704421+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -75,7 +75,7 @@
     "tests/functional/e2e/pacdesigner/support/inspector_driver.py": {
       "summary": "Property Inspector driver mixin.",
       "category": "e2e",
-      "hash": "sha256:2f5eb7ccab80c05141ee12c2f0989633b906246bd30e99f10b3fa31a3a952b3b",
+      "hash": "sha256:dd7c6d9f81f7ed2f2b23f88dc09e088d25a1f27e2c2e925cd4a8958a25311f4c",
       "compliance_rules": [],
       "test_cases": []
     },
@@ -117,10 +117,11 @@
     "tests/functional/e2e/pacdesigner/test_e2e_canvas_pins_and_gizmos.py": {
       "summary": "End-to-End tests for DSN-CANVAS Part B: direct manipulation gizmos and pins in EditorPane.",
       "category": "e2e",
-      "hash": "sha256:8c08c087f279bc619d36029c2d858827ae74317f946877a5f7f2b6f25aabf84b",
+      "hash": "sha256:fb0da00d091bb53cdb9ec099509eff66ddf9a1ac04ba406e06a8c39a36858b4d",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_drawable_anchor_patrol_and_ellipse_gizmos",
+        "test_canvas_drawable_five_handle_resize_and_undo",
         "test_canvas_walk_to_player_and_entrance_pins",
         "test_canvas_walkbox_and_hotspot_handle_manipulation"
       ]
@@ -202,7 +203,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_inspector_drawables_and_components.py": {
       "summary": "End-to-End tests for DSN-INSPECTOR Part B: drawables, drawbox, components, movement sections, and audio.",
       "category": "e2e",
-      "hash": "sha256:da71386d47f45d7ffc1b5a6039110be5fbb0cb997d1d8b8d27182905cc0d64e3",
+      "hash": "sha256:6fbc13fd2123843968ff3c408ec5d5250500e506e5cf77ec9192aef9d526fff4",
       "compliance_rules": [],
       "test_cases": [
         "test_inspector_drawing_audio_emitter_and_movement_sections",
@@ -487,7 +488,7 @@
     "tests/functional/e2e/pacframework/test_e2e_fw_scene_rendering.py": {
       "summary": "End-to-End tests for UC-FW-004: Multi-Layer Scene Rendering, Parallax, Perspective Scaling & Sprites.",
       "category": "e2e",
-      "hash": "sha256:f993ad854de645b5f30ead718cec7100e541d9fe9713e4a17223b8f9ff53dcab",
+      "hash": "sha256:9a953dffebe074d46404c6d575b60f553aab74ff01f00c61e95527800b87cb2b",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_fw_per_scene_player_and_drawable_draw_shadow_defaults",
@@ -1038,7 +1039,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_resize_handles.py": {
       "summary": "Unit tests for DrawableResizeHandles (5-handle NW, N, NE, W, E interactive resize controller).",
       "category": "unit",
-      "hash": "sha256:fa7d7562423a53a2bc6ba2bd97e63ec51d99c02c624afff27d892ebe24eb90b6",
+      "hash": "sha256:34a0a4de6ffdd0bba3a743c7f7eeb0b34000ec5726d6032f386cf98eff6b8829",
       "compliance_rules": [],
       "test_cases": [
         "test_corner_drag_preserves_aspect_ratio_and_perspective_division",
@@ -1228,7 +1229,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py": {
       "summary": "Tests for drawable and player character projection functions.",
       "category": "unit",
-      "hash": "sha256:caf38a246f9ac321c7b5897ae6e2ecd51fd32426fe4b599f7ffa6db140cb800b",
+      "hash": "sha256:68ec2a05bcd9cd0c4820ceb8c089fd656dc201ec05c1566c42c0ed8853483056",
       "compliance_rules": [],
       "test_cases": [
         "test_create_drawable_element_animated_patrol_spawn",
@@ -1256,7 +1257,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_strategies.py": {
       "summary": "Unit tests for canvas drawing projection strategies including Object-Sheet sub-region parity.",
       "category": "unit",
-      "hash": "sha256:fbb5a8e2fa35e65d9e56157fc06b3a58c3904948a43ccff7de1131d22da7eed5",
+      "hash": "sha256:a930bd085b340c4f6fbeeef5859ce77c84bcbd4e987aa15f56141af036d800b7",
       "compliance_rules": [],
       "test_cases": [
         "test_project_animated_sprite_drawing_inherits_manifest_defaults_and_overrides",
@@ -1391,7 +1392,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py": {
       "summary": "Tests for SceneProjectionBuilder.",
       "category": "unit",
-      "hash": "sha256:e780533a0928266cee92caab92467988a8e59139d99ca8baf87a5857c4632072",
+      "hash": "sha256:605d125644e01f5ab02e819e04215e9e5c4fa7c21ce2cf09e79cb23ed0f86a0c",
       "compliance_rules": [],
       "test_cases": [
         "test_projection_builder_passes_layer_scale_to_parallax_element",
@@ -1456,7 +1457,7 @@
     "tests/functional/unit/pacdesigner/commands/test_drawing_commands.py": {
       "summary": "Comprehensive unit tests covering drawing_commands lifecycle commands.",
       "category": "unit",
-      "hash": "sha256:6e1ee1f09546d7d60eba02b930ff3bc18bae40dbffb193f21ee4c6ca6722ff9d",
+      "hash": "sha256:4bde51a4c2ffb2d39e40a0f1a269469967e3bf79830c502b75d51487d73e46d8",
       "compliance_rules": [],
       "test_cases": [
         "test_add_and_delete_drawing_commands",
@@ -1494,7 +1495,7 @@
     "tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py": {
       "summary": "Tests for pacdesigner hotspot property and entity commands.",
       "category": "unit",
-      "hash": "sha256:d5ea66958635209f713cea1df22f3e99e209ea6a193e11cffcecd000ae68632e",
+      "hash": "sha256:02f517634102b30045c60661b61ac29f3b145cc135d2462623818f063b28b2af",
       "compliance_rules": [],
       "test_cases": [
         "test_add_hotspot_command_redo_and_undo",
@@ -1520,7 +1521,7 @@
     "tests/functional/unit/pacdesigner/commands/test_movement_commands.py": {
       "summary": "Tests for pacdesigner movement trajectory commands.",
       "category": "unit",
-      "hash": "sha256:1d82bc7b801bf0d665e1da64adc2ae221e51e61b164627a384013d2f51669dab",
+      "hash": "sha256:3eeb051f4b5703408d671647f538962a34669a1e3f4a9841cacf995a2d4579b8",
       "compliance_rules": [],
       "test_cases": [
         "test_modify_ellipse_geometry_command_redo_and_undo",
@@ -1701,7 +1702,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:a12933468f69fed5c02214c04ce8e5e34a01076ef6a8eef06b73d527a1758242",
+      "hash": "sha256:8fc321f45c2b32032a8e3d05acc0db3d9e574304f21569842b2444758409d4bc",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings_composite_nodes",
@@ -1718,7 +1719,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_view.py": {
       "summary": "Unit tests for SceneTreeView component and context actions.",
       "category": "unit",
-      "hash": "sha256:16322a4ad19dabff323dfe6fd5fff733b6720153e87b9365c9f73b389c3116e5",
+      "hash": "sha256:ded91ac995ac988d6f55f3d8ea3be385173034a89f21b0c6fe0917a641362767",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_view_context_menu_actions",
@@ -1800,7 +1801,7 @@
     "tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py": {
       "summary": "Unit tests for EmbeddedHotspotSection property inspector widget.",
       "category": "unit",
-      "hash": "sha256:952f72c3a1d482db67f658901697bf40d6970eedef5cca766165f2b4fa71c2f7",
+      "hash": "sha256:7e8c16df1f1e47b3f3c440cf4f800b949bca5cb76204f47f747ebf658a3ae7e0",
       "compliance_rules": [],
       "test_cases": [
         "test_embedded_hotspot_live_preview_and_undo_redo",
@@ -1811,7 +1812,7 @@
     "tests/functional/unit/pacdesigner/inspector/movement/test_ellipse_section.py": {
       "summary": "Unit tests for EllipseMovementSection integer pixel controls and undoable commands.",
       "category": "unit",
-      "hash": "sha256:ee6a50971e7b4637c48f2f31e2e5c07b0d7bc42d7b681992afaeef0554db9c56",
+      "hash": "sha256:67b21f5a5bad795d556d5002290765554cdb61cd9ee78623fda4ddd7a195c8e4",
       "compliance_rules": [],
       "test_cases": [
         "test_ellipse_section_live_preview_and_atomic_undo",
@@ -1823,7 +1824,7 @@
     "tests/functional/unit/pacdesigner/inspector/movement/test_patrol_adapter.py": {
       "summary": "Unit tests for PatrolWaypointsAdapter.",
       "category": "unit",
-      "hash": "sha256:7c2dcd2a15265d7d0104332a83fd6a5edfd0a0188a78f8c9943dad9d632b693b",
+      "hash": "sha256:74bff85b1fd7f0e67293835db3ddc5c1aaa2df25248fc7cd961fd90d65e06f34",
       "compliance_rules": [],
       "test_cases": [
         "test_patrol_adapter_commands_undo_redo",
@@ -1834,7 +1835,7 @@
     "tests/functional/unit/pacdesigner/inspector/movement/test_patrol_section.py": {
       "summary": "Unit tests for PatrolMovementSection.",
       "category": "unit",
-      "hash": "sha256:5ea7994c721f91914d5e517bcb98668f6b9ace5defd543cfe9f7c6fbe4b90295",
+      "hash": "sha256:23c09c0f3916ce497057ea3b2a168a4fb531a1c1b3316ef553c20b08d89b20f3",
       "compliance_rules": [],
       "test_cases": [
         "test_patrol_movement_section_refresh"
@@ -1843,7 +1844,7 @@
     "tests/functional/unit/pacdesigner/inspector/movement/test_registry.py": {
       "summary": "Functional tests for Movement Inspector sub-widgets and registry.",
       "category": "unit",
-      "hash": "sha256:fb53066a988d31af3446b04166d453ce3610816f5cfd2283bcc7eaf3f8ae4730",
+      "hash": "sha256:bdf72b5c73de4ba15c72f0d196dc0efd9e0992796a4aacdd30e4f33e7a281ecb",
       "compliance_rules": [],
       "test_cases": [
         "test_ellipse_movement_section_refresh",
@@ -1940,7 +1941,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py": {
       "summary": "Unit tests for DrawingInspector and InspectorPanel integration.",
       "category": "unit",
-      "hash": "sha256:c21ab7d57bf8269372ebf7876698525947bd60678f52e45c5854f1098a66c5c9",
+      "hash": "sha256:eab3b82256541b406b7f7f6fb2f2fe4d8c8e4985cb4b2971757d7e015f4c9e4a",
       "compliance_rules": [],
       "test_cases": [
         "test_drawing_inspector_audio_component_lifecycle_and_focus",
@@ -1965,7 +1966,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_transform_widget.py": {
       "summary": "Unit tests for DrawingTransformWidget (Position, Width/Height px, synced Scale X/Y, Reset 1:1).",
       "category": "unit",
-      "hash": "sha256:9288bd0bc1afa189c93ee3abe0a97f86e2902bc5ec922133d75dd14e285b370f",
+      "hash": "sha256:859613c23ac0df09cd1406fbec068036ac5aedd841ae919c704295dee12b149d",
       "compliance_rules": [],
       "test_cases": [
         "test_transform_widget_hides_position_for_animated_sprite",
@@ -1976,7 +1977,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Unit tests for DrawingVisualSection flip controls and signal hygiene.",
       "category": "unit",
-      "hash": "sha256:8de411f1de9841e2d16219831d2e861794209366c73e97d7027e42e053753e5b",
+      "hash": "sha256:ad4bc11ab7536d85e97fe344073e608fd1c5854456db1f7aa079111674ee5aa3",
       "compliance_rules": [],
       "test_cases": [
         "test_anchor_offset_y_and_elevation_two_tier_undo_redo",
@@ -2861,7 +2862,7 @@
     "tests/functional/unit/pacframework/core/navigation/controllers/test_stationary.py": {
       "summary": "Functional unit tests for stationary movement controller and animated scenery rendering.",
       "category": "unit",
-      "hash": "sha256:2cf2646012168d805e747179152a973439609b2981cc0526fa8b71edca53c109",
+      "hash": "sha256:f8a7b6f03f9e5b2d15b1a78b83688d84ac8d8f7a968c386757c7ac1c94cd753f",
       "compliance_rules": [],
       "test_cases": [
         "test_animated_sprite_drawable_with_stationary_movement",
@@ -3181,7 +3182,7 @@
     "tests/functional/unit/pacframework/core/scene/test_drawings.py": {
       "summary": "Unit tests for DrawingBaseModel and embedded hotspot configurations.",
       "category": "unit",
-      "hash": "sha256:4a33096ef4b54d04820da5ecc9b2fedd5fabdcc07c5f03c3eec8b6d278032f01",
+      "hash": "sha256:28aeba3f4b241b1c5dac3128c041eb77cfb610c6d10705fb0299eb09efbc3d93",
       "compliance_rules": [],
       "test_cases": [
         "test_drawing_base_model_default_hotspot_is_none",
@@ -3320,7 +3321,7 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager_dynamic_hotspots.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:7274a5704d75c3a2d15795702187a4190f24f3b8af659a867536289718e7bb34",
+      "hash": "sha256:c11e47cd4ddc19ea31ac0320ea44d9bef69e481ca66b8fd38cf8b01f7808f23f",
       "compliance_rules": [],
       "test_cases": [
         "test_dynamic_hotspot_default_bounding_box",
@@ -3894,7 +3895,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:ded9ff3b36a1acfca62ef7fb49aa20a07fd37e0fb87944426412940090bc8941",
+      "hash": "sha256:7326ae8b237b32d27788903f1fc20f6405febc91f2928f7527eb12ffc8f1843b",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneSection",
@@ -4093,7 +4094,7 @@
     "tests/functional/unit/pacframework/rendering/drawables/test_static_image.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:a987246e1551d48936b5f0e7eba8e986253ec227c6deab8407d191d27a8031fa",
+      "hash": "sha256:4be63b13169f70d0b4f40d767a094e952cbb8289c4cc35f6e1739a4e98fff5d2",
       "compliance_rules": [],
       "test_cases": [
         "test_static_image_drawable",
@@ -4163,7 +4164,7 @@
     "tests/functional/unit/pacframework/rendering/test_static_image_renderer.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:7f597c10cd7d7c488139ee5989ee33d9d45ce9399edd9bf1ae23bd2895cfcceb",
+      "hash": "sha256:a4c19ec1cd35e1fd7dac82cce14e277c4d3e00cb8516234b769b0ec0b088c5d6",
       "compliance_rules": [],
       "test_cases": [
         "test_static_image_renderer_applies_elevation_and_scaled_anchor_offset",
